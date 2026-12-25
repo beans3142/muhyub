@@ -38,6 +38,9 @@ const plain = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
       const cc = document.querySelector('#chapterCard.on');
       if (cc) return { k: 'chapter', t: cc.innerText };
       { const mk = document.querySelector('#market .mk-foot button:last-child'); if (mk) { mk.click(); return { k: 'market' }; } } // 가게·서신 선물 창은 화면에 붙어 있어 offsetParent가 없다. 나온다
+      // 나들이(v2/outing.js): 조작기는 스스로 나서지 않지만, 서 있으면 돌아간다(종이 한 장은 넘긴다)
+      const og = document.getElementById('outing');
+      if (og && window.Outing && Outing.open) { const t = og.innerText.slice(0, 400), b = og.querySelector('[data-leave]:not(:disabled),[data-ok]'); if (b) b.click(); return { k: 'outing', t, hit: !!b }; }
       const lt = document.getElementById('leadTalk');
       if (lt && vis(lt) || (lt && lt.classList.contains('on'))) {
         const ob = [...lt.querySelectorAll('.lt-opts button')];
@@ -66,6 +69,7 @@ const plain = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
     if (s.k === 'chapter') { clicks++; L.push(`\n  [장 표지] ${plain(s.t)}`); await p.waitForTimeout(300); await shot('chapter'); await p.locator('#chapterCard .cc-go').click().catch(() => {}); await p.waitForTimeout(560); waits = 0; continue; }
     if (s.k === 'lead') { clicks++; L.push(`  [주연] ${s.name ? s.name + ': ' : ''}${s.dir ? '(' + s.dir + ') ' : ''}${s.t}`); if (kinds.lead === 2 || kinds.lead === 40) await shot('lead'); await p.locator('#leadTalk').click({ position: { x: 700, y: 780 } }).catch(() => {}); await p.waitForTimeout(30); waits = 0; continue; }
     if (s.k === 'leadopt') { clicks++; const i = mode === 'first' ? 0 : (step * 7 + 3) % s.opts.length; L.push(`  [주연 대답] ${s.opts.map((o, x) => (x === i ? '▸' : '') + o).join(' | ')}`); if (kinds.leadopt === 1) await shot('leadopt'); await p.locator('#leadTalk .lt-opts button').nth(i).click().catch(() => {}); await p.waitForTimeout(30); waits = 0; continue; }
+    if (s.k === 'outing') { if (s.hit) clicks++; L.push(`  [나들이] ${plain(s.t)}`); await p.waitForTimeout(60); waits = 0; continue; }
     if (s.k === 'dialog') { L.push(`  [창 ${s.id}] ${plain(s.txt).slice(0, 300)} :: ${s.btns.join(' / ')}`); if ((kinds.dialog || 0) < 6) await shot('dialog-' + s.id); await p.evaluate(() => { const d = document.querySelector('dialog[open]'); const bs = [...d.querySelectorAll('button')].filter(e => e.offsetParent !== null); const c = bs.find(x => /닫|확인|그만|나간|돌아|계속/.test(x.innerText)) || bs[bs.length - 1]; if (c) c.click(); else d.close(); }); clicks++; await p.waitForTimeout(50); waits = 0; continue; }
     if (s.k === 'ask') { nAsk++; clicks += s.pages; const i = s.input ? 0 : (mode === 'first' ? s.opts[0][0] : s.opts[(step * 7 + 3) % s.opts.length][0]);
       L.push(`\n## ${s.age}세 ${s.mo || 0}월 「${s.title}」 (장 ${s.pages}, 무게 ${s.stake ?? '-'}, ${s.src})\n${plain(s.text)}\n${s.opts.map(o => (o[0] === i ? '▸' : '·') + ' ' + o[1]).join('\n')}`);

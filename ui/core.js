@@ -1643,6 +1643,7 @@ const Game = {
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
       let ans;
+      if (window.Outing && window.Outing.open && !(r.value && r.value.outing)) window.Outing.hide(); // 나들이 밖의 조각이 오면 비켜선다
       if (L.CUT) { await L.CUT.flush(P,{fast:this.auto || this.speed>=50 || this.demo && !this.demo.hit,cancelled:()=>this.run!==run}); if(this.run!==run)return; }
       // 손으로 겨루는 판(v2/combat): 엔진이 {combat: 명세}를 내면 화면이 판을 띄우고 결과 단계를 돌려준다. 자동 진행·점검용 빨리 감기·화면 없음이면 null(엔진이 굴림으로 정한다)
       if (r.value && r.value.combat) {
@@ -1662,6 +1663,8 @@ const Game = {
       if (r.value && r.value.chapter) { if (!this.auto && window.ChapterCard && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); await window.ChapterCard.show(r.value.chapter); } if (this.run !== run) return; r = gen.next(null); continue; }
       // 가게와 선물(v2/market.js): 진열을 보여 주고 고른 행동을 돌려준다. 자동·빨리 감기면 엔진이 고른다
       if (r.value && r.value.market) { let res = null; if (!this.auto && window.Market && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Market.show(r.value.market, P); } if (this.run !== run) return; r = gen.next(res); continue; }
+      // 나들이(v2/outing.js): 곳을 고르고 객잔·노름방·손놀이를 한다. 자동·빨리 감기면 그 자리에서 접는다
+      if (r.value && r.value.outing) { let res = null; if (!this.auto && window.Outing && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Outing.show(r.value.outing, P); } if (this.run !== run) return; r = gen.next(res); continue; }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
         const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = new Set(P.log.flatMap(c=>c.lines||[]));
@@ -1714,6 +1717,7 @@ const Game = {
       else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); if (window.MuhyubResume && !this.demo && P.alive) MuhyubResume.save(P, { auto: this.auto }); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }
+    if (window.Outing && window.Outing.open) window.Outing.hide();
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시
     if(L.CUT)await L.CUT.flush(P,{fast:this.auto || this.speed>=50,cancelled:()=>this.run!==run});
     hooks.onTick && hooks.onTick('end');

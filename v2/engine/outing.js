@@ -108,7 +108,11 @@ PLACE.inn = function* (P) {
     const res = yield { outing: { view: 'inn', who, line, purse: i.money(P.wealth), talks: talks.map(x => ({ i: x.i, who: x.who, t: x.t })), quiet: talks.length ? '' : pick(P, T.inn.none), acts } };
     if (!res) break;
     if (res.a === 'talk') { const x = talks.find(y => y.i === res.i); if (!x) continue; x.r.heard = P.year; P.rumorQueue.splice(P.rumorQueue.indexOf(x.r), 1); x.r.month = P.month || 1;
-      yield* i.rumorHear(P, x.r); if (!P.alive || (P.chain && !P.chain.paused)) return ''; line = '"그 말을 따라갈 셈이오? 조심하시오."'; continue; }
+      const L0 = lineCount(P), g = i.rumorHear(P, x.r); let asked = false, r = g.next(); while (!r.done) { asked = true; r = g.next(yield r.value); }
+      if (!P.alive || (P.chain && !P.chain.paused)) return '';
+      if (asked) { line = '"그 말을 따라갈 셈이오? 조심하시오."'; continue; }
+      // 산문에 매인 몸처럼 듣기만 하는 때는 물음이 서지 않는다. 적힌 줄을 그대로 보여 준다
+      const heard = lastLines(P, L0); if (heard.length) yield* noteView('객잔', heard); line = '"듣고 흘리는 것도 재주요. 한 잔 더 하겠소?"'; continue; }
     if (res.a !== 'act') break;
     if (res.id === 'job') { o.job = P.year; const L0 = lineCount(P); yield* i.proposalYear(P, true); if (!P.alive) return ''; if (lineCount(P) === L0) line = T.inn.jobNone; else return ''; continue; }
     if (/^drink/.test(res.id)) { const n = fr[+res.id.slice(5)]; if (!n) continue; P.rpWant = n.id; yield* LIFE.RP.visitNow(P); if (!P.alive) return ''; spent = true; return ''; }
@@ -117,6 +121,7 @@ PLACE.inn = function* (P) {
   }
   return fresh(P, 'bill', T.inn.bill);
 };
+const lastLines = (P, from) => ((P.log && P.log[P.log.length - 1] || {}).lines || []).slice(from).map(l => String(l.t).replace(/<[^>]+>/g, ''));
 const lineCount = P => ((P.log && P.log[P.log.length - 1] || {}).lines || []).length;
 
 // ---------- 노름방: 대소 ----------
@@ -180,7 +185,8 @@ function* follow(P, diff) {
 }
 
 // ---------- 운기조식 ----------
-const grade = (res, hi = 0.8, lo = 0.5) => { if (!res || res.a !== 'done' || !res.of) return -1; const r = res.hit / res.of; return r >= hi ? 2 : r >= lo ? 1 : 0; };
+// 으뜸(2)은 하나도 놓치지 않았을 때만이다. 글이 「한 번도 엉키지 않았다」「족족 꽂혔다」라서다
+const grade = (res, lo = 0.5) => { if (!res || res.a !== 'done' || !res.of) return -1; const r = res.hit / res.of; return r >= 1 ? 2 : r >= lo ? 1 : 0; };
 PLACE.breath = function* (P) {
   const i = I(), o = year(P), line = pick(P, T.breath.open);
   const res = yield { outing: { view: 'breath', line, beats: 6, pace: P.realm >= 4 ? 'slow' : P.realm >= 2 ? 'mid' : 'quick' } };
@@ -193,9 +199,9 @@ PLACE.breath = function* (P) {
 // ---------- 과녁 ----------
 function* shoot(P, kind) {
   const i = I(), o = year(P), K = T.range.kind[kind];
-  const res = yield { outing: { view: 'range', kind, n: K[0], line: K[1], shots: 5, pace: (P.st.정교 || 0) >= 60 ? 'slow' : (P.st.정교 || 0) >= 35 ? 'mid' : 'quick' } };
-  const g = grade(res, 0.8, 0.4); if (g < 0) return -1;
-  const t = pick(P, g === 2 ? T.range.great : g === 1 ? T.range.good : T.range.poor), worth = o.range < 2;
+  const res = yield { outing: { view: 'range', kind, n: K[3] || K[0], line: K[1], shots: 5, pace: (P.st.정교 || 0) >= 60 ? 'slow' : (P.st.정교 || 0) >= 35 ? 'mid' : 'quick' } };
+  const g = grade(res, 0.4); if (g < 0) return -1;
+  const tx = l => pick(P, l).replace(/\{v\}/g, K[2]), t = tx(g === 2 ? T.range.great : g === 1 ? T.range.good : T.range.poor), worth = o.range < 2;
   if (g > 0 && worth) { o.range++; i.grow(P, '정교', g === 2 ? 0.014 : 0.007); i.grow(P, '반응', g === 2 ? 0.008 : 0.004); }
   const lines = [t, g > 0 && !worth ? T.range.dull : ''];
   if (kind === 'toho' && P.age < 15) lines.push(g === 2 ? T.range.candyWin : g === 0 ? T.range.candyLose : '');
