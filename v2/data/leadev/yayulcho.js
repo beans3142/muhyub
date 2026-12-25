@@ -5,6 +5,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_yayul_cho';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 
 // 한마을에서 난 사람은 이름으로 부른다. 의를 맺으면 아우, 교를 등졌으면 배교자, 남에게는 그쪽이다가 오래 보면 그대
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);

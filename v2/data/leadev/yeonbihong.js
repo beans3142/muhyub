@@ -5,6 +5,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_yeon_bihong';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 
 (G.LEAD_GEN = G.LEAD_GEN || {})[ID] = 4; // 사대제자. 주인공이 삼대면 사질이다
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);

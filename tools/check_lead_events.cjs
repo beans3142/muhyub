@@ -7,7 +7,7 @@ global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
 const args = process.argv.slice(2), draft = args.includes('--draft'), one = args.find(a => a[0] !== '-');
-const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 };
+const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 }, WANT1 = { 정: 3, 문: 1, 싸움: 2, 일: 4 }; // WANT1: 첫 벌 대본(LEAD_SCOPE '첫 벌'). 모두 열여섯 편 넘게
 // 능력치는 태어난 뒤에 채워지므로 몇 해를 살린 사람으로 본다
 const live = (seed, start, sex) => { for (let t = 0; t < 6; t++) { const P = V2.create({ seed: seed + t * 1009, start, sex }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.age < 8 && k++ < 3000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && !r.done) return P; } throw Error('살아 있는 사람을 만들지 못했다'); };
 const P0 = live(5, V2.START_IDS[0]), stats = new Set(Object.keys(P0.st).concat(Object.keys(P0.apt || {}))), sayLine = b => b.k === 'say' || b.k === 'nar';
@@ -57,7 +57,8 @@ for (const id of ids) {
     for (const x of S[kind]) { const at = `${nm} 평소 말 ${kind}#${x.k + 1}`; if (all.has(x.play)) bad.push(`${at}: 같은 토막`); all.add(x.play); if (/^나:|\n나:/.test(x.play)) bad.push(`${at}: 고르지 않은 내 말`); if (kind === '찾아감') script(id, x, at); else { if (/\n/.test(x.play)) bad.push(`${at}: 한 줄이 아니다`); try { if (/\d/.test(LEV.fill({ id, P: P0, n: null, fac: '문파', force: '세력', fem: false }, x.play))) bad.push(`${at}: 숫자`); } catch (e) { bad.push(`${at}: ${e.message}`); } }
       for (const t of `${x.if}&${x.own}`.split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정):/.test(t)) bad.push(`${at}: 없는 조건 「${t}」`); } }
     if (S) console.log(`${nm} 평소 말 ${JSON.stringify(n0)}, 문턱 ${((global.LEAD_DOOR || {})[id] || []).length}`); }
-  for (const [k, n] of Object.entries(WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
+  const first1 = (global.LEAD_SCOPE || {})[id] === '첫 벌'; if (first1 && evs.length < 16) (draft ? note : bad).push(`${nm}: 첫 벌 대본 ${evs.length}편(기준 16)`);
+  for (const [k, n] of Object.entries(first1 ? WANT1 : WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
   console.log(`${nm}: ${evs.length}편 ${JSON.stringify(kinds)}, 대사 ${T.say} 서술 ${T.nar} 고르는 자리 ${T.ask}`);
   // 실제 엔진으로 돌린다: 대본마다 여덟 번, 처지를 바꿔 가며
   let runs = 0; const body = v => live(77 + v * 31 + runs * 7, V2.START_IDS[v % 12], v % 2 ? 'f' : 'm'); for (const e of evs) for (let v = 0; v < 8; v++) {

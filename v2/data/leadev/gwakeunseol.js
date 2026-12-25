@@ -7,6 +7,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_gwak_eunseol';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 
 // 골목 사람은 오라버니·언니. 다른 고을 사람은 처음 만난 날의 「손님」이 오래 남는다. 원수는 장부에 적듯 이름만 부른다
 (G.LEAD_CALL = G.LEAD_CALL || {})[ID] = c => {

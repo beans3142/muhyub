@@ -5,6 +5,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_namgung_rin';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 
 // 한집 방계는 오라버니·언니, 밖의 사람은 그대. 마음을 나누면 당신
 G.LEAD_CALL = G.LEAD_CALL || {};

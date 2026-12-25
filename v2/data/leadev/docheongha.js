@@ -5,6 +5,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_do_cheongha';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 
 // 의를 맺으면 형·누님(나는 한 살 위다), 늦게 든 동문은 사제·사매, 같은 산의 장문이면 장문인. 그 밖에는 이름

@@ -6,6 +6,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_bang_soyeon';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 const given = P => P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name;
 // 처음에는 손님, 자주 오면 단골, 장터에서 함께 큰 사람과 마음 준 사람은 이름. 어머니를 보낸 날 언니가 된 사람은 끝까지 언니
 (G.LEAD_CALL = G.LEAD_CALL || {})[ID] = c => {

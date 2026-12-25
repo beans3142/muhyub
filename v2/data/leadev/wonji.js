@@ -5,6 +5,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_wonji';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 
 // 벗이 되기 전에는 시주, 그 뒤로는 성까지 붙여 부른다. 의를 맺으면 아우·누이. 팔씨름에서 졌으면 형님·누님
 G.LEAD_CALL = G.LEAD_CALL || {};

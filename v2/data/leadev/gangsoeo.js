@@ -7,6 +7,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_gang_soeo';
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
 // 어촌에서 함께 큰 사람과 가까운 사람은 이름으로, 나머지는 다 「뭍사람」이다. 오빠·언니라고는 부르지 않는다(내기에 이겨야 불러 준다)
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 (G.LEAD_CALL = G.LEAD_CALL || {})[ID] = c => c.spouse && c.age >= 66 ? (c.fem ? '할멈' : '영감') : c.P.v2.start === 'river' || c.same || c.bond >= 25 ? given(c.P) : '뭍사람';
