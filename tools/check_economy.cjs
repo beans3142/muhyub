@@ -85,7 +85,7 @@ near('견본 사람');
   { const old = base.jeong; old.bag = null; old.treasures = ['천잠보의']; old.pills = [{ g: '중품', from: '옛 저장', y: old.year }]; old.weapon = 2; const l = B.list(old); ok(l.some(x => x.n === '천잠보의') && l.some(x => x.pill) && l.some(x => x.lv === 2 && x.worn), '옛 저장이 안 옮겨진다'); ok(B.rows(old).every(x => x.n && !DIGIT.test(x.n + x.d)), '소지품 줄에 숫자'); JSON.stringify(old.bag); }
   near('사서 쓰는 길'); }
 
-function mkSect() { for (let sd = 1; sd < 9; sd++) { const P = V2.create({ seed: sd, start: 'shaolin' }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && k++ < 60000 && P.age < 15) r = g.next(r.value && r.value.ask ? 0 : null); if (P.alive && P.member && LIFE.boundWhy(P)) return P; } ok(false, '산문에 묶인 견본을 못 찾았다'); return null; }
+function mkSect() { for (let sd = 1; sd < 25; sd++) { const P = V2.create({ seed: sd, start: 'shaolin' }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && k++ < 60000 && P.age < 15) r = g.next(r.value && r.value.ask ? 0 : null); if (P.alive && P.member && LIFE.boundWhy(P)) return P; } ok(false, '산문에 묶인 견본을 못 찾았다'); return null; }
 // ---------- 산문에 묶인 문도: 바깥 가게는 닫히고 사문 창고는 열린다 ----------
 { const P = mkSect(); if (P) { ok(LIFE.boundWhy(P), '묶인 문도 견본이 묶여 있지 않다'); const l = LIFE.ECON.shops(P).list; ok(l.length === 1 && l[0].k === '창고', `묶인 문도에게 열린 가게 ${l.map(x => x.k)}`); ok(LIFE.actions(P).find(a => a.id === 'shop').ok, '묶인 문도가 사문 창고에 들르지 못한다'); P.auto = false; const r = LIFE.ECON.visit(P).next(); ok(r.value && r.value.market, '들렀는데 화면이 없다'); } }
 // ---------- 5 대본의 모든 갈래 ----------
