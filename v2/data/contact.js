@@ -283,7 +283,7 @@ two_elder: { id: 'ct_two_elder', k: 'elder', need: ['다툼'], min: 32, max: 58,
 -> 끝` },
 
 // 두 세력이 함께 노리는 고을의 사파 두목. 바라는 것: 더는 사람을 잃지 않고 부두를 나누는 것. 숨기는 것: 지난번 싸움에서 조카가 죽었다. 성미가 급하고 말을 끊는다
-two_toll: { id: 'ct_two_toll', k: 'toll', need: ['다툼'], who: ['pr_ma_cheolgu', 'pr_nang_socheon', 'pr_ban_seokdu', '뇌천붕', '사마굉'], t: '증인이 필요하다', bg: 'inn2', play: `
+two_toll: { id: 'ct_two_toll', k: 'toll', need: ['다툼'], who: ['pr_nang_socheon', 'pr_ban_seokdu', '뇌천붕', '사마굉'], t: '증인이 필요하다', bg: 'inn2', play: `
 {where}의 객잔에서 국을 뜨는데 덩치 큰 사내들이 옆 탁자를 끌어다 내 탁자에 붙였다. 가운데 앉은 사람이 다짜고짜 물었다.
 ???: 너, 이 거리에서 어느 쪽 사람도 아니지. 맞아?
 그렇다고 하자 그 사람이 손바닥으로 탁자를 쳤다.
