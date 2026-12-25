@@ -204,7 +204,7 @@ function newPeer(P, f) {
 }
 function* daeje(P) {
   const m = P.member, f = fac(P);
-  if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.R() >= 0.10) return false;
+  if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.realm < 3 || P.R() >= 0.2) return false; // 다음 장문인이 될 사람이라 일류부터 물망에 오른다(2026-12-25)
   const rv = rivalFor(P, f), rel = rv.rels.find(r => SIB.includes(r)) || '사형';
   const i = I(), fs = LIFE.fameName ? LIFE.fameName(P).fs : 0;
   const per = (rv.realm || 0) > P.realm ? '실력은 한 수 위였다.' : (rv.realm || 0) < P.realm ? '실력은 내가 앞섰지만, 아래 사제들이 따르는 쪽은 저쪽이었다.' : '실력도 인망도 엇비슷했다.';
@@ -371,6 +371,7 @@ C.status = function (P) {
   if (g && g.n) { const names = P.bonds.filter(n => g.ids.includes(n.id) && n.alive !== false).map(n => n.name); out.push(`「${g.n}」: 나, ${names.join(', ')}`); }
   else if (g && g.gone) out.push(`「${g.gone}」: 이제는 불리지 않는 이름`);
   if (d && f) { if (d.me && P.member && P.member.disc === '대제자') out.push(`${f.n}의 대제자: 나`); else if (d.id != null) { const rv = P.bonds.find(b => b.id === d.id); if (rv) out.push(`${f.n}의 대제자: ${rv.name}`); } }
+  { const h = P.flags.heir, w = LIFE.HEIR && f && LIFE.HEIR.word(f); if (h && w && h.fid === f.id && f.lad !== 'sect') { const rv = h.id != null && P.bonds.find(b => b.id === h.id); if (h.me || rv) out.push(`${f.n}의 ${w}: ${h.me ? '나' : rv.name}`); } }
   return out;
 };
 C._t = { myPlace, stateOf, famState, shortName, wordOf, groupName, homecoming, festival, oldFriend, daeje, daejeAfter, groupYear, groupAfter, compBack };

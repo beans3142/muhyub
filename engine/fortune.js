@@ -20,8 +20,8 @@ KY.want = function (P) {
 
 KY.run = function* (P, mo) {
   const f = P.flags, done = f.bigKiyonDone || (f.bigKiyonDone = []);
-  const all = ['cave', 'master', 'beast', 'milk'].filter(k => !done.includes(k));
-  const k = I().pk(P, all.length ? all : ['cave', 'master', 'beast', 'milk']);
+  const ks = LIFE.SIDE ? ['cave', 'master', 'milk'] : ['cave', 'master', 'beast', 'milk'], all = ks.filter(k => !done.includes(k)); // ver 2의 영물은 「영물 쟁탈전」 하나로 모은다
+  const k = I().pk(P, all.length ? all : ks);
   done.push(k);
   f.bigKiyonY = P.year;
   const res = yield* STORY[k](P);

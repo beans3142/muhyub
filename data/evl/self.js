@@ -43,13 +43,16 @@ const HON = P => (P.age >= 55 ? '어르신' : P.realm >= 3 || I().stageOf(P.fame
 const DRAW = { 도: ['칼을 뽑는다', '칼', '칼을 뽑고'], 검: ['검을 뽑는다', '검', '검을 뽑고'], 창: ['창을 비껴든다', '창', '창을 비껴들고'], 봉: ['봉을 고쳐 쥔다', '봉', '봉을 고쳐 쥐고'], 편: ['채찍을 푼다', '채찍', '채찍을 풀고'] };
 K.known = (P, tag) => (P.bonds || []).find(b => b.evTag === tag && b.alive !== false && !b.captive && !b.missing) || null;
 K.near = (P, ...rels) => (P.bonds || []).find(b => b.alive !== false && !b.captive && !b.missing && !b.apart && (b.rels || []).some(r => rels.includes(r))) || null;
+// 자리표에 없는 무인의 경지 폭(docs/rules N1). 적지 않으면 엔진이 범인으로 세워, 비급을 물려주는 노인이나 큰 문파 문주가 무공을 모르거나 너무 약하게 나온다
+const BAND = { '술 취한 노인': [4, 5], '맹인 금객': [4, 5], '음공을 익힌 비구니': [4, 4], '노승': [4, 5], '누더기 도사': [5, 5], '꿈속의 노인': [5, 6], '폐사를 지키는 노인': [3, 4], '은퇴한 명장': [2, 3], '늙은 숙수': [2, 3], '숨은 마을의 촌장': [5, 5], '늙은 가신': [3, 4], '외팔 노인': [3, 4], '맹인 악사': [3, 4], '허름한 노인': [3, 4], '비질하는 노인': [4, 5], '지팡이 짚은 노인': [5, 6], '스승의 옛 사형': [3, 4], '사로잡힌 자': [1, 2], '우리 쪽 사람': [1, 2], '빚쟁이': [1, 1], '마교의 사자': [3, 4], '후기지수': [2, 3], '사부': [4, 4], '향주': [3, 4], '대사형': [2, 3], '선임 표사': [2, 2], '총관': [2, 3], '집법당 집사': [3, 3], '분타주': [3, 3], '진산제자': [2, 3], '잔치의 주인': [4, 4], '맏형 되는 사내': [1, 1], '길목 지키던 사내': [1, 2], '군량 걷으러 온 군관': [1, 2], '녹의 입은 처녀': [2, 3], '초대한 공자': [1, 2], '노려보는 손님': [2, 2], '무림인 일행의 우두머리': [2, 3], '새로 든 단원': [1, 2], '높은 태감': [2, 3], '부교주의 심복': [3, 4], '같이 묶인 동료': [1, 1], '친절한 길동무': [1, 1], '잘 들어 주는 손님': [1, 1], '한방을 쓴 손님': [1, 1], '움막의 사내': [1, 1], '이웃 문파 제자': [1, 2], '죽어 가는 고수': [6, 6], '대문파의 문주': [6, 6], '병든 노고수': [4, 5], '이름난 고수': [5, 6] };
 // 사람 세우기: ['하는 일', [경지 폭], { sex, age, tag }] · [-9,-9]는 무공을 모르는 사람
 function cast(c, k, v) {
   const P = c.P; if (typeof v === 'function') v = v(c, P); if (!v) return;
   if (!Array.isArray(v)) { c.cast[k] = v; c.label[k] = v.name; return; }
   const o = v[2] || {}, old = o.tag && K.known(P, o.tag);
-  const n = old || I().makeNpc(P, v[0], v[1] || [-9, -9], Object.assign({}, o.sex ? { sex: typeof o.sex === 'function' ? o.sex(c.P) : o.sex } : {}, o.band ? { band: o.band } : {}));
+  const n = old || I().makeNpc(P, v[0], v[1] || [-9, -9], Object.assign({}, o.sex ? { sex: typeof o.sex === 'function' ? o.sex(c.P) : o.sex } : {}, o.band || (v[1] && v[1][0] !== -9 && BAND[v[0]]) ? { band: o.band || BAND[v[0]] } : {}));
   if (!old && o.age) { n.age = typeof o.age === 'function' ? o.age(P) : o.age; n.born = P.year - n.age; }
+  if (o.known) n.known = true; // 글이 처음부터 아는 얼굴이라고 하는 사람은 이름을 가리지 않는다(docs/rules I1)
   c.cast[k] = n; c.label[k] = o.label || (k === 'w' || o.named ? n.name : v[0]); // 곁사람은 하는 일로 부른다(이름을 들은 적 없는 사람이 이름으로 말하면 누구인지 모른다)
 }
 // 도입에 이름({w})이 나오지 않는 사람은 끝까지 하는 일로 부른다. 「꿀 따는 사내」는 글에서 「사내」라고 쓰므로 끝 낱말을 따고, 끝 낱말만으로 모자라면 call에 적는다
@@ -57,6 +60,17 @@ function unnamed(c, h) {
   const v = h.who && h.who.w, o = Array.isArray(v) && (v[2] || {}); if (!o || o.label || (o.tag && K.known(c.P, o.tag))) return;
   if (!/\{w[|}]/.test(typeof h.open === 'function' ? h.open(c) : h.open)) c.label.w = o.call || v[0].split(' ').pop();
 }
+// 산문 안에 묶인 몸에게 오는 장면(docs/rules/place.md W1·W4). 이 묶음은 거의 다 산문 밖에서 벌어지므로 올 수 있는 쪽을 적는다. 적지 않은 장면은 산문을 나선 해에만 온다.
+// 갈래를 고르는 w에서 막아야 ACT.can도 함께 알아서, 빈 달 대신 다른 사건이 온다.
+const INDOOR = new Set(['tr_diligent', 'tr_lazy', 'tr_jealous', 'tr_selftaught', 'tk_dream_master', 'v2p_spar_face', 'v2o_jade_salve']);
+// 수장이나 장로는 산문 안에 있어도 찾아오는 이를 맞고 모임에 불려 간다
+const SEATED = new Set(['sc_v_tribute', 'sc_c_gather', 'sc_c_heir', 'sc_c_judge', 'sc_c_submit', 'sc_c_branch', 'sc_w_league', 'sc_w_visit', 'sc_w_court', 'sc_t_child/twins', 'sc_t_child/son', 'sc_t_child/mimic', 'sd_t_name_hunter/surrender', 'sd_t_name_hunter/line', 'sd_p_deathbed', 'sd_p_promise', 'sd_p_demon_letter', 'sd_p_bloodtrail', 'sd_p_bloodtrail_end', 'sd_p_small_sect']);
+const comes = (P, id, h) => {
+  const L = G.LIFE, m = P.member, seat = L.isHead(P) || (m && m.rank >= 4), f = m && L.facDef(m.fid);
+  if (id === 'sc_t_child' && h !== 'captain' && f && f.lad === 'sect' && !seat) return false; // 산문에 사는 제자에게는 제자가 되겠다고 꿇어앉을 제 집 문이 없다
+  if (!L.indoors || !L.indoors(P) || /^v2s_/.test(id) || INDOOR.has(id)) return true;
+  return !!seat && (SEATED.has(id) || SEATED.has(id + '/' + h));
+};
 // 사건 하나: S('id', { max, gap }, [벌어질 일들])
 K.S = (id, o, list) => {
   A[id] = {
@@ -66,7 +80,7 @@ K.S = (id, o, list) => {
       return { P, t, from: (t.from && t.from.id) || t.id, me: G.LIFE.ACT.me(P), b: G.LIFE.ACT.bucket(P), age: P.age, realm: P.realm || 0, fame: i.stageOf(P.fame), infamy: i.stageOf(P.infamy), pm: (P.apt && P.apt.풍모) || 50, f, rank: P.member ? P.member.rank || 0 : 0, wed: !!(P.spouse && P.spouse.alive !== false), female: P.sex === 'f', yr: P.year, R: P.R, cast: {},
         label: { hon: HON(P), sect: f ? f.n : '사문', draw: d[0], arm: d[1], drawn: d[2], place: (G.PLACES2[P.place] || {}).n || '고을' } };
     },
-    happen: list.map(h => ({ id: h.id, title: h.title, main: h.main || 'w', again: h.again, w: c => { const v = h.w ? h.w(c) : 1; return v === true ? 1 : v || 0; }, prep: c => { c.h_title = h.title; for (const [k, v] of Object.entries(h.who || {})) cast(c, k, v); for (const [k, v] of Object.entries(h.word || {})) c.label[k] = typeof v === 'function' ? v(c) : v; if (h.prep) h.prep(c); unnamed(c, h); }, open: prose(h.open), opts: mkOpts(h.opts) })),
+    happen: list.map(h => ({ id: h.id, title: h.title, main: h.main || 'w', again: h.again, w: c => { if (!comes(c.P, id, h.id)) return 0; const v = h.w ? h.w(c) : 1; return v === true ? 1 : v || 0; }, prep: c => { c.h_title = h.title; for (const [k, v] of Object.entries(h.who || {})) cast(c, k, v); for (const [k, v] of Object.entries(h.word || {})) c.label[k] = typeof v === 'function' ? v(c) : v; if (h.prep) h.prep(c); unnamed(c, h); }, open: prose(h.open), opts: mkOpts(h.opts) })),
   };
 };
 K.is = (...ids) => c => ids.includes(c.from);

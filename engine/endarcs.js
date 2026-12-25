@@ -75,7 +75,7 @@ function headOf(P, s) {
   if (p) { const q = X.people[p.id]; return { pid: p.id, age: P.year - p.born, dead: !!(q && q.diedY != null) }; }
   return { pid: 'gen' + (s.v.gen || 0), age: (s.v.hAge || 60) + P.year - s.since, dead: false }; // 세계 문서에 없는 문파: 열릴 때 정한 수장의 나이가 해마다 든다
 }
-const seatReady = (P, s) => { const f = LIFE.facDef(s.v.fid), [age, realm] = topRule(f); return ratio(P) >= 0.6 && P.age >= Math.max(30, age - 5) && P.realm + 1 >= realm; };
+const seatReady = (P, s) => { const f = LIFE.facDef(s.v.fid), [age, realm] = topRule(f); return ratio(P) >= (LIFE.HEIR && LIFE.HEIR.is(P) ? 0.35 : 0.6) /* 대제자·소가주는 먼저 물망에 오른다 */ && P.age >= Math.max(30, age - 5) && P.realm + 1 >= realm; };
 A.defs.push({
   id: 'seat', n: '장문', fam: 'seat', goal: 2, covers: s => s.st >= 2,
   open(P) {
@@ -316,7 +316,7 @@ A.defs.push({
     { k: '대물림', chain: 'arc_feud_cycle',
       cause(P, s) { const c = byId(P, s.v.childId); return alive(c) && (s.v.kidAge || 10) + P.year - (s.v.endY || P.year) >= 18 && roll(P, 0.4) ? { k: 'foe' } : null; } },
   ],
-  missOf(P, s) { return s.st >= 2 || ['forgive', 'healed'].includes(s.end) ? null : '원수를 갚은 사람'; },
+  missOf(P, s) { return s.st >= 2 || ['forgive', 'healed', 'slain', 'slay'].includes(s.end) ? null : '원수를 갚은 사람'; },
   endOf(P, s) {
     const n = s.v.foe, J = I().J, k = s.end || s.v.res;
     // 원수를 그 까닭과 함께 부른다(식구를 앗아 간 아무개). 결말 글만 읽어도 무슨 원한이었는지 알 수 있게

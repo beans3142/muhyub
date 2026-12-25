@@ -8,7 +8,7 @@
   const plain = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const lab = o => plain(Array.isArray(o) ? o[0] : o);
   const ME = /^(그래서 |그러자 |결국 |잠시 뒤 |마침내 )?(내가|나는|나도|내 쪽에서)(?=\s)/;
-  const OTHER = /[가-힣]+(자|니|는데|더니|며|고),? [^.]*[가-힣}](이|가|은|는) [^.]*(말|물|답|외치|외쳤|소리|웃|중얼|속삭|덧붙|이었|손뼉|혀를|끄덕|저었|돌아보|흔들|멈추|멈췄|불렀|불러|막아|막았|붙잡|노려)/; // 「내가 문을 열자 노인이 말했다.」는 노인의 말이다
+  const OTHER = /[가-힣]+ ?(자|니|는데|더니|며|고|전에|까지|사이|동안|순간),? [^.]*[가-힣}](이|가|은|는) [^.]*(말|물|답|외치|외쳤|소리|웃|중얼|속삭|덧붙|이었|손뼉|혀를|끄덕|저었|돌아보|흔들|멈추|멈췄|불렀|불러|막아|막았|붙잡|노려|가슴을 쳤|굳었|숨)/; // 「내가 문을 열자 노인이 말했다.」는 노인의 말이다
   const MUTTER = /혼잣말|중얼|속으로|생각했다|혼자 말/;
   const ALONE = /혼잣말로|속으로|생각했다/;
   // 글을 [처음 글, {me, reply}, …]로 나눈다. 나눌 것이 없으면 null
@@ -52,7 +52,7 @@
   function here(P, v) {
     if (v._here || v.stake !== 2 || v.options.length < 3) return null; // 여러 층으로 쓴 사건(engine/act.js)
     const s = plain(v.text), seen = LIFE._seenAsk && LIFE._seenAsk.P === P && LIFE._seenAsk.a === v.ask ? LIFE._seenAsk.t : '';
-    const gone = l => (P.bonds || []).some(b => b && b.name && b.name.length >= 2 && b !== v.who && b !== v.npc && !s.includes(b.name) && !seen.includes(b.name) && new RegExp(`(^|[ "“])${b.name}(이|가|은|는|을|를|과|와|에게|의)[ ,]`).test(l));
+    const gone = l => (P.bonds || []).some(b => b && b.name && b.name.length >= 2 && b.name !== v._call /* 사람을 보내 부르거나 찾아가는 길(engine/means.js) */ && b !== v.who && b !== v.npc && !s.includes(b.name) && !seen.includes(b.name) && new RegExp(`(^|[ "“])${b.name}(이|가|은|는|을|를|과|와|에게|의)[ ,]`).test(l));
     const ix = v.options.map((o, i) => i).filter(i => !gone(lab(v.options[i]))).filter((i, k, l) => !LIFE.RPT || !l.slice(0, k).some(j => LIFE.RPT.same(lab(v.options[i]), lab(v.options[j])))); // 같은 뜻의 길도 하나만
     return ix.length >= 2 && ix.length < v.options.length ? ix : null;
   }

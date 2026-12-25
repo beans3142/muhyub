@@ -179,7 +179,7 @@ E.push({
 // ---------- 땅이 넘어간 뒤, 진 쪽 집안 ----------
 E.push({
   id: 'arc.border.landChanged', on: 'arc', k: ['경계', '수탈'], st: [3], age: [18, 80], plain: true,
-  when: x => x.done && x.how === '결판' && !!winF(x) && !!loseF(x) && (x.side === 'mine' || x.near <= 50),
+  when: x => x.done && x.how === '결판' && !!winF(x) && !!loseF(x) && (x.side === 'mine' || x.near <= 50) && !(G.LIFE.indoors && G.LIFE.indoors(x.P)), // 우리 집 문 앞의 일이라 산문 안에는 오지 않는다
   ask: '세간을 파는 집',
   text: x => `${x.arcPlace}의 일이 ${x.J(winF(x).n, '이가')} 이기는 것으로 끝나고 사흘 뒤였다. 물러난 ${loseF(x).n} 쪽에서 장터 장부를 맡던 집이 길에 세간을 내놓았다. 안주인이 궤짝을 하나 끌고 우리 집 문까지 왔다. 떠날 노잣돈이 모자란다고 했다. 어린 아들이 궤짝 위에 올라앉아 내려오지 않았다. 안주인이 아무리 달래도 이것만은 팔지 말라고 했다.`,
   opts: [

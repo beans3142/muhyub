@@ -647,6 +647,9 @@ function v2PlayerYear(P, put, closed) {
   }
   peerIntro(P, X);
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
+  if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/side.js)
+  if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/contact.js)
+  if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/heir.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
   if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
@@ -723,7 +726,10 @@ function* v2Slot(P, mo) {
   P.v2.queue = P.v2.queue.filter(q => !(q.k === 'order' && q.y < P.year));
   const onChain = !!(P.chain && !P.chain.paused);
   const doorOnly = !!(P.closed || P.plan === '폐관');
-  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && (!doorOnly || q.k === 'order'));
+  // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
+  // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
+  const THREAD = ['lead', 'arc', 'contact', 'part', 'heir'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
+  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order'));
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
   // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게).
@@ -731,7 +737,7 @@ function* v2Slot(P, mo) {
   const k = P.year + '-' + mo;
   if ((P.v2.askMo || {})[k] && mo < 12 && !(onChain && chainOkQ(due[0]))) return;
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
-  P.month = mo;
+  P.month = mo; if (onChain && q.k === 'arc') { P.chain.with = q.id; P.chain.withY = P.year; } if (tale === 'year' && THREAD.includes(q.k)) P.v2.withY = P.year;
   P.v2.sceneMo = k;
   if (q.k === 'order') yield* orderScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'present') yield* presentScene(P, BIG_ID[q.id], mo);
@@ -742,6 +748,10 @@ function* v2Slot(P, mo) {
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
+  else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
+  else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문
+  else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
+  else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
   else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/partings.js)
   P.v2.scenes++;
 }
@@ -1014,6 +1024,7 @@ function epAt(p, y) {
 function seatAt(p, y, dflt) {
   const m = String(p.seat || '').match(/\((\d{4})~/);
   if (m && y < +m[1]) { const f = FDEF[p.fid]; return f ? `${f.n} ${y - p.born < 15 ? '아이' : '사람'}` : dflt; }
+  const h = (W.SEATS[p.fid] || []).find(x => x[0] === p.name); if (h && y < h[1] && /(가주|장문인|방장|방주|문주|맹주|도지휘사)/.test(roleOf(p.seat, ''))) return `${FDEF[p.fid].n} 사람`; // 글에 해가 없는 수장(팽무열)은 계승표의 해로 본다(2026-12-25: 스물여덟의 팽무열이 가주로 나왔다)
   return roleOf(p.seat, dflt);
 }
 function v2Fresh(P, n, p) { n.epithet = epAt(p, P.year); n.role = seatAt(p, P.year, n.role || '고수'); }
@@ -1222,7 +1233,7 @@ function rumorWhy(P, text) {
   if (kind === '천년 영초') return hurt ? '몸 안의 묵은 상처를 생각하면 흘려들을 소문이 아니었다.' : P.realm >= 3 ? '그만한 영약이면 경지 하나를 넘을 수 있다.' : null;
   if (kind === '비급 출세') return P.realm >= 2 && P.realm <= 4 ? '몇 해째 같은 자리를 맴도는 무공을 생각했다.' : null;
   if (kind === '신병이기') return P.realm >= 3 ? '손에 맞는 칼 한 자루가 아쉬운 참이었다.' : null;
-  if (kind === '신투의 무덤' || kind === '전설 고수의 무덤') return P.realm >= 3 || poor && P.realm >= 2 ? '강호를 떠도는 몸이다. 이만한 소문을 듣고 가만있을 까닭이 없었다.' : null;
+  if (kind === '신투의 무덤' || kind === '전설 고수의 무덤') return null; // 무덤 이야기는 사이드 스토리 「누구의 무덤」(v2/data/side/tomb.js) 하나로 한다. 이 둘은 소식으로만 듣는다
   if (kind === '영물') return P.realm >= 2 ? '영물의 내단이면 내공 몇 해를 건너뛴다.' : null;
   if (kind === '흉적 현상금') return P.realm >= 1 && P.realm <= 4 && (poor || P.age < 30) ? (poor ? '주머니가 비어 있었다. 현상금이면 한 해를 버틴다.' : '이름을 알릴 기회였다.') : null;
   return null;

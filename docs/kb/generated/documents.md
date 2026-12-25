@@ -107,7 +107,20 @@
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
+| design-reference | [docs/rules/README.md](../../../docs/rules/README.md) | 제작 규칙 | — |
+| design-reference | [docs/rules/cast.md](../../../docs/rules/cast.md) | 상대 규칙 | — |
+| design-reference | [docs/rules/choices.md](../../../docs/rules/choices.md) | 선택지 규칙 | — |
+| design-reference | [docs/rules/combat.md](../../../docs/rules/combat.md) | 전투 규칙 | — |
+| design-reference | [docs/rules/dialogue.md](../../../docs/rules/dialogue.md) | 대사 규칙 | — |
+| design-reference | [docs/rules/events.md](../../../docs/rules/events.md) | 사건 규칙 | — |
+| design-reference | [docs/rules/intro.md](../../../docs/rules/intro.md) | 소개 규칙 | — |
+| design-reference | [docs/rules/place.md](../../../docs/rules/place.md) | 장소 규칙 | — |
+| design-reference | [docs/rules/results.md](../../../docs/rules/results.md) | 결과 규칙 | — |
+| design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
+| design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/session-brief-2026-12-25.md](../../../docs/session-brief-2026-12-25.md) | 하위 세션 공통 지시 (2026-12-25) | — |
+| design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |

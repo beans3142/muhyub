@@ -3,9 +3,9 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');
 global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'utf8'), files = [...read('v2/index.html').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(data|engine|v2\/data|v2\/engine)\//.test(f));
 for (const f of files) vm.runInThisContext(read(f), { filename: f });
-LIFE.init();
+LIFE.door = () => true; /* 산문 안팎도 여기서 재지 않는다 */ LIFE.init(); LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); // 이야기 감독의 한 해 예산은 여기서 재지 않는다
 const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
-const P = V2.create({ seed: 4000, start: V2.START_IDS[0] }); P.auto = true;
+const P = V2.create({ seed: 4001, start: V2.START_IDS[0] }); P.auto = true;
 { const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
 if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
 P.auto = false; P.wealth = 500;
@@ -15,7 +15,7 @@ const TONE = [['해', 'hae'], ['하오', 'hao'], ['합쇼', 'hapsyo']], rel0 = L
 const args = (id, h, tone) => { const n = mk(id === 'px_master' ? '스승' : '벗', { age: 20 + tone * 20 }), base = { cast: { n }, k: null };
   if (id === 'px_comp') return ['pupil', 'men', 'love', 'peer'].flatMap(kind => [null, 'with', 'no', 'stay'].map(prev => Object.assign({}, base, { kind, prev, canStay: kind !== 'peer', weak: tone > 0 })));
   if (id === 'px_compask') return [{ cast: { n, b: mk('산적 두목') } }];
-  if (id === 'px_spare') return [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 0, 1]].flatMap(([seen, men, foe]) => ['의', '오만', '탐', '담담'].map(g => Object.assign({}, base, { seen, men, foe, g, can: { kneel: true, hide: !seen }, hint: { kill: '', kneel: '수하로', hide: '들키면' } })));
+  if (id === 'px_spare') return [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 0, 1]].flatMap(([seen, men, foe]) => ['의', '오만', '탐', '담담'].map(g => Object.assign({}, base, { seen, men, foe, g, can: { kneel: true, hide: !seen }, hint: { kill: '', kneel: '수하로', hide: '들키면' } }))).concat([0, 1].map(seen => ({ cast: { n: mk('복면 살수') }, k: null, seen, men: 0, foe: 0, g: '담담', can: { kneel: true, hide: !seen }, hint: { kill: '', kneel: '수하로', hide: '들키면' } })));
   if (id === 'px_rumor') return Object.keys(G_RUMORS).flatMap(kind => ['', '눈 붉은 백호', '외뿔 산양'].map(site => ({ cast: {}, kind, old: !site, site, hint: '긴 길', label: { place: '화산', site, leg: '「무영객」 장도' } })));
   if (id === 'px_secret') return ['쫓기는 몸', '파문', '숨은 고수', '끄나풀', '세가 자제', '빚', '병', '잃은 아이'].flatMap(k => [true, false].map(z => Object.assign({}, base, { k, above: z, enough: z, label: { f: '화산파' } })));
   if (id === 'px_elixir') return [{ me: true, cast: { r: n, a: mk('사형'), b: mk('사저') } }, { me: false, child: true, cast: { r: n } }, { me: false, child: false, cast: { r: n } }];

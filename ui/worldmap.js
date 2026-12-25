@@ -187,7 +187,8 @@
     const order = Object.keys(T).filter(f => facs[f]).sort((a, b) => (facs[a].mine ? 1 : 0) - (facs[b].mine ? 1 : 0) || T[b].n - T[a].n);
     // 「정사마」·「내 처지」 보기는 같은 편끼리 땅을 합쳐 칠한다(세력 하나하나의 국경 대신 큰 판도가 보이게)
     let TT = T, gfac = facs, gorder = order;
-    if (view !== 'fac') {
+    const nameView = view === 'name'; // 이름 닿는 곳: 땅 색을 죽이고 사람과 내 둘레만 보인다
+    if (view !== 'fac' && !nameView) {
       const keyOf = f => { const F = facs[f]; return F.mine ? 'g:mine' : view === 'side' ? 'g:' + (F.t || '중') : 'g:' + (F.rel || 'none'); };
       const go = {}; for (const pid in owners) if (facs[owners[pid]]) go[pid] = keyOf(owners[pid]);
       TT = WM.territories(go); gfac = {};
@@ -197,6 +198,10 @@
     let defs = B.defs, fills = '', bands = '', lines = '';
     gorder.forEach((f, i) => {
       const F = gfac[f], c = WM.color(F, view), d = TT[f].d; if (!d) return;
+      if (nameView) { lines += `<path d="${d}" fill="none" stroke="#8d8068" stroke-width=".8" stroke-opacity=".35" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`; return; }
+      if (view === 'fac' && !F.mine && !(F.pr >= 3)) { // 이름난 세력과 내 소속만 진하게. 작은 세력은 옅은 바탕으로 물러난다
+        fills += `<path d="${d}" fill="${c.fill}" fill-opacity=".13" fill-rule="evenodd" data-f="${esc(f)}"/>`; lines += `<path d="${d}" fill="none" stroke="${c.edge}" stroke-width=".9" stroke-opacity=".4" vector-effect="non-scaling-stroke" stroke-linejoin="round" data-f="${esc(f)}"/>`; return;
+      }
       defs += `<clipPath id="wmc${i}"><path d="${d}" clip-rule="evenodd"/></clipPath>`;
       fills += `<path d="${d}" fill="${c.fill}" fill-opacity="${F.mine ? 0.4 : view === 'rel' && F.rel === 'none' ? 0.18 : 0.3}" fill-rule="evenodd" data-f="${esc(f)}"/>`;
       bands += `<path d="${d}" fill="none" stroke="${c.fill}" stroke-width="${F.mine ? 10 : 8}" stroke-opacity="${F.mine ? 0.6 : 0.5}" clip-path="url(#wmc${i})" vector-effect="non-scaling-stroke" data-f="${esc(f)}"/>`;
@@ -206,7 +211,10 @@
     // 내 활동 범위
     const rp = M.places.filter(p => p.reach || p.id === M.here);
     let reach = '';
-    if (rp.length >= 2) { const h = hullOf(rp.flatMap(p => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [p.x + Math.cos(k * Math.PI / 4) * 11, p.y + Math.sin(k * Math.PI / 4) * 11]))); reach = `<path d="${dOf(chaikin(h, 2, true), true)}" fill="#c0392b" fill-opacity=".05" stroke="#b8321f" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="pointer-events:none"/>`; }
+    if (rp.length >= 2 && !nameView) { const h = hullOf(rp.flatMap(p => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [p.x + Math.cos(k * Math.PI / 4) * 11, p.y + Math.sin(k * Math.PI / 4) * 11]))); reach = `<path d="${dOf(chaikin(h, 2, true), true)}" fill="#c0392b" fill-opacity=".05" stroke="#b8321f" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="pointer-events:none"/>`; }
+    // 사람의 영향 범위(v2/engine/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
+    // 세력 색 위에 겹치면 읽히지 않으므로 「이름 닿는 곳」 보기에서만 그린다. 남의 둘레는 그 사람을 가리킬 때만 보인다
+    if (nameView) (M.infl || []).forEach((f, i) => { reach += `<circle class="wm-inf${f.me ? ' me' : ''}" data-i="${i}" cx="${f.x}" cy="${f.y}" r="${f.r}" vector-effect="non-scaling-stroke"/>`; });
     // 지나온 길, 고른 곳까지 선, 떠날 곳
     const here = M.places.find(p => p.id === M.here), sel = o.sel && M.places.find(p => p.id === o.sel), pend = M.pending && M.places.find(p => p.id === M.pending);
     const tp = (o.trail || []).map(id => G.PLACES2[id]).filter(Boolean);
@@ -231,22 +239,29 @@
       marks += mk(p.x, p.y, z, null, pr, w, fs + 2, `${ring}${dot}<circle r="9" fill="transparent"/><text class="wm-t${me ? ' me' : imp ? ' imp' : ''}" x="${r + 3}" y="${fs * 0.36}" font-size="${fs}">${esc(p.n)}</text><title>${esc(p.n)}${p.own && facs[p.own] ? ` · ${esc(facs[p.own].n)}의 땅` : ''}${p.mark ? ' — ' + esc(p.mark.map(m => m.k + ': ' + m.t).join(', ')) : ''}</title>`, 'pl', ` data-p="${p.id}"`);
     }
     // 깃발: 근거지를 쥔 세력만. 큰 세력은 멀리서도, 작은 세력은 가까이서
-    for (const f of order) {
+    for (const f of nameView ? [] : order) {
       const F = facs[f], h = G.PLACES2[F.home]; if (!h || owners[F.home] !== f) continue;
       const c = WM.color(F, view), big = F.pr >= 3, z = F.mine || big || T[f].n > 260 ? 0 : F.pr >= 2 || T[f].n > 120 ? 1 : 2, pr = F.mine ? 2 : big ? 3 : z === 1 ? 5 : 7;
       const fw = big ? 16 : 13, fh = big ? 13 : 11, pole = big ? 25 : 21, nm = esc(F.n), pw = Math.round(F.n.length * 11.2 + 10);
       marks += mk(h.x, h.y, z, null, pr, pw, pole + 16, `<path d="M0 -2V${-pole}" stroke="#2f261c" stroke-width="1.5"/><path d="M0.5 ${-pole}h${fw}l-2.5 ${fh / 2}l2.5 ${fh / 2}h${-fw}z" fill="${c.edge}" stroke="#f3ead3" stroke-width=".8"/><text x="${fw / 2 - 0.5}" y="${-pole + fh * 0.78}" font-size="${fh * 0.78}" text-anchor="middle" class="wm-fg">${esc(F.n[0])}</text><g transform="translate(0 ${-pole - 3})"><rect x="${-pw / 2}" y="-15" width="${pw}" height="15" rx="2" fill="${F.mine ? '#8e1f14' : '#2b231b'}" opacity=".88"/><text y="-4" text-anchor="middle" class="wm-fn">${nm}</text></g><title>${nm}${F.goal ? ' — ' + esc(F.goal) : ''}</title>`, 'flag', ` data-f="${esc(f)}" data-fy="${-pole - 18}"`);
     }
+    if (nameView) (M.infl || []).forEach((f, i) => {
+      if (f.me) return; const pw = Math.round(f.n.length * 12.5 + 14), near = WM.inflNear(M, f);
+      marks += mk(f.x, f.y, 0, null, 1.5, pw, 32, `<path d="M0 -4V-13" stroke="${near ? '#1f4e66' : '#8d8068'}" stroke-width="1.6"/><g transform="translate(0 -13)"><rect x="${-pw / 2}" y="-18" width="${pw}" height="18" rx="3" fill="${near ? '#1f4e66' : '#f6efdd'}" stroke="${near ? '#1f4e66' : '#8d8068'}"/><text y="-5" text-anchor="middle" font-size="12.5" font-weight="700" fill="${near ? '#fff8ea' : '#5b4f3c'}">${esc(f.n)}</text></g>`, 'inf', ` data-i="${i}" data-above="1"`);
+    });
     // 소문 난 배치물, 최근 세상의 일
     const SG = { 영물: '靈', 영초: '草', 병기: '劍', 기연: '墓' };
-    for (const s of M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks += mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(10 -11)"><circle r="7.5" fill="#c8961e" stroke="#fff8e6" stroke-width="1.4"/><text y="3.6" font-size="9.5" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site'); }
+    for (const s of nameView ? [] : M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks += mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(-11 -9)"><circle r="6.5" fill="#c8961e" stroke="#fff8e6" stroke-width="1.4"/><text y="3.1" font-size="8.5" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site'); }
     // 살아 있는 갈등: 엇갈린 두 칼(시비는 옅게, 피를 본 뒤로는 짙게)
     const ARK = { 경계: '경계 다툼', 수탈: '수탈', 후계: '후계 다툼', 피값: '피의 빚' }, AST = ['', '시비', '피를 봄', '결판'];
-    for (const a of M.arcs || []) { const p = G.PLACES2[a.place]; if (!p) continue; const col = a.st >= 2 ? '#8e1f14' : '#b4572a'; marks += mk(p.x, p.y, 1, null, 55, 0, 0, `<g transform="translate(11 9)" opacity="${a.st >= 2 ? 1 : 0.8}"><circle r="7.5" fill="#fff8e6" stroke="${col}" stroke-width="1.4"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></g><title>${esc(p.n)} — ${esc([a.an, a.bn].filter(Boolean).join('·'))} ${esc(ARK[a.k] || a.k)}(${AST[a.st] || ''})
+    for (const a of nameView ? [] : M.arcs || []) { const p = G.PLACES2[a.place]; if (!p) continue; const col = a.st >= 2 ? '#8e1f14' : '#b4572a'; marks += mk(p.x, p.y, 1, null, 55, 0, 0, `<g transform="translate(11 9)" opacity="${a.st >= 2 ? 1 : 0.8}"><circle r="7.5" fill="#fff8e6" stroke="${col}" stroke-width="1.4"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></g><title>${esc(p.n)} — ${esc([a.an, a.bn].filter(Boolean).join('·'))} ${esc(ARK[a.k] || a.k)}(${AST[a.st] || ''})
 ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
-    for (const e of M.recent || []) { const p = G.PLACES2[e.place]; if (!p) continue; marks += mk(p.x, p.y, 1, null, 60, 0, 0, `<g transform="translate(-10 -9)"><path d="M0 -5L4.5 0L0 5L-4.5 0Z" fill="#8e1f14" stroke="#fff8e6" stroke-width="1"/></g><title>${esc(M.year != null && e.y >= M.year ? '올해' : G.LIFE.yearsWord(M.year - e.y) + ' 전')} · ${esc(e.t)}</title>`, 'ev'); }
-    return `<svg class="wm" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"><defs>${defs}</defs>${B.sea}${B.land}${terr}${B.over}${B.coast}${reach}${route}<g class="wm-mk">${marks}</g></svg>`;
+    for (const e of nameView ? [] : M.recent || []) { const p = G.PLACES2[e.place]; if (!p) continue; marks += mk(p.x, p.y, 1, null, 60, 0, 0, `<g transform="translate(-10 -9)"><path d="M0 -5L4.5 0L0 5L-4.5 0Z" fill="#8e1f14" stroke="#fff8e6" stroke-width="1"/></g><title>${esc(M.year != null && e.y >= M.year ? '올해' : G.LIFE.yearsWord(M.year - e.y) + ' 전')} · ${esc(e.t)}</title>`, 'ev'); }
+    return `<svg class="wm${nameView ? ' names' : ''}" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"><defs>${defs}</defs>${B.sea}${B.land}${terr}<g class="wm-over">${B.over}</g>${B.coast}${reach}${route}<g class="wm-mk">${marks}</g></svg>`;
   };
+  // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(v2/engine/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
+  WM.inflNear = (M, f) => { const me = (M.infl || []).find(x => x.me); return !!me && Math.hypot(me.x - f.x, me.y - f.y) <= Math.max(me.r, f.r); };
+  WM.showInfl = function (host, i) { const s = host && host.querySelector('svg.wm'); if (s) s.querySelectorAll('.wm-inf:not(.me)').forEach(c => c.classList.toggle('on', c.dataset.i === String(i))); };
   function hullOf(pts) {
     const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
     const lo = [], up = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
@@ -269,7 +284,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
       let show = zl >= z && zl <= zx && x >= vb.x - 40 * k && x <= vb.x + vb.width + 40 * k && y >= vb.y - 40 * k && y <= vb.y + vb.height + 40 * k;
       const w = +g.dataset.w, h = +g.dataset.h;
       if (show && w) {
-        const fl = g.classList.contains('flag'), sx = (x - vb.x) / k, sy = (y - vb.y) / k, bx = fl ? [sx - w / 2, sx + w / 2] : [sx - 5, sx + w], by = fl ? [sy - h, sy + 3] : [sy - h / 2, sy + h / 2];
+        const fl = g.classList.contains('flag') || g.dataset.above, sx = (x - vb.x) / k, sy = (y - vb.y) / k, bx = fl ? [sx - w / 2, sx + w / 2] : [sx - 5, sx + w], by = fl ? [sy - h, sy + 3] : [sy - h / 2, sy + h / 2];
         if (keep.some(q => bx[0] < q[1] && bx[1] > q[0] && by[0] < q[3] && by[1] > q[2])) {
           // 고을 점은 남기고 글자만 숨긴다. 깃발은 통째로 숨긴다
           if (fl) show = false; else { g.classList.add('nolab'); g.style.display = ''; continue; }
@@ -285,6 +300,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
     const svg = host.querySelector('svg.wm'); if (!svg) return null;
     const run = () => layout(svg); run();
     if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(run); ro.observe(svg); svg._ro = ro; }
+    svg.querySelectorAll('.mk.inf').forEach(g => { g.onmouseenter = () => WM.showInfl(host, g.dataset.i); g.onmouseleave = () => WM.showInfl(host, null); });
     let moved = false;
     svg.addEventListener('click', e => { if (moved) { moved = false; return; } const g = e.target.closest('[data-p]'); if (g && o.onPick) o.onPick(g.dataset.p); });
     if (o.zoom) {
@@ -312,6 +328,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
 svg.wm text{paint-order:stroke;stroke-linejoin:round}
 svg.wm .wm-t{fill:#30271d;stroke:#f4ecd6;stroke-width:3px;font-weight:500}svg.wm .wm-t.imp{font-weight:700;fill:#7a5410}svg.wm .wm-t.me{font-weight:800;fill:#8e1f14}
 svg.wm .nolab .wm-t{display:none}
+svg.wm .wm-inf{pointer-events:none;fill:#1f4e66;fill-opacity:.1;stroke:#1f4e66;stroke-width:2;display:none}svg.wm .wm-inf.on{display:block}svg.wm .wm-inf.me{display:block;fill:#c0392b;fill-opacity:.13;stroke:#a52a1c;stroke-width:2.4}svg.wm .wm-over{opacity:.65}svg.wm.names .wm-over{opacity:.4}svg.wm.names .wm-reg{opacity:.22}svg.wm .mk.inf{cursor:pointer}
 svg.wm .wm-reg{font-size:16px;font-weight:800;letter-spacing:5px;fill:#5b4a33;opacity:.32;stroke:none}svg.wm .wm-sea{font-size:13px;letter-spacing:6px;fill:#3f626c;opacity:.75;stroke:none;font-style:italic}
 svg.wm .wm-fn{font-size:11px;font-weight:700;fill:#fff8ea;stroke:none}svg.wm .wm-fg{fill:#fff;font-weight:800;stroke:none}
 svg.wm .pl{cursor:pointer}svg.wm .pl:hover .wm-t{fill:#8e1f14}svg.wm.dragging{cursor:grabbing}svg.wm .flag{cursor:default}

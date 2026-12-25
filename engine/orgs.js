@@ -142,7 +142,7 @@ function* incomeEvent(P, c) {
   const k = c.inc, def = (G.ORG_INCOME || {})[k] || {}, sp = INC_EV[k];
   // 전답 소작·표국 지분은 그 자리의 속(흉년·숨긴 쌀·마을의 버팀·마름 / 수상한 짐·산적·관문)과 나에게서 나오는 선택지로(data/act_income.js, 2026-12-21)
   const ak = k === 'farm' ? 'px_farm' : k === 'escortShare' ? 'px_escort' : null;
-  if (ak && G.LIFE.ACT && G.LIFE.ACT.def(ak)) { yield* G.LIFE.ACT.run(P, { id: ak, n: def.n, arg: { c, st, merit, dark: c.F.promo === '도전' || /clanS|evil|demon|bandit/.test(c.fk || '') } }, P.month); return; }
+  if (ak && G.LIFE.ACT && G.LIFE.ACT.def(ak)) { yield* G.LIFE.ACT.run(P, { id: ak, n: def.n, at: k === 'farm' ? '마을 어귀' : undefined, arg: { c, st, merit, dark: c.F.promo === '도전' || /clanS|evil|demon|bandit/.test(c.fk || '') } }, P.month); return; }
   if (sp) {
     const mp = c.F.promo === '도전' || /clanS|evil|demon|bandit/.test(c.fk);
     const ch = yield { ask: def.n || '세력의 돈벌이', text: sp.s(P, c), month: P.month, who: c.h, options: [[sp.soft, mp ? '위에서 좋게 보지 않는다' : '평판이 조금 깎일 수 있다'], [sp.hard, '마음이 무겁다']] };

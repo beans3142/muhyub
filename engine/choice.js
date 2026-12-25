@@ -610,7 +610,7 @@ function dpScene(P, q) {
 }
 // 판세가 여는 말: 보는 눈이 없고 한참 아래인 상대는 흔적 없이 묻을 수 있다. 보이는 뒷배는 귀띔에 적는다(숨은 뒷배는 적지 않는다: 몰랐던 값은 나중에 온다)
 const buryOk = s => !!(s.so && s.so.eyes <= 1 && s.est != null && s.est >= 2 && !s.spar);
-const backWord = s => s.so && s.so.back && s.so.back.seen && s.so.back.lv >= 2 ? `. 뒤에 ${s.so.back.name}${s.so.back.lv >= 3 ? '이라는 큰 그늘' : ''}이 있다` : '';
+const backWord = s => s.so && s.so.back && s.so.back.seen && s.so.back.lv >= 2 ? `. 뒤에 ${s.so.back.lv >= 3 ? LIFE._in.J(s.so.back.name, '이라') + '는 큰 그늘이' : LIFE._in.J(s.so.back.name, '이가')} 있다` : '';
 const estWord = e => e == null ? '' : e >= 2 ? '내 칼을 받아 낼 사람이 아니다' : e === 1 ? '한 수 아래로 보인다' : e === 0 ? '엇비슷해 보인다' : '나보다 위로 보인다';
 // [성향 조건, 판세 조건, 글, 귀띔, 치르기]. 위에서부터 둘까지
 const DISPO = [
@@ -621,10 +621,10 @@ const DISPO = [
     hint: (P, s) => `${estWord(s.est)}${backWord(s)}${s.spar ? '. 겨루는 자리에서 사람을 죽이면 강호가 등을 돌린다' : buryOk(s) ? '. 보는 눈이 없다' : s.so && s.so.eyes >= 3 ? '. 보는 눈이 많다. 소문이 크게 난다' : '. 피를 보면 뒤탈이 따른다'}`, go: (P, s) => goSlay(P, s, buryOk(s)) },
   // 잔악·탐욕 + 내 소속 윗사람: 기습하고 곳간을 털어 달아난다
   { id: 'betray', when: (P, s, t) => s.upper && (t.cruel || t.greedy || (P.align || 0) <= -30) && P.age >= 18 && s.est != null && s.est >= 0,
-    label: (P, s) => `밤을 틈타 ${LIFE._in.J(s.n.name, '을를')} 기습하고 곳간을 털어 달아난다`, hint: (P, s) => `${estWord(s.est)}. ${s.f.n}을 버린다. 배신자로 쫓긴다`, go: (P, s) => goBetray(P, s, true) },
+    label: (P, s) => `밤을 틈타 ${LIFE._in.J(s.n.name, '을를')} 기습하고 곳간을 털어 달아난다`, hint: (P, s) => `${estWord(s.est)}. ${LIFE._in.J(s.f.n, '을를')} 버린다. 배신자로 쫓긴다`, go: (P, s) => goBetray(P, s, true) },
   // 탐욕 + 눈앞의 재물: 챙겨 달아난다
   { id: 'rob', when: (P, s, t) => s.loot && s.f && s.n && !/영약|단약|복용|삼킨|기운을 어떻게/.test(s.text) && (t.greedy || t.cruel || (P.align || 0) <= -30) && P.age >= 18 && !/불|도/.test(s.f.rel || ''),
-    label: () => '눈앞의 재물을 챙겨 그대로 달아난다', hint: (P, s) => `발이 빠르면 빠져나간다. ${s.f.n}을 버린다`, go: (P, s) => goBetray(P, s, false) },
+    label: () => '눈앞의 재물을 챙겨 그대로 달아난다', hint: (P, s) => `발이 빠르면 빠져나간다. ${LIFE._in.J(s.f.n, '을를')} 버린다`, go: (P, s) => goBetray(P, s, false) },
   // 오만 + 내가 강해 보임: 무릎 꿇리고 사과를 받아 낸다
   { id: 'kneel', when: (P, s, t) => s.n && t.proud && s.est != null && s.est >= 1 && !s.upper && DP_HOSTILE.test(s.text),
     label: (P, s) => `${LIFE._in.J(s.n.name, '을를')} 그 자리에 무릎 꿇린다`, hint: (P, s) => `${estWord(s.est)}. 원한을 산다`, go: (P, s) => goKneel(P, s) },
@@ -640,7 +640,7 @@ const DISPO = [
 ];
 const ODD_L = ['대답 대신 술부터 한 동이 청한다', '엉뚱한 노래 한 가락으로 대답한다', '상대 앞에 드러누워 낮잠을 청한다', '상대 얼굴에 대고 크게 하품을 한다'];
 function dpOpts(P, q) {
-  if (P.auto || q.input || q.sub || q.options.length < 2 || P.age < 15 || P.captivity || !P.alive) return [];
+  if (P.auto || q.input || q.sub || q.noVar /* 선택지까지 써 둔 장면에는 붙이지 않는다: 눈먼 노인 앞에서 「재물을 챙겨 달아난다」가 떴다 */ || q.options.length < 2 || P.age < 15 || P.captivity || !P.alive) return [];
   if (DP_SKIP.test(plain(q.ask)) || q.options.some(o => FIGHT_STYLE.test(lab(o)))) return [];
   const s = dpScene(P, q); if (!s) return [];
   const t = dpTraits(P), out = [];

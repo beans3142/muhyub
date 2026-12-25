@@ -18,10 +18,10 @@ S.mem = (P, id) => { const m = P.actMem || (P.actMem = {}); return m[id] || (m[i
 // {cousin} 이름 · {cousin|이가} 이름+조사 · {me} 내 이름
 function slots(ctx, s) {
   const J = I().J;
-  return String(s).replace(/\{([a-zA-Z]+)(?:\|([가-힣]+))?\}/g, (a, k, p) => {
+  return String(s).replace(/\{([a-zA-Z]+)(?:\|([가-힣]+))?\}(이었다|였다)?/g, (a, k, p, e) => {
     const v = k === 'me' ? ctx.P.name : ctx.label[k];
     if (v == null) return a;
-    return p ? J(v, p) : v;
+    const w = p ? J(v, p) : v; return e ? w + (!p && J(v, '이가') === v + '이' ? '이었다' : !p ? '였다' : e) : w;
   });
 }
 // 대사마다 말한 사람을 화면에 알려 준다. 화면(ui/core.js dlg)은 문장에서 화자를 짐작하기 전에 여기를 먼저 본다.
@@ -41,6 +41,17 @@ S.join = (P, n) => {
   const f = P.member && I().facDef(P.member.fid); if (!f || !n || n.fid || n.org !== f.n) return n;
   n.fid = f.id; if (L.sectKinName) L.sectKinName(P, n, n.role); return n;
 };
+// 서술의 마지막 주어가 이 사람인가. 이름이 어디엔가 나왔다는 것만으로는 누가 말했는지 알 수 없다
+// (「{n}이 종채를 잡고 있었다. 나도 모르게 다른 쪽을 잡았다. "놓으시오!"」는 내 말로 읽힌다. 2026-12-25)
+const ROLE_W = '노인|노파|사내|여인|아이|소년|소녀|청년|처녀|아낙|어른|사형|사저|사제|사매|사숙|사고|사부|스승|장로|장문인|당주|향주|채주|두목|두령|교두|표두|교관|포졸|포쾌|하인|주인|점소이|행수|상인|승려|도사|무인|졸개|동료';
+const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function subjOf(ctx, nar, who, name) {
+  const names = [name]; for (const k of Object.keys(ctx.label || {})) { const d = Object.getOwnPropertyDescriptor(ctx.label, k); if (d && !d.get && typeof d.value === 'string' && d.value) names.push(d.value); } // 읽으면 글이 바뀌는 호칭(get)은 읽지 않는다
+  for (const n of Object.values(ctx.cast || {})) if (n && n.name) names.push(n.name);
+  const own = ctx.cast && ctx.cast[who] && ctx.cast[who].name, re = new RegExp(`(?<![가-힣])(${[...new Set(names)].sort((a, b) => b.length - a.length).map(reEsc).join('|')}|${ROLE_W}|내|나|그녀|그)(?:이|가|은|는|께서|도)(?=[\\s,.])`, 'g');
+  let last = null, m; while ((m = re.exec(nar))) if (!(m[1] === '그' || m[1] === '그녀') || last == null || last === '나') last = /^[내나]$/.test(m[1]) ? '나' : m[1];
+  return last === name || last === own || last === '그' || last === '그녀';
+}
 function beat(ctx, b, st) {
   if (typeof b === 'function') b = b(ctx);
   if (!b) return '';
@@ -52,7 +63,7 @@ function beat(ctx, b, st) {
   // 말머리가 없는 대사: 바로 앞이 서술이거나, 둘이 주고받던 사이에 새 사람이 끼면 누가 말했는지 밝힌다
   let head = lead ? slots(ctx, lead) + ' ' : '';
   // 바로 앞 서술이 그 사람을 주어로 썼으면(「가주가 아이들을 불러 세웠다.」) 화면이 그 사람 말로 읽으니 덧붙이지 않는다
-  const named = who !== 'me' && ctx.label[who] && st.prev === 'nar' && st.nar && st.nar.includes(ctx.label[who]);
+  const named = who !== 'me' && ctx.label[who] && st.prev === 'nar' && st.nar && st.nar.includes(ctx.label[who]) && subjOf(ctx, st.nar, who, ctx.label[who]);
   // 처음 입을 여는 사람도 밝힌다(내 말 뒤에 윗사람이 끼어들면 화면이 앞사람 말로 읽는다)
   if (!lead && !named && (st.prev === 'nar' || st.prev == null || (who !== 'me' && !st.seen.has(who)) || (st.talk.length >= 2 && !st.talk.includes(who)))) {
     const ask = /\?$/.test(String(t).trim());
@@ -157,7 +168,8 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (typeof sp === 'function') sp = sp(ctx);
   if (!sp) return;
   const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
-  const opts = S.four(ctx, t, (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx))));
+  let opts = S.four(ctx, t, (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx))));
+  if (depth === 0 && L.MEANS) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); // 내가 가진 것으로 여는 길(engine/means.js). 넷까지
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
@@ -175,7 +187,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
     i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
-      npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true };
+      npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true, _call: depth === 0 && opts.some(o => /\{pal/.test(o.t)) ? ctx.label.pal : undefined };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;
   const o = opts[i];
@@ -217,13 +229,14 @@ S.can = (P, t) => {
 };
 S.run = function* (P, t, month) {
   const D = S.def(t.id); if (!D) return;
+  if (L.door && !L.door(P, t.id)) return; // 산문 안에 있는 몸에게 바깥 장면은 오지 않는다(engine/door.js)
   const adm = L.DIR.enter(P); if (!adm.ok) return; // 이야기 감독(engine/director.js): 올해 이 급의 자리가 없으면 장면을 열지 않는다
   const ctx = D.ctx(P, t);
   if (!ctx) return;
   ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
   ctx.label = ctx.label || {}; ctx.me = ctx.me || S.me(P); ctx.picks = []; ctx.acc = {};
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
-  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
+  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
   if (P._actForce) { const f = cand.filter(x => x[0].id === P._actForce); if (f.length) cand.splice(0, cand.length, ...f); } // 점검 도구용
   // 같은 갈래(제목)는 여섯 해 안에 다시 열지 않는다. 이미 열린 이야기의 뒤이음은 새 갈래를 먼저 고르되 막지는 않는다
   { const fr = cand.filter(x => L.DIR.fresh(P, x[0].title || t.n)); if (fr.length || !(adm.free || adm.tier >= 4)) cand.splice(0, cand.length, ...fr); }
