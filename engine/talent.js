@@ -294,6 +294,7 @@ T.events = function* (P, cnt) {
   if (!P.alive) return;
   yield* prodigyYear(P);
   if (!P.alive) return;
+  if (LIFE.BL) { yield* LIFE.BL.year(P); if (!P.alive) return; } // 천무지체 밖의 극품 몸이 드러난 뒤의 쟁탈·견제·시기(engine/bodylore.js)
   if (LIFE.KS) { yield* LIFE.KS.year(P); if (!P.alive) return; } // 천살성(engine/killstar.js)
   yield* sectYear(P, cnt);
 };
@@ -420,6 +421,7 @@ function mainReact(P, m) {
 const J2 = (X, w, p) => X.J(w, p);
 function* prodigyYear(P) {
   const X = I(), pr = prodOf(P); if (!pr) return;
+  if (LIFE.BL && LIFE.BL.owns(pr.t)) return; // 금강지체 같은 극품 몸은 그 몸에 맞는 쟁탈·견제가 따로 있다(engine/bodylore.js). 두 번 오지 않게
   if (P.captivity || P.jail || P.closed || !heardOf(P, pr.t)) return;
   const F = P.flags, side = X.sideOf(P), houseKid = (F.prod || {}).how === 'house' && !P.member && P.age < 16, myF = (P.member && X.facDef(P.member.fid)) || (houseKid ? T.houseOf(P) : null);
   const alive = f => f && (!X.factionAlive || X.factionAlive(P, f.id));

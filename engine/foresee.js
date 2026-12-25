@@ -445,7 +445,12 @@ V.hook = function* (P, h, mo) {
     const title = `${f.n} · 무공을 거두러 온 사람`;
     const ch = yield { ask: title, text: text + (LIFE.senseScene ? LIFE.senseScene(P, n) : ''), month: mo, who: n, major: true, options: C.map(c => opt(P, c.t, c, n, per)) };
     const c = C[ch] || C[0];
-    if (c.seal) { const a = P.arts.find(x => x.def.f === f.id) || i.mainArt(P); i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo); if (a) { a.sung = Math.max(0, a.sung * 0.3); i.say(P, `스스로 「${a.def.n}」의 혈을 끊었다. 몸에서 무언가가 빠져나갔다. ${i.J(n.name, '이가')} 고개를 끄덕이고 돌아갔다.`, 'ng', mo); } i.repAdd(P, f.id, 30); return; }
+    if (c.seal) { const a = P.arts.find(x => x.def.f === f.id) || i.mainArt(P); i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo); if (a) { /* 폐한 무공은 몸에서 지운다. 성취만 깎아 두면 몇 해 뒤 다시 자라 주력이 되었다(2026-12-25 60생 기록 02a). 산문 앞에서 스스로 거두는 길(life.js 자폐무공)과 같게 */
+      const held = P.arts.filter(x => x.def.f === f.id); if (!held.includes(a)) held.push(a);
+      for (const x of held) P.arts.splice(P.arts.indexOf(x), 1);
+      const was = P.realm; P.realm = Math.max(0, P.realm - 1); P.stage = 0; P.qi = Math.floor((P.qi || 0) * 0.5);
+      i.say(P, `스스로 「${a.def.n}」의 혈을 끊었다. 몸에서 무언가가 빠져나갔다. ${i.J(n.name, '이가')} 고개를 끄덕이고 돌아갔다.`, 'ng', mo);
+      i.hurtMe(P, 2, { kind: '내상', why: '사문의 무공을 스스로 끊다' }); if (i.realmFell) i.realmFell(P, was, '무공을 스스로 끊으며'); } i.repAdd(P, f.id, 30); return; }
     if (P.R() < 0.4) i.addHook(P, Object.assign({}, h, { due: P.year + 2 + Math.floor(P.R() * 4), n: i.makeNpc(P, `${f.n}의 추격자`, [0, 1]) }));
     yield* resolve(P, c, n, title, mo, text);
     return;
