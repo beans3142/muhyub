@@ -8,7 +8,7 @@ const css = `
 #chapterCard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(38% 26% at 20% 82%,#0009,transparent 70%),radial-gradient(30% 34% at 86% 70%,#0007,transparent 72%),radial-gradient(26% 16% at 55% 8%,#6b5a4422,transparent 70%)}
 #chapterCard .cc-in{position:relative;width:min(760px,88vw);padding:6vh 0;display:flex;flex-direction:row-reverse;gap:clamp(28px,6vw,72px);align-items:center;justify-content:center}
 #chapterCard .cc-head{flex:none;writing-mode:vertical-rl;padding:22px 6px 46px;border-top:1px solid #a78b5d88;border-bottom:1px solid #a78b5d88}
-#chapterCard .cc-n{margin:0;font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1.2;letter-spacing:.14em;color:#f6ecd8;animation:ccIn 1.1s ease both}
+#chapterCard .cc-n{margin:0;font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1.2;letter-spacing:.14em;word-spacing:-.42em;color:#f6ecd8;animation:ccIn 1.1s ease both}
 #chapterCard .cc-no{margin-left:14px;font-size:18px;letter-spacing:.3em;color:#d17a5f}
 #chapterCard .cc-body{max-width:420px;animation:ccUp .9s .35s ease both}
 #chapterCard p{margin:0 0 18px;font-size:19px;line-height:1.95;word-break:keep-all;text-wrap:pretty}

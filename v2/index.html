@@ -381,8 +381,8 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .resb .rlines{font-size:16px;line-height:1.9}.resb .rlines p{margin:6px 0}
 .resb .tale{border-top:1px dashed #cdb58a;padding-top:10px;margin-top:12px;font-size:14px}
 .forks{list-style:none;margin:8px 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 22px}.forks li{padding:10px 0 10px 14px;border-left:2px solid #b7372e99}.forks small{display:block;font-size:12.5px;letter-spacing:.06em;opacity:.72;margin-bottom:3px}.forks b{display:block;font-weight:700;font-size:15.5px;line-height:1.6;word-break:keep-all}.forks span{display:block;margin-top:3px;font-size:13.5px;line-height:1.6;opacity:.66;word-break:keep-all}
-.chips{display:flex;flex-wrap:wrap;gap:6px 7px;margin:10px 0 12px}.resb .chips{padding-top:10px;border-top:1px dashed #cdb58a}.resb .tale+.chips{padding-top:0;border-top:0;margin-top:-4px}.chip{display:inline-block;font:400 12.5px/1.5 "Gowun Batang",serif;letter-spacing:.04em;padding:1px 9px 2px;border:1px solid #cdb58a;border-radius:2px;color:#5a4c38;background:#f6ecd480;white-space:nowrap}.chip i{font-style:normal;margin-left:5px;font-size:11px;color:#6f8442}.chip.b i{color:#9a4a3c}.rs.tale .chips{display:inline-flex;margin:0 0 0 6px;vertical-align:middle}.rs.tale .chip{font-size:11.5px;padding:0 7px 1px}
-#decision.scene-decision .chips{border-top-color:#6b5535}#decision.scene-decision .chip{color:#eadcb9;border-color:#8b7450;background:#191410b3}#decision.scene-decision .chip i{color:#b9cf7e}#decision.scene-decision .chip.b i{color:#e58c78}
+.dchips{display:flex;flex-wrap:wrap;gap:6px 7px;margin:10px 0 12px}.resb .dchips{padding-top:10px;border-top:1px dashed #cdb58a}.resb .tale+.dchips{padding-top:0;border-top:0;margin-top:-4px}.dchip{display:inline-block;font:400 12.5px/1.5 "Gowun Batang",serif;letter-spacing:.04em;padding:1px 9px 2px;border:1px solid #cdb58a;border-radius:2px;color:#5a4c38;background:#f6ecd480;white-space:nowrap}.dchip i{font-style:normal;margin-left:5px;font-size:11px;color:#6f8442}.dchip.b i{color:#9a4a3c}.rs.tale .dchips{display:inline-flex;margin:0 0 0 6px;vertical-align:middle}.rs.tale .dchip{font-size:11.5px;padding:0 7px 1px}
+#decision.scene-decision .dchips{border-top-color:#6b5535}#decision.scene-decision .dchip{color:#eadcb9;border-color:#8b7450;background:#191410b3}#decision.scene-decision .dchip i{color:#b9cf7e}#decision.scene-decision .dchip.b i{color:#e58c78}
 .pgnext{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font:12px/1 "Noto Sans KR",sans-serif;color:#8a775a}.pgnext kbd{background:#8f2a1d;color:#fbf3e2;border:0;border-radius:2px;padding:3px 6px;margin-left:4px}
 .pgnext .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d8c8a6;margin-right:5px}.pgnext .dots i.on{background:#8f2a1d}
 .q.page{min-height:5.8em;animation:fadeIn .3s ease}
@@ -1529,9 +1529,9 @@ function talesOf(r) {
 }
 // 문장은 한 줄로, 표식은 그 밑에 작은 패로
 function talesHTML(ts, row) {
-  const s = ts.filter(x => x.t), c = ts.filter(x => x.chip), sp = x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`, ch = x => `<span class="chip ${x.good ? 'g' : 'b'}">${esc(x.chip)}${x.plain ? '' : `<i>${x.up ? (x.big ? '▴▴' : '▴') : '▾'}</i>`}</span>`;
-  if (row) return s.length || c.length ? `<div class="rs tale">${s.map(sp).join(' ')}${c.length ? `<span class="chips">${c.map(ch).join('')}</span>` : ''}</div>` : '';
-  return (s.length ? `<p class="tale">${s.map(sp).join(' ')}</p>` : '') + (c.length ? `<p class="chips" aria-label="달라진 것">${c.map(ch).join('')}</p>` : '');
+  const s = ts.filter(x => x.t), c = ts.filter(x => x.chip), sp = x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`, ch = x => `<span class="dchip ${x.good ? 'g' : 'b'}">${esc(x.chip)}${x.plain ? '' : `<i>${x.up ? (x.big ? '↑↑' : '↑') : '↓'}</i>`}</span>`;
+  if (row) return s.length || c.length ? `<div class="rs tale">${s.map(sp).join(' ')}${c.length ? `<span class="dchips">${c.map(ch).join('')}</span>` : ''}</div>` : '';
+  return (s.length ? `<p class="tale">${s.map(sp).join(' ')}</p>` : '') + (c.length ? `<p class="dchips" aria-label="달라진 것">${c.map(ch).join('')}</p>` : '');
 }
 // 22단계: 결과는 대화창에서 끝맺는다. 첫 줄(무엇이 됐나)을 크게, 그 뒤에 이어진 일을 차례로, 마지막에 몸·이름·재물에 남은 것을 적는다
 const CLOSE_QUIET = ['그렇게 그 일에서 손을 뗐다.', '그 일은 그렇게 지나갔다.', '더 얽히지 않고 발길을 돌렸다.'];
