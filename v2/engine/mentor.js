@@ -52,8 +52,27 @@ const callOf = (P, n) => { const c = has(n, ['자식']) ? (P.sex === 'f' ? '어�
 const yardOf = P => P.member && LIFE.gateIn && LIFE.gateIn(P) ? '연무장' : '마당';
 // 이 생에 아직 안 쓴 토막글이면 준다
 MT.once = (P, k, t) => { const s = S(P).seen; if (s[k]) return ''; s[k] = P.year; return t; };
+MT.once.seen = (P, k) => !!S(P).seen[k];
+// ---------- 저마다 바라는 것 ----------
+// 왜 강해지려 하는지가 사람마다 다르다. 처지와 성격에서 한 번 정해지면 그대로 가고, 이미 다른 제자가 품은 것은 잘 겹치지 않는다. 글은 G.MT_WANT(v2/data/act_want.js)
+const RIV = MT.rival = (P, n) => (P.bonds || []).filter(b => b !== n && b.alive !== false && !b.gone && !b.sentDown && !b.captive && b.name && has(b, PUPIL) && !has(b, ['자식']) && Math.abs((b.age || 0) - (n.age || 0)) <= 7 && cell(b) >= cell(n)).sort((a, b) => cell(b) - cell(a) || (a.id || 0) - (b.id || 0))[0] || null;
+const MONK = ['shaolin', 'emei', 'wudang'];
+MT.want = function (P, n) {
+  if (!n || n.v2id || (n.age || 0) < 8 || !has(n, PUPIL.concat(['후배', '동료', '수하']))) return null; const m = M(n);
+  if (m.want && (m.want !== 'beat' || RIV(P, n))) return m.want;
+  const t = LIFE.PS.tone6(n), kid = has(n, ['자식']), lone = kid || MONK.includes(n.fid) || /고아|거지|굶주린/.test(n.role || ''), tk = (l, a, b) => l.includes(t) ? a : b;
+  const w = { beat: RIV(P, n) ? tk(['거침', '밝음', '욕심'], 3, 1) : 0, home: lone ? 0 : tk(['여림', '무뚝뚝'], 2, 1), name: tk(['욕심', '거침', '밝음'], 2, 0.4), near: tk(['여림', '밝음', '무뚝뚝'], 2, 0.6), safe: t === '여림' ? 3 : (n.gr || {}).hurt > 0 ? 2 : 0.3, earn: lone ? 0 : t === '욕심' ? 3 : 0.8, why: tk(['차가움'], 4, 0.6), repay: (n.owe || 0) > 0 || (n.gv && n.gv.l.length) ? 3 : t === '무뚝뚝' ? 1 : 0.3 };
+  for (const b of P.bonds || []) if (b !== n && b.alive !== false && b.mt && w[b.mt.want]) w[b.mt.want] *= 0.12;
+  const l = Object.keys(w); let r = hash(`${P.seed}|${n.id}|${n.name}|바람`) * l.reduce((a, k) => a + w[k], 0); for (const k of l) if (w[k] > 0 && (r -= w[k]) <= 0) return (m.want = k); return (m.want = 'near');
+};
+// 제자가 처음 싸움에 지고 온 날(engine/society.js가 부른다). 두 해 남짓 기른 제자의 일이라 뒤이음으로 연다
+MT.beaten = function* (P, n) {
+  if (!near(P, n) || !G.ACT_LEFT(P, 'd_disciple_challenged', { peer: n })) return false; let opened = false;
+  yield* MT.follow(P, (function* () { const g = LIFE.ACT.run(P, { id: 'd_disciple_challenged', n: '맞고 온 제자', arg: { peer: n } }, P.month); let r = g.next(); opened = !r.done; while (!r.done) { if (r.value) { r.value._mt = 'd_disciple_challenged'; r.value.major = true; } r = g.next(yield r.value); } })());
+  if (opened) { n.beatY = P.year; remember(P, n, 'event', { t: '처음 싸움에 지고 와서 나를 찾았다' }); } return opened;
+};
 const run = MT.run = function* (P, id, n, title, arg) {
-  const a = Object.assign({ cast: { n } }, arg); a.label = Object.assign({ call: callOf(P, n), yard: yardOf(P) }, arg && arg.label);
+  const a = Object.assign({ cast: { n } }, arg); if (a.wish === undefined) a.wish = MT.want(P, n); a.label = Object.assign({ call: callOf(P, n), yard: yardOf(P), rival: (a.wish === 'beat' && RIV(P, n) || {}).name || '' }, arg && arg.label);
   const g = LIFE.ACT.run(P, { id, n: title, arg: a }, P.month); let r = g.next();
   while (!r.done) { if (r.value) { r.value._mt = id; r.value.major = true; if (id === 'gv_give') r.value.sub = '주는 자리'; /* 성향 층이 이 물음에 「묻어 버린다」 같은 답을 끼우지 않게 한다 */ } /* 세 번 같은 쪽을 고르면 묻지 않는 규칙(engine/choice.js habitTry, v2/engine/v2.js quietAnswer)에서 뺀다. 묻지 않고 내 물건을 내주면 안 된다 */ r = g.next(yield r.value); }
   if (LIFE.RP && LIFE.RP.saw && n.alive !== false) LIFE.RP.saw(P, n); n.met = P.year;
@@ -109,8 +128,8 @@ function* tale(P, n) {
 }
 
 // ---------- 약을 받은 사람 옆에서 보기만 한 아랫사람(v2/engine/giving.js가 부른다) ----------
-MT.envy = function (P, n) {
-  const o = (P.bonds || []).filter(b => b !== n && near(P, b) && has(b, ['제자', '사제', '사매']) && (b.realm || 0) >= 1), e = o.find(b => M(b).word) || (has(n, PUPIL) ? o[0] : null); if (!e || !has(n, PUPIL)) return;
+MT.envy = function (P, n, who) {
+  const o = (P.bonds || []).filter(b => b !== n && near(P, b) && has(b, ['제자', '사제', '사매']) && (b.realm || 0) >= 1), e = who || o.find(b => M(b).word) || (has(n, PUPIL) ? o[0] : null); if (!e || !has(n, PUPIL)) return;
   const m = M(e), broke = !!m.word; m.over = P.year; m.overBy = n.id; m.overN = (m.overN || 0) + 1; m.word = null; e.bond = (e.bond || 0) - (broke ? 12 : 2); if (broke) { remember(P, e, 'wronged', { t: '약을 주겠다는 약속을 내가 어겼다' }); m.sore = (m.sore || 0) + 1; }
 };
 function* missed(P, n) {
@@ -167,6 +186,7 @@ MT.act = function* (P, n, k) {
 const FIXED = { foot: '늦던 뒷발', breath: '참던 숨', eyes: '손끝만 보던 눈', form: '외운 차례로만 치던 것', fear: '먼저 물러나던 것', rush: '먼저 덤비던 것' };
 MT.note = function (P, n) {
   const m = n.mt || { ok: [] }, out = []; if (LIFE.GV) { const t = LIFE.GV.note(P, n); if (t) out.push(t); }
+  if (LIFE.SUC) { const t = LIFE.SUC.note(P, n); if (t) out.push(t); }
   if (m.ok.length) out.push(`${J(m.ok.map(k => FIXED[k]).join(', '), '을를')} 내가 고쳐 주었다.`);
   if (m.miss) out.push('지난번에 짚어 준 것은 아직 효과가 없다.');
   if (m.word) out.push('다음에 약이 생기면 주기로 약속했다.'); else if (m.over != null) out.push('다른 사람이 약을 받는 것을 옆에서 보았다.');
@@ -182,12 +202,15 @@ MT.year = function* (P) {
     for (const n of known) if (n.mt.tale && P.year - n.mt.tale.y > 4) n.mt.tale = null; // 철 지난 소식은 버린다
     { const c = cell(P); if (!s.rc || s.rc[0] !== c) s.rc = [c, P.year]; } // 언제부터 같은 자리에 머물렀나
     const room = MT.room(P); if (!room && s.late !== P.year - 1) { s.late = P.year; return; } s.late = null; // 자리가 없으면 한 해 미룬다. 이듬해에는 뒷이야기만 연다
+    if (LIFE.SUC && (yield* LIFE.SUC.year(P, room))) return; // 후계와 밀린 사람(v2/engine/succ.js)
     if (P.hurt >= 2) { if (yield* MT.follow(P, back(P))) return; if (room) yield* care(P); return; }
     const t = known.find(n => n.mt.tale && P.year > n.mt.tale.y); if (t && u < 0.75 && (yield* MT.follow(P, tale(P, t)))) return;
     const a = known.find(n => n.mt.miss && P.year > n.mt.miss.y && MT.canGuide(P, n)); if (a && u < 0.85 && (yield* MT.follow(P, again(P, a)))) return;
     const o = known.find(n => n.mt.over != null && P.year > n.mt.over && n.mt.overSaid !== n.mt.over); if (o && u < 0.8 && (yield* MT.follow(P, missed(P, o)))) return;
     if (LIFE.GV && (yield* MT.follow(P, LIFE.GV.year(P, hash(`${P.seed}|${P.year}|준것`))))) return;
     if (!room) return;
+    // 사제가 막혀 있는 해는 드물다(한 생의 열에 아홉 해는 사제가 없다). 조건이 맞는 해를 다른 뽑기에 맡겨 흘려보내지 않는다
+    if (LIFE.TC && P.member && P.age >= 14 && P.realm >= 1 && !(s.y.jr > P.year - 4) && hash(`${P.seed}|${P.year}|막힌`) < 0.45) { const j = (P.bonds || []).find(n => near(P, n) && has(n, ['사제', '사매']) && (n.age || 0) >= 9 && (n.realm || 0) <= P.realm && LIFE.TC.canJunior(P, n)); if (j) { s.y.jr = P.year; if (yield* LIFE.TC.junior(P, j)) return; } }
     if (u < 0.45 && !(s.y.back > P.year - 2) && (yield* back(P, true))) return;
     if (u < 0.7 && !(s.y.care > P.year - 3) && (yield* care(P))) return;
     if (P.age >= 16 && !(s.y.guide > P.year - 2) && u < 0.6) { const n = MT.juniors(P).find(x => !(M(x).no != null) && !x.mt.miss && !x.mt.tale && !(x.mt.askY > P.year - 3)); if (n) { n.mt.askY = P.year; if (yield* MT.guide(P, n, 'n')) return; } }
@@ -197,6 +220,7 @@ MT.year = function* (P) {
 MT.CASES = (mk, P) => {
   const set = (rel, tone, age, m) => { const n = mk(rel, tone, age); n.mt = Object.assign({ ok: [] }, m); return n; };
   const L = [];
+  for (const w of Object.keys(G.MT_WANT)) L.push({ id: 'mt_guide', h: 'foot', go: t => { mk('사매', '밝음', 17, 2); return MT.guide(P, set('제자', t, 16, { cur: 'foot', want: w }), 'n'); } });
   for (const k of HABS) { L.push({ id: 'mt_guide', h: k, go: t => MT.guide(P, set('제자', t, 16, { cur: k }), 'n') }, { id: 'mt_guide', h: k, go: t => MT.act(P, set('사제', t, 13, { cur: k }), 'lesson') });
     const p = HABS[(HABS.indexOf(k) + 2) % 6];
     for (const h of ['come', 'dawn']) L.push({ id: 'mt_again', h, go: t => { mk('스승', '밝음', 60, 5); return again(P, set('제자', t, 16, { miss: { k, p, y: P.year - 1, way: 'soft' } })); } });

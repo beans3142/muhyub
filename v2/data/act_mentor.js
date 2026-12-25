@@ -89,10 +89,16 @@ const missed = (c, p, r) => ({ cls: 'muted', fx: ['bond+2'], beats: [['nar', `�
 
 // ═════════ 지도 비무. arg { k, from(me 내가 찾아갔다 · n 그쪽에서 부탁했다), points, done } ═════════
 const way = (c, w) => ({ cls: 'act', beats: [], next: () => point(c, [['nar', H[c.a.k][w]]], p => { const r = c.a.done('do', p, w), good = r.good, q = good ? taught(c, r) : missed(c, p, r);
-  if (w === 'hard') { q.beats.push(['nar', c.tone === '여림' ? '{n|은는} 멍든 팔을 소매로 가리고 돌아갔다. 이튿날은 내 눈을 피했다.' : '{n}의 팔과 어깨에 멍이 여러 군데 들었다.']); if (c.tone === '여림') q.fx = [good ? 'bond+1' : 'bond-3']; }
+  if (w === 'hard') { if (WANT_BAD(c, w)) { /* 바란 것과 어긋난 말이 아래에 붙는다 */ } else q.beats.push(['nar', c.tone === '여림' ? '{n|은는} 멍든 팔을 소매로 가리고 돌아갔다. 이튿날은 내 눈을 피했다.' : '{n}의 팔과 어깨에 멍이 여러 군데 들었다.']); if (c.tone === '여림') q.fx = [good ? 'bond+1' : 'bond-3']; }
+  const x = MT_FIT(c, w, good); if (x) { q.beats.push(['nar', x[0]]); if (x[1]) q.fx = q.fx.concat('bond' + (x[1] > 0 ? '+' : '') + x[1]); }
   return q; }) });
+// 바라는 것과 맞게 상대했으면 더 깊이 남고, 어긋나면 섭섭해한다(v2/data/act_want.js)
+const WANT_BAD = (c, w) => { const x = G.MT_WANT[c.a.wish]; return !!(x && x.bad && x.bad[0] === w); };
+const MT_FIT = (c, w, good) => { const x = G.MT_WANT[c.a.wish]; if (!x) return null; if (good && x.fit[0] === w) return [x.fit[1], 3]; return x.bad && x.bad[0] === w ? [x.bad[1], x.bad[2]] : null; };
+const wish = c => { const x = G.MT_WANT[c.a.wish]; if (!x) return []; const k = x.say.findIndex((l, i) => !MT().once.seen(c.P, `want${c.a.wish}${i}`)); if (k < 0) return []; MT().once(c.P, `want${c.a.wish}${k}`, '1'); return [['n', '', u(x.say[k])]]; };
+G.MT_POINT = { point, taught, missed, up, fit: MT_FIT };
 E('mt_guide', Object.keys(H).map(k => ({ id: k, title: '지도 비무', w: c => c.a.k === k ? 1 : 0,
-  open: c => [['nar', c.a.from === 'me' ? H[k].met : H[k].came], ['n', '', u(H[k].ask)], ['nar', `${c.a.from === 'me' ? '' : '연습 병기를 들고 가볍게 맞대 보았다. '}${H[k].sym}`]],
+  open: c => [['nar', c.a.from === 'me' ? H[k].met : H[k].came], ['n', '', u(H[k].ask)], ...wish(c), ['nar', `${c.a.from === 'me' ? '' : '연습 병기를 들고 가볍게 맞대 보았다. '}${H[k].sym}`]],
   opts: c => [
     { id: 'soft', t: '반격하지 않고 받아 주면서 살핀다', hint: '다칠 일이 없다', res: () => way(c, 'soft') },
     { id: 'hard', t: '진짜 싸움처럼 몰아붙인다', hint: '몸에 깊이 남는다. 상대가 다치고 겁먹을 수 있다', if: () => !(c.P.hurt > 0), res: () => way(c, 'hard') },

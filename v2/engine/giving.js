@@ -23,6 +23,7 @@ GV.goods = function (P, n) {
   if (P.biz > 0) L.land.push({ k: 'land', id: 'biz', n: '장사하던 가게 한 곳', w: 4, h: '가게 하나가 그 사람 것이 된다' });
   for (const r of [0.06, 0.18, 0.4]) { const v = Math.round(P.wealth * r * 10) / 10, [, w, t] = [[60, 4, '집 한 채를 살 돈'], [20, 3, '몇 해를 버틸 돈'], [5, 2, '한 해를 지낼 돈'], [0.5, 1, '한 달 살림에 보탤 돈']].find(x => v >= x[0]) || []; if (!w) continue; const o = L.money.find(x => x.n === t); if (o) L.money.splice(L.money.indexOf(o), 1); L.money.push({ k: 'money', v, n: t, w, h: I().money(v) }); }
   if (fights && (n.realm || 0) < 6) for (const x of P.pills || []) L.pill.push({ k: 'pill', x, n: x.n || LIFE.pillName(P, x.g), w: 1 + g(x.g), h: LIFE.pillOver(n.realm || 0, x.g) >= 1 ? '그 사람이 받아들이기에는 셀 수 있다' : '' });
+  { const t = LIFE.SUC && LIFE.SUC.pill(P, n); if (t) L.pill.push({ k: 'pill', top: t, x: { g: '극품', n: t.name, fid: t.fid }, n: t.name, w: 9, h: `${t.S.n}에서 한 대에 하나만 내리는 약이다. 한 번 내리면 다시는 없다` }); } // 문파의 대표 영단은 수장인 내가 찾아가 내린다
   if (fights) for (const a of P.arts || []) { const d = a.def, f = facOf(P, d.f), mineF = f && P.member && P.member.fid === f.id, head = f && (P.flags.leader === f.id); if ((n.realm || 0) > P.realm || I().s12(a) < 6 || (f && n.fid === f.id && (has(n, ELDER) || (g(d.g) < 3 && !has(n, ['제자', '사제', '사매'])))) /* 제 문파의 얕은 무공은 이미 배운다 */ || (n.arts || []).includes(d.n)) continue;
     const bad = !!f && !head && !(mineF && same(P, n) && g(d.g) < 3); // 사문 사람끼리도 깊은 무공은 허락이 있어야 한다
     L.art.push({ k: 'art', a, n: d.n, w: 2 + g(d.g), bad, fid: f ? f.id : null, h: bad ? `${f.n}의 허락 없이 전하는 것이다. 알려지면 벌을 받는다` : g(d.g) >= 3 ? '아무나 가질 수 없는 무공이다' : '' }); }
@@ -44,7 +45,8 @@ function hand(P, n, q) { // 물건이 실제로 옮겨 간다. 되돌려줄 글�
   if (q.k === 'arm') { LIFE.BAG.take(P, q.id); n.arm = q.n; if (n.gr) n.gr.drive = Math.max(n.gr.drive || 0, 2); }
   if (q.k === 'land') { if (q.id === 'biz') P.biz--; else { const it = P.estate.find(x => x.id === q.id); it.lost = P.year; it.gave = n.id; } }
   if (q.k === 'money') P.wealth = Math.max(0, P.wealth - q.v);
-  if (q.k === 'pill') { P.pills.splice(P.pills.indexOf(q.x), 1); n.pillGot = (n.pillGot || 0) + 1; MT.of(n).got = P.year; q.ill = LIFE.pillOver(n.realm || 0, q.x.g) >= 1 && P.R() < 0.5; if (!q.ill && LIFE.GROW) up = LIFE.GROW.pill(P, n, g(q.x.g)); MT.envy(P, n); }
+  if (q.top) { P.flags.headPill = { fid: q.top.fid, y: P.year, to: n.id }; n.topPill = P.year; MT.of(n).got = P.year; q.ill = !q.safe && P.R() < 0.35; if (!q.ill && LIFE.GROW) up = LIFE.GROW.pill(P, n, g('극품')); if (q.ill && n.gr) n.gr.hurt = Math.max(n.gr.hurt || 0, 1); if (q.top.heir === 'other') MT.envy(P, n, q.top.h); }
+  else if (q.k === 'pill') { P.pills.splice(P.pills.indexOf(q.x), 1); n.pillGot = (n.pillGot || 0) + 1; MT.of(n).got = P.year; q.ill = LIFE.pillOver(n.realm || 0, q.x.g) >= 1 && P.R() < 0.5; if (!q.ill && LIFE.GROW) up = LIFE.GROW.pill(P, n, g(q.x.g)); MT.envy(P, n); }
   if (q.k === 'art') { n.arts = (n.arts || []).concat(q.n); if (LIFE.GROW) up = LIFE.GROW.teach(P, n, Math.min(1, 0.4 + 0.12 * q.w), '전수'); }
   if (up) n.shown = Math.max(n.shown || 0, n.realm); return up ? i.REALMS[n.realm] : '';
 }
@@ -58,7 +60,7 @@ GV.act = function* (P, n, open = '') {
   const pick = {}, bag = l.map((x, k) => { pick['gv' + k] = x; return Object.assign({ id: 'gv' + k, src: x.k === 'arm' ? x.id : x.k === 'pill' ? x.x.id : null, n: x.n, d: x.h || '', tag: '', lab: KN[x.k] }, look(x)); });
   const q = yield* LIFE.ECON.gift(P, n, open, { bag, pick, say: G.GV_NEED(P, n, need) }); if (!q || !q.k || !KN[q.k]) return true; // 가벼운 선물을 골랐거나 그만두었다
   const hit = need === q.k, v = V(n), canAsk = !n.v2id && !kin(n) && v.no == null && P.age >= 18 && (n.realm || 0) <= P.realm && !(has(n, ['스승', '사부', '사형', '사저'])) && !(under(n) && v.sworn);
-  const done = what => { const r = { ok: true, up: '' }; if (what === 'back') return r;
+  const done = (what, o) => { const r = { ok: true, up: '' }; if (what === 'back') return r; if (o && o.safe) q.safe = 1;
     if (what === 'mine') r.ok = P.R() < odds(P, n, q, hit) + (under(n) ? 0.2 : 0);
     if (!r.ok) { v.no = P.year; S(P).refuse++; i.applyFx && (n.bond = (n.bond || 0) - 2); return r; }
     r.up = hand(P, n, q); r.ill = q.ill; const w = q.w * (hit ? 1.6 : 1); S(P).give++; n.gvY = P.year; v.l.push({ k: q.k, n: q.n, y: P.year, w: Math.round(w), ask: what, bad: q.bad ? q.fid : null });
@@ -66,7 +68,7 @@ GV.act = function* (P, n, open = '') {
     if (what === 'free' && !kin(n)) n.owe = (n.owe || 0) + 1; if (what === 'vow') v.vow = P.year;
     if (what === 'free') r.first = !!MT.once(P, 'gvfree', '1'); if (what === 'mine') { r.was = under(n); v.sworn = P.year; if (!r.was) { S(P).join++; if (n.fid && !same(P, n)) v.side = P.year; else if (same(P, n)) v.side = P.year; else n.rels.push('수하'); } }
     return r; };
-  yield* MT.run(P, 'gv_give', n, '가진 것을 주는 자리', { q, hit, canAsk, under: under(n), kin: kin(n), other: !!(n.fid && !same(P, n)), same: same(P, n), done, label: { item: q.k === 'money' ? '돈' : q.id === 'biz' ? '가게 문서' : q.k === 'land' ? `${q.n} 문서` : q.k === 'art' ? `「${q.n}」` : q.n } });
+  yield* MT.run(P, 'gv_give', n, '가진 것을 주는 자리', { q, hit, canAsk, under: under(n), kin: kin(n), other: !!(n.fid && !same(P, n)), same: same(P, n), done, label: { h: q.top && q.top.h ? q.top.h.name : '', word: q.top ? q.top.S.word : '', top: q.top ? q.top.S.top : '', seat: q.top ? q.top.S.n : '', item: q.k === 'money' ? '돈' : q.id === 'biz' ? '가게 문서' : q.k === 'land' ? `${q.n} 문서` : q.k === 'art' ? `「${q.n}」` : q.n } });
   return true;
 };
 
@@ -100,6 +102,7 @@ GV.CASES = (mk, P) => {
   for (const open of [1, 0]) L.push({ id: 'gv_lure', h: open ? 'tell' : 'letter', go: t => { const n = last(mk('수하', t, 30, 3), 'arm'); n.bond = open ? 90 : 0; if (LIFE.REL) { n.relation = null; LIFE.REL.state(P, n).loyalty = open ? 100 : 0; } return GV.year(P, 0.1); } });
   for (const [k, t0] of [['arm', '거침'], ['arm', '욕심'], ['land', '밝음'], ['money', '거침'], ['money', '욕심'], ['art', '밝음']]) L.push({ id: 'gv_use', go: t => { last(mk('수하', t, 30, 1), k); return GV.year(P, 0.5); } });
   L.push({ id: 'gv_use', h: 'leak', go: t => { const f = P.member ? P.member.fid : 'hwasan'; P.member = P.member || { fid: f, rank: 1 }; last(mk('벗', t, 30, 1), 'art', { bad: f }); return GV.year(P, 0.5); } });
+  if (LIFE.SUC) L.push(...LIFE.SUC.CASES(mk, P));
   L.push({ id: 'mt_back', h: 'guard', go: t => { P.wounds = []; while (!P.wounds.length) I().hurtMe(P, 2, { kind: '외상' }); P.wounds[0].lv = 2; P.hurt = 2; mk('원수', '거침', 40, 3).bond = -50; mk('벗', t, 30, 3).gv = { l: [], vow: P.year - 2 }; return MT.year(P); } });
   return L;
 };

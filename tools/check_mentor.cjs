@@ -1,10 +1,10 @@
-// 후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/check_mentor.cjs [장면 id: 그 글을 모두 보인다]
+// 후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/check_mentor.cjs [장면 id: 그 글을 모두 보인다] [--part 조각/전체: 처지를 나누어 여럿을 함께 돌릴 때]
 // 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전의 내 말·되풀이를 본다. 셈은 실제 엔진(LIFE.MT)이 넘긴 것을 쓴다.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');
 global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 for (const f of [...read('v2/index.html').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(data|engine|v2\/data|v2\/engine)\//.test(f))) vm.runInThisContext(read(f), { filename: f });
 LIFE.init();
-const show = process.argv[2], bad = new Set(), I = LIFE._in, MT = LIFE.MT, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
+const PART = (process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '0/1').split('/').map(Number), show = process.argv.slice(2).find(a => /^[a-z]+_/.test(a)), bad = new Set(), I = LIFE._in, MT = LIFE.MT, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
 let P; for (let seed = 4001; seed < 4040; seed++) { // 스물네 살까지 산 사람을 하나 찾는다
   P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }
@@ -20,7 +20,7 @@ I.fightAsk = function* (p, n, t) { text('fight', String(t)); return { win }; };
 LIFE.GROW.fought = () => 0;
 // 갈래마다 그 처지를 만드는 법. go는 엔진의 실제 부르는 길이다
 const CASES = MT.CASES(mk, P).concat(LIFE.TC.CASES(mk, P)).filter(c => !show || c.id === show);
-for (const c of CASES) for (const tone of Object.keys(TEMPER)) for (const reg of ['hae', 'hao', 'hapsyo']) {
+for (const c of CASES.filter((_, i) => i % PART[1] === PART[0])) for (const tone of Object.keys(TEMPER)) for (const reg of ['hae', 'hao', 'hapsyo']) {
   LIFE.SP.rel = (p, n, x) => Object.assign({}, rel0(p, n, x), { reg }); LIFE.SP.relMe = (p, n) => Object.assign({}, relMe0(p, n), { reg });
   const paths = [[]]; let guard = 0;
   while (paths.length && guard++ < 200) {

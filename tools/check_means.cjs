@@ -16,7 +16,7 @@ for (const key of Object.keys(G_MORE())) {
     const P = V2.create({ seed: 7, start: 'jeong' }); P.realm = 3; P.bonds.push(mk('강한별'), mk('유소원')); P.R = () => R; P.wealth = 100;
     const c = { P, me: LIFE.ACT.me(P), b: 'sect', a: { kind, go: {}, away: true, blood: true, done: () => {}, n: mk('유소원') }, cast: {}, label: {} };
     const src = String(D.happen.find(x => h === '*' || x.id === h).open || '') + JSON.stringify(D.happen.map(x => x.open));
-    for (const s of ['n', 'a', 'b', 'f', 'o', 'k', 'ln', 'sib', 'sp', 'peer', 'bd', 'role', 'place', 'w', 'who', 'r', 'm', 'e', 'el', 'foe', 'item', 'pill', 'yard']) { c.cast[s] = mk('송지안'); c.label[s] = '송지안'; }
+    for (const s of ['n', 'a', 'b', 'f', 'o', 'k', 'ln', 'sib', 'sp', 'peer', 'bd', 'role', 'place', 'w', 'who', 'r', 'm', 'e', 'el', 'foe', 'item', 'pill', 'yard', 'h', 'word', 'top', 'seat']) { c.cast[s] = mk('송지안'); c.label[s] = '송지안'; }
     for (const o of K.open(c, id, h)) {
       paths++; if (!/^x_/.test(o.id)) bad.push(`${key}: id ${o.id}`); if (R === 0.1 && !kind) { if (ids.has(o.id)) bad.push(`${key}: 겹친 id ${o.id}`); ids.add(o.id); }
       if (o.c && !CAN.includes(o.c)) bad.push(`${key}: 없는 능력치 ${o.c}`);

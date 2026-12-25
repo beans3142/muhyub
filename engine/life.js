@@ -2609,7 +2609,7 @@ function* birth(P) {
 // 물려받는 것: 앞사람의 이름과 죽음, 가장 아끼던 무공, 세력(열여섯 넘은 후계만), 끝내 풀지 못한 원수, 그리고 앞사람을 기억하는 사람들의 말
 function heirsOf(P) {
   return (P.bonds || []).filter(b => b.alive && !b.captive && (b.age || 0) >= 6 && (b.rels || []).some(r => r === '제자' || r === '자식'))
-    .sort((a, b) => ((b.rels.includes('자식') ? 1 : 0) - (a.rels.includes('자식') ? 1 : 0)) || ((b.realm || 0) - (a.realm || 0)) || ((b.bond || 0) - (a.bond || 0))).slice(0, 3)
+    .sort((a, b) => ((P.suc && P.suc.id === b.id ? 1 : 0) - (P.suc && P.suc.id === a.id ? 1 : 0)) || ((b.rels.includes('자식') ? 1 : 0) - (a.rels.includes('자식') ? 1 : 0)) || ((b.realm || 0) - (a.realm || 0)) || ((b.bond || 0) - (a.bond || 0))).slice(0, 3)
     .map(b => ({ id: b.id, name: b.name, rel: b.rels.includes('자식') ? '자식' : '제자', age: b.age, realm: b.realm || 0, sex: b.sex || 'm' }));
 }
 LIFE.heirs = heirsOf;

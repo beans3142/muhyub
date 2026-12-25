@@ -13,7 +13,10 @@ G.ACT_HEADS = {
   mt_pill: { fit: '간직해 둔 {pill}', strong: '향만 맡아도 어지러운 약', hurt: '욱신거리는 밤의 약함', old: '귀퉁이가 닳은 약봉지' },
   mt_first: { quick: '숨어서 흉내 낸 첫 동작', slow: '해가 진 뒤에 남은 제자' },
   mt_leave: { letter: '아랫고을 표국의 편지', home: '고향에서 온 심부름꾼', night: '고갯마루에 앉은 제자' },
-  gv_give: { arm: '{n} 앞에 놓은 병기', land: '이름을 적을 빈자리', money: '묵직한 돈주머니', pill: '{n} 앞에 연 약함', art: '{n}에게 해 보인 무공' },
+  mt_heir: { two: '{a|과와} {b}', blood: '자식과 제자', only: '하나뿐인 이름' },
+  mt_left: { pack: '보따리를 멘 {n}', duel: '저녁상 앞에서 일어선 {n}', side: '날마다 산 술' },
+  mt_next: { hard: '새벽에 늦은 아이', soft: '창고 돈에 댄 손' },
+  gv_give: { top: '창고 깊은 데 있던 함', arm: '{n} 앞에 놓은 병기', land: '이름을 적을 빈자리', money: '묵직한 돈주머니', pill: '{n} 앞에 연 약함', art: '{n}에게 해 보인 무공' },
   gv_use: { seed: '글씨 없는 간판', dice: '기둥에 묶인 {n}' },
   // ---------- 벗·동료·스승(data/act_bond.js) ----------
   bd_debt: { pawn: '저울에 오른 은고리', horse: '다릿목에서 쓰러진 말', surety: '문 앞에 걸린 솥', sale: '멍석 위의 살림살이', twice: '거위 알로 갚는 빚', attic: '다락에서 우는 쥐', fist: '쫓기는 돈놀이꾼' },

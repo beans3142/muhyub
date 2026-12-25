@@ -54,7 +54,7 @@ const opts = l => l.map((q, i) => Object.assign({ id: 'abcdefgh'[i], t: q.t, res
 // 내 경지가 r 이상이면 앞의 결과, 아니면 뒤의 결과. 이름난 고수가 왈패의 몽둥이에 쓰러지지 않게 한다
 const up = (r, a, b) => c => (c.P.realm >= r ? a : b);
 // '벗', '자식:4-9'처럼 관계와 나이 폭으로 이미 아는 사람을 고른다
-const pickB = (P, s) => { const [rel, ag] = s.split(':'), [lo, hi] = ag ? ag.split('-').map(Number) : [rel === '스승' ? 0 : 12, 200]; const l = P.bonds.filter(b => A().alive(b) && !b.apart && !b.far && (b.rels || []).includes(rel) && (b.age || 0) >= lo && (b.age || 0) <= hi); return l.length ? l[(P.year || 0) % l.length] : null; };
+const pickB = (P, s, a) => { const [rel, ag] = s.split(':'), [lo, hi] = ag ? ag.split('-').map(Number) : [rel === '스승' ? 0 : 12, 200]; const l = P.bonds.filter(b => A().alive(b) && !b.apart && !b.far && (b.rels || []).includes(rel) && (b.age || 0) >= lo && (b.age || 0) <= hi); if (a && a.peer) return l.includes(a.peer) ? a.peer : null; /* 부른 쪽이 정한 사람(engine/society.js 첫 싸움) */ return l.length ? l[(P.year || 0) % l.length] : null; };
 // 절 사람은 속성 대신 법명으로 부른다
 const monk = P => { return G.NAMER.dharma(P.R, '불') + ' 스님'; };
 // 아는 사람은 타고난 성격에 따라 뼈대가 되는 말을 가른다
@@ -64,9 +64,9 @@ const youOf = P => P.age <= 14 ? '꼬마' : P.age < 32 ? (P.realm >= 1 ? (P.sex 
 // 갈래: H(id, 제목, 조건, 사람, 시작, 선택지). 조건 { age, realm, src, b, nb, member, fame, w, if }
 function H(id, title, g, cast, open, os) {
   const keys = Object.keys(cast || {}), known = keys.filter(k => typeof cast[k] === 'string');
-  return { id, title, g, main: keys[0], w: c => { const P = c.P; if (!rng(P.age, g.age || [15, 75]) || !rng(P.realm || 0, g.realm) || (g.src && !g.src.includes(c.src)) || (g.b && !g.b.includes(c.b)) || (g.nb && g.nb.includes(c.b)) || (g.member != null && !!P.member !== g.member) || (g.fame && I().stageOf(P.fame) < g.fame) || (g.if && !g.if(c))) return 0; return known.every(k => pickB(P, cast[k].slice(1))) ? g.w || 1 : 0; },
+  return { id, title, g, main: keys[0], w: c => { const P = c.P; if (!rng(P.age, g.age || [15, 75]) || !rng(P.realm || 0, g.realm) || (g.src && !g.src.includes(c.src)) || (g.b && !g.b.includes(c.b)) || (g.nb && g.nb.includes(c.b)) || (g.member != null && !!P.member !== g.member) || (g.fame && I().stageOf(P.fame) < g.fame) || (g.if && !g.if(c))) return 0; return known.every(k => pickB(P, cast[k].slice(1), c.a)) ? g.w || 1 : 0; },
     prep: c => { const P = c.P; c.ttl = title; c.label.you = youOf(P); if (g.at && c.t.from) c.t.at = g.at;
-      for (const k of keys) { const s = cast[k]; if (typeof s === 'string') { const n = pickB(P, s.slice(1)); c.cast[k] = n; c.label[k] = n.name; continue; }
+      for (const k of keys) { const s = cast[k]; if (typeof s === 'string') { const n = pickB(P, s.slice(1), c.a); c.cast[k] = n; c.label[k] = n.name; continue; }
         const [role, x = {}] = val(s, c), ag = typeof x.age === 'string' ? Math.max(5, P.age + +x.age) : x.age, sx = x.sex === 'x' ? (P.sex === 'f' ? 'm' : 'f') : x.sex;
         const mk = /승$|스님|비구|주지/.test(role) && G.NAME_STYLE ? monk(P) : null, n = I().makeNpc(P, role, x.d || [-1, 0], Object.assign(mk ? { name: mk } : {}, sx ? { sex: sx } : {}, ag ? { age: ag } : {}, x.o || {})); if (ag) { n.age = ag; n.born = P.year - ag; } if (x.realm != null) n.realm = x.realm; if (x.org !== undefined) n.org = x.org; if (x.beast) Object.assign(n, { name: x.beast, beast: true, org: null, fid: null, role: '영물' }); c.cast[k] = n; c.label[k] = x.u ? role : n.name; } },
     open: c => beats(c, open), opts: () => opts(os) };
