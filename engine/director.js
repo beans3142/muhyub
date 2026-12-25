@@ -26,6 +26,9 @@ const fam = t => String(t == null ? '' : t).replace(/<[^>]+>/g, '').trim().repla
 // 되풀이로 치지 않는 물음: 싸움의 진행과 차림표
 const PLAIN = /^(이번 달 할 일|앞으로 몇 해|찾아가기|싸움|결단|난전|결전|방어전|척후|마지막 한 수|쓰러진 상대|추격|대치|가게|장터|약방|대장간|헌책방|큰 가게|골동품점|흑점|초식|이름)/;
 
+// 한 장면이 같은 제목으로 두세 번 이어 묻는 갈래: 한 번 겪으면 새로 열지 않는다(두 번째부터는 물음이 네댓 번 쌓여 되풀이로 읽힌다)
+const ONCE = new Set(['함께 일하자는 제안', '한 자리', '뒷배의 보복', '나를 쫓는 사람', '갈림길의 다툼', '쓰러진 동료', '대신 맞은 칼', '스승의 옛 원수', '산문의 제자 시험', '동료의 지난날', '다른 문파의 후기지수들', '향 세 대', '고개 위']);
+
 // ---------- 셈 ----------
 DIR.note = function (P, q) {
   const d = cur(P), mk = P.year * 13 + (P.month || 0);
@@ -46,13 +49,13 @@ DIR.room = function (P, tier = 2) { if (tier >= 4) return true; const b = DIR.bu
 DIR.fresh = function (P, title, o = {}) {
   const k = fam(title), f = D(P).fam[k]; if (!k || (PLAIN.test(k) && !f)) return true;
   const n = Math.max(f ? f.n : 0, (P.titleN || {})[k] || 0), y = Math.max(f && f.y != null ? f.y : -1e9, (P.titleY || {})[k] ?? -1e9);
-  return n < (o.cap || CAP) && P.year - y >= (o.gap || GAP);
+  return n < (ONCE.has(k) ? 1 : o.cap || CAP) && P.year - y >= (o.gap || GAP);
 };
 
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
-const TIER = [[/^(worldYear|dreadYear|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|earlyYear|breakYear|threatYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear)/, 4],
-  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H)\./, 3], [/^(loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
+const TIER = [[/^(worldYear|dreadYear|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear)/, 4],
+  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
   [/^(WGL|WEV)\./, 2], [/^(rumorHear|rumorYear|proposalYear|incident|singleYear|meetSomeone|localCrisis|rumorStep|leadStep|OFFER\.)/, 1]];
 const tierOf = id => { for (const [re, t] of TIER) if (re.test(id)) return t; return null; };
 // 이 이름이 더미에 있으면 이미 열린 장면 안이다: 내가 고른 일의 뒤이음, 연계 이야기, 연표
@@ -112,12 +115,13 @@ DIR.picked = (P, a) => { const d = D(P); if (d.last && typeof a === 'number' && 
 
 // ---------- 삶의 마디 ----------
 // 앞날을 다시 묻는 때: 소속이 바뀜 · 사경에서 일어남 · 혼인 · 쉰 언저리. 한 번 물으면 여덟 해는 다시 묻지 않고, 한 생에 두 번까지. 내가 화면에서 다시 정하겠다고 한 때(boardOpen)는 세지 않는다
+DIR.markFree = P => { const d = D(P); return d.marks < 2 && !(d.mark != null && P.year - d.mark < 8); };
 DIR.markDue = function (P, o) {
-  const d = D(P); if (d.marks >= 2 || (d.mark != null && P.year - d.mark < 8) || DIR.monthFull(P, 2)) return null;
+  const d = D(P); if (!DIR.markFree(P) || DIR.monthFull(P, 2)) return null;
   if (P.age >= 49 && P.age <= 52) return 'fifty';
   if (P.age >= 47 && d.marks >= 1) return null; // 쉰 고개 몫을 남겨 둔다
   if (o.seat) return 'seat';
-  if (P.married && P.year - P.married <= 1 && P.spouse && P.spouse.alive !== false) return 'wed';
+  if (P.married && P.year - P.married <= 1 && ['수련', '폐관', '강호 유람', '협행·의뢰', '재정립'].includes(P.plan) /* 집을 비우는 길을 걷는 사람에게만 */ && P.spouse && P.spouse.alive !== false) return 'wed';
   if (P.flags.brUpY != null && P.year - P.flags.brUpY <= 2 && !(P.hurt >= 2)) return 'up';
   return null;
 };
