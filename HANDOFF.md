@@ -1,5 +1,12 @@
 > 현재 코드·문서를 찾는 입구는 [프로젝트 KB](docs/kb/index.md)다. 아래는 날짜별 이력이며 당시 미완료 표시와 실행 지시를 현재 백로그·권한으로 자동 적용하지 않는다.
 
+## 2026-12-26 · 사람과 그림의 짝 (배포)
+
+- 맞는 그림이 없는 사람은 남의 옷 대신 검은 실루엣(`SIL_…`, `tools/make_silhouettes.py`)으로 선다. 판정은 `ui/core.js`의 `misfit`, 다시 고르기는 `orSil`이다. 성별, 나이, 남의 일감, 소속 옷, 부류를 본다.
+- 뽑아야 할 그림과 같은 얼굴이 되풀이되는 자리는 `docs/person-picture-needs.md`에 있다. 세는 도구는 `tools/face_audit/`의 `pairs.js`, `need.js`, `roles.js`, `people.py`다.
+- 무림맹은 맹의 무복 한 색을 입고, 소림·개방·관부 아이는 제 세력 옷을 입는다. 당주 가슴의 흰 네모와 `K_sect_g2m_4`의 초록 띠가 사라졌다. 서리·아전은 선비 차림, 장수·천호는 졸병 그림을 받지 않는다.
+- 회귀 25개 중 20개가 통과했다. `check_story`, `check_circle`, `test_v3`, `check_event_branches`, `check_peril`은 합치기 전 main(a75c936e)에서도 실패한다.
+
 ## 2026-12-26 · 짧은 인연, 작은 세력의 소식, 돌아선 일의 뒷일 (배포)
 
 - 열두 사람에게 네 편씩 짧은 이야기를 썼다(`v2/data/leadmini.js`, `leadmini2.js`, `leadmini3.js`). 긴 대본이 있으면 그것이 우선이다. 첫 만남에서 이름이 나오기 전에는 이름칸이 「???」다(`v2/engine/leadev.js`의 `hid`).

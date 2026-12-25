@@ -3141,7 +3141,7 @@ window.PORTRAIT_META = {
   "fh": 0.986
  },
  "D07": {
-  "age": 52,
+  "age": 54,
   "sex": "m",
   "line": "D07",
   "cls": "mart",
@@ -3722,7 +3722,7 @@ window.PORTRAIT_META = {
   "build": "normal"
  },
  "M28": {
-  "age": 45,
+  "age": 58,
   "sex": "m",
   "cls": "mart",
   "cm": 170,
@@ -6277,7 +6277,7 @@ window.PORTRAIT_META = {
   "fh": 0.971
  },
  "C14m_o2": {
-  "age": 52,
+  "age": 62,
   "sex": "m",
   "line": "C14m_o2",
   "cls": "black",
@@ -7385,7 +7385,7 @@ window.PORTRAIT_META = {
   "fh": 0.907
  },
  "D03_n3": {
-  "age": 45,
+  "age": 60,
   "sex": "m",
   "line": "D03_n3",
   "cls": "mart",
@@ -7510,7 +7510,7 @@ window.PORTRAIT_META = {
   "fh": 0.984
  },
  "A27_n1": {
-  "age": 46,
+  "age": 54,
   "sex": "m",
   "line": "A27_n1",
   "cls": "civ",
@@ -9562,7 +9562,7 @@ window.PORTRAIT_META = {
   "fh": 0.987
  },
  "G11": {
-  "age": 50,
+  "age": 36,
   "sex": "f",
   "line": "G11",
   "pal": "civ",
@@ -9573,7 +9573,7 @@ window.PORTRAIT_META = {
    "smile",
    "tool"
   ],
-  "cm": 153,
+  "cm": 155,
   "build": "sturdy",
   "fh": 0.989
  },
@@ -9687,6 +9687,7 @@ window.PORTRAIT_META = {
   "age": 28,
   "sex": "f",
   "line": "G19",
+  "pal": "monk",
   "cls": "tao",
   "mood": "calm",
   "cm": 160,
@@ -10497,7 +10498,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s0": {
   "age": 11,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 145,
   "build": "normal",
@@ -10505,7 +10506,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s1": {
   "age": 20,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 160,
   "build": "slim",
@@ -10514,7 +10515,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong": {
   "age": 33,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 165,
   "build": "slim",
@@ -10523,7 +10524,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s3": {
   "age": 50,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 163,
   "build": "normal",
@@ -10531,7 +10532,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s4": {
   "age": 68,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 158,
   "build": "normal",

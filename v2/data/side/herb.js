@@ -423,7 +423,7 @@ S.push({
     maeng: { name: '맹두일', role: '약초꾼', sex: 'm', born: 1462, realm: 0, face: 'A19' },
     bok: { name: '복이', role: '약초꾼의 손자', sex: 'm', born: 1510, realm: 0 },
     jo: { name: '조온', role: '약재상', sex: 'm', born: 1478, realm: 0, face: 'B11' },
-    eun: { name: '은채', role: '신의문 의원', sex: 'f', born: 1493, realm: 2, fid: 'shenyi', face: 'B28' },
+    eun: { name: '은채', role: '신의문 의원', sex: 'f', born: 1493, realm: 2, fid: 'shenyi' },
     seok: { name: '석만', role: '흑수방 향주', sex: 'm', born: 1482, realm: 4, fid: 'heishui', face: 'M02' },
     wi: { name: '위경', role: '한중의 장원 주인', sex: 'm', born: 1459, realm: 4, face: 'D02_n1' },
   },

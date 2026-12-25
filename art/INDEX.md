@@ -655,11 +655,11 @@
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| V2_wisocheong_s0 | ver 2 주연 위소청 · 어린 시절 ·  | 11 | 남 | 있음 |
-| V2_wisocheong_s1 | ver 2 주연 위소청 · 후기지수 ·  | 20 | 남 | 있음 |
-| V2_wisocheong | ver 2 주연 위소청 · 전성기(일대제자) ·  | 33 | 남 | 있음 |
-| V2_wisocheong_s3 | ver 2 주연 위소청 · 중년(장로·가주·교주) ·  | 50 | 남 | 있음 |
-| V2_wisocheong_s4 | ver 2 주연 위소청 · 노년 ·  | 68 | 남 | 있음 |
+| V2_wisocheong_s0 | ver 2 주연 위소청 · 어린 시절 ·  | 11 | 여 | 있음 |
+| V2_wisocheong_s1 | ver 2 주연 위소청 · 후기지수 ·  | 20 | 여 | 있음 |
+| V2_wisocheong | ver 2 주연 위소청 · 전성기(일대제자) ·  | 33 | 여 | 있음 |
+| V2_wisocheong_s3 | ver 2 주연 위소청 · 중년(장로·가주·교주) ·  | 50 | 여 | 있음 |
+| V2_wisocheong_s4 | ver 2 주연 위소청 · 노년 ·  | 68 | 여 | 있음 |
 | V2_namgunghyeon_s0 | ver 2 주연 남궁현 · 어린 시절 ·  | 11 | 남 | 있음 |
 | V2_namgunghyeon_s1 | ver 2 주연 남궁현 · 후기지수 ·  | 20 | 남 | 있음 |
 | V2_namgunghyeon | ver 2 주연 남궁현 · 전성기(일대제자) ·  | 33 | 남 | 있음 |
