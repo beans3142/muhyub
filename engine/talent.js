@@ -312,7 +312,7 @@ const YY_FAC = { 음: ['bingung'], 양: ['taiyanggong', 'nanhaisun'] };
 //  · 보통 집: 아무도 모른다. 무공을 배우고 성취가 남달라야(열여섯에 이류, 스물하나에 일류, 스물여덟에 절정) 그걸 본 사람(스승, 또는 비무를 본 문파 어른)이 몸을 짚어 보고 안다.
 //      그 사람의 입에서 몇 해 뒤, 또는 이름이 나면 세상으로 퍼진다
 // 세상이 알게 된 뒤(flags.prodPub)에만 쟁탈·공동전인·견제(prodigyYear)와 소문을 듣고 오는 고수(scoutYear)가 온다
-const isProd = t => !!(t && (t.fx || {}).prodigy);
+const isProd = t => !!(t && (t.fx || {}).prodigy) && !(LIFE.BL && LIFE.BL.owns(t)); // 금강지체처럼 engine/bodylore.js가 맡는 몸은 여기서 드러내거나 다투지 않는다(이름·소문이 두 번 붙던 것)
 const prodTrait = P => P.traits.filter(isProd).sort((a, b) => b.fx.prodigy - a.fx.prodigy)[0] || null;
 const HOUSE_LAD = ['sect', 'clan', 'demon', 'shadow', 'beggar', 'league'];
 T.houseOf = P => { const o = P.origin || {}; if ((o.rank || 0) < 1) return null; const f = I().facDef((o.join || [])[0] || o.f); return f && HOUSE_LAD.includes(f.lad) ? f : null; };
@@ -432,7 +432,6 @@ function mainReact(P, m) {
 const J2 = (X, w, p) => X.J(w, p);
 function* prodigyYear(P) {
   const X = I(), pr = prodOf(P); if (!pr) return;
-  if (LIFE.BL && LIFE.BL.owns(pr.t)) return; // 금강지체 같은 극품 몸은 그 몸에 맞는 쟁탈·견제가 따로 있다(engine/bodylore.js). 두 번 오지 않게
   if (P.captivity || P.jail || P.closed || !heardOf(P, pr.t)) return;
   const F = P.flags, side = X.sideOf(P), houseKid = (F.prod || {}).how === 'house' && !P.member && P.age < 16, myF = (P.member && X.facDef(P.member.fid)) || (houseKid ? T.houseOf(P) : null);
   const alive = f => f && (!X.factionAlive || X.factionAlive(P, f.id));

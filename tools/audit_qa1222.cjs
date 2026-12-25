@@ -23,7 +23,7 @@ const WIT_T = ['똑똑함', '오성 비범', '천재', '오성 천재', '일문�
 
 const CHECKS = {
   '숫자 노출': (L, ctx) => L.filter(x => shown(x.l) && x.i > 3).map(x => body(x.l)).filter(t => /\d/.test(t)),
-  '시스템 말·판정 사유': (L) => L.filter(x => shown(x.l)).map(x => body(x.l)).filter(t => !/심판|판정한다|판정했다|판정은 판정|판정에 스미|판정이 공정/.test(t) && /면역력|\((?:하품|중품|상품|극품)\)|\([^)]{0,8}(?:이|가) 모자라서\)|판정|능력치/.test(t)),
+  '시스템 말·판정 사유': (L) => L.filter(x => shown(x.l)).map(x => body(x.l)).filter(t => !/심판|판정한다|판정했다|판정은 판정|판정에 스미|판정이 공정|판정 좀/.test(t) && /면역력|\((?:하품|중품|상품|극품)\)|\([^)]{0,8}(?:이|가) 모자라서\)|판정|능력치/.test(t)),
   '노랫기척(소리 치환)': (L) => L.map(x => body(x.l)).filter(t => /(?:노랫|빗|뱃|종|물|웃음|울음|북|피리|바람|말|쇳|박수)기척/.test(t)),
   '타고난 흠을 새 부상처럼': (L) => {
     // 「다친 몸」 갈림목에 든 흠이 그 앞의 기록에 한 번도 나오지 않았으면 다친 일 없이 타고난 것이다
@@ -32,7 +32,7 @@ const CHECKS = {
       if (!L.slice(4, k).some(y => y.l.includes(m[1]))) out.push(body(x.l)); });
     return out;
   },
-  '「의롭게」가 고른 잔인한 길': (L, ctx) => ctx.style !== '의롭게' ? [] : L.filter(x => /^\[opts\] /.test(x.l) && !/고를 수 있던 길/.test(x.l)).map(x => (x.l.match(/▸([^·]+)/) || [])[1] || '').filter(t => /끌고 간|노역에|팔아넘|숨통|목을 벤|매질|협박/.test(t) && !/비기게 끌고|앞으로 끌고|관아로 끌고|관아에 끌고/.test(t)), // 비무를 비기게 끄는 것, 어른·관아에 넘기는 것은 잔인한 길이 아니다
+  '「의롭게」가 고른 잔인한 길': (L, ctx) => ctx.style !== '의롭게' ? [] : L.filter(x => /^\[opts\] /.test(x.l) && !/고를 수 있던 길/.test(x.l)).map(x => (x.l.match(/▸([^·]+)/) || [])[1] || '').filter(t => /끌고 간|노역에|팔아넘|숨통|목을 벤|매질|협박/.test(t) && !/비기게 끌고|앞으로 끌고|관아로 끌고|관아에 끌고|관선을 끌고|배를 끌고/.test(t)), // 비무를 비기게 끄는 것, 어른·관아에 넘기는 것은 잔인한 길이 아니다
   '「사람을 베지 않는 무인」과 살인': (L) => { const has = L.findIndex(x => /「사람을 베지 않는 무인」/.test(x.l)); if (has < 0) return []; return L.slice(has).map(x => body(x.l)).filter(t => /숨통을 끊|청부를 마쳤|목을 베었|베어 죽였|원수를 베었/.test(t)); },
   '원한을 내려놓은 뒤 복수귀': (L) => { const let_ = L.findIndex(x => /^(?:\d+월 )?\[(pick|act)\].*원한을 내려놓/.test(x.l)); if (let_ < 0) return []; return L.slice(let_).map(x => body(x.l)).filter(t => /「복수귀」/.test(t) && /얻었|붙었|원수만 생각/.test(t)); },
   '엔딩 「가장 오래 함께한 사람」이 피붙이': (L) => L.map(x => body(x.l)).filter(t => /가장 오래 함께한 사람.*(?:형제자매|아버지|어머니|아들|딸)로/.test(t)),
