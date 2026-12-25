@@ -100,6 +100,7 @@
 | design-reference | [docs/p8-lineage.md](../../../docs/p8-lineage.md) | 8단계 보조 — 세력의 계통: 춘추전국에서 1840년까지 (초안) | — |
 | design-reference | [docs/p8-world.md](../../../docs/p8-world.md) | 8단계 — 세계: 메인 서사, 시작점, 시드 흐름 (초안) | — |
 | design-reference | [docs/p9-endings.md](../../../docs/p9-endings.md) | 9단계 — 엔딩, 업적, 해금 (초안) | — |
+| design-reference | [docs/person-picture-needs.md](../../../docs/person-picture-needs.md) | 뽑아야 할 인물 그림 | — |
 | design-reference | [docs/player-life-review.md](../../../docs/player-life-review.md) | 두순 0~20세: 플레이어 관점의 전개 점검 | relationships |
 | design-reference | [docs/qa-origins-editorial.md](../../../docs/qa-origins-editorial.md) | V2 모든 출신 QA — 2026-12-13 | — |
 | contract | [docs/qa-report-workflow.md](../../../docs/qa-report-workflow.md) | QA 보고서 작성 규칙 | — |

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d442bda9cfd8ce816145df66e5b67c226447d36ad23536a982214b526706432a`
+런타임 지문: `ab80004e238e99a996ac40fa4b8c0df09804bce35e3f21fefc8b3d9d1607987d`
 
 ## 도메인별 핵심 경로
 
@@ -902,13 +902,13 @@ base: `(없음)`
 | [engine/grade.js](../../../engine/grade.js) | 216 | v2/index.html #306 |
 | [engine/growk.js](../../../engine/growk.js) | 34 | v2/index.html #342 |
 | [engine/grudge.js](../../../engine/grudge.js) | 178 | v2/index.html #289 |
-| [engine/heart.js](../../../engine/heart.js) | 673 | v2/index.html #264 |
+| [engine/heart.js](../../../engine/heart.js) | 672 | v2/index.html #264 |
 | [engine/heirart.js](../../../engine/heirart.js) | 243 | v2/index.html #286 |
 | [engine/killstar.js](../../../engine/killstar.js) | 145 | v2/index.html #241 |
 | [engine/kindacts.js](../../../engine/kindacts.js) | 173 | v2/index.html #280 |
 | [engine/known.js](../../../engine/known.js) | 87 | v2/index.html #552 |
 | [engine/labelvar.js](../../../engine/labelvar.js) | 80 | v2/index.html #407 |
-| [engine/life.js](../../../engine/life.js) | 11028 | v2/index.html #160 |
+| [engine/life.js](../../../engine/life.js) | 11049 | v2/index.html #160 |
 | [engine/looks.js](../../../engine/looks.js) | 117 | v2/index.html #275 |
 | [engine/madness.js](../../../engine/madness.js) | 449 | v2/index.html #299 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #263 |
@@ -961,7 +961,7 @@ base: `(없음)`
 | [engine/worldgen.js](../../../engine/worldgen.js) | 936 | v2/index.html #159 |
 | [engine/worldlife.js](../../../engine/worldlife.js) | 324 | v2/index.html #162 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #555 |
-| [ui/core.js](../../../ui/core.js) | 1821 | v2/index.html #556 |
+| [ui/core.js](../../../ui/core.js) | 1964 | v2/index.html #556 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #603 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 130 | v2/index.html #560 |
 | [ui/mapui.js](../../../ui/mapui.js) | 144 | v2/index.html #559 |
@@ -1601,7 +1601,7 @@ base: `(없음)`
 | [tools/check_partings.cjs](../../../tools/check_partings.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/check_peril.js](../../../tools/check_peril.js) | 54 | 직접 src 목록 없음 |
 | [tools/check_pill_absorb.js](../../../tools/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
-| [tools/check_portraits.js](../../../tools/check_portraits.js) | 369 | 직접 src 목록 없음 |
+| [tools/check_portraits.js](../../../tools/check_portraits.js) | 408 | 직접 src 목록 없음 |
 | [tools/check_realm_progression.js](../../../tools/check_realm_progression.js) | 151 | 직접 src 목록 없음 |
 | [tools/check_rules.cjs](../../../tools/check_rules.cjs) | 67 | 직접 src 목록 없음 |
 | [tools/check_scene.js](../../../tools/check_scene.js) | 19 | 직접 src 목록 없음 |
@@ -1647,6 +1647,15 @@ base: `(없음)`
 | [tools/econ_measure.cjs](../../../tools/econ_measure.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/editorial_extract.py](../../../tools/editorial_extract.py) | 20 | 직접 src 목록 없음 |
 | [tools/end3_freq.js](../../../tools/end3_freq.js) | 25 | 직접 src 목록 없음 |
+| [tools/face_audit/color.js](../../../tools/face_audit/color.js) | 36 | 직접 src 목록 없음 |
+| [tools/face_audit/lives.js](../../../tools/face_audit/lives.js) | 15 | 직접 src 목록 없음 |
+| [tools/face_audit/merge.js](../../../tools/face_audit/merge.js) | 4 | 직접 src 목록 없음 |
+| [tools/face_audit/mis.js](../../../tools/face_audit/mis.js) | 12 | 직접 src 목록 없음 |
+| [tools/face_audit/need.js](../../../tools/face_audit/need.js) | 15 | 직접 src 목록 없음 |
+| [tools/face_audit/pairs.js](../../../tools/face_audit/pairs.js) | 12 | 직접 src 목록 없음 |
+| [tools/face_audit/people.py](../../../tools/face_audit/people.py) | 13 | 직접 src 목록 없음 |
+| [tools/face_audit/roles.js](../../../tools/face_audit/roles.js) | 7 | 직접 src 목록 없음 |
+| [tools/face_audit/sheet.py](../../../tools/face_audit/sheet.py) | 26 | 직접 src 목록 없음 |
 | [tools/fix_linebook.py](../../../tools/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/foe_audit.js](../../../tools/foe_audit.js) | 8 | 직접 src 목록 없음 |
 | [tools/gen_art_index.js](../../../tools/gen_art_index.js) | 46 | 직접 src 목록 없음 |
@@ -1663,7 +1672,7 @@ base: `(없음)`
 | [tools/gen_npc3.py](../../../tools/gen_npc3.py) | 489 | 직접 src 목록 없음 |
 | [tools/gen_origins.js](../../../tools/gen_origins.js) | 123 | 직접 src 목록 없음 |
 | [tools/gen_places.js](../../../tools/gen_places.js) | 358 | 직접 src 목록 없음 |
-| [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 158 | 직접 src 목록 없음 |
+| [tools/gen_portrait_meta.js](../../../tools/gen_portrait_meta.js) | 160 | 직접 src 목록 없음 |
 | [tools/gen_traits.js](../../../tools/gen_traits.js) | 233 | 직접 src 목록 없음 |
 | [tools/gen_v2_cast_prompts.py](../../../tools/gen_v2_cast_prompts.py) | 363 | 직접 src 목록 없음 |
 | [tools/gen_variant_prompts.py](../../../tools/gen_variant_prompts.py) | 70 | 직접 src 목록 없음 |
@@ -1680,6 +1689,7 @@ base: `(없음)`
 | [tools/link_foresight.py](../../../tools/link_foresight.py) | 9 | 직접 src 목록 없음 |
 | [tools/list_missing_outcomes.js](../../../tools/list_missing_outcomes.js) | 29 | 직접 src 목록 없음 |
 | [tools/lv_stat.js](../../../tools/lv_stat.js) | 36 | 직접 src 목록 없음 |
+| [tools/make_silhouettes.py](../../../tools/make_silhouettes.py) | 13 | 직접 src 목록 없음 |
 | [tools/measure_depth.js](../../../tools/measure_depth.js) | 17 | 직접 src 목록 없음 |
 | [tools/measure_evledger.cjs](../../../tools/measure_evledger.cjs) | 12 | 직접 src 목록 없음 |
 | [tools/measure_figures.py](../../../tools/measure_figures.py) | 39 | 직접 src 목록 없음 |
