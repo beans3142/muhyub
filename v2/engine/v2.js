@@ -50,19 +50,14 @@ const hasJong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c 
 function freshDharma(P, b) {
   const f = b.fid && FDEF[b.fid], m = String(b.name).match(/^(.)(.)( 진인| 도장| 대사|자)?$/);
   if (!f || !m || !['불', '도'].includes(f.rel)) return null;
-  const pool = (f.rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).filter(c => c !== m[1] && c !== m[2]);
+  const pool = G.NAMER.seconds(f.rel, m[1]).filter(c => c !== m[2]);
   if (!pool.includes(m[2]) && !(f.rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).includes(m[2])) return null;
   for (let i = 0; i < 40; i++) { const c = pool[Math.floor(P.R() * pool.length)], nm = m[1] + c + (m[3] || ''); if ((m[3] || hasJong(c) === hasJong(m[2])) && !BY_NAME[nm] && !PEER_NAME[nm] && !(P.bonds || []).some(x => x !== b && x.name === nm)) return nm; }
   return null;
 }
 function freshName(P, old) {
-  const sur = old.slice(0, old.length - (old.length >= 3 ? 2 : 1)), st = G.NAME_STYLE.martial[P.R() < 0.5 ? 'm' : 'f'];
   const want = hasJong(old.slice(-1));
-  for (let i = 0; i < 40; i++) {
-    const g = P.R() < 0.4 ? st[0][Math.floor(P.R() * st[0].length)] : st[1][Math.floor(P.R() * st[1].length)] + st[2][Math.floor(P.R() * st[2].length)];
-    const nm = sur + g; if (hasJong(nm.slice(-1)) === want && !BY_NAME[nm] && !PEER_NAME[nm] && nm !== old) return nm;
-  }
-  return null;
+  return G.NAMER.person(P.R, { sex: P.R() < 0.5 ? 'm' : 'f', sur: G.NAMER.surnameOf(old), strict: true, bad: nm => hasJong(nm.slice(-1)) !== want || nm === old });
 }
 // v1이 지은 사문 동료와 어릴 적 동무 자리에 설계한 또래를 앉힌다(성별과 이름 끝 받침이 같은 사람으로, 조사가 어긋나지 않게)
 const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 (?:사제|사매|사형|사저)|사제|사형|사저|사매|이대 사형|동기|동문)$/, KID_ROLE = /^(동무|어릴 적 동무|어릴 적 골목대장|골목대장)$/;
@@ -180,7 +175,7 @@ function scrubLog(P) {
   // 세력 없는 출신은 ver 1이 지역의 아무 고을에서 태어나게 한 뒤 집을 옮긴다. 태어난 곳 줄을 시작점의 고을로 맞춘다
   if (P.v2 && !P.v2.bornFix && P.log && P.log.length) {
     P.v2.bornFix = true; const st = W.STARTS[P.v2.start] || {}, pl = !st.fid && G.PLACES2[st.home];
-    if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^(\d+년, )\S+ [^.,]+\./, `$1${pl.r} ${pl.n}.`);
+    if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^[^.<,]+\.(?= )/, `${pl.r} ${pl.n}.`);
   }
   if(P.v2&&P.world?.v2&&!P.world.v2.seatIdentityVersion){
     const X=P.world.v2;X.year=P.year;
@@ -480,13 +475,8 @@ function seatFor(ctx, fid, y, taken) {
   const f = ctx.F[fid]; if (!f) return null;
   // 그 문파에 이미 있는 화경 장로가 먼저 맡는다
   if (great && ctx.wg) { const el = ((ctx.wg.cast || {})[fid] || []).map(i => typeof i === 'object' ? i : ctx.wg.people[i]).find(p => p && !p.dead && !p.gone && !p.fixed && p.seat === '장로' && p.realm >= 6); if (el) return { name: el.n, pid: null, age: y - el.born, until: Math.max(y + 6, el.born + 84 + Math.floor(hfrac(X.seed, el.born, strHash(el.n)) * 14)) }; }
-  const k = (X.dyn[fid] = (X.dyn[fid] || 0) + 1), R = () => hfrac(X.seed, y * 7 + k, strHash(fid));
-  const NS = G.NAME_STYLE, pick = a => a[Math.floor(R() * a.length)];
-  let name;
-  const two = (a, b) => { const x = pick(a); let y = pick(b); for (let i = 0; i < 6 && y === x; i++) y = pick(b); return x + y; }; // 「학학 진인」 같은 겹친 이름은 짓지 않는다(2026-12-15 QA)
-  if (f.rel === '불') name = two(NS.monk.dharma, NS.monk.second);
-  else if (f.rel === '도') name = two(NS.taoist.dao, NS.taoist.second) + pick(NS.taoist.suf);
-  else name = (f.sur || pick(G.SURNAME_COMMON)) + (R() < 0.4 ? pick(NS.martial.m[0]) : pick(NS.martial.m[1]) + pick(NS.martial.m[2]));
+  const k = (X.dyn[fid] = (X.dyn[fid] || 0) + 1), h0 = strHash(fid); let i = 0; const R = () => hfrac(X.seed, y * 7 + k, h0 + i++ * 7919); // 부를 때마다 다른 수가 나온다(예전에는 같은 수라 이름 글자가 늘 같은 자리에서 나왔다)
+  const name = f.rel === '불' ? G.NAMER.dharma(R, '불') : f.rel === '도' ? G.NAMER.elder(R, f) : G.NAMER.person(R, { sex: 'm', sur: f.sur });
   return { name, pid: null, age: (great ? 60 : 45) + Math.floor(R() * (great ? 12 : 20)), until: y + 12 + Math.floor(R() * 20) };
 }
 // 피로 잇는 왕의 자리(북해빙궁, 열사궁)는 이 무렵 교에 눌려 있어 화경이 아니어도 앉는다. 무너져 숨은 교와 련은 대문파의 틀 밖이다
@@ -951,7 +941,7 @@ function* dancheonFront(P, e, mo) {
   // 설 자리는 내가 고른다(v3 감사 2026-12-15: 열두 생 중 넷이 스물여섯에 같은 세 줄로 죽었고 피할 길이 없었다).
   // 앞줄은 공이 크고 위험하다. 뒷줄을 자원하면 살 길이 넓지만 사람들이 기억한다. 명을 피하면 산다. 대신 소속에서 등을 돌린 사람이 된다(교는 피할 수 없다)
   const f0 = P.member && i.facDef(P.member.fid), cult = (f0 && f0.t === '마') || P.v2.start === 'ma', lead = !juniorAtWar(P) && P.member;
-  const optsD = [[lead ? '내 단을 이끌고 앞줄에 선다' : '배정받은 자리에 선다', lead ? '공이 크다. 세 신의 수가 떨어지는 곳과 가깝다' : '명대로다'], ['뒷줄을 자원한다', '살 길이 넓다. 겁쟁이라는 말을 들을 수 있다']];
+  const optsD = [[lead ? '내 단을 이끌고 앞줄에 선다' : '배정받은 자리에 선다', lead ? '공이 크다. 세 신의 수가 떨어지는 곳과 가깝다. 목숨을 거는 길이다' : '명대로다. 살아 돌아온다는 약속은 없다'], ['뒷줄을 자원한다', '살 길이 넓다. 겁쟁이라는 말을 들을 수 있다']];
   if (!cult) optsD.push(['밤에 진을 빠져나간다', '목숨은 건진다. 명을 어긴 사람이 된다']);
   const pickD = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '동관의 자리', text: '동관에 모인 진마다 자리를 나누고 있었다. 세 신이 함께 나선다는 말이 돌았다. 누구도 그 싸움이 어떻게 끝날지 몰랐다.', month: mo, options: optsD };
   i.say(P, `▸ ${optsD[pickD][0]}`, 'pick', mo);
@@ -1146,16 +1136,9 @@ const ASK_MONTHS = new Set(W.SEASON_MONTH);
 function quietAnswer(P, v) {
   const k = String(v.ask), opts = v.options || [];
   const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
-  if (/^이번 달 할 일/.test(k) && !v.due && !/ · /.test(k) && (!ASK_MONTHS.has(P.month) || opts.length <= 2 || (P.v2.todoY != null && P.year - P.v2.todoY < 2))) { /* 2026-12-24 사용자: 비슷한 선택지만 나온다. 일과를 묻는 창은 두 해에 한 번. 그 사이에는 인연 탭에서 사람을 직접 찾는다 */ const r = opts.findIndex(o => /하던 대로|일과/.test(label(o))); return r >= 0 ? r : opts.length - 1; } // 고른 줄에 '99'가 찍히지 않게 '하던 대로'를 고른다. 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
-  if (/^이번 달 할 일/.test(k) && !v.due && !/ · /.test(k)) P.v2.todoY = P.year;
+  if (/^이번 달 할 일/.test(k) && !v.due && !/ · /.test(k) && !LIFE.DIR.todo(P, opts, ASK_MONTHS)) { /* 2026-12-24 사용자: 비슷한 선택지만 나온다. 일과를 묻는 창은 두 해에 한 번. 그 사이에는 인연 탭에서 사람을 직접 찾는다 */ const r = opts.findIndex(o => /하던 대로|일과/.test(label(o))); return r >= 0 ? r : opts.length - 1; } // 고른 줄에 '99'가 찍히지 않게 '하던 대로'를 고른다. 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
   // 영약을 못 받은 해에 맞수가 호법을 청하는 갈림길은 처음 한 번만 묻는다. 그 뒤로는 앞서 고른 대로 한다(같은 물음의 되풀이)
-  // 같은 물음이 같은 선택지로 세 번째 오면 묻지 않고 앞서 고른 대로 한다(2026-12-10 사용자: 무의미한 선택지의 반복이 없어야 한다)
-  if (!/^(이번 달 할 일|앞으로 몇 해|올해 찾아갈 사람|싸움|결단)/.test(k) && !v.notice && !v.input && opts.length >= 2) {
-    const key = k + '|' + opts.map(label).join('|'), m = P.v2.sameAsk = P.v2.sameAsk || {};
-    const e = m[key] = m[key] || { n: 0, pick: null }; e.n++;
-    if (e.n > 2 && e.pick != null && e.pick < opts.length) { P.v2.lastAskKey = null; return e.pick; }
-    P.v2.lastAskKey = key;
-  } else P.v2.lastAskKey = null;
+  { const a = LIFE.DIR.same(P, v); if (a != null) return a; } // 같은 물음이 같은 선택지로 세 번째 오면 앞서 고른 대로 한다(engine/director.js)
   if (k === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exMe = (P.v2.exMe || 0) + 1; if (P.v2.exMe > 1) { const r = opts.findIndex(o => /호법을 부탁한다/.test(label(o))); if (r >= 0) return r; const q = opts.findIndex(o => label(o) === P.v2.exMeT); if (q >= 0) return q; return opts.length - 1; } } // 받은 해도 두 번째부터는 가장 가까운 이에게 맡긴다
   if (k === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exAsk = (P.v2.exAsk || 0) + 1; if (P.v2.exAsk > 1 && P.v2.exPick != null) return P.v2.exPick; }
   if (k === '소문') {
@@ -1163,8 +1146,7 @@ function quietAnswer(P, v) {
     if (skip < 0) return null;
     const why = rumorWhy(P, v.text);
     if (!why) { P.v2.rumorQuiet = v.text; return skip; } // 쫓을 까닭이 없거나 몸이 매였으면 소식으로만 듣는다
-    if (P.v2.rumorY != null && P.year - P.v2.rumorY < 2) { P.v2.rumorQuiet = v.text; return skip; }
-    P.v2.rumorY = P.year; v.text = v.text + ' ' + why;
+    v.text = v.text + ' ' + why;
   }
   // 열 살에 집 앞 사문에 드는 출신은 그 전에 다른 문파의 산문 시험을 보러 떠나지 않는다(화산 아이가 무당 산문 앞에 서는 일)
   if (k === '산문이 열린다' && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
@@ -1173,28 +1155,7 @@ function quietAnswer(P, v) {
   return null;
 }
 // 자동 진행(게이트, 화면의 '자동')은 phase 1의 뜻대로 대개 사문에 남는다. 사람이 고를 때는 그대로 다 고를 수 있다
-// 산채·수로채·교에서 자라는 아이는 열다섯 전후로 칼부림에 끌려 나간다. ver 1대로 두면 녹림 아이 열 중 아홉이 대전 전에 죽어
-// 메인스트림을 보지 못한다(2026-12-10 QA). 열여덟 전 싸움에서 죽게 되면 두 번까지는 형님이나 동료가 끌어내 살린다. 중상은 그대로 입는다
-const RESCUE = { 사: '숨이 넘어가려는 찰나, 형님들이 나를 둘러메고 빠져나왔다. 사흘 만에 눈을 떴다.', 마: '쓰러진 나를 같은 조의 교도가 끌어냈다. 교의 의원이 사흘 밤을 붙들고 있었다.' };
-if (LIFE.AF && LIFE.AF.save) {
-  const oSave = LIFE.AF.save;
-  LIFE.AF.save = function (P, kind, cause) {
-    if (oSave.apply(this, arguments)) return true;
-    const st = P && P.v2 && W.STARTS[P.v2.start], line = st && RESCUE[st.side];
-    // 여덟 살 전 굶주림·병·사고로 끝나면 메인스트림을 하나도 못 본다(배포 QA 36생 중 3생이 한두 살에 굶어 죽었다). 두 번까지 고비를 넘긴다
-    if (P && P.v2 && P.age < 8 && kind !== 'combat' && (P.v2.infant || 0) < 2) {
-      P.v2.infant = (P.v2.infant || 0) + 1;
-      I().say(P, kind === 'hunger' ? '굶주려 숨이 가늘어졌다. 어머니가 동냥해 온 미음 한 그릇으로 겨우 고비를 넘겼다.' : '앓다가 숨이 넘어가는 줄 알았다. 이레 만에 열이 내렸다.', 'big');
-      return true;
-    }
-    if (line && kind === 'combat' && P.age < 15 && (P.v2.rescued || 0) < 1) { // 2026-12-15 사용자: 열다섯 넘어 제 발로 나선 싸움에서 지고도 형님들이 끌어냈다. 끌려 나간 아이 때 한 번만
-      P.v2.rescued = (P.v2.rescued || 0) + 1; P._rescueNow = true; I().say(P, line, 'big'); if (I().hurtMe) I().hurtMe(P, 2, { kind: '외상', why: '칼끝에서 끌려 나오며' }); else P.hurt = Math.max(P.hurt || 0, 2); // 상처로 남겨야 요양하며 낫는다(P.hurt만 올리면 이듬해 그냥 0이 된다)
-      P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); return true;
-    }
-    return false;
-  };
-}
-const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|를 나와 다른 생업|을 나와 다른 생업|를 나와 과거|을 나와 과거/;
+const LEAVE = /사문을 나와 내 길을|칼을 내려놓고 생업으로|[을를] 나와 /;
 // ver 1의 용봉지회(네 해마다)와 천하제일 비무(열 해마다)는 ver 2의 용봉지회(세 해마다)·1538년 대회와 겹친다. ver 2에서는 열지 않는다
 if (LIFE.F && LIFE.F.ok) { const oOk = LIFE.F.ok; LIFE.F.ok = function (P, key) {
   if (P && P.v2 && (key === '용봉' || key === '천하')) return false;
@@ -1243,7 +1204,7 @@ LIFE.run = function* (P) {
     const keep = bound && v && v.ask && Array.isArray(v.options) && v.options.length >= 2 ? v.options.map((o, j) => /수소문한다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')) ? -1 : j).filter(j => j >= 0) : null;
     if (keep && keep.length === 1 && keep.length < v.options.length) { r = g.next(keep[0]); continue; } // 남는 길이 하나뿐이면 묻지 않는다
     if (keep && keep.length < v.options.length && keep.length >= 2) { let vv = Object.assign({}, v, { options: keep.map(j => v.options[j]) }); if (LIFE.V3) vv = LIFE.V3.recountMenu(vv); const a = yield vv; r = g.next(a == null || typeof a !== 'number' ? a : keep[a] != null ? keep[a] : a); const L = P.log && P.log[P.log.length - 1]; if (L && L.lines) for (const x of L.lines.slice(-6)) if (x && typeof x.t === 'string' && /^고를 수 있던 길: /.test(x.t)) x.t = x.t.split(' · ').filter(w => !/수소문한다/.test(w)).join(' · ').replace(/^고를 수 있던 길: 수소문한다[^·]*(· )?/, '고를 수 있던 길: '); continue; }
-    const a = yield v; if (P.v2 && P.v2.lastAskKey && typeof a === 'number' && P.v2.sameAsk[P.v2.lastAskKey]) P.v2.sameAsk[P.v2.lastAskKey].pick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) P.v2.exPick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || ''))) && v.options && v.options[a]) P.v2.exMeT = String(Array.isArray(v.options[a]) ? v.options[a][0] : v.options[a].t || ''); r = g.next(a);
+    const a = yield v; if (P.v2) LIFE.DIR.picked(P, a); if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) P.v2.exPick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || ''))) && v.options && v.options[a]) P.v2.exMeT = String(Array.isArray(v.options[a]) ? v.options[a][0] : v.options[a].t || ''); r = g.next(a);
   }
   scrubLog(P);
   return r.value;

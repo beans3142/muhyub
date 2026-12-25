@@ -331,7 +331,7 @@ BD.ledger = function (P, gain) {
     all += it.inc * (0.5 + it.mood / 200) * (0.85 + P.R() * 0.3) * (it.famine === P.year ? 0.4 : 1);
   }
   all = Math.round(all); f.landInc = all;
-  if (all > 0) { f.treasury = (f.treasury || 0) + Math.round(all * 0.75); gain(all * 0.25, `영역 ${Ls.length}곳에서 걷은 세의 몫`); }
+  if (all > 0) { f.treasury = (f.treasury || 0) + Math.round(all * 0.75); gain(all * 0.25, `영역 ${LIFE.nativeN(Ls.length)} 곳에서 걷은 세의 몫`); }
 };
 const LEV = {
   revolt: { on: (P, it) => it.mood < 25 && it.how !== '보호', go: function* (P, it) {
@@ -448,8 +448,8 @@ BD.year = function* (P) {
 BD.view = function (P) {
   const f = P.force; if (!f) return [];
   const out = [];
-  for (const it of f.lands || []) out.push({ k: it.k, n: it.n, lost: !!it.lost, line: it.lost ? `${it.y0}년에 쥠 · ${it.lost}년에 잃음` : `${it.how} · 한 해 ${money(it.inc)} 안팎 · ${moodWord(it.mood)}${it.from ? ` · ${it.from}` : ''}` });
-  for (const v of f.vassals || []) out.push({ k: '하위 세력', n: v.n, lost: !!v.left, line: v.left ? `${v.y0}년에 거둠 · ${v.left}년에 떨어져 나감` : `${v.kind} · 이끄는 이 ${v.lead.name} · ${v.loyal >= 70 ? '충성스러움' : v.loyal >= 45 ? '따름' : v.loyal >= 25 ? '흔들림' : '딴마음'}` });
+  for (const it of f.lands || []) out.push({ k: it.k, n: it.n, lost: !!it.lost, line: it.lost ? `${LIFE.whenWord(P, it.y0)} 쥠 · ${LIFE.whenWord(P, it.lost)} 잃음` : `${it.how} · 한 해 ${money(it.inc)} 안팎 · ${moodWord(it.mood)}${it.from ? ` · ${it.from}` : ''}` });
+  for (const v of f.vassals || []) out.push({ k: '하위 세력', n: v.n, lost: !!v.left, line: v.left ? `${LIFE.whenWord(P, v.y0)} 거둠 · ${LIFE.whenWord(P, v.left)} 떨어져 나감` : `${v.kind} · 이끄는 이 ${v.lead.name} · ${v.loyal >= 70 ? '충성스러움' : v.loyal >= 45 ? '따름' : v.loyal >= 25 ? '흔들림' : '딴마음'}` });
   return out;
 };
 })();

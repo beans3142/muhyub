@@ -175,8 +175,9 @@ function* uxYear(P) {
   const son = P.bonds.find(b => has(b, '자식') && b.sex === 'm' && (b.since || 0) >= ux.y && !b.uxChecked);
   if (son && ux.clause && !ux.sonDone) {
     son.uxChecked = true; const fa = byId(P, ux.fa), my = father(P);
-    const keep = f => { ux.sonDone = true; son.surname = ux.sur; if (f) son.name = ux.sur + son.name.slice(1); ux.face += 15; if (fa) bump(fa, 15); if (my) bump(my, -8); };
-    yield* scene(P, 'vow_name', '아이의 성', son, { fa: !!(fa && alive(fa)), my: !!my, cast: { sp }, label: Object.assign({ sur: ux.sur, newn: ux.sur + son.name.slice(1), sp: sp.name }, my && { my: kin(P, my) }), go: {
+    const newn = window.NAMER.resur(P.R, ux.sur, son.name, son.surname, { sex: 'm' });
+    const keep = f => { ux.sonDone = true; son.surname = ux.sur; if (f) son.name = newn; ux.face += 15; if (fa) bump(fa, 15); if (my) bump(my, -8); };
+    yield* scene(P, 'vow_name', '아이의 성', son, { fa: !!(fa && alive(fa)), my: !!my, cast: { sp }, label: Object.assign({ sur: ux.sur, newn, sp: sp.name }, my && { my: kin(P, my) }), go: {
       keep: function* () { keep(true); }, mix: function* () { keep(true); if (my) bump(my, 8); },
       mine: function* () { ux.sonDone = true; ux.face -= 20; if (fa) bump(fa, -25); bump(sp, -8); if (my) bump(my, 10); },
     } });
@@ -449,7 +450,7 @@ H.year = function* (P) {
   if(P.alive&&(P.captivity||P.jail)&&LIFE.CONT)yield*LIFE.CONT.mournKnown(P);
   if (!P.alive || P.captivity||P.jail) return;
   upkeep(P);
-  if (P.age < 14 || (P._askN && P._askN.y === P.year && P._askN.n >= 8)) return;
+  if (P.age < 14 || !LIFE.DIR.room(P, 3)) return;
   const h = st(P), sp = spouseOf(P);
   // 걸려 있는 결판부터
   if (h.debt && h.debt.due && (yield* debtDue(P))) return upkeep(P);
@@ -478,11 +479,11 @@ H.year = function* (P) {
 H._t = { uxAsk, inMateAsk, betrothAsk, debtAsk, sectMatch, covet, uxYear, coldYear, kinYear, lordRevenge, reconcile, debtDue };
 H.status = function (P) {
   const h = P.hh || {}, sp = spouseOf(P), out = [];
-  if (h.ux) out.push(`${h.ux.house}의 데릴사위 · 처가 체면 ${h.ux.face}${h.ux.clause && !h.ux.sonDone ? ' · 첫아들은 처가 성을 잇기로 했다' : ''}`);
+  if (h.ux) out.push(`${h.ux.house}의 데릴사위 · ${h.ux.face >= 60 ? '처가에서 낯이 선다' : h.ux.face >= 30 ? '처가의 눈치를 본다' : '처가에서 낯을 들기 어렵다'}${h.ux.clause && !h.ux.sonDone ? ' · 첫아들은 처가 성을 잇기로 했다' : ''}`);
   if (h.inMate) out.push('집에 사위를 들였다 · 아이는 내 성을 잇는다');
-  if (sp && sp.forced) out.push(`${J(sp.name, '과와')} 정 없이 시작한 혼인 (호감 ${Math.round(sp.bond || 0)}, 50이면 정이 든다)`);
-  if (h.betroth) { const b = byId(P, h.betroth.id); if (b) out.push(`정혼자 ${b.name}${h.betroth.until ? ` · ${h.betroth.until}년에 결판` : ''}`); }
-  if (h.debt) out.push(`집안 빚 문서${h.debt.due ? ` · ${h.debt.due}년까지 ${I().money(8)}` : ''}`);
+  if (sp && sp.forced) out.push(`${J(sp.name, '과와')} 정 없이 시작한 혼인 · ${(sp.bond || 0) >= 50 ? '이제는 정이 들었다' : (sp.bond || 0) >= 25 ? '정이 조금씩 붙는다' : (sp.bond || 0) >= 0 ? '아직 서먹하다' : '한 상에 앉아도 말이 없다'}`);
+  if (h.betroth) { const b = byId(P, h.betroth.id); if (b) out.push(`정혼자 ${b.name}${h.betroth.until ? ` · ${LIFE.whenWord(P, h.betroth.until)} 결판` : ''}`); }
+  if (h.debt) out.push(`집안 빚 문서${h.debt.due ? ` · ${LIFE.whenWord(P, h.debt.due)}까지 ${I().money(8)}` : ''}`);
   { const pg = LV() && LV().pregStatus(P); if (pg) out.push(pg); } // 잉태가 보인다(2026-12-09)
   return out;
 };

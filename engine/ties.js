@@ -47,10 +47,10 @@ function mindText(P, n) {
 function talkLog(n) {
   const m = n.tk; if (!m) return '';
   const out = [];
-  if (m.wins && (m.wins[0] + m.wins[1])) out.push(`겨룸 ${m.wins[0] + m.wins[1]}번(내가 ${m.wins[0]}번 이김)`);
+  if (m.wins && (m.wins[0] + m.wins[1])) out.push(`겨룸 ${LIFE.timesWord(m.wins[0] + m.wins[1])}(${m.wins[0] ? `내가 ${LIFE.timesWord(m.wins[0])} 이김` : '내가 이긴 적은 없음'})`);
   if (m.top) out.push(`요즘 짚어 주는 것: ${m.top.k}${m.top.n >= 2 ? `(${m.top.n}번째)` : ''}`);
-  if (m.fixed) out.push(`고쳐 준 버릇 ${m.fixed}가지`);
-  if (m.c && m.c.friend >= 2) out.push(`술잔 ${m.c.friend}번`);
+  if (m.fixed) out.push(`고쳐 준 버릇 ${LIFE.nativeN(m.fixed)} 가지`);
+  if (m.c && m.c.friend >= 2) out.push(`술자리 ${LIFE.timesWord(m.c.friend)}`);
   return out.join(' · ');
 }
 // 집안 사람은 함께 자라며 알아 간다(2026-12-04 사용자 지적: 갓난아이가 부모의 성정·좋아하는 것까지 안다).
@@ -70,7 +70,7 @@ LIFE.npcInfo = function (P, n) {
   const kk = famK ? famKOf(P, n) : k;
   rows.push(['사이', `${(LIFE.relLabel ? LIFE.relLabel(P, n) : (n.rels || []).join('·')) || '아는 사람'} · ${n.alive === false ? '고인' : LIFE.BOND_STAGE(n.bond || 0)}`]);
   rows.push(['나를 대하는 마음', kk >= 2 || n.cut ? mindText(P, n) : UNK]);
-  rows.push(['나이', n.age == null ? UNK : kk >= 2 ? `${n.age}세` : ageWord(n.age)]);
+  rows.push(['나이', n.age == null ? UNK : kk >= 2 ? LIFE.ageWord(n.age) : ageWord(n.age)]);
   rows.push(['출신', kk >= 2 ? (n.from || UNK) : UNK]);
   rows.push(['하는 일', kk >= 2 ? [n.title, n.org, n.job || jobOf(n, P) || (famK ? '' : n.role)].filter(Boolean).filter((x, j, a) => a.indexOf(x) === j).join(' · ') : (famK ? (jobOf(n, P) || UNK) : (n.role || UNK))]);
   if (n.home) rows.push(['사는 곳', i.atText({ place: n.home })]);
@@ -97,7 +97,7 @@ LIFE.bondsByDepth = function (P) {
 
 // ---------- 처지가 뒤집힐 때 ----------
 const label = (P, n) => { const r = (n.rels || []).find(x => !['아는 사람', '제안자', '습격자'].includes(x)) || n.role || ''; return `${r ? r + ' ' : ''}${n.name}`; };
-const names = (P, l) => l.slice(0, 3).map(n => label(P, n)).join(', ') + (l.length > 3 ? ` 등 ${l.length}명` : '');
+const names = (P, l) => l.slice(0, 3).map(n => label(P, n)).join(', ') + (l.length > 3 ? ` 등 ${LIFE.menWord(l.length)}` : '');
 const KIN = ['아버지', '어머니', '형제자매'];
 TI.fallout = function (P, kind, fid) {
   const i = I(), f = fid != null ? i.facDef(fid) : null, J = i.J;
@@ -295,14 +295,14 @@ LIFE.npcProse = function (P, n) {
   if (g('속내')) out.push(`속으로는 ${g('속내')}`.replace(/\.?$/, '.'));
   if (known(g('나를 대하는 마음'))) out.push(`${g('나를 대하는 마음')}.`);
   { const m = n.tk; if (m) { const t = [];
-    if (m.wins && m.wins[0] + m.wins[1]) t.push(`칼을 맞댄 것이 ${m.wins[0] + m.wins[1]}번, 그 가운데 내가 ${m.wins[0]}번 이겼다`);
+    if (m.wins && m.wins[0] + m.wins[1]) t.push(`칼을 맞댄 것이 ${LIFE.timesWord(m.wins[0] + m.wins[1])}, 그 가운데 ${m.wins[0] ? `내가 ${LIFE.timesWord(m.wins[0])} 이겼다` : '내가 이긴 적은 없다'}`);
     if (m.yielded === 'won') t.push('비무로 내 실력을 보인 뒤로는 나를 지적하지 않는다');
     else if (m.yielded === 'taught') t.push('내가 한 수 일러 준 뒤로 나를 대하는 눈이 달라졌다');
-    else if (m.top) t.push(`요즘은 내 ${m.top.k}을 짚어 준다${m.top.n >= 2 ? `. 벌써 ${m.top.n}번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
-    if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${m.fixed}가지다`);
-    if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술잔이 ${m.c.friend}번이다`);
+    else if (m.top) t.push(`요즘은 내 ${m.top.k}을 짚어 준다${m.top.n >= 2 ? `. 벌써 ${LIFE.nativeN(m.top.n)} 번째다` : ''}`.replace(/(손목|발|숨|눈|허리|마음|수)을/, (a, w) => J(w, '을를')));
+    if (m.fixed) t.push(`지금까지 고쳐 준 버릇이 ${LIFE.nativeN(m.fixed)} 가지다`);
+    if (m.c && m.c.friend >= 2) t.push(`함께 기울인 술자리가 ${LIFE.timesWord(m.c.friend)}이다`);
     if (t.length) out.push(t.join('. ') + '.'); } }
-  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); if (!mm) return null; const [ev, res] = mm[2].split(' — '); return `${mm[1]}세 때의 「${ev}」${res ? `(${res})` : ''}`; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
+  { const lg = (n.log || []).slice(-3).map(x => { const mm = String(x).match(/^(\d+)세 · (.+)$/); if (!mm) return null; const [ev, res] = mm[2].split(' — '); return `${LIFE.ageWord(+mm[1])} 때의 「${ev}」${res ? `(${res})` : ''}`; }).filter(Boolean); if (kk(P, n) >= 2 && lg.length) out.push(`함께 겪은 일로는 ${lg.join(', ')}이 있다.`); }
   if (LIFE.BE && LIFE.BE.prose) { const x = LIFE.BE.prose(P, n); if (x) out.push(x); }
   const unknown = ['출신', '성정', '좋아하는 것', '무재'].filter(k => !known(g(k))).length;
   if (unknown >= 3) out.push('그 밖의 것은 아직 잘 모른다. 더 가까워지거나 함께 지내다 보면 보일 것이다.');

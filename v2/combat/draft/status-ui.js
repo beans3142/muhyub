@@ -14,12 +14,12 @@
     );
   const style = document.createElement("style");
   style.textContent =
-    "#status-open{position:fixed;right:12px;bottom:12px;z-index:120;border:1px solid #aeb990;background:#233e35;color:#fff5dd;border-radius:8px;padding:12px 16px;cursor:pointer;font:14px system-ui}#status-open:disabled{opacity:.5}#status-commands{width:min(680px,94vw);max-height:82vh;box-sizing:border-box;overflow:auto;border:1px solid #9bac85;border-radius:12px;padding:20px;background:#f7f1e3;color:#233e35;font:15px/1.6 system-ui}#status-commands::backdrop{background:#151e1bc9}#status-commands button{display:block;width:100%;text-align:left;box-sizing:border-box;white-space:normal;border:1px solid #b5bba6;background:#fffdf4;color:#233e35;margin:8px 0;padding:11px;border-radius:6px;cursor:pointer}#status-commands button small{display:block;color:#686b5b}#status-commands input{box-sizing:border-box;width:100%;padding:10px;font:inherit}#status-commands h2{font-size:20px}";
+    "#status-commands{width:min(680px,94vw);max-height:82vh;box-sizing:border-box;overflow:auto;border:1px solid #8b7450;border-radius:4px;padding:22px;background:#191410;color:#f1e8d6;font:16px/1.6 'Gowun Batang',serif}#status-commands::backdrop{background:#151e1bc9}#status-commands button{display:block;width:100%;text-align:left;box-sizing:border-box;white-space:normal;border:1px solid #a78b5d;background:#241a12;color:#fbf3e2;font:inherit;margin:8px 0;padding:11px 14px;border-radius:3px;cursor:pointer}#status-commands button small{display:block;color:#d9c8a4}#status-commands input{box-sizing:border-box;width:100%;padding:10px;font:inherit}#status-commands h2{font-size:20px}";
   document.head.appendChild(style);
   const open = document.createElement("button");
   open.id = "status-open";
   open.textContent = "초식 · 독 · 처치";
-  document.body.appendChild(open);
+  (window.BOUT_TOOLS || document.body).appendChild(open);
   const dlg = document.createElement("dialog");
   dlg.id = "status-commands";
   dlg.setAttribute("aria-label", "초식과 상태 대응");

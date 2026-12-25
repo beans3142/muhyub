@@ -121,7 +121,8 @@ function buy(P, want) {
   }
   return { spent, got };
 }
-const supTxt = s => `군량 ${Math.round(s.식)}섬 · 철 ${Math.round(s.철)}짐 · 탄 ${Math.round(s.탄)}짐`;
+const supN = (n, u) => n >= 1 ? `${LIFE.nativeN(n)} ${u}` : '바닥'; // 곳간에 남은 것은 말로 센다
+const supTxt = s => `군량 ${supN(s.식, '섬')} · 철 ${supN(s.철, '짐')} · 탄 ${supN(s.탄, '짐')}`;
 W.supTxt = supTxt;
 
 // 해마다: 돈줄·영지에서 조금 들어오고, 묵은 군량은 조금 상한다. 반연합이 서 있으면 보급로를 노린다
@@ -152,7 +153,7 @@ W.offers = function (P) {
   if (c < 20 || purse(P) < c * 0.5) return [];
   return [{ n: '장터에서 군량·철·탄을 사들인다', hint: `원정 한 번 치를 만큼 채운다. 약 ${i.money(c)}. 지금 ${supTxt(s)}`, go: function* () {
     h.buyY = P.year; const r = buy(P, want);
-    i.say(P, r.spent ? `${P.force ? P.force.name + '의 ' : ''}총관이 장터를 돌았다. ${Object.entries(r.got).map(([k, n]) => `${k === '식' ? '군량' : k} ${n}${UNIT[k]}`).join(', ')}을 들였다. ${i.money(r.spent)}이 나갔다. 이제 ${supTxt(s)}.` : '장터를 돌았지만 값이 맞지 않아 빈손으로 돌아왔다.', r.spent ? 'ok' : 'muted', P.month);
+    i.say(P, r.spent ? `${P.force ? P.force.name + '의 ' : ''}총관이 장터를 돌았다. ${Object.entries(r.got).map(([k, n]) => `${k === '식' ? '군량' : k} ${supN(n, UNIT[k])}`).join(', ')}을 들였다. ${i.money(r.spent)}이 나갔다. 이제 ${supTxt(s)}.` : '장터를 돌았지만 값이 맞지 않아 빈손으로 돌아왔다.', r.spent ? 'ok' : 'muted', P.month);
   } }];
 };
 
@@ -164,7 +165,7 @@ const mor2 = v => v >= 75 ? '드높다' : v >= 55 ? '굳건하다' : v >= 35 ? '
 const mom2 = v => v >= 50 ? '기세가 하늘을 찌른다' : v >= 15 ? '기세가 우리 쪽이다' : v > -15 ? '기세는 아직 어느 쪽도 아니다' : v > -50 ? '기세가 저쪽으로 기운다' : '기세가 완전히 저쪽이다';
 function status(B) {
   const s = B.sup, me = B.me, f = B.foe;
-  return `<div class="sense">우리 ${LIFE.menWord(me.men)} · 사기 ${Math.round(me.mor)} · 기세 ${B.mom > 0 ? '+' : ''}${Math.round(B.mom)} · 장비 ${EQN[me.eq]} · ${supTxt(s)}<br>저쪽 ${LIFE.menWord(f.men)} · 사기가 ${mor2(f.mor)}${f.sup < 1 ? ' · 보급이 끊겼다' : ''}</div>`;
+  return `<div class="sense">우리 ${LIFE.menWord(me.men)} · 사기가 ${mor2(me.mor)} · 기세 ${B.mom >= 15 ? '우리가 몰아친다' : B.mom > 4 ? '우리 쪽으로 기울었다' : B.mom <= -15 ? '저쪽에 밀린다' : B.mom < -4 ? '저쪽으로 기울었다' : '팽팽하다'} · 장비 ${EQN[me.eq]} · ${supTxt(s)}<br>저쪽 ${LIFE.menWord(f.men)} · 사기가 ${mor2(f.mor)}${f.sup < 1 ? ' · 보급이 끊겼다' : ''}</div>`;
 }
 // 무리의 힘(머릿수^0.6 × 경지 값^0.12)과 고수 전력(무위)
 const troops = side => Math.pow(Math.max(1, side.men), 0.6) * Math.exp(lv(side.avg) * 0.12);
@@ -535,6 +536,6 @@ W.chainEnd = function (P, S) {
 W.html = function (P, esc) {
   const i = I(), C = i.commandOf && i.commandOf(P); if (!C) return '';
   const h = host(P), s = store(P);
-  return `<div class="h5">보급과 병장기</div><div class="kv"><span>군량</span><b>${Math.round(s.식)}섬<small style="display:block;color:var(--ink3)">원정 길과 진중의 끼니. 사람 스물다섯에 하루 길마다 한 섬. 모자라면 사기가 떨어지고 밤마다 사람이 달아난다</small></b><span>철</span><b>${Math.round(s.철)}짐<small style="display:block;color:var(--ink3)">병장기를 벼리고 손보는 데 쓴다. 장비 등급(허술함·보통·정예·정병)이 합마다 위력에 곱해진다</small></b><span>탄(숯)</span><b>${Math.round(s.탄)}짐<small style="display:block;color:var(--ink3)">대장간 화덕과 겨울 야영의 불. 겨울 원정에 없으면 얼어 사람이 빠진다. 화공에도 든다</small></b><span>장비</span><b>${EQN[h.eq ?? 1]}</b>${h.streak ? `<span>연승</span><b>${h.streak}번 · 기세가 이어진다</b>` : ''}</div>`;
+  return `<div class="h5">보급과 병장기</div><div class="kv"><span>군량</span><b>${supN(s.식, '섬')}<small style="display:block;color:var(--ink3)">원정 길과 진중의 끼니. 사람 스물다섯에 하루 길마다 한 섬. 모자라면 사기가 떨어지고 밤마다 사람이 달아난다</small></b><span>철</span><b>${supN(s.철, '짐')}<small style="display:block;color:var(--ink3)">병장기를 벼리고 손보는 데 쓴다. 장비 등급(허술함·보통·정예·정병)이 합마다 위력에 곱해진다</small></b><span>탄(숯)</span><b>${supN(s.탄, '짐')}<small style="display:block;color:var(--ink3)">대장간 화덕과 겨울 야영의 불. 겨울 원정에 없으면 얼어 사람이 빠진다. 화공에도 든다</small></b><span>장비</span><b>${EQN[h.eq ?? 1]}</b>${h.streak ? `<span>연승</span><b>${LIFE.timesWord(h.streak)} · 기세가 이어진다</b>` : ''}</div>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

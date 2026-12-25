@@ -807,6 +807,7 @@ LIFE.run = function* (P) {
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && LIFE.LV) sq = LIFE.LV.dressQ(P, sq); // 같은 선택지도 처지에 따라 다른 꼴로(engine/labelvar.js). 화면에만
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
+    else if (q0.options.length > MAX && LIFE.RPT && !LIFE.RPT.LISTY(sq)) { const it = LIFE.RPT.four(P, sq, sq.options.map((o, i) => ({ i, label: lab(o), o })), l => EXIT.test(l)), k = yield Object.assign({}, sq, { options: it.map(x => x.o) }); a = Number.isInteger(k) && it[k] ? it[k].i : k; } // 자동 진행도 화면과 같은 넷 가운데서 고른다
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
     let dp = null, askMark = null;

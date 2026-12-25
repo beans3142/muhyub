@@ -85,13 +85,14 @@ const DEED = [[/아낙과 아이/, '상단을 털던 날 수레 밑에 숨어 �
   [/은비녀/, '병든 신도가 마지막 은비녀를 내밀던 손이 떠오른다. 나는 그것을 받았다. '], [/밥을 판 엽전/, '제 밥을 판 엽전을 내밀던 아이의 떨리는 손이 떠오른다. 나는 그것을 받았다. '], [/장례/, '아들 장례 치를 돈을 내놓던 늙은 신도의 얼굴이 떠오른다. 나는 그 주머니를 받았다. ']];
 const deedLine = P => { const d = P.flags.dirtyDeed; if (!d || P.year - d.y > 6) return ''; const m = DEED.find(([re]) => re.test(d.t || '')); return m ? m[1] : '시키는 대로 다 털어 온 날들이 떠오른다. '; };
 const fillX = (s, v) => s.replace(/\{(\w+)\}(으로|로|이|가|은|는|을|를|과|와)?(?![가-힣])/g, (_, k, p) => { const w = v[k] != null ? String(v[k]) : k; return p ? I().J(w, FX_P[p]) : w; }).replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : k); // '{lover}는'도 받침에 맞춘다
+const LIFE_MARK = new Set(['wanderer', 'sectDecade']);
 // 해마다 1월: 선 갈림목 가운데 하나만 묻는다. 나머지는 다음 해에 다시 선다
 F.year = function* (P) {
   if (P.age < 14 || P.captivity || P.lot) return;
   let pick = null;
-  for (const x of G.CROSSROADS || []) { const fn = TRIGGER[x.when]; if (!fn) continue; const r = fn(P); if (r && !pick) pick = [x, r]; }
+  for (const x of G.CROSSROADS || []) { const fn = TRIGGER[x.when]; if (!fn || (LIFE_MARK.has(x.when) && !LIFE.DIR.markFree(P))) continue; /* 앞날을 묻는 갈림목은 삶의 마디 하나로 센다(engine/director.js) */ const r = fn(P); if (r && !pick) pick = [x, r]; }
   if (!pick || P.R() > 0.7) return;
-  const [x, [key, v]] = pick; st(P).fired[key] = 1;
+  const [x, [key, v]] = pick; st(P).fired[key] = 1; if (LIFE_MARK.has(x.when)) LIFE.DIR.marked(P);
   yield* crossroad(P, x, v);
 };
 function* crossroad(P, x, v) {

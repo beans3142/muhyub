@@ -71,7 +71,7 @@ F.slow = function (P, a) {
   if (!a || a.lock) return 1;
   const miss = F.missing(P, a); if (!miss.length) { if (a.fBlock) a.fBlock = null; return 1; }
   const s = Math.floor(a.sung) + 1;
-  if (!a.fBlock || a.fBlock !== s) { a.fBlock = s; const w = miss.map(n => n.k).join('·'); I().say(P, `「${a.def.n}」 ${s}${isHeart(a.def) ? '층' : '성'}의 문턱: ${I().J(w, '이가')} 받쳐 주지 않아 진척이 더디다.`, 'muted'); }
+  if (!a.fBlock || a.fBlock !== s) { a.fBlock = s; const w = miss.map(n => n.k).join('·'); I().say(P, `「${a.def.n}」 ${LIFE.stepWord(s, isHeart(a.def) ? '층' : '성')}의 문턱: ${I().J(w, '이가')} 받쳐 주지 않아 진척이 더디다.`, 'muted'); }
   return miss.length >= 3 ? 0.15 : miss.length === 2 ? 0.25 : 0.4;
 };
 
@@ -257,22 +257,24 @@ F.finisher = function (P) { const p = F.pick(P, '살') || F.pick(P, '공'); retu
 
 // ---------- 화면 ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// 몸의 힘을 이 무공이 얼마나 실어 내는지
+const utilWord = v => v >= 1.25 ? '제 몸보다 크게 싣는다' : v >= 0.95 ? '남김없이 싣는다' : v >= 0.75 ? '거의 싣는다' : v >= 0.5 ? '반 넘게 싣는다' : '조금 싣는다';
 F.html = function (P, a) {
   const i = I(), def = a.def, mx = maxOf(def), unit = isHeart(def) ? '층' : '성', s = Math.floor(a.sung + 1e-9), next = s + 1;
   const rows = [];
   if (LIFE.AG) { const g = LIFE.AG.html(P, a); if (g) rows.push(g); }
-  rows.push(`<div class="fm-k">${esc(famOf(def).fam)} · ${esc(def.g)} · ${mx}${unit}${def.my && def.my[0] ? ` · 묘리 ${esc(def.my[0])}` : ''}</div>`);
+  rows.push(`<div class="fm-k">${esc(famOf(def).fam)} · ${esc(def.g)} · 끝은 ${LIFE.stepWord(mx, unit)}${def.my && def.my[0] ? ` · 묘리 ${esc(def.my[0])}` : ''}</div>`);
   if (next <= mx) {
     const need = F.needAt(def, next);
-    rows.push(`<div class="fm-r"><b>${next}${unit}에 필요</b> ${need.length ? need.map(n => { const h = haveOf(P, n), ok = h >= n.v; return `<span class="${ok ? 'ok' : 'ng'}">${esc(n.k)} ${n.unit ? n.v + n.unit : n.v}<i>${n.unit ? h.toFixed(1) : Math.floor(h)}</i></span>`; }).join(' ') : '<span class="ok">없음</span>'}</div>`);
+    rows.push(`<div class="fm-r"><b>${LIFE.stepWord(next, unit)}에 필요</b> ${need.length ? need.map(n => { const r = haveOf(P, n) / Math.max(1, n.v); return `<span class="${r >= 1 ? 'ok' : 'ng'}">${esc(n.k)}<i>${LIFE.AG ? LIFE.AG.lackWord(r) : r >= 1 ? '갖췄다' : '모자란다'}</i></span>`; }).join(' ') : '<span class="ok">없음</span>'}</div>`);
   } else rows.push('<div class="fm-r"><b>대성</b> 더 오를 성이 없다</div>');
   if (def.gr && def.gr.length) rows.push(`<div class="fm-r"><b>${unit}마다 단련</b> ${def.gr.map(esc).join('·')}</div>`);
   if (!isHeart(def) && (def.role === '공격' || (def.roles || []).includes('공격'))) {
     const u = F.util(def, i.s12(a)), u12 = F.util(def, 12);
-    rows.push(`<div class="fm-r"><b>갈래 활용</b> ${BR5.map(b => `<span>${b} ${Math.round(u[b] * 100)}%<i>대성 ${Math.round(u12[b] * 100)}%</i></span>`).join(' ')}</div>`);
+    rows.push(`<div class="fm-r"><b>갈래 활용</b> ${BR5.map(b => `<span>${b}<i>${utilWord(u[b])}${u12[b] - u[b] >= 0.1 ? ` · 대성하면 ${utilWord(u12[b])}` : ''}</i></span>`).join(' ')}</div>`);
   }
   const fs = F.forms(def);
-  if (fs.length) rows.push(`<div class="fm-f"><b>초식 ${F.unlocked(a).length}/${fs.length}</b>${fs.map(f => { const on = a.sung + 1e-9 >= f.at, u = (a.fu || {})[f.n]; return `<div class="${on ? 'on' : 'off'}" data-tip="${esc(F.formLine(f))}"><span>${esc(f.title)}</span><span class="mut">${KIND_N[f.t]}${f.fx ? ' · ' + esc(f.fx) : ''}${LIFE.QC ? esc(LIFE.QC.formTail(P, a, f)) : ''}</span><span class="mut">${on ? (u ? `${u}번 씀` : '익힘') : `${f.at}${unit}`}</span></div>`; }).join('')}</div>`);
+  if (fs.length) rows.push(`<div class="fm-f"><b>초식 ${(k => !k ? '아직 열린 것이 없다' : k >= fs.length ? '모두 열렸다' : `${LIFE.nativeN(fs.length)} 가지 가운데 ${LIFE.nativeN(k)} 가지가 열렸다`)(F.unlocked(a).length)}</b>${fs.map(f => { const on = a.sung + 1e-9 >= f.at, u = (a.fu || {})[f.n]; return `<div class="${on ? 'on' : 'off'}" data-tip="${esc(F.formLine(f))}"><span>${esc(f.title)}</span><span class="mut">${KIND_N[f.t]}${f.fx ? ' · ' + esc(f.fx) : ''}${LIFE.QC ? esc(LIFE.QC.formTail(P, a, f)) : ''}</span><span class="mut">${on ? (u ? `${LIFE.timesWord(u)} 썼다` : '익혔다') : `${LIFE.stepWord(Math.ceil(f.at), unit)}에 열린다`}</span></div>`; }).join('')}</div>`);
   return `<details class="fm"><summary>짜임·초식</summary>${rows.join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

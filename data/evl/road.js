@@ -56,7 +56,7 @@ const up = (r, a, b) => c => (c.P.realm >= r ? a : b);
 // '벗', '자식:4-9'처럼 관계와 나이 폭으로 이미 아는 사람을 고른다
 const pickB = (P, s) => { const [rel, ag] = s.split(':'), [lo, hi] = ag ? ag.split('-').map(Number) : [rel === '스승' ? 0 : 12, 200]; const l = P.bonds.filter(b => A().alive(b) && !b.apart && !b.far && (b.rels || []).includes(rel) && (b.age || 0) >= lo && (b.age || 0) <= hi); return l.length ? l[(P.year || 0) % l.length] : null; };
 // 절 사람은 속성 대신 법명으로 부른다
-const monk = P => { const m = G.NAME_STYLE.monk, a = m.dharma[Math.floor(P.R() * m.dharma.length)], l = m.second.filter(z => z !== a); return a + l[Math.floor(P.R() * l.length)] + ' 스님'; };
+const monk = P => { return G.NAMER.dharma(P.R, '불') + ' 스님'; };
 // 아는 사람은 타고난 성격에 따라 뼈대가 되는 말을 가른다
 const sy = (k, o) => c => { const v = G.LIFE.EVL.say(c.cast[k], o); return Array.isArray(v) ? v : v[0] === '(' ? `@${k}${v}` : `@${k} ${v}`; };
 const rng = (v, r) => !r || (v >= r[0] && v <= r[1]);

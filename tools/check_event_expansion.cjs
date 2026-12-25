@@ -81,5 +81,9 @@ for (const t of V2BOOK.concat(LIFE.TPL.filter(t => patchedIds.includes(t.id)))) 
   assert(r.done, t.id + ' followup stalled');
   assert(!p.log.some(card => card.lines.some(line => /undefined|null/.test(line.t))), t.id + ' malformed followup log'); hooks++;
 }
+// 제목(data/act_heads.js): 한 갈래 이름을 여러 판이 나눠 쓰면 판마다 보이는 제목이 있고, 제목표의 열쇠는 모두 있는 판이다
+for (const [id, d] of Object.entries(ACTS)) { const H = ACT_HEADS[id] || {}, by = {}; for (const h of d.happen) (by[h.title || '-'] = by[h.title || '-'] || []).push(h);
+  if (d.happen.length > 1) for (const [t, l] of Object.entries(by)) if (l.length > 1) for (const h of l) assert(h.head || H[h.id], `${id}/${h.id}: 「${t}」의 판에 제 제목이 없다`); }
+for (const [id, H] of Object.entries(ACT_HEADS)) for (const [h, v] of Object.entries(H)) { assert(ACTS[id] && ACTS[id].happen.some(x => x.id === h), `제목표에 없는 판: ${id}/${h}`); assert(typeof v !== 'string' || !/\d/.test(v), `제목의 숫자: ${id}/${h}`); }
 console.log(JSON.stringify({ events: V2BOOK.length, layeredPatches: ['a','b','c','d'].map(x => (fs.readFileSync(path.join(root, 'data/factpatch4' + x + '.js'), 'utf8').match(/^  \w+: \{/gm) || []).length), guardedChoices: guarded, legacyDeepClues: deep, conditions: 'pass' }, null, 2));
 console.log('followup variants exercised:', hooks);

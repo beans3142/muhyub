@@ -43,7 +43,7 @@ const COME = [
     ['who', '다른 사람과 이야기하던 {who|이가} 나를 보더니 하던 말을 끊었다. 상대는 머쓱하게 일어나 나갔다.', '저 사람은 값만 묻고 일은 안 묻더군. 당신은 어떨지 모르겠소. {pay}이오.'],
     ['who', '{who|이가} 앞사람을 손짓으로 내보내고 나를 불렀다.', '저놈은 무릎이 떨리더라. 너는 어떠냐. {pay}을 걸었다.']),
 ];
-function come(c) { const f = c.P.flags, k = f.offerCome ?? Math.floor(c.P.R() * COME.length); f.offerCome = k + 1; return COME[k % COME.length](c); }
+function come(c) { const f = c.P.flags, k = f.offerCome ?? Math.floor(c.P.R() * COME.length); f.offerCome = k + 1; c.come = k % COME.length; return COME[k % COME.length](c); }
 
 function ctxOf(P, t) {
   const o = t.arg && t.arg.offer; if (!o) return null;
@@ -175,7 +175,7 @@ const SPOT = [
   c => '나루에서 배를 기다렸다. 배가 닿아 사람들이 우르르 타는데 {who|은는} 타지 않았다. 내가 타지 않는 것을 보고서야 옆에 와 섰다.',
   c => '장날이라 길이 막혔다. 약장수 구경을 하다 돌아서니 {who|이가} 길을 비켜 주지 않고 서 있었다. 아까 떡전 앞에서도 본 얼굴이었다.',
 ];
-const spotOf = c => { const u = c.P._offerSpot || (c.P._offerSpot = []), l = SPOT.map((x, i) => i).filter(i => !u.includes(i)); const k = l[Math.floor(c.P.R() * l.length)]; u.push(k); if (u.length > 3) u.shift(); return SPOT[k](c); };
+const spotOf = c => { const u = c.P._offerSpot || (c.P._offerSpot = []), l = SPOT.map((x, i) => i).filter(i => !u.includes(i)); const k = l[Math.floor(c.P.R() * l.length)]; u.push(k); if (u.length > 3) u.shift(); c.spot = k; return SPOT[k](c); };
 
 G.ACTS = G.ACTS || {};
 G.ACTS.px_offer = {
@@ -213,7 +213,7 @@ G.ACTS.px_offer = {
         ].filter(Boolean) };
       } }) });
       // 꾀 많은 사람·사파·가난한 사람: 선금부터
-      if (me.sly || me.sapa || me.tongue || (P.wealth || 0) < 20) out.push({ id: 'advance', t: '선금부터 달라고 한다', res: () => mo === 'fakebook'
+      if (me.sly || me.sapa || me.tongue || (P.wealth || 0) < 20) out.push({ me: 1, id: 'advance', t: '선금부터 달라고 한다', res: () => mo === 'fakebook'
         ? { beats: [['me', '', M(c, '선금부터 내게.', '선금부터 내시오.', '선금부터 주십시오.')], ['nar', '{who|은는} 선금 이야기에 눈을 굴리더니 책 보따리를 도로 여몄다. 이튿날 객잔에 그는 없었다.']], cls: 'ok', go: function* (c) { finish(c); } }
         : HOSTILE.includes(mo) ? { beats: [['nar', '선금 이야기를 꺼내자 {who|이가} 선뜻 은자를 몇 냥 내놓았다.'], ['nar', c.see ? '일 값치고 너무 쉽게 내준다. 미끼다.' : '생각보다 시원시원한 사람이었다.']], fx: ['wealth+5'], next: c.see ? { title: '쉽게 나온 선금', open: [], opts: c => [
             { id: 'bite', t: '받고 따라간다', res: () => ({ next: accepted(c) }) },
@@ -223,7 +223,7 @@ G.ACTS.px_offer = {
           ] } : accepted(c) }
         : { beats: [['me', '', M(c, '선금부터 내게.', '선금부터 내시오.', '선금부터 주십시오.')], ['who', '{who|이가} 웃으며 전대를 풀었다.', W(c, '당연한 말씀입니다. 절반은 먼저 드리지요.', '그럴 만하오. 절반은 먼저 주겠소.', '셈은 밝구나. 절반은 먼저 주마.')]], fx: ['wealth+' + Math.max(1, Math.round(o.pay / 2))], mark: { half: true }, next: c2 => accepted(c2) } });
       // 성미 세거나 내가 높은 사람: 한 수 겨뤄 보고 정하자
-      if (me.hot || me.proud || c.gap >= 1) out.push({ id: 'test', t: '먼저 한 수 겨뤄 보자고 한다', res: () => ['ambush', 'capture'].includes(mo)
+      if (me.hot || me.proud || c.gap >= 1) out.push({ me: 1, id: 'test', t: '먼저 한 수 겨뤄 보자고 한다', res: () => ['ambush', 'capture'].includes(mo)
         ? { beats: [['me', '', M(c, '같이 일할 사람이면 손부터 보세.', '같이 일할 사람이면 손부터 봅시다.', '같이 일할 분이면 손부터 뵙겠습니다.')], ['nar', '{who|은는} 손을 내젓고 일어섰다. 문밖에 서 있던 사내 몇이 함께 사라졌다.'], c.see ? ['nar', '처음부터 싸우러 온 자들이 아니었다. 데려가려던 자들이었다.'] : null].filter(Boolean), cls: 'ok', go: function* (c) { finish(c); } }
         : { beats: [['me', '', M(c, '같이 일할 사람이면 손부터 보세.', '같이 일할 사람이면 손부터 봅시다.', '같이 일할 분이면 손부터 뵙겠습니다.')], ['who', '', mo === 'probe' ? W(c, '바라던 바입니다.', '바라던 바요.', '바라던 바다.') : W(c, '일손을 구하러 왔는데… 좋습니다. 한 수만.', '일손 구하러 왔는데… 좋소. 한 수만.', '일손 구하러 왔는데… 좋다. 한 수만.')]], pre: '자세를 잡는다', go: function* (c) {
             const i = I(), r = yield* i.fight(P, o.n, { spar: true, draw: true }); if (!P.alive) return;
@@ -233,7 +233,7 @@ G.ACTS.px_offer = {
             o.n.bond += 6; return accepted(c);
           } } });
       // 의리 있는 정파 사람: 혼자 받지 않고 사형제와 함께 간다
-      if (me.loyal && me.jeong && P.member) out.push({ id: 'peers', t: '사형제에게 알리고 함께 간다', hint: '몫은 나뉘지만 혼자보다 안전하다', res: () => ({ beats: [['nar', '사형제 둘에게 일을 알리고 함께 길을 나섰다.']], mark: { guarded: true, half: true }, next: c2 => accepted(c2) }) });
+      if (me.loyal && me.jeong && P.member) out.push({ me: 1, id: 'peers', t: '사형제에게 알리고 함께 간다', hint: '몫은 나뉘지만 혼자보다 안전하다', res: () => ({ beats: [['nar', '사형제 둘에게 일을 알리고 함께 길을 나섰다.']], mark: { guarded: true, half: true }, next: c2 => accepted(c2) }) });
       // 2026-12-22 p23: 손을 잡기 전에 살피는 길. 속이 검은 제안이면 살핀 만큼 드러난다
       const after = (title, line) => ({ title, open: line ? [['nar', line]] : [], opts: c => [
         { id: 'go', t: '그래도 함께 간다', res: () => ({ next: accepted(c) }) },
@@ -247,7 +247,7 @@ G.ACTS.px_offer = {
       out.push({ id: 'raise', t: '몫을 더 올려 달라고 흥정한다', c: '언변', dc: 50, res: (c, ok) => ({ beats: ok ? [['me', '', M(c, '그 값이면 사람 구하기 어려울 걸세.', '그 값이면 사람 구하기 어려울 거요.', '그 값으로는 사람 구하기 어려우실 겁니다.')], ['nar', HOSTILE.includes(mo) && c.see ? '{who|이가} 선뜻 값을 올렸다. 너무 선뜻이었다.' : '{who|이가} 한참 셈하더니 값을 조금 올렸다.']] : [['nar', '{who|은는} 고개를 저었다. 값은 그대로였다.']], go: function* (c) { if (ok) o.pay = Math.round(o.pay * 1.3); return accepted(c); } }) });
       out.push({ id: 'whose', t: '어느 문하 사람인지 먼저 밝히라 한다', hint: '이름을 걸게 한다', c: '풍모', dc: 50, res: (c, ok) => ok ? { beats: [['who', '{who|이가} 잠시 망설이다 입을 열었다.', W(c, '{fac}에서 왔습니다.', '{fac} 사람이오.', '{fac}에서 왔다.')]], go: function* (c) { reveal(c); return after('이름을 밝힌 뒤', '이름을 댄 뒤로 {who|은는} 목소리를 낮추었다. 더 숨길 것은 없다는 듯 두 손을 상 위에 올려놓았다.'); } } : { beats: [['nar', '{who|은는} 웃기만 하고 이름을 대지 않았다.']], next: after('이름을 듣지 못한 채', '이름은 일을 맡은 뒤에 알려 주겠다고 했다. {who|은는} 문 쪽을 한 번 보았다.') } });
       out.push({ id: 'ask_inn', t: '객잔 사람들에게 그 사람 평판부터 묻는다', hint: '하루가 걸린다', c: '지략', dc: 45, res: (c, ok) => ({ beats: ok ? (HOSTILE.includes(mo) ? [['nar', '객잔 주인도, 장터 사람도 그를 몰랐다. 사흘 전 다른 고을 객잔에서 같은 얼굴이 사람을 찾더라는 말만 들렸다.']] : [['nar', '장터 사람들이 그를 알았다. 셈은 깐깐해도 떼먹는 사람은 아니라 했다.']]) : [['nar', '물어볼 만한 사람이 다들 바빴다. 들은 것이 없었다.']], next: after('하루 뒤', '이튿날 같은 자리에 {who|이가} 먼저 와 있었다. 찻잔 둘 가운데 하나는 이미 식어 있었다.') }) });
-      out.push({ id: 'refer', t: '내 대신 일할 사람을 소개해 준다', hint: '나는 빠지고 길은 열어 준다', res: () => ({ beats: HOSTILE.includes(mo) ? [['nar', '아는 떠돌이 무인 하나를 소개하겠다고 했다. {who|은는} 그 사람은 필요 없다며 일어섰다.']] : [['nar', '일거리를 찾던 아는 무인 하나를 불러 소개했다. {who|이가} 고맙다며 술 한 잔을 따랐다.']], cls: 'muted', go: function* (c) { finish(c); } }) });
+      out.push({ out: 1, id: 'refer', t: '내 대신 일할 사람을 소개해 준다', hint: '나는 빠지고 길은 열어 준다', res: () => ({ beats: HOSTILE.includes(mo) ? [['nar', '아는 떠돌이 무인 하나를 소개하겠다고 했다. {who|은는} 그 사람은 필요 없다며 일어섰다.']] : [['nar', '일거리를 찾던 아는 무인 하나를 불러 소개했다. {who|이가} 고맙다며 술 한 잔을 따랐다.']], cls: 'muted', go: function* (c) { finish(c); } }) });
       out.push({ id: 'no', t: me.proud ? '이름도 밝히지 않는 사람과는 일하지 않는다' : me.timid ? '"내일… 내일 다시 이야기하지요." 얼버무리고 자리를 뜬다' : M(c, '"손이 비지 않네." 고개를 젓는다', '"손이 비지 않소." 고개를 젓는다', '"손이 비지 않습니다." 고개를 젓는다'), res: () => ({ go: function* (c) {
         if (me.proud) { reveal(c); yield* refused(c, `{who|은는} 잠시 굳더니 「${o.f.n}의 사람」이라고만 밝히고 물러났다.`); }
         else yield* refused(c, me.timid ? '내일 다시 보자고 하고 방으로 올라왔다. 다음 날 그는 오지 않았다.' : '{who|은는} 더 권하지 않았다. 동전 몇 닢을 놓고 일어섰다. 내 몫의 값까지였다.');

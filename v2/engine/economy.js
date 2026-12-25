@@ -45,14 +45,13 @@ ECON.town = function (P) {
   let best = null, bd = 1e9; for (const [id, q] of Object.entries(G.PLACES2)) { if (!TOWNS.includes(q.t) || q.r !== p.r) continue; const d = Math.hypot((q.x || 0) - (p.x || 0), (q.y || 0) - (p.y || 0)) * (q.t === '성' ? 0.7 : 1); if (d < bd) { bd = d; best = id; } } return best;
 };
 const SUR = ['왕', '이', '장', '유', '진', '조', '황', '주', '오', '서', '손', '호', '고', '임', '하', '곽', '송', '허', '등', '팽', '정', '채', '범', '방', '석', '요', '담', '육', '심', '엽'];
-const GIV = { m: ['대복', '만기', '춘생', '덕수', '보림', '흥무', '문규', '정필', '사원', '귀동', '장록', '윤태', '세량', '경우'], f: ['춘매', '금련', '옥순', '소홍', '계화', '운낭', '복희', '정향', '월선', '은아'] };
 const ROLE = { 장터: ['좌판 할멈', '떠돌이 잡화상', '난전 주인'], 약방: ['약방 의원'], 철방: ['대장장이'], 상회: ['상회 행수'], 헌책방: ['헌책방 주인'], 골동품점: ['골동품점 주인'], 흑점: ['흑점 주인'], 경매: ['경매의 주관자'], 창고: ['창고지기'] };
 ECON.keeper = function (P, place, k, o = {}) {
   const e = st(P), key = place + ':' + k; let x = e.keep[key];
   if (x && x.died && x.died <= P.year) x = null;
   if (!x) { const r = rngOf(P.seed + key + ((e.keep[key] || {}).no || 0)), role = pick(r, ROLE[k] || ['가게 주인']), sex = /할멈/.test(role) ? 'f' : k === '흑점' || k === '철방' ? (r() < 0.12 ? 'f' : 'm') : r() < 0.35 ? 'f' : 'm', old = e.keep[key];
-    const age = /할멈/.test(role) ? 62 : 32 + Math.floor(r() * 24); let name = pick(r, SUR) + pick(r, GIV[sex]);
-    const h = k === '창고' && facOf(P); if (h && h.rel === '불') name = pick(r, ['각원', '혜정', '도안', '공현', '법진']);
+    const age = /할멈/.test(role) ? 62 : 32 + Math.floor(r() * 24); let name = G.NAMER.person(r, { sex, surname: q => pick(q, SUR), style: 'keeper' });
+    const h = k === '창고' && facOf(P); if (h && h.rel === '불') name = G.NAMER.dharma(r, '불');
     if (o.who) name = o.who[0];
     x = e.keep[key] = { name, sex: o.who ? o.who[1] : h && h.rel === '불' ? 'm' : sex, fid: h ? h.id : null, role: k === '흑점' ? (LIFE.contactOf ? LIFE.contactOf(P, 'black').name : role) : h ? ({ 불: '약왕원 승려', 도: '단방 도사' }[h.rel] || (h.lad === 'clan' ? '가문 총관' : role)) : role, born: P.year - (o.who ? o.who[2] : age), deal: 0, trust: old ? Math.min(1, old.trust) : 0, no: old ? old.no + 1 : 0, heir: !!old, died: P.year + 30 + Math.floor(r() * 14) - (o.who ? 10 : 0) - (age > 55 ? 14 : 0) }; }
   return x;

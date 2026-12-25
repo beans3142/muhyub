@@ -10,10 +10,9 @@ if (!dirs.length) { console.error('생 기록 폴더를 주시오'); process.exi
 const body = l => l.replace(/^\d+월 /, '').replace(/^\[(\w+)\] ?/, '').replace(/^\d+월 /, '');
 const shown = l => !/^\[(trace|opts)\]/.test(l) && !/^== /.test(l) && !/^# /.test(l) && !/^(특성|가족)=/.test(l);
 // 사용자가 괜찮다고 한 숫자: 「N성」 구결, 「N년 만에」 (2026-12-15)
-const OKNUM = /\d+(?:성|층)|\d+년 만(?:에|이|일|입)|^\d{4}년, /g; // 구결 단계, 「N년 만에」 말, 엔딩 첫 줄의 연대는 정해진 예외다
 
 const CHECKS = {
-  '숫자 노출': (L, ctx) => L.filter(x => shown(x.l) && x.i > 3).map(x => body(x.l)).filter(t => /\d/.test(t.replace(OKNUM, ''))),
+  '숫자 노출': (L, ctx) => L.filter(x => shown(x.l) && x.i > 3).map(x => body(x.l)).filter(t => /\d/.test(t)),
   '시스템 말·판정 사유': (L) => L.filter(x => shown(x.l)).map(x => body(x.l)).filter(t => !/심판|판정한다|판정했다|판정은 판정|판정에 스미|판정이 공정/.test(t) && /면역력|\((?:하품|중품|상품|극품)\)|\([^)]{0,8}(?:이|가) 모자라서\)|판정|능력치/.test(t)),
   '노랫기척(소리 치환)': (L) => L.map(x => body(x.l)).filter(t => /(?:노랫|빗|뱃|종|물|웃음|울음|북|피리|바람|말|쇳|박수)기척/.test(t)),
   '타고난 흠을 새 부상처럼': (L) => {

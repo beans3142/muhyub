@@ -381,7 +381,7 @@ function apply(c, fx, label) {
   if (fx.qi) P.qi = (P.qi || 0) + fx.qi;
   if (fx.enl) P.flags.enlBit = (P.flags.enlBit || 0) + fx.enl;
   if (n && fx.hook && P.R() < (fx.p || 0.3) && !n.family && i.addHook && (P.hooks || []).filter(h => h.k === fx.hook).length < 3) {
-    i.addHook(P, { k: fx.hook, n, due: P.year + 2 + Math.floor(P.R() * 5), why: `「${plain(q.ask)}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
+    i.addHook(P, { k: fx.hook, n, due: P.year + 2 + Math.floor(P.R() * 5), why: `「${plain(LIFE.DIR.head(P, q))}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
   }
 }
 
@@ -406,9 +406,10 @@ RP.four = function (P, q, items, isExit0) {
   const shown = P.flags.rpShown || (P.flags.rpShown = {});
   // 장면을 위해 쓴 수(전용 수 ev_, 나다운 길)가 둘 이상이면 바탕 길은 둘, 모자라면 그만큼 바탕 길이 더 선다. 어디에나 붙는 공통 수가 바탕 길을 밀어내지 않게(채주 자리 다툼에 「스승 안부를 묻는다」가 서던 것)
   const mine = x => x.label === q._lead || /^rp_ev_/.test((meta[x.label] || {}).id || ''), nMine = Math.min(2, extra.filter(mine).length);
-  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major ? 3 : 2, MAXV - Math.max(1, nMine), MAXV - extra.length);
-  const main = orig.filter(x => x !== exitOne);
-  const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => roll(b) - roll(a)).slice(0, nb - (exitOne ? 1 : 0)).sort((a, b) => a.i - b.i);
+  const nb = orig.length <= 2 ? orig.length : Math.max(q.story || q.major || love ? 3 : 2, MAXV - Math.max(1, nMine), MAXV - extra.length);
+  const main = orig.filter(x => x !== exitOne), room0 = nb - (exitOne ? 1 : 0); // 바탕 길이 둘 넘게 설 때는 첫 길(그 물음의 본뜻)을 늘 남긴다. 마음·혼인을 묻는 자리에서는 미루는 길도 남긴다
+  const pin = x => x === main[0] ? 2 : love && /미룬다/.test(x.label) ? 1 : 0;
+  const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => (room0 >= 2 ? pin(b) - pin(a) : 0) || roll(b) - roll(a)).slice(0, room0).sort((a, b) => a.i - b.i);
   const score = x => { const m = meta[x.label]; let f = m ? m.fit + (m.special ? 1 : 0) : x.label === q._lead ? 2.6 : 2; const id = m && m.id; if (id && P.year - (shown[id] == null ? -99 : shown[id]) < 4) f -= 0.8; if (!mine(x)) f -= 1.2; return f + roll(x) * 0.9; };
   const ranked = extra.filter(x => !(exitOne && isExit(x.label))).sort((a, b) => score(b) - score(a)), add = [], used = new Set(base.map(grp));
   let sp = 0; const room = MAXV - base.length - (exitOne ? 1 : 0);

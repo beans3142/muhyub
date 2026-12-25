@@ -99,23 +99,23 @@ ORG.promoteBonus = P => { const m = P.member; return m ? ((m.st ?? 30) - 40) / 4
 
 // ---------- 맡을 기관 고르기 ----------
 function canIn(P, x) { const m = P.member; return (m.rank || 0) >= (x.rank || 0) && x.kind !== 'elder'; }
-function* pickInst(P, f, again) {
+// 어디서 일할지는 차림표로 묻지 않는다(2026-12-25 대개편 1-3). 소속이 바뀐 삶의 마디 장면(life.js commitYear)에서 고르거나, 고르지 않았으면 윗사람이 솜씨를 보고 보낸다
+ORG.choices = P => { const f = P.member && I().facDef(P.member.fid); return f && P.age >= 14 ? insts(f).filter(x => canIn(P, x)) : []; };
+ORG.place = function (P, id) {
+  const m = P.member, f = m && I().facDef(m.fid), x = f && instOf(f, id); if (!x) return;
+  m.inst = x.id; m.instY = P.year; const h = head(P, f, x);
+  say(P, `${f.n}의 ${J(x.n, '으로')} 갔다.`, 'act'); touch(P, h, x, f);
+};
+function pickInst(P, f) {
   const m = P.member, l = insts(f).filter(x => canIn(P, x));
   if (!l.length) return;
-  if (P.age < 14 || P.auto) {
-    const kid = l.find(x => x.kind === 'train') || l.find(x => x.kind === 'guard') || l[0];
-    const x = P.age < 14 ? kid : pk(P, l); m.inst = x.id; m.instY = P.year;
-    // 둘째 문장에 그 기관을 주어로 세운다. 내가 그 일을 맡는 것처럼 읽히지 않게(원장 L-A296)
-    if (P.age < 14) say(P, `어린 축은 ${x.n}에서 배운다. ${J(x.n, '은는')} ${x.does}.`, 'muted');
-    else say(P, `${f.n}의 ${J(x.n, '으로')} 갔다. ${J(x.n, '은는')} ${x.does}.`, 'muted');
-    return;
-  }
-  const hs = l.map(x => head(P, f, x));
-  const text = again ? `${f.n}에서 맡은 일을 바꿀 수 있다는 말이 내려왔다. 지금은 ${(instOf(f, m.inst) || {}).n ? instOf(f, m.inst).n + '에' : '정해진 곳 없이'} 있다.` : `${f.n}의 일을 배울 곳을 정해야 한다. 어디서 일하느냐에 따라 만나는 사람과 맡는 일이 다르다.`;
-  const ch = yield { ask: again ? '맡은 일을 바꾼다' : '일할 곳', text, month: P.month, _menu: 1, options: l.map((x, k) => [x.n, `${x.does} · ${x.head} ${hs[k].name}${P.bonds.includes(hs[k]) && hs[k].rels.length ? `(${hs[k].rels[0]})` : ''}`]).concat(again ? [['그대로 있는다', '']] : []) };
-  if (again && ch >= l.length) return;
-  const x = l[ch]; m.inst = x.id; m.instY = P.year;
-  say(P, `${f.n}의 ${J(x.n, '으로')} 갔다.`, 'act'); touch(P, hs[ch], x, f);
+  const by = { train: ['근력', '체력'], guard: ['반응', '체력'], arms: ['순발', '근력'], law: ['의지', '수읽기'], lib: ['학식', '이해'], med: ['학식', '정교'], trade: ['지략', '학식'], info: ['수읽기', '지략'] };
+  const fit = x => (by[x.kind] || []).reduce((a, k) => a + (P.st[k] || 0), 0) / 2 || 20;
+  const x = P.age < 14 ? l.find(x => x.kind === 'train') || l.find(x => x.kind === 'guard') || l[0] : P.auto ? pk(P, l) : l.slice().sort((a, b) => fit(b) - fit(a))[0];
+  m.inst = x.id; m.instY = P.year;
+  // 둘째 문장에 그 기관을 주어로 세운다. 내가 그 일을 맡는 것처럼 읽히지 않게(원장 L-A296)
+  if (P.age < 14) say(P, `어린 축은 ${x.n}에서 배운다. ${J(x.n, '은는')} ${x.does}.`, 'muted');
+  else say(P, `윗사람들이 내 손과 걸음을 보고는 ${f.n}의 ${J(x.n, '으로')} 보냈다. ${J(x.n, '은는')} ${x.does}.`, 'muted');
 }
 
 // ---------- 사건 재료 ----------
@@ -268,8 +268,8 @@ ORG.year = function* (P) {
   // 수장의 세월: 늙은 수장은 물러나고 다른 사람이 앉는다(아는 사람이면 그 사람이)
   const c0 = castOf(P, f);
   for (const [id, n] of Object.entries(c0.heads)) { if (n.alive !== false && (n.age || 0) >= 72 && P.R() < 0.2) { n.instHead = null; n.title = `${f.n}의 원로`; c0.heads[id] = null; const x = instOf(f, id); if (x) head(P, f, x); } }
-  if (!m.inst || !instOf(f, m.inst)) { yield* pickInst(P, f); return; }
-  if (P._askN && P._askN.y === P.year && P._askN.n >= 8) return;
+  if (!m.inst || !instOf(f, m.inst)) { pickInst(P, f); return; }
+  if (!LIFE.DIR.room(P, 3)) return;
   const x = instOf(f, m.inst), h = head(P, f, x);
   // 기관을 맡게 되는 자리: 사다리의 가운데를 넘으면 내 기관의 수장이 된다
   const lad = i.ladderOf(f);
@@ -281,7 +281,6 @@ ORG.year = function* (P) {
   if (m.instHead) { yield* headYear(P, f, F, x); return; }
   touch(P, h, x, f);
   // 몇 해 한곳에 있으면 옮길 수 있다
-  if (P.year - (m.instY || P.year) >= 5 && P.R() < 0.25) { yield* pickInst(P, f, true); return; }
   const roll = P.R(), c = { f, F, fk, x, h };
   if (roll < 0.15 && P.age >= 16 && (m.rank || 0) >= 1) { yield* seatEvent(P, c); return; }
   if (roll < 0.35 && P.age >= 15) {

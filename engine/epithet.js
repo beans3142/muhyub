@@ -520,7 +520,7 @@ EP.view = function (P) {
   return l.slice().sort((a, b) => (live(b) - live(a)) || b.fame - a.fame).map(e => ({
     n: e.lost ? '전 ' + e.n : e.n, main: e.n === P.epithet && live(e), side: SIDE_N[e.side] || '강호', sideK: e.side,
     from: (FROM_N[e.from] || e.from) + (e.who ? ` · ${e.who}` : ''), age: e.age, y: e.y,
-    state: e.lost ? `${e.lost}년에 잃음` : e.gone ? '옛 이름' : e.ph === 'young' && P.age >= 36 ? '젊은 날의 이름' : FAME_W(e.fame), why: e.why || '', dim: !live(e),
+    state: e.lost ? `${LIFE.whenWord(P, e.lost)} 잃음` : e.gone ? '옛 이름' : e.ph === 'young' && P.age >= 36 ? '젊은 날의 이름' : FAME_W(e.fame), why: LIFE.recText(P, e.why || ''), dim: !live(e),
   }));
 };
 // 엔딩 글: 진영마다 다르게 불렀으면 한 줄
