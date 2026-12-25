@@ -7,7 +7,7 @@ LIFE.init();
 const PART = (process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '0/1').split('/').map(Number), show = process.argv.slice(2).find(a => /^[a-z]+_/.test(a)), bad = new Set(), I = LIFE._in, MT = LIFE.MT, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
 let P; for (let seed = 4001; seed < 4040; seed++) { // 스물네 살까지 산 사람을 하나 찾는다
   P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0;
-  while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }
+  while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24 && (P.arts || []).length) break; } // 무공이 없으면 남을 가르치지 못해 지도 장면이 열리지 않는다
 const member0 = P.member; LIFE.gateIn = () => false; LIFE.indoors = () => false; LIFE.door = () => true; LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); LIFE.DIR.room = () => true; /* 이야기 감독의 자리와 산문의 문은 여기서 재지 않는다 */
 P.auto = false; P.wealth = 500; P.realm = 4; P.stage = 0; P.hurt = 0; P.wounds = [];
 LIFE.CONT.contact = () => 'visit'; LIFE.V3.canCast = () => true;
@@ -25,7 +25,7 @@ for (const c of CASES.filter((_, i) => i % PART[1] === PART[0])) for (const tone
   const paths = [[]]; let guard = 0;
   while (paths.length && guard++ < 200) {
     const want = paths.pop(); win = guard % 2 === 0;
-    P.bonds = base.slice(); base.forEach(n => { delete n.mt; }); P.mt = null; P.actMem = c.mem ? JSON.parse(JSON.stringify(c.mem)) : {}; P.hurt = 0; P.wounds = []; P.wealth = 500; P.pills = []; P.alive = true; P.member = member0; if (member0) member0.warn = 0; P.captivity = null; P.realm = 4; P.gv = null; P.biz = 0; P._actForce = c.h || null; P._askN = null; if (LIFE.NV) LIFE.NV.st(P).heard = {}; P.flags.pillAskY = null;
+    P.bonds = base.slice(); base.forEach(n => { delete n.mt; }); P.mt = null; if (P.dir) P.dir.fam = {}; P.titleN = {}; P.titleY = {}; /* 견본이 이미 겪은 제목은 여섯 해 동안 다시 안 열린다 */ P.actMem = c.mem ? JSON.parse(JSON.stringify(c.mem)) : {}; P.hurt = 0; P.wounds = []; P.wealth = 500; P.pills = []; P.alive = true; P.member = member0; if (member0) member0.warn = 0; P.captivity = null; P.realm = 4; P.gv = null; P.biz = 0; P._actForce = c.h || null; P._askN = null; if (LIFE.NV) LIFE.NV.st(P).heard = {}; P.flags.pillAskY = null;
     const at = `${c.id}/${c.h || ''} ${tone}/${reg} ${want.join('.')}`;
     try {
       const g = c.go(tone); let r = g.next(), k = 0; const lines0 = P.log.flatMap(l => l.lines || []).length, picks = []; if (r.done) { bad.add(`${at}: 장면이 뜨지 않는다`); break; }

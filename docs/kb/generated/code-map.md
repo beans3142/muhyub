@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `07cef78fae7d2679decf4dc27740fb87f43165437e8ed3a632b3e17cf17eaac9`
+런타임 지문: `87555f56c22715fca9f3472ea3ac1afe3df190f2e7bf738468bc2ed214dd8884`
 
 ## 도메인별 핵심 경로
 
@@ -825,8 +825,6 @@ base: `(없음)`
 | [engine/council.js](../../../engine/council.js) | 708 | v2/index.html #281 |
 | [engine/cult.js](../../../engine/cult.js) | 852 | v2/index.html #294 |
 | [engine/depth.js](../../../engine/depth.js) | 1506 | v2/index.html #249 |
-| [engine/director.js](../../../engine/director.js) | 151 | v2/index.html #286 |
-| [engine/director.js](../../../engine/director.js) | 151 | v2/index.html #286 |
 | [engine/director.js](../../../engine/director.js) | 151 | v2/index.html #286 |
 | [engine/door.js](../../../engine/door.js) | 31 | v2/index.html #170 |
 | [engine/edge.js](../../../engine/edge.js) | 526 | v2/index.html #244 |
