@@ -201,7 +201,7 @@ function cuts(P, e, v3) {
     out.push({ k: 'title', h, async draw(g) {
       paper(g, h); g.fillStyle = RED; g.font = `700 76px ${SERIF}`; let y = text(g, v3.title, 100, 200, W - 260, 90, 4);
       seal(g, e.grade, W - 130, 150, { size: 40, rot: 0.05 });
-      g.fillStyle = DIM; g.font = `28px ${SERIF}`; g.fillText(`${nameText(P)} · ${R[P.peak] || ''} · ${yr(P.start.y)} ~ ${yr(P.start.y + P.age)}`, 100, y + 14); y += 70;
+      g.fillStyle = DIM; g.font = `28px ${SERIF}`; g.fillText(`${nameText(P)} · ${R[P.peak] || ''} · ${L.ageWord(P.age)}까지`, 100, y + 14); y += 70;
       if (v3.sub) { g.fillText(v3.sub, 100, y); y += 50; }
       g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(100, y); g.lineTo(W - 100, y); g.stroke(); y += 60;
       g.fillStyle = INK; g.font = `30px ${SERIF}`; text(g, v3.para, 100, y, W - 200, 48);
@@ -364,7 +364,7 @@ RECAP.play = function (st, parts, opt = {}) {
 RECAP.stop = function () { if (RECAP._stop) { const f = RECAP._stop; RECAP._stop = null; f(); } };
 RECAP.text = function (P, e, v3) {
   const got = RECAP.ends(e).got.map(x => x.n);
-  return [`「${v3.title}」 — ${nameText(P)}, ${yr(P.start.y)} ~ ${yr(P.start.y + P.age)}`, v3.para, v3.death, `결말: ${got.join(' · ')}`, '무협 · 한 사람의 일생'].filter(Boolean).join('\n');
+  return [`「${v3.title}」 — ${nameText(P)}, ${L.ageWord(P.age)}까지`, v3.para, v3.death, `결말: ${got.join(' · ')}`, '무협 · 한 사람의 일생'].filter(Boolean).join('\n');
 };
 // 공유: 파일을 받는 브라우저면 웹툰 그림을, 아니면 글을 복사한다
 RECAP.share = async function (P, e, v3, canv) {

@@ -364,7 +364,7 @@ const CW = { near: '곁에 있다', visit: '오간다', letter: '서신만 오�
 C.contactText = function (P, n) {
   if (!n || !n.contact || n.alive === false) return '';
   const y = sinceSeen(P, n);
-  return CW[n.contact] + (n.contact !== 'near' && y >= 1 ? ` · ${y}년째 못 봄` : '');
+  return CW[n.contact] + (n.contact !== 'near' && y >= 1 ? ` · ${LIFE.yearsWord(y)}째 못 봄` : '');
 };
 C.status = function (P) {
   const out = [], g = P.flags.group, d = P.flags.daeje, f = fac(P);

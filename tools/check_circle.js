@@ -107,7 +107,7 @@ for (let s = 1000; s < 1240; s++) {
     const sl = lines.join('\n');
     if (P.member && P.bonds.some(b => b.contact)) st.sect += /산문|출가|교에 든|산채에 들/.test(sl) ? 1 : 0;
     for (const n of P.bonds) if (n.contact && (n.rels || []).includes('가족')) st.fam[n.contact] = (st.fam[n.contact] || 0) + 1;
-    st.home += (sl.match(/돌아온 것은 \d+년 만이었다/g) || []).length;
+    st.home += (sl.match(/돌아온 것은 [가-힣 ]{1,12} 만이었다/g) || []).length;
     st.fest += (sl.match(/제자들에게 말미를 주었다/g) || []).length;
     st.friend += (sl.match(/누가 내 이름을 불렀다/g) || []).length;
     if (P.flags.daeje) { st.daeje++; if (P.flags.daeje.me) st.daejeMe++; }

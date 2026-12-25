@@ -460,6 +460,6 @@ FR.view = function (P) {
   const posts = (f.posts || []).map(x => ({ x, b: P.bonds.find(b => b.id === x.id) })).filter(o => alive(o.b)).map(o => `${o.x.post} ${o.b.name}(${i.REALMS[o.b.realm || 0]})`);
   const last = (f.hist || [])[f.hist && f.hist.length - 1];
   const pd = prodigyNpc(P);
-  return { mood: moodWord(f.mood ?? 60), posts, vassals: V.map(v => `${v.n}(${LIFE.menWord(v.men || '?')}·${v.how || v.kind})`), allies: (f.allies || []).filter(a => i.factionAlive(P, a.fid)).map(a => `${a.n}(${a.k}${a.honored ? '·원로 예우' : ''})`), press: Math.round(pressNow(P)), year: last ? last.ev : [], hist: (f.hist || []).slice(-6).map(h => `${h.y}년 ${LIFE.menWord(h.men)}`), prodigy: alive(pd) ? `${pd.name}(${i.REALMS[pd.realm]})${f.heir === pd.id ? ' · 후계' : ''}` : null, ma: !!f.maKnown, hunted: f.huntedBy ? (i.facDef(f.huntedBy) || {}).n : null };
+  return { mood: moodWord(f.mood ?? 60), posts, vassals: V.map(v => `${v.n}(${LIFE.menWord(v.men || '?')}·${v.how || v.kind})`), allies: (f.allies || []).filter(a => i.factionAlive(P, a.fid)).map(a => `${a.n}(${a.k}${a.honored ? '·원로 예우' : ''})`), press: Math.round(pressNow(P)), year: last ? last.ev : [], hist: (f.hist || []).slice(-6).map(h => `${LIFE.whenWord(P, h.y)} ${LIFE.menWord(h.men)}`), prodigy: alive(pd) ? `${pd.name}(${i.REALMS[pd.realm]})${f.heir === pd.id ? ' · 후계' : ''}` : null, ma: !!f.maKnown, hunted: f.huntedBy ? (i.facDef(f.huntedBy) || {}).n : null };
 };
 })();

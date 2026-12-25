@@ -175,7 +175,7 @@ function scrubLog(P) {
   // 세력 없는 출신은 ver 1이 지역의 아무 고을에서 태어나게 한 뒤 집을 옮긴다. 태어난 곳 줄을 시작점의 고을로 맞춘다
   if (P.v2 && !P.v2.bornFix && P.log && P.log.length) {
     P.v2.bornFix = true; const st = W.STARTS[P.v2.start] || {}, pl = !st.fid && G.PLACES2[st.home];
-    if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^(\d+년, )\S+ [^.,]+\./, `$1${pl.r} ${pl.n}.`);
+    if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^[^.<,]+\.(?= )/, `${pl.r} ${pl.n}.`);
   }
   if(P.v2&&P.world?.v2&&!P.world.v2.seatIdentityVersion){
     const X=P.world.v2;X.year=P.year;

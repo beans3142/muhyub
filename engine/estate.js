@@ -347,12 +347,12 @@ function* follow(P, it) {
 ES.view = function (P) {
   return (P.estate || []).map(it => {
     const s = it.st || {}, bits = [];
-    bits.push(`${J(it.from, '이가')} ${it.y0}년에 내림(${it.why})`);
-    if (it.lost) bits.push(`${it.lost}년에 잃음`);
+    bits.push(`${J(it.from, '이가')} ${LIFE.whenWord(P, it.y0)} 내림(${it.why})`);
+    if (it.lost) bits.push(`${LIFE.whenWord(P, it.lost)} 잃음`);
     else {
       if (it.inc) bits.push(`한 해 ${I().money(it.inc)} 안팎`);
       if (it.up) bits.push(`한 해 ${I().money(it.up)} 듦`);
-      if (it.men) bits.push(`${it.men}명`);
+      if (it.men) bits.push(LIFE.menWord(it.men));
       bits.push(`${it.mgr.role} ${it.mgr.name}`);
       if (s.skim && s.skimSeen) bits.push('장궤가 빼돌림(눈감음)');
       if (s.fee) bits.push(`자릿세 ${I().money(s.fee)}`);

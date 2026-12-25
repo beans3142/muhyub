@@ -987,7 +987,7 @@ RP.lately = function (P, n) {
   return out.join(' · ');
 };
 RP.chronicle = function (P, n) {
-  return (n.mem || []).slice().sort((a, b) => a.y - b.y).map(e => `${e.a}세 · ${KIND[e.k].chron(e)}`);
+  return (n.mem || []).slice().sort((a, b) => a.y - b.y).map(e => `${e.a < 1 ? '갓난아기 때' : LIFE.ageWord(e.a)} · ${LIFE.recText(P, KIND[e.k].chron(e))}`);
 };
 RP.cardHtml = function (P, n, esc) {
   LIFE._curP = P;

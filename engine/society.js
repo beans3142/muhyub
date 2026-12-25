@@ -282,7 +282,7 @@ SOC.howMet = function (P, n, rel) {
 SOC.howText = function (P, n) {
   const h = n.howMet; if (!h) return '';
   if (h.ev === '태어날 때부터') return '태어날 때부터 곁에 있던 사람이다';
-  return `${h.age}살 때 ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
+  return `${h.age < 1 ? '태어난 해에' : LIFE.ageWord(h.age) + ' 때'} ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
 };
 // 사건이 끝난 뒤 그 사람의 연대기에 결과 한 마디
 const STAGE_W = { 대성공: '크게 해냈다', 성공: '해냈다', 실패: '그르쳤다', 대실패: '크게 그르쳤다' };

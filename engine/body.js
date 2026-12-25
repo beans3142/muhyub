@@ -289,9 +289,11 @@ BD.view = function (P) {
   const v = BD.all(P), part = P._bdC.part;
   return BD.GROUPS.map(g => ({ g, rows: DEF.filter(d => d[1] === g).map(([k, , , use]) => { const p = part[k], rm = BD.realmMul(P, k); return { k, v: Math.round(v[k] * rm), raw: Math.round(v[k]), rm, b: Math.round(p.b), t: Math.round(p.t * 10) / 10, l: Math.round(p.l), s: Math.round(p.s), why: p.why, use }; }) }));
 };
+// 말로 보일 때의 경지 배율은 「정·기·신」 칸(LIFE.bodyView)과 같은 MULT를 쓴다. 눈금(RV)은 경지마다 몇 배씩 뛰어 일류만 되어도 모두 끝 말로 읽힌다
+const wordMul = (P, g) => g === '지능' || g === '마음' ? Math.pow(1.25, P.enl || 0) : Math.pow((LIFE.MULT || [])[P.realm] || 1, RM_G[g] || 0);
 BD.html = function (P) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const sg = x => (x > 0 ? '+' : '') + x;
-  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? ', 경지의 몸' : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n${r.rm > 1 ? `경지 안의 몸 ${r.raw} × 경지 ${+r.rm.toFixed(1)}배 — ` : ''}바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
+  const trainW = t => t >= 12 ? '깊이 단련했다' : t >= 4 ? '단련이 붙었다' : '단련이 조금 붙었다';
+  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? ', 경지의 몸' : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc([r.use, `타고난 바탕은 ${LIFE.baseWord(r.b)}`, r.t >= 0.5 ? trainW(r.t) : '', r.l >= 5 ? '몸의 다른 데가 받쳐 준다' : r.l <= -5 ? '몸의 다른 데가 따라오지 못한다' : '', r.s ? `${r.s < 0 ? '깎는 것' : '보태는 것'}: ${[...new Set(r.why.map(w => w.replace(/ [+-]?[\d.]+$/, '')))].join(', ') || '몸의 결'}` : ''].filter(Boolean).join('. ') + '.')}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${LIFE.effWord(G0.g, r.raw, wordMul(P, G0.g), true)}</b><small>${r.t >= 0.5 ? trainW(r.t) : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

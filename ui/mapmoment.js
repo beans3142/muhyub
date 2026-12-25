@@ -73,7 +73,7 @@
     if (W / H < aspect) { x0 -= (H * aspect - W) / 2; W = H * aspect; } else { y0 -= (W / aspect - H) / 2; H = W / aspect; }
     return { x0, y0, W, H };
   }
-  // 지도 한 장을 그려 붙인다. spec: { pins:[{id, n(번호 글), i(갈림길 번호)}], route:[from,to], focus:[ids] }
+  // 지도 한 장을 그려 붙인다. spec: { pins:[{id, n(고을 이름 첫 글자), i(갈림길 번호)}], route:[from,to], focus:[ids] }
   function paint(host, spec) {
     const P = P_(), M = L.mapData(P), r = host.getBoundingClientRect(), ids = new Set([...(spec.focus || []), ...(spec.pins || []).map(p => p.id), ...(spec.route || [])].filter(Boolean));
     const pts = [...ids].map(id => PLACES2[id]).filter(Boolean); if (!pts.length) return;
@@ -90,11 +90,11 @@
     svg.insertAdjacentHTML('beforeend', `<g class="mm-over">${g}</g>`);
   }
 
-  // (다) 자리를 고르는 갈림길: 선택지 위에 지도. 번호 핀을 누르거나 선택지를 누른다. 선택지에 올리면 그 핀이 밝아진다
+  // (다) 자리를 고르는 갈림길: 선택지 위에 지도. 핀을 누르거나 선택지를 누른다. 선택지에 올리면 그 핀이 밝아진다
   MM.pickHTML = q => MM.optPlaces(q) ? '<div class="mm-box mm-pick"></div>' : '';
   MM.mountPick = (box, q) => {
     const host = box.querySelector('.mm-pick'), ps = MM.optPlaces(q); if (!host || !ps) return;
-    paint(host, { pins: ps.map((id, i) => id ? { id, n: String(i + 1), i } : null).filter(Boolean), focus: [P_().place], lines: true, onPick: pid => { const i = ps.indexOf(pid); if (i >= 0) choose(i); } });
+    paint(host, { pins: ps.map((id, i) => id ? { id, n: (PLACES2[id].n || '·')[0], i } : null).filter(Boolean), focus: [P_().place], lines: true, onPick: pid => { const i = ps.indexOf(pid); if (i >= 0) choose(i); } });
     host.querySelectorAll('.mm-pin[data-i]').forEach(e => { e.onclick = ev => { ev.stopPropagation(); choose(+e.dataset.i); }; });
     box.querySelectorAll('.opts button[data-i]').forEach(b => { const pin = host.querySelector(`.mm-pin[data-i="${b.dataset.i}"]`); if (!pin) return; b.onmouseenter = () => pin.classList.add('on'); b.onmouseleave = () => pin.classList.remove('on'); });
   };

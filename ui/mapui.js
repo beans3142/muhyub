@@ -45,13 +45,13 @@ function mapSites(V) {
   // 다툼이 있는 곳(세계 층의 살아 있는 갈등, 시비 이상): 지도의 엇갈린 칼 표지와 같은 것
   const ARK = { 경계: '경계 다툼', 수탈: '수탈', 후계: '후계 다툼', 피값: '피의 빚' }, AST = ['', '시비', '피를 봄', '결판'];
   const fights = (V.M.arcs || []).map(a => { const p = window.PLACES2[a.place]; return `<div class="mrow" data-p="${a.place}"><div><b>${esc(p.n)}</b> <span class="mut">${esc([a.an, a.bn].filter(Boolean).join('·'))}</span><small>${esc(ARK[a.k] || a.k)} · ${esc(AST[a.st] || '')}${a.tr ? ` — ${esc(a.tr)}` : ''}</small></div></div>`; }).join('');
-  return `${fights ? `<div class="h5">다툼이 있는 곳</div>${fights}` : ''}${rows ? `<div class="h5">소문 난 곳</div>${rows}` : ''}${ch.length ? `<details class="h5d"><summary class="h5">이 천하에서 있었던 일${name ? ` · 「${esc(name)}」` : ''}</summary><div class="kv">${ch.map(e => `<span>${e.y}년</span><b>${esc(e.t)}${e.tr ? `<small class="mut"> 속: ${esc(e.tr)}</small>` : ''}</b>`).join('')}</div></details>` : ''}`;
+  return `${fights ? `<div class="h5">다툼이 있는 곳</div>${fights}` : ''}${rows ? `<div class="h5">소문 난 곳</div>${rows}` : ''}${ch.length ? `<details class="h5d"><summary class="h5">이 천하에서 있었던 일${name ? ` · 「${esc(name)}」` : ''}</summary><div class="kv">${ch.map(e => `<span>${esc(L.whenWord(P, e.y))}</span><b>${esc(e.t)}${e.tr ? `<small class="mut"> 속: ${esc(e.tr)}</small>` : ''}</b>`).join('')}</div></details>` : ''}`;
 }
 let tabView = 'fac';
 function tMap() {
   const P = P_(), V = mapView(P, { all: mapAll, sel: mapSel, aspect: 1.6, view: tabView }), M = V.M, sel = V.sel;
   const bw = L.boundWhy && L.boundWhy(P);
-  const goBtn = p => p.reach && !bw ? `<button class="mini" data-go="${p.id}">떠난다 · ${L.travelCost(P, p.id)}냥</button>` : `<span class="mut" style="font-size:12px">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
+  const goBtn = p => p.reach && !bw ? `<button class="mini" data-go="${p.id}">떠난다 · ${L.money(L.travelCost(P, p.id))}</button>` : `<span class="mut" style="font-size:12px">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
   const own = sel && sel.own && M.facs[sel.own];
   return `<div class="mp-bar"><b>지금 ${esc(L.atText(P))}</b><span class="mut">· 활동 범위 ${M.range}</span><span style="margin-left:auto"></span><button class="mini ${mapAll ? 'ghost' : ''}" data-all="0">범위</button><button class="mini ${mapAll ? '' : 'ghost'}" data-all="1">천하</button><button class="mini ghost" id="bigMapBtn" title="지도를 화면 가득 연다">크게</button></div>
     <div class="mp-views">${Object.entries(VIEW_NAME).map(([k, n]) => `<button class="${tabView === k ? 'on' : ''}" data-tv="${k}">${n}</button>`).join('')}</div>
@@ -104,9 +104,9 @@ function bigTime() {
   const el = document.getElementById('bigmap'), P = P_(), M = L.mapData(P), ys = (M.hist || []).concat([P.year]).filter((y, i, a) => a.indexOf(y) === i);
   const box = el.querySelector('.bm-time'); if (ys.length < 2) { box.style.display = 'none'; return; }
   const i = bigYear == null ? ys.length - 1 : Math.max(0, ys.indexOf(bigYear));
-  box.innerHTML = `<span class="bm-y">${bigYear == null ? '올해' : `${bigYear}년`} 판도</span><input type="range" min="0" max="${ys.length - 1}" value="${i}" step="1"><span class="bm-ends">${ys[0]}년 · 올해</span>`;
+  box.innerHTML = `<span class="bm-y">${bigYear == null ? '올해' : L.whenWord(P, bigYear)} 판도</span><input type="range" min="0" max="${ys.length - 1}" value="${i}" step="1"><span class="bm-ends">${L.whenWord(P, ys[0])} · 올해</span>`;
   const inp = box.querySelector('input');
-  inp.oninput = () => { const y = ys[+inp.value]; bigYear = +inp.value === ys.length - 1 ? null : y; box.querySelector('.bm-y').textContent = `${bigYear == null ? '올해' : `${y}년`} 판도`; bigDraw(); bigSide(); };
+  inp.oninput = () => { const y = ys[+inp.value]; bigYear = +inp.value === ys.length - 1 ? null : y; box.querySelector('.bm-y').textContent = `${bigYear == null ? '올해' : L.whenWord(P, y)} 판도`; bigDraw(); bigSide(); };
 }
 function bigSide() {
   const el = document.getElementById('bigmap'); if (!el) return;
@@ -114,13 +114,13 @@ function bigSide() {
   const facs = mapFacList(M, owners).map(f => Object.assign({ color: WMAP.color(f, bigView) }, f)), V = { M, facs };
   const sel = M.places.find(p => p.id === mapSel) || M.places.find(p => p.id === M.here);
   const ownId = sel && (owners ? owners[sel.id] : sel.own), own = ownId && (M.facs[ownId] || L.mapFacInfo(P, ownId));
-  const go = p => p.reach && !bw && p.id !== M.here ? `<button class="mini" data-bgo="${p.id}">떠난다 · ${L.travelCost(P, p.id)}냥</button>` : p.id === M.here ? '<span class="mut" style="font-size:12px">지금 있는 곳</span>' : `<span class="mut" style="font-size:12px">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
+  const go = p => p.reach && !bw && p.id !== M.here ? `<button class="mini" data-bgo="${p.id}">떠난다 · ${L.money(L.travelCost(P, p.id))}</button>` : p.id === M.here ? '<span class="mut" style="font-size:12px">지금 있는 곳</span>' : `<span class="mut" style="font-size:12px">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
   const rumor = sel ? (M.sites || []).filter(s => s.place === sel.id) : [];
   const card = sel ? `<div class="bm-card"><div class="bm-cn"><b>${esc(sel.n)}</b><span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span></div>
     ${own ? `<div class="bm-own"><i style="background:${WMAP.color(own, bigView).fill};border-color:${WMAP.color(own, bigView).edge}"></i><span><b>${esc(own.n)}</b>의 땅${own.mine ? ' · 내 소속' : ''}${!owners && own.goal ? `<small>${esc(own.goal)}</small>` : ''}</span></div>` : '<div class="mut" style="margin:4px 0">쥔 세력이 없는 땅이다.</div>'}
     ${(sel.mark || []).map(m => `<div class="bm-mk">· ${esc(m.k)} — ${esc(m.t)}</div>`).join('')}${rumor.map(s => `<div class="bm-mk">· ${esc(s.k)} 소문${s.want.length ? ` — ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</div>`).join('')}
     <div style="margin-top:8px">${go(sel)}</div></div>` : '';
-  const legend = bigView === 'fac' ? `<div class="h5">${owners ? `${bigYear}년의 세력` : '천하의 세력'}</div>${mapLegend(P, V, true, 'fac')}` : `<div class="h5">${VIEW_NAME[bigView]} 보기</div>${mapLegend(P, V, true, bigView)}`;
+  const legend = bigView === 'fac' ? `<div class="h5">${owners ? `${L.whenWord(P, bigYear)}의 세력` : '천하의 세력'}</div>${mapLegend(P, V, true, 'fac')}` : `<div class="h5">${VIEW_NAME[bigView]} 보기</div>${mapLegend(P, V, true, bigView)}`;
   side.innerHTML = `<div class="bm-head"><b>지금 ${esc(L.atText(P))}</b><span style="margin-left:auto"></span><button class="mini ghost" id="bmClose">닫기</button></div>${card}${legend}${owners ? '' : mapSites(V)}`;
   side.querySelector('#bmClose').onclick = closeBigMap;
   side.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => { L.travelTo(P, b.dataset.bgo); mapSel = null; closeBigMap(); tabs(); });

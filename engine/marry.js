@@ -479,11 +479,11 @@ H.year = function* (P) {
 H._t = { uxAsk, inMateAsk, betrothAsk, debtAsk, sectMatch, covet, uxYear, coldYear, kinYear, lordRevenge, reconcile, debtDue };
 H.status = function (P) {
   const h = P.hh || {}, sp = spouseOf(P), out = [];
-  if (h.ux) out.push(`${h.ux.house}의 데릴사위 · 처가 체면 ${h.ux.face}${h.ux.clause && !h.ux.sonDone ? ' · 첫아들은 처가 성을 잇기로 했다' : ''}`);
+  if (h.ux) out.push(`${h.ux.house}의 데릴사위 · ${h.ux.face >= 60 ? '처가에서 낯이 선다' : h.ux.face >= 30 ? '처가의 눈치를 본다' : '처가에서 낯을 들기 어렵다'}${h.ux.clause && !h.ux.sonDone ? ' · 첫아들은 처가 성을 잇기로 했다' : ''}`);
   if (h.inMate) out.push('집에 사위를 들였다 · 아이는 내 성을 잇는다');
-  if (sp && sp.forced) out.push(`${J(sp.name, '과와')} 정 없이 시작한 혼인 (호감 ${Math.round(sp.bond || 0)}, 50이면 정이 든다)`);
-  if (h.betroth) { const b = byId(P, h.betroth.id); if (b) out.push(`정혼자 ${b.name}${h.betroth.until ? ` · ${h.betroth.until}년에 결판` : ''}`); }
-  if (h.debt) out.push(`집안 빚 문서${h.debt.due ? ` · ${h.debt.due}년까지 ${I().money(8)}` : ''}`);
+  if (sp && sp.forced) out.push(`${J(sp.name, '과와')} 정 없이 시작한 혼인 · ${(sp.bond || 0) >= 50 ? '이제는 정이 들었다' : (sp.bond || 0) >= 25 ? '정이 조금씩 붙는다' : (sp.bond || 0) >= 0 ? '아직 서먹하다' : '한 상에 앉아도 말이 없다'}`);
+  if (h.betroth) { const b = byId(P, h.betroth.id); if (b) out.push(`정혼자 ${b.name}${h.betroth.until ? ` · ${LIFE.whenWord(P, h.betroth.until)} 결판` : ''}`); }
+  if (h.debt) out.push(`집안 빚 문서${h.debt.due ? ` · ${LIFE.whenWord(P, h.debt.due)}까지 ${I().money(8)}` : ''}`);
   { const pg = LV() && LV().pregStatus(P); if (pg) out.push(pg); } // 잉태가 보인다(2026-12-09)
   return out;
 };
