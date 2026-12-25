@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "e60f23e814f0555951493bda227030b5d321fd04237cc93d68e7d2b983b7e6c0",
+  "runtimeFingerprint": "50d77a64552fe93f99fd167631f7b8bb84d3b95d727ef69e75b1041eedf58da5",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -10,11 +10,11 @@
     "code": 169,
     "configuration": 12,
     "data": 372,
-    "document": 171,
+    "document": 172,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 257
+    "tool": 258
   },
   "domains": [
     {
@@ -28096,6 +28096,24 @@
       ]
     },
     {
+      "path": "docs/session-brief-2026-12-25.md",
+      "category": "document",
+      "bytes": 8068,
+      "domains": [],
+      "sha256": "13c1bf350a5325f4d21c5a518976d134e962e6693ce5f5382cd57b91889d8110",
+      "lines": 63,
+      "title": "하위 세션 공통 지시 (2026-12-25)",
+      "summary": "사용자가 멈춘 세션과 개편할 일을 모두 나누어 맡기라고 했다. 세션마다 맡은 일은 보낸 메시지와 아래 3절에 있다.",
+      "role": "design-reference",
+      "headings": [
+        "하위 세션 공통 지시 (2026-12-25)",
+        "1. 시작하기 전에",
+        "2. 지킬 것",
+        "3. 나눈 일",
+        "4. 사용자 말 원문"
+      ]
+    },
+    {
       "path": "docs/side-stories.md",
       "category": "document",
       "bytes": 5455,
@@ -33842,6 +33860,16 @@
       ]
     },
     {
+      "path": "tools/check_side.cjs",
+      "category": "tool",
+      "bytes": 3957,
+      "domains": [],
+      "sha256": "3d9865041020995c3d68d0ff25fc533538047c7710cd393104fb64e8a567fba4",
+      "lines": 40,
+      "summary": "사이드 스토리를 갈래마다 무작위로 끝까지 돌린다. node tools/check_side.cjs [이야기 id] [초] 잡는 것: 오류, 끝나지 않는 이야기, 글에 남은 숫자·빈칸·undefined, 다섯 개 넘는 선택지. 찍는 것: 결말과 표시마다 몇 번 지나갔는지(한 번도 안 지나간 갈래를 찾는 데 쓴다)",
+      "registrations": []
+    },
+    {
       "path": "tools/check_speaker.cjs",
       "category": "tool",
       "bytes": 3149,
@@ -35529,10 +35557,10 @@
     {
       "path": "ui/mapui.js",
       "category": "code",
-      "bytes": 16052,
+      "bytes": 17211,
       "domains": [],
-      "sha256": "4fc021ac4888be3085b55bdfe896a875ca1403244e568a077cb95c89c530e279",
-      "lines": 134,
+      "sha256": "005b406846b2a2f79d7bcb2aa41d1d45c1b546690f9e2a59953f34d57a71a1e9",
+      "lines": 144,
       "summary": "지도 탭과 큰 지도 창(v3 세력 지도). 그림은 ui/worldmap.js(WMAP), 자료는 LIFE.mapData가 맡는다. v2/index.html과 index.html이 같이 쓴다. 이 파일의 함수는 쪽 스크립트의 P_·L·esc·$·mapSel·mapAll·pane·tabs·PLACE_T를 부를 때 쓴다. 설계",
       "registrations": [],
       "loadedBy": [
@@ -35597,10 +35625,10 @@
     {
       "path": "ui/worldmap.js",
       "category": "code",
-      "bytes": 33536,
+      "bytes": 35915,
       "domains": [],
-      "sha256": "d90ec9b8ad6b25c842b2fb8818d5779cbec7e94ea2134c4f01960299bb55b80c",
-      "lines": 325,
+      "sha256": "30d28f2bcccf0762be52a6da8d153fdf6e97f60fc32a32433c582d99ed1058b5",
+      "lines": 339,
       "summary": "세력 지도 그리기(v3). 지형(data/mapgeo.js) 위에 세력 땅을 매끈한 국경으로 칠하고 깃발·고을·소문을 얹는다. 그림은 세계 좌표(PLACES2와 같은 판)로 한 번 만들고, 확대·이동은 viewBox만 바꾼다. 글자·깃발·점은 화면 크기로 고정한다(--k). 설계: docs/v3-world-map-desi",
       "registrations": [],
       "loadedBy": [
