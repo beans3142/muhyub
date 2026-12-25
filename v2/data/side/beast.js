@@ -852,11 +852,14 @@ function setup(P, site) {
   // 세계에 숨은 영물이 가까이 있으면 그 짐승이다(engine/worldgen.js). 없으면 가까운 산 가운데 하나
   const s = site || (W ? W.sites.filter(s => s.c === '영물' && ['rumor', 'hidden'].includes(s.state) && BEASTS[s.k] && open(s.place)).sort((a, b) => near(a.place, b.place))[0] : null);
   if (site && !open(site.place)) return null;
-  const at = s ? s.place : i.pk(P, Object.keys(G.PLACES2).filter(open).sort(near).slice(0, 4)); if (!at) return null;
-  const bt = s && BEASTS[s.k] ? s.k : i.pk(P, Object.keys(BEASTS)), my = P.member && P.member.fid, lead = LEADS();
-  const here = R.at(P, at).filter(x => !lead[x.id] && x.p.fid !== my && !(P.bonds || []).some(b => b.v2id === x.id)).map(x => Object.assign(x, { f: x.p.fid && i.facDef(x.p.fid), a: y - x.p.born, rl: LIFE.LEV.PERSON[x.id] ? realm(x.id, x.p, y) : 0 }));
+  const my = P.member && P.member.fid, lead = LEADS(), hereAt = at => R.at(P, at).filter(x => !lead[x.id] && x.p.fid !== my && !(P.bonds || []).some(b => b.v2id === x.id)).map(x => Object.assign(x, { f: x.p.fid && i.facDef(x.p.fid), a: y - x.p.born, rl: LIFE.LEV.PERSON[x.id] ? realm(x.id, x.p, y) : 0 }));
   // 사파와 매인 데 없는 고수는 제 발로 온다. 하오문은 소문을 팔지 사지 않는다
-  const sas = here.filter(x => (x.f ? x.f.t === '사' && x.f.id !== 'haomun' : /낭인|마두/.test(x.p.seat || '')) && x.rl >= 4 && x.a >= Math.max(35, P.age + 5) && x.a <= 85);
+  const sasAt = here => here.filter(x => (x.f ? x.f.t === '사' && x.f.id !== 'haomun' : /낭인|마두/.test(x.p.seat || '')) && x.rl >= 4 && x.a >= Math.max(35, P.age + 5) && x.a <= 85);
+  // 가까운 산 가운데 제 발로 올 만한 강자가 있는 산을 먼저 고른다
+  const near6 = Object.keys(G.PLACES2).filter(open).sort(near).slice(0, 6), live = near6.filter(k => sasAt(hereAt(k)).length);
+  const at = s ? s.place : i.pk(P, live.length ? live : near6.slice(0, 4)); if (!at) return null;
+  const bt = s && BEASTS[s.k] ? s.k : i.pk(P, Object.keys(BEASTS));
+  const here = hereAt(at), sas = sasAt(here);
   // 정파의 이름난 장로는 몰래 와서 제자를 앞세운다. 살생을 꺼리는 절과 산에서 멀리 있는 수장은 오지 않는다
   const els = here.filter(x => x.f && x.f.t === '정' && x.f.rel !== '불' && !['league', 'gaibang'].includes(x.f.id) && ELDER.test(titleOf(x.p, y) || '') && x.a >= 50);
   const one = l => l.length ? i.pk(P, l.slice(0, 5)) : null, sa = one(sas), el = one(els), B = { y, at, bt, site: s ? s.id : null };
