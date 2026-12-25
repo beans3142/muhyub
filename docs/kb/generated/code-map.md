@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `25f5f52111f9129d0c872860dacb64b7d9407aea3c802f7b099f03e2a2ecc228`
+런타임 지문: `44bb1099ce88ff323b66fecf15879420adb792f2ef3146536d7eed83e054774c`
 
 ## 도메인별 핵심 경로
 
@@ -826,7 +826,7 @@ base: `(없음)`
 | --- | --- | --- |
 | [engine/abode.js](../../../engine/abode.js) | 152 | v2/index.html #567 |
 | [engine/act.js](../../../engine/act.js) | 266 | v2/index.html #170 |
-| [engine/arms.js](../../../engine/arms.js) | 253 | v2/index.html #251 |
+| [engine/arms.js](../../../engine/arms.js) | 255 | v2/index.html #251 |
 | [engine/artfx.js](../../../engine/artfx.js) | 414 | v2/index.html #243 |
 | [engine/artgate.js](../../../engine/artgate.js) | 129 | v2/index.html #254 |
 | [engine/bearing.js](../../../engine/bearing.js) | 36 | v2/index.html #281 |
@@ -874,7 +874,7 @@ base: `(없음)`
 | [engine/kindacts.js](../../../engine/kindacts.js) | 173 | v2/index.html #277 |
 | [engine/known.js](../../../engine/known.js) | 87 | v2/index.html #526 |
 | [engine/labelvar.js](../../../engine/labelvar.js) | 80 | v2/index.html #404 |
-| [engine/life.js](../../../engine/life.js) | 10926 | v2/index.html #160 |
+| [engine/life.js](../../../engine/life.js) | 10927 | v2/index.html #160 |
 | [engine/looks.js](../../../engine/looks.js) | 117 | v2/index.html #272 |
 | [engine/madness.js](../../../engine/madness.js) | 449 | v2/index.html #296 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #260 |
@@ -1019,7 +1019,7 @@ base: `(없음)`
 | [data/act_income.js](../../../data/act_income.js) | 153 | v2/index.html #67 |
 | [data/act_kin.js](../../../data/act_kin.js) | 211 | v2/index.html #52 |
 | [data/act_life.js](../../../data/act_life.js) | 262 | v2/index.html #70 |
-| [data/act_lines.js](../../../data/act_lines.js) | 560 | v2/index.html #65 |
+| [data/act_lines.js](../../../data/act_lines.js) | 575 | v2/index.html #65 |
 | [data/act_love.js](../../../data/act_love.js) | 278 | v2/index.html #53 |
 | [data/act_offer.js](../../../data/act_offer.js) | 258 | v2/index.html #50 |
 | [data/act_org.js](../../../data/act_org.js) | 383 | v2/index.html #71 |
@@ -1344,7 +1344,7 @@ base: `(없음)`
 | [data/v2book_b.js](../../../data/v2book_b.js) | 492 | v2/index.html #125 |
 | [data/warbook.js](../../../data/warbook.js) | 148 | v2/index.html #74 |
 | [data/wev_arc.js](../../../data/wev_arc.js) | 971 | v2/index.html #165 |
-| [data/wev_bond.js](../../../data/wev_bond.js) | 793 | v2/index.html #167 |
+| [data/wev_bond.js](../../../data/wev_bond.js) | 795 | v2/index.html #167 |
 | [data/wev_core.js](../../../data/wev_core.js) | 197 | v2/index.html #164 |
 | [data/wev_house.js](../../../data/wev_house.js) | 870 | v2/index.html #168 |
 | [data/wev_site.js](../../../data/wev_site.js) | 817 | v2/index.html #169 |
