@@ -16,7 +16,7 @@ function script(id, src, at) {
   let r; try { r = LEV.parse(src); } catch (e) { bad.push(`${at}: ${e.message}`); return; }
   const { out, label } = r, to = t => t === '끝' ? out.length : label[t], used = new Set();
   const check = t => { used.add(t); if (t !== '끝' && label[t] == null) bad.push(`${at}: 갈래 「${t}」가 없다`); };
-  const c = { id, P: P0, n: null, vars: { gift: '물건', elder: '장로', rep: '대표', foe: '상대' }, fac: '문파', force: '세력', fem: false };
+  const c = { id, P: P0, n: null, vars: { gift: '물건', elder: '장로', dead: '유백천', child: '아이', rep: '대표', foe: '상대' }, fac: '문파', force: '세력', fem: false };
   const text = [];
   // 내 말은 내가 고른 때에만 나온다(2026-12-24 사용자). 첫 고르기 앞에서 주인공이 먼저 말하면 걸린다
   { const first = out.findIndex(b => b.k === 'ask'), pre = out.slice(0, first < 0 ? out.length : first).filter(b => b.k === 'say' && b.who === '나'); if (pre.length) bad.push(`${at}: 고르기 전에 내가 말한다 「${pre[0].t.slice(0, 30)}」${pre.length > 1 ? ` 말고 ${pre.length - 1}줄` : ''}`); }
@@ -42,6 +42,7 @@ function script(id, src, at) {
   if (text.length) { seen(opens, text[0].slice(0, 16), at); seen(ends, text[text.length - 1], at); }
   return { say: out.filter(b => b.k === 'say').length, nar: out.filter(b => b.k === 'nar').length, ask: out.filter(b => b.k === 'ask').length };
 }
+const FL = {}, flagsOf = id => FL[id] = FL[id] || new Set([...JSON.stringify([(global.LEAD_EV || {})[id], (global.LEAD_TOPIC || {})[id], (global.LEAD_DOOR || {})[id], (global.LEAD_GIFT || {})[id]]).matchAll(/flag:([^\s"\\]+)/g)].map(m => m[1])); // 그 사람의 대본이 남기는 표시
 const ids = [...new Set(['LEAD_EV', 'LEAD_DOOR', 'LEAD_TOPIC', 'LEAD_GIFT'].flatMap(k => Object.keys(global[k] || {})))].filter(id => !one || id === one || (LEV.PERSON[id] || {}).name === one);
 for (const id of ids) {
   if (!LEV.PERSON[id]) { bad.push(`없는 사람 ${id}`); continue; }
@@ -53,9 +54,9 @@ for (const id of ids) {
   }
   for (const [k, l] of [['문턱', 'LEAD_DOOR'], ['말감', 'LEAD_TOPIC'], ['선물', 'LEAD_GIFT']]) ((global[l] || {})[id] || []).forEach((x, i) => script(id, x, `${nm} ${k} ${x.id || i + 1}`));
   // 평소 말(LEAD_SAY): 모양, 조건 낱말, 숫자, 내 말 금지, 같은 토막
-  { const S = LEV.says && LEV.says(id), n0 = {}, all = new Set(); if (!S) note.push(`${nm}: 평소 말이 없다`); else for (const kind in S) { if (!['찾아감', '마주침', '비무앞', '비무짐', '비무이김', '원수앞', '원수짐', '원수이김'].includes(kind)) bad.push(`${nm} 평소 말: 없는 자리 「${kind}」`); n0[kind] = S[kind].length;
-    for (const x of S[kind]) { const at = `${nm} 평소 말 ${kind}#${x.k + 1}`; if (all.has(x.play)) bad.push(`${at}: 같은 토막`); all.add(x.play); if (/^나:|\n나:/.test(x.play)) bad.push(`${at}: 고르지 않은 내 말`); if (kind === '찾아감') script(id, x, at); else { if (/\n/.test(x.play)) bad.push(`${at}: 한 줄이 아니다`); try { if (/\d/.test(LEV.fill({ id, P: P0, n: null, fac: '문파', force: '세력', fem: false }, x.play))) bad.push(`${at}: 숫자`); } catch (e) { bad.push(`${at}: ${e.message}`); } }
-      for (const t of `${x.if}&${x.own}`.split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정):/.test(t)) bad.push(`${at}: 없는 조건 「${t}」`); } }
+  { const S = LEV.says && LEV.says(id), n0 = {}, all = new Set(); if (!S) note.push(`${nm}: 평소 말이 없다`); else for (const kind in S) { if (!['찾아감', '마주침', '비무앞', '비무짐', '비무이김', '원수앞', '원수짐', '원수이김'].concat(LEV.SITU).includes(kind)) bad.push(`${nm} 평소 말: 없는 자리 「${kind}」`); n0[kind] = S[kind].length;
+    for (const x of S[kind]) { const at = `${nm} 평소 말 ${kind}#${x.k + 1}`; if (all.has(x.play)) bad.push(`${at}: 같은 토막`); all.add(x.play); if (/^나:|\n나:/.test(x.play)) bad.push(`${at}: 고르지 않은 내 말`); if (kind === '찾아감' || (LEV.SITU.includes(kind) && /\n|:/.test(x.play))) { script(id, x, at); if (kind !== '찾아감' && !/^[^\s:][^:\n]*: /m.test(x.play)) bad.push(`${at}: 여러 줄이면 「이름: 대사」 줄이 있어야 한다`); } else { if (/\n/.test(x.play)) bad.push(`${at}: 한 줄이 아니다`); try { if (/\d/.test(LEV.fill({ id, P: P0, n: null, fac: '문파', force: '세력', fem: false, vars: { dead: '유백천', child: '아이' } }, x.play))) bad.push(`${at}: 숫자`); } catch (e) { bad.push(`${at}: ${e.message}`); } }
+      for (const t of `${x.base}&${x.if}&${x.own}`.split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정|일|상):/.test(t) && !(LEV.SITU.includes(kind) && LEV.TAGS.includes(t)) && !flagsOf(id).has(t)) bad.push(`${at}: 없는 조건 「${t}」`); } }
     if (S) console.log(`${nm} 평소 말 ${JSON.stringify(n0)}, 문턱 ${((global.LEAD_DOOR || {})[id] || []).length}`); }
   const first1 = (global.LEAD_SCOPE || {})[id] === '첫 벌'; if (first1 && evs.length < 16) (draft ? note : bad).push(`${nm}: 첫 벌 대본 ${evs.length}편(기준 16)`);
   for (const [k, n] of Object.entries(first1 ? WANT1 : WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
