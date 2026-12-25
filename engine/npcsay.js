@@ -144,12 +144,12 @@ const label = NV.label = (P, n) => { const f = (n.rels || []).find(r => ['아버
 const ROUGH = /^(?:내 등을 철썩|뒤에서 내 눈을|상을 손바닥으로|내 어깨를 움켜|나를 위에서 아래로)/;
 const gest = (P, c, far) => { const s = NV.st(P), l = far ? FAR : c.na < 13 ? ['쪼르르 달려왔다', '내 옷자락을 잡아당겼다', '콧물을 훔치며 말했다', '돌멩이를 차며 말했다'] : GEST[c.결].filter(x => !(POL(c.rel.reg) && c.sai !== '짝' && c.sai !== '연인' && ROUGH.test(x))), k = far ? 'far' : c.na < 13 ? 'kid' : c.결, i = s.n[k] = ((s.n[k] == null ? Math.floor(rnd(P) * l.length) : s.n[k]) + 1) % l.length; return l[i]; };
 const quote = (c, t) => `<i class="say-by" data-by="${c.n.name}"></i>"${SP().MARK || ''}${t}"`;
-NV.frame = (P, r, far, bare) => { const d = r.dir || gest(P, r.c, far); return `${josa(bare ? r.c.n.name : label(P, r.c.n), '이가')} ${d}${/[.?!…]$/.test(d) ? '' : '.'} ${quote(r.c, r.t)}`; };
+NV.frame = (P, r, far, bare) => { const d = r.dir || gest(P, r.c, far); return `${josa(bare ? r.c.n.name : label(P, r.c.n), /^(목소리가|웃음을 참느라|남의 일로)/.test(d) ? '은는' : '이가')} ${d}${/[.?!…]$/.test(d) ? '' : '.'} ${quote(r.c, r.t)}`; };
 NV.line = (P, n, slot, o) => { const r = NV.pick(P, n, slot, o); return r ? NV.frame(P, r, slot === '전갈', o && o.bare) : ''; };
 NV.word = (P, n, slot, o) => { const r = NV.pick(P, n, slot, o); return r ? `"${SP().MARK || ''}${r.t}"` : ''; };
 // 짝 대사가 있던 자리(engine/rapport.js): 성격에 맞는 말이 있으면 그것을, 없으면 원래 짝을
 NV.or = (P, n, slot, old) => NV.word(P, n, slot) || old();
-NV.greet = (P, n) => NV.line(P, n, '찾아감');
+NV.greet = (P, n) => NV.line(P, n, '찾아감', { bare: true }); // 앞 문장이 이미 「벗 아무개를 찾아갔다」이니 이름만 부른다
 
 // ---------- 한 해 ----------
 const W = { 사부: 9, 짝: 9, 윗동문: 8, 아랫동문: 8, 벗: 9, 연인: 8, 부모: 7, 조부모: 4, 형제: 7, 맞수: 7, 자식: 7, 제자: 7, 수하: 5, 동료: 5, 단골: 5, 어른: 3, 은인: 3 };
@@ -165,6 +165,8 @@ NV.cast = function (P) { // 자주 보는 사람들. 한번 들면 떠나거나 
   s.cast = l.map(n => n.id); return l;
 };
 const snap = P => ({ r: P.realm || 0, ep: P.epithet || '', wed: P.married || 0, dead: (P.bonds || []).filter(b => b.alive === false && BLOOD.concat('사부', '벗').includes(NV.sai(b))).length });
+// 해마다의 한마디에 다는 표시. 화면은 이 줄을 고른 일의 결과 창에 섞지 않고 지난 몇 달 요약의 「말」 칸에 모은다(ui/core.js, v2/index.html stretchDigest0)
+const YR = NV.YR = '<i class="nv-yr"></i>';
 NV.year = function (P) {
   if (!P.alive || P.age < 6 || P.captivity || P.jail || P.plan === '폐관' || P.closed) return;
   const s = NV.st(P); if (s.y === P.year) return; s.y = P.year;
@@ -185,7 +187,7 @@ NV.year = function (P) {
     if (!t && !far && gap >= 3 && !['짝', '부모', '형제', '사부', '윗동문', '아랫동문'].includes(NV.sai(n))) t = NV.line(P, n, '오랜만', { month: mo });
     if (!t && !far) t = NV.line(P, n, '마주침', { month: mo });
     if (!t) continue;
-    mos.push(mo); k++; I().say(P, t, 'bond', mo);
+    mos.push(mo); k++; I().say(P, t + YR, 'bond', mo);
   }
 };
 // 사귐이 끊기는 자리·다시 만난 자리의 첫마디(engine/rapport.js lead)
