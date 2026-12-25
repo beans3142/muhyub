@@ -162,10 +162,10 @@ LV.says = function (id) { // 「=== 자리」 아래 「== 조건」, 빈 줄마
   }
   return SAYS[id] = r;
 };
-LV.say = function (P, n, kind, o = {}) { // o.tags 그 자리의 낱말(경지오름, 상:벗 …), o.vars 글에 넣을 이름, o.R 난수
+LV.say = function (P, n, kind, o = {}) { // o.once 이미 한 말은 다시 하지 않는다, o.tags 그 자리의 낱말(경지오름, 상:벗 …), o.vars 글에 넣을 이름, o.R 난수
   const id = n && n.v2id, S = id && P.v2 && PERSON[id] && LV.says(id), c = S && ctx(P, id, n); if (!c || c.la < 12) return null;
   if (o.tags) c.tags = new Set(o.tags); if (o.vars) c.vars = o.vars;
-  const l = (S[kind] || []).filter(x => test(c, x.base) && test(c, x.if) && test(c, x.own)); return l.length ? { c, x: fresh(P, id, kind, l, o.R) } : null;
+  const l = (S[kind] || []).filter(x => test(c, x.base) && test(c, x.if) && test(c, x.own) && !(o.once && (((st(P).said || {})[id] || {})[kind] || []).includes(x.k))); return l.length ? { c, x: fresh(P, id, kind, l, o.R) } : null;
 };
 LV.hello = function* (P, n) { // 찾아가서 할 일을 고르기 앞의 첫머리
   if (!n || LV.door(P, n)) return false;
@@ -190,11 +190,16 @@ LV.TAGS = ['경지오름', '자리오름', '크게짐', '자리잃음', '큰부�
 const NEARBY = 25, YEAR_CAP = 9, ONE_CAP = 5;
 const under = c => !!c.n && (has(c.n, '수하') || (c.same && c.head)), HEAD_SEAT = /장문|방장|가주|교주|궁주|방주|맹주|총표파자|련주|문주|채주|태상|장로|원로|당주|각주|호법|좌사|우사/;
 const above = c => !!c.n && !under(c) && !c.spouse && (has(c.n, ['스승', '사부', '윗사람']) || (c.same && (c.dGen > 0 || (c.la >= 30 && c.rank < 4 && HEAD_SEAT.test(String(V2.seatAt(PERSON[c.id], c.year, '')).split(/[.,(]/)[0])))));
+// 내가 사는 곳에 있는가: 고향 집, 사문이나 내 문파의 자리, 한 해 넘게 머문 곳. 떠나 있으면 집안 사람도 말을 걸지 못한다
+function settled(P) {
+  const w = st(P).at, f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid);
+  return !P.home || P.place === P.home || !!(P.force && P.force.home === P.place) || !!(f && f.at === P.place) || !!(w && w[0] === P.place && P.year * 12 + 11 - w[1] >= 12);
+}
 function voices(P, kind, want) { // 그 일에 말할 만한 주연. 가까운 사이부터
   const out = [];
   for (const n of P.bonds || []) {
     const id = n.v2id, S = id && PERSON[id] && LV.says(id); if (!S || !(S[kind] || []).length || !alive(P, id) || has(n, '원수') || (n.bond || 0) < 0) continue;
-    const c = ctx(P, id, n), mate = c.spouse && !n.apart, un = under(c), near = mate || un || c.same || !LIFE.REACH || LIFE.REACH.touch(P, id); if (!near) continue;
+    const c = ctx(P, id, n), mate = c.spouse && !n.apart, un = under(c), away = !settled(P), near = ((mate || un || c.same) && !away) || !LIFE.REACH || LIFE.REACH.touch(P, id); if (!near) continue;
     if (want === 'mate' ? !mate : want === 'under' ? !un : want === 'house' ? !(mate || un || c.lover || c.sworn) : !(mate || un || c.lover || (n.bond || 0) >= NEARBY)) continue;
     out.push({ n, v: (mate ? 200 : c.lover ? 120 : un ? 90 : c.sworn ? 80 : 0) + (n.bond || 0) });
   }
@@ -208,7 +213,7 @@ const FRAME = {
 LV.situ = function (P, n, kind, o = {}) {
   const q = st(P).si = st(P).si || {}, id = n.v2id; if (q.y !== P.year) Object.assign(q, { y: P.year, n: 0, by: {} });
   if (!o.free && (q.n >= YEAR_CAP || (q.by[id] || 0) >= ONE_CAP)) return false;
-  const r = LV.say(P, n, kind, { tags: o.tags, vars: Object.assign({}, o.vars), R: { R: () => rnd(P) } }); if (!r) return false;
+  const r = LV.say(P, n, kind, { once: true, tags: o.tags, vars: Object.assign({}, o.vars), R: { R: () => rnd(P) } }); if (!r) return false;
   const c = r.c, b = parse(r.x).out.filter(x => !x.cond || test(c, x.cond)), talk = b.some(x => x.k === 'say'), MK = LIFE.SP && LIFE.SP.MARK || ''; // 대본 꼴이면 서술과 대사를 잇고, 아니면 그 한 줄이 이 사람의 말이다
   c.vars = Object.assign({ n: n.name }, o.vars);
   let t = b.filter(x => x.k === 'say' || x.k === 'nar').map(x => x.k === 'say' || !talk ? `"${MK}${fill(c, x.t)}"` : fill(c, x.t)).join(' ');
@@ -224,6 +229,7 @@ const hurtOf = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people
 const snap = P => ({ hurt: P.hurt || 0, realm: P.realm || 0, rank: P.member ? P.member.rank || 0 : -1, fid: P.member ? P.member.fid : null, force: !!P.force, head: !!(P.force || (I().isHead && I().isHead(P))), f: P.fights || 0, w: P.wins || 0, war: atWar(P), roam: P.plan === '강호 유람', kids: (P.bonds || []).filter(b => has(b, '자식')).length,
   dead: (P.bonds || []).filter(b => b.alive === false && deadKind(b)).map(b => b.id), posts: ((P.force || {}).posts || []).map(x => x.id) });
 LV.month = function (P, mo) {
+  if (P.v2 && P.alive) { const s = st(P); if (!s.at || s.at[0] !== P.place) s.at = [P.place, P.year * 12 + mo]; }
   if (!P.v2 || !P.alive || P.age < 12 || P.captivity || P.jail || P.closed || P.plan === '폐관' || !(P.bonds || []).some(b => b.v2id && (G.LEAD_SAY || {})[b.v2id])) return;
   const s = st(P), was = s.snap, now = s.snap = snap(P); if (!was) return;
   const tell = (kind, want, o) => { for (const n of voices(P, kind, want).slice(0, 3)) if (LV.situ(P, n, kind, o)) return n; return null; };
@@ -245,7 +251,7 @@ LV.month = function (P, mo) {
   // 맡긴 일이 끝났다
   if (s.job) { if (P.year * 12 + mo < s.job.at) return; const n = bondOf(P, s.job.id), j = JOBS.find(x => x[0] === s.job.k); s.job = null; if (n && j && voices(P, '명마침', 'under').includes(n) && LV.situ(P, n, '명마침', { tags: ['일:' + j[0]], pre: j[2] })) return; }
   const r = rnd(P), last = s.siAt = s.siAt || {}, gap = k => P.year * 12 + mo - (last[k] == null ? -999 : last[k]), mark = k => { last[k] = P.year * 12 + mo; };
-  if (r < 0.1 && gap('명') >= 14 && P.age >= 16) { const l = voices(P, '명받음', 'under').filter(n => P.year - PERSON[n.v2id].born >= 15), n = l[Math.floor(rnd(P) * l.length)], j = JOBS[Math.floor(rnd(P) * JOBS.length)]; if (n && LV.situ(P, n, '명받음', { tags: ['일:' + j[0]], pre: j[1] })) { mark('명'); s.job = { id: n.v2id, k: j[0], at: P.year * 12 + mo + 2 }; return; } }
+  if (r < 0.1 && gap('명') >= 20 && P.age >= 16) { const l = voices(P, '명받음', 'under').filter(n => P.year - PERSON[n.v2id].born >= 15), n = l[Math.floor(rnd(P) * l.length)], j = JOBS[Math.floor(rnd(P) * JOBS.length)]; if (n && LV.situ(P, n, '명받음', { tags: ['일:' + j[0]], pre: j[1] })) { mark('명'); s.job = { id: n.v2id, k: j[0], at: P.year * 12 + mo + 2 }; return; } }
   if (r < 0.32 && gap('집') >= 4 && tell('한집', 'mate', {})) { mark('집'); return; }
   if (r > 0.9 && gap('아이') >= 16) { // 우리 아이, 아니면 내 제자 이야기
     const l = P.bonds.filter(b => b.alive !== false && has(b, ['자식', '제자']) && !b.v2id), k = l[Math.floor(rnd(P) * l.length)];
@@ -320,7 +326,7 @@ const COND = {
   녹림: c => c.lad === 'bandit', 문파: c => c.lad === 'sect', 세가: c => c.lad === 'clan', 넘어옴: c => c.turned, 데면: c => c.bond >= 0 && c.bond < 25, 틀어짐: c => c.bond < 0,
   봄: c => [3, 4, 5].includes(c.P.month), 여름: c => [6, 7, 8].includes(c.P.month), 가을: c => [9, 10, 11].includes(c.P.month), 겨울: c => [12, 1, 2].includes(c.P.month),
   수하: c => under(c), 상관: c => above(c), 부부오래: c => c.spouse && c.year - (c.P.married || c.year) >= 10, 오래: c => !!c.n && c.n.since != null && c.year - c.n.since >= 12, // 수하는 내 밑에 있는 사람, 상관은 내 윗자리 사람
-  이웃: c => !c.same && far(c) <= 30, 먼길: c => { const d = far(c); return !c.same && d > 60 && d < Infinity; }, // 내가 사는 고을과 그 사람 자리의 거리(v2/engine/reach.js)
+  이웃: c => !c.same && !c.spouse && far(c) <= 30, 먼길: c => { const d = far(c); return !c.same && !c.spouse && d > 60 && d < Infinity; }, // 내가 사는 고을과 그 사람 자리의 거리(v2/engine/reach.js). 배우자는 어느 쪽도 아니다
   오랜만: c => !!c.n && c.year - Math.max(c.n._lvY || 0, st(c.P).yr[c.id] || 0, c.n.since || 0) >= 4, // 마지막으로 찾아가거나 일을 함께 겪은 지 네 해가 넘었다
   협: c => (c.P.align || 0) >= 25, 악: c => (c.P.align || 0) <= -25, 술꾼: c => c.has('주당', '술고래'), 글앎: c => !c.has('문맹'),
 };
