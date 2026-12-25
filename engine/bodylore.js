@@ -71,8 +71,8 @@ function heardRef(P, t) {
   const s = st(P); if (s.told) return ''; s.told = 1;
   return s.seen && s.seen.by ? `${s.seen.by}의 입에서 「${t.n}」${ra(t.n)}는 말이 나온 뒤로 사람들이 나를 찾아오기 시작했다.` : `「${t.n}」${ra(t.n)}는 말이 내 이름 뒤에 붙어 다닌 지 오래였다.`;
 }
-// 맞선 편의 세력
-const FOE_IDS = { 정: ['demon', 'sado', 'v2_xuesha', 'xuefeng', 'dulong'], 중: ['demon', 'sado', 'dulong'], 관: ['demon', 'sado'], 사: ['league', 'wudang', 'huashan', 'shaolin'], 마: ['league', 'wudang', 'shaolin', 'huashan'], 암: ['league', 'wudang'] };
+// 맞선 편의 세력. 사파 몸을 노리는 것은 정파 대문파가 아니라 다른 사파·마교다(정파의 견제는 패왕지체처럼 말로 먼저 온다)
+const FOE_IDS = { 정: ['demon', 'sado', 'v2_xuesha', 'xuefeng', 'dulong'], 중: ['demon', 'sado', 'dulong'], 관: ['demon', 'sado'], 사: ['v2_xuesha', 'xuefeng', 'dulong', 'demon'], 마: ['league', 'wudang', 'shaolin', 'huashan'], 암: ['league', 'wudang'] };
 const foeF = (P, ids) => { const l = lives(P, ids || FOE_IDS[side(P)] || FOE_IDS.정).filter(f => !myF(P) || f.id !== myF(P).id); return l.length ? I().pk(P, l) : null; };
 
 // ---------- 쟁탈의 뒷처리(고른 쪽에 들고, 사문이 있으면 사문이 끌어올리거나 기명 사부를 둔다) ----------
@@ -158,7 +158,7 @@ const VAJRA = {
     const hid = ch === 0 && X.check(P, '지략', 50).ok;
     const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, '금강의 숨은 문', { lethal: true, forced: true, why: `금강불괴의 문을 찾으러 온 ${f.n}의 뜻` });
     if (!P.alive) return true;
-    if (r && r.retreat) { st(P).door = 1; X.say(P, '고개를 숙여 길을 내주었다. 그가 지나가며 내 왼쪽 겨드랑이 아래를 손가락으로 툭 건드렸다. "여기로구나." 그 뒤로 왼팔을 내리고 걷는 버릇이 생겼다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
+    if (r && r.retreat) { st(P).door = 1; X.say(P, '등 뒤에서 그의 목소리가 들렸다. "왼쪽 겨드랑이 아래로구나." 그 뒤로 왼팔을 내리고 걷는 버릇이 생겼다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
     if (r && r.cowed) { X.meet(P, n, '원수'); return true; } // 기세만으로 끝났으면 손을 섞은 글을 잇지 않는다
     const wounded = (P.hurt || 0) > h0; // 싸움에서 이미 다쳤으면 상처를 한 번 더 얹지 않는다
     if (r && !r.win && (r.how === 'fled' || r.how === 'ally' || r.how === 'merciless')) { X.meet(P, n, '원수'); return true; } // 지고도 몸을 뺐으면 붙잡히거나 쓰러진 글을 잇지 않는다
@@ -233,7 +233,7 @@ const POISON = {
     if (ch === 0) X.say(P, sly ? '고개를 떨구었다. 자루에 담겨 반나절을 실려 갔다. 자루가 풀린 곳은 산속 동굴이었다. 사람 키만 한 단지가 줄지어 있었고, 단지마다 숨소리가 났다. 줄에 묶인 아이 둘이 나를 보고 울음을 삼켰다.' : '자루에 담겨 가다 숨을 고르는 소리를 들켰다. "이놈, 안 잤구나." 자루째 바닥에 내던져졌다.', sly ? 'big' : 'ng');
     const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, '독인 단지', { lethal: true, forced: true, why: `나를 독인 단지에 넣으려는 ${f.n}의 뜻` });
     if (!P.alive) return true;
-    if (r && r.retreat) { st(P).hunted = P.year; X.say(P, '싸움이 되기 전에 객잔 뒷문으로 빠져나왔다. 그들은 쫓아오지 않았다. 독인 단지가 어디 있는지는 끝내 알지 못했다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
+    if (r && r.retreat) { st(P).hunted = P.year; X.say(P, '그들은 더 쫓아오지 않았다. 독인 단지가 어디 있는지는 끝내 알지 못했다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
     if (r && r.cowed) { X.meet(P, n, '원수'); return true; } // 기세만으로 끝났으면 손을 섞은 글을 잇지 않는다
     const wounded = (P.hurt || 0) > h0; // 싸움에서 이미 다쳤으면 상처를 한 번 더 얹지 않는다
     if (r && !r.win && (r.how === 'fled' || r.how === 'ally' || r.how === 'merciless')) { X.meet(P, n, '원수'); return true; } // 지고도 몸을 뺐으면 붙잡히거나 쓰러진 글을 잇지 않는다
@@ -313,7 +313,7 @@ const TYRANT = {
     }
     const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, useRival ? '팔 하나를 받으러 온 자들' : '패도의 싹', { lethal: true, forced: true, why: useRival ? `자라기 전에 팔을 꺾겠다는 ${F2.n}의 셈` : `패도의 싹을 꺾겠다는 ${F2.n}의 뜻` });
     if (!P.alive) return true;
-    if (r && r.retreat) { X.addFame(P, -10); X.say(P, '맞서지 못하고 물러섰다. 그들은 웃으며 몽둥이를 거두었다. "다 자라면 그때 다시 보자." 그날 일은 부두에서 오래 이야깃거리가 되었다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
+    if (r && r.retreat) { X.addFame(P, -10); X.say(P, '그들은 웃으며 몽둥이를 거두었다. "다 자라면 그때 다시 보자." 그날 일은 부두에서 오래 이야깃거리가 되었다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
     if (r && r.cowed) { X.meet(P, n, '원수'); return true; } // 기세만으로 끝났으면 손을 섞은 글을 잇지 않는다
     const wounded = (P.hurt || 0) > h0; // 싸움에서 이미 다쳤으면 상처를 한 번 더 얹지 않는다
     if (r && !r.win && (r.how === 'fled' || r.how === 'ally' || r.how === 'merciless')) { X.meet(P, n, '원수'); return true; } // 지고도 몸을 뺐으면 붙잡히거나 쓰러진 글을 잇지 않는다
@@ -396,7 +396,7 @@ const DEMONB = {
       if (trap) X.say(P, '술에 손대지 않고 객잔 주인을 먼저 샀다. 그가 앉은 의자 다리를 미리 잘라 두었다. 첫 수에 그의 몸이 기울었다.', 'act');
       const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, '자라기 전에 거두러 온 자', { lethal: true, forced: true, why: `마왕지체를 자라기 전에 거두겠다는 ${f.n}의 뜻` });
       if (!P.alive) return true;
-      if (r && r.retreat) { X.say(P, '칼을 맞대지 못하고 물러섰다. 그는 검을 거두며 말했다. "오늘은 돌아간다. 자라기 전에 거두겠다는 말은 거둬 가지 않겠다."', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
+      if (r && r.retreat) { X.say(P, '등 뒤로 그의 말이 따라왔다. "오늘은 돌아간다. 자라기 전에 거두겠다는 말은 거둬 가지 않겠다."', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
       if (r && r.cowed) { X.meet(P, n, '원수'); return true; } // 기세만으로 끝났으면 손을 섞은 글을 잇지 않는다
       const wounded = (P.hurt || 0) > h0; // 싸움에서 이미 다쳤으면 상처를 한 번 더 얹지 않는다
       if (r && !r.win && (r.how === 'fled' || r.how === 'ally' || r.how === 'merciless')) { X.meet(P, n, '원수'); return true; } // 지고도 몸을 뺐으면 붙잡히거나 쓰러진 글을 잇지 않는다
@@ -573,7 +573,7 @@ const YINB = {
     if (ch === 0 && sibs.length) { const s0 = X.pk(P, sibs); s0.bond = (s0.bond || 0) + 5; X.say(P, `${X.J(s0.name, '과와')} 다른 이들이 처마 밑에 숨었다. 사흘째 밤, 마두가 다시 왔다. 창호지에 손가락이 닿는 순간 처마에서 그물이 떨어졌다.`, 'act'); }
     const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, '창호지의 손가락 구멍', { lethal: true, forced: true, why: '내 음기를 뽑으러 온 마두' });
     if (!P.alive) return true;
-    if (r && r.retreat) { X.say(P, '창문을 박차고 달아났다. 등 뒤에서 낮은 웃음이 따라왔다. 그날부터 밤마다 창호지를 살폈다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
+    if (r && r.retreat) { X.say(P, '그날 밤은 그렇게 넘겼다. 창호지 너머로 낮은 웃음이 멀어졌다. 그 뒤로 밤마다 창호지를 살폈다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
     if (r && r.cowed) { X.meet(P, n, '원수'); return true; } // 기세만으로 끝났으면 손을 섞은 글을 잇지 않는다
     const wounded = (P.hurt || 0) > h0; // 싸움에서 이미 다쳤으면 상처를 한 번 더 얹지 않는다
     if (r && !r.win && (r.how === 'fled' || r.how === 'ally' || r.how === 'merciless')) { X.meet(P, n, '원수'); return true; } // 지고도 몸을 뺐으면 붙잡히거나 쓰러진 글을 잇지 않는다
@@ -639,7 +639,7 @@ const OMEN = {
     return true;
   },
   * foe(P, t) {
-    const X = I(), sp = st(P).spurn && live(P, st(P).spurn), f = sp || foeF(P); if (!f) return false;
+    const X = I(), sp = st(P).spurn && live(P, st(P).spurn), f = sp || foeF(P, ['demon', 'sado', 'v2_xuesha', 'xuefeng', 'dulong', 'heidian', 'haomun']); if (!f) return false; // 몰래 피바람을 꾸미고 복면을 보내는 쪽만 고른다
     const n = mk(P, sp ? `${f.n}의 밀정` : `${f.n}의 자객`, f, [Math.max(3, Math.min(5, P.realm)), Math.min(6, P.realm + 1)]);
     const pl = X.pk(P, ['강북', '강남', '서쪽 관도', '북쪽 변방', '남쪽 물길']);
     const lead = sp
@@ -651,7 +651,7 @@ const OMEN = {
     if (ch === 0) X.say(P, '내 거짓말은 서툴렀다. 복면 하나가 칼을 뽑았다.', 'ng');
     const h0 = P.hurt || 0, r = yield* X.fightAsk(P, n, '무엇을 보았느냐', { lethal: true, forced: true, why: `앞날을 본 내 입을 막으려는 ${f.n}` });
     if (!P.alive) return true;
-    if (r && r.retreat) { X.say(P, '무릎을 꿇었다. 복면 하나가 칼등으로 내 입술을 눌렀다. "입을 닫고 있으면 산다." 그들은 왔던 담을 넘어 사라졌다.', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
+    if (r && r.retreat) { X.say(P, '복면들은 더 쫓지 않았다. 담 너머에서 한마디가 넘어왔다. "입을 닫고 있으면 산다."', 'muted'); return true; } // 숙이거나 달아났으면 싸움 뒤 글을 잇지 않는다
     if (r && r.cowed) { X.meet(P, n, '원수'); return true; } // 기세만으로 끝났으면 손을 섞은 글을 잇지 않는다
     const wounded = (P.hurt || 0) > h0; // 싸움에서 이미 다쳤으면 상처를 한 번 더 얹지 않는다
     if (r && !r.win && (r.how === 'fled' || r.how === 'ally' || r.how === 'merciless')) { X.meet(P, n, '원수'); return true; } // 지고도 몸을 뺐으면 붙잡히거나 쓰러진 글을 잇지 않는다
