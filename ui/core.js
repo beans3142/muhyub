@@ -514,7 +514,7 @@ const ROLE_CLS = [
   [/흑도|산적|녹림|수적|수로채|마적|왈패|졸개|두목|채주|산채|방회|인신매매|흉적|현상범|수배|사도련|사파|흑점|해적|수하|패거리|요녀|요부|합환/, { black: 25, shady: 10, mart: 3 }],
   [/장물|도박장|고리대금|거간|하오문|정보원|소매치기|도둑|빚쟁이|노름|밀수/, { shady: 25, civ: 2 }],
   // 포졸·관병·나졸이 빠져 있어 관문을 지키는 포졸이 평민·낭인 그림으로 나왔다(2026-12-09)
-  [/포쾌|포두|포교|포졸|관병|나졸|관군|백호|천호|군 장수|^장수$|장군|병사|군졸|지현|현령|관리|탐관|금의위|아전|관원|태감|환관|어사|사또|순검|옥졸|군관|관아/, { gov: 30 }],
+  [/포쾌|포두|포교|포졸|관병|나졸|관군|백호|천호|군 장수|^장수$|장군|병사|군졸|지현|현령|관리|탐관|금의위|아전|관원|태감|환관|내관|어사|사또|순검|옥졸|군관|관아/, { gov: 30 }],
   // 문관 차림(관복·사모): 궁중 여관과 관아의 글 다루는 관리
   [/상궁|궁녀|나인|여관$|궁중/, { court: 30 }],
   [/아전|관원|호방|형방|이방|관리$/, { court: 28 }],
@@ -618,7 +618,7 @@ const jobOff = (k, n, age) => { const j = JOB_OF.get(artFile(k)); if (!j || jobH
   if (j.home && n.sex === 'f' && age >= 26 && (n.family || /모$|머니|아낙|어미|과부|할미|노파/.test(n.role || ''))) return 0; return age < 16 && j.off < 99 ? Math.min(j.home ? 1 : 3, j.off) : j.off; }; // 빨래는 어느 집 딸아이나 돕는다
 // 관부 그림 가운데 붓을 쥔 벼슬아치 차림. 지현이 포두 옷을, 백호가 부채 든 문관 옷을 입지 않게 가른다
 const CIVIL_GOV = new Set(['A21', 'B24_n3', 'B26', 'C19f_n1', 'C20f_o1', 'C21', 'C21f', 'C21_s2', 'N12']);
-const CIVIL_GOV_ROLE = /지현|현령|탐관|나리|관리|관원|어사|대신|(?<!터줏)대감|사신|서리|아전|시관|학관|세리|지부|태감|환관/, ARMS_GOV_ROLE = /장수|백호|천호|장군|군관|병사|병졸|군졸|포두|포졸|포쾌|포교|나졸|관병|옥졸|옥리|순라|교두|군호|친병/;
+const CIVIL_GOV_ROLE = /지현|현령|탐관|나리|관리|관원|어사|대신|(?<!터줏)대감|사신|서리|아전|시관|학관|세리|지부|태감|환관|내관/, ARMS_GOV_ROLE = /장수|백호|천호|장군|군관|병사|병졸|군졸|포두|포졸|포쾌|포교|나졸|관병|옥졸|옥리|순라|교두|군호|친병/;
 // 고장 차림이 뚜렷한 새외 그림은 그 고장 사람에게만
 const LAND_PIC = { C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
 const landOk = (k, n) => { const l = LAND_PIC[k]; return !l || n.fid === l[0] || l[1].test(n.role || ''); };
@@ -1699,7 +1699,7 @@ const Game = {
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
           const qHead = sameHead(q.text);
-          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
+          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다

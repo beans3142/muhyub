@@ -155,7 +155,7 @@ const sameGate = (P, n) => !!(P.member && n.fid && n.fid === P.member.fid);
 function giftPlan(P, n) {
   const i = I(), r = n.rels || [], master = has(n, ['스승', '옛 스승']), senior = has(n, ['사형', '사저']) && sameGate(P, n);
   const threat = (P.hooks || []).find(h => ['복수', '설욕적', '배신', '뒤탈', '보복'].includes(h.k) && h.n && h.n !== n && h.n.alive !== false && !h.warned);
-  if ((P.hurt || 0) >= 2 || (P.wounds || []).some(w => w.lv >= 2)) return { k: 'pill', why: `내가 크게 다쳤다는 말을 듣고`, what: '영약 한 알', fxs: [`pill:${(n.realm || 0) >= 4 ? '상품' : '중품'}`] };
+  if ((P.hurt || 0) >= 2 || (P.wounds || []).some(w => w.lv >= 2)) return { k: 'pill', why: `내가 크게 다쳤다는 말을 듣고`, what: '영약 한 알', fxs: [`pill:${(n.realm || 0) >= 6 ? '상품' : '중품'}`] };
   if (threat && P.R() < 0.7) return { k: 'news', why: `${threat.n.name}의 움직임을 먼저 듣고`, what: '귀띔', threat };
   if ((master || senior) && (n.realm || 0) > P.realm && P.age >= 14 && P.R() < 0.6) { const m = i.mainArt(P), gi = m ? i.gIdx(m.def.g) : 0; return { k: 'manual', why: master ? '내가 벽에 막혔다는 말을 듣고' : '내가 벽에 막힌 것을 보고', what: master ? '손수 적은 비결' : '손수 베껴 둔 수련 기록', g: i.GRADES[Math.min(4, gi + (master ? 1 : 0))], hand: true, fxs: [`manual:${i.GRADES[Math.min(4, gi + (master ? 1 : 0))]}`] }; }
   if ((P.weapon || 0) < 1 && P.realm >= 2 && has(n, ['의형제', '벗', '수하']) && (/대장|장인|철|상인|부호|세가/.test(n.role || '') || (n.bond || 0) >= 60)) return { k: 'weapon', why: '내가 이름 없는 칼을 쓰는 것을 보고', what: '잘 벼린 칼 한 자루', fxs: ['weapon:명병'] };

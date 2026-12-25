@@ -15,7 +15,7 @@
 const S = G.SIDE_STORY = G.SIDE_STORY || [], LIFE = G.LIFE;
 
 // ==================== 문파 ====================
-const S_CALL = { id: 'ts_call', t: '입회인을 찾는 사람', bg: 'market2', play: `
+const S_CALL = { id: 'ts_call', t: '입회인을 찾는 사람', bg: 'market3', play: `
 [심부름] 사문의 서신을 {house}에 전하러 {town}까지 갔다. 산에 오르기 전에 찻집에 들렀다.
 [!심부름] 볼일이 있어 {town}에 갔다가 찻집에 앉았다.
 젊은이 하나가 탁자마다 다니며 고개를 숙이고 있었다. 다들 손을 내저었다. 마지막으로 내 앞에 섰다.
@@ -663,7 +663,7 @@ const G_DEN = { id: 'tg_den', t: '사흘 밤의 술', bg: 'inn_night', play: `
 [tg_yeop,tg_man] -> 끝
 -> 둘째밤
 # 만춘
-@ market2_night
+@ market3_night
 여만춘은 닫힌 포목점 처마 밑에 서 있었다. 돈주머니를 내 손에 얹었다. 품삯의 세 갑절이었다.
 여만춘: 아무도 못 봤다고만 해 주시오. 검사가 올 때까지만. 석 당주는 좋은 사람인데 셈이 흐려서요. 좋은 사람은 술자리에 있으면 되고, 당주는 셈하는 사람이 해야지요.
 주머니를 돌려주려 했지만 그는 벌써 뒷짐을 지고 걸어가고 있었다.
@@ -771,7 +771,7 @@ const G_FIGHT = { id: 'tg_fight', t: '말에 붙는 주먹', bg: 'inn3_night', p
 ~ flag:tg_sold flag:tg_tried align+2
 -> 끝` };
 
-const G_AFTER = { id: 'tg_after', t: '술값은 됐다', bg: 'market2', play: `
+const G_AFTER = { id: 'tg_after', t: '술값은 됐다', bg: 'market3', play: `
 [tg_paid] 떠나는 아침에 석만호가 저자까지 따라 나왔다. 맨정신이라 걸음이 어색했다.
 [tg_paid] 석만호: 너, 앞으로 이 동네에서 술값 내면 나한테 맞는다. 문은 원래 안 잠그니까 아무 때나 와. 자는 놈 있으면 밟고 들어오고.
 [tg_paid] 허모단: 오늘 여덟 집에 다 돌렸어요. 셋은 울고 넷은 왜 이제 주느냐고 욕했어요. 하나는 나예요. 나는 둘 다 했고요.

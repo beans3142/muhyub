@@ -169,7 +169,7 @@ const RAID = { id: 'hu_raid', t: '벼랑길 쉼터', bg: 'gorge_night', play: `
 한서백: 저놈들은 우리가 어디서 자는지 알고 있었소. 누가 가르쳐 준 거요.
 -> 끝` };
 
-const TRAP = { id: 'hu_trap', t: '솥이 따뜻한 산채', bg: 'mountain', play: `
+const TRAP = { id: 'hu_trap', t: '솥이 따뜻한 산채', bg: 'forest3', play: `
 이튿날 낮에 산채에 닿았다. 문은 열려 있고 사람은 없었다. 마당의 솥에서 아직 김이 났다.
 [!hu_leg] 유겸: 달아났습니다! 방금 달아났어요. 쫓읍시다.
 [hu_leg] 유겸(지팡이를 짚고): 달아났습니다. 방금까지 여기 있었어요.

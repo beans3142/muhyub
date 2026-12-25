@@ -3,12 +3,12 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');
 global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'utf8'), files = [...read('v2/index.html').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(data|engine|v2\/data|v2\/engine)\//.test(f));
 for (const f of files) vm.runInThisContext(read(f), { filename: f });
-LIFE.door = () => true; /* 산문 안팎도 여기서 재지 않는다 */ LIFE.init(); LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); // 이야기 감독의 한 해 예산은 여기서 재지 않는다
+LIFE.door = () => true; /* 산문 안팎도 여기서 재지 않는다 */ LIFE.init(); LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); LIFE.door = () => true; LIFE.indoors = () => false; // 이야기 감독의 한 해 예산은 여기서 재지 않는다
 const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
-const P = V2.create({ seed: 4001, start: V2.START_IDS[0] }); P.auto = true;
-{ const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }
+let P; for (let seed = 4001; seed < 4040; seed++) { // 사건이 늘면 주사위가 밀려 같은 씨앗의 사람이 일찍 죽기도 한다. 스물네 살까지 산 사람을 찾는다
+  P = V2.create({ seed, start: V2.START_IDS[0] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && P.age >= 24) break; }
 if (!P.alive) throw new Error('검사할 사람이 죽었다. 씨앗을 바꾼다');
-P.auto = false; P.wealth = 500;
+P.auto = false; P.wealth = 500; P.realm = Math.max(1, P.realm || 0); // 싸움이 붙는 부탁은 무공이 있는 사람에게만 온다
 const mk = (role, o = {}) => { const n = I.makeNpc(P, role, [0, 0], Object.assign({ martial: true }, o)); n.age = o.age || 30; return n; };
 const KEYS = { px_comp: ['with', 'no', 'stay'], px_compask: [], px_spare: ['kill', 'spare', 'kneel', 'hide'], px_rumor: ['go', 'pass'], px_secret: ['hide', 'talk', 'sell', 'cover', 'return', 'read', 'learn', 'pass', 'use', 'keep', 'home', 'pay', 'fight', 'cure', 'fail', 'stay', 'found', 'miss'], px_elixir: ['guard', 'alone', 'keep', 'self'], px_master: ['ask', 'secret', 'wait', 'past', 'back'], px_favor: ['helped', 'tried', 'no'], px_crew: ['go', 'no'], px_confess: ['forgive', 'cut', 'laugh'], px_visit: ['note', 'paid'], px_force: ['a', 'b', 'both', 'none', 'open', 'shut', 'land', 'rich', 'alone', 'dam', 'rite', 'pay', 'eat', 'fight'] };
 const TONE = [['해', 'hae'], ['하오', 'hao'], ['합쇼', 'hapsyo']], rel0 = LIFE.SP.rel;
@@ -19,8 +19,8 @@ const args = (id, h, tone) => { const n = mk(id === 'px_master' ? '스승' : '�
   if (id === 'px_rumor') return Object.keys(G_RUMORS).flatMap(kind => ['', '눈 붉은 백호', '외뿔 산양'].map(site => ({ cast: {}, kind, old: !site, site, hint: '긴 길', label: { place: '화산', site, leg: '「무영객」 장도' } })));
   if (id === 'px_secret') return ['쫓기는 몸', '파문', '숨은 고수', '끄나풀', '세가 자제', '빚', '병', '잃은 아이'].flatMap(k => [true, false].map(z => Object.assign({}, base, { k, above: z, enough: z, label: { f: '화산파' } })));
   if (id === 'px_elixir') return [{ me: true, cast: { r: n, a: mk('사형'), b: mk('사저') } }, { me: false, child: true, cast: { r: n } }, { me: false, child: false, cast: { r: n } }];
-  if (id === 'px_master') return [0, 1, 2].flatMap(sn => [true, false].map(away => Object.assign({}, base, { sn, away, secret: !away, art: sn ? '매화검법' : '', label: { art: '매화검법' } })));
-  if (id === 'px_favor') return [Object.assign({}, base, { can: true, costT: '은자 몇 냥' })];
+  if (id === 'px_master') return [0, 1, 2].flatMap(sn => [true, false].map(away => Object.assign({}, base, { sn, away, secret: !away, art: sn ? '매화검법' : '', label: { art: '매화검법' } }))).concat([Object.assign({}, base, { sn: 0, away: false, boss: true, secret: true, art: '', label: { art: '' } }), Object.assign({}, base, { sn: 0, away: false, craft: true, secret: false, art: '', label: { art: '' } })]);
+  if (id === 'px_favor') { const who = (role, rels) => { const n = mk(role, { age: 45 }); n.fid = null; n.org = null; n.rels = rels; return { cast: { n }, can: true, costT: '은자 몇 냥', done: base.done }; }; return [who('이웃', ['아는 사람']), who('객잔 주인', ['단골']), who('어머니', ['가족', '어머니'])]; } // 부탁은 그 사람의 처지에서 나온다
   if (id === 'px_crew') return ['bandit', 'assassin', 'escort', 'guard', 'info', 'lay'].map(lad => Object.assign({}, base, { lad }));
   if (id === 'px_visit') return ['errand', 'past', 'drink', 'job', 'greet', 'home', 'support', 'repay'].map(k => Object.assign({}, base, { k }));
   if (id === 'px_force') return ['row', 'famine', 'rite', 'foe'].flatMap(k => [true, false].flatMap(z => ['짓궂다', '고집이 세다', '무뚝뚝하다', '차갑다', '수줍음이 많다', '욕심이 많다'].map(t => { const a = mk('총관'), b = mk('책사'); a.temper = b.temper = t; a.persona = b.persona = ''; return { k, cast: { a, b, foe: mk('흑도 두목'), rich: mk('고을 부호') }, big: z, bad: z, full: !z, wed: z, need: '은자 몇 냥', wage: '은자 몇 냥', name: 0, label: { ra: '총관', rb: '책사', fr: '이웃 고을 흑도 두목', where: '악양', rich: '셋째 집 주인' } }; })));

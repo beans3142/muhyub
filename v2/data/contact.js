@@ -692,7 +692,7 @@ hired: { id: 'ct_hired', k: 'hermit', need: ['일거리'], who: ['장각', '백�
 -> 끝` },
 
 // 또래 하나. 바라는 것: 하나 남은 좋은 쇠로 칼을 맞추는 것. 숨기는 것: 제 것이 아니라 동생에게 줄 칼이다. 꼼꼼하고 고집이 세다
-rival_iron: { id: 'ct_rival_iron', k: 'rival', max: 40, who: ['pr_seok_dorin', 'pr_jeok_ilhyeon', 'pr_o_taegeom', 'pr_tak_munhyeok', 'pr_umun_gyeol', 'pr_gwak_hyeonu', 'pr_ma_uncheol', 'pr_namgung_muhyeok', 'pr_mo_jinu', 'pr_hoyeon_pyo'], t: '하나 남은 쇠', bg: 'market2', play: `
+rival_iron: { id: 'ct_rival_iron', k: 'rival', max: 40, who: ['pr_seok_dorin', 'pr_jeok_ilhyeon', 'pr_o_taegeom', 'pr_tak_munhyeok', 'pr_umun_gyeol', 'pr_gwak_hyeonu', 'pr_ma_uncheol', 'pr_namgung_muhyeok', 'pr_mo_jinu', 'pr_hoyeon_pyo'], t: '하나 남은 쇠', bg: 'market3', play: `
 {where}의 대장간에서 새 무기를 맞추려는데 옆 사람이 동시에 같은 쇠를 가리켰다. 대장장이가 두 손을 들었다. 좋은 쇠는 그것 하나뿐이라고 했다.
 ???: 내가 먼저 짚었소.
 대장장이: 똑같았습니다요.
@@ -942,7 +942,7 @@ stones: { id: 'ct_stones', k: '*', min: 18, max: 45, who: ['pr_baek_unso', 'pr_g
 -> 끝` },
 
 // 정이 많고 마음이 먼저 나가는 사람. 바라는 것: 아이 엄마를 찾아 주는 것. 숨기는 것: 큰소리는 쳤지만 이 고을 길을 하나도 모른다
-child: { id: 'ct_child', k: '*', min: 17, max: 38, who: ['pr_ha_somae', 'pr_moyong_seol', 'pr_wontong', 'pr_so_maehyang', 'pr_yang_sobong', 'pr_peng_cheolu', 'pr_namgung_cheong'], t: '엄마를 찾는 아이', bg: 'market2', play: `
+child: { id: 'ct_child', k: '*', min: 17, max: 38, who: ['pr_ha_somae', 'pr_moyong_seol', 'pr_wontong', 'pr_so_maehyang', 'pr_yang_sobong', 'pr_peng_cheolu', 'pr_namgung_cheong'], t: '엄마를 찾는 아이', bg: 'market3', play: `
 {where} 장터 한가운데에서 아이가 울고 있었다. 그 옆에 선 사람도 울상이었다. 손에는 아이를 달래려고 산 엿이 네 가락이나 있었다.
 ???: 저기요! 혹시 이 아이 아세요? 뭘 물어도 울기만 해요.
 아이: 엄마 없어.

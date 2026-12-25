@@ -38,14 +38,14 @@
     let l = []; try { l = f(c, K) || []; } catch (e) { if (G.process && G.process.env && G.process.env.MEANS_STRICT) throw e; l = []; }
     return l.filter(o => o && (!o.if || o.if(c)));
   };
-  // 바탕 길 b와 처지 길을 합쳐 넷까지
+  // 바탕 길 b와 처지 길을 합쳐 넷까지. must를 적은 바탕 길은 밀려나지 않는다(후계를 고르는 자리에서 둘째 후보가 사라지던 일)
   K.widen = function (P, c, id, h, b) {
     if (b.length < 1 || b.length > 4) return b;
     const x = K.open(c, id, h); if (!x.length) return b;
     const roll = o => hash(`${o.id}|${P.year}|${P.name || ''}`) % 1000, seen = new Set(b.map(o => o.t));
-    const add = x.filter(o => !seen.has(o.t)).sort((p, q) => roll(p) - roll(q)).slice(0, 2); if (!add.length) return b;
+    const add = x.filter(o => !seen.has(o.t)).sort((p, q) => roll(p) - roll(q)).slice(0, Math.min(2, Math.max(0, 4 - b.filter((o, i) => o.must || i === 0 || i === b.length - 1).length))); if (!add.length) return b;
     const last = b.length > 1 ? b[b.length - 1] : null, first = b[0], mid = b.slice(1, last ? -1 : undefined);
-    const room = Math.max(0, 4 - add.length - 1 - (last ? 1 : 0)), keep = new Set(mid.slice().sort((p, q) => roll(p) - roll(q)).slice(0, room));
+    const room = Math.max(0, 4 - add.length - 1 - (last ? 1 : 0)), keep = new Set(mid.slice().sort((p, q) => (q.must ? 1 : 0) - (p.must ? 1 : 0) || roll(p) - roll(q)).slice(0, room));
     const out = [first, ...mid.filter(o => keep.has(o)), ...add]; if (last) out.push(last);
     (P.cnt || (P.cnt = {})).meansShown = (P.cnt.meansShown || 0) + add.length;
     return out;

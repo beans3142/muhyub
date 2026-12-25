@@ -15,12 +15,12 @@ let UNITS = null, SAGA = null;
 NV.parse = () => {
   if (UNITS) return UNITS; UNITS = []; SAGA = {};
   for (const src of G.NPC_SAY || []) {
-    let h = {};
+    let h = {}; const plain = src.startsWith('\n// 담담');
     for (const raw of src.split('\n')) {
       const l = raw.trim(); if (!l || l.startsWith('//')) continue;
       if (l[0] === '@') { h = {}; for (const w of l.slice(1).trim().split(/\s+/)) { const i = w.indexOf(':'); if (i < 0) throw Error('말의 머리: ' + l); const k = w.slice(0, i); h[k] = k === '말' || k === '줄거리' ? w.slice(i + 1) : w.slice(i + 1).split('/'); } if (h.줄거리) SAGA[h.줄거리] = { id: h.줄거리, h, l: [] }; continue; }
       let t = l, c = []; const m = t.match(/^\[([^\]]+)\]\s*/); if (m) { c = m[1].split(/\s+/); t = t.slice(m[0].length); }
-      const i = t.indexOf('::'), u = { h, c, dir: i >= 0 ? t.slice(0, i).trim() : '', t: (i >= 0 ? t.slice(i + 2) : t).trim() }; u.id = PS.hash(u.t + u.dir).toString(36);
+      const i = t.indexOf('::'), u = { h, c, dir: i >= 0 ? t.slice(0, i).trim() : '', t: (i >= 0 ? t.slice(i + 2) : t).trim() }; u.id = PS.hash(u.t + u.dir).toString(36); if (plain) u.p = 1;
       if (h.줄거리) SAGA[h.줄거리].l.push(u); else UNITS.push(u);
     }
   }
@@ -37,7 +37,11 @@ NV.st = P => P.nv || (P.nv = { v: 1, said: {}, old: {}, cast: [], n: {} });
 const rnd = P => { const s = NV.st(P); s.k = (s.k || 0) + 1; return PS.hash(`${P.seed || P.name}:${P.year}:${s.k}`, 97) / 4294967296; };
 const newsOf = P => (P.log || []).slice(-1).flatMap(c => c.lines || []).map(l => String(l.t || '')).join(' ');
 // 사부와 부모는 평생 한 말씨로 나를 「너」라 부른다. 해마다 자네와 너, 해체와 해라체를 오가면 한 사람으로 들리지 않는다
-const relOf = (P, n, sai) => { const r = SP().rel(P, n); return ['사부', '부모', '조부모'].includes(sai) && ['hae', 'hage'].includes(r.reg) ? Object.assign({}, r, { reg: 'haera', you: '너' }) : r; };
+const relOf = (P, n, sai) => { const r = SP().rel(P, n); return ['사부', '부모', '조부모'].includes(sai) && ['hae', 'hage'].includes(r.reg) ? Object.assign({}, r, { reg: 'haera', you: '너' }) : keepReg(n, sai, r); };
+// 벗과 짝의 말씨: 하오체에서 놓은 말은 다시 올리지 않고, 해체와 하게체는 처음 것을 지킨다
+const keepReg = (n, sai, r) => { if (!['짝', '벗', '동료', '맞수', '형제', '윗동문', '단골'].includes(sai) || !['hae', 'hage', 'hao'].includes(r.reg)) return r;
+  const o = n.nvReg; if (o && o[0] === sai && o[1] !== r.reg && !(o[1] === 'hao' && r.reg === 'hae')) return Object.assign({}, r, { reg: o[1], you: o[2] });
+  n.nvReg = [sai, r.reg, r.you]; return r; };
 function ctx(P, n, o = {}) {
   const sai = NV.sai(n), na = n.age == null ? 30 : n.age, d = na - P.age, sp = n.rpSpar || [0, 0], mo = o.month || P.month || 5, mem = n.mem || [];
   const home = !n.apart && !n.far && (sai === '짝' || BLOOD.includes(sai) && n.home === P.place) && !P.captivity;
@@ -68,7 +72,11 @@ function test(c, t) {
 }
 // 조건을 적지 않아도 늘 지키는 것: 술과 고기는 어른의 속인만, 무공 이야기는 둘 다 무공을 아는 사이에서만, 철은 철대로
 const DRINK = /술(?![사수래법])|안주|해장|고기|마누라|장가|시집|혼례|처가/, MARTIAL = /비무|초식|내공|검기|경지|대련|목검/, COLD = /함박눈|눈발|눈이 (?:내리|쌓|녹)|고드름|얼음|동짓|화롯불/, HOT = /매미|모내기|장맛비|땡볕|더위|수박|모기/;
-NV.guard = (c, t) => !(DRINK.test(t) && (c.P.age < 16 || c.na < 16 || c.monk || c.sameSect && PS.monk(Object.assign({ role: '제자' }, { fid: c.P.member.fid, rels: [] })) && /술|안주|고기/.test(t))) && !(MARTIAL.test(t) && !((c.P.realm || 0) >= 1 && (c.n.realm || 0) >= 1)) && !(COLD.test(t) && c.mo > 2 && c.mo < 11) && !(HOT.test(t) && (c.mo < 5 || c.mo > 9));
+const liveB = (P, ...l) => (P.bonds || []).some(b => b.alive !== false && has(b, ...l)), anyB = (P, ...l) => (P.bonds || []).some(b => has(b, ...l));
+// 말 속의 사람이 살아 있어야 한다: 동문이 말하는 사부, 형제가 말하는 부모
+NV.about = (c, t) => !(/사부님/.test(t) && /^(?:윗동문|아랫동문|동문|동료|벗|맞수)$/.test(c.sai) && !(liveB(c.P, '사부', '스승') || c.P.member && !anyB(c.P, '사부', '스승')))
+  && !(c.sai === '형제' && (/부모님|두 분/.test(t) && !liveB(c.P, '아버지', '어머니') || /아버지/.test(t) && !liveB(c.P, '아버지') || /어머니/.test(t) && !liveB(c.P, '어머니')));
+NV.guard = (c, t) => NV.about(c, t) && !(DRINK.test(t) && (c.P.age < 16 || c.na < 16 || c.monk || c.sameSect && PS.monk(Object.assign({ role: '제자' }, { fid: c.P.member.fid, rels: [] })) && /술|안주|고기/.test(t))) && !(MARTIAL.test(t) && !((c.P.realm || 0) >= 1 && (c.n.realm || 0) >= 1)) && !(COLD.test(t) && c.mo > 2 && c.mo < 11) && !(HOT.test(t) && (c.mo < 5 || c.mo > 9));
 const POL = r => r === 'haeyo' || r === 'hapsyo';
 function fits(c, u, slot) {
   const h = u.h; if (slot && !(h.자리 || ['마주침']).includes(slot)) return false;
@@ -103,7 +111,7 @@ NV.pick = function (P, n, slot, o = {}) {
   const s = NV.st(P), c = ctx(P, n, o); let u = null; if (slot === '오랜만' && c.home || slot === '비무청' && ((P.hurt || 0) >= 1 || (n.hurt || 0) >= 1)) return null;
   if (slot === '마주침' && !o.noSaga) u = saga(P, n, c);
   let t = u && NV.speak(c, u);
-  if (!u) { const l = NV.parse().filter(u => !s.said[u.id] && fits(c, u, slot)); while (l.length && t == null) { u = pickW(P, l, weigh); t = NV.speak(c, u); if (t == null) l.splice(l.indexOf(u), 1); } }
+  if (!u) { const l = NV.parse().filter(u => !s.said[u.id] && fits(c, u, slot)); const calm = slot === '마주침' && (n.nvN || 0) % 3 === 2, w = u => weigh(u) * (calm && u.p ? 6 : 1); /* 세 번에 한 번은 웃기지 않는 말(data/say/plain.js)이 먼저다 */ while (l.length && t == null) { u = pickW(P, l, w); t = NV.speak(c, u); if (t == null) l.splice(l.indexOf(u), 1); } }
   if (!u || t == null) return null;
   s.said[u.id] = 1; n.nvN = (n.nvN || 0) + 1; n.nvY = P.year;
   return { c, u, dir: NV.fill(c, u.dir).trim(), t };
@@ -136,12 +144,12 @@ const label = NV.label = (P, n) => { const f = (n.rels || []).find(r => ['아버
 const ROUGH = /^(?:내 등을 철썩|뒤에서 내 눈을|상을 손바닥으로|내 어깨를 움켜|나를 위에서 아래로)/;
 const gest = (P, c, far) => { const s = NV.st(P), l = far ? FAR : c.na < 13 ? ['쪼르르 달려왔다', '내 옷자락을 잡아당겼다', '콧물을 훔치며 말했다', '돌멩이를 차며 말했다'] : GEST[c.결].filter(x => !(POL(c.rel.reg) && c.sai !== '짝' && c.sai !== '연인' && ROUGH.test(x))), k = far ? 'far' : c.na < 13 ? 'kid' : c.결, i = s.n[k] = ((s.n[k] == null ? Math.floor(rnd(P) * l.length) : s.n[k]) + 1) % l.length; return l[i]; };
 const quote = (c, t) => `<i class="say-by" data-by="${c.n.name}"></i>"${SP().MARK || ''}${t}"`;
-NV.frame = (P, r, far, bare) => { const d = r.dir || gest(P, r.c, far); return `${josa(bare ? r.c.n.name : label(P, r.c.n), '이가')} ${d}${/[.?!…]$/.test(d) ? '' : '.'} ${quote(r.c, r.t)}`; };
+NV.frame = (P, r, far, bare) => { const d = r.dir || gest(P, r.c, far); return `${josa(bare ? r.c.n.name : label(P, r.c.n), /^(목소리가|웃음을 참느라|남의 일로)/.test(d) ? '은는' : '이가')} ${d}${/[.?!…]$/.test(d) ? '' : '.'} ${quote(r.c, r.t)}`; };
 NV.line = (P, n, slot, o) => { const r = NV.pick(P, n, slot, o); return r ? NV.frame(P, r, slot === '전갈', o && o.bare) : ''; };
 NV.word = (P, n, slot, o) => { const r = NV.pick(P, n, slot, o); return r ? `"${SP().MARK || ''}${r.t}"` : ''; };
 // 짝 대사가 있던 자리(engine/rapport.js): 성격에 맞는 말이 있으면 그것을, 없으면 원래 짝을
 NV.or = (P, n, slot, old) => NV.word(P, n, slot) || old();
-NV.greet = (P, n) => NV.line(P, n, '찾아감');
+NV.greet = (P, n) => NV.line(P, n, '찾아감', { bare: true }); // 앞 문장이 이미 「벗 아무개를 찾아갔다」이니 이름만 부른다
 
 // ---------- 한 해 ----------
 const W = { 사부: 9, 짝: 9, 윗동문: 8, 아랫동문: 8, 벗: 9, 연인: 8, 부모: 7, 조부모: 4, 형제: 7, 맞수: 7, 자식: 7, 제자: 7, 수하: 5, 동료: 5, 단골: 5, 어른: 3, 은인: 3 };
@@ -152,11 +160,13 @@ const ok = (P, n) => alive(P, n) && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '�
 NV.cast = function (P) { // 자주 보는 사람들. 한번 들면 떠나거나 죽을 때까지 남아 말이 몇 사람에게 모인다
   const s = NV.st(P), by = new Map((P.bonds || []).map(b => [b.id, b])); let l = s.cast.map(id => by.get(id)).filter(n => n && ok(P, n) && (near(P, n) || letter(P, n) && P.year - (n.nvY || 0) < 6));
   const more = (P.bonds || []).filter(n => !l.includes(n) && ok(P, n) && near(P, n)).sort((a, b) => score(b) - score(a));
-  while (l.length < 6 && more.length && score(more[0]) >= 3) l.push(more.shift());
-  if (more.length && l.length === 6) { const low = l.reduce((a, b) => score(a) < score(b) ? a : b); if (score(more[0]) > score(low) + 3) l[l.indexOf(low)] = more[0]; } // 새로 생긴 짝·사부가 밀려나지 않게
+  while (l.length < 5 && more.length && score(more[0]) >= 3) l.push(more.shift());
+  if (more.length && l.length >= 5) { const low = l.reduce((a, b) => score(a) < score(b) ? a : b); if (score(more[0]) > score(low) + 3) l[l.indexOf(low)] = more[0]; } // 새로 생긴 짝·사부가 밀려나지 않게
   s.cast = l.map(n => n.id); return l;
 };
 const snap = P => ({ r: P.realm || 0, ep: P.epithet || '', wed: P.married || 0, dead: (P.bonds || []).filter(b => b.alive === false && BLOOD.concat('사부', '벗').includes(NV.sai(b))).length });
+// 해마다의 한마디에 다는 표시. 화면은 이 줄을 고른 일의 결과 창에 섞지 않고 지난 몇 달 요약의 「말」 칸에 모은다(ui/core.js, v2/index.html stretchDigest0)
+const YR = NV.YR = '<i class="nv-yr"></i>';
 NV.year = function (P) {
   if (!P.alive || P.age < 6 || P.captivity || P.jail || P.plan === '폐관' || P.closed) return;
   const s = NV.st(P); if (s.y === P.year) return; s.y = P.year;
@@ -166,7 +176,7 @@ NV.year = function (P) {
   const occ = []; if (was) { if (now.dead > was.dead) occ.push('상'); if (now.r > was.r) occ.push('승급'); if (now.ep && now.ep !== was.ep) occ.push('별호'); if (now.wed && now.wed !== was.wed) occ.push('혼인'); }
   if (P.hurt) occ.unshift('다침'); const nw = newsOf(P); if (/흉년|가뭄|굶어 죽/.test(nw) && rnd(P) < 0.5) occ.push('흉년');
   if (P.chain && P.chain.id === 'war' && rnd(P) < 0.6) occ.push('전쟁'); if (rnd(P) < 0.16 && (P.hurt || 0) < 2 && !occ.includes('상')) occ.push('명절'); // 크게 다쳐 누웠거나 상을 치른 해에 세배·떡 이야기를 꺼내지 않는다(2026-12-26 QA: 산채가 불탄 정월에 세배 자랑)
-  const max = P.age < 10 ? 1 : P.age < 15 ? 2 : 3, turn = l.slice().sort((a, b) => (a.nvY || 0) - (b.nvY || 0) || rnd(P) - 0.5), mos = []; let k = 0;
+  const max = P.age < 10 ? 1 : P.age < 15 ? 2 : 4, turn = l.slice().sort((a, b) => (a.nvY || 0) - (b.nvY || 0) || rnd(P) - 0.5), mos = []; let k = 0;
   for (const n of turn) {
     if (k >= max) break;
     const far = !near(P, n); if (far && rnd(P) > 0.35) continue;
@@ -177,7 +187,7 @@ NV.year = function (P) {
     if (!t && !far && gap >= 3 && !['짝', '부모', '형제', '사부', '윗동문', '아랫동문'].includes(NV.sai(n))) t = NV.line(P, n, '오랜만', { month: mo });
     if (!t && !far) t = NV.line(P, n, '마주침', { month: mo });
     if (!t) continue;
-    mos.push(mo); k++; I().say(P, t, 'bond', mo);
+    mos.push(mo); k++; I().say(P, t + YR, 'bond', mo);
   }
 };
 // 사귐이 끊기는 자리·다시 만난 자리의 첫마디(engine/rapport.js lead)

@@ -60,7 +60,7 @@
     for (const nm of names) { const st = kn[nm];
       for (let c = from.c; c < P.log.length; c++) { const L = P.log[c].lines; for (let i = c === from.c ? from.l : 0; i < L.length; i++) L[i].t = mask(L[i].t, st, nm, true); }
       if (st.ok) continue;
-      const b = (P.bonds || []).find(x => x.name === nm); if (!b) continue; // 인연으로 남으면 이름을 안다
+      const b = (P.bonds || []).find(x => x.name === nm); if (!b || b._nm) continue; // 인연으로 남으면 이름을 안다. _nm: 아직 이름을 밝히지 않은 사람(생업 장면이 끝날 때 풀린다, data/evl/tradea.js)
       st.ok = 1; const J = I().J, foe = (b.rels || []).some(r => /원수|앙금|원한/.test(r)), ra = nm + (bat(nm) ? '이라' : '라');
       if (P.alive) I().say(P, b.alive === false ? `나중에야 이름이 ${ra}는 것을 알았다.` : foe ? `뒤에 물어서 이름이 ${ra}는 것을 알았다.` : `${J(st.a, '은는')} 헤어지기 전에 이름을 ${ra}고 했다.`, 'bond', P.month);
     }
@@ -74,7 +74,7 @@
         const n = q.who || q.npc;
         if (n && n.name && n.name.length >= 2 && !(P._kn || {})[n.name] && !CALLED.test(plain(q.fam || q.ask)) && !isKnown(P, n)) (P._kn || (P._kn = {}))[n.name] = { a: look(P, n), o: n.org || '', r: plain(n.role || ''), y: P.year };
         for (const nm of Object.keys(P._kn || {})) { const st = P._kn[nm]; if (st.ok) continue;
-          if ((P.bonds || []).some(b => b.name === nm)) { st.ok = 1; continue; }
+          if ((P.bonds || []).some(b => b.name === nm && !b._nm)) { st.ok = 1; continue; }
           q.ask = mask(q.ask, st, nm); q.text = mask(q.text, st, nm, true);
           if (!st.ok && Array.isArray(q.options)) q.options.forEach(o => setLab(o, t => mask(t, st, nm))); }
       }

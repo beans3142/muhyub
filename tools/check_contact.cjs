@@ -19,7 +19,7 @@ for (const e of list) {
 // 지나간 갈래를 센다
 for (const e of list) { const { label } = LV.parse(e), at = {}; for (const k in label) at[label[k]] = k; LV.parse(e).out.forEach((x, k) => { if (at[k]) Object.defineProperty(x, 'cond', { get: () => { (hit[e.id] = hit[e.id] || {})[at[k]] = 1; return null; } }); }); }
 const t0 = Date.now(), V = { who: '백무경', ep: '백무경', org: '청하문', seat: '장로', town: '양양', where: '무창', other: '흑수방', fa: '흑수방', fb: '무당파', pal: '이서윤' };
-const lives = []; for (let k = 0; k < 6; k++) { const P = V2.create({ seed: 700 + k, start: ['jeong', 'il', 'nokrim', 'namgung', 'sa', 'il'][k] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), m = 0; while (!r.done && P.alive && P.age < 27 && m++ < 5000) r = g.next(r.value && r.value.options ? LIFE.autoPick(P, r.value.options, P.R) : 0); if (P.alive) lives.push(P); }
+const lives = []; for (let k = 0; k < 6; k++) for (let t = 0; t < 6 && lives.length <= k; t++) { /* 일찍 죽으면 같은 출신으로 다시 뽑는다. 출신이 빠지면 그 처지의 길을 못 지나간다 */ const P = V2.create({ seed: 700 + k + t * 100, start: ['jeong', 'il', 'nokrim', 'namgung', 'sa', 'il'][k] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), m = 0; while (!r.done && P.alive && P.age < 27 && m++ < 5000) r = g.next(r.value && r.value.options ? LIFE.autoPick(P, r.value.options, P.R) : 0); if (P.alive) lives.push(P); }
 if (!lives.length) bad['돌릴 생이 없다'] = 1;
 let runs = 0;
 for (let k = 0; lives.length && Date.now() - t0 < limit; k++) {

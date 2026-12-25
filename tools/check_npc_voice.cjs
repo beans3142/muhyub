@@ -45,7 +45,7 @@ NV.pick = function (P, n, slot, o) {
   const up = ['사부', '부모', '조부모'].includes(c.sai), down = ['제자', '수하', '자식'].includes(c.sai);
   if (up && /(?:예요|에요|습니다|습니까|세요|십시오|어요|아요|네요|지요|죠)[.?!]/.test(t) && !/['‘]/.test(t) || down && c.na >= 13 && c.sai !== '자식' && !['haeyo', 'hapsyo'].includes(c.rel.reg) || up && /(?:사부님|어르신|선배님|형님|누님|나리|도련님|아가씨)[,.!? ]/.test(t) && !/['‘]|사부님이|다른 /.test(t) && NV.fill(c, '{부름}') !== '' && t.startsWith(NV.fill(c, '{부름}')) && /님|나리/.test(NV.fill(c, '{부름}'))) put('배분에_어긋남', w);
   const live = (...k) => (P.bonds || []).some(b => b.alive !== false && k.includes(NV.sai(b))), any = (...k) => (P.bonds || []).some(b => k.includes(NV.sai(b)));
-  if (/사부님/.test(t) && c.sai !== '제자' && !(P.member || any('사부')) || /(?<!우리 )(?:어머니|아버지|부모님)(?:가|께서|는|도) (?:너|네|{너}|찾으)/.test(t) && !live('부모')) put('없는_사람_이야기', w);
+  if (/사부님/.test(t) && c.sai !== '제자' && !(P.member || any('사부')) || LIFE.NV.about && !LIFE.NV.about(c, t) || /(?<!우리 )(?:어머니|아버지|부모님)(?:가|께서|는|도) (?:너|네|{너}|찾으)/.test(t) && !live('부모')) put('없는_사람_이야기', w);
   return r;
 };
 const talkers = [];

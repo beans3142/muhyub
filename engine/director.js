@@ -77,7 +77,7 @@ DIR.show = (P, q) => { const h = q && q.ask && !q.input ? DIR.head(P, q) : null;
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
 const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear|LOVE\.pregMonth)/, 4],
-  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
+  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H|MT|GV|TC)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
   [/^(WGL|WEV)\./, 2], [/^(rumorHear|rumorYear|proposalYear|incident|singleYear|meetSomeone|localCrisis|rumorStep|leadStep|OFFER\.)/, 1]];
 const tierOf = id => { for (const [re, t] of TIER) if (re.test(id)) return t; return null; };
 // 이 이름이 더미에 있으면 이미 열린 장면 안이다: 내가 고른 일의 뒤이음, 연계 이야기, 연표
@@ -129,7 +129,7 @@ const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ?
 DIR.todo = function (P, opts, months) { const d = D(P); if (!months.has(P.month) || opts.length <= 2 || !DIR.room(P, 2) || (d.todo != null && P.year - d.todo < (P.age >= 50 ? 4 : 2))) return false; d.todo = P.year; return true; };
 // 같은 물음이 같은 선택지로 세 번째 오면 앞서 고른 대로 한다(연계 이야기 안에서만 남는 자리)
 DIR.same = function (P, q) {
-  const d = D(P), k = String(q.ask); d.last = null; if (PLAIN.test(k) || q.notice || q.input || !Array.isArray(q.options) || q.options.length < 2) return null;
+  const d = D(P), k = String(q.ask); d.last = null; if (PLAIN.test(k) || q.notice || q.input || q._mt /* 가진 것을 내주거나 사람을 가르치는 물음은 늘 묻는다 */ || !Array.isArray(q.options) || q.options.length < 2) return null;
   const key = k + '|' + q.options.map(label).join('|'), e = d.same[key] = d.same[key] || { n: 0, pick: null }; e.n++;
   if (e.n > 2 && e.pick != null && e.pick < q.options.length) return e.pick; d.last = key; return null;
 };
