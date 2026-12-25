@@ -7134,7 +7134,8 @@ function loot(P, n, scale = 1, why) {
   if (coin > 0) { P.wealth += coin; got.push(`은자 ${money(coin)}`); }
   // 23단계: 상대의 경지만큼 지닌 것도 무겁다. 영약·병기·비급·호신구가 더 자주 나온다
   let pill = null;
-  if (P.R() < 0.08 * scale * (1 + lv * 0.5)) { pill = lv >= 5 ? '극품' : lv >= 4 ? '상품' : lv >= 2 ? '중품' : lv >= 1 ? '하품' : '최하품'; got.push('기름종이에 싼 환약 한 알'); }
+  // 품에서 나오는 약은 싸움터에 지니고 다니는 상비약이다. 상품은 화경에 이른 사람의 품에서만 드물게, 극품은 나오지 않는다(2026-12-25 사용자: 최상급 영약 얻기가 너무 쉽다. docs/v2-elixirs-beasts.md 1-9절)
+  if (P.R() < Math.min(0.25, 0.08 * scale * (1 + lv * 0.5))) { pill = lv >= 6 && P.R() < 0.3 ? '상품' : lv >= 4 ? '중품' : lv >= 2 ? '하품' : '최하품'; got.push('기름종이에 싼 환약 한 알'); }
   // 잡졸(삼류·이류, 졸개 배역)의 품에는 명병·비급이 없다. 명병은 이류 넘는 사람, 비급은 일류 넘는 이름 있는 사람의 품에서만(원장 L-A164)
   const grunt = /졸개|잡졸|똘마니|하수인|패거리|떨거지/.test(n.role || '');
   if (lv >= 2 && !grunt && P.R() < 0.06 * scale * (1 + lv * 0.4)) { const w = lv >= 6 ? '신병이기' : lv >= 4 ? '보검' : '명병'; giveWeapon(P, w); got.push(w); }
@@ -7149,7 +7150,7 @@ function sackForce(P, name, men, avgRealm) {
   P.wealth += coin;
   const got = [`곳간의 은자 ${money(coin)}`];
   const pills = [];
-  for (let i = 0; i < 1 + Math.floor(men / 30); i++) if (P.R() < 0.5) { const g = avgRealm >= 3 ? '상품' : avgRealm >= 1 ? '중품' : '하품'; pills.push(g); got.push(`약함 속의 ${pillGN(g)} 영약`); }
+  for (let i = 0; i < Math.min(3, 1 + Math.floor(men / 30)); i++) if (P.R() < 0.5) { const g = avgRealm >= 4 && !pills.includes('상품') ? '상품' : avgRealm >= 2 ? '중품' : '하품'; /* 상품은 한 곳간에 한 알뿐이다 */ pills.push(g); got.push(`약함 속의 ${pillGN(g)} 영약`); }
   if (P.R() < 0.5) { giveWeapon(P, avgRealm >= 3 ? '보검' : '명병'); got.push('무구'); }
   if (P.R() < 0.4) { giveArt(P, GRADES[Math.min(4, (COMMON_GRADE[Math.round(avgRealm) + 1] || 1))], null, `${name}의 서고에서 나온 비급으로 익혔다`); got.push('서고의 비급'); }
   say(P, `${name}의 거처를 뒤져 거둔 것: ${got.join(', ')}.`, 'big'); addAch(P, '곳간을 털다');

@@ -25,6 +25,14 @@ for (const g of Object.values(GD)) {
   if (g.art) ok(['webp', 'png', 'jpg'].some(x => fs.existsSync(path.join(root, 'art/items', g.art + '.' + x))), `${g.id}: 그림 파일 없음 ${g.art}`);
 }
 for (const [k, l] of Object.entries(global.ECON_LANES)) for (const [w, s] of Object.entries(l.say)) ok(s.length === 2 && !s.some(x => DIGIT.test(x)), `물길 ${k}/${w}: 말`);
+// 최상급 영약은 정해 둔 자리에서만 나온다(docs/v2-elixirs-beasts.md 1-9절). 다른 자리에서 새로 주면 여기서 걸린다
+for (const g of Object.values(GD)) ok(!(g.g === '극품' && g.at.length && g.tags.includes('영약')), `${g.id}: 최상급 영약을 판다`);
+for (const dir of ['data', 'data/evl', 'data/say', 'engine', 'v2/data', 'v2/data/side', 'v2/engine']) for (const f of fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.js')) : []) {
+  const at = `${dir}/${f}`, src = fs.readFileSync(path.join(root, at), 'utf8');
+  for (const m of src.matchAll(/['";,]pill:([가-힣]+)/g)) ok(['최하품', '하품', '중품', '상품', '극품', '내단'].includes(m[1]), `${at}: 없는 영약 등급 ${m[0].slice(1)}`);
+  if (at !== 'data/chainbook2.js') ok(!/['";,]pill:극품/.test(src), `${at}: 정해 두지 않은 자리에서 최상급 영약을 준다`);
+  if (at !== 'v2/engine/heir.js') ok(!/(give|eat|keep)Pill\(P, '극품'/.test(src), `${at}: 정해 두지 않은 자리에서 최상급 영약을 준다`);
+}
 near('자료');
 
 // ---------- 견본 사람 ----------
@@ -86,7 +94,7 @@ function mkSect() { for (let sd = 1; sd < 9; sd++) { const P = V2.create({ seed:
   // 조건 줄의 낱말은 앞 마디가 남긴 결말이어야 한다. 같은 마디에서 남긴 것은 다음 마디부터 읽힌다
   for (const acts of Object.values(T.roles)) acts.forEach((s, a) => { const had = new Set(acts.slice(0, a).flatMap(x => [...x.play.matchAll(/out:([^\s]+)/g)].map(m => m[1]))); for (const m of s.play.matchAll(/^(?:\*\s*)?\[([^\]]+)\]/gm)) for (const w of m[1].split(/[&,]/)) ok(had.has(w.replace('!', '')), `${s.id}: 앞에서 남긴 적 없는 낱말 ${w}`); });
   for (const [role, acts] of Object.entries(T.roles)) for (let a = 0; a < 3; a++) { const s = acts[a]; lab(s, s.id); const tagSets = a ? [...new Set([...acts[a - 1].play.matchAll(/out:([^\s]+)/g)].map(m => m[1]))].map(x => [x]) : [[]];
-    for (const tags of tagSets) for (let sd = 1; sd <= 7; sd++) { const P = P0; free(P); P.wealth = 300; const c = T.cast[s.n], n = LIFE._in.makeNpc(P, c[3], null, { name: c[0], sex: c[1], age: c[2] }), rr = R(sd * 77 + a); let ob = P.bonds; P.bonds = ob.concat(n); const out = drive(LIFE.LEV.script(P, s, { n, tags }), plain(rr)); P.bonds = ob; runs++; if (a === 2) { ok(['풀림', '굳음', '나눔', '빼앗김'].includes(out), `${s.id}: 끝이 ${out}`); (outs[role] = outs[role] || new Set()).add(out); } else ok(out, `${s.id}: 나온 것이 없다`); } }
+    for (const tags of tagSets) for (let sd = 1; sd <= 20; sd++) { const P = P0; free(P); P.wealth = 300; const c = T.cast[s.n], n = LIFE._in.makeNpc(P, c[3], null, { name: c[0], sex: c[1], age: c[2] }), rr = R(sd * 77 + a); let ob = P.bonds; P.bonds = ob.concat(n); const out = drive(LIFE.LEV.script(P, s, { n, tags }), plain(rr)); P.bonds = ob; runs++; if (a === 2) { ok(['풀림', '굳음', '나눔', '빼앗김'].includes(out), `${s.id}: 끝이 ${out}`); (outs[role] = outs[role] || new Set()).add(out); } else ok(out, `${s.id}: 나온 것이 없다`); } }
   for (const [o, s] of Object.entries(T.after)) { lab(s, s.id); const c = T.cast[s.n], n = LIFE._in.makeNpc(P0, c[3], null, { name: c[0], sex: c[1], age: c[2] }); drive(LIFE.LEV.script(P0, s, { n, tags: [] }), plain(R(5))); runs++; void o; } void orig;
   for (const [k, v] of Object.entries(outs)) ok(v.size >= 3, `${k}: 끝이 ${[...v]}뿐`); near(`대본 ${runs}번: ${Object.entries(outs).map(([k, v]) => k + ' ' + [...v].join('·')).join(' / ')}`); }
 
