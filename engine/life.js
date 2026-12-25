@@ -13,7 +13,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function J(w, p) {
   w = String(w); const base = w.replace(/\s*\([^)]*\)$/, '').replace(/[」』"]$/, '').replace(/<[^>]+>/g, ''); const c = base.charCodeAt(base.length - 1), has = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
   const rieul = has && (c - 0xAC00) % 28 === 8;
-  const m = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 과와: ['과', '와'], 으로: [rieul ? '로' : '으로', '로'], 이다: ['이다', '다'], 아야: ['아', '야'], 이라: ['이라', '라'] }[p];
+  const m = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 과와: ['과', '와'], 으로: [rieul ? '로' : '으로', '로'], 이다: ['이다', '다'], 아야: ['아', '야'], 이라: ['이라', '라'], 이었: ['이었', '였'] }[p];
   return w + (has ? m[0] : m[1]);
 }
 const num = n => Math.round(n).toLocaleString('ko-KR');
