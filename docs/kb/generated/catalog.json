@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "66a1cb2a38973723fa187d6eb577dae88ce616c4cad8b283cb12e56269b72d8b",
+  "runtimeFingerprint": "00b832b11ce0eb6fb54ae4aa7a075d8f18caedb394af1a1721857cd3acd00914",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
     "code": 182,
     "configuration": 12,
-    "data": 433,
+    "data": 437,
     "document": 173,
     "entrypoint": 16,
     "evidence": 772,
@@ -2370,6 +2370,14 @@
           "target": "v2/data/hall/haomun.js"
         },
         {
+          "src": "v2/data/hall/gaibang.js?v=my3be67b",
+          "target": "v2/data/hall/gaibang.js"
+        },
+        {
+          "src": "v2/data/hall/tiejian.js?v=my3be67b",
+          "target": "v2/data/hall/tiejian.js"
+        },
+        {
           "src": "v2/data/season.js?v=my3be67b",
           "target": "v2/data/season.js"
         },
@@ -2712,10 +2720,10 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 319635,
+      "bytes": 319835,
       "domains": [],
-      "sha256": "265c563b1132f4278fca7790dd472bf3b5f604b0ca636e5ab921118693a7ea4c",
-      "lines": 1481,
+      "sha256": "b360944c0b272e8920d35308dd05f146f16e5387982e6869ba76a892f1fdd1e0",
+      "lines": 1482,
       "title": "인수인계 — 강호 천만 분의 일",
       "summary": "- 산문으로 들어온 일에 소림 「비어 버린 시주함」, 남궁 「대문 앞에 돌아온 사촌」, 당가 「떨어진 이름표」를 더했다.",
       "role": "history",
@@ -22858,7 +22866,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 548
+          "order": 550
         }
       ]
     },
@@ -24444,7 +24452,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 559
+          "order": 561
         }
       ]
     },
@@ -24460,7 +24468,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 560
+          "order": 562
         }
       ]
     },
@@ -24476,7 +24484,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 574
+          "order": 576
         }
       ]
     },
@@ -24492,7 +24500,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 561
+          "order": 563
         }
       ]
     },
@@ -24508,7 +24516,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 562
+          "order": 564
         }
       ]
     },
@@ -24524,7 +24532,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 563
+          "order": 565
         }
       ]
     },
@@ -24540,7 +24548,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 564
+          "order": 566
         }
       ]
     },
@@ -24556,7 +24564,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 565
+          "order": 567
         }
       ]
     },
@@ -24572,7 +24580,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 566
+          "order": 568
         }
       ]
     },
@@ -24588,7 +24596,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 567
+          "order": 569
         }
       ]
     },
@@ -24604,7 +24612,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 568
+          "order": 570
         }
       ]
     },
@@ -24620,7 +24628,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 569
+          "order": 571
         }
       ]
     },
@@ -24636,7 +24644,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 570
+          "order": 572
         }
       ]
     },
@@ -24652,7 +24660,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 571
+          "order": 573
         }
       ]
     },
@@ -24668,7 +24676,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 572
+          "order": 574
         }
       ]
     },
@@ -24684,7 +24692,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 575
+          "order": 577
         }
       ]
     },
@@ -24700,7 +24708,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 573
+          "order": 575
         }
       ]
     },
@@ -24716,7 +24724,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 576
+          "order": 578
         }
       ]
     },
@@ -24732,7 +24740,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 577
+          "order": 579
         }
       ]
     },
@@ -24748,7 +24756,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 578
+          "order": 580
         }
       ]
     },
@@ -24764,7 +24772,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 579
+          "order": 581
         }
       ]
     },
@@ -24780,7 +24788,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 580
+          "order": 582
         }
       ]
     },
@@ -24796,7 +24804,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 581
+          "order": 583
         }
       ]
     },
@@ -24812,7 +24820,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 582
+          "order": 584
         }
       ]
     },
@@ -28673,9 +28681,9 @@
     {
       "path": "docs/side-stories.md",
       "category": "document",
-      "bytes": 20151,
+      "bytes": 20402,
       "domains": [],
-      "sha256": "760341c5db9f79555cf12a1bfb9e36bc0978d7958d8f1d1b9c0a88eb53a44158",
+      "sha256": "4927fcfcb9e2e0516a7d654fb469b76f995ac2daa01bd9fc044e4122a0620020",
       "lines": 229,
       "title": "지역, 영향 범위, 사이드 스토리",
       "summary": "2026-12-25 사용자 요청을 정리한 설계다. 메인 스토리(정마대전 같은 큰 줄기)는 그대로 두고, 그 바깥의 이야기를 단발 사건 대신 완결된 사이드 스토리로 만든다. 한 생의 줄거리를 고정하지는 않는다.",
@@ -30296,9 +30304,9 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 144416,
+      "bytes": 144439,
       "domains": [],
-      "sha256": "8da096e53e5f167ea7c2626b476fc7bd7d2e81ebca115ebbbdb610b03d324ca0",
+      "sha256": "264dec3b29678e90ba2c2c9bbd892a5404129345e34d90061bd0e505c25c040f",
       "lines": 413,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
@@ -30509,7 +30517,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 585
+          "order": 587
         }
       ]
     },
@@ -30850,7 +30858,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 539
+          "order": 541
         }
       ]
     },
@@ -31438,7 +31446,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 543
+          "order": 545
         }
       ]
     },
@@ -31903,7 +31911,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 583
+          "order": 585
         }
       ]
     },
@@ -31919,7 +31927,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 584
+          "order": 586
         }
       ]
     },
@@ -32122,7 +32130,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 541
+          "order": 543
         }
       ]
     },
@@ -32293,7 +32301,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 542
+          "order": 544
         }
       ]
     },
@@ -32406,7 +32414,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 545
+          "order": 547
         }
       ]
     },
@@ -32474,7 +32482,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 540
+          "order": 542
         }
       ]
     },
@@ -34544,10 +34552,10 @@
     {
       "path": "tools/check_side.cjs",
       "category": "tool",
-      "bytes": 3957,
+      "bytes": 5006,
       "domains": [],
-      "sha256": "3d9865041020995c3d68d0ff25fc533538047c7710cd393104fb64e8a567fba4",
-      "lines": 40,
+      "sha256": "5992feca8746d5e722b6775969bd3d39cc52ae676cf80ac1dba9427489fe662b",
+      "lines": 46,
       "summary": "사이드 스토리를 갈래마다 무작위로 끝까지 돌린다. node tools/check_side.cjs [이야기 id] [초] 잡는 것: 오류, 끝나지 않는 이야기, 글에 남은 숫자·빈칸·undefined, 다섯 개 넘는 선택지. 찍는 것: 결말과 표시마다 몇 번 지나갔는지(한 번도 안 지나간 갈래를 찾는 데 쓴다)",
       "registrations": []
     },
@@ -36190,7 +36198,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 546
+          "order": 548
         }
       ]
     },
@@ -36208,7 +36216,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 547
+          "order": 549
         }
       ]
     },
@@ -36228,7 +36236,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 588
+          "order": 590
         }
       ]
     },
@@ -36244,7 +36252,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 551
+          "order": 553
         }
       ]
     },
@@ -36260,7 +36268,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 550
+          "order": 552
         }
       ]
     },
@@ -36278,7 +36286,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 586
+          "order": 588
         }
       ]
     },
@@ -36294,7 +36302,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 589
+          "order": 591
         }
       ]
     },
@@ -36312,7 +36320,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 587
+          "order": 589
         }
       ]
     },
@@ -36328,7 +36336,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 549
+          "order": 551
         }
       ]
     },
@@ -36352,7 +36360,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 558
+          "order": 560
         }
       ]
     },
@@ -36378,7 +36386,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 553
+          "order": 555
         }
       ]
     },
@@ -36394,7 +36402,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 557
+          "order": 559
         }
       ]
     },
@@ -37202,7 +37210,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 531
+          "order": 533
         }
       ]
     },
@@ -37304,7 +37312,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 552
+          "order": 554
         }
       ]
     },
@@ -37329,14 +37337,14 @@
       "category": "data",
       "bytes": 115041,
       "domains": [],
-      "sha256": "9e43228b3495c8ee09b53c07ed870a30213bcf60bc74cf5b2bb9ec6e38938d7a",
+      "sha256": "0f05920338ce650c3a61c574862e876de041e89a02792ed53f7963fcb399b1f2",
       "lines": 1558,
       "summary": "접점 대본(2026-12-25). 내 영향 범위와 세상 사람의 영향 범위가 맞닿은 뒤에 처음 마주 앉는 자리. 실행은 v2/engine/contact.js. {who} 그 사람의 이름 · {ep} 별호가 있으면 「별호 이름」 · {org} 그 사람의 소속 · {seat} 직책 · {town} 그 고을. 한 생에 한 대본은",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 525
+          "order": 527
         }
       ]
     },
@@ -37361,7 +37369,7 @@
       "category": "data",
       "bytes": 64343,
       "domains": [],
-      "sha256": "25b4f9c3a4aa33eaf85da2e3bdc455c8a78c519eb121e6242f0e723434414387",
+      "sha256": "69289fb1925407186cceb44f9cdebded20b524fd8d2f90247fb2347171b82b54",
       "lines": 368,
       "summary": "ver 2가 쓰는 ver 1 사건 손질(2026-12-10 사용자: 자주 나오는 사건 중 선택지가 몇 가지 없어 제한적이거나 무의미한 것을 고친다). ver 1 파일(data/*.js)은 다른 세션의 것이라 그대로 두고, ver 2 화면에서 불러온 뒤 메모리에서만 고친다. 1) 자주 나오는데 조건 없이 보이는 선택지가 둘",
       "registrations": [
@@ -37409,11 +37417,27 @@
       ]
     },
     {
+      "path": "v2/data/hall/bingung.js",
+      "category": "data",
+      "bytes": 10551,
+      "domains": [],
+      "sha256": "3b09cdc66a6e5c42fdf6be676336950e2248de6ef70d9b22b9fa3a8d00646280",
+      "lines": 133,
+      "summary": "북해빙궁 얼음 바다에서 난 일. 실행은 v2/engine/hall.js. {msg} 얼음 캐는 집 손녀 · {eld} 그 할머니 · {dad} 옛날에 함께 갔던 집사 · {sa} {msg}가 나를 부르는 말",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 518
+        }
+      ]
+    },
+    {
       "path": "v2/data/hall/demon.js",
       "category": "data",
       "bytes": 10487,
       "domains": [],
-      "sha256": "5c7e8a9f3205a650e24d8f78d312c06bf920c9d90a4207bc14eac3399c6b98a7",
+      "sha256": "350b5d26bb450cc11882823cb75629488d7542bf3e8930763cfc486b37de9d68",
       "lines": 140,
       "summary": "천마신교 성화당에서 난 일. 실행은 v2/engine/hall.js. {msg} 곁불 지키는 아이 · {eld} 불씨 할멈 · {dad} 형당 무사 · {sa} {msg}가 나를 부르는 말",
       "registrations": [],
@@ -37425,11 +37449,27 @@
       ]
     },
     {
+      "path": "v2/data/hall/haomun.js",
+      "category": "data",
+      "bytes": 10831,
+      "domains": [],
+      "sha256": "275f22fb9b919ad71261625f3fdc0d7c1426d44ecca202effbea42a1d58baa15",
+      "lines": 133,
+      "summary": "하오문 낙양 본거에서 난 일. 실행은 v2/engine/hall.js. {msg} 심부름하는 아이 · {eld} 오라비를 찾는 여인 · {dad} 거짓 소식을 판 정보원 · {sa} {msg}가 나를 부르는 말",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 520
+        }
+      ]
+    },
+    {
       "path": "v2/data/hall/heishui.js",
       "category": "data",
       "bytes": 10785,
       "domains": [],
-      "sha256": "cef62aadab0009a7d8fb3c7c97f3468273c59a767978625f10c68866a1da06a8",
+      "sha256": "1a96abee5209026f99073bcccc4a45beef15a31c327800ba2de95ca987e868d8",
       "lines": 145,
       "summary": "흑수방 부두에서 난 일. 실행은 v2/engine/hall.js. {msg} 부두의 막내 · {eld} 부두 셈꾼 · {dad} 밤배를 맡은 향주 · {sa} {msg}가 나를 부르는 말",
       "registrations": [],
@@ -37445,7 +37485,7 @@
       "category": "data",
       "bytes": 56604,
       "domains": [],
-      "sha256": "b994d0711f007d787e455e180fa769fab28cc309cd3b533b2c0635872393449a",
+      "sha256": "c7f0f4fb32c862a5a1f2aa769bd686ab38b9598b78e408153d6584aaef479cbb",
       "lines": 840,
       "summary": "화산파 산문으로 들어온 일. 실행은 v2/engine/hall.js. {msg} 소식을 가져온 아랫사람 · {eld} 장로 · {sa} 그 아랫사람이 나를 부르는 말",
       "registrations": [],
@@ -37453,6 +37493,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 510
+        }
+      ]
+    },
+    {
+      "path": "v2/data/hall/jinyiwei.js",
+      "category": "data",
+      "bytes": 10875,
+      "domains": [],
+      "sha256": "363ec95edb6add457ff6c45de02d6c2ced1dc3160ca97054b1cfe4b4599282fd",
+      "lines": 138,
+      "summary": "금의위 위소에서 난 일. 실행은 v2/engine/hall.js. {msg} 막내 교위 · {eld} 고발당한 붓장수 · {dad} 실적에 쫓기는 백호 · {sa} {msg}가 나를 부르는 말",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 519
         }
       ]
     },
@@ -37477,7 +37533,7 @@
       "category": "data",
       "bytes": 10382,
       "domains": [],
-      "sha256": "d165098087bb27c3862c66caaff91d32cf4f3e75603d37b52f4f5f8a9916a64a",
+      "sha256": "974d51c3897b1f765a6e389176799bc729a61df7d2ce9bf9952c65fa1cef5e05",
       "lines": 148,
       "summary": "녹림 산채의 곳간에서 난 일. 실행은 v2/engine/hall.js. {msg} 막내 졸개 · {eld} 곳간지기 · {dad} 채주의 심복 · {sa} {msg}가 나를 부르는 말",
       "registrations": [],
@@ -37489,11 +37545,27 @@
       ]
     },
     {
+      "path": "v2/data/hall/river.js",
+      "category": "data",
+      "bytes": 10990,
+      "domains": [],
+      "sha256": "d5d29c85cb9f4253b350f143c4851493d0726c2a1522396b98e073cd71aa6145",
+      "lines": 138,
+      "summary": "장강수로채 여울목에서 난 일. 실행은 v2/engine/hall.js. {msg} 등지기의 손자 · {eld} 여울목 등지기 · {dad} 물길을 맡은 조장 · {sa} {msg}가 나를 부르는 말",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 517
+        }
+      ]
+    },
+    {
       "path": "v2/data/hall/shaolin.js",
       "category": "data",
       "bytes": 10624,
       "domains": [],
-      "sha256": "cd0ccb383ee7a2f37e24a7024f5d2db5ca4400d204b019b9c326bd44892ebd2d",
+      "sha256": "b55522e0c6d76cb2cb87c6cc4ec8c9295776ee33c6e03a62c401451084082d28",
       "lines": 155,
       "summary": "소림사 경내로 들어온 일. 실행은 v2/engine/hall.js. {msg} 동자승 · {cook} 후원에서 불을 때는 일꾼 · {eld} 계율원 장로 · {sa} 그 아이가 나를 부르는 말",
       "registrations": [],
@@ -37532,7 +37604,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 527
+          "order": 529
         }
       ]
     },
@@ -37557,7 +37629,7 @@
       "category": "data",
       "bytes": 45060,
       "domains": [],
-      "sha256": "d17608038e6bace47d7e8fdcf98f88eece1f5ae05256b905cf5fb0a72eb11e42",
+      "sha256": "370a7ca792587eb30aa8347f23f9a1a6c7839b2434d92266dd2f323a2ab83eb0",
       "lines": 269,
       "summary": "어린 시절의 처지(2026-12-14 사용자: \"사파나 거지, 녹림 졸개 같은 아이들한테 서당이 어딨고\"). 열다섯 전의 사건 가운데 고을살이를 전제한 것(서당·훈장, 저잣거리·찻집, 표국·무관, 양반집·잔칫집·사당제, 산적이 쳐들어오는 마을)은 그런 곳에서 자라는 아이에게만 나온다. 처지는 ver 2 시작점(v2/dat",
       "registrations": [
@@ -38404,7 +38476,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 529
+          "order": 531
         }
       ]
     },
@@ -38429,16 +38501,16 @@
     {
       "path": "v2/data/season.js",
       "category": "data",
-      "bytes": 16740,
+      "bytes": 16743,
       "domains": [],
-      "sha256": "426cfe683a0ccb43c2c33165a6066eea4c4a373439f6c61408e829d8c6245b05",
+      "sha256": "d92d9e6b4842bfec571379260aeb7556b77847d7b66bd84af2b35095ac42123a",
       "lines": 263,
       "summary": "산문에서 보내는 한 해의 여름과 겨울. 실행은 v2/engine/season.js. 봄 점검과 가을 심사(engine/sectyear.js) 사이를 또래와 아랫사람의 일로 채운다 제자: {a} {b} 점검 때마다 함께 견주는 또래. [존대] a가 나보다 아래, [반말] 위거나 같음. {cal} a가 나를 부르는 말 사형:",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 521
+          "order": 523
         }
       ]
     },
@@ -38479,7 +38551,7 @@
       "category": "data",
       "bytes": 32072,
       "domains": [],
-      "sha256": "68c9046d0ffc529908740db134bfdfe29217314eb97292d503b2a8cf43a34cae",
+      "sha256": "82b610f4f911e062454043798953c2388329bf22afe5ca5d1b9f4c8040301ecd",
       "lines": 463,
       "summary": "고정 사이드 스토리 「대파산 하수오」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/side-stories.md.  속사정: 대파산 약초꾼 맹두일은 젊을 때 사람 모양의 하수오를 찾아 놓고 서른 해 동안 묻어 둔 채 지켜보았다. 손자 복이의 기침이 깊어지자 잔뿌리 하나를 약재상 조온에게 ",
       "registrations": [],
@@ -38568,7 +38640,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 533
+          "order": 535
         }
       ]
     },
@@ -38584,7 +38656,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 534
+          "order": 536
         }
       ]
     },
@@ -38621,7 +38693,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 538
+          "order": 540
         }
       ]
     },
@@ -38678,7 +38750,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 537
+          "order": 539
         }
       ]
     },
@@ -38696,7 +38768,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 526
+          "order": 528
         }
       ]
     },
@@ -38751,7 +38823,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 536
+          "order": 538
         }
       ]
     },
@@ -38805,7 +38877,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 523
+          "order": 525
         }
       ]
     },
@@ -38823,7 +38895,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 528
+          "order": 530
         }
       ]
     },
@@ -38946,7 +39018,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 530
+          "order": 532
         }
       ]
     },
@@ -38982,7 +39054,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 524
+          "order": 526
         }
       ]
     },
@@ -39000,7 +39072,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 522
+          "order": 524
         }
       ]
     },
@@ -39018,7 +39090,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 532
+          "order": 534
         }
       ]
     },
@@ -39081,19 +39153,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 535
+          "order": 537
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 404260,
+      "bytes": 404378,
       "domains": [
         "presentation"
       ],
-      "sha256": "e56997bef199e6b8fd139079002c628d1859b6a377c585e7f17755fccf6a3990",
-      "lines": 3261
+      "sha256": "b39a3015010ef4cee66fa800d42422b8903f045608bcfa676dc9c8f4671cda02",
+      "lines": 3263
     },
     {
       "path": "v2/leadtalk.js",
@@ -39107,7 +39179,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 554
+          "order": 556
         }
       ]
     },
@@ -39123,7 +39195,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 555
+          "order": 557
         }
       ]
     },
@@ -39139,7 +39211,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 556
+          "order": 558
         }
       ]
     },
@@ -39155,7 +39227,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 590
+          "order": 592
         }
       ]
     },
@@ -39191,7 +39263,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 544
+          "order": 546
         }
       ]
     },
@@ -39209,7 +39281,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 591
+          "order": 593
         }
       ]
     },
@@ -45014,6 +45086,18 @@
     {
       "source": "v2/index.html",
       "target": "v2/data/hall/haomun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/hall/gaibang.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/hall/tiejian.js",
       "kind": "script-src",
       "exists": true
     },
