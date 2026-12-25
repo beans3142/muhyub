@@ -1228,7 +1228,7 @@ function rumorWhy(P, text) {
   if (kind === '천년 영초') return hurt ? '몸 안의 묵은 상처를 생각하면 흘려들을 소문이 아니었다.' : P.realm >= 3 ? '그만한 영약이면 경지 하나를 넘을 수 있다.' : null;
   if (kind === '비급 출세') return P.realm >= 2 && P.realm <= 4 ? '몇 해째 같은 자리를 맴도는 무공을 생각했다.' : null;
   if (kind === '신병이기') return P.realm >= 3 ? '손에 맞는 칼 한 자루가 아쉬운 참이었다.' : null;
-  if (kind === '신투의 무덤' || kind === '전설 고수의 무덤') return P.realm >= 3 || poor && P.realm >= 2 ? '강호를 떠도는 몸이다. 이만한 소문을 듣고 가만있을 까닭이 없었다.' : null;
+  if (kind === '신투의 무덤' || kind === '전설 고수의 무덤') return null; // 무덤 이야기는 사이드 스토리 「누구의 무덤」(v2/data/side/tomb.js) 하나로 한다. 이 둘은 소식으로만 듣는다
   if (kind === '영물') return P.realm >= 2 ? '영물의 내단이면 내공 몇 해를 건너뛴다.' : null;
   if (kind === '흉적 현상금') return P.realm >= 1 && P.realm <= 4 && (poor || P.age < 30) ? (poor ? '주머니가 비어 있었다. 현상금이면 한 해를 버틴다.' : '이름을 알릴 기회였다.') : null;
   return null;
