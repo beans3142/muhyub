@@ -27,6 +27,10 @@
 | design-reference | [docs/combat-six-qa.md](../../../docs/combat-six-qa.md) | 최초 비교판의 검증 기록 — 디자인 반려됨 | — |
 | historical-design | [docs/combat-v3-design.md](../../../docs/combat-v3-design.md) | 전투 엔진 여섯 — 3차 설계 (2026-12-10) | — |
 | design-reference | [docs/combat-v4-brief.md](../../../docs/combat-v4-brief.md) | 전투 여섯 — 4차 기획서 (요구·준수 규칙·자가복제 기준·컨셉) | combat |
+| design-reference | [docs/ev-ledger/README.md](../../../docs/ev-ledger/README.md) | 사건 정리 대장 | — |
+| design-reference | [docs/events-jianghu-cards.md](../../../docs/events-jianghu-cards.md) | 강호 사건 카드: 전쟁, 소속의 일, 의뢰, 다툼, 어린 시절 | — |
+| design-reference | [docs/events-people-cards.md](../../../docs/events-people-cards.md) | 벗·연정·집안·스승·원한 사건 카드 | — |
+| design-reference | [docs/events-sapa-cards.md](../../../docs/events-sapa-cards.md) | 사파·마교·전장 사건 카드 | — |
 | knowledge | [docs/kb/architecture.md](../../../docs/kb/architecture.md) | 실행 구조 | — |
 | knowledge | [docs/kb/assets-and-ui.md](../../../docs/kb/assets-and-ui.md) | 화면과 자산 | — |
 | knowledge | [docs/kb/decisions.md](../../../docs/kb/decisions.md) | 구조화 결정 기록 | — |
@@ -39,8 +43,26 @@
 | knowledge | [docs/kb/testing-release.md](../../../docs/kb/testing-release.md) | 검증과 배포 | — |
 | knowledge | [docs/kb/world-and-events.md](../../../docs/kb/world-and-events.md) | 세계와 사건 | — |
 | design-reference | [docs/killstar-research.md](../../../docs/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
+| design-reference | [docs/lead-events.md](../../../docs/lead-events.md) | 주연 이야기 작법과 대본 형식 | — |
+| design-reference | [docs/lead-plan.md](../../../docs/lead-plan.md) | 주연 개편 작업 순서 | — |
+| design-reference | [docs/leads/bangsoyeon.md](../../../docs/leads/bangsoyeon.md) | 방소연 바탕 | — |
+| design-reference | [docs/leads/dangseol.md](../../../docs/leads/dangseol.md) | 당설 (1500~1574, 사천당가) | — |
+| design-reference | [docs/leads/dangsomi.md](../../../docs/leads/dangsomi.md) | 당소미 바탕 | — |
+| design-reference | [docs/leads/docheongha.md](../../../docs/leads/docheongha.md) | 도청하 바탕 | — |
+| design-reference | [docs/leads/gangsoeo.md](../../../docs/leads/gangsoeo.md) | 강소어 바탕 | — |
+| design-reference | [docs/leads/gwakeunseol.md](../../../docs/leads/gwakeunseol.md) | 곽은설 바탕 | — |
+| design-reference | [docs/leads/macheolgu.md](../../../docs/leads/macheolgu.md) | 마철구 바탕 | — |
+| design-reference | [docs/leads/namgungrin.md](../../../docs/leads/namgungrin.md) | 남궁린 바탕 | — |
+| design-reference | [docs/leads/seolharin.md](../../../docs/leads/seolharin.md) | 설하린 바탕 | — |
+| design-reference | [docs/leads/wisocheong.md](../../../docs/leads/wisocheong.md) | 위소청 바탕 | — |
+| design-reference | [docs/leads/wonji.md](../../../docs/leads/wonji.md) | 원지 바탕 | — |
+| design-reference | [docs/leads/yayulcho.md](../../../docs/leads/yayulcho.md) | 야율초 바탕 | — |
+| design-reference | [docs/leads/yeomsohwa.md](../../../docs/leads/yeomsohwa.md) | 염소화 바탕 | — |
+| design-reference | [docs/leads/yeonbihong.md](../../../docs/leads/yeonbihong.md) | 연비홍 바탕 | — |
 | design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
+| design-reference | [docs/npc-voice.md](../../../docs/npc-voice.md) | 사람들의 성격과 말 | — |
+| design-reference | [docs/overhaul/plan.md](../../../docs/overhaul/plan.md) | 시스템 대개편 계획서 (2026-12-25) | — |
 | design-reference | [docs/p1-combat.md](../../../docs/p1-combat.md) | 단계 1. 전투력 체계 | — |
 | design-reference | [docs/p10-engine.md](../../../docs/p10-engine.md) | 10단계 — 엔진과 화면 | life |
 | design-reference | [docs/p11-cast.md](../../../docs/p11-cast.md) | 11단계 보조 — 인물과 초상 | presentation |
@@ -81,9 +103,23 @@
 | design-reference | [docs/qa-origins-editorial.md](../../../docs/qa-origins-editorial.md) | V2 모든 출신 QA — 2026-12-13 | — |
 | contract | [docs/qa-report-workflow.md](../../../docs/qa-report-workflow.md) | QA 보고서 작성 규칙 | — |
 | design-reference | [docs/qa/2026-12-22-삶-QA.md](../../../docs/qa/2026-12-22-%EC%82%B6-QA.md) | 2026-12-22 삶 QA 회차 | — |
+| design-reference | [docs/qa/2026-12-22-처리.md](../../../docs/qa/2026-12-22-%EC%B2%98%EB%A6%AC.md) | 2026-12-22 삶 QA 처리 현황 | — |
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
+| design-reference | [docs/rules/README.md](../../../docs/rules/README.md) | 제작 규칙 | — |
+| design-reference | [docs/rules/cast.md](../../../docs/rules/cast.md) | 상대 규칙 | — |
+| design-reference | [docs/rules/choices.md](../../../docs/rules/choices.md) | 선택지 규칙 | — |
+| design-reference | [docs/rules/combat.md](../../../docs/rules/combat.md) | 전투 규칙 | — |
+| design-reference | [docs/rules/dialogue.md](../../../docs/rules/dialogue.md) | 대사 규칙 | — |
+| design-reference | [docs/rules/events.md](../../../docs/rules/events.md) | 사건 규칙 | — |
+| design-reference | [docs/rules/intro.md](../../../docs/rules/intro.md) | 소개 규칙 | — |
+| design-reference | [docs/rules/place.md](../../../docs/rules/place.md) | 장소 규칙 | — |
+| design-reference | [docs/rules/results.md](../../../docs/rules/results.md) | 결과 규칙 | — |
+| design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
+| design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
+| design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |
@@ -99,22 +135,27 @@
 | design-reference | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
 | design-reference | [docs/v2-clans.md](../../../docs/v2-clans.md) | ver 2 세가: 오대세가 밖의 집안들 | world |
 | design-reference | [docs/v2-depth-rebalance.md](../../../docs/v2-depth-rebalance.md) | v2 경험·관계·성장 개편 | — |
+| design-reference | [docs/v2-economy.md](../../../docs/v2-economy.md) | 강호의 경제 | — |
 | design-reference | [docs/v2-elixirs-beasts.md](../../../docs/v2-elixirs-beasts.md) | ver 2 영약, 영물, 방술 | cultivation |
 | contract | [docs/v2-event-types.md](../../../docs/v2-event-types.md) | ver 2 사건 분류와 원정 묶음 | events |
+| design-reference | [docs/v2-faction-table.md](../../../docs/v2-faction-table.md) | ver 2 세력 설정표 (제안 초안) | — |
 | design-reference | [docs/v2-forces.md](../../../docs/v2-forces.md) | ver 2 세력의 짜임과 땅 (1490년 기준) | world |
 | contract | [docs/v2-gates.md](../../../docs/v2-gates.md) | ver 2 검토 게이트 | — |
 | design-reference | [docs/v2-genre-research.md](../../../docs/v2-genre-research.md) | v2-genre-research.md | — |
+| design-reference | [docs/v2-growth.md](../../../docs/v2-growth.md) | NPC의 성장과 갈리는 길 | — |
 | historical-handoff | [docs/v2-handoff.md](../../../docs/v2-handoff.md) | ver 2 세계 설계 인수인계 (2026-12-10) | — |
 | design-reference | [docs/v2-jeongpa-1490.md](../../../docs/v2-jeongpa-1490.md) | ver 2 정파 문파 체계와 1490년 인물 | — |
 | design-reference | [docs/v2-leads.md](../../../docs/v2-leads.md) | ver 2 주요 인물 128명의 상세 설계 | — |
 | design-reference | [docs/v2-lives.md](../../../docs/v2-lives.md) | ver 2 주요 화경 인물의 일생 | world |
 | design-reference | [docs/v2-masters-1490.md](../../../docs/v2-masters-1490.md) | ver 2 1490년 화경: 정파 밖의 세력 | — |
 | design-reference | [docs/v2-mid-sects.md](../../../docs/v2-mid-sects.md) | ver 2 중형·소형 문파 | world |
+| design-reference | [docs/v2-org-charts.md](../../../docs/v2-org-charts.md) | ver 2 세력 편제표 | — |
 | design-reference | [docs/v2-phase1.md](../../../docs/v2-phase1.md) | ver 2 phase 1 결정 사항 (2026-12-10) | — |
 | design-reference | [docs/v2-realms.md](../../../docs/v2-realms.md) | ver 2 경지 체계: 내공, 깨달음, 몸 | cultivation |
 | design-reference | [docs/v2-regions.md](../../../docs/v2-regions.md) | ver 2 지역과 관 | world |
 | design-reference | [docs/v2-sapa.md](../../../docs/v2-sapa.md) | ver 2 사파: 방파와 뒷골목 | world |
 | design-reference | [docs/v2-scale.md](../../../docs/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리 | organizations, world |
+| design-reference | [docs/v2-seat-life.md](../../../docs/v2-seat-life.md) | 자리와 소속의 층 | — |
 | design-reference | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
 | design-seed | [docs/v2-world-150-seed.md](../../../docs/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로) | — |
 | design-reference | [docs/v2-world-150.md](../../../docs/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |

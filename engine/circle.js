@@ -13,7 +13,7 @@ const I = () => LIFE._in;
 const pk = (P, a) => a[Math.floor(P.R() * a.length)];
 const J = (w, p) => I().J(w, p);
 const say = (P, s, k) => I().say(P, s, k || 'bond', P.month);
-const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + d)); };
+const bump = (n, d) => { if (n) n.bond = Math.max(-100, Math.min(Math.max(100, n.bond || 0), (n.bond || 0) + d)); };
 const has = (n, r) => (n.rels || []).some(x => (Array.isArray(r) ? r : [r]).includes(x));
 const alive = n => n && n.alive !== false && !n.missing && !n.captive && !n.gone;
 const fac = P => P.member ? I().facDef(P.member.fid) : null;
@@ -26,21 +26,12 @@ const kin = (P, n) => (LIFE.kinWord && LIFE.kinWord(P, n)) || n.role || '';
 const who = (P, n) => isFam(n) ? `${kin(P, n)} ${n.name}` : n.name;
 const metAge = (P, n) => (n.since ?? P.year) - (P.year - P.age);
 const sinceSeen = (P, n) => P.year - (n.seenY ?? n.since ?? P.year);
-function* ask(P, title, text, n, opts) {
-  const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
-  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, _own: 1, options: l.map(o => [o.t, o.h || '']) };
-  // 대응 층의 수가 장면의 결말이면(route own) 바탕의 물러서는 길은 걷지 않는다(engine/bondev.js rpOwn, 4차 검수 p14: 숨은 양보·거절이 몰래 치러졌다)
-  if (LIFE.BE && LIFE.BE.rpOwn && LIFE.BE.rpOwn(P, l.map(o => o.t), ch)) { if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`); return; }
-  say(P, text); say(P, `▸ ${l[ch].t}`, 'pick');
-  if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
-  yield* l[ch].go(P, n);
-}
 
 // ---------- 1. 연락 상태 ----------
 // 내 처지: 산문에 매였는가(어떤 꼴의 사문인가), 떠도는가, 그 밖인가
 function myPlace(P) {
   if (P.flags.roamUntil > P.year) return { k: 'roam' };
-  if (I().settledIn(P)) { const f = fac(P), key = LIFE.ORG ? LIFE.ORG.formKey(f) : 'mid'; return { k: 'sect', f, key, monk: f.rel === '불' }; }
+  if (I().settledIn(P)) { const f = fac(P), key = LIFE.ORG ? LIFE.ORG.formKey(f) : 'mid'; return { k: 'sect', f, key, monk: f.rel === '불' && LIFE.ordained(P) }; } // 혼인한 몸에는 출가 줄을 붙이지 않는다(원장 L-A238)
   return { k: 'free' };
 }
 // 집과의 연락: 사문의 꼴이 정한다(출가·마교·사파는 끊고, 큰 산문은 서신, 산채는 드문 서신)
@@ -105,8 +96,9 @@ function awayYear(P) {
     } else if (has(n, ['아버지', '어머니']) && isFam(n)) {
       if (!n.aged && a >= 60 && P.R() < 0.3) { n.aged = P.year; t = `${kin(P, n)}의 ${pk(P, ['허리가 굽고 머리가 하얗게 셌다', '눈이 어두워져 서신을 남이 대신 읽어 준다', '걸음이 느려져 장에도 잘 못 나간다'])}`; }
     } else if (has(n, FRIEND)) {
-      if (!n.wed && a >= 18 && a <= 35 && P.R() < 0.10) { n.wed = P.year; t = `${J(n.name, '이가')} 장가를 들었다`.replace('장가를 들었다', n.sex === 'f' ? '시집을 갔다' : '장가를 들었다'); }
-      else if (P.R() < 0.08) { const to = i.nearPlace(P, 200); if (to && to !== n.home) { n.home = to; t = `${J(n.name, '이가')} ${J(i.placeName(to), '으로')} 떠났다`; } }
+      const vow = /스님|대사|선사|비구니|사태|도사|진인|도장|노승|승려/.test(n.role || ''), tied = !!n.fid; // 출가한 벗은 혼인하지 않고, 문파·세가·세력에 몸담은 벗은 까닭 없이 고장을 떠나지 않는다(원장 L-A310)
+      if (!n.wed && !vow && a >= 18 && a <= 35 && P.R() < 0.10) { n.wed = P.year; t = `${J(n.name, '이가')} 장가를 들었다`.replace('장가를 들었다', n.sex === 'f' ? '시집을 갔다' : '장가를 들었다'); }
+      else if (!tied && P.R() < 0.08) { const to = i.nearPlace(P, 200); if (to && to !== n.home) { n.home = to; t = `${J(n.name, '이가')} ${J(i.placeName(to), '으로')} 떠났다`; } }
     }
     if (!t) continue;
     if (n.contact === 'letter' && P.R() < letterRate(me)) say(P, `서신이 왔다. ${t}.`, 'muted');
@@ -122,17 +114,14 @@ function* homecoming(P) {
   if (!fam.length) return false;
   const yrs = Math.max(...fam.map(n => sinceSeen(P, n)));
   if (yrs < 3 || P.flags.homeY === P.year) return false;
-  const news = fam.filter(n => (n.away || []).length);
+  const news = fam.filter(n => (n.away || []).length).map(n => awayText(n) + '.').join(' ');
   P.flags.homeY = P.year;
   const pa = fam.find(n => has(n, ['어머니'])) || fam.find(n => has(n, ['아버지'])) || fam[0];
-  const text = [`${I().placeName(P.place)}에 돌아온 것은 ${yrs}년 만이었다.`,
-    pa ? `문을 연 ${kin(P, pa)}${J(kin(P, pa), '이가').slice(-1)} 한참 내 얼굴을 보았다.` : '',
-    news.length ? news.map(n => awayText(n)).join('. ') + '.' : '집은 그대로였는데, 식구들 얼굴이 조금씩 낯설었다.'].filter(Boolean).join(' ');
-  yield* ask(P, '귀향', text, pa, [
-    { t: '며칠 머물며 밀린 이야기를 듣는다', h: '식구들의 정이 깊어진다', go: function* (P) { for (const n of fam) bump(n, 8); tell(P, fam); say(P, pk(P, ['밤마다 밥상 앞에서 이야기가 끝나지 않았다.', '떠나는 날 아침, 보따리에 떡이 한가득 들어 있었다.']), 'ok'); } },
-    { t: '하룻밤만 묵고 길을 떠난다', go: function* (P) { for (const n of fam) bump(n, 3); tell(P, fam); say(P, '새벽에 나섰다. 대문 밖까지 나온 그림자가 오래 서 있었다.', 'muted'); } },
-    { t: '문 앞에서 돌아선다', need: () => fam.some(n => (n.bond || 0) < 0), h: '아직 마주할 낯이 없다', go: function* (P) { for (const n of fam) bump(n, -5); say(P, '대문 앞까지 갔다가 돌아섰다. 안에서 웃음소리가 들렸다.', 'ng'); } },
-  ]);
+  yield* LIFE.BE.act(P, 'home_again', '귀향', pa, { kin: kin(P, pa), yrsN: yrs, news, sour: fam.some(n => (n.bond || 0) < 0), label: { k: kin(P, pa), yrs: LIFE.yearsWord(yrs), at: I().placeName(P.place) }, go: {
+    stay: function* () { for (const n of fam) bump(n, 8); tell(P, fam); },
+    night: function* () { for (const n of fam) bump(n, 3); tell(P, fam); },
+    turn: function* () { for (const n of fam) bump(n, -5); },
+  } });
   return true;
 }
 function* festival(P) {
@@ -144,29 +133,15 @@ function* festival(P) {
   if (P.year - (P.flags.leaveY ?? P.member.since ?? P.year) < gap || P.R() >= 0.3) return false;
   P.flags.leaveY = P.year;
   const f = me.f, pa = fam.find(n => has(n, ['어머니', '아버지'])) || fam[0];
-  const text = `설을 앞두고 ${f.n}에서 제자들에게 말미를 주었다. 집에 다녀올 사람은 다녀오라고 했다. ${sinceSeen(P, pa) >= 2 ? `${kin(P, pa)}${J(kin(P, pa), '을를').slice(-1)} 못 본 지 ${sinceSeen(P, pa)}년째다.` : ''}`.trim();
-  yield* ask(P, '명절 말미', text, pa, [
-    { t: '집에 다녀온다', h: '식구들이 반긴다. 산문 어른들 눈엔 덜 찬다', go: function* (P) {
-      const news = fam.filter(n => (n.away || []).length);
-      say(P, [`보름 길을 걸어 집에 닿았다.`, news.length ? news.map(n => awayText(n)).join('. ') + '.' : '집은 그대로였다.', '돌아가는 날 산문까지 따라오겠다는 걸 겨우 말렸다.'].join(' '), 'ok');
-      for (const n of fam) bump(n, 6); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
-    } },
-    { t: '산에 남아 수련한다', h: '어른들 눈에 든다. 집은 서운해한다', go: function* (P) {
-      say(P, '텅 빈 연무장에서 혼자 수련했다. 밤에는 집에 보낼 서신을 썼다가 지웠다.', 'muted');
-      for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.');
-    } },
-    // 2026-12-09 선택지 세분화: 돈이 있으면 선물과 서신을, 사문에 정든 아우가 있으면 데려가는 길이 열린다
-    { t: '선물과 서신만 보내고 산에 남는다', h: '돈이 조금 든다. 양쪽 다 조금씩', need: P => (P.wealth || 0) >= 2, go: function* (P) {
-      const c = Math.min(5, Math.round(P.wealth * 0.1 * 10) / 10); P.wealth -= c;
-      say(P, `${I().money(c)}어치 비단과 약재를 사서 서신과 함께 부쳤다. 보름 뒤 답장이 왔다. 글씨가 삐뚤빼뚤했다. 몇 번을 다시 읽었다.`, 'bond');
-      for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1);
-    } },
-    { t: '갈 데 없는 사제를 데리고 집에 다녀온다', h: '식구들도 사제도 가까워진다', need: P => P.bonds.some(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10), go: function* (P) {
-      const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
-      say(P, `명절에도 갈 데가 없다는 ${J(sj.name, '을를')} 데리고 집에 갔다. 어머니가 밥을 두 그릇씩 퍼 주었다. 돌아오는 길에 ${J(sj.name, '이가')} 말없이 내 짐을 대신 졌다.`, 'ok');
-      for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1);
-    } },
-  ]);
+  // 장면은 data/act_kin.js의 kin_leave
+  const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
+  const cost = Math.min(5, Math.round((P.wealth || 0) * 0.1 * 10) / 10), news = fam.filter(n => (n.away || []).length).map(n => awayText(n) + '.').join(' ');
+  yield* LIFE.BE.act(P, 'kin_leave', '명절 말미', pa, { years: sinceSeen(P, pa), cost, news, cast: sj ? { sj } : {}, label: Object.assign({ k: kin(P, pa), sect: f.n }, sj && { sj: sj.name }), go: {
+    home: function* () { for (const n of fam) bump(n, 6); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1); },
+    stay: function* () { for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.'); },
+    gift: function* () { P.wealth -= cost; for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1); },
+    with: function* () { for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1); },
+  } });
   return true;
 }
 function* oldFriend(P) {
@@ -175,11 +150,10 @@ function* oldFriend(P) {
   if (!n) return false;
   n.reunited = P.year; const yrs = sinceSeen(P, n);
   const look = (n.away || []).length ? awayText(n) + '.' : pk(P, [n.wed ? '등에 아이를 업고 있었다.' : '키가 훌쩍 자라 있었다.', '얼굴에 고생한 티가 났다.', '목소리만은 그대로였다.']);
-  const text = `${I().placeName(P.place)} 저잣거리에서 누가 내 이름을 불렀다. ${n.name}. ${yrs}년 만이었다. ${look}`;
-  yield* ask(P, '옛 동무를 다시 만나다', text, n, [
-    { t: '술 한잔 하며 회포를 푼다', h: '다시 소식이 닿는다', go: function* (P, n) { bump(n, 5); tell(P, [n]); n.contact = 'letter'; say(P, `밤이 깊도록 어릴 적 이야기를 했다. 헤어질 때 ${J(n.name, '이가')} 서신 보낼 곳을 적어 주었다.`, 'ok'); } },
-    { t: '인사만 나누고 헤어진다', go: function* (P, n) { bump(n, 1); n.away = []; n.seenY = P.year; say(P, '반가웠지만 할 말이 많지 않았다. 각자 갈 길이 있었다.', 'muted'); } },
-  ]);
+  yield* LIFE.BE.act(P, 'old_friend', '옛 동무를 다시 만나다', n, { label: { yrs: LIFE.yearsWord(yrs), look, at: I().placeName(P.place) }, go: {
+    drink: function* () { bump(n, 5); tell(P, [n]); n.contact = 'letter'; },
+    pass: function* () { bump(n, 1); n.away = []; n.seenY = P.year; },
+  } });
   return true;
 }
 
@@ -230,37 +204,23 @@ function newPeer(P, f) {
 }
 function* daeje(P) {
   const m = P.member, f = fac(P);
-  if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.R() >= 0.10) return false;
+  if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.realm < 3 || P.R() >= 0.2) return false; // 다음 장문인이 될 사람이라 일류부터 물망에 오른다(2026-12-25)
   const rv = rivalFor(P, f), rel = rv.rels.find(r => SIB.includes(r)) || '사형';
   const i = I(), fs = LIFE.fameName ? LIFE.fameName(P).fs : 0;
   const per = (rv.realm || 0) > P.realm ? '실력은 한 수 위였다.' : (rv.realm || 0) < P.realm ? '실력은 내가 앞섰지만, 아래 사제들이 따르는 쪽은 저쪽이었다.' : '실력도 인망도 엇비슷했다.';
-  const text = `${f.n}에서 다음 대를 이끌 대제자를 정한다는 말이 돌았다. 어른들의 눈은 나와 ${rel} ${rv.name}에게 머물렀다. ${per}`;
-  const win = (P, how) => {
-    m.disc = '대제자'; P.flags.daeje = { me: true, y: P.year };
+  const win = d => {
+    bump(rv, d); m.disc = '대제자'; P.flags.daeje = { me: true, y: P.year };
     if (LIFE.ORG) LIFE.ORG.st(P, 10);
-    say(P, `${how} 그날부터 나는 ${f.n}의 대제자로 불렸다. 사제들이 길을 비켜섰다.`, 'big');
     (P.events = P.events || []).push(`${P.age}세에 ${f.n}의 대제자가 되었다`);
   };
-  const lose = (P, how) => {
-    rv.title = `${f.n} 대제자`; P.flags.daeje = { id: rv.id, y: P.year };
-    say(P, `${how} ${f.n}의 대제자는 ${rel} ${J(rv.name, '이가')} 되었다.`, 'muted');
-  };
-  yield* ask(P, '대제자를 가리다', text, rv, [
-    { t: '비무로 가리자고 청한다', h: '이기면 대제자. 지면 승복해야 한다', go: function* (P) {
-      const r = yield* i.fight(P, rv, { spar: true, title: '대제자 비무' });
-      if (!P.alive) return;
-      if (r && r.win) { bump(rv, -3); win(P, `${J(rv.name, '이가')} 손을 거두고 고개를 숙였다.`); }
-      else { bump(rv, 3); lose(P, '연무장 바닥에서 일어나 먼저 포권했다.'); }
-    } },
-    { t: '어른들의 뜻에 맡긴다', h: '사문 평판·경지·이름이 함께 저울에 오른다', go: function* (P) {
-      const me = (m.st ?? 30) + P.realm * 10 + fs * 5, him = 25 + P.R() * 35 + (rv.realm || 0) * 10;
-      if (me >= him) win(P, '장로 회의가 끝나고 장문인이 나를 불렀다.'); else lose(P, '장로 회의는 오래 걸리지 않았다.');
-    } },
-    { t: `${rv.name}에게 양보한다`, h: `${J(rv.name, '이가')} 크게 고마워한다. 사문에 말이 난다`, go: function* (P) {
-      bump(rv, 20); if (LIFE.ORG) LIFE.ORG.st(P, 5, '자리를 양보한 일이 사문에 알려졌다.');
-      lose(P, `"사${rel === '사저' ? '저가' : '형이'} 맡는 게 맞습니다." 어른들 앞에서 그렇게 말했다.`);
-    } },
-  ]);
+  const lose = d => { bump(rv, d); rv.title = `${f.n} 대제자`; P.flags.daeje = { id: rv.id, y: P.year }; };
+  const mine = (m.st ?? 30) + P.realm * 10 + fs * 5, his = 25 + P.R() * 35 + (rv.realm || 0) * 10;
+  // 장면은 data/act_circle.js의 dae_pick
+  yield* LIFE.BE.act(P, 'dae_pick', '대제자를 가리다', rv, { sure: mine >= his, label: { rel, per }, go: {
+    bout: function* () { const r = yield* i.fight(P, rv, { spar: true, noAfter: true, title: '대제자 비무' }); return !!(r && r.win); },
+    win: function* (c, P, d) { win(d); }, lose: function* (c, P, d) { lose(d); },
+    yield: function* () { if (LIFE.ORG) LIFE.ORG.st(P, 5, '자리를 양보한 일이 사문에 알려졌다.'); lose(20); },
+  } });
   return true;
 }
 function junior(P, f) {
@@ -277,35 +237,34 @@ function* daejeAfter(P) {
   const f = fac(P); d.lastY = P.year;
   if (d.me && P.member.disc === '대제자') {
     const j = junior(P, f), rj = j.rels.find(r => SIB.includes(r));
+    const st = (v, t) => { if (LIFE.ORG) LIFE.ORG.st(P, v, t); };
     if (P.R() < 0.5) {
-      const what = pk(P, ['밤에 몰래 산을 내려가 술을 마시다 저잣거리에서 시비가 붙었다', '연무장에서 동문을 다치게 했다', '장경각 금서 칸에 들어갔다가 들켰다']);
-      yield* ask(P, '사제의 잘못', `${rj} ${J(j.name, '이가')} ${what}. 대사형인 나를 먼저 찾아왔다.`.replace('대사형', P.sex === 'f' ? '대사저' : '대사형'), j, [
-        { t: '덮어 준다', h: `${J(j.name, '이가')} 따른다. 드러나면 내 낯이 깎인다`, go: function* (P, n) { bump(n, 12); if (P.R() < 0.3) { if (LIFE.ORG) LIFE.ORG.st(P, -6, '감싸 준 일이 어른들 귀에 들어갔다.'); say(P, '결국 들통이 났다. 어른들은 나를 더 나무랐다.', 'ng'); } else say(P, `없던 일로 했다. ${J(n.name, '은는')} 그 뒤로 내 그림자처럼 따랐다.`, 'ok'); } },
-        { t: '어른께 아뢴다', h: '어른들은 반기고 사제는 서운해한다', go: function* (P, n) { bump(n, -10); if (LIFE.ORG) LIFE.ORG.st(P, 3); say(P, `${J(n.name, '은는')} 석 달 동안 면벽했다. 나와 눈을 마주치지 않았다.`, 'muted'); } },
-        { t: '직접 벌을 준다', h: '내 선에서 끝낸다', go: function* (P, n) { bump(n, -3); if (LIFE.ORG) LIFE.ORG.st(P, 1); say(P, `한 달 동안 새벽마다 물을 길어 오게 했다. ${J(n.name, '은는')} 투덜대면서도 빠지지 않았다.`, 'ok'); } },
-      ]);
+      const leak = P.R() < 0.3;
+      yield* LIFE.BE.act(P, 'dae_fault', '사제의 잘못', j, { leak, label: { rel: rj }, go: {
+        hide: function* () { bump(j, 12); if (leak) st(-6, '감싸 준 일이 어른들 귀에 들어갔다.'); },
+        tell: function* () { bump(j, -10); st(3); },
+        own: function* () { bump(j, -3); st(1); },
+      } });
     } else {
-      yield* ask(P, '사제들을 가르치다', `아래 사제들의 수련을 대제자가 봐 주는 것이 ${f.n}의 법이었다. ${rj} ${J(j.name, '이가')} 같은 초식에서 몇 달째 막혀 있었다.`, j, [
-        { t: '기초부터 다시 짚어 준다', h: '사제가 따르고 어른들 눈에 든다', go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, `보름을 붙어 있었다. ${J(n.name, '이가')} 초식을 이어 내던 날, 내 쪽이 더 기뻤다.`, 'ok'); } },
-        { t: '내 수련이 먼저다', h: '사제들 눈길이 따갑다', go: function* (P, n) { bump(n, -3); if (LIFE.ORG) LIFE.ORG.st(P, -1); say(P, '한두 마디 일러 주고 돌아섰다. 등 뒤의 눈길이 따가웠다.', 'muted'); } },
-      ]);
+      yield* LIFE.BE.act(P, 'dae_teach', '사제들을 가르치다', j, { label: { rel: rj }, go: {
+        teach: function* () { bump(j, 8); st(2); },
+        pass: function* () { bump(j, -3); st(-1); },
+      } });
     }
     return true;
   }
   const rv = P.bonds.find(b => b.id === d.id);
   if (!alive(rv) || rv.fid !== f.id) return false;
   const rel = rv.rels.find(r => SIB.includes(r)) || '사형';
-  const RQ = ['산 아래 장원과 땅 문제로 시비가 붙었다. 네가 같이 가 주면 좋겠다.', '아래 사제들이 내 말을 잘 듣지 않는다. 네가 좀 다잡아 다오.', '다음 달 다른 문파 사람들이 온다. 비무 상대를 네가 맡아 다오.'], rq = Math.floor(P.R() * RQ.length);
-  // 부탁마다 끝이 다르다(4차 검수 p14: 셋 다 「술 한 병」 한 줄로 끝났다)
-  const DONE = [n => `장원 사람들과 경계 돌을 하나하나 다시 짚었다. 내가 옆에 서 있자 저쪽 목소리가 한 칸 낮아졌다. 돌아오는 길에 ${J(n.name, '이가')} 말없이 술 한 병을 내밀었다.`, n => `사제들 수련에 이레를 붙어 있었다. 대제자 말을 흘려듣던 녀석들이 내 눈치를 보며 줄을 맞췄다. ${J(n.name, '은는')} 연무장 끝에서 그걸 보다가 쓴웃음을 지었다.`, n => `손님 문파의 젊은이와 세 판을 겨뤘다. 두 판을 내가 가져왔다. 그날 저녁 ${J(n.name, '이가')} 손님들 앞에서 내 잔을 먼저 채웠다.`];
-  yield* ask(P, '대제자의 부탁', `대제자 ${rel} ${J(rv.name, '이가')} 나를 따로 불렀다. "${RQ[rq]}"`, rv, [
-    { t: '돕는다', h: `${J(rv.name, '과와')} 가까워진다. 어른들 눈에 든다`, go: function* (P, n) { bump(n, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); say(P, DONE[rq](n), 'ok'); } },
-    { t: '거절한다', h: `${J(rv.name, '과와')} 멀어진다`, go: function* (P, n) { bump(n, -6); say(P, (n.daeNo = (n.daeNo || 0) + 1) === 1 ? `"그래, 알았다." ${J(n.name, '은는')} 더 묻지 않았다.` : `${J(n.name, '은는')} 이번엔 대답도 하지 않고 돌아섰다. 다음부터는 나를 부르지 않을 것 같다.`, 'muted'); } },
-  ]);
+  yield* LIFE.BE.act(P, 'dae_ask', '대제자의 부탁', rv, { nth: rv.daeNo || 0, label: { rel }, go: {
+    yes: function* () { bump(rv, 8); if (LIFE.ORG) LIFE.ORG.st(P, 2); },
+    no: function* () { bump(rv, -6); rv.daeNo = (rv.daeNo || 0) + 1; },
+  } });
   return true;
 }
 
 // ---------- 6. 별호 묶음 ----------
+const HEADS = { 2: '둘', 3: '셋', 4: '넷', 5: '다섯', 6: '여섯', 7: '일곱' };
 const NUM = { 2: '쌍', 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠' };
 function shortName(f) {
   const s = (f.n || '').replace(/\s/g, '');
@@ -354,9 +313,9 @@ function* groupYear(P) {
   for (const n of mem) { n.group = g.n; bump(n, 10); }
   i.addFame(P, 8);
   const names = mem.map(n => n.name).join(', ');
-  say(P, `언제부터인가 강호 사람들이 ${f.n}의 젊은 제자 ${N}명을 묶어 「${g.n}」이라 불렀다. 나와 ${names}. ${pk(P, ['객잔에서 처음 그 이름을 들었을 때는 귀가 뜨거웠다.', '사문 어른들은 이름값을 하라며 수련을 더 시켰다.', '이름이 나자 시비를 걸어 오는 자도 늘었다.'])}`, 'big');
+  say(P, `언제부터인가 강호 사람들이 ${f.n}의 젊은 제자 ${HEADS[N]}을 묶어 「${g.n}」이라 불렀다. 나와 ${names}. ${pk(P, ['객잔에서 처음 그 이름을 들었을 때는 귀가 뜨거웠다.', '사문 어른들은 이름값을 하라며 수련을 더 시켰다.', '이름이 나자 시비를 걸어 오는 자도 늘었다.'])}`, 'big');
   (P.events = P.events || []).push(`${P.age}세에 「${g.n}」의 하나로 불렸다`);
-  if (LIFE.EP) LIFE.EP.add(P, { n: g.n, from: '소문', fame: 12, group: true, why: `${f.n}의 젊은 제자 ${N}명을 묶은 이름` }, { quiet: true, replace: false }); // 여러 별호의 하나(engine/epithet.js)
+  if (LIFE.EP) LIFE.EP.add(P, { n: g.n, from: '소문', fame: 12, group: true, why: `${f.n}의 젊은 제자 ${HEADS[N]}을 묶은 이름` }, { quiet: true, replace: false }); // 여러 별호의 하나(engine/epithet.js)
   return true;
 }
 function* groupAfter(P) {
@@ -381,16 +340,10 @@ function* groupAfter(P) {
   const og = { base: shortName(of), word: wordOf(P, of, false) }, on = groupName(og, pk(P, [3, 4, 5, 7]));
   const sex = P.R() < 0.3 ? 'f' : 'm', ld = i.makeNpc(P, `${on}의 맏이`, [0, 1], { martial: true, keep: true, sex });
   ld.sex = sex; ld.age = P.age + Math.floor(P.R() * 4) - 1; ld.realm = Math.max(1, P.realm + (P.R() < 0.5 ? 0 : P.R() < 0.5 ? 1 : -1)); ld.g = i.COMMON_GRADE[ld.realm]; ld.org = of.n; ld.fid = of.id; ld.group = on; ld.martial = true;
-  const text = `객잔에서 ${of.n}의 젊은 제자들과 마주쳤다. 저쪽은 「${on}」이라 불리는 이들이었다. 맏이 ${J(ld.name, '이가')} 잔을 들고 다가왔다. "「${g.n}」의 이름은 들었소. 이름만큼 하는지 한번 봅시다."`;
-  yield* ask(P, '다른 문파의 후기지수들', text, ld, [
-    { t: '대표로 나서 겨룬다', h: '이기면 이름이 오르고, 지면 깎인다', go: function* (P, n) {
-      i.meet(P, n, '맞수');
-      const r = yield* i.fight(P, n, { spar: true, title: '후기지수 비무' }); if (!P.alive) return;
-      if (r && r.win) { i.addFame(P, 10); say(P, `그날 밤 「${g.n}」의 이름이 객잔 밖으로 퍼져 나갔다.`, 'ok'); }
-      else { i.addFame(P, -3); say(P, `"다음에 다시 봅시다." ${J(n.name, '이가')} 웃으며 돌아섰다. 사제들 앞에서 낯이 뜨거웠다.`, 'ng'); }
-    } },
-    { t: '웃으며 술자리로 돌린다', h: '새 인연', go: function* (P, n) { n.bond = 25; i.meet(P, n, '벗'); say(P, `겨루는 대신 술을 겨뤘다. 새벽녘 ${J(n.name, '이가')} 먼저 탁자에 엎어졌다.`, 'ok'); } },
-  ]);
+  yield* LIFE.BE.act(P, 'group_meet', '다른 문파의 후기지수들', ld, { label: { org: of.n, on, my: g.n }, go: {
+    bout: function* () { i.meet(P, ld, '맞수'); const r = yield* i.fight(P, ld, { spar: true, noAfter: true, title: '후기지수 비무' }); return !!(r && r.win); },
+    drink: function* () { ld.bond = 25; i.meet(P, ld, '벗'); },
+  } });
   return true;
 }
 
@@ -411,13 +364,14 @@ const CW = { near: '곁에 있다', visit: '오간다', letter: '서신만 오�
 C.contactText = function (P, n) {
   if (!n || !n.contact || n.alive === false) return '';
   const y = sinceSeen(P, n);
-  return CW[n.contact] + (n.contact !== 'near' && y >= 1 ? ` · ${y}년째 못 봄` : '');
+  return CW[n.contact] + (n.contact !== 'near' && y >= 1 ? ` · ${LIFE.yearsWord(y)}째 못 봄` : '');
 };
 C.status = function (P) {
   const out = [], g = P.flags.group, d = P.flags.daeje, f = fac(P);
   if (g && g.n) { const names = P.bonds.filter(n => g.ids.includes(n.id) && n.alive !== false).map(n => n.name); out.push(`「${g.n}」: 나, ${names.join(', ')}`); }
   else if (g && g.gone) out.push(`「${g.gone}」: 이제는 불리지 않는 이름`);
   if (d && f) { if (d.me && P.member && P.member.disc === '대제자') out.push(`${f.n}의 대제자: 나`); else if (d.id != null) { const rv = P.bonds.find(b => b.id === d.id); if (rv) out.push(`${f.n}의 대제자: ${rv.name}`); } }
+  { const h = P.flags.heir, w = LIFE.HEIR && f && LIFE.HEIR.word(f); if (h && w && h.fid === f.id && f.lad !== 'sect') { const rv = h.id != null && P.bonds.find(b => b.id === h.id); if (h.me || rv) out.push(`${f.n}의 ${w}: ${h.me ? '나' : rv.name}`); } }
   return out;
 };
 C._t = { myPlace, stateOf, famState, shortName, wordOf, groupName, homecoming, festival, oldFriend, daeje, daejeAfter, groupYear, groupAfter, compBack };

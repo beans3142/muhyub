@@ -23,39 +23,39 @@ CP.fmt = function (v) {
   return v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(0) : v.toFixed(1);
 };
 
-// 내역: 경지 기준 × 무학 × 내공 × 내실 × 몸(외물) × 부상 × 그 밖. 무위의 곱을 그대로 보인다(전투력은 그 곱을 사다리로 옮긴 값)
+// 내역: 경지 × 무학 × 내공 × 내실 × 몸(외물) × 부상 × 그 밖. 무위에 곱해지는 값이 무엇을 받치고 무엇을 깎는지 말로 보인다(화면 글에 숫자를 쓰지 않는다)
+const mulWord = v => v >= 3 ? '몇 곱절로 키운다' : v >= 1.5 ? '크게 받친다' : v >= 1.05 ? '받친다' : v >= 0.95 ? '제 몫을 한다' : v >= 0.7 ? '조금 모자란다' : v >= 0.4 ? '깎는다' : '크게 깎는다';
 CP.parts = function (P) {
   LIFE.wuwei(P); const w = P._ww; if (!w) return [];
-  const pct = v => `×${v.toFixed(2)}`;
+  const m = I().mainArt(P);
   return [
-    ['경지 기준', `${I().REALMS[P.realm]}${P.realm >= 4 ? ' ' + LIFE.STAGES[P.stage] : ''}`, `×${w.st.toFixed(2)}(숙련)`],
-    ['무학', (I().mainArt(P) ? `「${I().mainArt(P).def.n}」 ${I().sungTxt(I().mainArt(P))}` : '무공 없음'), pct(w.mh)],
-    ['내공', LIFE.qiWords ? LIFE.qiWords(P).split(' · ')[0] : '', pct(w.ng)],
-    ['내실', '정순도·운용·실전', pct(w.nae)],
-    ['몸(외물)', `갈래 활용 ${w.body.toFixed(2)} · 병기`, pct(w.ext)],
-    ...(w.wm < 0.999 ? [['부상', '', pct(w.wm)]] : []),
-    ...(w.sq != null && w.sq < 0.999 ? [['경지의 벽', '경지 안에서 쌓은 것은 한 경지를 다 넘지 못한다', pct(w.sq)]] : []),
-    ...(Math.abs(w.my * w.eg - 1) > 0.005 ? [['묘리·경지 밖의 힘', '', pct(w.my * w.eg)]] : []),
+    ['경지', `${I().REALMS[P.realm]}${P.realm >= 4 ? ' ' + LIFE.STAGES[P.stage] : ''}`, mulWord(w.st)],
+    ['무학', m ? `「${m.def.n}」 ${I().sungTxt(m)}` : '무공 없음', mulWord(w.mh)],
+    ['내공', LIFE.qiWords ? LIFE.qiWords(P).split(' · ')[0] : '', mulWord(w.ng)],
+    ['내실', '기운의 맑기·운용·실전', mulWord(w.nae)],
+    ['몸(외물)', '몸을 쓰는 품과 병기', mulWord(w.ext)],
+    ...(w.wm < 0.999 ? [['부상', '', mulWord(w.wm)]] : []),
+    ...(w.sq != null && w.sq < 0.999 ? [['경지의 벽', '경지 안에서 쌓은 것은 한 경지를 다 넘지 못한다', mulWord(w.sq)]] : []),
+    ...(Math.abs(w.my * w.eg - 1) > 0.005 ? [['묘리·경지 밖의 힘', '', mulWord(w.my * w.eg)]] : []),
   ];
 };
 
 // ---------- 몸의 지표 ----------
-// 스탯은 경지 배율을 곱한 실제 값(P.st)으로 보인다. 같은 「단련됨」이라도 일류와 화경의 근력은 열 배가 넘게 다르다
-const BR = [['힘', ['근력', '근질', '발경']], ['속도', ['순발', '지속', '반응']], ['맷집', ['체력', '강골', '회복']], ['기술', ['정교', '유연', '수읽기']], ['지능', ['이해', '지략', '학식']], ['마음', ['정신력', '의지', '성품']]];
+// 스탯은 경지 배율까지 친 실제의 크기를 말로 보인다. 말은 「정·기·신」 칸과 같은 곳(LIFE.bodyView)에서 온다
+const axWord = v => v > 100 ? '끝을 넘었다' : v >= 85 ? '끝에 가깝다' : v >= 60 ? '깊이 닦았다' : v >= 35 ? '절반쯤 닦았다' : v >= 12 ? '닦기 시작했다' : '아직 얕다';
 CP.body = function (P) {
-  const f = P.fiber || 0, fast = Math.round(50 + f * 1.2);
-  const W = LIFE.W, wp = W ? W.GROUPS.map(g => [g, Math.round(W.val(P, g))]).filter(x => x[1] > 0) : [];
+  const W = LIFE.W, wp = W ? W.GROUPS.map(g => [g, W.val(P, g)]).filter(x => x[1] >= 1) : [];
   return {
-    stats: BR.map(([b, l]) => ({ b, l: l.map(s => ({ s, v: Math.round(LIFE.realStat ? LIFE.realStat(P, s) : P.st[s] || 0), base: Math.round(I().baseOf(P, s)) })) })),
+    stats: LIFE.bodyView(P).map(x => ({ b: x.b, l: x.subs.map(u => ({ s: u.s, w: u.word, born: u.born })) })),
     rows: [
-      ['근섬유', `속근 ${fast}% · 지근 ${100 - fast}%`, LIFE.fiberText ? LIFE.fiberText(P) : ''],
-      ['단전', `${I().effQi(P).toFixed(1)}년 / 그릇 ${Math.round(P.capa || 0)}년`, `정순도 ${Math.round(P.pur || 0)}%`],
-      ['기 운용', `${Math.floor(P.flow || 0)} / 100`, LIFE.flowWords ? LIFE.flowWords(P).split(' · ')[0] : ''],
-      ['실전', `${Math.round(P.real || 0)}`, LIFE.realWords ? LIFE.realWords(P) : ''],
-      // 정·기·신(engine/edge.js EG.axes)은 경지 안에서 얼마나 닦았는지(백이 끝)다. 스탯과 같이 경지 배율을 곱해 실제의 크기로 보인다(2026-12-15 사용자: 정기신이 백에서 멎어 작다)
-      ...(LIFE.EG ? [(() => { const a = LIFE.EG.axes(P), m = (LIFE.MULT || [])[P.realm] || 1; return ['정·기·신', ['정', '기', '신'].map(k => `${k} ${Math.round(a[k] * m).toLocaleString()}`).join(' · '), (m > 1 ? `경지 ${m}배 · 닦은 끝은 각 ${Math.round(100 * m).toLocaleString()}` : '닦은 끝은 각 백') + (['정', '기', '신'].some(k => a[k] > 100) ? ` · 끝을 넘은 갈래: ${['정', '기', '신'].filter(k => a[k] > 100).join('·')}` : '')]; })()] : []),
-      ['깨달음', LIFE.ENL ? LIFE.ENL[P.enl] : String(P.enl), ''],
-      ...(wp.length ? [['병기술', wp.map(([g, v]) => `${g} ${v}`).join(' · '), '']] : []),
+      ['근섬유', LIFE.fiberText ? LIFE.fiberText(P) : '', ''],
+      ['단전', LIFE.qiWords ? LIFE.qiWords(P) : '', ''],
+      ['기 운용', LIFE.flowWords ? LIFE.flowWords(P) : '', ''],
+      ['실전', LIFE.realWords ? LIFE.realWords(P) : '', ''],
+      // 정·기·신(engine/edge.js EG.axes)은 경지 안에서 얼마나 닦았는지(백이 끝)다
+      ...(LIFE.EG ? [(() => { const a = LIFE.EG.axes(P); return ['정·기·신', ['정', '기', '신'].map(k => `${k} ${axWord(a[k])}`).join(' · '), '']; })()] : []),
+      ['깨달음', LIFE.ENL ? LIFE.ENL[P.enl] : '', ''],
+      ...(wp.length ? [['병기술', wp.map(([g, v]) => `${g} ${W.lvName(v)}`).join(' · '), '']] : []),
     ],
   };
 };
@@ -98,14 +98,11 @@ CP.onMaster = function (P, a) {
 // ---------- 화면 ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 CP.html = function (P) {
-  const cp = CP.of(P), parts = CP.parts(P), b = CP.body(P);
-  const ladder = I().REALMS.map((r, i) => `${r} ${CP.fmt(LADDER[i])}`).join(' · ');
-  const GA = LIFE.GA;
-  return `<details class="cp"${GA ? ' open' : ''}><summary><span>무위</span><b>${GA ? esc(GA.tile(P)) : CP.fmt(cp)}</b>${GA ? '' : '<small>내역·몸의 지표</small>'}</summary>${GA ? GA.html(P) : ''}
-  <details class="cp-x"><summary>계산 내역 <small>전투력 ${CP.fmt(cp)}</small></summary>
-  <div class="cp-l" data-tip="${esc('경지 기준값: ' + ladder)}">경지 기준 ${esc(ladder)}</div>
+  const parts = CP.parts(P), b = CP.body(P), GA = LIFE.GA;
+  return `<details class="cp"${GA ? ' open' : ''}><summary><span>무위</span><b>${esc(GA ? GA.tile(P) : I().REALMS[P.realm])}</b>${GA ? '' : '<small>내역·몸의 지표</small>'}</summary>${GA ? GA.html(P) : ''}
+  <details class="cp-x"><summary>무위의 내역 <small>무엇이 받치고 무엇이 모자란가</small></summary>
   <div class="cp-p">${parts.map(([k, v, m]) => `<span>${esc(k)}</span><i>${esc(v)}</i><b>${esc(m)}</b>`).join('')}</div>
-  <div class="cp-b">${b.stats.map(g => `<div><small>${g.b}</small>${g.l.map(x => `<span data-tip="${esc(`바탕값 ${x.base} (경지 배율을 뺀 값)`)}">${x.s} <b>${x.v.toLocaleString()}</b></span>`).join('')}</div>`).join('')}</div>
+  <div class="cp-b">${b.stats.map(g => `<div><small>${g.b}</small>${g.l.map(x => `<span data-tip="${esc(`경지를 빼고 보면 ${x.born}`)}">${x.s} <b>${esc(x.w)}</b></span>`).join('')}</div>`).join('')}</div>
   <div class="cp-p">${b.rows.map(([k, v, m]) => `<span>${esc(k)}</span><i>${esc(v)}</i><b>${esc(m)}</b>`).join('')}</div></details></details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

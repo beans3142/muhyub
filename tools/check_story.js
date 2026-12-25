@@ -58,9 +58,9 @@ assert.equal(exact.name, '검산'); assert.equal(exact.sex, 'f'); assert.equal(e
 const senseNpc = { alive: true, name: '검산상대', role: '복면인', realm: 2, stage: 0, g: 1, sung: 8, qiK: 1, real: 100, shown: 2, men: 30 };
 exact.realm = 0; exact.real = 0; assert.equal(LIFE.senseScene(exact, senseNpc), '');
 // 22단계 기감 단계: 절정+실전은 머릿수 어림과 기척 수준, 초절정이면 정확한 머릿수와 자리
-exact.realm = 2; exact.real = 0; assert.match(LIFE.senseScene(exact, senseNpc), /시선이 느껴진다/);
-exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /스무 명 남짓이 주위를 에워싸고 있다\. 숨결로 보아 삼류/);
-exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /모두 서른 명/);
+exact.realm = 2; exact.real = 0; assert.doesNotMatch(LIFE.senseScene(exact, senseNpc), /시선이 느껴진다|명 남짓/); // 기감이 낮으면 머릿수를 읽지 못한다(「시선이 느껴진다」 줄은 2026-12-24 장면 층 정리에서 뺐다)
+exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /스무 명 남짓이 주위를 에워싸고 있었다\. 숨결로 보아 삼류/);
+exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /서른 명 남짓이 나를 둘러싸고/); // 2026-12-24 장면 층 정리: 앞·옆·뒤 머릿수 나열을 한 문장으로
 exact.realm = 4;
 assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
 // 천 명의 생은 프로세스 여럿으로 나눠 돈다(2026-12-16: 혼자 335초라 회귀 전체의 꼬리였다). STORY_SHARD=k/n이면 그 몫만 돌고 결과를 JSON으로 내고 끝낸다

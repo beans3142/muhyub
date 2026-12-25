@@ -6931,7 +6931,6 @@ window.HAND_TAGS = {
 "tk_taoist#0":"받아들임",
 "tk_taoist2#0":"받아들임",
 "tk_dream_master#0":"닦음",
-"tk_dream_past#0":"닦음",
 "tk_mechanism#0":"살핌",
 "tk_mechanism2#0":"받아들임",
 "tk_lost#0":"받아들임",

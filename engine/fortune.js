@@ -34,8 +34,23 @@ KY.run = function* (P, mo) {
     P.events.push(`${P.age}세에 ${res.ev}`);
     (P.fxNotes || (P.fxNotes = [])).push({ k: '기연', v: res.title, why: res.ev, good: true });
   }
+  if (res && res.got && ['cave', 'master'].includes(k) && P.alive) yield* askedWhere(P); // 몇 달 자리를 비운 사문 제자에게 사문이 행방을 묻는다(원장 L-I083)
   if (res && res.close) yield* I().notice(P, res.title, res.close, '마음에 새긴다');
 };
+function* askedWhere(P) {
+  const i = I(); if (!P.member || !i.settledIn || !i.settledIn(P)) return;
+  const f = i.facDef(P.member.fid) || {}, t = P.bonds.find(b => b.alive !== false && (b.rels || []).includes('스승') && (b.fid === P.member.fid || b.org === f.n));
+  const who = t ? `${t.name} 사부` : `${f.n || '사문'}의 어른`;
+  const text = `${f.n || '사문'}에 돌아오자 ${i.J(who, '이가')} 나를 불렀다.\n"몇 달을 어디 있었느냐. 산문 장부에 네 이름 옆 점이 빈 날이 너무 많다. 바깥에서 무슨 일이 있었는지 말해 보아라."`;
+  const A = [['있었던 일을 그대로 말씀드린다', '사문이 내가 얻은 것을 안다'], ['산에서 길을 잃었다고 둘러댄다', '지략'], ['까닭은 말하지 않고 벌을 받겠다고 한다', '공이 깎인다']];
+  const c = P.auto ? Math.floor(P.R() * 3) : yield { ask: '비운 자리', text, options: A, who: t || null };
+  i.say(P, text, 'bond'); if (!P.auto) i.say(P, `▸ ${A[c][0]}`, 'pick');
+  if (c === 0) { P.flags.kiyonTold = P.year; i.say(P, `${i.J(who, '은는')} 끝까지 듣고 한숨을 쉬었다. "그런 일은 다음부터 먼저 알려라. 바깥에서 얻은 것은 산문 안에서 다시 보여야 제 것이 된다." 그해 공적부에 그 일이 한 줄 올랐다.`, 'ok'); P.merit = (P.merit || 0) + 3; }
+  else if (c === 1) {
+    if (i.check(P, '지략', 50).ok) i.say(P, `${i.J(who, '은는')} 내 얼굴을 한참 보다가 고개를 끄덕였다. "다음에는 길을 잃기 전에 돌아오너라." 더 묻지 않았다.`, 'muted');
+    else { P.merit = Math.max(0, (P.merit || 0) - 5); i.say(P, `${i.J(who, '은는')} 대답 대신 장부를 덮었다. 거짓말인 줄 아는 얼굴이었다. 그해 내 몫의 당번이 두 배로 늘었다.`, 'ng'); }
+  } else { P.merit = Math.max(0, (P.merit || 0) - 3); i.say(P, `벌로 한 달 동안 새벽마다 물을 길었다. ${i.J(who, '은는')} 더 묻지 않았다. 물동이를 지고 계단을 오를 때마다 그 몇 달이 떠올랐다.`, 'muted'); }
+}
 // 경지 하나 몫: 숙련을 극까지, 모자란 깨달음 한 단계, 다음 경지의 내공 조건까지. part는 그 절반쯤
 const q4 = P => (I().REQQI[Math.min(8, P.realm + 1)] || 20) * 0.25; // 이미 다음 경지 내공을 넘긴 사람도 기운이 늘어나게
 const FULL = P => ({ prog: 100, enl: 1, qiTo: 1.05, qiAdd: q4(P) });
@@ -70,7 +85,10 @@ STORY.cave = function* (P) {
     const r = i.check(P, '이해', 60, LIFE.aptMod(P.apt.오성, 2));
     i.say(P, r.ok ? '석벽의 그림을 따라 몸을 움직였다. 한 달이 지나자 그림 속 사람의 호흡이 내 호흡이 되었다. 다만 마지막 몇 줄은 유골의 등 뒤에 가려 읽을 수 없었다.' : '석벽의 글은 어려웠다. 한 달 내내 들여다보아 겨우 앞의 몇 초식만 몸에 익혔다. 나머지는 손이 따라가지 않았다.', r.ok ? 'ok' : 'muted');
     i.surge(P, r.ok ? part(P) : { prog: 30, qiAdd: (i.REQQI[Math.min(8, P.realm + 1)] || 20) * 0.15 });
-    i.giveArt(P, '견식');
+    // 주무공이 없으면 견식은 아무 데도 남지 않는다. 석벽에서 익힌 무공을 이름째 남긴다(원장 L-I118)
+    // 이름 모를 고수의 벽이니 내 사문의 무공이 아니라 떠도는 무공에서 고른다
+    const wallArt = i.mainArt(P) ? null : i.pk(P, (LIFE.ARTS_BY_G[1] || []).filter(x => x.f === 'free' && !P.arts.some(b => b.def.n === x.n)));
+    if (wallArt) i.learn(P, wallArt, '석실 벽에 새겨진 그림을 따라 익히기 시작했다'); else i.giveArt(P, '견식');
     return { got: true, title: '벼랑 아래 석실', ev: '벼랑 아래 석실에서 이름 모를 고수의 석벽 무공을 익혔다', close: `석벽의 앞부분을 몸에 새기고 벼랑을 올랐다. ${r.ok ? realmWord(P) + '. ' : ''}끝까지 읽지 못한 마지막 몇 줄이 자꾸 떠올랐다. 유골을 거두지 않은 것이 마음에 걸렸다.` };
   }
   // 유골을 묻는다
@@ -131,14 +149,14 @@ STORY.master = function* (P) {
 // ---------- 3. 영물의 내단: 마을의 부탁 → 추적 → 사투 → 내단 ----------
 STORY.beast = function* (P) {
   // 짐승의 경지는 나를 따라오지 않는다(docs/v2-elixirs-beasts.md 2절): 묵은 햇수가 경지를 정한다. 백 년은 일류~절정 초입, 오백 년은 초절정, 천 년은 초절정 극~화경 초입
-  const i = I(), kind = i.pk(P, [['천년 묵은 대망', '구렁이', [5, 6]], ['오백 년 묵은 혈망', '구렁이', [5, 5]], ['백 년 묵은 흑웅', '곰', [3, 4]]]), far = kind[2][0] >= P.realm + 2;
+  const i = I(), kind = i.pk(P, [['천년 묵은 대망', '구렁이', [5, 6]], ['오백 년 묵은 혈망', '구렁이', [5, 5]], ['백 년 묵은 흑웅', '곰', [3, 4]]]), far = kind[2][0] >= P.realm + 2, bear = kind[1] === '곰';
   const t0 = `${i.atText(P)} 아랫마을에서 장정들이 모여 웅성거리고 있었다. 지난달부터 골짜기 쪽에서 소가 사라지더니 어제는 나무하러 간 아이가 돌아오지 않았다고 했다. 사냥꾼 하나가 몸을 떨었다. "${kind[1]}였소. 몸통이 절구통만 하고 눈이 등불 같았소. 그냥 짐승이 아니오." 촌장이 내 허리의 칼을 보더니 무릎을 꿇었다.`;
   const A0 = [['맡는다', far ? '사냥꾼의 말이 맞다면 내 손에 감당될 짐승이 아니다' : '그냥 짐승이 아니라면 목숨을 걸어야 할 것 같다'], ['관아에 알리라고 이르고 떠난다', far ? '살고 싶다면 이쪽이다' : '']], A = far ? [A0[1], A0[0]] : A0;
   const a = yield ask('골짜기의 짐승', t0, A); const pa = pickOf(A, a);
   i.say(P, t0, 'act'); i.say(P, `▸ ${pa}`, 'pick');
   if (/관아/.test(pa)) { i.say(P, '마을을 떠났다. 몇 달 뒤 그 골짜기에서 사냥꾼 셋이 더 죽었다는 소문을 들었다.', 'muted'); return { got: false }; }
   const tr = i.check(P, '수읽기', 55, P.real / 60);
-  i.say(P, tr.ok ? `부러진 나뭇가지와 비늘 자국을 따라 사흘을 올랐다. 폭포 뒤 동굴 앞에서 ${jo(kind[0], '이', '가')} 똬리를 틀고 잠들어 있었다. 동굴 안쪽에서 아이 울음소리가 희미하게 들렸다.` : `흔적을 쫓다 길을 잃었다. 해 질 녘 등 뒤에서 비린내가 훅 끼쳤다. 돌아보니 ${jo(kind[0], '이', '가')} 머리를 치켜들고 있었다.`, tr.ok ? 'ok' : 'ng');
+  i.say(P, tr.ok ? `부러진 나뭇가지와 ${bear ? '발톱' : '비늘'} 자국을 따라 사흘을 올랐다. 폭포 뒤 동굴 앞에서 ${jo(kind[0], '이', '가')} ${bear ? '앞발에 턱을 괴고' : '똬리를 틀고'} 잠들어 있었다. 동굴 안쪽에서 아이 울음소리가 희미하게 들렸다.` : `흔적을 쫓다 길을 잃었다. 해 질 녘 등 뒤에서 비린내가 훅 끼쳤다. 돌아보니 ${jo(kind[0], '이', '가')} ${bear ? '두 발로 일어서' : '머리를 치켜들고'} 있었다.`, tr.ok ? 'ok' : 'ng');
   const beast = i.makeNpc(P, '영물', [1, 1], { band: kind[2] });
   Object.assign(beast, { name: kind[0], t: '사', org: null, fid: null, legend: true, beast: true, role: '영물' });
   const r = yield* i.fight(P, beast, { lethal: true, noGap: true, noScene: true, pMul: tr.ok ? 1.25 : 0.85 });

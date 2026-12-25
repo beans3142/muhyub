@@ -23,7 +23,7 @@ function champ(P, S, i) {
   if (!live(n)) { const t = A.top(P); if (t) n = A.npcOf(P, t); }
   if (!live(n)) {
     n = i.makeNpc(P, '천하제일인', [0, 1], { band: [6, 7], keep: true });
-    n.realm = Math.max(7, n.realm); n.stage = Math.max(1, n.stage || 0); n.g = Math.max(n.g || 0, 4); n.sung = 12; n.real = Math.max(n.real || 0, 800);
+    n.realm = P.v2 ? 6 : Math.max(7, n.realm); n.stage = P.v2 ? 2 : Math.max(1, n.stage || 0); n.g = Math.max(n.g || 0, 4); n.sung = 12; n.real = Math.max(n.real || 0, 800);
     if (!n.epithet) n.epithet = pick(P, ['무적', '검성', '권왕', '도존', '천외']) + pick(P, ['신군', '대협', '노조', '존자']);
     i.meet(P, n);
   }
@@ -185,23 +185,28 @@ CH.arc_feud_trail = Object.assign({
     S.v.kid = s.v.kid;
     S.v.clue = pick(P, ['face', 'mark']);
     S.v.metAt = pick(P, ['나루터에서 배를 기다리다', '객잔 아래층에서 국수를 먹다가', '장터 어귀를 지나다', '관도의 찻집에서 쉬다가']);
+    // 원수는 이미 아는 사람이다. 얼굴을 본 원한(식구·내 원한)인지, 한집·한 세력 사람인지를 먼저 본다(원장 L-A309)
+    S.v.face = ['family', 'grudge'].includes(S.v.why) ? 1 : 0;
+    const myOrg = P.member && LIFE.facDef ? (LIFE.facDef(P.member.fid) || {}).n : null;
+    S.v.same = n && ((n.fid && P.member && n.fid === P.member.fid) || (myOrg && n.org === myOrg) || n.family || (n.rels || []).some(r => /^(아버지|어머니|형제자매|배우자|자식|사촌|조부모)$/.test(r))) ? 1 : 0;
   },
   steps: {
     start: {
       s: (P, S) => (FEUD_WHY[S.v.why] || '{foe}의 이름을 잊은 적이 없다.') + ' '
-        + (S.v.cause === 'me' ? (S.v.clue === 'face' ? '하오문 사람에게 은자를 쥐여 주고 그날 본 얼굴을 그려 보였다. 보름 뒤 쪽지 한 장이 왔다. 그 얼굴을 닮은 사람이 {foe}라는 이름으로 산다고 했다.' : '개방 거지에게 그날 남은 칼자국을 일러 주었다. 그런 자국을 내는 초식을 쓰는 사람이 하나 있다고 했다. {foe}.')
-          : S.v.met ? '{metAt} 그 얼굴을 보았다. 세월이 지났어도 한눈에 알아보았다. 저쪽은 나를 알아보지 못했다. 몰래 뒤를 밟아 이름을 알아냈다. {foe}.'
+        + (S.v.same ? '{foe:은} 멀리 있지 않다. 같은 지붕 아래에서 날마다 그 얼굴을 본다.'
+          : S.v.cause === 'me' ? (!S.v.face ? '하오문 사람에게 은자를 쥐여 주고 {foe}의 행방을 물었다. 보름 뒤 쪽지 한 장이 왔다.' : S.v.clue === 'face' ? '하오문 사람에게 은자를 쥐여 주고 그날 본 얼굴을 그려 보였다. 보름 뒤 쪽지 한 장이 왔다. 그 얼굴을 닮은 사람이 {foe}라는 이름으로 산다고 했다.' : '개방 거지에게 그날 남은 칼자국을 일러 주었다. 그런 자국을 내는 초식을 쓰는 사람이 하나 있다고 했다. {foe}.')
+          : S.v.met ? (S.v.face ? '{metAt} {foe}의 얼굴을 보았다. 세월이 지났어도 한눈에 알아보았다. 저쪽은 나를 알아보지 못했다. 몰래 뒤를 밟아 사는 곳을 알아냈다.' : '{metAt} 사람들이 {foe}의 이름을 부르는 것을 들었다. 몰래 뒤를 밟아 사는 곳을 알아냈다.')
           : '장터에서 들려온 말에 그 이름이 섞여 있었다. {foe}.')
-        + (S.v.foeAt ? ' 요즘은 {foeAt}에 몸담고 있다고 했다.' : ' 요즘은 이 고을 저 고을을 떠돈다고 했다.')
+        + (S.v.same ? '' : S.v.foeAt ? ' 요즘은 {foeAt}에 몸담고 있다고 했다.' : ' 요즘은 이 고을 저 고을을 떠돈다고 했다.')
         + (S.v.big ? ' 곁에 사람이 많고, 칼은 그날보다 더 깊어졌다고 한다.' : S.v.old ? ' 이제는 칼보다 지팡이를 더 자주 짚는다는 말도 있었다.' : ' 아직 칼을 놓지 않았다고 한다.'),
       read: ['{foe:은} 내가 살아 있다는 것을 안다.', (P, S) => S.v.kid ? '{foe}의 집에 어린 자식이 하나 있다고 했다. 늦게 본 아이라 한다.' : '{foe:은} 그날 일을 입에 올린 적이 없다. 숨기고 싶은 일이다.', '{foe}의 곁에도 그 사람을 미워하는 이가 있다. 그날 일을 아는 사람이다.'],
       ch: [
-        { t: '곧장 찾아 나선다', h: ['빨리 닿겠지만 저쪽도 낌새를 챌 것 같다', ''],
-          ok: { t: '그날 밤 짐을 꾸렸다. 칼을 닦으며 그 얼굴을 다시 떠올렸다.', set: { arcOk: 1, rush: 1 } } },
+        { t: '곧장 찾아 나선다', need: (P, S) => !S.v.same /* 한 지붕 아래 원수는 찾아 나설 일이 없다(원장 L-A309) */, h: ['빨리 닿겠지만 저쪽도 낌새를 챌 것 같다', ''],
+          ok: { t: (P, S) => S.v.face ? '그날 밤 짐을 꾸렸다. 칼을 닦으며 그 얼굴을 다시 떠올렸다.' : '그날 밤 짐을 꾸렸다. 칼을 닦으며 그 이름을 다시 되뇌었다.', set: { arcOk: 1, rush: 1 } } },
         { t: '칼을 더 갈며 때를 기다린다', h: ['서두르지 않으면 그날 밤을 다시 겪지 않을 것 같다', ''],
           ok: { t: '칼을 갈았다. 서두르면 그날 밤을 한 번 더 겪게 될 뿐이다.', set: { arcOk: 1 } } },
         { t: '원한을 내려놓는다', c: '의지', dc: (P, S) => S.v.hard ? 72 : 58, h: ['그 얼굴 없이 아침을 맞을 수 있을 것 같다', '복수귀가 된 몸에는 쉽지 않다'],
-          ok: { t: '그 얼굴을 떠올리고도 손이 칼자루로 가지 않을 때까지, 오래 앉아 있었다. 다음 날 아침 처음으로 그 이름 없이 눈을 떴다.', set: { arcEnd: 'forgive' }, fx: ['align+5'], run(P, S) { unfoe(S.n.foe); } },
+          ok: { t: (P, S) => (S.v.face ? '그 얼굴' : '그 이름') + '을 떠올리고도 손이 칼자루로 가지 않을 때까지, 오래 앉아 있었다. 다음 날 아침 처음으로 그 이름 없이 눈을 떴다.', set: { arcEnd: 'forgive' }, fx: ['align+5'], run(P, S) { unfoe(S.n.foe); } },
           bad: { t: '내려놓으려 했다. 눈을 감으면 그 밤이 먼저 떠올랐다. 이튿날 칼을 갈기 시작했다.', set: { arcOk: 1 } } },
       ] },
   },
@@ -281,7 +286,7 @@ CH.arc_feud_cycle = Object.assign({
   init(P, S, i) {
     const s = P.arcs.feud; S.v.foe = s.v.foe; S.v.foster = s.v.foster || 0;
     const c = (P.bonds || []).find(b => b.id === s.v.childId);
-    if (c) { c.age = Math.max(c.age || 0, 18); c.realm = Math.max(c.realm || 0, Math.max(1, P.realm - 1)); S.n.child = c; }
+    if (c) { c.age = Math.max(c.age || 0, 18); const top = Math.min(4, Math.max(1, P.realm - 1)); /* 원한만 보고 자란 아이. 젊은 나이의 끝은 절정이다 */ while ((c.realm || 0) < top && G.WORLDGEN.wall(c, P.year)); S.n.child = c; }
   },
   steps: {
     start: {
@@ -386,32 +391,36 @@ CH.arc_demon_hunt = Object.assign({
 }, done);
 
 CH.arc_demon_siege = Object.assign({
-  n: '토벌', first: 'start',
+  n: '토벌', first: 'start', plain: true,
   init(P, S, i) {
     S.n.elder = hunter(P, i, '무림맹 장로', 6, 6); S.v.elderL = ARC().label(P, S.n.elder);
     P.arcs.demon.v.siegeY = P.year; // 이 밤에 쓰러지면 「토벌대에 쓰러진 마두」(장면이 끝나기 전에 생이 끝나도 남게 바로 적는다)
     S.v.fname = P.force ? P.force.name : '';
+    // 토벌대 안의 아는 얼굴(2026-12-24, 카드 4절): 정파에 몸담은, 나와 정이 있는 사람. 없으면 갑옷이 큰 어린 무사
+    const f = (P.bonds || []).filter(b => live(b) && b.fid && b.fid !== (P.member && P.member.fid) && (G.FACTIONS.find(x => x.id === b.fid) || {}).t === '정' && (b.bond || 0) >= 20 && !(b.rels || []).includes('원수') && !(b.rels || []).includes('배우자'));
+    if (f.length) S.v.face = pick(P, f).name;
   },
   steps: {
     start: {
-      s: (P, S) => '추살대가 돌아가지 못한 뒤로 무림맹은 사람을 더 모았다고 했다. 밤이 깊어 개 짖는 소리가 한꺼번에 멎었다. 창을 여니 사방의 산등성이에 횃불이 늘어서 있었다. 무림맹의 토벌대다. 깃발 아래 {elderL:이} 말을 타고 나와 섰다. "오늘 밤으로 강호의 근심 하나를 덜겠다."' + (S.v.fname ? ' {fname}의 사람들이 칼을 들고 내 뒤로 모였다.' : ''),
+      s: (P, S) => '개 짖는 소리가 한꺼번에 멎었다. 창을 여니 산등성이마다 횃불이 늘어서 있었다. 무림맹이었다. 지난번 추살대가 돌아가지 못한 것을 갚으러 온 것이다. {elderL:이} 말에서 내려 두루마리를 폈다. 내가 죽였다는 사람의 이름을 하나씩 읽었다. 아는 이름도 있고 처음 듣는 이름도 있었다. 읽는 데 오래 걸렸다.'
+        + (S.v.face ? ' 앞줄에 {face:이} 있었다. 횃불을 들고 있었는데, 나와 눈이 마주치자 불을 조금 낮추었다.' : ' 앞줄에 갑옷이 어깨보다 큰 어린 무사가 있었다. 이름이 하나 불릴 때 그가 고개를 숙였다.') + (S.v.fname ? ' {fname}의 사람들이 칼을 들고 내 뒤로 모였다. 신발을 못 신고 나온 사람도 있었다.' : ''),
       read: ['포위가 두터운 곳은 정문 쪽이다. 뒷산 계곡 쪽은 얇다.', '토벌대를 이끄는 것은 {elder} 하나다. 그가 쓰러지면 포위가 흔들린다.', '토벌대 안에도 이 싸움을 원하지 않는 문파가 있다. 피가 많이 흐르면 그쪽부터 물러난다.'],
       ch: [
         { t: '{elder:을} 향해 곧장 뚫고 들어간다', fight: { use: 'elder', lethal: true }, h: ['깃발을 꺾으면 포위가 무너질 것 같다', '지면 살아 나가지 못할 수 있다'],
-          ok: { t: '{elder:이} 무릎을 꿇었다. 깃발이 넘어지자 횃불들이 하나둘 산 아래로 물러갔다.', set: { arcOk: 1, arcFinal: 'unbowed' }, fx: ['infamy+1000000'] },
-          bad: { t: '포위를 뚫지 못했다. 피투성이로 계곡에 몸을 던졌다. 물살이 나를 산 밖으로 실어 갔다.', set: { arcOk: 1, arcFinal: 'flee' } } },
+          ok: { t: (P, S) => '{elder:이} 무릎을 꿇었다. 두루마리가 피에 젖어 펴진 채 굴러갔다. 횃불들이 하나둘 산 아래로 내려갔다.' + (S.v.face ? ' 맨 나중까지 남은 횃불이 하나 있었다. {face}의 것이었다. 그 불은 꺼지지도 다가오지도 않다가 새벽에 사라졌다.' : ' 어린 무사가 두루마리를 주우러 돌아왔다. 나를 보고도 끝까지 다 감아서 안고 갔다.'), set: { arcOk: 1, arcFinal: 'unbowed' }, fx: ['infamy+1000000'] },
+          bad: { t: '깃발까지 열 걸음을 남기고 다리가 말을 듣지 않았다. 계곡으로 몸을 던졌다. 물속에서도 이름 읽는 소리가 들리는 것 같았다. 깨어나니 산 밖의 자갈밭이었다.', set: { arcOk: 1, arcFinal: 'flee' } } },
         { t: '계곡 쪽 포위를 뚫고 달아난다', c: '순발', dc: 62, h: ['얇은 쪽으로 빠질 수 있을 것 같다', ''],
-          ok: { t: '횃불이 드문 계곡으로 내달렸다. 밤새 산을 넘었다. 날이 밝았을 때 뒤를 쫓는 횃불은 없었다.', set: { arcOk: 1, arcFinal: 'flee' } },
-          bad: { t: '계곡 어귀에서 {elder:이} 길을 막았다.', go: 'cornered', wait: 0 } },
-        { t: '칼을 버리고 걸어 나간다', h: ['무림맹의 벌을 받게 될 것 같다', ''],
-          ok: { t: '칼을 문 앞에 꽂아 두고 횃불 쪽으로 걸어 나갔다. 아무도 먼저 칼을 들지 않았다. {elder:이} 말에서 내려 내 손을 묶었다.', set: { arcOk: 1, arcFinal: 'surrender' }, fx: ['hurt:중상'], run(P) { if (LIFE().SOC && LIFE().SOC.pardon) LIFE().SOC.pardon(P, 'surrender'); } } },
+          ok: { t: (P, S) => (S.v.face ? '계곡 어귀를 지키던 횃불이 옆으로 비켜섰다. {face}였다. 얼굴은 돌리고 있었다. "빨리 가." 스쳐 지나갈 때 그 말만 들었다. ' : '계곡 어귀에 횃불이 하나 있었다. 그 어린 무사였다. 칼을 뽑지도 비키지도 못하고 떨고 있었다. 나는 그 옆을 지나갔다. ') + '밤새 산을 넘었다. 날이 밝았을 때 뒤를 쫓는 불은 없었다.', set: { arcOk: 1, arcFinal: 'flee' } },
+          bad: { t: '계곡 어귀는 비어 있었다. 너무 비어 있었다. 바위 뒤에서 {elder:이} 걸어 나왔다. 두루마리를 아직 들고 있었다.', go: 'cornered', wait: 0 } },
+        { t: '칼을 문 앞에 꽂고 횃불 쪽으로 걸어 나간다', h: ['무림맹의 벌을 받게 될 것 같다', ''],
+          ok: { t: (P, S) => '아무도 먼저 다가오지 않았다. 내가 걷는 만큼 횃불이 물러났다. 화살 하나가 다리에 와서 박혔다. 누가 쏘았는지 앞줄 사람들이 서로를 보았다. ' + (S.v.face ? '{face:이} 횃불을 옆 사람에게 맡기고 나와 내 손을 묶었다. 매듭이 헐거웠다. 조이지 않은 것인지 손이 떨린 것인지는 알 수 없었다.' : '{elder:이} 직접 내 손을 묶었다. 읽던 두루마리를 내 앞에 펴고, 틀린 이름이 있으면 짚으라고 했다. 셋을 짚었다. 그는 셋 다 줄을 긋지 않고 옆에 점만 찍었다.'), set: { arcOk: 1, arcFinal: 'surrender' }, fx: ['hurt:중상'], run(P) { if (LIFE().SOC && LIFE().SOC.pardon) LIFE().SOC.pardon(P, 'surrender'); } } },
       ] },
     cornered: {
       title: '토벌',
-      s: '{elder:이} 칼을 뽑았다.',
-      ch: [{ t: '맞선다', fight: { use: 'elder', lethal: true },
-        ok: { t: '{elder:이} 무릎을 꿇었다. 깃발이 넘어지자 포위가 흩어졌다.', set: { arcOk: 1, arcFinal: 'unbowed' }, fx: ['infamy+1000000'] },
-        bad: { t: '피투성이로 계곡에 몸을 던졌다. 물살이 나를 산 밖으로 실어 갔다.', set: { arcOk: 1, arcFinal: 'flee' } } }] },
+      s: '{elder:이} 두루마리를 품에 넣고 앞을 막아섰다. 물소리 때문에 그의 말은 반밖에 들리지 않았다. 마지막 이름은 읽지 않았다고 하는 것 같았다.',
+      ch: [{ t: '물속에서 맞선다', fight: { use: 'elder', lethal: true },
+        ok: { t: '{elder:이} 무릎을 꿇었다. 품에서 두루마리가 비어져 나왔다. 마지막 줄에 내 이름이 있었다. 산 위의 횃불이 갈 곳을 잃고 흩어졌다.', set: { arcOk: 1, arcFinal: 'unbowed' }, fx: ['infamy+1000000'] },
+        bad: { t: '발밑의 돌이 무너졌다. 물살이 나를 산 밖으로 실어 갔다. 그가 쫓아오다가 물가에서 멈추는 것이 보였다.', set: { arcOk: 1, arcFinal: 'flee' } } }] },
   },
 }, done);
 

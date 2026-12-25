@@ -46,7 +46,7 @@ G.ACTS.px_threat = {
     opts: c => {
       const me = c.me, P = c.P, i = I(), out = [];
       out.push({ id: 'fight', t: me.hot ? '먼저 칼을 뽑는다' : '맞서 싸운다', hint: '무리 싸움', res: () => ({ go: function* (c) { return yield* brawl(c, false); } }) });
-      if (me.proud || c.gap >= 1 || me.hot) out.push({ id: 'duel', t: '대장과 일대일로 끝내자고 한다', hint: '이기면 졸개들은 물러날 것 같다', res: () => ({ beats: [['me', '', c.P.age < 20 ? '졸개들은 물려라. 너하고 나하고 끝내자.' : '졸개들은 물리시오. 당신과 나, 둘이서 끝냅시다.'], ['ld', '{ld|이가} 입꼬리를 올렸다.', c.mo === 'money' ? W(c, '…좋다. 대신 지면 값은 두 배다.', '…좋소. 대신 지면 값은 두 배요.') : W(c, '좋다.', '좋소.')]], pre: '칼을 뽑는다', go: function* (c) { return yield* brawl(c, true); } }) });
+      if (me.proud || c.gap >= 1 || me.hot) out.push({ me: 1, id: 'duel', t: '대장과 일대일로 끝내자고 한다', hint: '이기면 졸개들은 물러날 것 같다', res: () => ({ beats: [['me', '', c.P.age < 20 ? '졸개들은 물려라. 너하고 나하고 끝내자.' : '졸개들은 물리시오. 당신과 나, 둘이서 끝냅시다.'], ['ld', '{ld|이가} 입꼬리를 올렸다.', c.mo === 'money' ? W(c, '…좋다. 대신 지면 값은 두 배다.', '…좋소. 대신 지면 값은 두 배요.') : W(c, '좋다.', '좋소.')]], pre: '칼을 뽑는다', go: function* (c) { return yield* brawl(c, true); } }) });
       if (P.wealth >= c.cost) out.push({ id: 'pay', t: c.mo === 'money' ? '부르는 값을 다 낸다' : '배상금을 낸다', hint: c.mo === 'money' ? c.cost2W : c.costW, res: () => ({ go: function* (c) {
         const amt = Math.min(P.wealth, c.mo === 'money' ? c.cost * 3 : c.cost); P.wealth -= amt;
         if (c.mo === 'blood') { i.say(P, A().render(c, [['nar', '전대를 내밀었다.'], ['ld', '{ld|이가} 전대를 받아 바닥에 내던졌다.', W(c, '내 아우 다리가 돈으로 붙느냐.', '내 아우 다리가 돈으로 붙소?')], ['nar', '돈은 돈대로 받아 가고, 돌아서는 눈빛은 그대로였다.']]), 'ng'); (P.threats = P.threats || []).push({ fid: c.f.id, y: P.year + 2, who: c.a.t.who }); return; }
@@ -55,7 +55,7 @@ G.ACTS.px_threat = {
         if (c.mo === 'money' && P.R() < 0.5) (P.threats = P.threats || []).push({ fid: c.f.id, y: P.year + 1, who: c.a.t.who });
       } }) });
       // 말재주: 체면을 세워 준다 · 값을 깎는다
-      if (me.tongue || me.sly || me.fair) out.push({ id: 'talk', t: c.mo === 'money' ? '부르는 값을 따져 깎는다' : '구경꾼들 앞에서 체면을 세워 준다', c: '지략', dc: c.mo === 'blood' ? 80 : c.mo === 'face' ? 40 : 55, res: (c, ok) => ({ go: function* (c) {
+      if (me.tongue || me.sly || me.fair) out.push({ me: 1, id: 'talk', t: c.mo === 'money' ? '부르는 값을 따져 깎는다' : '구경꾼들 앞에서 체면을 세워 준다', c: '지략', dc: c.mo === 'blood' ? 80 : c.mo === 'face' ? 40 : 55, res: (c, ok) => ({ go: function* (c) {
         if (ok && c.mo !== 'blood') {
           const amt = Math.min(P.wealth, Math.round(c.cost / 3)); P.wealth -= amt; i.repAdd(P, c.f.id, 8);
           i.say(P, A().render(c, c.mo === 'money' ? [['me', '', c.P.age < 20 ? '그 값이면 의원을 열 번 부르고 남는다. 약값만 받아 가라.' : '그 값이면 의원을 열 번 부르고 남소. 약값만 받아 가시오.'], ['nar', '구경꾼들 사이에서 웃음이 터졌다. {ld|이가} 얼굴을 붉히며 약값만 챙겨 돌아갔다.']]
@@ -65,17 +65,17 @@ G.ACTS.px_threat = {
         return { open: c.mo === 'blood' ? [['nar', '말을 꺼내기도 전에 {ld|이가} 칼을 뽑았다.']] : [['nar', '말이 길어지자 {ld|이가} 손을 들었다. 졸개들이 담을 넘어 들어왔다.']], pre: '맞선다', go: function* (c) { return yield* brawl(c, false); } };
       } }) });
       // 정파 사문 사람: 사문에 알린다
-      if (me.jeong && P.member && P.member.kind !== '고용') out.push({ id: 'sect', t: '사문에 알려 어른들께 맡긴다', hint: '보복은 막겠지만 사문에 빚이 남는다', res: () => ({ go: function* (c) {
+      if (me.jeong && P.member && P.member.kind !== '고용') out.push({ me: 1, id: 'sect', t: '사문에 알려 어른들께 맡긴다', hint: '보복은 막겠지만 사문에 빚이 남는다', res: () => ({ go: function* (c) {
         const m = P.member; m.merit = (m.merit || 0) - 3; i.repAdd(P, c.f.id, -5);
         i.say(P, A().render(c, [['nar', '그날 밤 사문에 서찰을 띄웠다. 사흘 뒤 사문의 어른 한 분이 제자 몇을 데리고 내려왔다.'], ['nar', '어른이 {fac}에 무슨 말을 전했는지는 모른다. {ld}의 무리는 그 뒤로 고을에 나타나지 않았다.'], ['nar', '돌아가는 길에 어른이 한마디 했다. 바깥에서 일을 벌였으면 끝맺음까지 생각하라고.']]), 'muted');
       } }) });
       // 사파·마교 사람: 내 뒤의 이름을 댄다
-      if ((me.sapa || me.ma) && c.myFac) out.push({ id: 'name', t: `내 뒤에 ${c.myFac.n}${I().J(c.myFac.n, '이가').slice(-1)} 있다고 말한다`, hint: '물러날 것 같다. 위에 빚을 진다', res: () => ({ go: function* (c) {
+      if ((me.sapa || me.ma) && c.myFac) out.push({ me: 1, id: 'name', t: `내 뒤에 ${c.myFac.n}${I().J(c.myFac.n, '이가').slice(-1)} 있다고 말한다`, hint: '물러날 것 같다. 위에 빚을 진다', res: () => ({ go: function* (c) {
         i.say(P, A().render(c, [['me', '', `나는 ${c.myFac.n}의 사람이다. {fac}에서 그걸 알고 왔나?`], ['nar', '{ld}의 얼굴이 굳었다. 졸개 하나가 그의 귀에 무어라 속삭였다.'], ['ld', '', W(c, '…오늘은 이만 간다.', '…오늘은 이만 가겠소.')], ['nar', `며칠 뒤 ${c.myFac.n}의 윗사람이 나를 불러 말했다. 이름을 빌렸으면 값을 하라고.`]]), 'muted');
         if (P.member) P.member.merit = (P.member.merit || 0) - 2;
       } }) });
       // 떠보러 온 자: 끌어들이는 말에 귀를 연다
-      if (c.mo === 'test' && !P.member) out.push({ id: 'hear', t: '무슨 속셈으로 왔는지 묻는다', res: () => ({ beats: [['ld', '{ld|이가} 칼자루에서 손을 뗐다.', W(c, '{fac}에선 쓸 만한 놈을 버리지 않는다. {who} 일은 덮어 줄 테니 우리 쪽으로 와라.', '{fac}에선 쓸 만한 사람을 버리지 않소. {who} 일은 덮어 줄 테니 우리 쪽으로 오시오.')]], next: { title: '뒷배의 손', open: [], opts: c => [
+      if (c.mo === 'test' && !P.member) out.push({ me: 1, id: 'hear', t: '무슨 속셈으로 왔는지 묻는다', res: () => ({ beats: [['ld', '{ld|이가} 칼자루에서 손을 뗐다.', W(c, '{fac}에선 쓸 만한 놈을 버리지 않는다. {who} 일은 덮어 줄 테니 우리 쪽으로 와라.', '{fac}에선 쓸 만한 사람을 버리지 않소. {who} 일은 덮어 줄 테니 우리 쪽으로 오시오.')]], next: { title: '뒷배의 손', open: [], opts: c => [
         { id: 'no', t: '거절한다', res: () => ({ beats: [['ld', '{ld|이가} 어깨를 으쓱했다.', W(c, '아쉽군. 다음에 볼 땐 이렇게 웃으며 못 본다.', '아쉽구려. 다음엔 이렇게 웃으며 못 볼 거요.')]], go: function* (c) { (P.threats = P.threats || []).push({ fid: c.f.id, y: P.year + 2, who: c.a.t.who }); } }) },
         { id: 'what', t: '들어가면 무슨 일을 하게 되는지 묻는다', res: () => ({ beats: [['ld', '{ld|이가} 손가락을 하나씩 꼽았다.', W(c, '짐 지키고, 빚 받고, 가끔 오늘 같은 심부름. 남들보다 세 배는 받는다.', '짐 지키고, 빚 받고, 가끔 오늘 같은 심부름이오. 남들보다 세 배는 받소.')], ['nar', '오늘 같은 심부름이라는 말에 졸개 하나가 고개를 숙였다. 며칠 생각하겠다고 하자 {ld|은는} 재촉하지 않고 돌아갔다.']], go: function* (c) { i.repAdd(P, c.f.id, 5); } }) },
         { id: 'hurtman', t: '{who}에게 약값이나 전해 달라며 돈을 쥐여 준다', hint: '빚은 갚되 들어가지는 않는다', res: () => ({ beats: [['ld', '{ld|이가} 돈을 받아 들고 나를 다시 보았다.', W(c, '이상한 놈이군. 전해는 주마.', '이상한 사람이구려. 전해는 주겠소.')]], go: function* (c) { P.wealth = Math.max(0, P.wealth - Math.min(P.wealth, 10)); i.repAdd(P, c.f.id, 8); } }) },

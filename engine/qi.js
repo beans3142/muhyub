@@ -403,7 +403,7 @@ QC.finalDo = function (P, n, kind) {
     shield: [`${jo(n.name, '의', '의')} 마지막 일격이 호신강기에 막혀 튕겼다. 그 반동으로 열린 품에 한 수를 넣었다.`, `호신강기가 깨지며 일격이 그대로 들어왔다.`],
   }[kind];
   i.say(P, r.ok ? L[0] : L[1], r.ok ? 'big' : 'ng');
-  if (!r.ok && P.R() < 0.4) i.hurtMe(P, 1, { kind: '내상', why: `${n.name}과 기운을 맞부딪치다` });
+  if (!r.ok && P.R() < 0.4) i.hurtMe(P, 1, { kind: '내상', why: `${I().J(n.name, '과와')} 기운을 맞부딪치다` }); // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
   return r.ok ? (kind === 'gang' ? 1.5 : 1.3) : -1.0;
 };
 

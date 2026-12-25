@@ -20,7 +20,7 @@ const states = [];
 for (const age of [10, 18, 28, 45, 68]) { const P = V2.create({ seed: 8800 + age, start: V2.START_IDS[age % V2.START_IDS.length] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && k++ < 90000 && P.alive && P.age < age) r = g.next(0); if (P.alive) { P.auto = false; states.push(P); } }
 const per = [], seen = new Set();
 for (const { q } of qs) for (const o of q.options || []) {
-  const l = strip(Array.isArray(o) ? o[0] : o); if (!l || seen.has(l) || /^["“「(←◆]|…$| — /.test(l) || !LV.famOf(l)) continue; seen.add(l);
+  const l = strip(Array.isArray(o) ? o[0] : o); if (!l || seen.has(l) || /^["“「(←◆]|…$| — /.test(l)) continue; seen.add(l);
   const all = new Set();
   for (const P of states) for (const dr of [-4, -3, -2, -1, 0, 1, 2, 3, 5]) for (const bond of [-30, 20, 70]) for (const hurt of [0, 2]) {
     const n = q.who ? Object.assign(Object.create(Object.getPrototypeOf(q.who)), q.who, { realm: Math.max(0, (P.realm || 0) - dr), bond, alive: true }) : null;

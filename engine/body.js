@@ -271,7 +271,9 @@ BD.year = function (P, cnt, focus) {
   if (big && P.age >= 12) {
     P.bdLastTop = top[0][0]; P.bdLastY = P.year;
     const why = Object.entries(top[0][1].why).sort((a, b) => b[1] - a[1])[0];
-    const ks = top.slice(0, 3).map(([k]) => k); i.say(P, `${why ? `${/수련$/.test(why[0]) ? why[0] + '에 매달린' : /(며|서|고)$/.test(why[0]) ? why[0] + ' 보낸' : i.J(why[0], '으로') + ' 보낸'} 한 해, ` : '한 해 동안 '}${ks.slice(0, -1).map(k => k + ', ').join('')}${i.J(ks[ks.length - 1], '이가')} ${top[0][1].d >= 2.5 ? '눈에 띄게' : '조금'} 붙었다.`, 'muted'); // 숫자(+1.6)는 보이지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지)
+    /* 능력치 이름(면역력·골강도…)을 그대로 보이지 않고 몸으로 느끼는 말로 쓴다(2026-12-22 QA L-A180: 「면역력, 지구력이 조금 붙었다」) */
+    const FELT = { 완력: '팔 힘', 악력: '쥐는 힘', 하체력: '다리 힘', 폭발력: '터뜨리는 힘', 타격력: '치는 힘', 절삭력: '베는 힘', 주력: '달리는 다리', 초동: '첫발', 반사신경: '몸의 반사', 동체시력: '움직임을 좇는 눈', '체중 이동': '몸을 싣는 법', '연속 동작': '이어 치는 손', 골강도: '뼈', 근막: '힘줄', '장기 강도': '속', '통증 내성': '아픔을 견디는 힘', 지구력: '오래 버티는 힘', 폐활량: '숨', 재생력: '상처가 아무는 힘', '출혈 억제': '피를 멎게 하는 몸', '독 내성': '독을 견디는 몸', '한서 내성': '추위와 더위를 견디는 몸', 면역력: '병을 이기는 힘', '손끝 감각': '손끝', '검로 정확': '칼끝', '관절 가동': '몸의 놀림', 균형감: '몸의 중심', 거리감: '거리를 재는 눈', 수싸움: '수를 읽는 머리', 간파: '빈틈을 보는 눈', '구결 해독': '구결을 읽는 눈', 모방: '보고 따라 하는 눈썰미', 전술안: '싸움판을 읽는 눈', 기억력: '기억', 평정: '가라앉은 마음', 투지: '투지', 집중력: '마음을 모으는 힘', '심마 저항': '마음을 지키는 힘', 살기: '살기', 기감: '기를 느끼는 감', '내력 순환': '내력의 흐름', '방출 제어': '기를 내보내는 손', 호신기: '몸을 감싸는 기운' };
+    const ks = top.slice(0, 3).map(([k]) => FELT[k] || k); i.say(P, `${why ? `${/수련$/.test(why[0]) ? why[0] + '에 매달린' : /(며|서|고)$/.test(why[0]) ? why[0] + ' 보낸' : i.J(why[0], '으로') + ' 보낸'} 한 해, ` : '한 해 동안 '}${ks.slice(0, -1).map(k => k + ', ').join('')}${i.J(ks[ks.length - 1], '이가')} ${top[0][1].d >= 2.5 ? '눈에 띄게' : '조금'} 붙었다.`, 'muted'); // 숫자(+1.6)는 보이지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지)
   }
   P._bdC = null;
 };
@@ -287,9 +289,11 @@ BD.view = function (P) {
   const v = BD.all(P), part = P._bdC.part;
   return BD.GROUPS.map(g => ({ g, rows: DEF.filter(d => d[1] === g).map(([k, , , use]) => { const p = part[k], rm = BD.realmMul(P, k); return { k, v: Math.round(v[k] * rm), raw: Math.round(v[k]), rm, b: Math.round(p.b), t: Math.round(p.t * 10) / 10, l: Math.round(p.l), s: Math.round(p.s), why: p.why, use }; }) }));
 };
+// 말로 보일 때의 경지 배율은 「정·기·신」 칸(LIFE.bodyView)과 같은 MULT를 쓴다. 눈금(RV)은 경지마다 몇 배씩 뛰어 일류만 되어도 모두 끝 말로 읽힌다
+const wordMul = (P, g) => g === '지능' || g === '마음' ? Math.pow(1.25, P.enl || 0) : Math.pow((LIFE.MULT || [])[P.realm] || 1, RM_G[g] || 0);
 BD.html = function (P) {
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const sg = x => (x > 0 ? '+' : '') + x;
-  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? ', 경지의 몸' : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc(`${r.use}\n${r.rm > 1 ? `경지 안의 몸 ${r.raw} × 경지 ${+r.rm.toFixed(1)}배 — ` : ''}바탕 ${r.b} · 단련 ${sg(r.t)} · 연결 ${sg(r.l)}${r.s ? ` · 몸 상태 ${sg(r.s)}` : ''}${r.why.length ? `\n${r.why.join(', ')}` : ''}`)}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${r.v}</b><small>${r.t >= 0.5 ? `단련 ${sg(Math.round(r.t))}` : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
+  const trainW = t => t >= 12 ? '깊이 단련했다' : t >= 4 ? '단련이 붙었다' : '단련이 조금 붙었다';
+  return `<details class="bdx"><summary class="h5">세부 능력치 <small>바탕, 단련, 연결, 몸 상태${P.realm >= 2 ? ', 경지의 몸' : ''}</small></summary>${BD.view(P).map(G0 => `<div class="bdg"><div class="bdh">${G0.g}</div>${G0.rows.map(r => `<div class="bdr" title="${esc([r.use, `타고난 바탕은 ${LIFE.baseWord(r.b)}`, r.t >= 0.5 ? trainW(r.t) : '', r.l >= 5 ? '몸의 다른 데가 받쳐 준다' : r.l <= -5 ? '몸의 다른 데가 따라오지 못한다' : '', r.s ? `${r.s < 0 ? '깎는 것' : '보태는 것'}: ${[...new Set(r.why.map(w => w.replace(/ [+-]?[\d.]+$/, '')))].join(', ') || '몸의 결'}` : ''].filter(Boolean).join('. ') + '.')}"><span>${esc(r.k)}</span><b class="${r.s < 0 ? 'ng' : r.t >= 5 ? 'ok' : ''}">${LIFE.effWord(G0.g, r.raw, wordMul(P, G0.g), true)}</b><small>${r.t >= 0.5 ? trainW(r.t) : ''}${r.s ? ` ${r.s < 0 ? '▼' : '▲'}` : ''}</small></div>`).join('')}</div>`).join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

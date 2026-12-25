@@ -166,7 +166,17 @@ function fits(P, d, x) {
   if (d.age && (P.age < d.age[0] || P.age > d.age[1])) return false;
   if (d.realm && (P.realm < d.realm[0] || P.realm > (d.realm[1] ?? 99))) return false;
   if (d.when) { try { if (!d.when(x)) return false; } catch (err) { return false; } }
+  // 산문 안에 있는 몸에게는 내 소속의 일만 온다. 바깥 사람끼리의 은원·내게 원한 진 바깥 사람·바깥 배치물 소문은 산문을 넘어오지 않는다(2026-12-25 사용자: 화산 제자에게 종남 수석제자가 주막에서 원수의 길을 알아봐 달라고 했다).
+  // 지난 선택의 뒷일(later)은 따로 온다
+  if (x.on !== 'later' && LIFE.gateIn && LIFE.gateIn(P) && !ourCtx(P, d, x)) return false;
   return true;
+}
+function ourCtx(P, d, x) {
+  if (d.who === 'member' || x.side === 'mine' || x.on === 'person') return true;
+  const fid = P.member && P.member.fid;
+  if (x.on === 'tie') return !!(x.p && x.p.fid === fid) && x.k !== '원'; // 같은 문파 사람이 객잔 앞에서 원수로 기다리지는 않는다(docs/rules/cast.md N4)
+  if (x.on === 'site') return !!(x.s && x.s.state === 'taken' && x.s.holder === fid);
+  return false;
 }
 const busy = P => P.captivity || P.jail || P.closed || (P.chain && !P.chain.paused);
 
@@ -217,12 +227,21 @@ function* run(P, d, x) {
   const i = I();
   (P.wgUsed = P.wgUsed || {})[d.id] = P.year; P.wgLastEv = P.year;
   const fx = makeFx(P, x, d);
+  if (d.act) { // 글은 장면 형식(data/act_world.js)이 짓고, 여기 정의는 때·사람·값만 정한다
+    x.fx = fx;
+    const at = () => { const l = P.log[P.log.length - 1]; return l ? l.lines : []; }, L0 = at(), n0 = L0.length;
+    if (WEV.prefer) WEV.prefer.add(d.id);
+    yield* LIFE.ACT.run(P, { id: d.act, n: d.ask, arg: Object.assign({ x }, d.arg(x)) }, P.month);
+    if (WEV.out) for (const l of at() === L0 ? L0.slice(n0) : at()) WEV.out(l.t || l.text || '', d.id);
+    if (WEV.spy) WEV.spy(P, d, x, 0);
+    return;
+  }
   const text = d.text(x);
   const opts = d.opts.filter(o => { try { return !o.if || o.if(x); } catch (e) { return false; } });
   if (!opts.length) return;
   // 사건 창의 그림: 사건이 정한 사람(d.who), 없으면 그 사건의 주인공 세계 사람
   let who = null; try { const wp = d.who ? d.who(x) : (x.p || x.p1 || x.foe || (x.on === 'arc' ? x.pa : null)); if (wp && wp.id != null && w0(P).wg.people[wp.id] === wp) who = LIFE.WGL.look(P, wp.id); } catch (e) { who = null; }
-  const ch = yield { who: who || undefined, ask: typeof d.ask === 'function' ? d.ask(x) : (d.ask || '세상 일'), text, month: P.month, options: opts.map(o => [typeof o.t === 'function' ? o.t(x) : o.t, (typeof o.hint === 'function' ? o.hint(x) : o.hint) || '']) };
+  const ch = yield { who: who || undefined, ask: typeof d.ask === 'function' ? d.ask(x) : (d.ask || '세상 일'), text, month: P.month, noVar: d.plain || undefined, keepTalk: d.plain || undefined, options: opts.map(o => [typeof o.t === 'function' ? o.t(x) : o.t, (typeof o.hint === 'function' ? o.hint(x) : o.hint) || '']) };
   let c2 = ch; if (WEV.choose) c2 = WEV.choose(P, d, opts.map(o => d.opts.indexOf(o)), ch); // 점검 도구가 갈래를 고루 지나게 한다
   const o = opts[Math.max(0, Math.min(opts.length - 1, c2 | 0))];
   i.say(P, text, 'world');
@@ -241,6 +260,12 @@ function makeFx(P, x, d) {
   const pid = p => typeof p === 'string' ? p : p && p.id;
   const fx = {
     say: (t, c = 'act') => { if (WEV.out) WEV.out(t, d.id); i.say(P, t, c); },
+    // 고른 뒤에 한 번 더 묻는다(전개 → 뒤집힘 → 맺음). 고른 칸의 번호를 돌려준다. 도입·선택지 글은 기록에도 남긴다
+    ask: function* (title, text, L) {
+      const v = yield { ask: title, text, month: P.month, noVar: true, keepTalk: true, options: L.map(t => [t, '']) };
+      const k = Math.max(0, Math.min(L.length - 1, v | 0));
+      fx.say(text, 'world'); fx.say(`▸ ${L[k]}`, 'pick'); return k;
+    },
     check: (s, dc, extra = 0) => !!i.check(P, s, dc, extra, 'wev:' + d.id).ok,
     nudge: (dir, arc) => { const a = arc || x.a; if (a) WG().nudge(w, a.id, dir); },
     help: (amt, fid, arc) => { const a = arc || x.a, f = fid || (x.myF && x.myF.id); if (a && f) WG().help(w, a.id, f, amt); },

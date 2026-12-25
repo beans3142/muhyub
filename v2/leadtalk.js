@@ -53,8 +53,9 @@ function setBg(P, k) { const id = k && G.BG_FILES && BG_FILES.has(k) ? k : k && 
 function put(sel, id) { const f = q(sel); if (f.dataset.id === String(id)) return; f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
 function stage(who) { // who: 'you' | 'me' | 다른 사람 이름 | null 서술
   const you = q('.lt-you'), me = q('.lt-me'), oth = q('.lt-oth');
-  const known = who && who !== 'you' && who !== 'me' && PEOPLE[who];
-  if (known) { const P = Game.P, id = npcFace({ name: who, sex: known.sex, age: P.year - known.born, v2id: known.id, fid: known.fid, role: known.seat || '' }, P); put(q('.lt-you').dataset.id ? '.lt-oth' : '.lt-grp', id || ''); }
+  // 사이드 스토리에 나오는 사람(v2/engine/side.js)도 말할 때 얼굴이 보인다
+  const sn = who && who !== 'you' && who !== 'me' && !PEOPLE[who] && LIFE.SIDE && LIFE.SIDE.byName(Game.P, who), known = sn || who && who !== 'you' && who !== 'me' && PEOPLE[who];
+  if (known) { const P = Game.P, id = sn ? npcFace(sn, P) : npcFace({ name: who, sex: known.sex, age: P.year - known.born, v2id: known.id, fid: known.fid, role: known.seat || '' }, P); put(q('.lt-you').dataset.id ? '.lt-oth' : '.lt-grp', id || ''); }
   const solo = !q('.lt-you').dataset.id; q('.lt-grp').style.opacity = solo && q('.lt-grp').dataset.id ? 1 : 0; q('.lt-grp').classList.toggle('dim', solo && !known);
   oth.style.opacity = known && !solo ? 1 : 0; me.classList.toggle('away', !!known && !solo || !me.dataset.seen && who !== 'me'); if (who === 'me') { me.dataset.seen = 1; me.classList.remove('away'); }
   you.classList.toggle('dim', !!who && who !== 'you'); me.classList.toggle('dim', who !== 'me');
@@ -70,7 +71,7 @@ function you0() { q('.lt-you').classList.add('away'); }
 // 한 조각을 보이고, 고를 것이 있으면 고른 번호를, 없으면 null을 돌려준다
 function play(seg, P) {
   ensure(); const L0 = seg;
-  if (seg.first) { if (seg.npc) put('.lt-you', npcFace(seg.npc, P)); else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
+  if (seg.first) { if (seg.npc) { put('.lt-you', npcFace(seg.npc, P)); if (seg.here) q('.lt-you').classList.remove('away'); } else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();

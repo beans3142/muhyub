@@ -379,7 +379,7 @@ function apply(c, fx) {
   if (fx.fame) P.fame = Math.max(0, (P.fame || 0) + fx.fame * (1 + i.stageOf(P.fame || 0)));
   if (fx.know) n.know = Math.max(n.know || 0, 2);
   if (fx.hook && P.R() < (fx.p || 0) && !n.family && (P.hooks || []).filter(h => h.k === '앙금' || h.k === '연').length < 3 && i.addHook) {
-    i.addHook(P, { k: fx.hook, n, due: yr(P, 2 + Math.floor(P.R() * 5)), why: `「${plain(q.ask)}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
+    i.addHook(P, { k: fx.hook, n, due: yr(P, 2 + Math.floor(P.R() * 5)), why: `「${plain(LIFE.DIR.head(P, q))}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
   }
 }
 // ---------- 6. 바탕 길을 골랐을 때: 눈치채지 못한 속내가 며칠 뒤 드러난다 ----------
@@ -533,7 +533,7 @@ function soloOpen(P, q) {
     // 소림 사람에게는 불살의 길이 먼저(engine/act.js bucket)
     const order = me.bucket === 'monk' ? ['monk'].concat(keys) : keys;
     for (const key of order) {
-      const row = S.rows[key]; if (!row || (row[6] && !row[6].test(t))) continue;
+      const row = S.rows[key]; if (!row || (!P.member && /사문의/.test(row[0])) || (row[6] && !row[6].test(t))) continue;
       const base = bi[row[1]] >= 0 ? bi[row[1]] : -1; if (base < 0 || seen.has(row[0])) continue;
       return { cls: 'solo.' + k, mot: { id: key }, clue: null, solo: true, opt: soloOpt(P, q, k, key, row, base) };
     }

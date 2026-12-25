@@ -105,7 +105,9 @@ function npcLine(P, n, e, win, spar) {
 }
 function myLine(P, n, e) {
   const gap = n.realm - P.realm, deep = deepOf(P.flags.axIns, e.k), dn = AX_INS_NAME[DEEP_OF[e.k]];
-  const pre = (deep ? `${dn}${ps(dn, '을를')} 깨친 뒤로 처음 맞는 ${gap > 0 ? '윗 경지의 ' : ''}상대였다. ` : '') + (gap > 0 && !deep ? '경지는 아래였지만, ' : '');
+  // 「깨친 뒤로 처음 맞는」은 깨친 뒤 그 갈래로 처음 풀어 쓸 때 한 번만(원장 L-A377: 수십 번 싸운 뒤에도 「처음」)
+  const df = P.flags.deepFirst || (P.flags.deepFirst = {}), first = !!deep && !df[e.k]; if (first) df[e.k] = P.year;
+  const pre = (first ? `${dn}${ps(dn, '을를')} 깨친 뒤로 처음 맞는 ${gap > 0 ? '윗 경지의 ' : ''}상대였다. ` : '') + (gap > 0 && !first ? '경지는 아래였지만, ' : '');
   return {
     외공: `${pre}${n.name}의 칼이 내 몸에 닿고도 박히지 않았다. 외공이 극에 달해 있었다. ${n.name}의 눈이 흔들렸다.`,
     내공: `${pre}경지의 바닥을 한참 넘어 쌓은 내공이 손바닥에 실렸다. 맞부딪칠 때마다 ${n.name}의 몸이 밀려났다.`,
@@ -215,9 +217,11 @@ EG.sectAxis = function (f) {
 };
 const SECT_DRILL = {
   정: f => `${f.n}${ps(f.n, '은는')} 정(精)부터 다진다. 새벽마다 젖은 모래 자루를 맨팔로 치고, ${f.lad === 'sect' ? '사형' : '고참'}이 휘두르는 몽둥이를 등으로 받는다.${f.t === '사' ? ' 쓰러지면 그날 밥이 없다.' : ''}`,
-  기: f => `${f.n}${ps(f.n, '은는')} 기(氣)를 먼저 가르친다. 해 뜨기 전 두 시진, 해 진 뒤 두 시진을 가부좌로 기를 돌린다. 칼은 그다음이다.${f.t === '마' ? ' 기가 엉켜 쓰러진 아이는 이튿날 명부에서 지워지고 광산으로 간다.' : ''}`,
-  신: f => f.lad === 'clan' ? `${f.n}의 핏줄에게는 가전의 구결을 밤마다 외우게 한다. 초식보다 그 뜻(神)을 먼저 몸에 새기라 한다.` : f.t === '사' ? `${f.n}에는 사범도 서책도 없다. 교두나 형님 하나가 아이들을 맡아, 제가 휘두르는 칼을 받아 내게 하며 가르친다. 받아 내지 못한 손은 칼에 손가락을 잃는다. 손가락이 모자란 놈은 말단 짐일로 밀려난다.` : `${f.n}${ps(f.n, '은는')} 신(神)을 닦는다. 같은 초식을 하루에 천 번 긋게 하고, 칼끝이 한 치라도 흔들리면 뜻이 흐트러졌다며 처음부터 다시 세운다.`,
+  기: f => `${f.n}${ps(f.n, '은는')} 기(氣)를 먼저 가르친다. 해 뜨기 전 두 시진, 해 진 뒤 두 시진을 가부좌로 기를 돌린다. ${/[검도]/.test(drillW(f)) ? '칼' : '초식'}은 그다음이다.${f.t === '마' ? ' 기가 엉켜 쓰러진 아이는 이튿날 명부에서 지워지고 광산으로 간다.' : ''}`,
+  신: f => f.lad === 'clan' ? `${f.n}의 핏줄에게는 가전의 구결을 밤마다 외우게 한다. 초식보다 그 뜻(神)을 먼저 몸에 새기라 한다.` : f.t === '사' ? `${f.n}에는 사범도 서책도 없다. 교두나 형님 하나가 아이들을 맡아, 제가 휘두르는 칼을 받아 내게 하며 가르친다. 받아 내지 못한 손은 칼에 손가락을 잃는다. 손가락이 모자란 놈은 말단 짐일로 밀려난다.` : (w => `${f.n}${ps(f.n, '은는')} 신(神)을 닦는다. 같은 초식을 하루에 천 번 ${/[검도]/.test(w) ? '긋게' : /[창봉]/.test(w) ? '내뻗게' : '내지르게'} 하고, ${{ 검: '칼끝이', 도: '칼끝이', 창: '창끝이', 봉: '봉끝이' }[w] || '손끝이'} 한 치라도 흔들리면 뜻이 흐트러졌다며 처음부터 다시 세운다.`)(drillW(f)),
 };
+// 그 세력이 주로 쥐는 병기. 봉·장을 쓰는 개방에 「칼끝」 검문 글이 붙던 것을 막는다(원장 L-A432)
+function drillW(f) { return LIFE.ORG && LIFE.ORG.weaponOf ? LIFE.ORG.weaponOf(f) : '검'; }
 // 한 해의 수련이 어느 갈래로 가나: 소속의 일이면 문파의 결, 홀로 수련이면 이미 기운 쪽으로 더 기운다
 function focusOf(P) {
   const i = I(), slots = i.planSlots ? i.planSlots(P) : [];
@@ -244,7 +248,8 @@ function axisYear(P) {
   }
   if (fo.sect) familyNext(P);
   const said = P.flags.axSaid || (P.flags.axSaid = {});
-  if (fo.sect && !said[P.member.fid]) { said[P.member.fid] = P.year; i.say(P, SECT_DRILL[fo.k](i.facDef(P.member.fid)), 'muted'); }
+  // 소속의 수련 소개는 새로 든 사람에게만. 태어날 때부터 그 안에서 자란 아이에게 열세 살에 계기 없이 나오던 것을 막는다(원장 L-A430)
+  if (fo.sect && !said[P.member.fid]) { said[P.member.fid] = P.year; if (!P.member.born && P.year - (P.member.since ?? P.year) <= 3) i.say(P, SECT_DRILL[fo.k](i.facDef(P.member.fid)), 'muted'); }
   axisInsight(P, fo);
 }
 // 일맥의 다음 갈래: 사문의 신공 한 갈래를 4성 넘게 익힌 일류 이상의 제자에게, 다섯 해에 한 번쯤 같은 일맥의 다른 갈래가 내려온다
@@ -370,7 +375,7 @@ EG.forge = function* (P) {
     let c = P.auto ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
     i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
     if (opts[c] && /스승 .*께 보이고/.test(opts[c][0])) {
-      if (i.check(P, '이해', 55, (T.realm || 0) * 3).ok) { T.bond += 6; a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12); i.say(P, `${J0(T.name, '이가')} 내 손을 한참 보더니 말했다. "버린 수는 버린 대로 두고, 줄인 수는 줄인 대로 써라. 다만 셋째 초식은 다시 넣어라. 그건 살려고 있는 수다." 스승이 짚어 준 대로 고쳤다. 「${old}」${ps(old, '이가')} 내 몸에 더 붙었다.`, 'ok'); P.events.push(`${P.age}세에 스승 ${T.name}과 함께 「${old}」${ps(old, '을를')} 다시 세웠다`); return; }
+      if (i.check(P, '이해', 55, (T.realm || 0) * 3).ok) { T.bond += 6; a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12); i.say(P, `${J0(T.name, '이가')} 내 손을 한참 보더니 말했다. "버린 수는 버린 대로 두고, 줄인 수는 줄인 대로 써라. 다만 셋째 초식은 다시 넣어라. 그건 살려고 있는 수다." 스승이 짚어 준 대로 고쳤다. 「${old}」${ps(old, '이가')} 내 몸에 더 붙었다.`, 'ok'); P.events.push(`${P.age}세에 스승 ${T.name}${ps(T.name, '과와')} 함께 「${old}」${ps(old, '을를')} 다시 세웠다`); return; } // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
       T.bond -= 3; i.say(P, `"누가 책을 네 멋대로 고치라 했느냐." ${J0(T.name, '이가')} 목검으로 내 손등을 쳤다. 결국 책대로 다시 다듬었다.`, 'muted'); c = 1;
     } else if (opts[c] && /책 여백에/.test(opts[c][0])) { a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12 * 0.8); i.say(P, `책 여백이 내 글씨로 까맣게 찼다. 책의 수와 싸움의 수를 번갈아 펼쳤다. 어느 쪽이 맞는지는 다음 싸움이 알려 줄 것이다.`, 'ok'); return; }
     if (c === 0) {
@@ -386,6 +391,17 @@ EG.forge = function* (P) {
       i.say(P, `책을 다시 펴 첫 장부터 따라 했다. 싸움에서 버렸던 초식이 왜 거기 있었는지 그제야 보였다. 버린 수는 다음 수를 위한 자리였다. 「${old}」의 바탕이 한층 단단해졌다.`, 'ok');
       P.events.push(`${P.age}세에 실전을 겪은 눈으로 「${old}」${ps(old, '을를')} 처음부터 다시 다듬었다`);
     }
+    return;
+  }
+  // 손버릇으로 세운 권법을 생 중간에 알아보는 사람(원장 L-I116). 세운 지 몇 해 뒤, 한 생에 한 번
+  if (f.brawlArt && !['asked', 'kept'].includes(f.brawlArt) && !f.brawlSeen && P.year - (f.forgeY || P.year) >= 3 && P.age <= 60 && P.R() < 0.3 && P.arts.some(x => x.def.forged === 'brawl')) {
+    f.brawlSeen = P.year; const nm = f.brawlArt;
+    const text = `장터 끝에서 술 취한 짐꾼 둘을 떼어 놓다가 주먹을 몇 번 썼다. 구경꾼 사이에서 늙은 권사 하나가 나를 불러 세웠다.\n"방금 그 팔꿈치, 누구한테 배웠나? 내가 이 바닥에서 사십 년을 굴렀는데 그런 순서는 처음 보네."`;
+    const opts = [['"혼자 세운 것입니다."', '이름이 조금 난다'], ['웃고 대답하지 않는다', '']];
+    const c = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '내 주먹을 알아본 사람', text, options: opts };
+    i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
+    if (c === 0) { i.addFame(P, 15); i.say(P, `노인이 눈을 크게 떴다. "혼자? 이름도 붙였나?" 「${nm}」이라고 하자 노인이 웃음을 터뜨렸다. "막싸움에 이름이라니. 그래도 잘 붙였네." 이튿날 노인이 제자 둘을 데려와 한 번만 다시 보여 달라고 했다. 그 뒤로 그 장터에서는 내 주먹을 「${nm}」이라 불렀다.`, 'ok'); }
+    else i.say(P, '노인이 고개를 갸웃하다 말했다. "가르쳐 줄 생각이 없으면 아무 데서나 쓰지 말게. 아는 눈에는 다 보이네. 순서가 보이면 깨는 법도 보이거든." 그 말이 오래 귀에 남았다.', 'muted');
     return;
   }
   // 손버릇이 무학이 된다
@@ -487,7 +503,7 @@ function* elderGrandson(P) {
   i.say(P, `영약 상자가 장로 처소로 줄지어 들어갔다. 곁의 사형 하나가 침을 뱉었다. "저 약값이면 외문 제자 쉰 명이 한 해를 먹는다."`, 'muted');
   i.say(P, `몇 달 뒤, 사문 대표로 나갈 비무 자리 하나에 당주가 내 이름을 올렸다. 다음 날 명단에는 ${rv.name}의 이름이 나란히 적혀 있었다. "자리는 하나다. 겨뤄서 가리지." ${rv.name}${ps(rv.name, '이가')} 턱을 들었다. "너 따위와 겨루는 것만으로도 할아버님 체면이 깎이지만."`, 'act');
   const per = i.perceive(P, rv);
-  const ch = yield { ask: '대표 선발', text: `${per.txt}. ${i.guessOdds(P, rv, per)}. 구경꾼들 틈에 ${elder.name} 장로가 팔짱을 끼고 서 있다.`, who: rv, options: [['겨룬다', '장로의 눈 밖에 날 것 같다'], ['자리를 내준다', '다투지 않으면 장로와 척지지는 않을 것 같다']] };
+  const ch = yield { ask: '대표 선발', text: `${LIFE.foeLine(per)} ${i.guessOdds(P, rv, per)}. 구경꾼들 틈에 ${elder.name} 장로가 팔짱을 끼고 서 있다.`, who: rv, options: [['겨룬다', '장로의 눈 밖에 날 것 같다'], ['자리를 내준다', '다투지 않으면 장로와 척지지는 않을 것 같다']] };
   if (ch === 1) {
     i.say(P, `▸ 자리를 내준다`, 'pick');
     i.say(P, `명단에서 내 이름을 지웠다. ${rv.name}${ps(rv.name, '이가')} 코웃음을 쳤다. "주제를 아는군." 당주가 말없이 내 어깨를 두드렸다.`, 'muted');

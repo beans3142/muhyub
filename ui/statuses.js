@@ -15,6 +15,10 @@
           "'": "&#39;",
         })[c],
     );
+  // 화면 글에 숫자를 쓰지 않는다: 솜씨·남은 재료·가짓수를 말로
+  const skillWord = (v) => v < 1 ? "아직 모른다" : v < 20 ? "서투르다" : v < 45 ? "손에 익어 간다" : v < 75 ? "능숙하다" : "통달했다";
+  const stockWord = (n) => n < 1 ? "없음" : n > 10 ? "넉넉하다" : L.nativeN(n) + " 줌";
+  const kindWord = (n) => n < 1 ? "없음" : L.nativeN(n) + " 가지";
   S.symptomsHTML = function (P) {
     S.ensure(P);
     const states = Object.entries(P.statuses).filter(
@@ -52,14 +56,14 @@
       stock = Object.entries(t.stock).filter(([, n]) => n > 0);
     return (
       S.symptomsHTML(P) +
-      '<section class="status-card"><h3>독낭과 약재</h3><p>독학 ' +
-      Math.floor(S.skill(P)) +
-      " · 약초 " +
-      t.materials.herb +
+      '<section class="status-card"><h3>독낭과 약재</h3><p>독을 다루는 솜씨 · ' +
+      skillWord(S.skill(P)) +
+      "<br>약초 " +
+      stockWord(t.materials.herb) +
       " · 독성 재료 " +
-      t.materials.venom +
+      stockWord(t.materials.venom) +
       " · 광물 재료 " +
-      t.materials.mineral +
+      stockWord(t.materials.mineral) +
       '</p><div class="status-stock">' +
       (stock
         .map(([id, n]) => {
@@ -77,8 +81,8 @@
                 : "해독 약재",
             ) +
             "</b> " +
-            n +
-            "회" +
+            L.nativeN(n) +
+            " 번 쓸 것" +
             "<small>" +
             esc(
               p && known
@@ -131,14 +135,14 @@
           ([k, n]) =>
             n +
             " " +
-            Math.floor(k === "control" ? t.mastery[k] : S.skill(P, k)),
+            skillWord(k === "control" ? t.mastery[k] : S.skill(P, k)),
         )
         .join(" · ") +
-      '</p></details><div class="status-tools"><button data-toxic="collect">독초·독충 수집</button><button data-toxic="research">표본 감별·연구</button><button data-toxic="">독학·처치 선택</button></div><details><summary>처방과 표본 (' +
-      t.recipes.length +
-      " / " +
-      t.samples.length +
-      ")</summary>" +
+      '</p></details><div class="status-tools"><button data-toxic="collect">독초·독충 수집</button><button data-toxic="research">표본 감별·연구</button><button data-toxic="">독학·처치 선택</button></div><details><summary>처방과 표본 · ' +
+      (t.recipes.length || t.samples.length
+        ? "처방 " + kindWord(t.recipes.length) + " · 표본 " + kindWord(t.samples.length)
+        : "아직 없다") +
+      "</summary>" +
       t.samples
         .map(
           (s) =>

@@ -1,7 +1,7 @@
 // ver 2 서브 스토리 실행기와 사건 분류.
 // 서브 스토리는 메인 스토리(v2/data/world.js W.BIG의 큰 사건)에서 갈라져 나와 주인공의 고향, 소속, 지금 있는 땅에서 벌어지는 장면이다.
 // 장면 정의는 v2/data/arcs.js(G.V2_ARCS)에 있다. 분류 체계는 docs/v2-event-types.md에 있다.
-// 불러오는 순서: v2/engine/v2.js 다음.
+// 불러오는 순서: v2/engine/v2.js 다음. 장면 자료는 v2/data/arcs.js·camps.js(원정)·arcs_war.js(내 자리의 전쟁) 셋이다.
 (function (G) {
 const LIFE = G.LIFE, V2 = G.V2, I = () => LIFE._in;
 const ARCS = (G.V2_ARCS || []).slice();
@@ -23,6 +23,8 @@ function sideOf(P) { return V2.mySide ? V2.mySide(P) : null; }
 // 어느 자리(말단·중견·수뇌)냐에 따라 다른 장면이 온다
 const CAMPS = {}; for (const c of G.V2_CAMPS || []) CAMPS[c.id] = c;
 const TRADERS = ['merchants', 'escortunion'];
+// 출정 명을 받지 않는 몸: 소속이 없거나, 명 대신 일감·눈치로 사는 곳에 있다(who.out). 이 사람들에게 대전은 제 집 앞으로 온다(v2/data/arcs_war.js)
+const UNCALLED = new Set(['merchants', 'escortunion', 'smithunion', 'yaowang', 'nokrim', 'river', 'haomun', 'heidian']);
 function roleOf(P, cp) {
   if (!cp) return null;
   const f = memberOf(P), reg = regionOf(P);
@@ -67,6 +69,7 @@ function whyOf(P, a) {
   if (w.fid) out.push('소속: ' + ((P.member && (LIFE.facDef(P.member.fid) || {}).n) || ''));
   if (w.side) out.push('편: ' + (sideOf(P) || ''));
   if (w.start) out.push('태생');
+  if (w.out) out.push('처지: 명을 받지 않는 몸');
   if (w.realm) out.push('경지: ' + ((LIFE.REALMS || [])[realmOf(P)] || ''));
   if (w.fame != null) out.push('명성');
   if (w.infamy != null) out.push('악명');
@@ -77,6 +80,7 @@ function whyOf(P, a) {
 }
 function whoOk(P, a, atScene) {
   const w = a.who || {}, fid = memberOf(P), reg = regionOf(P);
+  if (a.out && LIFE.indoors && LIFE.indoors(P)) return false; // 길에서 마주치는 일은 산문 안에 오지 않는다(engine/door.js)
   if (a.camp) { const cp = CAMPS[a.camp], rl = roleOf(P, cp); if (w.role && !w.role.includes(rl)) return false;
     // 공격측의 행군·현장(과 went 표시한 여파)은 명을 받고 실제로 나간 사람에게만. 명은 그해 장면보다 늦게 올 수 있어 장면을 펼 때 따진다
     if (rl === 'att' && (a.went || ['행군', '현장'].includes(a.sub)) && !(P.v2.went && P.v2.went[cp.start] != null)) {
@@ -87,6 +91,7 @@ function whoOk(P, a, atScene) {
     if (rl === 'att' && ['행군', '현장'].includes(a.sub) && P.chain && P.chain.id === 'war' && P.chain.paused) return false; }
   if (a.rear && P.chain && P.chain.id === 'war') return false; // 앞줄 단에 든 사람은 보급대 명부에 없다
   if (w.seat && !w.seat.includes(seatOf(P))) return false;
+  if (w.out && fid && !UNCALLED.has(fid)) return false;
   if (!linkOk(P, w)) return false;
   const hits = [];
   /* 태생으로 걸리는 장면은 고향 땅에 있을 때만 온다(2026-12-16 1배 QA: 사천으로 피난 간 화산 소작농에게 화산 의관총·사문 연무장). 어디서나 받을 소식이면 home: false */
@@ -132,13 +137,15 @@ function planMo(P, X, a) {
 }
 V2.arcYear = function (P, X) {
   if (!P.alive) return;
-  const due = [];
+  const due = [], warY = P.year - 1512, met = (P.v2.arcLog || []).filter(x => x.y >= 1512 && x.t).length, short = warY >= 0 && warY <= 5 && met <= Math.floor(warY * 0.75);
   for (const a of ARCS) {
     if (!eligible(P, X, a)) continue;
-    const p = a.p == null || (a.rank || 0) >= 5 ? 1 : a.p;
+    // 여러 자리에 두루 열리는 장면(common)은 생마다 다르게 섞는다. 대전에 만난 장면이 해에 견주어 모자라면 꼭 하나를 연다(어느 자리든 세 번은 넘게 만난다)
+    const p = a.common ? (short ? 1 : a.p) : a.p == null || (a.rank || 0) >= 5 ? 1 : a.p;
     if (P.R() >= p) continue;
     due.push(a);
   }
+  { const c = due.filter(a => a.common), keep = c[Math.floor(P.R() * c.length)]; for (const a of c) if (a !== keep) due.splice(due.indexOf(a), 1); } // 두루 열리는 장면은 한 해에 하나
   due.sort((x, y) => (y.rank || 0) - (x.rank || 0));
   let n = 0, nc = 0;
   for (const a of due) {
@@ -160,15 +167,15 @@ function npcFor(P, a, c) {
   const i = I();
   if (d.keep) { // 같은 원정의 앞 장면에서 만난 사람을 다시 쓴다. 없으면 이번에 만난다
     const K = P.v2.keep = P.v2.keep || {}, k = K[d.keep];
-    if (k) { const n = (P.bonds || []).find(b => b.name === k.name) || k; return n.alive === false && !d.dead ? null : n; }
+    if (k) { const n = (P.bonds || []).find(b => b.name === k.name) || k; if (n === k && k.keepY != null) { k.age = (k.age || 0) + P.year - k.keepY; k.keepY = P.year; } /* 인연 목록에 없는 사람도 그사이 나이를 먹는다 */ return n.alive === false && !d.dead ? null : n; }
     if (d.only) return null; // 앞 장면을 거친 사람에게만 오는 장면
-    const n = i.makeNpc(P, d.role, d.d || [0, 1], Object.assign({}, d.sex ? { sex: d.sex } : {}));
+    const n = i.makeNpc(P, d.role, d.d || [0, 1], Object.assign({}, d.sex ? { sex: d.sex } : {}, d.age ? { age: d.age } : {}));
     if (d.rel) i.meet(P, n, d.rel);
-    K[d.keep] = n; return n;
+    n.keepY = P.year; K[d.keep] = n; return n;
   }
   if (d.v2) { const p = PEOPLE[d.v2]; if (p && alive(c.X, d.v2)) return V2.meetV2(P, p, d.rel || '아는 사람'); }
   if (d.v2 && d.alt) return i.makeNpc(P, d.alt, d.d || [0, 1], d.sex ? { sex: d.sex } : {});
-  if (d.role) return i.makeNpc(P, d.role, d.d || [0, 1], Object.assign({}, d.sex ? { sex: d.sex } : {}, d.band ? { band: d.band } : {}));
+  if (d.role) return i.makeNpc(P, d.role, d.d || [0, 1], Object.assign({}, d.sex ? { sex: d.sex } : {}, d.band ? { band: d.band } : {}, d.age ? { age: d.age } : {}));
   return null;
 }
 const txt = (v, P, c) => typeof v === 'function' ? v(P, c) : v;
@@ -184,6 +191,7 @@ function applyFx(P, o, c) {
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
   if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1] || '외상', why: o.hurt[2] || c.a.title });
   if (o.flag) for (const k of [].concat(o.flag)) setFlag(P, k);
+  if (o.promote && P.member && i.promote) i.promote(P, o.promote); // 자리를 넘겨받는 결과는 실제 자리를 올린다(원장 L-A337)
   if (o.bond && c.n) c.n.bond = (c.n.bond || 0) + o.bond;
   if (o.rel && c.n) i.meet(P, c.n, o.rel);
   if (o.meet) { const p = PEOPLE[o.meet[0]]; if (p && alive(c.X, o.meet[0])) V2.meetV2(P, p, o.meet[1] || '아는 사람'); }
@@ -210,23 +218,25 @@ V2.arcScene = function* (P, q, mo) {
   const c = { a, i, X, J, P, flag: k => flag(P, k), realm: realmOf(P), job: P.career || null, trait: ns => hasTrait(P, [].concat(ns)), fac: (P.member && (i.facDef(P.member.fid) || {}).n) || '', place: (G.PLACES2[P.place] || {}).n || '', camp: cp, role: roleOf(P, cp), seat: seatOf(P), rank: (P.member && LIFE.rankName && LIFE.rankName(P)) || '' };
   c.n = npcFor(P, a, c);
   if (a.npc && a.npc.keep && a.npc.only && !c.n) return drop('nokeep');
+  if (a.on) a.on(P, c); // 장면이 세상 일을 내 처지(식구·집)에 먼저 내린다(원장 L-A260)
   const opts = (a.opts || []).filter(o => !o.if || o.if(P, c));
   const lead = lines(a.lead, P, c);
   for (const l of lead) i.say(P, l, 'big', mo);
   const text = txt(a.text, P, c);
-  let ch = 0;
+  let ch = 0, shownT = null;
   if (opts.length) {
     const shown = opts.map(o => [txt(o.t, P, c), txt(o.h, P, c) || '']);
-    ch = P.auto ? (a.autoPick ? a.autoPick(P, c) : LIFE.autoPick(P, shown, P.R)) : yield { ask: a.title, text, month: mo, who: c.n, options: shown, cat: a.cls, sub: [cp && cp.n, a.sub, a.form].filter(Boolean).join(' · '), why: whyOf(P, a), where: whereOf(P, a), of: a.of, arc: a.id, form: a.form, rank: a.rank || 3, phase: a.sub || '평시', whoAx: Object.keys(a.who || {}), major: !!a.major };
+    ch = P.auto ? (a.autoPick ? a.autoPick(P, c) : LIFE.autoPick(P, shown, P.R)) : yield { ask: a.title, text, month: mo, who: c.n, options: shown, cat: a.cls, sub: [cp && cp.n, a.sub, a.form].filter(Boolean).join(' · '), why: whyOf(P, a), where: whereOf(P, a), of: a.of, arc: a.id, form: a.form, rank: a.rank || 3, phase: a.sub || '평시', whoAx: Object.keys(a.who || {}), major: !!a.major, keepTalk: !!a.keepTalk };
     if (ch == null || ch < 0 || ch >= opts.length) ch = 0;
-    i.say(P, '▸ ' + shown[ch][0], 'pick', mo);
+    if (P.auto && text) i.say(P, `【${a.title}】 ${text}`, 'qtext', mo); // 자동 진행이면 물음 본문이 기록에 남지 않아 고른 줄만 보였다(원장 L-A311). 손으로 고를 때는 record.js가 남긴다
+    shownT = shown[ch][0]; i.say(P, '▸ ' + shownT, 'pick', mo);
   } else if (text) i.say(P, text, '', mo);
   const o = opts[ch] || {};
   // 깃발 번호는 걸러지기 전 원래 선택지 번호로 남긴다(2026-12-15 감사: 열셋에게 빠진 0번 대신 「업고 빠져나온다」가 0번이 되어, 싸우지도 않았는데 남궁이 내 이름을 요구했다)
   const oi = Math.max(0, (a.opts || []).indexOf(o));
   P.v2.arc[a.id] = oi;
-  setFlag(P, a.id + ':' + oi);
-  (P.v2.arcLog = P.v2.arcLog || []).push({ id: a.id, y: P.year, ch: oi, of: a.of, sub: a.sub, camp: a.camp || null, cls: a.cls, form: a.form });
+  setFlag(P, a.id + ':' + oi); setFlag(P, a.id); // need에 장면 id만 쓰면 「그 장면을 겪었다」
+  (P.v2.arcLog = P.v2.arcLog || []).push({ id: a.id, y: P.year, ch: oi, of: a.of, sub: a.sub, camp: a.camp || null, cls: a.cls, form: a.form, age: P.age, rank: a.rank || 3, t: opts.length ? shownT : null, mem: o.mem || null });
   for (const l of lines(o.pre, P, c)) i.say(P, l, '', mo);
   let win = null;
   const foe = o.fight ? (o.fight.foe ? i.makeNpc(P, o.fight.foe, o.fight.d || [0, 1]) : c.n) : null;
@@ -302,6 +312,7 @@ for (const a of ARCS) {
 }
 V2.FORMS = ['암시형', '연계형', '분기형', '회수형', '단발형'];
 V2.ARCS = ARCS;
+V2.arcEligible = (P, X, a) => eligible(P, X, a); // 점검용(tools/check_war_seats.cjs)
 V2.arcWhoOk = (P, a, atScene) => whoOk(P, a, atScene);
 V2.ARC_BY_ID = BY_ID;
 })(typeof window !== 'undefined' ? window : globalThis);

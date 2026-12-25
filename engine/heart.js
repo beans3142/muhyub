@@ -102,11 +102,16 @@ function ok(P, n) {
   if (s.k === '노름' || s.k === '주벽' || s.k === '편애') return s.k === '편애' ? P.age >= 6 && (s.st === 0 ? P.age <= 14 : s.st === 1 ? P.age >= 15 : P.age >= 28) : P.age >= 5 && P.age <= 15 && !P.member && !P.flags.sectAt && (n.home == null || n.home === P.place);
   // 떠도는 해에는 스승 곁에 없다. 돌아온 뒤로 미룬다
   if (s.k === '시기') { const mf = P.member && I().facDef(P.member.fid); if (!P.member && P.flags.expelled) return false; if ((n.fid && (!P.member || P.member.fid !== n.fid)) || (!n.fid && n.org && (!mf || mf.n !== n.org))) return false; /* 파문·이적 뒤에는 옛 사문 스승과의 일이 이어지지 않는다 */ return !!(P.member || n.rels.includes('스승')) && P.plan !== '강호 유람'; }
-  if (s.k === '텃세') return !!P.member && P.member.fid === s.fid;
-  if (s.k === '색탐') return P.age >= 18;
+  // 텃세·신고식은 말단으로 갓 든 사람에게. 늦게 들어 조장 위 자리를 받은 사람, 마흔 넘은 사람, 고참보다 한참 센 사람에게는 하지 못한다(2026-12-24 측정: 쉰 살 상급 무사에게 신고식)
+  if (s.k === '텃세') return !!P.member && P.member.fid === s.fid && P.age < 40 && !(LIFE.SEATS && (LIFE.SEATS.postAtLeast(P, 'captain') || LIFE.SEATS.gap(P) === 'over'));
+  // 아랫사람을 탐하는 윗사람: 그 사람이 지금도 내 윗사람일 때만. 소속을 떠났거나, 내가 그 자리를 넘어섰거나, 매인 일이 없는 몸이면 일감·문책으로 나를 누를 수 없다(2026-12-22 QA 09a·10c)
+  // 소속 없는 윗사람은 내 생업의 윗자리일 때만(서생·무소속에게 행수·나리가 윗사람으로 붙던 것을 막는다(원장 L-A246))
+  if (s.k === '색탐') return P.age >= 18 && (n.fid ? !!P.member && P.member.fid === n.fid && !(LIFE.SEATS && LIFE.SEATS.postAtLeast(P, 'officer')) : !!s.car && P.career === s.car && (P.rung || 0) <= (BOSS_OF[s.car] || [0, -1])[1]);
   if (s.k === '기루') return P.age >= 18;
   return true;
 }
+// 생업마다 나를 부릴 수 있는 윗사람과, 그 윗사람 아래에 있는 단계(이 단계까지만 일감·문책으로 누를 수 있다)
+const BOSS_OF = { merchant: ['상단의 행수', 2], cook: ['객잔 주인', 2], doctor: ['약방 주인', 1], smith: ['대장간 주인', 1], craft: ['대목', 1], artist: ['기방 주인', 2], troupe: ['놀이패 두목', 1], military: ['상관', 3], eunuch: ['태감', 2], farm: ['지주', 0], fisher: ['선주', 0] };
 function okAfter(P, n) { return P.age >= 20 && !P.captivity && n.alive; }
 // 시기는 제자가 따라붙을 때 깨어난다. 텃세는 새 소속에 들 때, 색탐·기루는 어른이 된 뒤에
 H.spawn = function (P) {
@@ -131,12 +136,14 @@ H.spawn = function (P) {
     const friend = P.bonds.find(b => b.alive && !b.sok && b.rels.some(r => ['벗', '의형제'].includes(r)) && (b.age || 30) >= 18);
     if (friend && P.R() < 0.45) { friend.sok = { k: '기루', st: 0, due: P.year, guile: 5, debt: 0, love: (friend.sex || 'm') === 'm' ? (P.R() < 0.8 ? '여색' : '남색') : (P.R() < 0.8 ? '남색' : '여색') }; }
     else {
-      const f = P.member ? facDef(P.member.fid) : null;
-      const role = f ? pick(P, f.t === '관' ? ['천호', '지휘첨사의 아들', '상관', '진무'] : ['당주', '집사', '총관', '장로의 아들']) : /* 금의위에 장로는 없다(2026-12-15 관 출신 정독) */ pick(P, ['상단의 행수', '관아의 나리', '객잔 주인', '표국의 국주']);
+      const f = P.member ? facDef(P.member.fid) : null, boss = !f && P.career && BOSS_OF[P.career] && (P.rung || 0) <= BOSS_OF[P.career][1] ? BOSS_OF[P.career][0] : null;
+      // 매인 데 없는 사람은 생업의 윗사람만 탐할 수 있다. 윗사람이 없는 몸이면 이 줄기는 없다(원장 L-A246)
+      if (!f && !boss) return;
+      const role = f ? pick(P, f.t === '관' ? ['천호', '지휘첨사의 아들', '상관', '진무'] : ['당주', '집사', '총관', '장로의 아들']) : /* 금의위에 장로는 없다(2026-12-15 관 출신 정독) */ boss;
       const n = makeNpc(P, role, [0, 1]); fleshOut(P, n); n.age = Math.max(n.age, P.age + 8); if (f) { n.org = f.n; n.fid = f.id; }
       n.sex = P.R() < 0.75 ? (P.sex === 'm' ? 'f' : 'm') : P.sex; // 넷에 하나는 같은 성을 탐한다
       meet(P, n, '윗사람');
-      n.sok = { k: '색탐', st: 0, due: P.year, guile: 20, love: P.sex === 'f' ? '여색' : '남색' };
+      n.sok = { k: '색탐', st: 0, due: P.year, guile: 20, love: P.sex === 'f' ? '여색' : '남색', car: f ? null : P.career };
     }
   }
 };
@@ -146,7 +153,7 @@ H.slot = function* (P, mo) {
   const n = P.bonds.find(b => b.id === P.heartNow); P.heartNow = null;
   if (!n || !n.alive || !n.sok) return;
   const s = n.sok;
-  if (s.after && s.after <= P.year && s.end) { s.after = null; yield* (AFTER[s.k] || (function* () {}))(P, n, s, mo); return; }
+  if (s.after && s.after <= P.year && s.end) { s.after = null; if (s.end !== 'sold' && n.apart === false && n.home === P.place) return; /* 다시 한집에 사는 부모가 「몇 해 만에 찾아왔다」 하지 않는다 */ yield* (AFTER[s.k] || (function* () {}))(P, n, s, mo); return; }
   const f = ARC[s.k]; if (!f) return;
   yield* f(P, n, s, mo);
 };
@@ -245,15 +252,26 @@ ARC.노름 = function* (P, n, s, mo) {
 };
 // 팔려 간 해들. P.captivity.kind === 'sold'일 때 life.js captivityYear가 부른다
 H.soldYear = function* (P) {
+  const cap = P.captivity; yield* soldBody(P);
+  // 무엇을 골랐든 몸값을 다 갚았거나 다 크면 그해에 풀려난다. 도망치거나 은인에게 물은 해마다 셈이 밀려 스물둘까지 매여 있었다
+  if (!P.alive || P.captivity !== cap) return;
+  if (cap.debt <= 0) return free(P, '몸값을 다 갚았다. 주인은 문서를 찢어 바닥에 던졌다.', cap.mo);
+  if (P.age >= 17) return free(P, '주인이 문서를 찢고 나를 내보냈다. 남은 몸값은 더 받지 않겠다고 했다.', cap.mo, false, 'released');
+};
+function* soldBody(P) {
   const { check, say, hurtMe, gainTrait, money, makeNpc, meet, fleshOut, giveArt } = I();
-  const cap = P.captivity, mo = 1 + Math.floor(P.R() * 12), yrs = P.year - cap.since + 1; { const c = (P.log || []).at(-1); P._soldAt = c ? [c, c.lines.length] : null; }
+  const cap = P.captivity, mo = cap.mo = 1 + Math.floor(P.R() * 12), yrs = P.year - cap.since + 1; { const c = (P.log || []).at(-1); P._soldAt = c ? [c, c.lines.length] : null; }
   // 해마다 품삯이 몸값에서 깎인다(아이 품삯은 쥐꼬리다)
   const earn = Math.round(2 + Math.max(0, P.age - 8) * 0.6); cap.debt = Math.max(0, cap.debt - earn);(cap.ledger||(cap.ledger=[])).push({year:P.year,kind:'품삯 상환',amount:-earn,remaining:cap.debt});
   const SCENE = {
-    기루: ['밤새 술상을 나르고 새벽에 그릇을 닦는다. 기녀들의 웃음소리와 울음소리를 같은 밤에 듣는다.', '취한 손님이 던진 술잔에 이마가 찢어졌다. 주인은 손님에게 고개를 숙였다.', '기녀 언니들이 남은 떡을 몰래 쥐여 준다. 이곳에서 사람을 보는 눈이 생긴다.', '새로 팔려 온 아이가 밤새 울었다. 처음 팔려 온 날의 내가 저랬다.', '술 취한 나리들의 허풍 속에 강호의 이름들이 오간다. 누가 누구를 베었는지 귀동냥으로 다 안다.'],
-    대갓집: ['새벽 물 긷기부터 밤 아궁이까지. 도련님의 책 보따리를 들고 서당 문 앞에서 기다린다.', '마님의 비녀가 없어지자 제일 먼저 내가 매를 맞았다. 비녀는 사흘 뒤 마님 경대에서 나왔다.', '행랑채 늙은 하인이 밤마다 옛이야기를 해 준다.', '도련님이 회초리를 맞는 날이면 나도 같이 맞았다. 글을 못 외운 건 도련님인데.', '설날에 식구들이 모여 웃는 소리를 행랑채에서 들었다. 우리 집 아궁이가 생각났다.'],
-    객잔: ['장작을 패고 말을 먹인다. 묵어 가는 무인들의 칼 이야기에 귀가 커진다.', '술값을 떼먹고 달아난 손님 몫을 내 품삯에서 깎았다.', '뒤뜰에서 칼을 닦던 낭인이 내 쪽을 힐끗 보았다.', '표국 행렬이 묵어 간 밤, 표사들이 술김에 서로 초식을 자랑했다. 몰래 따라 해 보았다.', '관병이 들이닥쳐 손님 하나를 끌고 갔다. 주인은 아무것도 못 본 척했다.'],
-    광산: ['굴 안은 낮에도 밤이다. 기침하는 어른들 사이에서 돌을 나른다.', '굴이 무너져 셋이 묻혔다. 감독은 다음 날 셋을 더 사 왔다.', '돌을 지고 비탈을 오르내리다 보니 어깨가 단단해졌다.', '밤마다 손바닥 물집을 터뜨린다. 이제는 굳은살이 박여 아프지도 않다.', '함께 끌려온 아이가 열병으로 죽었다. 이름도 끝내 몰랐다.'],
+    기루: ['밤새 술상을 나르고 새벽에 그릇을 닦는다. 기녀들의 웃음소리와 울음소리를 같은 밤에 듣는다.', '취한 손님이 던진 술잔에 이마가 찢어졌다. 주인은 손님에게 고개를 숙였다.', '기녀 언니들이 남은 떡을 몰래 쥐여 준다. 이곳에서 사람을 보는 눈이 생긴다.', '새로 팔려 온 아이가 밤새 울었다. 처음 팔려 온 날의 내가 저랬다.', '술 취한 나리들의 허풍 속에 강호의 이름들이 오간다. 누가 누구를 베었는지 귀동냥으로 다 안다.',
+      '비가 새는 부엌에서 그릇을 헹구는데 위층에서 거문고 줄이 끊어졌다. 노래는 끊기지 않았다. 그날 노래하던 언니의 손끝에 피가 맺혀 있었다.', '손님이 놓고 간 부채를 돌려주러 대문까지 뛰었다. 문지기가 막아섰다. 문턱 너머로 한 발이 나갔다가 돌아왔다.', '주인이 내 키를 문설주에 대어 보고 옷을 새로 내주었다. 옷값은 장부에 올랐다.', '떠나는 언니의 짐을 나루까지 들어 주었다. 배가 뜨자 언니는 손을 흔들지 않고 내 이름만 한 번 불렀다.', '새로 온 아이에게 그릇 닦는 법을 가르쳤다. 아이가 언제 집에 가느냐고 물었다. 나는 물이 식기 전에 헹구라고만 했다.'],
+    대갓집: ['새벽 물 긷기부터 밤 아궁이까지. 도련님의 책 보따리를 들고 서당 문 앞에서 기다린다.', '마님의 비녀가 없어지자 제일 먼저 내가 매를 맞았다. 비녀는 사흘 뒤 마님 경대에서 나왔다.', '행랑채 늙은 하인이 밤마다 옛이야기를 해 준다.', '도련님이 회초리를 맞는 날이면 나도 같이 맞았다. 글을 못 외운 건 도련님인데.', '설날에 식구들이 모여 웃는 소리를 행랑채에서 들었다. 우리 집 아궁이가 생각났다.',
+      '도련님이 글씨 연습하던 종이를 태우라고 받았다. 한 장을 품에 숨겼다가 아궁이 불빛에 비추어 보았다.', '장마에 광이 새어 쌀가마를 밤새 옮겼다. 새벽에 집사가 젖은 가마를 세고 젖은 사람은 세지 않았다.', '행랑채 늙은 하인이 앓아누웠다. 그의 몫까지 물을 길었다. 그는 미안하다는 말 대신 제 짚신을 내 앞에 밀어 놓았다.', '작은아씨가 시집가던 날 가마 뒤를 고개까지 따랐다. 돌아오는 길에 빈손으로 걷는 것이 처음이라는 걸 알았다.', '도련님이 과거를 보러 떠났다. 책 보따리를 들 일이 없어지자 집사가 나를 마구간으로 보냈다.'],
+    객잔: ['장작을 패고 말을 먹인다. 묵어 가는 무인들의 칼 이야기에 귀가 커진다.', '술값을 떼먹고 달아난 손님 몫을 내 품삯에서 깎았다.', '뒤뜰에서 칼을 닦던 낭인이 내 쪽을 힐끗 보았다.', '표국 행렬이 묵어 간 밤, 표사들이 술김에 서로 초식을 자랑했다. 몰래 따라 해 보았다.', '관병이 들이닥쳐 손님 하나를 끌고 갔다. 주인은 아무것도 못 본 척했다.',
+      '눈 때문에 길이 막혀 손님들이 보름을 묵었다. 땔감이 떨어지자 주인은 내 방 문짝부터 뜯었다.', '늙은 표사가 말에게 콩을 더 주라며 엽전 하나를 쥐여 주었다. 콩을 사고 남은 것을 마루 틈에 숨겼다.', '취한 두 패가 마당에서 붙었다. 부서진 상과 그릇은 내 장부에 적혔다.', '방을 치우다 손님이 두고 간 지도를 보았다. 우리 고을을 찾는 데 한참이 걸렸다. 손톱만 한 점이었다.', '주인이 셈을 맡겼다. 외상값을 받으러 장터까지 나갔다 왔다. 뒤에 사람 하나가 줄곧 따라 걸었다.'],
+    광산: ['굴 안은 낮에도 밤이다. 기침하는 어른들 사이에서 돌을 나른다.', '굴이 무너져 셋이 묻혔다. 감독은 다음 날 셋을 더 사 왔다.', '돌을 지고 비탈을 오르내리다 보니 어깨가 단단해졌다.', '밤마다 손바닥 물집을 터뜨린다. 이제는 굳은살이 박여 아프지도 않다.', '함께 끌려온 아이가 열병으로 죽었다. 이름도 끝내 몰랐다.',
+      '갱 깊은 데서 등잔이 저절로 꺼졌다. 어른들이 연장을 버리고 뛰었다. 나도 뛰었다. 까닭은 밖에 나와서야 들었다.', '비가 오면 굴에 물이 찬다. 허리까지 잠긴 채 두레박을 줄지어 넘겼다. 노래를 시작한 사람이 있었고, 다들 따라 불렀다.', '감독이 바뀌었다. 새 감독은 매를 덜 들고 돌을 더 달았다.', '곁에서 일하던 광부가 벽을 두드려 소리로 돌을 가르는 법을 일러 주었다. 속이 빈 소리가 나면 물러서라고 했다.', '겨울 산에서 나무를 져 내렸다. 고갯마루에 서니 마을 연기가 보였다. 감독이 줄을 당겼다.'],
   }[cap.where] || ['고된 하루가 이어진다.'];
   const opts = [['묵묵히 일한다', `몸값이 ${money(cap.debt)} 남았다`]];
   const learn = { 기루: '어깨너머로 글과 사람 다루는 법을 익힌다', 대갓집: '도련님 글공부를 몰래 엿듣는다', 객잔: '무인들의 수련을 엿본다', 광산: '돌짐으로 몸을 단련한다' }[cap.where];
@@ -299,9 +317,6 @@ H.soldYear = function* (P) {
   // 은인이 몸값을 대신 치러 주기도 한다
   const fr = cap.friend && P.bonds.find(b => b.id === cap.friend);
   if (fr && fr.alive && fr.bond >= 40 && yrs >= 3 && P.R() < 0.3) { bump(fr, 10); return free(P, `${I().J(fr.name, '이가')} 모아 둔 돈을 털어 내 몸값을 치렀다. "너는 여기서 늙지 마라."`, mo); }
-  // 몸값을 다 갚았거나 다 컸다
-  if (cap.debt <= 0) return free(P, '몸값을 다 갚았다. 주인은 문서를 찢어 바닥에 던졌다.', mo);
-  if (P.age >= 17) return free(P, '주인이 문서를 찢고 나를 내보냈다. 남은 몸값은 더 받지 않겠다고 했다.', mo, false, 'released');
 };
 function free(P, line, mo, fled, how = 'paid') {
   const { say, gainTrait } = I();
@@ -520,12 +535,14 @@ ARC.색탐 = function* (P, n, s, mo) {
   const tgt = s.target || (s.target = 'me');
   if (s.st === 0) {
     const sense = lv >= 2 ? ` ${I().J(n.name, '이가')} 전에도 아랫사람을 그렇게 곁에 두었다가 내쳤다는 소문을 들었다. ${s.love}에 미친 사람이다.` : lv >= 1 ? ` ${n.name}의 눈길이 오래 머문다. 좋은 뜻만은 아닌 것 같다.` : '';
-    const opts = [['단호히 거절한다', '앙심을 품을 수 있다'], ['웃으며 피한다', '성품'], ['호의는 받되 선을 긋는다', '얻는 것도 있다. 위태롭다']];
+    // 셋 다 피하는 길이었다(원장 L-A019). 맞서는 길을 하나 둔다
+    const opts = [['단호히 거절한다', '앙심을 품을 수 있다'], ['웃으며 피한다', '성품'], ['호의는 받되 선을 긋는다', '얻는 것도 있다. 위태롭다'], ['좌중이 다 듣게 손을 걷어 낸다', '체면을 꺾는다. 원한이 깊어진다']];
     const c = yield ask(P, n, '술자리의 손길', `${n.role} ${I().J(n.name, '이가')} 술자리마다 나를 옆자리로 부른다. 잔을 채워 주며 손이 어깨에 머문다. "내 곁에 있으면 앞길은 걱정 마라."${sense}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} 나를 곁에 두려 했다.`, opts[c][0], mo);
     if (c === 0) { s.spite = 2; say(P, `잔을 내려놓고 일어섰다. ${n.name}의 얼굴에서 웃음이 지워졌다.`, 'muted', mo); }
+    else if (c === 3) { s.spite = 2; s.shamed = true; addFame(P, 15); say(P, `어깨에 얹힌 손을 걷어 내고 좌중이 다 듣게 말했다. "잔은 받겠습니다. 손은 거두십시오." 술자리가 조용해졌다. ${n.name}의 귀가 붉게 달아올랐다. 다음 날부터 사람들이 나를 다르게 보았다. ${J(n.name, '은는')} 나를 보지 않았다.`, 'ok', mo); }
     else if (c === 1) { const g = grade(check(P, '성품', 55, lv * 5, '처신')); s.spite = g >= 2 ? 0 : 1; say(P, g >= 2 ? '농으로 받아넘기고 자리를 빠져나왔다. 한동안은 이렇게 버틸 수 있을 것 같다.' : '피하려 할수록 더 집요해졌다.', g >= 2 ? 'ok' : 'muted', mo); }
-    else { const g = grade(check(P, '지략', 60, lv * 5, '처신')); if (g >= 2) { const gain = 20 + P.age; P.wealth += gain; addFame(P, 20); say(P, `${n.name}의 호의로 좋은 일감과 ${money(gain)}이 들어왔다. 선은 넘지 않았다. 아직은.`, 'ok', mo); s.spite = 1; } else { say(P, `호의를 받은 값을 치르라는 말이 돌아왔다. 주변에서는 벌써 수군거린다.`, 'ng', mo); addFame(P, -20); s.spite = 2; } }
+    else { const g = grade(check(P, '지략', 60, lv * 5, '처신')); if (g >= 2) { const gain = 20 + P.age; P.wealth += gain; addFame(P, 20); say(P, `${n.name}의 호의로 좋은 일감과 ${money(gain)}이 들어왔다. 선은 넘지 않았다.`, 'ok', mo); s.spite = 0; /* 선을 지켜 냈으면 앙갚음이 오지 않는다(원장 L-A285) */ } else { say(P, `호의를 받은 값을 치르라는 말이 돌아왔다. 주변에서는 벌써 수군거린다.`, 'ng', mo); addFame(P, -20); s.spite = 2; } }
     next(P, s, 1, 1); return;
   }
   if (s.st === 1) {
@@ -537,7 +554,7 @@ ARC.색탐 = function* (P, n, s, mo) {
     if (lv >= 1 && (me.sly || me.tongue || me.sharp)) ex.push(['ledger', ['기루 외상 장부부터 손에 넣는다', '지략. 들키면 더 큰 앙갚음']]);
     if (tea && P.member && !me.timid) ex.push(['teacher', [`스승 ${tea.name}께 털어놓는다`, '사문의 일이 된다']]);
     if (me.timid || me.frail) ex.push(['move', ['다른 자리로 옮겨 달라 청한다', '피하는 것도 길이다']]);
-    for (const [, o] of ex.slice(0, 2)) opts.push(o);
+    for (const [, o] of ex.slice(0, 1)) opts.push(o); // 선택지는 넷까지
     const c = yield ask(P, n, '앙갚음', `${I().J(n.name, '이가')} ${what}.${lv >= 1 ? ` 기루 외상값이 산더미라는 말도 들린다.` : ''}`, opts, mo);
     echo(P, `${I().J(n.name, '이가')} ${what}.`, opts[c][0], mo);
     const exk = c >= 3 ? ex[c - 3][0] : null;
@@ -645,9 +662,12 @@ H.prefight = function (P, n, opts) {
     const vice = n.sok && n.sok.k === '색탐' ? ' 색을 밝힌다는 말도 있다.' : n.sok && n.sok.k === '노름' ? ' 노름빚이 많다고 한다.' : '';
     const bits = [ns ? `${ns} 무공을 쓴다` : '', n.temper ? `성미는 ${n.temper.replace(/다$/, '다고 한다')}` : ''].filter(Boolean);
     if (!bits.length && !vice) bits.push(n.org ? `${n.org} 사람이라 한다` : '만만한 사람은 아니라 한다');
-    say(P, `${src} ${J(n.name, '은는')} ${bits.join('. ')}.${vice}`, 'muted');
+    // 싸울 때마다 「○○ 무공을 쓴다. 성미는…」 같은 틀이었다(원장 L-A004). 무공과 성미를 둘 다 알 때는 말꼴을 바꿔 쓴다
+    const tw = n.temper && /다$/.test(n.temper) ? n.temper.replace(/다$/, '') : '';
+    const forms = ns && tw ? [`${src} ${J(n.name, '은는')} ${bits.join('. ')}.`, `${src} ${ns} 무공을 익힌 사람이다. ${J(n.name, '을를')} 아는 이들은 ${tw}다고들 했다.`, `${src} ${J(n.name, '은는')} ${tw}다는 평을 듣는 사람이다. 손에 익은 것은 ${ns} 무공이라 한다.`] : [`${src} ${J(n.name, '은는')} ${bits.join('. ')}.`];
+    say(P, `${pick(P, forms)}${vice}`, 'muted');
     if (eye >= 90) (P.studied = P.studied || {})[n.id || n.name] = Math.max((P.studied || {})[n.id || n.name] || 1, 1.05);
-  } else say(P, `손목과 발 디딤을 보니 ${ns ? ns + ' 무공을 쓰는 사람이다' : '만만한 상대는 아니다'}.`, 'muted');
+  } else say(P, `${pick(P, ['손목과 발 디딤을 보니', '칼을 쥔 손과 서는 자세를 보니', '걸음새와 어깨를 보니'])} ${ns ? ns + ' 무공을 쓰는 사람이다' : '만만한 상대는 아니다'}.`, 'muted');
   return true;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

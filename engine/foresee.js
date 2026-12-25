@@ -46,7 +46,7 @@ function gainOf(e) {
   if (/^wealth%\+/.test(e)) return '큰돈';
   if ((m = e.match(/^fame\+(\d+)$/))) return +m[1] >= 1000 ? '큰 이름' : +m[1] >= 100 ? '이름' : null;
   if (/^art:/.test(e)) return '새 무공'; if (/^manual:/.test(e)) return '비급';
-  if ((m = e.match(/^pill:(.+)$/))) return `영약(내공 약 ${PILL_YEARS[m[1]] || 10}년)`;
+  if ((m = e.match(/^pill:([^:]+)/))) return `영약(내공 약 ${PILL_YEARS[m[1]] || 10}년)`;
   if ((m = e.match(/^qi\+(\d+)$/))) return `내공 ${m[1]}년`;
   if ((m = e.match(/^weapon:(.+)$/))) return m[1];
   if ((m = e.match(/^trait:([^-].*)$/))) { const t = (G.TRAITS_ALL_BY_N || {})[m[1]]; return t && t.good === false ? null : `「${m[1]}」`; }
@@ -372,7 +372,7 @@ V.hook = function* (P, h, mo) {
   const i = I(), n = h.n, u = h.u || {}, lead = i.recallLine(P, { y: h.y, m: null, from: u.t, pick: null });
   if (h.k === '장물') {
     const val = Math.max(10, Math.round(30 + P.realm * P.realm * 15));
-    const text = `${lead} ${n.role} ${i.J(n.name, '이가')} 찾아왔다. 그때 ${u.giver}에게서 받은 ${u.what}${i.J(u.what, '은는').slice(-1)} 훔친 것이었다. ${u.eat ? '이미 먹어 버린 것을 알고 값을 치르라 한다.' : '내놓으라 한다.'}`;
+    const text = `${lead} ${n.role} ${i.J(n.name, '이가')} 찾아왔다. 그때 ${u.giver}${/^[가-힣]{2,4}$/.test(u.giver) ? '에게서 받은' : '에서 얻은'} ${u.what}${i.J(u.what, '은는').slice(-1)} 훔친 것이었다. ${u.eat ? '이미 먹어 버린 것을 알고 값을 치르라 한다.' : '내놓으라 한다.'}`;
     const per = i.perceive(P, n);
     const C = [
       { t: u.eat ? '사정을 말하고 값을 치른다' : '돌려주고 사정을 말한다', c: '성품', dc: 45, ok: [`wealth-${Math.round(val * 0.5)}`, 'fame+50'], bad: [`wealth-${val}`],
@@ -429,6 +429,8 @@ V.hook = function* (P, h, mo) {
   }
   if (h.k === '사문의 추격') {
     const f = i.facDef(u.fid); if (!f || !i.factionAlive(P, f.id)) return;
+    // 등진 뒤 처음 오는 추격에 옛 스승이 살아 있으면 스승이 혼자 온다(원장 L-A326, data/act_after.js)
+    { const m = LIFE.masterHunter && LIFE.masterHunter(P, f); if (m) { (P.flags.masterHunted = P.flags.masterHunted || {})[f.id] = P.year; yield* LIFE.ACT.run(P, { id: 'px_master_hunt', n: '옛 스승', arg: { m, f } }, mo); return; } }
     const text = `${lead} ${f.n}에서 사람이 왔다. ${i.J(n.name, '이가')} 길을 막고 말했다. "사문의 무공을 두고 가라."`;
     const per = i.perceive(P, n);
     const C = [

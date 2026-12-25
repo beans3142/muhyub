@@ -37,6 +37,19 @@ HTML의 `<script src>` 순서와 여러 전역 객체가 모듈 연결 방식이
 3. `v2/ui-pre.js`가 공용 UI가 실행되기 전에 `LIFE.create`와 Storage 키 매핑을 설정한다.
 4. `ui/core.js`에서 `LIFE.init()`을 호출한다. 사건 책과 묘사 패치가 결합된다. `Game.start`는 `LIFE.create`로 주인공 `P`를 만들고 `LIFE.run(P)`의 생성기를 진행한다.
 5. 엔진이 `ask`를 내면 화면의 `onAsk`에서 답을 받는다. 결과 기록과 상태 차이를 모아 `onResult`로 넘긴다. `combat`을 내면 `onCombat`을 호출하고 전투 결과를 생성기에 돌려준다. 자동 진행에서는 별도 선택 경로를 쓴다.
+6. 엔진이 내는 조각은 `ask`·`combat` 말고도 `talk`(주연 대화, `v2/leadtalk.js`), `market`(가게, `v2/market.js`), `chapter`(장 표지, `v2/chapter.js`), `outing`(나들이, `v2/outing.js`)이 있다. 화면이 없거나 자동 진행이면 `null`을 답하고 엔진이 스스로 고르거나 접는다. 엔진만 돌리는 도구도 모르는 조각에는 `null`을 답한다.
+
+## 2026-12-25 대개편에서 생긴 한곳들
+
+같은 일을 여러 군데서 덧대던 것을 한곳으로 모았다. 새 기능은 이 자리들을 지나게 한다. 배경과 수치는 [대개편 계획서](../overhaul/plan.md)에 있다.
+
+- 장면을 열지 말지: `engine/director.js`(`LIFE.DIR`). 한 해 물음 예산, 같은 갈래의 간격과 횟수, 삶의 마디. 갈래는 `q.fam || q.ask`로 센다.
+- 죽음: `engine/brink.js`(`LIFE.BR`). `die()`가 가장 먼저 묻는다. 처음 넘어가는 고비는 사경 장면이다.
+- 보이는 제목: 안쪽 엔진은 갈래 이름으로 물음을 알아보고, 맨 바깥 `engine/record.js`의 `DIR.show`가 그 판의 제목(`data/act_heads.js`)으로 바꾼다.
+- 갈림의 기억: `engine/forks.js`(`LIFE.FORK`). `engine/depth.js`가 답을 받은 직후 한 번 적는다.
+- 장: `v2/engine/chapters.js`(`LIFE.CHAP`)가 `LIFE.run`을 바깥에서 감싸 장이 바뀌는 달에 `chapter` 조각을 낸다.
+- 나들이: `v2/engine/outing.js`(`LIFE.OUT`). 화면이 `OUT.want(P)`를 부르면 그달의 고리가 `OUT.go(P)`를 돌린다.
+- 이름: `data/names.js`의 `G.NAMER`.
 
 ## 상태와 경계
 
