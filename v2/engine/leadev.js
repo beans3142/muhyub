@@ -162,10 +162,10 @@ LV.says = function (id) { // 「=== 자리」 아래 「== 조건」, 빈 줄마
   }
   return SAYS[id] = r;
 };
-LV.say = function (P, n, kind, o = {}) { // o.tags 그 자리의 낱말(경지오름, 상:벗 …), o.vars 글에 넣을 이름, o.R 난수
+LV.say = function (P, n, kind, o = {}) { // o.once 이미 한 말은 다시 하지 않는다, o.tags 그 자리의 낱말(경지오름, 상:벗 …), o.vars 글에 넣을 이름, o.R 난수
   const id = n && n.v2id, S = id && P.v2 && PERSON[id] && LV.says(id), c = S && ctx(P, id, n); if (!c || c.la < 12) return null;
   if (o.tags) c.tags = new Set(o.tags); if (o.vars) c.vars = o.vars;
-  const l = (S[kind] || []).filter(x => test(c, x.base) && test(c, x.if) && test(c, x.own)); return l.length ? { c, x: fresh(P, id, kind, l, o.R) } : null;
+  const l = (S[kind] || []).filter(x => test(c, x.base) && test(c, x.if) && test(c, x.own) && !(o.once && (((st(P).said || {})[id] || {})[kind] || []).includes(x.k))); return l.length ? { c, x: fresh(P, id, kind, l, o.R) } : null;
 };
 LV.hello = function* (P, n) { // 찾아가서 할 일을 고르기 앞의 첫머리
   if (!n || LV.door(P, n)) return false;
@@ -208,7 +208,7 @@ const FRAME = {
 LV.situ = function (P, n, kind, o = {}) {
   const q = st(P).si = st(P).si || {}, id = n.v2id; if (q.y !== P.year) Object.assign(q, { y: P.year, n: 0, by: {} });
   if (!o.free && (q.n >= YEAR_CAP || (q.by[id] || 0) >= ONE_CAP)) return false;
-  const r = LV.say(P, n, kind, { tags: o.tags, vars: Object.assign({}, o.vars), R: { R: () => rnd(P) } }); if (!r) return false;
+  const r = LV.say(P, n, kind, { once: true, tags: o.tags, vars: Object.assign({}, o.vars), R: { R: () => rnd(P) } }); if (!r) return false;
   const c = r.c, b = parse(r.x).out.filter(x => !x.cond || test(c, x.cond)), talk = b.some(x => x.k === 'say'), MK = LIFE.SP && LIFE.SP.MARK || ''; // 대본 꼴이면 서술과 대사를 잇고, 아니면 그 한 줄이 이 사람의 말이다
   c.vars = Object.assign({ n: n.name }, o.vars);
   let t = b.filter(x => x.k === 'say' || x.k === 'nar').map(x => x.k === 'say' || !talk ? `"${MK}${fill(c, x.t)}"` : fill(c, x.t)).join(' ');
@@ -245,7 +245,7 @@ LV.month = function (P, mo) {
   // 맡긴 일이 끝났다
   if (s.job) { if (P.year * 12 + mo < s.job.at) return; const n = bondOf(P, s.job.id), j = JOBS.find(x => x[0] === s.job.k); s.job = null; if (n && j && voices(P, '명마침', 'under').includes(n) && LV.situ(P, n, '명마침', { tags: ['일:' + j[0]], pre: j[2] })) return; }
   const r = rnd(P), last = s.siAt = s.siAt || {}, gap = k => P.year * 12 + mo - (last[k] == null ? -999 : last[k]), mark = k => { last[k] = P.year * 12 + mo; };
-  if (r < 0.1 && gap('명') >= 14 && P.age >= 16) { const l = voices(P, '명받음', 'under').filter(n => P.year - PERSON[n.v2id].born >= 15), n = l[Math.floor(rnd(P) * l.length)], j = JOBS[Math.floor(rnd(P) * JOBS.length)]; if (n && LV.situ(P, n, '명받음', { tags: ['일:' + j[0]], pre: j[1] })) { mark('명'); s.job = { id: n.v2id, k: j[0], at: P.year * 12 + mo + 2 }; return; } }
+  if (r < 0.1 && gap('명') >= 20 && P.age >= 16) { const l = voices(P, '명받음', 'under').filter(n => P.year - PERSON[n.v2id].born >= 15), n = l[Math.floor(rnd(P) * l.length)], j = JOBS[Math.floor(rnd(P) * JOBS.length)]; if (n && LV.situ(P, n, '명받음', { tags: ['일:' + j[0]], pre: j[1] })) { mark('명'); s.job = { id: n.v2id, k: j[0], at: P.year * 12 + mo + 2 }; return; } }
   if (r < 0.32 && gap('집') >= 4 && tell('한집', 'mate', {})) { mark('집'); return; }
   if (r > 0.9 && gap('아이') >= 16) { // 우리 아이, 아니면 내 제자 이야기
     const l = P.bonds.filter(b => b.alive !== false && has(b, ['자식', '제자']) && !b.v2id), k = l[Math.floor(rnd(P) * l.length)];
