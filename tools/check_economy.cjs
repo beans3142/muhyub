@@ -61,7 +61,7 @@ near('견본 사람');
   const heal = E.market(P, 'geumchang', '강남'); void heal; free(P); near(`까닭: 물길 ${tot}, 움직이는 길 ${moved}, 가게 말 ${texts.size}가지`); }
 
 // ---------- 4 사서 쓰는 길 ----------
-{ const P = P0; free(P); Object.assign(P, { place: 'hangzhou', region: '강남', wealth: 9000 }); P.realm = Math.max(P.realm, 1);
+{ const P = P0; free(P); P.member = null; /* 문파 사람이면 그 문파 고을에서 약방 대신 문파 창고가 먼저 열린다 */ Object.assign(P, { place: 'hangzhou', region: '강남', wealth: 9000 }); P.realm = Math.max(P.realm, 1);
   const buyAt = (k, f, act = 'buy', more = {}) => { let step = 0, got = null; drive(E.visit(P), v => { const m = v && v.market; if (!m) return 0; if (m.view === 'street') { if (step) return { a: 'leave' }; step = 1; const s = m.list.find(x => x.k === k && x.open); return s ? { a: 'go', i: s.i } : { a: 'leave' }; } if (step === 1) { step = 2; const x = m.items.find(f); if (x) { got = x.n; return Object.assign({ a: act, i: x.i }, more); } } return { a: 'leave' }; }); return got; };
   const svc = (k, re) => { let step = 0, hit = null; drive(E.visit(P), v => { const m = v && v.market; if (!m) return 0; if (m.view === 'street') { if (step) return { a: 'leave' }; step = 1; const s = m.list.find(x => x.k === k && x.open); return s ? { a: 'go', i: s.i } : { a: 'leave' }; } if (step === 1) { step = 2; const s = m.svc.find(x => re.test(x.id) && x.can); if (s) { hit = s.id; return { a: 'svc', id: s.id }; } } return { a: 'leave' }; }); return hit; };
   const w0 = P.wealth; ok(buyAt('약방', x => /금창약/.test(x.n)), '약방에 금창약이 없다'); ok(B.has(P, 'geumchang') && P.wealth < w0, '산 금창약이 가방에 없다');

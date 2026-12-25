@@ -214,7 +214,7 @@ const PLAN_DEF = [
 const PLAN_ALIAS = { '무공 전념': '수련', '무학 정진': '수련', '내공 증진': '수련', '기연 찾기': '강호 유람', '배울 곳 찾기': '강호 유람', '사문 수련': '소속의 일', '사문의 일': '소속의 일', '표행': '소속의 일', '약탈': '소속의 일', '근무': '소속의 일', '무공과 생업': '생업', '생업 전념': '생업', '가게 늘리기': '생업', '글공부': '생업', '협행': '협행·의뢰', '의뢰': '협행·의뢰', '가족과 함께': '사람과 함께', '인연 쌓기': '사람과 함께', '사제와 함께': '사람과 함께' };
 const PLANS = Object.fromEntries(PLAN_DEF.map(d => [d[0], d[1]]));
 function boundWhy(P) {
-  if (P.flags.jinsan && P.flags.jinsan > P.year) return '진산제자 수련 중이라 산문을 나서지 못한다';
+  if (P.member && P.flags.jinsan && P.flags.jinsan > P.year) return '진산제자 수련 중이라 산문을 나서지 못한다';
   const m = P.member; if (!m || m.kind !== '정식' || m.disc === '속가제자' || P.flags.ronin || P.captivity) return null;
   const f = facDef(m.fid); if (!f || f.lad !== 'sect') return null;
   if (P.flags.roamUntil > P.year) return null;
@@ -4718,7 +4718,7 @@ function* applyFx(P, list, npc, t) {
     else if (e === 'rung+1') { if (P.career) yield* careerPromote(P, true); }
     else if (e === 'rank+1') { if (P.member) promote(P, 'merit'); }
     else if (e === 'realm+1') { P.trigger = 2; }
-    else if ((m = e.match(/^thread:(.+)$/))) { if (m[1] === '영물' && LIFE.SIDE && P.v2) { LIFE.SIDE.st(P).trace = P.year; say(P, '그 짐승이 어느 산으로 갔는지 기억해 두었다.', 'thread'); } else if (G.EVENT_THREADS[m[1]] && !P.threads.some(x => x.k === m[1])) { P.threads.push({ k: m[1], step: 0, npc, from: t ? t.n : null, y: P.year, m: P.month }); say(P, `— 「${m[1]}」의 실마리가 생겼다.`, 'thread'); } }
+    else if ((m = e.match(/^thread:(.+)$/))) { if (m[1] === '영물' && LIFE.SIDE && P.v2) { LIFE.SIDE.st(P).trace = P.year; say(P, '그 짐승이 어느 산으로 갔는지 기억해 두었다.', 'thread'); } else if (G.EVENT_THREADS[m[1]] && !P.threads.some(x => x.k === m[1])) { P.threads.push({ k: m[1], step: 0, npc, from: t ? t.n : null, y: P.year, m: P.month }); say(P, (G.THREAD_SAY[m[1]] || [])[0] || '이 일은 여기서 끝난 것 같지 않았다. 더 알아보기로 했다.', 'thread'); } }
     else if ((m = e.match(/^land:(.+)$/))) { if (LIFE.BD) LIFE.BD.fxLand(P, m[1]); } // 영역(engine/bound.js): land:이름|종류|방식|수입
     else if ((m = e.match(/^landfx:(.+)$/))) { if (LIFE.BD) LIFE.BD.fxLandFx(P, m[1]); }
     else if ((m = e.match(/^vassal:(.+)$/))) { if (LIFE.BD) LIFE.BD.fxVassal(P, m[1], npc); } // 하위 세력: vassal:종류:사정
@@ -5740,15 +5740,15 @@ function* threadYear(P) {
     let ok = true;
     if (st === '싸움') { const n = threadFoe(P, th); const r = yield* fight(P, n, { lethal: true }); ok = r.win; }
     else if (st) ok = check(P, st, 55, 0, LIFE.ctxLabel(txt)).ok;
-    const lead = th.from && !th.told ? `${agoText(P, th.y, th.m)} 생긴 실마리를 쫓았다. ` : ''; th.told = true; // 사건 제목을 읊지 않는다(docs/scene-craft.md 4절)
     if (!ok) th.fails = (th.fails || 0) + 1;
-    say(P, ok ? `${lead}「${th.k}」의 일로 ${threadPast(txt)}.` : /따라붙는다$/.test(txt) ? `${lead}「${th.k}」의 일로 추격자가 따라붙었고 좀처럼 떨어지지 않았다.` : `${lead}「${th.k}」의 일로 ${threadGo(txt)}나섰지만 ${th.fails >= 2 ? pk(P, ['이번에도 헛걸음이었다', '찾던 사람은 이미 자리를 떴다', '말해 줄 사람들이 입을 닫았다', '흔적은 비에 씻겨 있었다']) : pk(P, ['뜻대로 되지 않았다', '한 발 늦었다', '쥔 것 없이 돌아왔다'])}.`, 'thread');
+    const SL = (G.THREAD_STEP[th.k] || [])[th.step]; // 갈래마다 이 단계에서 무슨 일이 있었는지 적는다(data/eventbook.js)
+    say(P, SL ? (ok ? SL[0] : SL[1][Math.min(th.fails - 1, SL[1].length - 1)]) : ok ? `${threadPast(txt)}.` : `${threadGo(txt)}나섰지만 뜻대로 되지 않았다.`, 'thread');
     if (!P.alive) return;
     if (!ok && st === '싸움') { yield* applyFx(P, T.fail, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); continue; }
     if (ok) { th.step++; th.fails = 0; }
     // 세 번 헛걸음하면 실이 끊긴다(해마다 같은 실패를 되풀이하지 않게)
-    if (!ok && th.fails >= 3) { say(P, `「${th.k}」의 실마리가 끊겼다. 더 쫓을 길이 없다.`, 'muted'); P.threads.splice(P.threads.indexOf(th), 1); continue; }
-    if (th.step >= T.steps.length) { say(P, `「${th.k}」의 일이 끝났다.`, 'big'); yield* applyFx(P, T.end, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); if (th.k === '복수') addAch(P, '원수를 갚다'); }
+    if (!ok && th.fails >= 3) { say(P, (G.THREAD_SAY[th.k] || [])[1] || '더 물어볼 사람이 없었다. 그 일은 거기서 접었다.', 'muted'); P.threads.splice(P.threads.indexOf(th), 1); continue; }
+    if (th.step >= T.steps.length) { say(P, (G.THREAD_SAY[th.k] || [])[2] || '오래 붙들고 있던 일이 끝났다.', 'big'); yield* applyFx(P, T.end, th.foe || th.npc); P.threads.splice(P.threads.indexOf(th), 1); if (th.k === '복수') addAch(P, '원수를 갚다'); }
   }
 }
 
@@ -7953,7 +7953,7 @@ function uniqSectName(P, n) {
   const clash = () => n.name === P.dharma || P.bonds.some(b => b !== n && b.name === n.name); // 죽은 사형과 같은 도호를 새 사제에게 주지 않는다(2026-12-15: 죽은 옥학 뒤에 새 옥학) // 내 도호와 같은 이름도 겹친 것이다
   for (let k = 0; k < 12 && clash(); k++) {
     const m = String(n.name).match(/^(.)(.)( 진인| 도장| 대사| 사태|자)?$/);
-    if (m && (n.fid && ['불', '도'].includes((facDef(n.fid) || {}).rel))) { const pool = NAMER.seconds(facDef(n.fid).rel, m[1]).filter(c => m[3] !== '자' || NAMER.taoSuf(P.R, c, ['자'])); n.name = m[1] + pk(P, pool) + (m[3] || ''); }
+    if (m && (n.fid && ['불', '도'].includes((facDef(n.fid) || {}).rel))) { const pool = NAMER.seconds(facDef(n.fid).rel, m[1]).filter(c => m[3] !== '자' || NAMER.taoSuf(P.R, c, ['자'])), used = new Set(P.bonds.filter(b => b !== n).map(b => String(b.name)).concat(P.dharma || [])), free = pool.filter(c => !used.has(m[1] + c + (m[3] || ''))); n.name = m[1] + pk(P, free.length ? free : pool) + (m[3] || ''); } // 아직 안 쓴 글자부터 고른다
     else n.name = npcName(P, n.sex, (n.rels || []).includes('사촌') ? P.surname : undefined);
   }
   return n;
