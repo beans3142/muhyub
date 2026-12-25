@@ -1390,7 +1390,7 @@ const ID = 'pr_gang_soeo';
 == 상:동문
 같이 노 젓던 사람이 가면 그 노 소리가 자꾸 들려. 돌아보지 마. 아니, 돌아봐도 돼.
 `;
-(G.LEAD_HOME = G.LEAD_HOME || {})[ID] = (c, T) => c.spouse ? null : T.전쟁(c) ? 'river_war' : c.year >= 1566 ? 'river' : 'river3';
+(G.LEAD_HOME = G.LEAD_HOME || {})[ID] = (c, T) => T.전쟁(c) ? 'river_war' : c.year >= 1566 ? 'river' : 'river3';
 (G.LEAD_REG = G.LEAD_REG || {})[ID] = () => 'hae';
 G.LEAD_DOOR = G.LEAD_DOOR || {};
 G.LEAD_DOOR[ID] = [
