@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `18c18cc0ad89fe5ede014f345e00e2241300e4f88ff8bcdd1bc7482b7d916628`
+런타임 지문: `d2776c14a555c9ddf5ccca2f0390e1f0fb85790d1b15dda8f0bc6496c8950eb9`
 
 ## 도메인별 핵심 경로
 
@@ -1020,7 +1020,7 @@ base: `(없음)`
 | [data/crossbook.js](../../../data/crossbook.js) | 108 | v2/index.html #122 |
 | [data/depthbook.js](../../../data/depthbook.js) | 185 | v2/index.html #117 |
 | [data/dutybook.js](../../../data/dutybook.js) | 87 | v2/index.html #39 |
-| [data/eventbook.js](../../../data/eventbook.js) | 359 | v2/index.html #34 |
+| [data/eventbook.js](../../../data/eventbook.js) | 394 | v2/index.html #34 |
 | [data/events.js](../../../data/events.js) | 95 | v2/index.html #149 |
 | [data/evl/bonds.js](../../../data/evl/bonds.js) | 990 | v2/index.html #201 |
 | [data/evl/child.js](../../../data/evl/child.js) | 930 | v2/index.html #178 |
@@ -1361,7 +1361,7 @@ base: `(없음)`
 | [v2/data/people.js](../../../v2/data/people.js) | 231 | v2/index.html #414 |
 | [v2/data/pill_envy.js](../../../v2/data/pill_envy.js) | 97 | v2/index.html #486 |
 | [v2/data/relations.js](../../../v2/data/relations.js) | 125 | v2/index.html #418 |
-| [v2/data/side/beast.js](../../../v2/data/side/beast.js) | 949 | v2/index.html #480 |
+| [v2/data/side/beast.js](../../../v2/data/side/beast.js) | 1180 | v2/index.html #480 |
 | [v2/data/side/fiend.js](../../../v2/data/side/fiend.js) | 565 | v2/index.html #479 |
 | [v2/data/side/herb.js](../../../v2/data/side/herb.js) | 463 | v2/index.html #476 |
 | [v2/data/side/heugun.js](../../../v2/data/side/heugun.js) | 491 | v2/index.html #475 |
@@ -1518,7 +1518,7 @@ base: `(없음)`
 | [tools/end3_freq.js](../../../tools/end3_freq.js) | 25 | 직접 src 목록 없음 |
 | [tools/fix_linebook.py](../../../tools/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/foe_audit.js](../../../tools/foe_audit.js) | 8 | 직접 src 목록 없음 |
-| [tools/gen_art_index.js](../../../tools/gen_art_index.js) | 45 | 직접 src 목록 없음 |
+| [tools/gen_art_index.js](../../../tools/gen_art_index.js) | 46 | 직접 src 목록 없음 |
 | [tools/gen_arts.js](../../../tools/gen_arts.js) | 503 | 직접 src 목록 없음 |
 | [tools/gen_canon.js](../../../tools/gen_canon.js) | 103 | 직접 src 목록 없음 |
 | [tools/gen_careers.js](../../../tools/gen_careers.js) | 141 | 직접 src 목록 없음 |

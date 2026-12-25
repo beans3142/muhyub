@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), root = path.join(__d
 require('../v2/combat/engine/conditions.js');
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.join(root, m[1]));
 LIFE.init();
-const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 12), SHOW = args.includes('--show'), t0 = Date.now();
+const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 20), SHOW = args.includes('--show'), t0 = Date.now();
 const E = LIFE.ECON, B = LIFE.BAG, GD = global.GOODS, fails = []; let seen = 0;
 const ok = (c, m) => { seen++; if (!c) fails.push(m); return c; }, near = m => console.log(`${((Date.now() - t0) / 1000).toFixed(1)}초  ${m}`);
 const DIGIT = /[0-9]/;
