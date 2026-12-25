@@ -172,7 +172,7 @@ const FX_LINE = {
   마비: (n, a) => `「${a}」의 기운이 경맥을 타고 들어가자 ${n}의 팔이 저려 칼끝이 떨렸다.`,
   중독: (n, a) => `「${a}」에 실린 독이 ${n}의 핏줄로 스며들었다. 입술이 검게 변했다.`,
   출혈: (n) => `${n}의 상처에서 피가 멎지 않는다. 발밑이 붉게 젖어 갔다.`,
-  파갑: (n, a) => `「${a}」${pj(a, '이가')} ${n}의 호신기를 뚫고 들어갔다.`,
+  파갑: (n, a, k) => k === '심법' ? `「${a}」로 끌어올린 내력이 칼끝에 모였다. 그 일격이 ${n}의 호신기를 뚫고 들어갔다.` : `「${a}」${pj(a, '이가')} ${n}의 호신기를 뚫고 들어갔다.`, // 심법은 내력을 실어 줄 뿐 스스로 치지 않는다(원장 L-A153)
   탈혼: (n) => `${n}의 눈빛이 한순간 흐려졌다. 넋이 나간 듯 손이 멈췄다.`,
   위압: (n) => `${I().J(n, '이가')} 내 기세에 눌려 한 걸음 물러섰다. 칼을 쥔 손이 떨렸다.`,
   환영: (n, a) => `「${a}」의 잔상이 겹겹이 남았다. ${n}의 칼이 헛것을 베었다.`,
@@ -192,7 +192,7 @@ AF.pre = function (P, n, opts, res) {
   const fxs = [];
   for (const [a, w] of [[u.m, 1], [u.h, 0.6], [u.sh, 0.8], [u.df, 0.8]]) if (a) {
     const k = uqK(a), list = (a.def.fx || []).concat(k.fx || []);
-    for (let f of list) { if (f === '상극면제') continue; if (f === '둔화' && P.arts.some(x => uqK(x).fxSwap)) f = '동결'; fxs.push({ f, s: strOf(a) * w * ((k.fxMul && k.fxMul[f]) || 1), art: a.def.n }); }
+    for (let f of list) { if (f === '상극면제') continue; if (f === '둔화' && P.arts.some(x => uqK(x).fxSwap)) f = '동결'; fxs.push({ f, s: strOf(a) * w * ((k.fxMul && k.fxMul[f]) || 1), art: a.def.n, k: a.def.k }); }
   }
   // 상대가 강할수록 외물 쪽 효과는 덜 먹힌다
   const gap = Math.max(0, (n.realm || 0) - P.realm), resist = Math.pow(0.65, gap) * ((n.realm || 0) >= 6 ? 0.6 : (n.realm || 0) >= 4 ? 0.8 : 1);
@@ -279,7 +279,7 @@ AF.post = function (P, n, stage, ctx, opts) {
   // 걸린 효과 하나를 골라 가끔 적는다
   const shown = ctx.landed.filter(x => FX_LINE[x.f] && (win || ['환영', '회피', '선수'].includes(x.f)));
   if(opts.spar){const poison=shown.find(x=>x.f==='중독');if(poison)line(`「${poison.art}」의 독 수법은 약독으로 힘을 제한했다. 승부가 나자 즉시 해독하고 상대의 맥을 살폈다.`, '지도 비무','muted');}
-  if (shown.filter(x=>!opts.spar||x.f!=='중독').length && P.R() < 0.45) { const safe=shown.filter(x=>!opts.spar||x.f!=='중독'),x = safe[Math.floor(P.R() * safe.length)]; line(FX_LINE[x.f](n.name, x.art), x.f, win ? 'ok' : 'muted'); }
+  if (shown.filter(x=>!opts.spar||x.f!=='중독').length && P.R() < 0.45) { const safe=shown.filter(x=>!opts.spar||x.f!=='중독'),x = safe[Math.floor(P.R() * safe.length)]; line(FX_LINE[x.f](n.name, x.art, x.k), x.f, win ? 'ok' : 'muted'); }
   if (ctx.post.dry && P.R() < 0.3) line(`싸움이 길어지자 단전이 바닥을 드러냈다. 「${ctx.m.def.n}」의 초식이 점점 무뎌졌다.`, '내공 소모');
 };
 // 다치는 단계: 호신, 금강불괴신공(−1), 기 발현 두 단계 차이(병기 피해 무시). 한 번에 한 단계만 줄인다

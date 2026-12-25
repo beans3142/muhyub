@@ -540,6 +540,7 @@ S.push({
   },
   *play(P, L, A) {
     const go = yield* A.play(CALL, 'no'); if (!P.alive) return; L.out = go; if (go !== '감') { L.out = '빠짐'; return; }
+    const home = P.place; P.place = 'nanyang'; // 싸움의 글과 배경이 땅을 읽는다. 일이 끝나면 돌아온다
     yield* A.play(TRACK, 'no'); if (!P.alive) return;
     if (A.has('하진길')) yield* A.play(DOA, 'doa'); else if (A.has('노경길')) yield* A.play(PAPER, 'no'); else yield* A.play(HILL, 'dan');
     yield* A.play(MEET, 'no');
@@ -550,7 +551,7 @@ S.push({
     if (A.has('fi_dead')) A.who('gu').alive = false; if (A.has('fi_nodead')) A.who('no').alive = false;
     yield* A.play(AFTER, 'ha'); if (!P.alive) return;
     if (A.has('fi_caught')) A.who('gu').alive = false;
-    const S = G.LIFE.SIDE;
+    P.place = home; const S = G.LIFE.SIDE;
     S.meet(P, A.who('ha'), '벗', A.has('fi_burn') ? 10 : 30);
     S.meet(P, A.who('dan'), A.has('fi_save') ? '벗' : '아는 사람', A.has('fi_save') ? 30 : A.has('fi_danhurt') ? 5 : 15);
     S.meet(P, A.who('oh'), '아는 사람', A.has('fi_burn') || A.has('fi_rough') ? -10 : 20);

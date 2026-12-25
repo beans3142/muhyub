@@ -650,6 +650,7 @@ function v2PlayerYear(P, put, closed) {
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
   if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/side.js)
   if (LIFE.HALL) LIFE.HALL.year(P); // 산문으로 들어온 일(v2/engine/hall.js)
+  if (LIFE.SEASON) LIFE.SEASON.year(P); // 산문의 여름과 겨울(v2/engine/season.js)
   if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/contact.js)
   if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/heir.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
@@ -754,6 +755,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'cross' && LIFE.CROSS) yield* LIFE.CROSS.scene(P, q, mo); // 제 일을 하던 인연과 길에서 마주친다(v2/engine/crossing.js)
   else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
   else if (q.k === 'hall' && LIFE.HALL) yield* LIFE.HALL.scene(P, q, mo);
+  else if (q.k === 'season' && LIFE.SEASON) yield* LIFE.SEASON.scene(P, q, mo);
   else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
   else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
@@ -1119,6 +1121,12 @@ function peerIntro(P, X) {
   }
 }
 // 후기지수를 만난다
+// 생김새 글과 어긋나는 얼굴이 뽑히던 또래(창백하고 마른 당문경이 웃는 뚱보로 나왔다): 젊을 때 처음 만나면 이 그림으로 정해 둔다. 나이 든 얼굴은 ui/core.js가 잇는다
+const PEER_FACE = { pr_dang_mungyeong: 'K_sect_g3m_5', pr_un_hakjin: 'K_sect_g3m_6', pr_seok_daeung: 'K_sect_g3m_3' };
+function peerFace(P, b, q) {
+  const id = PEER_FACE[q.id], a = P.year - q.born; if (!id || typeof faceStage === 'undefined' || faceStage(a) !== 2) return;
+  if (!(P.faceMemo instanceof Map)) P.faceMemo = new Map(); if (!P.faceMemo.has(q.name)) P.faceMemo.set(q.name, { id, sex: q.sex, st: 2, dis: false, weak: false });
+}
 function meetPeer(P, q, rel) {
   const i = I();
   let b = (P.bonds || []).find(x => x.v2id === q.id);
@@ -1128,6 +1136,7 @@ function meetPeer(P, q, rel) {
     b.v2id = q.id; b.v2peer = true; b.age = y - q.born; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n; b.peer = true;
     if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
   }
+  peerFace(P, b, q);
   if (LIFE.GROW) LIFE.GROW.sync(P, b);
   if (LIFE.BORN && LIFE.BORN.is(b)) LIFE.BORN.seat(P, b);
   i.meet(P, b, rel);

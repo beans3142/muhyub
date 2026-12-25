@@ -26,7 +26,8 @@
     "tools/check_realm_progression.js",
     "tools/check_combat_moves.cjs",
     "tools/check_scenes.js",
-    "tools/check_portraits.js"
+    "tools/check_portraits.js",
+    "tools/check_item_art.js"
   ],
   "knownFail": [
     "tools/check_combat_routes.cjs",

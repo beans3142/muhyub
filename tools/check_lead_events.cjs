@@ -43,11 +43,11 @@ function script(id, src, at) {
   return { say: out.filter(b => b.k === 'say').length, nar: out.filter(b => b.k === 'nar').length, ask: out.filter(b => b.k === 'ask').length };
 }
 const at0 = (nm, b) => `${nm} 자리 ${b.id}`;
-const FL = {}, flagsOf = id => FL[id] = FL[id] || new Set([...JSON.stringify([(global.LEAD_EV || {})[id], (global.LEAD_TOPIC || {})[id], (global.LEAD_DOOR || {})[id], (global.LEAD_GIFT || {})[id], (global.LEAD_CROSS || {})[id]]).matchAll(/flag:([^\s"\\]+)/g)].map(m => m[1])); // 그 사람의 대본이 남기는 표시
-const ids = [...new Set(['LEAD_EV', 'LEAD_DOOR', 'LEAD_TOPIC', 'LEAD_GIFT'].flatMap(k => Object.keys(global[k] || {})))].filter(id => !one || id === one || (LEV.PERSON[id] || {}).name === one);
+const FL = {}, flagsOf = id => FL[id] = FL[id] || new Set([...JSON.stringify([(global.LEAD_EV || {})[id], (global.LEAD_MINI || {})[id], (global.LEAD_TOPIC || {})[id], (global.LEAD_DOOR || {})[id], (global.LEAD_GIFT || {})[id], (global.LEAD_CROSS || {})[id]]).matchAll(/flag:([^\s"\\]+)/g)].map(m => m[1])); // 그 사람의 대본이 남기는 표시
+const ids = [...new Set(['LEAD_EV', 'LEAD_MINI', 'LEAD_DOOR', 'LEAD_TOPIC', 'LEAD_GIFT'].flatMap(k => Object.keys(global[k] || {})))].filter(id => !one || id === one || (LEV.PERSON[id] || {}).name === one);
 for (const id of ids) {
   if (!LEV.PERSON[id]) { bad.push(`없는 사람 ${id}`); continue; }
-  const nm = LEV.PERSON[id].name, evs = (global.LEAD_EV || {})[id] || [], kinds = {}, T = { say: 0, nar: 0, ask: 0 }, dup = new Set();
+  const nm = LEV.PERSON[id].name, mini = !(global.LEAD_EV || {})[id], evs = (global.LEAD_EV || {})[id] || (global.LEAD_MINI || {})[id] || [], kinds = {}, T = { say: 0, nar: 0, ask: 0 }, dup = new Set();
   for (const e of evs) {
     if (dup.has(e.id)) bad.push(`${nm} ${e.id}: 같은 id`); dup.add(e.id); kinds[e.kind || '?'] = (kinds[e.kind || '?'] || 0) + 1;
     if (!e.card) (draft ? note : bad).push(`${nm} ${e.id}: 카드가 비었다`);
@@ -77,8 +77,8 @@ for (const id of ids) {
     for (const x of S[kind]) { const at = `${nm} 평소 말 ${kind}#${x.k + 1}`; if (all.has(x.play)) bad.push(`${at}: 같은 토막`); all.add(x.play); if (/^나:|\n나:/.test(x.play)) bad.push(`${at}: 고르지 않은 내 말`); if (kind === '찾아감' || (LEV.SITU.includes(kind) && /\n|:/.test(x.play.replace(/\{[^}]*\}/g, "")))) { script(id, x, at); if (kind !== '찾아감' && !/^[^\s:][^:\n]*: /m.test(x.play)) bad.push(`${at}: 여러 줄이면 「이름: 대사」 줄이 있어야 한다`); } else { if (/\n/.test(x.play)) bad.push(`${at}: 한 줄이 아니다`); try { if (/\d/.test(LEV.fill({ id, P: P0, n: null, fac: '문파', force: '세력', fem: false, vars: { dead: '유백천', child: '아이' } }, x.play))) bad.push(`${at}: 숫자`); } catch (e) { bad.push(`${at}: ${e.message}`); } }
       for (const t of `${x.base}&${x.if}&${x.own}`.split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정|일|상):/.test(t) && !(LEV.SITU.includes(kind) && LEV.TAGS.includes(t)) && !flagsOf(id).has(t)) bad.push(`${at}: 없는 조건 「${t}」`); } }
     if (S) console.log(`${nm} 평소 말 ${JSON.stringify(n0)}, 문턱 ${((global.LEAD_DOOR || {})[id] || []).length}`); }
-  const first1 = (global.LEAD_SCOPE || {})[id] === '첫 벌'; if (first1 && evs.length < 16) (draft ? note : bad).push(`${nm}: 첫 벌 대본 ${evs.length}편(기준 16)`);
-  for (const [k, n] of Object.entries(first1 ? WANT1 : WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
+  const first1 = (global.LEAD_SCOPE || {})[id] === '첫 벌'; if (mini && evs.length < 4) bad.push(`${nm}: 짧은 인연 ${evs.length}편(기준 4)`); if (first1 && evs.length < 16) (draft ? note : bad).push(`${nm}: 첫 벌 대본 ${evs.length}편(기준 16)`);
+  for (const [k, n] of Object.entries(mini ? {} : first1 ? WANT1 : WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
   console.log(`${nm}: ${evs.length}편 ${JSON.stringify(kinds)}, 대사 ${T.say} 서술 ${T.nar} 고르는 자리 ${T.ask}`);
   // 실제 엔진으로 돌린다: 대본마다 여덟 번, 처지를 바꿔 가며
   let runs = 0; const body = v => live(77 + v * 31 + runs * 7, V2.START_IDS[v % 12], v % 2 ? 'f' : 'm'); for (const e of evs) for (let v = 0; v < 8; v++) {

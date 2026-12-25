@@ -8,6 +8,8 @@ C.contact=function(P,n){
  const samePlace=n.home!=null&&n.home===P.place,near=!n.far&&(n.contact==='near'||samePlace||n.home==null&&n.fid&&n.fid===P.member?.fid);
  if(P.jail)return n.visitPermit&&samePlace?'visit':'none';
  if(P.captivity){if(n.captiveWith===P.captivity.owner&&samePlace)return 'visit';return P.captivity.mailAllowed&&C.canRead(P)?'letter':'none';}
+ // 집에 있는 부모·형제는 따로 사는 곳이 적혀 있지 않아도 내 고향 집에 산다. 내가 집을 떠나 있으면 얼굴을 보는 사이가 아니다(2026-12-26 QA: 열한 살에 집을 떠나 태행산에 있는데 그해 말 칸에 아버지가 하늘을 올려다보며 말했다)
+ if(n.home==null&&P.home&&P.place&&P.place!==P.home&&!n.captiveWith&&(n.rels||[]).some(r=>/^(아버지|어머니|할아버지|할머니|형|누나|오빠|언니|남동생|여동생|형제자매|동생)$/.test(r))&&!(n.rels||[]).includes('배우자'))return 'letter';
  if(n.far||n.contact==='far'||n.home!=null&&n.home!==P.place)return 'letter';
  return near||n.family&&!(n.apart||P.flags.leftHome||P.flags.wasSold)&&P.place===P.home?'visit':n.home==null&&!n.far?'visit':'letter';
 };

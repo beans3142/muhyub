@@ -491,7 +491,7 @@ E.push({
         if ((x.P.merit || 0) >= 60 || fx.check('풍모', 55)) { fx.rep(x.myF.id, 5); fx.fame(15); fx.say('장로가 사형 몇을 내주었다. 그 무리는 정파 깃발을 보자 몰이를 거두고 물러났다.', 'ok'); }
         else fx.say(`"${x.J(darkSeek(x).f.n, '과와')} 시비를 틀 때가 아니다." 장로는 고개를 저었다. 그날 옆집 아들은 몰이꾼 줄에 섰다.`, 'muted');
       } },
-    { t: '고개를 숙이고 지나간다', hint: '', go: function* (x, fx) { fx.say('끌려가는 아이가 나를 보았다. 나는 눈을 돌렸다. 아이는 돌아오지 않았다.', 'muted'); } },
+    { t: '고개를 숙이고 지나간다', hint: '', go: function* (x, fx) { const s = darkSeek(x); if (s) fx.later('shut.beater', 5, { f: s.f.id }); fx.say('끌려가는 아이가 나를 보았다. 나는 눈을 돌렸다. 아이는 돌아오지 않았다.', 'muted'); } },
   ],
 });
 
@@ -631,7 +631,7 @@ E.push({
         else { fx.harm(s.p, '폐인'); fx.say('일행을 찾는 데 하루가 걸렸다. 들것에 실려 내려온 그의 다리는 다시 펴지지 않았다.', 'ng'); }
       } },
     { t: '돈주머니를 챙겨 자리를 뜬다', hint: '그는 내 얼굴을 보았다',
-      go: function* (x, fx) { const s = seek(x); fx.money(3); fx.harm(s.p, '폐인'); fx.tie(s.p, '원', '쓰러진 그를 두고 돈주머니를 가져갔다'); fx.say('주머니는 묵직했다. 등 뒤에서 그가 내 얼굴을 기억하겠다고 소리쳤다. 그 목소리가 산을 내려오는 내내 따라왔다.', 'act'); } },
+      go: function* (x, fx) { const s = seek(x); fx.money(3); fx.harm(s.p, '폐인'); fx.tie(s.p, '원', '쓰러진 그를 두고 돈주머니를 가져갔다'); fx.later('shut.purse', 2, { p: s.p }); fx.say('주머니는 묵직했다. 등 뒤에서 그가 내 얼굴을 기억하겠다고 소리쳤다. 그 목소리가 산을 내려오는 내내 따라왔다.', 'act'); } },
   ],
 });
 

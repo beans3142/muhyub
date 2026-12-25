@@ -7,6 +7,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "shy",
+  "tag": [
+   "shaved"
+  ],
   "cm": 116,
   "build": "normal",
   "fh": 0.969,
@@ -19,6 +22,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 115,
   "build": "normal",
   "fh": 0.84
@@ -51,6 +57,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 112,
   "build": "normal",
   "fh": 0.981
@@ -71,6 +80,10 @@ window.PORTRAIT_META = {
   "line": "A07",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "scar",
+   "tool"
+  ],
   "cm": 153,
   "build": "normal",
   "fh": 0.981
@@ -113,6 +126,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 150,
   "build": "normal",
   "fh": 0.986,
@@ -147,6 +164,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.975
@@ -168,6 +188,9 @@ window.PORTRAIT_META = {
   "line": "A16",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "tool"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.988
@@ -199,6 +222,9 @@ window.PORTRAIT_META = {
   "line": "A19",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "tool"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.967,
@@ -212,6 +238,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 169,
   "build": "heavy",
   "fh": 0.977
@@ -243,6 +272,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 159,
   "build": "sturdy",
   "fh": 0.979
@@ -277,6 +310,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.974
@@ -298,6 +335,9 @@ window.PORTRAIT_META = {
   "line": "A28",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "tool"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.985,
@@ -311,6 +351,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 151,
   "build": "sturdy",
   "fh": 0.987
@@ -339,6 +382,10 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "B02",
   "cls": "farm",
+  "tag": [
+   "sick",
+   "tool"
+  ],
   "cm": 158,
   "build": "normal",
   "fh": 0.986
@@ -357,6 +404,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "B04",
   "cls": "fish",
+  "tag": [
+   "tool"
+  ],
   "cm": 157,
   "build": "normal",
   "fh": 0.988
@@ -366,6 +416,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B05",
   "cls": "hunt",
+  "tag": [
+   "scar"
+  ],
   "cm": 171,
   "build": "normal",
   "fh": 0.979,
@@ -387,6 +440,9 @@ window.PORTRAIT_META = {
   "line": "B07",
   "cls": "herb",
   "mood": "calm",
+  "tag": [
+   "tool"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.986
@@ -396,6 +452,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "B08",
   "cls": "herb",
+  "tag": [
+   "tool"
+  ],
   "cm": 153,
   "build": "normal",
   "fh": 0.991,
@@ -406,6 +465,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B09",
   "cls": "smith",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 176,
   "build": "sturdy",
   "fh": 0.986
@@ -416,6 +479,10 @@ window.PORTRAIT_META = {
   "line": "B10",
   "cls": "smith",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 155,
   "build": "normal",
   "fh": 0.987,
@@ -427,6 +494,10 @@ window.PORTRAIT_META = {
   "line": "B11",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 167,
   "build": "normal",
   "fh": 0.985
@@ -447,6 +518,9 @@ window.PORTRAIT_META = {
   "line": "B13",
   "cls": "inn",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "heavy",
   "fh": 0.971,
@@ -457,6 +531,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "B14",
   "cls": "inn",
+  "tag": [
+   "tool"
+  ],
   "cm": 158,
   "build": "sturdy",
   "fh": 0.985
@@ -476,6 +553,9 @@ window.PORTRAIT_META = {
   "line": "B16",
   "cls": "craft",
   "mood": "warm",
+  "tag": [
+   "bound"
+  ],
   "cm": 161,
   "build": "normal",
   "fh": 0.991
@@ -495,6 +575,9 @@ window.PORTRAIT_META = {
   "line": "B18",
   "cls": "artist",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.975,
@@ -506,6 +589,9 @@ window.PORTRAIT_META = {
   "line": "B19",
   "cls": "troupe",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "normal",
   "fh": 0.951,
@@ -565,6 +651,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "B25",
   "cls": "gov",
+  "tag": [
+   "scar"
+  ],
   "cm": 161,
   "build": "sturdy",
   "fh": 0.987
@@ -575,6 +664,9 @@ window.PORTRAIT_META = {
   "line": "B26",
   "cls": "gov",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.949
@@ -613,6 +705,9 @@ window.PORTRAIT_META = {
   "line": "B30",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "normal",
   "fh": 0.986
@@ -662,6 +757,9 @@ window.PORTRAIT_META = {
   "cls": "beggar",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 171,
   "build": "heavy",
   "fh": 0.97,
@@ -713,6 +811,9 @@ window.PORTRAIT_META = {
   "cls": "mart",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 169,
   "build": "sturdy",
   "fh": 0.983
@@ -734,6 +835,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10",
   "cls": "demon",
+  "tag": [
+   "shaved"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.989
@@ -745,6 +849,9 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.978
@@ -774,6 +881,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C14",
   "cls": "black",
+  "tag": [
+   "scar"
+  ],
   "cm": 157,
   "build": "slim",
   "fh": 0.981
@@ -785,6 +895,9 @@ window.PORTRAIT_META = {
   "cls": "black",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 172,
   "build": "heavy",
   "fh": 0.955
@@ -795,6 +908,9 @@ window.PORTRAIT_META = {
   "line": "C16",
   "cls": "shadow",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.974
@@ -815,6 +931,10 @@ window.PORTRAIT_META = {
   "line": "C18",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 170,
   "build": "normal",
   "fh": 0.978
@@ -834,6 +954,9 @@ window.PORTRAIT_META = {
   "line": "C20",
   "cls": "gov",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "normal",
   "fh": 0.943
@@ -854,6 +977,9 @@ window.PORTRAIT_META = {
   "line": "C22",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 152,
   "build": "normal",
   "fh": 0.982
@@ -864,6 +990,9 @@ window.PORTRAIT_META = {
   "line": "C23",
   "cls": "monk",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.979
@@ -875,6 +1004,9 @@ window.PORTRAIT_META = {
   "cls": "tao",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.985
@@ -894,6 +1026,9 @@ window.PORTRAIT_META = {
   "line": "C26",
   "cls": "foreign",
   "mood": "cold",
+  "tag": [
+   "mask"
+  ],
   "cm": 156,
   "build": "slim",
   "fh": 0.99
@@ -937,6 +1072,10 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 160,
   "build": "sturdy",
   "fh": 0.986
@@ -969,6 +1108,9 @@ window.PORTRAIT_META = {
   "cls": "beggar",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 153,
   "build": "heavy",
   "fh": 0.96,
@@ -980,6 +1122,9 @@ window.PORTRAIT_META = {
   "line": "C04f",
   "cls": "clan",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 152,
   "build": "slim",
   "fh": 0.977
@@ -1019,6 +1164,9 @@ window.PORTRAIT_META = {
   "line": "C08f",
   "cls": "mart",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 161,
   "build": "slim",
   "fh": 0.982
@@ -1039,6 +1187,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f",
   "cls": "demon",
+  "tag": [
+   "shaved"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.986
@@ -1050,6 +1201,9 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "normal",
   "fh": 0.972
@@ -1079,6 +1233,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C14m",
   "cls": "black",
+  "tag": [
+   "scar"
+  ],
   "cm": 172,
   "build": "sturdy",
   "fh": 0.985
@@ -1090,6 +1247,9 @@ window.PORTRAIT_META = {
   "cls": "black",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "heavy",
   "fh": 0.976
@@ -1100,6 +1260,9 @@ window.PORTRAIT_META = {
   "line": "C16f",
   "cls": "shadow",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 156,
   "build": "slim",
   "fh": 0.98,
@@ -1121,6 +1284,10 @@ window.PORTRAIT_META = {
   "line": "C18f",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 159,
   "build": "sturdy",
   "fh": 0.988
@@ -1140,6 +1307,9 @@ window.PORTRAIT_META = {
   "line": "C20f",
   "cls": "gov",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.944
@@ -1160,6 +1330,9 @@ window.PORTRAIT_META = {
   "line": "C22m",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 164,
   "build": "slim",
   "fh": 0.988
@@ -1170,6 +1343,9 @@ window.PORTRAIT_META = {
   "line": "C23f",
   "cls": "monk",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 160,
   "build": "sturdy",
   "fh": 0.986
@@ -1181,6 +1357,9 @@ window.PORTRAIT_META = {
   "cls": "tao",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "slim",
   "fh": 0.949
@@ -1241,6 +1420,10 @@ window.PORTRAIT_META = {
   "cls": "merchant",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 168,
   "build": "heavy",
   "fh": 0.986
@@ -1260,6 +1443,10 @@ window.PORTRAIT_META = {
   "line": "F_shaolin_0m",
   "cls": "monk",
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.962
@@ -1270,6 +1457,10 @@ window.PORTRAIT_META = {
   "line": "F_shaolin_1m",
   "cls": "monk",
   "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 173,
   "build": "normal",
   "fh": 0.978
@@ -1281,6 +1472,10 @@ window.PORTRAIT_META = {
   "cls": "monk",
   "elder": true,
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 168,
   "build": "sturdy",
   "fh": 0.97
@@ -1292,6 +1487,10 @@ window.PORTRAIT_META = {
   "cls": "monk",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.982
@@ -1302,6 +1501,9 @@ window.PORTRAIT_META = {
   "line": "F_gaibang_0m",
   "cls": "beggar",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 159,
   "build": "sturdy",
   "fh": 0.983,
@@ -1323,6 +1525,9 @@ window.PORTRAIT_META = {
   "line": "F_gaibang_1m",
   "cls": "beggar",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "sturdy",
   "fh": 0.978
@@ -1333,6 +1538,9 @@ window.PORTRAIT_META = {
   "line": "F_gaibang_1f",
   "cls": "beggar",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 161,
   "build": "slim",
   "fh": 0.972
@@ -1399,6 +1607,9 @@ window.PORTRAIT_META = {
   "line": "F_qingcheng_0f",
   "cls": "sect",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 150,
   "build": "normal"
  },
@@ -1417,6 +1628,9 @@ window.PORTRAIT_META = {
   "line": "F_qingcheng_1f",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "normal"
  },
@@ -1427,6 +1641,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -1484,6 +1701,9 @@ window.PORTRAIT_META = {
   "line": "F_zhongnan_1m",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "scar"
+  ],
   "cm": 173,
   "build": "normal"
  },
@@ -1533,6 +1753,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "scar"
+  ],
   "cm": 153,
   "build": "normal"
  },
@@ -1599,6 +1822,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -1609,6 +1835,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "scar"
+  ],
   "cm": 157,
   "build": "normal"
  },
@@ -1618,6 +1847,9 @@ window.PORTRAIT_META = {
   "line": "F_kunlun_0m",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 158,
   "build": "normal"
  },
@@ -1636,6 +1868,9 @@ window.PORTRAIT_META = {
   "line": "F_kunlun_1m",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 172,
   "build": "normal"
  },
@@ -1721,6 +1956,9 @@ window.PORTRAIT_META = {
   "line": "F_kongtong_1f",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },
@@ -1731,6 +1969,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 165,
   "build": "normal"
  },
@@ -1741,6 +1982,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 153,
   "build": "normal"
  },
@@ -1751,6 +1995,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -1770,6 +2017,9 @@ window.PORTRAIT_META = {
   "line": "F_emei_0f",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 151,
   "build": "normal"
  },
@@ -1779,6 +2029,9 @@ window.PORTRAIT_META = {
   "line": "F_emei_1f",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal"
  },
@@ -1789,6 +2042,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 158,
   "build": "normal"
  },
@@ -1799,6 +2055,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 159,
   "build": "normal"
  },
@@ -1808,6 +2067,9 @@ window.PORTRAIT_META = {
   "line": "F_diancang_0m",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "normal"
  },
@@ -1884,6 +2146,9 @@ window.PORTRAIT_META = {
   "line": "F_wudang_0m",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal"
  },
@@ -1941,6 +2206,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -2027,6 +2295,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 151,
   "build": "normal"
  },
@@ -2073,6 +2344,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 165,
   "build": "normal"
  },
@@ -2112,6 +2386,9 @@ window.PORTRAIT_META = {
   "line": "F_zhuge_0m",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "normal"
  },
@@ -2121,6 +2398,9 @@ window.PORTRAIT_META = {
   "line": "F_zhuge_0f",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 151,
   "build": "normal"
  },
@@ -2139,6 +2419,9 @@ window.PORTRAIT_META = {
   "line": "F_zhuge_1f",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "normal"
  },
@@ -2159,6 +2442,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 151,
   "build": "normal"
  },
@@ -2179,6 +2465,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 159,
   "build": "normal"
  },
@@ -2197,6 +2486,9 @@ window.PORTRAIT_META = {
   "line": "F_peng_0f",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "scar"
+  ],
   "cm": 151,
   "build": "normal"
  },
@@ -2225,6 +2517,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 165,
   "build": "normal"
  },
@@ -2245,6 +2540,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -2255,6 +2553,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "normal"
  },
@@ -2331,6 +2632,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 158,
   "build": "normal"
  },
@@ -2349,6 +2653,9 @@ window.PORTRAIT_META = {
   "line": "F_mingjiao_0f",
   "cls": "sect",
   "mood": "shy",
+  "tag": [
+   "scar"
+  ],
   "cm": 152,
   "build": "normal"
  },
@@ -2367,6 +2674,9 @@ window.PORTRAIT_META = {
   "line": "F_mingjiao_1f",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 158,
   "build": "normal"
  },
@@ -2377,6 +2687,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "normal"
  },
@@ -2407,6 +2720,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 151,
   "build": "normal"
  },
@@ -2416,6 +2732,9 @@ window.PORTRAIT_META = {
   "line": "F_riyue_0m",
   "cls": "sect",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 163,
   "build": "normal"
  },
@@ -2434,6 +2753,9 @@ window.PORTRAIT_META = {
   "line": "F_riyue_1m",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 172,
   "build": "normal"
  },
@@ -2443,6 +2765,9 @@ window.PORTRAIT_META = {
   "line": "F_riyue_1f",
   "cls": "sect",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 160,
   "build": "normal"
  },
@@ -2473,6 +2798,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -2519,6 +2847,9 @@ window.PORTRAIT_META = {
   "line": "F_demon_1f",
   "cls": "sect",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 160,
   "build": "normal"
  },
@@ -2529,6 +2860,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "normal"
  },
@@ -2568,6 +2902,9 @@ window.PORTRAIT_META = {
   "line": "F_blood_0m",
   "cls": "sect",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 159,
   "build": "normal"
  },
@@ -2577,6 +2914,9 @@ window.PORTRAIT_META = {
   "line": "F_blood_0f",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 150,
   "build": "normal"
  },
@@ -2605,6 +2945,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 171,
   "build": "normal"
  },
@@ -2625,6 +2968,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 165,
   "build": "normal"
  },
@@ -2653,6 +2999,9 @@ window.PORTRAIT_META = {
   "line": "F_dongchang_0f",
   "cls": "sect",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },
@@ -2671,6 +3020,9 @@ window.PORTRAIT_META = {
   "line": "F_dongchang_1f",
   "cls": "sect",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "normal"
  },
@@ -2720,6 +3072,9 @@ window.PORTRAIT_META = {
   "line": "D01",
   "cls": "mart",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 170,
   "build": "slim",
   "fh": 0.976
@@ -2729,6 +3084,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "D02",
   "cls": "mart",
+  "tag": [
+   "scar"
+  ],
   "cm": 159,
   "build": "slim",
   "fh": 0.977
@@ -2738,6 +3096,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "D03",
   "cls": "mart",
+  "tag": [
+   "shaved"
+  ],
   "cm": 171,
   "build": "slim",
   "fh": 0.979,
@@ -2761,6 +3122,10 @@ window.PORTRAIT_META = {
   "line": "D05",
   "cls": "mart",
   "mood": "proud",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 163,
   "build": "slim",
   "fh": 0.973,
@@ -2776,12 +3141,15 @@ window.PORTRAIT_META = {
   "fh": 0.986
  },
  "D07": {
-  "age": 52,
+  "age": 54,
   "sex": "m",
   "line": "D07",
   "cls": "mart",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "sturdy",
   "fh": 0.935
@@ -2790,6 +3158,9 @@ window.PORTRAIT_META = {
   "age": 30,
   "sex": "m",
   "line": "D08",
+  "tag": [
+   "mask"
+  ],
   "cm": 167,
   "build": "normal"
  },
@@ -2797,6 +3168,9 @@ window.PORTRAIT_META = {
   "age": 28,
   "sex": "f",
   "line": "D09",
+  "tag": [
+   "mask"
+  ],
   "cm": 157,
   "build": "normal"
  },
@@ -2804,6 +3178,9 @@ window.PORTRAIT_META = {
   "age": 38,
   "sex": "m",
   "line": "D10",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "normal"
  },
@@ -2811,6 +3188,10 @@ window.PORTRAIT_META = {
   "age": 62,
   "sex": "m",
   "line": "D11",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 165,
   "build": "normal"
  },
@@ -2820,6 +3201,9 @@ window.PORTRAIT_META = {
   "line": "D12",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.966,
@@ -2848,6 +3232,9 @@ window.PORTRAIT_META = {
   "age": 17,
   "sex": "m",
   "line": "D15",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "normal"
  },
@@ -2869,6 +3256,9 @@ window.PORTRAIT_META = {
   "age": 27,
   "sex": "f",
   "line": "D18",
+  "tag": [
+   "scar"
+  ],
   "cm": 155,
   "build": "normal"
  },
@@ -2876,6 +3266,9 @@ window.PORTRAIT_META = {
   "age": 30,
   "sex": "m",
   "line": "D19",
+  "tag": [
+   "gat"
+  ],
   "cm": 172,
   "build": "normal"
  },
@@ -2903,6 +3296,10 @@ window.PORTRAIT_META = {
  "N01": {
   "age": 65,
   "sex": "m",
+  "tag": [
+   "scar",
+   "tool"
+  ],
   "cm": 164,
   "build": "normal"
  },
@@ -2940,6 +3337,9 @@ window.PORTRAIT_META = {
   "cls": "monk",
   "elder": true,
   "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.963
@@ -2947,6 +3347,9 @@ window.PORTRAIT_META = {
  "N06": {
   "age": 60,
   "sex": "m",
+  "tag": [
+   "shaved"
+  ],
   "cm": 172,
   "build": "heavy",
   "fh": 0.98
@@ -2956,6 +3359,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 170,
   "build": "slim",
   "fh": 0.981
@@ -2982,6 +3389,9 @@ window.PORTRAIT_META = {
  "N10": {
   "age": 100,
   "sex": "m",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "slim",
   "fh": 0.99,
@@ -3009,6 +3419,9 @@ window.PORTRAIT_META = {
   "age": 25,
   "sex": "f",
   "cls": "shadow",
+  "tag": [
+   "bound"
+  ],
   "cm": 156,
   "build": "slim",
   "fh": 0.986
@@ -3017,6 +3430,9 @@ window.PORTRAIT_META = {
   "age": 50,
   "sex": "m",
   "cls": "mart",
+  "tag": [
+   "scar"
+  ],
   "cm": 169,
   "build": "slim",
   "fh": 0.962
@@ -3027,6 +3443,9 @@ window.PORTRAIT_META = {
   "cls": "black",
   "officer": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 175,
   "build": "heavy",
   "fh": 0.987
@@ -3036,6 +3455,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cls": "shadow",
   "mood": "cold",
+  "tag": [
+   "mask"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.974
@@ -3045,6 +3467,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "mart",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.97
@@ -3054,6 +3479,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cls": "black",
   "officer": true,
+  "tag": [
+   "scar"
+  ],
   "cm": 161,
   "build": "sturdy",
   "fh": 0.991
@@ -3061,6 +3489,9 @@ window.PORTRAIT_META = {
  "M06": {
   "age": 50,
   "sex": "m",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "slim",
   "fh": 0.98
@@ -3070,6 +3501,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "monk",
   "mood": "calm",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.988
@@ -3086,6 +3521,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "foreign",
   "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 178,
   "build": "heavy",
   "fh": 0.986
@@ -3096,6 +3535,9 @@ window.PORTRAIT_META = {
   "cls": "beggar",
   "officer": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "heavy",
   "fh": 0.986,
@@ -3106,6 +3548,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "cls": "shadow",
   "officer": true,
+  "tag": [
+   "mask"
+  ],
   "cm": 161,
   "build": "slim",
   "fh": 0.948,
@@ -3161,6 +3606,9 @@ window.PORTRAIT_META = {
   "cls": "monk",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.984
@@ -3171,6 +3619,9 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.941
@@ -3198,6 +3649,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "foreign",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 162,
   "build": "heavy",
   "fh": 0.984
@@ -3206,6 +3660,9 @@ window.PORTRAIT_META = {
   "age": 45,
   "sex": "f",
   "cls": "mart",
+  "tag": [
+   "scar"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.982,
@@ -3226,6 +3683,9 @@ window.PORTRAIT_META = {
   "cls": "clan",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 159,
   "build": "slim",
   "fh": 0.982
@@ -3236,6 +3696,9 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.969
@@ -3252,11 +3715,14 @@ window.PORTRAIT_META = {
  "M27": {
   "age": 35,
   "sex": "f",
+  "tag": [
+   "smile"
+  ],
   "cm": 161,
   "build": "normal"
  },
  "M28": {
-  "age": 45,
+  "age": 58,
   "sex": "m",
   "cls": "mart",
   "cm": 170,
@@ -3269,6 +3735,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "cls": "mart",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.967
@@ -3276,12 +3745,19 @@ window.PORTRAIT_META = {
  "M30": {
   "age": 40,
   "sex": "f",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },
  "M31": {
   "age": 45,
   "sex": "m",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 167,
   "build": "normal"
  },
@@ -3312,6 +3788,9 @@ window.PORTRAIT_META = {
  "M36": {
   "age": 45,
   "sex": "m",
+  "tag": [
+   "tool"
+  ],
   "cm": 167,
   "build": "normal"
  },
@@ -3340,6 +3819,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_0m_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "normal"
  },
@@ -3358,6 +3840,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_0f",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },
@@ -3393,6 +3878,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "K_sect_1m_2",
   "cls": "sect",
+  "tag": [
+   "scar"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -3419,6 +3907,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_1f_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 159,
   "build": "normal"
  },
@@ -3463,6 +3954,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_2f_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },
@@ -3499,6 +3993,10 @@ window.PORTRAIT_META = {
   "line": "B22",
   "cls": "scholar",
   "mood": "calm",
+  "tag": [
+   "gat",
+   "bound"
+  ],
   "cm": 171,
   "build": "normal",
   "fh": 0.988
@@ -3510,6 +4008,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "sly",
+  "tag": [
+   "tool"
+  ],
   "cm": 165,
   "build": "sturdy",
   "fh": 0.985
@@ -3530,6 +4031,9 @@ window.PORTRAIT_META = {
   "line": "B09",
   "pal": "civ",
   "cls": "smith",
+  "tag": [
+   "tool"
+  ],
   "cm": 169,
   "build": "normal",
   "fh": 0.974
@@ -3540,6 +4044,9 @@ window.PORTRAIT_META = {
   "line": "B01",
   "pal": "civ",
   "cls": "farm",
+  "tag": [
+   "tool"
+  ],
   "cm": 167,
   "build": "normal",
   "fh": 0.978
@@ -3550,6 +4057,9 @@ window.PORTRAIT_META = {
   "line": "B05",
   "pal": "civ",
   "cls": "hunt",
+  "tag": [
+   "scar"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.968
@@ -3560,6 +4070,9 @@ window.PORTRAIT_META = {
   "line": "B14",
   "pal": "civ",
   "cls": "inn",
+  "tag": [
+   "tool"
+  ],
   "cm": 158,
   "build": "normal",
   "fh": 0.982
@@ -3570,6 +4083,10 @@ window.PORTRAIT_META = {
   "line": "B02",
   "pal": "civ",
   "cls": "farm",
+  "tag": [
+   "sick",
+   "tool"
+  ],
   "cm": 154,
   "build": "normal",
   "fh": 0.979
@@ -3641,6 +4158,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g2f",
   "cls": "sect",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 159,
   "build": "slim",
   "fh": 0.98
@@ -3682,6 +4202,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g3m_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "heavy",
   "fh": 0.969
@@ -3702,6 +4225,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "K_sect_g3m_3",
   "cls": "sect",
+  "tag": [
+   "scar"
+  ],
   "cm": 162,
   "build": "sturdy",
   "fh": 0.964
@@ -3744,6 +4270,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "slim",
   "fh": 0.967
@@ -3755,6 +4284,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 152,
   "build": "slim",
   "fh": 0.974
@@ -3776,6 +4308,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 169,
   "build": "heavy",
   "fh": 0.968
@@ -3797,6 +4332,10 @@ window.PORTRAIT_META = {
   "line": "K_sect_g1m_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 172,
   "build": "heavy",
   "fh": 0.976
@@ -3808,6 +4347,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 165,
   "build": "slim",
   "fh": 0.968
@@ -3819,6 +4361,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.971
@@ -3862,6 +4407,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g3m_5",
   "cls": "sect",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.965
@@ -3872,6 +4420,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g2m_4",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "heavy",
   "fh": 0.967
@@ -3891,6 +4442,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "K_sect_g1m_3",
   "cls": "sect",
+  "tag": [
+   "shaved"
+  ],
   "cm": 165,
   "build": "sturdy",
   "fh": 0.972
@@ -3901,6 +4455,10 @@ window.PORTRAIT_META = {
   "line": "K_sect_g3f_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.972
@@ -3940,6 +4498,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g1f_2",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.969
@@ -3950,6 +4511,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_kf_2",
   "cls": "sect",
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 146,
   "build": "slim",
   "fh": 0.97
@@ -3960,6 +4524,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g3f_4",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 150,
   "build": "slim",
   "fh": 0.977
@@ -3980,6 +4547,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g3m_6",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.961
@@ -4011,6 +4581,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_km_4",
   "cls": "sect",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 133,
   "build": "normal",
   "fh": 0.849,
@@ -4034,6 +4607,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "officer": true,
   "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.986
@@ -4077,6 +4653,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_dgm_5",
   "cls": "sect",
   "officer": true,
+  "tag": [
+   "scar"
+  ],
   "cm": 163,
   "build": "slim",
   "fh": 0.974
@@ -4105,6 +4684,10 @@ window.PORTRAIT_META = {
   "line": "C15",
   "cls": "black",
   "lead": true,
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 171,
   "build": "heavy",
   "fh": 0.99
@@ -4114,6 +4697,11 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B09",
   "cls": "smith",
+  "tag": [
+   "shaved",
+   "scar",
+   "tool"
+  ],
   "cm": 167,
   "build": "sturdy",
   "fh": 0.986,
@@ -4126,6 +4714,9 @@ window.PORTRAIT_META = {
   "line": "E01",
   "cls": "village",
   "mood": "calm",
+  "tag": [
+   "gat"
+  ],
   "cm": 171,
   "build": "slim",
   "fh": 0.94
@@ -4135,6 +4726,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "E02",
   "cls": "porter",
+  "tag": [
+   "sick",
+   "tool"
+  ],
   "cm": 166,
   "build": "slim",
   "fh": 0.955,
@@ -4147,6 +4742,9 @@ window.PORTRAIT_META = {
   "line": "E03",
   "cls": "village",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 152,
   "build": "heavy",
   "fh": 0.979
@@ -4157,6 +4755,9 @@ window.PORTRAIT_META = {
   "line": "D13",
   "cls": "story",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 165,
   "build": "slim",
   "fh": 0.945
@@ -4166,6 +4767,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "E01",
   "cls": "village",
+  "tag": [
+   "gat"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.939
@@ -4175,6 +4779,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C05",
   "cls": "clan",
+  "tag": [
+   "tool"
+  ],
   "cm": 170,
   "build": "normal",
   "fh": 0.97
@@ -4195,6 +4802,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B24",
   "cls": "gov",
+  "tag": [
+   "scar"
+  ],
   "cm": 171,
   "build": "slim",
   "fh": 0.931
@@ -4205,6 +4815,9 @@ window.PORTRAIT_META = {
   "line": "E04",
   "cls": "shady",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "sturdy",
   "fh": 0.974
@@ -4215,6 +4828,9 @@ window.PORTRAIT_META = {
   "line": "E05",
   "cls": "shady",
   "elder": true,
+  "tag": [
+   "tool"
+  ],
   "cm": 170,
   "build": "slim",
   "fh": 0.984,
@@ -4246,6 +4862,9 @@ window.PORTRAIT_META = {
   "line": "B01",
   "pal": "civ",
   "cls": "farm",
+  "tag": [
+   "tool"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.971,
@@ -4258,6 +4877,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "herb",
   "mood": "calm",
+  "tag": [
+   "tool"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.978
@@ -4268,6 +4890,9 @@ window.PORTRAIT_META = {
   "line": "B13",
   "pal": "civ",
   "cls": "inn",
+  "tag": [
+   "tool"
+  ],
   "cm": 168,
   "build": "heavy",
   "fh": 0.982
@@ -4298,6 +4923,9 @@ window.PORTRAIT_META = {
   "line": "C22m_2",
   "pal": "monk",
   "cls": "monk",
+  "tag": [
+   "shaved"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.978
@@ -4308,6 +4936,9 @@ window.PORTRAIT_META = {
   "line": "C22m_3",
   "pal": "monk",
   "cls": "monk",
+  "tag": [
+   "shaved"
+  ],
   "cm": 170,
   "build": "normal",
   "fh": 0.98
@@ -4319,6 +4950,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "escort",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.977
@@ -4331,6 +4965,9 @@ window.PORTRAIT_META = {
   "cls": "mart",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "sturdy",
   "fh": 0.97
@@ -4351,6 +4988,9 @@ window.PORTRAIT_META = {
   "line": "C13",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "scar"
+  ],
   "cm": 166,
   "build": "slim",
   "fh": 0.969,
@@ -4362,6 +5002,9 @@ window.PORTRAIT_META = {
   "line": "D12",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.974,
@@ -4374,6 +5017,9 @@ window.PORTRAIT_META = {
   "line": "B22",
   "pal": "civ",
   "cls": "scholar",
+  "tag": [
+   "gat"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.948
@@ -4395,6 +5041,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "herb",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.97
@@ -4405,6 +5055,10 @@ window.PORTRAIT_META = {
   "line": "B03",
   "pal": "civ",
   "cls": "fish",
+  "tag": [
+   "scar",
+   "tool"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.941
@@ -4416,6 +5070,9 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "slim",
   "fh": 0.987
@@ -4426,6 +5083,9 @@ window.PORTRAIT_META = {
   "line": "C13f",
   "cls": "black",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 155,
   "build": "sturdy",
   "fh": 0.982
@@ -4447,6 +5107,9 @@ window.PORTRAIT_META = {
   "line": "B24",
   "cls": "gov",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 169,
   "build": "sturdy",
   "fh": 0.974
@@ -4457,6 +5120,9 @@ window.PORTRAIT_META = {
   "line": "E02",
   "pal": "civ",
   "cls": "porter",
+  "tag": [
+   "tool"
+  ],
   "cm": 169,
   "build": "sturdy",
   "fh": 0.98
@@ -4467,6 +5133,10 @@ window.PORTRAIT_META = {
   "line": "B02",
   "pal": "civ",
   "cls": "farm",
+  "tag": [
+   "sick",
+   "tool"
+  ],
   "cm": 157,
   "build": "normal",
   "fh": 0.989
@@ -4490,6 +5160,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "sly",
+  "tag": [
+   "tool"
+  ],
   "cm": 162,
   "build": "heavy",
   "fh": 0.986
@@ -4501,6 +5174,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.986
@@ -4512,6 +5189,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "shady",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 145,
   "build": "slim",
   "fh": 0.969,
@@ -4524,6 +5204,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "steward",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 140,
   "build": "heavy",
   "fh": 0.984
@@ -4534,6 +5217,10 @@ window.PORTRAIT_META = {
   "line": "C16",
   "cls": "shadow",
   "mood": "cold",
+  "tag": [
+   "mask",
+   "scar"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.982
@@ -4554,6 +5241,9 @@ window.PORTRAIT_META = {
   "line": "C07_n2",
   "pal": "civ",
   "cls": "mart",
+  "tag": [
+   "scar"
+  ],
   "cm": 171,
   "build": "normal",
   "fh": 0.98
@@ -4564,6 +5254,9 @@ window.PORTRAIT_META = {
   "line": "C07_n3",
   "pal": "civ",
   "cls": "mart",
+  "tag": [
+   "shaved"
+  ],
   "cm": 171,
   "build": "heavy",
   "fh": 0.976
@@ -4575,6 +5268,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "mart",
   "mood": "proud",
+  "tag": [
+   "scar"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.984
@@ -4596,6 +5292,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.986
@@ -4607,6 +5306,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "black",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 173,
   "build": "normal",
   "fh": 0.968
@@ -4618,6 +5320,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "black",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 165,
   "build": "heavy",
   "fh": 0.986
@@ -4629,6 +5335,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "scar"
+  ],
   "cm": 157,
   "build": "slim",
   "fh": 0.982
@@ -4640,6 +5349,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "heavy",
   "fh": 0.989
@@ -4680,6 +5392,9 @@ window.PORTRAIT_META = {
   "line": "C04_n4",
   "cls": "clan",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 166,
   "build": "sturdy",
   "fh": 0.973
@@ -4692,6 +5407,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 126,
   "build": "normal",
   "fh": 0.965
@@ -4704,6 +5422,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "shy",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 125,
   "build": "normal",
   "fh": 0.972
@@ -4727,6 +5449,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 130,
   "build": "normal",
   "fh": 0.959,
@@ -4739,6 +5464,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 146,
   "build": "slim",
   "fh": 0.97
@@ -4750,6 +5478,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "steward",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.938
@@ -4782,6 +5514,9 @@ window.PORTRAIT_META = {
   "line": "C16_n1",
   "cls": "shadow",
   "mood": "cold",
+  "tag": [
+   "mask"
+  ],
   "cm": 149,
   "build": "slim",
   "fh": 0.978
@@ -4802,6 +5537,9 @@ window.PORTRAIT_META = {
   "line": "C04_n6",
   "cls": "clan",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "normal",
   "fh": 0.982,
@@ -4814,6 +5552,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.982
@@ -4825,6 +5567,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "med",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 155,
   "build": "normal",
   "fh": 0.98,
@@ -4837,6 +5583,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "farm",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 155,
   "build": "normal",
   "fh": 0.986,
@@ -4849,6 +5599,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 159,
   "build": "sturdy",
   "fh": 0.986
@@ -4871,6 +5625,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "mart",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.974
@@ -4903,6 +5660,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.987
@@ -4913,6 +5674,9 @@ window.PORTRAIT_META = {
   "line": "C14m_o4",
   "cls": "black",
   "officer": true,
+  "tag": [
+   "shaved"
+  ],
   "cm": 169,
   "build": "slim",
   "fh": 0.987
@@ -4933,6 +5697,9 @@ window.PORTRAIT_META = {
   "line": "C15_n1",
   "cls": "black",
   "lead": true,
+  "tag": [
+   "scar"
+  ],
   "cm": 174,
   "build": "heavy",
   "fh": 0.981
@@ -4954,6 +5721,9 @@ window.PORTRAIT_META = {
   "cls": "black",
   "officer": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.975
@@ -4994,6 +5764,9 @@ window.PORTRAIT_META = {
   "line": "B13_n7",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.962
@@ -5004,6 +5777,10 @@ window.PORTRAIT_META = {
   "line": "B13_n8",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 162,
   "build": "sturdy",
   "fh": 0.983
@@ -5024,6 +5801,9 @@ window.PORTRAIT_META = {
   "line": "C28_n6",
   "cls": "escort",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "slim",
   "fh": 0.972
@@ -5043,6 +5823,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C29_n6",
   "cls": "escort",
+  "tag": [
+   "shaved"
+  ],
   "cm": 167,
   "build": "heavy",
   "fh": 0.981
@@ -5064,6 +5847,9 @@ window.PORTRAIT_META = {
   "line": "B31_n3",
   "cls": "escort",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.965
@@ -5101,6 +5887,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B27_n7",
   "cls": "med",
+  "tag": [
+   "tool"
+  ],
   "cm": 169,
   "build": "sturdy",
   "fh": 0.982
@@ -5121,6 +5910,9 @@ window.PORTRAIT_META = {
   "pal": "monk",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.979
@@ -5139,6 +5931,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C13_n11",
   "cls": "black",
+  "tag": [
+   "shaved"
+  ],
   "cm": 172,
   "build": "heavy",
   "fh": 0.979
@@ -5148,6 +5943,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C17m_n3",
   "cls": "shadow",
+  "tag": [
+   "mask"
+  ],
   "cm": 170,
   "build": "normal",
   "fh": 0.966
@@ -5157,6 +5955,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C17m_n4",
   "cls": "shadow",
+  "tag": [
+   "mask"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.979
@@ -5167,6 +5968,10 @@ window.PORTRAIT_META = {
   "line": "B13_n4",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "tool"
+  ],
   "cm": 169,
   "build": "normal",
   "fh": 0.968
@@ -5176,6 +5981,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B13_n5",
   "cls": "inn",
+  "tag": [
+   "tool"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.971
@@ -5209,6 +6017,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "shaved",
+   "tool"
+  ],
   "cm": 170,
   "build": "normal",
   "fh": 0.982,
@@ -5219,6 +6031,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "D02_n1",
   "cls": "mart",
+  "tag": [
+   "scar"
+  ],
   "cm": 171,
   "build": "slim",
   "fh": 0.977
@@ -5239,6 +6054,9 @@ window.PORTRAIT_META = {
   "line": "D07_n1",
   "cls": "mart",
   "lead": true,
+  "tag": [
+   "shaved"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.978
@@ -5251,6 +6069,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 152,
   "build": "normal",
   "fh": 0.961,
@@ -5264,6 +6085,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 147,
   "build": "normal",
   "fh": 0.972
@@ -5313,6 +6138,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.972
@@ -5325,6 +6154,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 149,
   "build": "normal",
   "fh": 0.979
@@ -5336,6 +6169,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "sick",
+   "tool"
+  ],
   "cm": 154,
   "build": "normal",
   "fh": 0.989,
@@ -5347,6 +6184,10 @@ window.PORTRAIT_META = {
   "line": "B11_n4",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 166,
   "build": "heavy",
   "fh": 0.988
@@ -5376,6 +6217,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B03_n1",
   "cls": "fish",
+  "tag": [
+   "tool"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.933
@@ -5385,6 +6229,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C16_n3",
   "cls": "shadow",
+  "tag": [
+   "scar"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.97
@@ -5396,6 +6243,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 147,
   "build": "slim",
   "fh": 0.978
@@ -5406,6 +6256,9 @@ window.PORTRAIT_META = {
   "line": "E01_n3",
   "pal": "civ",
   "cls": "village",
+  "tag": [
+   "gat"
+  ],
   "cm": 165,
   "build": "sturdy",
   "fh": 0.95
@@ -5416,16 +6269,22 @@ window.PORTRAIT_META = {
   "line": "C14m_o1",
   "cls": "black",
   "officer": true,
+  "tag": [
+   "scar"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.971
  },
  "C14m_o2": {
-  "age": 52,
+  "age": 62,
   "sex": "m",
   "line": "C14m_o2",
   "cls": "black",
   "officer": true,
+  "tag": [
+   "shaved"
+  ],
   "cm": 176,
   "build": "heavy",
   "fh": 0.931
@@ -5436,6 +6295,9 @@ window.PORTRAIT_META = {
   "line": "C14_o1",
   "cls": "black",
   "officer": true,
+  "tag": [
+   "scar"
+  ],
   "cm": 158,
   "build": "slim",
   "fh": 0.978
@@ -5446,6 +6308,10 @@ window.PORTRAIT_META = {
   "line": "C11m_o1",
   "cls": "demon",
   "officer": true,
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 167,
   "build": "sturdy",
   "fh": 0.969
@@ -5467,6 +6333,9 @@ window.PORTRAIT_META = {
   "line": "C11m_o2",
   "cls": "demon",
   "officer": true,
+  "tag": [
+   "mask"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.966
@@ -5497,6 +6366,12 @@ window.PORTRAIT_META = {
   "cls": "shadow",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "shaved",
+   "sick",
+   "mask",
+   "tool"
+  ],
   "cm": 175,
   "build": "heavy",
   "fh": 0.982
@@ -5507,6 +6382,9 @@ window.PORTRAIT_META = {
   "line": "C17_o1",
   "cls": "shadow",
   "officer": true,
+  "tag": [
+   "scar"
+  ],
   "cm": 161,
   "build": "slim",
   "fh": 0.976
@@ -5518,6 +6396,9 @@ window.PORTRAIT_META = {
   "cls": "shadow",
   "officer": true,
   "mood": "sly",
+  "tag": [
+   "mask"
+  ],
   "cm": 173,
   "build": "slim",
   "fh": 0.973,
@@ -5530,6 +6411,9 @@ window.PORTRAIT_META = {
   "cls": "shady",
   "officer": true,
   "mood": "sly",
+  "tag": [
+   "tool"
+  ],
   "cm": 167,
   "build": "heavy",
   "fh": 0.978
@@ -5625,6 +6509,9 @@ window.PORTRAIT_META = {
   "line": "C04f_n2",
   "cls": "clan",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "sturdy",
   "fh": 0.982
@@ -5672,6 +6559,9 @@ window.PORTRAIT_META = {
   "pal": "monk",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 151,
   "build": "normal",
   "fh": 0.981
@@ -5692,6 +6582,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C17m_n1",
   "cls": "shadow",
+  "tag": [
+   "shaved"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.981
@@ -5701,6 +6594,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C17m_n2",
   "cls": "shadow",
+  "tag": [
+   "scar"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.975,
@@ -5711,6 +6607,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C16f_n1",
   "cls": "shadow",
+  "tag": [
+   "scar"
+  ],
   "cm": 157,
   "build": "slim",
   "fh": 0.974,
@@ -5751,6 +6650,10 @@ window.PORTRAIT_META = {
   "line": "E05_n3",
   "cls": "inn",
   "mood": "sly",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.974
@@ -5761,6 +6664,9 @@ window.PORTRAIT_META = {
   "line": "D12_n4",
   "cls": "shady",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 158,
   "build": "normal",
   "fh": 0.994
@@ -5771,6 +6677,9 @@ window.PORTRAIT_META = {
   "line": "C28_n5",
   "cls": "escort",
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "slim",
   "fh": 0.974
@@ -5789,6 +6698,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "E06_n2",
   "cls": "gov",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 169,
   "build": "sturdy",
   "fh": 0.981
@@ -5799,6 +6712,9 @@ window.PORTRAIT_META = {
   "line": "B11_n3",
   "cls": "merchant",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.976
@@ -5819,6 +6735,9 @@ window.PORTRAIT_META = {
   "pal": "monk",
   "cls": "monk",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "sturdy",
   "fh": 0.982
@@ -5828,6 +6747,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C14m_n1",
   "cls": "black",
+  "tag": [
+   "shaved"
+  ],
   "cm": 172,
   "build": "heavy",
   "fh": 0.983,
@@ -5841,6 +6763,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.972
@@ -5852,6 +6777,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.965,
@@ -5864,6 +6792,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "shaved"
+  ],
   "cm": 162,
   "build": "normal",
   "fh": 0.982
@@ -5875,6 +6806,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.974
@@ -5885,6 +6819,9 @@ window.PORTRAIT_META = {
   "line": "C28_n2",
   "cls": "escort",
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "slim",
   "fh": 0.981
@@ -5917,6 +6854,10 @@ window.PORTRAIT_META = {
   "line": "C29_n3",
   "cls": "escort",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 167,
   "build": "heavy",
   "fh": 0.984
@@ -5926,6 +6867,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B09_n4",
   "cls": "smith",
+  "tag": [
+   "scar"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.986
@@ -5938,6 +6882,10 @@ window.PORTRAIT_META = {
   "cls": "monk",
   "elder": true,
   "mood": "calm",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.982
@@ -5975,6 +6923,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C25_n1",
   "cls": "foreign",
+  "tag": [
+   "shaved"
+  ],
   "cm": 165,
   "build": "normal",
   "fh": 0.97
@@ -5985,6 +6936,9 @@ window.PORTRAIT_META = {
   "line": "C26m_n3",
   "cls": "foreign",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.981
@@ -5995,6 +6949,9 @@ window.PORTRAIT_META = {
   "line": "B02_n2",
   "pal": "civ",
   "cls": "farm",
+  "tag": [
+   "tool"
+  ],
   "cm": 159,
   "build": "normal",
   "fh": 0.988
@@ -6006,6 +6963,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "farm",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 155,
   "build": "heavy",
   "fh": 0.955
@@ -6016,6 +6977,9 @@ window.PORTRAIT_META = {
   "line": "B02_n4",
   "pal": "civ",
   "cls": "farm",
+  "tag": [
+   "tool"
+  ],
   "cm": 155,
   "build": "normal",
   "fh": 0.977,
@@ -6037,6 +7001,10 @@ window.PORTRAIT_META = {
   "line": "C16_n2",
   "cls": "shadow",
   "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 151,
   "build": "normal",
   "fh": 0.981
@@ -6066,6 +7034,10 @@ window.PORTRAIT_META = {
   "line": "D04_n2",
   "cls": "mart",
   "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 155,
   "build": "sturdy",
   "fh": 0.982
@@ -6075,6 +7047,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B31_n1",
   "cls": "escort",
+  "tag": [
+   "scar"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.973
@@ -6105,6 +7080,9 @@ window.PORTRAIT_META = {
   "line": "D14_n5",
   "cls": "steward",
   "mood": "sly",
+  "tag": [
+   "tool"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.966
@@ -6114,6 +7092,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "D14_n6",
   "cls": "steward",
+  "tag": [
+   "scar"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.979
@@ -6134,6 +7115,9 @@ window.PORTRAIT_META = {
   "line": "C11m_n3",
   "cls": "demon",
   "elder": true,
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "sturdy",
   "fh": 0.972
@@ -6154,6 +7138,9 @@ window.PORTRAIT_META = {
   "line": "B07_n3",
   "cls": "herb",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "normal",
   "fh": 0.942
@@ -6164,6 +7151,9 @@ window.PORTRAIT_META = {
   "line": "E05_n2",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "slim",
   "fh": 0.979
@@ -6174,6 +7164,11 @@ window.PORTRAIT_META = {
   "line": "B09_n3",
   "cls": "smith",
   "mood": "warm",
+  "tag": [
+   "sick",
+   "smile",
+   "tool"
+  ],
   "cm": 165,
   "build": "sturdy",
   "fh": 0.988,
@@ -6197,6 +7192,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "tool"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.986
@@ -6208,6 +7206,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.99
@@ -6228,6 +7229,9 @@ window.PORTRAIT_META = {
   "line": "B32_n1",
   "cls": "mart",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 160,
   "build": "sturdy",
   "fh": 0.98
@@ -6247,6 +7251,10 @@ window.PORTRAIT_META = {
   "line": "C28_n1",
   "cls": "escort",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 155,
   "build": "sturdy",
   "fh": 0.985
@@ -6257,6 +7265,10 @@ window.PORTRAIT_META = {
   "line": "B13_n3",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 171,
   "build": "slim",
   "fh": 0.983
@@ -6278,6 +7290,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "village",
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.945
@@ -6297,6 +7312,10 @@ window.PORTRAIT_META = {
   "line": "B22_n3",
   "cls": "scholar",
   "mood": "warm",
+  "tag": [
+   "gat",
+   "smile"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.937
@@ -6308,6 +7327,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "village",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.988,
@@ -6319,6 +7341,9 @@ window.PORTRAIT_META = {
   "line": "B14_n1",
   "cls": "inn",
   "mood": "proud",
+  "tag": [
+   "tool"
+  ],
   "cm": 158,
   "build": "sturdy",
   "fh": 0.986
@@ -6340,6 +7365,9 @@ window.PORTRAIT_META = {
   "line": "D03_n1",
   "cls": "mart",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 173,
   "build": "slim",
   "fh": 0.978
@@ -6349,12 +7377,15 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "D03_n2",
   "cls": "mart",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "heavy",
   "fh": 0.907
  },
  "D03_n3": {
-  "age": 45,
+  "age": 60,
   "sex": "m",
   "line": "D03_n3",
   "cls": "mart",
@@ -6380,6 +7411,10 @@ window.PORTRAIT_META = {
   "line": "F_shaolin_0m_n1",
   "pal": "monk",
   "cls": "monk",
+  "tag": [
+   "shaved",
+   "tool"
+  ],
   "cm": 141,
   "build": "heavy",
   "fh": 0.946
@@ -6391,6 +7426,9 @@ window.PORTRAIT_META = {
   "pal": "monk",
   "cls": "monk",
   "mood": "shy",
+  "tag": [
+   "shaved"
+  ],
   "cm": 138,
   "build": "normal",
   "fh": 0.986
@@ -6400,6 +7438,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "B29_n1",
   "cls": "shady",
+  "tag": [
+   "shaved"
+  ],
   "cm": 174,
   "build": "sturdy",
   "fh": 0.988
@@ -6410,6 +7451,9 @@ window.PORTRAIT_META = {
   "line": "B29_n2",
   "cls": "scholar",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "normal",
   "fh": 1
@@ -6429,6 +7473,9 @@ window.PORTRAIT_META = {
   "line": "C13_n9",
   "cls": "black",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.927
@@ -6440,6 +7487,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "shaved"
+  ],
   "cm": 164,
   "build": "slim",
   "fh": 0.95
@@ -6452,12 +7502,15 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.984
  },
  "A27_n1": {
-  "age": 46,
+  "age": 54,
   "sex": "m",
   "line": "A27_n1",
   "cls": "civ",
@@ -6476,6 +7529,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "cold",
+  "tag": [
+   "tool"
+  ],
   "cm": 152,
   "build": "normal",
   "fh": 0.982
@@ -6488,6 +7544,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 155,
   "build": "sturdy",
   "fh": 0.99
@@ -6518,6 +7578,9 @@ window.PORTRAIT_META = {
   "line": "B27_n3",
   "cls": "med",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "heavy",
   "fh": 0.975
@@ -6529,6 +7592,10 @@ window.PORTRAIT_META = {
   "cls": "monk",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.986
@@ -6539,6 +7606,10 @@ window.PORTRAIT_META = {
   "line": "C11m_n1",
   "cls": "demon",
   "elder": true,
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 170,
   "build": "heavy",
   "fh": 0.985
@@ -6559,6 +7630,9 @@ window.PORTRAIT_META = {
   "line": "B07_n1",
   "cls": "herb",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "heavy",
   "fh": 0.987
@@ -6579,6 +7653,10 @@ window.PORTRAIT_META = {
   "line": "B09_n1",
   "cls": "smith",
   "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.976
@@ -6589,6 +7667,9 @@ window.PORTRAIT_META = {
   "line": "B09_n2",
   "cls": "smith",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 163,
   "build": "normal",
   "fh": 0.974,
@@ -6600,6 +7681,9 @@ window.PORTRAIT_META = {
   "line": "D12_n1",
   "cls": "shady",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 171,
   "build": "heavy",
   "fh": 0.976
@@ -6611,6 +7695,10 @@ window.PORTRAIT_META = {
   "cls": "shady",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "tool"
+  ],
   "cm": 166,
   "build": "heavy",
   "fh": 0.987
@@ -6629,6 +7717,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C29_n2",
   "cls": "escort",
+  "tag": [
+   "scar"
+  ],
   "cm": 166,
   "build": "heavy",
   "fh": 0.866
@@ -6640,6 +7731,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "porter",
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 168,
   "build": "sturdy",
   "fh": 0.97
@@ -6679,6 +7773,9 @@ window.PORTRAIT_META = {
   "line": "E04_n3",
   "cls": "shady",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 156,
   "build": "slim",
   "fh": 0.965
@@ -6689,6 +7786,9 @@ window.PORTRAIT_META = {
   "line": "E01_n1",
   "cls": "village",
   "mood": "warm",
+  "tag": [
+   "gat"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.93
@@ -6699,6 +7799,10 @@ window.PORTRAIT_META = {
   "line": "E03_n1",
   "cls": "village",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 169,
   "build": "slim",
   "fh": 0.976
@@ -6720,6 +7824,9 @@ window.PORTRAIT_META = {
   "pal": "monk",
   "cls": "monk",
   "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.981
@@ -6740,6 +7847,9 @@ window.PORTRAIT_META = {
   "line": "B22_n2",
   "cls": "scholar",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.974
@@ -6761,6 +7871,10 @@ window.PORTRAIT_META = {
   "line": "B11_n2",
   "cls": "merchant",
   "mood": "sly",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 173,
   "build": "slim",
   "fh": 0.98
@@ -6771,6 +7885,10 @@ window.PORTRAIT_META = {
   "line": "B30_n1",
   "cls": "shady",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 156,
   "build": "sturdy",
   "fh": 0.982,
@@ -6792,6 +7910,9 @@ window.PORTRAIT_META = {
   "line": "B18_n2",
   "cls": "artist",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.981
@@ -6802,6 +7923,9 @@ window.PORTRAIT_META = {
   "line": "C13f_n1",
   "cls": "black",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 154,
   "build": "slim",
   "fh": 0.981
@@ -6812,6 +7936,9 @@ window.PORTRAIT_META = {
   "line": "B13_n2",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.975
@@ -6822,6 +7949,9 @@ window.PORTRAIT_META = {
   "line": "C26m_n1",
   "cls": "foreign",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 167,
   "build": "heavy",
   "fh": 0.982
@@ -6833,6 +7963,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "tool"
+  ],
   "cm": 109,
   "build": "slim",
   "fh": 0.86,
@@ -6868,6 +8001,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "warm",
+  "tag": [
+   "baby",
+   "smile"
+  ],
   "cm": 108,
   "build": "heavy",
   "fh": 0.969,
@@ -6881,6 +8018,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "cold",
+  "tag": [
+   "baby"
+  ],
   "cm": 139,
   "build": "normal",
   "fh": 0.978
@@ -6905,6 +8045,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 112,
   "build": "normal",
   "fh": 0.966
@@ -6917,6 +8060,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "cold",
+  "tag": [
+   "tool"
+  ],
   "cm": 131,
   "build": "normal",
   "fh": 0.975
@@ -6939,6 +8085,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "scar"
+  ],
   "cm": 162,
   "build": "normal",
   "fh": 0.982,
@@ -6952,6 +8101,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 136,
   "build": "normal",
   "fh": 0.978
@@ -6996,6 +8149,9 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "civ",
   "wb": 0,
+  "tag": [
+   "tool"
+  ],
   "cm": 146,
   "build": "normal",
   "fh": 0.973
@@ -7008,6 +8164,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "warm",
+  "tag": [
+   "tool"
+  ],
   "cm": 150,
   "build": "normal",
   "fh": 0.977,
@@ -7021,6 +8180,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 141,
   "build": "normal",
   "fh": 0.975
@@ -7033,6 +8195,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "proud",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 147,
   "build": "normal",
   "fh": 0.984
@@ -7044,6 +8210,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 137,
   "build": "normal",
   "fh": 0.971
@@ -7065,6 +8234,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "tool"
+  ],
   "cm": 160,
   "build": "slim",
   "fh": 0.932,
@@ -7140,6 +8313,11 @@ window.PORTRAIT_META = {
   "line": "C10_n2",
   "cls": "demon",
   "mood": "cold",
+  "tag": [
+   "sick",
+   "scar",
+   "smile"
+  ],
   "cm": 162,
   "build": "slim",
   "fh": 0.958,
@@ -7160,6 +8338,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n4",
   "cls": "demon",
+  "tag": [
+   "shaved"
+  ],
   "cm": 177,
   "build": "heavy",
   "fh": 0.985
@@ -7170,6 +8351,10 @@ window.PORTRAIT_META = {
   "line": "C10_n5",
   "cls": "demon",
   "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 170,
   "build": "slim",
   "fh": 0.974
@@ -7180,6 +8365,10 @@ window.PORTRAIT_META = {
   "line": "C10_n6",
   "cls": "demon",
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 167,
   "build": "sturdy",
   "fh": 0.975
@@ -7190,6 +8379,10 @@ window.PORTRAIT_META = {
   "line": "C10f_n2",
   "cls": "demon",
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 150,
   "build": "normal",
   "fh": 0.978
@@ -7199,6 +8392,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n3",
   "cls": "demon",
+  "tag": [
+   "scar"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.978
@@ -7209,6 +8405,11 @@ window.PORTRAIT_META = {
   "line": "C10f_n4",
   "cls": "demon",
   "mood": "sly",
+  "tag": [
+   "scar",
+   "smile",
+   "tool"
+  ],
   "cm": 157,
   "build": "sturdy",
   "fh": 0.978
@@ -7232,6 +8433,10 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 159,
   "build": "normal",
   "fh": 0.981
@@ -7275,6 +8480,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 163,
   "build": "heavy",
   "fh": 0.978
@@ -7286,6 +8494,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.969
@@ -7308,6 +8519,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "lead": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 159,
   "build": "slim",
   "fh": 0.963
@@ -7330,6 +8544,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "officer": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "heavy",
   "fh": 0.963
@@ -7356,6 +8573,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g2m_n1",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "heavy",
   "fh": 0.974
@@ -7366,6 +8586,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g2f_n1",
   "cls": "sect",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 152,
   "build": "slim",
   "fh": 0.982
@@ -7395,6 +8618,9 @@ window.PORTRAIT_META = {
   "line": "C13f_n2",
   "cls": "black",
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "sturdy",
   "fh": 0.98
@@ -7405,6 +8631,10 @@ window.PORTRAIT_META = {
   "line": "C13f_n3",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "scar",
+   "tool"
+  ],
   "cm": 159,
   "build": "sturdy",
   "fh": 0.978
@@ -7425,6 +8655,9 @@ window.PORTRAIT_META = {
   "line": "C13_n12",
   "cls": "black",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.983,
@@ -7446,6 +8679,9 @@ window.PORTRAIT_META = {
   "line": "C14m_n2",
   "cls": "black",
   "mood": "cold",
+  "tag": [
+   "smile"
+  ],
   "cm": 173,
   "build": "slim",
   "fh": 0.99
@@ -7465,6 +8701,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C16f_n2",
   "cls": "shadow",
+  "tag": [
+   "mask"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.988,
@@ -7476,6 +8715,9 @@ window.PORTRAIT_META = {
   "line": "C16f_n3",
   "cls": "shadow",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.983
@@ -7497,6 +8739,10 @@ window.PORTRAIT_META = {
   "line": "C10_n8",
   "cls": "demon",
   "mood": "proud",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 152,
   "build": "heavy",
   "fh": 0.974
@@ -7526,6 +8772,9 @@ window.PORTRAIT_META = {
   "line": "C10_n9",
   "cls": "demon",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 117,
   "build": "slim",
   "fh": 0.965,
@@ -7546,6 +8795,10 @@ window.PORTRAIT_META = {
   "line": "C10_n10",
   "cls": "demon",
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 172,
   "build": "normal",
   "fh": 0.965,
@@ -7558,6 +8811,10 @@ window.PORTRAIT_META = {
   "line": "C10f_n8",
   "cls": "demon",
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.986
@@ -7569,6 +8826,10 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 167,
   "build": "sturdy",
   "fh": 0.98
@@ -7580,6 +8841,10 @@ window.PORTRAIT_META = {
   "cls": "demon",
   "officer": true,
   "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 158,
   "build": "sturdy",
   "fh": 0.989
@@ -7589,6 +8854,11 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n11",
   "cls": "demon",
+  "tag": [
+   "shaved",
+   "scar",
+   "smile"
+  ],
   "cm": 166,
   "build": "sturdy",
   "fh": 0.978
@@ -7598,6 +8868,11 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n12",
   "cls": "demon",
+  "tag": [
+   "shaved",
+   "scar",
+   "smile"
+  ],
   "cm": 164,
   "build": "heavy",
   "fh": 0.97,
@@ -7608,6 +8883,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n13",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 166,
   "build": "slim",
   "fh": 0.914,
@@ -7618,6 +8897,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n14",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 165,
   "build": "sturdy",
   "fh": 0.968
@@ -7627,6 +8910,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n15",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 164,
   "build": "slim",
   "fh": 0.981,
@@ -7637,6 +8924,10 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n16",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 168,
   "build": "sturdy",
   "fh": 0.981
@@ -7646,6 +8937,10 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n9",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 159,
   "build": "slim",
   "fh": 0.958
@@ -7655,6 +8950,10 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n10",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 153,
   "build": "sturdy",
   "fh": 0.98
@@ -7664,6 +8963,10 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n11",
   "cls": "demon",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 151,
   "build": "heavy",
   "fh": 0.978,
@@ -7684,6 +8987,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "K_sect_g1m_n3",
   "cls": "sect",
+  "tag": [
+   "shaved"
+  ],
   "cm": 165,
   "build": "heavy",
   "fh": 0.976
@@ -7729,6 +9035,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "K_sect_kf_n1",
   "cls": "sect",
+  "tag": [
+   "smile"
+  ],
   "cm": 141,
   "build": "normal",
   "fh": 0.965,
@@ -7749,6 +9058,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "C10_n17",
   "cls": "demon",
+  "tag": [
+   "shaved"
+  ],
   "cm": 126,
   "build": "normal",
   "fh": 0.942,
@@ -7796,6 +9108,9 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "C10f_n14",
   "cls": "demon",
+  "tag": [
+   "smile"
+  ],
   "cm": 153,
   "build": "slim",
   "fh": 0.973
@@ -7824,6 +9139,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_kf_n3",
   "cls": "sect",
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 141,
   "build": "slim",
   "fh": 0.981
@@ -7844,6 +9162,9 @@ window.PORTRAIT_META = {
   "line": "K_sect_g1f_n4",
   "cls": "sect",
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 163,
   "build": "sturdy",
   "fh": 0.985
@@ -7899,6 +9220,9 @@ window.PORTRAIT_META = {
   "cls": "sect",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.959,
@@ -7910,6 +9234,9 @@ window.PORTRAIT_META = {
   "line": "B27_n8",
   "cls": "med",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 172,
   "build": "normal",
   "fh": 0.972
@@ -7920,6 +9247,9 @@ window.PORTRAIT_META = {
   "line": "B12_n2",
   "cls": "merchant",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.983,
@@ -7955,6 +9285,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "cold",
+  "tag": [
+   "tool"
+  ],
   "cm": 152,
   "build": "slim",
   "fh": 0.984,
@@ -7966,6 +9299,10 @@ window.PORTRAIT_META = {
   "line": "B09_n5",
   "cls": "smith",
   "mood": "cold",
+  "tag": [
+   "shaved",
+   "tool"
+  ],
   "cm": 170,
   "build": "sturdy",
   "fh": 0.993
@@ -7987,6 +9324,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "village",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 160,
   "build": "heavy",
   "fh": 0.987,
@@ -8019,6 +9360,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "proud",
+  "tag": [
+   "smile"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.985
@@ -8030,6 +9374,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 150,
   "build": "normal",
   "fh": 0.979
@@ -8093,9 +9440,286 @@ window.PORTRAIT_META = {
   "line": "C13f_n6",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 153,
   "build": "normal",
   "fh": 0.99
+ },
+ "A23_n2": {
+  "age": 44,
+  "sex": "m",
+  "line": "A23_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "A23_n3": {
+  "age": 38,
+  "sex": "m",
+  "line": "A23_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "calm",
+  "cm": 175,
+  "build": "sturdy",
+  "fh": 0.964
+ },
+ "A23_n4": {
+  "age": 50,
+  "sex": "m",
+  "line": "A23_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "A23_n5": {
+  "age": 41,
+  "sex": "m",
+  "line": "A23_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "shy",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.967
+ },
+ "A23_n6": {
+  "age": 52,
+  "sex": "m",
+  "line": "A23_n6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "cold",
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "E01_n4": {
+  "age": 64,
+  "sex": "m",
+  "line": "E01_n4",
+  "pal": "civ",
+  "cls": "village",
+  "cm": 176,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "E01_n5": {
+  "age": 58,
+  "sex": "m",
+  "line": "E01_n5",
+  "pal": "civ",
+  "cls": "village",
+  "mood": "calm",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.965
+ },
+ "E01_n6": {
+  "age": 74,
+  "sex": "m",
+  "line": "E01_n6",
+  "pal": "civ",
+  "cls": "village",
+  "mood": "warm",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.984,
+  "pose": 0.92,
+  "hx": 0.336
+ },
+ "A26_n3": {
+  "age": 61,
+  "sex": "m",
+  "line": "A26_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.966
+ },
+ "A26_n4": {
+  "age": 71,
+  "sex": "m",
+  "line": "A26_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "heavy",
+  "fh": 0.978
+ },
+ "A26_n5": {
+  "age": 57,
+  "sex": "m",
+  "line": "A26_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.97
+ },
+ "E04_n5": {
+  "age": 11,
+  "sex": "m",
+  "line": "E04_n5",
+  "cls": "shady",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 139,
+  "build": "normal",
+  "fh": 0.965,
+  "pose": 0.93,
+  "hx": 0.627
+ },
+ "E04_n6": {
+  "age": 14,
+  "sex": "m",
+  "line": "E04_n6",
+  "cls": "shady",
+  "mood": "calm",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.961
+ },
+ "C13_n17": {
+  "age": 43,
+  "sex": "m",
+  "line": "C13_n17",
+  "cls": "black",
+  "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 176,
+  "build": "sturdy",
+  "fh": 0.975
+ },
+ "C13_n18": {
+  "age": 50,
+  "sex": "m",
+  "line": "C13_n18",
+  "cls": "black",
+  "mood": "sly",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.973,
+  "hx": 0.615
+ },
+ "C13_n19": {
+  "age": 21,
+  "sex": "m",
+  "line": "C13_n19",
+  "cls": "black",
+  "mood": "sly",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.967
+ },
+ "C13_n20": {
+  "age": 29,
+  "sex": "m",
+  "line": "C13_n20",
+  "cls": "black",
+  "mood": "cold",
+  "cm": 179,
+  "build": "heavy",
+  "fh": 0.971
+ },
+ "B11_n5": {
+  "age": 39,
+  "sex": "m",
+  "line": "B11_n5",
+  "cls": "merchant",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.981
+ },
+ "B12_n4": {
+  "age": 49,
+  "sex": "m",
+  "line": "B12_n4",
+  "cls": "merchant",
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.98
+ },
+ "A02_n3": {
+  "age": 7,
+  "sex": "m",
+  "line": "A02_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "shy",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.965
+ },
+ "A02_n4": {
+  "age": 9,
+  "sex": "m",
+  "line": "A02_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.968,
+  "pose": 0.97
+ },
+ "C16_n5": {
+  "age": 8,
+  "sex": "f",
+  "line": "C16_n5",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 124,
+  "build": "slim",
+  "fh": 0.985
+ },
+ "C16m_n1": {
+  "age": 9,
+  "sex": "m",
+  "line": "C16m_n1",
+  "cls": "shadow",
+  "mood": "cold",
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.977
  },
  "G01": {
   "age": 50,
@@ -8145,6 +9769,9 @@ window.PORTRAIT_META = {
   "cls": "artist",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 156,
   "build": "slim",
   "fh": 0.985,
@@ -8156,6 +9783,9 @@ window.PORTRAIT_META = {
   "line": "G06",
   "cls": "artist",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 157,
   "build": "normal",
   "fh": 0.99
@@ -8205,13 +9835,18 @@ window.PORTRAIT_META = {
   "fh": 0.987
  },
  "G11": {
-  "age": 50,
+  "age": 36,
   "sex": "f",
   "line": "G11",
   "pal": "civ",
   "cls": "merchant",
   "mood": "warm",
-  "cm": 153,
+  "tag": [
+   "scar",
+   "smile",
+   "tool"
+  ],
+  "cm": 155,
   "build": "sturdy",
   "fh": 0.989
  },
@@ -8222,6 +9857,11 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "farm",
   "mood": "warm",
+  "tag": [
+   "scar",
+   "smile",
+   "tool"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.984
@@ -8242,6 +9882,9 @@ window.PORTRAIT_META = {
   "line": "G14",
   "cls": "artist",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 161,
   "build": "slim",
   "fh": 0.982
@@ -8282,6 +9925,9 @@ window.PORTRAIT_META = {
   "line": "G16",
   "cls": "artist",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "slim",
   "fh": 0.987,
@@ -8314,6 +9960,7 @@ window.PORTRAIT_META = {
   "age": 28,
   "sex": "f",
   "line": "G19",
+  "pal": "monk",
   "cls": "tao",
   "mood": "calm",
   "cm": 160,
@@ -8339,6 +9986,10 @@ window.PORTRAIT_META = {
   "pal": "civ",
   "cls": "inn",
   "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
   "cm": 159,
   "build": "slim",
   "fh": 0.981
@@ -8359,6 +10010,9 @@ window.PORTRAIT_META = {
   "line": "G23",
   "cls": "artist",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 152,
   "build": "slim",
   "fh": 0.986,
@@ -8986,6 +10640,9 @@ window.PORTRAIT_META = {
   "line": "F_gaibang_1m_tmp1",
   "cls": "beggar",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 169,
   "build": "sturdy",
   "fh": 0.963
@@ -9017,6 +10674,9 @@ window.PORTRAIT_META = {
   "cls": "beggar",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 166,
   "build": "slim",
   "fh": 0.961,
@@ -9080,6 +10740,9 @@ window.PORTRAIT_META = {
   "line": "C13_tmp1",
   "cls": "black",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "normal",
   "fh": 0.972,
@@ -9108,7 +10771,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s0": {
   "age": 11,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 145,
   "build": "normal",
@@ -9116,7 +10779,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s1": {
   "age": 20,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 160,
   "build": "slim",
@@ -9125,7 +10788,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong": {
   "age": 33,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 165,
   "build": "slim",
@@ -9134,7 +10797,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s3": {
   "age": 50,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 163,
   "build": "normal",
@@ -9142,7 +10805,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s4": {
   "age": 68,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 158,
   "build": "normal",
@@ -10428,6 +12091,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 112,
   "build": "normal"
  },
@@ -10448,6 +12114,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "sly",
+  "tag": [
+   "scar"
+  ],
   "cm": 150,
   "build": "normal"
  },
@@ -10468,6 +12137,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 154,
   "build": "normal"
  },
@@ -10488,6 +12161,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal",
   "fh": 0.975,
@@ -10534,6 +12210,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -10544,6 +12223,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -10554,6 +12236,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 165,
   "build": "normal"
  },
@@ -10587,6 +12272,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 0,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 156,
   "build": "normal",
   "fh": 0.988
@@ -10610,6 +12298,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal",
   "fh": 0.982,
@@ -10633,6 +12324,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 153,
   "build": "normal"
  },
@@ -10655,6 +12349,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 159,
   "build": "sturdy",
   "fh": 0.985
@@ -10685,6 +12382,10 @@ window.PORTRAIT_META = {
   "line": "B31_3",
   "cls": "escort",
   "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 174,
   "build": "sturdy",
   "fh": 0.938
@@ -10713,6 +12414,9 @@ window.PORTRAIT_META = {
   "line": "B31_6",
   "cls": "escort",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 172,
   "build": "normal"
  },
@@ -10751,6 +12455,9 @@ window.PORTRAIT_META = {
   "line": "B32_5",
   "cls": "mart",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 159,
   "build": "normal"
  },
@@ -10809,6 +12516,9 @@ window.PORTRAIT_META = {
   "line": "C23_2",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 172,
   "build": "sturdy",
   "fh": 0.983
@@ -10819,6 +12529,10 @@ window.PORTRAIT_META = {
   "line": "C23_3",
   "cls": "monk",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
   "cm": 172,
   "build": "slim",
   "fh": 0.979
@@ -10829,6 +12543,9 @@ window.PORTRAIT_META = {
   "line": "C28_2",
   "cls": "escort",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 158,
   "build": "normal",
   "fh": 0.99
@@ -10839,6 +12556,9 @@ window.PORTRAIT_META = {
   "line": "C28_3",
   "cls": "escort",
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 160,
   "build": "normal",
   "fh": 0.964
@@ -10849,6 +12569,9 @@ window.PORTRAIT_META = {
   "line": "C29_2",
   "cls": "escort",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -10867,6 +12590,9 @@ window.PORTRAIT_META = {
   "line": "C29_4",
   "cls": "escort",
   "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -10885,6 +12611,9 @@ window.PORTRAIT_META = {
   "line": "C29_6",
   "cls": "escort",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 169,
   "build": "normal"
  },
@@ -10895,6 +12624,10 @@ window.PORTRAIT_META = {
   "cls": "tao",
   "elder": true,
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -10935,6 +12668,9 @@ window.PORTRAIT_META = {
   "cls": "tao",
   "elder": true,
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 169,
   "build": "normal"
  },
@@ -10965,6 +12701,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "scar"
+  ],
   "cm": 172,
   "build": "normal"
  },
@@ -10975,6 +12714,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 167,
   "build": "normal"
  },
@@ -10985,6 +12727,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -11005,6 +12751,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 164,
   "build": "normal"
  },
@@ -11015,6 +12764,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "cold",
+  "tag": [
+   "scar"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -11042,6 +12794,11 @@ window.PORTRAIT_META = {
   "line": "C08_4",
   "cls": "mart",
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "scar",
+   "smile"
+  ],
   "cm": 171,
   "build": "normal"
  },
@@ -11097,6 +12854,9 @@ window.PORTRAIT_META = {
   "cls": "black",
   "lead": true,
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -11117,6 +12877,10 @@ window.PORTRAIT_META = {
   "cls": "black",
   "lead": true,
   "mood": "sly",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 169,
   "build": "normal"
  },
@@ -11127,6 +12891,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 160,
   "build": "normal"
  },
@@ -11165,6 +12932,9 @@ window.PORTRAIT_META = {
   "line": "C01_3",
   "cls": "tao",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 162,
   "build": "normal"
  },
@@ -11192,6 +12962,9 @@ window.PORTRAIT_META = {
   "line": "B27_3",
   "cls": "med",
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -11211,6 +12984,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 152,
   "build": "normal"
  },
@@ -11221,6 +12997,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "shy",
+  "tag": [
+   "scar"
+  ],
   "cm": 150,
   "build": "normal"
  },
@@ -11230,6 +13009,10 @@ window.PORTRAIT_META = {
   "line": "B22_2",
   "cls": "scholar",
   "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -11239,6 +13022,9 @@ window.PORTRAIT_META = {
   "line": "B22_3",
   "cls": "scholar",
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -11248,6 +13034,9 @@ window.PORTRAIT_META = {
   "line": "C25_2",
   "cls": "foreign",
   "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
   "cm": 166,
   "build": "normal"
  },
@@ -11267,6 +13056,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "sly",
+  "tag": [
+   "smile"
+  ],
   "cm": 170,
   "build": "normal"
  },
@@ -11277,6 +13069,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
   "cm": 168,
   "build": "normal"
  },
@@ -11286,6 +13081,9 @@ window.PORTRAIT_META = {
   "line": "C19_2",
   "cls": "gov",
   "mood": "calm",
+  "tag": [
+   "scar"
+  ],
   "cm": 172,
   "build": "normal"
  },
@@ -11305,6 +13103,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },
@@ -11315,6 +13116,9 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 1,
   "mood": "warm",
+  "tag": [
+   "smile"
+  ],
   "cm": 153,
   "build": "normal"
  },
@@ -11325,6 +13129,10 @@ window.PORTRAIT_META = {
   "cls": "civ",
   "wb": 2,
   "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
   "cm": 155,
   "build": "normal"
  },

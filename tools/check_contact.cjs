@@ -21,6 +21,8 @@ for (const e of list) { const { label } = LV.parse(e), at = {}; for (const k in 
 const t0 = Date.now(), V = { who: '백무경', ep: '백무경', org: '청하문', seat: '장로', town: '양양', where: '무창', other: '흑수방', fa: '흑수방', fb: '무당파', pal: '이서윤' };
 const lives = []; for (let k = 0; k < 6; k++) for (let t = 0; t < 6 && lives.length <= k; t++) { /* 일찍 죽으면 같은 출신으로 다시 뽑는다. 출신이 빠지면 그 처지의 길을 못 지나간다 */ const P = V2.create({ seed: 700 + k + t * 100, start: ['jeong', 'il', 'nokrim', 'namgung', 'sa', 'il'][k] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), m = 0; while (!r.done && P.alive && P.age < 27 && m++ < 5000) r = g.next(r.value && r.value.options ? LIFE.autoPick(P, r.value.options, P.R) : 0); if (P.alive) lives.push(P); }
 if (!lives.length) bad['돌릴 생이 없다'] = 1;
+// 녹림에서 시작해도 그사이 산채를 나오는 생이 있다. 녹림의 길을 지나가 보도록 한 사람은 녹림에 둔다
+if (lives.length && !lives.some(P => P.member && P.member.fid === 'nokrim')) lives[lives.length - 1].member = { fid: 'nokrim', rank: 1, kind: '정식', since: lives[lives.length - 1].year - 3 };
 let runs = 0;
 for (let k = 0; lives.length && Date.now() - t0 < limit; k++) {
   const e = list[k % list.length], P = lives[k % lives.length]; P.auto = false; P.realm = 2 + pick(4); P.hurt = Math.random() < 0.3 ? 1 : 0; P.wounds = []; P.chain = null; P.wealth = pick(300); P.infamy = Math.random() < 0.4 ? 3000 : 0; P.fame = Math.random() < 0.5 ? 9000 : 100; P.traits = P.traits.filter(t => !t._chk); if (Math.random() < 0.3) P.traits.push({ n: '주당', _chk: true }); P.alive = true;

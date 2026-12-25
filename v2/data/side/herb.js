@@ -235,7 +235,7 @@ const BOY = { id: 'he_boy', t: '아이를 실은 수레', bg: 'village_s', play:
 위경: 신의문은 두 번이나 나를 돌려보냈네.
 은채: 이번에는 제가 있어요. 고친다는 약속은 못 해요. 그래도 제가 끝까지 보겠습니다.
 위경의 손이 칼집에서 내려왔다. 하인에게 거적을 걷으라고 했다. 복이가 뛰어내려 할아버지에게 안겼다.
-~ flag:he_stop flag:he_shin align+3 grow:풍모
+~ flag:he_stop flag:he_shin align+3 grow:성품
 -> 끝
 # 안들음
 위경: 그 말은 신의문에서도 들었네. 두 번이나.
@@ -423,7 +423,7 @@ S.push({
     maeng: { name: '맹두일', role: '약초꾼', sex: 'm', born: 1462, realm: 0, face: 'A19' },
     bok: { name: '복이', role: '약초꾼의 손자', sex: 'm', born: 1510, realm: 0 },
     jo: { name: '조온', role: '약재상', sex: 'm', born: 1478, realm: 0, face: 'B11' },
-    eun: { name: '은채', role: '신의문 의원', sex: 'f', born: 1493, realm: 2, fid: 'shenyi', face: 'B28' },
+    eun: { name: '은채', role: '신의문 의원', sex: 'f', born: 1493, realm: 2, fid: 'shenyi' },
     seok: { name: '석만', role: '흑수방 향주', sex: 'm', born: 1482, realm: 4, fid: 'heishui', face: 'M02' },
     wi: { name: '위경', role: '한중의 장원 주인', sex: 'm', born: 1459, realm: 4, face: 'D02_n1' },
   },

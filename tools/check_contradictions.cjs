@@ -30,7 +30,7 @@ function line(P, t, was) {
 function ask(P, v) {
   const a = plain(v.ask), t = plain(v.text), n = noTalk(t), ls = (v.options || []).map(lab), w = v.who || v.npc;
   if (P.captivity && P.captivity.kind === 'sold' && P.age > 17) put('다_커서도_매임', P, a);
-  if (P.spouse && P.spouse.alive !== false && P.married && P.married < P.year && /정략혼|혼담|맞선|데릴사위|집에 들일 사위/.test(a) && !(w && has(w, '자식', '제자', '형제자매'))) put('혼인한_몸에_혼담', P, `${a}: ${t}`);
+  if (P.spouse && P.spouse.alive !== false && P.married && P.married < P.year && /정략혼|혼담|맞선|데릴사위|집에 들일 사위/.test(a) && !/벗의 혼담/.test(a) && !(w && has(w, '자식', '제자', '형제자매'))) put('혼인한_몸에_혼담', P, `${a}: ${t}`);
   if (/찾아온 날/.test(a) && w && w.apart === false && w.home === P.place) put('함께_사는데_찾아옴', P, `${a}: ${t}`);
   const mo = v.month || P.month;
   if (mo >= 6 && mo <= 8 && /눈이 (내리|내려|내렸|쌓|발목)|눈발|함박눈|한겨울(?!에도)|얼음이 얼/.test(n) || (mo === 12 || mo <= 2) && /매미|한여름|장맛비|땡볕|모내기/.test(n)) put('철이_어긋남', P, `${mo}월 ${a}: ${t}`);

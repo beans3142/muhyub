@@ -31,7 +31,7 @@ const lovers = P => P.bonds.filter(b => alive(b) && (has(b, '정인') || has(b, 
 const crushes = P => P.bonds.filter(b => alive(b) && has(b, '마음에 둔 사람'));
 const spouseOf = P => (P.spouse && alive(P.spouse) && has(P.spouse, '배우자')) ? P.spouse : null;
 const kids = P => P.bonds.filter(b => alive(b) && has(b, '자식'));
-const rival = (P, n) => { const i = I(), r = i.makeNpc(P, pk(P, n.sex === 'f' ? ['부잣집 도령', '젊은 무인', '선비'] : ['부잣집 아가씨', '여협', '이웃 처녀']), [0, 1], { sex: n.sex === 'f' ? 'm' : 'f' }); r.age = Math.max(16, (n.age || 20) + Math.floor(P.R() * 7) - 3); r.loveRival = n.id; return r; }; // 연적이었던 사람은 뒤에 내 정인·짝 자리로 오지 않는다(원장 L-A467)
+const rival = (P, n) => { const i = I(), r = i.makeNpc(P, pk(P, n.sex === 'f' ? ['부잣집 도령', '젊은 무인', '선비'] : ['부잣집 아가씨', '여협', '이웃 처녀']), [0, 1], { sex: n.sex === 'f' ? 'm' : 'f' }); r.age = Math.max(16, (n.age || 20) + Math.floor(P.R() * 7) - 3); r.role = LIFE.agedRole(r.role, r.age, r.sex); r.loveRival = n.id; return r; }; // 연적이었던 사람은 뒤에 내 정인·짝 자리로 오지 않는다(원장 L-A467)
 
 // ---------- 마음에 둔 사람 ----------
 const CRUSH = [

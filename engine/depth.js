@@ -151,10 +151,10 @@ D.fx = function (P, e, npc, t) {
   }
   if ((m = e.match(/^blade:(.+)$/))) { bladeFx(P, m[1]); return true; }
   if (e === 'jail:0') { if (P.jail) { P.jail = 0; I().say(P, '옥을 나왔다. 햇빛이 눈을 찔렀다.', 'big'); } return true; }
-  if ((m = e.match(/^jail:(\d+)$/))) { P.jail = +m[1]; st(P).jailed = 1; I().say(P, `옥에 갇혔다. ${m[1]}년을 살아야 한다.`, 'ng'); P.events.push(`${P.age}세에 옥에 갇혔다`); return true; }
+  if ((m = e.match(/^jail:(\d+)$/))) { P.jail = +m[1]; st(P).jailed = 1; (P.crimes || (P.crimes = [])).push({ y: P.year, n: t && t.n ? t.n : '관아의 일', jail: 1 }); I().say(P, `옥에 갇혔다. ${['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][+m[1]] || '여러'} 해를 살아야 한다.`, 'ng'); P.events.push(`${P.age}세에 옥에 갇혔다`); return true; }
   if ((m = e.match(/^debt\+(\d+)$/))) { P.debt = (P.debt || 0) + +m[1]; I().gainTrait(P, '빚진 몸', `${I().money(+m[1])}의 빚을 졌다.`); return true; }
   if (e === 'debt:pay') { if (P.debt && P.wealth >= P.debt) { P.wealth -= P.debt; P.debt = 0; flipTrait(P, '빚진 몸'); } return true; }
-  if (e === 'wanted') { P.wanted = P.year + 3; return true; }
+  if (e === 'wanted') { P.wanted = P.year + 3; (P.crimes || (P.crimes = [])).push({ y: P.year, n: t && t.n ? t.n : '관아의 일' }); return true; } // 죄목을 남겨 수배 장면이 읽는다(원장 L-I072)
   if (e === 'unwanted') { P.wanted = 0; return true; }
   if (e === 'grand+1') { P.grandkids = (P.grandkids || 0) + 1; return true; }
   if (e === 'retire') { if (!P.flags.retired) { P.flags.retired = true; P.flags.retireY = P.year; if (LIFE.W && LIFE.W.goQuiet) LIFE.W.goQuiet(P); } return true; } // 금분세수는 조용한 삶으로 이어진다(2026-12-20 정독: 손을 씻고도 구역 다툼·결투가 이어졌다)

@@ -6,7 +6,8 @@
 'use strict';
 const LIFE = G.LIFE, V2 = G.V2, I = () => LIFE._in;
 if (!LIFE || !V2) return;
-const LV = LIFE.LEV = {}, EV = G.LEAD_EV = G.LEAD_EV || {};
+G.LEAD_EV = G.LEAD_EV || {};
+const LV = LIFE.LEV = {}, EV = Object.assign({}, G.LEAD_MINI, G.LEAD_EV); // LEAD_MINI: 온 대본이 없는 사람의 짧은 이야기(v2/data/leadmini.js)
 const PERSON = {}; for (const p of (G.V2_PEOPLE || []).concat(G.V2_PEERS || [])) if (!PERSON[p.id]) PERSON[p.id] = p;
 const isPeer = id => (G.V2_PEERS || []).some(p => p.id === id);
 const LOVE_R = ['마음에 둔 사람', '정인', '혼약', '배우자'], KIN_R = ['아버지', '어머니', '형제자매', '자식', '손주', '스승', '제자'];
@@ -440,7 +441,7 @@ function* apply(P, c, o) {
   if (o.teach && n && LIFE.GROW) LIFE.GROW.teach(P, n, 0.4);
   if (n && LIFE.GROW) { if (o.npcHurt) LIFE.GROW.injure(P, n, o.npcHurt[0], o.npcHurt[1]); if (o.npc_mend) LIFE.GROW.heal(P, n, 1); if (o.npc_win || o.npc_lose) npcFought(P, c, !!o.npc_win); }
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
-  if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: c.e.t });
+  if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: fill(c, c.e.t) });
   if (o.flag) for (const k of o.flag) setFlag(P, c.id, k);
   if (n) Object.assign(c, ctxRel(n));
 }
@@ -467,16 +468,18 @@ LV.play = function* (P, id, e, mo, pre0 = null) {
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
 function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
   const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => i.say(P, i.OWN + t, k || 'bond', P.month); // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
-  log(title, 'big');
+  log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
+  // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
+  let hid = !!(n && c.e && c.e.first === true && out.some(b => (b.k === 'nar' || b.k === 'say') && b.t.includes(n.name)));
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
   const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     const x = out[k++];
     if (x.cond && !test(c, x.cond)) continue;
-    if (x.k === 'nar') { const t = fill(c, x.t); beats.push({ t }); log(t); }
-    else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나', who = fill(c, x.who); beats.push({ who: me ? myName(P) : who, me, lead: !!n && (who === n.name || who === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`); }
+    if (x.k === 'nar') { const t = fill(c, x.t); if (hid && t.includes(n.name)) hid = false; beats.push({ t }); log(t); }
+    else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나'; let who = fill(c, x.who); if (hid && t.includes(n.name)) hid = false; if (hid && who === n.name) who = '???'; beats.push({ who: me ? myName(P) : who, me, lead: !!n && (who === n.name || who === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`); }
     else if (x.k === 'bg') { bg = x.bg; beats.push({ bg }); }
     else if (x.k === 'go') k = jump(x.to);
     else if (x.k === 'fx') yield* apply(P, c, x.fx);
@@ -497,7 +500,7 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null })
       const os = x.opts.filter(o => !o.cond || test(c, o.cond)).slice(0, 4); if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
-      const o = os[a]; picks.push(x.opts.indexOf(o)); log('▸ ' + fill(c, o.t), 'pick');
+      const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
       k = jump(o.ck && !i.check(P, o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
     }
   }

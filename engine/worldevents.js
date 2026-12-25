@@ -169,6 +169,7 @@ function fits(P, d, x) {
   // 산문 안에 있는 몸에게는 내 소속의 일만 온다. 바깥 사람끼리의 은원·내게 원한 진 바깥 사람·바깥 배치물 소문은 산문을 넘어오지 않는다(2026-12-25 사용자: 화산 제자에게 종남 수석제자가 주막에서 원수의 길을 알아봐 달라고 했다).
   // 지난 선택의 뒷일(later)은 따로 온다
   if (x.on !== 'later' && LIFE.gateIn && LIFE.gateIn(P) && !ourCtx(P, d, x)) return false;
+  if (LIFE.CAUSE && !LIFE.CAUSE.world(P, d, x)) return false; // 나와 끈이 없는 집의 사람이 나를 짚어 찾아오지 않는다(engine/cause.js)
   return true;
 }
 function ourCtx(P, d, x) {
@@ -222,6 +223,9 @@ WEV.year = function* (P, evs) {
   yield* run(P, pick[0], pick[1]);
 };
 
+// 고르기 전의 글에 나오는 따옴표는 남의 말이다. 내 말은 고른 뒤에만 나온다. 「내가 물었다.」처럼 바로 앞에 적은 것만 내 말로 둔다.
+// 표식(U+2060)이 없으면 「내가 못 본 척 지나갔다. "그날 지나가신 분이죠?"」의 말하는 사람이 나로 읽혔다. by를 적으면 이름칸에 그 호칭을 쓴다
+const othersSay = (t, by) => String(t).replace(/"(?!\u2060)([^"]{2,})"/g, (m, q, at, all) => { if (/(?:^|[.!?"]\s*)(?:내가|나는)[^.!?"]*(?:말했|물었|답했|대답했|외쳤|불렀|일렀)다\.\s*$/.test(all.slice(0, at))) return m; if (by) LIFE.SAID.push({ t: q, who: by, n: null }); return `"\u2060${q}"`; });
 const w0 = P => P.world;
 function* run(P, d, x) {
   const i = I();
@@ -236,7 +240,7 @@ function* run(P, d, x) {
     if (WEV.spy) WEV.spy(P, d, x, 0);
     return;
   }
-  const text = d.text(x);
+  const text = othersSay(d.text(x), typeof d.by === 'function' ? d.by(x) : d.by);
   const opts = d.opts.filter(o => { try { return !o.if || o.if(x); } catch (e) { return false; } });
   if (!opts.length) return;
   // 사건 창의 그림: 사건이 정한 사람(d.who), 없으면 그 사건의 주인공 세계 사람
