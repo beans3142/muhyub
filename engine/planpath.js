@@ -137,6 +137,16 @@ PP.local = function* (P) {
   let raider = null; if (near) { const n = i.makeNpc(P, `${near.n}의 젊은 고수`, [0, 0], { fac: near }); n.age = Math.max(18, P.age + 1); n.org = near.n; n.fid = near.id; raider = { n, fn: near.n }; }
   const arg = { side, f, tn, bt: boss, boss: L, tier, seat: rk >= 3, water: side === '정' && /수로|수채|水/.test(tn), raider, done,
     fight: function* (n) { return yield* i.fightAsk(P, n || L, n ? '산채를 지키는 밤' : side === '정' ? `${tn} 토벌` : `${J(tn, '을를')} 친다`, {}); } };
+  // 산채 하나를 여러 해에 걸쳐 깬다(원장 L-I140): 정탐 → 보급로 → 산채 공격. 한 번 정한 산채와 채주는 끝날 때까지 바뀌지 않는다. data/jh_bandit.js jx_fort
+  if (side === '정' && LIFE.ACT && LIFE.ACT.def('jx_fort')) {
+    let fo = P.flags.fort;
+    if ((!fo || (fo.done && P.year - fo.done >= 6)) && P.R() < 0.45) { L.age = Math.max(35, L.age || 40); fo = P.flags.fort = { tn, boss: L, step: 0, y: P.year - 1, men: 3, know: 0, cut: 0 }; }
+    if (fo && !fo.done && fo.y < P.year && fo.boss && fo.boss.alive !== false) {
+      fo.y = P.year; const n1 = ((P.actMem || {}).jx_fort || []).length;
+      yield* LIFE.ACT.run(P, { id: 'jx_fort', n: `${fo.tn} 소탕`, arg: Object.assign({}, arg, { tn: fo.tn, boss: fo.boss, fo, fight: function* () { return yield* i.fightAsk(P, fo.boss, `${fo.tn}의 채주`, {}); } }) }, P.month);
+      if (!P.alive) return; if (((P.actMem || {}).jx_fort || []).length > n1) { P.flags.lcAsk = P.year; return; }
+    }
+  }
   const len = () => ((P.actMem || {}).jx_bandit || []).length, n0 = len();
   if (LIFE.ACT && (P.flags.lcAsk == null || P.year - P.flags.lcAsk >= 2)) yield* LIFE.ACT.run(P, { id: 'jx_bandit', n: side === '정' ? '녹림 소탕' : '이웃 문파를 친다', arg }, P.month);
   if (!P.alive) return;
