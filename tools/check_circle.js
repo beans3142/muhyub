@@ -6,7 +6,7 @@ const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const C = LIFE.CIRCLE, T = C._t, I = LIFE._in; let fail = 0, runs = 0; const texts = [];
-const BAD = /undefined|NaN|\[object|을를|이가|과와|은는|\(으\)/;
+const BAD = /undefined|NaN|\[object|을를|(?<!아)이가|과와|은는|\(으\)/;
 function grow(seed, age, until) {
   const P = LIFE.create({ seed, noWorld: true }); P.auto = true;
   const gen = LIFE.run(P); let r = gen.next(), g = 0;
@@ -29,7 +29,7 @@ function run(name, P0, prep, fn, check) {
       const asked = drive(P, fn(P), pick);
       const after = P.log.flatMap(c => c.lines).slice(L0).map(l => String(l.t)).join(' ');
       const bare = bareOf(P, after + ' ' + asked.map(a => a.text + ' ' + a.options.map(o => o[0]).join(' ')).join(' '));
-      if (BAD.test(bare)) { fail++; console.log('BAD', name, pick, (bare.match(/.{0,60}(undefined|NaN|\[object|을를|이가|과와|은는|\(으\)).{0,30}/) || [''])[0]); }
+      if (BAD.test(bare)) { fail++; console.log('BAD', name, pick, (bare.match(/.{0,60}(undefined|NaN|\[object|을를|(?<!아)이가|과와|은는|\(으\)).{0,30}/) || [''])[0]); }
       if (pick === 0) texts.push(`[${name}] ${asked[0] ? asked[0].text.slice(0, 200) + ' || ' + asked[0].options.map(o => o[0]).join(' / ') : '(물음 없음)'}\n   -> ${after.replace(/<[^>]+>/g, '').slice(0, 220)}`);
       if (check) { const e = check(P, pick, asked); if (e) { fail++; console.log('CHECK', name, pick, e); } }
     } catch (e) { fail++; console.log('ERR', name, pick, e.stack.split('\n').slice(0, 3).join(' ')); }
@@ -107,7 +107,7 @@ for (let s = 1000; s < 1240; s++) {
     const sl = lines.join('\n');
     if (P.member && P.bonds.some(b => b.contact)) st.sect += /산문|출가|교에 든|산채에 들/.test(sl) ? 1 : 0;
     for (const n of P.bonds) if (n.contact && (n.rels || []).includes('가족')) st.fam[n.contact] = (st.fam[n.contact] || 0) + 1;
-    st.home += (sl.match(/돌아온 것은 \d+년 만이었다/g) || []).length;
+    st.home += (sl.match(/돌아온 것은 [가-힣 ]{1,12} 만이었다/g) || []).length;
     st.fest += (sl.match(/제자들에게 말미를 주었다/g) || []).length;
     st.friend += (sl.match(/누가 내 이름을 불렀다/g) || []).length;
     if (P.flags.daeje) { st.daeje++; if (P.flags.daeje.me) st.daejeMe++; }

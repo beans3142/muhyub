@@ -18,11 +18,11 @@
       const rec = LIFE.D && LIFE.D.optRec ? LIFE.D.optRec : raw;
       const shownOf = q => q.options.map(o => { const l = rec(o), s = LIFE.CHX && LIFE.CHX.voice && Array.isArray(o) ? LIFE.CHX.voice(P, q, o[0]) : ''; return s ? `"${s}" ${l}` : l; });
       // 말 주고받기(engine/talkturn.js): 물음 하나가 여러 번에 나뉘어 온다. 나뉜 걸음은 여기서 차례로 적는다
-      const steps = [], T = LIFE.TT ? yield* LIFE.TT.ask(P, v0, (q, k) => steps.push({ t: q._tt ? q.text : `【${plain(q.ask)}】 ${q.text}`, cls: 'act', _tt: 1, m }, { t: `▸ ${raw(q.options[k])}`, cls: 'pick', m }, { t: `고를 수 있던 길: ${shownOf(q).join(' · ')}`, cls: 'opts', m })) : { a: yield v0, v: v0 };
+      const steps = [], T = LIFE.TT ? yield* LIFE.TT.ask(P, v0, (q, k) => steps.push({ t: q._tt ? q.text : `【${plain(LIFE.DIR.head(P, q))}】 ${q.text}`, cls: 'act', _tt: 1, m }, { t: `▸ ${raw(q.options[k])}`, cls: 'pick', m }, { t: `고를 수 있던 길: ${shownOf(q).join(' · ')}`, cls: 'opts', m })) : { a: yield v0, v: v0 };
       const v = T.staged ? Object.assign({}, v0, { text: T.v.text }) : v0, shown = shownOf(T.v), a = T.a;
       if (steps.length && c) put(c, at, last, steps);
       const i = Number.isInteger(a) && v.options[a] ? a : -1, many = v.options.length > 1;
-      const step = v._menu && i >= 0 && /(…$|^←)/.test(raw(v.options[i])); // 묶음을 열거나 되돌아가는 걸음
+      const step = v._menu && i >= 0 && /( …$|^←)/.test(raw(v.options[i])); // 묶음을 열거나 되돌아가는 걸음. 묶음은 「이름 …」 꼴이다. 「목숨만은…」처럼 말끝이 흐린 길은 고른 길로 적는다(원장 L-A465)
       if (step) (P._shownTrail = P._shownTrail || []).push({ opts: shown, pick: raw(v.options[i]) });
       if (many) { P._shown = shown; P._optsRec = shown; }
       if (LIFE.CN && many && !step) { const l0 = typeof a === 'string' ? a : i >= 0 ? raw(v.options[i]) : ''; if (l0 && l0 !== '계속') { LIFE.CN.settle(); LIFE.CN.picked(P, v, l0); } }
@@ -32,10 +32,10 @@
       if (T.staged) { // 안쪽 층은 나누기 전의 온 글을 적는다. 하지 않은 말이 기록에 남지 않게 실제로 본 글로 바꾼다
         const key = body0.slice(0, 24), pool = c.lines.slice(at).concat(P._sayLater || []);
         const L0 = pool.find(l => !steps.includes(l) && l.cls !== 'qtext' && typeof l.t === 'string' && plain(l.t).includes(key));
-        if (L0) { if (steps.length) L0.t = v.text; else L0.t = String(L0.t).startsWith('【') ? `【${plain(v.ask)}】 ${v.text}` : v.text; }
+        if (L0) { if (steps.length) L0.t = v.text; else L0.t = String(L0.t).startsWith('【') ? `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}` : v.text; }
       }
       if (v.notice || !many) { // 읽기만 하는 창: 글이 기록에 없으면 남긴다
-        if (body && !has(c.lines.slice(Math.max(0, at - 40)), body) && !has((P._sayLater || []), body)) put(c, at, last, [{ t: `【${plain(v.ask)}】 ${v.text}`, cls: 'qtext', m }]);
+        if (body && !has(c.lines.slice(Math.max(0, at - 40)), body) && !has((P._sayLater || []), body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
         continue;
       }
       const lab = typeof a === 'string' ? a : i >= 0 ? raw(v.options[i]) : ''; if (!lab) continue;
@@ -44,11 +44,14 @@
       if (L) { if (L.cls === 'pick' && plain(L.t) === `▸ ${key}` && lab !== key) L.t = `▸ ${lab}`; }
       else if (added.some(l => l.cls === 'pick')) { const p = added.find(l => l.cls === 'pick'); p.t = `▸ ${lab}`; } // 바꿔 보인 꼴(변형)을 골랐는데 엔진은 바탕 글로 적었다
       else put(c, at, last, [{ t: `▸ ${lab}`, cls: 'pick', m }, { t: `고를 수 있던 길: ${shown.join(' · ')}`, cls: 'opts', m }]);
-      if (body && !has(c.lines.slice(Math.max(0, at - 14)), body) && !has(P._sayLater || [], body)) put(c, at, last, [{ t: `【${plain(v.ask)}】 ${v.text}`, cls: 'qtext', m }]);
+      if (body && !has(c.lines.slice(Math.max(0, at - 14)), body) && !has(P._sayLater || [], body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
       tidy(c, at);
     }
     return r.value;
   };
+  // 화면에는 그 판의 제목을 내보낸다(engine/director.js DIR.show). 안쪽 층은 모두 갈래 이름으로 물음을 알아보므로 여기, 맨 바깥에서만 바꾼다
+  const run1 = LIFE.run;
+  LIFE.run = function* (P) { const g = run1.apply(this, arguments); let r = g.next(); while (!r.done) r = g.next(yield LIFE.DIR.show(P, r.value)); return r.value; };
   // 같은 고름이 사이에 이야기 없이 두 번 적히면(안쪽 층과 이 층이 함께 적은 것) 하나만 남긴다
   function tidy(c, at) {
     const seen = {}; let k = Math.max(0, at - 6);

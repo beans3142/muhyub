@@ -12,6 +12,7 @@ const SKIP = ['archAsks', 'year', 'fight', 'applyFx', 'storyFx', 'regardAfter', 
 const F = (cls, form, rank, ...who) => ({ cls, form, rank, who });
 const FRAME = {
   // 일과: 해와 달의 할 일을 고르는 자리
+  'BR.scene': F('서브 스토리', '회수형', 4, '처지'),
   opportunity: F('일과', '단발형', 5), commitYear: F('일과', '단발형', 5), 'act:shop': F('일과', '단발형', 5), 'RP.year': F('인연', '연계형', 3, '인연'), 'RP.visitNow': F('인연', '연계형', 3, '인연'),
   // 필수: 삶의 마디
   pathEvents: F('필수', '분기형', 5, '나이', '태생'), earlyYear: F('필수', '단발형', 5, '나이', '태생'), birth: F('필수', '단발형', 5, '태생'), breakYear: F('수련', '단발형', 4, '경지'), realmReaction: F('수련', '암시형', 4, '경지', '명성'),

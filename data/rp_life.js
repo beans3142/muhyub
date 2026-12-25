@@ -782,6 +782,10 @@ R.festival = R.festival.concat([
     ok: '술병을 들고 끝자리부터 돌았다. 잔을 받는 젊은이들이 일어나려는 걸 손짓으로 앉혔다. 끝자리 젊은이 하나가 받은 잔을 끝내 마시지 못하고 오래 들고 있었다.', fx: { fame: 2, rep: 2 }, route: 'own' },
 ]);
 
+// 내 피붙이의 장례에는 남의 장례에 가서 하는 수(상주를 대신 맡기·남은 식구 거두기·조문객 앞 일화·고인의 아이 가르치기·빚 장부 정리해 주기·빈소에 안 가기)를 세우지 않는다(원장 L-A481)
+const KIN_R = ['아버지', '어머니', '조부모', '할아버지', '할머니', '형제자매', '배우자', '자식'];
+const ownLoss = c => (!!c.n && c.kin && (c.n.alive === false || M.DEATH.test(c.txt))) || (c.P.bonds || []).some(b => b.alive === false && (b.died || 0) >= c.P.year - 1 && (b.rels || []).some(r => KIN_R.includes(r)) && c.txt.includes(b.name)) || /(?<!(옆집|이웃|남의|그의|그 집|벗의|동무의|친구의) )(?<![가-힣])(아버지|어머니|할아버지|할머니|형님|누님|오라버니|언니|아우|동생|아내|남편|아들|딸)(가|이|께서|는|은)? ?(세상을 떠|돌아가|숨을 거)/.test(c.txt);
+for (const x of R.mourning) if (/^m_(chief|family|eulogy|orphan|ledger|absent)$/.test(x.id)) { const w = x.when; x.when = c => !ownLoss(c) && (!w || w(c)); }
 // 2차: 장면에 맞춰 단 수(scene)는 어디서나 되는 수보다 앞에 서게 적합도를 조금 올린다
 for (const k of ['kid', 'mourning', 'festival', 'solo']) for (const x of R[k]) if (x.scene && !x._sceneFit) { const f0 = x.fit; x.fit = c => (typeof f0 === 'function' ? f0(c) : (f0 || 1)) + 0.35; x._sceneFit = true; }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,7 @@
 // 1) 사귐은 내가 고른 때에만 시작된다: 어느 길로 오든 「마음에 둔 사람·정인·혼약」은 meet 한 곳을 지난다. 내가 그 마음을 고른 것이 아니면
 //    그 사람 쪽에서 나를 눈여겨본 것(n.spark)으로만 남고, 뒤에 한 번 그 사람이 말을 꺼낸다. 받을지는 그때 내가 정한다.
 // 2) 거절은 지켜진다: 마음을 물리면 그 사람과의 연정은 닫힌다(n.loveShut). 거절이 쌓이면 새 혼담·새 사람도 뜸해지다가 끊긴다. 내가 누군가를 받아들이면 풀린다.
-// 3) 발길을 끊은 사람(n.shun)은 스스로 찾아오지 않는다. 두 번 물리치면 저절로, 인물 창에서 「더는 찾아오지 말라고 한다」로는 바로.
+// 3) 발길을 끊은 사람(n.shun)은 스스로 찾아오지 않는다. 두 번 물리치면 저절로, 인물 창에서 「이제 서로 발길을 끊자고 말한다」로는 바로.
 // 자동 진행(P.auto)은 고르는 사람이 없으니 예전대로 흐른다.
 (function (G) {
   const LIFE = G.LIFE; if (!LIFE) return;
@@ -130,7 +130,7 @@
     }
     return true;
   };
-  // 인물 창에서 내가 먼저: 마음을 전한다 / 더는 찾아오지 말라고 한다
+  // 인물 창에서 내가 먼저: 마음을 전한다 / 이제 서로 발길을 끊자고 말한다
   CN.canWoo = (P, n) => P.age >= 17 && !(P.spouse && P.spouse.alive !== false) && !!n.sex && okAge(P, n) && (n.bond || 0) >= 15 && !has(n, KIN) && !has(n, LOVE_R) && !has(n, ['원수', '제자']) && !(P.bonds || []).some(b => b !== n && b.alive !== false && has(b, LOVE_R)) && !(n.wooY > P.year - 3);
   CN.woo = function* (P, n) {
     const i = I(); n.wooY = P.year; n.loveShut = null; n.shun = null;
@@ -139,5 +139,5 @@
     else { n.bond = (n.bond || 0) - 3; i.say(P, `돌려 말하지 않았다. "그대를 마음에 두고 있다." ${J(n.name, '은는')} 난처하게 웃었다. ${say3(P, n, ['고마운 말이오. 하지만 나는 그런 쪽으로 생각해 본 적이 없소.', '고마운데, 그런 쪽으로는 생각해 본 적이 없어.', '고마운 말씀이에요. 그런데 그런 쪽으로는 생각해 본 적이 없어요.'])}`, 'muted', P.month); }
   };
   CN.canCut = (P, n) => P.age >= 12 && !n.shun && !has(n, KIN) && !has(n, ['원수', '수하']);
-  CN.cutVisit = function* (P, n) { const i = I(), warm = (n.bond || 0) >= 30; CN.cut(P, n); n.bond = Math.min(n.bond || 0, 5); i.say(P, `${n.name}에게 이제 찾아오지 말라고 했다. ${warm ? `${J(n.name, '은는')} 까닭을 물으려다 말았다. ${say3(P, n, ['…알겠소. 몸 성히 지내시오.', '…알았어. 잘 지내.', '…알겠습니다. 몸 성히 지내십시오.'])}` : `${J(n.name, '은는')} 어깨를 으쓱하고 돌아섰다.`} 그것으로 끝이었다.`, 'muted', P.month); };
+  CN.cutVisit = function* (P, n) { const i = I(), warm = (n.bond || 0) >= 30; CN.cut(P, n); n.bond = Math.min(n.bond || 0, 5); i.say(P, `${n.name}에게 이제 서로 발길을 끊자고 했다. ${warm ? `${J(n.name, '은는')} 까닭을 물으려다 말았다. ${say3(P, n, ['…알겠소. 몸 성히 지내시오.', '…알았어. 잘 지내.', '…알겠습니다. 몸 성히 지내십시오.'])}` : `${J(n.name, '은는')} 어깨를 으쓱하고 돌아섰다.`} 그것으로 끝이었다.`, 'muted', P.month); };
 })(typeof window !== 'undefined' ? window : globalThis);

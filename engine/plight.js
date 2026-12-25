@@ -83,7 +83,9 @@
     const sd = sideOf(P, npc);
     if (sd) {
       const [b, rel] = sd;
-      if (hit(ks, ['싸움', '위협', '구조']) && rel !== '배우자' && !cur.includes(b.name))
+      // 곁 사람 얼굴만 보고 상대가 물러서려면 그 사람이 상대보다 위여야 한다. 스승은 내가 이미 넘어선 뒤엔 나서지 않는다(원장 L-A393)
+      const outr = (b.realm || 0) > (npc ? npc.realm || 0 : 0) && (rel !== '스승' || (b.realm || 0) > (P.realm || 0));
+      if (outr && hit(ks, ['싸움', '위협', '구조']) && rel !== '배우자' && !cur.includes(b.name))
         out.push(Object.assign(CC(`${rel} ${J(b.name, '과와')} 함께 나선다`, '없음', 0, ['fame+8', 'bond+3'], [],
           { ok: rel === '스승' ? `${J(b.name, '이가')} 말없이 내 곁에 섰다. 상대가 그 얼굴을 알아보고 낯빛이 변했다. 칼을 뽑기도 전에 일이 끝났다.` : `${J(b.name, '이가')} 내 등 뒤를 맡았다. 둘이 함께 서자 상대가 먼저 물러섰다. "형제끼리는 말이 필요 없지." ${J(b.name, '이가')} 웃었다.` }), { _src: 'side', _who: b }));
       if (hit(ks, ['부탁', '거래', '고발·심문', '명령']) && !cur.includes(b.name))

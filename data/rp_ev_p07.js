@@ -286,7 +286,7 @@
       { id: 'ev_p07_ts_whynow', fam: '묻기', label: '왜 하필 지금 털어놓는지 묻는다', hint: '때를 묻는다', needN: true,
         ok: '"더 숨기면 그대를 속이는 게 될 것 같아서." {n|은는} 그 말을 하고 얼굴을 붉혔다. 그 대답이면 됐다.', fx: { bond: 4 }, route: 'accept' },
       { id: 'ev_p07_ts_mine', fam: '회상', label: '나도 숨겨 둔 일 하나를 털어놓는다', hint: '비밀을 하나씩 나눠 쥔다', needN: true,
-        ok: '내 이야기를 듣고 {n|이가} 웃었다. 처음 보는 웃음이었다. 비밀 하나씩을 나눠 쥔 사이가 되었다.', fx: { bond: 10 }, route: 'accept' },
+        ok: '내 이야기를 듣고 {n|이가} 웃었다. 처음 보는 웃음이었다.', fx: { bond: 10 }, route: 'accept' }, // 관계를 말로 선언하지 않는다(원장 L-A089)
       { id: 'ev_p07_ts_hand', fam: '곁', label: '말없이 손을 잡아 준다', hint: '말보다 손', needN: true, when: c => c.bond >= 40 || c.lover,
         ok: '{n|의} 손이 차가웠다. 놓지 않았다. 등잔 심지가 두 번 타들어 갈 때까지 둘 다 말이 없었다.', fx: { bond: 8 }, route: 'accept' },
       { id: 'ev_p07_ts_who', fam: '캐묻기', label: '이 일을 아는 사람이 또 있는지 묻는다', hint: '얼마나 새어 나갔나', needN: true,

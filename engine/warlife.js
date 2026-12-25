@@ -47,7 +47,7 @@ W.offers = function (P) {
   if (!C || P.flags.stratId != null || P.year - (P.flags.stratAskY ?? -9) < 3) return out;
   const c = stratCands(P).sort((a, b) => zhiOf(P, b) - zhiOf(P, a))[0]; if (!c) return out;
   out.push({ n: `${J(c.name, '을를')} 군사(軍師)로 앉힌다`, hint: `${c.zhi >= 70 ? '꾀가 깊은 사람이다' : c.zhi >= 55 ? '셈이 밝은 사람이다' : '꾀는 보통이다'}. 원정에서 척후에 계책이 하나 늘고 적의 수를 더 잘 읽는다`, go: function* () {
-    P.flags.stratAskY = P.year; P.flags.stratId = c.id; c.bond = Math.min(100, (c.bond || 0) + 6); if (!(c.rels || []).includes('군사')) (c.rels = c.rels || []).push('군사');
+    P.flags.stratAskY = P.year; P.flags.stratId = c.id; c.bond = Math.min(Math.max(100, c.bond || 0), (c.bond || 0) + 6); if (!(c.rels || []).includes('군사')) (c.rels = c.rels || []).push('군사');
     WL.stats.strat++; i.say(P, `${J(c.name, '을를')} 불러 ${C.name}의 군사로 앉혔다. ${J(c.name, '은는')} 한참 말이 없다가 지도를 펴 달라고 했다.`, 'ok', P.month);
   } });
   return out;
@@ -145,6 +145,9 @@ const zhi = P => I().baseOf ? I().baseOf(P, '지략') : 50;
 const pung = P => (P.apt && P.apt.풍모) || 50;
 function boss(P, S) {
   if (S.n.boss && S.n.boss.alive !== false) return S.n.boss;
+  // 본진 윗사람은 내가 아는 내 세력 어른을 먼저 세운다. 처음 보는 이름만 나오던 것을 막는다(원장 L-I088)
+  const kn = S.v.sworn && (P.bonds || []).find(n => n.alive !== false && !n.captive && (S.v.fid != null ? n.fid === S.v.fid : n.org === S.v.hq) && /장로|총군사|부맹주|도독|당주|호법|사백|사숙/.test(n.role || '') && (n.realm || 0) > (P.realm || 0));
+  if (kn) return (S.n.boss = kn);
   const i = I(), b = i.makeNpc(P, S.v.sworn ? `${S.v.hq}의 ${pk(P, ['총군사', '장로', '전군 도독'])}` : `${S.v.hq}의 ${pk(P, ['총군사', '부맹주', '전군 도독'])}`, [1, 2], {}); /* 본진의 윗사람은 그 세력의 자리 폭(2026-12-09) */
   b.org = S.v.hq; return (S.n.boss = b);
 }
@@ -176,7 +179,8 @@ const PUN_T = {
 };
 WL.edict = function* (P, S, mo) {
   const i = I(), st = WL.stats, v = S.v; v.edicts = (v.edicts || 0) + 1; st.edict++;
-  const B = boss(P, S), od = pk(P, ORDERS.filter(o => !(v.orderSeen || []).includes(o.k)));
+  const B = boss(P, S), odL = ORDERS.filter(o => !(v.orderSeen || []).includes(o.k) && !(o.k === 'leave' && (v.fallen || !v.ally))), od = odL.length ? pk(P, odL) : null; // 옆 단주가 이미 죽어 그 단을 거뒀거나 잃었으면 그 단이 또 에워싸이지 않는다(원장 L-A413)
+  if (!od) return null;
   (v.orderSeen = v.orderSeen || []).push(od.k); if (!od.just) st.unjust++;
   v.boss = B.name; v.cap = Math.max(3, Math.round((v.unit || 10) * 0.4)); v.enemy = i.makeNpc(P, `${v.foe}의 고수`, [0, 0], { band: [6, 6] }).name; v.enemyR = '(화경)';
   const fill = t => LIFE.C.fill(P, S, t);
@@ -218,7 +222,7 @@ function* obey(P, S, od, mo) {
   }
   // 부당한 명을 따른 값: 성향·악명·인연
   v.score += 1; P.merit = (P.merit || 0) + 6;
-  i.addFame(P, 300 + (P.realm || 0) * 200, 'infamy');
+  P._byOrder = 1; i.addFame(P, 300 + (P.realm || 0) * 200, 'infamy'); P._byOrder = 0; // 위에서 내린 명을 따른 악명은 내 가문 명예를 어긴 일로 치지 않는다(원장 L-A425)
   if (good(P)) P.align = clamp((P.align || 0) - (od.k === 'leave' ? 6 : 10), -100, 100);
   for (const b of (P.bonds || []).filter(b => b.alive !== false && !b.family && (b.align == null || b.align >= 0))) b.bond = Math.max(0, (b.bond || 0) - 4);
   if (od.k === 'burn') say(P, '마을에 불을 놓았다. 아이 우는 소리가 새벽까지 들렸다. 단원들은 그날 밤 서로 눈을 마주치지 않았다.', 'ng', mo);
@@ -322,7 +326,9 @@ WL.marked = function* (P, S, mo) {
 WL.turn = function* (P, S, mo) {
   const i = I(), v = S.v; v.turns = (v.turns || 0) + 1;
   const ks = ['defect', 'snitch', 'captive', 'credit'].filter(k => !(v.turnSeen || []).includes(k));
-  if (S.n.cmdr && S.n.cmdr.alive !== false && !(v.turnSeen || []).includes('feud')) ks.push('feud');
+  // 적장이 「그대 이름을 들었다」며 겨룸을 청하는 것은 이름이 났거나 이 싸움에서 공을 세운 사람에게만(원장 L-A390)
+  const named = v.mercy || v.hero || (i.stageOf && i.stageOf(Math.max(P.fame || 0, P.infamy || 0)) >= 2);
+  if (named && S.n.cmdr && S.n.cmdr.alive !== false && !(v.turnSeen || []).includes('feud')) ks.push('feud');
   const k = pk(P, ks); (v.turnSeen = v.turnSeen || []).push(k); WL.stats.turn[k] = (WL.stats.turn[k] || 0) + 1;
   if (k === 'defect') {
     const ch = yield* ask(P, '밀사', `밤에 ${v.foe}의 밀사가 찾아왔다. "그대 같은 무인이 남의 사석 노릇이나 하다 죽기엔 아깝소. 우리 쪽으로 오면 단 하나를 통째로 맡기겠소."`, [['밀사를 내쫓는다', '의리'], ['받아들이는 척하며 저쪽 사정을 캔다', '지략. 들키면 내 쪽에서 의심받는다'], ['넘어간다', '배신. 지금 진을 버리고 저쪽에 선다']], zhi(P) >= 60 ? 1 : 0, mo);

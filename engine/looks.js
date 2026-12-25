@@ -63,10 +63,10 @@ const BOW = [
 
 // ---------- 1) 비무가 끝난 뒤 ----------
 LK.afterSpar = function* (P, n, win, stage) {
-  if (!LK.eligible(P, n) || n._lkSpar) return false;
+  if (!LK.eligible(P, n) || n._lkSpar || P._lkSparY === P.year) return false; // 대회에서 판마다 이 장면이 서면 한 대회에 열 번 넘게 누른다. 한 해에 한 사람만
   const look = LK.ensure(P, n);
   if (!(look >= 62 || P.R() < 0.15) || P.R() > 0.55) return false;
-  n._lkSpar = P.year;
+  n._lkSpar = P._lkSparY = P.year;
   const w = LK.word(P, n), nm = n.name;
   const text = `${J(nm, '이가')} 칼을 거두고 숨을 골랐다. ${w ? `${w.replace(/ ?얼굴의$/, '')} 얼굴에 땀이 맺혀 있었다. ` : ''}${win ? '진 쪽인데도 눈빛이 꺾이지 않았다.' : '이긴 쪽인데 오히려 나를 오래 보았다.'} 비무는 끝났는데 발이 떨어지지 않는다.`;
   const already = has(n, '마음에 둔 사람');
@@ -80,7 +80,7 @@ LK.afterSpar = function* (P, n, win, stage) {
     const dc = 48 + Math.max(0, look - 70) / 2 - (win ? 0 : 4) - (already ? 10 : 0) + (stage === '대승' ? 6 : 0);
     if (i.check(P, '풍모', dc, (n.bond || 0) / 6, '마음을 고백한다 · 연정 · 고백').ok) {
       say(P, pk(P, CONF_OK)(P, nm), 'ok', n);
-      if (already) { i.meet(P, n, '정인'); n.bond = Math.max(n.bond || 0, 50); } else i.meet(P, n, '마음에 둔 사람'); n.sparLove = n.sparLove || P.year; // 비무로 맺은 사이: 그 집안이 뒤에 혼담을 넣는다(engine/bound.js)
+      if (already) { i.meet(P, n, '정인'); n.bond = Math.max(n.bond || 0, 50); } else i.meet(P, n, '마음에 둔 사람'); if (!n.sparLove) n.sparWon = !!win; /* 혼담 대사가 이긴 비무만 「꺾었다」고 회상한다(원장 L-A306) */ n.sparLove = n.sparLove || P.year; // 비무로 맺은 사이: 그 집안이 뒤에 혼담을 넣는다(engine/bound.js)
       n.bond = (n.bond || 0) + 18; n.heart = Math.max(n.heart || 0, already ? 0.7 : 0.55);
     } else { say(P, pk(P, CONF_BAD)(P, nm), 'ng', n); n.bond = (n.bond || 0) - 4; i.meet(P, n, '아는 사람'); }
   } else if (ch === 1) { say(P, n.org ? pk(P, NAME_ORG)(n) : pk(P, NAME_ASK)(P, nm), 'bond', n); i.meet(P, n, '아는 사람'); n.bond = (n.bond || 0) + 7; n.heart = Math.max(n.heart || 0, 0.3); }

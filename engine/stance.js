@@ -517,10 +517,12 @@ function hasDemonArt(P) { const i = I(); if (!i.isDemonArt) return !!(P.flags &&
 const JO = { 이가: ['이', '가'], 은는: ['은', '는'], 을를: ['을', '를'], 과와: ['과', '와'], 이라: ['이라', '라'] };
 function fillT(s, x) {
   const i = I(), who = x.npc ? x.npc.name : '그', foe = x.foe ? x.foe.name : '그자', fn = x.fn || '사문';
-  return String(s).replace(/\{(who|foe|fn)\}(이|가|은|는|을|를|과|와|의)?/g, (m, k, j) => {
-    const v = k === 'who' ? who : k === 'foe' ? foe : fn; if (!j) return v; if (j === '의') return v + '의';
-    const pair = Object.entries(JO).find(([, p]) => p.includes(j)); return pair ? i.J(v, pair[0]) : v + j;
-  });
+  const jo = (v, j) => { if (!j) return v; if (j === '의') return v + '의'; const pair = Object.entries(JO).find(([, p]) => p.includes(j)); return pair ? i.J(v, pair[0]) : v + j; };
+  let out = String(s).replace(/\{(who|foe|fn)\}(이|가|은|는|을|를|과|와|의)?/g, (m, k, j) => jo(k === 'who' ? who : k === 'foe' ? foe : fn, j));
+  // 장면의 형제가 손위면 「동생」을 형·오빠·누나·언니로 바꾼다(원장 L-A356: 오빠를 「동생」이라 불렀다)
+  const kw = x.npc && (x.npc.rels || []).includes('형제자매') && x.P && LIFE.kinWord ? LIFE.kinWord(x.P, x.npc) : '';
+  if (kw && !/동생/.test(kw)) out = out.replace(/동생(이|가|은|는|을|를|과|와|의)?/g, (m, j) => jo(kw, j));
+  return out;
 }
 function make(o, x, tag, trait) {
   const r = { ok: [].concat(o.r.ok || []).map(s => fillT(s, x)) };

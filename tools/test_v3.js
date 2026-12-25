@@ -58,12 +58,12 @@ const L = LIFE, V = L.V3;
   ok('canCast 죽은 사람 거름', V.castWhy(P, { alive: false }) === '죽은 사람');
   ok('canCast 산 사람 통과', V.canCast(P, { alive: true, rels: ['벗'] }, { rel: '벗' }));
 }
-{ // 값을 치르지 않는 처지 방법은 원래 선택지를 바꿔 보인다(쌍둥이 선택지 금지)
+{ // 처지에 따라 선택지 앞에 말을 붙이지 않는다. 「힘껏 장대를 붙잡고 버틴다」처럼 뜻이 같은 길을 새로 만들지 않는다(docs/scene-craft.md)
   const P = V2.create({ seed: 9, start: 'sa' }); P.age = 8; P.apt = Object.assign({}, P.apt, { 근골: 90, 오성: 40 }); P.auto = false;
-  const W = L.CHX.withVariants(P, { ask: '물놀이', text: '', options: [['장대를 붙잡고 버틴다', ''], ['돌아서서 달아난다', '']] });
-  const labs = W ? W.q.options.map(o => o[0]) : [];
+  const W = L.LV.dressQ(P, { ask: '물놀이', text: '', options: [['장대를 붙잡고 버틴다', ''], ['돌아서서 달아난다', '']] });
+  const labs = W.options.map(o => o[0]);
   ok('처지 방법: 쌍둥이 없음', !labs.some((l, i) => labs.some((m, j) => i !== j && (l.endsWith(m) || m.endsWith(l)))), labs.join(' / '));
-  ok('처지 방법: 힘껏이 원래 자리에', !!W && labs[0].startsWith('힘껏 ') && labs.length === 2, labs.join(' / '));
+  ok('처지 방법: 덧말 없음', labs.length === 2 && labs[0] === '장대를 붙잡고 버틴다', labs.join(' / '));
 }
 { // 사실 층: 죽은 아버지·없는 스승이 움직이는 글은 막고, 따옴표 안·남의 식구는 둔다
   const P = { bonds: [{ alive: false, rels: ['아버지'] }, { alive: true, rels: ['어머니'] }] };
@@ -297,8 +297,12 @@ const L = LIFE, V = L.V3;
   ok('죽음 줄은 죽음 방식대로', /전장/.test(v.death), v.death);
   ok('곁: 살아 있는 제자가 있으면 남음', v.axes.side === 0);
   ok('뒷이야기에 스승과 제자', v.people.some(x => x.rel === '스승') && v.people.some(x => x.rel === '제자'));
-  ok('흑수방 사람의 기본 성품은 중용·반골', ['중용', '반골'].includes(L.BOARD.nature({ name: '아무개', fid: 'heishui' })));
-  ok('소림 사람의 기본 성품은 인선', L.BOARD.nature({ name: '아무개', fid: 'shaolin' }) === '인선');
+  { // 성품은 사람마다 이름으로 뽑고 소속은 기울기만 준다(2026-12-24 engine/persona.js 한 곳). 그래서 한 사람이 아니라 여럿의 분포로 본다
+    const dist = fid => { const c = {}; for (let i = 0; i < 300; i++) { const k = L.BOARD.nature({ name: '사람' + i, fid }); c[k] = (c[k] || 0) + 1; } return c; };
+    const sh = dist('shaolin'), hs = dist('heishui'), top = c => Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
+    ok('소림 사람은 인선이 가장 많다', top(sh) === '인선', JSON.stringify(sh));
+    ok('흑수방 사람은 제 셈·반골이 절반을 넘고 인선은 소림보다 적다', ((hs['유아'] || 0) + (hs['반골'] || 0)) > 150 && (hs['인선'] || 0) < (sh['인선'] || 0), JSON.stringify(hs));
+  }
   for (const nm of ['화경의 고수', '흑수방의 수장', '요절', '범부의 일생', '대마두']) ok(`옛 엔딩 이름 ${nm}의 갈래`, !!E3.fromOld(nm));
   P.peak = 6; ok('화경은 덮개', (E3.cover(P) || {}).n === '화경'); P.peak = 0;
   const SPOT = { sa: '부두', ma: '교도', nokrim: '산채', river: '수채', bingung: '빙궁' }, ONLY = L.KIDFIT.ONLY;
@@ -612,9 +616,10 @@ const L = LIFE, V = L.V3;
     const e = { id: 'etst', y: P.year, k: '경계', t: '두 쪽 사람들이 장날에 멱살을 잡았다.', arc: 'atst', st: 1, f: me.id, fs: [foe.id], place: foe.home, lay: true };
     const g = L.WGL.year(P, [e]); let q = g.next().value || {};
     while (q && !q.ask && !g.next().done) q = g.next().value;
-    ok('내 소속의 시비에 손을 댈지 묻는다', q && q.ask === '시비' && (q.options || []).length === 3, JSON.stringify(q && q.ask));
+    // 2026-12-24 강호 사건 다시 쓰기: 시비 단계는 손으로 쓴 장면(data/jh_road.js) 가운데 하나로 온다. 제목은 장면마다 다르다
+    ok('내 소속의 시비에 손을 댈지 묻는다', q && q.ask && (q.options || []).length >= 2 && (q.options || []).length <= 4, JSON.stringify(q && q.ask));
     g.next(1);
-    ok('칼을 차고 따라가면 갈등이 피 쪽으로 기운다', arc.nudge === 1 && (arc.help[me.id] || 0) > 0);
+    ok('고른 길이 갈등에 흔적을 남긴다', arc.nudge !== 0 || (arc.help[me.id] || 0) > 0, JSON.stringify({ nudge: arc.nudge, help: arc.help }));
     const s = WG.KINDS[0], site = { id: 'tst', k: s.k, c: s.c, rumor: s.rumor, place: P.place, state: 'rumor', ry: P.year, seek: [{ fid: foe.id }] };
     w.wg.sites.push(site); P.pills = [];
     const snap = { pills: 0, weapon: P.weapon || 0, books: (P.books || []).length, arts: P.arts.length, treasures: (P.treasures || []).length }; P.pills = [{ g: 1 }];

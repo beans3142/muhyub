@@ -18,7 +18,9 @@ description: Write or finish Muhyub game events, validate layered clues and dela
 
 ## 사건을 작성하거나 고칠 때
 
-먼저 저장소의 `AGENTS.md`, `docs/v2-event-types.md`, `docs/v2-gates.md`를 읽는다. 연표·소속이 필요하면 `v2/data/world.js`, `v2/engine/v2.js`, 관련 세계관 문서를 확인한다. `data/v2book_a.js`, `data/v2book_b.js`, `data/factpatch4a.js`~`4d.js`가 실제 데이터 형식의 예다.
+가장 먼저 [제작 규칙](../../docs/rules/README.md)과 해당 문서를 읽고 카드를 채운다. 카드 없이 글을 쓰지 않는다.
+
+그다음 저장소의 `AGENTS.md`, `docs/v2-event-types.md`, `docs/v2-gates.md`를 읽는다. 연표·소속이 필요하면 `v2/data/world.js`, `v2/engine/v2.js`, 관련 세계관 문서를 확인한다. `data/v2book_a.js`, `data/v2book_b.js`, `data/factpatch4a.js`~`4d.js`가 실제 데이터 형식의 예다.
 
 - 사건의 나이·소속·지방·연도·전쟁 조건에 실제 원인이 있어야 한다. `war`, `wst`, `ph`, `yr`, `region`, `pm`, `pmMax`, `seat`의 의미는 위 문서와 평가기 `v2/engine/evtax.js`를 기준으로 한다. 시작점의 편과 현재 소속의 편을 혼동하지 않는다.
 - 서로 다른 능력으로 읽는 관찰과 처지에 따른 차이를 쓴다. 단어만 더한 반복 묘사보다 구체물과 행동을 제시한다. 숨은 동기를 전지적으로 확정하지 않는다.
@@ -33,6 +35,7 @@ description: Write or finish Muhyub game events, validate layered clues and dela
 프로젝트에 해당 검사가 존재하는지 확인하고 변경 범위에 맞게 실행한다.
 
 ```text
+node tools/check_rules.cjs
 node tools/check_event_expansion.cjs
 node tools/v2_gate.js 120 --show
 node tools/v2_gate.js 120 --long --show

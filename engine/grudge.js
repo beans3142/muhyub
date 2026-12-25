@@ -46,7 +46,7 @@ function* exileYear(P) {
       g.path = 'raid';
     } else g.path = ['force', 'raid', 'peace'][ch];
     g.step = 1; g.y = P.year;
-    if (g.path === 'peace') i.say(P, '그날의 일은 가슴에 묻었다. 사문의 이름을 입에 올리지 않기로 했다.', 'muted', P.month);
+    if (g.path === 'peace') { i.say(P, '그날의 일은 가슴에 묻었다. 사문의 이름을 입에 올리지 않기로 했다.', 'muted', P.month); if (i.hasTrait(P, '원한') && i.loseTrait) i.loseTrait(P, '원한', '원한을 내려놓았다.'); } /* 내려놓은 원한이 십 년 뒤 「복수귀」로 붙었다(2026-12-22 QA 03a) */
     return;
   }
   if (P.year - g.y < 2 || P.R() > 0.5) return;

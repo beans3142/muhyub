@@ -37,7 +37,7 @@ function dress(P, D, h, t) { // 생업 옷을 입히고, 벗기는 함수를 돌
   }
   return () => { KEEP.forEach((k, i) => { P[k] = old[i]; }); for (const k of Object.keys(P.flags)) if (!(k in fl)) delete P.flags[k]; Object.assign(P.flags, fl); P.skill = sk; P.bonds = bonds; P.followUps = (P.followUps || []).filter(f => !ACTS[LIFE.EVL.key(f.id)] || !ACTS[LIFE.EVL.key(f.id)].trade); };
 }
-function one(P, id, h) { const D = ACTS[id], l = from[id] || [id]; if (D.home ? P.age < 10 || P.age > 14 : D.trade && (P.age < 15 || P.captivity || P.jail)) return; const own = (h.from || []).filter(x => l.includes(x)), src = (own.length ? own : l)[Math.floor(P.R() * (own.length || l.length))], off = dress(P, D, h, tpl.get(src)); P._actForce = h.id; try { play(P, id, h, src); } finally { P._actForce = null; off(); } }
+function one(P, id, h) { const D = ACTS[id], l = from[id] || [id]; if (D.home ? P.age < 10 || P.age > 14 : D.trade && (P.age < 15 || P.captivity || P.jail)) return; const own = (h.from || []).filter(x => l.includes(x)), src = (own.length ? own : l)[Math.floor(P.R() * (own.length || l.length))], off0 = dress(P, D, h, tpl.get(src)), un = h.probe ? h.probe(P) : null, off = () => { if (un) un(); off0(); }; /* probe: 드문 처지(높은 경지, 앞일의 뒤)를 잠깐 입힌다 */ P._actForce = h.id; try { play(P, id, h, src); } finally { P._actForce = null; off(); } }
 function play(P, id, h, src) {
   const t = LIFE.EVL.to(tpl.get(src) || { id, n: h.title || id, ch: [] }), at = `${id}/${h.id}`, D = ACTS[id];
   try { const c = D.ctx(P, t); if (!c) return; c.P = P; c.me = c.me || LIFE.ACT.me(P); c.mem = []; c.last = null; c.picks = []; c.acc = {}; c.label = c.label || {}; c.lastOf = () => null; if (!(h.w(c) > 0)) return; } catch (e) { bad.add(`${at}: 조건 ${e.message}`); return; }

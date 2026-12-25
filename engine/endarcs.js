@@ -75,7 +75,7 @@ function headOf(P, s) {
   if (p) { const q = X.people[p.id]; return { pid: p.id, age: P.year - p.born, dead: !!(q && q.diedY != null) }; }
   return { pid: 'gen' + (s.v.gen || 0), age: (s.v.hAge || 60) + P.year - s.since, dead: false }; // 세계 문서에 없는 문파: 열릴 때 정한 수장의 나이가 해마다 든다
 }
-const seatReady = (P, s) => { const f = LIFE.facDef(s.v.fid), [age, realm] = topRule(f); return ratio(P) >= 0.6 && P.age >= Math.max(30, age - 5) && P.realm + 1 >= realm; };
+const seatReady = (P, s) => { const f = LIFE.facDef(s.v.fid), [age, realm] = topRule(f); return ratio(P) >= (LIFE.HEIR && LIFE.HEIR.is(P) ? 0.35 : 0.6) /* 대제자·소가주는 먼저 물망에 오른다 */ && P.age >= Math.max(30, age - 5) && P.realm + 1 >= realm; };
 A.defs.push({
   id: 'seat', n: '장문', fam: 'seat', goal: 2, covers: s => s.st >= 2,
   open(P) {
@@ -424,7 +424,8 @@ A.defs.push({
   watch(P) { return hermitNow(P) ? null : 'return'; },
   stages: [
     { k: '찾아온 사람', chain: 'arc_hermit_visit',
-      cause(P, s) { return s.v.via === 'gold' ? (P.year - s.v.since <= 2 ? { k: 'world' } : null) : P.year > s.v.since ? { k: 'foe' } : null; } },
+      // 금분세수 날 장면은 날만 받아 둔 생(engine/life.js goldWait)에만 연다. 사건 글이 이미 대야 의식을 치렀으면 그날을 다시 쓰지 않고 다음 단계로 넘어간다(원장 L-A259)
+      cause(P, s) { if (s.v.via === 'gold' && !P.flags.goldWait) { s.st = 0; return null; } return s.v.via === 'gold' ? (P.year - s.v.since <= 2 ? { k: 'world' } : null) : P.year > s.v.since ? { k: 'foe' } : null; } },
     { k: '전인', chain: 'arc_hermit_heir', cause(P, s) { return P.year > (s.v.passY || s.v.since) && roll(P, 0.4) ? { k: 'world' } : null; } },
     { k: '다시 칼을', chain: 'arc_hermit_call', cause(P, s) { const t = hermitTrouble(P, s); return t ? { k: 'world', v: { trouble: t } } : null; } },
   ],

@@ -256,7 +256,7 @@ AF.sceneMul = function (P, n) {
 // 결과가 나온 뒤: 효과 한 줄, 병기 파괴, 반탄
 AF.post = function (P, n, stage, ctx, opts) {
   if (!ctx || AF.off) return;
-  const i = I(), win = /승/.test(stage), q = !opts.quiet;
+  const i = I(), win = /승/.test(stage) && stage !== '무승부', q = !opts.quiet; // 무승부를 이긴 판으로 셈하지 않는다(원장 L-A094)
   const line = (t, k, cls) => { if (!q || ctx.said) return; ctx.said = true; i.say(P, t, cls || 'muted'); if (k) tally('line:' + k); };
   // 내가 기운으로 한참 앞서면 상대 칼이 부러진다(병기 파괴), 절정부터는 범병을 부순다
   const brk = P.arts.reduce((x, a) => x + (uqK(a).breakWeapon || 0), 0) + (ctx.landed.some(x => x.f === '파갑') ? 0.2 : 0);
@@ -366,6 +366,14 @@ AF.save = function (P, kind, cause) {
   const i = I();
   if (P.flags.pillSave > 0) { P.flags.pillSave--; tally('save:대환단'); i.say(P, `숨이 끊어지려는 순간, 몸 깊이 잠들어 있던 ${P.flags.pillSaveN ? '「' + P.flags.pillSaveN + '」의 ' : '영약의 '}약력이 한꺼번에 깨어났다. 끊어지던 맥이 다시 뛰었다.`, 'big'); P.events.push(`${P.age}세에 영약의 힘으로 죽음을 넘겼다`); return true; }
   if (P.flags.kongqing > 0 && kind !== 'qi') { P.flags.kongqing--; tally('save:공청석유'); i.say(P, '마지막 힘으로 품속의 호리병을 열어 공청석유를 털어 넣었다. 얼음 같은 기운이 꺼져 가던 심맥을 붙들었다.', 'big'); P.events.push(`${P.age}세에 간직한 공청석유로 목숨을 건졌다`); return true; }
+  // 품에 간직한 영약을 삼킨다(원장 L-A319): 독·중병·싸움의 고비에서 마지막으로 손이 가는 것. 품이 높을수록 붙들 가능성이 크고, 약은 한 번에 다 쓴다
+  if (['combat', 'sick', 'poison', 'disaster'].includes(kind || '') && (P.pills || []).length) {
+    const RANK = { 하품: 0, 중품: 1, 상품: 2, 극품: 3 }, x = P.pills.slice().sort((a, b) => (RANK[b.g] || 0) - (RANK[a.g] || 0))[0];
+    P.pills.splice(P.pills.indexOf(x), 1); tally('save:품의 영약');
+    const nm = x.n ? `「${x.n}」` : '간직해 온 영약';
+    if (P.R() < [0.2, 0.4, 0.65, 0.9][RANK[x.g] || 0]) { i.say(P, `${kind === 'poison' ? '독이 심장까지 차오를 때' : kind === 'sick' ? '숨이 가늘어져 끊기려 할 때' : '눈앞이 하얘질 때'}, 떨리는 손으로 품을 더듬어 ${nm}을 삼켰다. 약 기운이 가슴에서 번져 나갔다. 끊어지던 숨이 다시 이어졌다.`, 'big'); P.events.push(`${P.age}세에 품에 간직한 영약으로 목숨을 건졌다`); return true; }
+    i.say(P, `마지막으로 품을 더듬어 ${nm}을 삼켰다. 약 기운이 돌기 시작했지만, 이미 늦었다.`, 'ng');
+  }
   return false;
 };
 

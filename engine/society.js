@@ -282,7 +282,7 @@ SOC.howMet = function (P, n, rel) {
 SOC.howText = function (P, n) {
   const h = n.howMet; if (!h) return '';
   if (h.ev === '태어날 때부터') return '태어날 때부터 곁에 있던 사람이다';
-  return `${h.age}살 때 ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
+  return `${h.age < 1 ? '태어난 해에' : LIFE.ageWord(h.age) + ' 때'} ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
 };
 // 사건이 끝난 뒤 그 사람의 연대기에 결과 한 마디
 const STAGE_W = { 대성공: '크게 해냈다', 성공: '해냈다', 실패: '그르쳤다', 대실패: '크게 그르쳤다' };
@@ -317,6 +317,8 @@ function* discYear(P) {
   const n = due[0], st = n.ds.st; P.flags.discY = P.year;
   // 든 지 여러 해 지난 제자에게 「든 지 한 해다」·「처음으로 칼을 섞었다」를 뒤늦게 꺼내지 않는다(2026-12-09 143세 생: 들인 지 7~12년 뒤에 「문하에 든 지 한 해다」). 그 사이 기초부터 다졌다고 보고 넘긴다
   if (st <= 2 && P.year - (n.ds.y0 ?? n.ds.y) > st + 2) { if (st === 1) n.teach = n.teach || '기초'; n.ds.st = 3; n.ds.y = P.year - DS_GAP[3]; P.flags.discY = null; return; }
+  // 이미 짐을 싸서 내려간 제자(data/evl/child4.js ag_disciple_leaves)에게 하산을 다시 묻지 않는다(원장 L-A437)
+  if (st === 3 && ((P.actMem || {}).ag_disciple_leaves || []).some(x => x.peer === n.name && x.pick !== 'stay')) { n.sentDown = true; n.ds.st = 4; n.ds.y = P.year; P.flags.discY = null; return; }
   const tal = n.tal || 0.7, good = tal >= 1 || P.R() < 0.4;
   if (st === 1) {
     const text = `${J(n.name, '이가')} 문하에 든 지 한 해다. 이제 무엇을 먼저 가르칠지 정해야 한다. ${tal >= 1 ? '눈이 빠르고 손이 먼저 따라오는 아이다.' : '느리지만 한번 붙은 것은 놓지 않는 아이다.'}`;
@@ -329,7 +331,7 @@ function* discYear(P) {
     else if (ch === 1) {
       if (stolen) { { i.repAdd(P, maF.id, -25); i.say(P, `${maF.n}의 무공이 내 문하로 흘러갔다는 말이 ${J(maF.n, '으로')} 들어갈 것이다.`, 'ng'); P.flags.artLeak = { fid: maF.id, y: P.year }; } }
       const hi = m && i.gIdx(m.def.g) >= 4;
-      if (deep && good) { n.realm = Math.max(n.realm || 0, 1); i.say(P, hi ? `「${m.def.n}」의 첫 초식 자세부터 잡아 주었다. 발 하나 손목 하나가 한 해 내내 틀렸다. 한 해가 다 가서야 겨우 초식 이름을 붙일 만한 꼴이 나왔다.` : `${m ? '「' + m.def.n + '」의 ' : ''}첫 초식을 손에 쥐여 주었다. 석 달 만에 흉내를 냈고, 한 해가 지나자 칼끝이 흔들리지 않았다.`, 'ok'); } else i.say(P, '내 초식을 그대로 옮겨 주려 했지만 아이 손에서 자꾸 흩어졌다. 가르치는 나부터 덜 익었다는 것을 알았다.', 'muted'); }
+      if (deep && good) { G.WORLDGEN.enter(P, n); i.say(P, hi ? `「${m.def.n}」의 첫 초식 자세부터 잡아 주었다. 발 하나 손목 하나가 한 해 내내 틀렸다. 한 해가 다 가서야 겨우 초식 이름을 붙일 만한 꼴이 나왔다.` : `${m ? '「' + m.def.n + '」의 ' : ''}첫 초식을 손에 쥐여 주었다. 석 달 만에 흉내를 냈고, 한 해가 지나자 칼끝이 흔들리지 않았다.`, 'ok'); } else i.say(P, '내 초식을 그대로 옮겨 주려 했지만 아이 손에서 자꾸 흩어졌다. 가르치는 나부터 덜 익었다는 것을 알았다.', 'muted'); }
     else { n.real = (n.real || 0) + 20; i.say(P, `${J(n.name, '을를')} 표행 길에 딸려 보냈다. 돌아온 얼굴에 생채기와 함께 눈빛이 섰다.`, 'bond'); }
     n.bond = (n.bond || 0) + 5;
   } else if (st === 2) {
@@ -337,14 +339,16 @@ function* discYear(P) {
     const win = P.R() < p * (tal >= 1 ? 1.2 : 1);
     const foe = pk(P, ['장터 왈패', '다른 무관의 제자', '산길의 좀도둑', '시비 거는 낭인']);
     i.say(P, `${J(n.name, '이가')} 처음으로 칼을 섞었다. 상대는 ${foe}${J(foe, '이가').endsWith('이') ? '이었다' : '였다'}.`, 'act');
-    if (win) { n.realm = Math.max(n.realm || 0, 1); n.real = (n.real || 0) + 15; n.bond = (n.bond || 0) + 8; i.say(P, `${J(n.name, '이가')} 이겼다. 돌아와서는 내 앞에서 몇 번이고 그 합을 다시 펼쳐 보였다. ${n.teach === '기초' ? '다져 둔 하체가 끝까지 버텼다.' : ''}`, 'ok'); }
+    if (win) { G.WORLDGEN.enter(P, n); n.real = (n.real || 0) + 15; n.bond = (n.bond || 0) + 8; i.say(P, `${J(n.name, '이가')} 이겼다. 돌아와서는 내 앞에서 몇 번이고 그 합을 다시 펼쳐 보였다. ${n.teach === '기초' ? '다져 둔 하체가 끝까지 버텼다.' : ''}`, 'ok'); }
     else { n.bond = (n.bond || 0) + 3; i.say(P, `${J(n.name, '이가')} 졌다. 팔에 붕대를 감고 돌아와 고개를 들지 못했다. ${n.teach === '실전' ? '너무 일찍 내보냈나 싶었다.' : '그날 밤 혼자 연무장에 나가 있었다.'}`, 'ng'); }
   } else if (st === 3) {
-    const text = `${J(n.name, '이가')} 이제 제법 한 사람 몫을 한다. 밖에서 부르는 곳도 생겼다. 산을 내려보낼지, 곁에 더 둘지 정해야 한다.`;
+    // 산문에 사는 사부가 아니면 「산을 내려갔다」를 쓰지 않는다(원장 L-I077)
+    const hill = !!(P.member && (i.facDef(P.member.fid) || {}).lad === 'sect');
+    const text = `${J(n.name, '이가')} 이제 제법 한 사람 몫을 한다. 밖에서 부르는 곳도 생겼다. ${hill ? '산을 내려보낼지' : '제 길로 내보낼지'}, 곁에 더 둘지 정해야 한다.`;
     const opts = [['하산시킨다', '제 길을 가게 한다. 인연은 이어진다'], ['곁에 더 둔다', '더 가르친다. 아이가 답답해할 수도 있다']];
     const ch = yield* ask(P, '제자의 하산', text, opts, n);
     i.say(P, text, 'act'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
-    if (ch === 0) { n.sentDown = true; n.bond = (n.bond || 0) + 10; i.say(P, `${J(n.name, '이가')} 큰절을 세 번 올리고 산을 내려갔다. 돌아보지 말라 했는데 두 번 돌아보았다.`, 'bond'); }
+    if (ch === 0) { n.sentDown = true; n.bond = (n.bond || 0) + 10; i.say(P, `${J(n.name, '이가')} 큰절을 세 번 올리고 ${hill ? '산을 내려갔다' : '문을 나섰다'}. 돌아보지 말라 했는데 두 번 돌아보았다.`, 'bond'); }
     else { const ok = P.R() < 0.6; n.bond = (n.bond || 0) + (ok ? 6 : -8); i.say(P, ok ? `${J(n.name, '이가')} 고개를 숙였다. "아직 배울 것이 많습니다." 그 말이 진심인 듯했다.` : `${J(n.name, '이가')} 대답은 했지만 눈은 산 아래를 보고 있었다.`, ok ? 'bond' : 'cold'); }
   } else if (st === 4) {
     const pool = L.filter(x => x.ds && x.ds.st >= 4 && !x.ds.heir);
@@ -357,7 +361,7 @@ function* discYear(P) {
         const h = c3[ch]; h.ds.heir = true; h.bond = (h.bond || 0) + 15; h.title = h.title || '직전제자';
         i.say(P, text, 'act'); i.say(P, `▸ ${opts[ch][0]}`, 'pick');
         i.say(P, `${J(h.name, '이가')} 무릎을 꿇고 차를 올렸다. 다른 제자들은 말이 없었다.`, 'bond');
-        for (const x of c3) if (x !== h) { x.bond = (x.bond || 0) - 15; x.passed = P.year; if (x.bond < 10 && P.R() < 0.35) { x.sentDown = true; x.gone = true; i.say(P, `얼마 뒤 ${J(x.name, '이가')} 인사도 없이 산을 내려갔다.`, 'cold'); } }
+        for (const x of c3) if (x !== h) { x.bond = (x.bond || 0) - 15; x.passed = P.year; if (x.bond < 10 && P.R() < 0.35) { x.sentDown = true; x.gone = true; i.say(P, `얼마 뒤 ${J(x.name, '이가')} 인사도 없이 ${P.member && (i.facDef(P.member.fid) || {}).lad === 'sect' ? '산을 내려갔다' : '떠나갔다'}.`, 'cold'); /* 원장 L-I077 */ } }
         cnt(P, 'heir');
       } else { n.ds.heir = true; n.title = n.title || '직전제자'; i.say(P, `${J(n.name, '을를')} 직전제자로 삼았다. 따로 정할 것도 없었다. 내 무공을 이을 아이는 처음부터 이 아이였다.`, 'bond'); cnt(P, 'heir'); }
     }

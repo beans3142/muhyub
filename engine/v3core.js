@@ -67,10 +67,10 @@
   // 문파 낱말 바꾸기: 같은 문장에 다른 세력 이름이 없을 때만(「모산파의 장문인」은 남의 집 이야기다). 따옴표 안 남의 말도 남의 집일 수 있어 건드리지 않는다
   let FNAMES = null;
   const names = () => FNAMES || (FNAMES = new RegExp((G.FACTIONS || []).flatMap(f => [f.n, String(f.n || '').replace(/(사|파|세가|가|문|궁|곡|방)$/, '')]).filter(n => n && n.length >= 2).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '|[가-힣]{2,4}파(?=의|에서|에|은|는|이|가| )'));
-  const SELF = [['장문인', 'head'], ['산문', 'gate'], ['문규', 'rule'], ['사문', 'org']];
+  const SELF = [['장문인', 'head'], ['산문', 'gate'], ['문규', 'rule'], ['사문', 'org'], ['사형(?![제님])', 'sib']]; // 방회·산채 사람에게 「사형」은 없다. 제 집의 손윗사람 말로(원장 L-A053)
   V.selfWords = function (P, s) {
     const k = myKind(P);
-    if (typeof s !== 'string' || !k || k === '문파' || k === '불문' || !/장문인|산문|문규|사문/.test(s)) return s;
+    if (typeof s !== 'string' || !k || k === '문파' || k === '불문' || !/장문인|산문|문규|사문|사형/.test(s)) return s;
     return s.split(/("[^"]*")/).map(seg => seg.startsWith('"') ? seg : seg.split(/(?<=[.!?])\s+/).map(sen => {
       if (names().test(sen) || /강호 소문|소문:/.test(sen)) return sen;
       let out = sen;
@@ -148,14 +148,16 @@
   };
   // 덧말 관문(v3 감사 2026-12-15): 엔진이 방금 만든 인물(wasNew)이라고 나에게 낯선 사람은 아니다. 장면 글이 이미 아는 사이로 쓰거나
   // (옆집·이웃·우리 집에 쌀을 꿔 준 사람) 그 사람이 말할 처지가 아니면(기둥에 묶여 매를 맞는 중) 첫인사·길손 인사를 붙이지 않는다
-  const KNOWN_RE = /옆집|이웃|우리 집|한동네|같은 골목|단골|낯익|늘 보던|어릴 적부터|오랜 벗|외삼촌|이모|고모|삼촌/;
+  const KNOWN_RE = /옆집|이웃|우리 집|한동네|같은 골목|단골|낯익|늘 보던|어릴 적부터|오랜 벗|외삼촌|이모|고모|삼촌|해마다|몇 해째|여러 해|오래 알|오래 본/; // 오래 본 사람에게 처음 본 얼굴 반응(「눈을 피했다」)을 붙이지 않는다(원장 L-A252)
   const DISTRESS_RE = /묶[여였이]|묶인|매질|매가 떨어|매를 맞|곤장|끌려가|끌려왔|무릎이 꿇|피를 토|울부짖|숨이 넘어|정신을 잃/;
   V.addOnOk = function (P, n, body) {
     const t = String(body || '').replace(/<[^>]+>/g, '');
     if (!t || !n) return true;
     if (DISTRESS_RE.test(t)) return false;
-    if (/소문이 (돈다|돌았다|퍼졌다)|기별이 (왔다|닿았다)/.test(t)) return false; // 말로만 들은 사람은 앞에 없다(「절대고수의 후인」 소문에 본인이 말을 걸었다, 2026-12-24)
+    if (/소문이 (돈다|돌았다|퍼졌다)|기별이 (왔다|닿았다)|편지가 (왔다|닿았다)|서신이|전갈이|인편에/.test(t)) return false; // 편지·전갈로만 오간 사람도 앞에 없다(원장 L-A252) // 말로만 들은 사람은 앞에 없다(「절대고수의 후인」 소문에 본인이 말을 걸었다, 2026-12-24)
     const at = n.name ? t.indexOf(n.name) : -1, near = at >= 0 ? t.slice(Math.max(0, at - 40), at + n.name.length + 40) : t;
+    const rk = String(n.role || '').split(' ').pop(), ra = at < 0 && rk.length >= 2 ? t.indexOf(rk) : -1, near2 = ra >= 0 ? t.slice(Math.max(0, ra - 40), ra + rk.length + 40) : '';
+    if ((at >= 0 ? near : near2) && /없었다|보이지 않|자취를 감추|사라졌|사라지고|떠나고 없|비어 있/.test(at >= 0 ? near : near2)) return false; // 장면 글이 그 사람이 그 자리에 없다고 쓴 뒤에는 인사를 붙이지 않는다(원장 L-A428: 숙소에 없던 졸개가 고개를 까딱)
     return !KNOWN_RE.test(near);
   };
   // 메뉴 머리말의 개수(「해 볼 만한 일이 세 가지 있다」)는 선택지를 줄이는 감싸개가 여럿이라(특성 막힘·매인 몸의 수소문 빼기) 맨 마지막에 다시 센다
@@ -242,7 +244,9 @@
     if (!n) return '없는 사람';
     if (!V.alive(n)) return '죽은 사람';
     if (n.missing) return '행방불명';
+    if (n.captiveWith && n.home !== P.place) return '그곳에 매인 사람'; // 산동 기루에 두고 온 사람이 섬서의 기루에서 귓속말을 했다
     if (n.storyOnly) return '이야기 속 사람';
+    if (n.jail && (P.year || 0) < n.jail) return '옥에 갇힌 사람'; // 관에 넘긴 사람은 풀려나기 전에 장면에 나오지 않는다(원장 L-A464)
     if (o.speak !== false && n.beast) return '짐승';
     if (o.rel && !(n.rels || []).includes(o.rel)) return `${o.rel} 기록 없음`;
     if (o.near && (n.captive || n.far || n.apart)) return '곁에 없음';
@@ -262,7 +266,7 @@
     return s;
   };
   // 바깥을 나다니지 못하는 처지: 나들이·찾아가기·실마리 쫓기·산문 밖 사건이 없다
-  V.STAY = ['포로', '옥', '폐관', '진산', '관생'];
+  V.STAY = ['포로', '옥', '폐관', '진산', '관생', '전장']; // 출정·포위 중에도 평시 장터·저잣거리 일은 없다(원장 L-A244)
   V.stayWhy = P => { const s = V.sit(P); return V.STAY.find(x => s.has(x)) || null; };
   V.canGo = P => !V.stayWhy(P);
   V.OUT_AT = /찻집|객잔|장터|저잣거리|관도|기루|노름|주막|나루|시전|고을 어귀|마을 어귀|산길|숲길|들판|저자/;
@@ -321,10 +325,14 @@
   };
   // 설계 7.3 「먼저 볼 사건」에서 처지가 어긋나게 나오던 것(2026-12-16 아흔여섯 생 계측): 그 사건만의 조건
   const kindNow = P => { const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid); return f ? V.kindOf(f) : null; };
+  const bigHouse = P => { const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid); return !!f && ['sect', 'clan'].includes(f.lad) && (f.prestige || 1) >= 2; };
   V.FIT = {
     m_find_runaway: P => P.age >= 18, // 열다섯 아이에게 부호가 달아난 첩을 잡아 오라 하지 않는다
     st_deviation: P => { const rp = P.realmPractice; return !!(rp && rp.enteredYear != null && P.year - rp.enteredYear <= 3); }, // 「근래 경지를 서둘러 밀어붙였다」: 근래 경지에 든 사람만
     sc_c_judge: (P, s) => !s.has('산적') && kindNow(P) !== '교', // 성의 비무대회 심판석은 마교 사람·산적에게 오지 않는다
+    // 명문(위상 둘 이상) 문파·세가의 제자에게 동네 무관 도장 깨기는 오지 않는다(원장 L-A070)
+    rm_martial_hall: P => !bigHouse(P), w_sect_exam: P => !bigHouse(P),
+    xy_tyrant_son: P => kindNow(P) !== '세가', // 「세가 망나니」가 내 세가 사람·총관을 모르는 체하던 것: 세가에 든 사람에게는 이 행패 사건을 내지 않는다(원장 L-A242)
   };
   V.tplSitOk = function (P, t) {
     if (!V.tplClassOk(P, t)) return false;

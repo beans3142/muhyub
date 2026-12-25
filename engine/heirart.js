@@ -53,7 +53,7 @@ D.plan = function (P, put, closed, sch) {
 D.slot = function* (P, k, mo) {
   if (k !== 'ij') { yield* oSlot.call(this, P, k, mo); return; }
   const J = P.ij;
-  if (!J) { yield* meetStep(P, mo); return; }
+  if (!J) { if (!(G.LIFE.indoors && G.LIFE.indoors(P))) yield* meetStep(P, mo); return; } // 숨은 고수는 저잣거리에서 만난다
   if (J.step === 1) { yield* firstYear(P, mo); return; }
   if (J.step === 2) { yield* secondYear(P, mo); return; }
   if (J.step === 3) { yield* burden(P, mo); return; }

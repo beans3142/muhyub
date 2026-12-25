@@ -28,13 +28,16 @@ function traitIds(G, start, level) {
 // 타고난 굴림 + 단계 특성. 타고난 특성은 LIFE.run의 첫 단계(태어남)에서 굴리고 custom.traits가 그것을 통째로 바꾼다.
 // 그래서 같은 시드로 한 번 태어나게 해 타고난 특성(TRAITS·TRAITS_MINOR에 있는 것)을 읽고, 그 위에 단계 특성을 더해 다시 만든다.
 // 굴림은 custom.traits 적용보다 먼저 같은 난수를 쓰므로 같은 시드의 타고난 특성이 그대로 나온다. 다만 custom 경로는 숨은 특성을 모두 드러낸다.
+// 기본 단계 표본에 극품·천품(과 경국지색) 굴림이 섞이면 기본이 아니다. 그 특성만 빼고 나머지 타고난 굴림으로 다시 만든다(원장 L-I086)
+const RARE_BORN = t => !!t && (t.tier === '극품' || t.tier === '천품' || t.n === '경국지색');
 function startTraits(G, V2, start, seed, level) {
   const add = traitIds(G, start, level);
-  if (!add.length) return null;
+  if (!add.length && level !== '기본') return null;
   const P0 = V2.create({ seed, start }); P0.auto = true;
   try { G.LIFE.run(P0).next(); } catch (e) { /* 태어남까지만 본다 */ }
   const ok = new Set([...G.TRAITS, ...G.TRAITS_MINOR].map(t => t.id));
   const born = (P0.traits || []).map(t => t.id).filter(id => ok.has(id));
+  if (level === '기본') { const all0 = [...G.TRAITS, ...G.TRAITS_MINOR]; if (!born.some(id => RARE_BORN(all0.find(t => t.id === id)))) return null; return born.filter(id => !RARE_BORN(all0.find(t => t.id === id))); }
   // 단계 특성을 앞에 둔다. 엔진은 부딪히는 짝(반대·같은 묶음)에서 앞의 것을 남기므로, 타고난 특성과 부딪히면 단계 특성이 남는다.
   // (2026-12-23: 무골+병약처럼 단계 특성이 굴림과 부딪혀 흠 특성이 빠진 생이 있었다)
   const all = [...G.TRAITS, ...G.TRAITS_MINOR], byId = id => all.find(t => t.id === id), kept = add.map(byId);
