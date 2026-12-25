@@ -11,7 +11,7 @@ const LIFE = G.LIFE; if (!LIFE) return;
 const I = () => LIFE._in, BR = LIFE.BR = { stats: { hold: {}, real: {}, pick: {} } };
 const J = (w, p) => I().J(w, p);
 const REAL = new Set(['war', 'story', 'execution', 'ascend', 'age', 'era']);
-const REPEAT = 4;      // 이 햇수 안에 같은 위험을 되풀이하면 죽는다
+const REPEAT = 4, REPEAT_FIGHT = 8; // 이 햇수 안에 같은 위험을 되풀이하면 죽는다. 칼에 쓰러진 몸은 더 오래 간다(싸움 앞에서 BR.warn이 알려 준다)
 const count = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const st = P => P.brink || (P.brink = { n: 0, last: {}, push: null, open: null });
 const typeOf = (kind, cause) => /상처/.test(cause || '') ? '상처' : /사고/.test(cause || '') ? '사고' : kind === 'combat' ? '싸움' : ['qi', 'vein', 'pill', 'poison'].includes(kind) ? '기혈' : '병';
@@ -25,7 +25,7 @@ BR.mortal = function (P, type = '싸움', staked = P._stake) {
   if (b.push != null && P.year - b.push <= 2) return true;
   if (type === '병' || type === '사고') return P.age >= 60 || (P.age >= 45 && b.old != null);
   if (type === '상처') return P.age >= 60;
-  return y != null && P.year - y <= REPEAT;
+  return y != null && P.year - y <= (type === '싸움' ? REPEAT_FIGHT : REPEAT);
 };
 
 // 이번에 지면 정말 죽는 몸이면 싸움 앞에서 알려 준다(대치 글에 붙는다. 이런 싸움은 쉬운 상대라도 묻지 않고 넘기지 않는다)
