@@ -20,11 +20,11 @@ function open(seat, y) { // 그해에 새로 열릴 수 있는 장면 id
   const [, start, place, fid, rank, job, realm] = seat, P = seat.P;
   P.year = y; P.age = y - 1490; P.place = place; P.region = PLACES2[place].r; P.member = fid ? { fid, rank, kind: '문도', since: 1500 } : null; P.career = job; P.realm = realm; P.flags = {}; P.chain = null; P.jail = null; P.captivity = null; P.R = () => 0;
   const X = P.world.v2; X.fired = BIG.filter(b => b.y <= y && !/_alt$/.test(b.id)).map(b => ({ id: b.id, y: b.y, s: b.s })); X.firedSet = Object.fromEntries(X.fired.map(f => [f.id, f.y]));
-  const got = []; for (const a of V2.ARCS) { P.v2.arc = Object.assign({}, seat.done); P.v2.queue = []; if (V2.arcEligible(P, X, a)) got.push(a.id); }
+  const got = []; for (const a of V2.ARCS) { P.v2.queue = []; if (V2.arcEligible(P, X, a)) got.push(a.id); }
   return got;
 }
 const rows = [];
-for (const s of SEATS) { s.P = V2.create({ seed: 7, start: s[1] }); if (!s.P.world) s.P.world = {}; if (!s.P.world.v2) s.P.world.v2 = { people: {}, fired: [], firedSet: {}, skipped: {}, broken: [] }; s.P.v2.went = {}; s.done = {}; const by = {};
+for (const s of SEATS) { s.P = V2.create({ seed: 7, start: s[1] }); if (!s.P.world) s.P.world = {}; if (!s.P.world.v2) s.P.world.v2 = { people: {}, fired: [], firedSet: {}, skipped: {}, broken: [] }; s.P.v2.went = {}; const by = {};
   for (let y = 1502; y <= 1524; y++) { s.P.v2.af = Object.fromEntries(V2.ARCS.filter(a => a.sub !== '회수').flatMap(a => (by[a.id] != null ? [[a.id, y], ...[].concat(((a.opts || [])[0] || {}).fx?.flag || []).map(k => [k, y])] : []))); for (const id of open(s, y)) if (by[id] == null) { by[id] = y; } }
   const ask = Object.entries(by).filter(([id]) => (V2.ARC_BY_ID[id].opts || []).length), pre = ask.filter(([, y]) => y < 1512), war = ask.filter(([, y]) => y >= 1512 && y <= 1517), post = ask.filter(([, y]) => y > 1517);
   rows.push([s[0], pre, war, post]); if (war.length < 3) bad.push(`${s[0]}: 대전 장면 ${war.length}`); }

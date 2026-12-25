@@ -136,13 +136,15 @@ function planMo(P, X, a) {
 }
 V2.arcYear = function (P, X) {
   if (!P.alive) return;
-  const due = [];
+  const due = [], warY = P.year - 1512, met = (P.v2.arcLog || []).filter(x => x.y >= 1512 && x.t).length, short = warY >= 0 && warY <= 5 && met <= Math.floor(warY * 0.75);
   for (const a of ARCS) {
     if (!eligible(P, X, a)) continue;
-    const p = a.p == null || (a.rank || 0) >= 5 ? 1 : a.p;
+    // 여러 자리에 두루 열리는 장면(common)은 생마다 다르게 섞는다. 대전에 만난 장면이 해에 견주어 모자라면 꼭 하나를 연다(어느 자리든 세 번은 넘게 만난다)
+    const p = a.common ? (short ? 1 : a.p) : a.p == null || (a.rank || 0) >= 5 ? 1 : a.p;
     if (P.R() >= p) continue;
     due.push(a);
   }
+  { const c = due.filter(a => a.common), keep = c[Math.floor(P.R() * c.length)]; for (const a of c) if (a !== keep) due.splice(due.indexOf(a), 1); } // 두루 열리는 장면은 한 해에 하나
   due.sort((x, y) => (y.rank || 0) - (x.rank || 0));
   let n = 0, nc = 0;
   for (const a of due) {
