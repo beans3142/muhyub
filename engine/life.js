@@ -380,7 +380,7 @@ function* commitYear(P) {
   if (jinsan) {
     P.flags.jinsanAsked = true; const el = relPeople(P, ['스승', '사부']).find(b => b.alive && b.fid === f.id);
     const text = `새벽 연공을 마치고 비질을 하는데 ${el ? el.name : '장로 한 분'}이 나를 불러 세웠다. `.replace(/([가-힣])이 나를/, (m, c) => (c.charCodeAt(0) - 0xac00) % 28 ? m : `${c}가 나를`) + `손바닥의 굳은살을 한참 들여다보더니 말했다. "진산제자가 될 그릇인지 보자. 다섯 해 동안 산문 밖으로 나가지 말고 무공만 닦아라. 할 수 있겠느냐?"`;
-    const c = yield { ask: '비질하던 새벽', text, who: el || undefined, keepTalk: true, options: [['"하겠습니다." 하고 비를 내려놓는다', '다섯 해 동안 산문을 떠나지 못한다', 'fore'], ['"아직 산 아래에 볼일이 있습니다."', '하던 대로 지낸다', 'fore']], _menu: 1 };
+    const c = yield { ask: '비질하던 새벽', fork: 4, text, who: el || undefined, keepTalk: true, options: [['"하겠습니다." 하고 비를 내려놓는다', '다섯 해 동안 산문을 떠나지 못한다', 'fore'], ['"아직 산 아래에 볼일이 있습니다."', '하던 대로 지낸다', 'fore']], _menu: 1 };
     say(P, text, 'act'); if (c !== 0) { say(P, '▸ "아직 산 아래에 볼일이 있습니다."', 'pick'); say(P, '장로는 두 번 묻지 않았다. 비질 소리가 다시 마당을 채웠다.', 'muted'); planOn(P, ctx, until, false); return; }
     say(P, '▸ "하겠습니다." 하고 비를 내려놓는다', 'pick'); o = { n: '수련', y: 5, jin: true };
   } else {
@@ -407,7 +407,7 @@ function* commitYear(P) {
     for (const n of want) { if (pickO.length >= 4) break; const x = opts.find(o => o.n === n && !o.quiet && !o.unquiet); if (x && !pickO.some(y => y.n === x.n || (y.g === x.g && x.g !== 'home' && x.g !== 'force'))) pickO.push(x); }
     if (pickO.length < 2) { planOn(P, ctx, until, seat); return; }
     LIFE.DIR.marked(P);
-    const ch = yield { ask: sc.title, sys: 1, text: sc.text, who: sc.who || undefined, keepTalk: true, noVar: true, _menu: 1, options: pickO.map(o => [o.t, o.h, 'fore']) };
+    const ch = yield { ask: sc.title, sys: 1, fork: 4, text: sc.text, who: sc.who || undefined, keepTalk: true, noVar: true, _menu: 1, options: pickO.map(o => [o.t, o.h, 'fore']) };
     o = pickO[Number.isInteger(ch) && pickO[ch] ? ch : 0]; say(P, sc.text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   }
   }
@@ -5006,7 +5006,7 @@ function* pathEvents(P) {
     const side = P.sex !== 'f' && P.origin.status !== '천민' && !cultBorn && baseOf(P, '학식') > 10 && !hasTrait(P, '문맹') ? 'exam' : !P.member && P.align < 0 ? 'black' : !P.member ? 'monk' : null;
     if (side) { options.push(side === 'exam' ? [`${out}과거를 본다`, '글공부로 벼슬길에'] : side === 'black' ? ['흑도에 든다', '뒷골목 방회'] : ['출가한다', '절이나 도관에 든다']); acts.push(side); }
     const cat = `${((G.ACTS_TEXT && G.ACTS_TEXT.comingOfAge && G.ACTS_TEXT.comingOfAge(P)) || '열다섯, 성인식을 치렀다. 이제 어떤 길을 갈지 정해야 한다.').replace(/ ?이제 어떤 길을 갈지 정해야 한다\.$/, '')} 상을 물릴 때쯤 구경 온 ${craft.n} 하나가 내 손을 뒤집어 보았다. "쓸 만한 손이다. 갈 데가 없으면 내 밑으로 오너라. 너는 어쩔 셈이냐?"`; // 누가 머리를 올려 주는지(data/act_trial.js, 2026-12-21)
-    const ch = yield { ask: '성인식', text: cat, options };
+    const ch = yield { ask: '성인식', fork: 4, text: cat, options };
     say(P, cat, 'path'); /* 물음 글과 같은 줄로 적어 기록에 두 번 남지 않게(2026-12-15 정독) */ say(P, `▸ ${options[ch][0]}`, 'pick');
     let act = acts[ch];
     // 교·사문의 무공을 지녔거나 마도 대세력에 매인 몸은 성인식 날이라고 그냥 나가지 못한다(2026-12-16 QA: 천마신교 교도의 딸이 「사부는 붙잡지 않았다」 하고 나와 과거를 보러 갔다)

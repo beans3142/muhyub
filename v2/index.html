@@ -380,6 +380,9 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .resb .pickl{font:600 13px/1.6 "Noto Sans KR",sans-serif;color:#8f2a1d;letter-spacing:.04em}
 .resb .rlines{font-size:16px;line-height:1.9}.resb .rlines p{margin:6px 0}
 .resb .tale{border-top:1px dashed #cdb58a;padding-top:10px;margin-top:12px;font-size:14px}
+.forks{list-style:none;margin:8px 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 22px}.forks li{padding:10px 0 10px 14px;border-left:2px solid #b7372e99}.forks small{display:block;font-size:12.5px;letter-spacing:.06em;opacity:.72;margin-bottom:3px}.forks b{display:block;font-weight:700;font-size:15.5px;line-height:1.6;word-break:keep-all}.forks span{display:block;margin-top:3px;font-size:13.5px;line-height:1.6;opacity:.66;word-break:keep-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px 7px;margin:10px 0 12px}.resb .chips{padding-top:10px;border-top:1px dashed #cdb58a}.resb .tale+.chips{padding-top:0;border-top:0;margin-top:-4px}.chip{display:inline-block;font:400 12.5px/1.5 "Gowun Batang",serif;letter-spacing:.04em;padding:1px 9px 2px;border:1px solid #cdb58a;border-radius:2px;color:#5a4c38;background:#f6ecd480;white-space:nowrap}.chip i{font-style:normal;margin-left:5px;font-size:11px;color:#6f8442}.chip.b i{color:#9a4a3c}.rs.tale .chips{display:inline-flex;margin:0 0 0 6px;vertical-align:middle}.rs.tale .chip{font-size:11.5px;padding:0 7px 1px}
+#decision.scene-decision .chips{border-top-color:#6b5535}#decision.scene-decision .chip{color:#eadcb9;border-color:#8b7450;background:#191410b3}#decision.scene-decision .chip i{color:#b9cf7e}#decision.scene-decision .chip.b i{color:#e58c78}
 .pgnext{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font:12px/1 "Noto Sans KR",sans-serif;color:#8a775a}.pgnext kbd{background:#8f2a1d;color:#fbf3e2;border:0;border-radius:2px;padding:3px 6px;margin-left:4px}
 .pgnext .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d8c8a6;margin-right:5px}.pgnext .dots i.on{background:#8f2a1d}
 .q.page{min-height:5.8em;animation:fadeIn .3s ease}
@@ -1138,6 +1141,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="engine/peril.js?v=my22pr82"></script>
 <script src="engine/brink.js?v=my22pr82"></script>
 <script src="engine/director.js?v=my22pr82"></script>
+<script src="engine/forks.js?v=my22pr82"></script>
 <script src="engine/estate.js?v=my22pr82"></script>
 <script src="engine/bound.js?v=my22pr82"></script>
 <script src="engine/forcerun.js?v=my22pr82"></script>
@@ -1484,59 +1488,50 @@ const STAT_KEYS = new Set(Object.values(L.BRANCH).flat().map(x => x[0]));
 // 결과는 표가 아니라 이야기로(2026-12-01 사용자 요청): 숫자·판정 이름 없이 무엇이 달라졌는지만 문장으로 말한다
 const PT = (w, a, b) => JO(w, a, b).slice(String(w).length);
 const JO = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b); };
-const STAT_TALE = { 근력: ['팔에 힘이 붙었다', '힘이 눈에 띄게 세졌다', '힘이 빠졌다'], 근질: ['몸이 단단해졌다', '몸이 몰라보게 단단해졌다', '몸이 물러졌다'], 발경: ['힘을 싣는 법이 몸에 붙었다', '한 방에 싣는 힘이 크게 늘었다', '힘을 싣는 감각이 무뎌졌다'],
-  순발: ['몸놀림이 가벼워졌다', '몸놀림이 몰라보게 빨라졌다', '몸놀림이 굼떠졌다'], 지속: ['숨이 조금 길어졌다', '오래 버티는 힘이 크게 늘었다', '숨이 짧아졌다'], 반응: ['눈과 손이 조금 빨라졌다', '눈보다 몸이 먼저 움직이게 되었다', '반응이 굼떠졌다'],
-  체력: ['몸이 조금 튼튼해졌다', '몸이 몰라보게 튼튼해졌다', '기력이 떨어졌다'], 강골: ['뼈가 단단해졌다', '뼈가 쇠처럼 단단해졌다', '뼈가 약해졌다'], 회복: ['몸이 빨리 회복되기 시작했다', '상처가 남보다 빨리 아물게 되었다', '회복이 더뎌졌다'],
-  정교: ['손끝이 섬세해졌다', '손끝이 몰라보게 정교해졌다', '손끝이 무뎌졌다'], 유연: ['몸이 조금 부드러워졌다', '몸이 버들가지처럼 부드러워졌다', '몸이 굳었다'], 수읽기: ['보는 눈이 조금 넓어졌다', '보는 눈이 크게 올라갔다', '보는 눈이 흐려졌다'],
-  이해: ['이치가 조금 더 잘 들어온다', '이치가 막힘없이 들어오기 시작했다', '머리가 굳었다'], 지략: ['머리가 조금 더 잘 돌아간다', '꾀가 몰라보게 늘었다', '생각이 무뎌졌다'], 학식: ['아는 것이 늘었다', '아는 것이 크게 늘었다', '배운 것을 잊어 갔다'],
-  정신력: ['마음이 조금 단단해졌다', '마음이 바위처럼 단단해졌다', '마음이 흔들렸다'], 의지: ['버티는 마음이 생겼다', '쉽게 꺾이지 않는 마음이 되었다', '의지가 약해졌다'], 성품: ['마음씨가 조금 깊어졌다', '사람 됨됨이가 깊어졌다', '마음이 거칠어졌다'] };
 const HURT_T = { 경상: '조금 다쳤다', 중상: '크게 다쳤다', 위중: '목숨이 위태로울 만큼 다쳤다' };
-// 23단계: 스탯의 변화는 그 일과 이어서, 느낌으로 말한다("비록 졌지만 끈기가 조금 강해진 것 같다")
-const STAT_FEEL = { 근력: ['팔 힘이 조금 붙은', '힘이 눈에 띄게 세진', '힘이 빠진'], 근질: ['몸이 조금 단단해진', '몸이 몰라보게 단단해진', '몸이 물러진'], 발경: ['힘을 싣는 법이 조금 몸에 붙은', '한 방에 싣는 힘이 부쩍 는', '힘을 싣는 감각이 무뎌진'],
-  순발: ['몸놀림이 조금 가벼워진', '몸놀림이 몰라보게 빨라진', '몸이 굼떠진'], 지속: ['숨이 조금 길어진', '오래 버티는 힘이 부쩍 는', '숨이 짧아진'], 반응: ['눈과 손이 조금 빨라진', '눈보다 몸이 먼저 움직이게 된', '반응이 굼떠진'],
-  체력: ['몸이 조금 튼튼해진', '몸이 몰라보게 튼튼해진', '기력이 떨어진'], 강골: ['뼈가 조금 단단해진', '뼈가 쇠처럼 단단해진', '뼈가 약해진'], 회복: ['몸이 조금 빨리 회복되는', '상처가 남보다 빨리 아무는', '회복이 더뎌진'],
-  정교: ['손끝이 조금 섬세해진', '손끝이 몰라보게 정교해진', '손끝이 무뎌진'], 유연: ['몸이 조금 부드러워진', '몸이 버들가지처럼 부드러워진', '몸이 굳은'], 수읽기: ['보는 눈이 조금 넓어진', '보는 눈이 크게 트인', '보는 눈이 흐려진'],
-  이해: ['이치가 조금 더 잘 들어오는', '이치가 막힘없이 들어오는', '머리가 굳은'], 지략: ['머리가 조금 더 잘 돌아가는', '꾀가 몰라보게 는', '생각이 무뎌진'], 학식: ['아는 것이 조금 는', '아는 것이 부쩍 는', '배운 것을 잊어 가는'],
-  정신력: ['마음이 조금 단단해진', '마음이 바위처럼 단단해진', '마음이 흔들리는'], 의지: ['끈기가 조금 강해진', '쉽게 꺾이지 않게 된', '끈기가 약해진'], 성품: ['마음씨가 조금 깊어진', '사람 됨됨이가 깊어진', '마음이 거칠어진'] };
-function taleOf(d, said, ctx) {
+// 달라진 것은 문장으로 풀지 않는다(2026-12-25 대개편 3-2). 장면의 맺음 뒤에 「그 일로 … 조금 … 것 같다」 같은 틀 문장이 붙어 여운을 깼다.
+// 능력·이름·마음의 오르내림은 낱말 표식 하나로만 보이고(숫자 없음), 문장으로 남길 값이 있는 일(경지·상처·무공·특성·사제·자리·돈)만 한 줄로 적는다
+const STAT_CHIP = { 근력: '힘', 근질: '몸', 발경: '싣는 힘', 순발: '몸놀림', 지속: '숨', 반응: '눈과 손', 체력: '기력', 강골: '뼈', 회복: '아무는 힘', 정교: '손끝', 유연: '부드러움', 수읽기: '보는 눈', 이해: '이치', 지략: '꾀', 학식: '배움', 정신력: '마음', 의지: '끈기', 성품: '됨됨이' };
+function taleOf(d, said) {
   const n = +String(d.v).replace(/[^0-9.-]/g, '') || 0, neg = /^[−-]/.test(String(d.v));
-  if (STAT_FEEL[d.k]) { const t = STAT_FEEL[d.k], f = neg ? t[2] : Math.abs(n) >= 3 ? t[1] : t[0];
-    const lead = !ctx ? '' : ctx.lost ? (ctx.fight ? '비록 졌지만 ' : '비록 뜻대로 되지 않았지만 ') : ctx.fight ? '싸우는 동안 ' : '그 일로 ';
-    return `${neg ? '' : lead}${f} 것 같다.`; }
-  const inSaid = w => w && said.includes(String(w));
+  if (STAT_CHIP[d.k]) return { chip: STAT_CHIP[d.k], up: !neg, big: Math.abs(n) >= 3 };
+  const inSaid = w => w && said.includes(String(w)), S = t => (t ? { t } : null);
   switch (d.k) {
-    case '명성': return neg ? '등 뒤에서 수군거리는 소리가 들렸다.' : n >= 5000 ? '길손들이 주막마다 내 이름을 입에 올렸다.' : n >= 300 ? '장터에서 누군가 내 이름을 들먹이는 소리가 들렸다.' : '아는 얼굴 몇이 고개를 끄덕여 인사했다.';
-    case '악명': return n >= 3000 ? '내가 들어서자 주막이 조용해졌다.' : '등 뒤에서 수군거리는 소리가 들렸다.';
-    case '재산': return inSaid('돈') ? null : neg ? `${d.v.replace(/^[−-]/, '')}을 잃었다.` : `${d.v.replace(/^\+/, '')}이 들어왔다.`;
-    case '경지': return `${d.v}의 경지에 올랐다.`;
-    case '부상': return d.v === '나음' ? '몸이 나았다.' : inSaid('다쳤') || inSaid('상처') ? null : (HURT_T[d.v] || '다쳤다') + '.';
-    case '중독': return inSaid('독') ? null : '독이 몸에 스몄다.';
-    case '무공': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '을', '를')} 익히기 시작했다.`;
-    case '특성': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 몸에 붙었다.`;
-    case '특성 사라짐': return inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 사라졌다.`;
-    case '인연': { const [nm, rel] = String(d.v).split(' · '); if (inSaid(nm)) return null; return rel === '스승' ? `${JO(nm, '을', '를')} 스승으로 모셨다.` : rel === '제자' ? `${JO(nm, '을', '를')} 제자로 받았다.` : null; } // 그 밖의 관계는 이름 색으로만(hiMoodSet)
-    case '직위': return inSaid(d.v) ? null : `${d.v} 자리에 올랐다.`;
-    case '수하': if (/따르|수하|사람이 되겠|무릎|머리를 땅/.test(said)) return null; return neg ? '아침에 보니 몇 사람의 짐이 없어졌다.' : '따르겠다는 사람이 문 앞에 서 있었다.';
-    case '내공': return neg ? '내공이 줄었다.' : n >= 10 ? '단전에 기운이 크게 쌓였다.' : '단전에 기운이 조금 쌓였다.';
-    case '실전': return n >= 50 ? '싸움이 몸에 배었다.' : '싸움 감각이 조금 붙었다.';
-    case '이동': return inSaid(d.v) ? null : `${d.v}에 머물게 되었다.`;
-    case '눈여겨봄': return '그의 움직임이 눈에 익었다. 다음에 싸우면 이길 수 있을지도 모른다.';
-    case '이어질 일': return '이 일은 여기서 끝나지 않을 것 같다.';
-    case '깨달음': return '무언가 깨칠 것 같은 기분이 들었다.';
-    case '성향': return /정\(正\)/.test(d.v) ? '마음이 바른 쪽으로 기울었다.' : '마음이 어두운 쪽으로 기울었다.';
-    case '죽음': return null;
+    case '명성': return { chip: '이름', up: !neg, big: n >= 300 };
+    case '악명': return { chip: '악명', up: true, big: n >= 3000, bad: true };
+    case '성향': return { chip: '의로움', up: /정\(正\)/.test(d.v) };
+    case '내공': return { chip: '내공', up: !neg, big: n >= 10 };
+    case '실전': return { chip: '싸움 감각', up: true, big: n >= 50 };
+    case '이어질 일': return { chip: '뒷일이 남았다', plain: true };
+    case '눈여겨봄': return { chip: '눈에 익은 수', plain: true };
+    case '재산': return S(inSaid('돈') ? null : neg ? `${d.v.replace(/^[−-]/, '')}을 잃었다.` : `${d.v.replace(/^\+/, '')}이 들어왔다.`);
+    case '경지': return S(`${d.v}의 경지에 올랐다.`);
+    case '부상': return S(d.v === '나음' ? '몸이 나았다.' : inSaid('다쳤') || inSaid('상처') ? null : (HURT_T[d.v] || '다쳤다') + '.');
+    case '중독': return S(inSaid('독') ? null : '독이 몸에 스몄다.');
+    case '무공': return S(inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '을', '를')} 익히기 시작했다.`);
+    case '특성': return S(inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 몸에 붙었다.`);
+    case '특성 사라짐': return S(inSaid(d.v) ? null : `「${d.v}」${PT(d.v, '이', '가')} 사라졌다.`);
+    case '인연': { const [nm, rel] = String(d.v).split(' · '); if (inSaid(nm)) return null; return S(rel === '스승' ? `${JO(nm, '을', '를')} 스승으로 모셨다.` : rel === '제자' ? `${JO(nm, '을', '를')} 제자로 받았다.` : null); } // 그 밖의 관계는 이름 색으로만(hiMoodSet)
+    case '직위': return S(inSaid(d.v) ? null : `${d.v} 자리에 올랐다.`);
+    case '수하': if (/따르|수하|사람이 되겠|무릎|머리를 땅/.test(said)) return null; return S(neg ? '아침에 보니 몇 사람의 짐이 없어졌다.' : '따르겠다는 사람이 문 앞에 서 있었다.');
+    case '이동': return S(inSaid(d.v) ? null : `${d.v}에 머물게 되었다.`);
+    case '깨달음': return S('무언가 깨칠 것 같은 기분이 들었다.');
     default: return null;
   }
 }
 function talesOf(r) {
   const said = (r.lines || []).map(l => String(l.t).replace(/<[^>]+>/g, '')).join(' ');
   const notes = r.notes || [], seen = new Set(), out = [];
-  const jn = notes.find(n => n.judge), ctx = jn ? { lost: !jn.good, fight: /싸움/.test(jn.v || '') } : { lost: (r.lines || []).some(l => l.cls === 'ng') && !(r.lines || []).some(l => l.cls === 'ok'), fight: (r.lines || []).some(l => /싸워|겨뤄|졌다|이겼다/.test(plain(l.t))) };
-  let ledOnce = false;
-  const push = (d, good) => { if (seen.has(d.k + d.v)) return; seen.add(d.k + d.v); const t = taleOf(d, said, ledOnce ? null : ctx); if (t && STAT_FEEL[d.k]) ledOnce = true; if (t && !out.some(x => x.t === t)) out.push({ t, good }); };
+  const push = (d, good) => { if (seen.has(d.k + d.v)) return; seen.add(d.k + d.v); const x = taleOf(d, said); if (!x) return; const key = x.t || x.chip; if (out.some(y => (y.t || y.chip) === key)) return; x.good = x.bad ? false : x.chip && !x.plain ? x.up : good; out.push(x); };
   for (const d of r.deltas || []) push(d, d.good);
   for (const n of notes) if (!n.judge && n.v && !STAT_KEYS.has(n.k) && !(r.deltas || []).some(d => d.k === n.k)) push(n, !/사\(邪\)/.test(n.v));
   return out;
+}
+// 문장은 한 줄로, 표식은 그 밑에 작은 패로
+function talesHTML(ts, row) {
+  const s = ts.filter(x => x.t), c = ts.filter(x => x.chip), sp = x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`, ch = x => `<span class="chip ${x.good ? 'g' : 'b'}">${esc(x.chip)}${x.plain ? '' : `<i>${x.up ? (x.big ? '▴▴' : '▴') : '▾'}</i>`}</span>`;
+  if (row) return s.length || c.length ? `<div class="rs tale">${s.map(sp).join(' ')}${c.length ? `<span class="chips">${c.map(ch).join('')}</span>` : ''}</div>` : '';
+  return (s.length ? `<p class="tale">${s.map(sp).join(' ')}</p>` : '') + (c.length ? `<p class="chips" aria-label="달라진 것">${c.map(ch).join('')}</p>` : '');
 }
 // 22단계: 결과는 대화창에서 끝맺는다. 첫 줄(무엇이 됐나)을 크게, 그 뒤에 이어진 일을 차례로, 마지막에 몸·이름·재물에 남은 것을 적는다
 const CLOSE_QUIET = ['그렇게 그 일에서 손을 뗐다.', '그 일은 그렇게 지나갔다.', '더 얽히지 않고 발길을 돌렸다.'];
@@ -1848,7 +1843,7 @@ function resultCuts(r) {
   { const seq = resultSeq(r), cuts = []; { const max = NARROW() ? 130 : 200; let len = 0, qn = 0, at = 0; seq.forEach((l, i) => { if (l.hide) return; const n = plain(l.t).length, q = l.q || /["“]/.test(plain(l.t)) ? 1 : 0; if (at && (len + n > max || qn + q > 2)) { cuts.push(at); len = 0; qn = 0; } len += n; qn += q; at = i + 1; }); if (at) cuts.push(at); } if (!cuts.length) cuts.push(seq.length); cuts[cuts.length - 1] = seq.length; return (r._cuts = cuts); }
   const m = pageMetrics(), key = m.key + ':' + (r._fix || 0); if (r._cuts && r._cutsKey === key) return r._cuts;
   const seq = resultSeq(r), cplR = Math.floor(m.cpl * 17 / 16), cost = l => { const t = plain(l.t), q = !!(l.q || /["“]/.test(t)); return beatLines([{ t: l.t, q: q ? 1 : 0 }], cplR) * 0.92 + 0.25; }; // 결과 글은 16px/1.85(물음 장 17px/1.9의 0.92줄), 문단 사이 4px
-  const ts = talesOf(r), tl = ts.length ? Math.ceil(plain(ts.map(x => x.t).join(' ')).length / m.cpl) + 0.4 : 0;
+  const ts = talesOf(r), tsS = ts.filter(x => x.t), tl = (tsS.length ? Math.ceil(plain(tsS.map(x => x.t).join(' ')).length / m.cpl) + 0.4 : 0) + (ts.some(x => x.chip) ? 1.4 : 0);
   const top = Math.max(3, m.lines - 1 - (r._fix || 0)), lastCap = Math.max(1.5, top - tl), cs = seq.map(cost);
   const pack = cap => { const g = []; let end = seq.length, sum = 0, c = lastCap; for (let i = seq.length - 1; i >= 0; i--) { const add = cs[i] + (i === 0 ? 1 : 0); if (i < end - 1 && sum + add > c) { g.unshift(i + 1); end = i + 1; sum = 0; c = cap; } sum += add; } return g; };
   const n = pack(top).length; let lo = 1.5, hi = top;
@@ -1864,7 +1859,12 @@ function resultWhy(r, step) {
   const line = (l, i) => { if (l.hide) { dlg(l.t, ctx); return ''; } const v = vnWrap(hiText(dlg(l.t, ctx))); if (v.say) says++; return `<p class="${LC(l.cls)}${i >= from ? ' fresh' : ''}${v.say ? ' say' : ''}">${SUDDEN.test(plain(l.t)) ? '<b class="bang">!</b> ' : ''}${v.html}</p>`; };
   const body = seq.slice(from, n).map((l, j) => line(l, from + j)).join(''), rv = { html: body, say: says === 1 && n - from === 1 }; spkSeq = ctx.seq; spkPerson = ctx.person || null; // 그린 차례 그대로 한 번만 읽는다(따로 미리 읽으면 앞줄 맥락이 끊겼다)
   return `${k || !r.pick ? '' : `<div class="pickl">▸ ${esc(r.pick)}</div>`}<div class="rlines step${rv.say ? ' say' : ''}">${rv.html}</div>${!done ? `<div class="pgnext">${dotsHTML(k, cuts.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}
-    ${tales.length ? `<p class="tale">${tales.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</p>` : ''}`;
+    ${talesHTML(tales)}`;
+}
+// 끝 화면의 「갈림길」: 이 생을 가른 자리에서 고른 길과 가지 않은 길(engine/forks.js)
+function forksHTML(P) {
+  const l = L.FORK ? L.FORK.list(P) : []; if (l.length < 3) return '';
+  return `<div class="e-h">갈림길</div><ol class="forks">${l.map(f => `<li><small>${esc(f.when)} · 「${esc(f.n)}」</small><b>${esc(f.did)}.</b>${f.alt ? `<span>가지 않은 길 · ${esc(f.alt)}</span>` : ''}</li>`).join('')}</ol>`;
 }
 function resNext() { if (!cur || cur.type !== 'res') return; if (cur.r._digest) { if ((cur.step || 0) < cur.r._digest.pages.length - 1) { cur.step = (cur.step || 0) + 1; story(); return; } return cur.go(); } if (cur.r._grow && Date.now() - (cur.r._t0 || 0) < (cur.r._fx && !cur.r._fxDone ? 5600 : 1500)) return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
 function story() {
@@ -1915,7 +1915,7 @@ function story() {
       const li = l.__i;
       const f = /bond|big|ok|ng|act|path/.test(l.cls || '') || !l.cls ? fm.find(([n]) => plain(l.t).includes(n)) : null;
       h += `<div class="ln ${LC(l.cls)}"><span class="m">${l.m ? l.m + '월' : ''}</span><span class="tx">${f ? imgTag(npcFace(f[1], P)) : itemTag(logItemArt(plain(l.t)))}<span>${/["“]/.test(l.t) ? dlg(inQ(l.t), dlgCtx([nameText(P), ...fm.map(x => x[0])])) : l.t}</span></span></div>`;
-      for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) { const ts = talesOf(r); if (ts.length) h += `<div class="rs tale">${ts.map(x => `<span class="${x.good ? 'g' : 'b'}">${esc(x.t)}</span>`).join(' ')}</div>`; }
+      for (const r of rAt[li] || []) if (r.deltas.length && r !== (cur && cur.r)) h += talesHTML(talesOf(r), true);
     }
   }
   if (cur && cur.type === 'ask') {
@@ -2146,10 +2146,21 @@ function knowSnap(q) {
   return ppl.slice(0, 6).map(b => ({ b, rows: Object.fromEntries(pInfo(b) || []) }));
 }
 const KNOW_KEYS = ['성정', '사연', '좋아하는 것', '싫어하는 것', '경지', '병기술', '출신', '사는 곳'];
+// 알게 된 것은 표처럼 늘어놓지 않고 말로 적는다(2026-12-25 대개편 3-2: 「새로 안 것 — 성정: … · 좋아하는 것: …」)
+function learnLine(b, now, got) {
+  const v = k => esc(String(now[k]).replace(/\.$/, '')), has = k => got.includes(k) && now[k] !== '?', parts = [];
+  if (has('성정')) parts.push(v('성정'));
+  if (has('좋아하는 것') && has('싫어하는 것')) parts.push(`${v('좋아하는 것')}${PT(v('좋아하는 것'), '을', '를')} 좋아하고 ${v('싫어하는 것')}${PT(v('싫어하는 것'), '을', '를')} 싫어한다`);
+  else if (has('좋아하는 것')) parts.push(`${v('좋아하는 것')}${PT(v('좋아하는 것'), '을', '를')} 좋아한다`);
+  else if (has('싫어하는 것')) parts.push(`${v('싫어하는 것')}${PT(v('싫어하는 것'), '을', '를')} 싫어한다`);
+  if (has('사연')) parts.push(v('사연'));
+  for (const k of ['경지', '병기술', '출신', '사는 곳']) if (has(k)) parts.push(`${k}${PT(k, '은', '는')} ${v(k)}`);
+  return `<b>${esc(b.name)}</b>${PT(b.name, '을', '를')} 조금 더 알게 되었다.${parts.length ? ' ' + parts.slice(0, 3).map(t => /[.?!]$/.test(t) ? t : t + '.').join(' ') : ''}`;
+}
 function knowLearned() {
   if (!askKnow) return []; const out = [];
   for (const { b, rows } of askKnow) { const now = Object.fromEntries(pInfo(b) || []), got = KNOW_KEYS.filter(k => now[k] && now[k] !== rows[k] && !/^마지막으로 알기로는/.test(now[k]));
-    if (got.length) out.push({ t: `<b>${esc(b.name)}</b>에 대해 새로 안 것 — ${got.slice(0, 3).map(k => `${k}: ${esc(String(now[k]).replace(/\.$/, ''))}`).join(' · ')}`, cls: 'learn' }); }
+    if (got.length) out.push({ t: learnLine(b, now, got), cls: 'learn' }); }
   askKnow = null; return out;
 }
 function whoTail(n) { const P = P_(), rel = L.ORG ? L.ORG.relWord(P, n) : '', job0 = n.title || n.role || '', job = !rel && n.org && job0 && !job0.includes(n.org) && !/[의] /.test(job0) ? n.org + ' ' + job0 : job0; /* 처음 보는 사람은 어디 사람인지부터 */ const parts = [rel, job && (!rel || (job !== rel && !job.endsWith(rel))) ? job : '', /* rel이 비면 endsWith('')가 늘 참이라 처음 보는 사람의 자리가 빠졌다 */ n.group ? '「' + n.group + '」' : ''].filter(Boolean); return parts.length ? ' · ' + parts.map(esc).join(' · ') : ''; }
@@ -2827,6 +2838,7 @@ const hooks = {
       <main class="e-main">${v3 ? `<p class="rc-p">${esc(v3.para)}</p><p class="rc-d">${esc(v3.death)}</p>` : ''}
       <div class="rc-strip" id="rcStrip"></div>
       ${flow}${e.story ? `<div class="story-ending"><small>이 생의 이야기</small><b>『${esc(e.story.title)}』</b><span>${esc(e.story.end)}</span></div>` : ''}
+      ${forksHTML(P)}
       ${v3 ? `${recallText}<details class="fulllog"><summary>일대기</summary><p>${esc(info.summary)}</p></details>` : `<p>${esc(info.summary)}</p><div class="ach">${[...P.ach].map(a => `<span>${esc(a)}${info.newA.includes(a) ? ' · 처음' : ''}</span>`).join('')}</div>`}
       <details class="fulllog"><summary>기록 전체 보기</summary><p><button class="mini" id="dlLog">텍스트로 내려받기</button></p><pre>${esc(fullLogText(P))}</pre></details></main></div>`;
     if ($('shareCard')) $('shareCard').onclick = () => shareCard(P, e, v3);

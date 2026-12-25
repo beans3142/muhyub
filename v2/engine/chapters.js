@@ -51,6 +51,7 @@ CHAP.past = function (t) {
   if (st.endsWith('하')) return m[1] + pre + '했다';
   if (st.endsWith('르') && pre) { const q = syl(pre.slice(-1)); return q && !q[2] ? m[1] + pre.slice(0, -1) + mk(q[0], q[1], 8) + ([0, 8].includes(q[1]) ? '랐다' : '렀다') : null; }
   if (s[2]) return m[1] + st + ([0, 8].includes(s[1]) ? '았다' : '었다');
+  if (s[1] === 18 && pre) { const q = syl(pre.slice(-1)); if (q && [0, 8].includes(q[1])) return m[1] + pre + mk(s[0], 0, 20) + '다'; } // 담그다·모으다: 앞 소리가 밝으면 ㅏ로(담갔다·모았다)
   const V = { 0: 0, 4: 4, 1: 1, 5: 5, 6: 6, 8: 9, 13: 14, 20: 6, 18: 4, 11: 10, 16: null }[s[1]];
   return V == null ? null : m[1] + pre + mk(s[0], V, 20) + '다';
 };
@@ -68,6 +69,7 @@ CHAP.recap = function (P, a, b) { // 나이 a 이상 b 이하
   const e1 = ev.map((t, k) => ({ t, k })).sort((x, y) => ew(y.t) - ew(x.t) || x.k - y.k)[0]; if (e1) out.push(dot(e1.t));
   const y0 = P.start.y + a, y1 = P.start.y + b;
   const dead = (P.bonds || []).filter(n => n.alive === false && n.name && n.died >= y0 && n.died <= y1 && (n.deathKnown || (n.rels || []).some(r => r !== '벗'))).map(n => ({ n, r: LOSS.find(r => (n.rels || []).includes(r)) })).filter(x => x.r).sort((x, y) => LOSS.indexOf(x.r) - LOSS.indexOf(y.r))[0];
+  { const f = out.length < 3 && LIFE.FORK && LIFE.FORK.best(P, a, b); if (f && f.did.length <= 46) out.push(`「${f.n}」의 날, ${dot(f.did)}`); } // 그 시절을 가른 자리에서 고른 길(engine/forks.js)
   if (dead && out.length < 4) { const r = dead.r === '배우자' ? (dead.n.sex === 'f' ? '아내' : '남편') : dead.r === '자식' ? (dead.n.sex === 'f' ? '딸' : '아들') : dead.r === '형제자매' ? '동기' : dead.r; out.push(`${r} ${i.J(dead.n.name, '을를')} 잃었다.`); }
   return out.slice(0, 3);
 };

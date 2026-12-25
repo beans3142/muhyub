@@ -1494,6 +1494,7 @@ D.yearEnd = function (P, sch) {
       if (rec) P._askSeq = (P._askSeq || 0) + 1;
       P._shown = null; P._shownTrail = null;
       const a = yield v;
+      if (LIFE.FORK) LIFE.FORK.note(P, v, a); // 갈림의 기억(engine/forks.js)
       if (rec && P._shown) { rec.optsH = P._shown; rec.trail = P._shownTrail; } P._shown = null; P._shownTrail = null; // 실제로 뜬 목록(engine/record.js)
       r = g.next(keep && a != null && keep[a] != null ? keep[a] : a);
       if (rec) D.recPick(P, v, a, rec);
