@@ -4845,12 +4845,13 @@ function* eatPill(P, g, o = {}) {
     ...(!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P)?[['욕심을 부려 본다', `${V ? V.oddsWord(V.odds(P, '정신력', dc), true) + '. ' : ''}버티면 안전하게 놓치던 약기까지 붙든다. 원기 자체가 늘어나지는 않는다. 못 버티면 내상을 입고 태반이 흩어진다`, 'fore']]:[]),
   ];
   const label = g === '내단' ? '내단' : `「${name}」(${pillGN(g)} 영약)`;
-  const ch = yield { ask: g === '내단' ? '내단' : `${pillGN(g)} 영약`, text: `${label}. ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 몸으로 스며들겠지만 기운을 모을 단전은 아직 형성하지 못했다.':nat.t}${over >= 1 ? ' 내 그릇에 비해 센 기운이다.' : ''}${pillNote(w)} 기운을 어떻게 받아들일까.`, month: P.month, options: opts };
+  const ch = o.way ? Math.max(0, opts.findIndex(q => q[0].includes(o.way))) /* 간직한 영약 장면에서 이미 골랐다 */ : yield { ask: g === '내단' ? '내단' : `${pillGN(g)} 영약`, text: `${label}. ${LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P)?'약성이 몸으로 스며들겠지만 기운을 모을 단전은 아직 형성하지 못했다.':nat.t}${over >= 1 ? ' 내 그릇에 비해 센 기운이다.' : ''}${pillNote(w)} 기운을 어떻게 받아들일까.`, month: P.month, options: opts };
   const pick = opts[ch] ? opts[ch][0] : opts[0][0];
-  say(P, `▸ ${pick}`, 'pick', P.month);
+  if (o.way) say(P, `${nat.t}${pillNote(w)}`, 'act', P.month); else say(P, `▸ ${pick}`, 'pick', P.month);
   if(pick==='보관한다'){keepPill(P,g,'간직한 약','약을 다시 싸서 품에 넣었다.');P.pills[P.pills.length-1].n=name;return;}
   P.cnt = P.cnt || {}; P.cnt.영약 = (P.cnt.영약 || 0) + 1; P.pillYear = P.year; if (LIFE.V) LIFE.V.latent(P, ['pill'], true); pillMark(P, name);
-  const pur = pillPur(g, name), H = /상처/.test(pick) ? { pur } : pillHelp(P, g, nat, { name, alone: o.alone });
+  const pur = pillPur(g, name), H = /상처/.test(pick) ? { pur } : pillHelp(P, g, nat, { name, alone: o.alone, calm: o.calm });
+  if (o.master) H.master = true; if (o.place) H.place = true; if (o.pur) H.pur = clamp(H.pur + o.pur, 30, 97); // 약을 먹기 전에 한 일(data/more_teach.js)
   for (const t of H.lines || []) say(P, t, 'act', P.month);
   if (pick === '받아들인다') { absorbPill(P, w.qi, 0.25, nat, H); const got = pillGot(P), lost = w.qi > 0 && got / w.qi < 0.35; const qq = qn(P); qq.jeong = Math.min(100, qq.jeong + 3); say(P, `${lost ? '그릇에 다 담지 못한 기운은 억지로 붙들지 않고 흘려보냈다. ' : ''}${pillAmount(got)}.`, 'ok', P.month); }
   else if (/상처/.test(pick)) { treatWound(P, 0.15, '기운을 상처로 돌렸다. 찢긴 경맥과 살이 빠르게 아물었다.', { deep: true }); if (P.wounds) for (const x of P.wounds) x.left = Math.max(0, x.left * 0.5); absorbPill(P, w.qi * 0.25, 0, nat, H); }
@@ -4895,6 +4896,7 @@ function* pillStashYear(P) {
   if (weak && !kid) { if (!x.idle) { x.idle = true; say(P, `「${x.n}」${J(x.n, '은는').slice(x.n.length)} 이제 내 경지에는 약효가 크게 못 미친다. 언젠가 쓸 사람에게 주려고 그대로 싸 두었다.`, 'muted'); } return; }
   const sw = pillWorth(P, x.g, x.n);
   const text = [`${(x.looked = (x.looked || 0) + 1) > 1 ? '싸 두었던 ' : `${x.from}에서 나온 `}「${x.n}」(${pillGN(x.g)})을 ${x.looked > 1 ? '다시 ' : ''}꺼내 보았다.${pillNote(sw)}`, weak ? (kid ? `내가 먹느니 제자 ${kid.name}에게 쓰는 편이 낫겠다.` : '') : over >= 2 ? '향만 맡아도 머리가 핑 돌았다. 지금의 내 그릇으로는 버거워 보였다.' : over === 1 ? '기운이 꽤 셌다. 먹으면 한동안 고생할 것 같았다.' : sw.gap === 1 ? '탈은 없겠지만 약효는 조금 덜 들 것 같았다.' : '지금이면 탈 없이 받아들일 수 있을 것 같았다.', P.hurt >= 2 ? '몸은 아직 성치 않았다.' : ''].filter(Boolean).join(' ');
+  if (LIFE.TC && !weak) { yield* LIFE.TC.pill(P, x, over); return; } // 장면은 v2/data/act_teach.js mt_pill
   const opts = [...(weak ? [] : [['먹는다', over >= 1 ? '그릇에 비해 세다. 탈이 날 수 있다' : '', 'fore']]), ...(kid ? [[`제자 ${kid.name}에게 준다`, pillOver(kid.realm || 0, x.g) >= 1 ? '제자의 그릇에는 버거울 수 있다' : '제자의 경지가 오를 수 있다', 'fore']] : []), ['더 간직한다', '', 'fore']];
   const ch = yield { ask: '간직한 영약', text, month: P.month, options: opts };
   const pick = (opts[ch] || opts[opts.length - 1])[0]; say(P, text, 'act'); say(P, `▸ ${pick}`, 'pick');
@@ -8351,12 +8353,12 @@ function* hookEvent(P, h, mo) {
   const lead = `${J(h.why, '을를')} 잊지 않았다며 ${J(n.name, '이가')} ${yearsWord(ago)} 만에 찾아왔다.`;
   if ((P.wounds || []).some(w => w.lv >= 2)) { say(P, `${lead} 이름난 의원을 데려와 상처를 보게 했다.`, 'bond', mo); LIFE.RP?.note(P,n,'helpMe',{t:'살려 보낸 뒤 이름난 의원을 데려와 치료를 도왔다'});treatWound(P, 0.35, '상처가 눈에 띄게 아물었다.'); n.bond += 10; return; }
   if (!relPeople(P, ['스승']).some(b => b.alive && b.realm > P.realm) && P.age <= 30) {
-    const m = makeNpc(P, pk(P, ['은거한 고수', '산사의 노승', '도관의 도사']), [1, 2], { keep: true }); if (m.realm <= P.realm) m.realm = Math.min(7, P.realm + 1); capRealm(P, m); m.age = 55 + Math.floor(P.R() * 25); fleshOut(P, m);
+    const m = bandNpc(P, ...pk(P, [['은거한 고수', [3, 5]], ['산사의 노승', [2, 4]], ['도관의 도사', [2, 4]]])); /* 경지는 그 사람의 자리로 정한다. 내 경지에 맞춰 올리지 않는다(docs/rules/cast.md N1) */ capRealm(P, m); if (m.realm > P.realm) { m.age = 55 + Math.floor(P.R() * 25); fleshOut(P, m);
     if (LIFE.ACT && LIFE.ACT.def('px_repay')) { yield* LIFE.ACT.run(P, { id: 'px_repay', n: '은혜 갚음', arg: { n, m, lead, per: perceive(P, m).who } }, mo); return; } // 소개받는 고수의 속(그냥·몸이 다함·쫓기는 몸)과 나다운 길(data/act_repay.js, 2026-12-21)
     const ch = yield { ask: '은혜 갚음', text: `${lead} "제가 아는 분 가운데 제자를 찾는 분이 계십니다. 제 이름을 대면 문은 열어 줄 겁니다." ${m.role} ${m.name}. 이름은 나도 들어 보았다.`, who: n, /* 말하는 사람은 찾아온 사람이다. 소개받는 이는 글로만(2026-12-16 QA: 글은 탕미, 이름판은 위대담) */ options: [['소개를 받아 찾아간다', '시험이 있다'], ['마음만 받는다', '']] };
     say(P, lead, 'bond', mo);
     if (ch === 0) { if (check(P, P.R() < 0.5 ? '성품' : '이해', 45).ok) { meet(P, m, '스승'); relHook(P, m, '스승'); m.bond = 20; say(P, `${n.name}의 소개로 ${J(m.name, '을를')} 스승으로 모셨다.`, 'big', mo); } else say(P, `${J(m.name, '이가')} 한참 보더니 "아직 때가 아니다" 하고 돌려보냈다.`, 'ng', mo); }
-    return;
+    return; }
   }
   if ((P.force || (P.member && P.member.rank >= 3)) && P.R() < 0.6) { meet(P, n, '수하'); n.bond += 15; if (LIFE.BD) { n.bag = n.bag || 'none'; LIFE.BD.take(P, n, '보은'); } say(P, `${lead} "그날 받은 목숨, 이제 대인 곁에서 쓰겠습니다." 수하가 되었다.`, 'bond', mo); return; }
   if (P.wealth < 30) { const w = 20 + Math.floor(P.R() * 40); P.wealth += w; say(P, `${lead} 살림이 어렵다는 말을 듣고 ${money(w)}을 놓고 갔다.`, 'bond', mo); return; }

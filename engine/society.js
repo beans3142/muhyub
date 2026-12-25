@@ -318,7 +318,9 @@ function* discYear(P) {
   // 든 지 여러 해 지난 제자에게 「든 지 한 해다」·「처음으로 칼을 섞었다」를 뒤늦게 꺼내지 않는다(2026-12-09 143세 생: 들인 지 7~12년 뒤에 「문하에 든 지 한 해다」). 그 사이 기초부터 다졌다고 보고 넘긴다
   if (st <= 2 && P.year - (n.ds.y0 ?? n.ds.y) > st + 2) { if (st === 1) n.teach = n.teach || '기초'; n.ds.st = 3; n.ds.y = P.year - DS_GAP[3]; P.flags.discY = null; return; }
   const tal = n.tal || 0.7, good = tal >= 1 || P.R() < 0.4;
-  if (st === 1) {
+  if (st === 1 && LIFE.TC) yield* LIFE.TC.first(P, n); // v2/engine/teach.js
+  else if (st === 3 && LIFE.TC) yield* LIFE.TC.leave(P, n);
+  else if (st === 1) {
     const text = `${J(n.name, '이가')} 문하에 든 지 한 해다. 이제 무엇을 먼저 가르칠지 정해야 한다. ${tal >= 1 ? '눈이 빠르고 손이 먼저 따라오는 아이다.' : '느리지만 한번 붙은 것은 놓지 않는 아이다.'}`;
     const ma = i.mainArt(P), maF = ma && ma.def.f && ma.def.f !== 'own' && i.facDef(ma.def.f) ? i.facDef(ma.def.f) : null, stolen = maF && !(P.member && P.member.fid === maF.id) && P.flags.leader !== maF.id && !(P.force && P.force.heirOf); /* 사문에 몸담은 채 들인 제자는 사문의 제자로 크니 괜찮다 */ /* 남의 문파 무공을 제자에게 넘기는 것은 무단 전수다(2026-12-09 사용자: 이십사수매화검법을 내 제자에게) */
     const opts = [['기초를 다진다', '느리지만 탈이 없다'], ['내 무공을 전수한다', stolen ? `「${ma.def.n}」은 ${maF.n}의 무공이다. 무단 전수가 된다` : '빠르다. 내 성취가 높아야 한다'], ['실전에 내보낸다', '실전이 붙는다. 다칠 수 있다']];

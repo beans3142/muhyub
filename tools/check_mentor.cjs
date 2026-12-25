@@ -19,7 +19,7 @@ const base = P.bonds.slice(), rel0 = LIFE.SP.rel, relMe0 = LIFE.SP.relMe, fa0 = 
 I.fightAsk = function* (p, n, t) { text('fight', String(t)); return { win }; };
 LIFE.GROW.fought = () => 0;
 // 갈래마다 그 처지를 만드는 법. go는 엔진의 실제 부르는 길이다
-const CASES = MT.CASES(mk, P).filter(c => !show || c.id === show);
+const CASES = MT.CASES(mk, P).concat(LIFE.TC.CASES(mk, P)).filter(c => !show || c.id === show);
 for (const c of CASES) for (const tone of Object.keys(TEMPER)) for (const reg of ['hae', 'hao', 'hapsyo']) {
   LIFE.SP.rel = (p, n, x) => Object.assign({}, rel0(p, n, x), { reg }); LIFE.SP.relMe = (p, n) => Object.assign({}, relMe0(p, n), { reg });
   const paths = [[]]; let guard = 0;

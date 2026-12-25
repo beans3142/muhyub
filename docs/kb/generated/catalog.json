@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "58569ea04139461cf2c43c42839fca52d9264336bf4862c78967a985afec42d0",
+  "runtimeFingerprint": "5a033fff0833b18dfa67b1806e60540aca1f6d9afd461ba6617eb1528ab4bcc6",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
     "code": 159,
     "configuration": 12,
-    "data": 355,
+    "data": 356,
     "document": 159,
     "entrypoint": 16,
     "evidence": 772,
@@ -1984,6 +1984,14 @@
         {
           "src": "v2/engine/giving.js?v=my22pr82",
           "target": "v2/engine/giving.js"
+        },
+        {
+          "src": "v2/data/act_teach.js?v=my22pr82",
+          "target": "v2/data/act_teach.js"
+        },
+        {
+          "src": "v2/engine/teach.js?v=my22pr82",
+          "target": "v2/engine/teach.js"
         },
         {
           "src": "v2/data/leadev/wisocheong.js?v=my22pr82",
@@ -20001,10 +20009,10 @@
     {
       "path": "data/act_deep.js",
       "category": "data",
-      "bytes": 150410,
+      "bytes": 153436,
       "domains": [],
-      "sha256": "c8951d226012eaad80fd5208ebb4ac0a0dca18711f425a549d188b300369e560",
-      "lines": 517,
+      "sha256": "4a1d9b65b08f193d86eb45beb0386c4cf104057ae598fcbe2f1b2b5e9a37ebb2",
+      "lines": 525,
       "summary": "엔진 함수 안에 글이 박혀 있던 사건을 옮긴 장면(2026-12-24). 부르는 때와 사람 고르기, 값은 엔진에 그대로 있고 글과 고르기는 여기서 짠다. px_comp 함께 가겠다는 사람 · px_compask 동행의 부탁 (engine/depth.js) px_spare 쓰러진 상대 · px_rumor 소문 · px_se",
       "registrations": [],
       "loadedBy": [
@@ -20161,10 +20169,10 @@
     {
       "path": "data/act_repay.js",
       "category": "data",
-      "bytes": 16870,
+      "bytes": 17374,
       "domains": [],
-      "sha256": "e789c104b034a5285172b5d2c1f73ea3dcf3eb8b8eac9cb69f8d6e15cc93d773",
-      "lines": 93,
+      "sha256": "8833f6db7da4a8120b751c1cfcb214dcaead40684fcca18bc2199f9532b2fa63",
+      "lines": 97,
       "summary": "「은혜 갚음」 — 스승 자리를 소개받는 갈래(engine/act.js 형식, 2026-12-21). 전에는 누구에게나 「소개를 받아 찾아간다 · 마음만 받는다」 둘이었고, 판정 한 번으로 스승이 생기거나 돌려보내졌다. 여기서는 소개받는 고수가 왜 이제 제자를 찾는지 먼저 정한다(engine/life.js 보은 갈래가 부른",
       "registrations": [],
       "loadedBy": [
@@ -22314,7 +22322,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 449
+          "order": 451
         }
       ]
     },
@@ -22379,6 +22387,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 172
+        }
+      ]
+    },
+    {
+      "path": "data/more_teach.js",
+      "category": "data",
+      "bytes": 47749,
+      "domains": [],
+      "sha256": "3e7d8760d2af3550d44ea2d3443ec1dce57daaed379470f6df8c06d84d964406",
+      "lines": 185,
+      "summary": "내가 가진 것으로 여는 길: 찾아온 부탁(engine/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8, 까닭은 docs/mentor.md 도운 일은 은혜 장부(n.owe)와 기억에 남아 몇 해 뒤 갚으러 온다(engine/rapport.js)",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 173
         }
       ]
     },
@@ -23852,7 +23876,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 457
+          "order": 459
         }
       ]
     },
@@ -23868,7 +23892,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 458
+          "order": 460
         }
       ]
     },
@@ -23884,7 +23908,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 459
+          "order": 461
         }
       ]
     },
@@ -23900,7 +23924,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 460
+          "order": 462
         }
       ]
     },
@@ -23916,7 +23940,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 461
+          "order": 463
         }
       ]
     },
@@ -23932,7 +23956,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 462
+          "order": 464
         }
       ]
     },
@@ -23948,7 +23972,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 463
+          "order": 465
         }
       ]
     },
@@ -23964,7 +23988,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 464
+          "order": 466
         }
       ]
     },
@@ -23980,7 +24004,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 465
+          "order": 467
         }
       ]
     },
@@ -23996,7 +24020,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 466
+          "order": 468
         }
       ]
     },
@@ -24012,7 +24036,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 467
+          "order": 469
         }
       ]
     },
@@ -24028,7 +24052,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 468
+          "order": 470
         }
       ]
     },
@@ -24044,7 +24068,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 469
+          "order": 471
         }
       ]
     },
@@ -24060,7 +24084,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 470
+          "order": 472
         }
       ]
     },
@@ -24076,7 +24100,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 472
+          "order": 474
         }
       ]
     },
@@ -24092,7 +24116,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 471
+          "order": 473
         }
       ]
     },
@@ -24108,7 +24132,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 473
+          "order": 475
         }
       ]
     },
@@ -24124,7 +24148,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 474
+          "order": 476
         }
       ]
     },
@@ -24140,7 +24164,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 475
+          "order": 477
         }
       ]
     },
@@ -24156,7 +24180,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 476
+          "order": 478
         }
       ]
     },
@@ -24172,7 +24196,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 477
+          "order": 479
         }
       ]
     },
@@ -24188,7 +24212,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 478
+          "order": 480
         }
       ]
     },
@@ -24204,7 +24228,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 479
+          "order": 481
         }
       ]
     },
@@ -26084,10 +26108,10 @@
     {
       "path": "docs/mentor.md",
       "category": "document",
-      "bytes": 19126,
+      "bytes": 23011,
       "domains": [],
-      "sha256": "181a947a3233677931f5edf856e18d8bc55bf50cdc9d4d16f2d167d1fe8ad62a",
-      "lines": 177,
+      "sha256": "f26d3abdff990b5f37524d2425fc13de4a9abf99b14652376c234b11beb8f0ba",
+      "lines": 212,
       "title": "후진 양성과 도움 주고받기",
       "summary": "내가 아랫사람을 가르치고, 가진 것을 내주며 마음을 얻고, 윗사람에게 보살핌을 받고, 그것이 몇 해 뒤 돌아오는 일을 다룬다. 가르침과 보살핌은 `v2/engine/mentor.js`(`LIFE.MT`)와 `v2/data/act_mentor.js`에, 내주는 일은 `v2/engine/giving.js`(`LIFE.GV`)와 `v2/data/act_givin",
       "role": "design-reference",
@@ -26109,7 +26133,10 @@
         "7. 사건 카드",
         "8. 만든 뒤",
         "9. 확인한 것과 남은 것",
-        "10. 이미 있던 사건 고치기"
+        "10. 이미 있던 사건 고치기",
+        "카드",
+        "규칙마다 지킨 자리",
+        "지키지 못한 것"
       ]
     },
     {
@@ -29754,7 +29781,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 440
+          "order": 442
         }
       ]
     },
@@ -30306,7 +30333,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 444
+          "order": 446
         }
       ]
     },
@@ -30331,12 +30358,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1378521,
+      "bytes": 1379084,
       "domains": [
         "life"
       ],
-      "sha256": "88359e8d8cb47640de48ae09b5e929dfb73ec6f94a2ad0195de61a5fcdce3b4f",
-      "lines": 10781,
+      "sha256": "c7560b931e28db030fff039812a5d7e1d36a1b485565004d22579eb27ad7d31b",
+      "lines": 10783,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -30764,7 +30791,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 480
+          "order": 482
         }
       ]
     },
@@ -30780,7 +30807,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 481
+          "order": 483
         }
       ]
     },
@@ -30933,12 +30960,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 127023,
+      "bytes": 127458,
       "domains": [
         "relationships"
       ],
-      "sha256": "2bfb4d9e0b2e56f1e8ff1d21cdb5e9d53fff88da81b91d825a06a2adbe186dd2",
-      "lines": 1006,
+      "sha256": "0dc2c0b7d3828ae974231c1189389d5fa51daed3fb6aa50e87412e600e432f3e",
+      "lines": 1008,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -30983,7 +31010,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 442
+          "order": 444
         }
       ]
     },
@@ -31154,17 +31181,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 443
+          "order": 445
         }
       ]
     },
     {
       "path": "engine/society.js",
       "category": "code",
-      "bytes": 37859,
+      "bytes": 38001,
       "domains": [],
-      "sha256": "34e11ae4ab8213e08eb8c09b998374a78e387b2052d7fb24e6fc5b1d597a70c0",
-      "lines": 430,
+      "sha256": "853867cdabe792d4cd1c9a9dbbdb039fa3bb817f3c3c638f71b858a0a6ee3ef0",
+      "lines": 432,
       "summary": "세계·사회·인연 보강(2026-12-06, docs/설계-구현-대조-2026-12-06.md B·C·D·E 절에서 「미구현」으로 남았던 것). life.js·fit.js·ties.js는 LIFE.SOC의 함수를 짧은 연결 지점에서 부른다. 새 규칙은 모두 이 파일에 있다. 1. 무림공적에서 벗어나는 길(속죄 사슬): 큰 ",
       "registrations": [
         "SOC",
@@ -31267,7 +31294,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 446
+          "order": 448
         }
       ]
     },
@@ -31335,7 +31362,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 441
+          "order": 443
         }
       ]
     },
@@ -32783,9 +32810,9 @@
     {
       "path": "tools/check_actdeep.cjs",
       "category": "tool",
-      "bytes": 9450,
+      "bytes": 9669,
       "domains": [],
-      "sha256": "ef93d955a98950274836b2ee102be4af9f2ff8aa1a819eeb11463027ecd551a6",
+      "sha256": "e05401b983f3be3a8c61209255ab294f4027419cc389a5bd2c2dbbe795f5cf04",
       "lines": 55,
       "summary": "엔진에서 옮긴 장면(data/act_deep.js) 검사. node tools/check_actdeep.cjs [장면 id: 그 글을 모두 보인다] 모든 갈래의 모든 선택지를 됨·안 됨 둘 다 끝까지 가 보고, 빈칸·숫자·선택지 수·멈춤과 done이 엔진이 아는 이름으로 불렸는지 본다",
       "registrations": []
@@ -33185,9 +33212,9 @@
     {
       "path": "tools/check_means.cjs",
       "category": "tool",
-      "bytes": 4138,
+      "bytes": 4190,
       "domains": [],
-      "sha256": "f362d2f13667683526d88df30c158763b2bdb53cdb1af32aff6f748c02596657",
+      "sha256": "fb28fa88ebb066408312ddb0ad4c4613d8ffdaa1634adaa6497630982c3831d3",
       "lines": 38,
       "summary": "내가 가진 것으로 여는 길(data/more_*.js) 검사. node tools/check_means.cjs 모든 처지를 연 채 길마다 성공·실패 글을 펴 보고 조사 표기·빈 칸·숫자·겹치는 id·없는 장면을 잡는다. 문(engine/door.js)에 적힌 갈래가 실제로 있는지도 본다",
       "registrations": []
@@ -33195,9 +33222,9 @@
     {
       "path": "tools/check_mentor.cjs",
       "category": "tool",
-      "bytes": 6414,
+      "bytes": 6443,
       "domains": [],
-      "sha256": "dcc8dd3d3c7a6235273385ec71448c86ab19ccb77f0fe409697f0c6f693c36e5",
+      "sha256": "b33642a767149a03df93fea0a12eb6a5f22816702338f8e8d292310f34063abb",
       "lines": 48,
       "summary": "후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/check_mentor.cjs [장면 id: 그 글을 모두 보인다] 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전의 내 말·되풀이를 본다. 셈은 실제 엔진(LIFE.MT)이 넘긴 것을 쓴다.",
       "registrations": [
@@ -34961,7 +34988,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 447
+          "order": 449
         }
       ]
     },
@@ -34979,7 +35006,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 448
+          "order": 450
         }
       ]
     },
@@ -34999,7 +35026,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 484
+          "order": 486
         }
       ]
     },
@@ -35015,7 +35042,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 452
+          "order": 454
         }
       ]
     },
@@ -35031,7 +35058,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 451
+          "order": 453
         }
       ]
     },
@@ -35049,7 +35076,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 482
+          "order": 484
         }
       ]
     },
@@ -35065,7 +35092,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 485
+          "order": 487
         }
       ]
     },
@@ -35083,7 +35110,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 483
+          "order": 485
         }
       ]
     },
@@ -35099,7 +35126,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 450
+          "order": 452
         }
       ]
     },
@@ -35133,7 +35160,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 454
+          "order": 456
         }
       ]
     },
@@ -35979,7 +36006,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 453
+          "order": 455
         }
       ]
     },
@@ -35995,7 +36022,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 431
+          "order": 433
         }
       ]
     },
@@ -36047,7 +36074,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 430
+          "order": 432
         }
       ]
     },
@@ -36113,7 +36140,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 428
+          "order": 430
         }
       ]
     },
@@ -36129,7 +36156,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 427
+          "order": 429
         }
       ]
     },
@@ -36145,7 +36172,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 425
+          "order": 427
         }
       ]
     },
@@ -36161,7 +36188,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 426
+          "order": 428
         }
       ]
     },
@@ -36195,7 +36222,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 435
+          "order": 437
         }
       ]
     },
@@ -36283,7 +36310,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 437
+          "order": 439
         }
       ]
     },
@@ -36328,9 +36355,9 @@
     {
       "path": "v2/engine/bag.js",
       "category": "code",
-      "bytes": 13530,
+      "bytes": 13624,
       "domains": [],
-      "sha256": "bdea5364c86027c0d4614ad0aced47f5149fcccd4012402b206358acceb4f947",
+      "sha256": "61489e61937fba3a7362fc9af910bbe9a56d3f180662662edd1756bbe38a916f",
       "lines": 116,
       "summary": "가방(LIFE.BAG): 산 것, 받은 것, 주운 것을 두고 골라 쓰거나 건넨다. 설계: docs/v2-economy.md 4절. add(P, 물건 열쇠|{…}, from) · list(P, 거르는 함수?) · get(P, id) · take(P, id) · use*(P, id) 물건 { id, g(GOODS 열쇠), n",
       "registrations": [
@@ -36339,7 +36366,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 432
+          "order": 434
         }
       ]
     },
@@ -36357,7 +36384,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 433
+          "order": 435
         }
       ]
     },
@@ -36373,7 +36400,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 434
+          "order": 436
         }
       ]
     },
@@ -36394,7 +36421,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 439
+          "order": 441
         }
       ]
     },
@@ -36466,7 +36493,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 429
+          "order": 431
         }
       ]
     },
@@ -36502,7 +36529,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 436
+          "order": 438
         }
       ]
     },
@@ -36546,19 +36573,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 438
+          "order": 440
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 398234,
+      "bytes": 398344,
       "domains": [
         "presentation"
       ],
-      "sha256": "0c9b723c58145b7164b12036b75aa7de6c2c93dc3c9337edf4e0c0e96c23af01",
-      "lines": 3131
+      "sha256": "051bca0f8101cf559a24fb5f7cb90e044167be0009ccba73fd52d253cb95460d",
+      "lines": 3133
     },
     {
       "path": "v2/leadtalk.js",
@@ -36572,7 +36599,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 455
+          "order": 457
         }
       ]
     },
@@ -36588,7 +36615,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 456
+          "order": 458
         }
       ]
     },
@@ -36604,7 +36631,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 486
+          "order": 488
         }
       ]
     },
@@ -36640,7 +36667,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 445
+          "order": 447
         }
       ]
     },
@@ -36658,7 +36685,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 487
+          "order": 489
         }
       ]
     },
@@ -41857,6 +41884,18 @@
     {
       "source": "v2/index.html",
       "target": "v2/engine/giving.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/act_teach.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/engine/teach.js",
       "kind": "script-src",
       "exists": true
     },

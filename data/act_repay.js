@@ -9,6 +9,7 @@
 (function (G) {
 'use strict';
 const I = () => G.LIFE._in;
+const chaser = P => I().makeNpc(P, '스승을 쫓는 자', [2 - P.realm, 3 - P.realm], { band: [2, 3] }); // 이류에서 일류. 전에는 내 경지에 내 경지를 더해 만들었다
 
 G.ACTS = G.ACTS || {};
 G.ACTS.px_repay = {
@@ -17,7 +18,7 @@ G.ACTS.px_repay = {
   happen: [{ id: 'teacher', again: true, title: '은혜 갚음', main: 'n', w: () => 1,
     mo: { plain: 3, dying: c => (c.a.m.age >= 70 ? 3 : 1.5), hunted: 1.5 },
     open: c => {
-      const b = [['nar', c.a.lead], ['n', '', '제가 아는 분 가운데 제자를 찾는 분이 계십니다. 제 이름을 대면 문은 열어 줄 겁니다.'], ['nar', c.a.per.includes(c.a.m.name) ? `${c.a.per}.` : `{m}, ${c.a.per}.`]];
+      const b = [['nar', c.a.lead], ['n', '', '제가 아는 분 가운데 제자를 찾는 분이 계십니다. 제 이름을 대면 문은 열어 줄 겁니다.'], ['nar', c.a.per.includes(c.a.m.name) ? `그분은 ${c.a.per} 어른이라고 했다.` : `그분은 ${c.a.per} {m} 어른이라고 했다.`]];
       if (c.me.sharp) b.push(['nar', c.mo === 'dying' ? '{n|이가} 그분 이야기를 할 때마다 「아직은」이라는 말을 붙인다. 오래 기다릴 수 없는 사람인 모양이다.'
         : c.mo === 'hunted' ? '{n|이가} 그분이 사는 곳을 말하다 말고 목소리를 낮췄다. 아무에게나 알려서는 안 되는 곳이다.'
         : '{n}의 말에 군더더기가 없다. 은혜를 갚으러 온 사람의 얼굴이다.']);
@@ -38,6 +39,9 @@ G.ACTS.px_repay = {
       if (P.realm >= 3 || i.stageOf(P.fame) >= 2) out.push({ id: 'proud', t: '이름 없는 고수에게 굽힐 수는 없다 한다', hint: '내 자리를 지킨다', res: () => ({ beats: [['me', '', '내 이름으로 걸어온 길이오. 이제 와 모르는 어른 문 앞에 무릎 꿇기는 어렵소.'], ['nar', '{n|은는} 입을 다물었다. 돌아서는 등에 실망이 묻어 있었다. 그 고수가 내 경지를 알면 무어라 했을지, 그날 밤 잠깐 궁금했다.']], go: function* (c) { c.a.n.bond = (c.a.n.bond || 0) - 5; } }) });
       if (c.mo === 'dying' && ((P.pills || []).length || ((P.skill || {}).doctor || 0) >= 150)) out.push({ id: 'cure', t: (P.pills || []).length ? '품속의 영약을 챙겨 찾아간다' : '약재를 달여 들고 찾아간다', hint: '앓는 어른을 먼저 돌본다', res: () => ({ beats: [['nar', '병자에게 줄 것부터 챙겼다. {n|이가} 그것을 보고 한참 말이 없었다.'], ['n', '', '그분께 그런 걸 들고 가는 사람은 처음일 겁니다.']], go: function* (c) { if ((c.P.pills || []).length) c.P.pills.shift(); c.a.easy = (c.a.easy || 0) + 10; c.a.cured = true; return VISIT; } }) });
       out.push({ id: 'no', t: '마음만 받는다', res: () => ({ beats: [['nar', '{n|은는} 서운한 기색을 감추고 돌아갔다. 그 고수의 이름은 마음 한쪽에 남았다.']] }) });
+      // 넷까지만 세운다(docs/rules/choices.md O2). 앓는 어른을 돌보는 길은 먼저 남기고, 나머지는 해마다 돌아가며 둘을 고른다
+      const roll = o => (o.id === 'cure' ? -1 : [...o.id].reduce((a, x) => (a * 31 + x.charCodeAt(0) + P.year * 7) % 997, 7));
+      if (out.length > 4) { const mid = out.slice(1, -1).sort((a, b) => roll(a) - roll(b)).slice(0, 2); return [out[0], ...mid, out[out.length - 1]]; }
       return out;
     } }],
 };
@@ -71,7 +75,7 @@ const VISIT = c => ({ title: '{m}의 문', open: [['nar', c.mo === 'dying' ? '{m
 const HUNT = c => ({ title: '스승을 쫓는 자들', open: [['nar', '석 달째 되던 밤, 거처 아래 숲에서 횃불 셋이 올라왔다. 스승은 말없이 벽에 걸린 검을 내렸다.']],
   opts: c => [
     { id: 'front', t: '스승 앞을 막아선다', res: () => ({ beats: [['nar', '횃불 앞으로 걸어 나갔다. 스승의 숨소리가 등 뒤에서 거칠었다.']], pre: '검을 뽑는다', go: function* (c) {
-      const i = I(), P = c.P, e = i.makeNpc(P, '스승을 쫓는 자', [Math.max(0, P.realm - 1), P.realm]);
+      const i = I(), P = c.P, e = chaser(P);
       const r = yield* i.fightAsk(P, e, '스승을 쫓는 자', { lethal: P.realm >= 2 });
       if (!P.alive) return;
       if (r && r.win) { c.a.m.bond = (c.a.m.bond || 0) + 25; i.say(P, '횃불이 하나씩 숲으로 물러갔다. 스승은 한참 내 등을 보다가 말했다. "그놈들이 다시 오면, 그때는 네 원수이기도 하다."', 'ok'); }
@@ -79,13 +83,13 @@ const HUNT = c => ({ title: '스승을 쫓는 자들', open: [['nar', '석 달�
     } }) },
     c.a.known && { id: 'ambush', t: '그믐 산길에 먼저 숨어 기다린다', c: '은신', dc: 45, hint: '알아 둔 것을 쓴다', res: (c, ok) => ({ beats: ok ? [['nar', '알아 둔 대로 그믐밤이었다. 바위 뒤에 엎드려 있다가 맨 앞 횃불을 쳐서 떨어뜨렸다. 왼손 없는 사내가 소리를 지르자 나머지가 어둠 속으로 흩어졌다. 한동안은 오지 못할 것이다.']] : [['nar', '숨을 죽이고 기다렸지만 저들이 먼저 냄새를 맡았다. 횃불이 내가 숨은 바위 쪽으로 몰려왔다.']], go: function* (c) {
       if (ok) { c.a.m.bond = (c.a.m.bond || 0) + 20; return; }
-      const i = I(), P = c.P, e = i.makeNpc(P, '스승을 쫓는 자', [Math.max(0, P.realm - 1), P.realm]); const r = yield* i.fightAsk(P, e, '스승을 쫓는 자', { lethal: P.realm >= 2 });
+      const i = I(), P = c.P, e = chaser(P); const r = yield* i.fightAsk(P, e, '스승을 쫓는 자', { lethal: P.realm >= 2 });
       if (P.alive && r && !r.win) i.say(P, '스승이 뒤늦게 내려와서야 그들이 물러갔다. 스승은 내 상처를 싸매며 한마디도 하지 않았다.', 'ng');
     } }) },
     (c.P.member || (I().relPeople(c.P, ['벗', '의형제']) || []).some(b => b.alive !== false)) && { id: 'call', t: c.P.member ? '사문에 급히 사람을 보낸다' : '벗에게 급히 기별을 띄운다', hint: '홀로 막지 않는다', res: () => ({ beats: [['nar', '산 아래 마을 아이에게 은자를 쥐여 서찰을 들려 보냈다. 스승과 둘이 문을 걸고 밤을 버텼다.'], ['nar', c.P.member ? '새벽에 사문 사람들이 산길을 올라왔다. 횃불은 이미 물러가고 없었다. 스승은 남의 문파 제자들에게 고개를 숙였다. 그 모습이 오래 마음에 걸렸다.' : '날이 밝을 무렵 벗이 말을 몰아 올라왔다. 숲에는 꺼진 횃불 자루만 남아 있었다. "다음엔 좀 일찍 부르게."']], go: function* (c) { c.a.m.bond = (c.a.m.bond || 0) + 5; } }) },
     { id: 'talk', t: '횃불 앞에 홀로 나가 까닭부터 묻는다', c: '언변', dc: 55, hint: '언변', res: (c, ok) => ({ beats: ok ? [['nar', '횃불 앞에 빈손으로 섰다. 맨 앞의 사내가 한참 나를 보다 말했다. "스무 해 전 그 늙은이가 우리 형님을 벴다. 너는 모르는 일이다." 그들은 그날 물러갔다. 다시 오겠다는 말을 남겼다.']] : [['nar', '말을 꺼내기도 전에 칼이 먼저 날아왔다. 저들은 들을 생각이 없었다.']], go: function* (c) {
       if (ok) return;
-      const i = I(), P = c.P, e = i.makeNpc(P, '스승을 쫓는 자', [Math.max(0, P.realm - 1), P.realm]); const r = yield* i.fightAsk(P, e, '스승을 쫓는 자', { lethal: P.realm >= 2 });
+      const i = I(), P = c.P, e = chaser(P); const r = yield* i.fightAsk(P, e, '스승을 쫓는 자', { lethal: P.realm >= 2 });
       if (P.alive && r && r.win) c.a.m.bond = (c.a.m.bond || 0) + 15;
     } }) },
     { id: 'move', t: '스승을 모시고 밤길로 거처를 옮긴다', c: '반응', dc: 45, res: (c, ok) => ({ beats: ok ? [['nar', '스승을 업고 뒷길로 내려왔다. 새벽녘 돌아보니 거처 쪽 하늘이 붉었다. 그들은 빈집을 태웠다.']] : [['nar', '뒷길에서 발을 헛디뎠다. 쫓는 자들의 횃불이 가까워졌을 때 스승이 내 손을 뿌리치고 돌아섰다. 그날 스승은 팔 하나를 잃었다.']], go: function* (c) { if (ok) c.a.m.bond = (c.a.m.bond || 0) + 15; else { c.a.m.realm = Math.max(0, (c.a.m.realm || 0) - 1); c.a.m.onearm = true; } } }) },

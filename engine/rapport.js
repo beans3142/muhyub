@@ -322,13 +322,14 @@ reg('sib_spar', 1.2, P => sectLife(P) && P.age >= 11 && !(P.hurt > 0) ? sibs(P).
     { t: '오늘은 몸이 무겁다며 사양한다', w: 0.4, go: function* (P, n) { say(P, `${J(n.name, '이가')} 목검을 어깨에 걸고 혼자 연무장 끝으로 갔다. ${quote(P, n, ['다음엔 피하지 마시오.', '다음엔 빼지 마라.', '다음엔 꼭 받아 주십시오.'])}`, 'muted'); RP.note(P, n, 'refused', { t: '대련' }); yield* fx(P, ['bond-2'], n); } },
   ]);
 });
+const craftM = T => /약방|지관|의원|장인|대장|목수|훈장|객주|상인/.test(T.role || ''); // 무공이 아니라 생업을 가르치는 사부
 // 사부에게 가르침을 청한다(초식 교정 → 성취, 숨은 수는 여러 해에 걸쳐 조금씩)
-reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P, T, 'master', 1) && G.ACT_LEFT(P, 'px_master', { cast: { n: T }, away: P.member && T.fid != null && T.fid !== P.member.fid }) ? [T] : []; }, function* (P, T) {
+reg('master', 1.0, P => { const T = master(P); return T && P.age >= 10 && cool(P, T, 'master', 1) && G.ACT_LEFT(P, 'px_master', { cast: { n: T }, away: P.member && T.fid != null && T.fid !== P.member.fid, boss: LIFE.ACT.sapa(LIFE.ACT.bucket(P)), craft: craftM(T) }) ? [T] : []; }, function* (P, T) {
   const i = I(), m = i.mainArt(P), away = P.member && T.fid != null && T.fid !== P.member.fid;
   // 장면은 data/act_deep.js의 px_master
   if (LIFE.CONT && LIFE.CONT.contact(P, T) !== 'visit') return;
   S(P).nScene++; T.rpVisit = (T.rpVisit || 0) + 1;
-  yield* LIFE.ACT.run(P, { id: 'px_master', n: away ? '옛 스승을 찾아서' : '사부의 처소', arg: { cast: { n: T }, art: m && m.def.n, away, secret: (T.bond || 0) >= 50 && (T.realm || 0) >= P.realm && (T.rpSecret || 0) < 3 && !away, sn: T.rpSecret || 0, label: { art: m ? m.def.n : '' }, done: k => {
+  yield* LIFE.ACT.run(P, { id: 'px_master', n: craftM(T) ? '일 가르치는 사부' : away ? '옛 스승을 찾아서' : '사부의 처소', arg: { cast: { n: T }, art: m && m.def.n, away, boss: LIFE.ACT.sapa(LIFE.ACT.bucket(P)), craft: craftM(T), secret: (T.bond || 0) >= 50 && (T.realm || 0) >= P.realm && (T.rpSecret || 0) < 3 && !away, sn: T.rpSecret || 0, label: { art: m ? m.def.n : '' }, done: k => {
     if (k === 'ask') { const ls = LIFE.lesson ? LIFE.lesson(P, T) : null; if (m && (T.realm || 0) >= P.realm) { const cap = i.sungCap(P, m) / 12 * i.artMax(m.def); m.sung = Math.min(Math.max(cap, m.sung), m.sung + i.artMax(m.def) / 30); } RP.note(P, T, 'teach', { art: m ? m.def.n : '' }); return ls; }
     if (k === 'secret') { T.rpSecret = (T.rpSecret || 0) + 1; RP.note(P, T, 'secret', { n: T.rpSecret }); if (T.rpSecret >= 3) { i.giveArt(P, '다음 등급', T, `사부 ${J(T.name, '이가')} 여러 해에 걸쳐 한 마디씩 풀어 준 숨은 수`); i.addAch(P, '사부의 숨은 수'); T.taught2 = 1; } }
     if (k === 'past') { know(T); RP.note(P, T, 'confide', { me: false }); }
@@ -361,7 +362,8 @@ reg('jealous', 0.5, P => sectLife(P) && P.age >= 13 ? sibs(P).filter(n => cool(P
   ]);
 });
 // 후배 지도
-reg('junior', 0.6, P => sectLife(P) && P.realm >= 1 && P.age >= 14 ? sibs(P).filter(n => has(n, ['사제', '사매']) && cool(P, n, 'junior', 2) && (n.realm || 0) <= P.realm) : [], function* (P, n) {
+reg('junior', 0.6, P => sectLife(P) && P.realm >= 1 && P.age >= 14 ? sibs(P).filter(n => has(n, ['사제', '사매']) && cool(P, n, 'junior', 2) && (n.realm || 0) <= P.realm && (!LIFE.TC || LIFE.TC.canJunior(P, n))) : [], function* (P, n) {
+  if (LIFE.TC) { yield* LIFE.TC.junior(P, n); return; } // v2/engine/teach.js
   const text = `${relWord(n)} ${J(n.name, '이가')} 연무장 구석에서 초식 하나를 붙들고 쩔쩔맨다. 몇 번째 같은 자리에서 칼이 꺾인다. 나를 보자 얼른 목검을 감추었다.`;
   yield* scene(P, '후배의 막힌 초식', text, n, [
     { t: '해 질 때까지 붙잡고 가르친다', h: '하루를 쓴다', w: 1.3, go: function* (P, n) { const up = (n.realm || 0) < P.realm && !!LIFE.GROW && LIFE.GROW.teach(P, n, 0.5); say(P, `발 디딜 자리를 바닥에 그어 주고, 손목을 잡아 같은 동작을 백 번 시켰다. 해가 질 무렵 ${n.name}의 칼이 처음으로 꺾이지 않았다. ${quote(P, n, ['고맙소.', '고마워.', `고맙습니다, ${myCall(P, n) || '선배'}.`])}${up ? ` 그해 가을 ${J(n.name, '이가')} 한 단계 올라섰다.` : ''}`, 'ok'); RP.note(P, n, 'taught'); n.owe = (n.owe || 0) + 1; yield* fx(P, ['bond+8'], n); } },
