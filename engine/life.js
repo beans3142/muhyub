@@ -10140,6 +10140,7 @@ function* year(P) {
       if (!busy && P.flags.ronin && !P.member && !P.force && P.realm >= 2 && P.age >= 22 && P.R() < 0.04) { const t = pickTpl(P, '낭인'); if (t) { yield* runTpl(P, t, mo); if (!P.alive) return; } }
       if (!busy && P.force && P.R() < 0.025) { const t = pickTpl(P, '세력'); if (t) { yield* runTpl(P, t, mo); if (!P.alive) return; } }
     }
+    if (LIFE.LEV && LIFE.LEV.month) LIFE.LEV.month(P, mo); // 이달에 달라진 일을 두고 가까운 주연이 하는 말(v2/engine/leadev.js)
     yield { tick: 'month' };
   }
   // 12월 결산
