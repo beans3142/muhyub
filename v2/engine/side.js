@@ -19,6 +19,8 @@ const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' ||
 const atOf = (P, s) => typeof s.at === 'function' ? s.at(P) : s.at; // 발생 이야기는 생마다 벌어지는 산이 다르다
 const roleOf = (P, s) => P.age >= s.age[0] && P.age <= s.age[1] && (s.from || []).concat(atOf(P, s)).some(a => LIFE.REACH.covers(P, a)) ? s.role(P) : P.age >= s.age[0] && P.age <= s.age[1] && s.far && s.far.includes(s.role(P)) ? s.role(P) : null; // far: 위에서 명이 내려와 거리와 상관없이 가는 자리
 S.roleOf = roleOf;
+// 해가 정해진 이야기가 올해 나를 부르는가. 정월에 먼저 도는 일(engine/life.js sagaYear)은 아래 S.year가 차례에 넣기 전이라 이것으로 미리 안다
+S.due = P => !!LIFE.REACH && !busy(P) && S.list.some(s => s.kind !== '발생' && st(P).done[s.id] == null && S.yearOf(P, s) === P.year && roleOf(P, s));
 S.year = function (P, X) {
   if (!P.alive || !X || !LIFE.REACH) return; const T = st(P);
   for (const s of S.list) {
@@ -54,7 +56,7 @@ S.scene = function* (P, q, mo) {
   if (q.part) { const p = s.later.find(x => x.id === q.part), L = T.log.find(x => x.id === s.id); if (p && L && !busy(P)) yield* p.play(P, L, api(P, s, L)); return; }
   const role = q.news || busy(P) ? null : roleOf(P, s); if (!role) return news(P, s, mo);
   const L = { id: s.id, y: P.year, role, tags: [role], out: null }; T.log.push(L);
-  yield* s.play(P, L, api(P, s, L)); if (!P.alive) return;
+  yield* s.play(P, L, api(P, s, L)); L.mo = P.month || mo; if (!P.alive) return;
   if (L.out === '빠짐') { P.v2.queue.push({ k: 'side', id: s.id, news: true, y: P.year, mo: Math.min(12, mo + 2) }); return; }
   (P.events = P.events || []).push(`${P.age}세에 「${s.n}」${L.end ? `: ${L.end}` : '에 나섰다'}`);
   for (const p of s.later || []) if (p.when(L)) P.v2.queue.push({ k: 'side', id: s.id, part: p.id, y: P.year + p.gap, mo: p.mo });
