@@ -28,18 +28,8 @@ function J(w, p) {
 }
 
 // ---------- 이름 ----------
-// 세가 성씨(남궁·모용·하후…)는 그 세가 사람에게만 붙인다. 세력 없는 이름 짓기에서는 뺀 성씨 목록을 쓴다(원장 L-A277)
-const plainSurs = k => { const c = (G.LIFE && G.LIFE.CLAN_SUR) || new Set((G.FACTIONS || []).filter(f => f.sur).map(f => f.sur)), a = G[k] || []; const o = a.filter(s => !c.has(s)); return o.length ? o : a; };
-function makeName(ctx, f) {
-  const R = ctx.R, pk = a => a[Math.floor(R() * a.length)], NS = G.NAME_STYLE;
-  // 두 글자가 같은 이름(「학학 진인」)은 짓지 않는다(2026-12-15 QA)
-  const two = (a, b) => { const x = pk(a); let y = pk(b); for (let i = 0; i < 6 && y === x; i++) y = pk(b); return x + y; };
-  if (f.rel === '불') return two(NS.monk.dharma, NS.monk.second) + (f.entry && f.entry.sex === 'f' ? ' 사태' : ' 대사'); // 비구니 문파 어른은 「사태」(원장 L-A053)
-  if (f.rel === '도') return two(NS.taoist.dao, NS.taoist.second) + pk(NS.taoist.suf);
-  const sur = f.sur || (R() < 0.15 ? pk(plainSurs('SURNAME_RARE')) : pk(plainSurs('SURNAME_COMMON')));
-  const m = NS.martial.m;
-  return sur + (R() < 0.4 ? pk(m[0]) : pk(m[1]) + pk(m[2]));
-}
+// 이름은 모두 G.NAMER(data/names.js)가 짓고 거른다
+const makeName = (ctx, f) => f.rel === '불' || f.rel === '도' ? G.NAMER.elder(ctx.R, f) : G.NAMER.person(ctx.R, { sex: 'm', sur: f.sur });
 const GEN_SYL1 = '혈 천 흑 백 광 무 암 귀 신 현 음 적 청 독'.split(' ');
 const GEN_SYL2 = '영 월 마 화 련 심 해 극 령 운 사 명'.split(' ');
 const GEN_SUF = { 마: ['교', '마교', '신교'], 암: ['회', '문', '교'], 사: ['방', '채', '련'], 정: ['문', '파', '검문'], 중: ['궁', '문'], 관: ['위'] };
@@ -474,9 +464,8 @@ function spUnions(ctx, year) {
 //  · 시대 창이 끝나면 이름을 내린다(그 지역의 다음 시대 방이 뒤를 잇는다)
 const bangReg = f => (P(f.home || f.def.at) || {}).r;
 function bangName(ctx, f, year) {
-  const NS = G.NAME_STYLE, h = k => hfrac(ctx.opts.seed, year, 900 + k + f.id.length * 31 + f.id.charCodeAt(0) * 7), pk = (a, k) => a[Math.floor(h(k) * a.length)];
-  const sur = h(1) < 0.15 ? pk(plainSurs('SURNAME_RARE'), 2) : pk(plainSurs('SURNAME_COMMON'), 3), m = NS.martial.m;
-  return sur + (h(4) < 0.4 ? pk(m[0], 5) : pk(m[1], 6) + pk(m[2], 7));
+  let i = 0; const r = () => hfrac(ctx.opts.seed, year, 900 + i++ * 101 + f.id.length * 31 + f.id.charCodeAt(0) * 7);
+  return G.NAMER.person(r, { sex: 'm' });
 }
 function bangLeader(ctx, f, year) {
   f.gen += 1; const name = bangName(ctx, f, year), age = 35 + Math.floor(hfrac(ctx.opts.seed, year, 950 + f.gen) * 20);

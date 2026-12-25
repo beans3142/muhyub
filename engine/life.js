@@ -1125,31 +1125,15 @@ function plainSur(P) {
   do { sur = P.R() < 0.12 ? pk(P, G.SURNAME_RARE) : pk(P, G.SURNAME_REGION[P.region] && P.R() < 0.5 ? G.SURNAME_REGION[P.region] : G.SURNAME_COMMON); } while ((LIFE.CLAN_SUR.has(sur) || (guard < 12 && many(sur))) && guard++ < 20);
   return sur;
 }
-function surnameOf(name) {
-  const pool = [...G.SURNAME_COMMON, ...G.SURNAME_RARE, ...Object.values(G.SURNAME_REGION).flat(), ...G.FACTIONS.map(f => f.sur).filter(Boolean)];
-  return pool.sort((a, b) => b.length - a.length).find(s => String(name).startsWith(s)) || String(name).slice(0, 1);
-}
-// ver 2의 고정 인물(주연·조연·또래) 이름은 그 사람 것이다. 주인공·무작위 인물이 같은 이름으로 태어나지 않는다(2026-12-14 사용자: 주인공 「당설」이 주연 당설과 겹쳤다)
-function reservedName(nm) {
-  if (!LIFE._resv) { const s = new Set(); for (const p of G.V2_PEOPLE || []) if (p.name) s.add(p.name); for (const p of G.V2_PEERS || []) if (p.name) s.add(p.name); if ((G.V2_PEOPLE || []).length) LIFE._resv = s; else return false; }
-  return LIFE._resv.has(nm);
-}
-LIFE.reservedName = reservedName;
+// 지은 이름을 거르는 자리는 한곳, G.NAMER(data/names.js)다. ver 2의 고정 인물(주연·조연·또래)과 같은 이름도 거기서 막는다(2026-12-14 사용자: 주인공 「당설」이 주연 당설과 겹쳤다)
+const NAMER = G.NAMER, reservedName = NAMER.reserved, surnameOf = NAMER.surnameOf;
+LIFE.reservedName = reservedName; LIFE.nameOk = NAMER.ok;
 // 한 생에서 이미 쓴 이름(살았든 죽었든)은 새 사람에게 주지 않는다(2026-12-20 출신별 정독: 죽은 동료와 같은 이름의 새 동료가 대회에 나가 「죽은 사람이 넷 안에 들었다」로 읽혔다)
 function nameTaken(P, nm) { return (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
-function npcName(P, sex, surname) {
-  for (let k = 0; k < 12; k++) { const nm = npcName0(P, sex, surname); if (!reservedName(nm) && !(P && nameTaken(P, nm))) return nm; }
-  for (let k = 0; k < 8; k++) { const nm = npcName0(P, sex, surname); if (!reservedName(nm)) return nm; }
-  return npcName0(P, sex, surname);
-}
-function npcName0(P, sex, surname) {
-  const NS = G.NAME_STYLE, sur = surname || plainSur(P);
-  const st = NS.martial[sex === 'f' ? 'f' : 'm'];
-  // 관계 낱말과 겹치는 이름은 피한다('왕원수'가 원수로, '고사부'가 사부로 읽히지 않게)
-  const okName = nm => !/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm.slice(1)) && !/원수|사부|사형|사제|스승|제자|정인|맞수|은인|수하/.test(nm) && !/^(고아|장난|이걸|그걸|저걸|이건|그건|저건|이게|그게|저게|이제|이번|우리|정말|소리|하나|오늘|진정|명령|성명|한번|주정|여기|거기|저기|여인|사내|노인|부인|주인|하인|소인|대인|무인|도인|고인|선인|기인|연인|애인|미인|장인|상인|은인|여자|남자|소녀|소년|공자|소저|부자|도적|무사|장사|신부|신랑|고수|하수|도사|대사|사람|손님|아이|어른|형님|누이|소문|소식|마음|하늘)$/.test(nm); // 「고아」「장난」도 흔한 낱말이다(원장 L-A190)
-  for (let i = 0; i < 6; i++) { const nm = sur + (P.R() < 0.4 ? pk(P, st[0]) : pk(P, st[1]) + pk(P, st[2])); if (okName(nm)) return nm; } /* 흔한 낱말과 똑같은 이름('이걸 그동안…')은 피한다(2026-12-08 UI QA) */
-  const safe = st[0].filter(c => okName(sur + c)); return sur + pk(P, safe.length ? safe : st[0]); // 여섯 번 다 걸려도 검사를 거친 이름을 준다(원장 L-A190)
-}
+function npcName(P, sex, surname) { return NAMER.person(P.R, { sex, sur: surname, surname: () => plainSur(P), bad: nm => nm === P.name || nameTaken(P, nm) }); }
+// 성만 바꾼다(세가 사촌·세가의 아가씨). 새 성과 붙어 낱말이 되면 이름까지 다시 짓는다
+function resur(P, n, sur) { return n.name = NAMER.resur(P.R, sur, n.name, surnameOf(n.name), { sex: n.sex, bad: nm => nm === P.name || (P.bonds || []).some(b => b !== n && b.name === nm) }); }
+LIFE.resur = resur;
 // 역할의 경지 폭 [최소, 최대](0 범인 … 7 현경). 맞는 것이 없으면 null(내 경지 기준만)
 const ROLE_BANDS = [
   // 14단계 2-5: 동네 무관·표국의 자리는 경지의 끝이 낮다
@@ -1288,11 +1272,6 @@ function rivalSeat(P, want) {
 function inEra(P, f) { const y = P.start ? P.start.y + P.age : 0; return !f.from || !y || y >= f.from[0]; }
 LIFE.rivalSeat = rivalSeat;
 const PEER_ROLE = /맞수|경쟁|연적|도전자|후보|라이벌/; // 나를 보고 나서는 사람만 내 언저리에서 뽑는다. 사형제·또래·동문은 그 나이의 보통 무인이다(2026-12-24 사용자: 「내 경지 말고 집단으로」)
-// 새외 세력 사람은 그 땅의 이름을 쓴다(2026-12-13 QA: 대막 열사궁 검대가 「남승현」이었다). 열사궁은 서역 초원·오아시스의 말, 포달랍궁은 서장의 말
-const FOREIGN_NAME = {
-  열사궁: { m: ['바투르', '토그룰', '알프테긴', '쿠틀룩', '일테긴', '카라칸', '에센', '부카', '사트쿠', '오르두', '바이두', '쿠트바'], f: ['아이굴', '굴나르', '일디즈', '아이누르', '카랄라', '투만'] },
-  포달랍궁: { m: ['텐진', '롭상', '니마', '체링', '장춥', '쿤가', '갈상', '다와', '왕추크', '노르부'], f: ['돌마', '라모', '데키', '양첸', '페마', '쿤상'] },
-};
 const CLAN_OUT = /외성|객경|식객|가솔|하인|하녀|시녀|총관|고용|사위|며느리|부인|아내|어머니|외삼촌|이모|외할|사절|손님|의원|상인|교두|무사|호위|노복|마부|점소이|원수|자객|살수|첩자|간자|포로|하오문/;
 function clanSurOf(role, opts) {
   const r = role || '', f = opts.fac && opts.fac.lad === 'clan' ? opts.fac : opts.clanF || G.FACTIONS.find(x => x.lad === 'clan' && x.sur && r.includes(x.n));
@@ -1300,7 +1279,7 @@ function clanSurOf(role, opts) {
 }
 LIFE.clanSurOf = clanSurOf;
 function makeNpc(P, role, d, opts = {}) {
-  { const fk = Object.keys(FOREIGN_NAME).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: pk(P, FOREIGN_NAME[fk][sx]) }); } }
+  { const fk = Object.keys(G.FOREIGN_FAC).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: NAMER.foreign(P.R, fk, sx, nm => nameTaken(P, nm)) }); } }
   if (!opts.sex && /(?:^| )(?:사제|형님)$/.test(role || '')) opts = { ...opts, sex: 'm' }; else if (opts.sex) role = sibBySex(role, opts.sex); // 「사제 옥화」가 여자였다
   if(!opts.sex&&/하녀|시녀|기녀|누이|아가씨|규수|처녀/.test(role||''))opts={...opts,sex:'f'};
   // 초절정 이상인 내 맞수는 그 경지의 자리에 앉은 사람으로 만든다(rivalSeat). 경지는 그 자리 폭이 정하고, 현경은 천하제일을 다투는 셋만
@@ -1372,12 +1351,6 @@ function makeNpc(P, role, d, opts = {}) {
   if (opts.age != null) n.age = opts.age; // 자리표가 정한 나이(장로는 쉰 넘어, 삼대제자는 십대) 또는 부른 쪽이 정한 나이
   if (sb) { n.seatTier = sb.tier; n.seat = sb.seat; }
   if (oneKey) n._seatKey = oneKey;
-  // 주인공과 같은 이름은 다시 짓는다(아버지와 아들이 같은 이름으로 나오지 않게)
-  for (let k = 0; k < 6 && !opts.name && P.name && n.name === P.name; k++) n.name = npcName(P, sex, opts.surname);
-  // 17단계: 이미 아는 사람(죽은 사람 포함)과 같은 이름이면 다시 짓는다. 같은 이름이 다른 사람으로 나오면 죽은 사람이 살아난 것처럼 읽힌다
-  for (let k = 0; k < 6 && !opts.name && P.bonds && P.bonds.some(b => b.name === n.name); k++) n.name = npcName(P, sex, opts.surname);
-  // 낱말로 읽히는 이름(고아·소아)은 다시 짓는다(2026-12-04 QA: 중매쟁이가 고아와의 선 자리를)
-  for (let k = 0; k < 6 && !opts.name && /^(고아|소아|과부|노비|하녀|사기|도사|무사|기사|소사|시주)$/.test(n.name); k++) n.name = npcName(P, sex, opts.surname);
   n.surname = opts.surname || surnameOf(n.name);
   n.g = clamp(n.g, 0, 5);
   // 이름값: 경지가 높을수록 이름이 알려지고 별호가 붙는다(10단계 9-9)
@@ -1399,7 +1372,7 @@ function makeNpc(P, role, d, opts = {}) {
     const own = P.member && P.member.fid, pal = { huashan: 'zhongnan', zhongnan: 'huashan' }[own], l = G.FACTIONS.filter(f => f.t === '정' && f.lad === 'sect' && f.rel !== '불' && f.id !== own && (f.prestige || 1) >= 2 && !(P.world && P.world.dead && P.world.dead[f.id]));
     let h = 0; for (const c of n.name) h = (h * 31 + c.charCodeAt(0)) % 9973;
     const f = facDef(pal) || l[h % Math.max(1, l.length)]; if (f) { n.fid = f.id; n.org = f.n; n._other = true; n.role = role.replace(/^타 문파(의)?/, f.n + '의');
-      if (G.RENAME_ON_JOIN && G.RENAME_ON_JOIN[f.id] === 'taoist') { const c = sectGenChar(f, 3), l2 = G.NAME_STYLE.taoist.second.filter(x => x !== c && !(P.bonds || []).some(b => b.name === c + x) && !reservedName(c + x)); if (c && l2.length) { n.secular = n.name; n.name = c + l2[h % l2.length]; } } }
+      if (G.RENAME_ON_JOIN && G.RENAME_ON_JOIN[f.id] === 'taoist') { const c = sectGenChar(f, 3), l2 = c ? NAMER.seconds('도', c).filter(x => !(P.bonds || []).some(b => b.name === c + x)) : []; if (c && l2.length) { n.secular = n.name; n.name = c + l2[h % l2.length]; } } }
   }
   if (LIFE.onNpc && !opts.name) LIFE.onNpc(P, n); // 이름이 글에 찍히기 전에 세계의 고정 인물로 앉힌다(v2 castPeer)
   if (LIFE.npcTap) LIFE.npcTap(P, n); // 측정용(tools/audit_force.js)
@@ -2138,16 +2111,15 @@ const GEN_CHARS = { 불: ['현', '공', '원', '혜', '법', '각', '정', '지'
 function sectGenChar(f, gen) { const a = GEN_CHARS[f.rel]; if (!a || gen == null) return null; let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) % 997; return a[(h + Math.max(0, gen)) % a.length]; }
 function religiousName(P, f, elder, gen) {
   const NS = G.NAME_STYLE, g = sectGenChar(f, gen);
-  const second = f.rel === '불' ? NS.monk.second : NS.taoist.second;
   // 배분자가 없을 때 고른 첫 글자와 둘째 글자가 같은 이름(「일일 진인」)은 짓지 않는다(2026-12-15 QA)
   const first = g || pk(P, f.rel === '불' ? NS.monk.dharma : NS.taoist.dao);
   // 같은 배분에서는 이미 쓴 둘째 글자(살았든 죽었든, 내 도호 포함)를 피한다(2026-12-20 출신별 정독: 화산 한 생에 옥운·옥화·옥학이 둘씩 셋씩)
   const wgN = P.world && P.world.wg && P.world.wg.people ? Object.values(P.world.wg.people).filter(p => p && !p.dead && (!f || !f.id || p.fid === f.id)).map(p => p.n).filter(Boolean) : []; // 세계 층 명부의 같은 문파 사람과도 겹치지 않게(2026-12-21 회귀: 죽은 아내 옥일과 같은 이름의 세계 사람 옥일이 칼을 들고 왔다)
+  const second = NAMER.seconds(f.rel, first); // 낱말이 되는 법명·도호(선지·청소)는 여기서 빠진다
   const used = new Set((P.bonds || []).map(b => String(b.name || '')).concat(P.dharma ? [P.dharma] : [], wgN.map(String)).filter(x => x.charAt(0) === first).map(x => x.charAt(1)));
-  const free = second.filter(c => c !== first && !used.has(c) && !reservedName(first + c) && !reservedName(first + c + ' 대사'));
-  let s2 = pk(P, free.length ? free : second.filter(c => c !== first));
+  const free = second.filter(c => !used.has(c)), s2 = pk(P, free.length ? free : second);
   if (f.rel === '불') return first + s2 + (elder ? (f.entry && f.entry.sex === 'f' ? ' 사태' : ' 대사') : ''); // 비구니 문파(항산 등) 어른은 「사태」다(원장 L-A053)
-  if (f.rel === '도') { const b = first + s2; return elder ? b + pk(P, [' 진인', ' 도장', '자']) : b; }
+  if (f.rel === '도') { const b = first + s2; return elder ? b + NAMER.taoSuf(P.R, s2, [' 진인', ' 도장', '자']) : b; }
   return null;
 }
 // 같은 사문 사람(2026-12-14 사용자: 화산에서 도호를 받는 것이 구현이 안 된 듯). 주인공이 사문에 매인 동안 만나는 사형제·같은 반·사숙·장로는 그 문파 사람이다.
@@ -2505,12 +2477,10 @@ function* birth(P) {
   moveTo(P, home); P.home = home; P.birthHome = home; // 난 곳은 따로 둔다. P.home은 살면서 옮긴다(부모 집으로 들어가기·피신)
   // 이름
   const NS = G.NAME_STYLE, f0 = fx && facDef(fx);
-  const sur = f0 && f0.sur ? f0.sur : plainSur(P);
   const okStyle = t => G.STYLE_BY_TAG[t] && NS[G.STYLE_BY_TAG[t]] && NS[G.STYLE_BY_TAG[t]].m && NS[G.STYLE_BY_TAG[t]].f;
   const tagT = (og.tag || []).find(okStyle);
   const style = tagT ? NS[G.STYLE_BY_TAG[tagT]] : og.martial ? NS.martial : (G.STYLE_BY_CAREER[og.career] && NS[G.STYLE_BY_CAREER[og.career]]) || NS.commoner;
-  const parts = style[P.sex === 'm' ? 'm' : 'f'];
-  for (let k = 0; k < 10 && (k === 0 || reservedName(P.name)); k++) P.name = sur + (parts.length === 3 ? (P.R() < 0.4 ? pk(P, parts[0]) : pk(P, parts[1]) + pk(P, parts[2])) : pk(P, pk(P, parts)));
+  P.name = NAMER.person(P.R, { sex: P.sex, sur: f0 && f0.sur, surname: () => plainSur(P), style });
   if (o.custom && o.custom.name) P.name = String(o.custom.name).replace(/[<>&"']/g, '').slice(0, 12);
   P.surname = surnameOf(P.name);
   // 자질(숨김)
@@ -7524,7 +7494,7 @@ function* matchmaking(P) {
   }
   const rich = stageOf(P.fame) >= 2 && P.R() < 0.5;
   const n = makeNpc(P, rich ? (sexW === 'f' ? '세가의 아가씨' : '세가의 공자') : (sexW === 'f' ? '이웃 처녀' : '이웃 총각'), [-3, -1], { sex: sexW });
-  n.sex = sexW; fleshOut(P, n); if (rich) { const f = pk(P, G.FACTIONS.filter(x => x.cat === '세가')); n.org = f.n; n.name = (f.sur || '') + n.name.slice(1); }
+  n.sex = sexW; fleshOut(P, n); if (rich) { const f = pk(P, G.FACTIONS.filter(x => x.cat === '세가')); n.org = f.n; if (f.sur) n.surname = f.sur, resur(P, n, f.sur); }
   const text = rich ? `${n.org}에서 혼담을 넣었다. 선을 보자 한다. 상대는 ${n.name}.` : `중매쟁이가 ${J(n.name, '과와')}의 선 자리를 가져왔다.`;
   const broker = makeNpc(P, rich ? '혼담을 전하러 온 중매인' : '동네 중매인', [0, 0], { sex: 'f', band: [0, 0], martial: false });
   broker.age = 45 + Math.floor(P.R() * 10);
@@ -7723,7 +7693,7 @@ function worldNews(P) {
     // 소문 틀이 세력의 결을 본다: 출가 문파(불·도)는 혼사를 맺지 않고, 절·도관과 새외 세력은 중원에 분타를 내지 않는다(원장 L-A455)
     if (/혼사를 맺는다/.test(rawN) && [f1, f2].some(f => f.rel === '불' || f.rel === '도')) continue;
     if (/분타를 냈다/.test(rawN) && (f1.rel === '불' || f1.rel === '도' || f1.cat === '새외')) continue;
-    if (/\{f1\}의 장로 \{n\}/.test(rawN) && f1.lad === 'clan' && f1.sur && !nm.startsWith(f1.sur)) nm = f1.sur + nm.slice(surnameOf(nm).length);
+    if (/\{f1\}의 장로 \{n\}/.test(rawN) && f1.lad === 'clan' && f1.sur && !nm.startsWith(f1.sur)) nm = NAMER.resur(P.R, f1.sur, nm, surnameOf(nm), { sex: 'm' });
     if (LIFE.D) LIFE.D.newsSeed(P, rawN, f1, nm, pl);
     let t = rawN.replace(/\{s1\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(s1.n, p)).replace(/\{s2\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(s2.n, p)).replace(/\{c1\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(c1.n, p)).replace(/\{f1\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(f1.n, p)).replace(/\{f2\}(이|가|과|와|을|를|은|는|의|에|로)?/g, (_, p) => sub(f2.n, p))
       .replace(/\{n\}(이|가|을|를|은|는)?/g, (_, p) => sub(nm, p)).replace(/\{ep\}/g, ep).replace(/\{p\}/g, atText({ place: pl }));
@@ -7922,8 +7892,8 @@ function uniqSectName(P, n) {
   const clash = () => n.name === P.dharma || P.bonds.some(b => b !== n && b.name === n.name); // 죽은 사형과 같은 도호를 새 사제에게 주지 않는다(2026-12-15: 죽은 옥학 뒤에 새 옥학) // 내 도호와 같은 이름도 겹친 것이다
   for (let k = 0; k < 12 && clash(); k++) {
     const m = String(n.name).match(/^(.)(.)( 진인| 도장| 대사| 사태|자)?$/);
-    if (m && (n.fid && ['불', '도'].includes((facDef(n.fid) || {}).rel))) { const pool = (facDef(n.fid).rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).filter(c => c !== m[1]); n.name = m[1] + pk(P, pool) + (m[3] || ''); }
-    else {const old=n.name;n.name=npcName(P,n.sex);if((n.rels||[]).includes('사촌')&&P.surname)n.name=P.surname+n.name.slice(n.name.length>=3?-2:-1);}
+    if (m && (n.fid && ['불', '도'].includes((facDef(n.fid) || {}).rel))) { const pool = NAMER.seconds(facDef(n.fid).rel, m[1]).filter(c => m[3] !== '자' || NAMER.taoSuf(P.R, c, ['자'])); n.name = m[1] + pk(P, pool) + (m[3] || ''); }
+    else n.name = npcName(P, n.sex, (n.rels || []).includes('사촌') ? P.surname : undefined);
   }
   return n;
 }
@@ -7937,7 +7907,7 @@ function sectPeers(P) {
   const mk = (role, age, gen, rel, o = {}) => {
     const band = sectBand(f, gen);
     const n = makeNpc(P, role, [band[0] - P.realm, band[1] - P.realm], { band, keep: true, martial: true, sex: o.sex });
-    if(clan&&rel==='사촌'&&P.surname)n.name=P.surname+n.name.slice(n.name.length>=3?-2:-1);
+    if (clan && rel === '사촌' && P.surname) { if (!n.v2id && !n.name.startsWith(P.surname)) resur(P, n, P.surname); n.surname = P.surname; }
     n.martial = true; n.age = age; n.org = f.n; n.fid = f.id; n.home = f.at || P.place; n.g = COMMON_GRADE[n.realm];
     n.tal = o.tal || 0.4 + P.R() * 0.8; n.bond = o.bond ?? 15 + Math.floor(P.R() * 20);
     meet(P, n, rel); return n;

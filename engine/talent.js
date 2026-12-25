@@ -772,7 +772,7 @@ function* sectYear(P, cnt) {
     const cand = heir && curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && X.gIdx(d.g) >= 4 && !P.arts.some(a => a.def.n === d.n) && ['sig', 'core', 'one'].includes(T.artTier(d)) && !T.artSeat(P, f, d))[0];
     let who = cand && X.relPeople(P, f.lad === 'clan' ? ['아버지', '조부모', '어머니'] : ['스승']).find(t => t.alive !== false && (t.realm || 0) >= 3);
     // 집안 어른이 그 구결을 쥘 경지가 아니면 나를 미는 집안 장로가 가르친다
-    if (cand && !who && f.lad === 'clan') { who = m.backer || (m.backer = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, seated: true, keep: true })); who.org = f.n; who.fid = f.id; { const sur = f.n.replace(/세가$|가$/, ''); if (sur && sur.length <= 2 && !who.name.startsWith(sur)) who.name = sur + who.name.slice(1); } if (who.age == null || who.age < 55) who.age = 58 + Math.floor(P.R() * 20); }
+    if (cand && !who && f.lad === 'clan') { who = m.backer || (m.backer = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, seated: true, keep: true })); who.org = f.n; who.fid = f.id; { const sur = f.n.replace(/세가$|가$/, ''); if (sur && sur.length <= 2 && !who.name.startsWith(sur)) { who.surname = sur; LIFE.resur(P, who, sur); } } if (who.age == null || who.age < 55) who.age = 58 + Math.floor(P.R() * 20); }
     const urge = who && ((who.age || 50) >= 60 || (who.hurt || 0) > 0 || (f.prestige || 3) <= 2);
     if (who && P.R() < (urge ? 0.3 : 0.06)) {
       m.secretY = P.year;

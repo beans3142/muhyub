@@ -175,8 +175,9 @@ function* uxYear(P) {
   const son = P.bonds.find(b => has(b, '자식') && b.sex === 'm' && (b.since || 0) >= ux.y && !b.uxChecked);
   if (son && ux.clause && !ux.sonDone) {
     son.uxChecked = true; const fa = byId(P, ux.fa), my = father(P);
-    const keep = f => { ux.sonDone = true; son.surname = ux.sur; if (f) son.name = ux.sur + son.name.slice(1); ux.face += 15; if (fa) bump(fa, 15); if (my) bump(my, -8); };
-    yield* scene(P, 'vow_name', '아이의 성', son, { fa: !!(fa && alive(fa)), my: !!my, cast: { sp }, label: Object.assign({ sur: ux.sur, newn: ux.sur + son.name.slice(1), sp: sp.name }, my && { my: kin(P, my) }), go: {
+    const newn = window.NAMER.resur(P.R, ux.sur, son.name, son.surname, { sex: 'm' });
+    const keep = f => { ux.sonDone = true; son.surname = ux.sur; if (f) son.name = newn; ux.face += 15; if (fa) bump(fa, 15); if (my) bump(my, -8); };
+    yield* scene(P, 'vow_name', '아이의 성', son, { fa: !!(fa && alive(fa)), my: !!my, cast: { sp }, label: Object.assign({ sur: ux.sur, newn, sp: sp.name }, my && { my: kin(P, my) }), go: {
       keep: function* () { keep(true); }, mix: function* () { keep(true); if (my) bump(my, 8); },
       mine: function* () { ux.sonDone = true; ux.face -= 20; if (fa) bump(fa, -25); bump(sp, -8); if (my) bump(my, 10); },
     } });

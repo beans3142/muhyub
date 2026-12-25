@@ -50,19 +50,14 @@ const hasJong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c 
 function freshDharma(P, b) {
   const f = b.fid && FDEF[b.fid], m = String(b.name).match(/^(.)(.)( 진인| 도장| 대사|자)?$/);
   if (!f || !m || !['불', '도'].includes(f.rel)) return null;
-  const pool = (f.rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).filter(c => c !== m[1] && c !== m[2]);
+  const pool = G.NAMER.seconds(f.rel, m[1]).filter(c => c !== m[2]);
   if (!pool.includes(m[2]) && !(f.rel === '불' ? G.NAME_STYLE.monk.second : G.NAME_STYLE.taoist.second).includes(m[2])) return null;
   for (let i = 0; i < 40; i++) { const c = pool[Math.floor(P.R() * pool.length)], nm = m[1] + c + (m[3] || ''); if ((m[3] || hasJong(c) === hasJong(m[2])) && !BY_NAME[nm] && !PEER_NAME[nm] && !(P.bonds || []).some(x => x !== b && x.name === nm)) return nm; }
   return null;
 }
 function freshName(P, old) {
-  const sur = old.slice(0, old.length - (old.length >= 3 ? 2 : 1)), st = G.NAME_STYLE.martial[P.R() < 0.5 ? 'm' : 'f'];
   const want = hasJong(old.slice(-1));
-  for (let i = 0; i < 40; i++) {
-    const g = P.R() < 0.4 ? st[0][Math.floor(P.R() * st[0].length)] : st[1][Math.floor(P.R() * st[1].length)] + st[2][Math.floor(P.R() * st[2].length)];
-    const nm = sur + g; if (hasJong(nm.slice(-1)) === want && !BY_NAME[nm] && !PEER_NAME[nm] && nm !== old) return nm;
-  }
-  return null;
+  return G.NAMER.person(P.R, { sex: P.R() < 0.5 ? 'm' : 'f', sur: G.NAMER.surnameOf(old), strict: true, bad: nm => hasJong(nm.slice(-1)) !== want || nm === old });
 }
 // v1이 지은 사문 동료와 어릴 적 동무 자리에 설계한 또래를 앉힌다(성별과 이름 끝 받침이 같은 사람으로, 조사가 어긋나지 않게)
 const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 (?:사제|사매|사형|사저)|사제|사형|사저|사매|이대 사형|동기|동문)$/, KID_ROLE = /^(동무|어릴 적 동무|어릴 적 골목대장|골목대장)$/;
@@ -480,13 +475,8 @@ function seatFor(ctx, fid, y, taken) {
   const f = ctx.F[fid]; if (!f) return null;
   // 그 문파에 이미 있는 화경 장로가 먼저 맡는다
   if (great && ctx.wg) { const el = ((ctx.wg.cast || {})[fid] || []).map(i => typeof i === 'object' ? i : ctx.wg.people[i]).find(p => p && !p.dead && !p.gone && !p.fixed && p.seat === '장로' && p.realm >= 6); if (el) return { name: el.n, pid: null, age: y - el.born, until: Math.max(y + 6, el.born + 84 + Math.floor(hfrac(X.seed, el.born, strHash(el.n)) * 14)) }; }
-  const k = (X.dyn[fid] = (X.dyn[fid] || 0) + 1), R = () => hfrac(X.seed, y * 7 + k, strHash(fid));
-  const NS = G.NAME_STYLE, pick = a => a[Math.floor(R() * a.length)];
-  let name;
-  const two = (a, b) => { const x = pick(a); let y = pick(b); for (let i = 0; i < 6 && y === x; i++) y = pick(b); return x + y; }; // 「학학 진인」 같은 겹친 이름은 짓지 않는다(2026-12-15 QA)
-  if (f.rel === '불') name = two(NS.monk.dharma, NS.monk.second);
-  else if (f.rel === '도') name = two(NS.taoist.dao, NS.taoist.second) + pick(NS.taoist.suf);
-  else name = (f.sur || pick(G.SURNAME_COMMON)) + (R() < 0.4 ? pick(NS.martial.m[0]) : pick(NS.martial.m[1]) + pick(NS.martial.m[2]));
+  const k = (X.dyn[fid] = (X.dyn[fid] || 0) + 1), h0 = strHash(fid); let i = 0; const R = () => hfrac(X.seed, y * 7 + k, h0 + i++ * 7919); // 부를 때마다 다른 수가 나온다(예전에는 같은 수라 이름 글자가 늘 같은 자리에서 나왔다)
+  const name = f.rel === '불' ? G.NAMER.dharma(R, '불') : f.rel === '도' ? G.NAMER.elder(R, f) : G.NAMER.person(R, { sex: 'm', sur: f.sur });
   return { name, pid: null, age: (great ? 60 : 45) + Math.floor(R() * (great ? 12 : 20)), until: y + 12 + Math.floor(R() * 20) };
 }
 // 피로 잇는 왕의 자리(북해빙궁, 열사궁)는 이 무렵 교에 눌려 있어 화경이 아니어도 앉는다. 무너져 숨은 교와 련은 대문파의 틀 밖이다
