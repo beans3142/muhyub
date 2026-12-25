@@ -7,7 +7,7 @@ global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
 const args = process.argv.slice(2), draft = args.includes('--draft'), one = args.find(a => a[0] !== '-');
-const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 }, WANT1 = { 정: 3, 문: 1, 싸움: 2, 일: 4 }; // WANT1: 첫 벌 대본(LEAD_SCOPE '첫 벌'). 모두 열여섯 편 넘게
+const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 }, WANT1 = { 정: 3, 싸움: 2, 일: 4 }; // WANT1: 첫 벌 대본(LEAD_SCOPE '첫 벌'). 모두 열여섯 편 넘게. 문파에 든 적 없는 사람도 있어 문 갈래는 따지지 않는다
 // 능력치는 태어난 뒤에 채워지므로 몇 해를 살린 사람으로 본다
 const live = (seed, start, sex) => { for (let t = 0; t < 6; t++) { const P = V2.create({ seed: seed + t * 1009, start, sex }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.age < 8 && k++ < 3000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && !r.done) return P; } throw Error('살아 있는 사람을 만들지 못했다'); };
 const P0 = live(5, V2.START_IDS[0]), stats = new Set(Object.keys(P0.st).concat(Object.keys(P0.apt || {}))), sayLine = b => b.k === 'say' || b.k === 'nar';
