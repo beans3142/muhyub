@@ -108,10 +108,10 @@ function shop(P, m, send) {
   if (!m.solo) q('[data-back]').onclick = () => send({ a: 'back' }); q('[data-leave]').onclick = () => send({ a: 'leave' });
 }
 function gift(P, m, send) {
-  el.className = 'on'; el.dataset.k = '선물'; setBg(P, null); person(P, m.who, m.hint ? `${m.who.name}, ${m.hint}. 그 말을 할 때 눈빛이 달랐던 것을 기억한다.` : '');
+  el.className = 'on'; el.dataset.k = '선물'; setBg(P, null); person(P, m.who, m.say ? m.say : m.hint ? `${m.who.name}, ${m.hint}. 그 말을 할 때 눈빛이 달랐던 것을 기억한다.` : '');
   const all = m.bag.map(x => Object.assign({ key: 'b' + x.id, own: true }, x)).concat(m.road.map(x => Object.assign({ key: 'r' + x.i }, x))), x = all.find(y => y.key === picked), keep = q('.mk-shelf') ? q('.mk-shelf').scrollTop : 0;
   const cell = (y, k) => shelfItem(Object.assign({}, y, { i: y.key }), y === x, k);
-  q('.mk-main').innerHTML = head('무엇을 건넬까', m) + `<div class="mk-shelf">${m.bag.length ? '<div class="mk-lab">짐에 든 것</div>' + all.filter(y => y.own).map(cell).join('') : ''}${m.road.length ? '<div class="mk-lab">가는 길에 살 수 있는 것</div>' + all.filter(y => !y.own).map(cell).join('') : ''}</div>` + (x ? `<div class="mk-det"><div><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${x.own ? '' : `<p>${esc(x.from)}에서 산다</p>`}</div><div class="mk-act"><button class="mk-do" data-give>${x.own ? '건넨다' : '사서 건넨다'}</button></div></div>` : '') + '<div class="mk-foot"><button data-leave>그냥 안부만 묻는다</button></div>';
+  q('.mk-main').innerHTML = head(m.title || '무엇을 건넬까', m) + `<div class="mk-shelf">${[...new Set(m.bag.map(y => y.lab || '짐에 든 것'))].map(l => `<div class="mk-lab">${esc(l)}</div>` + all.filter(y => y.own && (y.lab || '짐에 든 것') === l).map(cell).join('')).join('')}${m.road.length ? '<div class="mk-lab">가는 길에 살 수 있는 것</div>' + all.filter(y => !y.own).map(cell).join('') : ''}</div>` + (x ? `<div class="mk-det"><div><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${x.own ? '' : `<p>${esc(x.from)}에서 산다</p>`}</div><div class="mk-act"><button class="mk-do" data-give>${x.own ? '건넨다' : '사서 건넨다'}</button></div></div>` : '') + '<div class="mk-foot"><button data-leave>그냥 안부만 묻는다</button></div>';
   if (x) q('.mk-main').querySelectorAll('.mk-it').forEach(b => b.style.animation = 'none'); q('.mk-shelf').scrollTop = keep;
   q('.mk-main').querySelectorAll('.mk-it').forEach(b => b.onclick = () => { picked = b.dataset.i; gift(P, m, send); });
   const g = q('[data-give]'); if (g) g.onclick = () => send(x.own ? { a: 'bag', id: x.id } : { a: 'road', i: x.i }); q('[data-leave]').onclick = () => send({ a: 'leave' });

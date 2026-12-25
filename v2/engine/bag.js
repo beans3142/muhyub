@@ -83,7 +83,7 @@ BAG.verb = function (P, it) {
   if (d.use === 'hone') return P.weapon >= 1 && P.flags.sharp !== P.year ? '날을 세운다' : null;
   return null;
 };
-BAG.use = function* (P, id) {
+BAG.use = function* (P, id, how) { // how: 간직한 영약 장면에서 고른 길(v2/engine/teach.js)
   const i = I(), it = BAG.get(P, id); if (!it) return false;
   const v = BAG.verb(P, it), d = BAG.def(it), J = i.J, say = (t, k) => i.say(P, t, k || 'act', P.month);
   if (!v) { say(`${J(it.n, '을를')} 꺼냈다가 도로 넣었다. 지금은 쓸 데가 없다.`, 'muted'); return false; }
@@ -98,7 +98,7 @@ BAG.use = function* (P, id) {
       if (side && /단전/.test(side.cure || '')) { P.flags.crippled = false; for (const k of ['단전 파괴', '폐공']) i.loseTrait(P, k); say(`「${it.n}」의 기운이 깨진 단전 자리로 스며들었다. 사흘 밤낮을 앓고 나서야 아랫배에 아주 작은 온기가 다시 고였다.`, 'big'); }
       else { say(`「${it.n}」${J(it.n, '을를').slice(it.n.length)} 먹었지만 기운이 고일 자리가 없었다. 약 기운이 깨진 단전을 그대로 빠져나갔다.`, 'ng'); return true; }
     }
-    yield* i.eatPill(P, it.q, { name: it.n, fromStash: true }); return true;
+    yield* i.eatPill(P, it.q, Object.assign({ name: it.n, fromStash: true }, how)); return true;
   }
   if (d.use === 'heal') { BAG.take(P, id); i.treatWound(P, 0.5, it.g === 'hosim' ? '호심단을 물에 풀어 마셨다. 가슴에 걸려 있던 것이 조금 내려갔다.' : '금창약을 뿌리고 새 천으로 감았다. 이를 악물 만큼 따가웠다. 이튿날 진물이 멎었다.'); return true; }
   if (d.use === 'mend') { BAG.take(P, id); i.treatWound(P, 0.35, '동충하초를 닭과 함께 하루 내 고았다. 국물을 비우고 이틀을 내리 잤다. 일어나 보니 다친 데가 덜 당겼다.', { deep: true }); return true; }

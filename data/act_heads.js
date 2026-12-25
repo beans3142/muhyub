@@ -6,6 +6,18 @@
 (function (G) {
 'use strict';
 G.ACT_HEADS = {
+  // ---------- 후진 양성과 주고받기(v2/data/act_mentor.js·act_teach.js·act_giving.js) ----------
+  mt_guide: { foot: '옷자락에 닿지 않는 공격', breath: '갑자기 느려진 손', eyes: '두 번 통한 헛손질', form: '나무랄 데 없는 자세', fear: '담에 닿은 등', rush: '쉬지 않고 덤비는 {n}' },
+  mt_again: { come: '다시 찾아온 {n}', dawn: '새벽 {yard}의 {n}' },
+  mt_miss: { ask: '문을 닫고 앉은 {n}', night: '밤마다 나는 소리' },
+  mt_pill: { fit: '간직해 둔 {pill}', strong: '향만 맡아도 어지러운 약', hurt: '욱신거리는 밤의 약함', old: '귀퉁이가 닳은 약봉지' },
+  mt_first: { quick: '숨어서 흉내 낸 첫 동작', slow: '해가 진 뒤에 남은 제자' },
+  mt_leave: { letter: '아랫고을 표국의 편지', home: '고향에서 온 심부름꾼', night: '고갯마루에 앉은 제자' },
+  mt_heir: { two: '{a|과와} {b}', blood: '자식과 제자', only: '하나뿐인 이름' },
+  mt_left: { pack: '보따리를 멘 {n}', duel: '저녁상 앞에서 일어선 {n}', side: '날마다 산 술' },
+  mt_next: { hard: '새벽에 늦은 아이', soft: '창고 돈에 댄 손' },
+  gv_give: { top: '창고 깊은 데 있던 함', arm: '{n} 앞에 놓은 병기', land: '이름을 적을 빈자리', money: '묵직한 돈주머니', pill: '{n} 앞에 연 약함', art: '{n}에게 해 보인 무공' },
+  gv_use: { seed: '글씨 없는 간판', dice: '기둥에 묶인 {n}' },
   // ---------- 벗·동료·스승(data/act_bond.js) ----------
   bd_debt: { pawn: '저울에 오른 은고리', horse: '다릿목에서 쓰러진 말', surety: '문 앞에 걸린 솥', sale: '멍석 위의 살림살이', twice: '거위 알로 갚는 빚', attic: '다락에서 우는 쥐', fist: '쫓기는 돈놀이꾼' },
   bd_hurt: { door: '문짝에 실려 온 사람', swap: '붉게 젖은 답장', well: '분홍빛 두레박 물', again: '메고 온 쪽과 메인 쪽', smile: '문에 기대선 {n}', three: '왼손으로 뜨는 밥', purse: '전대부터 찾는 손', sorry: '비 오는 밤의 문틈' },
@@ -92,8 +104,8 @@ G.ACT_HEADS = {
   px_spare: { teeth: '부러진 이 하나', letter: '바람에 펴진 종이', proud: '부은 눈으로 보는 {n}', men: '한 걸음 물러난 무리', crowd: '멈춘 엿가위', foe: '오지 않는 비', water: '풀리지 않는 물주머니', beg: '신발 코를 붙든 손', quiet: '다시 들리는 새소리', x1: '눈을 뜬 채 누운 {n}', x2: '땅을 짚은 {n}', x3: '{n|이가} 중얼거린 이름', x4: '먼지 속에 앉은 {n}', k_mask: '대답 없는 복면', k_vial: '꽉 다문 입' },
   px_rumor: { cow: '고삐만 든 소 장수', scale: '부채만 한 비늘', bow: '활을 분지르는 사냥꾼', hoof: '한 토막에 한 푼인 이야기', map: '기름때 묻은 가죽 조각', digger: '밤마다 삽을 닦는 손님', elder: '늙은 사공의 옛이야기', stele: '처마에 널린 탁본', orphan: '표지 없는 책 한 권', burnt: '나들이 간다는 칼잡이들', light: '밤마다 솟는 푸른 빛', smith: '숫돌을 엎은 노인', goat: '멱살을 잡은 약초꾼들', granny: '의원 집 앞의 할머니', poster: '세 장이 다 다른 얼굴', barber: '손을 떠는 이발사', well: '우물에 뜬 돈 꾸러미', b1: '어제보다 커진 이야기', b2: '배를 기다리는 사람들', b3: '낮아진 옆 상의 목소리', b4: '늦게 온 편지 심부름꾼', b5: '칼 찬 사람이 반인 장날' },
   px_elixir: { warm: '손바닥 위의 환약', door: '방 앞에 선 {r}', soup: '한 점 더 오른 고기', knock: '문 긁는 소리', lamp: '등을 들고 온 {r}', box: '우물가에 내려놓은 함' },
-  px_master: { light: '두 번 지나친 등불', roof: '기와 사이로 나온 얼굴', chess: '혼자 두는 바둑', medicine: '사발을 내민 사부', snow: '한 자리에만 깊은 발자국', old: '텃밭에서 허리를 편 스승', old2: '문을 연 새 제자' },
-  px_favor: { nephew: '비뚤게 쓴 갓', thug: '반쯤 닫힌 덧문', deed: '문서가 두 장인 땅', herb: '문지방에 선 채 하는 말', teacher: '내 손을 보는 아이' },
+  px_master: { light: '두 번 지나친 등불', roof: '기와 사이로 나온 얼굴', chess: '혼자 두는 바둑', medicine: '사발을 내민 사부', snow: '한 자리에만 깊은 발자국', old: '텃밭에서 허리를 편 스승', old2: '문을 연 새 제자', craft: '낮에 해 놓은 일', boss: '술병과 장부' },
+  px_favor: { house: '방문을 닫고 하는 말', nephew: '비뚤게 쓴 갓', thug: '반쯤 닫힌 덧문', deed: '문서가 두 장인 땅', herb: '문지방에 선 채 하는 말', teacher: '내 손을 보는 아이' },
   px_crew: { cart: '삐걱거리는 헌 수레', salt: '갈대밭에 든 배 두 척', roof: '꺼지지 않는 아래 방의 불', scarf: '세 겹으로 감은 천', wheel: '소리가 나는 상자', banner: '깃대만 남은 아침', wall: '담에서 떨어진 그림자', rumor: '끝이 다른 두 소문', hill: '무덤 앞에 누운 노인' },
   px_confess: { wall: '담에 기댄 빈 병 둘', coin: '녹이 슨 동전 꾸러미', name: '엎어 놓은 술잔' },
   px_visit: { well: '두레박을 건지는 장대', letter: '두부 만드는 할머니', gate: '갈라진 두 길', bowl: '이 빠진 그릇', slow: '초식 하나에 세 해', second: '안주가 오지 않는 자리', rainy: '잔에 튀는 빗물', song: '날아든 남의 잔', table: '하나 더 놓인 밥그릇', roofg: '가지를 늘어뜨린 감나무', hair: '바늘귀를 비켜 가는 실', roofh: '지붕과 소', fence: '한 뼘 물려 쌓은 담' },
