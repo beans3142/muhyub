@@ -148,7 +148,7 @@ function fresh(P, id, kind, l) {
   const o = left.length ? pickOne(P, left, z => z.w || 1) : l.reduce((a, b) => seen.indexOf(a.k) <= seen.indexOf(b.k) ? a : b);
   const at = seen.indexOf(o.k); if (at >= 0) seen.splice(at, 1); seen.push(o.k); return o;
 }
-const SAYS = {}, PLAIN = /^(데면|가까움|깊음|!전쟁|)$/;
+const SAYS = {}, PLAIN = t => /^(데면|가까움|깊음|![가-힣]+|)$/.test(t) || (t = t.match(/^해:(\d+)-(\d+)$/)) && t[2] - t[1] >= 9; // 아니라는 말과 넓은 해 구간은 꼭 맞는 처지로 치지 않는다
 LV.says = function (id) { // 「=== 자리」 아래 「== 조건」, 빈 줄마다 한 토막
   if (SAYS[id] || !(G.LEAD_SAY || {})[id]) return SAYS[id] || null;
   const r = {}; let kind = null, cond = '', cur = null;
@@ -157,7 +157,7 @@ LV.says = function (id) { // 「=== 자리」 아래 「== 조건」, 빈 줄마
     if (!l) { cur = null; continue; }
     if (l.startsWith('===')) { kind = l.slice(3).trim(); r[kind] = r[kind] || []; cond = ''; cur = null; continue; }
     if (l.startsWith('==')) { cond = l.slice(2).trim(); cur = null; continue; }
-    if (!cur) r[kind].push(cur = { k: r[kind].length, if: cond, own: '', play: '', w: cond.split('&').every(t => PLAIN.test(t)) ? 1 : 2.5 }); // 처지에 꼭 맞는 말이 먼저 나온다
+    if (!cur) r[kind].push(cur = { k: r[kind].length, if: cond, own: '', play: '', w: cond.split('&').every(PLAIN) ? 1 : 2.5 }); // 처지에 꼭 맞는 말이 먼저 나온다
     if (l[0] === '?') cur.own = l.slice(1).trim(); else cur.play += (cur.play ? '\n' : '') + l;
   }
   return SAYS[id] = r;
@@ -169,7 +169,7 @@ LV.say = function (P, n, kind) {
 LV.hello = function* (P, n) { // 찾아가서 할 일을 고르기 앞의 첫머리
   if (!n || LV.door(P, n)) return false;
   const o = LV.say(P, n, '찾아감'); if (!o) return false;
-  n._hi = P.year * 12 + (P.month || 0); const home = (G.LEAD_HOME || {})[n.v2id]; yield* LV.side(P, n, { play: o.x.play, bg: home ? home(o.c, COND) : null }, n.name, { here: true }); return true;
+  n._hi = P.year * 12 + (P.month || 0); n._lvY = P.year; const home = (G.LEAD_HOME || {})[n.v2id]; yield* LV.side(P, n, { play: o.x.play, bg: home ? home(o.c, COND) : null }, n.name, { here: true }); return true;
 };
 LV.line = (P, n, kind) => { const o = LV.say(P, n, kind); return o ? fill(o.c, o.x.play) : null; };
 // 게임 곳곳의 공용 대사 자리(engine/speech.js가 감싼 함수)에서 이 사람이면 제 말을 한다. null이면 공용 대사로 간다
@@ -192,9 +192,9 @@ LV.side = function* (P, n, e, t, opt = {}) { // 사건이 아닌 짧은 자리(�
 LV.visit = function* (P, n) {
   const id = n && n.v2id; if (!id || !P.v2 || !PERSON[id]) return false;
   const s = st(P), d = doorPick(P, n);
-  if (d) { yield* LV.side(P, n, d, n.name); return true; }
+  if (d) { yield* LV.side(P, n, d, n.name); n._lvY = P.year; return true; }
   const t = LV.topic(P, n), l = s.yr[id] === P.year ? [] : LV.list(P, id, 'visit');
-  if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); return true; }
+  if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); n._lvY = P.year; return true; }
   if (!l.length) return false;
   yield* LV.play(P, id, pickOne(P, l, spec), P.month); return true;
 };
@@ -243,6 +243,8 @@ const COND = {
   윗배분: c => c.dGen > 0, 아랫배분: c => c.dGen < 0, 같은배분: c => c.dGen === 0, 높은자리: c => c.rank >= 4 || c.head, 말단: c => c.rank <= 1 && !c.head, 훨강: c => c.gap >= 2, 훨약: c => c.gap <= -2,
   녹림: c => c.lad === 'bandit', 문파: c => c.lad === 'sect', 세가: c => c.lad === 'clan', 넘어옴: c => c.turned, 데면: c => c.bond >= 0 && c.bond < 25, 틀어짐: c => c.bond < 0,
   봄: c => [3, 4, 5].includes(c.P.month), 여름: c => [6, 7, 8].includes(c.P.month), 가을: c => [9, 10, 11].includes(c.P.month), 겨울: c => [12, 1, 2].includes(c.P.month),
+  먼길: c => !!LIFE.REACH && !!PERSON[c.id] && !c.spouse && (!c.n || c.n.home !== c.P.place) && LIFE.REACH.dist(c.P.place, LIFE.REACH.seat(c.id, c.year)) > 45, // 그 사람이 사는 데서 먼 곳에 산다. 찾아온 길이 길었다
+  오랜만: c => !!c.n && c.year - Math.max(c.n._lvY || 0, st(c.P).yr[c.id] || 0, c.n.since || 0) >= 4, // 마지막으로 얼굴을 본 지 네 해가 넘었다
   협: c => (c.P.align || 0) >= 25, 악: c => (c.P.align || 0) <= -25, 술꾼: c => c.has('주당', '술고래'), 글앎: c => !c.has('문맹'),
 };
 function test(c, src) {
