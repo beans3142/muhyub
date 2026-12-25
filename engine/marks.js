@@ -371,7 +371,7 @@ function ctx(P, sch) {
     spouse: !!(P.spouse && P.spouse.alive),
     wedAge: (P.firstWed ?? P.married) != null ? P.age - (P.year - (P.firstWed ?? P.married)) : null, // 다시 혼인해도 처음 혼인한 나이로 센다(원장 L-A366)
     firstW30: m.w30,
-    atHome: P.region === In.regionOf(P.home),
+    atHome: LIFE.AB ? LIFE.AB.atHome(P) : P.region === In.regionOf(P.home), // 난 고을에 있어야 고향이다(engine/abode.js)
     samePlace: m.lastPlace === P.place, sameRegion: m.lastRegion === P.region,
     nRegion: Object.keys(m.rg).length, nRegion5: Object.values(m.rg).filter(v => v >= 5).length,
     samePart: Math.max(0, ...Object.values(m.part || {})),
