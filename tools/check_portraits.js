@@ -27,9 +27,14 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   for (let i = 0; i < 12; i++) for (const age of [20, 40, 60]) { const id = pic({ name: `무${i}`, role: '길에서 만난 무인', disguise: true, sex: i % 2 ? 'f' : 'm', age, realm: 2 }); assert.equal(M[id].cls, 'mart', `길에서 만난 무인이 무인 그림: ${id}`); }
   for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12)/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
 // 2026-12-26 사람과 그림의 짝: 규칙이 지켜졌는지가 아니라, 그 역할의 사람이 그 일로 보이는 그림을 받는지 본다
+// 맞는 그림이 없으면 남의 옷 대신 검은 실루엣(2026-12-26). 맞는 그림이 있는 사람은 실루엣이 되지 않는다
+{ const pic = o => run(`npcFaceOnce(${JSON.stringify(o)}, null)`);
+  assert.equal(pic({ name: '가', role: '탁발 나온 어린 스님', sex: 'm', age: 8, realm: 0 }), 'SIL_m0', '어린 스님 그림이 없으면 실루엣');
+  for (const [role, sex, age] of [['농부', 'm', 40], ['이웃 처녀', 'f', 20], ['떠돌이 무사', 'm', 30], ['객잔 주인', 'm', 50], ['마을 노인', 'm', 88]]) for (let i = 0; i < 8; i++) assert(!/^SIL_/.test(pic({ name: `실${i}`, role, sex, age, realm: 0 })), `${role} ${age}: 맞는 그림이 있는데 실루엣`);
+  for (let i = 0; i < 12; i++) assert(!/^A18/.test(pic({ name: `화${i}`, role: '화산의 나무꾼', sex: 'f', age: 39, realm: 0 })), '나무꾼 여인이 비단옷'); }
 { const M = runRaw('PORTRAIT_META'), pic = o => { const id = run(`npcFaceOnce(${JSON.stringify(o)}, null)`); return id ? String(id).split('~')[0] : null; }, bad = [];
   const want = { '정파의 큰 어른': ['mart'], '장경각 지기': ['scholar'], '시회를 연 시인': ['scholar'], '나를 키운 사부': ['mart'], '토벌 장수': ['gov'], '소금 짐을 지는 장수': ['porter', 'escort'], '기루의 문지기': ['black', 'mart'], '보호비 걷는 자': ['shady', 'black'],
-    '관아가 부른 지관': ['geo'], '사공정의 옛 원수': ['mart'], '부적을 든 도사': ['tao'], '전당포 주인': ['merchant'], '객잔의 협객': ['mart'], '부단주': ['mart'], '련의 세리': ['gov', 'court'], '전도사': ['demon'], '시회의 주인': ['scholar'], '큰돈을 들고 온 손님': ['merchant'], '고을 원님': ['gov'] };
+    '관아가 부른 지관': ['geo'], '사공정의 옛 원수': ['mart'], '부적을 든 도사': ['tao'], '전당포 주인': ['merchant'], '객잔의 협객': ['mart'], '부단주': ['mart'], '련의 세리': ['scholar', 'gov', 'court'], '고을 서리': ['scholar'], '전도사': ['demon'], '시회의 주인': ['scholar'], '큰돈을 들고 온 손님': ['merchant'], '고을 원님': ['gov'] };
   for (const [role, cls] of Object.entries(want)) for (const age of [40, 46, 52, 62]) for (let i = 0; i < 6; i++) { const id = pic({ name: `짝${i}`, role, sex: 'm', age, realm: 1 }); if (id && !cls.includes(M[id].cls)) bad.push(`${role} ${age}: ${id}(${M[id].cls})`); }
   // 원본 글에 적힌 역할 이름 전부: 들일·땔감 도구를 든 그림은 동네 사람이나 그 일을 하는 사람에게만
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []), roles = new Set();

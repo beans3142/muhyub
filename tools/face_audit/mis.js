@@ -9,4 +9,4 @@ for(const i of [1,2,3]){const j=JSON.parse(fs.readFileSync(`artifacts/face-audit
  if(!m.cls)continue;const w=F(o);if(!(w[m.cls]>0)){nb+=q;add(bad,`${role}${f==='-'?'':'/'+f}${fam?'(가족)':''} r${o.realm} ${s}${a} ← ${b}:${m.cls} [${Object.entries(w).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,3).join(' ')}]${TP.has(b)?'도구':''}`)}
  else if(m.cls==='civ'){const w1=Math.max(...Object.values(w));if(J(b,o,+a)>=6&&!fam){nb+=q;add(c,`${role} ${s}${a} ← ${b} 일감`)}}}}}
 const pr=(t,g,l)=>{const e=Object.entries(g).sort((a,b)=>b[1]-a[1]);console.log(`== ${t} ${e.reduce((x,y)=>x+y[1],0)}/${n}`);console.log(e.slice(0,l).map(x=>x[0]+' x'+x[1]).join('\n'))};
-pr('부류 어긋남',bad,110);pr('일감',c,40);pr('나이차',ag,40);pr('성별',sx,30);
+pr('부류 어긋남',bad,+process.argv[3]||110);pr('일감',c,40);pr('나이차',ag,40);pr('성별',sx,30);
