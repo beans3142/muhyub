@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "e60f23e814f0555951493bda227030b5d321fd04237cc93d68e7d2b983b7e6c0",
+  "runtimeFingerprint": "a27fc3a96386e35130b6638f341f3b3220c14ab74bd324618315fbbb2a73a111",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
     "code": 169,
     "configuration": 12,
-    "data": 372,
-    "document": 171,
+    "data": 385,
+    "document": 172,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 257
+    "tool": 259
   },
   "domains": [
     {
@@ -2002,6 +2002,10 @@
           "target": "v2/data/leadev/wisocheong_talk.js"
         },
         {
+          "src": "v2/data/leadev/wisocheong_talk2.js?v=my2tgkt8",
+          "target": "v2/data/leadev/wisocheong_talk2.js"
+        },
+        {
           "src": "v2/data/leadev/dangsomi.js?v=my2tgkt8",
           "target": "v2/data/leadev/dangsomi.js"
         },
@@ -2014,12 +2018,32 @@
           "target": "v2/data/leadev/docheongha.js"
         },
         {
+          "src": "v2/data/leadev/docheongha_talk.js?v=my2tgkt8",
+          "target": "v2/data/leadev/docheongha_talk.js"
+        },
+        {
+          "src": "v2/data/leadev/docheongha_talk2.js?v=my2tgkt8",
+          "target": "v2/data/leadev/docheongha_talk2.js"
+        },
+        {
           "src": "v2/data/leadev/yeonbihong.js?v=my2tgkt8",
           "target": "v2/data/leadev/yeonbihong.js"
         },
         {
+          "src": "v2/data/leadev/yeonbihong_talk.js?v=my2tgkt8",
+          "target": "v2/data/leadev/yeonbihong_talk.js"
+        },
+        {
+          "src": "v2/data/leadev/yeonbihong_talk2.js?v=my2tgkt8",
+          "target": "v2/data/leadev/yeonbihong_talk2.js"
+        },
+        {
           "src": "v2/data/leadev/wonji.js?v=my2tgkt8",
           "target": "v2/data/leadev/wonji.js"
+        },
+        {
+          "src": "v2/data/leadev/wonji_talk.js?v=my2tgkt8",
+          "target": "v2/data/leadev/wonji_talk.js"
         },
         {
           "src": "v2/data/leadev/namgungrin.js?v=my2tgkt8",
@@ -2030,8 +2054,16 @@
           "target": "v2/data/leadev/macheolgu.js"
         },
         {
+          "src": "v2/data/leadev/macheolgu_talk.js?v=my2tgkt8",
+          "target": "v2/data/leadev/macheolgu_talk.js"
+        },
+        {
           "src": "v2/data/leadev/yayulcho.js?v=my2tgkt8",
           "target": "v2/data/leadev/yayulcho.js"
+        },
+        {
+          "src": "v2/data/leadev/yayulcho_talk.js?v=my2tgkt8",
+          "target": "v2/data/leadev/yayulcho_talk.js"
         },
         {
           "src": "v2/data/leadev/yeomsohwa.js?v=my2tgkt8",
@@ -2100,6 +2132,26 @@
         {
           "src": "v2/data/side/heugun.js?v=my2tgkt8",
           "target": "v2/data/side/heugun.js"
+        },
+        {
+          "src": "v2/data/side/herb.js?v=my2tgkt8",
+          "target": "v2/data/side/herb.js"
+        },
+        {
+          "src": "v2/data/side/tomb.js?v=my2tgkt8",
+          "target": "v2/data/side/tomb.js"
+        },
+        {
+          "src": "v2/data/side/tie.js?v=my2tgkt8",
+          "target": "v2/data/side/tie.js"
+        },
+        {
+          "src": "v2/data/side/fiend.js?v=my2tgkt8",
+          "target": "v2/data/side/fiend.js"
+        },
+        {
+          "src": "v2/data/side/beast.js?v=my2tgkt8",
+          "target": "v2/data/side/beast.js"
         },
         {
           "src": "v2/engine/side.js?v=my2tgkt8",
@@ -20917,9 +20969,9 @@
     {
       "path": "data/evl/child.js",
       "category": "data",
-      "bytes": 267652,
+      "bytes": 267796,
       "domains": [],
-      "sha256": "1c8b1d9edf2f4a388ca69515d7b0a09e56668083e9d1b6d7e93fd84b1ceeac33",
+      "sha256": "a59415df61b34216c533cd218533c89ee9e120647a60592405e7923f137b2d66",
       "lines": 928,
       "summary": "어린 날·집·나이 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/child.tsv 이 파일: 대장 전체와 어린 날(놀이·골목·서당·무관·가업·아이의 얼굴). 어른이 된 뒤의 일은 child2.js, 생업·집안·연분·사문·기연은 chil",
       "registrations": [],
@@ -20933,9 +20985,9 @@
     {
       "path": "data/evl/child2.js",
       "category": "data",
-      "bytes": 233644,
+      "bytes": 233683,
       "domains": [],
-      "sha256": "40d102013fe5cf9cc67c6a5a150d044e50061bfe1054fd6f9e4f74c790e5da31",
+      "sha256": "ce0df53204455952899fd7d50faabab3224a8be76a34bcd7d673f4c064ef47e5",
       "lines": 661,
       "summary": "어른이 된 뒤 길에서 겪는 일: 소문·의뢰·협행·유람·산채·내 세력. 대장은 child.js에 있다 ═════════ 소문 ═════════",
       "registrations": [],
@@ -20949,9 +21001,9 @@
     {
       "path": "data/evl/child3.js",
       "category": "data",
-      "bytes": 193357,
+      "bytes": 193513,
       "domains": [],
-      "sha256": "4b1a7355b06dad95a8e22c22270bf40209105a95b5879010585ed14bde789256",
+      "sha256": "0b514dffce4b091a086dee32f934684a825795a77b0cc2ec9659b627a4be2a94",
       "lines": 586,
       "summary": "생업·집안·연분·사문·몸의 고비·기연: 어른이 된 뒤 제자리에서 겪는 일. 대장은 child.js에 있다 꼭 있어야 하는 사람(배우자, 스승, 형제)을 찾는다. 없으면 이 일은 오지 않는다",
       "registrations": [],
@@ -20965,9 +21017,9 @@
     {
       "path": "data/evl/child4.js",
       "category": "data",
-      "bytes": 162612,
+      "bytes": 162690,
       "domains": [],
-      "sha256": "80f367eefad037e9d3ec771d7cfa3c56c77c18404f48e788a8c09a5234cbb709",
+      "sha256": "adebb23f5ffb088e9d24169d00c91cde442accea9066960a9001b6179666261b",
       "lines": 504,
       "summary": "늙은 날: 몸이 먼저 알고, 제자가 떠나고, 옛사람이 찾아오는 일. 대장은 child.js에 있다 곁의 아이: 나이가 맞는 손주가 있으면 그 아이, 없으면 옆집 아이다",
       "registrations": [],
@@ -20981,9 +21033,9 @@
     {
       "path": "data/evl/child5.js",
       "category": "data",
-      "bytes": 170249,
+      "bytes": 170288,
       "domains": [],
-      "sha256": "4245f545ba35cb547a5c190244e8553f1cd8fb218f561ab586ab7473761aa6b7",
+      "sha256": "f7ca20b7847b8f7929575c0e2d5da2afdedbc4878f44c377d7577722113dae4f",
       "lines": 487,
       "summary": "얼굴로 겪는 일: 곱거나 험한 얼굴 때문에 끌려가고, 불려 나가고, 문전에서 막히는 일. 까닭이 같은 일끼리 한 묶음이다. 대장은 child.js에 있다 ═════════ 데려가려는 사람들 ═════════",
       "registrations": [],
@@ -21157,10 +21209,10 @@
     {
       "path": "data/evl/self.js",
       "category": "data",
-      "bytes": 101372,
+      "bytes": 104730,
       "domains": [],
-      "sha256": "ba4eda4568abe340a0df022a672aa096f017923904a4ce65bd68a74672b00f03",
-      "lines": 708,
+      "sha256": "3d7e197e36532da0462e5ff8c751e1349c6fccff979f9657d79846460a6d7fd4",
+      "lines": 722,
       "summary": "나에게서 나오는 일 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/self.tsv self.js 글 읽는 틀 · 이름이 나서 찾아오는 사람 / self2.js 강한 이의 자리 · 풍모 / self3.js 소속 · 길 · 생업 / sel",
       "registrations": [],
       "loadedBy": [
@@ -21173,9 +21225,9 @@
     {
       "path": "data/evl/self2.js",
       "category": "data",
-      "bytes": 101951,
+      "bytes": 102014,
       "domains": [],
-      "sha256": "3ea387328cd81652b36848ba27987428243743908162c64241f7c19427154ae4",
+      "sha256": "a0a8e092405d293c4f4d0b9742843b6c8c6d86c442fd15c540f5b15ebe05b9cb",
       "lines": 674,
       "summary": "강한 이에게 오는 일: 쫓는 일 · 자리를 정하는 일 · 천하가 부르는 일",
       "registrations": [],
@@ -21237,9 +21289,9 @@
     {
       "path": "data/evl/self6.js",
       "category": "data",
-      "bytes": 89397,
+      "bytes": 87360,
       "domains": [],
-      "sha256": "add448fa6e38a4ee2f7d2182ee7f16358efd0a955043fad9903d8e934290ad0f",
+      "sha256": "4cd5f1fd0dfd615d7f09760e447000287a049e3c61cf20b02f58604cff8c77e6",
       "lines": 604,
       "summary": "생업 — 그 일을 하는 사람에게만 닥치는 일",
       "registrations": [],
@@ -21253,10 +21305,10 @@
     {
       "path": "data/evl/self7.js",
       "category": "data",
-      "bytes": 177275,
+      "bytes": 174902,
       "domains": [],
-      "sha256": "316d937322e0d04997eeec7d5489ec7141ba988b20b484de7222ea8ecc75770e",
-      "lines": 1504,
+      "sha256": "06ec47988fdf9765bad7d6b844348d1ed5973fb7208298fb4acb3e9e62c709cb",
+      "lines": 1505,
       "summary": "타고난 것과 몸에 밴 것 때문에만 생기는 일 ══════════ 재주를 알아보는 것과 마주친다 ══════════",
       "registrations": [],
       "loadedBy": [
@@ -21397,9 +21449,9 @@
     {
       "path": "data/evl/tradeb_artist.js",
       "category": "data",
-      "bytes": 164406,
+      "bytes": 164413,
       "domains": [],
-      "sha256": "7a81bc9d1e32846f511ada9394d5ffd164fc876cd89a718f45088dec9cc82bc4",
+      "sha256": "8107e7796bd097713b7a178e13fb4b07c2f0094986f072dce8f49df377a06175",
       "lines": 1433,
       "summary": "예인: 악사·가기·무희의 사건. 자리와 돈과 눈치의 이야기다. 틀과 문법은 tradeb.js 머리말을 본다 ── 아이",
       "registrations": [],
@@ -21413,10 +21465,10 @@
     {
       "path": "data/evl/tradeb_cook.js",
       "category": "data",
-      "bytes": 140302,
+      "bytes": 156519,
       "domains": [],
-      "sha256": "814dc17ab4b5dda299d0e9a628fa971879466da4e5fddacd38373ba26cf0b300",
-      "lines": 1316,
+      "sha256": "891314868c4053f70b2b0d84cedb4661377ffc2802e99a1cbcc8baa5c474186c",
+      "lines": 1468,
       "summary": "숙수: 객잔집 아이 → 점소이 → 주방 보조 → 숙수 → 총숙수 → 명숙수. 혀와 손, 그리고 남의 입을 살피는 일이다 ───────── 객잔집 아이 ─────────",
       "registrations": [],
       "loadedBy": [
@@ -21429,9 +21481,9 @@
     {
       "path": "data/evl/tradeb_cult.js",
       "category": "data",
-      "bytes": 52429,
+      "bytes": 52507,
       "domains": [],
-      "sha256": "5527b67af66fc6921f7763ab9d32f2fdcc925680b986359d0793cfac9b7521f9",
+      "sha256": "5c8a1f5e8f4473387089e640d671e5ea45583434f9b1eb2a737f0f66137df495",
       "lines": 417,
       "summary": "여러 생업에서 함께 뜨는 사건: 기운을 빼앗는 술사(cg_), 교단 아이(dk_), 도관의 도사(sp_f_daoguan)",
       "registrations": [],
@@ -21445,10 +21497,10 @@
     {
       "path": "data/evl/tradeb_doctor.js",
       "category": "data",
-      "bytes": 147652,
+      "bytes": 159167,
       "domains": [],
-      "sha256": "93ca9ce85900f3f985a9560dd706df18d1472e4988f7c524b9b7dea165b92c23",
-      "lines": 1347,
+      "sha256": "d09245784ba79f5fb624cea8b95eeb4c3add3180d51212494cae3f743c59326d",
+      "lines": 1474,
       "summary": "의원: 약방 심부름꾼 → 조수 → 의원 → 명의 → 신의 → 의성. 맥과 처방보다, 고치지 못한 사람을 어떻게 품고 사는가의 이야기 약방 어른의 얇은 공책(tr_doc_names)이 평생을 꿴다: 못 살린 사람의 이름을 적는다 ───────── 의원 집 아이 ─────────",
       "registrations": [],
       "loadedBy": [
@@ -21461,10 +21513,10 @@
     {
       "path": "data/evl/tradeb_fangshi.js",
       "category": "data",
-      "bytes": 117160,
+      "bytes": 128815,
       "domains": [],
-      "sha256": "b9bf1ac6bf710df26c9126e4a1ab02d290cb6fd8cba043b7f7767d993d6d7edc",
-      "lines": 1005,
+      "sha256": "8f5f7d72489364f36977359714d3fea171917b343399358c42832fd37c920e2c",
+      "lines": 1127,
       "summary": "방사: 부적쟁이 → 방사 → 연단사 → 이름난 방사 → 천하제일 방사. 파는 것은 반이 약이고 반이 말이다 줄기: 첫 손님의 아기, 획 끝의 숨, 은빛 가루. 셋이 젊은 날에 나와 늘그막에 돌아온다 ───────── 방사 집 아이 ─────────",
       "registrations": [],
       "loadedBy": [
@@ -21477,9 +21529,9 @@
     {
       "path": "data/evl/tradeb_geomancer.js",
       "category": "data",
-      "bytes": 136549,
+      "bytes": 136684,
       "domains": [],
-      "sha256": "bf9d630e857607572232c2641edc4f7792a470be3eddd0cebb6f29e47f923cb6",
+      "sha256": "d734ab12dd21b6bdf88dd8fef233131a3a1eacfc3ec9bab9a47423d448a35f6e",
       "lines": 1235,
       "summary": "풍수: 점쟁이 → 술사 → 풍수가 → 이름난 지관 → 천하제일 술사. 땅을 읽는 일이 사람 집안을 읽는 일이 된다 줄기: 사부의 산도에 찍힌 붉은 점(틀리게 잡은 자리), 그리고 젊어서 안개 속에 길을 잃은 산(tr_geo_mist) ───────── 지관 집 아이 ─────────",
       "registrations": [],
@@ -21493,10 +21545,10 @@
     {
       "path": "data/evl/tradeb_herb.js",
       "category": "data",
-      "bytes": 124785,
+      "bytes": 132229,
       "domains": [],
-      "sha256": "c8a75e065ecebda8e697fd3b9184e39a4f406d0d9422593af3baf4e0ed36b66f",
-      "lines": 1126,
+      "sha256": "6f84135af54223055ce969f4b83e0f6d6251b00daf09696be62ea2470c8074d4",
+      "lines": 1239,
       "summary": "약초꾼: 나물꾼 → 약초꾼 → 채약인 → 심마니 → 약산의 주인. 캐는 일보다 남기는 일이 어려운 산 이야기 어린 뿌리를 남긴 자리(tr_hb_left)가 여러 해 뒤에 돌아온다 ───────── 약초꾼 집 아이 ─────────",
       "registrations": [],
       "loadedBy": [
@@ -21509,10 +21561,10 @@
     {
       "path": "data/evl/tradeb_merchant.js",
       "category": "data",
-      "bytes": 164963,
+      "bytes": 176084,
       "domains": [],
-      "sha256": "ba75b3edba06f1dcd8a10e5f2b52efbe1ea92dc77e4e860d59bb9e0ed1c42a24",
-      "lines": 1539,
+      "sha256": "492d1d14a608d4517be7e6346b6f6eb1d4b4d02c1db5be5d6e90238612b28a84",
+      "lines": 1653,
       "summary": "상인: 가게 아이 → 행상 → 점포·객상 → 상단 → 거상. 적는 틀은 tradeb.js, 산지와 길은 docs/v2-economy.md를 따른다(비단은 강남 물길, 소금은 관염, 차는 남쪽) ───────── 가게 아이 ─────────",
       "registrations": [],
       "loadedBy": [
@@ -21525,9 +21577,9 @@
     {
       "path": "data/evl/tradeb_mudang.js",
       "category": "data",
-      "bytes": 145825,
+      "bytes": 145929,
       "domains": [],
-      "sha256": "ec1b00e3dcc31f32ef2a8c5a3905a4952ef2c086d5e6a99c67702235b088d13f",
+      "sha256": "4a00159340ae0721c0852c6ba607b6140eace558d8d0ff35a6340801028834fd",
       "lines": 1266,
       "summary": "무당: 신제자 → 무당 → 큰무당 → 이름난 만신 → 천하 만신. 신령이 있는지는 끝까지 말하지 않는다 줄기: 스승이 물려준 방울 꾸러미에 울지 않는 방울이 하나 있다(tr_mu_mute). 틀린 공수를 어떻게 하느냐가 평생을 가른다 ───────── 무당 집 아이 ─────────",
       "registrations": [],
@@ -21541,10 +21593,10 @@
     {
       "path": "data/evl/tradeb_poison.js",
       "category": "data",
-      "bytes": 46555,
+      "bytes": 51924,
       "domains": [],
-      "sha256": "7af4e15de95317d4273cfa02209a8c17cb8e3117dc94bc4c31d6e6eca2d79d61",
-      "lines": 385,
+      "sha256": "8cdcc140dcf541aa27f2ebc09d4b0d3a1488043b22daf3f2dbebbca8b55aaf98",
+      "lines": 440,
       "summary": "독을 아는 손: 의원과 약초꾼이 함께 갈 수 있는 갈래. 네 관문(poison_1~4)이 뼈대다 줄기 하나로 잇는다. 독초 장부에 적히는 것이 풀 이름에서 사람 이름으로 옮겨 간다",
       "registrations": [],
       "loadedBy": [
@@ -21557,10 +21609,10 @@
     {
       "path": "data/evl/tradeb_sorc.js",
       "category": "data",
-      "bytes": 38232,
+      "bytes": 43649,
       "domains": [],
-      "sha256": "2f106035a4770c489439b08d380962baa8a841f2f45a3fc0f6af4d73909e8788",
-      "lines": 317,
+      "sha256": "0182be1836b2b4c3e4a2c170dc7160f26c6cda2a0c6a8db7e058cbf789d7fecd",
+      "lines": 376,
       "summary": "술법: 무너진 산신당에서 나온 책 한 권. 진 → 종이 사람 → 축지 → 기적. 방사·무당·풍수가 모두 겪을 수 있다 술법이 진짜인지는 말하지 않는다. 사람들이 본 것과 내가 한 것 사이의 거리가 이야기다. 표시 sorc_1~4, 다시 해 보는 표시 sorc_try1~4",
       "registrations": [],
       "loadedBy": [
@@ -21573,10 +21625,10 @@
     {
       "path": "data/evl/tradeb_thief.js",
       "category": "data",
-      "bytes": 129081,
+      "bytes": 149880,
       "domains": [],
-      "sha256": "a7a10a05afdd6e02f5efa8946962f007c3f75c71982f9d92ea96a09781836da0",
-      "lines": 1217,
+      "sha256": "3873c412b03a6e428822ba6014af8247f30e378ed76afe0af817711da5c8fed8",
+      "lines": 1403,
       "summary": "도둑: 도둑 집 아이 → 좀도둑 → 소매치기 → 밤손님 → 대도 → 신투. 남의 집을 읽는 눈과, 잡히면 치르는 값의 이야기다 ───────── 도둑 집 아이 ─────────",
       "registrations": [],
       "loadedBy": [
@@ -22450,7 +22502,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 472
+          "order": 485
         }
       ]
     },
@@ -23988,7 +24040,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 482
+          "order": 495
         }
       ]
     },
@@ -24004,7 +24056,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 483
+          "order": 496
         }
       ]
     },
@@ -24020,7 +24072,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 484
+          "order": 497
         }
       ]
     },
@@ -24036,7 +24088,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 485
+          "order": 498
         }
       ]
     },
@@ -24052,7 +24104,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 486
+          "order": 499
         }
       ]
     },
@@ -24068,7 +24120,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 487
+          "order": 500
         }
       ]
     },
@@ -24084,7 +24136,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 488
+          "order": 501
         }
       ]
     },
@@ -24100,7 +24152,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 489
+          "order": 502
         }
       ]
     },
@@ -24116,7 +24168,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 490
+          "order": 503
         }
       ]
     },
@@ -24132,7 +24184,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 491
+          "order": 504
         }
       ]
     },
@@ -24148,7 +24200,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 492
+          "order": 505
         }
       ]
     },
@@ -24164,7 +24216,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 493
+          "order": 506
         }
       ]
     },
@@ -24180,7 +24232,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 494
+          "order": 507
         }
       ]
     },
@@ -24196,7 +24248,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 495
+          "order": 508
         }
       ]
     },
@@ -24212,7 +24264,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 497
+          "order": 510
         }
       ]
     },
@@ -24228,7 +24280,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 496
+          "order": 509
         }
       ]
     },
@@ -24244,7 +24296,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 498
+          "order": 511
         }
       ]
     },
@@ -24260,7 +24312,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 499
+          "order": 512
         }
       ]
     },
@@ -24276,7 +24328,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 500
+          "order": 513
         }
       ]
     },
@@ -24292,7 +24344,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 501
+          "order": 514
         }
       ]
     },
@@ -24308,7 +24360,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 502
+          "order": 515
         }
       ]
     },
@@ -24324,7 +24376,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 503
+          "order": 516
         }
       ]
     },
@@ -24340,7 +24392,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 504
+          "order": 517
         }
       ]
     },
@@ -26060,10 +26112,10 @@
     {
       "path": "docs/lead-events.md",
       "category": "document",
-      "bytes": 15265,
+      "bytes": 18155,
       "domains": [],
-      "sha256": "920ddd243dfbc64c9ab6ba75d55a26931bdcecbb247f4352c2a13906e6bda450",
-      "lines": 147,
+      "sha256": "10f7d8c1fdb780c8415d6d091349b009c3973c22afad32ad0f8cd248cc54644a",
+      "lines": 167,
       "title": "주연 이야기 작법과 대본 형식",
       "summary": "주연 36명과 마주 앉아 말을 주고받는 장면의 기준이다. 2026-12-24 사용자 요구: 인물마다 나이·호감도별 사건 스무 개쯤, 미연시나 RPG처럼 역할이 정해진 대화, 대사 조립식 금지, 현직 작가들의 방법을 따를 것.",
       "role": "design-reference",
@@ -26181,10 +26233,10 @@
     {
       "path": "docs/leads/docheongha.md",
       "category": "document",
-      "bytes": 11368,
+      "bytes": 11843,
       "domains": [],
-      "sha256": "b137ccc33a043c0d7b3b67f764cb2a9a76914b1fa3d0e9aa4833396536df758d",
-      "lines": 115,
+      "sha256": "4f69889cd3a6d8668cb2d044b07672457650d71734198ff9d148def973a9b54e",
+      "lines": 118,
       "title": "도청하 바탕",
       "summary": "1491년생, 화산 삼대제자, 위소청의 사형. 주인공(1490년생)보다 늘 한 살 아래다. 설정의 원본은 `v2/data/leads.js`의 `pr_do_cheongha`이고, 여기서는 비어 있던 곳만 채운다. ★는 이 문서에서 새로 정한 것이다. 대본은 `v2/data/leadev/docheongha.js`, 작법은 [주연 이야기 작법](../lead-e",
       "role": "design-reference",
@@ -26321,9 +26373,9 @@
     {
       "path": "docs/leads/wisocheong.md",
       "category": "document",
-      "bytes": 12918,
+      "bytes": 13034,
       "domains": [],
-      "sha256": "081358985c17fb0e2f682438d590d14337367404bc60dad8f283e899fb1d1242",
+      "sha256": "c342c5567c02293c9511fc50a5738f3e902fc5929c753656650220ffcb195980",
       "lines": 122,
       "title": "위소청 바탕",
       "summary": "1493년생, 화산 삼대제자. `v2/data/leads.js`의 설정을 뼈대로 두고 비어 있던 곳을 채운다. 대본은 `v2/data/leadev/wisocheong.js`, 작법은 [주연 이야기 작법](../lead-events.md)과 [장면 짜임 기준](../scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.",
@@ -26413,10 +26465,10 @@
     {
       "path": "docs/leads/yeonbihong.md",
       "category": "document",
-      "bytes": 9776,
+      "bytes": 10498,
       "domains": [],
-      "sha256": "7dbaa10b9c68541faad2c03fd9d4ad0e8ed3b89f04677d21f02ed4d3b3e89959",
-      "lines": 99,
+      "sha256": "65bc4d8e7707f58c4a9dfc23f2a31fd1717ec2a20b55da120720168b4b1f23b5",
+      "lines": 103,
       "title": "연비홍 바탕",
       "summary": "1496년생, 화산 사대제자. 주인공(1490년생)보다 늘 여섯 살 아래다. 설정의 원본은 `v2/data/leads.js`의 `pr_yeon_bihong`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `v2/data/leadev/yeonbihong.js`, 작법은 [주연 이야기 작법](../lead-events.md)과 [장면 짜임 기준](../scen",
       "role": "design-reference",
@@ -28096,20 +28148,44 @@
       ]
     },
     {
+      "path": "docs/session-brief-2026-12-25.md",
+      "category": "document",
+      "bytes": 8022,
+      "domains": [],
+      "sha256": "018ca2634889ace2c050c9d6f7ac88c22a23eee5864ac1308cda689d229fc963",
+      "lines": 63,
+      "title": "하위 세션 공통 지시 (2026-12-25)",
+      "summary": "사용자가 멈춘 세션과 개편할 일을 모두 나누어 맡기라고 했다. 세션마다 맡은 일은 보낸 메시지와 아래 3절에 있다.",
+      "role": "design-reference",
+      "headings": [
+        "하위 세션 공통 지시 (2026-12-25)",
+        "1. 시작하기 전에",
+        "2. 지킬 것",
+        "3. 나눈 일",
+        "4. 사용자 말 원문"
+      ]
+    },
+    {
       "path": "docs/side-stories.md",
       "category": "document",
-      "bytes": 5455,
+      "bytes": 11855,
       "domains": [],
-      "sha256": "129703b8fb1a02b84ef6bfb0fb06832f44f7a40cd1223969b19b43757433979f",
-      "lines": 80,
+      "sha256": "9d91bbbf115250d010bd508721e8bd92c3a458f7eeba255ece86b4bc18fbcec3",
+      "lines": 150,
       "title": "지역, 영향 범위, 사이드 스토리",
       "summary": "2026-12-25 사용자 요청을 정리한 설계다. 메인 스토리(정마대전 같은 큰 줄기)는 그대로 두고, 그 바깥의 이야기를 단발 사건 대신 완결된 사이드 스토리로 만든다. 한 생의 줄거리를 고정하지는 않는다.",
       "role": "design-reference",
       "headings": [
         "지역, 영향 범위, 사이드 스토리",
         "1. 지역과 영향 범위",
+        "사람이 다른 고을에 머무는 까닭",
+        "세력의 범위와 다투는 고을",
+        "내 범위가 넓어지면",
+        "처음 만남 대본을 더할 때",
+        "잰 값",
         "2. 사이드 스토리",
         "쓰기 전에 정할 것",
+        "영물 소문은 한 이야기로 모은다",
         "이야기 목록",
         "3. 후계자와 대표 영단",
         "4. 남은 순서"
@@ -29922,7 +29998,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 507
+          "order": 520
         }
       ]
     },
@@ -30209,7 +30285,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 463
+          "order": 476
         }
       ]
     },
@@ -30313,10 +30389,10 @@
     {
       "path": "engine/door.js",
       "category": "code",
-      "bytes": 2661,
+      "bytes": 3817,
       "domains": [],
-      "sha256": "459cd0b37d16fe4e13d3e66066c98d68a62ab378e389495530f491df0aa9477d",
-      "lines": 29,
+      "sha256": "eae72b7462a372a1e3813742659ef6b7057410e809b2b236268fd653ecd0d983",
+      "lines": 31,
       "summary": "사건이 지나는 문(docs/rules/place.md W1·W4, 2026-12-25 사용자: 「나 화산파인데 외부 이벤트가 뜬다」). 전에는 장소를 사건 뽑기(tplOk)·제안·세상 일 세 군데에서만 보았다. 인연·동행·앙금·기연처럼 틀을 거치지 않고 바로 띄우는 자리는 그냥 지나갔다. 여기 한 곳에서 「지금 몸이 산문",
       "registrations": [
         "DOOR_OUT",
@@ -30600,9 +30676,9 @@
     {
       "path": "engine/fortune.js",
       "category": "code",
-      "bytes": 29253,
+      "bytes": 29335,
       "domains": [],
-      "sha256": "3776e4690fbf0cd4d3e42699cb5c9364668918fba3362918c328293d9f6932f0",
+      "sha256": "c7ed34ab496c8d18bf09d217b0fc00d663ca23fbcfaee95e5fb2b913f49562ad",
       "lines": 217,
       "summary": "큰 기연(2026-12-03 사용자: \"빠르게 기연 등으로 강해지는게 거의 불가능 같음\"). 평범한 기연(data의 src '기연' 사건)은 내공 10~30, 이류 무공 하나 정도다. 큰 기연은 여러 단계를 거치고 목숨이 걸리며, 넘기면 경지 하나 몫이 한꺼번에 온다. 재료는 여러 무협 작품에 공통으로 나오는 구조만 쓴다",
       "registrations": [
@@ -30797,7 +30873,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 467
+          "order": 480
         }
       ]
     },
@@ -30822,12 +30898,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1409866,
+      "bytes": 1410600,
       "domains": [
         "life"
       ],
-      "sha256": "a3a29743d99c061f249df54c8ed31391ba32e9df464606cc5de37c4c4992c363",
-      "lines": 10915,
+      "sha256": "4db20810f1cd7fa8275bc5e7635625fea9b06401d9077410b2854a5fb1dfb07d",
+      "lines": 10918,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -31262,7 +31338,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 505
+          "order": 518
         }
       ]
     },
@@ -31278,7 +31354,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 506
+          "order": 519
         }
       ]
     },
@@ -31481,7 +31557,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 465
+          "order": 478
         }
       ]
     },
@@ -31652,7 +31728,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 466
+          "order": 479
         }
       ]
     },
@@ -31765,7 +31841,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 469
+          "order": 482
         }
       ]
     },
@@ -31833,7 +31909,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 464
+          "order": 477
         }
       ]
     },
@@ -33282,12 +33358,14 @@
     {
       "path": "tools/check_actdeep.cjs",
       "category": "tool",
-      "bytes": 9081,
+      "bytes": 9155,
       "domains": [],
-      "sha256": "509a2d95f2df1448dc1947879290b5ea18679e7706e74419da8fc6a254117518",
+      "sha256": "f31c50573cc00bb6bc83015077f4dbd44e31d146b9c9c4d62ec6f794082e55ce",
       "lines": 55,
       "summary": "엔진에서 옮긴 장면(data/act_deep.js) 검사. node tools/check_actdeep.cjs [장면 id: 그 글을 모두 보인다] 모든 갈래의 모든 선택지를 됨·안 됨 둘 다 끝까지 가 보고, 빈칸·숫자·선택지 수·멈춤과 done이 엔진이 아는 이름으로 불렸는지 본다",
-      "registrations": []
+      "registrations": [
+        "door"
+      ]
     },
     {
       "path": "tools/check_anchors.js",
@@ -33385,6 +33463,16 @@
       "sha256": "8fadd5c48c7aaad9850757beaba7edb7f9bdeea00ffdf27e64092f7b71da7bf0",
       "lines": 6,
       "summary": "디렉터리 index를 자동 제공하지 않는 정적 호스트를 재현한다. 관측한 운영 404의 원인을 확정하는 검사는 아니다.",
+      "registrations": []
+    },
+    {
+      "path": "tools/check_contact.cjs",
+      "category": "tool",
+      "bytes": 5067,
+      "domains": [],
+      "sha256": "ff092682589094a2da1f541f923b08e5a3959d5b64c1343a85483613cea6400f",
+      "lines": 40,
+      "summary": "처음 만남과 영향력 대본(v2/data/contact.js)을 갈래마다 돌린다. node tools/check_contact.cjs [초] 잡는 것: 오류, 끝나지 않는 대본, 글에 남은 숫자·빈칸·undefined, 다섯 개가 넘는 선택지, 처지로 여는 길이 둘보다 적은 새 대본, 쓰이지 않는 뒷소식, 한 번도 지나가지",
       "registrations": []
     },
     {
@@ -33626,10 +33714,10 @@
     {
       "path": "tools/check_lead_events.cjs",
       "category": "tool",
-      "bytes": 12065,
+      "bytes": 12776,
       "domains": [],
-      "sha256": "f5749bf53fc91f55dca06a455bbc6f1c4b2694fe14551ff7e12006a75014ce4d",
-      "lines": 74,
+      "sha256": "35d3520b97bc9c0b6673698c01166e41a712abc65612a8382e9c707873f3faec",
+      "lines": 75,
       "summary": "주연 대본 검사(docs/lead-events.md, docs/scene-craft.md). node tools/check_lead_events.cjs [인물 id] [--draft] 1) 대본 모양: 갈래 이름, 이름 자리, 없는 사람·능력치, 선택지 수  2) 갈래를 모두 걸어 보아 닿지 않는 갈래, 다른 갈래로 새는",
       "registrations": [
         "_curP"
@@ -33840,6 +33928,16 @@
       "registrations": [
         "SCENES"
       ]
+    },
+    {
+      "path": "tools/check_side.cjs",
+      "category": "tool",
+      "bytes": 3957,
+      "domains": [],
+      "sha256": "3d9865041020995c3d68d0ff25fc533538047c7710cd393104fb64e8a567fba4",
+      "lines": 40,
+      "summary": "사이드 스토리를 갈래마다 무작위로 끝까지 돌린다. node tools/check_side.cjs [이야기 id] [초] 잡는 것: 오류, 끝나지 않는 이야기, 글에 남은 숫자·빈칸·undefined, 다섯 개 넘는 선택지. 찍는 것: 결말과 표시마다 몇 번 지나갔는지(한 번도 안 지나간 갈래를 찾는 데 쓴다)",
+      "registrations": []
     },
     {
       "path": "tools/check_speaker.cjs",
@@ -35468,25 +35566,25 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 470
+          "order": 483
         }
       ]
     },
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 203613,
+      "bytes": 203731,
       "domains": [
         "presentation"
       ],
-      "sha256": "04232cb5a2c7ae1a1706176cc3135468c7813670cda4898984fde5eac6a8862d",
+      "sha256": "3e2624deb631325e37cf90e5cb0a502b38656fa582f18aeaf27b3cc2548f5a20",
       "lines": 1804,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 471
+          "order": 484
         }
       ]
     },
@@ -35506,7 +35604,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 510
+          "order": 523
         }
       ]
     },
@@ -35522,23 +35620,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 475
+          "order": 488
         }
       ]
     },
     {
       "path": "ui/mapui.js",
       "category": "code",
-      "bytes": 16052,
+      "bytes": 17211,
       "domains": [],
-      "sha256": "4fc021ac4888be3085b55bdfe896a875ca1403244e568a077cb95c89c530e279",
-      "lines": 134,
+      "sha256": "005b406846b2a2f79d7bcb2aa41d1d45c1b546690f9e2a59953f34d57a71a1e9",
+      "lines": 144,
       "summary": "지도 탭과 큰 지도 창(v3 세력 지도). 그림은 ui/worldmap.js(WMAP), 자료는 LIFE.mapData가 맡는다. v2/index.html과 index.html이 같이 쓴다. 이 파일의 함수는 쪽 스크립트의 P_·L·esc·$·mapSel·mapAll·pane·tabs·PLACE_T를 부를 때 쓴다. 설계",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 474
+          "order": 487
         }
       ]
     },
@@ -35556,7 +35654,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 508
+          "order": 521
         }
       ]
     },
@@ -35572,7 +35670,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 511
+          "order": 524
         }
       ]
     },
@@ -35590,23 +35688,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 509
+          "order": 522
         }
       ]
     },
     {
       "path": "ui/worldmap.js",
       "category": "code",
-      "bytes": 33536,
+      "bytes": 35915,
       "domains": [],
-      "sha256": "d90ec9b8ad6b25c842b2fb8818d5779cbec7e94ea2134c4f01960299bb55b80c",
-      "lines": 325,
+      "sha256": "30d28f2bcccf0762be52a6da8d153fdf6e97f60fc32a32433c582d99ed1058b5",
+      "lines": 339,
       "summary": "세력 지도 그리기(v3). 지형(data/mapgeo.js) 위에 세력 땅을 매끈한 국경으로 칠하고 깃발·고을·소문을 얹는다. 그림은 세계 좌표(PLACES2와 같은 판)로 한 번 만들고, 확대·이동은 viewBox만 바꾼다. 글자·깃발·점은 화면 크기로 고정한다(--k). 설계: docs/v3-world-map-desi",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 473
+          "order": 486
         }
       ]
     },
@@ -35640,7 +35738,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 477
+          "order": 490
         }
       ]
     },
@@ -35656,7 +35754,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 481
+          "order": 494
         }
       ]
     },
@@ -36486,7 +36584,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 476
+          "order": 489
         }
       ]
     },
@@ -36509,16 +36607,16 @@
     {
       "path": "v2/data/contact.js",
       "category": "data",
-      "bytes": 12896,
+      "bytes": 115041,
       "domains": [],
-      "sha256": "91bcc7da7a2b4dce528b35c762ead7242b64dcb17c0ad859ffa313679c499425",
-      "lines": 221,
+      "sha256": "e3c398bfce1add95c2aab158bd7652fec8841a1ac0011128bbd567b14e1c09e4",
+      "lines": 1558,
       "summary": "접점 대본(2026-12-25). 내 영향 범위와 세상 사람의 영향 범위가 맞닿은 뒤에 처음 마주 앉는 자리. 실행은 v2/engine/contact.js. {who} 그 사람의 이름 · {ep} 별호가 있으면 「별호 이름」 · {org} 그 사람의 소속 · {seat} 직책 · {town} 그 고을. 한 생에 한 대본은",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 455
+          "order": 468
         }
       ]
     },
@@ -36534,17 +36632,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 445
+          "order": 453
         }
       ]
     },
     {
       "path": "v2/data/evfix.js",
       "category": "data",
-      "bytes": 63929,
+      "bytes": 64343,
       "domains": [],
-      "sha256": "74794bef892a71c5376eb417b1124e0f0bd592a510dac03ff8b8715a04d6694c",
-      "lines": 365,
+      "sha256": "25b4f9c3a4aa33eaf85da2e3bdc455c8a78c519eb121e6242f0e723434414387",
+      "lines": 368,
       "summary": "ver 2가 쓰는 ver 1 사건 손질(2026-12-10 사용자: 자주 나오는 사건 중 선택지가 몇 가지 없어 제한적이거나 무의미한 것을 고친다). ver 1 파일(data/*.js)은 다른 세션의 것이라 그대로 두고, ver 2 화면에서 불러온 뒤 메모리에서만 고친다. 1) 자주 나오는데 조건 없이 보이는 선택지가 둘",
       "registrations": [
         "init"
@@ -36586,7 +36684,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 444
+          "order": 452
         }
       ]
     },
@@ -36602,7 +36700,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 457
+          "order": 470
         }
       ]
     },
@@ -36668,7 +36766,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 438
+          "order": 446
         }
       ]
     },
@@ -36684,7 +36782,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 430
+          "order": 431
         }
       ]
     },
@@ -36700,7 +36798,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 429
+          "order": 430
         }
       ]
     },
@@ -36716,7 +36814,39 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 431
+          "order": 432
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/docheongha_talk.js",
+      "category": "data",
+      "bytes": 48589,
+      "domains": [],
+      "sha256": "39aae4246871a4a71bb6b5795911271b1dc658ec5a7877d29c756e9937efa6f8",
+      "lines": 1154,
+      "summary": "도청하 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/docheongha.md 본 것을 먼저 말하고, 부탁과 대답은 한 마디로 끝낸다. 위소청처럼 세거나 고쳐 말하지 않고, 되묻는 농담도 하지 않는다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 433
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/docheongha_talk2.js",
+      "category": "data",
+      "bytes": 24647,
+      "domains": [],
+      "sha256": "3d0e7f718a3fc79c62b83292142cf138ed10191400b5cd89c24a92f161c30fbc",
+      "lines": 568,
+      "summary": "도청하가 그때그때의 일을 두고 하는 말(부부, 수하, 다친 날, 오르고 꺾인 날 …). 쓰는 법은 docs/lead-events.md 「상황에 따른 말」, 인물 바탕은 docs/leads/docheongha.md 카드 용건: 대신 들기, 눕히기, 재우기, 밥 먹이기, 진 수 같이 보기. 말보다 손이 먼저 나간다 사람: 본",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 434
         }
       ]
     },
@@ -36732,7 +36862,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 441
+          "order": 449
         }
       ]
     },
@@ -36748,7 +36878,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 440
+          "order": 448
         }
       ]
     },
@@ -36764,7 +36894,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 435
+          "order": 441
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/macheolgu_talk.js",
+      "category": "data",
+      "bytes": 45745,
+      "domains": [],
+      "sha256": "f9a35709831ee8cfd6a30880b01b8f707e56496b0f2d6dbd12ce9c887b1a50eb",
+      "lines": 1029,
+      "summary": "마철구 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/macheolgu.md 고함으로 열고 걱정은 밥으로 한다. 소리와 무게와 입의 수로 말한다. 셈은 늘 상대가 더 받게 틀린다. 「미안하다」 「고맙다」 「힘들다」 「괜찮으냐」는 쓰지 않는다. 셋째 봉구는 bongg",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 442
         }
       ]
     },
@@ -36780,7 +36926,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 434
+          "order": 440
         }
       ]
     },
@@ -36796,7 +36942,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 439
+          "order": 447
         }
       ]
     },
@@ -36819,9 +36965,9 @@
     {
       "path": "v2/data/leadev/wisocheong_talk.js",
       "category": "data",
-      "bytes": 45888,
+      "bytes": 46188,
       "domains": [],
-      "sha256": "1e9fb2faf1dc0e53054ebd779fe386ea0374a6b1e84e3bb938fab83544947f53",
+      "sha256": "ed5371a9954bd28083f36f160acad3c8ddfe180fd87e4df0d14da965da7b5a6a",
       "lines": 860,
       "summary": "위소청 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/wisocheong.md === 자리, == 조건, ? 그 토막만의 조건. 빈 줄로 한 토막을 나눈다. 한 생에 한 번 나온 토막은 남은 것이 다 나올 때까지 다시 나오지 않는다.",
       "registrations": [],
@@ -36829,6 +36975,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 428
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/wisocheong_talk2.js",
+      "category": "data",
+      "bytes": 53212,
+      "domains": [],
+      "sha256": "c6e86c425d4384ad5b39462166df4f3bd972165be5f2d55499259846e58ce4f4",
+      "lines": 993,
+      "summary": "위소청이 그때그때의 일을 두고 하는 말(부부, 수하, 다친 날, 오르고 꺾인 날 …). 쓰는 법은 docs/lead-events.md 「상황에 따른 말」, 인물 바탕은 docs/leads/wisocheong.md 카드 자리: 방금 있었던 일은 기록의 앞줄에 나온다. 여기서는 그 일을 되풀이해 설명하지 않는다 용건: 말마다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 429
         }
       ]
     },
@@ -36844,7 +37006,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 433
+          "order": 438
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/wonji_talk.js",
+      "category": "data",
+      "bytes": 36351,
+      "domains": [],
+      "sha256": "78efaecaa2aa2f9fed5811174a20f77c1a157efd38abc71e962d41cd3f401d0f",
+      "lines": 776,
+      "summary": "원지 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/wonji.md 해라체로 짧게 끊는다. 아직 말을 놓지 않은 바깥사람에게만 「시주, …시오」. 우스개도 사실처럼 말하고 묻지 않은 데까지 곧이곧대로 답한다. 난처하면 일거리로 돌린다. 「밥은 먹었느냐」는 큰 장면의",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 439
         }
       ]
     },
@@ -36860,7 +37038,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 436
+          "order": 443
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/yayulcho_talk.js",
+      "category": "data",
+      "bytes": 47470,
+      "domains": [],
+      "sha256": "4bfad3387289e7b85f1005d5ae4e2badeacfb1f56deb978e1ac83c5a20ed94a8",
+      "lines": 988,
+      "summary": "야율초 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/yayulcho.md 본 것, 수, 방향, 받은 말만 보고하듯 말한다. 말의 테두리를 글자 그대로 지키고 농담을 곧이듣는다. 제 마음은 보고에서 빠지는데, 빠진 자리가 보인다. 「~고 싶소」는 평생 세 번뿐이라 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 444
         }
       ]
     },
@@ -36876,7 +37070,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 437
+          "order": 445
         }
       ]
     },
@@ -36892,7 +37086,39 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 432
+          "order": 435
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/yeonbihong_talk.js",
+      "category": "data",
+      "bytes": 48621,
+      "domains": [],
+      "sha256": "a0ef2b1baa72d73f02304f508f70057f9134fc5f2a00ac92c6252159d927c5b0",
+      "lines": 1052,
+      "summary": "연비홍 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/yeonbihong.md 카드 용건: 겨루자, 국수 먹자, 봐주지 마라, 아이들 일을 도와 달라, 이름으로 불러 달라. 빙 돌리지 않고 첫마디에 나온다 사람: 지는 것보다 봐준 것을 더 싫어한다. 걱정",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 436
+        }
+      ]
+    },
+    {
+      "path": "v2/data/leadev/yeonbihong_talk2.js",
+      "category": "data",
+      "bytes": 35101,
+      "domains": [],
+      "sha256": "6fd9ffda5242f02600d0cc608feccc7adbcea7a8fade66829d5c68753a122a68",
+      "lines": 729,
+      "summary": "연비홍이 그때그때의 일을 두고 하는 말(부부, 수하, 다친 날, 오르고 꺾인 날 …). 쓰는 법은 docs/lead-events.md 「상황에 따른 말」, 인물 바탕은 docs/leads/yeonbihong.md 카드: 걱정하면 목소리가 커지고 시키는 말이 나온다. 눕혀라, 먹어라, 데리고 가라. 진 사람을 위로하지 않고",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 437
         }
       ]
     },
@@ -36926,7 +37152,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 448
+          "order": 456
         }
       ]
     },
@@ -36942,7 +37168,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 451
+          "order": 459
         }
       ]
     },
@@ -37001,6 +37227,54 @@
       ]
     },
     {
+      "path": "v2/data/side/beast.js",
+      "category": "data",
+      "bytes": 68133,
+      "domains": [],
+      "sha256": "e2077ca44d17586396f041384c8482184871ff48d90a1d5743146da2a15dc0a7",
+      "lines": 949,
+      "summary": "발생 사이드 스토리 「영물 쟁탈전」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/side-stories.md.  속사정: 산 아래 마을은 스무 해 전 산사태 전날 밤에 영물이 내려와 울어 준 덕에 살았다. 그 뒤로 마을은 영물 이야기를 밖에 하지 않았다. 사냥꾼 장칠복이 손녀의 약값이 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 466
+        }
+      ]
+    },
+    {
+      "path": "v2/data/side/fiend.js",
+      "category": "data",
+      "bytes": 44724,
+      "domains": [],
+      "sha256": "587c1bdc9cf24e6d61fc696e0c3584a6c967830e94140c20675f9be835c98a65",
+      "lines": 565,
+      "summary": "고정 사이드 스토리 「무림 흉적 토벌」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/side-stories.md.  속사정: 염구는 스무 해 동안 남양 관아에서 목을 벤 회자수다. 두 해 전 겨울 전당포 주인이 술에 취해 하는 말을 들었다. 돈을 받고 거짓 증언을 해서 두부 장수 방씨를",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 465
+        }
+      ]
+    },
+    {
+      "path": "v2/data/side/herb.js",
+      "category": "data",
+      "bytes": 32072,
+      "domains": [],
+      "sha256": "66fdc28962fd658fca2c55fa4e44d4af8dacbf665082576c512800a61a39fd58",
+      "lines": 463,
+      "summary": "고정 사이드 스토리 「대파산 하수오」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/side-stories.md.  속사정: 대파산 약초꾼 맹두일은 젊을 때 사람 모양의 하수오를 찾아 놓고 서른 해 동안 묻어 둔 채 지켜보았다. 손자 복이의 기침이 깊어지자 잔뿌리 하나를 약재상 조온에게 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 462
+        }
+      ]
+    },
+    {
       "path": "v2/data/side/heugun.js",
       "category": "data",
       "bytes": 34315,
@@ -37012,7 +37286,39 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 453
+          "order": 461
+        }
+      ]
+    },
+    {
+      "path": "v2/data/side/tie.js",
+      "category": "data",
+      "bytes": 80612,
+      "domains": [],
+      "sha256": "1dba5099c3e28d6b4c3dc94efa492b41b5f9f48cf73b7ddfd24cf71e1c6d19b4",
+      "lines": 985,
+      "summary": "발생 사이드 스토리 「문이 열리는 집」(2026-12-25). 바깥사람인 내가 가까운 고을의 문파·무가·방파 하나와 가까워진다. 실행은 v2/engine/side.js, 설계는 docs/side-stories.md. 어느 집인지는 시작할 때 내 범위(LIFE.REACH.mine)가 닿는 세력에서 고른다. 문파와 무가와 방",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 464
+        }
+      ]
+    },
+    {
+      "path": "v2/data/side/tomb.js",
+      "category": "data",
+      "bytes": 46549,
+      "domains": [],
+      "sha256": "7f0c9bd626494c077d5ab285d76096b377be33401601e587f2e07ac32938a26b",
+      "lines": 566,
+      "summary": "고정 사이드 스토리 「누구의 무덤」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/side-stories.md.  속사정: 마흔 해 전 밤에 마적이 돌문골을 에워쌌다. 심백은 산달인 아내가 바깥에서 문을 두드리자 돌문의 빗장을 뺐다. 뒤따라온 마적이 그 문으로 들어와 서른한 명이 죽었다.",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 463
         }
       ]
     },
@@ -37046,7 +37352,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 459
+          "order": 472
         }
       ]
     },
@@ -37102,7 +37408,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 446
+          "order": 454
         }
       ]
     },
@@ -37121,17 +37427,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 462
+          "order": 475
         }
       ]
     },
     {
       "path": "v2/engine/contact.js",
       "category": "code",
-      "bytes": 6127,
+      "bytes": 14485,
       "domains": [],
-      "sha256": "65947e4f881ce042c38d34a1bda6d86fd6b0f680e3dc17d597819b50894c0bc6",
-      "lines": 62,
+      "sha256": "bf969b7a7c14596e897666897a62184b1aa9ee04237ae9ff359030c9aef4787f",
+      "lines": 137,
       "summary": "접점(2026-12-25 사용자: 지역마다 사람을 심어 두고, 문명처럼 나와 상대의 영향력이 맞닿으면 자연스럽게 만난다). 세상 사람(V2_PEOPLE)은 이미 저마다의 고을에 산다. 여기서는 그들과 닿는 차례만 정한다. 1. 이름을 듣는다: 내 범위와 그 사람의 범위가 맞닿은 해. 한 해에 한 사람 2. 마주 앉는다: ",
       "registrations": [
         "CONTACT"
@@ -37139,7 +37445,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 456
+          "order": 469
         }
       ]
     },
@@ -37157,7 +37463,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 447
+          "order": 455
         }
       ]
     },
@@ -37173,7 +37479,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 450
+          "order": 458
         }
       ]
     },
@@ -37194,7 +37500,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 461
+          "order": 474
         }
       ]
     },
@@ -37230,7 +37536,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 458
+          "order": 471
         }
       ]
     },
@@ -37255,10 +37561,10 @@
     {
       "path": "v2/engine/leadev.js",
       "category": "code",
-      "bytes": 36049,
+      "bytes": 48689,
       "domains": [],
-      "sha256": "86a78b3a76119fbd153b4a5588dedfa978ed23477b7f3533f60163928137703b",
-      "lines": 407,
+      "sha256": "2752ab4eaf3c1e5af5334a19b47a1a16d387e8fdf2f74b5293addadbed0549cb",
+      "lines": 493,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/lead",
       "registrations": [
         "LEV"
@@ -37266,7 +37572,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 443
+          "order": 451
         }
       ]
     },
@@ -37285,7 +37591,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 449
+          "order": 457
         }
       ]
     },
@@ -37303,17 +37609,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 452
+          "order": 460
         }
       ]
     },
     {
       "path": "v2/engine/reach.js",
       "category": "code",
-      "bytes": 6234,
+      "bytes": 18283,
       "domains": [],
-      "sha256": "fcc7abdcad407d5d5dfe89d3a78650dba1f2b140dc03aac6026aeffe1aca8177",
-      "lines": 84,
+      "sha256": "447419e9cc107f5bbe05e78d33a1947e40622842a0291c73ebdf66546a69e407",
+      "lines": 197,
       "summary": "지역과 영향 범위(2026-12-25 사용자: 지역마다 사람과 세력을 심어 두고, 문명처럼 서로의 영향력이 맞닿을 때 자연스럽게 만난다). 세상 사람과 세력은 저마다 자리(place)와 영향 범위(지도 거리)를 갖는다. 범위는 경지·직책·이름값이 오를수록 넓어진다. 내 범위와 저쪽 범위가 맞닿으면 서로 만날 수 있다. 닿",
       "registrations": [
         "REACH"
@@ -37321,17 +37627,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 442
+          "order": 450
         }
       ]
     },
     {
       "path": "v2/engine/side.js",
       "category": "code",
-      "bytes": 5145,
+      "bytes": 6243,
       "domains": [],
-      "sha256": "e13ef6c87a409acd22d39d768fa40ea5644a36e567477e649fa05cfe483161e1",
-      "lines": 65,
+      "sha256": "3d4b033634268ca5cb5d0829565fdaf9139c19c62422dcad60b2ed1ebf9e6655",
+      "lines": 76,
       "summary": "사이드 스토리(2026-12-25 사용자): 메인 스토리와 따로 가는 큰 이야기. 한번 시작하면 끝까지 이어지고, 그 사이에 상관없는 사건이 끼어들지 않는다. 고정: 세상에서 꼭 일어난다. 해만 생마다 조금 다르다. 내가 닿지 않는 곳에 있으면 남들끼리 치르고 소문만 온다. 발생: 조건이 맞을 때 생긴다(kind: '발생",
       "registrations": [
         "SIDE"
@@ -37339,18 +37645,18 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 454
+          "order": 467
         }
       ]
     },
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 116173,
+      "bytes": 116181,
       "domains": [
         "world"
       ],
-      "sha256": "232715a0aa1d54a957328d1eba42d8caeb9ea81c75b4e0c4f3549c47d4579717",
+      "sha256": "58d525ae99dbee20285352490b0ec675dbeb9cfdcfeacf1a86cd73258d417f91",
       "lines": 1274,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ",
       "registrations": [
@@ -37383,19 +37689,19 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 460
+          "order": 473
         }
       ]
     },
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 395452,
+      "bytes": 396897,
       "domains": [
         "presentation"
       ],
-      "sha256": "c90855a1dc0e941da4bb5a838a022c22be21ba2128f70a650bd212f5f3fa389d",
-      "lines": 3162
+      "sha256": "b76fe117f5bb532f58ba2595b5ca3c6b3369a94173c0010837b0b4b3f4b5a6f5",
+      "lines": 3178
     },
     {
       "path": "v2/leadtalk.js",
@@ -37409,7 +37715,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 478
+          "order": 491
         }
       ]
     },
@@ -37425,7 +37731,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 479
+          "order": 492
         }
       ]
     },
@@ -37441,7 +37747,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 480
+          "order": 493
         }
       ]
     },
@@ -37457,7 +37763,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 512
+          "order": 525
         }
       ]
     },
@@ -37493,7 +37799,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 468
+          "order": 481
         }
       ]
     },
@@ -37511,7 +37817,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 513
+          "order": 526
         }
       ]
     },
@@ -42751,6 +43057,12 @@
     },
     {
       "source": "v2/index.html",
+      "target": "v2/data/leadev/wisocheong_talk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "v2/data/leadev/dangsomi.js",
       "kind": "script-src",
       "exists": true
@@ -42769,13 +43081,43 @@
     },
     {
       "source": "v2/index.html",
+      "target": "v2/data/leadev/docheongha_talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/leadev/docheongha_talk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "v2/data/leadev/yeonbihong.js",
       "kind": "script-src",
       "exists": true
     },
     {
       "source": "v2/index.html",
+      "target": "v2/data/leadev/yeonbihong_talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/leadev/yeonbihong_talk2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "v2/data/leadev/wonji.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/leadev/wonji_talk.js",
       "kind": "script-src",
       "exists": true
     },
@@ -42793,7 +43135,19 @@
     },
     {
       "source": "v2/index.html",
+      "target": "v2/data/leadev/macheolgu_talk.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "v2/data/leadev/yayulcho.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/leadev/yayulcho_talk.js",
       "kind": "script-src",
       "exists": true
     },
@@ -42896,6 +43250,36 @@
     {
       "source": "v2/index.html",
       "target": "v2/data/side/heugun.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/side/herb.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/side/tomb.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/side/tie.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/side/fiend.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "v2/data/side/beast.js",
       "kind": "script-src",
       "exists": true
     },
