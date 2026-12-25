@@ -45,7 +45,7 @@ S.scene = function* (P, q, mo) {
   if (q.part) { const p = s.later.find(x => x.id === q.part), L = T.log.find(x => x.id === s.id); if (p && L && !busy(P)) yield* p.play(P, L, api(P, s, L)); return; }
   const role = q.news || busy(P) ? null : roleOf(P, s); if (!role) return news(P, s, mo);
   const L = { id: s.id, y: P.year, role, tags: [role], out: null }; T.log.push(L);
-  yield* s.play(P, L, api(P, s, L)); if (!P.alive) return;
+  yield* s.play(P, L, api(P, s, L)); L.mo = P.month || mo; if (!P.alive) return;
   if (L.out === '빠짐') { P.v2.queue.push({ k: 'side', id: s.id, news: true, y: P.year, mo: Math.min(12, mo + 2) }); return; }
   (P.events = P.events || []).push(`${P.age}세에 「${s.n}」${L.end ? `: ${L.end}` : '에 나섰다'}`);
   for (const p of s.later || []) if (p.when(L)) P.v2.queue.push({ k: 'side', id: s.id, part: p.id, y: P.year + p.gap, mo: p.mo });
