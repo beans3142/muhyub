@@ -219,7 +219,7 @@ function* evening(V) {
 function* day(V, watching) { // 첫날과 둘째 날. 같이 온 사람의 판(a)은 첫날 저녁이라 첫날에만 거든다
   const P = V.P, two = V.second = V.first; V.first = true; const l = [];
   for (const m of V.mates || []) if (!m.help && !(two && m.k === 'a')) l.push({ hint: LV.fill({ P, vars: m.vars, fac: '', force: '' }, m.w.hint), go: function* () { m.help = true; m.out = yield* LV.script(P, { id: m.w.id, t: m.w.t, bg: m.w.bg, play: m.w.play }, { n: m.n, vars: m.vars, tags: V.tags.concat(m.tags), ckMod: 6 }); } });
-  const train = !watching && !V.warm && Y.train.find(e => !V.done[e.id]), w = Y.watch.find(e => !V.done[e.id]), pair = w && some(P, V.all.filter(g => V.here.has(g.p.name) && !(G.LEAD_EV || {})[g.p.id] && !(V.mates || []).some(m => m.n.name === g.p.name)), 2), show = w && pair.length === 2 && (two || !train);
+  const train = !watching && !V.warm && Y.train.find(e => !V.done[e.id]), w = Y.watch.find(e => !V.done[e.id]), pair = w && some(P, V.all.filter(g => V.here.has(g.p.name) && !(G.LEAD_EV || {})[g.p.id] && !(V.mates || []).some(m => m.n.name === g.p.name || m.vars.r === g.p.name) && !V.s.matches.some(m => m.win && m.opponent === g.p.name)), 2), show = w && pair.length === 2 && (two || !train);
   const rest = 4 - l.length - (train ? 1 : 0) - (show ? 1 : 0);
   for (const e of some(P, seats(V, Y.day), Math.max(0, rest))) l.push(seatOpt(V, e));
   if (show) { const vars = { x: pair[0].p.name, y: pair[1].p.name }; l.push({ hint: LV.fill({ P, vars, fac: '', force: '' }, w.hint), go: () => play(V, w, { vars }) }); }
@@ -238,7 +238,7 @@ function* lastNight(V) {
 
 // ---------- 본선 ----------
 function* bouts(V, field, log) { // 열여섯과 여덟은 짧게 넘기고, 넷이 남으면 칼을 맞댄다
-  const { P, s } = V, i = I(), met = new Set(V.mates.map(m => m.n.name)), tags = V.tags;
+  const { P, s } = V, i = I(), met = new Set(V.mates.flatMap(m => [m.n.name, m.vars.r])), tags = V.tags;
   for (const round of [16, 8, 4, 2]) {
     s.phase = round === 2 ? '결승' : `${round}강`; s.place = round;
     if ((P.hurt || 0) >= 2) { s.result = '본선 중도 기권'; log('의원이 내 옷깃을 벌려 보고 고개를 저었다. 내 이름이 불렸을 때 나는 의원의 막사에 누워 있었다.', 'muted'); break; }
@@ -248,8 +248,9 @@ function* bouts(V, field, log) { // 열여섯과 여덟은 짧게 넘기고, 넷
     let r = null, how = '짧은 판';
     if (round >= 8) r = yield* LV.script(P, use(V, lead ? Y.quick : Y.quick.concat(Y.main.force, Y.main.three)), { n, vars, tags: tg, ckMod: ck });
     else {
-      how = '비무'; const again = (n.ybLog || []).some(b => b.y < P.year) && !V.done['re_' + n.name], own = Y.say[n.name];
+      how = '비무'; const again = (n.ybLog || []).some(b => b.y < P.year) && !V.done['re_' + n.name], own = V.done['own_' + n.name] ? null : Y.say[n.name]; // 제 말은 한 생에 한 번. 세 번째부터는 공용 말
       if (again) V.done['re_' + n.name] = P.year;
+      if (own && !again) V.done['own_' + n.name] = P.year;
       const gen = again ? Y.rematch : own || use(V, Y.generic.map((x, j) => ({ id: 'gen' + j, x }))).x, ln = k => own && !again ? `{foe}: ${gen[k]}` : gen[k];
       const e = { id: 'm_bout', t: round === 2 ? '마지막 판' : '비무', bg: round === 2 ? 'palace' : 'temple2', play: `${round === 2 ? line(V, 'final', Y.final) : line(V, 'enter', Y.enter)}\n${ln(0)}\n! 비무 -> 이김 / 짐\n# 이김\n${ln(1)}\n~ out:이김 bond+8\n-> 끝\n# 짐\n${ln(2)}\n~ out:짐 bond+6` };
       const k0 = P.deeds && P.deeds.비무살인 || 0;
