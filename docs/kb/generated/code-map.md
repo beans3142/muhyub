@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ca884b3fe99c2a0eb7b3aeaa885674025f267b2139a063e7b4ce3b7fc0c75c85`
+런타임 지문: `dbbe6e9785270e554c5ae2ee741fab073d4519daf2c134e2b22f74fe84fdc2b3`
 
 ## 도메인별 핵심 경로
 
@@ -1022,7 +1022,7 @@ base: `(없음)`
 | [data/act_income.js](../../../data/act_income.js) | 153 | v2/index.html #67 |
 | [data/act_kin.js](../../../data/act_kin.js) | 211 | v2/index.html #52 |
 | [data/act_life.js](../../../data/act_life.js) | 262 | v2/index.html #70 |
-| [data/act_lines.js](../../../data/act_lines.js) | 575 | v2/index.html #65 |
+| [data/act_lines.js](../../../data/act_lines.js) | 587 | v2/index.html #65 |
 | [data/act_love.js](../../../data/act_love.js) | 278 | v2/index.html #53 |
 | [data/act_offer.js](../../../data/act_offer.js) | 258 | v2/index.html #50 |
 | [data/act_org.js](../../../data/act_org.js) | 383 | v2/index.html #71 |
