@@ -1394,7 +1394,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="data/say/old4.js?v=my345hsu"></script>
 <script src="data/say/old5.js?v=my345hsu"></script>
 <script src="data/say/old6.js?v=my345hsu"></script>
-<script src="data/say/plain.js?v=my345hsu"></script>
+<script src="data/say/plain.js?v=my345hsu"></script><script src="data/say/deep.js?v=my345hsu"></script>
 <script src="data/say/old7.js?v=my345hsu"></script>
 <script src="data/say/sem.js?v=my345hsu"></script>
 <script src="data/say/spar_foe.js?v=my345hsu"></script>
@@ -1790,6 +1790,10 @@ const gapHTML = g => g && g.items.length ? `<div class="gap"><b>그동안</b>${g
 // 「1~8월 / ~를 수련했다 / 진산 제자 ~와 친해졌다 / ~라는 소문이 들린다 / 12월에 ~한다고 한다」처럼 한 장으로 보여 달라).
 // 흐르는 동안에는 기록을 펼치지 않고 장면만 두며, 다음 갈림길 바로 앞(갈림길 없이 한 해가 넘으면 그때)에 이 한 장을 띄운다
 let stretch = null;
+// 해마다의 한마디(engine/npcsay.js YR): 따로 창을 띄우지 않고, 어차피 뜨는 요약의 「말」 칸이나 갈림길 위의 띠에 붙인다. 붙일 자리가 없으면 다음까지 둔다
+const heardOf = new WeakMap();
+function pendingSay(P) { let s = heardOf.get(P); if (!s) heardOf.set(P, s = new Set()); const a = allLines(P); return a.slice(-160).filter(l => /class="nv-yr"/.test(l.t) && P.year - l.year <= 1 && !s.has(l.t)); }
+function takeSay(P, n) { const l = pendingSay(P).slice(0, n); for (const x of l) heardOf.get(P).add(x.t); return l.map(x => ({ k: '말', t: plain(x.t).trim() })); }
 function stretchStart(P) { stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])) } : null; }
 const DG_SKIP = /^(pick|muted|opts|intro|wmem|qtext|hint|cold|recall|realm)$/;
 const dgJ = (w, p) => { try { return L._in.J(w, p); } catch (e) { return w + p.slice(-1); } };
@@ -1806,7 +1810,7 @@ function stretchDigest(P, endM, endAt) { try { return stretchDigest0(P, endM, en
 function stretchDigest0(P, endM, endAt) {
   if (!P || !stretch) return null;
   const D = stretch.snap && L.diff ? L.diff(P, stretch.snap) : [], by = k => D.filter(d => d.k === k);
-  const all = allLines(P).slice(stretch.at).filter(l => !DG_SKIP.test(l.cls || '') && plain(l.t).trim());
+  const all = allLines(P).slice(stretch.at).filter(l => !DG_SKIP.test(l.cls || '') && !/class="nv-yr"/.test(l.t) && plain(l.t).trim());
   const rows = [], add = (k, t) => { if (t && !rows.some(r => r.t === t)) rows.push({ k, t }); };
   for (const d of by('무공').slice(0, 1)) add('수련', `「${d.v}」${dgJ(d.v, '을를').slice(d.v.length)} 새로 배웠다.`);
   for (const d of by('직위')) add('자리', `${dgJ(d.v, '이가')} 되었다.`);
@@ -1821,19 +1825,20 @@ function stretchDigest0(P, endM, endAt) {
   for (const l of all.filter(l => /^(big|path|thread)$/.test(l.cls || '')).slice(-2)) add('일', dgWhole(l.t));
   // 소식: 내 지방·내 소속·아는 사람·큰 줄기에 닿은 것만 하나
   { const near = all.filter(l => /^(world|rumor)$/.test(l.cls || '')).flatMap(l => { const w = dgWhole(l.t, 90); return w ? [w] : plain(l.t).split(/(?<=[.!?])\s+/).map(x => dgWhole(x, 90)); }).filter(t => t && dgNear(P, t)); if (near.length) add('소문', near.sort((a, b) => DG_MAIN.test(b) - DG_MAIN.test(a))[0]); }
-  if (!rows.length) return null;
+  if (!rows.length && (endAt || !pendingSay(P).length)) return null;
   const keep = [], cnt = {}; for (const r of rows) { cnt[r.k] = (cnt[r.k] || 0) + 1; if (cnt[r.k] <= 2 && keep.length < 5) keep.push(r); }
+  let say1 = null; if (keep.length > 2) keep.push(...takeSay(P, 2)); else if (!endAt) say1 = takeSay(P, 1); // 말 때문에 창이 따로 뜨거나 넘길 장이 늘지는 않는다
   const merged = [keep];
   const E = endAt || { y: P.year, m: endM || P.month || 1 }, m0 = stretch.m;
   const span = stretch.y === E.y && m0 >= E.m ? L.whenWord(P, E.y, E.m) : L.spanWord(P, stretch.y, m0, E.y, E.m);
-  return { span, pages: merged };
+  return { span, pages: merged, say1 };
 }
 const digestHTML = (d, st) => { const k = Math.min(st || 0, d.pages.length - 1), pg = d.pages[k], last = k >= d.pages.length - 1;
   if (pg && !Array.isArray(pg) && pg.map && window.MMAP) return MMAP.pageHTML(d, pg.map).replace(/<\/div>$/, `<div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`);
   const grp = []; for (const r of pg) { const g = grp[grp.length - 1]; if (g && g.k === r.k) g.ts.push(r.t); else grp.push({ k: r.k, ts: [r.t] }); }
   return `<div class="resb digest"><div class="k">${esc(d.span)}</div><div class="dg">${grp.map(g => `<div class="dg-r"><b>${esc(g.k)}</b><div>${g.ts.map(t => `<p>${hiText(esc(t))}</p>`).join('')}</div></div>`).join('')}</div><div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`; };
 // 두 줄 이하의 짧은 요약은 따로 띄우지 않고 갈림길 첫 장 위에 띠로 붙인다(갈림길이 연달아 올 때 한 달짜리 카드가 매번 끼어들지 않게)
-const miniHTML = d => d ? `<div class="gap dgmini"><b>${esc(d.span)}</b>${d.pages.filter(x => Array.isArray(x)).flat().map(r => `<span><em>${esc(r.k)}</em> ${hiText(esc(r.t))}</span>`).join('')}</div>` : '';
+const miniHTML = d => d ? `<div class="gap dgmini"><b>${esc(d.span)}</b>${d.pages.filter(x => Array.isArray(x)).flat().concat(d.say1 || []).map(r => `<span><em>${esc(r.k)}</em> ${hiText(esc(r.t))}</span>`).join('')}</div>` : '';
 function openDigest(d, after, keep) { // 결과 대화창과 같은 자리·같은 넘김(Space·계속)으로 띄운다. 저절로 닫히지 않는다. keep: 묶음 구간을 끊지 않는다(거처 지도)
   const P = P_();
   Game.hold = true; stick = true;
