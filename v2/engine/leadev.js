@@ -97,7 +97,9 @@ function caseOf(P, id, e, n) { const c = ctx(P, id, n); return e.cases.find(k =>
 LV.caseOf = caseOf;
 LV.ok = ok;
 const spec = e => 1 + (e.need ? 3 : 0) + (e.rel ? 1.5 : 0) + (e.y ? 1 : 0) + (e.love ? 0.8 : 0) + (e.ok ? 0.5 : 0) + (e.w || 0);
-LV.list = function (P, id, how) { const n = bondOf(P, id); return (EV[id] || []).filter(e => ok(P, id, e, how, n)); };
+// 해마다 오는 장면은 서로의 영향 범위가 맞닿을 때만 온다. 먼 벗은 내가 길을 나설 때 만난다(v2/engine/reach.js)
+const modeOf = (P, id, e, n) => LIFE.REACH ? LIFE.REACH.leadMode(P, id, e, n, e.cases ? caseOf(P, id, e, n) : e) : 'near';
+LV.list = function (P, id, how) { const n = bondOf(P, id); return (EV[id] || []).filter(e => ok(P, id, e, how, n) && (how !== 'year' || modeOf(P, id, e, n))); };
 function pickOne(P, l, w) { let t = 0; const ws = l.map(x => { const v = Math.max(0.01, w(x)); t += v; return v; }); let r = P.R() * t; for (let k = 0; k < l.length; k++) { r -= ws[k]; if (r <= 0) return l[k]; } return l[l.length - 1]; }
 
 // ---------- 해마다 ----------
@@ -126,8 +128,10 @@ LV.scene = function* (P, q, mo) {
   const e = (EV[q.id] || []).find(x => x.id === q.ev), k = q.id + ':' + q.ev; if (!e) return;
   delete st(P).done[k];
   // 그사이 처지가 바뀌었으면 접는다. 다음에 다시 맞으면 온다
-  if (!ok(P, q.id, e, e.dead ? 'dead' : 'year', bondOf(P, q.id))) return;
-  yield* LV.play(P, q.id, e, mo);
+  const n0 = bondOf(P, q.id), way = e.dead ? 'near' : modeOf(P, q.id, e, n0);
+  if (!ok(P, q.id, e, e.dead ? 'dead' : 'year', n0) || !way) return;
+  if (way === 'trip') LIFE.REACH.noteTrip(P, q.id);
+  yield* LV.play(P, q.id, e, mo, way === 'trip' ? LIFE.REACH.tripLine(P, q.id) : null);
 };
 // 찾아가기. 차례: 만나 주는가(문턱) → 무거운 말감 → 남은 장면 → 가벼운 말감. 셋 다 없으면 false를 돌려주어 보통의 찾아가기 차림이 이어진다(engine/rapport.js visitNow)
 // 말감은 한 생에 한 번씩만 꺼낸다. 최근의 큰 일이 먼저 나오도록 무게(w)로 고른다
@@ -273,7 +277,7 @@ function parse(e) {
     else if (l[0] === '~') out.push({ k: 'fx', cond, fx: fxOf(l.slice(1).trim()) });
     else if (l[0] === '@') out.push({ k: 'bg', cond, bg: l.slice(1).trim() });
     else if (l[0] === '!') { m = l.match(/^!\s*(비무|생사)\s*->\s*([^/]+?)\s*\/\s*([^/]+?)(?:\s*\/\s*(.+))?$/); if (!m) throw Error(`대본 겨루기 모양: ${raw}`); out.push({ k: 'fight', cond, real: m[1] === '생사', to: m[2].trim(), no: m[3].trim(), die: m[4] ? m[4].trim() : null }); }
-    else if ((m = l.match(/^([가-힣][가-힣 ]{0,11}?|\{[a-z]+\})(?:\(([^)]*)\))?:\s*(.+)$/))) out.push({ k: 'say', cond, who: m[1], dir: m[2] || '', t: m[3] });
+    else if ((m = l.match(/^([가-힣][가-힣 ]{0,11}?|\?\?\?|\{[a-z]+\})(?:\(([^)]*)\))?:\s*(.+)$/))) out.push({ k: 'say', cond, who: m[1], dir: m[2] || '', t: m[3] });
     else out.push({ k: 'nar', cond, t: l });
   }
   const r = { out, label }; CACHE.set(e, r); return r;
@@ -306,6 +310,7 @@ function fill(c, t) {
 LV.fill = fill; LV.PERSON = PERSON; LV.callOf = callOf;
 
 // ---------- 결과 ----------
+LV.flags = P => st(P).flag['null'] || {}; // 주연이 아닌 사람의 장면(사이드 스토리)이 남긴 표시
 function setFlag(P, id, k) { const s = st(P); (s.flag[id] = s.flag[id] || {})[k] = P.year; }
 function* apply(P, c, o) {
   const i = I(), n = c.n;
@@ -344,7 +349,7 @@ const ctxRel = n => ({ lover: has(n, ['정인', '혼약']), spouse: has(n, '배�
 // ---------- 한 장면 ----------
 // 화면에는 { talk: { … } }를 낸다(ui/core.js drive → v2/leadtalk.js). 고를 것이 있으면 고른 번호를 돌려받는다.
 // 화면이 없거나 자동 진행이면 엔진이 고른다. 오간 말은 모두 기록에도 남는다.
-LV.play = function* (P, id, e, mo) {
+LV.play = function* (P, id, e, mo, pre0 = null) {
   const i = I(), s = st(P), p = PERSON[id];
   let n = bondOf(P, id);
   const pre = e.cases ? caseOf(P, id, e, n) : null; // 첫 만남이면 인연을 맺기 전의 처지로 자리를 고른다
@@ -356,21 +361,22 @@ LV.play = function* (P, id, e, mo) {
   c.e = e = ver ? Object.assign({}, e, ver, { id: e.id, base: e }) : e;
   s.done[id + ':' + e.id] = P.year; s.met[id] = s.met[id] || P.year; s.yr[id] = P.year; P.month = mo || P.month || 5;
   const title = fill(c, e.t); (n.log = n.log || []).push(`${P.age}세 · ${title}`);
-  const picks = yield* run(P, c, ver || e, { id, ev: e.id, title, bg: e.bg });
+  const picks = yield* run(P, c, ver || e, { id, ev: e.id, title, bg: e.bg, pre: pre0 });
   s.log.push({ id, ev: e.id, y: P.year, picks });
 };
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
-function* run(P, c, src, { id, ev, title, bg = null, here = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
+function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
   const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => i.say(P, i.OWN + t, k || 'bond', P.month); // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
+  if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
   const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     const x = out[k++];
     if (x.cond && !test(c, x.cond)) continue;
     if (x.k === 'nar') { const t = fill(c, x.t); beats.push({ t }); log(t); }
-    else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나', who = fill(c, x.who); beats.push({ who: me ? myName(P) : who, me, lead: !!n && who === n.name, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`); }
+    else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나', who = fill(c, x.who); beats.push({ who: me ? myName(P) : who, me, lead: !!n && (who === n.name || who === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`); }
     else if (x.k === 'bg') { bg = x.bg; beats.push({ bg }); }
     else if (x.k === 'go') k = jump(x.to);
     else if (x.k === 'fx') yield* apply(P, c, x.fx);

@@ -647,6 +647,9 @@ function v2PlayerYear(P, put, closed) {
   }
   peerIntro(P, X);
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
+  if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/side.js)
+  if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/contact.js)
+  if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/heir.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
   if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
@@ -742,6 +745,9 @@ function* v2Slot(P, mo) {
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
+  else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
+  else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
+  else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
   else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/partings.js)
   P.v2.scenes++;
 }

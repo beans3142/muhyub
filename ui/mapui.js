@@ -28,14 +28,15 @@ function myFacLine(P, V) {
 }
 const facTip = f => [f.goal, f.war ? `${Jx(f.war, '과와')} 싸우는 중` : '', f.pacts && f.pacts.length ? `맹약 ${f.pacts.join('·')}` : ''].filter(Boolean).join(' · ');
 const facChip = f => `<span class="fl${f.mine ? ' me' : ''}" data-f="${esc(f.id)}" data-tip="${esc(facTip(f))}"><i style="background:${f.color.fill};border-color:${f.color.edge}"></i>${esc(f.n)}${f.mine ? ' · 내 소속' : ''}</span>`;
+const inflChip = V => (V.M.infl || []).length ? '<span class="fl" data-tip="사람마다 이름이 닿는 둘레가 있다. 두 둘레가 겹치면 서로 소문을 듣고 만나게 된다. 경지와 직책, 이름값이 오르면 넓어진다."><i style="background:#2f5d7333;border-color:#2f5d73;border-radius:50%"></i>이름이 닿는 둘레</span>' : '';
 // 범례: 보기에 따라 다르다. 세력 보기는 성향별로 묶은 세력 칩, 정사마·내 처지 보기는 색 뜻
 function mapLegend(P, V, all, view = 'fac') {
-  if (view === 'side') return `<div class="flg">${['정', '사', '마', '관', '중'].map(t => { const c = WMAP.color({ id: t, t }, 'side'); return `<span class="fl"><i style="background:${c.fill};border-color:${c.edge}"></i>${SIDE_NAME[t]}</span>`; }).join('')}${V.facs.some(f => f.mine) ? `<span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span>` : ''}<span class="fl"><i class="rg"></i>내 활동 범위</span></div>${myFacLine(P, V)}`;
-  if (view === 'rel') return `<div class="flg"><span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span><span class="fl"><i style="background:#5c9e5f;border-color:#245a2a"></i>맹약</span><span class="fl"><i style="background:#b0453a;border-color:#5e1611"></i>원한·싸움</span><span class="fl"><i style="background:#b4aa98;border-color:#6d6555"></i>그 밖</span><span class="fl"><i class="rg"></i>내 활동 범위</span></div>${myFacLine(P, V)}`;
+  if (view === 'side') return `<div class="flg">${['정', '사', '마', '관', '중'].map(t => { const c = WMAP.color({ id: t, t }, 'side'); return `<span class="fl"><i style="background:${c.fill};border-color:${c.edge}"></i>${SIDE_NAME[t]}</span>`; }).join('')}${V.facs.some(f => f.mine) ? `<span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span>` : ''}<span class="fl"><i class="rg"></i>내 활동 범위</span>${inflChip(V)}</div>${myFacLine(P, V)}`;
+  if (view === 'rel') return `<div class="flg"><span class="fl me"><i style="background:#d9553a;border-color:#8e1f14"></i>내 소속</span><span class="fl"><i style="background:#5c9e5f;border-color:#245a2a"></i>맹약</span><span class="fl"><i style="background:#b0453a;border-color:#5e1611"></i>원한·싸움</span><span class="fl"><i style="background:#b4aa98;border-color:#6d6555"></i>그 밖</span><span class="fl"><i class="rg"></i>내 활동 범위</span>${inflChip(V)}</div>${myFacLine(P, V)}`;
   if (!V.facs.length) return '';
   const fs = V.facs.slice(0, all ? 999 : 14), me = fs.find(f => f.mine);
   const grp = Object.keys(SIDE_NAME).map(t => [t, fs.filter(f => !f.mine && f.t === t)]).filter(x => x[1].length);
-  return `<div class="flg">${me ? facChip(me) : ''}${grp.map(([t, l]) => `<span class="fs">${SIDE_NAME[t]}</span>${l.map(facChip).join('')}`).join('')}<span class="fl"><i class="rg"></i>내 활동 범위</span></div>${myFacLine(P, V)}`;
+  return `<div class="flg">${me ? facChip(me) : ''}${grp.map(([t, l]) => `<span class="fs">${SIDE_NAME[t]}</span>${l.map(facChip).join('')}`).join('')}<span class="fl"><i class="rg"></i>내 활동 범위</span>${inflChip(V)}</div>${myFacLine(P, V)}`;
 }
 // 소문 난 곳, 이 천하에서 있었던 일
 function mapSites(V) {

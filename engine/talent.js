@@ -245,9 +245,9 @@ T.year = function (P, cnt) {
   }
   // 알아본 사문·가문의 투자(2026-12-14 사용자: 가문·사문이 알아보고 빠르게 투자한다 — 신공, 최상급 영약). 세 해마다 서른까지, 사문의 이름(위상)만큼
   { const m = P.member, f = m && I().facDef(m.fid);
-    if (f && (f.prestige || 1) >= 2 && ['sect', 'clan', 'demon'].includes(f.lad) && T.prodBacked(P, f) && P.age >= 10 && P.age <= 30 && P.year - (P.flags.prodInvY || -99) >= 3 && P.year - (P.flags.sectPillY || -99) >= 2) {
+    if (f && (f.prestige || 1) >= 2 && ['sect', 'clan', 'demon'].includes(f.lad) && T.prodBacked(P, f) && P.age >= 10 && P.age <= 30 && P.year - (P.flags.prodInvY || -99) >= 5 && P.year - (P.flags.sectPillY || -99) >= 2) {
       P.flags.prodInvY = P.year; P.flags.sectPillY = P.year;
-      const g = P.realm >= 4 || (f.prestige || 1) >= 3 && P.age >= 16 ? '극품' : '상품';
+      const g = P.age >= 16 && !P.flags.prodInvN ? '상품' : '중품'; P.flags.prodInvN = P.age >= 16 ? 1 : 0; // 최상급 영단은 후계자에게만 한 번 내려온다(2026-12-25 사용자: 최상급 영약 얻기가 너무 쉽다. v2/engine/heir.js)
       say(P, pk(P, [`${f.n}의 어른들이 비고를 열었다. 대대로 아껴 온 ${g === '극품' ? '최상급' : '귀한'} 영약이 내 앞에 놓였다. "네 몸에 쓰는 것이 아깝지 않다."`, `${f.n}에서 ${g === '극품' ? '백 년 묵은 영물의 내단으로 빚은 약' : '귀한 약재를 아낌없이 넣은 영약'}을 보내왔다. 다른 제자들은 이름만 들어 본 약이다.`, `장로 회의가 끝난 밤, ${g === '극품' ? '최상급' : '귀한'} 영약 한 함이 처소에 놓여 있었다. 사문이 나에게 거는 것이 무엇인지 말하지 않아도 알 수 있었다.`]), 'muted');
       I().givePill(P, g, null, null, { fid: f.id });
     } }

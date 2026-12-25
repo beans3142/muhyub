@@ -207,6 +207,8 @@
     const rp = M.places.filter(p => p.reach || p.id === M.here);
     let reach = '';
     if (rp.length >= 2) { const h = hullOf(rp.flatMap(p => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [p.x + Math.cos(k * Math.PI / 4) * 11, p.y + Math.sin(k * Math.PI / 4) * 11]))); reach = `<path d="${dOf(chaikin(h, 2, true), true)}" fill="#c0392b" fill-opacity=".05" stroke="#b8321f" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="pointer-events:none"/>`; }
+    // 사람의 영향 범위(v2/engine/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
+    for (const f of M.infl || []) reach += `<g style="pointer-events:none"><circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="${f.me ? '#c0392b' : '#2f5d73'}" fill-opacity="${f.me ? .1 : .06}" stroke="${f.me ? '#8e1f14' : '#2f5d73'}" stroke-width="${f.me ? 2.2 : 1.4}" stroke-opacity=".8" vector-effect="non-scaling-stroke"/></g>`;
     // 지나온 길, 고른 곳까지 선, 떠날 곳
     const here = M.places.find(p => p.id === M.here), sel = o.sel && M.places.find(p => p.id === o.sel), pend = M.pending && M.places.find(p => p.id === M.pending);
     const tp = (o.trail || []).map(id => G.PLACES2[id]).filter(Boolean);
@@ -237,6 +239,7 @@
       const fw = big ? 16 : 13, fh = big ? 13 : 11, pole = big ? 25 : 21, nm = esc(F.n), pw = Math.round(F.n.length * 11.2 + 10);
       marks += mk(h.x, h.y, z, null, pr, pw, pole + 16, `<path d="M0 -2V${-pole}" stroke="#2f261c" stroke-width="1.5"/><path d="M0.5 ${-pole}h${fw}l-2.5 ${fh / 2}l2.5 ${fh / 2}h${-fw}z" fill="${c.edge}" stroke="#f3ead3" stroke-width=".8"/><text x="${fw / 2 - 0.5}" y="${-pole + fh * 0.78}" font-size="${fh * 0.78}" text-anchor="middle" class="wm-fg">${esc(F.n[0])}</text><g transform="translate(0 ${-pole - 3})"><rect x="${-pw / 2}" y="-15" width="${pw}" height="15" rx="2" fill="${F.mine ? '#8e1f14' : '#2b231b'}" opacity=".88"/><text y="-4" text-anchor="middle" class="wm-fn">${nm}</text></g><title>${nm}${F.goal ? ' — ' + esc(F.goal) : ''}</title>`, 'flag', ` data-f="${esc(f)}" data-fy="${-pole - 18}"`);
     }
+    for (const f of M.infl || []) marks += mk(f.x, f.y - f.r, 0, null, f.me ? 3 : 6, Math.round(f.n.length * 11 + 8), 13, `<text class="wm-t" text-anchor="middle" y="-3" font-size="11" fill="${f.me ? '#8e1f14' : '#2f5d73'}">${esc(f.n)}</text>`, 'inf');
     // 소문 난 배치물, 최근 세상의 일
     const SG = { 영물: '靈', 영초: '草', 병기: '劍', 기연: '墓' };
     for (const s of M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks += mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(10 -11)"><circle r="7.5" fill="#c8961e" stroke="#fff8e6" stroke-width="1.4"/><text y="3.6" font-size="9.5" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site'); }
