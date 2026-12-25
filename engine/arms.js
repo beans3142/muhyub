@@ -173,7 +173,7 @@ W.basicFor = function (P, role) {
 };
 // 기초 무공을 다 익혔거나 무공 대신 손을 다듬는 경우
 W.drill = function (P, g, amt, npc) {
-  g = g || focusOf(P) || '권'; if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
+  g = grp(g) || focusOf(P) || '권'; if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
   raise(P, g, amt, true);
   I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${G_WORD[g]} 솜씨가 달라졌다.`, 'art');
 };

@@ -1318,7 +1318,10 @@ LIFE.counterpart = counterpart;
 function makeNpc(P, role, d, opts = {}) {
   { const fk = Object.keys(G.FOREIGN_FAC).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: NAMER.foreign(P.R, fk, sx, nm => nameTaken(P, nm)) }); } }
   if (!opts.sex && /(?:^| )(?:사제|형님)$/.test(role || '')) opts = { ...opts, sex: 'm' }; else if (opts.sex) role = sibBySex(role, opts.sex); // 「사제 옥화」가 여자였다
-  if(!opts.sex&&/하녀|시녀|기녀|누이|아가씨|규수|처녀/.test(role||''))opts={...opts,sex:'f'};
+  // 부른 쪽이 성별을 정했는데 이름표가 반대 성을 말하면 이름표를 맞춘다(「세가의 규수」가 사내였다, 2026-12-26)
+  if (opts.sex) role = wordBySex(role, opts.sex);
+  else if (/(?:하녀|시녀|기녀|누이|누님|아가씨|규수|처녀|외동딸|딸|손녀|여인|여자|부인|첩|안주인)$/.test(role || '')) opts = { ...opts, sex: 'f' };
+  else if (/(?:아들|손자|오라비|오라버니|총각|도령|도련님|공자|사내|장정|덩치|나무꾼|뱃사공|사공|대장장이|석수장이|낫꾼|짐꾼|쟁자수|포졸|포쾌|나졸|병졸|군졸|마부|백정|회자수)$/.test(role || '')) opts = { ...opts, sex: 'm' };
   // 초절정 이상인 내 맞수는 그 경지의 자리에 앉은 사람으로 만든다(rivalSeat). 경지는 그 자리 폭이 정하고, 현경은 천하제일을 다투는 셋만
   if (!opts.band && !opts.seated && RIVAL_ROLE.test(role || '') && P.realm >= 5) {
     const s = rivalSeat(P, P.realm + Math.max(0, d ? d[1] : 0) > 7 ? 7 : P.realm);
@@ -1347,6 +1350,7 @@ function makeNpc(P, role, d, opts = {}) {
   if (oneKey && P.seatHold && P.seatHold[oneKey] != null) { const h = (P.bonds || []).find(b => b.id === P.seatHold[oneKey]); if (h && h.alive !== false && !h.captive) return h; }
   const kinF = !opts.fac && P.member && /^(?:사형|사저|사제|사매|사숙|사백|사고|사조|동문|대사형|대사저|사형제)/.test(role || '') ? facDef(P.member.fid) : null;
   if (kinF && opts.age == null) { const r = role || ''; opts = Object.assign({}, opts, { age: /^(?:사형|사저|대사형|대사저)/.test(r) ? P.age + 1 + Math.floor(P.R() * 6) : /^(?:사제|사매)/.test(r) ? Math.max(9, P.age - 1 - Math.floor(P.R() * 4)) : /^동문/.test(r) ? Math.max(9, P.age - 3 + Math.floor(P.R() * 7)) : undefined }); }
+  const askedAge = opts.age != null;
   const spanB = !!opts.band && opts.band[1] > opts.band[0] && !opts.rel && !opts.legendary && !opts.contender && !opts.seated && !PEER_ROLE.test(role || ''); // 폭으로만 정한 상대
   let sb = SR && (!opts.band || spanB) && !(d && d[0] <= -9 && d[1] <= -9) ? SR.band(opts.fac || kinF || foeFac(role, opts) || opts.clanF || null, role, opts.age) : null;
   // 부른 쪽이 폭을 정했으면 자리표와 겹치는 데서만 뽑는다. 겹치지 않으면 부른 쪽의 폭을 따른다(그 폭 안에서도 내 경지는 보지 않는다)
@@ -1391,7 +1395,7 @@ function makeNpc(P, role, d, opts = {}) {
   if (!opts.name && !opts.surname) { const cs = clanSurOf(role, opts); if (cs) opts = Object.assign({}, opts, { surname: cs }); }
   if (d && d[0] <= -9 && d[1] <= -9 && !opts.band) realm = 0; // [-9,-9]는 무공 없는 사람이라는 뜻이다. 역할 폭(노인·아이)이 그 뜻을 덮어 「삼류 이웃집 노인」이 나왔다(2026-12-15 관 출신 정독)
   const n = { name: opts.name || npcName(P, sex, opts.surname), role, sex, realm, martial: opts.martial ?? realm > 0, stage: sb && realm === Math.floor(opts._ix / 3) ? opts._ix % 3 : Math.floor(P.R() * 3), g: COMMON_GRADE[realm] - (P.R() < 0.3 ? 1 : 0) + (P.R() < 0.1 ? 1 : 0), sung: 6 + Math.floor(P.R() * 6), qiK: 0.8 + P.R() * 0.7, real: 100 + Math.floor(P.R() * 600), t: ROLE_T(role), bond: 0, rels: [], met: P.year, alive: true };
-  if (opts.age != null) n.age = opts.age; // 자리표가 정한 나이(장로는 쉰 넘어, 삼대제자는 십대) 또는 부른 쪽이 정한 나이
+  if (opts.age != null) n.age = askedAge ? opts.age : ageByWord(P, role, opts.age); // 자리표가 정한 나이(장로는 쉰 넘어, 삼대제자는 십대) 또는 부른 쪽이 정한 나이
   if (sb) { n.seatTier = sb.tier; n.seat = sb.seat; }
 
   if (oneKey) n._seatKey = oneKey;
@@ -2032,6 +2036,22 @@ function makeEpithet(P, src) {
 function bondRate(P, when) { return fxAll(P, 'bond').reduce((x, b) => x * ((b.when || null) === (when || null) ? (b.rate || 1) : 1), 1); }
 // 사형제의 호칭은 그 사람의 성별을 따른다
 const SIB_M = { 사저: '사형', 사매: '사제' }, SIB_F = { 사형: '사저', 사제: '사매' };
+const WORD_M = { 규수: '공자', 처녀: '총각', 아가씨: '도련님', 외동딸: '외아들', 소녀: '소년', 딸: '아들' }, WORD_F = { 공자: '규수', 총각: '처녀', 도련님: '아가씨', 도령: '아가씨', 소년: '소녀', 아들: '딸' };
+function wordBySex(r, sex) { return typeof r !== 'string' ? r : sex === 'm' ? r.replace(/(^| )(규수|처녀|아가씨|외동딸|소녀|딸)$/, (m, a, w) => a + WORD_M[w]) : sex === 'f' ? r.replace(/(^| )(공자|총각|도련님|도령|소년|아들)$/, (m, a, w) => a + WORD_F[w]) : r; }
+// 나이를 말하는 이름표(늙은·젊은·어린)와 뽑힌 나이가 어긋나면 나이를 이름표에 맞춘다. 자리표가 나이를 뽑아 「산중의 늙은 검객」이 마흔이었다
+function ageByWord(P, role, age) { const r = role || ''; return /늙은|노인|노파|노승|할멈|할미|할아범|영감/.test(r) && age < 60 ? 60 + (age * 7) % 16 : /(?:^| )(?:젊은|새내기)|젊은이$|청년$|총각$|처녀$|(?:아가씨|규수|낭자|도령|도련님|공자|외동딸|외아들)$/.test(r) && age > 34 ? 20 + (age * 7) % 13 : /(?:^| )어린 |소년$|소녀$/.test(r) && age > 17 ? 11 + age % 6 : age; }
+// 세월이 가면 이름표의 나이 말도 바뀐다. 쉰여덟 살 「어린 자객」, 마흔여섯 살 「이웃 처녀」, 마흔셋 「상복 입은 소년」이 나왔다(2026-12-26)
+const AGED_FIX = { '상복 입은 소년': '나에게 아버지를 잃은', '옆에 앉은 아이': '옆자리에서 배우던', '목책 앞의 소년': '목책 앞에서 만난', '복수하러 온 청년': '복수하러 왔던' };
+LIFE.agedRole = function (role, age, sex) {
+  if (typeof role !== 'string' || !(age >= 19)) return role;
+  const f = sex === 'f', grown = age < 36 ? (f ? '여인' : '청년') : age < 60 ? (f ? '여인' : '사내') : (f ? '노파' : '노인'), old = age < 60 ? (f ? '여인' : '사내') : (f ? '노파' : '노인');
+  if (AGED_FIX[role] && (age >= 36 || !/청년$/.test(role))) return `${AGED_FIX[role]} ${grown}`;
+  let r = role.replace(/(^| )(?:소년|소녀|아이|사내아이|어린아이|꼬마)$/, (m, a) => a + grown).replace(/(^| )어린 (?=\S+$)/, '$1');
+  if (age >= 30) r = r.replace(/(^| )(?:처녀)$/, (m, a) => a + old);
+  if (age >= 36) r = r.replace(/(^| )(?:총각|청년|도령|도련님|아가씨|규수|낭자|젊은이)$/, (m, a) => a + old).replace(/(^| )젊은 (?=\S)/, '$1');
+  if (age >= 45) r = r.replace(/(^| )(?:공자|귀공자)$/, (m, a, i, all) => a + (age >= 60 ? '어르신' : /의$/.test(all.slice(0, i)) ? '어른' : '나리')).replace(/기루의 이름난 기녀$/, '기루의 행수').replace(/후기지수$/, '무인');
+  return r;
+};
 function sibBySex(r, sex) { return typeof r === 'string' ? r.replace(/(^| )(사형|사저|사제|사매)$/, (m, sp, k) => sp + ((sex === 'f' ? SIB_F[k] : sex === 'm' ? SIB_M[k] : null) || k)) : r; } // 「같은 반 사제」처럼 앞말이 붙어도 맞춘다
 function meet(P, n, rel) {
   rel = sibBySex(rel, n.sex); n.role = sibBySex(n.role, n.sex);
@@ -3158,7 +3178,7 @@ function sagaStart(P) {
     const sex = c.opposite ? (P.sex === 'm' ? 'f' : 'm') : c.sex;
     const n = makeNpc(P, c.role, [0, 0], Object.assign({ band: c.band, sex }, (c.mirror || c.peer) && clanHome(P) ? { surname: P.surname } : {}));
     const sibK = /사형|사저/.test(key + c.role) ? 1 : /사제|사매/.test(key + c.role) ? -1 : 0; /* 숙명의 사형제는 나와 몇 해 차이다(2026-12-09 사용자: 스무 살인데 사형이 마흔여섯) */
-    n.age = c.near ? P.age + c.near[0] + Math.floor(P.R() * (c.near[1] - c.near[0] + 1)) : c.mirror || c.follow ? 0 : sibK ? Math.max(0, P.age + sibK * (1 + Math.floor(P.R() * 4))) : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : 25 + Math.floor(P.R() * 20); /* 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) */ n.saga = true; n.sagaKey = key; n.home = P.home;
+    n.age = c.near ? P.age + c.near[0] + Math.floor(P.R() * (c.near[1] - c.near[0] + 1)) : c.mirror || c.follow ? 0 : sibK ? Math.max(0, P.age + sibK * (1 + Math.floor(P.R() * 4))) : c.peer ? Math.max(0, P.age + Math.floor(P.R() * 3) - 1) : (/늙은|노인|노파/.test(c.role) ? 44 : 25) + Math.floor(P.R() * (/늙은|노인|노파/.test(c.role) ? 8 : 20)); /* 늙은 검객·눈먼 노인은 내가 태어날 때 이미 마흔 중반이라 만날 무렵엔 예순 줄이다. 또래(등불 장수의 딸, 개울가 동무)는 내 나이 언저리(2026-12-04 QA: 열여덟 살 주인공의 소꿉 벗이 예순넷) */ n.saga = true; n.sagaKey = key; n.home = P.home;
     const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.id === c.fac || (c.fac === 'righteous' ? f.t === '정' : c.fac === 'dark' ? f.t === '사' : c.fac === 'demon' ? f.lad === 'demon' : c.fac === 'clan' ? f.lad === 'clan' : false)));
     if (fs.length) { const f = pk(P, fs); n.fid = f.id; n.org = f.n; }
     S.cast[key] = n;
@@ -7286,7 +7306,7 @@ function fleshOut(P, n) {
     : /아이|어린|꼬마/.test(role) ? 6+Math.floor(P.R()*7)
     : /노인|노파|노승|늙은|할미|할아범|할머니|할아버지|영감|은퇴한/.test(role) ? 60 + Math.floor(P.R() * 20)
     : /정혼|혼담|마음에 둔|배우자|정인/.test(role) ? clamp(P.age+Math.round((P.R()-.5)*8),16,65)
-    : /젊은|청년|총각|처녀|신병|신참|새내기|애송이|막내|도제|견습|규수|도련님|공자|아가씨/.test(role) ? 17 + Math.floor(P.R() * 10)
+    : /젊은|청년|총각|처녀|신병|신참|새내기|애송이|막내|도제|견습|규수|도련님|도령|공자|아가씨|낭자|외동딸|외아들/.test(role) ? 17 + Math.floor(P.R() * 10)
     : 20+Math.floor(P.R()*36);
   // 자리나 처지가 나이를 말하는 이름표는 그 나이 아래로 내려가지 않는다(2026-12-03). 열여섯 살 주인공 앞에 열다섯 살 촌장·지현·신어미가 나오던 문제
   if (/촌장|이장|지현|현령|지부|태수|상서|대감|원로|장로|신어미|큰무당|터줏대감|훈장|주지|도독|장군|태감|교두|총숙수|향교|장인태감|병필|도목수/.test(role)) n.age = Math.max(n.age, 42 + Math.floor(P.R() * 16));
@@ -10736,6 +10756,7 @@ LIFE.live = function* (P) {
     if (!P.alive) break;
     for (const b of P.bonds || []) if (b && typeof b.bond === 'number') b.bond = Math.max(-100, Math.min(100, b.bond)); // 관계 값은 해마다 백 안으로: 여러 해 쌓여 수백이 된 값이 상한 있는 길에 닿는 순간 백으로 떨어지던 것(원장 L-A468)
     P.age++; P.year++; P.month = 1;
+    for (const b of P.bonds || []) if (b && b.role && b.alive !== false && !b.family && !b.v2id && b.age != null) b.role = LIFE.agedRole(b.role, b.age, b.sex);
     yield { tick: 'year' };
   }
   if (P.flags.bloodYear) addAch(P, '혈겁의 생존자');

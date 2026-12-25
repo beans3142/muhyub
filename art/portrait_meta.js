@@ -9108,7 +9108,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s0": {
   "age": 11,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 145,
   "build": "normal",
@@ -9116,7 +9116,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s1": {
   "age": 20,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 160,
   "build": "slim",
@@ -9125,7 +9125,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong": {
   "age": 33,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 165,
   "build": "slim",
@@ -9134,7 +9134,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s3": {
   "age": 50,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 163,
   "build": "normal",
@@ -9142,7 +9142,7 @@ window.PORTRAIT_META = {
  },
  "V2_wisocheong_s4": {
   "age": 68,
-  "sex": "m",
+  "sex": "f",
   "line": "V2_wisocheong",
   "cm": 158,
   "build": "normal",

@@ -26,6 +26,22 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   assert(seen.size >= 5 && !seen.has('A20'), `중년 평민 사내가 한 얼굴로 몰리지 않는다: ${[...seen]}`);
   for (let i = 0; i < 12; i++) for (const age of [20, 40, 60]) { const id = pic({ name: `무${i}`, role: '길에서 만난 무인', disguise: true, sex: i % 2 ? 'f' : 'm', age, realm: 2 }); assert.equal(M[id].cls, 'mart', `길에서 만난 무인이 무인 그림: ${id}`); }
   for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12)/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
+// 2026-12-26 사람과 그림의 짝: 규칙이 지켜졌는지가 아니라, 그 역할의 사람이 그 일로 보이는 그림을 받는지 본다
+{ const M = runRaw('PORTRAIT_META'), pic = o => { const id = run(`npcFaceOnce(${JSON.stringify(o)}, null)`); return id ? String(id).split('~')[0] : null; }, bad = [];
+  const want = { '정파의 큰 어른': ['mart'], '장경각 지기': ['scholar'], '시회를 연 시인': ['scholar'], '나를 키운 사부': ['mart'], '토벌 장수': ['gov'], '소금 짐을 지는 장수': ['porter', 'escort'], '기루의 문지기': ['black', 'mart'], '보호비 걷는 자': ['shady', 'black'],
+    '관아가 부른 지관': ['geo'], '사공정의 옛 원수': ['mart'], '부적을 든 도사': ['tao'], '전당포 주인': ['merchant'], '객잔의 협객': ['mart'], '부단주': ['mart'], '련의 세리': ['gov', 'court'], '전도사': ['demon'], '시회의 주인': ['scholar'], '큰돈을 들고 온 손님': ['merchant'], '고을 원님': ['gov'] };
+  for (const [role, cls] of Object.entries(want)) for (const age of [40, 46, 52, 62]) for (let i = 0; i < 6; i++) { const id = pic({ name: `짝${i}`, role, sex: 'm', age, realm: 1 }); if (id && !cls.includes(M[id].cls)) bad.push(`${role} ${age}: ${id}(${M[id].cls})`); }
+  // 원본 글에 적힌 역할 이름 전부: 들일·땔감 도구를 든 그림은 동네 사람이나 그 일을 하는 사람에게만
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []), roles = new Set();
+  for (const f of ['engine', 'data', 'v2'].flatMap(d => walk(path.join(root, d)))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:makeNpc|npc)\(P, *'([^'$]{1,24})'|\brole: *'([^'$]{1,24})'|\br: *'([가-힣 ]{2,20})', *(?:k|d):/g)) roles.add(m[1] || m[2] || m[3]);
+  assert(roles.size > 300, `역할 이름을 원본에서 읽는다: ${roles.size}`);
+  const TOOL = runRaw('TOOL_PIC'), WORK = /장인|목수|석공|석수|명장|대목|목공|공방|약초|약방|약재|심마니|농|소작|머슴|일꾼|아낙|촌|마을|이웃|동네|고을|옆집|건넛집|장정|나무|짐|수레|마부|지기|쟁자수|인부|잡역|문지기|낙타|물 긷|불목하니|우물|몰이|마당/;
+  for (const role of roles) for (const sex of ['m', 'f']) for (const age of [24, 45, 63]) for (let i = 0; i < 2; i++) { const id = pic({ name: `역${i}`, role, sex, age, realm: 0 }); if (id && TOOL.has(id) && !WORK.test(role)) bad.push(`${role} ${sex}${age}: ${id} 도구`); }
+  for (const role of ['지현', '고을 원님']) for (const age of [40, 58, 66]) { const id = pic({ name: '관', role, sex: 'm', age, realm: 0 }); if (!runRaw('CIVIL_GOV').has(id)) bad.push(`${role} ${age}: ${id} 갑옷`); }
+  assert(!bad.length, `하는 일과 다른 그림 ${bad.length}: ${[...new Set(bad)].slice(0, 40).join(', ')}`);
+  assert.equal(pic({ name: '백호', role: '영물', sex: 'm', age: 40, realm: 3 }) && run(`npcFace({name:'백호',role:'영물',sex:'m',age:40,realm:3}, {})`), null, '영물에게 사람 그림을 붙이지 않는다');
+  const aged = (r, a, x) => run(`LIFE.agedRole(${JSON.stringify(r)}, ${a}, '${x}')`);
+  assert.deepEqual([aged('어린 자객', 40, 'f'), aged('이웃 처녀', 46, 'f'), aged('고을 아이', 40, 'm'), aged('상복 입은 소년', 43, 'm'), aged('젊은 두목', 60, 'm'), aged('이웃 처녀', 22, 'f'), aged('소년의 누이', 40, 'f')], ['자객', '이웃 여인', '고을 사내', '나에게 아버지를 잃은 사내', '두목', '이웃 처녀', '소년의 누이'], '나이 든 사람의 이름표에 어린 때의 말이 남지 않는다'); }
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
   assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/gen_art_index.js 를 다시 돌릴 것'); }
