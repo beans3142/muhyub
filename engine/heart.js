@@ -140,8 +140,7 @@ H.spawn = function (P) {
       // 매인 데 없는 사람은 생업의 윗사람만 탐할 수 있다. 윗사람이 없는 몸이면 이 줄기는 없다(원장 L-A246)
       if (!f && !boss || P.flags.lustBoss) return; P.flags.lustBoss = 1; // 같은 장면이 사람만 바뀌어 다시 나오지 않게 한 생에 한 번
       const role = f ? pick(P, f.t === '관' ? ['천호', '지휘첨사의 아들', '상관', '진무'] : ['당주', '집사', '총관', '장로의 아들']) : /* 금의위에 장로는 없다(2026-12-15 관 출신 정독) */ boss;
-      const n = makeNpc(P, role, [0, 1]); fleshOut(P, n); n.age = Math.max(n.age, P.age + 8); if (f) { n.org = f.n; n.fid = f.id; }
-      n.sex = P.R() < 0.75 ? (P.sex === 'm' ? 'f' : 'm') : P.sex; // 넷에 하나는 같은 성을 탐한다
+      const sx = P.R() < 0.75 ? (P.sex === 'm' ? 'f' : 'm') : P.sex, n = makeNpc(P, role, [0, 1], { sex: sx }); /* 넷에 하나는 같은 성을 탐한다. 성별을 먼저 정해야 「장로의 아들」인 여인이 생기지 않는다 */ fleshOut(P, n); n.age = Math.max(n.age, P.age + 8); if (f) { n.org = f.n; n.fid = f.id; }
       meet(P, n, '윗사람');
       n.sok = { k: '색탐', st: 0, due: P.year, guile: 20, love: P.sex === 'f' ? '여색' : '남색', car: f ? null : P.career };
     }
