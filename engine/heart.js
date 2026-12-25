@@ -153,7 +153,7 @@ H.slot = function* (P, mo) {
   const n = P.bonds.find(b => b.id === P.heartNow); P.heartNow = null;
   if (!n || !n.alive || !n.sok) return;
   const s = n.sok;
-  if (s.after && s.after <= P.year && s.end) { s.after = null; if (s.end !== 'sold' && n.apart === false && n.home === P.place) return; /* 다시 한집에 사는 부모가 「몇 해 만에 찾아왔다」 하지 않는다 */ yield* (AFTER[s.k] || (function* () {}))(P, n, s, mo); return; }
+  if (s.after && s.after <= P.year && s.end) { s.after = null; if (s.end !== 'sold' && !(s.end === 'quit' && s.k === '주벽') && n.apart === false && n.home === P.place) return; /* 다시 한집에 사는 부모가 「몇 해 만에 찾아왔다」 하지 않는다 */ yield* (AFTER[s.k] || (function* () {}))(P, n, s, mo); return; }
   const f = ARC[s.k]; if (!f) return;
   yield* f(P, n, s, mo);
 };
@@ -353,7 +353,20 @@ AFTER.노름 = function* (P, n, s, mo) {
     else s.end = 'cut';
   }
 };
-AFTER.주벽 = AFTER.노름;
+// 술을 끊은 뒤(원장 L-I110): 몇 해 뒤 잔칫날 이웃이 잔을 권한다. 내가 어떻게 서느냐에 따라 다시 마시기도 한다. 다시 마시면 그 밤이 돌아온다
+AFTER.주벽 = function* (P, n, s, mo) {
+  if (s.end !== 'quit') { yield* AFTER.노름(P, n, s, mo); return; }
+  const { check, say } = I(); const k = keyOf(n);
+  if (!n.alive) return;
+  const opts = [['내가 대신 잔을 받는다', ''], [`"${k === '어머니' ? '어머니' : k}는 이제 안 드십니다." 하고 잔을 막는다`, '어른들 앞에서 말한다'], ['지켜보기만 한다', '']];
+  const c = yield ask(P, n, '잔칫날의 잔', `이웃 잔칫날이었다. 술독을 깬 지 몇 해가 지났다. 누가 ${k}에게 잔을 내밀었다. "오늘 같은 날 한 잔은 괜찮지." ${I().J(k, '이가')} 잔을 내려다보았다. 손이 조금 떨렸다.`, opts, mo);
+  echo(P, `잔칫날 이웃이 ${k}에게 잔을 권했다.`, ['대신 잔을 받았다', '잔을 막았다', '지켜보았다'][c], mo);
+  if (c === 0) { bump(n, 15); s.end = 'sober'; say(P, `${P.age < 16 ? '잔을 받아 들고 마시는 시늉만 하다가 상 밑에 몰래 쏟았다. 어른들은 웃었다.' : '잔을 받아 단숨에 비웠다. 목이 탔다.'} ${I().J(k, '이가')} 내 등을 한 번 두드렸다. 그날 밤 집에 오는 길에 ${I().J(k, '이가')} 처음으로 그 시절 이야기를 꺼냈다. "미안하다"는 말은 끝내 하지 않았지만 그 비슷한 말이었다.`, 'bond', mo); return; }
+  if (c === 1) { const g = grade(check(P, '풍모', 45, 0, '잔')); if (g >= 2) { bump(n, 10); s.end = 'sober'; say(P, '이웃은 머쓱하게 웃으며 잔을 거두었다. 상 아래에서 누가 내 손을 꽉 쥐었다. 손이 차가웠다.', 'ok', mo); } else { s.end = 'sober'; say(P, `이웃이 "어린 것이 어른 술자리에 끼어드느냐"며 웃었다. ${I().J(k, '이가')} 잔을 받아 한 모금만 마시고 내려놓았다. 그 밤 ${I().J(k, '은는')} 마당에 나가 오래 앉아 있었다. 다시 잔을 들지는 않았다.`, 'muted', mo); } return; }
+  if (P.R() < 0.5) { s.end = 'sober'; say(P, `${I().J(k, '이가')} 잔을 상 위에 도로 놓았다. "술독 깬 날 손이 떨리던 게 아직도 생각나서." 이웃은 더 권하지 않았다.`, 'ok', mo); return; }
+  s.end = null; s.st = 1; s.seen = 0; s.due = P.year + 1; bump(n, -10);
+  say(P, `${I().J(k, '이가')} 잔을 비웠다. 한 잔이 두 잔이 되었다. 그 밤 집에 오는 발소리가 예전 그 발소리였다.`, 'ng', mo);
+};
 
 // ===== 술에 취하면 손이 올라가는 부모 =====
 ARC.주벽 = function* (P, n, s, mo) {
@@ -369,7 +382,7 @@ ARC.주벽 = function* (P, n, s, mo) {
   }
   if (s.st === 1) {
     const r = P.R();
-    if (s.cracked && r < 0.5) { say(P, `${I().J(k, '이가')} 술을 끊겠다며 술독을 깼다. 손이 덜덜 떨렸다. 몇 해는 지켜볼 일이다.`, 'ok', mo); done(P, s, 'quit'); return; }
+    if (s.cracked && r < 0.5) { say(P, `${I().J(k, '이가')} 술을 끊겠다며 술독을 깼다. 손이 덜덜 떨렸다. 몇 해는 지켜볼 일이다.`, 'ok', mo); done(P, s, 'quit', 2 + Math.floor(P.R() * 3)); return; }
     const c = yield ask(P, n, '그 밤', `또 그 밤이다. ${k}의 눈이 풀려 있다. 이번에는 ${sb ? I().J(sb.name, '이가') : '집안 누군가가'} 크게 다칠 것 같다.`, [['이웃을 부른다', '집안 망신'], ['보따리를 싸서 집을 떠난다', '돌아오지 않는다'], ['참는다', '']], mo);
     echo(P, `${I().J(k, '이가')} 또 취해 들어왔다.`, ['이웃을 불렀다', '집을 나갔다', '참았다'][c], mo);
     if (c === 0) { say(P, `이웃 장정들이 ${I().J(k, '을를')} 붙잡았다. 다음 날 ${I().J(k, '은는')} 나와 눈을 마주치지 않았다. 대신 손을 대는 일도 줄었다.`, 'muted', mo); done(P, s, 'quit', 14); bump(n, -15); }
