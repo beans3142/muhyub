@@ -326,7 +326,7 @@ function meleeBeat(P, s, mine, theirs, ally) {
 SC.crowd = { meleeBeat, crowdBeat, gangMove, jointOpt, jointDo, terrainOf, fellowOf };
 // ---------- 일대일 ----------
 SC.duel = function* (P, n, opts, per) {
-  const i = I(), title = opts.title || '싸움'; P._turnDone = 0;
+  const i = I(), title = opts.title || (opts.spar ? '비무' : '싸움'); P._turnDone = 0;
   let m = 0, res = '평상', hard = n.realm > P.realm ? n.realm - P.realm : 0;
   const p0 = trueP(P, n, opts);
   // 내 쪽이 크게 앞서면 장면으로 묻지 않고 넘긴다(2026-12-03 사용자: 경지 차이가 극심하면 자동으로 넘어가도 된다)

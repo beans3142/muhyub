@@ -82,7 +82,7 @@ function peerDharma(P) {
   const map = P.v2.dharmaOf = P.v2.dharmaOf || {};
   for (const b of P.bonds || []) {
     // 또래로 앉힌 사람(castPeer)만. 장문인·장로처럼 처음부터 도호로 정해 둔 어른은 그대로다
-    if (!b || !b.v2id || !b.v2peer || b.secular || b.fid !== m.fid || b.alive === false) continue;
+    if (!b || !b.v2id || !b.v2peer || b.v2id === 'pr_yeon_bihong' /* 제 이름으로 불리려는 사람이라 대본이 모두 속명을 쓴다 */ || b.secular || b.fid !== m.fid || b.alive === false) continue;
     let best = null;
     for (let i = 0; i < 12; i++) { const t = { name: b.name, sex: b.sex, fid: b.fid }; LIFE.sectKinName(P, t, b.role || '같은 반 사형'); if (t.name === b.name) break; const free = t.name !== P.dharma && !(P.bonds || []).some(x => x !== b && x.name === t.name); /* 내 도호와 같은 이름은 주지 않는다(2026-12-15 QA: 도청하가 내 도호 「옥화」를 받았다) */ if (!free) continue; if (!best) best = t; if (hasJong(t.name.slice(-1)) === hasJong(b.name.slice(-1))) { best = t; break; } }
     if (!best) continue;
