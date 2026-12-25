@@ -442,7 +442,7 @@ const GRUDGE = { id: 'hu_grudge', t: '국밥 두 그릇', bg: 'inn3', play: `
 -> 끝` };
 
 S.push({
-  id: 'heugun', n: '흑운채 토벌', kind: '고정', y: [1507, 1509], mo: 8, at: 'taibaishan', from: ['huashan'], far: ['녹림사람'], age: [15, 45],
+  id: 'heugun', n: '흑운채 토벌', kind: '고정', y: [1507, 1509], mo: 8, at: 'taibaishan', from: ['huashan'], far: ['녹림사람'], roles: ['문중', '떠돌이', '녹림사람'], age: [15, 45],
   // 칼을 쥘 수 있는 사람(이류부터)만 부른다. 정파와 관에 몸담았으면 명으로, 소속이 없으면 품으로, 산채 사람은 총채의 눈으로 간다
   role(P) {
     if (P.realm < 2) return null; const f = P.member && !P.flags.ronin && G.LIFE.facDef(P.member.fid);

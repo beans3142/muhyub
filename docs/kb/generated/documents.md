@@ -119,6 +119,7 @@
 | design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |
