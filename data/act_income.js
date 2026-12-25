@@ -29,33 +29,39 @@ G.ACTS.px_farm = {
     mo: { real: 3, hide: 2, stir: c => (c.dark ? 2.5 : 1.2), steal: 1.5 },
     open: c => {
       // 해마다 가는 길이라 차례로 돌린다
-      const GO = ['소작료를 걷으러 산 아래 마을에 갔다. 올해는 가물었다.', '소작료를 걷을 때가 되어 수레를 끌고 산을 내려갔다. 여름 장마에 논둑이 터진 자리가 아직 그대로였다.', '산 아래 마을에 들어서자 아이들이 먼저 나를 알아보고 집집으로 뛰어 들어갔다. 소작료를 받으러 온 날이었다. 메뚜기가 훑고 간 논은 그루터기만 남아 있었다.', '소작료 장부를 끼고 산을 내려갔다. 마을 어귀에 새 무덤이 둘 있었다. 봄에 돌림병이 다녀갔다고 했다.'], gf = c.P.flags, gk = gf.farmGo ?? Math.floor(c.P.R() * GO.length); gf.farmGo = gk + 1;
-      const b = [['nar', GO[gk % GO.length]]];
-      if (c.mo === 'steal') b.push(['ten', '{ten|이가} 허리를 굽히며 품에서 꼬깃한 종이를 꺼냈다.', '소작료는 지난달에 마름 어른께 다 올렸습니다. 여기 받았다는 표도 있습니다요.']);
-      else if (c.mo === 'stir') b.push(['ten', '{ten|이가} 빈 쌀독을 열어 보였다.', '올해는 못 냅니다. 이 마을 누구도 못 냅니다.']);
-      else b.push(['ten', '{ten|이가} 빈 쌀독을 열어 보였다.', '보시다시피 바닥입니다요. 내년에 두 배로 갚겠습니다.']);
+      // 처음 온 사람도 알아듣게: 누구 논인지, 왜 내가 왔는지, 올해 무슨 일이 있었는지를 먼저 말한다(docs/rules/events.md E6)
+      const WHY = ['봄부터 비가 오지 않아', '여름 장마에 논둑이 터져서', '메뚜기 떼가 지나가서', '마을에 돌림병이 돌아 일할 사람이 모자라서'], gf = c.P.flags, gk = gf.farmGo ?? Math.floor(c.P.R() * WHY.length); gf.farmGo = gk + 1;
+      const fn = I().J(c.f.n, '은는'), last = gf.farmLast; const b = [['nar', gf.farmN ? `올해도 소작료를 받으러 산 아래 마을에 갔다.${last === 'soft' ? ' 지난번에 절반을 미뤄 준 마을이다.' : last === 'hard' ? ' 지난번에 정한 대로 다 받아 온 마을이다. 사람들이 나를 보고도 인사를 하지 않았다.' : ''}` : `${fn} 산 아래 마을에 논을 빌려주고 해마다 쌀을 받는다. 올해는 윗사람이 그 일을 나에게 맡겼다.`]];
+      gf.farmN = (gf.farmN || 0) + 1;
+      if (c.mo === 'steal') { b.push(['ten', '{ten|이가} 품에서 종이를 꺼내 보였다.', '소작료는 지난달에 마름에게 다 냈습니다. 여기 받았다는 표도 있습니다.']); b.push(['nar', `마름은 ${c.f.n} 대신 소작료를 걷는 사람이다. 그런데 창고에는 이 마을에서 들어온 쌀이 없다.`]); }
+      else if (c.mo === 'stir') b.push(['ten', `{ten|이가} ${WHY[gk % WHY.length]} 농사를 절반밖에 못 지었다고 했다.`, '올해는 못 냅니다. 마을 사람들이 다 같이 그러기로 했습니다.']);
+      else b.push(['ten', `{ten|이가} ${WHY[gk % WHY.length]} 농사를 절반밖에 못 지었다고 했다.`, '정한 대로 다 내면 겨울에 굶는 집이 나옵니다. 올해만 절반으로 줄여 주십시오.']);
       b.push(['nar', c.me.sharp
-        ? (c.mo === 'real' ? '쌀독 바닥에 긁힌 자국이 가득하다. 아이들 얼굴이 부어 있다. 거짓말이 아니다.'
-          : c.mo === 'hide' ? '뒤뜰 짚단 아래 흙이 새로 덮여 있다. 쌀독만 비어 있다.'
-          : c.mo === 'stir' ? '셋째 집 마당에 사내들이 모여 이쪽을 보고 있다. 노인 혼자의 말이 아니다.'
-          : '표에 찍힌 도장이 문파 것이 아니다. 마름이 따로 새긴 도장이다.')
-        : (c.mo === 'steal' ? '종이 끝에 붉은 도장이 찍혀 있다.' : '마을 개 한 마리가 짖다가 그쳤다.')]);
+        ? (c.mo === 'real' ? '쌀독이 비어 있고 아이들 얼굴이 부어 있었다. 거짓말은 아닌 것 같았다.'
+          : c.mo === 'hide' ? '그런데 뒤뜰 짚단 아래에 흙을 새로 덮은 자국이 있었다. 쌀을 숨겨 둔 것 같았다.'
+          : c.mo === 'stir' ? '옆집 마당에 사내들이 낫을 들고 모여 있었다. 억지로 걷으면 싸움이 날 것 같았다.'
+          : `표에 찍힌 도장이 ${c.f.n}의 것이 아니었다. 마름이 따로 만든 도장 같았다.`)
+        : (c.mo === 'steal' ? '표에는 붉은 도장이 찍혀 있었다. 맞는 도장인지는 알 수 없었다.' : '노인이 쌀독을 열어 보였다. 바닥이 보였다. 정말 없는지 다른 데 숨겼는지는 알 수 없었다.')]);
       return b;
     },
     opts: c => {
       const me = c.me, P = c.P, i = I(), out = [];
       if (c.mo === 'steal') {
-        out.push({ id: 'trace', t: '도장을 들고 마름을 찾아간다', res: () => ({ next: STEWARD }) });
-        out.push({ id: 'again', t: '표는 표고, 정해진 만큼 다시 받는다', hint: '마음이 무겁다', res: () => ({ beats: [['nar', '노인은 한참 표를 쥐고 서 있다가 아들을 불러 마지막 남은 볍씨 자루를 내왔다.']], go: function* (c) { ST(c, 3); MER(c, 4); yield* i.applyFx(P, ['align-4']); } }) });
+        out.push({ id: 'trace', t: '표를 들고 마름을 찾아가 따진다', res: () => ({ next: STEWARD }) });
+        out.push({ id: 'again', t: '마름 일은 모르겠고, 소작료는 다시 받는다', hint: '마음이 무겁다', res: () => ({ beats: [['nar', '노인은 한참 표를 쥐고 서 있다가 아들을 불러 마지막 남은 볍씨 자루를 내왔다.']], go: function* (c) { ST(c, 3); MER(c, 4); yield* i.applyFx(P, ['align-4']); } }) });
       } else {
-        out.push({ id: 'soft', t: '절반만 받고 나머지는 내년으로 미룬다', hint: c.dark ? '위에서 좋게 보지 않는다' : '평판이 조금 깎일 수 있다', res: () => c.mo === 'hide'
+        out.push({ id: 'soft', t: '절반만 받는다. 모자란 까닭은 내가 윗사람에게 말한다', hint: c.dark ? '위에서 좋게 보지 않는다' : '평판이 조금 깎일 수 있다', res: () => (P.flags.farmLast = 'soft', c.mo === 'hide')
           ? { beats: [['nar', '절반만 받고 돌아섰다. 마을 어귀에서 돌아보니 {ten|이가} 뒤뜰 짚단 쪽으로 가고 있었다.']], go: function* (c) { ST(c, c.dark ? -5 : -1); yield* i.applyFx(P, ['align+1']); } }
-          : { beats: [['nar', '절반만 받고 나머지는 내년으로 미뤘다.'], ['nar', c.mo === 'stir' ? '셋째 집 마당의 사내들이 하나둘 흩어졌다. 그날 밤 마을에 술 냄새가 났다.' : '{ten|이가} 문밖까지 나와 몇 번이고 허리를 굽혔다.']], go: function* (c) { ST(c, c.dark ? -5 : -1); yield* i.applyFx(P, ['align+3']); } } });
-        out.push({ id: 'hard', t: '정해진 만큼 받는다', hint: '마음이 무겁다', res: () => c.mo === 'stir'
-          ? { beats: [['nar', '쌀가마를 내오라 하자 셋째 집 마당의 사내들이 낫과 쇠스랑을 들고 몰려왔다.']], next: MOB }
+          : { beats: [['nar', '절반만 받아 돌아가서 모자란 까닭을 말했다. 나머지는 내년에 받기로 했다.'], ['nar', c.mo === 'stir' ? '옆집 마당에 모여 있던 사내들이 낫을 내려놓고 흩어졌다.' : '{ten|이가} 문밖까지 나와 몇 번이고 허리를 굽혔다.']], go: function* (c) { ST(c, c.dark ? -5 : -1); yield* i.applyFx(P, ['align+3']); } } });
+        out.push({ id: 'hard', t: '정한 대로 다 받는다', hint: '굶는 집이 나올 수 있다', res: () => (P.flags.farmLast = 'hard', c.mo === 'stir')
+          ? { beats: [['nar', '쌀을 내오라고 하자 옆집 마당에 있던 사내들이 낫과 쇠스랑을 들고 몰려왔다.']], next: MOB }
           : c.mo === 'hide' ? { beats: [['nar', '정해진 만큼 내라 하자 {ten|이가} 한참 버티다 뒤뜰 짚단을 걷었다. 쌀가마가 셋 나왔다.']], go: function* (c) { ST(c, 4); MER(c, 5); } }
-          : { beats: [['nar', '정해진 만큼 받았다. {ten|이가} 마지막 볍씨 자루까지 내왔다.'], ['nar', '돌아오는 길에 아무것도 먹히지 않았다.']], go: function* (c) { ST(c, 4); MER(c, 5); yield* i.applyFx(P, ['align-2']); } } });
-        if (me.sharp && c.mo === 'hide') out.push({ id: 'dig', t: '쌀독 말고 뒤뜰 짚단을 걷어 보라 한다', res: () => ({ beats: [['me', '', M(c, '할아버지, 뒤뜰 짚단 좀 걷어 봐요.', '영감, 뒤뜰 짚단부터 걷어 보게.')], ['nar', '{ten}의 얼굴이 하얘졌다. 짚단 아래에서 쌀가마 셋이 나왔다.'], ['ten', '', '…손주 놈들 겨울 날 거였습니다요.']], next: { title: '짚단 아래', open: [['nar', '쌀가마 셋이 마당에 놓였다. {ten|은는} 땅만 보고 서 있다.']], opts: c => [
+          : { beats: [['nar', '정한 대로 다 받았다. {ten|이가} 내년에 심을 볍씨까지 내왔다.'], ['nar', '그해 겨울, 그 마을에서 굶어 죽은 사람이 나왔다는 말을 들었다.']], go: function* (c) { ST(c, 4); MER(c, 5); yield* i.applyFx(P, ['align-2']); } } });
+        out.push({ id: 'ask', t: '아직 받지 않고 돌아가서 윗사람에게 먼저 묻는다', res: () => (P.flags.farmLast = 'ask', c.dark)
+          ? { beats: [['nar', '돌아가서 본 대로 말했다. 윗사람은 다음부터는 묻지 말고 받아 오라고 했다. 다른 사람이 마을로 내려가 정한 대로 다 받아 왔다.']], go: function* (c) { MER(c, -2); } }
+          : c.mo === 'hide' ? { beats: [['nar', '돌아가서 본 대로 말했다. 윗사람이 사람을 보내 마을을 살폈고, 뒤뜰에서 숨긴 쌀이 나왔다. 겨울에 먹을 것만 남기고 받기로 했다.']], go: function* (c) { ST(c, 2); MER(c, 3); } }
+          : { beats: [['nar', '돌아가서 본 대로 말했다. 윗사람은 창고 장부를 보더니 올해는 절반만 받으라고 했다. 그 말을 전하자 {ten|이가} 몇 번이고 고개를 숙였다.']], go: function* (c) { ST(c, -1); MER(c, 1); yield* i.applyFx(P, ['align+2']); } } });
+        if (me.sharp && c.mo === 'hide') out.push({ id: 'dig', t: '뒤뜰 짚단을 걷어 보라고 한다', res: () => ({ beats: [['me', '', M(c, '할아버지, 뒤뜰 짚단 좀 걷어 봐요.', '영감, 뒤뜰 짚단부터 걷어 보게.')], ['nar', '{ten}의 얼굴이 하얘졌다. 짚단 아래에서 쌀가마 셋이 나왔다.'], ['ten', '', '…손주 놈들 겨울 날 거였습니다요.']], next: { title: '짚단 아래', open: [['nar', '쌀가마 셋이 마당에 놓였다. {ten|은는} 땅만 보고 서 있다.']], opts: c => [
           { id: 'take', t: '다 걷어 간다', res: () => ({ beats: [['nar', '쌀가마 셋을 다 수레에 실었다. 손주 둘이 문간에서 울었다.']], go: function* (c) { ST(c, 6); MER(c, 6); yield* i.applyFx(P, ['align-3']); } }) },
           { id: 'one', t: '정해진 몫만 받고 한 가마는 둔다', res: () => ({ beats: [['me', '', M(c, '한 가마는 둘게요. 다음엔 숨기지 말아요.', '한 가마는 두겠네. 다음엔 숨기지 말게.')], ['nar', '{ten|이가} 땅에 이마를 댔다.']], go: function* (c) { ST(c, 3); MER(c, 3); yield* i.applyFx(P, ['align+2']); } }) },
         ] } }) });
@@ -68,7 +74,7 @@ G.ACTS.px_farm = {
         // 사파·마교·냉정: 본보기로 한 집을 친다
         if (c.dark && (me.cold || me.sapa || me.ma)) out.push({ id: 'example', t: '본보기로 이 집 세간을 다 끌어낸다', hint: '마을이 이를 갈 것이다', res: () => ({ beats: [['nar', '노인의 세간을 마당에 다 끌어냈다. 솥까지 수레에 실었다.'], ['nar', '그날 해가 지기 전에 마을의 다른 집들이 소작료를 들고 줄을 섰다.']], go: function* (c) { ST(c, 8); MER(c, 8); yield* i.applyFx(P, ['align-6', 'infamy+40']); } }) });
       }
-      return out;
+      return out.length > 4 ? out.filter(x => x.id !== 'ask').slice(0, 4) : out;
     } }],
 };
 // 마름이 떼먹은 소작료

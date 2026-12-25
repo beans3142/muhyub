@@ -174,7 +174,7 @@ function fits(P, d, x) {
 function ourCtx(P, d, x) {
   if (d.who === 'member' || x.side === 'mine' || x.on === 'person') return true;
   const fid = P.member && P.member.fid;
-  if (x.on === 'tie') return !!(x.p && x.p.fid === fid);
+  if (x.on === 'tie') return !!(x.p && x.p.fid === fid) && x.k !== '원'; // 같은 문파 사람이 객잔 앞에서 원수로 기다리지는 않는다(docs/rules/cast.md N4)
   if (x.on === 'site') return !!(x.s && x.s.state === 'taken' && x.s.holder === fid);
   return false;
 }

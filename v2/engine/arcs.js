@@ -80,6 +80,7 @@ function whyOf(P, a) {
 }
 function whoOk(P, a, atScene) {
   const w = a.who || {}, fid = memberOf(P), reg = regionOf(P);
+  if (a.out && LIFE.indoors && LIFE.indoors(P)) return false; // 길에서 마주치는 일은 산문 안에 오지 않는다(engine/door.js)
   if (a.camp) { const cp = CAMPS[a.camp], rl = roleOf(P, cp); if (w.role && !w.role.includes(rl)) return false;
     // 공격측의 행군·현장(과 went 표시한 여파)은 명을 받고 실제로 나간 사람에게만. 명은 그해 장면보다 늦게 올 수 있어 장면을 펼 때 따진다
     if (rl === 'att' && (a.went || ['행군', '현장'].includes(a.sub)) && !(P.v2.went && P.v2.went[cp.start] != null)) {

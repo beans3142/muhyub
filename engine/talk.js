@@ -130,7 +130,10 @@ function nameFill(line, nm) {
   return line.replace(/\{n\}이라/g, nm + (bat ? '이라' : '라')).replace(/\{n\}이오/g, nm + (bat ? '이오' : '요')).replace(/\{n\}이야/g, nm + (bat ? '이야' : '야')).replace(/\{n\}이에요/g, nm + (bat ? '이에요' : '예요')).replace(/\{n\}이다/g, nm + (bat ? '이다' : '다')).replace(/\{n\}/g, nm);
 }
 // kind: 'greet' 처음 마주침, 'spar' 비무, 'foe' 칼을 겨눔. 부를 때마다 그 사람의 기억에 남는다
+// 살수·자객은 일하는 동안 입을 열지 않는다(docs/rules/combat.md F1)
+LIFE.mute = n => /살수|자객/.test((n && n.role) || '') && !(n.rels || []).length;
 LIFE.talk = function (P, n, kind = 'greet') {
+  if (kind !== 'greet' && LIFE.mute(n)) return '';
   if (!n || !n.name || (LIFE.V3 ? LIFE.V3.castWhy(P, n) : n.beast)) return ''; // 배역 관문: 죽은 사람·짐승·행방불명·이야기 속 사람은 말하지 않는다
   const m = mem(n); let reg = regOf(P, n); if (reg === 'grudge' && !/앙금|원수|원한/.test(n.role || '') && !m.last && !(P.year > (n.met ?? P.year))) reg = 'peer'; // 오늘 처음 만난 맞수가 「이번엔 끝까지 간다」고 하지 않는다
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
@@ -204,7 +207,7 @@ function afterCtx(P, n, win, spar, plain) {
   return out.length ? pickV(P, pk(P, out), plain) : '';
 }
 LIFE.talkAfter = function (P, n, win, opts = {}) {
-  if (!n || !n.name || n.alive === false || n.beast) return '';
+  if (!n || !n.name || n.alive === false || n.beast || LIFE.mute(n)) return '';
   const m = mem(n), reg = regOf(P, n), plain = plainOf(P, n, reg), tone = toneOf(n), enemy = enemyOf(P, n), spar = !!opts.spar;
   m.last = win ? 'me' : 'them'; m.wins = m.wins || [0, 0]; m.wins[win ? 0 : 1]++;
   if (/^kid/.test(reg) || reg === 'tokid' || reg === 'low') return '';

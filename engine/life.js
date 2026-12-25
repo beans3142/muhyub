@@ -1301,6 +1301,17 @@ function clanSurOf(role, opts) {
   return f && f.sur && !CLAN_OUT.test(r) ? f.sur : null;
 }
 LIFE.clanSurOf = clanSurOf;
+// 나와 같은 자리의 다른 문파 사람. 문파의 급(명망)은 우리와 한 칸 안, 편은 우리와 같은 쪽, 배분은 나와 같은 대.
+// 일대·이대·삼대는 내 배분(member.gen)에서, 세가는 나이로 읽는다. 문파에 매이지 않은 사람이면 null
+function counterpart(P, age) {
+  const m = P.member, f = m && facDef(m.fid); if (!f || !['sect', 'clan'].includes(f.lad) || ['객경', '고용'].includes(m.kind)) return null;
+  const ok = x => x.lad === 'sect' && x.id !== f.id && x.t === f.t && x.cat !== '새외' && !/문하$/.test(x.n) && (!LIFE._in.factionAlive || LIFE._in.factionAlive(P, x.id));
+  let l = (G.FACTIONS || []).filter(x => ok(x) && Math.abs((x.prestige || 1) - (f.prestige || 1)) <= 1); if (!l.length) l = (G.FACTIONS || []).filter(ok); if (!l.length) return null;
+  const pal = facDef({ huashan: 'zhongnan', zhongnan: 'huashan' }[f.id]); // 화산과 종남은 이웃한 맞수라 서로 만난다
+  const x = pal && ok(pal) ? pal : pk(P, l), g = f.lad === 'sect' && m.gen ? clamp(m.gen, 1, 3) : P.age < 20 ? 3 : P.age < 35 ? 2 : 1;
+  return { f: x, role: `${x.n}의 ${GEN_NAME[g]}`, gen: g, age: age != null ? age : Math.max(12, P.age - 2 + Math.floor(P.R() * 5)) };
+}
+LIFE.counterpart = counterpart;
 function makeNpc(P, role, d, opts = {}) {
   { const fk = Object.keys(G.FOREIGN_FAC).find(k => (role || '').includes(k) || (opts.fac && opts.fac.n === k)); if (fk && !opts.name) { const sx = opts.sex || (P.R() < 0.85 ? 'm' : 'f'); opts = Object.assign({}, opts, { sex: sx, name: NAMER.foreign(P.R, fk, sx, nm => nameTaken(P, nm)) }); } }
   if (!opts.sex && /(?:^| )(?:사제|형님)$/.test(role || '')) opts = { ...opts, sex: 'm' }; else if (opts.sex) role = sibBySex(role, opts.sex); // 「사제 옥화」가 여자였다
@@ -1315,6 +1326,8 @@ function makeNpc(P, role, d, opts = {}) {
       return n;
     }
   }
+  // 다른 문파와 겨루는 자리: 상대는 내 경지가 아니라 내 자리에 맞춰 고른다. 실제 있는 문파의, 나와 같은 배분의 제자가 나온다(docs/rules/combat.md)
+  if (/^(?:타|다른) 문파의? (?:젊은 )?제자$/.test(role || '') && !opts.fac && !opts.band) { const m = counterpart(P, opts.age); if (m) { opts = Object.assign({}, opts, { fac: m.f, age: m.age, _mate: m }); role = m.role; } }
   const lo = d ? d[0] : 0, hi = d ? d[1] : 0;
   // 무공 없는 사람이 만나는 상대는 대개 범인·삼류다. 이류 이상은 드물다
   const base = P.realm;
@@ -1331,7 +1344,10 @@ function makeNpc(P, role, d, opts = {}) {
   if (oneKey && P.seatHold && P.seatHold[oneKey] != null) { const h = (P.bonds || []).find(b => b.id === P.seatHold[oneKey]); if (h && h.alive !== false && !h.captive) return h; }
   const kinF = !opts.fac && P.member && /^(?:사형|사저|사제|사매|사숙|사백|사고|사조|동문|대사형|대사저|사형제)/.test(role || '') ? facDef(P.member.fid) : null;
   if (kinF && opts.age == null) { const r = role || ''; opts = Object.assign({}, opts, { age: /^(?:사형|사저|대사형|대사저)/.test(r) ? P.age + 1 + Math.floor(P.R() * 6) : /^(?:사제|사매)/.test(r) ? Math.max(9, P.age - 1 - Math.floor(P.R() * 4)) : /^동문/.test(r) ? Math.max(9, P.age - 3 + Math.floor(P.R() * 7)) : undefined }); }
-  const sb = SR && !opts.band && !(d && d[0] <= -9 && d[1] <= -9) ? SR.band(opts.fac || kinF || foeFac(role, opts) || opts.clanF || null, role, opts.age) : null;
+  const spanB = !!opts.band && opts.band[1] > opts.band[0] && !opts.rel && !opts.legendary && !opts.contender && !opts.seated && !PEER_ROLE.test(role || ''); // 폭으로만 정한 상대
+  let sb = SR && (!opts.band || spanB) && !(d && d[0] <= -9 && d[1] <= -9) ? SR.band(opts.fac || kinF || foeFac(role, opts) || opts.clanF || null, role, opts.age) : null;
+  // 부른 쪽이 폭을 정했으면 자리표와 겹치는 데서만 뽑는다. 겹치지 않으면 부른 쪽의 폭을 따른다(그 폭 안에서도 내 경지는 보지 않는다)
+  if (sb && spanB) { const a = Math.max(sb.lo, opts.band[0] * 3), z = Math.min(sb.hi, opts.band[1] * 3 + 2); sb = a <= z ? Object.assign({}, sb, { lo: a, hi: z, mode: clamp(sb.mode, a, z), w: null }) : null; }
   if (sb) {
     let ix = SR.draw(sb, P.R);
     const age = opts.age != null ? opts.age : null; if (age != null) ix = Math.min(ix, SR.ageTop(age)); // 그 나이에 닿을 수 있는 끝
@@ -1353,6 +1369,7 @@ function makeNpc(P, role, d, opts = {}) {
     if (kin && opts.age == null) opts = Object.assign({}, opts, { age: ag });
     realm = Math.floor(SR.draw(opts.martial || kin ? SR.cohort(ag) : SR.T.free.folk, P.R) / 3);
   }
+  else if (spanB) realm = clamp(opts.band[0] + Math.floor(Math.pow(P.R(), 1.3) * (opts.band[1] - opts.band[0] + 1)), Math.max(0, opts.band[0]), Math.min(opts.band[1], 7));
   else realm = clamp(base + lo + Math.floor(P.R() * (hi - lo + 1)), band[0], Math.min(band[1], opts.legendary ? 8 : 7));
   // 2026-12-09 사용자(현경·생사경으로 세력을 쥐었다): 추살대주도 나를 따라 현경으로 온다. 쫓는 칼과 남의 무리의 고수는 내 경지가 아니라 그 세력의 실제 힘(위상)과 자리에서 끝이 난다
   if (!sb) { const cap = foeCap(P, role, opts, realm); if (cap != null && realm > cap) realm = Math.max(0, cap); }
@@ -1373,6 +1390,7 @@ function makeNpc(P, role, d, opts = {}) {
   const n = { name: opts.name || npcName(P, sex, opts.surname), role, sex, realm, martial: opts.martial ?? realm > 0, stage: sb && realm === Math.floor(opts._ix / 3) ? opts._ix % 3 : Math.floor(P.R() * 3), g: COMMON_GRADE[realm] - (P.R() < 0.3 ? 1 : 0) + (P.R() < 0.1 ? 1 : 0), sung: 6 + Math.floor(P.R() * 6), qiK: 0.8 + P.R() * 0.7, real: 100 + Math.floor(P.R() * 600), t: ROLE_T(role), bond: 0, rels: [], met: P.year, alive: true };
   if (opts.age != null) n.age = opts.age; // 자리표가 정한 나이(장로는 쉰 넘어, 삼대제자는 십대) 또는 부른 쪽이 정한 나이
   if (sb) { n.seatTier = sb.tier; n.seat = sb.seat; }
+
   if (oneKey) n._seatKey = oneKey;
   n.surname = opts.surname || surnameOf(n.name);
   n.g = clamp(n.g, 0, 5);
@@ -1391,11 +1409,11 @@ function makeNpc(P, role, d, opts = {}) {
   if (opts.shownLow) n.shown = Math.max(0, realm - 2);
   if (!opts.name && P.member && (!opts.fac || opts.fac.id === P.member.fid)) sectKinName(P, n, role); // 같은 사문 사람은 그 문파 사람으로, 도호·법명으로(이름이 글에 찍히기 전에)
   // 「타 문파 제자」는 어느 문파인지 정한다. 소속이 비어 흰 도복 차림의 뜨내기 얼굴이 나왔다(2026-12-25). 난수는 쓰지 않는다(이름으로 고른다)
-  if (/^타 문파/.test(role || '') && !n.fid) {
+  if ((opts._mate || /^타 문파/.test(role || '')) && !n.fid) {
     const own = P.member && P.member.fid, pal = { huashan: 'zhongnan', zhongnan: 'huashan' }[own], l = G.FACTIONS.filter(f => f.t === '정' && f.lad === 'sect' && f.rel !== '불' && f.id !== own && (f.prestige || 1) >= 2 && !(P.world && P.world.dead && P.world.dead[f.id]));
     let h = 0; for (const c of n.name) h = (h * 31 + c.charCodeAt(0)) % 9973;
-    const f = facDef(pal) || l[h % Math.max(1, l.length)]; if (f) { n.fid = f.id; n.org = f.n; n._other = true; n.role = role.replace(/^타 문파(의)?/, f.n + '의');
-      if (G.RENAME_ON_JOIN && G.RENAME_ON_JOIN[f.id] === 'taoist') { const c = sectGenChar(f, 3), l2 = c ? NAMER.seconds('도', c).filter(x => !(P.bonds || []).some(b => b.name === c + x)) : []; if (c && l2.length) { n.secular = n.name; n.name = c + l2[h % l2.length]; } } }
+    const f = opts._mate ? opts._mate.f : facDef(pal) || l[h % Math.max(1, l.length)]; if (f) { n.fid = f.id; n.org = f.n; n._other = true; n.role = role.replace(/^타 문파(의)?/, f.n + '의');
+      if (G.RENAME_ON_JOIN && G.RENAME_ON_JOIN[f.id] === 'taoist') { const c = sectGenChar(f, opts._mate ? opts._mate.gen : 3), l2 = c ? NAMER.seconds('도', c).filter(x => !(P.bonds || []).some(b => b.name === c + x)) : []; if (c && l2.length) { n.secular = n.name; n.name = c + l2[h % l2.length]; } } }
   }
   if (LIFE.onNpc && !opts.name) LIFE.onNpc(P, n); // 이름이 글에 찍히기 전에 세계의 고정 인물로 앉힌다(v2 castPeer)
   if (LIFE.npcTap) LIFE.npcTap(P, n); // 측정용(tools/audit_force.js)
@@ -1429,7 +1447,7 @@ function perceive(P, n) {
   const martialRole = n.martial || !kinRole && (n.org || /무사|무인|고수|검객|도객|제자|사[형제저매숙백]|장로|교두|표사|표두|자객|살수|산적|수적|마적|두목|채주|녹림|흑도|왈패|교도|마인|무관|포쾌|금의위|위사|관병|낭인|협객|당주|호법|문도/.test(n.role || ''));
   // 이름 자리에는 이름만, 겉으로 본 솜씨는 따로 된 문장으로(2026-12-24: 「총채주의 사자 아직 내공이 얕아 보이는 녹림의 사자가」). txt는 표·귀띔처럼 한 덩이로 쓰는 자리용이다
   //  who: 문장 속 이름 자리에 넣을 말 · see: 그 뒤에 놓을 문장(없으면 빈 글)
-  const out = (txt, level, know) => ({ txt, level, know, who: `${orgName}${n.role || '사람'}${famous ? ` 「${n.epithet}」` : ''}${n.name && !/한 자$/.test(n.role || '') ? ' ' + n.name : ''}`.trim(), see: seeLine(P, n, level, know, martialRole) });
+  const out = (txt, level, know) => ({ txt, level, know, who: `${orgName}${n.role || '사람'}${famous ? ` 「${n.epithet}」` : ''}${n.name && n.name !== n.role && !/한 자$/.test(n.role || '') ? ' ' + n.name : ''}`.trim(), see: seeLine(P, n, level, know, martialRole) });
   if (!martialRole && (n.realm || 0) <= 2 && (n.realm || 0) <= P.realm + 1) return out(who, 'exact', n.realm || 0);
   if (P.age < 14 && (n.age == null || n.age < 18)) return out(diff < 0 && n.age != null && n.age >= P.age ? `나보다 덩치가 큰 ${who}` : who, 'unknown', null); // 덩치 비교는 나이를 아는 또래 아이에게만. 어른 산적에게 붙이지 않는다(원장 L-A258)
   if (n.realm >= 7 && P.realm < n.realm) return out(`평범해 보이는 ${who}`, 'unknown', null);
@@ -1452,9 +1470,10 @@ function seeLine(P, n, level, know, martial) {
   if (n.realm >= 7 && P.realm < n.realm) return one(['어디에나 있을 법한 얼굴이었다.', '걸음에도 숨소리에도 걸리는 데가 하나도 없었다.']);
   if (level === 'exact') return R ? one([`한눈에 ${was}.`, `걸음만 보아도 ${was}.`, `숨 쉬는 품이 ${was}.`]) : one(['내공이라 할 것이 없었다.', '걸음이 무거웠다. 내공은 얕았다.']);
   if (level === 'realm') return one([`내가 보기에 ${was}.`, `발을 딛는 품이 ${was}.`]);
-  if (level === 'shown') return R ? one([`나와 비슷해 보였다. ${was}.`, `어깨에 실린 힘이 나와 엇비슷했다. ${was}.`]) : '나처럼 내공이 얕아 보였다.';
-  if (level === 'odd') return one([R ? `몸놀림은 ${R}인데 숨결이 그보다 깊었다.` : '겉으로는 평범한데 숨결이 이상하게 깊었다.', '보이는 것보다 센 사람 같았다. 숨결이 몸놀림과 맞지 않았다.']);
-  return one(['얼마나 강한지 가늠이 되지 않았다.', '마주 보고 있는데도 기척이 잡히지 않았다.', '숨소리가 들리지 않았다. 나보다 한참 위였다.']);
+  // 같은 경지: 겉으로 드러난 솜씨(know)가 나와 같으면 비슷하다고 하고, 낮춰 보이면 아래로 본다. 경지 이름을 붙여 읊지 않는다(2026-12-25 사용자)
+  if (level === 'shown') return know >= P.realm ? one(['나와 비슷해 보였다.', '어깨에 실린 힘이 나와 엇비슷했다.']) : P.realm - know === 1 ? '나보다 한 수 아래로 보였다.' : '내공이 얕아 보였다.';
+  if (level === 'odd') return one(['몸에 묘한 기가 감돌았다. 보이는 것보다 센 사람 같았다.', '몸놀림은 평범한데 묘한 기가 감돌았다.']);
+  return one(['얼마나 강한지 가늠할 수 없었다.', '마주 보고 있는데도 기척이 잡히지 않았다.', '숨소리가 들리지 않았다. 나보다 한참 위였다.']);
 }
 // 싸움 앞의 한 문장: 누가 앞에 섰고 어떻게 보이는가
 function foeLine(per, n) { return `${J(per.who, '이가')} ${n && n.men > 1 ? `${J(menWord(n.men), '을를')} 거느리고 ` : ''}앞에 섰다.${per.see ? ' ' + per.see : ''}`; }
@@ -3495,6 +3514,7 @@ function engOpt(P, label, o, old) { return LIFE.V && LIFE.V.eng ? [label, LIFE.V
 function engSense(P, l2, l3) { return LIFE.V && LIFE.V.sense ? LIFE.V.sense(P, l2, l3) : ''; }
 function* localCrisis(P, forced) {
   if (P.age < 6 || P.captivity) return;
+  if (!forced && LIFE.indoors && LIFE.indoors(P)) return; // 고을의 물난리·돌림병은 산문 안에 사는 몸이 겪는 일이 아니다
   const dz = P.era && P.era.dz || {}, risk = 0.018 + Math.min(0.055, 0.012 * ((dz.bandit || 0) + (dz.war || 0) + (dz.demon || 0)));
   if (!forced && (P.year - (P.flags.lastCrisis ?? -999) < 7 || P.R() >= risk)) return;
   const raiders = localRaiders(P), kind = forced || pk(P, raiders.length ? ['raid', 'war', 'flood', 'fire', 'plague'] : ['flood', 'fire', 'plague']);
@@ -6399,6 +6419,8 @@ function kidTurnedAway(P, n, per, chase) {
 // 손으로 하는 싸움이 장면(scene.js)으로 갈지: fight()와 fightAsk()가 같은 조건을 쓴다
 function sceneFight(P, n, opts) { return !!(LIFE.SC && !P.auto && !opts.noScene && !opts.quiet && P.age >= 12 && !(P.age < 15 && /아이|골목대장|꼬마|동무/.test(n.role || ''))); }
 function* fightAsk(P, n, title, opts = {}) {
+  // 처음 보는 살수는 이름을 밝히지 않는다. 싸움이 끝나도 모르는 채로 남는다(docs/rules/combat.md F3)
+  if (n && n.role && !opts.spar && LIFE.mute && LIFE.mute(n) && !P.bonds.includes(n) && !P.log.some(c => c.lines.some(l => String(l.t).includes(n.name)))) { n.anon = n.anon || n.name; n.name = n.role; }
   capRealm(P, n);
   if (kidVsAdult(P, n, opts)) return kidTurnedAway(P, n, perceive(P, n), !!opts.why);
   let per = perceive(P, n);
@@ -10078,7 +10100,7 @@ function* year(P) {
         if ((src === '유람' || src === '협행' || src === '놀이') && P.R() < 0.04 * Math.min(3, LIFE.T ? LIFE.T.cur(P.apt.기연) : 1)) s = '기연'; // 기연 자질이 실제로 만나는 횟수를 가른다(예전에는 자질 30과 90의 차이가 1.6배뿐)
         if (src === '생업' && P.career && P.R() < 0.6) s = '생업';
         // 큰 기연(engine/fortune.js): 기연 자질이 높을수록, 평범한 기연 대신 여러 단계짜리 큰 기연이 온다
-        const big = s === '기연' && LIFE.KY && LIFE.KY.want(P);
+        const big = s === '기연' && LIFE.KY && !(LIFE.indoors && LIFE.indoors(P)) && LIFE.KY.want(P);
         if (big) { got++; yield* LIFE.KY.run(P, mo); if (!P.alive) return; }
         const t = big ? null : pickTpl(P, s) || pickTpl(P, src);
         if (t) { got++; if (src === '협행') P.deeds.협행 = (P.deeds.협행 || 0) + 1; if (s === '표행') P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (s === '약탈') P.deeds.약탈 = (P.deeds.약탈 || 0) + 1; yield* runTpl(P, t, mo); if (!P.alive) return; }

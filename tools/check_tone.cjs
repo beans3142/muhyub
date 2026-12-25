@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');
 global.window = global; const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 for (const m of read('v2/index.html').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(read(m[1]), { filename: m[1] });
-LIFE.init();
+LIFE.init(); LIFE.DIR.enter = () => ({ ok: true, free: true, tier: 4 }); // 이야기 감독의 한 해 예산은 여기서 재지 않는다
 const show = process.argv[2], bad = new Set(), I = LIFE._in, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/\u2060/g, '');
 const P = V2.create({ seed: 4000, start: V2.START_IDS[0] }); P.auto = true;
 { const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.alive && P.age < 24 && k++ < 9000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } }

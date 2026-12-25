@@ -268,7 +268,7 @@ D.slot = function* (P, k, mo) {
   if (k === 'kin') { yield* kinDrill(P, mo); return; }
   if (k === 'later') { artLaterSlot(P, mo); return; }
   if (k === 'mend') { yield* mendSlot(P, mo); return; }
-  if (k === 'hermit') { yield* hermitSlot(P, mo); return; }
+  if (k === 'hermit') { if (G.LIFE.indoors && G.LIFE.indoors(P)) return; yield* hermitSlot(P, mo); return; }
   if (k === 'gu') { yield* guSlot(P, mo); return; }
   if (k === 'doubt') { yield* bookDoubt(P, mo); return; }
   if (k === 'news') {
@@ -493,6 +493,7 @@ function compAfterFight(P, c, foe, win, opts) {
   c.hurtY = P.year; c.bond += 8;
 }
 function* compSlot(P, mo) {
+  if (G.LIFE.indoors && G.LIFE.indoors(P)) return; // 길동무는 길을 나선 해에 생긴다
   const { say, J, pk, money, makeNpc, fightAsk, addFame, atText, know } = I();
   let c = compOf(P);
   if (!c) { // 함께 가겠다고 나선다
