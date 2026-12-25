@@ -124,11 +124,11 @@
 
 ## 5. 일을 나누는 법
 
-- 조율은 이 세션이 한다. 구현은 하위 작업자(Opus 5.6, 중간 노력)에게 맡긴다. 작업자마다 따로 떨어진 작업 위치(worktree)에서 일하고, 끝나면 이 갈래(`claude/zealous-lamport-s0edlx`)로 합친다.
+- 조율은 이 세션이 한다. 뼈대를 바꾸는 일과 손이 많이 가는 마무리는 조율자가 직접 하고 검수한다(2026-12-25 사용자 지시). 떼어 낼 수 있는 일은 하위 작업자에게 맡긴다. 작업자마다 따로 떨어진 작업 위치(worktree)에서 일하고, 끝나면 조율자가 읽고 이 갈래(`claude/zealous-lamport-s0edlx`)로 합친다.
 - 첫 묶음(함께): 1단계, 2-1·2-2, 2-3(한 사람에 작업자 하나), 5-1~5-4.
 - 둘째 묶음(첫 묶음을 합친 뒤): 3단계, 4단계.
 - 셋째 묶음: 5-5 통합 검증과 고치기.
-- 합칠 때마다 `tools/check_startup.js`, `tools/check_event_expansion.cjs`, `tools/check_lead_events.cjs`, `tools/v2_gate.js 60`, `tools/overhaul_measure.cjs`를 돌린다.
+- 합칠 때마다 `tools/check_startup.js`, `tools/check_event_expansion.cjs`, `tools/check_lead_events.cjs`, `tools/v2_gate.js 60`, `tools/overhaul_measure.cjs`를 돌린다. 엔진 파일을 고친 뒤에는 `node --check`로 문법도 본다(`check_startup`은 엔진 파일의 문법 오류를 잡지 못한다).
 
 ## 6. 기준 수치(고치기 전, `node tools/overhaul_measure.cjs 3 20261225`)
 

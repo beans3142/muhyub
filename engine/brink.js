@@ -28,6 +28,8 @@ BR.mortal = function (P, type = '싸움', staked = P._stake) {
   return y != null && P.year - y <= (type === '싸움' ? REPEAT_FIGHT : REPEAT);
 };
 
+// 올해 사경을 겪었는가: 한 해의 죽음 판정(life.js mortality)이 묻는다. 늙어 죽는 것은 막지 않는다(그 판정은 이 물음 뒤에 있지 않다)
+BR.spent = P => !!(P.brink && P.brink.y === P.year && P.age < 60);
 // 이번에 지면 정말 죽는 몸이면 싸움 앞에서 알려 준다(대치 글에 붙는다. 이런 싸움은 쉬운 상대라도 묻지 않고 넘기지 않는다)
 BR.warn = (P, opts = {}) => opts.lethal && !opts.spar && BR.mortal(P, '싸움', false) ? '의원이 하던 말이 떠올랐다. 이번에 쓰러지면 붙들 것이 없다.' : '';
 
@@ -48,7 +50,7 @@ BR.hold = function (P, kind, cause) {
   if (BR.mortal(P, type)) { count(BR.stats.real, type); return false; }
   count(BR.stats.hold, type);
   const i = I(), foe = type === '싸움' && P._foeNow && P._foeNow.y === P.year && P._foeNow.n.name && !P._foeNow.n.beast ? P._foeNow.n : null, near = b.last[type] != null && P.year - b.last[type] <= 6;
-  b.last[type] = P.year; b.n++; if (type === '병' && P.age >= 45) b.old = P.year;
+  b.last[type] = P.year; b.y = P.year; b.n++; if (type === '병' && P.age >= 45) b.old = P.year;
   b.open = { type, y: P.year, mo: P.month || 1, foe, cause, mute: near && type !== '싸움' && type !== '기혈' }; // mute: 여섯 해 안에 같은 고비가 또 오면 장면을 다시 세우지 않고 한 줄로 넘긴다
   P.events.push(`${P.age}세에 사경을 헤맸다`);
   i.hurtMe(P, 3, { kind: type === '싸움' || type === '사고' ? '외상' : type === '상처' ? undefined : type === '기혈' ? '내상' : '병', why: foe ? `${foe.name}에게 쓰러져` : null, maim: type === '싸움', lifeTrial: true });
