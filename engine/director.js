@@ -54,7 +54,7 @@ DIR.fresh = function (P, title, o = {}) {
 
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
-const TIER = [[/^(worldYear|dreadYear|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear)/, 4],
+const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear)/, 4],
   [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
   [/^(WGL|WEV)\./, 2], [/^(rumorHear|rumorYear|proposalYear|incident|singleYear|meetSomeone|localCrisis|rumorStep|leadStep|OFFER\.)/, 1]];
 const tierOf = id => { for (const [re, t] of TIER) if (re.test(id)) return t; return null; };
