@@ -40,8 +40,9 @@ function dress(P, D, h, t) { // 생업 옷을 입히고, 벗기는 함수를 돌
 function one(P, id, h) { const D = ACTS[id], l = from[id] || [id]; if (D.home ? P.age < 10 || P.age > 14 : D.trade && (P.age < 15 || P.captivity || P.jail)) return; const own = (h.from || []).filter(x => l.includes(x)), src = (own.length ? own : l)[Math.floor(P.R() * (own.length || l.length))], off0 = dress(P, D, h, tpl.get(src)), un = h.probe ? h.probe(P) : null, off = () => { if (un) un(); off0(); }; /* probe: 드문 처지(높은 경지, 앞일의 뒤)를 잠깐 입힌다 */ P._actForce = h.id; try { play(P, id, h, src); } finally { P._actForce = null; off(); } }
 function play(P, id, h, src) {
   const t = LIFE.EVL.to(tpl.get(src) || { id, n: h.title || id, ch: [] }), at = `${id}/${h.id}`, D = ACTS[id];
-  try { const c = D.ctx(P, t); if (!c) return; c.P = P; c.me = c.me || LIFE.ACT.me(P); c.mem = []; c.last = null; c.picks = []; c.acc = {}; c.label = c.label || {}; c.lastOf = () => null; if (!(h.w(c) > 0)) return; } catch (e) { bad.add(`${at}: 조건 ${e.message}`); return; }
-  const mem = P.actMem; P.actMem = {}; const say = show === h.id || show === id || (show === 'all' && !runs[at]);
+  const mem = P.actMem; let undo = null; P.actMem = {}; // 어린 날의 기억이 있어야 뜨는 장면은 h.trial이 시험용 과거를 놓는다
+  try { const c = D.ctx(P, t); if (!c) return; undo = h.trial ? h.trial(P) : null; c.P = P; c.me = c.me || LIFE.ACT.me(P); c.mem = []; c.last = null; c.picks = []; c.acc = {}; c.label = c.label || {}; c.lastOf = () => null; if (!(h.w(c) > 0)) { P.actMem = mem; if (undo) undo(); return; } } catch (e) { bad.add(`${at}: 조건 ${e.message}`); P.actMem = mem; if (undo) undo(); return; }
+  const say = show === h.id || show === id || (show === 'all' && !runs[at]);
   try { const g = LIFE.ACT.run(P, t, P.month || 3); let r = g.next(), k = 0, first = true; runs[at]++; total++;
     while (!r.done && k++ < 120) { const v = r.value, os = (v && v.options || []).map(o => plain(Array.isArray(o) ? o[0] : o && (o.t || o.n) || o));
       if (v && v.ask && v.stake) { const s = plain(v.text); text(at, s, true); os.forEach(o => { text(at, o, true); if (/^\(/.test(o)) bad.add(`${at}: 선택지 앞의 괄호 「${o}」`); if (/^(받아들인다|거절한다|사양한다|승낙한다|수락한다)$/.test(o)) bad.add(`${at}: 빈 선택지 「${o}」`); }); if (os.length > 4) bad.add(`${at}: 선택지 ${os.length}개`);
@@ -49,7 +50,7 @@ function play(P, id, h, src) {
       const i = os.length ? Math.floor(P.R() * os.length) : 0; if (say && v && v.ask) console.log(`\n[${P.age}] ■ ${plain(v.ask)}\n  ${plain(v.text)}\n${os.map((o, j) => `   ${j === i ? '▶' : '·'} ${o}`).join('\n')}`); r = g.next(v && v.options ? i : null); }
     if (k >= 120) bad.add(`${at}: 끝나지 않는다`);
     const ls = (P.log || []).slice(-1).flatMap(c => c.lines || []).map(l => plain(l.t)); ls.slice(-8).forEach(s => text(at, s)); if (say) console.log('   = ' + ls.slice(-3).join('\n     '));
-  } catch (e) { bad.add(`${at}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); } finally { P.actMem = mem; }
+  } catch (e) { bad.add(`${at}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); } finally { P.actMem = mem; if (undo) undo(); }
 }
 for (let i = 0; i < 400 && want.length && !late() && want.some(([id, h]) => runs[id + '/' + h.id] < 3); i++) {
   const P = V2.create({ seed: 4000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0, y = P.age, end = only || Date.now() - t0 > sec * 400 ? 90 : 14 + (i * 13) % 60;

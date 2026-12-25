@@ -286,14 +286,14 @@ LIFE.plansFor = P => P.age < 15 || P.captivity ? [] : PLAN_DEF.filter(d => d[2](
 // 사문에 몸담은 사람(객경·고용·속가제자·우두머리는 빼고)에게는 칼 한 자루로 남의 일을 맡는 길과 생업 길이 뜨지 않는다(2026-12-21 사용자). 그 자리는 사문의 일·언저리 활동이 맡는다
 function houseBound(P) { const m = P.member; return !!m && !['객경', '고용', '속가'].includes(m.kind) && m.disc !== '속가제자' && !isHead(P) && !P.flags.ronin; }
 function planSlots(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return (PLANS[k] || PLANS.수련)(P); }
-const CHILD_ROLE = { '옆집 아이': '어릴 적 동무', '동네 골목대장': '어릴 적 골목대장', '골목대장 아이': '어릴 적 골목대장' };
+const CHILD_ROLE = { '옆집 아이': '어릴 적 동무', '동네 골목대장': '어릴 적 골목대장', '골목대장 아이': '어릴 적 골목대장', '거지 아이': '어릴 적 장터 아이', '소매치기 아이': '어릴 적 장터 아이', '이웃 아이': '어릴 적 이웃', '지주 댁 아들': '어릴 적 글동무', '눈먼 아이': '어릴 적 동무', '줄 타는 아이': '줄 타는 재인' };
 function fixPlan(P) {
   if (P.flags.roamUntil && P.year >= P.flags.roamUntil && P.flags.roamBack) { P.plan = P.flags.roamBack; P.flags.roamBack = null; if (P.flags.roamWith && !P.member) { P.flags.roamWith = null; if (typeof P.home === 'string' && G.PLACES2[P.home] && P.place !== P.home) { moveTo(P, P.home); say(P, '스승과 다니던 길을 마치고 집으로 돌아왔다.', 'path'); } } /* 기연 스승을 따라 나섰던 아이(원장 L-I096) */ if (P.member) { say(P, `강호행을 마치고 ${J(facDef(P.member.fid).n, '으로')} 돌아왔다.`, 'path'); const at = facDef(P.member.fid).at; if (at && G.PLACES2[at]) moveTo(P, at); P.merit += 10; } }
   // 스승을 넘어서는 것은 사건이 아니라 상태다. 넘어서면 더 높은 고수의 스카우트가 기회에 섞인다(9-23)
   for (const b of P.bonds) if (b.alive && b.rels.includes('스승') && !b.passed && P.realm > b.realm && P.realm >= 2) { b.passed = true; b.passedY = P.year; addAch(P, '청출어람'); }
     else if (b.alive && b.passed && b.rels.includes('스승') && (b.realm || 0) > P.realm) { b.passed = false; b.passBack = P.year; } // 사부가 다시 앞서면 넘은 일은 풀린다(원장 L-A378)
   // 어린 날의 역할 이름은 커서도 그대로 붙지 않는다(H1, 2026-12-08: 서른 넘은 맞수가 「동네 골목대장」으로 불렸다)
-  if (P.age >= 16) for (const b of P.bonds) { const g = CHILD_ROLE[b.role]; if (g) b.role = g; }
+  if (P.age >= 16) for (const b of P.bonds) { const g = (b.age || 0) >= P.age - 6 && CHILD_ROLE[b.role]; if (g) b.role = g; } /* 어른이 되어 만난 남의 집 아이는 제 이름표를 그대로 둔다 */
   if (P.age < 15) return; if (PLAN_ALIAS[P.plan]) P.plan = PLAN_ALIAS[P.plan]; const l = LIFE.plansFor(P); if (!l.some(d => d.n === P.plan) && !(P.flags.quiet && P.plan === '생업')) { /* 칼을 걸어 둔 몸의 생업은 생업 기술이 없어도 이어진다(2026-12-21: 금분세수 이듬해 「앞으로 몇 해」가 다시 와 강호로 돌아갔다) */ P.plan = P.arts.length ? '수련' : P.career ? '생업' : '강호 유람'; P.flags.planCtx = null; /* 끝난 일(요양)을 몰래 무공으로 바꾸고 「처지는 그대로다. 앞으로 세 해도 무공에만」이라 적었다. 끝이 있는 일이 끝나면 다시 묻는다(2026-12-15 정독) */ } }
 LIFE.PLANS = PLAN_DEF.map(d => d[0]);
 // 방침 대신 몇 해짜리 큰 결심(2026-12-02). 드롭다운으로 해마다 바꾸던 방침을 없앴다.
