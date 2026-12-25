@@ -278,7 +278,7 @@ G.ACTS.sb_og_elder_eye = {
   ctx: P => { const c = orgCtx(P, { id: 'sb_og_elder_eye' }); c.grit = st(P, '지속'); c.wit = apt(P, '오성'); return c; },
   happen: [
     { id: 'dawn', title: '윗사람의 눈', main: 'elder', gist: '{elder|이가} 내 칼을 한참 보더니 내일 새벽 혼자 오라 했다.',
-      w: c => (c.last ? 0.5 : 3),
+      w: c => (I().hasTrait(c.P, '게으름') || I().hasTrait(c.P, '잠이 많음') ? 0 : c.last ? 0.5 : 3), // 「석 달째 새벽마다 같은 초식」은 부지런한 사람의 일이다. 게으른 몸에는 이 갈래가 오지 않는다(원장 L-A373)
       open: c => [
         ['nar', '석 달째 새벽마다 같은 초식만 되풀이했다. 남들이 다 내려간 뒤에도 연무장에 남는 날이 많았다.'],
         ['nar', '그날 {elder|이가} 연무장을 돌다 내 앞에서 멈췄다. 한참 내 칼 쥔 손을 보았다.'],

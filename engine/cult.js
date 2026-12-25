@@ -172,6 +172,7 @@ function* campAsk(P, f) {
   const c = yield { ask: '교 안의 줄', text, options: opts };
   if (rpOwn(P, opts, c)) { cu.camp = 'none'; return; }
   i.say(P, text, 'act', P.month);
+  cu.campY = P.year; cu.boss = c === 0 ? a.id : c === 1 ? b.id : null;
   if (c === 0) { cu.camp = 'elder'; i.meet(P, a, '아는 사람'); a.bond = 20; i.say(P, `${J(a.name, '은는')} 말이 적었다. "교는 천 년을 간다. 칼은 뽑을 때를 아는 자가 오래 쥔다."`, 'bond', P.month); }
   else if (c === 1) { cu.camp = 'blood'; i.meet(P, b, '아는 사람'); b.bond = 20; i.say(P, `${J(b.name, '이가')} 내 어깨를 움켜쥐었다. "장로원 늙은이들은 성화 앞에서 졸기나 한다. 우리는 피로 교를 넓힌다."`, 'bond', P.month); }
   else { cu.camp = 'none'; P.merit = Math.max(0, P.merit - 3); i.say(P, '어느 쪽에도 고개를 숙이지 않았다. 양쪽 대주 모두 나를 지나치며 이름을 부르지 않았다. 강자존이라면 혼자 올라가면 된다.', 'muted', P.month); }
@@ -268,6 +269,7 @@ function* gwanYear(P, f) {
   const T = CU.stats.gwanT || (CU.stats.gwanT = { entry: {}, st: {}, byLv: {}, reach: {}, grad: {} });
   if (!g.in) {
     g.in = P.year; g.st = 1; g.fail = 0; CU.stats.gwan++; bump(T.entry, P.age);
+    /* 이미 몸이 앞선 관생은 제 몸에 맞는 단부터 치른다(2026-12-22 QA 03d: 일류에게 삼류 단 시험) */ { const lv0 = lvOf(P); while (g.st < 5 && STAGE_LO[g.st + 1] <= lv0) { g.passed = g.st; g.st++; } }
     if (P.plan === '폐관' || P.plan === '강호 유람') { i.say(P, P.plan === '폐관' ? '석실 문을 걸려던 참에 마도관의 명부가 내 이름을 불렀다. 교도의 자식에게 마도관은 고르는 길이 아니다. 문 걸 뜻은 접었다.' : '떠나려던 길은 접었다. 교도의 자식에게 마도관은 고르는 길이 아니다.', 'muted'); P.plan = '수련'; P.flags.planUntil = P.year + 5; }
     const p = gwanPeer(P, f);
     if (P.flags.trialFail && P.flags.trialFail.done) i.say(P, '노역 반에서 버틴 아이들은 마도관 명부 맨 끝에 이름이 적혔다. 교관이 내 손등의 물린 자국을 보고 코웃음을 쳤다. "독충에 손 뺀 놈이구나. 여기서는 한 번 빼면 목이 빠진다."', 'muted', P.month);
@@ -358,7 +360,7 @@ function* stageTest(P, f, s) {
     ['정파 무인과의 생사결', `마지막 ${s}단 시험이다. 교가 납치해 온 정파 무인이 철창 안에서 칼을 받았다. 석 달을 굶기고 혈도 몇 곳을 막아 두었지만 일류의 손이다. 둘 중 하나만 철창을 나간다.`, null, null],
   ][s];
   const opts = s === 5 ? [['칼을 받는다', '생사결'], ['기권한다', '마도관을 그만둔다']] : [T[2], T[3], ['기권한다', '마도관을 그만둔다']];
-  const c = yield { ask: `마도관 ${s}단 시험: ${T[0]}`, text: T[1] + ` 지금 내 몸은 ${real}이다. 이 단은 ${LV_TXT(lo)}부터 ${LV_TXT(lo + 1)}의 시험이다.`, who: s === 5 ? null : p, options: opts };
+  const c = yield { ask: `마도관 ${s}단 시험: ${T[0]}`, text: T[1] + ' ' + (gap >= 2 ? '이 단에 선 관생들 가운데 내 몸이 한참 앞서 있다. 교관도 그것을 안다.' : gap >= 0 ? '이 단의 문턱에 내 몸이 겨우 닿아 있다. 한 수만 밀려도 떨어진다.' : '이 단의 관생들은 나보다 한 자락 위다. 몸이 아직 이 단에 닿지 않았다.'), /* 시스템 말(경지 구간) 대신 몸으로 느끼는 차이(L-A180) */ who: s === 5 ? null : p, options: opts };
   i.say(P, T[1], 'act', P.month);
   if (c === opts.length - 1) { gtStat(s, 'quit', 0, real); i.say(P, pk(P, ['기권했다. 교관이 내 이름 옆에 줄을 그었다. "그만두는 놈은 거름도 못 된다."', '목검을 내려놓았다. 관생들의 눈이 등에 꽂혔다. 그날로 마도관 문 밖에 짐이 놓였다.']), 'ng', P.month); return 'quit'; }
   if (s === 5) {
@@ -836,6 +838,11 @@ function* yearMain(P) {
   if (st.k === 'war' && low && (P.hurt || 0) < 2 && P.R() < (cu.sasuk ? 0.6 : 0.35)) { yield* sasuk(P, f, st); P.month = 1; return; }
   // 파벌
   if (!cu.camp && (P.member.rank || 0) >= 1 && P.age >= 17 && P.R() < 0.5) { yield* campAsk(P, f); P.month = 1; return; }
+  // 고른 줄의 대주가 한두 해 안에 일을 맡긴다(원장 L-I134, data/act_after.js px_cult_line)
+  if ((cu.camp === 'elder' || cu.camp === 'blood') && !cu.lineDone && cu.campY != null && P.year - cu.campY >= 1 && (P.year - cu.campY >= 2 || P.R() < 0.5) && LIFE.ACT && LIFE.ACT.def('px_cult_line')) {
+    cu.lineDone = P.year; const boss = (P.bonds || []).find(x => x.id === cu.boss && x.alive !== false);
+    if (boss) { const sus = cu.camp === 'elder' ? Object.assign(i.makeNpc(P, `${f.n} 혈마전의 향주`, [0, 1], { fac: f }), { org: f.n, fid: f.id }) : null; yield* LIFE.ACT.run(P, { id: 'px_cult_line', n: '교 안의 줄', arg: { boss, sus, f, camp: cu.camp } }, P.month); P.month = 1; return; }
+  }
   if (cu.heir && cu.heir.due <= P.year) { yield* heirEnd(P, f); P.month = 1; return; }
   if (!cu.heir && !cu.heirDone && (P.member.rank || 0) >= 2 && P.age >= 20 && P.R() < 0.08) { yield* heirAsk(P, f); P.month = 1; return; }
   // 대치·국지전의 허락 없는 칼

@@ -48,21 +48,30 @@ F.needAt = function (def, s) {
   if (s <= 1) return out; // 1성은 누구나 시작한다
   for (const [st, w] of famOf(def).need) out.push({ k: st, v: Math.round(100 * (NORM[st] || 0.9) * GM[g] * Math.pow(t, 1.1) * w) });
   const qn = +(QN[g] * Math.pow(t, 1.2) * (isHeart(def) ? 0.8 : 1)).toFixed(1); if (qn >= 1) out.push({ k: '내공', v: qn, unit: '년' });
-  const wg = LIFE.W && LIFE.W.grp(def.k); if (wg && t > 0.25) out.push({ k: ({ 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술' })[wg] || wg, wg, v: Math.round(WPN[g] * t) });
+  const wg = LIFE.W && LIFE.W.grp(def.k); if (wg && t > 0.25) out.push({ k: ({ 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술', 편: '편술' })[wg] || wg, wg, v: Math.round(WPN[g] * t) });
   return out;
 };
 const haveOf = (P, n) => n.k === '내공' ? I().effQi(P) : n.wg ? (LIFE.W ? LIFE.W.val(P, n.wg) : 0) : I().baseOf(P, n.k);
+// 갈래 재능(검재 등 artTrain)은 그 갈래 무공의 몸 문턱을, 오성 천재(enlight)는 이해 문턱을 낮춘다. 재능이 수련 속도에만 실리고
+// 성 문턱에서는 「이해가 받쳐 주지 않아」로 막히던 것을 바로잡는다(원장 L-A370). 내공 햇수는 재능으로 메우지 못한다
+const talentOf = (P, a, n) => {
+  if (n.k === '내공') return 1;
+  let m = 1;
+  for (const list of I().fxAll(P, 'artTrain')) for (const it of [].concat(list)) if (it && (it.all || (it.k && it.k.split('·').includes(a.def.k)) || (it.nm && new RegExp(it.nm).test(a.def.n)))) m *= it.mul || 1;
+  if (n.k === '이해') for (const e of I().fxAll(P, 'enlight')) m *= Math.sqrt((e && e.mul) || 1);
+  return m;
+};
 // 다음 성의 문턱: 모자란 것 목록
 F.missing = function (P, a) {
   const s = Math.floor(a.sung) + 1; if (s > maxOf(a.def)) return [];
-  return F.needAt(a.def, s).filter(n => haveOf(P, n) < n.v).map(n => Object.assign({ have: haveOf(P, n) }, n));
+  return F.needAt(a.def, s).filter(n => haveOf(P, n) * talentOf(P, a, n) < n.v).map(n => Object.assign({ have: haveOf(P, n) }, n));
 };
 // 성 오름 배율: 하나 모자라면 0.4, 둘이면 0.25, 셋 이상 0.15. 처음 막힌 성에서 한 번 알린다
 F.slow = function (P, a) {
   if (!a || a.lock) return 1;
   const miss = F.missing(P, a); if (!miss.length) { if (a.fBlock) a.fBlock = null; return 1; }
   const s = Math.floor(a.sung) + 1;
-  if (!a.fBlock || a.fBlock !== s) { a.fBlock = s; const w = miss.map(n => n.k).join('·'); I().say(P, `「${a.def.n}」 ${s}${isHeart(a.def) ? '층' : '성'}의 문턱: ${I().J(w, '이가')} 받쳐 주지 않아 진척이 더디다.`, 'muted'); }
+  if (!a.fBlock || a.fBlock !== s) { a.fBlock = s; const w = miss.map(n => n.k).join('·'); I().say(P, `「${a.def.n}」 ${LIFE.stepWord(s, isHeart(a.def) ? '층' : '성')}의 문턱: ${I().J(w, '이가')} 받쳐 주지 않아 진척이 더디다.`, 'muted'); }
   return miss.length >= 3 ? 0.15 : miss.length === 2 ? 0.25 : 0.4;
 };
 
@@ -107,6 +116,7 @@ function rootOf(n) { let r = String(n).replace(/\s.*$/, '').replace(/^(십이로
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const NUM = ['일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십', '십일', '십이'];
 const FX_LINE = { 일격: '첫 수에 모든 힘을 싣는다', 연환: '쉬지 않고 이어 친다', 선수: '상대보다 반 박자 먼저 나간다', 파갑: '막는 손과 병기를 부순다', 환영: '그림자가 여럿으로 갈린다', 회피: '몸을 비켜 흘린다', 둔화: '상대의 발을 무겁게 한다', 마비: '혈을 짚어 손발을 굳힌다', 반탄: '받은 힘을 되돌린다', 호신: '기운으로 몸을 두른다', 중독: '독기를 스며들게 한다', 화상: '열기로 살을 태운다', 출혈: '깊이 베어 피를 쏟게 한다', 위압: '기세로 짓누른다', 탈혼: '정신을 흔든다', 흡기: '상대의 기운을 빨아들인다' };
+const GUARD_W = /호신|철벽|철피|철골|철갑|강체|불동|금강|불괴|반탄|반진/; // 막고 버티는 뜻의 뒷말
 const KIND_LINE = { 공: '정면으로 파고드는 공세', 수: '받아 흘리며 틈을 만드는 수비', 변: '허초로 속이고 실초로 찌르는 변초', 살: '모든 것을 싣는 절초' };
 // 무공의 초식 목록(한 번 만들면 def에 붙여 둔다)
 F.forms = function (def) {
@@ -124,8 +134,9 @@ F.forms = function (def) {
   const order = words.slice(0, -4).filter(ok).sort((x, y) => hash(def.n + x) - hash(def.n + y)).concat(words.slice(-4).filter(w => ok(w) && w !== finW));
   const out = [];
   for (let i = 0; i < n; i++) {
-    const last = i === n - 1 && n >= 5, s0 = seq[Math.floor(i * (seq.length - 2) / Math.max(1, n - 1))], t = last ? '살' : s0 === '살' ? '공' : s0;
+    const last = i === n - 1 && n >= 5, s0 = seq[Math.floor(i * (seq.length - 2) / Math.max(1, n - 1))]; let t = last ? '살' : s0 === '살' ? '공' : s0;
     const w = known ? null : last ? finW : (order[i % Math.max(1, order.length)] || words[i % words.length] || '식');
+    if (!last && w && GUARD_W.test(w)) t = '수'; // 이름이 막고 버티는 말(호신·철벽·금강 …)이면 공세가 아니라 수비 초식이다(원장 L-A399)
     const nm = (known && known[i]) || `${root || def.n}${w}`;
     const at = Math.max(1, Math.round((i + 1) * mx / n));
     const fx = (def.fx || [])[i % Math.max(1, (def.fx || []).length)] || null;
@@ -246,22 +257,24 @@ F.finisher = function (P) { const p = F.pick(P, '살') || F.pick(P, '공'); retu
 
 // ---------- 화면 ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// 몸의 힘을 이 무공이 얼마나 실어 내는지
+const utilWord = v => v >= 1.25 ? '제 몸보다 크게 싣는다' : v >= 0.95 ? '남김없이 싣는다' : v >= 0.75 ? '거의 싣는다' : v >= 0.5 ? '반 넘게 싣는다' : '조금 싣는다';
 F.html = function (P, a) {
   const i = I(), def = a.def, mx = maxOf(def), unit = isHeart(def) ? '층' : '성', s = Math.floor(a.sung + 1e-9), next = s + 1;
   const rows = [];
   if (LIFE.AG) { const g = LIFE.AG.html(P, a); if (g) rows.push(g); }
-  rows.push(`<div class="fm-k">${esc(famOf(def).fam)} · ${esc(def.g)} · ${mx}${unit}${def.my && def.my[0] ? ` · 묘리 ${esc(def.my[0])}` : ''}</div>`);
+  rows.push(`<div class="fm-k">${esc(famOf(def).fam)} · ${esc(def.g)} · 끝은 ${LIFE.stepWord(mx, unit)}${def.my && def.my[0] ? ` · 묘리 ${esc(def.my[0])}` : ''}</div>`);
   if (next <= mx) {
     const need = F.needAt(def, next);
-    rows.push(`<div class="fm-r"><b>${next}${unit}에 필요</b> ${need.length ? need.map(n => { const h = haveOf(P, n), ok = h >= n.v; return `<span class="${ok ? 'ok' : 'ng'}">${esc(n.k)} ${n.unit ? n.v + n.unit : n.v}<i>${n.unit ? h.toFixed(1) : Math.floor(h)}</i></span>`; }).join(' ') : '<span class="ok">없음</span>'}</div>`);
+    rows.push(`<div class="fm-r"><b>${LIFE.stepWord(next, unit)}에 필요</b> ${need.length ? need.map(n => { const r = haveOf(P, n) / Math.max(1, n.v); return `<span class="${r >= 1 ? 'ok' : 'ng'}">${esc(n.k)}<i>${LIFE.AG ? LIFE.AG.lackWord(r) : r >= 1 ? '갖췄다' : '모자란다'}</i></span>`; }).join(' ') : '<span class="ok">없음</span>'}</div>`);
   } else rows.push('<div class="fm-r"><b>대성</b> 더 오를 성이 없다</div>');
   if (def.gr && def.gr.length) rows.push(`<div class="fm-r"><b>${unit}마다 단련</b> ${def.gr.map(esc).join('·')}</div>`);
   if (!isHeart(def) && (def.role === '공격' || (def.roles || []).includes('공격'))) {
     const u = F.util(def, i.s12(a)), u12 = F.util(def, 12);
-    rows.push(`<div class="fm-r"><b>갈래 활용</b> ${BR5.map(b => `<span>${b} ${Math.round(u[b] * 100)}%<i>대성 ${Math.round(u12[b] * 100)}%</i></span>`).join(' ')}</div>`);
+    rows.push(`<div class="fm-r"><b>갈래 활용</b> ${BR5.map(b => `<span>${b}<i>${utilWord(u[b])}${u12[b] - u[b] >= 0.1 ? ` · 대성하면 ${utilWord(u12[b])}` : ''}</i></span>`).join(' ')}</div>`);
   }
   const fs = F.forms(def);
-  if (fs.length) rows.push(`<div class="fm-f"><b>초식 ${F.unlocked(a).length}/${fs.length}</b>${fs.map(f => { const on = a.sung + 1e-9 >= f.at, u = (a.fu || {})[f.n]; return `<div class="${on ? 'on' : 'off'}" data-tip="${esc(F.formLine(f))}"><span>${esc(f.title)}</span><span class="mut">${KIND_N[f.t]}${f.fx ? ' · ' + esc(f.fx) : ''}${LIFE.QC ? esc(LIFE.QC.formTail(P, a, f)) : ''}</span><span class="mut">${on ? (u ? `${u}번 씀` : '익힘') : `${f.at}${unit}`}</span></div>`; }).join('')}</div>`);
+  if (fs.length) rows.push(`<div class="fm-f"><b>초식 ${(k => !k ? '아직 열린 것이 없다' : k >= fs.length ? '모두 열렸다' : `${LIFE.nativeN(fs.length)} 가지 가운데 ${LIFE.nativeN(k)} 가지가 열렸다`)(F.unlocked(a).length)}</b>${fs.map(f => { const on = a.sung + 1e-9 >= f.at, u = (a.fu || {})[f.n]; return `<div class="${on ? 'on' : 'off'}" data-tip="${esc(F.formLine(f))}"><span>${esc(f.title)}</span><span class="mut">${KIND_N[f.t]}${f.fx ? ' · ' + esc(f.fx) : ''}${LIFE.QC ? esc(LIFE.QC.formTail(P, a, f)) : ''}</span><span class="mut">${on ? (u ? `${LIFE.timesWord(u)} 썼다` : '익혔다') : `${LIFE.stepWord(Math.ceil(f.at), unit)}에 열린다`}</span></div>`; }).join('')}</div>`);
   return `<details class="fm"><summary>짜임·초식</summary>${rows.join('')}</details>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

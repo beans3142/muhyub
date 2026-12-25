@@ -194,7 +194,7 @@ function gainOf(P, e, L) {
   if ((m = e.match(/^fame\+(\d+)$/))) { if (+m[1] < 100) return null; const big = +m[1] >= 1000; return L.head ? { n: '체면', a: big ? '문파의 이름이 설' : '체면이 설', pri: 2 } : { n: big ? '큰 이름' : '이름', a: big ? '이름이 널리 날' : '이름이 조금 날', pri: big ? 3 : 1 }; }
   if ((m = e.match(/^art:(.+)$/))) return Object.assign(artClaim(P, m[1], L), { pri: 4 });
   if (/^manual:/.test(e)) return { n: '비급', a: L.dim ? '책을 얻을' : '비급을 손에 넣을', pri: 4 };
-  if ((m = e.match(/^pill:(.+)$/))) return { n: '영약', a: L.dim ? '몸에 좋은 걸 얻을' : '귀한 영약을 얻을', qi: PILL_K[m[1]] || 1, pri: 4 };
+  if ((m = e.match(/^pill:([^:]+)/))) return { n: '영약', a: L.dim ? '몸에 좋은 걸 얻을' : '귀한 영약을 얻을', qi: PILL_K[m[1]] || 1, pri: 4 };
   if ((m = e.match(/^qi\+(\d+)$/))) { const y = +m[1], q = y >= 40 ? 4 : y >= 20 ? 3 : y >= 8 ? 2 : 1; return { n: '내공', a: L.dim ? '힘이 세질' : QI_W[q], pri: 4 }; }
   if ((m = e.match(/^weapon:(.+)$/))) return { n: L.dim ? '좋은 무기' : m[1], a: (L.dim ? '좋은 무기를' : jo(m[1], '을', '를')) + ' 얻을', pri: 3 };
   if ((m = e.match(/^trait:([^-].*)$/))) { const t = (G.TRAITS_ALL_BY_N || {})[m[1]]; if (t && t.good === false) return null; return { n: `「${m[1]}」`, a: L.dim ? '뭔가 달라질' : `「${m[1]}」${bat(m[1]) ? '을' : '를'} 얻을`, pri: 2 }; }

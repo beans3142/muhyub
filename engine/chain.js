@@ -74,12 +74,13 @@ C.month = function* (P, mo) {
     if (P.hurt < 2 && !P.closed) { /* 앓는 사이 문을 걸었으면 문을 열고 나올 때까지 접어 둔다(2026-12-08) */ S.paused = false; S.restAsked = false; S.at = now(P);
       // 25단계: 진중에서 앓은 이야기(전쟁)는 이야기 쪽이 돌아온 장면을 쓴다. 그사이 세상은 흘렀다
       if (S.late && D.lateJoin) { S.late = 0; const lj = D.lateJoin; if (lj.over && lj.over(P, S)) { yield* end(P, S, { t: lj.overT, quit: true, keepUnit: true }); return; } I().say(P, fillS(P, S, lj.back), 'recall', mo); S.step = lj.go; }
-      else if (S.until && now(P) > S.until) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
+      else if (S.until && now(P) > S.until && S.step === (D.first || Object.keys(D.steps || {})[0])) { /* 앓는 사이 때를 놓쳤다: 다시 오르지 않고 아래에서 끝낸다 */ }
       else if (D.resume) { const go = D.resume(P, S, I()); if (go) S.step = go; }
       else I().say(P, `몸이 나았다. ${LIFE.agoText ? LIFE.agoText(P, Math.floor(S.since / 12), S.since % 12) : ''} 시작한 일을 다시 이어 갔다.`, 'recall', mo); }
     return;
   }
-  if (S.until && now(P) > S.until) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
+  // 기한은 아직 첫걸음일 때만 닫는다. 흉적을 잡아 놓고 상금 장면을 기다리는 사이 「다른 사냥꾼 손에 잡혔다」가 뜨지 않게(원장 L-A456)
+  if (S.until && now(P) > S.until && S.step === (D.first || Object.keys(D.steps || {})[0])) { yield* end(P, S, { t: D.late || '너무 늦었다. 누군가 먼저 끝을 보았다는 소식이 들렸다.', quit: !!D.lateQuit }); return; }
   // 2026-12-08: 옥에 갇히거나 붙잡혀 간 몸으로는 이야기를 이어 갈 수 없다(옥중에서 현상금 사냥이 계속 돌았다).
   // 풀려날 때까지 기다리고, 반년을 넘기면 그사이 일이 흩어진 것으로 접는다
   if (P.jail || P.captivity) {
@@ -120,7 +121,7 @@ function* runStep(P, S, D, st, mo) {
   if (S.n && S.n.cmdr && S.n.cmdr.alive === false && S.v && S.v.foeLad && G.WAR_MKCMDR) G.WAR_MKCMDR(P, S, I()); /* 죽은 적장이 다음 장에 다시 칼을 뽑지 않는다(2026-12-21: 숙적 원옥이 죽은 이듬해 같은 전선에서 또 베였다) */
   const i = I();
   // 엔진이 장면을 직접 짜는 걸음(gen): 진중의 일(engine/warlife.js). 끝나면 st.go로 넘어간다
-  if (st.gen) {
+  if (st.gen && (!st.genIf || st.genIf(P, S))) {
     const r = (yield* st.gen(P, S, i, mo)) || {};
     if (!P.alive) { P.chain = null; return; }
     if (P.chain !== S) return;
@@ -145,7 +146,7 @@ function* runStep(P, S, D, st, mo) {
   for (const c of chs) if (c.fight && !c.fight.npc) { const f = c.fight; const n = i.makeNpc(P, fillS(P, S, f.role), f.d || [0, 1], f.band ? { band: f.band } : {}); if (f.men) n.men = typeof f.men === 'function' ? f.men(P, S) : f.men; if (f.org) n.org = fillS(P, S, f.org); c.fight.npc = n; }
   let idx = 0;
   if (chs.length > 1 || st.ask) {
-    const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : '') + (D.status ? D.status(P, S) : ''), month: mo, major: !!st.major, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
+    const q = { ask: D.n + (st.title ? ' · ' + fillS(P, S, st.title) : ''), text: text + (read ? `<div class="sense">${read}</div>` : '') + (D.status ? D.status(P, S) : ''), month: mo, major: !!st.major, noVar: D.plain || undefined, keepTalk: D.plain || undefined, options: chs.map(c => [fillS(P, S, c.t), hintOf(P, S, c), 'fore']) };
     // 2026-12-08: 소문을 쫓는 이야기(영물·무덤·현상금·영초·신병·비급)에는 도중에 손을 뗄 길이 없었다. 급하지 않은 갈림길에서 위험한 선택이 걸려 있으면
     // '손을 떼고 돌아선다'를 덧붙인다. 전장(진중)처럼 빠질 수 없는 이야기, 이미 접는 선택을 따로 적어 둔 이야기, 급한 장면·큰 고비에는 붙이지 않는다
     const canQuit = !P.auto && !D.camp && !D.noQuit && !hasQuit(D) && !st.major && !/^!/.test(String(typeof st.s === 'string' ? st.s : Array.isArray(st.s) ? st.s[0] : '')) && chs.some(c => c.fight || c.squad || (c.c && c.c !== '없음'));
@@ -159,14 +160,14 @@ function* runStep(P, S, D, st, mo) {
   if (chs.length > 1) i.say(P, `▸ ${fillS(P, S, c.t)}`, 'pick', mo);
   P.curPick = fillS(P, S, c.t);
   let ok = true, stage = '성공';
-  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar, battle: !!D.battle }); /* 전장의 칼(D.battle): 보는 눈이 많아 몰래 끝낼 수 없고, 싸움터의 죽음은 살생 계율로 따지지 않는다(2026-12-09 QA: 밀교 제자가 전장에서 '아무도 모르게 끝낸다'를 골라 파문 경고) */ if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } S._slain = fn && fn.alive === false ? fn : null; if (!c.fight.use) c.fight.npc = null; }
+  if (c.fight) { const fn = c.fight.npc; if (c.fight.men) fn.men = typeof c.fight.men === 'function' ? c.fight.men(P, S) : c.fight.men; const r = yield* i.fightAsk(P, fn, D.n, { lethal: !!c.fight.lethal, spar: !!c.fight.spar, battle: !!D.battle, deferOath: true /* 맹세는 이 대목의 결과 글 뒤에(원장 L-A321) */ }); /* 전장의 칼(D.battle): 보는 눈이 많아 몰래 끝낼 수 없고, 싸움터의 죽음은 살생 계율로 따지지 않는다(2026-12-09 QA: 밀교 제자가 전장에서 '아무도 모르게 끝낸다'를 골라 파문 경고) */ if (r.retreat) { ok = false; stage = '실패'; S._retreat = 1; } else { ok = !!r.win; stage = r.outcome || (ok ? '성공' : '실패'); } S._slain = fn && fn.alive === false ? fn : null; if (!c.fight.use) c.fight.npc = null; }
   else if (c.squad) {
     const sq = c.squad, men = typeof sq.men === 'function' ? sq.men(P, S) : sq.men;
     const rl = fillS(P, S, sq.role), g = i.foeGroup(P, rl, sq.band ? sq.band(P, S) : null, men);
     g.lootBy = /친위/.test(rl) && S.n && S.n.cmdr ? `${S.n.cmdr.name}의 친위` : rl;
     const mine = Math.max(1, S.v.unit || 0);
     P._squadAvg = S.v.unitAvg != null ? S.v.unitAvg : null; P._squadOpen = sq.open || null; P._warMul = D.mul ? D.mul(P, S) : null; { const bo = P._chxBoost; if (bo && bo.solo) { P._chxBoost = null; P._warMul = (P._warMul || 1) * (1 + bo.v / 50); } } /* 내 방식으로 나선 싸움의 덤(engine/motive.js) */ P._squadLead = S.v.junior && S.v.capt ? `${S.v.captT || '단주'} ${S.v.capt}` : null; /* 뒷줄 젊은 제자가 「내가 이끄는 여덟 명」이 되지 않게(2026-12-16 송진 생 QA) */ let r; try { r = yield* i.squadFight(P, mine, g); } finally { P._squadAvg = null; P._squadOpen = null; P._warMul = null; P._squadLead = null; } ok = !!(r && r.win); stage = ok ? '성공' : '실패'; if (r && r.retreat) S._retreat = 1;
-    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { S.v.unit = Math.max(0, S.v.unit - lost); i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다. 남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : `남은 이는 ${LIFE.menWord(S.v.unit)}이다.`, 'muted', mo); } }
+    if (S.v.unit) { const lost = r && r.lost != null ? r.lost : Math.round(S.v.unit * (ok ? 0.08 + P.R() * 0.12 : 0.25 + P.R() * 0.25)); if (lost) { const was = LIFE.menWord(S.v.unit); S.v.unit = Math.max(0, S.v.unit - lost); const left = LIFE.menWord(S.v.unit) !== was ? `남은 이는 ${LIFE.menWord(S.v.unit)}이다.` : ''; /* 잃고도 「여남은 명」이 그대로 찍히던 것: 말이 바뀔 때만 남은 수를 적는다(원장 L-A287) */ i.say(P, ok ? `우리 쪽도 ${LIFE.menWord(lost)}이 돌아오지 못했다.${left ? ' ' + left : ''}` : left || `우리 쪽도 ${LIFE.menWord(lost)}을 잃었다.`, 'muted', mo); } }
   }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, (typeof c.dc === 'function' ? c.dc(P, S) : c.dc) || 50, 0, `${D.n} ${c.t}`); ok = r.ok; stage = r.stage; }
   if (!P.alive) { P.chain = null; return; }
@@ -175,6 +176,8 @@ function* runStep(P, S, D, st, mo) {
   if (out.t && !(S._wasRetreat && !c.retreatT && out.t === '싸움을 접고 물러났다.')) i.say(P, S._slain ? fillS(P, S, out.t).replace(/[^.]*무릎을 꿇었다\./, `${S._slain.name}의 몸이 식어 갔다.`) : fillS(P, S, out.t), ok ? 'ok' : 'ng', mo); /* 숨을 끊은 상대가 무릎을 꿇지 않는다(2026-12-09 QA) */ /* 무리 싸움에서 이미 물러난 줄을 찍었으면 같은 말을 다시 하지 않는다 */
   if (out.set) Object.assign(S.v, typeof out.set === 'function' ? out.set(P, S) : out.set);
   if (out.run) out.run(P, S, i, ok);
+  // 진 상대의 맹세는 결과 글(단전을 흩었다·숨이 끊겼다) 뒤에 받는다. 맹세가 먼저 나오던 것을 막는다(원장 L-A321)
+  if (P._oathN) { const o = P._oathN; P._oathN = null; if (P.alive && o.alive !== false && !o.crippled && LIFE.oathAfter) yield* LIFE.oathAfter(P, o); }
   if (D.beat) D.beat(P, S, i, c, ok); // 전쟁: 진의 사기·기세(engine/war.js)
   P.fxWhy = `「${D.n}」에서`; P._od = 0;
   for (const e of (out.fxFn ? out.fxFn(P, S) : out.fx) || []) { if (!P.alive) break; yield* chainFx(P, S, e); }
@@ -196,7 +199,7 @@ function* chainFx(P, S, e) {
     // 공(적장·전과), 이기고 진 것, 풍모가 몫을 정한다. 직책 없는 문파 제자의 단원은 사문의 제자들이라 사사로이 따르는 이는 몇 안 된다
     if (S.id === 'war') {
       const base = Math.min(u, S.v.unit0 || u), post = (LIFE.unitSize && LIFE.unitSize(P) > 0) || i.isHead(P);
-      let fr = 0.12 + (S.v.hero ? 0.1 : 0) + Math.min(6, Math.max(0, S.v.score || 0)) * 0.02 + LIFE.aptMod(P.apt.풍모, 200) + (/돌린다/.test(P.curPick || '') ? 0.08 : 0);
+      let fr = 0.12 + (S.v.hero ? 0.1 : 0) + Math.min(6, Math.max(0, S.v.score || 0)) * 0.02 + LIFE.aptMod(P.apt.풍모, 200) + (S.v.oathMore ? 0.08 : 0);
       if (S.v.endK === 'lost') fr *= 0.6; if (S.v.sworn && !post) fr *= 0.5;
       k = Math.max(1, Math.round(base * Math.max(0.04, fr) * (0.8 + P.R() * 0.4)));
     }
@@ -210,7 +213,7 @@ function* end(P, S, o) {
   if (S.v.rank && LIFE.V) LIFE.V.endTitle(P, fillS(P, S, S.v.rank));
   if (S.v.unit && !o.keepUnit) i.say(P, S.v.oathed ? `나머지 ${LIFE.menWord(S.v.unit)}은 저마다 제 자리로 돌아갔다.` : `일이 끝나자 함께하던 ${LIFE.menWord(S.v.unit)}도 제 갈 길로 흩어졌다.`, 'muted'); // 따르게 된 이들을 빼고 남은 수라는 것이 읽히게(2026-12-09 QA: 13명 남았는데 5명이 흩어졌다)
   if (D.onEnd) D.onEnd(P, S, i, o);
-  if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit); // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
+  if (S.v.site && LIFE.WGL) LIFE.WGL.ended(P, S.v.site, S.v.site0, !!o.quit, !!(D.prize && (S.step === D.prize || (S.log || []).includes(D.prize)))); // 물건을 손에 쥔 단계(D.prize)까지 갔으면 먹었든 팔았든 드렸든 내가 거둔 것이다(원장 L-A475) // 세계에 배치된 영물·영초를 쫓은 이야기였다(engine/worldlife.js)
   if (!o.quit && !D.arc) { i.addAch(P, '이야기의 끝: ' + D.n); P.events.push(`${P.age}세에 「${D.n}」${I().J(D.n, '을를').slice(-1)} 끝까지 갔다`); }
   P.chain = null;
 }

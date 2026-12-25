@@ -1,0 +1,65 @@
+// 사이드 스토리(2026-12-25 사용자): 메인 스토리와 따로 가는 큰 이야기. 한번 시작하면 끝까지 이어지고, 그 사이에 상관없는 사건이 끼어들지 않는다.
+// 고정: 세상에서 꼭 일어난다. 해만 생마다 조금 다르다. 내가 닿지 않는 곳에 있으면 남들끼리 치르고 소문만 온다.
+// 발생: 조건이 맞을 때 생긴다(kind: '발생', open(P, X)이 참인 해).
+// 자료는 v2/data/side/*.js(G.SIDE_STORY). 설계와 칸 설명은 docs/side-stories.md.
+(function (G) {
+'use strict';
+const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, I = () => LIFE._in; if (!LV) return;
+const S = LIFE.SIDE = { list: G.SIDE_STORY || [] };
+const BY = {}; for (const s of S.list) BY[s.id] = s;
+const st = P => P.v2.side = P.v2.side || { done: {}, log: [], n: {} };
+S.st = st;
+// 이 생에서 그 일이 일어나는 해. 세상의 씨앗으로 정해 두어 다시 셈해도 같다
+S.yearOf = function (P, s) {
+  let h = 2166136261; for (const c of s.id + ':' + ((P.world && P.world.v2 && P.world.v2.seed) || 0)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return s.y[0] + h % (s.y[1] - s.y[0] + 1);
+};
+const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' || P.hurt >= 3 || P.chain && !P.chain.paused);
+// 내가 그 이야기에서 맡을 자리. 자리가 없거나 그 땅에 닿지 않으면 null
+const roleOf = (P, s) => P.age >= s.age[0] && P.age <= s.age[1] && (s.from || [s.at]).concat(s.at).some(a => LIFE.REACH.covers(P, a)) ? s.role(P) : P.age >= s.age[0] && P.age <= s.age[1] && s.far && s.far.includes(s.role(P)) ? s.role(P) : null; // far: 위에서 명이 내려와 거리와 상관없이 가는 자리
+S.roleOf = roleOf;
+S.year = function (P, X) {
+  if (!P.alive || !X || !LIFE.REACH) return; const T = st(P);
+  for (const s of S.list) {
+    if (T.done[s.id] != null) continue;
+    if (s.kind === '발생' ? !s.open(P, X) : S.yearOf(P, s) !== P.year) continue;
+    T.done[s.id] = P.year; const mo = Math.max(s.mo, P.month || 1);
+    P.v2.queue.push(!busy(P) && roleOf(P, s) ? { k: 'side', id: s.id, y: P.year, mo } : { k: 'side', id: s.id, news: true, y: P.year, mo: Math.min(12, mo + 1) });
+  }
+};
+function news(P, s, mo) {
+  if (P.age < 8) return; const t = s.news(P, LIFE.REACH.dist(P.place, s.at)); if (t) I().say(P, t, 'world', mo);
+}
+// 이야기 속 사람. 한 생 안에서는 같은 사람으로 남는다
+S.who = function (P, s, k) {
+  const T = st(P), key = s.id + ':' + k, d = s.cast[k]; let n = T.n[key] && (P.bonds || []).find(b => b.id === T.n[key].id) || T.n[key];
+  if (n) { n.age = d.born ? P.year - d.born : n.age; return n; }
+  const f = d.fid && LIFE.facDef(d.fid);
+  n = I().makeNpc(P, d.role, [0, 0], Object.assign({ name: d.name, sex: d.sex, age: P.year - d.born, martial: d.realm > 0 }, f ? { fac: f } : {}));
+  Object.assign(n, { name: d.name, sex: d.sex, age: P.year - d.born, realm: d.realm, martial: d.realm > 0, fid: d.fid || null, org: f ? f.n : d.org || null, title: d.title || null, face: d.face || null, sideId: key }); T.n[key] = n; return n;
+};
+S.byName = (P, nm) => { const T = P && P.v2 && P.v2.side; return T && Object.values(T.n).map(x => (P.bonds || []).find(b => b.id === x.id) || x).find(n => n.name === nm) || null; };
+S.meet = (P, n, rel, bond) => { if (n.alive === false) return; I().meet(P, n, rel); n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + (bond || 0))); };
+S.scene = function* (P, q, mo) {
+  const s = BY[q.id]; if (!s || !P.alive) return; P.month = mo; const T = st(P);
+  if (q.part) { const p = s.later.find(x => x.id === q.part), L = T.log.find(x => x.id === s.id); if (p && L && !busy(P)) yield* p.play(P, L, api(P, s, L)); return; }
+  const role = q.news || busy(P) ? null : roleOf(P, s); if (!role) return news(P, s, mo);
+  const L = { id: s.id, y: P.year, role, tags: [role], out: null }; T.log.push(L);
+  yield* s.play(P, L, api(P, s, L)); if (!P.alive) return;
+  if (L.out === '빠짐') { P.v2.queue.push({ k: 'side', id: s.id, news: true, y: P.year, mo: Math.min(12, mo + 2) }); return; }
+  (P.events = P.events || []).push(`${P.age}세에 「${s.n}」${L.end ? `: ${L.end}` : '에 나섰다'}`);
+  for (const p of s.later || []) if (p.when(L)) P.v2.queue.push({ k: 'side', id: s.id, part: p.id, y: P.year + p.gap, mo: p.mo });
+};
+// 장면 하나를 연다. 대본의 ~ out:낱말 은 그대로 다음 장면들의 조건 낱말이 된다
+function api(P, s, L) {
+  const A = { who: k => S.who(P, s, k), has: t => L.tags.includes(t), tag: t => { if (t && !L.tags.includes(t)) L.tags.push(t); },
+    *play(e, k, opt = {}) {
+      for (const c in s.cast) A.who(c); // 곁에서 말하는 사람의 얼굴도 미리 정해 둔다
+      const flags0 = new Set(Object.keys((LV.flags(P) || {})));
+      const out = yield* LV.script(P, e, { n: k ? A.who(k) : null, tags: L.tags, vars: Object.assign({}, L.vars, opt.vars), ckMod: opt.ckMod || 0, fightOpt: opt.fightOpt || {} });
+      for (const t of Object.keys(LV.flags(P) || {})) if (!flags0.has(t)) A.tag(t);
+      A.tag(out); return out;
+    } };
+  return A;
+}
+})(typeof window !== 'undefined' ? window : globalThis);

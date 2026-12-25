@@ -7,7 +7,7 @@ global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
 const args = process.argv.slice(2), draft = args.includes('--draft'), one = args.find(a => a[0] !== '-');
-const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 };
+const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 }, WANT1 = { 정: 3, 싸움: 2, 일: 4 }; // WANT1: 첫 벌 대본(LEAD_SCOPE '첫 벌'). 모두 열여섯 편 넘게. 문파에 든 적 없는 사람도 있어 문 갈래는 따지지 않는다
 // 능력치는 태어난 뒤에 채워지므로 몇 해를 살린 사람으로 본다
 const live = (seed, start, sex) => { for (let t = 0; t < 6; t++) { const P = V2.create({ seed: seed + t * 1009, start, sex }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.age < 8 && k++ < 3000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && !r.done) return P; } throw Error('살아 있는 사람을 만들지 못했다'); };
 const P0 = live(5, V2.START_IDS[0]), stats = new Set(Object.keys(P0.st).concat(Object.keys(P0.apt || {}))), sayLine = b => b.k === 'say' || b.k === 'nar';
@@ -26,7 +26,7 @@ function script(id, src, at) {
     if (b.k === 'ask') { if (b.opts.length < 2 || b.opts.filter(o => !o.cond).length > 4) bad.push(`${at}: 고르는 자리의 길이 ${b.opts.length}개`); if (!b.opts.some(o => !o.cond)) bad.push(`${at}: 조건 없는 길이 하나도 없는 고르는 자리`);
       for (const o of b.opts) { check(o.to); if (o.no) check(o.no); if (o.ck && !stats.has(o.ck[0]) && !/^[가-힣]+:/.test(o.ck[0])) bad.push(`${at}: 없는 능력치 「${o.ck[0]}」`); if (o.ck && !o.no) bad.push(`${at}: 판정에 실패 갈래가 없다 「${o.t}」`); if (/\d/.test(o.t)) bad.push(`${at}: 선택지에 숫자 「${o.t}」`); if (/^\(/.test(o.t)) bad.push(`${at}: 선택지 앞의 괄호 「${o.t}」`);
         if (/^(받아들인다|거절한다|사양한다|승낙한다|수락한다)$/.test(o.t)) bad.push(`${at}: 빈 선택지 「${o.t}」`); } }
-    if (b.k === 'go') check(b.to); if (b.k === 'fight') { check(b.to); check(b.no); }
+    if (b.k === 'go') check(b.to); if (b.k === 'fight') { check(b.to); check(b.no); if (b.die) check(b.die); if (b.real && !b.die) note.push(`${at}: 생사결에 그 사람이 숨졌을 때의 갈래가 없다(짧은 맺음 한 줄로 끝난다)`); }
     if (b.k === 'fx' && b.fx.grow) for (const s of Object.keys(b.fx.grow)) if (!stats.has(s)) bad.push(`${at}: 없는 능력치 grow:${s}`);
   }
   for (const n of Object.keys(label)) if (!used.has(n)) bad.push(`${at}: 아무도 가지 않는 갈래 「${n}」`);
@@ -37,7 +37,7 @@ function script(id, src, at) {
     if (b.k === 'ask') { const by = {}; for (const o of b.opts) { const f = lead(o.to)[0] || ''; if (!f && o.to !== '끝') note.push(`${at}: 「${o.t}」을 고른 뒤 할 말이 없다`); if (f && by[f] && by[f] !== o.to) bad.push(`${at}: 「${o.t}」의 첫 대꾸가 다른 길과 같다`); by[f] = o.to; if (o.no && !lead(o.no).length) bad.push(`${at}: 「${o.t}」에 실패한 쪽에 이야기가 없다`); if (o.to === '끝') note.push(`${at}: 「${o.t}」은 고르자마자 끝난다`); } }
   });
   // 모든 갈래 걷기: 도는 갈래와 서술만 이어지는 자리
-  const vis = new Set(); (function walk(k, nar) { for (;;) { if (k == null || k >= out.length) return; const key = k + '/' + Math.min(nar, 5); if (vis.has(key)) return; vis.add(key); const b = out[k]; if (b.k === 'nar' && !b.cond) { if (++nar === 5) note.push(`${at}: 서술이 다섯 줄 이어진다 「${b.t.slice(0, 24)}」`); } if (b.k === 'say' || b.k === 'ask') nar = 0; if (b.k === 'go') { if (b.cond) walk(to(b.to), nar); else { k = to(b.to); continue; } } if (b.k === 'fight') { walk(to(b.to), 0); return walk(to(b.no), 0); } if (b.k === 'ask') { for (const o of b.opts) { walk(to(o.to), 0); if (o.no) walk(to(o.no), 0); } return; } k++; } })(0, 0);
+  const vis = new Set(); (function walk(k, nar) { for (;;) { if (k == null || k >= out.length) return; const key = k + '/' + Math.min(nar, 5); if (vis.has(key)) return; vis.add(key); const b = out[k]; if (b.k === 'nar' && !b.cond) { if (++nar === 5) note.push(`${at}: 서술이 다섯 줄 이어진다 「${b.t.slice(0, 24)}」`); } if (b.k === 'say' || b.k === 'ask') nar = 0; if (b.k === 'go') { if (b.cond) walk(to(b.to), nar); else { k = to(b.to); continue; } } if (b.k === 'fight') { walk(to(b.to), 0); if (b.die) walk(to(b.die), 0); return walk(to(b.no), 0); } if (b.k === 'ask') { for (const o of b.opts) { walk(to(o.to), 0); if (o.no) walk(to(o.no), 0); } return; } k++; } })(0, 0);
   const reach = new Set([...vis].map(v => +v.split('/')[0])); for (const [n, k] of Object.entries(label)) if (used.has(n) && !reach.has(k)) bad.push(`${at}: 닿지 않는 갈래 「${n}」`);
   if (text.length) { seen(opens, text[0].slice(0, 16), at); seen(ends, text[text.length - 1], at); }
   return { say: out.filter(b => b.k === 'say').length, nar: out.filter(b => b.k === 'nar').length, ask: out.filter(b => b.k === 'ask').length };
@@ -52,7 +52,13 @@ for (const id of ids) {
     (e.cases || [e]).forEach((k, i) => { const r = script(id, k, `${nm} ${e.id}${e.cases ? `#${i + 1}` : ''}`); if (r) for (const x in T) T[x] += r[x]; });
   }
   for (const [k, l] of [['문턱', 'LEAD_DOOR'], ['말감', 'LEAD_TOPIC'], ['선물', 'LEAD_GIFT']]) ((global[l] || {})[id] || []).forEach((x, i) => script(id, x, `${nm} ${k} ${x.id || i + 1}`));
-  for (const [k, n] of Object.entries(WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
+  // 평소 말(LEAD_SAY): 모양, 조건 낱말, 숫자, 내 말 금지, 같은 토막
+  { const S = LEV.says && LEV.says(id), n0 = {}, all = new Set(); if (!S) note.push(`${nm}: 평소 말이 없다`); else for (const kind in S) { if (!['찾아감', '마주침', '비무앞', '비무짐', '비무이김', '원수앞', '원수짐', '원수이김'].includes(kind)) bad.push(`${nm} 평소 말: 없는 자리 「${kind}」`); n0[kind] = S[kind].length;
+    for (const x of S[kind]) { const at = `${nm} 평소 말 ${kind}#${x.k + 1}`; if (all.has(x.play)) bad.push(`${at}: 같은 토막`); all.add(x.play); if (/^나:|\n나:/.test(x.play)) bad.push(`${at}: 고르지 않은 내 말`); if (kind === '찾아감') script(id, x, at); else { if (/\n/.test(x.play)) bad.push(`${at}: 한 줄이 아니다`); try { if (/\d/.test(LEV.fill({ id, P: P0, n: null, fac: '문파', force: '세력', fem: false }, x.play))) bad.push(`${at}: 숫자`); } catch (e) { bad.push(`${at}: ${e.message}`); } }
+      for (const t of `${x.if}&${x.own}`.split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정):/.test(t)) bad.push(`${at}: 없는 조건 「${t}」`); } }
+    if (S) console.log(`${nm} 평소 말 ${JSON.stringify(n0)}, 문턱 ${((global.LEAD_DOOR || {})[id] || []).length}`); }
+  const first1 = (global.LEAD_SCOPE || {})[id] === '첫 벌'; if (first1 && evs.length < 16) (draft ? note : bad).push(`${nm}: 첫 벌 대본 ${evs.length}편(기준 16)`);
+  for (const [k, n] of Object.entries(first1 ? WANT1 : WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
   console.log(`${nm}: ${evs.length}편 ${JSON.stringify(kinds)}, 대사 ${T.say} 서술 ${T.nar} 고르는 자리 ${T.ask}`);
   // 실제 엔진으로 돌린다: 대본마다 여덟 번, 처지를 바꿔 가며
   let runs = 0; const body = v => live(77 + v * 31 + runs * 7, V2.START_IDS[v % 12], v % 2 ? 'f' : 'm'); for (const e of evs) for (let v = 0; v < 8; v++) {

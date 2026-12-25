@@ -3,7 +3,7 @@
 // 2) 생: 출신마다 여러 생을 자동으로 굴리며 아직 안 나온 사건을 먼저 부른다(WEV.prefer). 나온 사건·고른 길을 세고,
 //    사건이 남긴 글의 숫자·원시 토큰·이름 뒤 조사를 본다
 // 실행: node tools/check_worldevents.js [생 수, 기본 48] [--show N] [--min 150] [--only id 머리]
-global.window = global;
+global.window = global; const G0 = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
 const loadErr = [];
@@ -19,6 +19,7 @@ for (const d of D) {
   if (!d.id) { errs.push('id 없음'); continue; }
   if (ids.has(d.id)) errs.push(`id 겹침 ${d.id}`); ids.add(d.id);
   if (!WEV.ON.has(d.on)) errs.push(`${d.id}: 계기 ${d.on}`);
+  if (d.act) { if (!(G0.ACTS || {})[d.act] || typeof d.arg !== 'function') errs.push(`${d.id}: 장면 ${d.act} 없음`); continue; } // 글은 data/act_world.js가 짓는다
   if (typeof d.text !== 'function') errs.push(`${d.id}: text가 함수가 아님`);
   if (!Array.isArray(d.opts) || d.opts.length < 2) errs.push(`${d.id}: 선택지 둘 미만`);
   for (const o of d.opts || []) { if (!o.t) errs.push(`${d.id}: 이름 없는 선택지`); if (o.go && o.go.constructor.name !== 'GeneratorFunction') errs.push(`${d.id}: go가 function*가 아님`); }
@@ -47,7 +48,7 @@ const OUT = [], SAMP = {}, DUMP = args.includes('--dump'); WEV.out = (t, id) => 
 const COVER = args.includes('--cover'), coverOut = COVER ? args[args.indexOf('--cover') + 1] : null, CUR = { id: null, o: null }, BR = {};
 if (COVER) WEV.choose = (P, d, idx) => { const s = picks[d.id] || new Set(); let c = idx.findIndex(k => !s.has(k)); if (c < 0) c = Math.floor(P.R() * idx.length); CUR.id = d.id; CUR.o = idx[c]; return c; };
 const fired = {}, picks = {}, bad = { num: [], tok: [], josa: [] }, err2 = [];
-WEV.spy = (P, d, x, o) => { if (ONLY && !d.id.startsWith(ONLY)) return; fired[d.id] = (fired[d.id] || 0) + 1; (picks[d.id] = picks[d.id] || new Set()).add(o); if (COVER && WEV.prefer && picks[d.id].size >= d.opts.length) WEV.prefer.add(d.id); };
+WEV.spy = (P, d, x, o) => { if (ONLY && !d.id.startsWith(ONLY)) return; fired[d.id] = (fired[d.id] || 0) + 1; (picks[d.id] = picks[d.id] || new Set()).add(o); if (COVER && WEV.prefer && picks[d.id].size >= (d.opts || []).length) WEV.prefer.add(d.id); };
 const starts = V2.START_IDS;
 for (let k = 0; k < N; k++) {
   eligLife = k; const st = starts[k % starts.length], P = V2.create({ seed: 4242 + k * 7919, start: st }); P.auto = true;
@@ -74,7 +75,7 @@ for (const [k, [a, b]] of Object.entries(byOn)) console.log(`  ${k}: ${b}/${a}`)
 const never = D.filter(d => !fired[d.id]).map(d => d.id);
 console.log(`안 나온 사건 ${never.length}: ${never.slice(0, showN * 3).join(' ')}${never.length > showN * 3 ? ' …' : ''}`);
 if (args.includes('--natural')) console.log('안 나온 사건이 후보에 오른 생 수: ' + never.filter(id => !id.includes('.later.')).map(id => `${id}=${ELIG[id] ? ELIG[id].size : 0}`).join(' '));
-const one = Object.entries(picks).filter(([id, s]) => s.size < 2).length;
+const one = Object.entries(picks).filter(([id, s]) => s.size < 2 && !WEV.byId(id).act).length;
 console.log(`선택지를 하나만 지나 본 사건 ${one}`);
 for (const [k, v] of Object.entries(bad)) { console.log(`${k} ${v.length}`); for (const x of v.slice(0, showN)) console.log('   ' + x); }
 for (const e of err2.slice(0, showN)) console.log('생 오류 ' + e);
@@ -86,5 +87,5 @@ process.exitCode = fail ? 1 : 0;
 if (args.includes('--natural')) { const tot = Object.values(fired).reduce((a, b) => a + b, 0); console.log(`자연 빈도: 생 하나에 세계 사건 ${(tot / N).toFixed(2)}번`); }
 if (DUMP) for (const [id, l] of Object.entries(SAMP)) console.log(`\n[${id}]\n  ` + l.join('\n  '));
 if (COVER && coverOut) { const D2 = WEV.defs(); let n = 0, all = 0; const lines = [];
-  for (const d of D2) { if (ONLY && !d.id.startsWith(ONLY)) continue; lines.push(`\n### ${d.id}`); for (let k = 0; k < d.opts.length; k++) { all++; const b = BR[d.id + ' #' + k]; if (b) { n++; lines.push(`- [${k}] ` + b.join(' / ')); } else lines.push(`- [${k}] (안 지남)`); } }
+  for (const d of D2) { if (ONLY && !d.id.startsWith(ONLY)) continue; lines.push(`\n### ${d.id}`); for (let k = 0; k < (d.opts || []).length; k++) { all++; const b = BR[d.id + ' #' + k]; if (b) { n++; lines.push(`- [${k}] ` + b.join(' / ')); } else lines.push(`- [${k}] (안 지남)`); } }
   fs.writeFileSync(coverOut, lines.join('\n')); console.log(`갈래 ${n}/${all} 지남 → ${coverOut}`); }

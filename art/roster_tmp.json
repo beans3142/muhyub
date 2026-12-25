@@ -1,0 +1,98 @@
+[
+ {
+  "id": "F_gaibang_1m_tmp1",
+  "ko": "개방·중년 제자·남 (임시)",
+  "age": 46,
+  "sex": "male",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of F_gaibang_1m.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: sly smile.",
+  "src": "_workspace/npc_gap_1224/cut/F_gaibang_1m_tmp1.png"
+ },
+ {
+  "id": "F_gaibang_1f_tmp1",
+  "ko": "개방·중년 제자·여 (임시)",
+  "age": 47,
+  "sex": "female",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of F_gaibang_1f.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: kind.",
+  "src": "_workspace/npc_gap_1224/cut/F_gaibang_1f_tmp1.png"
+ },
+ {
+  "id": "F_gaibang_1m_tmp2",
+  "ko": "개방·늙어 가는 제자·남 (임시)",
+  "age": 58,
+  "sex": "male",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of F_gaibang_1m.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: calm.",
+  "src": "_workspace/npc_gap_1224/cut/F_gaibang_1m_tmp2.png"
+ },
+ {
+  "id": "F_gaibang_2m_tmp1",
+  "ko": "개방·늙은 장로·남 (임시)",
+  "age": 78,
+  "sex": "male",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of F_gaibang_2m.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: cheerful.",
+  "src": "_workspace/npc_gap_1224/cut/F_gaibang_2m_tmp1.png"
+ },
+ {
+  "id": "C16f_tmp1",
+  "ko": "살수·중년·여 (임시)",
+  "age": 46,
+  "sex": "female",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of C16f_n3.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: cold.",
+  "src": "_workspace/npc_gap_1224/cut/C16f_tmp1.png"
+ },
+ {
+  "id": "C16f_tmp2",
+  "ko": "살수·노년·여 (임시)",
+  "age": 72,
+  "sex": "female",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of C16f_n3.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: gentle.",
+  "src": "_workspace/npc_gap_1224/cut/C16f_tmp2.png"
+ },
+ {
+  "id": "C17m_tmp1",
+  "ko": "살수·노년·남 (임시)",
+  "age": 76,
+  "sex": "male",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of C17m_n3.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: cold.",
+  "src": "_workspace/npc_gap_1224/cut/C17m_tmp1.png"
+ },
+ {
+  "id": "B17_tmp1",
+  "ko": "떠돌이 악사·중년·남 (임시)",
+  "age": 52,
+  "sex": "male",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of B17.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: gentle.",
+  "src": "_workspace/npc_gap_1224/cut/B17_tmp1.png"
+ },
+ {
+  "id": "B18_tmp1",
+  "ko": "떠돌이 악사·중년·여 (임시)",
+  "age": 56,
+  "sex": "female",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of B17.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: kind.",
+  "src": "_workspace/npc_gap_1224/cut/B18_tmp1.png"
+ },
+ {
+  "id": "C13_tmp1",
+  "ko": "흑도·노년·남 (임시)",
+  "age": 76,
+  "sex": "male",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of C13_s4.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: sly smile.",
+  "src": "_workspace/npc_gap_1224/cut/C13_tmp1.png"
+ },
+ {
+  "id": "C13f_tmp1",
+  "ko": "흑도·노년·여 (임시)",
+  "age": 72,
+  "sex": "female",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of C13f_n1.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: cold.",
+  "src": "_workspace/npc_gap_1224/cut/C13f_tmp1.png"
+ },
+ {
+  "id": "C29f_tmp1",
+  "ko": "표국·노년·여 (임시)",
+  "age": 66,
+  "sex": "female",
+  "prompt": "TEMPORARY 2026-12-24: Gemini edit of C29f.png because the ChatGPT image quota was used up; redraw in ChatGPT and drop the _tmp id. Character: calm.",
+  "src": "_workspace/npc_gap_1224/cut/C29f_tmp1.png"
+ }
+]

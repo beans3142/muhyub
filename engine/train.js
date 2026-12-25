@@ -3,7 +3,6 @@
 // LIFE.TR.on(P)     무공을 배우는 처지인가(스승·독학·세가·문파)
 // LIFE.TR.scene(P)  지금 수련 장면: { key, line, art }. key는 그림 이름(art/train/<key>.webp)
 // LIFE.TR.note(...) say()가 부른다. 성장의 고비를 P.miles에 쌓는다
-// LIFE.TR.cap(P)    한 해에 곁가지 갈림길을 몇 번까지 받는가
 (function () {
   const TR = LIFE.TR = {};
   const I = () => LIFE._in;
@@ -12,7 +11,6 @@
   const kindOf = a => { const k = a && a.def && a.def.k || ''; if (/독/.test(a && a.def && a.def.n || '') && !/^(신법|보법|경공|심법)$/.test(k)) return KIND[k] === 'hidden' ? 'hidden' : 'poison'; return KIND[k] || 'fist'; };
   const teacher = P => (P.bonds || []).find(n => n.alive !== false && (n.rels || []).some(r => r === '스승' || r === '사부'));
   TR.on = P => !!P && P.alive !== false && P.age >= 8 && (P.arts || []).length > 0 && !P.captivity && !P.jail && !(P.chain && !P.chain.paused) && (P.plan === '폐관' || !!P.member || !!teacher(P) || /수련|무학|정진|무공/.test(P.plan || ''));
-  TR.cap = P => TR.on(P) ? 3 : null;
 
   // 지금 붙들고 있는 무공: 대성에 이르지 않은 것 가운데 달마다 돌아가며
   const focus = P => { const l = (P.arts || []).filter(a => a.def); if (!l.length) return null; const open = l.filter(a => !(a.sung >= (I().artMax ? I().artMax(a.def) : 12))); const pool = open.length ? open : l; return pool[((P.year || 0) * 12 + (P.month || 1)) % pool.length]; };

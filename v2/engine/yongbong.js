@@ -48,7 +48,8 @@ Y.run = function* (P) {
 
   if (st === '수행') { // 짐을 들고 따라간다
     yield* nights(P, all, here, done, 1, tags);
-    yield* LV.script(P, use(done.h_follow ? Y.home.filter(h => h.if === '수행' && h.id !== 'h_follow') : Y.home.filter(h => h.id === 'h_follow')), { vars: { elder }, tags });
+    const nf = P.flags.ybFollow = (P.flags.ybFollow || 0) + 1; // 처음은 「짐을 든 사람」, 다시 따라가면 아직 안 본 장면. 「세 번째 낙양」은 세 번째부터
+    yield* LV.script(P, use(done.h_follow ? Y.home.filter(h => h.if === '수행' && h.id !== 'h_follow' && (h.id !== 'h_follow5' || nf >= 3)) : Y.home.filter(h => h.id === 'h_follow')), { vars: { elder }, tags });
     s.result = '수행'; s.phase = '종료'; return s;
   }
   // 참가할지는 내가 정한다

@@ -9,7 +9,7 @@
 | 사건·관찰·후속 | `life.js`의 `tplOk`·`scene`·`runTpl`·`applyFx`, `foresee.js`, `chain.js`, `v2/engine/arcs.js`·`evtax.js` | [세계와 사건](world-and-events.md), `docs/v2-event-types.md` |
 | 성장·무공·내공 | `talent.js`, `arms.js`, `artfx.js`, `artgate.js`, `forms.js`, `foundation.js`, `qi.js`, `body.js` | `data/arts*.js`, `docs/v2-realms.md`(경지 체계의 정본: 이해·기·몸·강함·용어), `docs/v2-arts.md`(무공), `docs/v2-arms.md`(병기와 기보), `docs/v2-elixirs-beasts.md`(영약·영물·방술), `docs/realm-baseline.md` |
 | 특성·광증 | `traitfx.js`, `marks.js`, `heart.js`, `madness.js`, `cult.js` | `data/traits*.js`, `docs/p27-traits.md`, `p29-madness.md` |
-| 관계·가족·대화 | `relationships.js`, `continuity.js`, `editorial.js`, `rapport.js`, `romance.js`, `marry.js`, `speech.js`, `talk.js` | `ui/relationships.js`, `docs/player-life-review.md`, `p32-rapport.md` |
+| 관계·가족·대화 | `relationships.js`, `continuity.js`, `abode.js`(내 거처·식구 상태 칸), `editorial.js`, `rapport.js`, `romance.js`, `marry.js`, `speech.js`, `talk.js` | `ui/relationships.js`, `docs/player-life-review.md`, `p32-rapport.md` |
 | 문파·조직·생업 | `orgs.js`, `sect.js`, `council.js`, `estate.js`, `bound.js`, `forcerun.js` | `data/orgforms.js`, `data/careers.js`, `data/trade_*.js`, `docs/p26-orgs.md` |
 | 전투·전쟁·상태 | `life.js`의 판정·싸움, `power.js`, `gauge.js`, `war.js`, `warlife.js`, `statuses.js`, `v2/combat/engine/*.js` | `docs/status-system.md`, `p30-war.md`, `combat-v4-brief.md` |
 | 대회·명성·별호 | `tournaments.js`, `epithet.js`, `epithet-provenance.js` | `docs/tournaments.md`, `life-titles-system.md` |

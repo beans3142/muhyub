@@ -157,6 +157,12 @@ function subPage(g) {
   return kids;
 }
 const BACK = { back: 1, label: '← 앞의 선택지로 되돌아간다' };
+// 묶음에 들어가도 무엇을 두고 고르는지 남긴다: 본문 끝 문장과 단서 줄(sense)을 묶음 이름 앞에 둔다(원장 L-A463)
+function subHead(q) {
+  const t = String(q.text || ''), sense = (t.match(/<div class="sense">[\s\S]*?<\/div>/) || [''])[0];
+  const body = plain(t.replace(/<div class="sense">[\s\S]*$/, '')).trim(), ss = body.match(/[^.?!"]+[.?!](?:"|$)?|"[^"]+"/g) || [], last = (ss[ss.length - 1] || '').trim();
+  return (last && last.length <= 120 ? last + ' ' : '') + sense;
+}
 const asOpt = x => x.back ? [x.label, ''] : x.g ? [x.label + ' …', x.hint || ''] : x.o;
 
 // 고른 수가 이어 부르는 물음(생사결·난전·이어지는 장면)도 한 화면에 넷까지
@@ -171,9 +177,10 @@ function* menu(P, q) {
   let steps = 0;
   for (;;) {
     const top = stack[stack.length - 1];
-    const items = stack.length > 1 && steps < 12 ? top.items.concat([BACK]) : top.items;
+    const items = stack.length > 1 ? top.items.concat([BACK]) : top.items; // 오래 오가도 하위 묶음에서 「되돌아간다」를 빼지 않는다(원장 L-A450)
+    if (steps > 120) { const leaf = root.find(x => !x.g && !x.back); if (leaf) return leaf.i; } // 무작위로 누르는 시험 도구가 끝없이 오갈 때만 멈춘다
     const v = stack.length === 1 ? Object.assign({}, q, { options: items.map(asOpt), _menu: 1 })
-      : Object.assign({}, q, { text: `<span class="submenu">${top.g.label}.</span>`, options: items.map(asOpt), lead: undefined, sub: true, _menu: 1, keepTalk: true });
+      : Object.assign({}, q, { text: subHead(q) + `<span class="submenu">${top.g.label}.</span>`, options: items.map(asOpt), lead: undefined, sub: true, _menu: 1, keepTalk: true });
     if (stack.length === 1 && LIFE._forcePick) { const f = LIFE._forcePick(P, q); if (f != null) return f; } // 재현 도구(tools/rp_review.js)가 이 사건의 한 길을 골라 다시 굴려 볼 때만
     const a = yield v; steps++;
     const x = Number.isInteger(a) ? items[a] : null;
@@ -358,6 +365,22 @@ function seeFor(P, q) {
   const at = q.text.indexOf(p.txt); if (at < 1 || !/[.!?"]\s*$/.test(q.text.slice(0, at)) || !/^\s*(\.|<|$)/.test(q.text.slice(at + p.txt.length))) return q.text;
   return q.text.slice(0, at) + p.see + q.text.slice(at + p.txt.length).replace(/^\s*\./, '');
 }
+// 닫는 따옴표 뒤 띄어쓰기(원장 L-A188): 「"가자."그가」「다."가자."」처럼 문장이 끝난 따옴표와 다음 문장이 붙으면 한 칸 띄운다.
+// 따옴표 수가 짝이 맞을 때만 여닫음을 센다. 「"…"라고·하고·하며」처럼 따옴표에 붙는 말은 그대로 둔다
+function quoteGap(t) {
+  if (/<[^>]*"/.test(t)) return t; // 태그 속성 따옴표가 있으면 여닫음을 셀 수 없다
+  const n = (t.match(/"/g) || []).length; if (n % 2) return t;
+  let out = '', k = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c !== '"') { out += c; continue; }
+    const open = k % 2 === 0; k++;
+    if (open) { if (i > 0 && /[.?!…]/.test(t[i - 1])) out += ' '; out += c; continue; }
+    out += c;
+    if (/[.?!…]/.test(t[i - 1] || '') && /[가-힣]/.test(t[i + 1] || '') && !/^(라|하|고|며|는|란|이라|이란|면서|도)/.test(t.slice(i + 1))) out += ' ';
+  }
+  return out;
+}
 function tidyText(t, P) {
   if (typeof t !== 'string' || !t) return t;
   t = t.replace(/다\.(?=[가-힣])/g, '다. ').replace(/([^ ])  +(?=[^ ])/g, '$1 ')
@@ -367,6 +390,9 @@ function tidyText(t, P) {
   // 「한 해 전 「X」, 그 뒤의 일이다. 6세 때 「X」 일로 얽혔던 Y이다.」: 같은 지난 일을 두 번 꺼내지 않는다
   t = t.replace(/(「([^」]{1,20})」[^."]{0,30}\.) \d+세 때 「\2」 일로 얽혔던 [^."]{1,30}\. /g, '$1 ');
   if (t.indexOf('"') >= 0 && t.length < 4000) t = dedupQuotes(t);
+  if (t.indexOf('"') >= 0) t = quoteGap(t);
+  if (t.indexOf('」') >= 0) t = t.replace(/「([^「」]{1,20})」\1(?=(?:이|가|을|를|은|는|과|와|으로|로|이라|라|의)(?![가-힣]))/g, '「$1」'); // 「호조수」호조수를: 이름 뒤에 조사만 붙여야 할 자리에 이름째 붙은 꼴(원장 L-A002)
+  if (t.indexOf('원님') >= 0) t = t.replace(/(?<![가-힣])원님/g, '현령'); // 「원님」은 조선 고을 수령을 부르는 말이다. 이 강호의 고을 수령은 현령이다(원장 L-A053). 둘 다 받침이 있어 조사는 그대로
   t = fixJosa(t, P);
   return t;
 }
@@ -387,7 +413,8 @@ function fixJosa(t, P) {
   t = t.replace(/([가-힣])」(라는|라고|라며|라 불|란 )/g, (m, ch, j) => ch + '」' + (hasBat(ch) ? '이' : '') + j)
     // 받침 있는 단위·낱말 + 였다(정독: 한 냥였다, 백 냥 남짓였다)
     .replace(/(냥|문|푼|남짓|돈|값|몫|은혜|해|칼|길)였다/g, (m, w) => w + (hasBat(w.at(-1)) ? '이었다' : '였다'))
-    .replace(/아니입니다/g, '아닙니다').replace(/하시십시오/g, '하십시오');
+    .replace(/아니입니다/g, '아닙니다').replace(/하시십시오/g, '하십시오')
+    .replace(/([?!])\.(?=[\s"」]|$)/g, '$1'); // 물음표 뒤에 마침표를 또 찍지 않는다(원장 L-A185 「?.」)
 
   return t
     // 이름(꼬리표) + 조사: 조사는 괄호 앞 글자를 따른다
@@ -411,6 +438,10 @@ function verbStem(label) {
   if (/는$/.test(w) && w.length >= 2) w = w.slice(0, -1); // 받는다 → 받
   else { const l = syl(w.slice(-1)); if (!l || l.jong !== 4) return null; w = w.slice(0, -1) + mk(l.cho, l.jung, 0); } // 구한다 → 구하
   if (!w || /(있|없|이|드|노)$/.test(w)) return null; // 든다(들다)·논다(놀다)는 ㄹ이 빠진 꼴이라 줄기를 못 찾는다
+  // 한 글자 줄기의 ㄹ 탈락은 되살린다. 연다→열, 운다→울(원장 L-A289: 「연다」가 「여려 했지만」으로 깨졌다). 갈피를 못 잡는 꼴(산다·안다·신다·판다)은 쓰지 않는다
+  const LD = { 여: '열', 우: '울', 미: '밀', 무: '물', 거: '걸', 떠: '떨', 부: '불', 비: '빌' };
+  if (LD[w]) w = LD[w]; else if (/^(사|아|시|파)$/.test(w)) return null;
+  else if (/다$/.test(w)) w = w.slice(0, -1) + '달'; // 매단다→매달
   return { head: m[1], st: w };
 }
 function pastOf(v) {
@@ -776,6 +807,7 @@ LIFE.run = function* (P) {
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && LIFE.LV) sq = LIFE.LV.dressQ(P, sq); // 같은 선택지도 처지에 따라 다른 꼴로(engine/labelvar.js). 화면에만
     if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
+    else if (q0.options.length > MAX && LIFE.RPT && !LIFE.RPT.LISTY(sq)) { const it = LIFE.RPT.four(P, sq, sq.options.map((o, i) => ({ i, label: lab(o), o })), l => EXIT.test(l)), k = yield Object.assign({}, sq, { options: it.map(x => x.o) }); a = Number.isInteger(k) && it[k] ? it[k].i : k; } // 자동 진행도 화면과 같은 넷 가운데서 고른다
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
     let dp = null, askMark = null;

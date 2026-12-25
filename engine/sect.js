@@ -73,8 +73,8 @@ S.year = function* (P) {
     const n = P.bonds.find(b => b.id === id); if (!n || !n.alive) { o.direct = o.direct.filter(x => x !== id); continue; }
     const m = n.mst === 'me' ? null : byId(P, n.mst), mr = m ? (m.realm || 0) : P.realm;
     const mq = n.mst === 'me' ? 1 + tsum(P, '교습') / 40 : 0.7 + (m ? fitOf('전공당', m) * 0.1 + (m.bond || 0) / 300 : 0);
-    if ((n.realm || 0) < mr && P.R() < (0.1 + (n.tal || 1) * 0.06) * mq) {
-      n.realm = (n.realm || 0) + 1; n.g = i.COMMON_GRADE[n.realm]; n.capR = Math.max(n.capR ?? 0, n.realm); n.shown = n.realm;
+    if ((n.realm || 0) < mr && LIFE.GROW && LIFE.GROW.teach(P, n, 0.22 * mq)) {
+      n.shown = n.realm;
       say(P, `${n.mst === 'me' ? '친전제자' : `${m ? m.name + ' 문하의' : ''} 제자`} ${J(n.name, '이가')} ${i.REALMS[n.realm]}에 올랐다. ${voice(P, n)}`, 'ok');
       if (n.realm >= 3 && n.mst === 'me') gain(P, '친전제자를 길러 낸 자', `친전제자 ${J(n.name, '이가')} ${i.REALMS[n.realm]}에 올랐다.`);
       if (n.realm >= 3 && n.byEye) gain(P, '인재를 알아보는 눈', `직접 거둔 ${J(n.name, '이가')} 크게 자랐다.`);
@@ -99,7 +99,7 @@ S.year = function* (P) {
   const odd = HALLS.map(([h]) => [h, byId(P, o.halls[h])]).filter(([h, n]) => n && fitOf(h, n) < 0);
   if (odd.length) l.push([function* (P, o) { yield* misfit(P, o, odd); }, 1.2]);
   if (['일대', '전체'].includes(o.share) && people(P, o).some(n => (n.bond || 0) < 40) && !o.seen.betray) l.push([betray, Math.max(0.15, 0.5 - lawF * 0.1)]);
-  l.push([challenge, 0.7]);
+  if (P.year - o.since < 10) l.push([challenge, 0.7]); // 「새로 생긴 문파」 텃세는 개파 뒤 열 해까지만(원장 L-A421)
   if (P.year - o.since >= 3) l.push([diplomacy, 0.9]); // 이웃 문파와의 외교
   if ((P.year - o.since) % 10 === 0 && P.year > o.since) l.push([anniversary, 4]);
   const pick = i.wpick(P, l, x => x[1]);
@@ -263,7 +263,7 @@ function* pills(P, o) {
     const dirs = o.direct.map(id => P.bonds.find(b => b.id === id && b.alive)).filter(Boolean);
     yield* ask(P, '영약 분배', `${kind === 'great' ? '상품 영약 한 알' : '하품 영약 한 솥'}이 나왔다. 누구에게 줄까.`, null, [
       { t: '일대제자들에게 나눈다', h: '문파 전체의 평균이 오른다', go: function* (P) { const u = Math.floor(o.gen[2] * (kind === 'great' ? 0.04 : 0.08)); o.gen[2] -= u; o.gen[1] += u; P.force.avg = Math.min(P.realm, (P.force.avg || 1) + (kind === 'great' ? 0.15 : 0.1)); say(P, u > 0 ? `영약이 일대제자들에게 돌아갔다. 그해 이대에서 ${LIFE.menWord(u)}이 일대로 올랐다.` : '영약이 일대제자들에게 돌아갔다. 그해 일대로 오른 이는 없었지만 수련장의 기합이 한결 단단해졌다.', 'ok'); } },
-      { t: '이름 있는 제자들에게 준다', h: '직접 거둔 제자들의 경지가 오를 수 있다', need: () => dirs.length > 0, go: function* (P) { for (const n of dirs) if (P.R() < (kind === 'great' ? 0.8 : 0.4) && (n.realm || 0) < P.realm) { n.realm = (n.realm || 0) + 1; n.g = I().COMMON_GRADE[n.realm]; n.capR = Math.max(n.capR ?? 0, n.realm); say(P, `${J(n.name, '이가')} 영약을 먹고 ${I().REALMS[n.realm]}에 올랐다.`, 'ok'); } } },
+      { t: '이름 있는 제자들에게 준다', h: '직접 거둔 제자들의 경지가 오를 수 있다', need: () => dirs.length > 0, go: function* (P) { for (const n of dirs) { const up = LIFE.GROW && LIFE.GROW.pill(P, n, kind === 'great' ? 4 : 1); if (up) say(P, `${J(n.name, '이가')} 영약을 먹고 ${I().REALMS[n.realm]}에 올랐다.`, 'ok'); } } },
       { t: '내가 먹는다', go: function* (P) { I().givePill(P, kind === 'great' ? '상품' : '하품', null, `${sectName(P)} 약당에서 빚은 영약을 먹었다.`, { fid: P.member && P.member.fid }); if (P.R() < 0.3) say(P, '문도들 사이에 작은 말이 돌았다. 장문인이 영약을 혼자 먹는다고.', 'muted'); } },
       { t: '비축해 둔다', go: function* (P) { if (kind === 'great') o.great++; else o.pills += 10; say(P, '영약을 약당 깊은 곳에 넣어 두었다. 급할 때 쓸 것이다.', 'muted'); } },
     ]);
@@ -332,7 +332,7 @@ function* challenge(P, o) {
   const text = `이름난 문파의 대제자 ${J(foe.name, '이가')} 찾아와 산문 앞에서 소리쳤다. "새로 생긴 문파의 칼이 얼마나 되는지 보러 왔다!" 문도들이 모두 나를 본다.`;
   yield* ask(P, '산문 앞의 도전', text, foe, [
     { t: '내가 직접 나선다', go: function* (P) { const r = yield* i.fightAsk(P, foe, '산문 앞의 도전', { spar: true }); if (!P.alive) return; if (r && r.win) { i.addFame(P, 60); P.force.men += 3; say(P, '도전자가 물러가자 산문 앞에서 함성이 터졌다. 그 소문을 듣고 입문하겠다는 아이들이 찾아왔다.', 'ok'); } } },
-    { t: `친전제자 ${dirs[0] ? J(dirs[0].name, '을를') : ''} 내보낸다`, need: () => dirs.length > 0, go: function* (P) { const d = dirs[0], w = P.R() < 0.3 + ((d.realm || 0) - (foe.realm || 0)) * 0.2; say(P, w ? `${J(d.name, '이가')} 세 합 만에 도전자의 칼을 떨어뜨렸다. 돌아와 내 앞에 무릎을 꿇었다. ${voice(P, d)}` : `${J(d.name, '이가')} 졌다. 피투성이로 돌아와 고개를 들지 못했다. 그날 밤 연무장에 홀로 남은 그림자를 보았다.`, w ? 'ok' : 'ng'); if (w) { i.addFame(P, 50); d.bond += 10; if (P.R() < 0.4 && (d.realm || 0) < P.realm) { d.realm++; d.capR = Math.max(d.capR ?? 0, d.realm); } } else d.bond += 4; } },
+    { t: `친전제자 ${dirs[0] ? J(dirs[0].name, '을를') : ''} 내보낸다`, need: () => dirs.length > 0, go: function* (P) { const d = dirs[0], w = P.R() < 0.3 + ((d.realm || 0) - (foe.realm || 0)) * 0.2; say(P, w ? `${J(d.name, '이가')} 세 합 만에 도전자의 칼을 떨어뜨렸다. 돌아와 내 앞에 무릎을 꿇었다. ${voice(P, d)}` : `${J(d.name, '이가')} 졌다. 피투성이로 돌아와 고개를 들지 못했다. 그날 밤 연무장에 홀로 남은 그림자를 보았다.`, w ? 'ok' : 'ng'); if (w) { i.addFame(P, 50); d.bond += 10; if ((d.realm || 0) < P.realm) WORLDGEN.nurture(P, d, 1.2, '실전', 0.4); } else d.bond += 4; } },
     { t: '일대제자 가운데 하나를 내보낸다', need: () => o.gen[1] > 0, go: function* (P) { const w = P.R() < 0.25 + ((P.force.avg || 1) - (foe.realm || 0)) * 0.2; say(P, w ? '일대제자가 이겼다. 문파의 기초가 단단하다는 소문이 났다.' : '일대제자가 졌다. 도전자가 비웃으며 돌아갔다.', w ? 'ok' : 'ng'); i.addFame(P, w ? 40 : -20); } },
     { t: '상대하지 않는다', go: function* (P) { say(P, '산문을 닫았다. 도전자는 사흘을 떠들다 돌아갔다. 문도들의 어깨가 처졌다.', 'muted'); i.addFame(P, -15); } },
   ]);

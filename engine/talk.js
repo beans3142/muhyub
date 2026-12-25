@@ -130,7 +130,10 @@ function nameFill(line, nm) {
   return line.replace(/\{n\}이라/g, nm + (bat ? '이라' : '라')).replace(/\{n\}이오/g, nm + (bat ? '이오' : '요')).replace(/\{n\}이야/g, nm + (bat ? '이야' : '야')).replace(/\{n\}이에요/g, nm + (bat ? '이에요' : '예요')).replace(/\{n\}이다/g, nm + (bat ? '이다' : '다')).replace(/\{n\}/g, nm);
 }
 // kind: 'greet' 처음 마주침, 'spar' 비무, 'foe' 칼을 겨눔. 부를 때마다 그 사람의 기억에 남는다
+// 살수·자객은 일하는 동안 입을 열지 않는다(docs/rules/combat.md F1)
+LIFE.mute = n => /살수|자객/.test((n && n.role) || '') && !(n.rels || []).length;
 LIFE.talk = function (P, n, kind = 'greet') {
+  if (kind !== 'greet' && LIFE.mute(n)) return '';
   if (!n || !n.name || (LIFE.V3 ? LIFE.V3.castWhy(P, n) : n.beast)) return ''; // 배역 관문: 죽은 사람·짐승·행방불명·이야기 속 사람은 말하지 않는다
   const m = mem(n); let reg = regOf(P, n); if (reg === 'grudge' && !/앙금|원수|원한/.test(n.role || '') && !m.last && !(P.year > (n.met ?? P.year))) reg = 'peer'; // 오늘 처음 만난 맞수가 「이번엔 끝까지 간다」고 하지 않는다
   const k2 = kind === 'foe' && reg === 'grudge' ? 'grudge' : kind;
@@ -204,7 +207,7 @@ function afterCtx(P, n, win, spar, plain) {
   return out.length ? pickV(P, pk(P, out), plain) : '';
 }
 LIFE.talkAfter = function (P, n, win, opts = {}) {
-  if (!n || !n.name || n.alive === false || n.beast) return '';
+  if (!n || !n.name || n.alive === false || n.beast || LIFE.mute(n)) return '';
   const m = mem(n), reg = regOf(P, n), plain = plainOf(P, n, reg), tone = toneOf(n), enemy = enemyOf(P, n), spar = !!opts.spar;
   m.last = win ? 'me' : 'them'; m.wins = m.wins || [0, 0]; m.wins[win ? 0 : 1]++;
   if (/^kid/.test(reg) || reg === 'tokid' || reg === 'low') return '';
@@ -215,7 +218,7 @@ LIFE.talkAfter = function (P, n, win, opts = {}) {
   if (spared) base = enemy ? (sideN(n) === '정' ? ['…마두에게 목숨을 빚지다니. 이 수치는 잊지 않겠소.', '…마두 놈에게 목숨을 빚지다니. 이 수치는 안 잊는다.'] : ['…정파가 사람을 살려 보낼 줄은 몰랐소.', '…정파 놈이 살려 보낼 줄은 몰랐다.']) : pk(P, SPARED[tone] || SPARED.plain);
   else if (enemy && !spar) base = win ? (sideN(n) === '정' ? ['마도의 칼에… 쓰러지다니… 무림맹이… 너를 잊지 않을 거요.', '마두 놈… 무림맹이… 가만두지 않을 거다.'] : ['정파의 칼이… 이렇게 매울 줄이야.', '정파 놈 칼이… 이렇게 매울 줄이야.'])
     : ['정사는 칼로 가리는 법이오. 오늘은 내 쪽이 옳았던 거요.', '오늘은 내 쪽이 옳았던 거다.'];
-  else { const pool = AFTER[(spar ? 'spar' : 'foe') + (win ? 'Win' : 'Lose')], grudge = !spar && (n.rels || []).some(r => r === '원수' || r === '원한'), tk = grudge && ['warm', 'shy', 'tease'].includes(tone) ? (win ? 'proud' : 'cold') : tone; base = pk(P, pool[tk] || pool.plain); }
+  else { const pool = AFTER[(spar ? 'spar' : 'foe') + (win ? 'Win' : 'Lose')], grudge = !spar && ((n.rels || []).some(r => r === '원수' || r === '원한' || r === '숙적') || (n.cut && n.cut.m === 'hostile')), /* 숙적·등 돌린 사람도 원수처럼: 이긴 숙적이 「상처나 싸매라」 하지 않게(원장 L-A054) */ dark = !spar && !win && (n.t === '사' || n.t === '마'), /* 사파·마교가 이기고 「아직 늦지 않았다」며 다독이지 않는다(원장 L-A130) */ tk = (grudge || dark) && ['warm', 'shy', 'tease'].includes(tone) ? (win ? 'proud' : 'cold') : tone; base = pk(P, pool[tk] || pool.plain); }
   const parts = [pickV(P, base, plain)], c = !spared && P.R() < 0.6 ? afterCtx(P, n, win, spar, plain) : '';
   if (c) { if (P.R() < 0.5) parts.unshift(c); else parts.push(c); }
   return `"${parts.join(' ')}"`;
@@ -275,7 +278,7 @@ LIFE.lesson = function (P, n) {
 // ---------- 벗과의 말: 얼마 만인지, 얼마나 깊은지 ----------
 LIFE.friendTalk = function (P, f) {
   if (!f || !f.name) return '';
-  const m = mem(f), tone = toneOf(f), gap = m.seenY != null ? P.year - m.seenY : 0, deep = (f.bond || 0) >= 60;
+  const m = mem(f), tone = toneOf(f), seen = Math.max(m.seenY ?? -Infinity, f.lastPhysical ?? -Infinity, f.seenY ?? -Infinity), gap = seen > -Infinity ? P.year - seen : 0, deep = (f.bond || 0) >= 60; // 벗과의 말 밖에서 마주친 해(lastPhysical·seenY)도 본 해로 센다(원장 L-A039)
   m.seenY = P.year; m.c.friend = (m.c.friend || 0) + 1;
   const pool = [];
   // 아이끼리는 아이의 말로(2026-12-03 QA: 열세 살 동무가 "밥은 먹고 다니냐")

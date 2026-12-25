@@ -81,7 +81,7 @@ C.flush=async function(P,options={}){
 };
 // 시작 전에도 연출 설정에 접근할 수 있다.
 addEventListener('DOMContentLoaded',()=>{
- const host=document.querySelector('#life .controls')||document.querySelector('#life header')||document.querySelector('#intro');if(!host)return;
+ const host=document.querySelector('#introSet')||document.querySelector('#life .controls')||document.querySelector('#life header')||document.querySelector('#intro');if(!host)return;
  const label=document.createElement('label');label.className='cut-setting';label.innerHTML='전환 연출 <select aria-label="전환 연출 설정"><option value="brief">짧게</option><option value="full">여유롭게</option><option value="off">끄기</option></select>';
  const select=label.querySelector('select');select.value=C.mode();select.onchange=()=>C.setMode(select.value);host.appendChild(label);
 });

@@ -472,7 +472,7 @@ const TRAITS_G50 = [
     line:'가르치는 판정과 함께 싸우는 판정이 오른다',
     why:'사제들이 일이 생기면 나부터 찾는다.' },
   { id:'g_k42', n:'숨긴 마공', c:'후천', tier:'후천', good:2, p:0.4,
-    when:{ hook:'LIFE.TF.side(mainArt().def), sideOf(P), P.member.kind', rule:`!!mainArt(P) && LIFE.TF.side(mainArt(P).def)==='마' && P.member && P.member.kind==='정식' && sideOf(P)==='정'`,
+    when:{ hook:'LIFE.TF.side(mainArt().def), sideOf(P), P.member.kind', rule:`!!mainArt(P) && LIFE.TF.side(mainArt(P).def)==='마' && P.member && P.member.kind==='정식' && sideOf(P)==='정' && !P.flags.capSaid`, /* 정파가 이미 마공을 알아본 뒤에는 「숨긴」 마공이 아니다(원장 L-A385) */
       text:'정파 정식 제자인데 주무공이 마공이다' },
     e:'사문 몰래 마공을 익힌다.', fx:{ artRisk:{마:{mul:0.9}}, check:{'비밀 유지':8}, align:-1 },
     line:'마공 수련 위험이 조금 줄어든다, 비밀 유지 판정이 오른다, 해마다 조금씩 사도로 기운다',
@@ -499,7 +499,7 @@ const TRAITS_G50 = [
     line:'깨달음이 조금 빠르다, 비무 판정이 조금 오른다',
     why:'겨룰 때마다 서로를 키웠다. 이제 그는 적이자 벗이다.' },
   { id:'g_k47', n:'십대고수의 이름', c:'후천', tier:'후천', good:2, p:0.5,
-    when:{ hook:'P.realm, P.fame', rule:`P.realm>=6 && (P.fame||0)>=1e6`, text:'화경 이상에 올랐고 천하가 이름을 안다' },
+    when:{ hook:'P.realm, P.fame', rule:`P.realm>=6 && (P.fame||0)>=1e6 && !P.flags.tianxiaWin && (P.peak||0)<7`, text:'화경 이상에 올랐고 천하가 이름을 안다' }, // 천하제일인(현경·천하제일 결투 승리) 뒤에 십대고수로 내려 부르지 않는다(원장 L-A113)
     e:'천하 고수를 꼽을 때 내 이름이 들어간다.', fx:{ check:{위협:12}, mul:{'명성 증가':1.15}, event:['무리한 결투'] },
     line:'위압 판정이 오른다, 명성이 더 빨리 쌓인다, 도전해 오는 사람이 많다',
     why:'천하 고수를 꼽는 자리에 내 이름이 올랐다.' },

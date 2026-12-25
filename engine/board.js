@@ -32,6 +32,9 @@
   };
   // 스승 카드(설계 5.4): 스승을 처음 모실 때 한 번, 경지는 말로, 자리·병기·성미를 한 문단으로 보여 준다
   const REALM_W = ['무공을 막 익혔다', '삼류의 손을 가졌다', '이류의 칼을 쓴다', '일류의 끝에 섰다', '검기를 다룬다', '초절정의 경지에 들었다', '화경에 닿았다', '천하를 다투는 경지다', '생사의 경계를 넘었다'];
+  // 그 사람이 손에 익힌 무공 갈래(스승 카드의 병기 낱말과 같은 셈). 스승이 전하는 무공의 갈래를 맞추는 데 쓴다(engine/life.js teachFit, 원장 L-A379)
+  const HAND_RK = [[/음공|금객|퉁소/, '음공'], [/권승|권사|주먹|장법|권법/, '권'], [/창/, '창'], [/검객|검사|검파|검문/, '검'], [/도객|도법/, '도'], [/암기|당가/, '암기'], [/독/, '독공'], [/곤|봉/, '봉']];
+  B.handKind = function (P, n) { const rk = HAND_RK.find(([re]) => re.test(`${n.role || ''} ${n.org || ''}`)); if (rk) return rk[1]; if (L.QC && L.QC.foeW) { L.QC.foeW(P, n); return n.qtool || null; } return null; };
   B.teacherCard = function (P, n) {
     const i = I(), r = Math.max(0, Math.min(8, n.realm || 0)), role = n.role || '사람', seat = n.org && !role.includes(n.org) ? `${n.org}의 ${role}` : (n.role || '떠돌이 무인');
     const bat = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }, cop = w => w + (bat(w) ? '이다' : '다');
@@ -42,14 +45,23 @@
     const near = ((P.log || []).slice(-2).flatMap(c => c.lines || []).slice(-10).map(l => String(l.t || '')).join(' ')), nm = n.epithet && near.includes(n.epithet) && !near.includes(n.name) ? `「${n.epithet}」` : n.name, rw2 = !n.org && r - (P.realm || 0) >= 2 ? '깊이를 가늠할 수 없다' : REALM_W[r]; /* 문파의 어른은 이름난 경지를 말하고, 숨어 사는 사람의 깊이는 내 눈으로 잴 수 없다 */
     return `${i.J(nm, '은는')} ${cop(seat)}. ${rw2}. 손에 익은 것은 ${cop(w)}. ${adn ? `${adn} 사람이고, ` : ''}${nat}.`;
   };
-  const relOf = n => (n.rels || []).find(r => !['아는 사람', '단골', '가족'].includes(r)) || '아는 사람';
+  // 이름표는 먼저 붙은 관계가 아니라 지금 가장 깊은 관계로 단다. 식구는 호칭으로, 떠난 소속의 동료는 「옛 동료」로(원장 L-A348)
+  const REL_RANK = ['배우자', '아버지', '어머니', '형제자매', '자식', '정인', '혼약', '스승', '옛 스승', '의형제', '제자', '원수', '맞수', '사형', '사저', '사제', '사매', '벗', '마음에 둔 사람', '수하', '은인', '동료'];
+  const rk = r => { const k = REL_RANK.indexOf(r); return k < 0 ? REL_RANK.length : k; };
+  const relOf = (P, n) => {
+    const r = (n.rels || []).filter(r => !['아는 사람', '단골', '가족'].includes(r)).sort((a, b) => rk(a) - rk(b))[0];
+    if (!r) return '아는 사람';
+    if (['배우자', '아버지', '어머니', '형제자매', '자식'].includes(r) && L.kinWord) return L.kinWord(P, n) || r;
+    if (r === '동료' && !(P.member && n.fid && P.member.fid === n.fid)) return '옛 동료';
+    return r;
+  };
   // 사람 칸의 한 줄: 「사형 아무개를 찾아간다」, 원수는 「원수 아무개와 결판을 짓는다」
-  B.label = (P, n) => has(n, ['원수']) ? `원수 ${I().J(n.name, '과와')} 끝을 본다` : `${relOf(n) === '아는 사람' ? '' : relOf(n) + ' '}${I().J(n.name, '을를')} 찾아간다`;
+  B.label = (P, n) => has(n, ['원수']) ? `원수 ${I().J(n.name, '과와')} 끝을 본다` : `${relOf(P, n) === '아는 사람' ? '' : relOf(P, n) + ' '}${I().J(n.name, '을를')} 찾아간다`;
 
   // 사람 칸: 사람을 고르면 그 관계의 동사 표가 열린다
   B.personGo = function* (P) {
     const i = I(), ppl = B.people(P); if (!ppl.length) return false;
-    const ch = yield { ask: '찾아갈 사람', _menu: 1, text: '누구를 찾아갈까.', month: P.month, options: ppl.map(n => [`${n.name} · ${relOf(n)}`, L.REL && L.REL.attitude ? L.REL.attitude(P, n) : '']).concat([['그만둔다', '']]) };
+    const ch = yield { ask: '찾아갈 사람', _menu: 1, text: '누구를 찾아갈까.', month: P.month, options: ppl.map(n => [`${n.name} · ${relOf(P, n)}`, L.REL && L.REL.attitude ? L.REL.attitude(P, n) : '']).concat([['그만둔다', '']]) };
     const n = ppl[ch]; if (!n) { i.say(P, '▸ 그만두었다', 'pick', P.month); return true; }
     P.rpWant = n.id; yield* L.RP.visitNow(P);
     return true;

@@ -103,7 +103,7 @@ function clash(P, n) {
   else if (me === '마' && s === '정') { lv = 2; why.push('정파의 사람이다'); }
   else if ((me === '정' && s === '사') || (me === '사' && s === '정')) { lv = Math.max(lv, 1); why.push(s === '사' ? '사파에 몸담았던 사람이다' : '정파 물이 든 사람이다'); }
   if ((n.rels || []).some(r => r === '원수' || r === '원한')) { lv = 2; why.push('나와 원한이 있는 사람이다'); }
-  if (n.fid != null && (P.rep[n.fid] || 0) <= -30) { lv = Math.max(lv, 1); why.push(`${I().J(I().facDef(n.fid).n, '과와')}의 묵은 원한이 걸린다`); }
+  if (n.fid != null && I().facDef(n.fid) && (P.rep[n.fid] || 0) <= -30) { lv = Math.max(lv, 1); why.push(`${I().J(I().facDef(n.fid).n, '과와')}의 묵은 원한이 걸린다`); }
   const foeOf = (P.force.posts || []).map(x => P.bonds.find(b => b.id === x.id)).find(b => alive(b) && b.fid != null && n.fid != null && b.fid !== n.fid && I().facDef(b.fid) && I().facDef(n.fid) && ((I().facDef(b.fid).t === '정' && I().facDef(n.fid).t === '마') || (I().facDef(b.fid).t === '마' && I().facDef(n.fid).t === '정')));
   if (foeOf) { lv = 2; why.push(`${foeOf.name}의 옛 사문과 칼을 섞던 쪽이다`); }
   if (me === '정' && n.bag === 'hunted') { lv = Math.max(lv, 1); why.push('쫓기는 몸이다'); }
@@ -140,7 +140,8 @@ function* absorbEvent(P) {
   if (f.men < 25 || liveV(P).length >= 5 || P.year - (f.absorbY ?? -9) < 3) return false;
   const causes = [];
   if (lands(P) >= 1 || f.men >= 80) causes.push('surrender');
-  if ((f.allies || []).some(a => a.k === '동맹' && i.factionAlive(P, a.fid) && ((i.facDef(a.fid) || {}).prestige || 1) <= 1)) causes.push('merge');
+  const mergeOk = a => a.k === '동맹' && i.factionAlive(P, a.fid) && ((i.facDef(a.fid) || {}).prestige || 1) <= 1 && (i.facDef(a.fid) || {}).cat !== '연합'; // 무림맹·사도련 같은 연합은 합칠 맹우가 아니다(원장 L-A420)
+  if ((f.allies || []).some(mergeOk)) causes.push('merge');
   causes.push('shelter');
   const cause = pk(P, causes); f.absorbY = P.year; cnt(FR.stats.absorb, cause);
   const nm0 = pk(P, good ? ['송학', '청하', '운림', '석천', '남악', '취죽'] : ['흑풍', '적호', '청랑', '혈랑', '철우', '야묘']) + pk(P, good ? ['무관', '검관', '문'] : ['채', '방', '패']);
@@ -149,7 +150,7 @@ function* absorbEvent(P) {
   const L = i.makeNpc(P, `${nm0}의 ${/채|방|패/.test(nm0) ? '두목' : '문주'}`, [-2, -1], { martial: true }); L.org = nm0; L.t = gangSide;
   let text, lead;
   if (cause === 'surrender') { lead = '투항'; text = `${J(nm0, '이가')} 사람을 보내왔다. ${f.name}의 영역이 넓어지자 길목마다 막혀 굶게 되었다고 한다. ${J(L.name, '이가')} 무리 ${LIFE.menWord(men)}을 이끌고 산 아래에 와서 칼을 내려놓고 기다린다.`; }
-  else if (cause === 'merge') { const a = pk(P, f.allies.filter(a => a.k === '동맹' && i.factionAlive(P, a.fid))); lead = '합병'; text = `맹우 ${a.n}의 수장이 병으로 죽었다. 뒤를 이을 사람이 없어 남은 이들이 ${f.name}에 합치기를 청한다. 무리 ${LIFE.menWord(men)}, 앞장선 이는 ${L.name}. "선대의 뜻을 이을 깃발은 ${f.name}뿐이오."`; L.t = nSide({ fid: a.fid }); }
+  else if (cause === 'merge') { const a = pk(P, f.allies.filter(mergeOk)); lead = '합병'; text = `맹우 ${a.n}의 수장이 병으로 죽었다. 뒤를 이을 사람이 없어 남은 이들이 ${f.name}에 합치기를 청한다. 무리 ${LIFE.menWord(men)}, 앞장선 이는 ${L.name}. "선대의 뜻을 이을 깃발은 ${f.name}뿐이오."`; L.t = nSide({ fid: a.fid }); }
   else { const big = pk(P, i.nearFactions(P, x => (x.prestige || 0) >= 2 && x.t !== '관', 400).concat([{ n: '이웃 고을의 큰 방회' }])); lead = '비호'; text = `${J(nm0, '이가')} 비호를 청한다. ${big.n}에 땅을 빼앗기고 쫓기는 중이다. ${J(L.name, '이가')} 무리 ${LIFE.menWord(men)}을 데리고 왔다. 받아 주면 ${big.n}의 눈 밖에 날 것이다.`; L.chaser = big.n; }
   const warn = FR.vetHint(P, L);
   const opts = [
@@ -237,7 +238,7 @@ function* prodigyEvent(P) {
     return true;
   }
   // 자란다
-  if (P.year - (d.growY ?? d.y) >= 2 && n.realm < Math.max(2, P.realm - 1) && P.R() < 0.7) { n.realm++; d.growY = P.year; FR.note(P, `${J(n.name, '이가')} ${i.REALMS[n.realm]}에 올랐다`); }
+  if (P.year - (d.growY ?? d.y) >= 2 && LIFE.GROW && (d.growY = P.year, LIFE.GROW.teach(P, n, 0.7))) { FR.note(P, `${J(n.name, '이가')} ${i.REALMS[n.realm]}에 올랐다`); }
   if (P.year - (d.stepY ?? d.y) < 2) return false;
   d.stepY = P.year;
   const steps = [];
@@ -296,12 +297,13 @@ function* pushback(P) {
   if (p < 7 || P.year - (f.pushY ?? -9) < 2 || (f.calmUntil || 0) > P.year || P.R() > Math.min(0.7, p / 18)) return false;
   f.pushY = P.year;
   const me = side(P), kinds = ['pact'];
-  if ((me !== '정' || p >= 12) && i.factionAlive(P, 'league')) kinds.push('league');
+  if ((me !== '정' || p >= 12) && (f.tier || 0) >= 2 && i.factionAlive(P, 'league')) kinds.push('league'); // 무림맹은 백 명 넘는 세력부터 견제한다(원장 L-A410)
   if (f.men >= 200 || lands(P) >= 3) kinds.push('court');
   const pk0 = f.pushK = f.pushK || {}, fresh = kinds.filter(x => !(pk0[x] > P.year - 8)); if (!fresh.length) return false; // 같은 압박(맹약·무림맹·관부의 세)은 여덟 해 안에 다시 오지 않는다(2026-12-09 143세 생: 관부의 세 요구가 몇 해 걸러 같은 글로)
   const k = pk(P, fresh); pk0[k] = P.year; cnt(FR.stats.press, k);
   if (k === 'pact') {
-    const ns = i.nearFactions(P, x => x.t !== '관' && (x.prestige || 0) >= 1 && (x.prestige || 1) <= (f.tier || 0) + 1, 400).slice(0, 3).map(x => x.n);
+    // 견제하러 맹약을 맺는 쪽은 내 크기에 걸맞은 무리다. 스무남은 사람의 방회를 구파가 견제하지 않는다(원장 L-A410): 위상 셋(소림급)은 천 명, 둘은 삼백 명 넘는 세력에만
+    const ns = i.nearFactions(P, x => x.t !== '관' && (x.prestige || 0) >= 1 && (x.prestige || 1) <= Math.max(1, (f.tier || 0) - 1), 400).slice(0, 3).map(x => x.n);
     const who = ns.length >= 2 ? ns.join('·') : '이웃 세 무리';
     f.pact = { y: P.year, who };
     say(P, `${J(who, '이가')} 몰래 맹약을 맺었다는 말이 들어왔다. "${J(f.name, '이가')} 다음에 삼킬 곳은 우리다." 경계가 길목마다 늘었다.`, 'ng');
@@ -437,11 +439,19 @@ FR.report = function (P) {
   const trW = tr >= 50000 ? '곳간이 그득하다' : tr >= 5000 ? '곳간이 넉넉하다' : tr >= 500 ? '곳간은 버틸 만하다' : tr > 0 ? '곳간이 바닥을 보인다' : '곳간이 비었다';
   const dtW = dt === 0 ? '' : Math.abs(dt) < Math.max(50, tr * 0.05) ? '' : dt > 0 ? '(올해 불었다)' : '(올해 줄었다)';
   const ex = f.lastExam && f.lastExam.y === P.year ? ` 봄 ${f.kind === '교단' ? '입교' : '입문'} 시험은 ${J(f.lastExam.by, '이가')} 맡았다. ${f.lastExam.pass <= 0 ? '붙은 사람이 없었다.' : f.lastExam.pass * 4 <= f.lastExam.apply ? '청한 사람은 많았는데 붙은 사람은 몇 되지 않았다.' : '청한 사람 가운데 꽤 많이 붙었다.'}` : '';
-  const line = `<b>${f.name}의 한 해</b> — 직속은 ${menW(f.men)}, ${chgW(d, f.men - d)}${inn.length ? ` (든 사람: ${inn.map(([k]) => k).join(', ')}` : ''}${out.length ? `${inn.length ? ' · ' : ' ('}빠진 사람: ${out.map(([k]) => k).join(', ')}` : ''}${inn.length || out.length ? ')' : ''}`
-    + `${f.expansionPledgeUntil>P.year?`, 맹과의 약조는 ${KN[f.expansionPledgeUntil-P.year]||'몇'} 해 남았다`:''}`
-    + `${V.length ? `, 하위 세력 ${cntW(V.length, '곳')}` : ''}${allies.length ? `, 맹약 ${allies.map(a => a.n).join('·')}` : ''}${lands(P) ? `, 영역 ${cntW(lands(P), '곳')}` : ''}. ${trW}${dtW}, 사기 ${moodWord(f.mood ?? 60)}.`
-    + `${posts.length ? ` 자리: ${posts.slice(0, 5).join(', ')}.` : ''}${ex}${y.ev.length ? ` 올해: ${y.ev.slice(0, 4).map(e => e.replace(/[.]$/, '')).join(' / ')}${y.ev.length > 4 ? ' 말고도 몇 가지' : ''}.` : ''}`;
-  i.say(P, line, 'muted');
+  // 결산은 괄호·가운뎃점 목록이 아니라 짧은 문장으로. 곳간이 비어 내 주머니로 메운 해는 그렇게 말하고, 아무 일 없던 해는 적지 않는다(원장 L-A460)
+  const jn = l => l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ', ' + l[l.length - 1];
+  const hold = [V.length ? `하위 세력 ${cntW(V.length, '곳')}` : '', lands(P) ? `영역 ${cntW(lands(P), '곳')}` : ''].filter(Boolean);
+  const trS = tr <= 0 && (P.wealth || 0) > 0 ? '곳간이 비어 살림을 내 주머니로 메웠다.' : `${trW}.${dt > 0 && dtW ? ' 올해 들어 불었다.' : dt < 0 && dtW ? ' 올해 들어 줄었다.' : ''}`;
+  const evs = y.ev.slice(0, 3).map(e => e.replace(/[.]$/, '') + '.');
+  const line = [`<b>${f.name}의 한 해</b> — 직속은 ${menW(f.men)}이고 ${d === 0 ? '지난해와 같다' : '지난해보다 ' + chgW(d, f.men - d)}.`,
+    f.expansionPledgeUntil > P.year ? `맹과의 약조는 ${KN[f.expansionPledgeUntil - P.year] || '몇'} 해 남았다.` : '',
+    hold.length ? `거느린 것은 ${hold.join('과 ')}이다.` : '',
+    allies.length ? `${J(jn(allies.map(a => a.n)), '과와')} 맹약을 맺고 있다.` : '',
+    `${trS} 사기는 ${moodWord(f.mood ?? 60)}.`,
+    posts.length ? `${J(jn(posts.slice(0, 5)), '이가')} 자리를 맡고 있다.` : '',
+    ex.trim(), evs.length ? `올해 ${evs.join(' ')}${y.ev.length > 3 ? ' 그 밖에도 몇 가지 일이 있었다.' : ''}` : ''].filter(Boolean).join(' ');
+  if (d !== 0 || y.ev.length || ex || dtW || !(f.hist || []).length || P.year % 3 === 0) i.say(P, line, 'muted');
   f.hist = (f.hist || []).concat({ y: P.year, men: f.men, vm, tr, mood: f.mood ?? 60, inn: y.inn, out: y.out, ev: y.ev.slice(0, 8) }).slice(-12);
 };
 // 화면 탭(index.html tForce)
@@ -450,6 +460,6 @@ FR.view = function (P) {
   const posts = (f.posts || []).map(x => ({ x, b: P.bonds.find(b => b.id === x.id) })).filter(o => alive(o.b)).map(o => `${o.x.post} ${o.b.name}(${i.REALMS[o.b.realm || 0]})`);
   const last = (f.hist || [])[f.hist && f.hist.length - 1];
   const pd = prodigyNpc(P);
-  return { mood: moodWord(f.mood ?? 60), posts, vassals: V.map(v => `${v.n}(${LIFE.menWord(v.men || '?')}·${v.how || v.kind})`), allies: (f.allies || []).filter(a => i.factionAlive(P, a.fid)).map(a => `${a.n}(${a.k}${a.honored ? '·원로 예우' : ''})`), press: Math.round(pressNow(P)), year: last ? last.ev : [], hist: (f.hist || []).slice(-6).map(h => `${h.y}년 ${LIFE.menWord(h.men)}`), prodigy: alive(pd) ? `${pd.name}(${i.REALMS[pd.realm]})${f.heir === pd.id ? ' · 후계' : ''}` : null, ma: !!f.maKnown, hunted: f.huntedBy ? (i.facDef(f.huntedBy) || {}).n : null };
+  return { mood: moodWord(f.mood ?? 60), posts, vassals: V.map(v => `${v.n}(${LIFE.menWord(v.men || '?')}·${v.how || v.kind})`), allies: (f.allies || []).filter(a => i.factionAlive(P, a.fid)).map(a => `${a.n}(${a.k}${a.honored ? '·원로 예우' : ''})`), press: Math.round(pressNow(P)), year: last ? last.ev : [], hist: (f.hist || []).slice(-6).map(h => `${LIFE.whenWord(P, h.y)} ${LIFE.menWord(h.men)}`), prodigy: alive(pd) ? `${pd.name}(${i.REALMS[pd.realm]})${f.heir === pd.id ? ' · 후계' : ''}` : null, ma: !!f.maKnown, hunted: f.huntedBy ? (i.facDef(f.huntedBy) || {}).n : null };
 };
 })();

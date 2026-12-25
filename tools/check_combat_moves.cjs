@@ -19,11 +19,12 @@ const spec = { seed: 7, p: .5, noCal: true, me: { realm: 3, sty: '쾌', myos: { 
 const B = BOUT.create(spec), M = MOVES.mem(B, 'f1'), [light, deep] = B.fighters.me.forms;
 const has = k => ['평', '쾌', '유', '강'].includes(k);
 
-ok('첫 수는 부위·수법·의도를 문장으로, 처음 꺼내는 초식은 무엇인지', () => {
+ok('첫 수는 무엇을 하는지 한 문장, 아랫줄은 얻고 잃는 것만(2026-12-24 선택지 문구 개편)', () => {
   M.begin();
   const l = M.line(light, '쾌', 'wrist');
-  assert.match(l.name, /^상대의 오른 손목으로 빠르게 비수를 날려 .+다\.$/);
-  assert.match(l.sub, /「독수낙화」 — 처음 꺼낸다\. 위에서 떨어지듯 내리꽂는 수\./);
+  assert.match(l.name, /^빠르게 오른 손목 쪽으로 비수를 날린다\.$/);
+  assert.match(l.sub, /^얕지만 내 차례가 빨리 돌아온다\. 손목에 맞으면 병기가 무뎌진다\.$/);
+  assert(!/처음 꺼낸다|「/.test(l.sub), '아랫줄에 초식 풀이·첫 사용 기록을 붙이지 않는다');
   assert.equal(l.part, '오른팔');
   M.record({ kind: 'atk', form: light, myo: '쾌' }, l, [{ k: 'evade', who: 'me', to: 'f1' }]);
 });
@@ -32,15 +33,15 @@ ok('막힌 다음 합: 생각 한 줄, 같은 길은 빠진다', () => {
   assert.equal(t, '오른 손목을 노린 「독수낙화」 — 상대가 몸을 비켰다. 이건 통하기 힘들겠다.');
   assert(M.deadFor('wrist', 'fast'));
   assert.notEqual(M.pickAt('fast', new Set()), 'wrist');
-  assert.equal(M.line(light, '쾌', 'flank').sub, '「독수낙화」', '한 번 쓴 초식은 설명을 되풀이하지 않는다');
+  assert(!/「/.test(M.line(light, '쾌', 'flank').sub), '아랫줄에 초식 이름을 되풀이하지 않는다');
   assert.equal(M.reopens(has, light, deep, new Set()).length, 0, '바로 다시 열지 않는다');
 });
 ok('몇 수 뒤: 앞의 실패를 딛고 다시 연다', () => {
   M.begin(); M.begin();
   const r = M.reopens(has, light, deep, new Set());
   assert(r.length >= 2, '무겁게·그대로 등 갈래가 둘 이상');
-  assert.match(r[0].name, /^아까는 피했지만 이번엔 무겁게 오른 손목으로 비수를 힘껏 던져 본다\.$/);
-  assert(r.some(x => /^그대로 빠르게 한 번 더 오른 손목으로/.test(x.name)));
+  assert.match(r[0].name, /^이번엔 무겁게 오른 손목 쪽으로 비수를 힘껏 던진다\.$/);
+  assert(r.some(x => /^한 번 더 빠르게 오른 손목 쪽으로/.test(x.name)));
   assert.notEqual(r[0].at, r[1].at, '빛 자리는 겹치지 않는다');
   assert.match(r[0].sub, /세 수 전 오른 손목을 노렸을 때 상대가 몸을 비켰다/);
   assert(!M.deadFor('wrist', 'fast'), '다시 연 뒤에는 길이 열린다');

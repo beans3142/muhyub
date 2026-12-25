@@ -84,7 +84,7 @@ async function splash(t) { $('#splashText').textContent = t; replay($('#splash')
 
 // ---------- 패 ----------
 $$('.tab').forEach(b => b.addEventListener('click', () => {
-  if (busy) return; const k = b.dataset.k;
+  if (busy || !B || B.over) return; const k = b.dataset.k; // 판이 서기 전이나 끝난 뒤에 눌러도 아무 일 없다
   if (k === 'atk' || k === 'bag') return openFan(k, b);
   if (k === 'stance') return mine({ kind: 'stance', special: (BOUT.specialMoves ? BOUT.specialMoves(B) : []).some(x => x.id === 'calm') ? 'calm' : undefined });
   if (k === 'flee') return mine({ kind: 'flee' });

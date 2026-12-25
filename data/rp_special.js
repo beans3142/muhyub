@@ -137,7 +137,7 @@ R.special = (R.special || []).concat([
       : `소매가 한 번 흔들렸다. ${c.n ? '{n|의}' : '앞선 사내의'} 갓끈이 툭 끊어져 발치에 떨어졌다. 뒤쪽 기둥에 바늘 하나가 꼬리까지 박혀 있었다.`,
     fx: { fame: 5 }, route: 'own' },
   { id: 'sp_psn_taste', special: true, scene: /독|수상|의심|낯선|노리|해치|원한|몽혼/,  fam: '캐묻기', kinds: ['festival', 'offer', 'confide', 'temptation', 'meet', 'kin', 'official', 'trade'],
-    label: '잔에 든 것을 혀끝으로 먼저 가려낸다', hint: '독을 아는 혀', when: c => c.age >= 16 && (poisonArt(c) || c.has('만독불침', '절대미각', '독 내성')) && c.kw(/술|잔|차|음식|상을|밥|연회|잔치/), fit: 1.3,
+    label: '잔에 든 것을 혀끝으로 먼저 가려낸다', hint: '독을 아는 혀', when: c => c.age >= 16 && (poisonArt(c) || c.has('만독불침', '절대미각', '독 내성', '독에 익은 몸')) && c.kw(/술|잔|차|음식|상을|밥|연회|잔치/), fit: 1.3, // 독 시험·중독으로 얻은 「독에 익은 몸」도 혀로 가린다(원장 L-I128)
     ok: c => c.pk(['혀끝에 닿자마자 아릿한 맛이 남았다. 잔을 내려놓고 술을 따른 사람을 오래 보았다. 그의 손이 탁자 밑으로 사라졌다. 오늘 이 자리의 셈은 이제 내가 쥐었다.', '깨끗한 술이었다. 그런데 잔을 굴리며 맛을 가리는 나를 본 주인의 얼굴이 굳었다. 의심을 받은 집주인은 그날 밤 내내 말수가 적었다.']),
     fx: c => c.pk([{ fame: 3 }, { bond: -10 }]), route: 'own' },
   { id: 'sp_psn_drink', special: true, scene: /독을 탄|독이 든|독주|몽혼|약을 탄|독/,  fam: '위압', kinds: ['festival', 'offer', 'hostile', 'temptation', 'crime', 'confide'],
@@ -620,7 +620,7 @@ R.special = (R.special || []).concat([
   { id: 'sp_mourn_vigil', special: true, scene: /빈소|장례|상여|관|문상|부고|무덤/,  fam: '정', kinds: ['mourning'],
     label: '빈소를 사흘 밤낮 홀로 지킨다', hint: '떠나지 않는다', when: c => !c.kid && (!!c.me.loyal || c.me.jeong || c.bond >= 30), fit: 1.2,
     ok: '조문객이 다 돌아간 밤에도 향을 꺼뜨리지 않았다. 사흘째 새벽, 상주가 죽 한 그릇을 들고 와 말없이 내 앞에 놓았다. 그 죽을 다 비울 때까지 그는 곁을 떠나지 않았다.', fx: { fame: 2 }, route: 'own' },
-  { id: 'sp_care_run', special: true, scene: /다친|부상|쓰러|피를|숨이|앓|기절|중독|독에|열이|위독/,  needN: true, fam: '몸', kinds: ['care', 'travel', 'war'],
+  { id: 'sp_care_run', special: true, scene: /다친|부상|쓰러|피를|숨이|앓|기절|중독|독에|열이|위독/,  needN: true, hurtN: true /* 업는 사람이 다친 사람일 때만(원장 L-A454) */, fam: '몸', kinds: ['care', 'travel', 'war'],
     label: '{n|을를} 업고 밤새 의원을 찾아 달린다', hint: '발로 살린다', when: c => !c.kid && (c.realm >= 1 || !!c.me.strong), fit: 1.2,
     check: ['체력', 45], ok: '등에 업힌 숨이 점점 가늘어졌다. 고개를 두 번 넘어 의원의 문을 두드렸을 때 닭이 울었다. 의원은 조금만 늦었어도 어려웠다고 했다.',
     no: '두 번째 고개에서 다리가 풀렸다. 길가에 {n|을를} 내려놓고 숨을 고르는 동안 동이 텄다. 지나가던 수레를 얻어 탔지만 많이 늦었다.', fx: { bond: 30, fame: 2 }, nofx: { bond: 15 }, route: 'own' },

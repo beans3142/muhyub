@@ -38,8 +38,9 @@ for (const t of LIFE.TPL) for (const f of t.facts || []) if (f.open && f.at === 
   LIFE.V.insight = () => 100; P.age = 9; LIFE.scene(P, [f], null); assert(!P._seen.has(f.open), t.id + ' child unlocked deep clue'); P.age = 40;
   deep++;
 }
+// 124: 자리 사건(data/seatbook.js)의 깊은 단서 여섯(곳간 장부·장문인의 후계·담장 밖 소작인·아래에서 올라오는 칼·부두 국숫집 자릿세·총채의 사자)이 더해졌다(2026-12-24)
 // 118: ob_clan_branch_meal(방계 밥상)이 data/stage_clan.js의 장면 형식 명절 잔치로 옮겨 가며 빠졌다(2026-12-14)
-assert.equal(deep, 118, 'all remaining legacy level-3 choice clues, including the repaired shoulder clue');
+assert.equal(deep, 124, 'all remaining legacy level-3 choice clues, including the repaired shoulder clue');
 LIFE.V.insight = oldInsight;
 const ok = (need, p = P) => LIFE.EVX.tplOk(p, { need });
 P.place = 'luoyang'; P.year = 1511;
@@ -80,5 +81,9 @@ for (const t of V2BOOK.concat(LIFE.TPL.filter(t => patchedIds.includes(t.id)))) 
   assert(r.done, t.id + ' followup stalled');
   assert(!p.log.some(card => card.lines.some(line => /undefined|null/.test(line.t))), t.id + ' malformed followup log'); hooks++;
 }
+// 제목(data/act_heads.js): 한 갈래 이름을 여러 판이 나눠 쓰면 판마다 보이는 제목이 있고, 제목표의 열쇠는 모두 있는 판이다
+for (const [id, d] of Object.entries(ACTS)) { const H = ACT_HEADS[id] || {}, by = {}; for (const h of d.happen) (by[h.title || '-'] = by[h.title || '-'] || []).push(h);
+  if (d.happen.length > 1) for (const [t, l] of Object.entries(by)) if (l.length > 1) for (const h of l) assert(h.head || H[h.id], `${id}/${h.id}: 「${t}」의 판에 제 제목이 없다`); }
+for (const [id, H] of Object.entries(ACT_HEADS)) for (const [h, v] of Object.entries(H)) { assert(ACTS[id] && ACTS[id].happen.some(x => x.id === h), `제목표에 없는 판: ${id}/${h}`); assert(typeof v !== 'string' || !/\d/.test(v), `제목의 숫자: ${id}/${h}`); }
 console.log(JSON.stringify({ events: V2BOOK.length, layeredPatches: ['a','b','c','d'].map(x => (fs.readFileSync(path.join(root, 'data/factpatch4' + x + '.js'), 'utf8').match(/^  \w+: \{/gm) || []).length), guardedChoices: guarded, legacyDeepClues: deep, conditions: 'pass' }, null, 2));
 console.log('followup variants exercised:', hooks);

@@ -311,6 +311,7 @@ function parse(w, q, prevW) {
   if ((m = w.match(/^(.+)자$/)) && !NOUN_END.test(w)) return A(m[1], 'prop', 'haera', true);
   if (w === '달라' || w === '다오') return A('주', 'imp', 'haera', true); // '쫓아 달라'는 '쫓아 줘'다(2026-12-08 UI QA: 쫓아 달라요·다르오)
   if ((m = w.match(/^(.+?)(으)?마$/)) && !/^[…·.,"'\s]*(아|이|어|엄|아줌|할|치|장|고구|설|잠|파|마|부디|제발|애|녀)$/.test(m[1])) /* '엄마,'·'설마'는 '하마'가 아니다(2026-12-04 QA: '엄을게요') */ return A(m[1], 'prom', 'haera', true);
+  if (/[가-힣]지$/.test(w) && w.length >= 2 && Tof(w.slice(0, -1)) === T_N) return null; // 「몇 겹인지」「갔는지」는 묻는 이음꼴이다. 「-지」 말끝으로 읽으면 「겹인소」가 된다(원장 L-A185)
   if ((m = w.match(/^(.+)지$/)) && !/(가|버|바|처|아버|할아버)$/.test(m[1]) && !NOUN_END.test(w)) return A(m[1], 'soft', 'hae', false);
   if ((m = w.match(/^(.+)다$/))) {
     const p = m[1];
@@ -609,6 +610,8 @@ SP.rel = function (P, n, ctx) {
   if (/쾌활|짓궂/.test(temper) && na <= 35 && P.age <= 35 && !fight) return R('hae', 'peerCasual');
   return R('hao', 'peer', { rough: ROUGH_T.test(temper) || ROUGH_R.test(role) });
 };
+// 주연은 정해진 말씨가 있다(LEAD_REG)
+{ const rel0 = SP.rel; SP.rel = function (P, n, ctx) { const r = rel0(P, n, ctx), f = r && n && n.v2id && (window.LEAD_REG || {})[n.v2id]; return f ? Object.assign({}, r, { reg: f(P, n), humble: false, rough: false }) : r; }; }
 SP.addr = (P, n) => addrFor(P, n, SP.rel(P, n));
 
 // ---------- 성정 12가지의 말버릇 ----------
@@ -663,10 +666,10 @@ const FAC_VOICE = {
   heuk: { lead: { foe: ['어이,', '이봐, 형씨.', '쯧,', '하, 이거 참.'], calm: ['어이, 형씨.', '거참,', '이봐,'] },
     tail: { foe: ['좋게 말할 때 들어라.', '뒷골목엔 뒷골목 셈법이 있는 거다.', '값은 치르고 가야지.', '칼밥 먹는 놈들은 뒤끝이 길다.', '형님들 얼굴에 먹칠하면 곤란하지.'],
       calm: ['셈은 정확히 하자고.', '뭐, 좋은 건수라도 있나?', '이 바닥은 다 돈이다.', '우리끼리 얘기지만 말이야.'] } },
-  su: { lead: { foe: ['어이, 뭍사람!', '하하!', '멈춰라!'], calm: ['하하!', '어이!'] }, bang: 1, // 수적: 물 위의 말(2026-12-15: 수적이 「산에 사는 놈」이라 했다)
+  su: { lead: { foe: ['어이, 뭍사람!', '하하!'], calm: ['하하!', '어이!'] }, bang: 1, // 수적: 물 위의 말(2026-12-15: 수적이 「산에 사는 놈」이라 했다)
     tail: { foe: ['이 물길에선 우리가 법이다!', '뱃삯은 목숨으로 받는다!', '물고기 밥 되기 싫으면 비켜라!'],
       calm: ['물 위에선 말을 돌리지 않는다!', '술이나 한잔하자!'] } },
-  rok: { lead: { foe: ['야, 이놈아!', '흐하하!', '멈춰라!', '어디 보자!'], calm: ['하하!', '어이!'] }, bang: 1,
+  rok: { lead: { foe: ['야, 이놈아!', '흐하하!', '어디 보자!'], calm: ['하하!', '어이!'] }, bang: 1, // 「멈춰라!」는 장면을 보지 않고 대사 머리에 붙어 수적·녹림 말머리에서 뺐다(원장 L-A280)
     tail: { foe: ['이 산에선 내가 법이다!', '목숨값은 따로 받는다!', '짐 내려놓고 썩 꺼져라!', '형제들, 구경들 해라!'],
       calm: ['산에 사는 놈은 말을 돌리지 않는다!', '술이나 한잔하자!'] } },
   sa: { lead: { foe: ['흥,', '후후,', '이런, 이런.', '쯧쯧,'], calm: ['후후,', '흠,'] },
@@ -692,6 +695,7 @@ function facVoice(P, n, s, r, ctx, rate) {
   if (v.bang && /[^?…]\.$/.test(s) && P.R() < 0.5) s = s.replace(/\.$/, '!');
   if (v.pause && P.R() < 0.35) s = s.replace(/^([^,.?!…]{4,}?)(,|\s)/, (a, h, d) => h + '…' + (d === ',' ? ' ' : ' '));
   if (x > (rate == null ? 0.55 : rate)) return s;
+  if (/제발|살려|부탁|주시오|주십시오|주세요|한 끼|하겠소|하겠습니다|용서/.test(s)) return s; // 비는 말·부탁에는 세력 말머리·꼬리를 붙이지 않는다(원장 L-A280)
   const sent = (s.match(/[.?!…]+/g) || []).length;
   const opt = { you: r.you, addr: r.addr, humble: r.humble, proud: !r.humble, keepPolite: r.reg === 'hao', keepPlain: r.reg === 'hao' && foe };
   if (P.R() < 0.5 && !/^(…|흠|흥|후후|흐흐|어이|이봐|야,|쯧|하,|하하|흐하하|이런|아아|거참|멈춰|어디)/.test(s)) {
@@ -854,6 +858,7 @@ SP._hits = 0;
 function wrap(obj, key, ctx) {
   const f = obj && obj[key]; if (typeof f !== 'function' || f._sp) return;
   const g = function (...args) {
+    if (LIFE.LEV && LIFE.LEV.speak) { const t = LIFE.LEV.speak(key, args); if (t != null) { SP._hits++; return t; } } // 주연은 제 대사가 있으면 그것만 쓴다(v2/engine/leadev.js)
     const before = SP._hits, out = f.apply(this, args);
     if (SP._hits !== before || typeof out !== 'string' || !out) return out;
     const P = args[0], n = args[1];

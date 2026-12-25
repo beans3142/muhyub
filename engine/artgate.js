@@ -46,13 +46,15 @@ function need(P, a, b) {
   const wk = b === 1 ? (gi >= 3 ? 1 : 0) : (gi === 0 ? 0 : gi >= 3 ? 2 : 1);
   return { prof, qi, wk };
 }
+// 갖춘 정도를 말로(화면 글에 숫자를 쓰지 않는다). engine/forms.js도 쓴다
+const lackWord = AG.lackWord = r => r >= 1 ? '갖췄다' : r >= 0.8 ? '조금 모자란다' : r >= 0.45 ? '모자란다' : '한참 모자란다';
 function state(P, a, b) {
   const i = I(), n = need(P, a, b), miss = LIFE.FM ? LIFE.FM.missing(P, a) : [];
   const rows = [
-    ['숙련', `${Math.floor(a.prof || 0)}/${n.prof}`, (a.prof || 0) >= n.prof],
-    ...(n.qi ? [['내공', `${Math.floor(i.effQi(P))}/${n.qi}년`, i.effQi(P) >= n.qi]] : []),
-    ['신체', miss.length ? miss.map(m => `${m.k} ${Math.floor(m.have)}/${m.v}`).join(', ') : '갖춤', !miss.length],
-    ...(n.wk ? [['무공의 깨달음', `${a.wk || 0}/${n.wk}`, (a.wk || 0) >= n.wk]] : []),
+    ['숙련', lackWord((a.prof || 0) / n.prof), (a.prof || 0) >= n.prof],
+    ...(n.qi ? [['내공', lackWord(i.effQi(P) / n.qi), i.effQi(P) >= n.qi]] : []),
+    ['신체', miss.length ? miss.map(m => `${m.k} ${lackWord(m.have / m.v)}`).join(', ') : '갖췄다', !miss.length],
+    ...(n.wk ? [['무공의 깨달음', (a.wk || 0) >= n.wk ? '얻었다' : a.wk ? '하나를 얻었고 더 와야 한다' : '아직 오지 않았다', (a.wk || 0) >= n.wk]] : []),
   ];
   return { rows, ok: rows.every(r => r[2]), n };
 }
@@ -75,7 +77,7 @@ AG.giveWk = function (P, a, why, who) {
   const b = blocked(a); if (!b) return false;
   const n = need(P, a, b); if ((a.wk || 0) >= n.wk) return false;
   a.wk = (a.wk || 0) + 1;
-  I().say(P, `${(WK_LINE[why] || WK_LINE.반복)(a.def.n, who || '스승')}${a.wk >= n.wk ? '' : ' 벽을 넘으려면 이런 깨달음이 한 번 더 와야 한다.'}`, 'big'); // 기록에는 숫자를 적지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지). 숫자는 무공 창의 벽 칸에만
+  I().say(P, `${(WK_LINE[why] || WK_LINE.반복)(a.def.n, who || '스승')}${a.wk >= n.wk ? '' : ' 벽을 넘으려면 이런 깨달음이 한 번 더 와야 한다.'}`, 'big'); // 기록에는 숫자를 적지 않는다(2026-12-09 사용자: 내공 말고는 숫자 금지).
   return true;
 };
 
@@ -122,6 +124,6 @@ AG.html = function (P, a) {
   const s = AG.state(P, a); if (!s) return '';
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const g = gates(a.def), k = s.b === 1 ? g.k1 : g.k2, unit = a.def.layers ? '층' : '성';
-  return `<div class="fm-r"><b>${WALL_N(s.b)}</b> ${k}${unit} 앞 ${atWall(a, s.b) ? '(지금 막혀 있다)' : ''} ${s.rows.map(r => `<span class="${r[2] ? 'ok' : 'ng'}">${esc(r[0])} ${esc(r[1])}</span>`).join(' ')}</div>`;
+  return `<div class="fm-r"><b>${WALL_N(s.b)}</b> ${LIFE.stepWord(k, unit)} 앞 ${atWall(a, s.b) ? '(지금 막혀 있다)' : ''} ${s.rows.map(r => `<span class="${r[2] ? 'ok' : 'ng'}">${esc(r[0])} ${esc(r[1])}</span>`).join(' ')}</div>`;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

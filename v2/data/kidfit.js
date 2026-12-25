@@ -7,8 +7,16 @@
 const LIFE = G.LIFE;
 // 시작점 → 어린 날의 처지
 const BY_START = { nokrim: '산채', river: '수채', sa: '부두', ma: '교도', bingung: '빙궁', guan: '군호', jeong: '사문', shaolin: '사문', namgung: '세가', tang: '세가', il: '장터', il_s: '비단' };
+// 개방 제자라도 집에서 부모(어른이면 짝·자식까지)와 함께 사는 사람은 떠도는 거지가 아니다(정의파). 집을 떠난 사람만 동냥 자리·다리 밑의 일을 탄다(원장 L-A247)
+const HOME_REL = ['아버지', '어머니'], HOME_REL_ADULT = ['아버지', '어머니', '배우자', '자식'];
+function atHome(P) {
+  const I = LIFE._in; if (!I || !I.familyOf) return false;
+  const rel = P.age < 15 ? HOME_REL : HOME_REL_ADULT;
+  return I.familyOf(P).some(n => n.alive !== false && !n.apart && !n.missing && !n.captive && n.home === P.place && (n.rels || []).some(r => rel.includes(r)));
+}
+const gbHome = P => !!(P.member && P.member.fid === 'gaibang') && atHome(P);
 function where(P) {
-  if (P.member && P.member.fid === 'gaibang') return '거지';
+  if (P.member && P.member.fid === 'gaibang' && !atHome(P)) return '거지';
   if (/거지|걸인/.test((P.origin && P.origin.n) || '')) return '거지';
   if (P.v2 && BY_START[P.v2.start]) return BY_START[P.v2.start];
   /* 출신으로 고른 생(v2 시작점 없음)도 같은 처지를 탄다. 마교도의 집 아이가 절에서 장작을 패고 서당 벼루 사건을 탔다(2026-12-16 정독) */
@@ -33,19 +41,19 @@ const BAN = [
   // 표국·무관
   [/^(k_escort|k_dojo|m_kid_martial_peek|k_bully)$|^hd_/, [S, W, C, N]],
   // 농사 마을의 이웃·잔칫집·방앗간·사당제·탁발·양반댁 흥정
-  [/^(lk_b_kid_feast|lk_b_kid_glare|lk_b_kid_hen|lk_b_kid_bride|lk_a_k_shrine|lk_a_k_troupe|lk_a_k_minmyeo|k_rain|k_melon|k_monk|k_wine)$/, [S, C]],
+  [/^(lk_b_kid_feast|lk_b_kid_glare|lk_b_kid_hen|lk_b_kid_bride|lk_a_k_shrine|lk_a_k_troupe|lk_a_k_minmyeo|k_rain|k_melon|k_monk|k_wine)$/, [S, C, B]], // 집 없는 거지 아이를 마을 사람 쪽에 세우지 않는다(원장 L-A247)
   [/^cl_monk_woodcut$/, [S, D, C]], // 참외 서리하다 붙잡혀 산사에 맡겨지는 일: 부두 골목엔 참외밭이 없다
   [/^lk_a_k_palace$/, [S, W, C]],
   // 산적이 쳐들어오는 마을: 산채·수채 아이는 털리는 쪽이 아니고, 교도 마을은 산적이 넘보지 않는다
   [/^cl_bandit_raid_child$/, [S, W, C]],
   // 떠돌이 무인이 사랑방에 묵는 마을
-  [/^lf_village_master$/, [S, D, C]],
+  [/^lf_village_master$/, [S, D, C, B]],
   // 첫 당직: 금의위 군호의 아이는 열다섯 전에 관부 당직을 서지 않는다(아버지 자리는 다 자라서 잇는다)
   [/^ob_guard_new_post$/, ['군호']],
 ];
 const ONLY = {}; // 처지 전용 사건 id → 처지
 const K = LIFE.KIDFIT = {
-  where,
+  where, gbHome,
   ok(P, t) {
     if (!t || P.age >= 15) return true;
     const w = where(P), only = ONLY[t.id];
