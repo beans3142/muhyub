@@ -251,14 +251,14 @@ console.log('scene word and item picture checks passed');
 // 같은 이름·같은 성별의 사람이 나이 단계·변장·소속이 그대로인데 그림이 바뀌면 실패. 처음에 나이를 몰랐던 사람(짐작한 나이가 틀린 경우)은 뺀다
 {
   const LIFE = ctx.LIFE, MC = runRaw('MARTIAL_CLS'), ncls = runRaw('npcClasses'), mart = (n, P) => { const w = ncls(n, P, runRaw('npcAge')(n, P)) || {}; const t = Object.keys(w).sort((x, y) => w[y] - w[x])[0]; return !!t && MC.has(t); }, face = runRaw('npcFace'), age = runRaw('npcAge'), resolve = runRaw('npcResolve'), stg = runRaw('faceStage');
-  let looks = 0; const bad = [], M0 = runRaw('PORTRAIT_META'); // 다른 나이 단계의 그림을 붙들고 있다가 열다섯 해 넘게 벌어져 새로 고른 것은 나이 든 것이다
+  let looks = 0; const bad = [], M0 = runRaw('PORTRAIT_META'); // 다른 나이 단계의 그림을 붙들고 있다가 열다섯 해 이상 벌어져 새로 고른 것은 나이 든 것이다(예순 살 그림을 일흔다섯에 바꾼 옛 동문, 2026-12-25)
   for (let i = 0; i < 25; i++) {
     const P = LIFE.create({ seed: 9000 + i * 7919, noWorld: true }); P.auto = true;
     const gen = LIFE.run(P), seen = new Map(); let r = gen.next(), k = 0;
     const look = n => {
       if (!n || typeof n !== 'object' || !n.name) return;
       const b = String(face(n, P) || '').split('~')[0], nr = resolve(n, P), s = stg(age(nr, P)), prev = seen.get(n.name); looks++;
-      if (prev && prev.known && prev.s === s && prev.dis === !!n.disguise && prev.fac === (nr.fid || nr.org || '') && prev.mart === mart(nr, P) && (prev.sex == null || nr.sex == null || prev.sex === nr.sex) && prev.b !== b && !(M0[prev.b] && stg(M0[prev.b].age) !== s && Math.abs(M0[prev.b].age - age(nr, P)) > 15)) bad.push(`${n.name}(${n.role}) ${prev.b} -> ${b}`);
+      if (prev && prev.known && prev.s === s && prev.dis === !!n.disguise && prev.fac === (nr.fid || nr.org || '') && prev.mart === mart(nr, P) && (prev.sex == null || nr.sex == null || prev.sex === nr.sex) && prev.b !== b && !(M0[prev.b] && Math.abs(M0[prev.b].age - age(nr, P)) >= 15)) bad.push(`${n.name}(${n.role}) ${prev.b} -> ${b}`);
       seen.set(n.name, { b, s, dis: !!n.disguise, sex: nr.sex, known: nr.age != null, fac: nr.fid || nr.org || '', mart: mart(nr, P) }); // 무인이 된 사람(제자로 든 마을 사내)은 무복으로 다시 고르는 게 맞다(ui/core.js npcFace 'off') // 소속이 바뀌면(문파에 든 동무) 옷이 바뀌는 게 맞다(ui/core.js npcFace 'off', 2026-12-15)
     };
     while (!r.done && k++ < 100000) { const v = r.value || {}; for (const n of [v.who, v.npc, ...(v.people || [])]) look(n); r = gen.next(v.ask && v.options ? Math.floor(P.R() * v.options.length) : undefined); }

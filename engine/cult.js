@@ -172,6 +172,7 @@ function* campAsk(P, f) {
   const c = yield { ask: '교 안의 줄', text, options: opts };
   if (rpOwn(P, opts, c)) { cu.camp = 'none'; return; }
   i.say(P, text, 'act', P.month);
+  cu.campY = P.year; cu.boss = c === 0 ? a.id : c === 1 ? b.id : null;
   if (c === 0) { cu.camp = 'elder'; i.meet(P, a, '아는 사람'); a.bond = 20; i.say(P, `${J(a.name, '은는')} 말이 적었다. "교는 천 년을 간다. 칼은 뽑을 때를 아는 자가 오래 쥔다."`, 'bond', P.month); }
   else if (c === 1) { cu.camp = 'blood'; i.meet(P, b, '아는 사람'); b.bond = 20; i.say(P, `${J(b.name, '이가')} 내 어깨를 움켜쥐었다. "장로원 늙은이들은 성화 앞에서 졸기나 한다. 우리는 피로 교를 넓힌다."`, 'bond', P.month); }
   else { cu.camp = 'none'; P.merit = Math.max(0, P.merit - 3); i.say(P, '어느 쪽에도 고개를 숙이지 않았다. 양쪽 대주 모두 나를 지나치며 이름을 부르지 않았다. 강자존이라면 혼자 올라가면 된다.', 'muted', P.month); }
@@ -837,6 +838,11 @@ function* yearMain(P) {
   if (st.k === 'war' && low && (P.hurt || 0) < 2 && P.R() < (cu.sasuk ? 0.6 : 0.35)) { yield* sasuk(P, f, st); P.month = 1; return; }
   // 파벌
   if (!cu.camp && (P.member.rank || 0) >= 1 && P.age >= 17 && P.R() < 0.5) { yield* campAsk(P, f); P.month = 1; return; }
+  // 고른 줄의 대주가 한두 해 안에 일을 맡긴다(원장 L-I134, data/act_after.js px_cult_line)
+  if ((cu.camp === 'elder' || cu.camp === 'blood') && !cu.lineDone && cu.campY != null && P.year - cu.campY >= 1 && (P.year - cu.campY >= 2 || P.R() < 0.5) && LIFE.ACT && LIFE.ACT.def('px_cult_line')) {
+    cu.lineDone = P.year; const boss = (P.bonds || []).find(x => x.id === cu.boss && x.alive !== false);
+    if (boss) { const sus = cu.camp === 'elder' ? Object.assign(i.makeNpc(P, `${f.n} 혈마전의 향주`, [0, 1], { fac: f }), { org: f.n, fid: f.id }) : null; yield* LIFE.ACT.run(P, { id: 'px_cult_line', n: '교 안의 줄', arg: { boss, sus, f, camp: cu.camp } }, P.month); P.month = 1; return; }
+  }
   if (cu.heir && cu.heir.due <= P.year) { yield* heirEnd(P, f); P.month = 1; return; }
   if (!cu.heir && !cu.heirDone && (P.member.rank || 0) >= 2 && P.age >= 20 && P.R() < 0.08) { yield* heirAsk(P, f); P.month = 1; return; }
   // 대치·국지전의 허락 없는 칼
