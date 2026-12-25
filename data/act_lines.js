@@ -311,7 +311,9 @@ G.ACTS.ln_lair = {
 // C. 상단과 전쟁 — 상인 집 출신, 정마대전(1512~1517)
 // =====================================================================
 G.ACT_LINES.add({ id: 'ln_caravan', n: '전쟁의 곡식', p: 0.5,
-  start: P => (/^merchant_/.test(oid(P)) || ['saltlord', 'v2_luoyang_market'].includes(oid(P))) && P.year >= 1512 && P.year <= 1515 && P.age >= 15 && P.age <= 45 });
+  start: P => (/^merchant_/.test(oid(P)) || ['saltlord', 'v2_luoyang_market'].includes(oid(P))) && P.year >= 1512 && P.year <= 1515 && P.age >= 15 && P.age <= 45,
+  // 3막 「전쟁이 끝났다」는 전쟁이 실제로 끝난 뒤에 온다(2026-12-26 QA: 1차 대전 한가운데에 전후 장부 조사가 왔다). v2는 1517년 끝, 그 밖은 전쟁 연계가 닫힌 뒤
+  hold: (P, st) => st.a === 2 && ((P.v2 && P.year < 1518) || !!(P.chain && P.chain.id === 'war')) });
 function caravanCast(c) {
   const P = c.P, lg = G.LIFE.facDef && (G.LIFE.facDef('league') || G.LIFE.facDef('wulin'));
   who(c, 'qm', '무림맹 보급당주', [1, 2], { sex: 'm', age: 47, org: lg ? lg.n : '무림맹', fid: lg ? lg.id : null });
@@ -420,7 +422,8 @@ G.ACTS.ln_ward = {
       ] },
     { id: 'a2', again: true, title: '골목의 줄서기', main: 'hy', w: c => (c.st.a === 1 ? 1 : 0),
       open: c => {
-        const b = [['nar', '방 안이 시끄러워졌다. 옆 구역 조장 {rv|이가} 내 골목을 넘본다는 말이 돌았다. {hy}의 자리를 노린다는 말도 같이 돌았다.']];
+        // 1막에서 조장 자리를 잃었으면 골목은 더 이상 내 것이 아니다(2026-12-26 QA: 졸개로 내려간 뒤에도 「내 골목」「골목 하나를 혼자 쥐고 있다는 놈」)
+        const b = [['nar', c.st.p1 === 'demoted' ? '방 안이 시끄러워졌다. 내게서 거둔 골목은 {hy|이가} 직접 쥐고 있었다. 옆 구역 조장 {rv|이가} 그 골목을 넘본다는 말이 돌았다. {hy}의 자리를 노린다는 말도 같이 돌았다.' : '방 안이 시끄러워졌다. 옆 구역 조장 {rv|이가} 내 골목을 넘본다는 말이 돌았다. {hy}의 자리를 노린다는 말도 같이 돌았다.']];
         if (c.st.p1 === 'hide') b.push(['pd', '포두 {pd|이가} 국숫집 구석에서 내 맞은편에 앉았다.', '소금 배에 태운 아이, 나도 봤소. 방에 말할 생각은 없소. 다만 내가 부탁 하나 할 날이 올 거요.']);
         if (c.st.p1 === 'pay' || c.st.p1 === 'stand') b.push(['rv', '{rv|이가} 길에서 어깨를 부딪치고 지나갔다.', '골목 사람들한테 인기 좋더라. 그 인기로 방에서 오래 버텨 봐.']);
         if (c.st.p1 === 'take') b.push(['nar', '짚신 가게 자리에 국밥집이 들어섰다. 골목 사람들은 내가 지나가면 문을 닫았다.']);
@@ -432,7 +435,7 @@ G.ACTS.ln_ward = {
           { id: 'rival', t: '{rv|과와} 손잡고 형님을 밀어낸다', hint: '형님 자리가 빈다', c: '지략', dc: 50, res: (c, ok) => ok
             ? { beats: [['nar', '{rv|과와} 술을 마셨다. 형님의 장부에서 빈 데를 짚어 방주에게 흘렸다. 한 달 뒤 {hy|이가} 불려 갔다.']], go: function* (c) { c.st.side = 'rv'; c.cast.rv.bond = (c.cast.rv.bond || 0) + 20; c.cast.hy.bond = -50; c.cast.hy.rels = (c.cast.hy.rels || []).concat('원수'); step(c, 1); } }
             : { cls: 'ng', beats: [['nar', '{rv|이가} 술자리 이야기를 형님에게 먼저 가져갔다. 형님은 나를 부르지도 않았다. 졸개들이 내 골목에서 하나씩 빠져나갔다.']], go: function* (c) { c.st.side = 'alone'; c.cast.hy.bond = -40; step(c, 1); } } },
-          { id: 'street', t: '어느 줄에도 서지 않고 골목 사람들 편에 버틴다', hint: '방 안에서는 외톨이다', res: () => ({ beats: [['nar', '형님 술자리에도 {rv}의 도박장에도 가지 않았다. 대신 골목 국숫집 문 앞에 졸개 둘을 세웠다. 다른 구역 사람들이 골목에 손대지 못했다.']], go: function* (c) { c.st.side = 'street'; c.st.street = (c.st.street || 0) + 1; step(c, 1); } }) },
+          { id: 'street', t: '어느 줄에도 서지 않고 골목 사람들 편에 버틴다', hint: '방 안에서는 외톨이다', res: () => ({ beats: [['nar', c.st.p1 === 'demoted' ? '형님 술자리에도 {rv}의 도박장에도 가지 않았다. 졸개 자리에서도 골목 국숫집 문 앞을 떠나지 않았다. 내가 서 있는 동안은 다른 구역 사람들이 골목에 손대지 못했다.' : '형님 술자리에도 {rv}의 도박장에도 가지 않았다. 대신 골목 국숫집 문 앞에 졸개 둘을 세웠다. 다른 구역 사람들이 골목에 손대지 못했다.']], go: function* (c) { c.st.side = 'street'; c.st.street = (c.st.street || 0) + 1; step(c, 1); } }) },
         ];
         o.push(c.st.p1 === 'hide'
           ? { id: 'pd', t: '{pd}의 부탁을 들어 방의 밀수 날짜를 넘긴다', hint: '포두에게 쥔 약점이 사라진다. 방을 판다', res: () => ({ cls: 'ng', beats: [['pd', '{pd|이가} 원하는 건 날짜 하나였다. 방의 소금 배가 나루에 닿는 날이었다.', '이걸로 그 아이 일은 없던 거요.'], ['nar', '그날 나루에서 방 사람 여럿이 붙잡혔다. 방은 안에서 판 사람을 찾기 시작했다.']], go: function* (c) { c.st.side = 'pd'; c.st.pdKnows = 0; c.cast.pd.bond = (c.cast.pd.bond || 0) + 20; step(c, 1); } }) }
@@ -448,7 +451,7 @@ G.ACTS.ln_ward = {
         if (s === 'hy') b.push(['nar', '{hy|이가} 방주 곁에 서 있었다. 나를 보고 고개를 끄덕였다.']);
         if (s === 'rv') b.push(['nar', '{hy}의 자리에 {rv|이가} 앉아 있었다. 그 옆자리가 비어 있었다.']);
         if (s === 'pd' || c.st.seenPd) b.push(['nar', '방주 앞 탁자에 포두 관아의 인이 찍힌 쪽지 한 장이 놓여 있었다.']);
-        if (s === 'street' || s === 'alone') b.push(['nar', '방주가 나를 가리켰다. "골목 하나를 혼자 쥐고 있다는 놈이 너냐."']);
+        if (s === 'street' || s === 'alone') b.push(['nar', c.st.p1 === 'demoted' ? '방주가 나를 가리켰다. "조장 자리에서 쫓겨나고도 골목을 떠나지 않는다는 놈이 너냐."' : '방주가 나를 가리켰다. "골목 하나를 혼자 쥐고 있다는 놈이 너냐."']);
         return b;
       },
       opts: c => {
@@ -480,7 +483,7 @@ G.ACT_LINES.add({ id: 'ln_jade', n: '다리 밑의 옥패', p: 0.4,
   start: P => P.age >= 13 && P.age <= 22 && foundling(P) });
 function jadeCast(c) {
   const P = c.P, st = c.st;
-  if (!st.clan) { const fs = (G.FACTIONS || []).filter(f => f.lad === 'clan' && f.t === '정' && (f.prestige || 0) >= 2 && (!G.LIFE.factionAlive || I().factionAlive(P, f.id))); const f = fs.length ? fs[Math.floor(P.R() * fs.length)] : null; st.clan = f ? f.id : null; st.house = ['진', '위', '하', '방', '육', '곽'][Math.floor(P.R() * 6)]; }
+  if (!st.clan) { const fs = (G.FACTIONS || []).filter(f => f.lad === 'clan' && f.t === '정' && (f.prestige || 0) >= 2 && (!G.LIFE.factionAlive || I().factionAlive(P, f.id))); const f = fs.length ? fs[Math.floor(P.R() * fs.length)] : null; st.clan = f ? f.id : null; { const hs = ['진', '위', '하', '방', '육', '곽'].filter(h => !String(P.name || '').startsWith(h)); st.house = hs[Math.floor(P.R() * hs.length)]; } /* 나를 주워 키운 집의 성과 잃은 친가의 성이 같으면 친가를 찾은 셈이 된다(2026-12-26 QA: 위덕우의 친가가 「위씨 가문」) */ }
   const f = st.clan && G.LIFE.facDef(st.clan); c.clan = f; c.label.clan = f ? f.n : '이름난 세가'; c.label.house = `${st.house}씨 가문`;
   c.beg = /^beggar_/.test(oid(P)); c.label.pa = c.beg ? '' : ((P.bonds || []).some(b => (b.rels || []).includes('어머니')) ? '어머니' : '아버지'); c.label.homeT = oid(P) === 'v2_suzhou_silk' ? '비단 거리' : '장터';
   c.gb = !!(P.member && P.member.fid === 'gaibang'); c.info = !!(P.member && G.LIFE.facDef(P.member.fid) && G.LIFE.facDef(P.member.fid).lad === 'info');
