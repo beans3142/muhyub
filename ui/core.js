@@ -771,7 +771,7 @@ function namedStage(id, age) {
 }
 function npcFace(n, P) {
   // 사이드 스토리가 정해 준 얼굴(v2/engine/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
-  if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) return n.face;
+  if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) { const f = n.fid && L.facDef(n.fid); return f ? facPaint(f, n.face) : n.face; } // 키 색 무복이면 그 세력 색을 입힌다
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
   // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
   { const nm = (window.NAMED || []).find(x => (x.name === n.name || x.name === n.secular) && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
