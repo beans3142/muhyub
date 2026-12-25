@@ -190,11 +190,16 @@ LV.TAGS = ['경지오름', '자리오름', '크게짐', '자리잃음', '큰부�
 const NEARBY = 25, YEAR_CAP = 9, ONE_CAP = 5;
 const under = c => !!c.n && (has(c.n, '수하') || (c.same && c.head)), HEAD_SEAT = /장문|방장|가주|교주|궁주|방주|맹주|총표파자|련주|문주|채주|태상|장로|원로|당주|각주|호법|좌사|우사/;
 const above = c => !!c.n && !under(c) && !c.spouse && (has(c.n, ['스승', '사부', '윗사람']) || (c.same && (c.dGen > 0 || (c.la >= 30 && c.rank < 4 && HEAD_SEAT.test(String(V2.seatAt(PERSON[c.id], c.year, '')).split(/[.,(]/)[0])))));
+// 내가 사는 곳에 있는가: 고향 집, 사문이나 내 문파의 자리, 한 해 넘게 머문 곳. 떠나 있으면 집안 사람도 말을 걸지 못한다
+function settled(P) {
+  const w = st(P).at, f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid);
+  return !P.home || P.place === P.home || !!(P.force && P.force.home === P.place) || !!(f && f.at === P.place) || !!(w && w[0] === P.place && P.year * 12 + 11 - w[1] >= 12);
+}
 function voices(P, kind, want) { // 그 일에 말할 만한 주연. 가까운 사이부터
   const out = [];
   for (const n of P.bonds || []) {
     const id = n.v2id, S = id && PERSON[id] && LV.says(id); if (!S || !(S[kind] || []).length || !alive(P, id) || has(n, '원수') || (n.bond || 0) < 0) continue;
-    const c = ctx(P, id, n), mate = c.spouse && !n.apart, un = under(c), near = mate || un || c.same || !LIFE.REACH || LIFE.REACH.touch(P, id); if (!near) continue;
+    const c = ctx(P, id, n), mate = c.spouse && !n.apart, un = under(c), away = !settled(P), near = ((mate || un || c.same) && !away) || !LIFE.REACH || LIFE.REACH.touch(P, id); if (!near) continue;
     if (want === 'mate' ? !mate : want === 'under' ? !un : want === 'house' ? !(mate || un || c.lover || c.sworn) : !(mate || un || c.lover || (n.bond || 0) >= NEARBY)) continue;
     out.push({ n, v: (mate ? 200 : c.lover ? 120 : un ? 90 : c.sworn ? 80 : 0) + (n.bond || 0) });
   }
@@ -224,6 +229,7 @@ const hurtOf = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people
 const snap = P => ({ hurt: P.hurt || 0, realm: P.realm || 0, rank: P.member ? P.member.rank || 0 : -1, fid: P.member ? P.member.fid : null, force: !!P.force, head: !!(P.force || (I().isHead && I().isHead(P))), f: P.fights || 0, w: P.wins || 0, war: atWar(P), roam: P.plan === '강호 유람', kids: (P.bonds || []).filter(b => has(b, '자식')).length,
   dead: (P.bonds || []).filter(b => b.alive === false && deadKind(b)).map(b => b.id), posts: ((P.force || {}).posts || []).map(x => x.id) });
 LV.month = function (P, mo) {
+  if (P.v2 && P.alive) { const s = st(P); if (!s.at || s.at[0] !== P.place) s.at = [P.place, P.year * 12 + mo]; }
   if (!P.v2 || !P.alive || P.age < 12 || P.captivity || P.jail || P.closed || P.plan === '폐관' || !(P.bonds || []).some(b => b.v2id && (G.LEAD_SAY || {})[b.v2id])) return;
   const s = st(P), was = s.snap, now = s.snap = snap(P); if (!was) return;
   const tell = (kind, want, o) => { for (const n of voices(P, kind, want).slice(0, 3)) if (LV.situ(P, n, kind, o)) return n; return null; };
