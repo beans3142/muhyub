@@ -1,0 +1,38 @@
+// 대개편(2026-12-25) 전후 비교용 측정. 엔진 자동 진행으로 생을 돌려 「흐름」의 수치를 잰다. 화면·글의 질은 재지 않는다.
+// 실행: node tools/overhaul_measure.cjs [시작점마다 몇 생=3] [시드 바탕=20261225] [--json 파일]
+// 재는 것: 끝난 나이(가운데 값, 서른 전·마흔 전 비율), 죽은 까닭 갈래, 한 해 갈림길 수, 같은 제목이 한 생에 세 번 넘게 나온 생의 수,
+//          많이 나온 제목, 제도 물음(앞으로 몇 해 등)의 한 생 평균 횟수, 대전(1512~1517)을 산 생에서 큰 줄기(arc·chain:war·d:v2) 물음 수, 주연과 말한 생의 비율
+global.window = global;
+const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) { const src = m[1]; if (!/^(data|engine|v2\/data|v2\/engine)\//.test(src)) continue; require(path.join(root, src)); }
+LIFE.init();
+const args = process.argv.slice(2), nums = args.filter(a => /^\d+$/.test(a)).map(Number), per = nums[0] || 3, seed0 = nums[1] || 20261225;
+const jsonAt = args.indexOf('--json'), jsonFile = jsonAt >= 0 ? args[jsonAt + 1] : null;
+const SYS = /^(앞으로 몇 해|생업|떠돌이의 몇 해|사문에서 보낸 세월|일할 곳|올해 찾아갈 사람|맡은 일을 바꾼다)$/;
+const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+const causeKind = c => /노환|중풍|잠든 채|좌화|등선/.test(c) ? '늙어서' : /병으로|해수병|폐병|학질|이질|열병|돌림병|종기|고뿔|배앓이|역병/.test(c) ? '병' : /상처/.test(c) ? '덧난 상처' : /사고/.test(c) ? '사고' : /주화입마|광기|절맥/.test(c) ? '기혈' : /단천|동귀어진/.test(c) ? '큰 사건' : /손에|칼이|살해|싸우다|무리|처형|목이/.test(c) ? '남의 손' : '그 밖';
+const lives = [], titles = {}, titleLives = {};
+V2.START_IDS.forEach((st, i) => { for (let j = 0; j < per; j++) {
+  const seed = seed0 + i * 7919 + j * 104729, P = V2.create({ seed, start: st }); P.auto = true; P.autoStyle = (i + j) % 5;
+  const g = LIFE.run(P); let r = g.next(), k = 0, nAsk = 0, sys = 0, warMain = 0, lead = 0; const tc = {};
+  while (!r.done && k++ < 400000) { const v = r.value; let a = null;
+    if (v && v.ask) { nAsk++; if (!v.input) a = LIFE.autoPick(P, v.options || [], P.R); tc[v.ask] = (tc[v.ask] || 0) + 1; if (SYS.test(v.ask)) sys++;
+      const src = (LIFE.srcOf ? LIFE.srcOf(P) : []).join('>'); if (P.year >= 1512 && P.year <= 1517 && /arc:|chain:war|d:v2|WAR\.|warCall/.test(src)) warMain++; }
+    if (v && v.talk) lead++;
+    r = g.next(a); }
+  let rep3 = 0; for (const [t, c] of Object.entries(tc)) { titles[t] = (titles[t] || 0) + c; titleLives[t] = (titleLives[t] || 0) + 1; if (c >= 3 && !SYS.test(t)) rep3++; }
+  lives.push({ st, seed, age: P.age, cause: P.cause || '', peak: LIFE.REALMS[P.peak], asks: nAsk, sys, rep3, warLived: P.age >= 22 + 0 && 1490 + P.age >= 1512, warMain, lead, done: r.done });
+} });
+const n = lives.length, ages = lives.map(l => l.age), yrs = ages.reduce((a, b) => a + b, 0), kinds = {};
+lives.forEach(l => { const k = causeKind(l.cause); kinds[k] = (kinds[k] || 0) + 1; });
+const warL = lives.filter(l => l.age >= 27);
+const out = { 생: n, '끝난 나이 가운데 값': med(ages), '서른 전에 끝난 생': lives.filter(l => l.age < 30).length, '마흔 전에 끝난 생': lives.filter(l => l.age < 40).length, '죽은 까닭': kinds,
+  '한 해 갈림길': +(lives.reduce((a, l) => a + l.asks, 0) / yrs).toFixed(2), '한 생 제도 물음': +(lives.reduce((a, l) => a + l.sys, 0) / n).toFixed(1),
+  '같은 제목 세 번 넘는 제목 수(한 생 평균)': +(lives.reduce((a, l) => a + l.rep3, 0) / n).toFixed(2), '같은 제목 세 번 넘게 나온 생': lives.filter(l => l.rep3 > 0).length,
+  '대전을 다 산 생': warL.length, '그 가운데 대전 큰 줄기 물음이 없던 생': warL.filter(l => !l.warMain).length, '대전 큰 줄기 물음(생 평균)': warL.length ? +(warL.reduce((a, l) => a + l.warMain, 0) / warL.length).toFixed(1) : 0,
+  '주연과 마주 앉은 생': lives.filter(l => l.lead > 0).length, '주연 장면 조각(생 평균)': +(lives.reduce((a, l) => a + l.lead, 0) / n).toFixed(1),
+  '많이 나온 제목': Object.entries(titles).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([t, c]) => `${t} ${c}회/${titleLives[t]}생`) };
+console.log(JSON.stringify(out, null, 1));
+for (const l of lives) console.log(`${l.st}\t${l.age}세\t${l.peak}\t갈림길 ${l.asks}\t제도 ${l.sys}\t되풀이 ${l.rep3}\t대전 ${l.warMain}\t주연 ${l.lead}\t${l.cause}`);
+if (jsonFile) fs.writeFileSync(jsonFile, JSON.stringify({ made: new Date().toISOString(), seed0, per, summary: out, lives }, null, 1));
