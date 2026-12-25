@@ -52,6 +52,15 @@ DIR.fresh = function (P, title, o = {}) {
   return n < (ONCE.has(k) ? 1 : o.cap || CAP) && P.year - y >= (o.gap || GAP);
 };
 
+// ---------- 보이는 제목 ----------
+// 엔진 안쪽은 물음을 갈래 이름(q.ask)으로 알아본다. 화면·기록에 나갈 때만 그 판의 제목으로 바꾸고 갈래는 q.fam에 남긴다(맨 바깥 고리 engine/record.js가 부른다)
+DIR.head = function (P, q) {
+  if (!q || !q.ask) return ''; if (q.head) return q.head;
+  const H = G.ASK_HEADS || {}, k = String(q.ask), f = H[k] || H[k.replace(/^.* · /, '· ')];
+  let v = null; try { v = f ? f(q, P, LIFE._in.J) : null; } catch (e) { v = null; } return v || k;
+};
+DIR.show = (P, q) => { const h = q && q.ask && !q.input ? DIR.head(P, q) : null; return h && h !== q.ask ? Object.assign({}, q, { ask: h, fam: q.fam || q.ask }) : q; };
+
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
 const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear)/, 4],

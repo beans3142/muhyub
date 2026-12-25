@@ -19,9 +19,9 @@ FORK.note = function (P, v, a) {
   if (v.talk) { const q = v.talk; if (!q.opts || q.opts.length < 2 || !q.title) return; const k = 'lev:' + q.id + ':' + q.ev; if (P._forkLev === k) return; P._forkLev = k; // 한 장면의 첫 갈림만
     n = q.title; opts = q.opts.map(label); w = 2; who = q.npc && q.npc.name || null; }
   else if (v.ask && Array.isArray(v.options) && v.options.length > 1 && !v.notice && !v.input) {
-    n = plain(v.ask); opts = v.options.map(label);
+    const fam = plain(v.ask); n = plain(LIFE.DIR && LIFE.DIR.head ? LIFE.DIR.head(P, v) : v.ask); opts = v.options.map(label); // 적는 제목은 화면에 보인 그 판의 제목, 가르는 것은 갈래 이름
     const src = (LIFE.srcOf ? LIFE.srcOf(P) : []).join('>');
-    w = v.fork ? Math.max(3, +v.fork || 3) : (v.stake || 0) >= 3 ? 4 : v.sys || v._menu || v.step || MENU.test(n) ? 0 : BIG.test(src) ? 3 : 1;
+    w = v.fork ? Math.max(3, +v.fork || 3) : (v.stake || 0) >= 3 ? 4 : v.sys || v._menu || v.step || MENU.test(fam) || MENU.test(n) ? 0 : BIG.test(src) ? 3 : 1;
     who = (v.who && v.who.name) || (v.npc && v.npc.name) || null;
   } else return;
   const t = opts[a]; if (!w || !t || t.length < 4) return;

@@ -7410,7 +7410,8 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
     if ((P.wealth || 0) >= 5) way.push(['노리개를 마련해 건네며 털어놓는다', '돈이 조금 든다', 0.05, 1]);
     if ((n.court && n.court.n >= 3) || n.wasClose) way.push(['둘이 자주 가던 곳에서 털어놓는다', '함께 지난 일이 힘이 될 것 같다', 0.06, 1]);
     // 2026-12-21 플레이: 「만나면 무조건 혼인해야 한다」. 미루기만 있고 그만두는 길이 없었다. 마음을 접는 길을 늘 둔다
-    const wl = way.slice(0, 4).map(w => [w[0], w[1]]); wl.push(['마음을 접는다', '이 사람과는 여기까지다']);
+    if (way.length > 3) way.splice(2, way.length - 2, way.slice(2).sort((a, b) => b[2] - a[2])[0]); // 털어놓는 다른 방법은 가장 힘이 되는 것 하나만: 넷 안에 미루는 길과 접는 길이 늘 선다
+    const wl = way.map(w => [w[0], w[1]]); wl.push(['마음을 접는다', '이 사람과는 여기까지다']);
     const ch = yield { ask: '고백', text: `${n.name}에게 마음을 털어놓을까?`, month: P.month, options: wl, who: n };
     if (ch === wl.length - 1) { n.rels = n.rels.filter(x => x !== '마음에 둔 사람'); if (!n.rels.length) n.rels.push('아는 사람'); n.bond = Math.min(n.bond, 25); say(P, `${J(n.name, '을를')} 마음에서 내려놓았다. 마주치면 인사는 하겠지만, 그 이상은 아니다.`, 'muted', P.month); return; }
     if (ch === 1) { n.waitY = P.year; n.waitN = (n.waitN || 0) + 1; } // 미룰수록 다시 묻는 틈이 두 해·네 해·여덟 해로 벌어진다
@@ -8834,7 +8835,7 @@ function memberOffers(P) {
 
 // 이긴 상대가 충성을 맹세할 수 있다(사용자 검토 2026-11-25)
 function* oath(P, n) {
-  if (!n || n.men || !n.alive || n.rels.includes('수하') || n.legend) return;
+  if (!n || n.men || !n.alive || n.rels.includes('수하') || n.legend || n.beast) return; // 짐승과 영물은 무릎을 꿇고 맹세하지 않는다
   if (P.age < 15 || (n.age || 30) < 15) return; /* 아이들 싸움 끝에 목숨을 거두지 말라는 맹세는 없다(2026-12-04 QA: 여덟 살 골목대장이 무릎을 꿇었다) */
   const p = 0.12 + Math.max(stageOf(P.fame), stageOf(P.infamy)) * 0.05 + aptMod(P.apt.풍모, 300) + (P.realm - n.realm) * 0.04;
   // 이름 있는 세력에 몸담은 자나 정사가 다른 자는 진다고 맹세하지 않는다(spareAsk의 sworn과 같은 잣대. 2026-12-09 QA: '무림맹이 그쪽을 잊지 않을 거요' 뒤에 정파 세가 대주가 무림공적에게 '평생 모시겠습니다')

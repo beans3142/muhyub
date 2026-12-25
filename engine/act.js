@@ -7,7 +7,8 @@
 //  3. 그 일의 시작·선택지·결과는 한 벌이다. 결과는 시작에 나온 사람과 사실만 쓴다
 //  4. 대사는 줄마다 말하는 사람이 정해져 있다: ['nar', 서술] · ['me', 말머리, 대사] · [자리, 말머리, 대사]
 //     말씨는 쓰는 사람이 처음부터 그 사람의 말씨로 쓴다. 다 쓴 대사의 어미를 고치지 않는다(keepTalk)
-//  5. 무엇을 골랐고 어떻게 됐는지를 사람(P.actMem)에 남겨, 다시 뜨면 그 뒤에서 시작한다
+//  5. 제목은 둘이다: title은 갈래(되풀이를 세는 열쇠), head는 화면에 보이는 그 판의 제목(data/act_heads.js)
+//  6. 무엇을 골랐고 어떻게 됐는지를 사람(P.actMem)에 남겨, 다시 뜨면 그 뒤에서 시작한다
 (function (G) {
 'use strict';
 const L = G.LIFE, S = L.ACT = {}, I = () => L._in;
@@ -122,6 +123,19 @@ S.me = P => {
   });
 };
 
+// 화면에 보이는 제목: 판 자료의 head, 없으면 제목 자료(data/act_heads.js). 갈래 이름(title)은 엔진이 되풀이를 세고 자료를 찾는 열쇠로 그대로 간다. 바꿔 다는 곳은 engine/director.js DIR.show
+S.head = (ctx, t, h, sp) => { let v = sp.head || (sp.title && sp.title !== h.title ? null : h.head || ((G.ACT_HEADS || {})[t.id] || {})[h.id]); if (typeof v === 'function') v = v(ctx); return v ? slots(ctx, v) : undefined; };
+// 선택지는 넷까지: 첫 길과 물러서는 길을 남기고, 나에게서 나온 길(me: 1)을 먼저, 물러서는 길과 뜻이 같은 길(out: 1)은 빼고, 남는 자리는 해와 사람마다 다르게 채운다. 차례는 자료의 차례 그대로
+const OUT_ID = /^(no|home|down|flee|run|leave|back|refuse|decline|obey|tomorrow)$/;
+const hash = s => { let x = 7; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
+S.four = (ctx, t, opts) => {
+  if (opts.length <= 4) return opts;
+  const P = ctx.P, tx = o => slots(ctx, o.t), roll = o => hash(`${t.id}|${o.id}|${P.year}|${P.name || ''}`) % 1000, out = opts.slice(1).reverse().find(o => OUT_ID.test(o.id)) || null;
+  const pick = [opts[0], out].filter(Boolean), rest = opts.filter(o => !pick.includes(o) && !(out && o.out)).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || roll(a) - roll(b));
+  for (const o of rest) if (pick.length < 4 && !(L.RPT && pick.some(q => L.RPT.same(tx(q), tx(o))))) pick.push(o);
+  return opts.filter(o => pick.includes(o));
+};
+
 function weighted(P, list) {
   const tot = list.reduce((a, [, w]) => a + w, 0); let r = P.R() * tot;
   for (const [x, w] of list) if ((r -= w) <= 0) return x;
@@ -132,7 +146,7 @@ function weighted(P, list) {
 // pre(칼을 뽑는다 같은 한마디)를 단 대목은 그 말을 갈림길 하나로 먼저 보여 주고, 고르면 싸움으로 간다. 기록에 남기는 같은 글은 결과 창이 물음 글과 같다고 보고 거른다
 function* hold(P, ctx, t, h, sp, month, text, label) {
   const main = ctx.cast[sp.main || h.main || 'cousin'] || null;
-  yield { stake: 2, ask: sp.title || h.title || t.n, text, options: [[ctx.fix ? ctx.fix(slots(ctx, label)) : slots(ctx, label), '']], at: t.at, month, npc: main && { name: main.name, role: main.role }, who: main, keepTalk: true, noVar: true };
+  yield { stake: 2, ask: sp.title || h.title || t.n, head: S.head(ctx, t, h, sp), text, options: [[ctx.fix ? ctx.fix(slots(ctx, label)) : slots(ctx, label), '']], at: t.at, month, npc: main && { name: main.name, role: main.role }, who: main, keepTalk: true, noVar: true };
 }
 
 // ---------- 한 장면(갈림길 하나) ----------
@@ -143,7 +157,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (typeof sp === 'function') sp = sp(ctx);
   if (!sp) return;
   const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
-  const opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
+  const opts = S.four(ctx, t, (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx))));
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
@@ -160,7 +174,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, step: depth > 0, ask: title, gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
+    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;

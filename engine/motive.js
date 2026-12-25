@@ -379,7 +379,7 @@ function apply(c, fx) {
   if (fx.fame) P.fame = Math.max(0, (P.fame || 0) + fx.fame * (1 + i.stageOf(P.fame || 0)));
   if (fx.know) n.know = Math.max(n.know || 0, 2);
   if (fx.hook && P.R() < (fx.p || 0) && !n.family && (P.hooks || []).filter(h => h.k === '앙금' || h.k === '연').length < 3 && i.addHook) {
-    i.addHook(P, { k: fx.hook, n, due: yr(P, 2 + Math.floor(P.R() * 5)), why: `「${plain(q.ask)}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
+    i.addHook(P, { k: fx.hook, n, due: yr(P, 2 + Math.floor(P.R() * 5)), why: `「${plain(LIFE.DIR.head(P, q))}」 때 ${fx.hook === '연' ? '내가 보인 모습' : '맞선 일'}` });
   }
 }
 // ---------- 6. 바탕 길을 골랐을 때: 눈치채지 못한 속내가 며칠 뒤 드러난다 ----------

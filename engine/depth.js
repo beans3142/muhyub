@@ -1451,7 +1451,7 @@ D.yearEnd = function (P, sch) {
     const card = rec.card; if (!card) return;
     const added = card.lines.slice(rec.at), add = [];
     const body = plainT(v.text), head = body.slice(0, 30);
-    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(v.ask)}】 ${v.text}`, cls: 'qtext', m: rec.m || P.month || null }); // 물은 달로 적는다(고른 뒤 엔진이 몇 달 더 흘러도)
+    if (body && !card.lines.slice(Math.max(0, rec.at - 12)).some(l => plainT(l.t).includes(head))) add.push({ t: `【${plainT(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m: rec.m || P.month || null }); // 물은 달로 적는다(고른 뒤 엔진이 몇 달 더 흘러도)
     if (!added.some(l => l.cls === 'pick') && !(P._askSeq && card.lines.some(l => l.cls === 'pick' && l.q === P._askSeq))) {
       const pick = typeof a === 'string' ? a : rec.opts[a];
       if (pick || a != null) {
