@@ -30,7 +30,7 @@ const PLAIN = /^(이번 달 할 일|앞으로 몇 해|찾아가기|싸움|결단
 DIR.note = function (P, q) {
   const d = cur(P), mk = P.year * 13 + (P.month || 0);
   d.n++; if (d.mk !== mk) { d.mk = mk; d.mn = 0; } d.mn++;
-  const k = fam(q.ask); if (!k || PLAIN.test(k)) return;
+  const k = fam(q.ask); if (!k || PLAIN.test(k) && !(LIFE.srcOf(P) || []).some(x => /^ORG\./.test(x))) return; // 기관 이름을 단 장면(「약방」)은 가게 차림표가 아니다
   const f = d.fam[k] || (d.fam[k] = { n: 0, y: null }); f.n++; f.y = P.year;
 };
 DIR.asked = P => cur(P).n;
@@ -44,8 +44,8 @@ const learning = P => !!(LIFE.TR && LIFE.TR.on(P)) || !!(LIFE.SY && LIFE.SY.on &
 DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(2, cap(P.age) - (P.age >= 8 && P.age < 30 && learning(P) ? 1 : 0)); };
 DIR.room = function (P, tier = 2) { if (tier >= 4) return true; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0); };
 DIR.fresh = function (P, title, o = {}) {
-  const k = fam(title); if (!k || PLAIN.test(k)) return true;
-  const f = D(P).fam[k], n = Math.max(f ? f.n : 0, (P.titleN || {})[k] || 0), y = Math.max(f && f.y != null ? f.y : -1e9, (P.titleY || {})[k] ?? -1e9);
+  const k = fam(title), f = D(P).fam[k]; if (!k || (PLAIN.test(k) && !f)) return true;
+  const n = Math.max(f ? f.n : 0, (P.titleN || {})[k] || 0), y = Math.max(f && f.y != null ? f.y : -1e9, (P.titleY || {})[k] ?? -1e9);
   return n < (o.cap || CAP) && P.year - y >= (o.gap || GAP);
 };
 
