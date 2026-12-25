@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "44bb1099ce88ff323b66fecf15879420adb792f2ef3146536d7eed83e054774c",
+  "runtimeFingerprint": "7d8ab9bb0f8b1b89078104bf8cf771860cea25a8b4ce63f61b4cba7d6e198fa6",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2172,
-    "code": 177,
+    "code": 178,
     "configuration": 12,
-    "data": 424,
+    "data": 429,
     "document": 173,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 263
+    "tool": 264
   },
   "domains": [
     {
@@ -2552,6 +2552,30 @@
         {
           "src": "engine/npcsay.js?v=my388z31",
           "target": "engine/npcsay.js"
+        },
+        {
+          "src": "data/say/chat_warm.js?v=my388z31",
+          "target": "data/say/chat_warm.js"
+        },
+        {
+          "src": "data/say/chat_loud.js?v=my388z31",
+          "target": "data/say/chat_loud.js"
+        },
+        {
+          "src": "data/say/chat_quiet.js?v=my388z31",
+          "target": "data/say/chat_quiet.js"
+        },
+        {
+          "src": "data/say/chat_master.js?v=my388z31",
+          "target": "data/say/chat_master.js"
+        },
+        {
+          "src": "data/say/chat_event.js?v=my388z31",
+          "target": "data/say/chat_event.js"
+        },
+        {
+          "src": "engine/npcchat.js?v=my388z31",
+          "target": "engine/npcchat.js"
         },
         {
           "src": "engine/abode.js?v=my388z31",
@@ -24361,6 +24385,86 @@
       ]
     },
     {
+      "path": "data/say/chat_event.js",
+      "category": "data",
+      "bytes": 16533,
+      "domains": [],
+      "sha256": "0a7e283a2bc4d07f467502d5bfc775df4f85da4f70f534ae64439f12e7c55769",
+      "lines": 299,
+      "summary": "주고받는 일상 대화: 얼마 전에 실제로 있었던 일(다침, 승급, 토벌 같은 큰 이야기, 용봉지회, 상, 새 자리)을 알아보고 하는 말",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 571
+        }
+      ]
+    },
+    {
+      "path": "data/say/chat_loud.js",
+      "category": "data",
+      "bytes": 19153,
+      "domains": [],
+      "sha256": "c1857af025d12849cb0c5ad1d3889004cc75d4e8a899d8a6b03593f5225adab3",
+      "lines": 356,
+      "summary": "주고받는 일상 대화: 수다, 짓궂, 당차, 허영 수다: 들은 말을 옮기지 않고는 못 견딘다. 바라는 것은 맞장구, 숨기는 것은 제가 퍼뜨린 소문 짓궂: 놀리다가 도를 넘고 뒤늦게 수습한다. 바라는 것은 나의 놀란 얼굴, 숨기는 것은 진짜 고민 당차: 먼저 저지르고 생각한다. 바라는 것은 한판, 숨기는 것은 잘 못하는 일 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 568
+        }
+      ]
+    },
+    {
+      "path": "data/say/chat_master.js",
+      "category": "data",
+      "bytes": 11579,
+      "domains": [],
+      "sha256": "e95e1ecf62645bb14d6085618a6936298a9fc3c491518bbd66621e6cee32dc8c",
+      "lines": 206,
+      "summary": "주고받는 일상 대화: 사부와, 그리고 어린 날의 동무. 사부의 말은 해라체로 적는다(말:라) 따뜻한 사부(다정·여림·느긋·의리)는 내가 다치지 않기를, 떠들썩한 사부(수다·짓궂·당차·허영)는 내가 저를 자랑스러워하기를, 조용한 사부(뚝뚝·냉·셈·고집)는 내가 같은 실수를 하지 않기를 바란다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 570
+        }
+      ]
+    },
+    {
+      "path": "data/say/chat_quiet.js",
+      "category": "data",
+      "bytes": 16707,
+      "domains": [],
+      "sha256": "e920cb06093c86ef99c7bae3f08f4aec82205befc395f59ffc2f6dd3a8e461b5",
+      "lines": 324,
+      "summary": "주고받는 일상 대화: 뚝뚝, 냉, 셈, 고집 뚝뚝: 부탁과 고마움을 말로 못 해 물건으로 한다. 바라는 것은 묻지 않고 알아주는 것, 숨기는 것은 걱정 냉: 틀린 것을 그냥 못 넘긴다. 바라는 것은 정확한 답, 숨기는 것은 따돌림받는 것을 안다는 것 셈: 값을 먼저 따진다. 바라는 것은 손해 보지 않는 것, 숨기는 것은 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 569
+        }
+      ]
+    },
+    {
+      "path": "data/say/chat_warm.js",
+      "category": "data",
+      "bytes": 23069,
+      "domains": [],
+      "sha256": "2794950aedc7b8d3b2fde2a1fd9beb4a4c25c2624d8d227b5a4457176be81ae4",
+      "lines": 442,
+      "summary": "주고받는 일상 대화: 다정, 여림, 느긋, 의리. 형식은 engine/npcchat.js, 쓰는 법은 docs/npc-voice.md 「주고받는 대화」 다정: 남의 끼니와 잠을 챙기다 제 것을 잊는다. 바라는 것은 내가 거절하지 않는 것, 숨기는 것은 제가 아픈 것 여림: 싫다는 말을 못 해 일을 떠안는다. 바라는 것은 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 567
+        }
+      ]
+    },
+    {
       "path": "data/say/dajeong.js",
       "category": "data",
       "bytes": 16279,
@@ -26126,7 +26230,7 @@
     {
       "path": "docs/ev-ledger/bonds.tsv",
       "category": "configuration",
-      "bytes": 38122,
+      "bytes": 38241,
       "domains": []
     },
     {
@@ -26138,37 +26242,37 @@
     {
       "path": "docs/ev-ledger/road.tsv",
       "category": "configuration",
-      "bytes": 158625,
+      "bytes": 159014,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/sapa.tsv",
       "category": "configuration",
-      "bytes": 112256,
+      "bytes": 112498,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/sect.tsv",
       "category": "configuration",
-      "bytes": 98283,
+      "bytes": 98548,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/self.tsv",
       "category": "configuration",
-      "bytes": 111792,
+      "bytes": 112080,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/tradea.tsv",
       "category": "configuration",
-      "bytes": 281042,
+      "bytes": 281662,
       "domains": []
     },
     {
       "path": "docs/ev-ledger/tradeb.tsv",
       "category": "configuration",
-      "bytes": 340741,
+      "bytes": 341457,
       "domains": []
     },
     {
@@ -26938,10 +27042,10 @@
     {
       "path": "docs/npc-voice.md",
       "category": "document",
-      "bytes": 7036,
+      "bytes": 10395,
       "domains": [],
-      "sha256": "d9909e5aee1ec7beaf4098186a108a4498652e1e53cee4a0ba713973ab8e4714",
-      "lines": 71,
+      "sha256": "3ec65917482f2fe6f653cd3ea4668fe9790c877f982ce562dd67ce10a801b4de",
+      "lines": 111,
       "title": "사람들의 성격과 말",
       "summary": "2026-12-25에 고쳤다. 같은 생 번호 스무 개를 같은 도구로 돌려 앞뒤를 견주었다(`node tools/measure_npc_talk.cjs [시작] [몇 생] [잴 폴더]`). 사람들이 더 말하면서 난수가 갈라지므로 같은 번호라도 산 햇수는 다르다. 그래서 한 해에 얼마인지로 읽는다.",
       "role": "design-reference",
@@ -26950,6 +27054,8 @@
         "지금",
         "어디에 있나",
         "말 적는 법",
+        "주고받는 대화",
+        "갈래",
         "검사",
         "만들 것",
         "끝난 모습"
@@ -30419,7 +30525,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 567
+          "order": 573
         }
       ]
     },
@@ -31784,12 +31890,28 @@
       ]
     },
     {
+      "path": "engine/npcchat.js",
+      "category": "code",
+      "bytes": 13466,
+      "domains": [],
+      "sha256": "4caef8a7e261a09d8f2b15370cf01e65d921eb3d82cd3f1e84501211d448c8a8",
+      "lines": 131,
+      "summary": "주연이 아닌 사람과 주고받는 일상 대화(2026-12-25 사용자: 일상적이고 친근한 대화가 훨씬 많았으면 한다). 글은 data/say/chat_*.js(G.NPC_CHAT), 설명은 docs/npc-voice.md 「주고받는 대화」. 한 줄짜리 말은 engine/npcsay.js가 맡고, 여기서는 내가 대꾸하고 상대가",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 572
+        }
+      ]
+    },
+    {
       "path": "engine/npcreg.js",
       "category": "code",
-      "bytes": 13520,
+      "bytes": 14701,
       "domains": [],
-      "sha256": "06fe55fbd705587fcc9526531a64da6fe6cd3e2aff9e7122fc8abf37e426796a",
-      "lines": 66,
+      "sha256": "9c048e9322af17bfb95c60eae33397902205a4f680db4a4ecfae7d756b7a3461",
+      "lines": 69,
       "summary": "해체로 적은 말(data/say/*.js)을 그 사이의 말씨로 바꾼다. 공용 변환(LIFE.SP.fit)은 옛 말투로 적힌 글을 위한 것이라 해체의 짧은 끝(「가져가.」 「두 마리야.」)을 놓친다. 높이는 사이: 해요체를 바탕으로, 아랫사람이면 지난 일과 이름씨 끝만 합쇼체 / 하게 하는 사이: 부르는 말만 「자네」로 바",
       "registrations": [],
       "loadedBy": [
@@ -31802,10 +31924,10 @@
     {
       "path": "engine/npcsay.js",
       "category": "code",
-      "bytes": 48068,
+      "bytes": 48407,
       "domains": [],
-      "sha256": "441c25ec10f8c03309e6af69c959e6215e78eeb9f2a47bbb84158a5ea6e0fe28",
-      "lines": 290,
+      "sha256": "4249ca039337e32dfcc88571d436e8ee4cf9296b3301db995619fa20fa724919",
+      "lines": 292,
       "summary": "주연이 아닌 사람들의 평소 말(docs/npc-voice.md). 글은 data/say/*.js(G.NPC_SAY), 성격은 engine/persona.js. 하는 일 셋: 그 사람의 성격·사이·나이·하는 일·지금 형편에 맞는 토막을 고른다 / 한 생에 한 번 나온 토막은 다시 내지 않는다 / 맞는 것이 없으면 null을",
       "registrations": [],
       "loadedBy": [
@@ -31964,12 +32086,12 @@
     {
       "path": "engine/rapport.js",
       "category": "code",
-      "bytes": 128920,
+      "bytes": 129190,
       "domains": [
         "relationships"
       ],
-      "sha256": "a22fa76bb516b6263d3bbce7033a7b1a5a91a2ecd1fe2f6febf59040518443de",
-      "lines": 1009,
+      "sha256": "b911f906223ca6754441aabc5d7350dd84142364a9b7faa23d9d9d0bf3c85f30",
+      "lines": 1010,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.mem): 사람마",
       "registrations": [
         "RP",
@@ -34284,6 +34406,16 @@
       "registrations": []
     },
     {
+      "path": "tools/check_npc_chat.cjs",
+      "category": "tool",
+      "bytes": 5948,
+      "domains": [],
+      "sha256": "8314f5fcc3298e33dcb4acc1ff08cfc83082a05828cc4afef87da51a8e56e9f5",
+      "lines": 44,
+      "summary": "주고받는 일상 대화(data/say/chat_*.js, engine/npcchat.js)를 검사한다(docs/npc-voice.md) node tools/check_npc_chat.cjs [시작 번호=0] [몇 생=0] [show=말씨: 그 말씨로 바꾼 글을 모두 찍는다] 생을 돌리지 않으면 글만 본다. 말씨마다 모든 편",
+      "registrations": []
+    },
+    {
       "path": "tools/check_npc_seat.js",
       "category": "tool",
       "bytes": 2566,
@@ -35239,10 +35371,10 @@
     {
       "path": "tools/measure_npc_talk.cjs",
       "category": "tool",
-      "bytes": 3039,
+      "bytes": 3313,
       "domains": [],
-      "sha256": "453a117b47526d9e6283429197244bf5778435828f7cda2fb0ae9f457d994fc4",
-      "lines": 25,
+      "sha256": "d4faf0929dfc7518350aad9ae8a56861523fffb11c202678ae5fc62b36e46dcb",
+      "lines": 26,
       "summary": "인연이 평생 몇 마디를 하고 무엇을 되풀이하는지 잰다: node tools/measure_npc_talk.cjs [시작 생=0] [몇 생=6] [잴 저장소 폴더] 생의 기록에 남은 말을 센다. 말한 사람은 sayBy 표시(data-by)와 「이름 … \"말\"」 둘로 안다. 고른 횟수는 선택지가 뜬 횟수다. 셋째 값으로 옛 ",
       "registrations": []
     },
@@ -36110,7 +36242,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 570
+          "order": 576
         }
       ]
     },
@@ -36160,7 +36292,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 568
+          "order": 574
         }
       ]
     },
@@ -36176,7 +36308,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 571
+          "order": 577
         }
       ]
     },
@@ -36194,7 +36326,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 569
+          "order": 575
         }
       ]
     },
@@ -38565,9 +38697,9 @@
     {
       "path": "v2/engine/leadev.js",
       "category": "code",
-      "bytes": 49331,
+      "bytes": 49396,
       "domains": [],
-      "sha256": "2dbaa8e94fae919eed48c8daff667c08f1a0409449149568983e80af9abf4a4d",
+      "sha256": "31773b1267ad0c8d52129bb8202d49368981a45be35ae0ce2ca2f10c94d55ee3",
       "lines": 499,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/lead",
       "registrations": [
@@ -38771,12 +38903,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 400649,
+      "bytes": 400991,
       "domains": [
         "presentation"
       ],
-      "sha256": "d76c19c4af5e7174f147b09edf72940264e8b237aa2dd4923deaaa43f2f1e8a1",
-      "lines": 3229
+      "sha256": "b0fb5f101fc3fdb7ddc1ace16943cc38f0ff3d5b97caebd683aeda082c4902a7",
+      "lines": 3235
     },
     {
       "path": "v2/leadtalk.js",
@@ -38838,7 +38970,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 572
+          "order": 578
         }
       ]
     },
@@ -38892,7 +39024,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 573
+          "order": 579
         }
       ]
     },
@@ -44973,6 +45105,42 @@
     {
       "source": "v2/index.html",
       "target": "engine/npcsay.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/say/chat_warm.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/say/chat_loud.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/say/chat_quiet.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/say/chat_master.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/say/chat_event.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/npcchat.js",
       "kind": "script-src",
       "exists": true
     },

@@ -9,6 +9,7 @@ const CH = L.CHAT = {}, has = (n, ...l) => (n.rels || []).some(r => l.includes(r
 // ---------- 글 읽기 ----------
 // === 이름 | 제목
 // @ 결:다정 사이:벗/동료 [조건 !조건]        갈래와 조건은 npcsay.js와 같다. @ 줄이 여럿이면 어느 하나만 맞아도 된다
+// 머리의 곳:river2 때:밤은 배경 그림(art/bg)을 정한다
 // 서술문 / 그: 대사 / 그(몸짓): 대사         상대의 말은 해체로 적는다. 사부·부모의 편은 말:라로 적는다
 // * "내 말" -> 갈래 / * 내가 하는 일 -> 갈래  따옴표 안의 내 말도 해체로 적으면 내가 그 사람에게 쓰는 말씨로 바뀐다
 // # 갈래 / -> 끝 / ~ bond+4                  대본 틀(v2/engine/leadev.js)과 같다. 고른 갈래의 이름이 n.ch에 남는다
@@ -49,6 +50,7 @@ Object.assign(C, {
   최근다침: c => (c.P.hurt || 0) >= 1 || recent(c.P, ev(c.P).다침), 최근승급: c => recent(c.P, ev(c.P).승급), 최근별호: c => recent(c.P, ev(c.P).별호), 최근자리: c => recent(c.P, ev(c.P).자리),
   최근상: c => !!deadOf(c.P).filter(b => b !== c.n).length, 최근이야기: c => { const x = sideOf(c.P); return !!(x && sideName(x)); }, 최근토벌: c => { const x = sideOf(c.P); return !!(x && /토벌|소탕/.test(sideName(x))); },
   최근용봉: c => !!yb(c.P), 용봉우승: c => (yb(c.P) || {}).result === '우승', 용봉탈락: c => /탈락|실격/.test((yb(c.P) || {}).result || ''),
+  거느림: c => { const m = c.P.member, F = m && L.facDef(m.fid), l = (F && (L.ladderOf || L._in.ladderOf)(F)) || []; return !!m && l.length > 1 && (m.rank || 0) / (l.length - 1) >= 0.35; }, // 아랫사람을 둔 자리
   산문안: c => !!(L.gateIn && L.gateIn(c.P)), 딴사람: c => !!other(c),
 });
 // 지난 대화: 뒤:이름 또는 뒤:이름/갈래. 한 해는 지나야 뒷이야기가 된다
@@ -97,15 +99,22 @@ CH.find = function (P, n) {
   for (const u of CH.parse()) { if (said[u.id] != null) continue; const hd = u.hs.find(x => NV.fits(c, { h: x.h, c: x.c, dir: '', t: u.body.join(' ') }, '대화')); if (hd) l.push({ u, hd, w: wt(c, u, hd) }); }
   while (l.length) {
     let x = NV.rnd(P) * l.reduce((a, b) => a + b.w, 0), k = 0; while (k < l.length - 1 && (x -= l[k].w) > 0) k++;
-    const play = CH.render(c, l[k].u, l[k].hd); if (play) return { c, u: l[k].u, play }; l.splice(k, 1);
+    const play = CH.render(c, l[k].u, l[k].hd); if (play) return { c, u: l[k].u, hd: l[k].hd, play }; l.splice(k, 1);
   }
   return null;
 };
 CH.vars = c => { const d = deadOf(c.P).filter(b => b !== c.n)[0], x = sideOf(c.P), o = other(c); return { who: c.n.name, whom: NV.label(c.P, c.n), dead: d ? NV.label(c.P, d) : '', side: x ? sideName(x) : '', pal: o ? NV.label(c.P, o) : '' }; };
+// 배경: 머리에 곳:이 있으면 그 자리, 없으면 우리가 같이 지내는 곳(같은 문파면 문파 안, 아니면 마을). 고장 그림(산봉우리)을 그대로 쓰지 않는다(docs/rules/place.md W3)
+CH.place = function (P, c, h) {
+  const p = (G.PLACES2 || {})[P.place], F = P.member && L.facDef(P.member.fid), night = h.때 && h.때[0] === '밤' ? '_night' : ''; let k = h.곳 && h.곳[0];
+  if (p && p.t === '새외') return null; // 그 땅의 그림이 그대로 맞는다
+  if (!k && c.sameSect && F) k = F.lad === 'clan' ? 'manor2' : F.lad === 'sect' ? { 불: 'temple2', 도: 'daoguan' }[F.rel] || 'sect2' : ['info', 'escort', 'guard'].includes(F.lad) ? 'town2' : ''; if (!k) k = p && p.t === '성' ? 'town2' : typeof BG_SOUTH !== 'undefined' && p && BG_SOUTH.has(p.r) ? 'village_s2' : 'village3';
+  return k ? k + night : null;
+};
 CH.play = function* (P, n, f) {
   const s = NV.st(P); s.chat[f.u.id] = P.year; n.nvN = (n.nvN || 0) + 1; n.nvY = P.year;
   let last = ''; const gos = f.u.body.filter(l => l[0] === '*').map(l => l.slice(l.lastIndexOf('->') + 2).trim());
-  const g = L.LEV.script(P, { id: 'chat_' + f.u.id, t: f.u.t, play: f.play, small: true, onGo: k => { if (gos.includes(k)) last = k; } }, { n, vars: CH.vars(f.c) });
+  const g = L.LEV.script(P, { id: 'chat_' + f.u.id, t: f.u.t, play: f.play, bg: CH.place(P, f.c, f.hd.h), small: true, onGo: k => { if (gos.includes(k)) last = k; } }, { n, vars: CH.vars(f.c) });
   yield* g; (n.ch = n.ch || {})[f.u.id] = { y: P.year, k: last };
   if (CH.log) CH.log(P, n, f, last);
 };
@@ -113,7 +122,7 @@ CH.play = function* (P, n, f) {
 CH.visit = function* (P, n) { const f = CH.find(P, n); if (!f) return false; yield* CH.play(P, n, f); if (P.alive && L.RP) L.RP.note(P, n, 'talk', { t: '찾아가 이야기를 나눴다' }); return true; };
 // 한 해에 한 번쯤: 자주 보는 다섯 가운데 한동안 말을 섞지 않은 사람이 말을 건다. 이해에는 되풀이 사건(engine/rapport.js REG)을 쉬어 고르는 횟수가 크게 늘지 않게 한다
 CH.year = function* (P) {
-  if (P.age < 8 || P.captivity || P.jail || P.plan === '폐관' || P.closed || P.chain && !P.chain.paused || NV.rnd(P) > 0.55) return;
+  if (P.age < 8 || P.captivity || P.jail || P.plan === '폐관' || P.closed || P.chain && !P.chain.paused || NV.rnd(P) > 0.85) return;
   const l = NV.cast(P).filter(n => NV.near(P, n) && (!(L.gateIn && L.gateIn(P)) || P.member && n.fid === P.member.fid) /* 산문 안에 있는 나에게 바깥사람이 저절로 오지 않는다(docs/rules/place.md W1) */).sort((a, b) => lastY(a) - lastY(b) || NV.rnd(P) - 0.5);
   for (const n of l) { const f = CH.find(P, n); if (!f) continue; P._chatY = P.year; const mo = P.month; P.month = Math.min(12, (mo || 1) + 1 + Math.floor(NV.rnd(P) * Math.max(1, 11 - (mo || 1)))); try { yield* CH.play(P, n, f); } finally { if (P.alive) P.month = mo; } return; }
 };

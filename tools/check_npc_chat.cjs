@@ -14,6 +14,7 @@ for (const u of all) {
   for (const { h, c } of u.hs) { for (const x of h.결 || ['모두']) by[x] = (by[x] || 0) + 1; for (const t of c) { const k = t.replace(/^!/, ''); if (!NV.COND[k] && !/^(나이|그나이|경지|해):\d+(-\d+)?$/.test(k) && !/^뒤:/.test(k)) put('모르는 조건', u.id + ' ' + t); const m = k.match(/^뒤:([^/]+)(?:\/(.+))?$/); if (m) { const v = all.find(x => x.id === m[1]); if (!v) put('없는 앞이야기', u.id + ' ' + k); else for (const b of (m[2] || '').split('/').filter(Boolean)) if (!v.body.includes('# ' + b)) put('없는 앞이야기', u.id + ' ' + k); } } }
   const txt = u.t + ' ' + u.body.filter(l => l[0] !== '~').join(' '); if (/[0-9]/.test(txt)) put('숫자', u.id); if (/담배|감자|고구마|고추|옥수수|땅콩/.test(txt)) put('없던 물건', u.id);
   for (const l of u.body) { const m = l.match(/^그[^:]*:\s*(.{8,})$/); if (m) { if (LN[m[1]]) put('같은 대사', u.id + ' ' + m[1]); LN[m[1]] = 1; } }
+  for (const { h } of u.hs) if (h.곳 && !fs.existsSync(path.join(root, 'art/bg', h.곳[0] + '.webp'))) put('없는 배경', u.id + ' ' + h.곳[0]);
   const labels = u.body.filter(l => l[0] === '#').map(l => l.slice(1).trim()), gos = u.body.filter(l => l[0] === '*' || l.startsWith('->')).map(l => l.slice(l.lastIndexOf('->') + 2).trim());
   for (const g of gos) if (g !== '끝' && !labels.includes(g)) put('끊긴 갈래', u.id + ' ' + g); for (const l of labels) if (!gos.includes(l)) put('닿지 않는 갈래', u.id + ' ' + l);
   for (const [i, l] of u.body.entries()) if (l[0] === '#' && i && u.body[i - 1][0] === '~') put('다음 갈래로 흘러듦', u.id + ' ' + l);
@@ -32,7 +33,7 @@ console.log(`대화 ${all.length}편. 결마다`, JSON.stringify(by));
 const tot = { chats: 0, years: 0 }, regs = {}, SPR = (P, n) => LIFE.SP.relMe(P, n).reg;
 for (let i = from; i < from + lives; i++) {
   const P = V2.create({ seed: 9100 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true; const l = [];
-  CH.log = (p, n, f, k) => { l.push({ a: P.age, id: f.u.id, n: n.name, 결: f.c.결, sai: f.c.sai, k }); const rk = f.c.rel.reg + '/' + (f.c.me ? f.c.me.reg : SPR(P, n)); regs[rk] = (regs[rk] || 0) + 1; if (n.alive === false) put('죽은 사람', f.u.id); };
+  CH.log = (p, n, f, k) => { l.push({ a: P.age, id: f.u.id, n: n.name, 결: f.c.결, sai: f.c.sai, k }); const rk = f.c.rel.reg + '/' + (f.c.me ? f.c.me.reg : SPR(P, n)); regs[rk] = (regs[rk] || 0) + 1; if (n.alive === false) put('죽은 사람', f.u.id); const b = CH.place(p, f.c, f.hd.h); if (b && !fs.existsSync(path.join(root, 'art/bg', b + '.webp'))) put('없는 배경', f.u.id + ' ' + b); };
   const g = LIFE.run(P); let r = g.next(), k = 0; const t0 = Date.now();
   while (!r.done && k++ < 15000 && Date.now() - t0 < 40000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); }
   if (new Set(l.map(x => x.id)).size !== l.length) put('한 생에 되풀이', i + '번');
