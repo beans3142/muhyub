@@ -182,4 +182,4 @@ function bigSide() {
   });
 }
 // 큰 지도에서 길을 고르면 그 자리만 다시 그린다. 떠나기로 했으면 지도를 접고 길을 보여 준다
-function bigAfter(w) { const el = document.getElementById('bigmap'); if (!el) return; if (w === 'go' || w === 'visit') return closeBigMap(); const side = el.querySelector('.bm-side'), top = side.scrollTop; bigDraw(); bigSide(); side.scrollTop = top; }
+function bigAfter(w) { const el = document.getElementById('bigmap'); if (!el) return; if (w === 'go' || w === 'visit') return closeBigMap(); { const k = WAY.at(); if (w === 'open' && k) mapSel = k; } const side = el.querySelector('.bm-side'), top = side.scrollTop; bigDraw(); bigSide(); side.scrollTop = top; }

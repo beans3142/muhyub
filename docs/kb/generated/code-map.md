@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `08efaef8a1d458af9137b6fff1932a63f4c48b6075616d301fc140de2055204e`
+런타임 지문: `23dfd1dac3ce3b5c0fcdb7f85846a151742add8eca71ad14e4ca78e0e1c3038c`
 
 ## 도메인별 핵심 경로
 
@@ -1000,7 +1000,7 @@ base: `(없음)`
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #629 |
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #633 |
 | [ui/statuses.js](../../../ui/statuses.js) | 188 | v2/index.html #631 |
-| [ui/wayui.js](../../../ui/wayui.js) | 100 | v2/index.html #628 |
+| [ui/wayui.js](../../../ui/wayui.js) | 102 | v2/index.html #628 |
 | [ui/worldmap.js](../../../ui/worldmap.js) | 388 | v2/index.html #584 |
 | [v1/ui/mapui.js](../../../v1/ui/mapui.js) | 185 | 직접 src 목록 없음 |
 | [v1/ui/relationships.js](../../../v1/ui/relationships.js) | 58 | 직접 src 목록 없음 |

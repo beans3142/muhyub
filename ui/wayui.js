@@ -8,6 +8,7 @@
 'use strict';
 const W = G.WAY = {}, GO = () => L.GO, nm = id => (PLACES2[id] || {}).n || '', J = (w, j) => L._in.J(w, j);
 let open = null; // 길 고르기를 편 사람이나 고을: 'n:번호' | 'p:고을'
+W.at = () => { if (!open) return null; if (open[0] === 'p') return open.slice(2); const P = P_(), n = P.bonds.find(b => 'n:' + b.id === open), v = n && L.GO.visit(P, n); return v ? v.at || null : null; }; // 길을 펴 둔 고을
 W.opened = k => open === k; W.reset = () => { open = null; };
 const left = P => L.RP.visitsLeft(P), cnt = n => ['', '한', '두', '세', '네'][n] || L.nativeN(n);
 
@@ -40,7 +41,8 @@ W.turns = V => `<span class="wy-t">${V.back ? '' : `<button type="button" class=
 W.after = w => bigAfter(w); // 큰 지도(ui/mapui.js)
 W.gone = () => redraw('visit'); // 다른 화면에서 찾아가기로 했을 때(ui/bagui.js)
 const redraw = w => { if ((w === 'go' || w === 'visit') && isMobile() && tab !== STORY_TAB) { if (W.after) W.after(w); return setTab(STORY_TAB); }
-  if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); if (!cur) story(); if (W.after) W.after(w); };
+  if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); if (!cur) story(); if (W.after) W.after(w);
+  if (w === 'open' && open) document.querySelectorAll('#pane .wy-plan, #bigmap .wy-plan').forEach(x => x.scrollIntoView({ block: 'nearest' })); }; // 맨 아래 줄에서 펴도 길 고르기가 보인다
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-way]'); if (!b || typeof Game === 'undefined' || !Game.P) return; e.preventDefault(); e.stopPropagation();
   const P = Game.P, w = b.dataset.way, id = b.dataset.n;
