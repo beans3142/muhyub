@@ -7,13 +7,13 @@
 'use strict';
 const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, A = LIFE && LIFE.LAND, R = LIFE && LIFE.REACH, D = G.LAND; if (!LV || !A || !A.dwell || !G.HEAR) return;
 const I = () => LIFE._in, H = LIFE.HEAR = { list: G.HEAR }, BY = {}; for (const s of H.list) BY[s.id] = s;
-const GAP = 2, P_YEAR = 0.62, place = id => G.PLACES2[id];
+const GAP = 1, P_YEAR = 0.6, place = id => G.PLACES2[id];
 const st = P => { const T = P.v2.hear = P.v2.hear || { done: {}, last: -99, due: [], log: [] }; return T; };
 const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' || P.hurt >= 2 || P.chain && !P.chain.paused);
 const seatOf = (P, id) => (A.seed(P).seats[id] || [])[0] || null, my = P => P.member && !P.flags.ronin ? P.member.fid : null;
 const fame = P => LIFE.stageOf ? LIFE.stageOf(Math.max(P.fame || 0, P.infamy || 0)) : 0, rank = P => P.member && (I().isHead(P) ? 6 : P.member.rank || 0) || (P.force ? 5 : 0);
 // 나에게 들리는 크기. 1 마을의 일, 2 고을의 일, 3 지방의 일
-H.tier = P => Math.max(P.realm >= 4 ? 3 : P.realm >= 2 ? 2 : 1, rank(P) >= 4 ? 3 : rank(P) >= 2 ? 2 : 1, fame(P) >= 4 ? 3 : fame(P) >= 2 ? 2 : 1);
+H.tier = P => { const lv = LIFE.rangeLevel(P); return lv >= 3 ? 3 : lv === 2 || P.realm >= 2 || rank(P) >= 2 ? 2 : 1; }; // 활동 범위와 같은 자로 잰다(engine/life.js rangeLevel)
 const under = P => P.realm >= 5 || rank(P) >= 5; // 마을 일에 몸소 나서지 않는 사람
 const HELP = ['제자', '수하', '사제', '사매', '자식', '동생', '의동생', '동료', '벗', '의형제'];
 const helper = P => (P.bonds || []).filter(b => b.alive !== false && !b.captive && !b.missing && !b.gone && (b.age || 0) >= 16 && (b.age || 0) <= 45 && (b.realm || 0) >= 1 && (b.bond || 0) >= 25 && (b.rels || []).some(r => HELP.includes(r)) && ((b.rels || []).some(r => ['제자', '수하', '사제', '사매'].includes(r)) || b.home === P.place)).sort((a, b) => HELP.findIndex(r => a.rels.includes(r)) - HELP.findIndex(r => b.rels.includes(r)) || b.bond - a.bond)[0] || null;
@@ -24,7 +24,7 @@ const ordered = P => { const f = my(P) && LIFE.facDef(my(P)); return !!f && f.t 
 const mineLand = (P, town) => { const s = seatOf(P, town), f = my(P); return !s || s.id === f || s.t !== '정' && (s.prestige || 0) < 3; }; // 남의 큰 문파가 앉은 산 밑은 그 문파의 일이다
 function spots(P, s) { // 이 이야기가 날 수 있는 자리 [{town, vil, w, truth, x}]
   const M = A.map(), inn = LIFE.indoors(P), far = inn ? 18 : Math.min(60, R.mine(P)), out = [], put = o => out.push(o);
-  const towns = Object.keys(M.at).filter(id => R.dist(id, P.place) <= far && mineLand(P, id));
+  const towns = Object.keys(M.at).filter(id => (R.dist(id, P.place) <= far || !inn && LIFE.SPHERE && P.age >= 17 && LIFE.SPHERE.tieAt(P, id) && R.dist(id, P.place) <= far * 2.5) && mineLand(P, id));
   if (s.by) { const dw = A.dwell(P); for (const id of towns) for (const w of M.at[id].wild) { const x = dw[w], W = M.wild[w], t = x ? s.by[x.k] : s.by.빈자리; if (!t || s.wild && !s.wild.includes(W.kind)) continue; const v = x && x.vil || M.at[id].vil[0]; if (!v) continue; const V = A.vil(P, v); if (s.fit && !s.fit(P, V, x, W)) continue; put({ town: id, vil: v, w, truth: t, x }); } }
   else if (s.site) for (const id of towns) { if (id !== P.place && !s.road) continue; if (D.SITE[s.site].in === '마을') { for (const v of M.at[id].vil) if (A.has(P, v, s.site)) put({ town: id, vil: v, site: s.site, sat: v, truth: s.truth ? pickT(P, s, v) : null }); continue; } if (!A.has(P, id, s.site)) continue; put({ town: id, vil: M.at[id].vil[0], site: s.site, truth: s.truth ? pickT(P, s, id) : null }); }
   else if (s.free) { const f = D.FREE[s.free]; if (!inn && (R.dist(f.at[0], P.place) <= Math.max(70, R.mine(P)) || P.plan === '강호 유람' && R.dist(f.at[0], P.place) <= 140)) put({ town: f.at[0], vil: M.at[f.at[0]].vil[0], free: s.free, truth: s.truth ? pickT(P, s, s.free) : null }); }
@@ -34,17 +34,19 @@ const pickT = (P, s, k) => { if (!s.truth) return null; const l = s.truth, sum =
 H.spots = spots;
 const okStory = (P, s, T) => T.done[s.id] == null && s.tier <= H.tier(P) && !(s.max && (P.realm > s.max)) && P.age >= (s.age || 15) && (!s.min || P.realm >= s.min) && (!LIFE.indoors(P) || s.order && ordered(P)) && (!s.if || s.if(P));
 
+// 같은 해에 다른 줄의 일이 있으면 두 달 넘게 벌려 놓는다
+H.month = function (P, last) { const m0 = Math.max(P.month || 1, 2), used = P.v2.queue.filter(q => q.y === P.year && q.mo).map(q => q.mo), all = []; for (let m = m0; m <= last; m++) all.push(m); const ok = all.filter(m => used.every(u => Math.abs(u - m) >= 2)), l = ok.length ? ok : all; return l.length ? l[Math.floor(P.R() * l.length)] : last; };
 H.year = function (P) {
   if (!P.v2 || !P.alive || !P.world || !P.world.v2 || !place(P.place)) return; const T = st(P);
   after(P, T); if (P.v2.queue.some(q => q.k === 'hear')) return;
   if (childhood(P, T)) return;
   if (march(P, T)) return;
-  if (P.age < 15 || busy(P) || P.year - T.last < GAP || P.v2.queue.some(q => ['contact', 'side', 'hall'].includes(q.k)) || LIFE.DIR && LIFE.DIR.tale(P) || P.R() > P_YEAR) return;
-  const l = []; for (const s of H.list) { if (s.home || s.march || !okStory(P, s, T)) continue; const x = spots(P, s); if (x.length) l.push([s, x[Math.floor(P.R() * x.length)]]); } if (!l.length) return;
-  l.sort((a, b) => b[0].tier - a[0].tier); const top = l.filter(x => x[0].tier === l[0][0].tier || P.R() < 0.55), [s, x] = top[Math.floor(P.R() * top.length)];
+  if (P.age < 15 || busy(P) || P.year - T.last < GAP || P.v2.queue.some(q => q.k === 'side') || LIFE.DIR && LIFE.DIR.tale(P) || P.R() > P_YEAR) return;
+  const l = []; for (const s of H.list) { if (s.home || s.march || s.sit || !okStory(P, s, T)) continue; const x = spots(P, s); if (x.length) l.push([s, x[Math.floor(P.R() * x.length)]]); } if (!l.length) return;
+  l.sort((a, b) => b[0].tier - a[0].tier); const top = l.filter(x => x[0].tier === l[0][0].tier || P.R() < 0.55), cur = P.v2.town && P.v2.town.cur, wt = x => (x[1].town === P.place ? 1.6 : 1) * (cur && cur.wid && x[1].w === cur.wid ? 3 : 1); let r = P.R() * top.reduce((a, x) => a + wt(x), 0), hit = top[0]; for (const x of top) if ((r -= wt(x)) < 0) { hit = x; break; } const [s, x] = hit; // 내가 사는 고을의 일이 먼저다
   // 마을 일에 몸소 나서지 않는 사람은 아랫사람이 다녀온 말만 듣는다
   if (s.tier === 1 && under(P)) { const h = helper(P); T.done[s.id] = P.year; if (h && s.sent) { const L = open(P, s, x, h); settle(P, T, s, L, '맡김'); } return; }
-  P.v2.queue.push({ k: 'hear', id: s.id, at: { town: x.town, vil: x.vil, w: x.w || null, site: x.site || null, sat: x.sat || null, free: x.free || null, truth: x.truth }, y: P.year, mo: s.mo ? Math.max(s.mo, (P.month || 1) + 1) : Math.min(12, Math.max(P.month || 1, 2) + Math.floor(P.R() * 8)) });
+  P.v2.queue.push({ k: 'hear', id: s.id, at: { town: x.town, vil: x.vil, w: x.w || null, site: x.site || null, sat: x.sat || null, free: x.free || null, truth: x.truth }, y: P.year, mo: s.mo ? Math.max(s.mo, (P.month || 1) + 1) : H.month(P, 12) });
 };
 
 // ---------- 사람과 이름 ----------
@@ -59,28 +61,32 @@ function open(P, s, x, help) {
   if (rank(P) >= 4) tags.push('윗사람'); if ((P.wealth || 0) >= 100) tags.push('부자'); if (F) tags.push(F.t === '정' ? '정파사람' : F.t === '마' ? '교인' : '사파사람'); else tags.push('홀몸'); if (S && S.by) tags.push('뒷배'); if (P.sex === 'f') tags.push('여인'); const K = LIFE.MEANS || {}; try { if (K.doc && K.doc({ P, me: {}, cast: {}, label: {} })) tags.push('의술'); } catch (e) { /* 능력 표가 없으면 넘어간다 */ }
   return { id: s.id, y: P.year, truth: x.truth, vil: x.vil, w: x.w, town: x.town, vars, tags, man, help: help ? help.id : null };
 }
+const HEADS = [['E01_n4', 64], ['E01_n5', 58]]; // 촌장은 마을마다 한 얼굴이다. 어려운 일을 말하는 자리라 웃는 그림은 뺀다
 function person(P, s, k, L) { // k: man 말하는 사람, foe 마주 서는 사람
   const T = st(P), d = k === 'foe' ? s.foe && (s.foe[L.truth] || s.foe.늘) : null, key = `${s.id}:${k}`; if (k === 'foe' && !d) return null; T.n = T.n || {}; const role = d ? d[0] : s.man, realm = d ? d[1] : s.realm || 0;
   const n = I().makeNpc(P, role, [0, 0], { name: d ? (d[2] || L.vars.fo || D.SUR[Math.floor(A.hash(key + P.seed) * D.SUR.length)] + '씨') : L.man, sex: d ? d[3] || 'm' : s.sex || 'm', age: d ? d[4] || 34 : s.old || 38, martial: realm > 0 });
-  Object.assign(n, { name: d ? d[2] || n.name : L.man, realm, martial: realm > 0, fid: null, title: null }); if (s.face && !d) n.face = s.face; return n;
+  Object.assign(n, { name: d ? d[2] || n.name : L.man, realm, martial: realm > 0, fid: null, title: null }); if (s.face && !d) n.face = s.face; if (s.sit && !d) { const h = HEADS[Math.floor(A.hash(`${P.seed}|촌장|${L.vil}`) * HEADS.length)]; n.face = h[0]; n.age = h[1]; } return n;
 }
 const obj = (s, k) => s['_' + k] || (s['_' + k] = { id: s.id + ':' + k, t: s.t, play: s[k], bg: s.bg ? s.bg : null });
 const bgOf = (P, s, L, k) => k !== 'hear' && L.w ? D.WILD[A.map().wild[L.w].kind].bg : s.bg || (L.vil ? A.vil(P, L.vil).bg : null);
 const play = function* (P, s, L, k, n) { const e = Object.assign({}, obj(s, k), { bg: bgOf(P, s, L, k) }); return yield* LV.script(P, e, Object.assign({ n, vars: L.vars, tags: L.tags }, s.rough && k !== 'hear' ? { fightOpt: { spar: false } } : {})); };
 
+H.open = (P, s) => okStory(P, s, st(P)) && !busy(P); // 고을의 사정이 장면을 내도 되나(v2/engine/townyear.js)
 H.scene = function* (P, q, mo) {
   const s = BY[q.id], T = st(P); if (!s || !P.alive || T.done[s.id] != null) return;
-  if (s.home || s.march) { if (busy(P) || LIFE.indoors(P) && !s.inn) return; P.month = mo; T.done[s.id] = P.year; const L = open(P, s, q.at, null); L.tags.push(...(q.tags || [])); Object.assign(L.vars, q.vars || {}); const out = yield* play(P, s, L, 'hear', person(P, s, 'man', L)); T.last = P.year; if (P.alive && out) settle(P, T, s, L, out); return; }
+  if (s.home || s.march || s.sit) { if (busy(P) || LIFE.indoors(P) && !s.inn || s.sit && R.dist(q.at.town, P.place) > 60) return; P.month = mo; T.done[s.id] = P.year; const L = open(P, s, q.at, null); L.tags.push(...(q.tags || [])); Object.assign(L.vars, q.vars || {}); if (s.sit) { L.man = L.vars.man = L.vars.head; if (q.at.town !== P.place) I().say(P, `${place(q.at.town).n}까지 가 보았다.`, 'act', mo); } const m0 = person(P, s, 'man', L); let out = yield* play(P, s, L, 'hear', m0); if (P.alive && out === '감' && s.go) out = yield* play(P, s, L, 'go', person(P, s, 'foe', L) || m0); T.last = P.year; if (P.alive && out) settle(P, T, s, L, out); return; }
   if (busy(P) || !okStory(P, s, T) || !place(q.at.town) || q.y !== P.year) return; if (q.at.w && !A.dwell(P)[q.at.w] && !(s.by || {}).빈자리) return;
   const M = A.map(), help = helper(P), L = open(P, s, q.at, help), how = s.order && ordered(P) && (LIFE.indoors(P) || P.R() < 0.6) ? '명' : fame(P) >= 2 ? '청' : q.at.town === P.place ? '들름' : null; if (how) L.tags.push(how);
   if (LIFE.indoors(P) && how !== '명') return;
   P.month = mo; T.done[s.id] = T.last = P.year; T.log.push({ id: s.id, y: P.year, at: q.at.town, truth: L.truth });
+  const tie = LIFE.SPHERE && R.dist(q.at.town, P.place) > Math.min(60, R.mine(P)) && LIFE.SPHERE.tieAt(P, q.at.town); if (tie) I().say(P, `${tie.n.name}의 얼굴을 볼 겸 ${place(q.at.town).n}까지 걸음을 했다.`, 'act', mo); // 먼 고을의 일은 그곳에 사는 사람을 보러 간 길에 만난다
   const man = person(P, s, 'man', L); let out = yield* play(P, s, L, 'hear', man); if (!P.alive) return;
   if (out === '감' && s.go) { const foe = person(P, s, 'foe', L); out = yield* play(P, s, L, 'go', foe || man); if (P.alive && out === '깊이' && s.deep) out = yield* play(P, s, L, 'deep', null); }
   if (P.alive && out) settle(P, T, s, L, out);
 };
 // 결말을 땅과 앞날에 적는다
 function settle(P, T, s, L, out) {
+  if (s.sit && LIFE.TOWN) LIFE.TOWN.done(P, s, out);
   const log = T.log[T.log.length - 1]; if (log && log.id === s.id) log.out = out; const F = t => t && LV.fill({ P, vars: L.vars }, t), due = (y, t, o) => T.due.push(Object.assign({ y: P.year + y, t: F(t) }, o));
   if (out === '맡김') { const x = s.sent && (s.sent[L.truth] || s.sent.늘); if (x) due(1, x[0], { help: L.help, fx: x[1], vil: L.vil }); }
   else if (out === '흘림') { const x = s.pass && (s.pass[L.truth] || s.pass.늘); if (x) due(1, x, { fx: s.passFx || {}, vil: L.vil }); }

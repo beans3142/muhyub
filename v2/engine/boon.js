@@ -90,13 +90,13 @@ const put = (P, o) => P.v2.queue.push(Object.assign({ k: 'boon', y: P.year, mo: 
 B.year = function (P) {
   if (!P.v2 || !P.alive || !P.world || !P.world.v2 || !place(P.place) || !A.map().at[P.place]) return; const T = st(P); if (T.y === P.year) return; T.y = P.year;
   endings(P, T); spring(P, T); if (P.age < 12) return;
-  if (hot(P, T)) return; if (queued(P)) return;
+  if (hot(P, T)) return;
   const inn = LIFE.indoors(P), l = []; for (const r of T.on) { if (r.heard) continue; const hop = B.hop(P, r); if (hop != null) l.push([r, hop]); } if (!l.length) return; l.sort((a, b) => b[0].g - a[0].g || a[1] - b[1]);
   // 싼 물건은 묻지 않는다. 아랫사람이 캐 오거나 한 줄로 지나간다
-  const low = l.find(x => B.cheap(P, x[0].g) || x[0].g === 1); if (low && !inn && P.R() < 0.6 && P.year - (T.low || -99) >= 2) { const r = low[0], K = kindOf(r), h = helper(P), ok = h && K.good && !r.lie && P.R() < 0.45; r.heard = P.year; T.low = P.year;
+  const low = l.find(x => B.cheap(P, x[0].g) || x[0].g === 1); if (low && !inn && P.R() < 0.7 && P.year - (T.low || -99) >= 1) { const r = low[0], K = kindOf(r), h = helper(P), ok = h && K.good && !r.lie && P.R() < 0.45; r.heard = P.year; T.low = P.year;
     if (ok) { LIFE.BAG.add(P, K.good, `${J(h.name, '이가')} 캐 온 것`); I().say(P, `${J(h.name, '이가')} ${place(r.town).n}에 다녀오는 길에 ${J(K.n, '을를')} 캐 왔다. 나에게 쓰라며 두고 갔다.`, 'bond', P.month || 1); h.bond = Math.min(100, (h.bond || 0) + 2); close(P, T, r, '임자', h.name); }
     else I().say(P, `${place(r.town).n} ${wild(r).n}에 ${J(B.said(P, r, low[1]), '이가')} 났다고 했다. ${K.k === '짐승' ? '사냥꾼들이' : '약초꾼들이'} 먼저 갔다기에 나는 듣고만 말았다.`, 'rumor', P.month || 1); }
-  if (P.age < 15 || busy(P) || P.v2.hear && P.year - P.v2.hear.last < 1 || LIFE.DIR && LIFE.DIR.tale(P)) return;
+  if (P.age < 15 || queued(P) || busy(P) || P.v2.hear && P.year - P.v2.hear.last < 1 || LIFE.DIR && LIFE.DIR.tale(P)) return;
   const can = l.filter(x => !x[0].heard && !B.cheap(P, x[0].g) && mayGo(P, x[0])); if (!can.length) return; const [r, hop] = can[can.length > 1 && P.R() < 0.5 ? can.length - 1 : 0]; // 큰 소문만 듣고 살지는 않는다
   if (r.g === 1 && P.R() > 0.35 || r.g <= 2 && P.year - T.last < 2 || r.g === 2 && (K2(r) && P.R() < 0.5 || P.R() > 0.85) || r.g === 3 && P.year - T.last < 1) return;
   if (inn) { if (ordered(P) && r.g >= 2 && R.dist(r.town, P.place) <= 20) put(P, { s: 'hear', id: r.id, hop: 0, order: 1 }); return; }

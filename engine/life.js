@@ -4039,6 +4039,7 @@ function tplWeight(P, t) {
   const p = G.PLACES2[P.place];
   // 집안일·서당·무관 사건(data/homebook.js)은 사는 고을 어디서나 일어난다. 성 안에 사는 농가 아이도 들판에 나간다
   if (p && t.at && !t.homeLife) { const nat = (G.SEATS[p.t] || []).concat(LIFE.BIG.has(P.place) ? G.SEATS.대도시 : []); if (nat.includes(t.at)) w *= 1.5; else if (!G.SEATS.어디서나.includes(t.at)) w *= t.src === '기연' && P.age < 15 ? 0 : 0.3; } // 기연은 그 자리에 가야 만난다. 멀리 다니지 않는 아이에게 사는 고을에 없는 깊은 계곡·절벽의 기연은 오지 않는다(v3 설계 1장: 관 출신 여섯 살이 북경에서 천년 거북)
+  if (P.v2 && LIFE.TOWN) w *= LIFE.TOWN.w(P, t); // 고을에 있는 것은 자주, 없는 것은 드물게(v2/engine/townyear.js)
   if (LIFE.EVX) w *= LIFE.EVX.tplW(P, t); // ver 2 사건 체계: 연관이 짙은 사건이 먼저, 누구에게나 오는 일은 덜, 큰 사건 언저리엔 전란의 일이 더(v2/engine/evtax.js)
   return w;
 }
@@ -4290,6 +4291,7 @@ function* runTpl(P, t, month, extra = {}) {
   let asked = false, r;
   try { r = g.next(); while (!r.done) { if (r.value && r.value.ask) asked = true; r = g.next(yield r.value); } } finally { P._scene = sc0; const pd = P._pastDie; if (pd) { P._pastDie = null; if (pd.alive) { pd.alive = false; pd.died = P.year; } } }
   P._govCk = 0;
+  if (P.v2 && LIFE.TOWN && P.alive && P.v2.town && P.v2.town.cur) LIFE.TOWN.after(P, t, (card(P) === c ? c.lines.slice(c0) : card(P).lines).some(l => ['ok', 'big'].includes(l.cls)));
   if(LIFE.EP?.onEvent){const observed=(card(P)===c?c.lines.slice(c0):card(P).lines).filter(l=>['ok','big'].includes(l.cls)).map(l=>l.t).join(' ');LIFE.EP.onEvent(P,{id:t.id,name:t.n,locationKey:t.locationKey||t.siteId||extra.locationKey||null,summary:observed,fame:P.fame-epFame,infamy:P.infamy-epInfamy,success:!!observed&&P.alive});}
   if (asked || P.auto || P.quietSkip || !P.alive) return r.value;
   const now = P.traits.map(x => x.n), got = P.traits.filter(x => !before.has(x.n)), lost = [...before].filter(n => !now.includes(n));
@@ -4312,6 +4314,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
     const vi = free.length ? free[Math.floor(P.R() * free.length)] : Math.floor(P.R() * t.variants.length); vu.push(vi); t = Object.assign({}, t, t.variants[vi]); }
   // 장면 대본(data/scenebook*.js): 본문과 결과를 대사가 오가는 장면으로 바꾼다. 갈래가 여럿이면 하나를 고른다
   if (LIFE.SCENES && LIFE.SCENES[t.id] && !(t.variants && t.variants.length)) t = withScene(P, t, LIFE.SCENES[t.id]);
+  if (P.v2 && LIFE.TOWN) t = LIFE.TOWN.bind(P, t); // 이웃 마을과 산적 떼에 이 고을의 이름을 붙인다(v2/engine/townyear.js)
   if(t.id==='ob_clan_tutor'&&P.member?.fid==='tang')t={...t,s:'기초 수련을 마치고 처음 암기를 받는 날이다. 직계 아이들은 원로를, 방계 아이들은 {who}를 따라 연무장에 섰다. 교두가 녹의 소매를 걷고 끝이 무딘 연습침을 건넸다. "세게 던지기 전에, 어디로 나가는지부터 봐라." 내 침이 표적 아래에 꽂히자 그가 내 팔꿈치를 조금 내렸다. "손목만 꺾지 말고 발끝부터. 다시 해 보거라."',ch:[
     {...t.ch[0],t:'고쳐 준 자세로 표적에 거듭 던진다',r:{ok:'발을 디디고 팔꿈치를 내렸다. 흩어지던 침 세 개가 같은 테두리에 모였다. 교두가 내 손등을 툭 쳤다. "오늘은 여기까지다. 내일도 그 자리부터 해라."',bad:'몇 번이고 던졌지만 팔에 힘이 들어갈수록 침이 아래로 쏠렸다. 교두가 표적의 낮은 자국을 짚었다. "힘을 더 주지 마라. 내일은 가까운 표적부터 다시 하자."'}},
     {...t.ch[1],t:'교두에게 직계와 방계가 배우는 수의 차이를 묻는다',r:{ok:'교두가 침 하나를 두 번 던졌다. 처음에는 팔이, 다음에는 발과 허리가 함께 움직였다. "구결은 같아도 짚어 주는 사람이 다를 수 있지. 네가 놓친 대목은 묻고 또 물어라."',bad:'교두가 안쪽 마당을 잠깐 보고 목소리를 낮췄다. "오늘은 네 손을 먼저 보자. 남의 진도가 네 손을 대신 익혀 주지는 않는다." 그가 내 발끝을 다시 맞춰 주었다.'}}
@@ -6343,7 +6346,9 @@ function* havocAtHome(P) {
 // ---------- 활동 범위(10단계 9-4) ----------
 const RANGE_NAME = ['고을', '지방', '몇 성', '천하'];
 const RANGE_DIST = [30, 70, 140, 9999];
-function rangeLevel(P) {
+function rangeLevel(P) { let r = rangeBase(P); if (P.v2 && LIFE.SPHERE) for (const x of LIFE.SPHERE.more(P)) r = Math.max(r, x.lv); return r; } // 다닌 길과 인연이 넓히는 몫은 v2/engine/sphere.js
+LIFE.rangeBase = P => rangeBase(P);
+function rangeBase(P) {
   const fs = Math.max(stageOf(P.fame), stageOf(P.infamy));
   const f = P.member && facDef(P.member.fid);
   // 경지·명성·나이·직위·생업 단계가 오를수록 넓어진다(9-23)
@@ -6358,7 +6363,7 @@ function rangeLevel(P) {
 }
 LIFE.rangeLevel = rangeLevel; LIFE.RANGE_NAME = RANGE_NAME;
 function placesInRange(P, types, wider = 0) {
-  const lv = Math.min(3, rangeLevel(P) + wider), me = G.PLACES2[P.place], d = RANGE_DIST[lv];
+  const lv = Math.min(3, rangeLevel(P) + wider), me = G.PLACES2[P.place], d = P.v2 && LIFE.SPHERE && !wider && lv < 3 ? LIFE.SPHERE.stretch(P, [30, 70, 140, 230]) : RANGE_DIST[lv]; // 같은 넓이 안에서도 자리·이름·인연·길이 거리를 보탠다
   return Object.entries(G.PLACES2).filter(([id, p]) => id !== P.place && (!types || types.includes(p.t)) && (!me || Math.hypot(p.x - me.x, p.y - me.y) <= d) && (lv >= 3 || G.REGIONS[p.r].zone === '중원'));
 }
 
@@ -10020,8 +10025,9 @@ const bondJob = n => {
 // 첫 동그라미가 지금 오가는 땅이고 나머지는 가 본 곳, 고향, 사문, 내 세력이다
 const SIGHT = [32, 72, 142];
 LIFE.mapSight = function (P) {
-  const me = G.PLACES2[P.place], lv = rangeLevel(P); if (!me || P.age >= 12 && lv >= 3) return null; const out = [{ x: me.x, y: me.y, r: P.age < 12 ? 12 : SIGHT[lv] }], f = P.member && facDef(P.member.fid);
+  const me = G.PLACES2[P.place], lv = rangeLevel(P); if (!me || P.age >= 12 && lv >= 3) return null; const out = [{ x: me.x, y: me.y, r: P.age < 12 ? 12 : P.v2 && LIFE.SPHERE ? LIFE.SPHERE.stretch(P, [...SIGHT, 230]) : SIGHT[lv] }], f = P.member && facDef(P.member.fid);
   for (const id of new Set([...(P.v2 && P.v2.land && P.v2.land.been || []), P.home, f && f.at, P.force && P.force.home, P.pendingTravel])) { const p = id && G.PLACES2[id]; if (p && p !== me) out.push({ x: p.x, y: p.y, r: 10 }); }
+  if (P.v2 && LIFE.SPHERE) for (const t of LIFE.SPHERE.ties(P)) { const p = G.PLACES2[t.at]; if (p !== me) out.push({ x: p.x, y: p.y, r: 12 }); } // 정 붙인 사람이 사는 고을은 그 사람을 통해 안다
   return out;
 };
 LIFE.mapData = function (P) {

@@ -165,6 +165,7 @@ function fits(P, d, x) {
   if (d.who === 'free' && P.member) return false;
   if (d.age && (P.age < d.age[0] || P.age > d.age[1])) return false;
   if (d.realm && (P.realm < d.realm[0] || P.realm > (d.realm[1] ?? 99))) return false;
+  if (P.v2 && [x.p, x.p1, x.p2, x.foe].some(p => p && p.n && (P.bonds || []).some(b => b.alive === false && b.name === p.n))) return false; // 내가 떠나보낸 사람이 살아서 찾아오지 않는다
   if (d.when) { try { if (!d.when(x)) return false; } catch (err) { return false; } }
   // 산문 안에 있는 몸에게는 내 소속의 일만 온다. 바깥 사람끼리의 은원·내게 원한 진 바깥 사람·바깥 배치물 소문은 산문을 넘어오지 않는다(2026-12-25 사용자: 화산 제자에게 종남 수석제자가 주막에서 원수의 길을 알아봐 달라고 했다).
   // 지난 선택의 뒷일(later)은 따로 온다
@@ -205,13 +206,13 @@ WEV.year = function* (P, evs) {
     if (d.on === 'later' || (used[d.id] && !d.again)) continue;
     if (d.again && used[d.id] && P.year - used[d.id] < (d.gap || 6)) continue;
     if (!fits(P, d, x)) continue;
-    cand.push([d, x, (d.w || 1) * (x.side === 'mine' || x.on === 'tie' || x.on === 'person' ? 2 : 1)]);
+    cand.push([d, x, (d.w || 1) * (x.side === 'mine' || x.on === 'tie' || x.on === 'person' ? 2 : 1) * (P.v2 && LIFE.TOWN ? LIFE.TOWN.wev(P, d) : 1)]); // 고을에 있는 갈래의 일이 먼저 온다(v2/engine/townyear.js)
   }
   if (!cand.length) return;
   // 점검 도구(tools/check_worldevents.js)는 아직 안 나온 사건을 먼저, 빠짐없이 부른다
   if (WEV.prefer) { const pf = cand.filter(c => !WEV.prefer.has(c[0].id)); if (pf.length) { cand.length = 0; cand.push(...pf); } }
   const gap = P.year - (P.wgLastEv || -99);
-  if (!WEV.prefer && P.R() > (gap >= 3 ? 0.7 : gap >= 2 ? 0.45 : 0.2)) return;
+  if (!WEV.prefer && P.R() > (gap >= 3 ? 0.7 : gap >= 2 ? 0.45 : 0.2) * (P.v2 && LIFE.TOWN ? LIFE.TOWN.yield(P) : 1)) return; // 고을의 일이 오는 해에는 바깥 세상의 일이 자리를 비켜 준다
   // 사건 하나를 먼저 고르고 그 사건이 맞는 문맥 가운데 하나를 고른다.
   // 문맥이 많은 사건(은원·갈등이 여럿)이 후보를 여러 칸 차지해 드문 사건을 밀어내지 않게 한다
   const byD = new Map(); for (const c of cand) { const g = byD.get(c[0]); if (g) { g.l.push(c); g.w = Math.max(g.w, c[2]); } else byD.set(c[0], { l: [c], w: c[2] }); }

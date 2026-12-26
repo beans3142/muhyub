@@ -53,10 +53,11 @@ function mapLegend(P, V, all, view = 'land') {
   return `<div class="flg">${sideDots(V)}<span class="fl"><i class="x">✕</i>다툼</span>${rum}</div>${myFacLine(P, V)}${me ? `<div class="flg">${facChip(me)}</div>` : ''}${grp.map(([t, l]) => `<details class="fgrp"${all && l.length < 12 ? ' open' : ''}><summary>${SIDE_NAME[t]} <span class="mut">${esc(l.slice(0, 3).map(f => f.n).join(', '))}${l.length > 3 ? ' 밖에도 여럿' : ''}</span></summary><div class="flg">${l.map(facChip).join('')}</div></details>`).join('')}`;
 }
 // 고을 카드: 어떤 땅이고 무엇이 나고 어떤 자리와 마을이 있나(v2/engine/site.js). 가 본 고을만 주인과 형편까지 안다
+const rangeWhy = P => { const w = L.SPHERE && L.SPHERE.why(P); return w ? `, ${esc(w)}` : ''; };
 function landCard(P, id) {
   const A = L.LAND; if (!A || !A.sitesOf || !window.LAND) return ''; const D = window.LAND, M = A.map(), T = M.at[id]; if (!T) return '';
-  const B = D.BIOME[A.biome(id)], known = A.known(P, id), sites = A.sitesOf(P, id), w = A.landWord(id);
-  const head = `<p class="lc-look">${esc(B.look)}.${w ? ` ${esc(Jx(w, '으로'))} 이름났다.` : ''} ${esc(B.grow.join(', '))} 같은 것이 난다.</p>`;
+  const B = D.BIOME[A.biome(id)], known = A.known(P, id), sites = A.sitesOf(P, id), w = A.landWord(id), now = L.TOWN ? L.TOWN.now(P, id) : '';
+  const head = `<p class="lc-look">${esc(B.look)}.${w ? ` ${esc(Jx(w, '으로'))} 이름났다.` : ''} ${esc(B.grow.join(', '))} 같은 것이 난다.</p>${now ? `<p class="lc-look"><b>요즘</b> ${esc(now)}.</p>` : ''}`;
   const st = s => `<div class="lc-s"><b>${esc(s.name)}</b>${s.name.includes(s.n) ? '' : `<span class="mut"> ${esc(s.n)}</span>`}${known && s.by ? `<span class="mut"> · 뒷배 ${esc(s.by.n)}</span>` : ''}<small>${esc(s.only)}</small></div>`;
   const vs = T.vil.map(v => { const V = A.vil(P, v); return `<div class="lc-s"><b>${esc(V.n)}</b>${known ? `<span class="mut"> ${esc(V.hold ? Jx(V.hold.n, '이가') + ' 힘을 쓴다' : '아무도 힘을 쓰지 않는다')}</span><small>${esc(D.LIVE[V.work])}. ${esc(V.old)}.</small>` : ''}</div>`; }).join('');
   const ws = T.wild.map(x => `<div class="lc-s"><b>${esc(M.wild[x].n)}</b>${known && M.wild[x].why ? `<small>${esc(M.wild[x].why)}.</small>` : ''}</div>`).join('');
@@ -93,7 +94,7 @@ function tMap() {
   const bw = L.boundWhy && L.boundWhy(P);
   const goBtn = p => p.reach && !bw ? `<button class="mini" data-go="${p.id}">떠난다 · ${L.money(L.travelCost(P, p.id))}</button>` : `<span class="mut" style="font-size:12px;flex:none">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
   const own = sel && sel.own && M.facs[sel.own];
-  return `<div class="mp-bar"><b>지금 ${esc(L.atText(P))}</b><span class="mut">· 활동 범위 ${M.range}</span><span style="margin-left:auto"></span><button class="mini ${mapAll ? 'ghost' : ''}" data-all="0">범위</button><button class="mini ${mapAll ? '' : 'ghost'}" data-all="1">아는 땅</button><button class="mini ghost" id="bigMapBtn" title="지도를 화면 가득 연다">크게</button></div>
+  return `<div class="mp-bar"><b>지금 ${esc(L.atText(P))}</b><span class="mut">· 활동 범위 ${M.range}${rangeWhy(P)}</span><span style="margin-left:auto"></span><button class="mini ${mapAll ? 'ghost' : ''}" data-all="0">범위</button><button class="mini ${mapAll ? '' : 'ghost'}" data-all="1">아는 땅</button><button class="mini ghost" id="bigMapBtn" title="지도를 화면 가득 연다">크게</button></div>
     <div class="mp-views">${viewsOf(M).map(([k, n]) => `<button class="${tabView === k ? 'on' : ''}" data-tv="${k}">${n}</button>`).join('')}</div>
     <div class="mp">${V.svg}</div>${mapLegend(P, V, false, tabView)}${M.pending ? `<div class="pend">다음 달 <b>${esc(L.atText({ place: M.pending }))}</b>으로 떠난다 <button class="mini ghost" id="cancelGo">취소</button></div>` : ''}
     ${sel && sel.id !== M.here ? `<div class="pend" style="background:#fff;border-color:var(--line)"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span>${own ? `<div>· ${esc(own.n)}의 땅${own.goal ? ` — ${esc(own.goal)}` : ''}</div>` : '<div class="mut">· 쥔 세력이 없다</div>'}${markLines(sel)}<div style="margin-top:6px">${goBtn(sel)}</div></div>` : ''}
@@ -119,7 +120,7 @@ function openBigMap() {
   el.innerHTML = `<div class="bm-box"><div class="bm-map"><div class="bm-svg"></div>
     <div class="bm-views">${viewsOf(L.mapData(P)).map(([k, n]) => `<button class="${bigView === k ? 'on' : ''}" data-bv="${k}">${n}</button>`).join('')}</div>
     <div class="bm-zoom"><button data-z="in" title="가까이">＋</button><button data-z="out" title="멀리">－</button><button data-z="all" title="아는 땅 전체">전체</button><button data-z="me" title="내가 오가는 곳">나</button></div>
-    <div class="bm-time"></div><div class="bm-hint">${L.mapData(P).sight ? '더 멀리 다니고 이름이 나면 지도가 넓어진다' : '휠로 가까이 가면 마을이 보인다. 끌어서 옮긴다'}</div></div><div class="bm-side"></div></div>`;
+    <div class="bm-time"></div><div class="bm-hint">${L.mapData(P).sight ? `${esc((L.SPHERE && L.SPHERE.why(P)) || '아직 제 고을 둘레만 안다')}. 경지, 자리, 이름, 인연, 다닌 길이 지도를 넓힌다` : '휠로 가까이 가면 마을이 보인다. 끌어서 옮긴다'}</div></div><div class="bm-side"></div></div>`;
   el.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { bigView = b.dataset.bv; bigTab = bigView === 'land' ? 'who' : 'key'; el.querySelectorAll('[data-bv]').forEach(x => x.classList.toggle('on', x === b)); bigTime(); bigDraw(); bigSide(); });
   el.querySelector('[data-z="in"]').onclick = () => WMAP.zoomBy(1 / 1.5);
   el.querySelector('[data-z="out"]').onclick = () => WMAP.zoomBy(1.5);
