@@ -2944,9 +2944,9 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 334974,
+      "bytes": 335111,
       "domains": [],
-      "sha256": "9180d66b0fabf9408d6ae8873c16886b20e6dd454ce4b8e73c433189f49fc4fb",
+      "sha256": "1251eb0beda707055ed8c6fe6492a13e289bc50d0608c36d01b47ddfb2aa4bf2",
       "lines": 1588,
       "title": "인수인계 — 강호 천만 분의 일",
       "summary": "- `tools/check_economy.cjs`는 병기를 견주는 새 말에 맞췄다.",
