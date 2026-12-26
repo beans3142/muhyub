@@ -1,7 +1,7 @@
 // 땅에서 난 이야기 검사(2026-12-26): 대본 갈래, 배경 그림, 숫자, 이름 자리, 결말의 뒷일, 선택지 수, 땅의 자료. node tools/check_land.cjs
 global.window = global; const fs = require('fs'), path = require('path'), bad = [];
 for (const m of fs.readFileSync('v2/index.html', 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
-LIFE.init(); const LV = LIFE.LEV, A = LIFE.LAND, bg = b => !b || fs.existsSync(`art/bg/${b}.webp`), V = 'me man v town w ruin head hold good help up fac site own by gang riv army where to from a b'.split(' ');
+LIFE.init(); const LV = LIFE.LEV, A = LIFE.LAND, bg = b => !b || fs.existsSync(`art/bg/${b}.webp`), V = 'me man v gate town w ruin head hold good help up fac site own by gang riv army where to from a b'.split(' ');
 const digit = t => /[0-9]/.test(t), names = (id, t) => { for (const m of String(t).matchAll(/\{([a-z]+)(?::[가-힣]+)?\}/g)) if (!V.includes(m[1])) bad.push(`${id} 모르는 이름 자리 ${m[0]}`); if (digit(t)) bad.push(`${id} 숫자: ${t.slice(0, 40)}`); };
 const seen = new Set(), homes = {};
 for (const s of G_HEAR()) {

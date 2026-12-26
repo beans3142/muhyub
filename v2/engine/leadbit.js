@@ -50,6 +50,7 @@ LV.comers = P => { const s = st(P), out = []; if (!free(P)) return out;
 LV.come = function (P, mo) {
   if (!P.v2 || !free(P) || mo >= 12) return; const s = st(P); if (s.cameY !== P.year) { s.cameY = P.year; s.cameN = 0; }
   if (s.cameN >= CAP || (s.cameAt || -999) > now(P) - GAP || P.v2.queue.some(q => q.k === 'bit')) return;
+  if (LIFE.DIR && LIFE.DIR.thread && !LIFE.DIR.thread(P)) return;
   const l = LV.comers(P); if (!l.length) return; const hot = l.some(x => x.at === '문병' || x.at === '호법청'); if (P.R() > (hot ? 0.4 : 0.13)) return;
   let t = l.reduce((a, x) => a + x.w, 0) * P.R(); const x = l.find(x => (t -= x.w) <= 0) || l[0];
   P.v2.queue.push({ k: 'bit', id: x.n.v2id, at: x.at, y: P.year, mo: mo + 1 });

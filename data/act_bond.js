@@ -24,7 +24,7 @@ const def = (id, happen, ctx) => { A[id] = { gap: 0, max: null, ctx: ctx || ctxO
 
 // ---------- 동료의 빚 ----------
 def('bd_debt', [
-  { id: 'pawn', again: true, title: '동료의 빚', main: 'n', w: c => monkish(c.P, c.a.n) ? 0 : seen(c, 'pawn', 3),
+  { id: 'pawn', again: true, title: '동료의 빚', main: 'n', w: c => monkish(c.P, c.a.n) || c.a.n.v2id ? 0 : seen(c, 'pawn', 3), /* 주연은 제 이야기에 없는 노름빚을 지지 않는다 */
     gist: '{n|이가} 노름빚에 어머니의 은고리를 잡히려 한다.',
     open: c => { c.label.keeper = '전당포 주인'; return [
       ['nar', '전당포 앞을 지나는데 창살 너머에서 아는 목소리가 났다. {n|이가} 주인 앞에 은고리 하나를 올려놓고 있었다. 어머니 것이라며 잘 때도 빼지 않던 물건이었다.'],

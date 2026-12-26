@@ -252,7 +252,7 @@ function creditMax(P, sh) { const e = st(P); if (e.due.length || P.age < 16) ret
 ECON.visit = function* (P, sell) { // sell: 소지품에서 팔기로 고른 물건. 가장 값을 쳐주는 집으로 바로 들어가 그 물건을 상에 올린다
   const V = shops(P), e = st(P), p = G.PLACES2[V.at]; let l = V.list;
   if (!l.length) { say(P, '이 근처에는 가게가 없다.', 'muted'); return; }
-  const walk = V.at && V.at !== P.place; if (walk) say(P, `하루 말미를 얻어 산을 내려갔다. ${J(p.n, '은는')} 장이 서는 날이었다.`);
+  const walk = V.at && V.at !== P.place; if (walk) say(P, `${LIFE.settledIn && LIFE.settledIn(P) || P.member && LIFE.indoors && LIFE.indoors(P) ? '하루 말미를 얻어 산을 내려갔다' : '장을 보러 길을 나섰다'}. ${J(p.n, '은는')} 장이 서는 날이었다.`);
   let cur = null, line = '', res = null, first = true, guard = 0, spent = 0;
   for (const k of Object.keys(e.got)) if (+k.split('|')[0] < P.year - 1) delete e.got[k]; for (const k of Object.keys(e.sold)) if (+k.split('|')[0] < P.year - 1) delete e.sold[k];
   { const it = sell && !P.auto && B.get(P, sell), t = it && ECON.takers(P, it), s = t && t.key && l.find(x => x.key === t.key); if (s) { first = false; cur = { sh: s, stk: stock(P, V, s), sel: null, pick: it.id }; line = talk(P, s, 'bag'); say(P, `${s.n}에 들렀다.`, 'muted'); } }

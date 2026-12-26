@@ -87,6 +87,7 @@ function ok(P, id, e, how, n) {
   if (e.love) { if (!n || P.age < 18 || la < 18 || has(n, KIN_R) || (n.rels || []).includes('가족') && !has(n, '배우자') || !single(P, n)) return false;
     if (P.sex === p.sex && !has(n, LOVE_R) && (n.bond || 0) < 45) return false;
     if (P.member && (I().facDef(P.member.fid) || {}).rel === '불') return false; }
+  if (LIFE.VIL && how === 'year' && !LIFE.VIL.leadOk(P, id, e)) return false; // 어린 날의 주연은 제 마을에 산다
   if (e.ok && !e.ok(ctx(P, id, n))) return false;
   if (e.if && !test(ctx(P, id, n), e.if)) return false;
   if (e.cases && !caseOf(P, id, e, n)) return false;
@@ -117,7 +118,7 @@ LV.year = function (P) {
     pool.push({ id, l, w: (same ? 2 : 1) * (1 + Math.abs(n ? n.bond || 0 : 0) / 30) * (has(n, ['정인', '혼약', '배우자', '의형제', '맞수', '원수', '스승']) ? 1.8 : 1) * (l.some(e => e.need) ? 1.5 : 1) });
   }
   for (let k = 0; k < CAP && pool.length; k++) {
-    if (P.R() >= [0.9, 0.6, 0.3][k]) break;
+    if (P.R() >= [0.75, 0.35, 0.1][k]) break; // 2026-12-26: 전에는 0.9·0.6·0.3
     const x = pickOne(P, pool, x => x.w); pool.splice(pool.indexOf(x), 1);
     const e = pickOne(P, x.l, spec);
     const taken = new Set(P.v2.queue.filter(z => z.y === P.year).map(z => z.mo)); let mo = e.mo || 2 + Math.floor(P.R() * 10);
@@ -131,8 +132,8 @@ LV.scene = function* (P, q, mo) {
   // 그사이 처지가 바뀌었으면 접는다. 다음에 다시 맞으면 온다
   const n0 = bondOf(P, q.id), way = e.dead ? 'near' : modeOf(P, q.id, e, n0);
   if (!ok(P, q.id, e, e.dead ? 'dead' : 'year', n0) || !way) return;
-  if (way === 'trip') LIFE.REACH.noteTrip(P, q.id);
-  yield* LV.play(P, q.id, e, mo, way === 'trip' ? LIFE.REACH.tripLine(P, q.id) : null);
+  if (way !== 'near') LIFE.REACH.noteTrip(P, q.id, way);
+  yield* LV.play(P, q.id, e, mo, way !== 'near' ? LIFE.REACH.tripLine(P, q.id, way) : LIFE.VIL && e.first ? LIFE.VIL.leadLine(P, q.id, e) : null);
 };
 // 찾아가기. 차례: 만나 주는가(문턱) → 무거운 말감 → 남은 장면 → 가벼운 말감. 셋 다 없으면 false를 돌려주어 보통의 찾아가기 차림이 이어진다(engine/rapport.js visitNow)
 // 말감은 한 생에 한 번씩만 꺼낸다. 최근의 큰 일이 먼저 나오도록 무게(w)로 고른다

@@ -7,6 +7,8 @@
 | guidance | [AGENTS.md](../../../AGENTS.md) | 프로젝트 공통 지침 | — |
 | guidance | [CLAUDE.md](../../../CLAUDE.md) | 프로젝트 안내 | — |
 | history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
+| history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
+| history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
 | plan | [PHASES.md](../../../PHASES.md) | 설계 단계 계획 — 강호 천만 분의 일 | — |
 | navigation | [README.md](../../../README.md) | 강호 천만 분의 일 | — |
 | asset-reference | [art/FACE_GRAPH.md](../../../art/FACE_GRAPH.md) | 얼굴 성장 그래프 | — |
@@ -173,7 +175,10 @@
 | design-reference | [docs/v3-world-prd.md](../../../docs/v3-world-prd.md) | v3 세계: 시드로 만드는 천하와 세력 지도 — 요구사항(PRD) | — |
 | design-reference | [docs/v3-world-story.md](../../../docs/v3-world-story.md) | v3 세계 층 2판: 사람이 일을 만든다 | — |
 | design-reference | [docs/v3-world-tech.md](../../../docs/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
+| design-reference | [docs/village.md](../../../docs/village.md) | 난 마을과 행동 반경, 주인공의 속 | — |
 | design-reference | [docs/무협-클리셰-사전.md](../../../docs/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) | 무협 클리셰 사전: 새 사건을 쓸 때 꺼내 보는 장면 재료 | events |
+| requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
+| requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | design-reference | [docs/서사-작법.md](../../../docs/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) | 서사 작법: 사건과 결과를 이야기로 쓰는 법 | events |
 | historical-audit | [docs/설계-구현-대조-2026-12-06.md](../../../docs/%EC%84%A4%EA%B3%84-%EA%B5%AC%ED%98%84-%EB%8C%80%EC%A1%B0-2026-12-06.md) | 설계 문서와 코드 대조 (2026-12-06) | — |
@@ -198,4 +203,5 @@
 
 줄바꿈 정규화 후 SHA-256으로 비교한다. 의미상 중복 여부는 별도 검토한다.
 
-없음.
+- [HANDOFF.md](../../../HANDOFF.md), [HANDOFF.md](../../../HANDOFF.md), [HANDOFF.md](../../../HANDOFF.md)
+- [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md), [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md), [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md)
