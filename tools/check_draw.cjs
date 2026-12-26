@@ -6,8 +6,8 @@ const NV = LIFE.NV, known = t => { t = t.replace(/^!/, ''); if (t.includes('/') 
 // 글에 이 말이 있으면 이 조건 가운데 하나는 붙어 있어야 한다(바탕 줄이 처지를 넘겨짚는 것을 막는다)
 const WORD = [[/또 갚|지난번|먼젓번|이번에도/, /^(지난:|다시|살려줬음|나온말:|이겼음|졌음|판:알아봄|이름남)/], [/피 나|그 몸으로|상처가 아문/, /^(크게)?다침|^판:다친몸/], [/겨울옷/, /^가난|^빈털터리/], [/비단 한 필|가죽신/, /^큰부자|^부자|^판:큰짐/]];
 for (const key of keys) {
-  const sc = all[key], [id, hid] = key.split('/'), slots = [...sc.open.slots.map(s => ['여는', s, []]), ...sc.opts.flatMap(o => o.slots.map(s => [o.id, s, o.c]))];
-  const cs = [...sc.pan.flatMap(p => p.c), ...sc.opts.flatMap(o => [...o.c, ...o.says.flatMap(s => s.c), ...o.fx.flatMap(f => f.c)]), ...slots.flatMap(([, s]) => [...s.c, ...s.l.flatMap(u => [...u.c, ...u.beats.flatMap(b => b.c || [])])])];
+  const sc = all[key], [id, hid] = key.split('/'), slots = [...sc.open.slots.map(s => ['여는', s, []]), ...sc.opts.flatMap(o => [...o.slots.map(s => [o.id, s, o.c]), ...Object.entries(o.after || {}).flatMap(([k, q]) => q.slots.map(s => [o.id + '/' + k, s, o.c]))])];
+  const cs = [...sc.pan.flatMap(p => p.c), ...sc.opts.flatMap(o => [...o.c, ...o.says.flatMap(s => s.c), ...o.fx.flatMap(f => f.c), ...Object.values(o.after || {}).flatMap(q => q.fx.flatMap(f => f.c))]), ...slots.flatMap(([, s]) => [...s.c, ...s.l.flatMap(u => [...u.c, ...u.beats.flatMap(b => b.c || [])])])];
   for (const t of new Set(cs)) if (!known(t)) say('조건', `${key} 모르는 조건 ${t}`);
   const pans = new Set(sc.pan.map(p => p.n)), tags = new Set(sc.open.slots.flatMap(s => s.l.map(u => u.tag)).filter(Boolean)), picks = new Set(sc.opts.map(o => o.id));
   for (const t of new Set(cs)) { const m = t.match(/^!?(판|나온말|지난):(.+)$/); if (m) for (const x of m[2].split('/')) if (!({ 판: pans, 나온말: tags, 지난: picks })[m[1]].has(x)) say('조건', `${key} 없는 것을 가리킨다 ${t}`); }
@@ -25,6 +25,7 @@ for (const key of keys) {
     if (new Set(r.opts.map(o => o.t)).size < r.opts.length) say('선택지', `${key} ${nm} 같은 말이 둘`);
     const want = sc.opts.filter(o => o.c.every(t => D.test(r.c._draw, t)) && !o.old && !r.all.some(q => q.id === o.id)); for (const o of want) say('말씨', `${key} ${o.id} 선택지 말이 ${LIFE.SP.relMe(r.P, r.n).reg}로 안 바뀐다`);
     for (const o of r.all) { if (o.id === undefined || !sc.opts.some(q => q.id === o.id)) continue; r.c.ok = true; for (const good of o.c ? [true, false] : [true]) { let x; try { x = o.res(r.c, good, good ? '성공' : '실패') || {}; } catch (e) { say('멈춤', `${key} ${nm}+${past} ${o.id}: ${e.message}`); continue; } if (x.beats) chk(S.render(r.c, x.beats), o.id); } }
+    for (const o of sc.opts) if (o.after && r.all.some(q => q.id === o.id)) for (const k of Object.keys(o.after)) { try { const q = D.afterPart(r.c._draw, o, k); chk(S.render(r.c, q.beats), `${o.id}/${k}`); } catch (e) { say('멈춤', `${key} ${nm}+${past} ${o.id}/${k}: ${e.message}`); } }
     for (const t of D.trace) if (hits[t.id]) { hits[t.id].n++; (reg[t.id] = reg[t.id] || new Set()).add(r.c._draw.nv.rel.reg); }
   }
   const miss = Object.values(hits).filter(h => !h.n); for (const m of miss) say('안 나옴', `${key} ${m.at}: ${m.t}`); if (more) for (const h of Object.values(hits)) console.log(`${String(h.n).padStart(5)} ${h.at} ${h.t}`);

@@ -19,7 +19,7 @@ G.ACT_HEADS = {
   gv_give: { top: '창고 깊은 데 있던 함', arm: '{n} 앞에 놓은 병기', land: '이름을 적을 빈자리', money: '묵직한 돈주머니', pill: '{n} 앞에 연 약함', art: '{n}에게 해 보인 무공' },
   gv_use: { seed: '글씨 없는 간판', dice: '기둥에 묶인 {n}' },
   // ---------- 벗·동료·스승(data/act_bond.js) ----------
-  bd_debt: { pawn: '저울에 오른 은고리', horse: '다릿목에서 쓰러진 말', surety: '문 앞에 걸린 솥', sale: '멍석 위의 살림살이', twice: '거위 알로 갚는 빚', attic: '다락에서 우는 쥐', fist: '쫓기는 돈놀이꾼' },
+  bd_debt: { pawn: '저울에 오른 은팔찌', horse: '다릿목에서 쓰러진 말', surety: '문 앞에 걸린 솥', sale: '멍석 위의 살림살이', twice: '거위 알로 갚는 빚', attic: '다락에서 우는 쥐', fist: '쫓기는 돈놀이꾼' },
   bd_hurt: { door: '문짝에 실려 온 사람', swap: '붉게 젖은 답장', well: '분홍빛 두레박 물', again: '메고 온 쪽과 메인 쪽', smile: '문에 기대선 {n}', three: '왼손으로 뜨는 밥', purse: '전대부터 찾는 손', sorry: '비 오는 밤의 문틈' },
   bd_foe: { tablet: '무릎 위의 위패', sleeve: '빈 소매를 잡은 아이' },
   bd_ill: { cough: '약방의 외상장', chase: '담에 부딪힌 약사발' },

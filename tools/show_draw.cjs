@@ -19,7 +19,10 @@ const SELF = {
   큰부자: [P => { P.wealth = 3000; }, (P, n) => { n.bond = 12; }],
   틀어진: [P => {}, (P, n) => { n.bond = -20; }],
   원수: [P => {}, (P, n) => { n.bond = -50; n.rels = ['원수']; }],
+  집안원수: [P => {}, (P, n) => { n.bond = -60; n.rels = ['원수']; P.flags = P.flags || {}; P.flags.familyFoe = n.id; }],
   강한원수: [P => { P.realm = 5; }, (P, n) => { n.bond = -50; n.rels = ['원수']; }],
+  덤벼든: [P => {}, (P, n) => { n.bond = 0; n.rels = ['습격자']; }],
+  또덤벼든: [P => {}, (P, n) => { n.bond = 0; n.rels = ['습격자']; n.spared = P.year - 3; }],
   살려준: [P => {}, (P, n) => { n.bond = 0; n.spared = P.year - 3; }],
 };
 const NEW = ['jeong', 'sapa', 'ma', 'village'];

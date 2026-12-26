@@ -19,6 +19,7 @@ const D = L.DRAW = {}, DO = G.DRAW_DO = G.DRAW_DO || {};
 // 여는 / 길 이름 [조건] {고른 뒤를 알리는 말} / 판정 언변 50
 // 칸 이름 [조건] · 칸! 이름              아래의 줄 가운데 하나를 뽑는다
 //   [조건] 서술: 글 · [조건] 그(몸짓): 말 #표 · + 그: 이어지는 말    # 뒤의 표는 「나온말:표」로 받는다
+// 길 안의 이긴 · 진 · 죽인               그 길이 싸움으로 이어질 때, 싸움이 끝난 뒤의 칸과 값을 따로 적는다(없으면 옛 글)
 // 말 [조건] 선택지 글 · 값 [조건] bond+5;fame+3 · 일 pay · 원래 pay(옛 장면의 그 길을 그대로 쓴다) · 남김 표
 // 말씨: 해체로 적으면 그 사이의 말씨로 바꾼다(engine/npcreg.js). 해체 || 하오체 || 높임말 로 셋을 다 적을 수도 있다. =로 시작하면 적힌 그대로
 let ALL = null;
@@ -26,7 +27,7 @@ const COND = /^\[([^\]]*)\]\s*/, conds = s => (s || '').split(/\s+/).filter(Bool
 D.parse = () => {
   if (ALL) return ALL; ALL = {};
   for (const src of G.DRAW_TEXT || []) {
-    let sc = null, part = null, slot = null, cand = null;
+    let sc = null, part = null, slot = null, cand = null, way = null;
     for (const raw of src.split('\n')) {
       let l = raw.trim(), m; if (!l || l.startsWith('//')) continue;
       if ((m = l.match(/^=== (\S+)(?:\s*\|\s*(\S+))?/))) { sc = ALL[m[1]] = { key: m[1], who: m[2] || 'n', pan: [], sure: [], open: { slots: [] }, opts: [] }; part = null; continue; }
@@ -34,7 +35,8 @@ D.parse = () => {
       if ((m = l.match(/^@안다\s+(.+)/))) { sc.sure = m[1].split(/\s+/); continue; }
       if ((m = l.match(/^@판\s+(\S+)\s*(.*)$/))) { sc.pan.push({ n: m[1], c: cut(m[2])[0] }); continue; }
       if (l === '여는') { part = sc.open; slot = null; continue; }
-      if ((m = l.match(/^길\s+(\S+)\s*(.*)$/))) { const [c, r] = cut(m[2]), h = r.match(/^\{(.*)\}$/); part = { id: m[1], c, hint: h ? h[1] : r, slots: [], says: [], fx: [], old: null, go: null, ck: null, mark: [] }; sc.opts.push(part); slot = null; continue; }
+      if (/^(이긴|진|죽인)$/.test(l)) { if (!way) throw Error(`길 밖의 ${l} ${sc.key}`); part = (way.after = way.after || {})[l] = { slots: [], fx: [] }; slot = null; continue; }
+      if ((m = l.match(/^길\s+(\S+)\s*(.*)$/))) { const [c, r] = cut(m[2]), h = r.match(/^\{(.*)\}$/); part = { id: m[1], c, hint: h ? h[1] : r, slots: [], says: [], fx: [], old: null, go: null, ck: null, mark: [] }; way = part; sc.opts.push(part); slot = null; continue; }
       if ((m = l.match(/^칸(!?)\s+(\S+)\s*(.*)$/))) { slot = { n: m[2], must: !!m[1], c: cut(m[3])[0], l: [] }; part.slots.push(slot); continue; }
       if ((m = l.match(/^말\s+(.*)$/))) { const [c, t] = cut(m[1]); part.says.push({ c, t }); continue; }
       if ((m = l.match(/^값\s+(.*)$/))) { const [c, t] = cut(m[1]); part.fx.push({ c, t: t.split(';').map(x => x.trim()).filter(Boolean) }); continue; }
@@ -58,7 +60,7 @@ const stage = P => I().stageOf(P.fame || 0);
 const past = (c, l) => (c.rec || []).some(m => !l || l.includes(m.pick));
 const C = D.COND = {
   한참위: c => c.nv.gap >= 2, 한참아래: c => c.nv.gap <= -2, 고수: c => (c.P.realm || 0) >= 5, 무공: c => (c.P.realm || 0) >= 1,
-  살려줬음: c => c.n.spared != null && c.n.spared < c.P.year, 원수: c => (c.n.rels || []).some(r => r === '원수' || r === '숙적'), 다시: c => past(c),
+  살려줬음: c => c.n.spared != null && c.n.spared < c.P.year, 원수: c => (c.n.rels || []).some(r => r === '원수' || r === '숙적'), 다시: c => past(c), 식구원수: c => c.n.id != null && c.P.flags && c.P.flags.familyFoe === c.n.id, 습격: c => (c.n.rels || []).includes('습격자'),
   알려짐: c => stage(c.P) >= 3, 별호: c => !!c.P.epithet,
   빈털터리: c => (c.P.wealth || 0) < 10, 큰부자: c => (c.P.wealth || 0) >= 1500,
   성공: c => c.good === true, 실패: c => c.good === false,
@@ -134,7 +136,7 @@ D.fill = function (c, slots) {
   return out;
 };
 // 몸짓만 적으면 누가 했는지 붙인다. 「{n|이가} …」처럼 임자가 있으면 그대로 둔다
-const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && t.startsWith(c.x.label[k]) || /\{\w+(?:\||\})/.test(t) || !c.x.label[k] || /^(주인|두목|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
+const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && t.startsWith(c.x.label[k]) || /\{\w+(?:\||\})/.test(t) || !c.x.label[k] || /^(주인|노름판 주인|두목|낫 든 장정|장정|고개 아래|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
 D.scene = key => D.parse()[key] || null;
 D.start = function (x, sc) {
   const c = x._draw = D.ctx(x, sc); if (!c) return null;
@@ -155,9 +157,12 @@ D.opts = function (x, sc, old) {
   if (L.MEANS) for (const m of L.MEANS.open(x, ...sc.key.split('/'))) if (!out.some(q => q.t === m.t) && !(DO[sc.key] && (DO[sc.key].drop ? DO[sc.key].drop(c) : []).includes(m.id))) out.splice(Math.max(1, out.length - 1), 0, Object.assign({}, m, { me: 1 }));
   x.drawn = true; return out;
 };
+// 싸움이 끝난 뒤의 글도 처지에 맞게 갈아 끼운다. 셈(기록·죽음)은 싸움이 이미 했으므로 글과 값만 바꾼다
+D.afterPart = (c, o, k) => { const q = o.after && (o.after[k] || k === '죽인' && o.after.이긴); if (!q) return null; c.topics = new Set(); const beats = D.fill(c, q.slots), fx = q.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, z) => z.s - p.s)[0]; return { beats, fx: fx ? fx.t : null }; };
+const after = (c, o, g) => function* (x, P) { const r = yield* g(x, P); if (!r || !P.alive) return r; let q = null; try { q = D.afterPart(c, o, r.bad ? '진' : c.n.alive === false ? '죽인' : '이긴'); } catch (e) { if (D.strict) throw e; } return q && q.beats.length ? Object.assign({}, r, { open: q.beats }, q.fx ? { fx: q.fx } : {}) : r; };
 D.res = function (x, o, b, good, st) {
   const c = x._draw; c.good = good; c.topics = new Set(); /* 고른 뒤에는 이야깃거리를 새로 센다 */ const beats = D.fill(c, o.slots), r = b && b.res ? b.res(x, good, st) || {} : {};
-  const fx = o.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, q) => q.s - p.s)[0], go = o.go && DO[c.sc.key] && DO[c.sc.key][o.go];
+  const fx = o.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, q) => q.s - p.s)[0], go0 = o.go && DO[c.sc.key] && DO[c.sc.key][o.go] || (o.after ? r.go : null), go = o.after && go0 ? after(c, o, go0) : go0;
   // 새 글이 있으면 옛 길의 글은 쓰지 않고 그 길의 일(싸움·셈)만 잇는다
   return Object.assign({}, r, beats.length ? { beats } : {}, fx ? { fx: fx.t } : beats.length && b ? { fx: r.fx || [] } : {}, go ? { go } : {}, { cls: r.cls || (good ? 'ok' : 'ng'), mark: Object.assign({}, r.mark || {}, { pan: c.pan }, Object.fromEntries(o.mark.map(k => [k, 1]))) });
 };
