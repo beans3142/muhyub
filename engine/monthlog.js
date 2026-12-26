@@ -79,6 +79,7 @@ const EASY = [
 const easy = t => { for (const [re, f] of EASY) { const m = re.exec(t); if (m) { t = f(m, t); if (!t) return ''; } } return t.replace(/「([^」]+)」(을|를|이|가|은|는)(?= )/g, (_, w, p) => `「${w}」` + J(w, { 을: '을를', 를: '을를', 이: '이가', 가: '이가', 은: '은는', 는: '은는' }[p]).slice(w.length)); };
 const whole = (t, max) => { const x = easy(plain(t).replace(/^\s*(그 철에 들린 강호 소문\.|강호 소문:|세상:|장터에서 들었다\.)\s*/, '')); return x && x.length <= max && /다\.$/.test(x) && !/["“”]/.test(x) ? x : ''; };
 const nearMe = (P, t) => { const pl = (G.PLACES2 || {})[P.place] || {}, f = P.member && I().facDef(P.member.fid); return P.region && t.includes(P.region) || pl.n && pl.n.length > 1 && t.includes(pl.n) || f && t.includes(f.n) || P.force && P.force.name && t.includes(P.force.name) || MAIN.test(t) || (P.bonds || []).some(b => b.name && b.name.length > 2 && (rels(b).length || Math.abs(b.bond || 0) >= 20) && t.includes(b.name)); };
+ML.near = nearMe;
 function scan(P, quiet, y, m) {
   for (const c of (P.log || []).slice(-2)) for (const l of c.lines || []) { if (l._ml) continue; l._ml = 1; if (quiet || l.self || l._tt) continue; { const b = st(P).big || [], x = plain(l.t); if (b.some(z => z.x && x.includes(z.x) || z.t && z.t.length > 1 && x.includes(z.t) || z.a && /대성/.test(x) && x.includes(z.a))) continue; }
     if (/^(big|path|thread)$/.test(l.cls || '')) { const t = whole(l.t, 72); if (t) ML.add(P, { y: c.year || y, m: l.m || m, k: '일', t, w: 7 }); }
