@@ -1,0 +1,106 @@
+// 몇 달 기록(2026-12-27 사용자: 1492년 1월~4월 아래 수련, 몸, 숙련, 친분, 있었던 일이 한 줄씩. 한 번에 전부가 아니라 몇 번에 나눠서).
+// 달이 바뀔 때마다 지난번과 견주어 실제로 달라진 것만 한 줄로 적어 P.ml에 모아 둔다. 다음 사건 앞에서 화면(v2/index.html stretchDigest)이 가져가 몇 줄씩 보여 준다.
+//  ML.add(P, 줄)   한 줄을 넣는다. { y, m, k: 갈래, t: 글, self, ev }. 성격대로 지나간 일은 engine/selfact.js가 넣는다
+//  ML.tick(P)      달라진 것을 살핀다(달 틱, 해 틱, 물음 바로 앞)
+//  ML.rebase(P)    내가 방금 고른 일의 결과는 이미 보았으니 다시 적지 않는다
+//  ML.pages(P)     모인 줄을 몇 달씩 나눈 장으로 만든다. ML.take(P)는 가져가고 비운다
+// P에 담기므로 저장하고 이어 해도 사라지지 않는다. 글은 여기 한곳에 있고 난수를 쓰지 않는다.
+(function (G) {
+'use strict';
+const LIFE = G.LIFE; if (!LIFE) return;
+const ML = LIFE.ML = {}, I = () => LIFE._in, J = (w, p) => I().J(w, p);
+const plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/[\u2060\u2063]/g, '').replace(/\s+/g, ' ').trim();
+const hash = s => { let x = 7; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
+const st = P => P.ml || (P.ml = { l: [], from: { y: P.year, m: P.month || 1 }, said: {}, b: null });
+const rels = b => (b.rels || []).filter(r => !/^(아는 사람|제안자|습격자|단골|가족)$/.test(r));
+const GR = { 근력: '몸', 체력: '몸', 강골: '몸', 지속: '몸', 순발: '날램', 반응: '날램', 유연: '날램', 정교: '손', 이해: '머리', 학식: '글', 지략: '눈치', 수읽기: '눈치', 정신력: '마음', 의지: '마음', 회복: '회복', 성품: '성품' };
+const base = P => { const s = {}; for (const k in GR) if (P.st && P.st[k] != null) { const g = GR[k]; s[g] = (s[g] || 0) + I().baseOf(P, k); }
+  return { sung: Object.fromEntries((P.arts || []).map(a => [a.def.n, sungOf(a)])), wpn: Object.assign({}, P.wpn || {}), st: s, qi: I().effQi(P), hurt: P.hurt || 0, tr: (P.traits || []).map(t => t.n), rank: P.member ? P.member.fid + ':' + P.member.rank : '', bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, [Math.round(b.bond || 0), b.alive !== false ? 1 : 0, rels(b).length]])) }; };
+const mx = a => I().artMax ? I().artMax(a.def) : 12, sungOf = a => Math.min(mx(a), Math.floor((a.sung || 0) + 1e-6));
+const SINO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십', '십일', '십이'], sw = (n, a) => n < 1 ? '입문' : `${SINO[n] || n}${a.def.layers ? '층' : '성'}`;
+// 같은 말이 거듭 나오지 않게 갈래마다 차례로 돌려 쓴다
+const say = (P, k, xs) => { const s = st(P).said, i = s[k] = (s[k] == null ? hash(P.name + k) : s[k] + 1) % 5040; return xs[i % xs.length]; };
+ML.say = say;
+ML.add = function (P, r) { if (!r || !r.t) return; const s = st(P); if (s.l.some(x => x.t === r.t)) return; s.l.push(Object.assign({ y: P.year, m: P.month || 1, k: '일' }, r)); if (s.l.length > 60) s.l.splice(0, s.l.length - 60); };
+ML.last = (P, ev) => { const l = st(P).l; for (let i = l.length - 1; i >= 0; i--) if (l[i].ev === ev) return l[i].t; return null; };
+
+const STEP = {
+  몸: ['몸이 조금 튼튼해진 것 같다.', '전보다 덜 지친다.', '팔다리에 힘이 붙은 것 같다.', '무거운 것을 들어도 숨이 덜 찬다.'], 날램: ['몸놀림이 조금 가벼워진 것 같다.', '발이 전보다 빨라진 것 같다.', '몸이 생각을 조금 더 잘 따라온다.'], 손: ['손끝이 조금 더 정확해진 것 같다.', '노린 자리에서 칼이 덜 벗어난다.'],
+  머리: ['배운 것이 전보다 쉽게 이해된다.', '구결이 전보다 빨리 외워진다.'], 글: ['글이 전보다 눈에 잘 들어온다.', '모르는 글자가 조금 줄었다.'], 눈치: ['상대가 무슨 생각을 하는지 조금 더 보이는 것 같다.', '남의 속셈을 알아채는 일이 늘었다.'], 마음: ['마음이 전보다 덜 흔들린다.', '힘든 일을 조금 더 잘 견디게 된 것 같다.'], 회복: ['다친 데가 전보다 빨리 아문다.', '자고 나면 몸이 가뿐하다.'], 성품: ['화를 내는 일이 조금 줄었다.', '사람을 대하는 마음이 조금 넓어진 것 같다.'],
+};
+const FOUL = { 검: '검술', 도: '도술', 창: '창술', 권: '권술', 각: '각법', 암기: '암기술', 편: '편술' } /* engine/arms.js G_WORD */, wName = g => FOUL[g] || g;
+ML.tick = function (P, atYear) {
+  const s = st(P); if (!P.alive || !P.st) return; if (!s.b || !s.b.sung) { s.b = base(P); s.b.shown = Object.assign({}, s.b.st); scan(P, true); return; }
+  const a = s.b, b = base(P), y = atYear ? P.year - 1 : P.year, m = atYear ? 12 : P.month || 1, /* 해 틱은 새해로 넘어간 뒤에 온다. 그해의 결산은 지난 섣달의 일이다 */ put = (k, t, w) => ML.add(P, { y, m, k, t, w });
+  b.shown = a.shown || Object.assign({}, a.st); b.wsh = a.wsh || Object.assign({}, a.wpn);
+  // 무공의 성취
+  const up = (P.arts || []).filter(x => x.def && a.sung[x.def.n] != null && b.sung[x.def.n] > a.sung[x.def.n]).sort((x, z) => (z.def.g || '') < (x.def.g || '') ? 1 : -1);
+  if (up.length) { const x = up[0], n = `「${x.def.n}」`, f = sw(a.sung[x.def.n], x), t = sw(b.sung[x.def.n], x), full = b.sung[x.def.n] >= mx(x);
+    put('수련', full ? `${J(n, '을를')} 끝까지 익혔다. 이제 대성이다.` : a.sung[x.def.n] < 1 ? say(P, '첫성', [`${J(n, '을를')} 연습해서 ${t}에 올랐다.`, `${n}의 첫 고비를 넘었다. 이제 ${t}이다.`]) : say(P, '성취', [`${J(n, '을를')} 수련해서 성취를 얻었다. ${f}에서 ${J(t, '으로')} 오른 것 같다.`, `${n} 수련이 ${f}에서 ${J(t, '으로')} 올라섰다.`, `꾸준히 연습한 ${J(n, '이가')} ${t}에 닿았다.`, `${n}에서 막히던 대목이 풀렸다. ${f}에서 ${J(t, '으로')} 올랐다.`]), 5);
+    if (up[1]) { const z = up[1], zn = `「${z.def.n}」`; put('수련', say(P, '둘째', [`${zn}도 ${sw(b.sung[z.def.n], z)}까지 익혔다.`, `틈틈이 연습한 ${zn}도 ${sw(b.sung[z.def.n], z)}이 되었다.`]), 3); } }
+  // 새로 배운 것, 특성, 자리, 부상
+  const nw = (P.arts || []).filter(x => x.def && a.sung[x.def.n] == null)[0]; if (nw) put('수련', `${J(`「${nw.def.n}」`, '을를')} 새로 배웠다.`, 6);
+  const T = (P.traits || []).filter(t => !a.tr.includes(t.n) && t.group == null)[0]; if (T) put('나', `「${T.n}」${/[가-힣]/.test(T.n) ? J(T.n, '이라').slice(T.n.length) === '이라' ? '이라' : '라' : '라'}는 특성이 생겼다.`, 4);
+  if (b.rank !== a.rank && P.member && LIFE.rankName(P)) put('자리', `${J(LIFE.rankName(P), '이가')} 되었다.`, 8);
+  if (a.hurt && !b.hurt) put('몸', say(P, '나음', ['다친 데가 다 나았다.', '상처가 아물어 다시 마음껏 움직일 수 있다.']), 4);
+  // 병기 숙련. 조금씩 붙으므로 마지막으로 말한 때부터 센다
+  for (const g in b.wpn) if (b.wpn[g] - (b.wsh[g] || 0) >= 4) { const big = b.wpn[g] - (b.wsh[g] || 0) >= 10, w = wName(g); put('숙련', big ? say(P, '숙련큼', [`${w} 솜씨가 눈에 띄게 늘었다.`, `${J(w, '이가')} 손에 확실히 붙었다.`]) : say(P, '숙련', [`${w} 숙련도가 좀 늘어난 것 같다.`, `${J(w, '이가')} 손에 조금 더 익었다.`, `${w} 연습이 헛되지 않은 것 같다.`]), 3); b.wsh[g] = b.wpn[g]; break; }
+  // 몸과 마음. 한 달에 하나, 갈래마다 두 해에 한 번
+  { const c = Object.keys(b.st).map(g => [g, b.st[g] - (b.shown[g] || 0), (b.shown[g] || 1)]).filter(x => x[1] >= Math.max(1.5, x[2] * 0.035) && !(s.said['해' + x[0]] > y - 2)).sort((x, z) => z[1] / z[2] - x[1] / x[2])[0]; if (c && STEP[c[0]]) { put(c[0] === '몸' || c[0] === '날램' || c[0] === '회복' ? '몸' : '나', say(P, c[0], STEP[c[0]]), 2); b.shown[c[0]] = b.st[c[0]]; s.said['해' + c[0]] = y; } }
+  if (b.qi - a.qi >= Math.max(1, a.qi * 0.06)) put('수련', b.qi - a.qi >= a.qi * 0.25 ? say(P, '내공큼', ['내공이 부쩍 늘었다.', '단전이 전보다 묵직하다.']) : say(P, '내공', ['내공이 조금 붙은 것 같다.', '숨을 돌리면 기운이 전보다 오래 간다.', '단전에 모이는 기운이 조금 늘었다.']), 2); else b.qi = Math.min(a.qi, b.qi); // 조금 는 것은 다음 달까지 모은다
+  // 사람
+  const who = n => { const r = rels(n).slice(-1)[0] || ''; return r && r !== '벗' && !/^(형제자매)$/.test(r) && r.length <= 6 ? `${r} ${n.name}` : n.name; };
+  const near = [], cold = [], bs = b.bonds;
+  for (const n of P.bonds || []) { if (!n.name) continue; const o = a.bonds[n.id], v = bs[n.id]; if (!o) { if (rels(n)[0] && n.alive !== false) put('사람', `${J(who(n), '을를')} 새로 알게 되었다.`, 4); continue; }
+    if (o[1] && !v[1]) { if (!LIFE.REL || !LIFE.REL.deathKnown || LIFE.REL.deathKnown(P, n)) put('사람', `${J(who(n), '이가')} 세상을 떠났다.`, 9); continue; }
+    const d = v[0] - o[0]; if (d >= 15) near.push(n); else if (d <= -15) cold.push(n); else if (Math.abs(d) < 15 && d) bs[n.id] = [o[0], v[1], v[2]]; } // 조금씩 쌓인 것은 다음으로 넘긴다
+  if (near.length) put('사람', `${J(near.slice(0, 2).map(n => n.name).join(', '), '과와')} ${say(P, '가까움', ['많이 가까워졌다.', '부쩍 친해졌다.', '이제 스스럼없이 지낸다.'])}`, 5);
+  if (cold.length) put('사람', `${J(cold[0].name, '과와')} 사이가 크게 벌어졌다.`, 6);
+  s.b = b; scan(P, false, y, m);
+};
+// 성격대로 지나간 일로 달라진 친분은 그 줄에서 이미 말했다. 그만큼은 셈에서 뺀다
+ML.skipBond = (P, n, d) => { const s = st(P), o = s.b && s.b.bonds[n.id]; if (o) o[0] += d; };
+// 기록에 적힌 큰 일과 나와 닿은 소식. 이미 화면에서 본 줄(_tt)과 성격대로 지나간 일(self)은 싣지 않는다
+const MAIN = /정마대전|대전이|천마|무림맹|사도련|단천|삼신|혈겁|토벌령|총동원/;
+const whole = (t, max) => { const x = plain(t).replace(/^\s*(그 철에 들린 강호 소문\.|강호 소문:|세상:)\s*/, ''); return x && x.length <= max && !/["“”]/.test(x) ? x : ''; };
+const nearMe = (P, t) => { const pl = (G.PLACES2 || {})[P.place] || {}, f = P.member && I().facDef(P.member.fid); return P.region && t.includes(P.region) || pl.n && pl.n.length > 1 && t.includes(pl.n) || f && t.includes(f.n) || P.force && P.force.name && t.includes(P.force.name) || MAIN.test(t) || (P.bonds || []).some(b => b.name && b.name.length > 2 && (rels(b).length || Math.abs(b.bond || 0) >= 20) && t.includes(b.name)); };
+function scan(P, quiet, y, m) {
+  for (const c of (P.log || []).slice(-2)) for (const l of c.lines || []) { if (l._ml) continue; l._ml = 1; if (quiet || l.self || l._tt) continue;
+    if (/^(big|path|thread)$/.test(l.cls || '')) { const t = whole(l.t, 72); if (t) ML.add(P, { y: c.year || y, m: l.m || m, k: '일', t, w: 7 }); }
+    else if (/^(world|rumor)$/.test(l.cls || '')) { const t = whole(l.t, 90); if (t && nearMe(P, t)) ML.add(P, { y: c.year || y, m: l.m || m, k: '소문', t, w: MAIN.test(t) ? 6 : 1 }); } }
+}
+ML.rebase = function (P) { const s = st(P), o = s.b; if (!P.alive || !P.st) return; s.b = base(P); if (o && o.shown) { s.b.shown = o.shown; s.b.wsh = o.wsh; } else s.b.shown = Object.assign({}, s.b.st); scan(P, true); };
+
+// ---------- 장으로 나누기 ----------
+// 머리는 사용자의 보기 그대로 「1492년 1월~4월」. 앞 장이 끝난 다음 달부터 이 장의 마지막 달까지다
+ML.span = (a, b) => a.y === b.y ? a.m >= b.m ? `${b.y}년 ${b.m}월` : `${a.y}년 ${a.m}월~${b.m}월` : `${a.y}년 ${a.m}월~${b.y}년 ${b.m}월`;
+const ORD = { 수련: 0, 몸: 1, 숙련: 2, 나: 3, 자리: 4, 사람: 5, 일: 6, 소문: 8, 말: 9 };
+const veil = (P, t) => { const kn = P._kn, KN = LIFE.KN; if (kn && KN) for (const nm in kn) if (!kn[nm].ok && t.includes(nm)) t = KN.mask(t, kn[nm], nm); return t; };
+ML.rows = P => st(P).l.map(r => Object.assign({}, r, { t: veil(P, r.t) }));
+ML.pages = function (P, { per = 4, max = 4, end = null } = {}) {
+  const s = st(P), at = r => r.y * 12 + r.m, E = end || { y: P.year, m: P.month || 1 }; let l = ML.rows(P).filter(r => at(r) <= at(E)); if (!l.length) return [];
+  const w = r => r.self ? 6 : r.w || 2; // 자리가 모자라면 소문과 작은 변화부터 뺀다
+  const cap = per * max, news = l.filter(r => r.k === '소문').sort((a, b) => w(b) - w(a)).slice(1); l = l.filter(r => !news.includes(r));
+  while (l.length > cap) { let k = 0; l.forEach((r, i) => { if (w(r) < w(l[k])) k = i; }); l.splice(k, 1); }
+  l.sort((a, b) => at(a) - at(b)); const pages = []; let i = 0;
+  const n = Math.ceil(l.length / per), size = Math.ceil(l.length / n); // 마지막 장에 한 줄만 남지 않게 고르게
+  while (i < l.length) { let j = Math.min(l.length, i + size); pages.push(l.slice(i, j)); i = j; }
+  let from = s.from; if (at(from) > at(l[0])) from = { y: l[0].y, m: l[0].m };
+  return pages.map((rs, k) => { const last = k === pages.length - 1, to = last ? E : { y: rs[rs.length - 1].y, m: rs[rs.length - 1].m }, span = ML.span(at(from) > at(to) ? to : from, to); const nx = at(to) + (last || at(pages[k + 1][0]) === at(to) ? 0 : 1); from = { y: Math.floor((nx - 1) / 12), m: (nx - 1) % 12 + 1 }; return { span, rows: rs.slice().sort((a, b) => ORD[a.k] - ORD[b.k] || at(a) - at(b)) }; });
+};
+ML.clear = P => { const s = st(P); s.l = []; s.from = { y: P.year, m: P.month || 1 }; };
+ML.count = P => st(P).l.length;
+ML.since = P => (P.year - st(P).from.y) * 12 + (P.month || 1) - st(P).from.m;
+
+const run0 = LIFE.run;
+LIFE.run = function* (P) {
+  const g = run0.apply(this, arguments); let r = g.next();
+  while (!r.done) {
+    const v = r.value, tick = v && v.tick, mine = v && !tick && !v.chapter;
+    try { if (v && P.st && P.age >= 5) ML.tick(P, tick === 'year'); } catch (e) { if (ML.strict) throw e; }
+    const a = yield v; r = g.next(a);
+    if (mine && !P._self) { try { ML.rebase(P); } catch (e) { if (ML.strict) throw e; } } // 내가 직접 겪은 일은 결과 창에서 보았다
+  }
+  return r.value;
+};
+})(typeof window !== 'undefined' ? window : globalThis);
