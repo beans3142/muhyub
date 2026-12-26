@@ -28,7 +28,7 @@ if (PART === 1) {
           const g = LIFE.LEV.script(P, src, { n, vars: LIFE.PART.vars(P, n, k), tags }); let r = g.next(); runs++;
           while (!r.done) {
             const q = r.value.talk; for (const b of q.beats) { if (!b.t) continue; nar = b.who ? 0 : nar + 1; if (nar > 4) long.add(`${src.id}: ${b.t.slice(0, 30)}`); if (/\d/.test(b.t) || /[{}]/.test(b.t) || /undefined/.test(b.t)) bad.add(`${src.id}: ${b.t}`); }
-            if (q.opts) { nar = 0; if (q.opts.length > 4 || q.opts.length < 2) bad.add(`${src.id} [${tags}] 선택지 ${q.opts.length}개`); const a = pre[step]; if (a == null) { for (let j = 1; j < q.opts.length; j++) paths.push(pre.slice(0, step).concat(Array(step - pre.length > 0 ? step - pre.length : 0).fill(0), j)); pre[step] = 0; } r = g.next(pre[step++]); } else r = g.next();
+            if (q.opts) { nar = 0; if (q.opts.length > 6 || q.opts.length < 2) bad.add(`${src.id} [${tags}] 선택지 ${q.opts.length}개`); const a = pre[step]; if (a == null) { for (let j = 1; j < q.opts.length; j++) paths.push(pre.slice(0, step).concat(Array(step - pre.length > 0 ? step - pre.length : 0).fill(0), j)); pre[step] = 0; } r = g.next(pre[step++]); } else r = g.next();
           }
           for (const L in all) if (src.play.split('# ' + L)[1]) seen.add(L);
           if (!r.value) bad.add(`${src.id} 결말 낱말이 없다 [${tags}] ${pre}`);

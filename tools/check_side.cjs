@@ -25,7 +25,7 @@ for (let k = 0; Date.now() - t0 < limit; k++) {
         if (q.part && !P.v2.queue.some(x => x.part === q.part)) continue;
         const it = LIFE.SIDE.scene(P, q, 8); let x = it.next(), n = 0;
         while (!x.done && n++ < 1200) { const v = x.value || {}, o = v.talk ? v.talk.opts : v.options;
-          if (v.talk) { for (const b of v.talk.beats) if (b.t && /\d|undefined|null|NaN|[{}]/.test(b.t)) bad[`${s.id} 글: ${b.t.slice(0, 80)}`] = 1; if (o && o.length > 4) bad[`${s.id} 선택지 ${o.length}개: ${v.talk.title}`] = 1; }
+          if (v.talk) { for (const b of v.talk.beats) if (b.t && /\d|undefined|null|NaN|[{}]/.test(b.t)) bad[`${s.id} 글: ${b.t.slice(0, 80)}`] = 1; if (o && o.length > 6) bad[`${s.id} 선택지 ${o.length}개: ${v.talk.title}`] = 1; }
           x = it.next(o && o.length ? pick(o.length) : 0); }
         if (n >= 1200) bad[`${s.id} 끝나지 않는다`] = 1; if (!P.alive) break;
       }

@@ -75,7 +75,7 @@ function beat(ctx, b, st) {
   return `${head}"${who === 'me' ? '' : '\u2060'}${slots(ctx, t)}"`;
 }
 // 말한 사람(ctx.spoke)을 남긴다: 갈림길 화면이 그 사람들을 장면에 세우고 대사에 이름표를 붙인다(q.people)
-S.render = (ctx, beats) => { const st = { prev: null, talk: [], nar: '', seen: new Set() }; let out = [].concat(typeof beats === 'function' ? beats(ctx) : beats || []).map(b => beat(ctx, b, st)).filter(Boolean).join(' '); if (ctx.fix) out = ctx.fix(out); ctx.spoke = [...st.seen].filter(k => k !== 'me'); return out; };
+S.render = (ctx, beats) => { const st = { prev: null, talk: [], nar: '', seen: new Set() }; let out = [].concat(typeof beats === 'function' ? beats(ctx) : beats || []).map(b => beat(ctx, b, st)).filter(Boolean).join(' '); if (ctx.fix) out = ctx.fix(out); ctx.spoke = [...st.seen].filter(k => k !== 'me'); if (ctx._draw && L.DRAW && out) { L.DRAW.own.push(out); if (L.DRAW.own.length > 30) L.DRAW.own.shift(); } return out; };
 
 // ---------- 여러 사건이 함께 쓰는 처지 읽기 ----------
 // 소속의 결: cult 마교 / bandit 산채·수로채 / gang 방회·하오문 / sect 정파 문파 / monk 불가 / clan 세가 / gov 관부 / merc 표국·상단 / null 소속 없음
@@ -188,7 +188,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
+    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, typeof o.hint === 'function' ? o.hint(ctx) || '' : o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true, _call: depth === 0 && opts.some(o => /\{pal/.test(o.t)) ? ctx.label.pal : undefined };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;

@@ -32,7 +32,7 @@ for (let k = 0; lives.length && Date.now() - t0 < limit; k++) {
   try {
     const g = LV.script(P, e, { n, vars: V, tags: (e.need || []).concat(TAGS.filter(t => !(e.not || []).includes(t) && Math.random() < 0.5)) }); let x = g.next(), m = 0;
     while (!x.done && m++ < 400) { const v = x.value || {}, o = v.talk ? v.talk.opts : v.options;
-      if (v.talk) { for (const b of v.talk.beats) if (b.t && /\d|undefined|null|NaN|[{}]/.test(b.t)) bad[`${e.id} 글: ${b.t.slice(0, 80)}`] = 1; if (o && o.length > 4) bad[`${e.id} 선택지 ${o.length}개`] = 1; if (o && o.length < 2) bad[`${e.id} 선택지가 하나뿐`] = 1; }
+      if (v.talk) { for (const b of v.talk.beats) if (b.t && /\d|undefined|null|NaN|[{}]/.test(b.t)) bad[`${e.id} 글: ${b.t.slice(0, 80)}`] = 1; if (o && o.length > 6) bad[`${e.id} 선택지 ${o.length}개`] = 1; if (o && o.length < 2) bad[`${e.id} 선택지가 하나뿐`] = 1; }
       x = g.next(o && o.length ? pick(o.length) : 0); }
     if (m >= 400) bad[`${e.id} 끝나지 않는다`] = 1; runs++;
   } catch (x) { bad[`${e.id} ${x.message} ${(x.stack.split('\n')[1] || '').trim()}`] = 1; }

@@ -10,7 +10,7 @@
 (function (G) {
 'use strict';
 const L = G.LIFE, NV = L.NV, S = L.ACT, I = () => L._in; if (!NV || !S || !L.SITU || !L.POOL || L.DRAW) return;
-const D = L.DRAW = {}, DO = G.DRAW_DO = G.DRAW_DO || {};
+const D = L.DRAW = { own: [] }, DO = G.DRAW_DO = G.DRAW_DO || {};
 
 // ---------- 글 읽기 ----------
 // === 사건/갈래 | 상대의 자리(없으면 n)
@@ -65,7 +65,7 @@ const C = D.COND = {
   한참위: c => c.nv.gap >= 2, 한참아래: c => c.nv.gap <= -2, 고수: c => (c.P.realm || 0) >= 5, 무공: c => (c.P.realm || 0) >= 1,
   살려줬음: c => c.n.spared != null && c.n.spared < c.P.year, 원수: c => (c.n.rels || []).some(r => r === '원수' || r === '숙적'), 다시: c => past(c), 식구원수: c => c.n.id != null && c.P.flags && c.P.flags.familyFoe === c.n.id, 습격: c => (c.n.rels || []).includes('습격자'),
   알려짐: c => stage(c.P) >= 3, 별호: c => !!c.P.epithet,
-  빈털터리: c => (c.P.wealth || 0) < 10, 큰부자: c => (c.P.wealth || 0) >= 1500,
+  빈털터리: c => (c.P.wealth || 0) < 5, 가난: c => (c.P.wealth || 0) < 15, 큰부자: c => (c.P.wealth || 0) >= 1500,
   성공: c => c.good === true, 실패: c => c.good === false,
 };
 // 조건마다 어떤 앎이 있어야 남이 입에 올릴 수 있는가
@@ -114,7 +114,9 @@ D.ctx = function (x, sc) { // x: 장면의 처지(engine/act.js ctx)
 // {n|이가}는 장면이 채우고({engine/act.js slots}), {너}·{부름}·{남|여}는 말씨 자료가 채운다. {남|여}는 나를 부르는 말({형장이|낭자가}), {상대:남|여}는 내가 상대를 부르는 말이다. 둘이 서로를 건드리지 않게 가려 둔다
 const F = (c, t) => { t = t.replace(/\{곁/g, '{mate'); const P = c.P, w = P.epithet ? `「${P.epithet}」` : P.name; return NV.fill(c.nv, t.replace(/\{상대:([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.n.sex === 'f' ? b : a)).replace(/\{(\w+)\|/g, '{$1\u0001').replace(/\{별호(?::([^}]+))?\}/g, (m, p) => p === '이에요' ? w + (I().J(P.epithet || P.name, '이가').endsWith('이') ? '이에요' : '예요') : w)).replace(/\u0001/g, '|'); };
 const FAM = r => (r === 'hao' ? 1 : r === 'haeyo' || r === 'hapsyo' ? 2 : 0);
-function voice(c, who, t) {
+const shut = t => t.replace(/\{(\w+)\|/g, '{$1\u0001'), open1 = t => t == null ? t : t.replace(/\u0001/g, '|'); // {n|이가}가 {남|여}로 읽히지 않게
+function voice(c, who, t) { const r = voice0(c, who, shut(t)); if (r == null) { (c.lost = c.lost || []).push([who, t]); } return open1(r); }
+function voice0(c, who, t) {
   if (who === '서술') return F(c, t);
   if (t[0] === '=') return F(c, t.slice(1));
   const three = t.split(/\s*\|\|\s*/);
@@ -175,7 +177,7 @@ D.opts = function (x, sc, old) { if (!x._draw) return null; x._old = old; x.draw
 D.node = (x, sc, n) => { const q = sc.nodes[n]; if (!q) throw Error(`없는 마디 ${sc.key} ${n}`); return { open: () => { x._draw.topics = new Set(); return D.fill(x._draw, q.slots); }, opts: q.opts.length ? () => D.ways(x, sc, q.opts, x._old || [], sc.key + ':' + n) : undefined, nd: n }; };
 // 싸움이 끝난 뒤의 글도 처지에 맞게 갈아 끼운다. 셈(기록·죽음)은 싸움이 이미 했으므로 글과 값만 바꾼다
 D.afterPart = (c, o, k) => { const q = o.after && (o.after[k] || k === '죽인' && o.after.이긴); if (!q) return null; c.topics = new Set(); const beats = D.fill(c, q.slots), fx = q.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, z) => z.s - p.s)[0]; return { beats, fx: fx ? fx.t : null }; };
-const after = (c, o, g) => function* (x, P) { const r = yield* g(x, P); if (!r || !P.alive) return r; let q = null; try { q = D.afterPart(c, o, r.bad ? '진' : c.n.alive === false ? '죽인' : '이긴'); } catch (e) { if (D.strict) throw e; } return q && q.beats.length ? Object.assign({}, r, { open: q.beats }, q.fx ? { fx: q.fx } : {}) : r; };
+const after = (c, o, g) => function* (x, P) { const n0 = P.fights || 0, w0 = P.wins || 0; let r = yield* g(x, P); if (!P.alive) return r; if (!r) { if ((P.fights || 0) === n0) return r; r = { bad: (P.wins || 0) === w0 }; } /* 옛 길 가운데는 지면 아무것도 돌려주지 않는 것이 있다 */ let q = null; try { q = D.afterPart(c, o, r.bad ? '진' : c.n.alive === false ? '죽인' : '이긴'); } catch (e) { if (D.strict) throw e; } return q && q.beats.length ? Object.assign({}, r, { open: q.beats }, q.fx ? { fx: q.fx } : {}) : r; };
 D.res = function (x, o, b, good, st) {
   const c = x._draw; c.good = good; c.took.add(o.id); const nx = o.next.find(q => q.c.every(t => test(c, t))); c.topics = new Set(); /* 고른 뒤에는 이야깃거리를 새로 센다 */ const beats = D.fill(c, o.slots), r = b && b.res ? b.res(x, good, st) || {} : {};
   const fx = o.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, q) => q.s - p.s)[0], go0 = o.go && DO[c.sc.key] && DO[c.sc.key][o.go] || (o.after ? r.go : null), go = o.after && go0 ? after(c, o, go0) : go0;
@@ -194,7 +196,7 @@ D.install = function () {
     const [id, hid] = key.split('/'), A = (G.ACTS || {})[id], h = A && A.happen.find(x => x.id === hid); if (!h || h._draw0) continue;
     const o0 = h.open, p0 = h.opts, prep = h.prep; h._draw0 = { open: o0, opts: p0 };
     if (DO[key] && DO[key].prep) h.prep = c => { if (prep) prep(c); if (c.P.v2) DO[key].prep(c); };
-    h.open = c => { c._draw = null; if (c.P.v2 && !D.off) try { const b = D.open(c, sc); if (b && b.length) return b; } catch (e) { if (D.strict) throw e; c._draw = null; } return typeof o0 === 'function' ? o0(c) : o0; };
+    h.open = c => { c._draw = null; if (c.P.v2 && !D.off) try { const b = D.open(c, sc); if (b && b.length) { c.fix = c.fixDraw || null; return b; } } catch (e) { if (D.strict) throw e; c._draw = null; } return typeof o0 === 'function' ? o0(c) : o0; };
     h.opts = c => { const old = p0 ? p0(c) : []; if (c._draw) try { const l = D.opts(c, sc, old); if (l && l.length >= 2) return l; } catch (e) { if (D.strict) throw e; c._draw = null; } c.drawn = false; return old; };
   }
 };
