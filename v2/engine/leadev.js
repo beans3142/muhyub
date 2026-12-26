@@ -468,7 +468,7 @@ LV.play = function* (P, id, e, mo, pre0 = null) {
 };
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
 function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
-  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => { const C = () => { const y = P.log && P.log[P.log.length - 1]; return y ? y.lines : []; }, n0 = C().length; i.say(P, i.OWN + t, k || 'bond', P.month); if (!P.auto) for (const l of C().slice(n0)) if (l.cls !== 'pick') l._tt = 1; }; // 대화창에서 곧 읽을 글이다. 앞 물음의 결과 창에 먼저 새어 나오지 않게 표시한다(ui/core.js drive). 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
+  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => i.say(P, i.OWN + t, k || 'bond', P.month); // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
