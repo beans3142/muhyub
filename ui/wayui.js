@@ -28,7 +28,7 @@ W.placeBtn = function (P, to) { // 지도의 고을 카드
   if (to === P.place && !P.road) return '<span class="wy-no">지금 있는 곳</span>'; if (P.pendingTravel === to && !(P.pendingHow || {}).visit) return `<button type="button" class="wy-b on" data-way="cancel">그만둔다<small>곧 떠난다</small></button>`;
   const why = GO().why(P, to); if (why) return `<span class="wy-no">${esc(why)}</span>`; const pl = GO().plan(P, to), k = 'p:' + to; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">떠난다<small>${pl.mo < 1 ? '며칠 길' : pl.word}</small></button>`;
 };
-const when = () => Game.paused ? `시간이 멈춰 있다. <button type="button" class="wy-l" data-way="run">흐르게 한다</button>` : cur ? '지금 일을 마치면 간다.' : '이달 안에 간다.';
+const when = W.when = (v = '간다') => Game.paused ? `시간이 멈춰 있다. <button type="button" class="wy-l" data-way="run">흐르게 한다</button>` : cur ? `지금 일을 마치면 ${v}.` : `이달 안에 ${v}.`;
 W.strip = function (P, o = {}) {
   const V = GO().view(P); if (V) return `<div class="wy-strip road"><b>${V.back ? `${esc(J(nm(V.to), '으로'))} 돌아가는 길` : V.who ? `${esc(J(V.who.name, '을를'))} 만나러 가는 길` : `${esc(J(nm(V.to), '으로'))} 가는 길`}</b><span>지금 ${esc(nm(V.place))}. 닿기까지 ${V.word}.</span>${W.turns(V)}</div>`;
   const n = P.bonds.find(b => b.id === (P.rpWant || P.pendingTravel && (P.pendingHow || {}).visit));
@@ -49,7 +49,7 @@ document.addEventListener('click', e => {
   else if (w === 'cancel') GO().cancel(P);
   else if (w === 'back' || w === 'stay') GO().turn(P, w);
   else if (w === 'skip') Game.roadSkip = true;
-  else if (w === 'run') { Game.paused = false; bar(); }
+  else if (w === 'run') { Game.paused = false; bar(); if (isMobile() && tab !== STORY_TAB) return setTab(STORY_TAB); }
   redraw(w);
 }, true);
 
@@ -85,7 +85,7 @@ W.line = function (P) { // 대화 자리에 적는 지금 형편
 };
 const css = document.createElement('style'); css.textContent = `
 .wy-b{appearance:none;border:0;border-radius:4px;background:#8f2a1d;color:#fff8ea;font:700 13.5px/1.25 "Noto Sans KR",sans-serif;padding:8px 13px;min-height:40px;cursor:pointer;white-space:nowrap;text-align:center}.wy-b small{display:block;margin-top:2px;font:500 11.5px/1.2 "Noto Sans KR",sans-serif;color:#f1d9c0}
-.wy-b.far{background:#3a3126}.wy-b.far small{color:#d9c9a6}.wy-b.on{background:#f3e6c8;color:#5a2a1a;box-shadow:inset 0 0 0 1px #b99565}.wy-b.on small{color:#7a5a3a}.wy-b:hover{filter:brightness(1.12)}.wy-b:focus-visible,.wy-l:focus-visible{outline:2px solid #c8961e;outline-offset:2px}
+.wy-b.far{background:#3a3126}.wy-b.far small{color:#d9c9a6}.wy-b.on{background:#f3e6c8;color:#5a2a1a;box-shadow:inset 0 0 0 1px #b99565}.wy-b.on small{color:#7a5a3a}.wy-b:not(.on):hover{filter:brightness(1.12)}.wy-b:focus-visible,.wy-l:focus-visible{outline:2px solid #c8961e;outline-offset:2px}
 .wy-no{font:500 12.5px/1.45 "Noto Sans KR",sans-serif;color:#7b6c56;word-break:keep-all;text-align:right}
 .wy-l{appearance:none;border:1px solid #b9a37c;border-radius:4px;background:#fffaf0;color:#4a3a26;font:600 12.5px/1.2 "Noto Sans KR",sans-serif;padding:7px 11px;min-height:34px;cursor:pointer;white-space:nowrap}.wy-l.on{background:#8f2a1d;border-color:#8f2a1d;color:#fff8ea}
 .wy-plan{margin:2px 0 10px;padding:10px 12px;background:#fff8e8;border:1px solid #e0cc9e;border-radius:6px}.wy-plan p{margin:0 0 8px;font:14px/1.6 "Noto Sans KR",sans-serif;color:#4a3d2c;word-break:keep-all;text-align:left}.wy-plan p.wy-no{margin:0}.wy-go{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.wy-go .wy-b{flex:1 1 130px}

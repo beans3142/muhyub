@@ -145,8 +145,8 @@ ECON.takers = function (P, it) {
 ECON.closed = P => P.age < 10 ? '아직 어려 가게에 혼자 가지 못한다' : P.jail ? '옥에 갇혀 있다' : P.captivity ? '붙잡힌 몸이다' : P.road ? '길 위에 있다' : !shops(P).list.length ? '이 근처에는 가게가 없다' : ''; // 가게에 못 가는 까닭
 // 지금 쓰는 것과 견준 한마디. 병기와 속갑만
 ECON.versus = function (P, g, lv, own) {
-  if (g.use === 'arm') { const w = B.list(P).find(x => x.worn && x.lv != null && x.id !== own), a = lv != null ? lv : g.lv; return !w ? '지금은 지닌 병기가 없다' : a > w.lv ? `지금 지닌 ${J(w.n, '이가')} 이보다 못하다` : a === w.lv ? `지금 지닌 ${J(w.n, '과와')} 비슷하다` : `지금 지닌 ${J(w.n, '이가')} 더 낫다`; }
-  if (g.use === 'mail') { const w = B.list(P).find(x => x.worn && B.def(x).use === 'mail' && x.id !== own), a = g.k || 0.4, b = w ? B.def(w).k || 0.4 : 0; return !w ? '지금은 속에 받쳐 입은 것이 없다' : a < b ? `지금 입은 ${J(w.n, '이가')} 이보다 못하다` : a === b ? `지금 입은 ${J(w.n, '과와')} 비슷하다` : `지금 입은 ${J(w.n, '이가')} 더 낫다`; }
+  if (g.use === 'arm') { const w = B.list(P).find(x => x.worn && x.lv != null && x.id !== own), a = lv != null ? lv : g.lv; return !w ? '지금은 지닌 병기가 없다' : a > w.lv ? `지금 지닌 ${w.n}보다 낫다` : a === w.lv ? `지금 지닌 ${J(w.n, '과와')} 비슷하다` : `지금 지닌 ${w.n}만 못하다`; }
+  if (g.use === 'mail') { const w = B.list(P).find(x => x.worn && B.def(x).use === 'mail' && x.id !== own), a = g.k || 0.4, b = w ? B.def(w).k || 0.4 : 0; return !w ? '지금은 속에 받쳐 입은 것이 없다' : a < b ? `지금 입은 ${w.n}보다 낫다` : a === b ? `지금 입은 ${J(w.n, '과와')} 비슷하다` : `지금 입은 ${w.n}만 못하다`; }
   return '';
 };
 

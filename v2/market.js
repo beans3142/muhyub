@@ -47,6 +47,7 @@ const css = `
 #market .mk-act{flex:none!important;display:grid;grid-template-columns:repeat(2,auto);gap:8px}
 #market .mk-act button{padding:11px 18px;border:1px solid #a78b5d;border-radius:3px;background:#33271b;font-size:16px;white-space:nowrap}
 #market .mk-act button.mk-do{background:#8f2f22;border-color:#c9694f}#market button:disabled{opacity:.42;cursor:default}
+#market .mk-list em i{display:block;font-style:normal;color:#e4c98f}#market .mk-det h3 small{margin-left:10px;font-size:15px;font-weight:400;color:#e4c98f}
 #market .mk-short{color:#f0a080;font-weight:700}
 #market .mk-foot{display:flex;gap:10px;justify-content:flex-end}
 #market .mk-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#8b7450 #0000;padding-bottom:2px;display:grid;align-content:start;gap:10px}
@@ -60,6 +61,7 @@ const css = `
 @media(max-height:560px) and (min-width:901px){#market .mk-det{min-height:0;padding:10px 14px}#market .mk-pic{width:76px;height:76px}#market .mk-main{top:10px;bottom:10px;gap:8px}#market .mk-say p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#market *,#market{animation-duration:.01s!important;transition:none!important}}`;
 const PLACE = { 장터: 'market', 약방: 'town2', 철방: 'town3', 상회: 'manor2', 헌책방: 'market3', 골동품점: 'manor', 흑점: 'market3_night', 경매: 'palace', 창고: 'sect2' };
+const DEAL = { 장터: '먹을거리와 약, 가벼운 선물', 약방: '약과 약재. 상처와 독도 본다', 철방: '병기와 갑옷. 고치고 벼린다', 상회: '먼 곳의 귀한 물건. 값나가는 것도 산다', 헌책방: '책', 골동품점: '보물과 장신구', 흑점: '내력을 묻지 않는 물건', 경매: '이름난 물건', 창고: '공적으로 받는 물건' }; // 어디서 무엇을 다루나
 const LABEL = { 약방: '약을 짓는다', 철방: '일을 맡긴다', 상회: '거래 장부' };
 let el = null, tab = 'buy', shopKey = '', picked = null, cancel = null;
 const q = s => el.querySelector(s), pic = x => (x = { ch: x.ch, art: x.art || itemArt(x.n) || x.alt }).art ? `<img src="art/items/${esc(x.art)}.webp" alt="">` : `<span class="mk-ch">${esc(x.ch || '物')}</span>`;
@@ -83,7 +85,7 @@ const head = (t, m) => `<div class="mk-head"><h2>${esc(t)}</h2><div class="mk-pu
 
 function street(P, m, send) {
   el.className = 'on street'; el.dataset.k = ''; setBg(P, 'market'); person(P, null, '');
-  q('.mk-main').innerHTML = head(m.town || '창고', m) + (m.note ? `<p class="mk-note">${esc(m.note)}</p>` : '') + `<div class="mk-list">${m.list.map((s, k) => `<button data-i="${s.i}" class="${s.open ? '' : 'shut'}" style="animation-delay:${k * 45}ms"><b>${esc(s.n)}</b><em>${esc(s.open ? s.sign : s.why || '닫혀 있다')}</em>${s.known ? '<span>낯이 익다</span>' : ''}</button>`).join('')}</div><div class="mk-foot"><button data-leave>돌아간다</button></div>`;
+  q('.mk-main').innerHTML = head(m.town || '창고', m) + (m.note ? `<p class="mk-note">${esc(m.note)}</p>` : '') + `<div class="mk-list">${m.list.map((s, k) => `<button data-i="${s.i}" class="${s.open ? '' : 'shut'}" style="animation-delay:${k * 45}ms"><b>${esc(s.n)}</b><em>${s.open && DEAL[s.k] ? `<i>${DEAL[s.k]}</i> ` : ''}${esc(s.open ? s.sign : s.why || '닫혀 있다')}</em>${s.known ? '<span>낯이 익다</span>' : ''}</button>`).join('')}</div><div class="mk-foot"><button data-leave>돌아간다</button></div>`;
   q('.mk-main').querySelectorAll('[data-i]').forEach(b => b.onclick = () => send({ a: 'go', i: +b.dataset.i })); q('[data-leave]').onclick = () => send({ a: 'leave' });
 }
 function shop(P, m, send) {
@@ -96,7 +98,7 @@ function shop(P, m, send) {
   if (tab === 'svc') body = `<div class="mk-list">${m.svc.map(s => `<button data-svc="${esc(s.id)}" ${s.can ? '' : 'disabled'}><b>${esc(s.n)}</b><em>${esc(s.d)}</em><span>${esc(s.tag)}</span></button>`).join('')}</div>`;
   else if (tab === 'bag') { const x = m.bag.find(y => y.id === picked); body = `<div class="mk-shelf">${m.bag.map((y, k) => shelfItem(y, y === x, k)).join('')}</div>`; det = x ? `<div class="mk-det"><div><h3>${esc(x.n)}</h3><p>${x.can ? `${esc(x.tag)}을 쳐주겠다고 한다.`.replace(/(반|개|푼어치)을 /, '$1를 ').replace('반를', '반을') : x.tag === '받지 않는다' ? '이 집에서는 받지 않는다.' : `${esc(x.tag)}. 팔 수 없다.`}</p>${x.d ? `<p>${esc(x.d)}</p>` : ''}</div><div class="mk-act"><button class="mk-do" data-sell ${x.can ? '' : 'disabled'}>넘긴다</button></div></div>` : ''; }
   else { const x = m.items.find(y => y.i === m.sel); body = `<div class="mk-shelf">${m.items.length ? m.items.map((y, k) => shelfItem(y, y === x, k)).join('') : '<div class="mk-lab">남은 물건이 없다.</div>'}</div>`;
-    if (x) det = `<div class="mk-det"><div><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${x.looked ? `<p>${esc(x.looked)}</p>` : ''}${x.empty ? '' : `<p>${esc(x.use)}${x.short ? `. <b class="mk-short">${esc(x.short)}</b>` : ''}</p>`}</div><div class="mk-act">${x.empty ? (x.order ? '<button class="mk-do" data-a="order">구해 달라고 맡긴다</button>' : '') : `${x.can || !x.credit ? `<button class="mk-do" data-a="buy" ${x.can ? '' : 'disabled'}>${x.merit ? '받는다' : '산다'}</button>` : ''}${x.credit ? '<button class="mk-do" data-a="credit">외상으로 가져간다</button>' : ''}${x.merit ? '' : `<button data-a="haggle" ${x.hag || m.mad ? 'disabled' : ''}>${x.cut ? '깎았다' : '흥정한다'}</button><button data-a="eye" ${x.looked ? 'disabled' : ''}>꼼꼼히 살핀다</button>`}`}</div></div>`; }
+    if (x) det = `<div class="mk-det"><div><h3>${esc(x.n)}${x.empty ? '' : ` <small>${esc(x.tag)}</small>`}</h3><p>${esc(x.d)}</p>${x.looked ? `<p>${esc(x.looked)}</p>` : ''}${x.empty ? '' : `<p>${esc(x.use)}${x.short ? `. <b class="mk-short">${esc(x.short)}</b>` : ''}</p>`}</div><div class="mk-act">${x.empty ? (x.order ? '<button class="mk-do" data-a="order">구해 달라고 맡긴다</button>' : '') : `${x.can || !x.credit ? `<button class="mk-do" data-a="buy" ${x.can ? '' : 'disabled'}>${x.merit ? '받는다' : '산다'}</button>` : ''}${x.credit ? '<button class="mk-do" data-a="credit">외상으로 가져간다</button>' : ''}${x.merit ? '' : `<button data-a="haggle" ${x.hag || m.mad ? 'disabled' : ''}>${x.cut ? '깎았다' : '흥정한다'}</button><button data-a="eye" ${x.looked ? 'disabled' : ''}>꼼꼼히 살핀다</button>`}`}</div></div>`; }
   q('.mk-main').innerHTML = head(m.n, m) + `<div class="mk-tabs">${tabs.length > 1 ? tabs.map(t => `<button data-tab="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</button>`).join('') : ''}</div>` + body + det + '<div class="mk-foot">' + (m.solo ? '' : '<button data-back>다른 가게로</button>') + '<button data-leave>돌아간다</button></div>';
   if (again) q('.mk-main').querySelectorAll('.mk-it,.mk-list button').forEach(b => b.style.animation = 'none');
   if (q('.mk-shelf')) q('.mk-shelf').scrollTop = keep;
