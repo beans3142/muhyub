@@ -133,7 +133,7 @@ H.spawn = function (P) {
   // 색: 어른이 된 뒤, 한 생에 한두 번
   if (P.age >= 18 && P.age <= 45 && (P.flags.lustN || 0) < 2 && P.year - (P.flags.lustY ?? -99) >= 8 && P.R() < 0.05) {
     P.flags.lustY = P.year; P.flags.lustN = (P.flags.lustN || 0) + 1;
-    const friend = P.bonds.find(b => b.alive && !b.sok && b.rels.some(r => ['벗', '의형제'].includes(r)) && (b.age || 30) >= 18);
+    const friend = P.bonds.find(b => b.alive && !b.sok && !b.v2id && !b.folk && /* 주연과 난 마을 이웃은 이 줄기에 쓰지 않는다 */ b.rels.some(r => ['벗', '의형제'].includes(r)) && (b.age || 30) >= 18);
     if (friend && P.R() < 0.45) { friend.sok = { k: '기루', st: 0, due: P.year, guile: 5, debt: 0, love: (friend.sex || 'm') === 'm' ? (P.R() < 0.8 ? '여색' : '남색') : (P.R() < 0.8 ? '남색' : '여색') }; }
     else {
       const f = P.member ? facDef(P.member.fid) : null, boss = !f && P.career && BOSS_OF[P.career] && (P.rung || 0) <= BOSS_OF[P.career][1] ? BOSS_OF[P.career][0] : null;

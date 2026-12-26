@@ -79,7 +79,8 @@ V.other = (P, id) => { const s = st(P); if (!s || !s.born) return false; for (co
 // 같은 메밀밭이라도 이웃이 무엇으로 엮였는지에 따라 첫 줄이 다르다
 V.leadLine = function (P, id, e) { const s = st(P), l = ((G.VILLAGE_TIE || {})[`${id}:${e.id}`] || {}), t = s && (s.at === ((G.VILLAGE_LEAD || {})[`${id}:${e.id}`] || {}).at ? l[s.tie] : l.장날); return t ? txt(P, t) : null; };
 // 강호로 나서는 해에는 정말로 고을을 떠난다. 가까운 고을부터
-V.out = function (P) { const l = Object.keys(A.map().at).filter(k => k !== P.place && place(k).v > 0 && ['성', '진', '관문'].includes(place(k).t) && R.dist(k, P.place) <= 60).sort((a, b) => R.dist(a, P.place) - R.dist(b, P.place)).slice(0, 3); if (l.length && P.home === P.place) I().moveTo(P, pick(l, P.R())); };
+V.near = P => { const l = Object.keys(A.map().at).filter(k => k !== P.place && place(k).v > 0 && ['성', '진', '관문'].includes(place(k).t) && R.dist(k, P.place) <= 60).sort((a, b) => R.dist(a, P.place) - R.dist(b, P.place)).slice(0, 3); return l.length ? pick(l, P.R()) : null; };
+V.out = function (P) { const w = P.home === P.place && V.near(P); if (w) I().moveTo(P, w); };
 
 // ---------- 해마다 ----------
 const say = (P, t, c, mo) => I().say(P, t, c || 'bond', mo || P.month || 1);
@@ -131,6 +132,7 @@ function quietLeave(P) { // 묻지 않고 떠나게 된 날
   const s = st(P), v = s.at, l = giveable(P, v), n = l.length && pick(l, roll(P, '배웅')), r = n && V.row(n), f = P.member && LIFE.facDef(P.member.fid), own = P.flags.wasSold || P.captivity;
   if (P.age >= 6 && v === s.born && r && !own) { say(P, `${f && P.member.kind === '정식' ? '산에 드는 날' : `${vname(v)}을 떠나던 날`.replace(/^(.*?)을 /, (m, a) => J(a, '을를') + ' ')}이었다. ${txt(P, r.bye, n)}`, 'bond'); depart(P, f ? '입문' : '떠남', [n.folk, r.give[0], txt(P, r.give[1], n)], n.folk === '다툼'); }
   else depart(P, own ? '끌려감' : '떠남');
+  if (!own && !f && P.age >= 12 && town(v) !== P.place && place(P.place)) say(P, pick([`${place(P.place).n}에서는 장터 뒤에 방을 하나 얻었다. 문을 열면 남의 집 빨래가 보였다.`, `${place(P.place).n}에 닿은 것은 저녁이었다. 첫날은 다리 밑에서 자고 이튿날 헛간을 하나 빌렸다.`, `${place(P.place).n}의 골목은 고향보다 좁고 소리가 많았다. 며칠은 남의 집 문을 우리 집 문으로 알고 돌아보았다.`], roll(P, '새방')), 'bond');
 }
 // 집을 나서는 날의 장면. 들를 수 있는 집은 하나다. 고른 사람이 물건을 주고, 들르지 못한 사람이 돌아올 까닭이 된다
 V.leave = function* (P, why, to) {

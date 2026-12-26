@@ -463,7 +463,7 @@ H.year = function* (P) {
   if (yield* kinYear(P)) return upkeep(P);
   if (sp || monk(P) || noWed(P)) return;
   // 새로 들어오는 혼사: 처지마다 까닭이 있는 것만
-  const r = P.R(), fa = father(P), poorHouse = P.house && P.house.lv === 0;
+  const r = P.R() * (P.v2 ? 0.42 : 1) /* 이 자리까지 오는 해가 줄어서(engine/director.js) 혼담의 수를 맞춘다 */, fa = father(P), poorHouse = P.house && P.house.lv === 0;
   const noSon = !P.bonds.some(b => alive(b) && has(b, '형제자매') && b.sex === 'm');
   // 「어려서 맺은 정혼」을 타고났으면 그 정혼이 먼저 온다. 정혼이 걸려 있는 동안 데릴사위·사문의 혼담은 들이지 않는다(원장 L-A361)
   const kidVow = hasT(P, '어려서 맺은 정혼');

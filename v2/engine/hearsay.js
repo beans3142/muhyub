@@ -109,7 +109,7 @@ H.home = function (P) {
 function childhood(P, T) {
   if (T.home != null || P.age < 8 || P.age > 13 || P.place !== P.home || P.birthHome && P.place !== P.birthHome || busy(P)) return false; const s = H.home(P); if (!s || P.age < 9 + Math.floor(A.hash(`${P.seed}|고향나이`) * 4)) return false; // 아홉에서 열둘 사이
   if (s.inn && !s.kid && !P.member) return false;
-  T.home = P.year; P.v2.queue.push({ k: 'hear', id: s.id, at: { town: P.home, vil: A.map().at[P.home].vil[s.vil || 0], truth: pickT(P, s, 'home') }, y: P.year, mo: s.mo || Math.min(11, Math.max(3, (P.month || 1) + 1)) }); return true;
+  T.home = P.year; T.homeId = s.id; P.v2.queue.push({ k: 'hear', id: s.id, at: { town: P.home, vil: A.map().at[P.home].vil[s.vil || 0], truth: pickT(P, s, 'home') }, y: P.year, mo: s.mo || Math.min(11, Math.max(3, (P.month || 1) + 1)) }); return true;
 }
 
 // ---------- 큰 무리가 지나는 길 ----------

@@ -16,7 +16,7 @@ const units = NV.parse().map(u => u).concat(...Object.values(NV.saga()).map(S =>
 const seen = new Map();
 for (const u of units) {
   const t = u.dir + ' ' + u.t, w = t.slice(0, 60);
-  for (const c of u.c) { const k = c.replace(/^!/, ''); if (!NV.COND[k] && !/^(나이|그나이|경지|해):\d+(-\d+)?$/.test(k)) put('나쁜_조건', c + ' | ' + w); }
+  for (const c of u.c) { const k = c.replace(/^!/, ''); if (!NV.COND[k] && !/^(나이|그나이|경지|해):\d+(-\d+)?$/.test(k) && !(/^난:/.test(k) && k.slice(2).split('/').every(x => (window.TOWN_SIT || {})[x]))) put('나쁜_조건', c + ' | ' + w); }
   if (/[0-9０-９]/.test(t)) put('숫자', w);
   if (/담배|감자|고구마|고추|옥수수|땅콩|토마토|커피|유리창|시계|분침|초침|만원|버스|기차/.test(t)) put('없던_물건', w);
   if (seen.has(u.t) && u.t.length > 6) put('되풀이', '같은 글 두 줄: ' + w); seen.set(u.t, 1);

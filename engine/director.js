@@ -58,7 +58,7 @@ DIR.tale = function (P) {
 };
 const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
 DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
-DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && P.R() < [1, 0.45, 0.55, 0.65][tier]; };
+DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && P.R() < [1, 0.32, 0.36, 0.48][tier]; };
 
 // ---------- 저절로 오는 일의 수(2026-12-26 사용자: 이벤트가 너무 많고 대부분 불필요하다. 절반쯤으로. 내가 찾아가는 일은 뺀다) ----------
 //  확률을 고루 반으로 자르지 않는다. 먼저 빠지는 것은 되풀이, 나와 줄이 닿지 않는 장면, 먼 세력의 소식, 뒤가 없는 한마디다.
@@ -72,7 +72,7 @@ DIR.far = function (P, p = 0.5) {
   const d = day(P), q = P.v2 && P.v2.newsQ; if (d.far >= 1 || q && q.some(x => x.y === P.year)) return false;
   if (P.age < 12) p *= 0.6; if (LIFE.indoors && LIFE.indoors(P)) p *= 0.5; if (P.R() >= p) return false; d.far++; return true;
 };
-DIR.talks = P => P.age < 10 ? (P.year % 2 ? 1 : 0) : P.age < 15 || P.age >= 50 ? 1 : P.R() < 0.25 ? 2 : 1;
+DIR.talks = P => P.age < 10 ? (P.year % 2 ? 1 : 0) : P.age < 15 || P.age >= 50 ? 1 : P.R() < 0.15 ? 2 : 1;
 DIR.threads = P => { const r = P.R(); return P.age < 15 ? (r < 0.8 ? 1 : 0) : P.age < 30 ? (r < 0.3 ? 2 : r < 0.9 ? 1 : 0) : P.age < 50 ? (r < 0.1 ? 2 : r < 0.75 ? 1 : 0) : r < 0.6 ? 1 : 0; };
 const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'heir', 'season', 'ybtie', 'vil', 'part']);
 // 이어지는 이야기인가. 클수록 먼저 남는다
@@ -127,6 +127,7 @@ const SLOT = { path: 4, incident: 1, single: 1, meet: 1, life: 1, state: 2, scop
 DIR.slot = function (P, f) {
   if (f && typeof f === 'object') return true; // 인연의 떡밥(보은·설욕·복수): 지난 일의 뒤이음
   const s = String(f); if (/^(follow:|sy:|d:(v2|jail)$)/.test(s)) return true;
+  if (P.v2 && s === 'meet' && P.age >= 16 && P.age < 36 && !P.spouse && !(P.bonds || []).some(b => b.alive !== false && (b.rels || []).some(r => ['정인', '혼약', '마음에 둔 사람'].includes(r)))) return P.R() < 0.75 || shut(P, 'slot:meet'); // 짝이 될 사람을 만나는 길은 남긴다
   return DIR.room(P, SLOT[s] || (/^d:/.test(s) ? tierOf(s) || 2 : 2)) || shut(P, 'slot:' + s);
 };
 
