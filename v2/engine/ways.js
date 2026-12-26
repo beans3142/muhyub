@@ -99,7 +99,7 @@ const loop = r => { for (let i = 0; i < r.ids.length; i++) { const j = r.ids.las
 const poor = (P, x) => x.cost > (P.wealth || 0) + 1e-6;
 W.best = function (P, to, k, o = {}) { // 한 가지를 아끼는 길. 가진 돈으로 갈 수 있는 것만
   const c = W.ctx(P, o), from = o.from || P.place; if (from === to || !place(to)) return null; let last = null;
-  for (let i = 0; i < 6; i++) { const w = Object.assign({}, WANT[k]), up = Math.pow(4, i); w.c = Math.min(4, w.c * up); const tr = trace(seek(c, from, w, k + i), to); if (!tr) return null; loop(tr); const f = W.fit(c, tr.ids, tr.by), s = f && W.sum(c, tr.ids, f); if (!s) return null; const x = dress(P, c, k === 'cheap' ? s : dash(c, s, w), o); if (!x) return null; last = x; if (!poor(P, x)) { x.k = k; return x; } }
+  for (let i = 0; i < 6; i++) { const w = Object.assign({}, WANT[k]), up = Math.pow(4, i); w.c = Math.min(4, w.c * up); const tr = trace(seek(c, from, w, k + i), to); if (!tr) return null; loop(tr); const f = W.fit(c, tr.ids, tr.by), s = f && W.sum(c, tr.ids, f); if (!s) return null; const x = dress(P, c, k === 'cheap' || k === 'ease' ? s : dash(c, s, w), o); if (!x) return null; last = x; if (!poor(P, x)) { x.k = k; return x; } }
   const c2 = W.ctx(P, Object.assign({}, o, { ban: ['horse', 'camel', 'cart'] })), l = trace(seek(c2, from, WANT.cheap, 'foot'), to), x = l && dress(P, c2, W.sum(c2, l.ids, l.by), o); if (x && !poor(P, x)) { x.k = k; return x; } return last && poor(P, last) ? Object.assign(last, { k, short: last.cost - (P.wealth || 0) }) : last;
 };
 const NAMES = { fast: '빠른 길', cheap: '싼 길', ease: '편한 길' };

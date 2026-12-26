@@ -6,6 +6,7 @@
 - **되돌린 것**: 12월 25일 개편(#58) 앞 판의 바깥틀, 탭, 요약, 조작 줄, 사건 대화 자리(`v2/index.html`, `v2/scenetalk.js`). 전체 화면은 `LV.full`(`v2/engine/leadev.js`)이 고른다. 한 생에 백서른 번쯤 뜨던 것이 스물여섯 번 안팎이 되었다. 전체 화면에서도 자동이 돌고, 건너뛰기와 잠시 내리기가 있다.
 - **남긴 것**: 지도 그림과 세력 지도, 장면 글과 대본, 새 가게와 선물 화면.
 - **길**: `v2/engine/journey.js`. 설계는 [길과 이동](docs/journey.md). `engine/life.js`는 길 위의 달을 이 파일에 맡긴다.
+- **가는 방법**: `v2/engine/ways.js`, `v2/data/ways.js`. 걷기, 말, 낙타, 마차, 배, 상단, 경공을 구간마다 섞고 도중에 바꾼다. 검사는 `node tools/check_journey.cjs`. 화면 확인 주소는 `#demo=24&s=인연&st=way`.
 - **화면**: `ui/wayui.js`(찾아가기, 길), `ui/relationships.js`(인연), `ui/bagui.js`(소지품), `ui/mapui.js`, `v2/market.js`. ver 1이 쓰던 인연과 지도 화면은 `v1/ui/`로 갈랐다.
 - `tools/check_economy.cjs`는 병기를 견주는 새 말에 맞췄다.
 
