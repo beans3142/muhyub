@@ -230,6 +230,9 @@ WEV.year = function* (P, evs) {
 // 표식(U+2060)이 없으면 「내가 못 본 척 지나갔다. "그날 지나가신 분이죠?"」의 말하는 사람이 나로 읽혔다. by를 적으면 이름칸에 그 호칭을 쓴다
 const othersSay = (t, by) => String(t).replace(/"(?!\u2060)([^"]{2,})"/g, (m, q, at, all) => { if (/(?:^|[.!?"]\s*)(?:내가|나는)[^.!?"]*(?:말했|물었|답했|대답했|외쳤|불렀|일렀)다\.\s*$/.test(all.slice(0, at))) return m; if (by) LIFE.SAID.push({ t: q, who: by, n: null }); return `"\u2060${q}"`; });
 const w0 = P => P.world;
+// 같은 사건이라도 산문이 없는 집(방회, 정보 조직, 표국, 관아)에서는 산을 내려가지 않는다(2026-12-26: 흑수방 사람이 봉투를 품고 산을 내려갔다)
+const TOWNY = new Set(['gang', 'info', 'guard', 'escort', 'beggar', 'league', 'clan', 'assassin', 'shadow']), HOUSE = [[/산 아래 약방/g, '뒷골목 약방'], [/산을 내려간다/g, '거리로 나선다'], [/산을 내려가 /g, '문을 나가 '], [/산을 내려갔/g, '문을 나갔'], [/산 아래/g, '문밖']];
+const atHome = (P, d, x, t) => P.v2 && d.who === 'member' && x.myF && TOWNY.has(x.myF.lad) ? HOUSE.reduce((s, [a, b]) => s.replace(a, b), String(t)) : t;
 function* run(P, d, x) {
   const i = I();
   (P.wgUsed = P.wgUsed || {})[d.id] = P.year; P.wgLastEv = P.year;
@@ -243,16 +246,16 @@ function* run(P, d, x) {
     if (WEV.spy) WEV.spy(P, d, x, 0);
     return;
   }
-  const text = othersSay(d.text(x), typeof d.by === 'function' ? d.by(x) : d.by);
+  const text = othersSay(atHome(P, d, x, d.text(x)), typeof d.by === 'function' ? d.by(x) : d.by);
   const opts = d.opts.filter(o => { try { return !o.if || o.if(x); } catch (e) { return false; } });
   if (!opts.length) return;
   // 사건 창의 그림: 사건이 정한 사람(d.who), 없으면 그 사건의 주인공 세계 사람
   let who = null; try { const wp = d.who ? d.who(x) : (x.p || x.p1 || x.foe || (x.on === 'arc' ? x.pa : null)); if (wp && wp.id != null && w0(P).wg.people[wp.id] === wp) who = LIFE.WGL.look(P, wp.id); } catch (e) { who = null; }
-  const ch = yield { who: who || undefined, ask: typeof d.ask === 'function' ? d.ask(x) : (d.ask || '세상 일'), text, month: P.month, noVar: d.plain || undefined, keepTalk: d.plain || undefined, options: opts.map(o => [typeof o.t === 'function' ? o.t(x) : o.t, (typeof o.hint === 'function' ? o.hint(x) : o.hint) || '']) };
+  const ch = yield { who: who || undefined, ask: typeof d.ask === 'function' ? d.ask(x) : (d.ask || '세상 일'), text, month: P.month, noVar: d.plain || undefined, keepTalk: d.plain || undefined, options: opts.map(o => [atHome(P, d, x, typeof o.t === 'function' ? o.t(x) : o.t), (typeof o.hint === 'function' ? o.hint(x) : o.hint) || '']) };
   let c2 = ch; if (WEV.choose) c2 = WEV.choose(P, d, opts.map(o => d.opts.indexOf(o)), ch); // 점검 도구가 갈래를 고루 지나게 한다
   const o = opts[Math.max(0, Math.min(opts.length - 1, c2 | 0))];
   i.say(P, text, 'world');
-  i.say(P, `▸ ${typeof o.t === 'function' ? o.t(x) : o.t}`, 'pick');
+  i.say(P, `▸ ${atHome(P, d, x, typeof o.t === 'function' ? o.t(x) : o.t)}`, 'pick');
   if (WEV.out) { WEV.out(text, d.id); WEV.out(typeof o.t === 'function' ? o.t(x) : o.t, d.id); }
   (P.wgPicks = P.wgPicks || []).push({ id: d.id, y: P.year, o: opts.indexOf(o) });
   if (WEV.prefer && !WEV.choose) WEV.prefer.add(d.id);
@@ -266,10 +269,10 @@ function makeFx(P, x, d) {
   const i = I(), w = P.world;
   const pid = p => typeof p === 'string' ? p : p && p.id;
   const fx = {
-    say: (t, c = 'act') => { if (WEV.out) WEV.out(t, d.id); i.say(P, t, c); },
+    say: (t, c = 'act') => { if (WEV.out) WEV.out(t, d.id); i.say(P, atHome(P, d, x, t), c); },
     // 고른 뒤에 한 번 더 묻는다(전개 → 뒤집힘 → 맺음). 고른 칸의 번호를 돌려준다. 도입·선택지 글은 기록에도 남긴다
     ask: function* (title, text, L) {
-      const v = yield { ask: title, text, month: P.month, noVar: true, keepTalk: true, options: L.map(t => [t, '']) };
+      const v = yield { ask: title, text: atHome(P, d, x, text), month: P.month, noVar: true, keepTalk: true, options: L.map(t => [atHome(P, d, x, t), '']) };
       const k = Math.max(0, Math.min(L.length - 1, v | 0));
       fx.say(text, 'world'); fx.say(`▸ ${L[k]}`, 'pick'); return k;
     },

@@ -167,7 +167,7 @@ const score = n => (W[NV.sai(n)] || 1) + Math.max(-3, Math.min(6, (n.bond || 0) 
 const near = (P, n) => !L.CONT || L.CONT.contact(P, n) === 'visit';
 NV.near = near; NV.ok = (P, n) => ok(P, n);
 const letter = (P, n) => L.CONT && L.CONT.contact(P, n) === 'letter';
-const ok = (P, n) => alive(P, n) && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '원수' && (NV.sai(n) !== '지인' || (n.bond || 0) >= 25) && !(n.cut && n.cut.m === 'hostile') && (n.bond || 0) > -25;
+const ok = (P, n) => alive(P, n) && !n.soldMe && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '원수' && (NV.sai(n) !== '지인' || (n.bond || 0) >= 25) && !(n.cut && n.cut.m === 'hostile') && (n.bond || 0) > -25;
 NV.cast = function (P) { // 자주 보는 사람들. 한번 들면 떠나거나 죽을 때까지 남아 말이 몇 사람에게 모인다
   const s = NV.st(P), by = new Map((P.bonds || []).map(b => [b.id, b])); let l = s.cast.map(id => by.get(id)).filter(n => n && ok(P, n) && (near(P, n) || letter(P, n) && P.year - (n.nvY || 0) < 6));
   const more = (P.bonds || []).filter(n => !l.includes(n) && ok(P, n) && near(P, n)).sort((a, b) => score(b) - score(a));

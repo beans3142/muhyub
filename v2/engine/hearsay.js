@@ -75,6 +75,7 @@ const play = function* (P, s, L, k, n) { const e = Object.assign({}, obj(s, k), 
 H.open = (P, s) => okStory(P, s, st(P)) && !busy(P); // 고을의 사정이 장면을 내도 되나(v2/engine/townyear.js)
 H.scene = function* (P, q, mo) {
   const s = BY[q.id], T = st(P); if (!s || !P.alive || T.done[s.id] != null) return;
+  if (q.vars && !q.vars.gate) q.vars.gate = '산문'; // 예전 저장
   if (s.home || s.march || s.sit) { if (busy(P) || LIFE.indoors(P) && !s.inn || s.sit && R.dist(q.at.town, P.place) > 60) return; P.month = mo; T.done[s.id] = P.year; const L = open(P, s, q.at, null); L.tags.push(...(q.tags || [])); Object.assign(L.vars, q.vars || {}); if (s.sit) { L.man = L.vars.man = L.vars.head; if (q.at.town !== P.place) I().say(P, `${place(q.at.town).n}까지 가 보았다.`, 'act', mo); } const m0 = person(P, s, 'man', L); const own = s.home && s.kid && !P.member; let out = yield* play(P, s, L, own ? 'kid' : 'hear', m0); if (own) L.own = true; if (P.alive && out === '감' && s.go) out = yield* play(P, s, L, 'go', person(P, s, 'foe', L) || m0); T.last = P.year; if (P.alive && out) settle(P, T, s, L, out); return; }
   if (busy(P) || !okStory(P, s, T) || !place(q.at.town) || q.y !== P.year) return; if (q.at.w && !A.dwell(P)[q.at.w] && !(s.by || {}).빈자리) return;
   const M = A.map(), help = helper(P), L = open(P, s, q.at, help), how = s.order && ordered(P) && (LIFE.indoors(P) || P.R() < 0.6) ? '명' : fame(P) >= 2 ? '청' : q.at.town === P.place ? '들름' : null; if (how) L.tags.push(how);

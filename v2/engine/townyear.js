@@ -21,7 +21,7 @@ function table(P, at = P.place) {
   return c.by[at] = T;
 }
 TW.table = P => on(P) ? table(P) : null;
-TW.now = (P, id) => { const c = P && P.v2 && P.v2.town && P.v2.town.cur; return c && c.at === id && !c.res ? LV.fill({ P, vars: c.vars }, SIT[c.k].now) : ''; }; // 지도의 고을 카드에 적는다
+TW.now = (P, id) => { const c = P && P.v2 && P.v2.town && P.v2.town.cur; return c && c.at === id && !c.res ? LV.fill({ P, vars: old(c).vars }, SIT[c.k].now) : ''; }; // 지도의 고을 카드에 적는다
 const kind = (T, ...k) => T.small.some(x => k.includes(x.kind)), work = (T, ...k) => T.vil.some(v => k.includes(v.work)), lives = (T, ...k) => T.dwell.some(x => k.includes(x.k));
 // 이 고을에서 그 갈래의 일이 얼마나 잦은가. 1이 보통
 const HAVE = {
@@ -43,7 +43,8 @@ TW.w = function (P, t) {
 };
 
 // ---------- 사정 ----------
-const fill = (P, c, t) => LV.fill({ P, vars: c.vars }, t), say = (P, c, t) => I().say(P, fill(P, c, t), 'world', P.month || 1);
+const old = c => { if (c && c.vars && !c.vars.gate) c.vars.gate = '산문'; return c; }; // 예전 저장의 소작 사정에는 문 이름이 없다
+const fill = (P, c, t) => LV.fill({ P, vars: old(c).vars }, t), say = (P, c, t) => I().say(P, fill(P, c, t), 'world', P.month || 1);
 const change = (P, c, o) => { if (!o) return; if (o.mood) A.change(P, c.vil, { mood: o.mood }); if (o.empty && c.wid) A.empty(P, c.wid);
   if (o.hold !== undefined) { const T = table(P, c.at), b = o.hold && T.small.find(x => x.n === c.vars[o.hold]); A.change(P, c.vil, { hold: b ? { k: b.kind, n: b.n, t: (G.LOCAL_KINDS[b.kind] || {}).t || '중', small: true } : null }); }
   cache.delete(P); };

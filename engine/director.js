@@ -133,7 +133,12 @@ DIR.slot = function (P, f) {
 
 // ---------- 사건 틀(life.js tplOk·tplWeight가 묻는다) ----------
 const ONGOING = new Set(['후속', '세계', '큰']);
+// 산문이 없는 집에 몸담은 사람에게 산문 제자의 글(사형, 장로, 돌계단, 새벽 예불…)이 오지 않게 한다(2026-12-26: 하오문 사람이 산문에서 비질을 했다)
+const GATED = new WeakMap(), deep = x => typeof x === 'string' ? x : typeof x === 'function' ? String(x) : Array.isArray(x) ? x.map(deep).join(' ') : x && typeof x === 'object' ? Object.values(x).map(deep).join(' ') : '';
+const gated = t => { let r = GATED.get(t); if (r == null) { const s = [t.n, deep(t.s), deep(((LIFE.SCENES || {})[t.id] || {}).s)].join(' '); r = /산문|계율원|장경각|공양간|돌계단|산을 내려|산 아래/.test(s) && /사형|사저|사부|스승|장로|장문|문중|사문|우리 (?:문|파)/.test(s) ? 1 : 0; GATED.set(t, r); } return !!r; };
+const NOGATE = new Set(['gang', 'info', 'guard', 'escort', 'beggar', 'league', 'assassin', 'shadow', 'bandit']);
 DIR.tpl = function (P, t) {
+  if (P.v2 && P.member && NOGATE.has((LIFE.facDef(P.member.fid) || {}).lad) && !(t.need && (t.need.fid || t.need.lad)) && (['문파', '의뢰', '스승'].includes(t.src) || t.need && t.need.member) && t.src !== '후속' && gated(t)) return false;
   if (ONGOING.has(t.src) || !t.n) return true;
   if (t.need && t.need.retryPath) return true; // 배움의 단계를 다시 두드리는 일
   return DIR.fresh(P, t.n, t.src === '놀이' ? { cap: 1 } : {});

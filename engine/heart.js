@@ -327,6 +327,7 @@ function free(P, line, mo, fled, how = 'paid') {
   gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : how==='released'?'몸값을 면제받고 풀려났다.':'몸값을 치르고 풀려났다.');
   if (fled) P.flags.fledSold = P.year;
   // 아이 몸으로 풀려나면 어디로 가는지 적는다. 부모 곁(apart)으로는 돌아가지 않는다
+  if (P.v2) for (const b of P.bonds || []) if (b.alive !== false && (b.rels || []).some(r => r === '아버지' || r === '어머니')) { b.apart = true; b.soldMe = P.year; } // 나를 판 집과는 한집 사람이 아니다. 밥상머리의 말도 이불을 걷어 주는 손도 오지 않는다(2026-12-26)
   if (P.age >= 15 && P.home != null && P.place !== P.home) { I().moveTo(P, P.home); say(P, `${I().J(I().atText({ place: P.home }), '으로')} 돌아왔다. 나를 판 집 문 앞에서 한참을 서 있다가 발길을 돌렸다.`, 'muted', mo); }
   else if (P.age < 15) say(P, fled ? '집으로는 돌아가지 않았다. 나를 판 집이다. 저잣거리 처마 밑에서 자며 혼자 살아갔다.' : '돌아갈 집은 이미 없었다. 품을 팔며 혼자 살아갔다.', 'muted', mo);
 }
