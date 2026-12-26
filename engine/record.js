@@ -37,7 +37,7 @@
         if (L0) { if (steps.length) L0.t = v.text; else L0.t = String(L0.t).startsWith('【') ? `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}` : v.text; }
       }
       if (v.notice || !many) { // 읽기만 하는 창: 글이 기록에 없으면 남긴다
-        if (body && !has(P, c.lines.slice(Math.max(0, at - 40)), body) && !has(P, (P._sayLater || []), body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
+        if (body && !has(P, c.lines.slice(Math.max(0, at - 40)), body) && !has(P, (P._sayLater || []), body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', _tt: 1, m }]);
         continue;
       }
       const lab = typeof a === 'string' ? a : i >= 0 ? raw(v.options[i]) : ''; if (!lab) continue;
@@ -46,7 +46,7 @@
       if (L) { if (L.cls === 'pick' && plain(L.t) === `▸ ${key}` && lab !== key) L.t = `▸ ${lab}`; }
       else if (added.some(l => l.cls === 'pick')) { const p = added.find(l => l.cls === 'pick'); p.t = `▸ ${lab}`; } // 바꿔 보인 꼴(변형)을 골랐는데 엔진은 바탕 글로 적었다
       else put(c, at, last, [{ t: `▸ ${lab}`, cls: 'pick', m }, { t: `고를 수 있던 길: ${shown.join(' · ')}`, cls: 'opts', m }]);
-      if (body && !has(P, c.lines.slice(Math.max(0, at - 14)), body) && !has(P, P._sayLater || [], body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', m }]);
+      if (body && !has(P, c.lines.slice(Math.max(0, at - 14)), body) && !has(P, P._sayLater || [], body)) put(c, at, last, [{ t: `【${plain(LIFE.DIR.head(P, v))}】 ${v.text}`, cls: 'qtext', _tt: 1, m }]);
       tidy(c, at);
     }
     return r.value;

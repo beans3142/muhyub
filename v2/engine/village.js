@@ -99,7 +99,7 @@ function child(P, s, v) {
   const order = rows.slice().sort((a, b) => hash(`${P.seed}|${v}|${a.k}`) - hash(`${P.seed}|${v}|${b.k}`)), room = roll(P, '몇') < 0.45 ? 2 : P.age < 10 ? 1 : 2;
   for (const r of order) { if (told >= room || bondOf(P, v, r.k) || r.lead && hasFirst(r.lead)) continue; const n = V.meet(P, v, r.k), l = [].concat(r.see || []); if (n && l.length) { say(P, txt(P, l[0], n), 'bond', mo0 + told * 5); told++; } } // 한 해에 둘씩 알아 간다
   for (const r of rows) if (r.lead) V.meet(P, v, r.k);
-  const d = D[v]; if (d && d.hear) for (const id in d.hear) { const k = '들음' + id; if (s.day[k] || P.age < 8 || told || roll(P, k) > 0.45) continue; s.day[k] = P.year; say(P, txt(P, d.hear[id]), 'world', 9); told++; break; }
+  const d = D[v]; if (d && d.hear) for (const id in d.hear) { const k = '들음' + id; if (s.day[k] || P.age < 8 || told || (P.bonds || []).some(b => b.v2id === id) /* 이미 만난 아이를 모르는 아이처럼 전하지 않는다 */ || roll(P, k) > 0.45) continue; s.day[k] = P.year; say(P, txt(P, d.hear[id]), 'world', 9); told++; break; }
   if (told) return; const l = []; rows.forEach(r => (r.day || []).forEach((x, i) => { const n = bondOf(P, v, r.k), k = v + r.k + i; if (n && n.alive !== false && !s.day[k] && P.age >= x[0] && P.age <= x[1]) l.push([k, x[2], n]); }));
   if (l.length && roll(P, '하루') < 0.8) { const x = pick(l, roll(P, '무엇')); s.day[x[0]] = P.year; x[2].bond = (x[2].bond || 0) + 2; say(P, txt(P, x[1], x[2]), 'bond', 3 + Math.floor(roll(P, '달') * 8)); }
 }
