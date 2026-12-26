@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `c0a2ff4a2d6174d9d519b02e8b5409677ab6aa17a5e91d7feb82411792bb798f`
+런타임 지문: `0abc7b5f6bb2228456b50db0de1d45323445878a52ac750742386dad52361313`
 
 ## 도메인별 핵심 경로
 
@@ -1007,7 +1007,7 @@ base: `(없음)`
 | [engine/worldlife.js](../../../engine/worldlife.js) | 324 | v2/index.html #163 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #594 |
 | [ui/bagui.js](../../../ui/bagui.js) | 58 | v2/index.html #644 |
-| [ui/core.js](../../../ui/core.js) | 1973 | v2/index.html #595 |
+| [ui/core.js](../../../ui/core.js) | 1974 | v2/index.html #595 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #646 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #599 |
 | [ui/mapui.js](../../../ui/mapui.js) | 185 | v2/index.html #598 |
