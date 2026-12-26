@@ -287,9 +287,9 @@
       if (f.me) return; const pw = Math.round(f.n.length * 12.5 + 14), near = WM.inflNear(M, f);
       marks += mk(f.x, f.y, 0, null, 1.5, pw, 32, `<path d="M0 -4V-13" stroke="${near ? '#1f4e66' : '#8d8068'}" stroke-width="1.6"/><g transform="translate(0 -13)"><rect x="${-pw / 2}" y="-18" width="${pw}" height="18" rx="3" fill="${near ? '#1f4e66' : '#f6efdd'}" stroke="${near ? '#1f4e66' : '#8d8068'}"/><text y="-5" text-anchor="middle" font-size="12.5" font-weight="700" fill="${near ? '#fff8ea' : '#5b4f3c'}">${esc(f.n)}</text></g>`, 'inf', ` data-i="${i}" data-above="1"`);
     });
-    // 소문 난 배치물, 최근 세상의 일
+    // 소문 난 배치물, 최근 세상의 일. 배치물은 맨 아래에 깔아 나와 사람의 이름을 덮지 않는다
     const SG = { 영물: '짐', 영초: '풀', 병기: '칼', 기연: '굴' };
-    for (const s of nameView ? [] : M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks += mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(-13 9)"><circle r="9" fill="#a8640a" stroke="#fff8e6" stroke-width="1.6"/><text y="4" font-size="11" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site'); }
+    for (const s of nameView ? [] : M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks = mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(-13 9)"><circle r="9" fill="#a8640a" stroke="#fff8e6" stroke-width="1.6"/><text y="4" font-size="11" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site') + marks; }
     // 살아 있는 갈등: 엇갈린 두 칼(시비는 옅게, 피를 본 뒤로는 짙게)
     const ARK = { 경계: '경계 다툼', 수탈: '수탈', 후계: '후계 다툼', 피값: '피의 빚' }, AST = ['', '시비', '피를 봄', '결판'];
     for (const a of nameView || landView ? [] : M.arcs || []) { const p = G.PLACES2[a.place]; if (!p) continue; const col = a.st >= 2 ? '#8e1f14' : '#b4572a'; marks += mk(p.x, p.y, 1, null, 55, 0, 0, `<g transform="translate(11 9)" opacity="${a.st >= 2 ? 1 : 0.8}"><circle r="7.5" fill="#fff8e6" stroke="${col}" stroke-width="1.4"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></g><title>${esc(p.n)} — ${esc([a.an, a.bn].filter(Boolean).join('·'))} ${esc(ARK[a.k] || a.k)}(${AST[a.st] || ''})
