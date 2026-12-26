@@ -2009,7 +2009,7 @@ function addFame(P, base, kind = 'fame') {
   let add;
   if (Math.abs(base) >= 1000) add = base;
   else if (base < 0) add = base * 10;
-  else add = (base * (P.v2 ? 1.4 : 1) /* 이름을 얻을 일이 줄어든 만큼 하나의 무게를 키운다(2026-12-26) */ * FAME_K[lvR] + cur * 0.06) * Math.max(0, 1 - cur / FAME_END[lvR]);
+  else add = (base * (P.v2 ? 2.6 : 1) /* 이름을 얻을 일이 줄어든 만큼 하나의 무게를 키운다(2026-12-26) */ * FAME_K[lvR] + cur * (P.v2 ? 0.2 : 0.06) /* 이름은 쌓인 만큼 더 붙는다. 일이 줄어 이 몫도 함께 키운다(2026-12-27) */) * Math.max(0, 1 - cur / FAME_END[lvR]);
   if (P.flags.hidden) add *= 0.1;
   if (key === 'fame' && add > 0 && LIFE.TF) add *= LIFE.TF.mul(P, '명성 증가'); // 겸손 ×0.8, 은둔 기질 ×0.5
   const before = stageOf(cur), peak = stageOf(P[key + 'Max'] || 0);
@@ -7603,7 +7603,7 @@ function* meetSomeone(P) {
   if (near.length && P.R() < 0.25 + near.length * 0.05) { yield* L.nearScene(P, near.sort((a, b) => (b.bond || 0) - (a.bond || 0))[0]); return; }
   // 첫 만남에서 내게 끌렸던 사람(n.drawn)이 있으면 그 사람과 다시 마주칠 수 있다
   const drawn = P.bonds.concat(P.drawnL || []).find(b => b.drawn && !b.loveShut && !b.shun && b.alive && !b.captive && b.sex && Math.abs((b.age || P.age) - P.age) <= 10 && !(b.rels || []).some(r => ['원수', '배우자', '스승', '제자', '수하'].includes(r)) && !(b.spouseOf));
-  const p = 0.1 * (0.5 + P.apt.풍모 / 100) * (1 + stageOf(P.fame) * 0.2) * (drawn ? 2.5 : 1) * (hiS && !drawn ? 0.5 : 1) * (near.length && !drawn ? 0.5 : 1); // 이름 높은 몸, 곁에 가까운 사람이 있는 몸은 길에서 낯선 사람에게 반하는 일이 드물다(2026-12-09)
+  const p = (P.v2 ? 0.18 : 0.1) * (0.5 + P.apt.풍모 / 100) * (1 + stageOf(P.fame) * 0.2) * (drawn ? 2.5 : 1) * (hiS && !drawn ? 0.5 : 1) * (near.length && !drawn ? 0.5 : 1); // 이름 높은 몸, 곁에 가까운 사람이 있는 몸은 길에서 낯선 사람에게 반하는 일이 드물다(2026-12-09)
   if (P.R() >= p) return;
   if (drawn && P.R() < 0.7) {
     drawn.drawn = false;
@@ -7664,7 +7664,7 @@ function watchDo(P, label) {
 }
 function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해에는 나들이·술자리가 없다
   const n = P._forceDate && P._forceDate.rels ? P._forceDate : loveOf(P); if (!n) return;
-  const want = P._forceDate ? 1 : (sch.cnt.연애 || 0) > 0 ? 0.35 : P.v2 ? 0.2 : 0.08; // 행동판에서 직접 만나러 가면 반드시 만난다
+  const want = P._forceDate ? 1 : (sch.cnt.연애 || 0) > 0 ? 0.35 : P.v2 ? 0.35 : 0.08; // 행동판에서 직접 만나러 가면 반드시 만난다
   if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
   n.met = P.year; n.dateY = P.year;
   /* 같은 나들이를 같은 사람과 네 번 했다(2026-12-16 정독: 「함께 장을 보며 흥정을 했다」). 이미 한 것은 다 돌고 나서 다시 */
@@ -7749,7 +7749,7 @@ function* wed(P, n) {
 function* matchmaking(P) {
   if (P.spouse || loveOf(P) || P.age < 18 || P.age > 38 || (LIFE.CN && !LIFE.CN.open(P))) return;
   if (P.flags.matchSelf > P.year - 5) return; // "제 짝은 제가 고릅니다" 뒤 다섯 해는 주선이 오지 않는다
-  if (P.R() >= (P.v2 ? 0.1 : 0.06) * (1 + stageOf(P.fame) * 0.3) * (P.flags.matchPush >= P.year - 1 ? 5 : 1)) return;
+  if (P.R() >= (P.v2 ? (P.age < 20 ? 0.08 : 0.2) /* 만날 일이 줄어 혼인하는 사람이 반으로 줄었다. 주선과 만남의 몫을 키워 되돌린다(2026-12-27) */ : 0.06) * (1 + stageOf(P.fame) * 0.3) * (P.flags.matchPush >= P.year - 1 ? 5 : 1)) return;
   const sexW = P.sex === 'm' ? 'f' : 'm', L = LIFE.LOVE;
   // 2026-12-09 사용자 불만: 천하제일인·명문 직계에게 주선이 한참 아래 사람을 잇는다. 처지가 높으면 집안이 동맹·숙적을 따져 이름 있는 집안의 자제를 고른다
   const fit = L && L.high(P) ? L.fitMate(P) : null;
