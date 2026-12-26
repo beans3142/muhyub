@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `dce9d962383e021803b8a303afecda13f999c23c0cdc599d16211db99209591f`
+런타임 지문: `30385ea05cbcb7e8e6004356258d97e534c8d50e777a7e5594d964109b684a8c`
 
 ## 도메인별 핵심 경로
 
@@ -1743,7 +1743,7 @@ base: `(없음)`
 | [tools/read_life.cjs](../../../tools/read_life.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/regress.js](../../../tools/regress.js) | 36 | 직접 src 목록 없음 |
 | [tools/regress_baseline.json](../../../tools/regress_baseline.json) | 44 | 직접 src 목록 없음 |
-| [tools/regress_times.json](../../../tools/regress_times.json) | 28 | 직접 src 목록 없음 |
+| [tools/regress_times.json](../../../tools/regress_times.json) | 26 | 직접 src 목록 없음 |
 | [tools/replay_tang_before_cut.cjs](../../../tools/replay_tang_before_cut.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/reserve_art_names.js](../../../tools/reserve_art_names.js) | 64 | 직접 src 목록 없음 |
 | [tools/retry_status_qa.py](../../../tools/retry_status_qa.py) | 18 | 직접 src 목록 없음 |
