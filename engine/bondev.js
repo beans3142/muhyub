@@ -468,8 +468,8 @@ BE.year = function* (P) {
   // 다음을 기약하고 헤어진 동료가 두 해 넘게 지나 다시 찾아온다
   if (!P.comp) { const r = P.bonds.find(b => b.promise != null && b.alive && !b.captive && P.year - b.promise >= 2 && !(b.rels || []).some(x => ['배우자', '혼약', '정인', '아버지', '어머니', '자식', '형제자매'].includes(x))); /* 정인에게 '이름을 얻어 오겠다' 한 약속(romance)은 동료 재회가 아니다(2026-12-08 UI QA: 아내가 '다시 만난 동료'로 아이 손을 잡고 나타남) */ if (r && P.R() < 0.4) { yield* reunion(P, r); return; } }
   // 먼저 찾아오는 사람: 다른 인연 일과 자리를 다투지 않게 따로 뽑는다. 세 해에 한 번을 넘지 않는다(2026-12-26 측정: 한데 섞으니 한 생에 두 번도 오지 않았다)
-  const come = (P.flags.comeY || -99) <= P.year - 3 && P.R() < 0.45;
-  if (!come && P.R() > 0.38) return;
+  const come = (P.flags.comeY || -99) <= P.year - 4 && P.R() < 0.45;
+  if (!come && P.R() > 0.26) return; // 2026-12-26: 저절로 오는 일을 절반쯤으로. 전에는 0.38
   if (!come && P.R() < 0.2 && (yield* between(P))) return; // 가끔은 나와 그 사람이 아니라, 내 사람 둘 사이의 일이다
   const i = I(), pool = [];
   for (const b of BOOK) {

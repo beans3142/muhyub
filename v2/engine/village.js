@@ -27,6 +27,7 @@ const txt = (P, t, n, x) => LV.fill({ P, fem: P.sex === 'f', vars: Object.assign
 V.text = txt;
 
 // ---------- 여섯 사람 ----------
+const hasFirst = id => Object.keys(G.VILLAGE_LEAD || {}).some(k => k.split(':')[0] === id);
 const rowsOf = v => D[v] ? D[v].folk : SLOT.map(k => Object.assign({ k, any: true }, G.VILLAGE_ANY[k]));
 const bondOf = (P, v, k) => (P.bonds || []).find(b => b.vil === v && b.folk === k) || null;
 V.row = n => n && n.vil ? rowsOf(n.vil).find(r => r.k === n.folk) : null;
@@ -34,7 +35,9 @@ V.folk = (P, v) => (P.bonds || []).filter(b => b.folk && (!v || b.vil === v));
 const NM = { m: ['돌쇠', '만복', '칠성', '대근', '춘삼', '막동'], f: ['순금', '점순', '옥분', '간난', '복녀', '분이'] };
 V.meet = function (P, v, k) { // 한 사람을 인연에 들인다. 주연과 또래 인물은 제 장면에서 만난다
   const old = bondOf(P, v, k); if (old) return old; const r = rowsOf(v).find(x => x.k === k); if (!r) return null; const X = A.vil(P, v), s = `${P.seed}|${v}|${k}`;
-  if (r.lead) { const b = (P.bonds || []).find(x => x.v2id === r.lead); if (b) { b.vil = v; b.folk = k; } return b || null; }
+  if (r.lead) { let b = (P.bonds || []).find(x => x.v2id === r.lead); const q = LV.PERSON[r.lead]; // 첫 장면이 따로 있는 주연은 그 장면에서, 나머지는 이웃으로 만난다
+    if (!b && q && G.V2.meetPeer && P.age >= 6 && P.year - q.born >= 4 && !hasFirst(r.lead)) { b = G.V2.meetPeer(P, q, '이웃'); if (b) b.bond = Math.max(b.bond || 0, 12); }
+    if (b && !b.vil) { b.vil = v; b.folk = k; } return b || null; }
   const kid = k === '또래' || k === '다툼', sex = r.s || 'm', name = r.n || (k === '촌장' ? X.head.n : k === '일' ? X.man.n : kid ? pick(NM[sex], hash(s)) : r.r || pick(G.LAND.SUR, hash(s)) + '씨');
   const age = Math.max(1, kid ? P.age + (r.o || 0) : (r.o || 40) + P.age), role = r.any ? `${vname(v)} ${k === '일' ? X.man.k : r.r || '이웃'}` : r.r;
   const n = I().makeNpc(P, '마을 사람', [0, 0], { name, sex, age, martial: false, band: [0, 0], _reg: 1 });
@@ -66,7 +69,7 @@ V.town = v => town(v);
 // ---------- 어린 날의 주연 ----------
 // 토박이는 그 마을에서만, 지나는 손님은 그 길목에서만 온다. 그 밖의 마을 아이는 소문으로 이름만 듣는다
 V.leadOk = function (P, id, e) {
-  const L = (G.VILLAGE_LEAD || {})[`${id}:${e.id}`]; if (!L || !L.at) return true; const s = st(P); if (!s || !s.born) return true;
+  const L = (G.VILLAGE_LEAD || {})[`${id}:${e.id}`]; if (!L || !L.at) return true; const s = st(P); if (!s || !s.born || P.age >= 16 || P.member || town(L.at) !== P.place) return true; // 어린 날 그 고을에 살 때만 마을을 가린다
   if (s.at === L.at && town(L.at) === P.place) return true;
   return !!(L.half && V.here(P) && town(L.at) === P.place && hash(`${P.seed}|${id}|장날`) < 0.5);
 };
@@ -91,7 +94,9 @@ V.year = function (P) {
 };
 function child(P, s, v) {
   const rows = rowsOf(v), first = P.age - (s.moved && s.at !== s.born ? P.age - (P.year - s.moved) : 6); let told = 0;
-  for (const r of rows) { if (r.lead || told >= 2 || bondOf(P, v, r.k)) continue; const n = V.meet(P, v, r.k), l = [].concat(r.see || []); if (n && l.length) { say(P, txt(P, l[0], n), 'bond', 2 + told * 4); told++; } } // 한 해에 둘씩 알아 간다
+  const mo0 = 2 + Math.floor(roll(P, '첫달') * 4); // 처음 알아 가는 차례와 달은 생마다 다르다
+  const order = rows.slice().sort((a, b) => hash(`${P.seed}|${v}|${a.k}`) - hash(`${P.seed}|${v}|${b.k}`)), room = roll(P, '몇') < 0.45 ? 2 : P.age < 10 ? 1 : 2;
+  for (const r of order) { if (told >= room || bondOf(P, v, r.k) || r.lead && hasFirst(r.lead)) continue; const n = V.meet(P, v, r.k), l = [].concat(r.see || []); if (n && l.length) { say(P, txt(P, l[0], n), 'bond', mo0 + told * 5); told++; } } // 한 해에 둘씩 알아 간다
   for (const r of rows) if (r.lead) V.meet(P, v, r.k);
   const d = D[v]; if (d && d.hear) for (const id in d.hear) { const k = '들음' + id; if (s.day[k] || P.age < 8 || told || roll(P, k) > 0.45) continue; s.day[k] = P.year; say(P, txt(P, d.hear[id]), 'world', 9); told++; break; }
   if (told) return; const l = []; rows.forEach(r => (r.day || []).forEach((x, i) => { const n = bondOf(P, v, r.k), k = v + r.k + i; if (n && n.alive !== false && !s.day[k] && P.age >= x[0] && P.age <= x[1]) l.push([k, x[2], n]); }));
@@ -103,20 +108,20 @@ function deaths(P, s) {
   for (const n of V.folk(P)) if (n.alive === false && n.vil && !n._vg) { const r = V.row(n); if (!r || !r.gone) { n._vg = P.year; continue; } const y = n.died || P.year; n.died = y; if (V.here(P) === n.vil) { n._vg = P.year; say(P, txt(P, r.gone, n), 'bond'); } else if (P.year - y >= late(P, n.vil) && !(P.closed || P.plan === '폐관')) { n._vg = P.year; if (P.year - s.news < 1) { n._vg = 0; continue; } s.news = P.year; say(P, carry(P, txt(P, r.gone, n), P.year - y), 'bond'); } }
 }
 const CARRY = {
-  산문: ['산에 땔감을 대는 사내가 고향 소식을 전했다.', '산 아래 심부름을 다녀온 사제가 고향 사람을 만났다고 했다.', '집에서 온 편지에 고향 소식이 끼어 있었다.'],
-  뒷골목: ['고향에서 올라온 짐꾼이 술을 얻어 마시며 말했다.', '소식을 파는 아이가 돈은 됐다며 고향 이야기를 했다.', '고향 쪽 길을 맡은 사람이 지나는 말로 전했다.'],
-  관: ['고향에서 온 문서 사이에 아는 이름이 있었다. 아전에게 물었다.', '고향 고을의 역졸이 물을 마시며 말했다.'],
-  길: ['객잔에서 고향 쪽으로 다니는 표사를 만났다.', '고향 말씨를 쓰는 장사꾼이 있어 옆에 앉았다.', '나루에서 고향 사람을 만났다. 그쪽이 먼저 알아보았다.'],
-  집: ['장에서 고향 쪽 사람을 만났다.', '봇짐장수가 고향 마을을 지나왔다고 했다.', '고향에서 인편으로 말이 왔다.'],
+  산문: ['산에 땔감을 대는 사내가 고향 소식을 전했다.', '산 아래 심부름을 다녀온 사제가 고향 사람을 만났다고 했다.', '집에서 온 편지에 고향 소식이 끼어 있었다.', '참배객 가운데 고향 말씨를 쓰는 사람이 있었다.', '고향에서 올린 시주 짐을 따라온 사람과 문간에서 물을 나누어 마셨다.', '장을 보러 내려간 길에 고향 쪽 사람 옆에 앉았다.'],
+  뒷골목: ['고향에서 올라온 짐꾼이 술을 얻어 마시며 말했다.', '소식을 파는 아이가 돈은 됐다며 고향 이야기를 했다.', '고향 쪽 길을 맡은 사람이 지나는 말로 전했다.', '노름판에 고향 말씨를 쓰는 사람이 끼어 있었다.', '고향 마을에서 빚을 지고 달아난 사내가 내 이름을 대며 찾아왔다.'],
+  관: ['고향에서 온 문서 사이에 아는 이름이 있었다. 아전에게 물었다.', '고향 고을의 역졸이 물을 마시며 말했다.', '송사를 하러 온 사람이 고향 마을 사람이었다.', '부역 명부를 보다가 아는 이름에서 손이 멈추었다. 데려온 사람에게 물었다.'],
+  길: ['객잔에서 고향 쪽으로 다니는 표사를 만났다.', '고향 말씨를 쓰는 장사꾼이 있어 옆에 앉았다.', '나루에서 고향 사람을 만났다. 그쪽이 먼저 알아보았다.', '비를 피한 처마 밑에 고향 쪽에서 온 봇짐장수가 있었다.', '주막 벽에 기대 자던 짐꾼이 잠꼬대로 고향 마을 이름을 불렀다. 깨기를 기다려 물었다.'],
+  집: ['장에서 고향 쪽 사람을 만났다.', '봇짐장수가 고향 마을을 지나왔다고 했다.', '고향에서 인편으로 말이 왔다.', '친척 집 잔치에서 고향 소식을 들었다.', '고향 사람이 볼일을 보러 왔다가 우리 집 툇마루에서 쉬어 갔다.', '소금 장수가 도는 길에 고향이 끼어 있었다.'],
 };
 V.lot = P => { const f = P.member && !P.flags.ronin && LIFE.facDef(P.member.fid); return f && LIFE.indoors && LIFE.indoors(P) ? '산문' : f && (f.t === '관') || P.career === 'official' || P.career === 'military' ? '관' : f && ['info', 'gang', 'bandit', 'beggar', 'assassin'].includes(f.lad) ? '뒷골목' : P.plan === '강호 유람' ? '길' : '집'; };
-const LAG = ['', '지난해 일이라고 했다. ', '이태 전 일이라고 했다. ', '벌써 여러 해 전 일이라고 했다. '];
+const LAG = ['', '지난해 일이라고 했다. ', '벌써 이태 전 일이라고 했다. ', '여러 해가 지난 일이라고 했다. '];
 function carry(P, t, lag) { const s = st(P), l = CARRY[V.lot(P)], k = (s.cn = (s.cn || 0) + 1); return `${l[(k + Math.floor(hash(P.seed + '소식') * 9)) % l.length]} ${LAG[Math.min(3, Math.max(0, lag))]}${t}`; }
 function news(P, s) {
-  if (P.closed || P.plan === '폐관' || P.year - s.left.y < 2 || P.year - s.news < 3 || roll(P, '고향소식') > 0.4) return;
+  if (P.closed || P.plan === '폐관' || P.year - s.left.y < 2 || P.year - s.news < 4 || roll(P, '고향소식') > 0.35) return;
   const l = [], T = P.v2.hear; if (T && T.home == null && P.age >= 13 && LIFE.HEAR) { const h = LIFE.HEAR.home && LIFE.HEAR.home(P); if (h && h.miss) l.push(['놓침', h.miss, null, h]); } // 마을에 있었으면 겪었을 일을 뒤늦게 듣는다
   for (const n of V.folk(P, s.born)) { const r = V.row(n); if (n.alive === false || !r) continue; (r.news || []).forEach((t, i) => { const k = '소식' + n.folk + i; if (!s.heard[k] && !(i === 1 && !s.heard['소식' + n.folk + 0])) l.push([k, t, n]); }); }
-  if (!l.length) return; const x = l[0][0] === '놓침' ? l[0] : pick(l, roll(P, '어느소식')); s.heard[x[0]] = P.year; s.news = P.year; if (x[3]) T.home = P.year; say(P, carry(P, txt(P, x[1], x[2], x[3] ? { man: x[3].name || '' } : null), late(P, s.born)), 'bond', 2 + Math.floor(roll(P, '소식달') * 10));
+  if (!l.length) return; const x = l[0][0] === '놓침' ? l[0] : pick(l, roll(P, '어느소식')); s.heard[x[0]] = P.year; s.news = P.year; if (x[3]) T.home = P.year; say(P, carry(P, txt(P, x[1], x[2], x[3] ? { man: x[3].name || '' } : null), 0), 'bond', 2 + Math.floor(roll(P, '소식달') * 10));
 }
 
 // ---------- 떠나는 날 ----------

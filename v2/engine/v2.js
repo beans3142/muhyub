@@ -1105,7 +1105,7 @@ function peerRealm(q, y) { const c = liveCell(q, y); return Math.floor((c == nul
 const CHILD_PEERS = {
   jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494 && q.id !== 'pr_go_untaek', shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
   sa: q => q.side === '사' && ['heishui', 'haomun', 'river', 'tiexue', 'sado'].includes(q.fid), nokrim: q => q.fid === 'nokrim', river: q => q.fid === 'river',
-  ma: q => q.side === '마', bingung: q => q.fid === 'bingung', guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
+  ma: q => q.side === '마', bingung: q => q.fid === 'bingung' && q.id !== 'pr_ulgar', /* 울가르는 열 살이 되어서야 북해에 온다 */ guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
 };
 function peerIntro(P, X) {
   // 도청하는 2026-12-26에 화산에서 종남으로 옮겼다. 그 전에 저장한 생에서 만난 사람도 소속을 맞춘다
@@ -1158,7 +1158,8 @@ function meetPeer(P, q, rel) {
 V2.meetPeer = meetPeer; V2.peerDesign = peerDesign; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
 
 // ---------- ver 1에 끼우기 ----------
-LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, x.cls || 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
+const mine2 = (P, t) => { const s = String(t), f = P.member && I().facDef(P.member.fid), p = G.PLACES2[P.place]; return /대전|전쟁|휴전|침공|천마|맹주|난리|쳤다|무너졌/.test(s) || !!f && s.includes(f.n) || !!p && (s.includes(p.n) || s.includes(p.r)) || (P.bonds || []).some(b => b.name && (b.bond || 0) >= 20 && s.includes(b.name)); };
+LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) if (mine2(P, x.t) || P.R() < 0.5) i.say(P, x.t, x.cls || 'world', hi); /* 나와 닿지 않는 먼 세력의 소식은 반만 듣는다 */ P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
 const D = LIFE.D, oPlan = D.plan, oSlot = D.slot;
 D.plan = function (P, put, closed, sch) {
   oPlan.call(this, P, put, closed, sch);

@@ -212,7 +212,8 @@ WEV.year = function* (P, evs) {
   // 점검 도구(tools/check_worldevents.js)는 아직 안 나온 사건을 먼저, 빠짐없이 부른다
   if (WEV.prefer) { const pf = cand.filter(c => !WEV.prefer.has(c[0].id)); if (pf.length) { cand.length = 0; cand.push(...pf); } }
   const gap = P.year - (P.wgLastEv || -99);
-  if (!WEV.prefer && P.R() > (gap >= 3 ? 0.7 : gap >= 2 ? 0.45 : 0.2) * (P.v2 && LIFE.TOWN ? LIFE.TOWN.yield(P) : 1)) return; // 고을의 일이 오는 해에는 바깥 세상의 일이 자리를 비켜 준다
+  const tied = cand.some(c => c[1].side === 'mine' || c[1].on === 'tie' || c[1].on === 'person'); // 나와 줄이 닿은 일이 아니면 더 드물게(2026-12-26)
+  if (!WEV.prefer && P.R() > (gap >= 3 ? 0.55 : gap >= 2 ? 0.25 : 0.06) * (tied ? 1 : 0.5) * (P.v2 && LIFE.TOWN ? LIFE.TOWN.yield(P) : 1)) return; // 고을의 일이 오는 해에는 바깥 세상의 일이 자리를 비켜 준다
   // 사건 하나를 먼저 고르고 그 사건이 맞는 문맥 가운데 하나를 고른다.
   // 문맥이 많은 사건(은원·갈등이 여럿)이 후보를 여러 칸 차지해 드문 사건을 밀어내지 않게 한다
   const byD = new Map(); for (const c of cand) { const g = byD.get(c[0]); if (g) { g.l.push(c); g.w = Math.max(g.w, c[2]); } else byD.set(c[0], { l: [c], w: c[2] }); }

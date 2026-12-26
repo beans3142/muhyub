@@ -107,7 +107,7 @@ H.home = function (P) {
   return l[Math.floor(A.hash(`${(P.world.v2 && P.world.v2.seed) || P.seed}|고향|${P.seed}`) * l.length)];
 };
 function childhood(P, T) {
-  if (T.home != null || P.age < 8 || P.age > 13 || P.place !== P.home || P.birthHome && P.place !== P.birthHome || busy(P)) return false; const s = H.home(P); if (!s || P.age < 9) return false;
+  if (T.home != null || P.age < 8 || P.age > 13 || P.place !== P.home || P.birthHome && P.place !== P.birthHome || busy(P)) return false; const s = H.home(P); if (!s || P.age < 9 + Math.floor(A.hash(`${P.seed}|고향나이`) * 4)) return false; // 아홉에서 열둘 사이
   if (s.inn && !s.kid && !P.member) return false;
   T.home = P.year; P.v2.queue.push({ k: 'hear', id: s.id, at: { town: P.home, vil: A.map().at[P.home].vil[s.vil || 0], truth: pickT(P, s, 'home') }, y: P.year, mo: s.mo || Math.min(11, Math.max(3, (P.month || 1) + 1)) }); return true;
 }

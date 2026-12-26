@@ -126,7 +126,7 @@ WGL.year = function* (P, evs) {
   }
   // 귀
   if (!P.flags.quiet && P.age >= 8) {
-    const lay = evs.filter(e => e.lay && e.k !== '소문' && e.t).map(e => [near(P, e), e]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).filter((x, i, l) => x[0] === 2 ? i < 1 : l[0][0] !== 2 && i < 1 && (!LIFE.DIR || !LIFE.DIR.far || LIFE.DIR.far(P, 0.45))); // 가까운 일 하나, 없으면 먼 일 하나
+    const lay = evs.filter(e => e.lay && e.k !== '소문' && e.t).map(e => [near(P, e), e]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).filter((x, i, l) => x[0] === 2 ? i < 1 : l[0][0] !== 2 && i < 1 && (!LIFE.DIR || !LIFE.DIR.far || LIFE.DIR.far(P, 0.3))); // 가까운 일 하나, 없으면 먼 일 하나
     for (const [n, e] of lay) {
       const tr = sees(P, e) && e.tr;
       if (tr) { (P.wgKnown = P.wgKnown || []).push(e.id); }

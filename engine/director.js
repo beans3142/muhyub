@@ -58,7 +58,7 @@ DIR.tale = function (P) {
 };
 const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
 DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
-DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && (tier !== 1 || P.R() < 0.6); };
+DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && P.R() < [1, 0.45, 0.55, 0.65][tier]; };
 
 // ---------- 저절로 오는 일의 수(2026-12-26 사용자: 이벤트가 너무 많고 대부분 불필요하다. 절반쯤으로. 내가 찾아가는 일은 뺀다) ----------
 //  확률을 고루 반으로 자르지 않는다. 먼저 빠지는 것은 되풀이, 나와 줄이 닿지 않는 장면, 먼 세력의 소식, 뒤가 없는 한마디다.
@@ -72,8 +72,8 @@ DIR.far = function (P, p = 0.5) {
   const d = day(P), q = P.v2 && P.v2.newsQ; if (d.far >= 1 || q && q.some(x => x.y === P.year)) return false;
   if (P.age < 12) p *= 0.6; if (LIFE.indoors && LIFE.indoors(P)) p *= 0.5; if (P.R() >= p) return false; d.far++; return true;
 };
-DIR.talks = P => P.age < 10 ? (P.year % 2 ? 1 : 0) : P.age < 15 || P.age >= 50 ? 1 : P.R() < 0.35 ? 2 : 1;
-DIR.threads = P => P.age < 15 ? 1 : P.age < 30 ? (P.R() < 0.5 ? 2 : 1) : P.age < 50 ? (P.R() < 0.2 ? 2 : 1) : 1;
+DIR.talks = P => P.age < 10 ? (P.year % 2 ? 1 : 0) : P.age < 15 || P.age >= 50 ? 1 : P.R() < 0.25 ? 2 : 1;
+DIR.threads = P => { const r = P.R(); return P.age < 15 ? (r < 0.8 ? 1 : 0) : P.age < 30 ? (r < 0.3 ? 2 : r < 0.9 ? 1 : 0) : P.age < 50 ? (r < 0.1 ? 2 : r < 0.75 ? 1 : 0) : r < 0.6 ? 1 : 0; };
 const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'heir', 'season', 'ybtie', 'vil', 'part']);
 // 이어지는 이야기인가. 클수록 먼저 남는다
 const weigh = function (P, q) {
@@ -107,8 +107,8 @@ DIR.show = (P, q0) => { const q = LIFE.LAND && q0 && q0.ask && q0.who ? LIFE.LAN
 
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
-const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear|LOVE\.pregMonth)/, 4],
-  [/^(BE|RP|LOVE|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H|MT|GV|TC)\./, 3], [/^(earlyYear|threatYear|loveStep|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|matchmaking|d:(comp|force|kin|family|heart|debt|jail))/, 3],
+const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|T\.|LOVE\.|loveStep|matchmaking|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear|LOVE\.pregMonth)/, 4],
+  [/^(BE|RP|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H|MT|GV|TC)\./, 3], [/^(earlyYear|threatYear|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|d:(comp|force|kin|family|heart|debt|jail))/, 3],
   [/^(WGL|WEV)\./, 2], [/^(rumorHear|rumorYear|proposalYear|incident|singleYear|meetSomeone|localCrisis|rumorStep|leadStep|OFFER\.)/, 1]];
 const tierOf = id => { for (const [re, t] of TIER) if (re.test(id)) return t; return null; };
 // 이 이름이 더미에 있으면 이미 열린 장면 안이다: 내가 고른 일의 뒤이음, 연계 이야기, 연표
@@ -123,7 +123,7 @@ DIR.where = function (P, skipLast) {
 const shut = (P, k) => { const o = DIR.stats.shut; o[k] = (o[k] || 0) + 1; return false; };
 DIR.enter = function (P) { const w = DIR.where(P, true); if (w.free || w.tier >= 4) return { ok: true, free: w.free, tier: w.tier }; return { ok: DIR.room(P, w.tier) || shut(P, 'room'), free: false, tier: w.tier }; };
 // 한 해 짜임의 칸
-const SLOT = { path: 4, incident: 1, single: 1, meet: 1, life: 1, state: 2, scope: 1, mask: 1, invite: 2, match: 2, talent: 2, career: 2, heir: 3, tourney: 3, fbiz: 3, planAct: 4, fitJob: 3, fitBond: 3, fitWound: 3, fitFac: 4, sect: 3, edge: 3 };
+const SLOT = { path: 4, incident: 1, single: 1, meet: 1, life: 1, state: 2, scope: 1, mask: 1, invite: 2, match: 4, talent: 4 /* 스승과 무공을 얻는 길. 장면이 줄어도 배움은 줄지 않게 */, career: 2, heir: 3, tourney: 3, fbiz: 3, planAct: 4, fitJob: 3, fitBond: 3, fitWound: 3, fitFac: 4, sect: 3, edge: 3 };
 DIR.slot = function (P, f) {
   if (f && typeof f === 'object') return true; // 인연의 떡밥(보은·설욕·복수): 지난 일의 뒤이음
   const s = String(f); if (/^(follow:|sy:|d:(v2|jail)$)/.test(s)) return true;

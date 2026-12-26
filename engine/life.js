@@ -1150,7 +1150,7 @@ function bodyNote(P) {
   for (const b of Object.keys(BRANCH)) for (const [st] of BRANCH[b]) {
     const lv = lvOf(baseOf(P, st));
     if (bw[st] == null) { bw[st] = lv; continue; }
-    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.5) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + (st === '발경' && LIFE.FOUNDATION && !LIFE.FOUNDATION.hasDan(P) ? BODY_HINT[st].replace('내공을 실은 ', '') : BODY_HINT[st]), 'muted'); /* 단전 없이 「내공을 실은 주먹」이라 하지 않는다(원장 L-A168) */ } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, (P.captivity || P.jail ? '' : (P.plan === '폐관' || P.closed) && /아이|사람|건달|장터|물동이/.test(BODY_FELT[st] || '') ? BODY_FELT_SOLO[st] : BODY_FELT[st]) || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
+    if (lv > bw[st]) { bw[st] = lv; if (lv >= 2 && P.R() < 0.3) { const bh = f.bh || (f.bh = {}); if (know || MIND.has(b)) { if (bh[st] && (P.year - (f.bodyY ?? -99) < 3 || P.R() < 0.5)) { bh[st] = 1; return; } f.bodyY = P.year; say(P, (bh[st] ? '전보다 또 한 걸음 나아갔다. ' : '') + (st === '발경' && LIFE.FOUNDATION && !LIFE.FOUNDATION.hasDan(P) ? BODY_HINT[st].replace('내공을 실은 ', '') : BODY_HINT[st]), 'muted'); /* 단전 없이 「내공을 실은 주먹」이라 하지 않는다(원장 L-A168) */ } else if (P.year - (f.bodyUnkY ?? -99) >= 6) { f.bodyUnkY = P.year; say(P, (P.captivity || P.jail ? '' : (P.plan === '폐관' || P.closed) && /아이|사람|건달|장터|물동이/.test(BODY_FELT[st] || '') ? BODY_FELT_SOLO[st] : BODY_FELT[st]) || '몸이 어딘가 달라졌다. 무엇이 달라졌는지는 잘 모르겠다.', 'muted'); } bh[st] = 1; return said(); } }
   }
 }
 // ---------- 인물(상대) ----------
@@ -2004,7 +2004,7 @@ function addFame(P, base, kind = 'fame') {
   let add;
   if (Math.abs(base) >= 1000) add = base;
   else if (base < 0) add = base * 10;
-  else add = (base * FAME_K[lvR] + cur * 0.06) * Math.max(0, 1 - cur / FAME_END[lvR]);
+  else add = (base * (P.v2 ? 1.4 : 1) /* 이름을 얻을 일이 줄어든 만큼 하나의 무게를 키운다(2026-12-26) */ * FAME_K[lvR] + cur * 0.06) * Math.max(0, 1 - cur / FAME_END[lvR]);
   if (P.flags.hidden) add *= 0.1;
   if (key === 'fame' && add > 0 && LIFE.TF) add *= LIFE.TF.mul(P, '명성 증가'); // 겸손 ×0.8, 은둔 기질 ×0.5
   const before = stageOf(cur), peak = stageOf(P[key + 'Max'] || 0);
@@ -8069,7 +8069,7 @@ function trainRise(P, n, sameHouse, quiet) {
   if (quiet) return;
   n.shown = Math.max(n.shown || 0, n.realm); if (sameHouse) peerRise(P, n); else LIFE.riseNews(P, n);
 }
-LIFE.riseNews = (P, n) => { n.shown = Math.max(n.shown || 0, n.realm); newsOf(P, n, LIFE.GROW.news(P, n)); };
+LIFE.riseNews = (P, n) => { n.shown = Math.max(n.shown || 0, n.realm); if (P.v2 && (n.bond || 0) < 30 && !(n.rels || []).some(r => ['스승', '제자', '배우자', '정인', '의형제', '맞수', '원수', '형제자매', '자식'].includes(r))) return; /* 데면데면한 사람의 경지 소식은 전하지 않는다 */  newsOf(P, n, LIFE.GROW.news(P, n)); };
 LIFE.realmCapOf = realmCap;
 // 화경의 빈자리: 그 시대에 함께 설 수 있는 만큼만(topSeats). 서른 전에는 오르지 못한다
 // 대문파의 쉰 넘은 어른은 그 문파의 자리에 앉는 것이라 이 수에 걸리지 않는다. 장로 셋 가운데 하나쯤이 화경이라는 비율은 성장 규칙이 지킨다(2026-12-24 사용자, docs/v2-growth.md)
@@ -8341,7 +8341,7 @@ function* npcYear(P) {
   for (const n of P.bonds) {
     if (!n.alive) continue;
     n.age = (n.age ?? P.age) + (n.ageY != null && P.year > n.ageY ? P.year - n.ageY : 1); n.ageY = P.year; /* 폐관·떠돌이로 건너뛴 해도 나이에 넣는다(2026-12-08 QA: 스물에 오빠였던 형제가 서른둘에 남동생) */
-    const q = 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
+    const q = n.folk && P.age < 15 ? 0 /* 어린 날의 이웃은 그 어린 날이 끝날 때까지 산다 */ : 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
     if (P.R() < q) {
       n.alive = false;
       const close = n.bond >= 30 || n.rels.some(r => ['스승', '배우자', '의형제', '제자', '정인'].includes(r));
@@ -8359,7 +8359,7 @@ function* npcYear(P) {
     }
     if (!(n.folk && (n.bond || 0) < 35)) npcLife(P, n); // 난 마을 사람의 소식은 v2/engine/village.js가 전한다
     if (n.rels.includes('정인') || n.rels.includes('마음에 둔 사람')) continue;
-    if (n.met != null && n.met < P.year - 3 && n.bond > 10 && !n.rels.includes('배우자')) n.bond -= 2;
+    if (n.met != null && n.met < P.year - 4 && n.bond > 10 && !n.rels.includes('배우자')) n.bond -= 1; // 오는 일이 줄어든 만큼 식는 것도 더디다(2026-12-26). 전에는 세 해 뒤부터 2
   }
   const foe = relPeople(P, ['원수']).find(b => b.realm > 0 || b.martial); // 무공 모르는 원수(훈장·숙수)는 칼 들고 찾아오지 않는다(2026-12-04 UI QA)
   // 원수는 느닷없이 칼을 들고 오지 않는다(2026-12-02): 왜 원수인지, 그가 나를 찾고 있다는 기척이 먼저 온다. 한 해 넘게 지나서 나타난다
