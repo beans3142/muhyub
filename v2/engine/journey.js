@@ -63,7 +63,7 @@ GO.visit = function (P, n) {
   if (n.missing) return no('어디에 있는지 모른다'); if (n.captive && !n.captiveWith) return no('붙잡혀 있어 만날 수 없다'); if (n.jail && P.year < n.jail) return no('옥에 갇혀 있다');
   if (n.age != null && n.age < 6) return no('아직 어리다'); if (P.age < 10) return no('아직 어려 혼자 찾아가지 못한다');
   if (n.shun != null && P.year - n.shun < 3) return no('찾아오지 말라고 했다');
-  const foe = has(n, ['원수']); if (!foe && (has(n, ['습격자', '추적자']) || n.cut && n.cut.m === 'hostile')) return no('발길을 끊은 사이다'); if (foe && P.age < 16) return no('아직 맞설 나이가 아니다');
+  const foe = has(n, ['원수']); if (!foe && (has(n, ['습격자', '추적자']) || n.cut && n.cut.m === 'hostile')) return no(has(n, ['추적자']) ? '나를 쫓는 사람이다' : has(n, ['습격자']) ? '나를 친 사람이다' : '발길을 끊은 사이다'); if (foe && P.age < 16) return no('아직 맞설 나이가 아니다');
   if (n.parted && !n.parted.met && ['road', 'seek', 'shut'].includes(n.parted.k) && P.year - n.parted.y < 4) return no('떠난 뒤로 소식이 없다');
   if (P.road) return no(P.road.visit === n.id ? '만나러 가는 길이다' : '길 위에 있다');
   if (!RP.visitsLeft(P)) return no('올해는 더 찾아갈 틈이 없다');

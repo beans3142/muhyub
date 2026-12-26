@@ -7088,6 +7088,7 @@ function foundForce(P, kind, name) {
 function* doAction(P, id) {
   if (LIFE.STA && String(id).startsWith('toxicology')) { yield* LIFE.STA.manage(P,id); return; }
   if (LIFE.BAG && String(id).startsWith('bag:')) { yield* LIFE.BAG.use(P, id.slice(4)); return; }
+  if (LIFE.ECON && String(id).startsWith('shop:')) { if (!LIFE.ECON.closed(P)) yield* doShop(P, id.slice(5)); return; } // 소지품에서 팔기로 고른 물건을 들고 간다
   const sayA = t => say(P, t, 'act', P.month);
   if(LIFE.CONT&&!LIFE.CONT.canDepart(P)&&['travel','escort','mercenary','raid','explore'].includes(id)){sayA(P.hurt>=2?'장거리 길을 나서기에는 상처가 깊다. 먼저 치료와 가벼운 수련에 힘쓰기로 했다.':'지금 맡은 자리에서 마음대로 길을 떠날 수 없다.');return;}
   const action = LIFE.actions(P).find(a => a.id === id);
@@ -7372,7 +7373,7 @@ const CONTACT = {
 function contactTier(P) { const sd = standing(P); return Math.min(4, Math.max(sd.stake, Math.max(stageOf(P.fame), stageOf(P.infamy)) - 1, isHead(P) ? 3 : 0)); }
 function contactOf(P, k) { const l = CONTACT[k], t = contactTier(P); return { name: l[t][0], fee: l[t][1], t }; }
 LIFE.contactOf = contactOf;
-function* doShop(P) { yield* LIFE.ECON.visit(P); }
+function* doShop(P, sell) { yield* LIFE.ECON.visit(P, sell); }
 // 비급을 구한다(9-47): 파는 사람이 고을과 처지에 따라 다르다
 function* buyManual(P) {
   const p = G.PLACES2[P.place], lad = ladOf(P);

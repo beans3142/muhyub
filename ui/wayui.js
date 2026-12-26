@@ -14,7 +14,7 @@ const left = P => L.RP.visitsLeft(P), cnt = n => ['', '한', '두', '세', '네'
 // ---------- 단추 ----------
 W.act = function (P, n) {
   if (P.rpWant === n.id || P.pendingTravel && P.pendingHow && P.pendingHow.visit === n.id) return `<button type="button" class="wy-b on" data-way="cancel">그만둔다<small>${P.rpWant === n.id ? '곧 찾아간다' : '곧 떠난다'}</small></button>`;
-  const v = GO().visit(P, n); if (!v.ok) return v.why ? `<span class="wy-no">${esc(v.why)}</span>` : '';
+  if (P.road) return P.road.visit === n.id && !P.road.back ? '<span class="wy-no">만나러 가는 길이다</span>' : ''; const v = GO().visit(P, n); if (!v.ok) return v.why ? `<span class="wy-no">${esc(v.why)}</span>` : '';
   const word = v.foe ? '마주한다' : '찾아간다'; if (v.kind === 'near') return `<button type="button" class="wy-b" data-way="visit" data-n="${n.id}">${word}</button>`;
   const pl = GO().plan(P, v.at, { round: true }), k = 'n:' + n.id; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">${word}<small>${pl.mo < 1 ? '며칠 길' : `가는 데 ${pl.word}`}</small></button>`;
 };
@@ -37,8 +37,9 @@ W.strip = function (P, o = {}) {
   if (o.quiet || P.age < 10) return ''; const k = left(P); return `<div class="wy-strip calm"><span>${k ? `올해 ${cnt(k)} 번 더 찾아갈 수 있다` : '올해는 더 찾아갈 틈이 없다'}</span></div>`;
 };
 W.turns = V => `<span class="wy-t">${V.back ? '' : `<button type="button" class="wy-l${V.turn === 'back' ? ' on' : ''}" data-way="back">${V.turn === 'back' ? '계속 간다' : '되돌아간다'}</button>`}<button type="button" class="wy-l${V.turn === 'stay' ? ' on' : ''}" data-way="stay">${V.turn === 'stay' ? '계속 간다' : `${esc(nm(V.place))}에 머문다`}</button></span>`;
+W.gone = () => redraw('visit'); // 다른 화면에서 찾아가기로 했을 때(ui/bagui.js)
 const redraw = w => { if ((w === 'go' || w === 'visit') && isMobile() && tab !== STORY_TAB) { if (W.after) W.after(w); return setTab(STORY_TAB); }
-  if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); story(); if (W.after) W.after(w); };
+  if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); if (!cur) story(); if (W.after) W.after(w); };
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-way]'); if (!b || typeof Game === 'undefined' || !Game.P) return; e.preventDefault(); e.stopPropagation();
   const P = Game.P, w = b.dataset.way, id = b.dataset.n;

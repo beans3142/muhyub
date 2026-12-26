@@ -137,6 +137,19 @@ ECON.offer = function (P, V, sh, it) {
   let v = (GD[it.g] ? ECON.market(P, it.g, V.r) : d.p) * RATE[sh.k] * (it.broken ? 0.2 : 1); if (it.paid) v = Math.min(v, it.paid * 1.2); /* 먼 데서 사 온 것은 남지만 주인도 산지 값을 안다 */ return { v: Math.round(v * 100) / 100 };
 };
 
+// 소지품 화면(ui/bagui.js)이 묻는 것: 지금 여기서 어디에 얼마에 넘길 수 있나, 못 팔면 왜인가
+ECON.takers = function (P, it) {
+  if (it.worn) return { why: '몸에 지닌 것은 벗어 두어야 판다' }; if (it.job) return { why: '맡은 짐이라 팔 수 없다' }; const c = ECON.closed(P); if (c) return { why: c };
+  const V = shops(P), l = V.list.filter(s => s.open).map(sh => ({ sh, o: ECON.offer(P, V, sh, it) })).filter(x => x.o && x.o.v > 0).sort((a, b) => b.o.v - a.o.v)[0]; return l ? { key: l.sh.key, n: l.sh.n, v: l.o.v } : { why: '이 고을에는 받아 줄 가게가 없다' };
+};
+ECON.closed = P => P.age < 10 ? '아직 어려 가게에 혼자 가지 못한다' : P.jail ? '옥에 갇혀 있다' : P.captivity ? '붙잡힌 몸이다' : P.road ? '길 위에 있다' : !shops(P).list.length ? '이 근처에는 가게가 없다' : ''; // 가게에 못 가는 까닭
+// 지금 쓰는 것과 견준 한마디. 병기와 속갑만
+ECON.versus = function (P, g, lv, own) {
+  if (g.use === 'arm') { const w = B.list(P).find(x => x.worn && x.lv != null && x.id !== own), a = lv != null ? lv : g.lv; return !w ? '지금은 지닌 병기가 없다' : a > w.lv ? `지금 지닌 ${J(w.n, '이가')} 이보다 못하다` : a === w.lv ? `지금 지닌 ${J(w.n, '과와')} 비슷하다` : `지금 지닌 ${J(w.n, '이가')} 더 낫다`; }
+  if (g.use === 'mail') { const w = B.list(P).find(x => x.worn && B.def(x).use === 'mail' && x.id !== own), a = g.k || 0.4, b = w ? B.def(w).k || 0.4 : 0; return !w ? '지금은 속에 받쳐 입은 것이 없다' : a < b ? `지금 입은 ${J(w.n, '이가')} 이보다 못하다` : a === b ? `지금 입은 ${J(w.n, '과와')} 비슷하다` : `지금 입은 ${J(w.n, '이가')} 더 낫다`; }
+  return '';
+};
+
 // ---------- 말 ----------
 // 가게마다 말하는 사람이 다르다. 상회는 상회의 말투(tone)를 따른다
 const VOICE = {
@@ -228,20 +241,21 @@ const whoOf = (P, w) => ({ name: w.name, role: w.role, sex: w.sex, age: P.year -
 function view(P, V, sh, stk, line, sel) {
   const e = st(P), hk = P.year + '|' + sh.key;
   return { view: 'shop', solo: V.list.length === 1, k: sh.k, n: sh.n, sign: sh.sign, who: whoOf(P, sh.who), line, sel: sel == null ? null : sel, purse: money(P.wealth), town: G.PLACES2[V.at] ? G.PLACES2[V.at].n : '', lane: V.r, inner: sh.k === '상회' ? inner(P, sh) : null, mad: e.mad === hk, creditOk: sh.k === '상회' && creditMax(P, sh) > 0,
-    items: stk.map(x => { const g = x.g ? GD[x.g] : x, n = x.n || B.name(P, g); return { i: x.i, n, d: x.d || g.d, ...(x.art ? { art: x.art, ch: null } : B.pic(n, g)), tag: x.merit != null ? meritWord(x.merit) : money(x.price), can: x.merit != null ? x.left > 0 && x.merit <= (P.merit || 0) : x.price <= P.wealth, credit: sh.k === '상회' && x.price > P.wealth && x.price <= creditMax(P, sh), empty: !!x.empty, room: !!x.room, hag: !!x.hag, cut: !!x.cut, looked: x.looked || '', note: x.note || priceNote(P, V, x), merit: x.merit != null, tags: (g.tags || []).slice(0, 2), use: useWord(P, g), order: sh.k === '상회' && x.empty && !e.order.length }; }),
+    items: stk.map(x => { const g = x.g ? GD[x.g] : x, n = x.n || B.name(P, g); return { i: x.i, n, d: x.d || g.d, ...(x.art ? { art: x.art, ch: null } : B.pic(n, g)), tag: x.merit != null ? meritWord(x.merit) : money(x.price), can: x.merit != null ? x.left > 0 && x.merit <= (P.merit || 0) : x.price <= P.wealth, credit: sh.k === '상회' && x.price > P.wealth && x.price <= creditMax(P, sh), empty: !!x.empty, room: !!x.room, hag: !!x.hag, cut: !!x.cut, looked: x.looked || '', note: x.note || priceNote(P, V, x), merit: x.merit != null, tags: (g.tags || []).slice(0, 2), use: useWord(P, g), short: x.merit != null || x.empty || x.price <= P.wealth ? '' : `${money(Math.max(0.01, x.price - P.wealth))} 모자란다`, order: sh.k === '상회' && x.empty && !e.order.length }; }),
     svc: services(P, V, sh).map(s => ({ id: s.id, n: s.n, d: s.d, tag: s.tag, can: s.can })),
-    bag: B.list(P).map(it => ({ it, o: ECON.offer(P, V, sh, it) })).filter(x => x.o).map(({ it, o }) => ({ id: it.id, n: it.n, ...B.pic(it.n, B.def(it)), tag: o.v > 0 ? money(o.v) : '받지 않는다', can: o.v > 0 })) };
+    bag: !TAKES[sh.k] ? [] : B.list(P).map(it => ({ it, o: ECON.offer(P, V, sh, it) })).sort((a, b) => (b.o ? b.o.v : -1) - (a.o ? a.o.v : -1)).map(({ it, o }) => ({ id: it.id, n: it.n, d: B.def(it).d || '', ...B.pic(it.n, B.def(it)), tag: o && o.v > 0 ? money(o.v) : it.worn ? '몸에 지녔다' : it.job ? '맡은 짐이다' : '받지 않는다', can: !!(o && o.v > 0), why: o && o.no || '' })) };
 }
-const useWord = (P, g) => ({ pill: '간직했다가 먹는다', heal: '다쳤을 때 쓴다', cure: '독에 당했을 때 쓴다', mend: '몸을 추스를 때 달인다', arm: g.lv > (P.weapon || 0) ? '지금 쓰는 것보다 낫다' : g.lv === (P.weapon || 0) ? '지금 쓰는 것과 비슷하다' : '지금 쓰는 것만 못하다', mail: P.flags.armor ? '속갑은 이미 입고 있다' : '칼을 덜 깊이 맞는다', read: '읽을 거리다', hone: '병기의 날을 세운다', side: '늙음을 늦춘다고 한다' }[g.use] || (g.ore ? '좋은 철방에 맡길 쇠다' : '남에게 건네기 좋다'));
+const useWord = (P, g) => ({ pill: '간직했다가 먹는다', heal: '다쳤을 때 쓴다', cure: '독에 당했을 때 쓴다', mend: '몸을 추스를 때 달인다', arm: ECON.versus(P, g), mail: `칼을 덜 깊이 맞는다. ${ECON.versus(P, g)}`, read: '읽을 거리다', hone: '병기의 날을 세운다', side: '늙음을 늦춘다고 한다' }[g.use] || (g.ore ? '좋은 철방에 맡길 쇠다' : '남에게 건네기 좋다'));
 function creditMax(P, sh) { const e = st(P); if (e.due.length || P.age < 16) return 0; const m = P.member; return sh.who.trust * 60 + (m ? 20 + (m.rank || 0) * 40 : 0) + known(P) * 120 - bad(P) * 80; }
 
 // ---------- 들른다 ----------
-ECON.visit = function* (P) {
+ECON.visit = function* (P, sell) { // sell: 소지품에서 팔기로 고른 물건. 가장 값을 쳐주는 집으로 바로 들어가 그 물건을 상에 올린다
   const V = shops(P), e = st(P), p = G.PLACES2[V.at]; let l = V.list;
   if (!l.length) { say(P, '이 근처에는 가게가 없다.', 'muted'); return; }
   const walk = V.at && V.at !== P.place; if (walk) say(P, `하루 말미를 얻어 산을 내려갔다. ${J(p.n, '은는')} 장이 서는 날이었다.`);
   let cur = null, line = '', res = null, first = true, guard = 0, spent = 0;
   for (const k of Object.keys(e.got)) if (+k.split('|')[0] < P.year - 1) delete e.got[k]; for (const k of Object.keys(e.sold)) if (+k.split('|')[0] < P.year - 1) delete e.sold[k];
+  { const it = sell && !P.auto && B.get(P, sell), t = it && ECON.takers(P, it), s = t && t.key && l.find(x => x.key === t.key); if (s) { first = false; cur = { sh: s, stk: stock(P, V, s), sel: null, pick: it.id }; line = talk(P, s, 'bag'); say(P, `${s.n}에 들렀다.`, 'muted'); } }
   while (guard++ < 200 && P.alive) {
     if (!cur) {
       if (!P.auto && l.length === 1 && l[0].open) { if (!first) return; res = { a: 'go', i: 0 }; } // 갈 곳이 하나면 거리를 거치지 않는다
@@ -253,7 +267,7 @@ ECON.visit = function* (P) {
       cur = { sh: s, stk: stock(P, V, s), sel: null }; const w = s.who, gone = w.name !== '전만석' && V.at === 'wuchang' && s.k === '상회' && w.heir && !w.deal; if (s.k === '흑점') e.black = 1;
       line = P.wealth < 0.5 && s.k !== '창고' ? talk(P, s, 'poor') : gone ? '"전 행수께서는 고향으로 내려가셨습니다. 이제 제가 장부를 봅니다."' : w.heir && !w.deal ? '"전 주인은 돌아가셨소. 이제 내가 봅니다."' : talk(P, s, w.deal > 0 ? 'again' : 'hi'); say(P, `${s.n}에 들렀다.`, 'muted'); continue;
     }
-    const { sh, stk } = cur; res = yield { market: view(P, V, sh, stk, line, cur.sel) }; if (!res) return;
+    const { sh, stk } = cur; res = yield { market: Object.assign(view(P, V, sh, stk, line, cur.sel), cur.pick ? { pick: cur.pick } : null) }; cur.pick = null; if (!res) return;
     if (res.a === 'leave') { line = talk(P, sh, 'out'); return; } if (res.a === 'back') { cur = null; line = ''; continue; }
     const x = stk.find(q => q.i === res.i);
     if (res.a === 'look' && x) { cur.sel = x.i; line = x.empty ? `"${lineOf(P, sh, GD[x.g].lane, V.r)}"` : `"${why(P, V, sh, x)}"`; continue; }
@@ -417,11 +431,11 @@ const giftLine = (P, n, k, nat) => { const L = LINES[k], a = L[nat] || L.x || L.
 function onTheWay(P) { const V = shops(P), out = []; for (const sh of V.list) if (['장터', '상회'].includes(sh.k) && sh.open) for (const x of stock(P, V, sh)) if (x.g && !x.empty && !x.room && GD[x.g].use !== 'heal' && x.price <= P.wealth && !['sutdol', 'mukcheol', 'bincheol', 'dansa'].includes(x.g)) out.push({ V, sh, x }); return out.sort((a, b) => a.x.price - b.x.price); }
 ECON.canGift = P => P.wealth >= 0.3 || B.list(P, x => !x.job && !x.worn).length > 0;
 ECON.gift = function* (P, n, open = '', extra = null) { // extra: 병장기·땅·돈·영약·무공(v2/engine/giving.js). 같은 창에 함께 놓고, 그것을 고르면 그쪽으로 넘긴다
-  const e = st(P), i = I(), nat = LIFE.BOARD ? LIFE.BOARD.nature(n) : '중용', mine = B.list(P, x => !x.job && !x.worn), way = onTheWay(P); let c = null;
+  const e = st(P), i = I(), nat = LIFE.BOARD ? LIFE.BOARD.nature(n) : '중용', mine = B.list(P, x => !x.job && !x.worn), way = onTheWay(P), pre = P._givePick; let c = null; P._givePick = null;
   const seen = new Set(), road = way.filter(w => !seen.has(w.x.g) && seen.add(w.x.g)).filter((w, k, a) => k < 4 || k >= a.length - 4);
   if (extra) for (const x of extra.bag) { const k = mine.findIndex(y => x.src === y.id); if (k >= 0) mine.splice(k, 1); }
   if (!mine.length && !road.length && !extra) { say(P, `${open}빈손으로 온 것이 마음에 걸렸지만 줄 만한 것이 없었다.`, 'muted'); return; }
-  if (!P.auto) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
+  if (!P.auto) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', pick: pre ? 'b' + ((extra && extra.bag.find(x => x.src === pre) || {}).id || pre) : null, title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
   if (c && c.a === 'leave') { say(P, `${open}선물은 도로 짐에 넣고 안부만 묻고 왔다.`, 'bond'); return; }
   if (extra && c && c.a === 'bag' && extra.pick[c.id]) return extra.pick[c.id];
   let it = null;
