@@ -21,7 +21,7 @@ function table(P, at = P.place) {
   return c.by[at] = T;
 }
 TW.table = P => on(P) ? table(P) : null;
-TW.now = (P, id) => { const c = P && P.v2 && P.v2.town && P.v2.town.cur; return c && c.at === id && !c.res ? LV.fill({ P, vars: c.vars }, SIT[c.k].now) : ''; }; // 지도의 고을 카드에 적는다
+TW.now = (P, id) => { const c = P && P.v2 && P.v2.town && P.v2.town.cur; return c && c.at === id && !c.res ? LV.fill({ P, vars: old(c).vars }, SIT[c.k].now) : ''; }; // 지도의 고을 카드에 적는다
 const kind = (T, ...k) => T.small.some(x => k.includes(x.kind)), work = (T, ...k) => T.vil.some(v => k.includes(v.work)), lives = (T, ...k) => T.dwell.some(x => k.includes(x.k));
 // 이 고을에서 그 갈래의 일이 얼마나 잦은가. 1이 보통
 const HAVE = {
@@ -43,7 +43,8 @@ TW.w = function (P, t) {
 };
 
 // ---------- 사정 ----------
-const fill = (P, c, t) => LV.fill({ P, vars: c.vars }, t), say = (P, c, t) => I().say(P, fill(P, c, t), 'world', P.month || 1);
+const old = c => { if (c && c.vars && !c.vars.gate) c.vars.gate = '산문'; return c; }; // 예전 저장의 소작 사정에는 문 이름이 없다
+const fill = (P, c, t) => LV.fill({ P, vars: old(c).vars }, t), say = (P, c, t) => I().say(P, fill(P, c, t), 'world', P.month || 1);
 const change = (P, c, o) => { if (!o) return; if (o.mood) A.change(P, c.vil, { mood: o.mood }); if (o.empty && c.wid) A.empty(P, c.wid);
   if (o.hold !== undefined) { const T = table(P, c.at), b = o.hold && T.small.find(x => x.n === c.vars[o.hold]); A.change(P, c.vil, { hold: b ? { k: b.kind, n: b.n, t: (G.LOCAL_KINDS[b.kind] || {}).t || '중', small: true } : null }); }
   cache.delete(P); };
@@ -67,7 +68,7 @@ TW.year = function (P) {
   if (!P.alive || !on(P) || P.captivity || P.jail || P.closed) return; const S = st(P); let c = S.cur;
   if (c && c.at !== P.place && R.dist(c.at, P.place) > Math.max(8, reach(P))) { S.cur = c = null; S.y = P.year; } // 떠난 고을의 일은 그 고을에 두고 온다
   if (c && (P.year >= c.until && !(SIT[c.k].keep && SIT[c.k].keep(table(P, c.at)) && P.year < c.until + 3) || c.res)) { finish(P, S, c); c = null; }
-  if (!c) { if (P.age >= 6 && P.year - S.y >= 1 && P.R() < 0.6) begin(P, S); c = S.cur; }
+  if (!c) { if (P.age >= 6 && P.year - S.y >= 2 && P.R() < 0.24) begin(P, S); c = S.cur; }
   if (!c || c.ask || c.res || P.age < 15 || LIFE.indoors(P) || P.v2.queue.some(q => ['hear', 'side'].includes(q.k)) || LIFE.DIR && LIFE.DIR.tale(P)) return;
   const s = G.HEAR.find(x => x.sit === c.k); if (!s || !LIFE.HEAR || !LIFE.HEAR.open(P, s) || P.R() > 0.7) return; c.ask = P.year;
   P.v2.queue.push({ k: 'hear', id: s.id, at: { town: c.at, vil: c.vil, truth: null }, vars: c.vars, y: P.year, mo: LIFE.HEAR.month(P, 11) });

@@ -53,7 +53,7 @@ S.why = P => { const lv = P && P.v2 && P.alive ? LIFE.rangeLevel(P) : 0; if (!lv
 S.year = function (P) {
   if (!P.v2 || !P.alive || !place(P.place) || P.age < 12) return; const T = st(P), lv = LIFE.rangeLevel(P); if (T.lv == null) { T.lv = lv; for (const t of S.ties(P)) T.at[t.at] = 1; return; }
   const J = I().J, say = t => I().say(P, t, 'world', P.month || 1);
-  if (lv > T.lv) { T.lv = lv; T.y = P.year; const k = cause(P, lv), t = S.ties(P)[0], s = LINE[k][lv] || LINE.경지[lv]; for (const x of S.ties(P)) T.at[x.at] = 1; say(s.replace('{at}', t ? place(t.at).n : '').replace('{n}', t ? t.n.name : '')); return; }
+  if (lv > T.lv) { T.lv = lv; T.y = P.year; const k = cause(P, lv), t = S.ties(P)[0], s = LINE[k][lv] || LINE.경지[lv]; for (const x of S.ties(P)) T.at[x.at] = 1; if (k === '인연' && lv === 1 && t && [P.birthHome, P.home].includes(t.at)) { say(`고향에서 ${J(t.n.name, '이가')} 서신을 보내왔다. 장터 이야기 두 줄을 읽는 동안 거기 서 있는 것 같았다.`); return; } say(s.replace('{at}', t ? place(t.at).n : '').replace('{n}', t ? t.n.name : '')); return; }
   if (LIFE.rangeLevel(P) >= 3 || P.year - T.y < 2) return;
   const t = S.ties(P).find(x => !T.at[x.at] && !A.known(P, x.at) && R.dist(x.at, P.place) > [30, 70, 140][lv]); if (!t) return; T.at[t.at] = 1; T.y = P.year;
   say(`${J(t.n.name, '이가')} ${place(t.at).n}에 산다. 가 본 적 없는 고을인데도 이제 그곳 이야기가 나오면 귀를 기울이게 된다.`);

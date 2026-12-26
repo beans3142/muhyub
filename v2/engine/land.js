@@ -143,7 +143,7 @@ A.why = function (P, fid, n) {
 };
 // 세계 사람의 사건(engine/worldevents.js): 다툼의 자리가 이 근처이거나, 나선 사람 가운데 하나는 이 고을에 올 까닭이 있어야 한다
 A.world = function (P, x) {
-  if (x.on === 'later') return true; const at = x.s && x.s.place || x.a && x.a.pl; if (at && R.dist(at, P.place) <= 35) return true;
+  if (x.on === 'later') return true; const at = x.s && x.s.place || x.a && x.a.pl; if (at && R.dist(at, P.place) <= (LIFE.VIL && P.age < 15 ? 20 : 35)) return true;
   const l = [x.p, x.p1, x.p2, x.foe, x.pa].filter(p => p && p.fid); return !l.length || l.some(p => !!A.why(P, p.fid));
 };
 // 여러 세력에서 하나를 고르는 자리에 쓴다. 닿는 곳만 남기고, 하나도 없으면 가장 가까운 셋

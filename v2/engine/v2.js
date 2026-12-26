@@ -655,6 +655,8 @@ function v2PlayerYear(P, put, closed) {
   if (LIFE.SPHERE) LIFE.SPHERE.year(P); // 아는 세상이 넓어지는 때(v2/engine/sphere.js)
   if (LIFE.TOWN) LIFE.TOWN.year(P); // 고을의 사정(v2/engine/townyear.js)
   if (LIFE.BOON) LIFE.BOON.year(P); // 산에서 나는 약과 짐승(v2/engine/boon.js)
+  if (LIFE.INNER) LIFE.INNER.year(P); // 까닭, 기다린 혼약, 오래 못 본 사람(v2/engine/inner.js)
+  if (LIFE.VIL) LIFE.VIL.year(P); // 난 마을 사람들, 떠난 뒤의 소식, 귀향(v2/engine/village.js)
   if (LIFE.HEAR) LIFE.HEAR.year(P); // 땅에서 난 일과 소문(v2/engine/hearsay.js)
   if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/heir.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
@@ -672,6 +674,7 @@ function v2PlayerYear(P, put, closed) {
   placeDue(P, put, closed);
 }
 function placeDue(P, put, closed) {
+  if (LIFE.DIR && LIFE.DIR.prune) LIFE.DIR.prune(P); // 저절로 오는 줄기 장면은 한 해 하나둘(engine/director.js)
   const due = P.v2.queue.filter(q => q.y <= P.year);
   // 문을 걸고 폐관 중이어도 사문의 출정 명은 석실 문 앞까지 온다(2026-12-13 QA: 폐관한 해에 사도련 전쟁 명이 대기열에 묻혀 해마다 밀렸다)
   const shut = closed && !(due.some(q => q.k === 'order') && !P.jail && !P.captivity);
@@ -717,6 +720,7 @@ function startSetup(P) {
   if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = false;
   if (st.sect && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: st.sect, age: 10, sure: false, rank: 0 };
   i.say(P, st.d, 'world');
+  if (LIFE.VIL) LIFE.VIL.start(P); // 난 마을(v2/engine/village.js)
 }
 const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null && (X.firedSet.war2 == null);
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
@@ -735,7 +739,7 @@ function* v2Slot(P, mo) {
   const doorOnly = !!(P.closed || P.plan === '폐관');
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
-  const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
+  const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
   const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order'));
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
@@ -745,7 +749,7 @@ function* v2Slot(P, mo) {
   if ((P.v2.askMo || {})[k] && mo < 12 && !(onChain && chainOkQ(due[0]))) return;
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
   P.month = mo; if (onChain && q.k === 'arc') { P.chain.with = q.id; P.chain.withY = P.year; } if (tale === 'year' && THREAD.includes(q.k)) P.v2.withY = P.year;
-  P.v2.sceneMo = k;
+  P.v2.sceneMo = k; if (THREAD.includes(q.k) && LIFE.DIR && LIFE.DIR.threadIn) LIFE.DIR.threadIn(P);
   if (q.k === 'order') yield* orderScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'present') yield* presentScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'invite') yield* inviteScene(P, BIG_ID[q.id], mo);
@@ -764,6 +768,8 @@ function* v2Slot(P, mo) {
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
   else if (q.k === 'boon' && LIFE.BOON) yield* LIFE.BOON.scene(P, q, mo); // 산에서 나는 약과 짐승(v2/engine/boon.js)
   else if (q.k === 'hear' && LIFE.HEAR) yield* LIFE.HEAR.scene(P, q, mo); // 땅에서 난 일(v2/engine/hearsay.js)
+  else if (q.k === 'inner' && LIFE.INNER) yield* LIFE.INNER.scene(P, q, mo);
+  else if (q.k === 'vil' && LIFE.VIL) yield* LIFE.VIL.scene(P, q, mo); // 돌아온 고향(v2/engine/village.js)
   else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
   else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/partings.js)
   P.v2.scenes++;
@@ -1099,9 +1105,9 @@ function peerDesign(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if
 function peerRealm(q, y) { const c = liveCell(q, y); return Math.floor((c == null ? peerDesign(q, y) : c) / 3); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하
 const CHILD_PEERS = {
-  jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494, shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
+  jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494 && q.id !== 'pr_go_untaek', shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
   sa: q => q.side === '사' && ['heishui', 'haomun', 'river', 'tiexue', 'sado'].includes(q.fid), nokrim: q => q.fid === 'nokrim', river: q => q.fid === 'river',
-  ma: q => q.side === '마', bingung: q => q.fid === 'bingung', guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
+  ma: q => q.side === '마', bingung: q => q.fid === 'bingung' && q.id !== 'pr_ulgar', /* 울가르는 열 살이 되어서야 북해에 온다 */ guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
 };
 function peerIntro(P, X) {
   // 도청하는 2026-12-26에 화산에서 종남으로 옮겼다. 그 전에 저장한 생에서 만난 사람도 소속을 맞춘다
@@ -1110,11 +1116,11 @@ function peerIntro(P, X) {
   if (!P.v2.kidPeers && P.age >= 7 && !P.captivity && !P.jail && P.place===(W.STARTS[P.v2.start]||{}).home && !P.flags.leftHome) {
     P.v2.kidPeers = true;
     const pool = PEERS.filter(q => CHILD_PEERS[P.v2.start] && CHILD_PEERS[P.v2.start](q) && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 4);
-    const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, (W.STARTS[P.v2.start] || {}).side ? 3 : 4);
+    const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).filter(q => !(LIFE.VIL && LIFE.VIL.other(P, q.id))).slice(0, 2);
     if (pick.length) {
       for (const q of pick) meetPeer(P, q, '아는 사람');
       const where = (W.STARTS[P.v2.start] || {}).kid || '동네';
-      i.say(P, `${where}에서 함께 자란 또래들이 있었다. ${pick.map(q => q.name).join(', ')}.`, '', P.month || 3);
+      i.say(P, `${where}에서 얼굴을 익힌 또래가 있었다. ${pick.map(q => q.name).join(', ')}.`, '', P.month || 3);
     }
   }
   const fid = P.member && P.member.fid;
@@ -1154,7 +1160,8 @@ function meetPeer(P, q, rel) {
 V2.meetPeer = meetPeer; V2.peerDesign = peerDesign; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
 
 // ---------- ver 1에 끼우기 ----------
-LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, x.cls || 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
+const mine2 = (P, t) => { const s = String(t), f = P.member && I().facDef(P.member.fid), p = G.PLACES2[P.place]; return /대전|전쟁|휴전|침공|천마|맹주|난리|쳤다|무너졌/.test(s) || !!f && s.includes(f.n) || !!p && (s.includes(p.n) || s.includes(p.r)) || (P.bonds || []).some(b => b.name && (b.bond || 0) >= 20 && s.includes(b.name)); };
+LIFE.V2NEWS = (P, mo) => { if (P.v2 && LIFE.INNER) LIFE.INNER.month(P, mo); const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) if ((mine2(P, x.t) || P.R() < 0.38) && !(LIFE.INNER && LIFE.INNER.hold(P, x.t))) i.say(P, x.t, x.cls || 'world', hi); /* 나와 닿지 않는 먼 세력의 소식은 반만 듣는다 */ P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
 const D = LIFE.D, oPlan = D.plan, oSlot = D.slot;
 D.plan = function (P, put, closed, sch) {
   oPlan.call(this, P, put, closed, sch);

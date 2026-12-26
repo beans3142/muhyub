@@ -61,11 +61,20 @@ const COND = NV.COND = {
   내가이김: c => c.sp[0] > c.sp[1], 내가짐: c => c.sp[1] > c.sp[0], 겨뤘음: c => c.sp[0] + c.sp[1] > 0, 봄: c => c.mo >= 3 && c.mo <= 5, 여름: c => c.mo >= 6 && c.mo <= 8, 가을: c => c.mo >= 9 && c.mo <= 11, 겨울: c => c.mo === 12 || c.mo <= 2,
   도와줌: c => c.mem.some(e => e.k === 'helped'), 선물함: c => c.mem.some(e => e.k === 'gift'), 다툼: c => c.mem.some(e => e.k === 'quarrel' && c.P.year - e.y <= 4), 거절함: c => c.mem.some(e => e.k === 'refused' && c.P.year - e.y <= 3), 함께함: c => c.mem.some(e => e.k === 'together'), 속말: c => c.mem.some(e => e.k === 'confide'), 술친구: c => c.mem.some(e => e.k === 'drink'), 빚줌: c => (c.n.debt || 0) > 0,
 };
+// 지금 형편(data/say/now.js 「자리:처지」)
+const recentD = (P, n) => (P.bonds || []).some(b => b !== n && b.alive === false && b.name && b.died != null && P.year - b.died <= 1 && ['사부', '부모', '형제', '짝', '자식'].includes(NV.sai(b)));
+const inn = P => (P.v2 && P.v2.inn) || {}, vil = P => (P.v2 && P.v2.vil) || {}, tr = (c, re) => !!(c.n.trouble && c.P.year - c.n.trouble.y <= 1 && re.test(c.n.trouble.k || ''));
+Object.assign(COND, {
+  상중: c => recentD(c.P, c.n), 새집: c => { const l = vil(c.P).left; return !!l && c.P.year - l.y <= 1 && !c.home && c.n.folk !== '말' && c.n.home === c.P.place && !BLOOD.includes(c.sai) || !!vil(c.P).moved && c.home && c.P.year - vil(c.P).moved <= 1; },
+  갇혔다나옴: c => c.P.year - (inn(c.P).outY == null ? -9 : inn(c.P).outY) <= 1, 그빚: c => tr(c, /빚/), 그쫓김: c => tr(c, /원수/), 그누명: c => tr(c, /누명/), 그쫓겨날: c => tr(c, /쫓겨날/), 그납치: c => tr(c, /납치/),
+  그새혼인: c => c.n.married > 1000 && c.P.year - c.n.married <= 1 && !BLOOD.includes(c.sai),
+});
 for (const k of ['다정', '느긋', '여림', '수다', '짓궂', '당차', '고집', '의리', '뚝뚝', '냉', '셈', '허영']) COND[k] = c => c.결 === k; // [다정]처럼 결 이름도 조건으로 쓴다
 const KIND = u => u.c.some(x => /^(?:다정|느긋|여림|수다|짓궂|당차|고집|의리|뚝뚝|냉|셈|허영)$/.test(x));
 function test(c, t) {
   let neg = false; if (t[0] === '!') { neg = true; t = t.slice(1); }
   { const a = t.match(/^뒤:([^/]+)(?:\/(.+))?$/); if (a) { const r = NV.after(c, a[1], a[2]); return neg ? !r : r; } } // 지난 대화의 뒷이야기(engine/npcchat.js)
+  { const a = t.match(/^난:(.+)$/); if (a) { const w = c.P.v2 && c.P.v2.town && c.P.v2.town.cur, r = !!w && !w.res && w.at === c.P.place && a[1].split('/').includes(w.k) && !(L.indoors && L.indoors(c.P)); return neg ? !r : r; } } // 고을의 사정(v2/engine/townyear.js)
   const m = t.match(/^(나이|그나이|경지|해):(\d+)(?:-(\d+))?$/); let r;
   if (m) { const v = m[1] === '나이' ? c.P.age : m[1] === '그나이' ? c.na : m[1] === '경지' ? c.P.realm || 0 : c.P.year; r = v >= +m[2] && v <= (m[3] ? +m[3] : 999); }
   else { if (!COND[t]) throw Error('말의 조건: ' + t); r = COND[t](c); }
@@ -158,7 +167,7 @@ const score = n => (W[NV.sai(n)] || 1) + Math.max(-3, Math.min(6, (n.bond || 0) 
 const near = (P, n) => !L.CONT || L.CONT.contact(P, n) === 'visit';
 NV.near = near; NV.ok = (P, n) => ok(P, n);
 const letter = (P, n) => L.CONT && L.CONT.contact(P, n) === 'letter';
-const ok = (P, n) => alive(P, n) && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '원수' && (NV.sai(n) !== '지인' || (n.bond || 0) >= 25) && !(n.cut && n.cut.m === 'hostile') && (n.bond || 0) > -25;
+const ok = (P, n) => alive(P, n) && !n.soldMe && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '원수' && (NV.sai(n) !== '지인' || (n.bond || 0) >= 25) && !(n.cut && n.cut.m === 'hostile') && (n.bond || 0) > -25;
 NV.cast = function (P) { // 자주 보는 사람들. 한번 들면 떠나거나 죽을 때까지 남아 말이 몇 사람에게 모인다
   const s = NV.st(P), by = new Map((P.bonds || []).map(b => [b.id, b])); let l = s.cast.map(id => by.get(id)).filter(n => n && ok(P, n) && (near(P, n) || letter(P, n) && P.year - (n.nvY || 0) < 6));
   const more = (P.bonds || []).filter(n => !l.includes(n) && ok(P, n) && near(P, n)).sort((a, b) => score(b) - score(a));
@@ -178,7 +187,7 @@ NV.year = function (P) {
   const occ = []; if (was) { if (now.dead > was.dead) occ.push('상'); if (now.r > was.r) occ.push('승급'); if (now.ep && now.ep !== was.ep) occ.push('별호'); if (now.wed && now.wed !== was.wed) occ.push('혼인'); }
   if (P.hurt) occ.unshift('다침'); const nw = newsOf(P); if (/흉년|가뭄|굶어 죽/.test(nw) && rnd(P) < 0.5) occ.push('흉년');
   if (P.chain && P.chain.id === 'war' && rnd(P) < 0.6) occ.push('전쟁'); if (rnd(P) < 0.16 && (P.hurt || 0) < 2 && !occ.includes('상')) occ.push('명절'); // 크게 다쳐 누웠거나 상을 치른 해에 세배·떡 이야기를 꺼내지 않는다(2026-12-26 QA: 산채가 불탄 정월에 세배 자랑)
-  const max = P.age < 10 ? 1 : P.age < 15 ? 2 : 4, turn = l.slice().sort((a, b) => (a.nvY || 0) - (b.nvY || 0) || rnd(P) - 0.5), mos = []; let k = 0;
+  const max = P.v2 && L.DIR && L.DIR.talks ? Math.max(L.DIR.talks(P), occ.length ? 1 : 0) : P.age < 10 ? 1 : P.age < 15 ? 2 : 4, turn = l.slice().sort((a, b) => (a.nvY || 0) - (b.nvY || 0) || rnd(P) - 0.5), mos = []; let k = 0;
   for (const n of turn) {
     if (k >= max) break;
     const far = !near(P, n); if (far && rnd(P) > 0.35) continue;
@@ -186,10 +195,11 @@ NV.year = function (P) {
     let t = '', slot = far ? '전갈' : occ[0]; const gap = P.year - Math.max(n.lastPhysical || 0, n.nvY || 0, n.since || 0);
     if (slot === '명절') mo = Math.max(P.month || 1, [1, 5, 8][Math.floor(rnd(P) * 3)]);
     if (slot) { t = NV.line(P, n, slot, { month: mo }); if (t && !far) occ.shift(); }
+    if (!t && !far && s.now !== P.year && rnd(P) < 0.75) { t = NV.line(P, n, '처지', { month: mo }); if (t) s.now = P.year; } // 지금 형편이 먼저다
     if (!t && !far && gap >= 3 && !['짝', '부모', '형제', '사부', '윗동문', '아랫동문'].includes(NV.sai(n))) t = NV.line(P, n, '오랜만', { month: mo });
     if (!t && !far) t = NV.line(P, n, '마주침', { month: mo });
     if (!t) continue;
-    mos.push(mo); k++; I().say(P, t + YR, 'bond', mo);
+    mos.push(mo); k++; I().say(P, t + YR, 'bond', mo); if (P.v2 && !far && (n.bond || 0) >= 5 && n.bond < 60) n.bond += 3; // 말을 나누는 사이는 조금씩 가까워진다. 장면이 줄어든 만큼 여기서 채운다(2026-12-26)
   }
 };
 // 사귐이 끊기는 자리·다시 만난 자리의 첫마디(engine/rapport.js lead)

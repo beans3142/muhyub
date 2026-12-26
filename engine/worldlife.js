@@ -126,7 +126,7 @@ WGL.year = function* (P, evs) {
   }
   // 귀
   if (!P.flags.quiet && P.age >= 8) {
-    const lay = evs.filter(e => e.lay && e.k !== '소문' && e.t).map(e => [near(P, e), e]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3);
+    const lay = evs.filter(e => e.lay && e.k !== '소문' && e.t).map(e => [near(P, e), e]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).filter((x, i, l) => x[0] === 2 ? i < 1 : l[0][0] !== 2 && i < 1 && (!P.v2 || !LIFE.DIR || !LIFE.DIR.far || LIFE.DIR.far(P, 0.3))); // 가까운 일 하나, 없으면 먼 일 하나
     for (const [n, e] of lay) {
       const tr = sees(P, e) && e.tr;
       if (tr) { (P.wgKnown = P.wgKnown || []).push(e.id); }
@@ -136,7 +136,7 @@ WGL.year = function* (P, evs) {
     // 속만 있는 일(조용히 거둔 배치물, 몰래 맺은 정 따위)도 그 자리·그 세력 사람에게는 들린다.
     // 이런 장면은 겉글이 없어 세계 모의의 사건 목록(ctx.ev)에 오르지 않으므로 층의 기록에서 직접 읽는다
     const sec = w.wg.lore.slice(P.wgLi == null ? w.wg.lore.length : P.wgLi).filter(e => e.y <= P.year && !e.t && e.tr);
-    for (const e of sec.filter(e => sees(P, e) && near(P, e) >= 1).slice(0, 1)) { (P.wgKnown = P.wgKnown || []).push(e.id); i.say(P, `<b>아무도 모르는 일</b>: ${e.tr}`, 'world'); }
+    for (const e of sec.filter(e => sees(P, e) && near(P, e) >= 1).slice(0, 1)) { (P.wgKnown = P.wgKnown || []).push(e.id); i.say(P, `<b>안에서만 도는 말</b>: ${e.tr}`, 'world'); }
   }
   yield* hear(P, evs);
   yield* hands(P, evs); if (!P.alive) return;
@@ -215,7 +215,7 @@ function* hands(P, evs) {
       beat: () => { if (arg.foeFace) { i.meet(P, arg.foeFace, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, foeP.id, '원', `${a.whyT || '결판'}에서 나에게 졌다`); } },
       save: v => { const n = WGL.face(P, hurtP.id, '아는 사람'); if (n) { n.bond = (n.bond || 0) + v; if (v >= 30) i.meet(P, n, '은인'); } if (v >= 30 && LIFE.WEV) LIFE.WEV.addTie(P, hurtP.id, '은', '자객이 든 밤에 곁을 지켰다'); hurtP.saved = P.year; },
       lose: () => { hurtP.dead = P.year; } };
-    yield* LIFE.ACT.run(P, { id: 'jx_feud', n: e.st === 1 ? '시비' : '피', arg }, P.month);
+    P._mineArc = 1; try { yield* LIFE.ACT.run(P, { id: 'jx_feud', n: e.st === 1 ? '시비' : '피', arg }, P.month); } finally { delete P._mineArc; } // 내 소속이 얽힌 다툼은 줄이지 않는다(engine/director.js room)
     return;
   }
 }

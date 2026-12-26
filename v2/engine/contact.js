@@ -67,7 +67,7 @@ CT.year = function (P) {
   if (P.age < 14 || LIFE.boundWhy && LIFE.boundWhy(P)) return;
   rise(P, T);
   const l = pool(P), fresh = l.filter(x => T.heard[x.id] == null && side(x.p) !== '마').sort((a, b) => b.r - a.r || (a.id < b.id ? -1 : 1));
-  if (fresh.length && P.R() < 0.35) { const x = fresh[0], w = words(P, x.p), s = R.stay(P, x.id), set = G.CONTACT_NEWS[side(x.p)] || G.CONTACT_NEWS.중; T.heard[x.id] = P.year;
+  if (fresh.length && (LIFE.DIR && LIFE.DIR.far ? LIFE.DIR.far(P, 0.2) : P.R() < 0.35)) { const x = fresh[0], w = words(P, x.p), s = R.stay(P, x.id), set = G.CONTACT_NEWS[side(x.p)] || G.CONTACT_NEWS.중; T.heard[x.id] = P.year;
     say(P, s && G.CONTACT_AWAY[s.k] || set[Math.floor(P.R() * set.length)], w); }
   if (P.realm < 2 || war(P) || !free(P) || busy(P)) return;
   if (P.age >= 18 && P.year - T.inf >= 4 && P.R() < 0.5) { const e = inflOf(P, T); if (e) { P.v2.queue.push({ k: 'contact', inf: e.id, y: P.year, mo: Math.min(12, Math.max(P.month || 1, 2) + Math.floor(P.R() * 8)) }); return; } }

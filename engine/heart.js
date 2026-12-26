@@ -133,7 +133,7 @@ H.spawn = function (P) {
   // 색: 어른이 된 뒤, 한 생에 한두 번
   if (P.age >= 18 && P.age <= 45 && (P.flags.lustN || 0) < 2 && P.year - (P.flags.lustY ?? -99) >= 8 && P.R() < 0.05) {
     P.flags.lustY = P.year; P.flags.lustN = (P.flags.lustN || 0) + 1;
-    const friend = P.bonds.find(b => b.alive && !b.sok && b.rels.some(r => ['벗', '의형제'].includes(r)) && (b.age || 30) >= 18);
+    const friend = P.bonds.find(b => b.alive && !b.sok && !b.v2id && !b.folk && /* 주연과 난 마을 이웃은 이 줄기에 쓰지 않는다 */ b.rels.some(r => ['벗', '의형제'].includes(r)) && (b.age || 30) >= 18);
     if (friend && P.R() < 0.45) { friend.sok = { k: '기루', st: 0, due: P.year, guile: 5, debt: 0, love: (friend.sex || 'm') === 'm' ? (P.R() < 0.8 ? '여색' : '남색') : (P.R() < 0.8 ? '남색' : '여색') }; }
     else {
       const f = P.member ? facDef(P.member.fid) : null, boss = !f && P.career && BOSS_OF[P.career] && (P.rung || 0) <= BOSS_OF[P.career][1] ? BOSS_OF[P.career][0] : null;
@@ -327,6 +327,7 @@ function free(P, line, mo, fled, how = 'paid') {
   gainTrait(P, '팔려 갔던 아이', fled ? '팔려 간 곳에서 달아났다.' : how==='released'?'몸값을 면제받고 풀려났다.':'몸값을 치르고 풀려났다.');
   if (fled) P.flags.fledSold = P.year;
   // 아이 몸으로 풀려나면 어디로 가는지 적는다. 부모 곁(apart)으로는 돌아가지 않는다
+  if (P.v2) for (const b of P.bonds || []) if (b.alive !== false && (b.rels || []).some(r => r === '아버지' || r === '어머니')) { b.apart = true; b.soldMe = P.year; } // 나를 판 집과는 한집 사람이 아니다. 밥상머리의 말도 이불을 걷어 주는 손도 오지 않는다(2026-12-26)
   if (P.age >= 15 && P.home != null && P.place !== P.home) { I().moveTo(P, P.home); say(P, `${I().J(I().atText({ place: P.home }), '으로')} 돌아왔다. 나를 판 집 문 앞에서 한참을 서 있다가 발길을 돌렸다.`, 'muted', mo); }
   else if (P.age < 15) say(P, fled ? '집으로는 돌아가지 않았다. 나를 판 집이다. 저잣거리 처마 밑에서 자며 혼자 살아갔다.' : '돌아갈 집은 이미 없었다. 품을 팔며 혼자 살아갔다.', 'muted', mo);
 }

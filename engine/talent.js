@@ -626,7 +626,7 @@ function* scoutYear(P) {
   if (ch === opts.length - 1) { X.say(P, `정중히 사양했다. ${two ? '두 고수는' : '고수는'} "아깝구나" 한마디를 남기고 떠났다. 그 뒤로 나를 거두겠다고 먼 길을 오는 사람은 없었다.`, 'muted'); if (!P.auto) P.flags.scoutN = 9; return; }
   const m = two && ch === 1 ? two : a;
   X.meet(P, m, '스승'); X.relHook(P, m, '스승'); m.bond = Math.max(m.bond, 30);
-  X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명 사부로' : '스승으로'} 모셨다.`, 'big'); mainReact(P, m); X.addAch(P, '스승의 부름');
+  X.say(P, `${X.J(m.name, '을를')} ${mem ? '기명 사부로' : '스승으로'} 모셨다.`, 'big'); mainReact(P, m); X.addAch(P, '스승의 부름'); if (LIFE.INNER && P.v2 && !P.auto) yield* LIFE.INNER.disciple(P, m); /* 어떤 제자인가(v2/engine/inner.js) */
   P.flags.masterLuck = Math.max(P.flags.masterLuck || 0, 2);
   const g = Math.min(4, Math.max(2, (X.COMMON_GRADE[m.realm] || 3)));
   const art = m.fid ? X.factionArt(P, m.fid, g) : null;

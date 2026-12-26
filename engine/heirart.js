@@ -54,7 +54,7 @@ D.slot = function* (P, k, mo) {
   if (k !== 'ij') { yield* oSlot.call(this, P, k, mo); return; }
   const J = P.ij;
   if (!J) { if (!(G.LIFE.indoors && G.LIFE.indoors(P))) yield* meetStep(P, mo); return; } // 숨은 고수는 저잣거리에서 만난다
-  if (J.step === 1) { yield* firstYear(P, mo); return; }
+  if (J.step === 1) { P.ij = null; delete P.flags.ijMet; return; } // 첫 만남이 문 앞에서 막혀(engine/director.js) 이야기가 열리지 않은 채 남은 자리. 없는 함수를 불러 생이 멈추었다(2026-12-26). 처음부터 다시 만난다
   if (J.step === 2) { yield* secondYear(P, mo); return; }
   if (J.step === 3) { yield* burden(P, mo); return; }
   if (J.step !== 'held' || !ownArt(P)) return;

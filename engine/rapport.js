@@ -961,7 +961,7 @@ RP.year = function* (P) {
   if (P.age < 10 || P.captivity || P.jail || (P.hurt || 0) >= 3 || P.plan === '폐관') return;
   const mo0 = P.month; P.month = 2 + Math.floor(P.R() * 9);
   try {
-    drift(P); ensureCast(P); ensureCrew(P); flavor(P);
+    drift(P); ensureCast(P); ensureCrew(P); if (P.R() < 0.55) flavor(P);
     if (!LIFE.DIR.room(P, 3)) return;
     // 속 깊은 이야기는 몇 해에 한 번, 내게 속을 터놓을 사이(또래·가까운 사람)와만(2026-12-14 사용자: 고민 상담이 너무 자주 뜬다)
     if (LIFE.REL && P.R()<.18 && P.year-(P._deepTalkY||-99)>=2 && LIFE.DIR.fresh(P, '벗 · 나눈 이야기')) {
