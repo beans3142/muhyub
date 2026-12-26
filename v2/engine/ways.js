@@ -61,7 +61,7 @@ function seek(c, from, w, key) { // 한 곳에서 모든 곳까지
   const k = [from, key, c.foot, c.slow, c.mo, c.n, c.kid, c.strong, c.known, [...c.ban].join()].join('/'); if (memo.has(k)) return memo.get(k); if (memo.size > 60) memo.clear();
   const best = {}, back = {}, done = new Set(), q = heap(), s0 = from + '/-'; best[s0] = 0; q.put(0, s0); const val = (x, m) => x.t * w.t + x.c * w.c + x.t * M[m].pain * w.p;
   while (q.n) { const [g, s] = q.pop(); if (done.has(s)) continue; done.add(s); const [a, m0] = s.split('/');
-    for (const b of net().near[a]) for (const m of MODES) { if (m !== m0 && !has(a, m)) continue; const x = W.step(c, a, b, m); if (!x) continue; const e = m === m0 ? { t: 0, c: 0 } : enter(m), z = g + val(x, m) + val(e, m) + (m === m0 ? 0 : 0.02), n = b + '/' + m; if (best[n] == null || z < best[n] - 1e-9) { best[n] = z; back[n] = s; q.put(z, n); } } }
+    for (const b of net().near[a] || []) for (const m of MODES) { if (m !== m0 && !has(a, m)) continue; const x = W.step(c, a, b, m); if (!x) continue; const e = m === m0 ? { t: 0, c: 0 } : enter(m), z = g + val(x, m) + val(e, m) + (m === m0 ? 0 : 0.02), n = b + '/' + m; if (best[n] == null || z < best[n] - 1e-9) { best[n] = z; back[n] = s; q.put(z, n); } } }
   const T = { best, back }; memo.set(k, T); return T;
 }
 function trace(T, to) { let e = null; for (const m of MODES) { const n = to + '/' + m; if (T.best[n] != null && (e == null || T.best[n] < T.best[e])) e = n; } if (!e) return null; const ids = [], by = []; while (e) { const [a, m] = e.split('/'); ids.unshift(a); if (T.back[e]) by.unshift(m); e = T.back[e]; } return { ids, by }; }
@@ -104,7 +104,7 @@ W.best = function (P, to, k, o = {}) { // 한 가지를 아끼는 길. 가진 �
 };
 const NAMES = { fast: '빠른 길', cheap: '싼 길', ease: '편한 길' };
 W.plans = function (P, to, o = {}) { // 많아야 세 가지. 같은 길이면 이름을 하나로 친다
-  const out = [], mid = W.best(P, to, 'mid', o); for (const k of ['fast', 'cheap', 'ease']) { let x = W.best(P, to, k, o); if (!x) continue; if (k === 'fast' && mid && !mid.short && (x.short || mid.all <= x.all && mid.cost < x.cost)) x = Object.assign(mid, { k }); const y = out.find(z => z.ids.join() === x.ids.join() && z.by.join() === x.by.join()) || (x.mo < 1 && out[0]); if (y) { y.ks.push(k); continue; } x.ks = [k]; x.n = NAMES[k]; out.push(x); }
+  const out = [], mid = W.best(P, to, 'mid', o); for (const k of ['fast', 'cheap', 'ease']) { let x = W.best(P, to, k, o); if (!x) continue; if (k === 'ease' && x.legs.reduce((d, g) => d + (g.m === 'walk' || g.m === 'cara' ? g.d : 0), 0) > x.d * 0.5 && out.length) continue; /* 절반 넘게 걷는 길은 편한 길이라 하지 않는다 */ if (k === 'fast' && mid && !mid.short && (x.short || mid.all <= x.all && mid.cost < x.cost)) x = Object.assign(mid, { k }); const y = out.find(z => z.ids.join() === x.ids.join() && z.by.join() === x.by.join()) || (x.mo < 1 && out[0]); if (y) { y.ks.push(k); continue; } x.ks = [k]; x.n = NAMES[k]; out.push(x); }
   // 달과 돈이 모두 못한 길은 편한 길이 아니면 내놓지 않는다
   const keep = out.filter(x => x.ks.includes('ease') && x.pain < Math.min(...out.map(z => z.pain)) + 1e-6 || !out.some(y => y !== x && !y.work && x.work && y.all <= x.all) && !out.some(y => y !== x && y.all <= x.all && y.cost <= x.cost + 0.5 && (y.all < x.all || y.cost < x.cost - 0.5))); return keep.length ? keep : out;
 };

@@ -27,10 +27,10 @@ const dur = (x, n, on) => { const w = m => m < 1 ? '며칠' : GO().word(m); retu
 const purse = x => x.work ? '품을 팔며' : x.cost >= 0.5 ? money(x.cost) : '돈이 안 든다';
 const opt = (P, n) => ({ round: !!n, with: mates.length ? mates : undefined });
 function sheet(P, to, n, on) { // 고를 길 세 가지와 손수 짜는 칸. on이면 이미 길 위에 있다
-  const o = on ? { with: P.road.with } : opt(P, n), L3 = GO().plans(P, to, o), a = ` data-to="${to}"${n ? ` data-n="${n.id}"` : ''}`, act = on ? 'swap' : 'go', word = on ? '이 길로 바꾼다' : '떠난다';
+  const o = on ? { with: P.road.with } : opt(P, n), X = on && P.road, now = x => X && x.ids.join() === X.ids.slice(X.k).join() && x.by.join() === X.by.slice(X.k).join(), L3 = GO().plans(P, to, o).filter(x => !now(x)), a = ` data-to="${to}"${n ? ` data-n="${n.id}"` : ''}`, act = on ? 'swap' : 'go', word = on ? '이 길로 바꾼다' : '떠난다';
   const row = x => { const nmx = NM(x.ks) || (L3.length > 1 ? x.n : word); return `<button type="button" class="wy-p" data-way="${act}" data-how="${x.ks[0]}"${a}><b>${esc(nmx)}</b><span>${esc(x.mo < 1 && x.by.every(m => m === 'walk') ? '걸어서' : LIFE.WAYS.say(x))}</span><em>${dur(x, n, on)}<i>${purse(x)}</i></em></button>`; };
   const M = on ? [] : GO().mates(P), kid = !on && P.age < 15;
-  return `<div class="wy-ps">${L3.map(row).join('')}</div>${ed ? hand(P, to, n, on, L3) : `<div class="wy-more"><button type="button" class="wy-l" data-way="hand"${a}>길을 직접 짠다</button>${M.length && !kid ? `<span class="wy-ml">함께 갈 사람</span>${M.map(m => `<button type="button" class="wy-c${mates.includes(m.id) ? ' on' : ''}" data-way="mate" data-m="${m.id}" aria-pressed="${mates.includes(m.id)}">${esc(m.name)}</button>`).join('')}` : ''}</div>`}`;
+  return `<div class="wy-ps">${L3.map(row).join('') || '<p class="wy-no">지금 가는 길보다 나은 길이 없다</p>'}</div>${ed ? hand(P, to, n, on, L3) : `<div class="wy-more"><button type="button" class="wy-l" data-way="hand"${a}>길을 직접 짠다</button>${M.length && !kid ? `<span class="wy-ml">함께 갈 사람</span>${M.map(m => `<button type="button" class="wy-c${mates.includes(m.id) ? ' on' : ''}" data-way="mate" data-m="${m.id}" aria-pressed="${mates.includes(m.id)}">${esc(m.name)}</button>`).join('')}` : ''}</div>`}`;
 }
 const cuts = E => { const c = [0]; for (let i = 1; i < E.by.length; i++) if (E.by[i] !== E.by[i - 1] || E.cut.includes(i)) c.push(i); c.push(E.by.length); return c; };
 function hand(P, to, n, on, L3) { // 구간마다 방법을 고른다. 못 고르는 것은 까닭을 적는다
@@ -52,7 +52,8 @@ W.placeBtn = function (P, to) { // 지도의 고을 카드
 };
 const when = W.when = (v = '간다') => Game.paused ? `시간이 멈춰 있다. <button type="button" class="wy-l" data-way="run">흐르게 한다</button>` : cur ? `지금 일을 마치면 ${v}.` : `이달 안에 ${v}.`;
 W.strip = function (P, o = {}) {
-  const V = GO().view(P); if (V) return `<div class="wy-strip road"><b>${V.back ? `${esc(J(nm(V.to), '으로'))} 돌아가는 길` : V.who ? `${esc(J(V.who.name, '을를'))} 만나러 가는 길` : `${esc(J(nm(V.to), '으로'))} 가는 길`}</b><span>지금 ${esc(nm(V.place))}. ${esc(WAYS[V.way].by)} 가는 중이다. 닿기까지 ${V.word}.</span>${W.turns(V)}${W.swap(P)}</div>`;
+  const V = GO().view(P); if (V) return `<div class="wy-strip road"><b>${V.back ? `${esc(J(nm(V.to), '으로'))} 돌아가는 길` : V.who ? `${esc(J(V.who.name, '을를'))} 만나러 가는 길` : `${esc(J(nm(V.to), '으로'))} 가는 길`}</b><span>지금 ${esc(nm(V.place))}. ${esc(WAYS[V.way].by)} 가는 중이다. 닿기까지 ${V.word}.</span>${W.turns(V)}${cur || isMobile() ? W.swap(P) : ''}</div>`; // 이야기 자리가 보이면 고르는 칸은 거기에만 편다
+ 
   const n = P.bonds.find(b => b.id === (P.rpWant || P.pendingTravel && (P.pendingHow || {}).visit));
   if (P.rpWant && n) return `<div class="wy-strip"><b>${esc(J(n.name, '을를'))} 찾아가기로 했다</b><span>${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`;
   if (P.pendingTravel) { const pl = GO().pending(P), mo = pl.mo; return `<div class="wy-strip"><b>${n ? `${esc(J(n.name, '을를'))} 만나러 ` : ''}${esc(J(nm(P.pendingTravel), '으로'))} 떠나기로 했다</b><span>${esc(LIFE.WAYS.say(pl))} ${GO().road(mo)}이다. ${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`; }
@@ -91,7 +92,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let S = null, raf = 0;
 W.off = () => { const h = document.getElementById('wayStage'), st = document.getElementById('stage'); if (h) h.remove(); if (st) st.classList.remove('onroad'); S = null; cancelAnimationFrame(raf); };
 function at(track, d) { // 길 위의 거리 d에 있는 점
-  const { pts, seg } = track; let k = 0; while (k < seg.length - 2 && seg[k + 1] <= d) k++; const t = seg[k + 1] > seg[k] ? Math.min(1, (d - seg[k]) / (seg[k + 1] - seg[k])) : 1, l = pts[k], x = t * (l.length - 1), i = Math.min(l.length - 2, Math.floor(x)), u = x - i;
+  const { pts, seg } = track; let k = 0; d = Math.max(0, d); while (k < seg.length - 2 && seg[k + 1] <= d) k++; const t = seg[k + 1] > seg[k] ? Math.min(1, (d - seg[k]) / (seg[k + 1] - seg[k])) : 1, l = pts[k], x = t * (l.length - 1), i = Math.min(l.length - 2, Math.floor(x)), u = x - i;
   return [l[i][0] + (l[i + 1][0] - l[i][0]) * u, l[i][1] + (l[i + 1][1] - l[i][1]) * u, k, t];
 }
 function mark(d) { const [x, y, k, t] = at(S.track, d); { const m = S.by[Math.min(k, S.by.length - 1)], T = S.me.querySelector('.wy-tag text'); if (T && T.textContent !== WAYS[m].n) T.textContent = WAYS[m].n; } S.me.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); const done = S.track.pts.slice(0, k).flat().concat(S.track.pts[k].slice(0, Math.floor(t * (S.track.pts[k].length - 1)) + 1), [[x, y]]); S.trod.setAttribute('d', 'M' + done.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')); }
@@ -108,7 +109,7 @@ W.stage = function (P) { // story()가 부른다. 길 위이고 떠 있는 일�
     S = { key, track, by: V.by, me: svg.querySelector('.wy-me'), trod: svg.querySelector('.wy-r1'), d: Math.max(0, V.at - (V.d / 60)) }; mark(S.d);
   }
   document.getElementById('wayStage').setAttribute('aria-label', `${nm(V.ids[0])}에서 ${nm(V.to)}까지 가는 길. 지금 ${nm(V.place)}`);
-  if (S.to !== V.at) { S.to = V.at; const from = S.d, to = V.at, t0 = performance.now(), ms = calm() ? 0 : Math.min(1200, W.month * (Game.auto ? 0.5 : 1) / Math.max(1, Game.speed || 1)); cancelAnimationFrame(raf); if (ms < 60) { S.d = to; mark(to); } else { const step = t => { if (!S) return; const u = Math.min(1, (t - t0) / ms); S.d = from + (to - from) * u; mark(S.d); if (u < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); } }
+  if (S.to !== V.at) { S.to = V.at; const from = S.d, to = V.at, t0 = performance.now(), ms = calm() ? 0 : Math.min(1200, W.month * (Game.auto ? 0.5 : 1) / Math.max(1, Game.speed || 1)); cancelAnimationFrame(raf); if (ms < 60) { S.d = to; mark(to); } else { const step = t => { if (!S) return; const u = Math.max(0, Math.min(1, (t - t0) / ms)); S.d = from + (to - from) * u; mark(S.d); if (u < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); } }
   return true;
 };
 W.month = 1200; // 길 위의 한 달(한 배에서). ui/core.js 진행기가 이만큼 쉰다. 빠르기를 올리면 그만큼 줄고 「건너뛰기」면 쉬지 않는다
