@@ -22,6 +22,9 @@ const deadY = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people 
 const turnedOf = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people && P.world.v2.people[id]; return q && q.turned || null; };
 const fidOf = (P, id) => { const t = turnedOf(P, id); return t ? t.fid : PERSON[id].fid; };
 const sameOf = (P, id) => { const t = turnedOf(P, id), n = bondOf(P, id); if (t && t.force) return !!P.force && !!n && n.org === P.force.name; const f = fidOf(P, id); return !!(P.member && f && P.member.fid === f); };
+// 대본에서 말하는 다른 사람이 이미 죽었으면 그 장면은 열지 않는다(「신발 벗어요」에서 다섯 해 전에 죽은 울가르가 말했다)
+const SPK = new WeakMap(), speakers = e => { let l = SPK.get(e); if (!l) { const t = [e.play].concat((e.cases || []).map(k => k.play)).filter(x => typeof x === 'string').join('\n'); SPK.set(e, l = [...new Set([...t.matchAll(/^(?:\[[^\]\n]*\] ?)*([가-힣]{2,4})(?:, [^:\n]{1,30}|\([^)\n]*\))?: /gm)].map(m => m[1]))]); } return l; };
+const gone = (P, e) => { const D = (P.bonds || []).filter(b => b.alive === false && b.v2id); if (!D.length || e.dead) return false; const l = speakers(e); return D.some(b => l.includes(b.name)); };
 const alive = (P, id) => { const p = PERSON[id], n = bondOf(P, id), d = deadY(P, id); return !!p && p.born <= P.year && !(d != null && d <= P.year) && !(n && (n.alive === false || n.missing || n.captive)); };
 // 그 사람의 경지. 아직 만나지 않았으면 그해 그 나이의 경지로 본다(첫 만남의 강함·약함도 갈리게)
 const realmOf = (P, id, n) => { if (n) return n.realm || 0; const p = PERSON[id]; return !p ? 0 : (isPeer(id) ? V2.peerRealm(p, P.year) : V2.realmAt(p, P.year)) || 0; };
@@ -58,6 +61,7 @@ function ok(P, id, e, how, n) {
   if (!!e.yb !== (how === 'yb') || !!e.dead !== (how === 'dead')) return false;
   if (e.first ? (how === 'visit' || s.met[id] != null || (n && (n.bond || 0) >= 25)) : !n) return false;
   if (!e.dead && !alive(P, id)) return false;
+  if (gone(P, e)) return false;
   if (!inR(P.age, e.age) || !inR(la, e.la) || !inR(P.year, e.y)) return false;
   if (!e.first && !inR(n.bond || 0, e.bond || (e.foe ? [-100, 0] : e.dead ? [25, 100] : [-15, 100]))) return false;
   if (e.sex && P.sex !== e.sex) return false;

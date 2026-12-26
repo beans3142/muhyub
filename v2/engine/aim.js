@@ -76,7 +76,7 @@ AIM.step = function* (P) {
 const run0 = LIFE.run;
 LIFE.run = function* (P) {
   const g = run0.apply(this, arguments); let r = g.next();
-  while (!r.done) { const v = r.value, back = yield v; if (v && v.tick && P.age >= 16 && !P.road) yield* AIM.step(P); r = g.next(back); }
+  while (!r.done) { const v = r.value, back = yield v; if (v && v.tick === 'month' /* 해가 바뀌는 틱에는 아직 새해의 기록 장이 없어 지난해 섣달 뒤에 정월로 적혔다 */ && P.age >= 16 && !P.road) yield* AIM.step(P); r = g.next(back); }
   return r.value;
 };
 // 장이 끝날 때 「이 시절의 나」에 이룬 것과 못 이룬 것을 적는다

@@ -52,8 +52,10 @@
     return r.value;
   };
   // 화면에는 그 판의 제목을 내보낸다(engine/director.js DIR.show). 안쪽 층은 모두 갈래 이름으로 물음을 알아보므로 여기, 맨 바깥에서만 바꾼다
+  // 대화 판의 말도 여자 주인공의 부름말을 거친다(life.js senseFix)
+  const fem = (P, v) => { const q = v && v.talk; if (P.sex === 'f' && q && Array.isArray(q.beats) && LIFE.senseFix) for (const b of q.beats) if (b && typeof b.t === 'string' && /사형|도련님/.test(b.t)) b.t = LIFE.senseFix(P, b.t); return v; };
   const run1 = LIFE.run;
-  LIFE.run = function* (P) { const g = run1.apply(this, arguments); let r = g.next(); while (!r.done) r = g.next(yield LIFE.DIR.show(P, r.value)); return r.value; };
+  LIFE.run = function* (P) { const g = run1.apply(this, arguments); let r = g.next(); while (!r.done) r = g.next(yield fem(P, LIFE.DIR.show(P, r.value))); return r.value; };
   // 같은 고름이 사이에 이야기 없이 두 번 적히면(안쪽 층과 이 층이 함께 적은 것) 하나만 남긴다
   function tidy(c, at) {
     const seen = {}; let k = Math.max(0, at - 6);
