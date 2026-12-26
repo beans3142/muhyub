@@ -1958,6 +1958,7 @@ function seedRandom(n) { let a = n >>> 0; Math.random = () => { a = (a + 0x6D2B7
 Game.demoArgs = function () {
   const m = new URLSearchParams(decodeURIComponent(location.hash.slice(1))); if (!m.has('demo')) return null;
   const d = { age: +m.get('demo'), s: m.get('s'), st: m.get('st') || 'ask', face: m.get('face') === '1', seed: +(m.get('seed') || 1), tries: 0, hit: false, done: false };
+  if (!this.demo) { const show = x => { document.title = '오류 ' + String(x && x.stack || x).replace(/\s+/g, ' ').replace(/https?:\S*\//g, '').slice(0, 400); }; addEventListener('unhandledrejection', e => show(e.reason)); addEventListener('error', e => e.error && show(e.error)); } // 점검 주소에서는 진행기가 던진 오류를 창 제목에 보인다
   seedRandom(d.seed); this.demo = d; return d;
 };
 
