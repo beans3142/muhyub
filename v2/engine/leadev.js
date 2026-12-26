@@ -283,7 +283,7 @@ LV.visit = function* (P, n) {
   const t = LV.topic(P, n), l = s.yr[id] === P.year ? [] : LV.list(P, id, 'visit');
   if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); n._lvY = P.year; return true; }
   if (!l.length) return false;
-  yield* LV.play(P, id, pickOne(P, l, spec), P.month, `${J(n.name, '을를')} 만나러 나선 길이었다.`); return true; // 찾아간다를 눌렀는데 영문 모를 자리에서 시작하지 않게 나선 까닭을 먼저 적는다
+  yield* LV.play(P, id, pickOne(P, l, spec), P.month); return true;
 };
 // 선물. 물건은 { n: 이름, tags: [낱말] }(v2/engine/bag.js). 주연의 대본이 없으면 null을 돌려주어 보통 반응이 이어진다
 LV.gift = function* (P, n, item) {
