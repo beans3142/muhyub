@@ -239,7 +239,7 @@ V.under = function (P, t, npc, chs) {
   const k = i.wpick(P, ks, x => x[1])[0];
   const U = { k, ci, t: t.n, npc };
   if (k === 'recruit') { const l = i.nearFactions(P, f => i.sideOk(P, f) && (f.prestige || 0) >= 1 && !(P.member && P.member.fid === f.id), 260); if (!l.length) U.k = 'pure'; else U.fid = i.pk(P, l).id; }
-  if (k === 'sought') { const l = G.FACTIONS.filter(f => i.factionAlive(P, f.id) && (f.prestige || 0) >= 1); U.fid = i.pk(P, l).id; }
+  if (k === 'sought') { const l = LIFE.nearOnly(P, G.FACTIONS.filter(f => i.factionAlive(P, f.id) && (f.prestige || 0) >= 1)); U.fid = i.pk(P, l).id; }
   if (k === 'stolen') U.owner = i.pk(P, ['상단 행수', '세가의 집사', '관아의 포두', '전당포 주인', '부잣집 가솔']);
   U.what = (ci.ok || []).some(e => /^pill:|^qi\+/.test(e)) ? '영약' : (ci.ok || []).some(e => /^weapon:/.test(e)) ? '병기' : (ci.ok || []).some(e => /^(manual|art):/.test(e)) ? '비급' : '재물';
   return U;

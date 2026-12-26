@@ -205,7 +205,7 @@ CH.arc_found_name = Object.assign({
   init(P, S, i) {
     const s = P.arcs.found; S.v.name = s.v.name; S.v.kind = s.v.kind;
     const dark = s.v.kind !== '문파' || P.align < -20;
-    const pool = G.FACTIONS.filter(f => i.factionAlive(P, f.id) && f.t !== '관' && (dark ? f.t === '사' && (f.prestige || 0) >= 2 : f.t === '정' && (f.prestige || 0) >= 2));
+    const pool = window.LIFE.nearOnly(P, G.FACTIONS.filter(f => i.factionAlive(P, f.id) && f.t !== '관' && (dark ? f.t === '사' && (f.prestige || 0) >= 2 : f.t === '정' && (f.prestige || 0) >= 2)));
     const near = pool.length ? pool.slice().sort((a, b) => (b.prestige || 0) - (a.prestige || 0))[Math.floor(P.R() * Math.min(4, pool.length))] : null;
     S.v.big = near ? near.n : (dark ? '흑도의 큰 무리' : '이름난 문파'); S.v.bigId = near ? near.id : null;
     S.n.envoy = i.makeNpc(P, `${S.v.big}의 장로`, [0, 1]); S.n.envoy.org = S.v.big;

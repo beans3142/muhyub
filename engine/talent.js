@@ -374,7 +374,7 @@ function* prodRevealYear(P) {
     const why = young ? `${LIFE.ageWord(P.age)}에 ${X.REALMS[P.realm]}에 오른 아이를 두고 비무장 구경꾼들이 수군거렸다. 다른 문파의 태상장로가 비무를 보러 와 있었다. 화경에 오른 지 오래된 사람이었다. 그가 내 손목을 잡아 보고는 우리 집안 어른에게 왜 숨겼느냐고 물었다.`
       : famed ? '이름이 나자 내 지난 일을 캐는 사람이 늘었다. 어려서부터 집안 어른이 나만 따로 가르쳤다는 말이 새어 나갔다.'
       : '집안 하인 하나가 술자리에서 입을 잘못 놀렸다. 우리 집 아이 몸이 보통이 아니라 어른들이 쉬쉬한다는 말이었다.';
-    const rivals = G.FACTIONS.filter(f => f.id !== (hf || {}).id && f.t === (hf || {}).t && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id)));
+    const rivals = LIFE.nearOnly(P, G.FACTIONS.filter(f => f.id !== (hf || {}).id && f.t === (hf || {}).t && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id))));
     const rv = rivals.length ? X.pk(P, rivals) : null, hn = (hf || {}).n || '그 집';
     const lead = `${why}${rv ? ` 얼마 뒤 ${rv.n}에서 사람이 와 따졌다. "${X.J(hn, '이가')} 그런 몸을 감추고 무림을 속였소. 무슨 꿍꿍이요?"` : ''}`;
     const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '숨겨 온 몸이 들키다', text: lead, major: true, options: [['인정한다', '이제 감출 수 없다'], ['발뺌한다', '잘 넘기면 몇 해 더 감춘다. 들키면 더 시끄럽다']] };
@@ -405,7 +405,7 @@ function* prodRevealYear(P) {
       return;
     }
     const sd = X.sideOf(P), sides = sd === '마' || sd === '암' ? ['마', '암'] : sd === '사' ? ['사'] : ['정'];
-    const fs = G.FACTIONS.filter(f => sides.includes(f.t) && ['sect', 'clan', 'demon', 'beggar', 'bandit'].includes(f.lad) && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id))); // 화경 장로가 있는 큰 곳
+    const fs = LIFE.nearOnly(P, G.FACTIONS.filter(f => sides.includes(f.t) && ['sect', 'clan', 'demon', 'beggar', 'bandit'].includes(f.lad) && (f.prestige || 1) >= 2 && (!X.factionAlive || X.factionAlive(P, f.id)))); // 화경 장로가 있는 큰 곳
     const f = fs.length ? X.pk(P, fs) : null;
     const n = X.makeNpc(P, f ? '태상장로' : '떠돌이 노고수', [0, 0], { band: [6, 6], keep: true }); if (f) { n.fid = f.id; n.org = f.n; } n.age = 55 + Math.floor(P.R() * 25); X.fleshOut(P, n);
     const letter = F.prodOdd && F.prodOdd.by;
@@ -456,7 +456,7 @@ function* prodigyYear(P) {
   // 이미 이름을 이룬 고수(초절정 이상)를 아이 거두듯 데려가겠다는 쟁탈은 없다(2026-12-24 옥청 기록: 현경이 된 화산 진산제자를 「거두겠네」)
   if (!F.vie && P.age >= 7 && P.realm <= 4 && P.age <= ((F.prod || {}).how === 'deed' ? 26 : 18) && P.year - F.prodPub >= 1 && P.R() < 0.35 * pr.w) {
     const mine = side === '마' || side === '암' ? ['demon', 'shadow'] : side === '사' ? ['bandit', 'clan', 'sect'] : ['sect', 'clan'];
-    const fs = G.FACTIONS.filter(f => alive(f) && mine.includes(f.lad) && (side === '사' ? f.t === '사' : side === '마' || side === '암' ? ['마', '암'].includes(f.t) : f.t === '정') && (f.prestige || 1) >= 2 && (!myF || f.id !== myF.id));
+    const fs = LIFE.nearOnly(P, G.FACTIONS.filter(f => alive(f) && mine.includes(f.lad) && (side === '사' ? f.t === '사' : side === '마' || side === '암' ? ['마', '암'].includes(f.t) : f.t === '정') && (f.prestige || 1) >= 2 && (!myF || f.id !== myF.id)));
     if (fs.length < 2) { F.vie = { y: P.year, none: true }; return; }
     const A = X.pk(P, fs), B = X.pk(P, fs.filter(f => f.id !== A.id));
     const a = elder(A, [4, 6]), b = elder(B, [4, 6]);
@@ -548,7 +548,7 @@ function* prodigyYear(P) {
   const stage = F.chk || 0;
   if (stage < 2 && P.age >= ((F.prod || {}).how === 'house' && !(F.prod || {}).secret ? 10 : 14) && P.age <= 40 && P.year - F.prodPub >= 1 && P.R() < (stage === 0 ? 0.07 : 0.3) * pr.w && (!F.chkY || P.year - F.chkY >= (F.chkLate ? 5 : 2))) {
     const ts = SIDE_FOE[side] || ['마'];
-    const fs = G.FACTIONS.filter(f => alive(f) && ts.includes(f.t) && ['demon', 'shadow', 'assassin', 'league', 'sect', 'bandit'].includes(f.lad) && (f.prestige || 1) >= 1 && (!myF || f.id !== myF.id));
+    const fs = LIFE.nearOnly(P, G.FACTIONS.filter(f => alive(f) && ts.includes(f.t) && ['demon', 'shadow', 'assassin', 'league', 'sect', 'bandit'].includes(f.lad) && (f.prestige || 1) >= 1 && (!myF || f.id !== myF.id)));
     if (!fs.length) return;
     const f = stage === 1 && F.chkF ? (X.facDef(F.chkF) || X.pk(P, fs)) : X.pk(P, fs);
     F.chkF = f.id; F.chkY = P.year; F.prodY = P.year; F.chk = stage + 1;

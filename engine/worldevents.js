@@ -169,6 +169,7 @@ function fits(P, d, x) {
   // 산문 안에 있는 몸에게는 내 소속의 일만 온다. 바깥 사람끼리의 은원·내게 원한 진 바깥 사람·바깥 배치물 소문은 산문을 넘어오지 않는다(2026-12-25 사용자: 화산 제자에게 종남 수석제자가 주막에서 원수의 길을 알아봐 달라고 했다).
   // 지난 선택의 뒷일(later)은 따로 온다
   if (x.on !== 'later' && LIFE.gateIn && LIFE.gateIn(P) && !ourCtx(P, d, x)) return false;
+  if (LIFE.LAND && P.v2 && !LIFE.LAND.world(P, x)) return false; // 먼 집의 사람은 까닭 없이 이 고을에 나타나지 않는다(v2/engine/land.js)
   if (LIFE.CAUSE && !LIFE.CAUSE.world(P, d, x)) return false; // 나와 끈이 없는 집의 사람이 나를 짚어 찾아오지 않는다(engine/cause.js)
   return true;
 }

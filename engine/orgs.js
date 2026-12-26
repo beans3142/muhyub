@@ -300,7 +300,7 @@ function friendOf(P, f, ex) {
   const l = F.filter(o => o.id !== f.id && (!i.factionAlive || i.factionAlive(P, o.id)) && (hostile ? true : (o.t === f.t || (f.t === '정' && o.t === '중') || (f.t === '중' && o.t === '정'))) && o.lad !== 'guard');
   const near = i.nearFactions ? i.nearFactions(P, () => true).map(x => x.id) : [];
   const pref = l.filter(o => near.includes(o.id));
-  return pref.length ? pk(P, pref) : l.length ? pk(P, l) : null;
+  const q = LIFE.nearOnly ? LIFE.nearOnly(P, l) : l; return pref.length ? pk(P, pref) : q.length ? pk(P, q) : null;
 }
 
 // 내가 기관의 수장일 때: 아래 사람을 다루는 일
