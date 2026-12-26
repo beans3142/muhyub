@@ -486,7 +486,7 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null, f
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
   let hid = !!(n && c.e && c.e.first === true && out.some(b => (b.k === 'nar' || b.k === 'say') && b.t.includes(n.name)));
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
-  const seg = (opts, end) => { const q = { id, ev, title, full, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
+  const seg = (opts, end) => { const q = { id, ev, title, full, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null, go: opts ? opts.map(o => o.to) : null /* 갈래 이름(engine/selfact.js) */ }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     let x = out[k++];

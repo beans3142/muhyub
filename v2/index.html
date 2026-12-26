@@ -705,6 +705,7 @@ body{background:var(--bg);color:var(--ink)}
 @keyframes dgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mlog .dg-l{animation:none}}
 @media(max-width:700px){.mlog .dg-l{font-size:15px;line-height:1.6}}
+.digest .dg-f .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5a4a34;margin-right:5px}.digest .dg-f .dots i.on{background:#c9a86a}
 .digest .dg-f .dg-b{display:flex;gap:8px;align-items:center}#dgSkip{background:none;border:0;color:#a8977a;font:13px "Noto Sans KR",sans-serif;padding:10px 8px;min-height:44px;cursor:pointer;text-decoration:underline}
 .digest .dg-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
 .digest .dg-f span{font:12.5px "Noto Sans KR",sans-serif;color:#a8977a}
@@ -1518,6 +1519,11 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="data/auto/a7.js"></script>
 <script src="data/auto/a8.js"></script>
 <script src="data/auto/a9.js"></script>
+<script src="data/auto/a10.js"></script>
+<script src="data/auto/a11.js"></script>
+<script src="data/auto/a12.js"></script>
+<script src="data/auto/chat1.js"></script>
+<script src="data/auto/chat2.js"></script>
 <script src="engine/selfact.js"></script>
 <script src="engine/known.js"></script>
 <script src="engine/monthlog.js"></script>
@@ -1983,6 +1989,7 @@ function takeSay(P, n) { const l = pendingSay(P).slice(0, n); for (const x of l)
 function stretchStart(P) { if (P && L.ML && !L.ML.count(P)) L.ML.clear(P); /* 적을 것이 없던 달은 다음 요약의 머리에 넣지 않는다 */ stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])) } : null; }
 // 한 번에 한 장, 나와 닿은 일만 적는다(2026-12-25 대개편 1-4). 능력치가 조금 는 것·나와 상관없는 세가 소식·재산의 들고 남·소문 지도는 싣지 않는다(시트와 기록에 있다).
 // 경지는 고비 대화창(showGrow)이 그 자리에서 보여 주므로 여기 다시 적지 않는다. 나와 닿은 일: 새 무공·특성·자리, 새로 맺거나 잃거나 크게 달라진 사람, 내 큰 일, 그리고 내 지방·내 소속·아는 사람·큰 줄기의 소식. 적을 것이 없으면 뜨지 않는다
+const dgNear = (P, t) => !!(L.ML && L.ML.near(P, t)); // 나와 닿은 소식인가. 잣대는 engine/monthlog.js 한 곳
 function stretchDigest(P, endM, endAt) { try { return stretchDigest0(P, endM, endAt); } catch (e) { console.error('digest', e); return null; } }
 // 2026-12-27 사용자: 「1492년 1월~4월」 아래 수련, 몸, 친분, 저절로 지나간 일을 한 줄씩, 한 번에 전부가 아니라 몇 번에 나눠서.
 // 무엇을 적는지는 engine/monthlog.js(LIFE.ML)가 달마다 모아 둔다. 여기서는 몇 줄씩 장으로 나눠 가져오기만 한다. 좁은 화면은 한 장에 셋, 넓은 화면은 넷
@@ -1999,6 +2006,8 @@ const digestBig = d => !!d && (d.ml ? d.open : d.pages.filter(x => Array.isArray
 const DG_GAP = 420; // 줄이 하나씩 뜨는 사이(ms). 누르면 남은 줄이 한꺼번에 뜨고, 한 번 더 누르면 다음 장
 const digestHTML = (d, st) => { const k = Math.min(st || 0, d.pages.length - 1), pg = d.pages[k], last = k >= d.pages.length - 1;
   if (pg && !Array.isArray(pg) && pg.map && window.MMAP) return MMAP.pageHTML(d, pg.map).replace(/<\/div>$/, `<div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`);
+  if (!d.ml && d.n !== 0) { const grp = []; for (const r of pg) { const g = grp[grp.length - 1]; if (g && g.k === r.k) g.ts.push(r.t); else grp.push({ k: r.k, ts: [r.t] }); } // 서장처럼 갈래 이름이 붙은 장
+    return `<div class="resb digest"><div class="k">${esc(d.span)}</div><div class="dg">${grp.map(g => `<div class="dg-r"><b>${esc(g.k)}</b><div>${g.ts.map(t => `<p>${hiText(esc(t))}</p>`).join('')}</div></div>`).join('')}</div><div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`; }
   if (d._k !== k) { d._k = k; d._t = Date.now(); } const at = Date.now() - d._t; // 다시 그려도 처음부터 다시 뜨지 않게, 흐른 만큼 당긴다
   return `<div class="resb digest mlog"><div class="k">${esc((d.spans && d.spans[k]) || d.span)}</div><div class="dg">${pg.map((r, i) => `<p class="dg-l${r.self ? ' own' : ''}" style="animation-delay:${i * DG_GAP - at}ms">${hiText(esc(r.t))}</p>`).join('')}</div><div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<span class="dg-b">${last ? '' : '<button type="button" id="dgSkip" title="남은 장은 기록 보기에서 읽는다">건너뛰기</button>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></span></div></div>`; };
 // 아직 뜨는 중인 줄이 있으면 한꺼번에 띄우고 true
@@ -3015,7 +3024,7 @@ function growTick(k) {
   if (P.road || L.GO && P.roadMo && P.roadMo.y * 12 + 12 >= P.year * 12 && mmPlace && P.place !== mmPlace && growTick.road) mmPlace = P.place; /* 길을 걸어온 이동은 걷는 동안 지도에서 이미 보았다 */ growTick.road = !!P.road;
   if (mmPlace && P.place && P.place !== mmPlace && window.MMAP) { const from = mmPlace; mmPlace = P.place; const d = (PLACES2[from] || {}).r !== (PLACES2[P.place] || {}).r && MMAP.moveDigest(P, from, P.place, L.whenWord(P, P.year, P.month || 1)); if (d) gQ.push({ type: 'digest', d, move: true }); } else if (!mmPlace) mmPlace = P.place; /* 다른 지방으로 옮긴 때만 지도가 끼어든다(2026-12-20 나, 2026-12-25 대개편 1-4). 지도에서 골라 떠난 길도 닿은 곳에서 무엇이 있는지 보인다 */
   if (k === 'month' && !cur) { trainPick(P); newsTick(P); }
-  if (k === 'year') { yearSnap = L.TR.snap(P); if (stretch && Game.speed < 50 && (P.year - stretch.y) * 12 + (P.month || 1) - stretch.m >= (L.ML && L.ML.count(P) >= 4 ? 12 : 24)) /* 갈림길 없이 두 해 넘게 흐를 때(폐관 같은), 적을 것이 넉 줄 넘게 쌓였으면 한 해. 보통은 다음 갈림길 앞에서 한 번 */ { const d = stretchDigest(P, 12, { y: P.year - 1, m: 12 }); if (d) gQ.push({ type: 'digest', d }); else stretchStart(P); } } // 2026-12-20: 「한 해를 돌아보며」 대신 묶음 요약 한 장
+  if (k === 'year') { yearSnap = L.TR.snap(P); if (stretch && Game.speed < 50 && (P.year - stretch.y) * 12 + (P.month || 1) - stretch.m >= (L.ML && L.ML.count(P) >= 4 ? 12 : 24) && L.ML && L.ML.count(P) > 1) /* 갈림길 없이 두 해 넘게 흐를 때(폐관 같은), 적을 것이 넉 줄 넘게 쌓였으면 한 해. 보통은 다음 갈림길 앞에서 한 번 */ { const d = stretchDigest(P, 12, { y: P.year - 1, m: 12 }); if (d) gQ.push({ type: 'digest', d }); else stretchStart(P); } } // 2026-12-20: 「한 해를 돌아보며」 대신 묶음 요약 한 장
   showGrow();
 }
 // 고비 연출(2026-12-14 사용자: 경지가 오를 때마다 삼화취정 같은 이펙트, 특정 특성을 얻을 때 암전과 이펙트).
