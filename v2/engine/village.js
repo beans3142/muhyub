@@ -140,7 +140,7 @@ V.leave = function* (P, why, to) {
   if (l.length < 2) { depart(P, why); return; } const a = l.sort((x, y) => (y.bond || 0) - (x.bond || 0)).slice(0, 2), J2 = (n, j) => J(n.name, j);
   const o = a.map(n => [`${J2(n, '을를')} 보러 간다`, '']); if (F) o.push([`${foe.name}네 문을 두드린다`, '']); o.push(['아무도 깨우지 않고 새벽에 나선다', '']);
   const i = yield { ask: '떠나기 전날', text: `${to ? `내일이면 ${J(to, '으로')} 간다.` : '내일이면 집을 나선다.'} 짐은 저녁에 다 쌌다. 해가 지기까지 한 집은 들를 수 있다.`, major: true, noVar: true, options: o }; say(P, `▸ ${o[i][0]}`, 'pick');
-  let item = null, open = false; if (i < a.length) { const n = a[i], r = V.row(n); say(P, txt(P, r.bye, n) + (F ? ' ' + txt(P, F.bye, foe) : ''), 'bond'); item = [n.folk, r.give[0], txt(P, r.give[1], n)]; n.bond = (n.bond || 0) + 8; }
+  let item = null, open = false; if (i < a.length) { const n = a[i], r = V.row(n); say(P, txt(P, r.bye, n) + (F ? ' ' + txt(P, F.bye, foe) : ''), 'bond'); item = r.give ? [n.folk, r.give[0], txt(P, r.give[1], n)] : null; /* 건넬 물건을 정해 두지 않은 이웃도 있다 */ n.bond = (n.bond || 0) + 8; }
   else if (F && i === a.length) { say(P, txt(P, F.open, foe), 'bond'); foe.bond = Math.max(15, (foe.bond || 0) + 15); item = F.give ? [foe.folk, F.give[0], txt(P, F.give[1], foe)] : null; open = true; }
   else say(P, `대문을 소리 나지 않게 닫았다. ${a[0].name}네 굴뚝에서는 아직 연기가 나지 않았다. ${vname(v)}이 뒤로 작아질 때까지 아무도 부르지 않았다.`.replace(vname(v) + '이', J(vname(v), '이가')), 'bond');
   if (item) say(P, `짐 속에 「${item[1]}」이 하나 늘었다.`.replace(`「${item[1]}」이`, `「${item[1]}」${J(item[1], '이가').slice(item[1].length)}`), 'muted'); depart(P, why, item, open);
