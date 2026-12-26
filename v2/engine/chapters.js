@@ -81,6 +81,7 @@ function close(P, lastAge) { const c = P.v2.chap, e = c && c.log[c.log.length - 
 CHAP.turn = function (P) { // 지금 낼 장이 있으면 조각을, 없으면 null을 준다
   if (!P || !P.v2 || !P.alive || !CH.length) return null;
   const c = P.v2.chap = P.v2.chap || { i: -1, log: [] }, k = CHAP.at(P.year, P.month); if (k <= c.i) return null;
+  if (c.i >= 0 && (P.closed || P.plan === '폐관')) return null; // 문을 닫고 있는 동안에는 세상이 바뀐 것을 모른다. 나온 날 쌓인 소식과 함께 안다(v2/engine/inner.js)
   const before = c.i < 0 ? null : close(P, P.month > 1 ? P.age : P.age - 1), d = CH[k], me = CHAP.me(P), world = CHAP.world(P, d);
   c.i = k; c.log.push({ id: d.id, n: d.n, no: d.no, y: P.year, age: P.age, me, lines: null });
   I().say(P, `${d.no} 「${d.n}」. ${world}`, 'world', P.month || 1);
