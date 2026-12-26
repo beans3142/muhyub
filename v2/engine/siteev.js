@@ -34,7 +34,25 @@ E.show = function (P, q) {
   if (Array.isArray(q.options)) o.options = q.options.map(x => Array.isArray(x) ? x : x && typeof x.t === 'string' ? Object.assign({}, x, { t: sw(x.t) }) : x);
   if (hit) { st(P).n = (st(P).n || 0) + 1; o.site = hit.n; } return o;
 };
-const show0 = DIR.show; DIR.show = (P, q) => E.show(P, show0(P, q));
+
+// ---------- 일이 벌어지는 자리 ----------
+// 머리글은 「지방 · 고을 · 자리」다(v2/index.html askHead). 글이 말하는 자리를 이 고을에 정말 있는 객잔, 마을, 골짜기의 이름으로 적는다. 짚이는 자리가 없으면 고을까지만 적는다
+const AT = '(?=\\s?(?:에서|에 |에는|의|으로|로 |앞|안|뒤|옆|마당|어귀|입구|문|처마|구석|위|아래|둑|가에|가 ))', re = s => new RegExp(`(?<![가-힣])(?:${s})${AT}`, 'g');
+const wild = (...k) => P => { const M = A.map(), w = M.at[P.place].wild.map(x => M.wild[x]).find(x => k.includes(x.kind)); return w ? w.n : null; };
+const site = n => P => { const s = find(P, n); return s ? full(s) : null; };
+const vil = P => { const T = LIFE.TOWN && LIFE.TOWN.table(P), c = P.v2.town && P.v2.town.cur; if (!T || !T.vil.length) return null; const V = c && c.at === P.place && T.vil.find(v => v.id === c.vil) || T.vil[(P.year || 0) % T.vil.length]; return V.n; };
+const own = P => { const f = P.member && LIFE.facDef(P.member.fid); return f && (!f.at || f.at === P.place) ? f.n : null; };
+const SPOT = [['객잔|객점', site('객잔')], ['주루', site('주루')], ['찻집|다관|다루', site('찻집')], ['기루|기방|청루', site('기루')], ['약방', site('약방')], ['의원 집|의방', site('의원')], ['대장간', site('대장간')], ['전당포', site('전당포')], ['도박장|노름판|노름방|투전판', site('도박장')], ['표국', site('표국')], ['무관', site('무관')], ['관아|현청', site('관아')], ['서원', site('서원')], ['책방', site('책방')], ['서당', site('서당')],
+  ['나루|나루터', site('나루터')], ['부두|선창', site('부두')], ['주막', P => site('길가 주막')(P) || site('고개 주막')(P)], ['우물|우물가', site('우물 마당')], ['방앗간', site('방앗간')], ['사당', site('사당')], ['암자', site('암자')], ['절', site('큰 절')], ['장터|저잣거리|시장', () => '장터'],
+  ['골짜기|계곡|협곡', wild('골짜기', '절벽')], ['숲|숲길|숲속|대숲', wild('깊은숲', '대숲')], ['굴|동굴|바위굴|석굴', wild('굴')], ['절벽|벼랑', wild('절벽', '골짜기')], ['산길|고갯길|고개 너머|산속|산중', wild('골짜기', '절벽', '깊은숲', '대숲', '굴', '눈봉우리')], ['늪', wild('늪')], ['못|연못가', wild('못')], ['폐사|무너진 절|버려진 절', wild('무너진절')],
+  ['마을|동네|논|밭|들판', vil], ['산문|연무장|수련장|대전|장경각|산채|수채|분타|본가|본당', own]].map(([s, f]) => [re(s), f]);
+const PAST = /(?:지난|옛|어릴|그때|예전|언젠가|돌아가신|고향|꿈)[^.!?]{0,14}$/;
+E.where = function (P, q) {
+  if (!on(P) || !q || q.where || q.talk && q.talk.ev || q.input || q.cat === '일과' || P.chain && !P.chain.paused || P.jail || P.captivity) return null; const beats = q.talk && q.talk.beats, t = `${typeof q.text === 'string' ? q.text : ''} ${beats ? beats.map(b => b && b.t || '').join(' ') : ''}`.replace(/<[^>]+>/g, '').replace(/"[^"]*"/g, m => ' '.repeat(m.length)); if (elsewhere(P, t)) return null;
+  let best = null; for (const [r, f] of SPOT) for (const m of t.matchAll(r)) { if (best && best[1] <= m.index || PAST.test(t.slice(0, m.index))) continue; const n = f(P); if (n) best = [n, m.index]; break; }
+  const n = best ? best[0] : LIFE.indoors(P) && !/길에|밤길|장터|마을|강가|주막|객잔|산을 내려/.test(t) ? own(P) : null, p = place(P.place); return n && n !== p.n ? `${p.r} · ${p.n} · ${n}` : null;
+};
+const show0 = DIR.show; DIR.show = (P, q0) => { const q = E.show(P, show0(P, q0)), w = E.where(P, q); if (!w) return q; st(P).w = (st(P).w || 0) + 1; return Object.assign({}, q, { where: w }); };
 
 // ---------- 그 땅에서 날 수 없는 일 ----------
 const wet = P => A.ter(P.place).some(x => ['강', '호수', '바다'].includes(x)) || A.has(P, P.place, '부두') || !!find(P, '나루터') || !!find(P, '고깃배 나루');

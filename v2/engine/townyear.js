@@ -30,10 +30,13 @@ const HAVE = {
 };
 const TAGS = new WeakMap(), OWN = new Set(['가족', '가족2', '벗', '스승', '연애', '제자', '문파', '생업관문', '관문', '나이', '요양', '특성', '옥중', '세력', '마교', '명문', '풍모', '후속', '병기', '빚']); // 사람과 소속에서 나는 일은 땅이 고르지 않는다
 const flat = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(flat).join(' ') : x && typeof x === 'object' ? Object.values(x).map(flat).join(' ') : '';
-TW.tags = function (t) { let l = TAGS.get(t); if (!l) { const s = [t.n, flat(t.s), flat(((LIFE.SCENES || {})[t.id] || {}).s)].join(' '); l = OWN.has(t.src) || t.need && t.need.fid ? [] : Object.keys(TAG).filter(k => TAG[k].test(s)); TAGS.set(t, l); } return l; };
+const deepText = x => typeof x === 'function' ? String(x) : typeof x === 'string' ? x : Array.isArray(x) ? x.map(deepText).join(' ') : x && typeof x === 'object' ? Object.values(x).map(deepText).join(' ') : ''; // 장면 형식(engine/act.js)의 글은 함수 안에 있다
+const actText = id => { try { const d = id && LIFE.ACT && LIFE.ACT.def(id); return d ? deepText(d) : ''; } catch (e) { return ''; } };
+const few = (l, n) => l.length > n ? [] : l; // 무엇이든 나오는 글은 어느 갈래도 아니다
+TW.tags = function (t) { let l = TAGS.get(t); if (!l) { const s = [t.n, flat(t.s), flat(((LIFE.SCENES || {})[t.id] || {}).s)].join(' '), a = actText(t.id); l = OWN.has(t.src) || t.need && t.need.fid ? [] : few(Object.keys(TAG).filter(k => TAG[k].test(a || s)), a ? 4 : 12); TAGS.set(t, l); } return l; };
 const factor = (P, l) => { const T = table(P), v = l.map(k => HAVE[k](T)), c = st(P).cur; return Math.max(...v) * Math.max(0.4, Math.min(1, ...v)) * (c && SIT[c.k].tags.some(k => l.includes(k)) ? c.at === P.place ? 3 : 1.6 : 1); };
 // 세계 사건(engine/worldevents.js)도 같은 표로 견준다. 글은 장면 형식이면 그 자료에서, 아니면 글을 짓는 함수에서 읽는다
-TW.wev = function (P, d) { if (!on(P)) return 1; let l = TAGS.get(d); if (!l) { let s = ''; try { s = d.act ? flat(LIFE.ACT.def(d.act)) : String(d.text || ''); } catch (e) { s = ''; } l = Object.keys(TAG).filter(k => TAG[k].test(s)); if (l.length > 4) l = []; /* 무엇이든 나오는 글은 어느 갈래도 아니다 */ TAGS.set(d, l); } return l.length ? factor(P, l) : 1; };
+TW.wev = function (P, d) { if (!on(P)) return 1; let l = TAGS.get(d); if (!l) { l = few(Object.keys(TAG).filter(k => TAG[k].test(d.act ? actText(d.act) : String(d.text || ''))), 4); TAGS.set(d, l); } return l.length ? factor(P, l) : 1; };
 TW.yield = P => on(P) && P.v2.queue.some(q => ['hear', 'boon'].includes(q.k) && (q.y == null || q.y === P.year)) ? 0.4 : 1;
 TW.w = function (P, t) {
   if (!on(P)) return 1; const l = TW.tags(t); if (!l.length) return OWN.has(t.src) || t.need && t.need.fid ? 1 : 0.8; return factor(P, l);

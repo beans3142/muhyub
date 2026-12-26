@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3f4e1ec2f057e1d694bf4efdcfc0ed44fb6fbedd76c37ace2d249ff3b8db5d19`
+런타임 지문: `d926d53ac9b209e4734787f7dc6515ee02dcb0fcf231357886a46619c1ffbdc4`
 
 ## 도메인별 핵심 경로
 
@@ -1061,9 +1061,11 @@ base: `(없음)`
 | [v2/engine/season.js](../../../v2/engine/season.js) | 46 | v2/index.html #543 |
 | [v2/engine/side.js](../../../v2/engine/side.js) | 78 | v2/index.html #541 |
 | [v2/engine/site.js](../../../v2/engine/site.js) | 120 | v2/index.html #504 |
-| [v2/engine/siteev.js](../../../v2/engine/siteev.js) | 43 | v2/index.html #558 |
+| [v2/engine/siteev.js](../../../v2/engine/siteev.js) | 61 | v2/index.html #558 |
+| [v2/engine/sphere.js](../../../v2/engine/sphere.js) | 61 | v2/index.html #559 |
 | [v2/engine/succ.js](../../../v2/engine/succ.js) | 85 | v2/index.html #566 |
 | [v2/engine/teach.js](../../../v2/engine/teach.js) | 81 | v2/index.html #451 |
+| [v2/engine/townyear.js](../../../v2/engine/townyear.js) | 102 | v2/index.html #560 |
 | [v2/engine/v2.js](../../../v2/engine/v2.js) | 1302 | v2/index.html #438 |
 | [v2/engine/yongbong.js](../../../v2/engine/yongbong.js) | 313 | v2/index.html #569 |
 | [v2/leadtalk.js](../../../v2/leadtalk.js) | 107 | v2/index.html #588 |
@@ -1540,6 +1542,7 @@ base: `(없음)`
 | [v2/data/side/heugun.js](../../../v2/data/side/heugun.js) | 491 | v2/index.html #519 |
 | [v2/data/side/tie.js](../../../v2/data/side/tie.js) | 995 | v2/index.html #522 |
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #521 |
+| [v2/data/townyear.js](../../../v2/data/townyear.js) | 403 | v2/index.html #554 |
 | [v2/data/world.js](../../../v2/data/world.js) | 194 | v2/index.html #429 |
 | [v2/data/yongbong.js](../../../v2/data/yongbong.js) | 1384 | v2/index.html #567 |
 | [v2/data/yongbong_days.js](../../../v2/data/yongbong_days.js) | 1705 | v2/index.html #568 |
@@ -1634,7 +1637,7 @@ base: `(없음)`
 | [tools/check_initial_realms.js](../../../tools/check_initial_realms.js) | 21 | 직접 src 목록 없음 |
 | [tools/check_item_art.js](../../../tools/check_item_art.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_jianghu_scenes.cjs](../../../tools/check_jianghu_scenes.cjs) | 43 | 직접 src 목록 없음 |
-| [tools/check_land.cjs](../../../tools/check_land.cjs) | 49 | 직접 src 목록 없음 |
+| [tools/check_land.cjs](../../../tools/check_land.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/check_lead_born.cjs](../../../tools/check_lead_born.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/check_lead_events.cjs](../../../tools/check_lead_events.cjs) | 94 | 직접 src 목록 없음 |
 | [tools/check_life_titles.cjs](../../../tools/check_life_titles.cjs) | 525 | 직접 src 목록 없음 |

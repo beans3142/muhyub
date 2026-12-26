@@ -45,5 +45,10 @@ for (const l of Object.values(globalThis.HEAR_MARCH)) l.forEach(t => names('marc
   up('인연', () => { P.bonds = one.slice(0, 3).map((id, i) => ({ name: '벗' + '가나다'[i], bond: 60, home: id, alive: true, rels: ['벗'] })); }); if (LIFE.rangeLevel(P) > 2) bad.push('인연만으로 천하가 열린다'); P.bonds = [];
   if (P.year) { P.month = (P.month || 1) % 12 + 1; } if (r() !== base) bad.push('넓이가 되돌아오지 않는다');
 }
+{ // 머리글의 자리(v2/engine/siteev.js E.where): 그 고을에 정말 있는 이름만, 남의 말과 지난 일 속의 자리는 쓰지 않는다
+  const P = V2.create({ seed: 91, start: 'il' }); LIFE.run(P).next(); P.age = 25; P.member = null; P.chain = null; let n = 0; const w = t => LIFE.SITEV.where(P, { ask: '시험', text: t, options: [['가', '']] });
+  for (const id in A.map().at) { P.place = id; const r = w('객잔에서 사내가 나를 불렀다.'), s = LIFE.SITEV.find(P, '객잔'); if (!!r !== !!s || r && !r.includes(s.name)) bad.push(`${id} 객잔 자리가 어긋난다: ${r}`); if (r) n++; if (w('"객잔에서 봤소." 사내가 말했다.')) bad.push(`${id} 남의 말 속의 자리를 쓴다`); if (w('지난해 객잔에서 만난 사내다.')) bad.push(`${id} 지난 일의 자리를 쓴다`); }
+  console.log(`객잔 이름이 붙는 고을 ${n}`);
+}
 const M = A.map(); for (const id in M.at) if (!M.at[id].vil.length) bad.push('마을 없는 고을 ' + id); for (const id in PLACES2) if (id !== 'heidian' && !LAND.BIOME[A.biome(id)]) bad.push('바이옴 없는 고을 ' + id);
 console.log(`땅의 이야기 ${seen.size}편, 고을 ${Object.keys(M.at).length}, 마을 ${Object.keys(M.vil).length}`); if (bad.length) { console.log(bad.join('\n')); process.exit(1); } console.log('이상 없음');
