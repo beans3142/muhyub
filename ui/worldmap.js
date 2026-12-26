@@ -251,7 +251,7 @@
     for (const p of M.places) {
       if (p.id === 'heidian' && p.id !== M.here) continue; // 흑점은 도시마다 있는 가게다
       const me = p.id === M.here, isSel = p.id === o.sel, city = p.t === '성', imp = me || isSel || markOf.has(p.id) || p.id === M.pending, big = (G.BIG_CITIES || []).includes(p.id);
-      const z = imp ? 0 : big ? 0 : city ? 1 : p.reach ? 1 : 2, pr = me ? 0 : isSel ? 1 : big ? 2.6 : imp ? 2.8 : city ? 4 : p.reach ? 7 : 8;
+      const z = imp ? 0 : big ? 0 : city ? 1 : p.reach ? 1 : 2, pr = me ? 0 : isSel || p.id === (M.road ? M.road.ids[M.road.ids.length - 1] : M.pending) ? 1 : M.road && M.road.ids.includes(p.id) ? 1.6 : big ? 2.6 : imp ? 2.8 : city ? 4 : p.reach ? 7 : 8;
       const r = city ? 8 : 6, open = me || !free || p.reach, col = me ? '#c0392b' : markOf.has(p.id) ? '#a8640a' : '#2f261c', fill = open ? col : '#fbf5e4';
       const fs = me ? 16 : big ? 15 : city ? 14 : 13, w = Math.round(p.n.length * fs * 0.98 + r + 8);
       const ring = isSel ? `<circle r="${r + 5}" fill="none" stroke="#b8321f" stroke-width="2"/>` : '';
