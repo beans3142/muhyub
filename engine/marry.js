@@ -38,7 +38,8 @@ const dot = w => (w && !/[.!?]$/.test(w) ? w + '.' : w);
 const gain = (P, n, w) => I().gainTrait(P, n, dot(w));
 const lose = (P, n, w) => I().loseTrait(P, n, dot(w));
 // 손으로 짠 장면(data/act_kin.js). 이름에 「처가 일」을 넣어 데릴사위 특성의 check{처가}가 그대로 걸리게 한다
-function* scene(P, id, title, n, arg) { yield* LIFE.BE.act(P, id, title, n, arg, /^kin_(scorn|trial)$/.test(id) ? `처가 일 · ${title}` : title); }
+// 이 자리에 온 해는 H.year가 이미 한 해 예산을 물어 고른 해다. 장면을 열 때 한 번 더 추첨하면 정혼을 적어 놓고 장면은 열리지 않아 정혼자가 평생 정혼자로 남았다(2026-12-27 배포 뒤 검수)
+function* scene(P, id, title, n, arg) { const k = P._keep; P._keep = 1; try { yield* LIFE.BE.act(P, id, title, n, arg, /^kin_(scorn|trial)$/.test(id) ? `처가 일 · ${title}` : title); } finally { if (k) P._keep = k; else delete P._keep; } }
 // 처지(2026-12-09 사용자 불만: 천하제일인·명문 직계에게 집안이 한참 아래 사람을 짝으로 들이민다). engine/romance.js LOVE.stand·fitMate·pow
 const LV = () => LIFE.LOVE;
 const hiHouse = P => { const L = LV(); return L && L.high(P) ? L.house(P) : null; };
@@ -447,10 +448,20 @@ function* kinYear(P) {
 }
 
 // ---------- 해마다 ----------
+// 정혼은 혼인이나 헤어짐이나 죽음으로 끝난다. 결판이 나지 못한 채 남은 정혼을 거둔다. 예전 저장본에 남은 것도 여기서 풀린다
+function settle(P) {
+  const h = st(P), sp = spouseOf(P), l = P.bonds.filter(b => (b.rels || []).includes('정혼자')); if (!l.length && !h.betroth) return;
+  const B = h.betroth, old = father(P) || mother(P);
+  if (B) { const b = byId(P, B.id); if (!b || !alive(b) || sp || !old || P.age > 40) h.betroth = null; else if (!B.until && P.year - (B.y || 0) >= 1) B.until = P.year; }
+  for (const b of l) {
+    if (h.betroth && h.betroth.id === b.id || !alive(b)) continue; b.rels = b.rels.filter(r => r !== '정혼자'); if (!b.rels.length) b.rels.push('아는 사람'); if (sp === b) continue;
+    say(P, sp ? `${b.name}네 집에서 사주단자를 돌려보냈다. 그 집과 맺은 정혼은 없던 일이 되었다.` : `${b.name}네 집과 오가던 말이 끊겼다. 보관하던 사주단자는 인편에 돌려보냈다.`, 'bond');
+  }
+}
 H.year = function* (P) {
   if(P.alive&&(P.captivity||P.jail)&&LIFE.CONT)yield*LIFE.CONT.mournKnown(P);
   if (!P.alive || P.captivity||P.jail) return;
-  upkeep(P);
+  upkeep(P); settle(P);
   if (P.age < 14 || !LIFE.DIR.room(P, 3)) return;
   const h = st(P), sp = spouseOf(P);
   // 걸려 있는 결판부터

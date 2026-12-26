@@ -214,13 +214,14 @@ function* daeje(P) {
   };
   const lose = d => { bump(rv, d); rv.title = `${f.n} 대제자`; P.flags.daeje = { id: rv.id, y: P.year }; };
   // 비무로 가리지 않는다. 어른들이 저울(engine/scout.js weigh)로 고르고 장문인이 임명식에서 세운다. 장면은 data/act_circle.js의 dae_win·dae_lose
+  P._keep = 1; try {
   yield* LIFE.BE.act(P, w.win ? 'dae_win' : 'dae_lose', '대제자 임명식', rv, { cast: { h }, label: { rel, h: h.name, head: f.rel === '불' ? '방장' : '장문인', why: LIFE.SCOUT.WHY[w.top], lack: LIFE.SCOUT.LACK[w.low] }, go: {
     take: function* () { win(); },
     yield: function* () { st(5, '자리를 양보한 일이 사문에 알려졌다.'); lose(20); },
     bow: function* () { lose(10); st(2); },
     ask: function* () { lose(2); st(3); },
     leave: function* () { lose(-8); st(-4, '임명식에서 먼저 나간 일이 어른들 귀에 들어갔다.'); },
-  } });
+  } }); } finally { delete P._keep; }
   return true;
 }
 function junior(P, f) {

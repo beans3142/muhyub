@@ -21,7 +21,7 @@ MT.has = has; MT.near = near;
 // 내가 한 일의 뒷이야기는 이미 열린 이야기의 뒤이음이다(engine/director.js의 follow:). 갈래 간격과 한 해 자리에 걸려 사라지지 않는다.
 // 다만 올해 자리가 찼으면 한 해 미루었다가 연다
 MT.follow = function* (P, g) { const k = LIFE.srcPush(P, 'follow:mt'); try { return yield* g; } finally { LIFE.srcPop(P, k); } };
-MT.room = P => !LIFE.DIR || LIFE.DIR.room(P, 3);
+MT.room = P => { if (!LIFE.DIR) return true; const k = P._keep; P._keep = 1; try { return LIFE.DIR.room(P, 3); } finally { if (k) P._keep = k; else delete P._keep; } };
 
 // ---------- 누구를 가르칠 수 있나 ----------
 const UP = ['스승', '사부', '사형', '사저', '아버지', '어머니', '배우자', '정인', '원수', '습격자', '사문 어른', '윗사람', '장인어른'];
