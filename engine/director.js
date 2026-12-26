@@ -72,7 +72,7 @@ DIR.head = function (P, q) {
   const H = G.ASK_HEADS || {}, k = String(q.ask), f = H[k] || H[k.replace(/^.* · /, '· ')];
   let v = null; try { v = f ? f(q, P, LIFE._in.J) : null; } catch (e) { v = null; } return v || k;
 };
-DIR.show = (P, q) => { const h = q && q.ask && !q.input ? DIR.head(P, q) : null; return h && h !== q.ask ? Object.assign({}, q, { ask: h, fam: q.fam || q.ask }) : q; };
+DIR.show = (P, q0) => { const q = LIFE.LAND && q0 && q0.ask && q0.who ? LIFE.LAND.arrive(P, q0) : q0, h = q && q.ask && !q.input ? DIR.head(P, q) : null; return h && h !== q.ask ? Object.assign({}, q, { ask: h, fam: q.fam || q.ask }) : q; };
 
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다

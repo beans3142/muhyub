@@ -22,7 +22,7 @@ for (const seed of seeds) {
   for (let y = ctx.year; y < 1560; y++) window.WORLDSIM.step(ctx, y);
   const owners = {}, facs = {};
   for (const pid in ctx.owner) { const f = ctx.F[ctx.owner[pid]]; if (f && f.alive && !f.bang && window.PLACES2[pid]) { owners[pid] = f.id; facs[f.id] = { id: f.id, n: f.n, t: f.t || '중', home: f.home, pr: f.prestige || 1, mine: false, rel: 'none' }; } }
-  const a = Date.now(); const T = WM.territories(owners); tTerr += Date.now() - a;
+  const a = Date.now(); const T = WM.mesh(owners, 40).area; tTerr += Date.now() - a;
   for (const f of new Set(Object.values(owners))) {
     const d = T[f] && T[f].d;
     if (!d) { fail.push(`세계 ${seed}: ${f} 영역 경로 없음`); continue; }

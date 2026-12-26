@@ -17,7 +17,7 @@ CH.sect_task = {
     S.v.branch = pick(P, ['산 아래 분타', '속가 무관', '사문이 맡긴 약방', '사문 땅을 부치는 장원']);
     S.n.lost = i.makeNpc(P, '사제', [-1, 0]); S.n.lost.org = f.n; S.n.lost.fid = f.id;
     S.n.chief = i.makeNpc(P, `${S.v.branch}의 책임자`, [0, 0]); S.n.chief.org = f.n; S.n.chief.fid = f.id;
-    const foes = G.FACTIONS.filter(x => x.id !== f.id && i.factionAlive(P, x.id) && (x.lad === 'sect' || x.lad === 'clan') && (x.prestige || 0) >= 1 && x.t !== f.t);
+    const foes = window.LIFE.nearOnly(P, G.FACTIONS.filter(x => x.id !== f.id && i.factionAlive(P, x.id) && (x.lad === 'sect' || x.lad === 'clan') && (x.prestige || 0) >= 1 && x.t !== f.t));
     const rf = foes.length ? pick(P, foes) : null;
     S.v.rsect = rf ? rf.n : '이웃 문파';
     S.n.rival = i.makeNpc(P, `${S.v.rsect}의 제자`, [0, 1]); if (rf) S.n.rival.fid = rf.id;

@@ -12,7 +12,7 @@ CH.merc = {
   n: '용병단', first: 'hire', plain: true,
   init(P, S, i) {
     const emp = '관군'; // 품삯을 떼어먹는 쪽이라 이름난 정파를 세우지 않는다
-    const foes = G.FACTIONS.filter(f => i.factionAlive(P, f.id) && ['bandit', 'demon'].includes(f.lad));
+    const foes = window.LIFE.nearOnly(P, G.FACTIONS.filter(f => i.factionAlive(P, f.id) && ['bandit', 'demon'].includes(f.lad)));
     S.v.emp = emp; S.v.foe = foes.length ? pick(P, foes).n : '변경의 마적 떼';
     S.v.why = pick(P, ['국경 고개의 통행세', '소금 길', '빼앗긴 곡창', '납치된 관리', '불타 버린 역참']);
     S.v.pay = pick(P, ['한 달에 세 냥', '한 달에 닷 냥']);

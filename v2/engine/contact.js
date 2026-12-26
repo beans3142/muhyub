@@ -131,7 +131,6 @@ CT.map = function (P) {
   if (!P.v2 || !P.world || !P.world.v2 || P.age < 12) return []; const T = st(P), me = G.PLACES2[P.place], out = me ? [{ me: true, n: '나', x: me.x, y: me.y, r: R.mine(P) }] : [];
   const l = []; const add = (id, name) => { const at = G.PLACES2[R.seat(id, P.year, P)]; if (at && at !== me && !l.some(x => x.at === at.n && x.r >= R.of(id, P.year)) && R.dist(P.place, R.seat(id, P.year, P)) <= R.of(id, P.year) + R.mine(P) + 40) l.push({ n: name, x: at.x, y: at.y, r: R.of(id, P.year), at: at.n }); };
   for (const b of P.bonds || []) if (b.v2id && b.alive !== false) add(b.v2id, b.name);
-  for (const id in T.heard) if (BY[id] && alive(P, BY[id]) && !known(P, id)) add(id, BY[id].name);
   return out.concat(l.sort((a, b) => b.r - a.r).filter((x, k, a) => a.findIndex(y => y.at === x.at) === k).slice(0, 5)); // 한 고을에 한 사람만
 };
 })(typeof window !== 'undefined' ? window : globalThis);

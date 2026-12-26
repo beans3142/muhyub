@@ -31,7 +31,7 @@ function pal(P, n) {
 }
 const can = (P, n) => mine(P, n) || pal(P, n);
 // 떠돌던 벗에게 자리를 주는 쪽. 내 편과 등진 세력이고, 마교는 아무나 받지 않으니 뺀다
-const foesOf = P => { const my = facOf(P) || {}; return G.FACTIONS.filter(x => (OPP[my.t] || []).includes(x.t) && x.lad !== 'demon' && x.at && G.PLACES2[x.at] && I().factionAlive(P, x.id)); };
+const foesOf = P => { const my = facOf(P) || {}; return LIFE.nearOnly(P, G.FACTIONS.filter(x => (OPP[my.t] || []).includes(x.t) && x.lad !== 'demon' && x.at && G.PLACES2[x.at] && I().factionAlive(P, x.id))); };
 // 두 집이 등을 돌렸는가: 편이 다르거나, 두 세력 사이에 요 몇 해 다툼이 붙었다
 const OPP = { 정: ['사', '마'], 사: ['정'], 마: ['정'] }, against = (P, a, b) => (OPP[a.t] || []).includes(b.t) || Object.values(((P.world || {}).wg || {}).arcs || {}).some(x => x.y >= P.year - 6 && ['피값', '경계', '원한'].includes(x.k) && (x.a === a.id && x.b === b.id || x.a === b.id && x.b === a.id));
 const seatOf = (P, n) => has(n, ['제자']) || has(n, DOWN) ? 'down' : 'up';

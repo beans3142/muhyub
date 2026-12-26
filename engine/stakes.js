@@ -38,7 +38,7 @@ CH.k_heist = {
   init(P, S, i) {
     const t = S.v.tier != null ? S.v.tier : heistTier(P), H = HEIST[t];
     S.v.tier = t;
-    const clans = G.FACTIONS.filter(f => f.lad === 'clan' && i.factionAlive(P, f.id));
+    const clans = LIFE.nearOnly(P, G.FACTIONS.filter(f => f.lad === 'clan' && i.factionAlive(P, f.id)));
     const two = clans.sort(() => P.R() - 0.5).slice(0, 2);
     S.v.owner = H.owner ? pick(P, H.owner) : (two[0] ? two[0].n : '남궁세가');
     S.v.rival = two[1] ? two[1].n : '모용세가';
@@ -169,7 +169,7 @@ CH.k_escort = {
   init(P, S, i) {
     const t = S.v.tier != null ? S.v.tier : escortTier(P), E = ESCORT[t];
     S.v.tier = t;
-    const clans = G.FACTIONS.filter(f => f.lad === 'clan' && i.factionAlive(P, f.id)).sort(() => P.R() - 0.5);
+    const clans = LIFE.nearOnly(P, G.FACTIONS.filter(f => f.lad === 'clan' && i.factionAlive(P, f.id))).sort(() => P.R() - 0.5);
     S.v.client = E.client ? pick(P, E.client) : (clans[0] ? clans[0].n : '남궁세가');
     S.v.rival = clans[1] ? clans[1].n : '모용세가';
     const sub = x => x.replace(/\{(\w+)\}/g, (m, k) => S.v[k] || m);

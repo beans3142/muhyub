@@ -92,7 +92,9 @@ function demonGate(P) {
   const d = [fd('demon'), fd('mingjiao')].find(x => x && live(P, x)); if (!d) return null;
   const c = demonCause(P); if (!c) return null;
   if (f && f.t === '정' && bound(P) && P.align > 20 && c.k !== 'foe') return null;
-  return { f, d, c };
+  // 교는 멀다. 교의 땅이 아니면 이 근처 마을에 숨어 사는 교의 눈이 있어야 한다(v2/engine/land.js). 없으면 아무도 오지 않는다
+  let eye = null; if (P.v2 && LIFE.LAND) { const w = LIFE.LAND.why(P, d.id); if (w !== '이웃' && w !== '전선') { eye = LIFE.LAND.tieNear(P, d.id, 30); if (!eye) return null; } }
+  return { f, d, c, eye };
 }
 
 // ---------- 담합 ----------
@@ -259,9 +261,11 @@ function* poachAfter(P, d) {
 
 // ---------- 마교의 섭외 ----------
 function* demon(P, g) {
-  const { f, d, c } = g;
+  const { f, d, c, eye } = g;
   const n = envoy(P, `${d.n}의 외전 사자`, d, 1);
-  const text = `밤길에 ${J(n.name, '이가')} 앞을 막았다. 칼은 뽑지 않았다. 소매 안쪽에 검은 불꽃 문양이 언뜻 보였다. ${d.n}의 사람이다. ${c.s} ` +
+  const V = eye && LIFE.LAND.vil(P, eye), cover = V && { 약초: '약재를 사러 다니던 장사꾼', 누에: '비단 실을 사던 중개인', 소금: '소금 짐을 지던 짐꾼', 길목: '주막에 달방을 얻어 살던 길손', 목장: '말을 사고팔던 거간꾼' }[V.work] || '그릇을 때우며 돌아다니던 땜장이';
+  const come = V ? `${V.n}에서 몇 해째 ${cover} 하나가 밤길에 앞을 막았다. 장터에서 몇 번 본 얼굴이었다. 이름을 ${J(n.name, '이라')} 했다. ` : `밤길에 ${J(n.name, '이가')} 앞을 막았다. `;
+  const text = `${come}칼은 뽑지 않았다. 소매 안쪽에 검은 불꽃 문양이 언뜻 보였다. ${d.n}의 사람이다. ${c.s} ` +
     `그가 품에서 구결 한 장을 꺼내 보였다. 첫 줄만 읽어도 단전이 꿈틀했다. "${lord(d)} 아래에서는 출신을 묻지 않는다. 강하면 위로 가고, 약하면 밟힌다. 그게 전부다. 사흘 뒤 이 자리에서 답을 듣겠다."`;
   const tell = league(P);
   yield* ask(P, '마교의 섭외', text, n, [

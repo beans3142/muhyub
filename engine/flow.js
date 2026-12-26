@@ -122,7 +122,7 @@ function seek(P, side, prefer) {
   if (P.force) return; // 내 세력을 이끄는 사람은 남의 문하에 객으로 들지 않는다
   const { facDef, say, check, hasTrait, join, guestRealm, ladderOf, pk } = I();
   const me = G.PLACES2[P.place];
-  const pool = G.FACTIONS.filter(f => LIFE.facDef && G.PLACES2[f.at] && (side === '표국' ? f.lad === 'escort' : f.t === side && LADS_OK.includes(f.lad) && f.lad !== 'escort') && !(P.member && P.member.fid === f.id) && (!P.world || (P.world.F[f.id] && P.world.F[f.id].alive)) && (!f.from || f.from[0] <= P.year) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex));
+  const pool = LIFE.nearOnly(P, G.FACTIONS.filter(f => LIFE.facDef && G.PLACES2[f.at] && (side === '표국' ? f.lad === 'escort' : f.t === side && LADS_OK.includes(f.lad) && f.lad !== 'escort') && !(P.member && P.member.fid === f.id) && (!P.world || (P.world.F[f.id] && P.world.F[f.id].alive)) && (!f.from || f.from[0] <= P.year) && (!f.entry || !f.entry.sex || f.entry.sex === P.sex)));
   if (!pool.length) { say(P, '문을 열어 줄 곳이 마땅치 않았다.', 'muted', P.month); return; }
   const near = pool.map(f => [f, me ? Math.hypot(G.PLACES2[f.at].x - me.x, G.PLACES2[f.at].y - me.y) : 0]).sort((a, b) => a[1] - b[1]).slice(0, 4);
   const knows = f => (P.bonds || []).filter(b => b.alive !== false && !b.apart && (b.fid === f.id || b.org === f.n) && !(b.rels || []).some(r => ['원수', '맞수'].includes(r))).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
