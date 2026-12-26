@@ -1838,7 +1838,7 @@ const Game = {
         if (carry) { if (carry.lines.length) q.lead = { pick: carry.pick, lines: carry.lines }; carry = null; }
         const face = npcFace(q.who || q.npc, P);
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
-        const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face) || D.st === 'full' || D.st === 'talk');
+        const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face) || D.st === 'full' || D.st === 'talk' || D.st === 'way');
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
         if (skip) { const a0 = q.input ? null : Math.floor(Math.random() * q.options.length); traceAsk(P, q, a0, '빨리감기'); r = gen.next(a0); continue; }
         this.autoCheck(P);
@@ -1878,7 +1878,7 @@ const Game = {
         continue;
       }
       if (this.demo && !this.demo.hit) {
-        if (this.demo.st === 'idle' && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
+        if ((this.demo.st === 'idle' || this.demo.st === 'way' && demoWay(P)) && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
         else { r = gen.next(ans); continue; }
       }
       if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); if (!r.value.road) this.roadSkip = false; await this.wait((r.value.road && !this.roadSkip && window.WAY ? window.WAY.month * (this.auto ? 0.5 : 1) : P.age < 6 ? 40 : 110) + (!this.auto && hooks.readMs ? hooks.readMs(P) : 0), run); }
@@ -1952,6 +1952,7 @@ const PLACE_T = { 성: '큰 고을', 진: '작은 고을', 산: '산', 물: '물
 
 // 점검용 주소: v1.html#demo=23&s=지도&st=ask|res|idle&face=1&seed=7
 // st=full은 그 나이 뒤 첫 전체 화면 장면에서, st=talk은 첫 이야기 자리 장면에서 멈춘다
+const demoWay = P => { const GO = LIFE.GO; return !GO.hold(P) && P.wealth >= 60 && P.bonds.some(n => { const v = GO.visit(P, n); return v.ok && v.kind === 'trip' && GO.plan(P, v.at).mo >= 4; }); }; // st=way: 먼 길을 나설 수 있는 달에서 멈춘다
 const demoTalk = (g, P, t, hooks) => { const D = g.demo; if (D && !D.hit && P.age >= D.age && D.st === (t.full ? 'full' : 'talk') && t.first && t.beats.length) { D.hit = true; hooks.onDemo && hooks.onDemo(D); } };
 function seedRandom(n) { let a = n >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 Game.demoArgs = function () {
