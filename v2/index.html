@@ -33,11 +33,12 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .tg.on{background:var(--jade)}.tg.on::after{left:21px}
 .vers{margin-top:26px;font-size:13px;color:var(--ink3)}.vers a{color:var(--ink2);margin-right:10px}
 /* 생 */
-#life{display:grid;height:100vh}
+#life{display:grid;grid-template-columns:minmax(0,1fr) 520px;height:100vh}
 /* 이야기 쪽 */
 .story{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
-.shead{display:flex;align-items:center}
+.shead{display:flex;align-items:baseline;gap:14px;padding:16px 34px 12px;border-bottom:1px solid var(--line);background:#fff}
 .shead .age{font-family:"Gowun Batang",serif;font-size:30px;font-weight:700}.shead .age small{font-size:16px;color:var(--ink2);margin-left:6px}
+.shead .at{color:var(--ink2)}.shead .era{margin-left:auto;font-size:13px;color:var(--ink3)}
 .feed{flex:1;overflow:auto;padding:10px 34px 30px;scroll-behavior:auto}
 .feed .more{display:block;margin:6px auto 0;background:none;border:1px dashed var(--line);color:var(--ink3);padding:4px 14px;border-radius:14px;cursor:pointer;font-size:12.5px}
 .yh{position:sticky;top:-10px;background:var(--bg);padding:12px 0 4px;margin-top:6px;font-family:"Gowun Batang",serif;font-size:17px;font-weight:700;z-index:2;border-bottom:1px solid var(--soft)}
@@ -86,14 +87,29 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .resb button{border:0;background:var(--ink);color:#fff;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:14px}
 /* 정보 쪽 */
 .info{display:flex;flex-direction:column;min-height:0;background:#fff}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.bar select{flex:1;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13.5px}
+.bar .pnow{flex:1;font-size:13.5px;color:var(--ink2,#4a4136);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;background:#fff;padding:6px 10px;cursor:pointer;font-size:13px}.seg button.on{background:var(--ink);color:#fff}
+.autoL{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{border:0;background:none;padding:10px 9px 8px;cursor:pointer;font-size:14px;color:var(--ink2);border-bottom:3px solid transparent;position:relative}
+.tabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
+.tabs button kbd{margin-left:3px}.tabs .dot{position:absolute;top:7px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--red)}
 .pane{flex:1;overflow:auto;padding:16px 18px}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:end;margin-bottom:12px}
+.hero .pic{height:200px;background:linear-gradient(180deg,#f1ebdd,#e4d8bf);border-radius:8px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}.hero .pic img{height:196px}
+.hero .nm{font-family:"Gowun Batang",serif;font-size:26px;font-weight:700;line-height:1.2}.hero .ep{color:var(--red);font-size:14px;font-weight:700}
+.hero .rl{margin-top:8px;font-size:18px;font-weight:700}.hero .rl small{font-size:13px;font-weight:400;color:var(--ink3);margin-left:6px}
 .pg{height:6px;background:var(--soft);border-radius:3px;margin-top:5px}.pg i{display:block;height:100%;background:var(--jade);border-radius:3px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.tiles div{background:var(--soft);border-radius:6px;padding:6px 8px}.tiles small{display:block;font-size:11px;color:var(--ink3)}.tiles b{font-size:13.5px}.tiles .bad b{color:var(--red)}
 .h5{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.12em;margin:14px 0 6px}
 .kv{display:grid;grid-template-columns:86px 1fr;gap:3px 10px;font-size:13.5px}.kv span{color:var(--ink3)}
 .renown{background:#f3eee2;border:1px solid #e3d9c4;border-radius:9px;padding:8px 10px;margin:8px 0}.renown .rh{display:flex;gap:8px;align-items:baseline}.renown .rh small{font-size:11px;color:#7b6d58;letter-spacing:.08em}.renown .rh b{font-family:"Gowun Batang",serif;font-size:15px;color:#3a332a}.renown .rh span{font-size:12px;color:#5a5145;margin-left:auto}.renown .rh span.bad{color:var(--red)}.renown p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:#4a4136}.eps{margin:4px 0 8px}.epr{padding:5px 8px;border-left:3px solid #d8ccb4;margin:3px 0;background:#faf6ee;border-radius:0 6px 6px 0}.epr.main{border-left-color:#9a6b2f}.epr.dim{opacity:.55}.epr b{font-family:"Gowun Batang",serif;font-size:14px;color:#3a332a}.epr .sd{font-size:11px;margin-left:6px;padding:0 5px;border-radius:8px;background:#ece4d3;color:#5a5145}.epr .sd-정{background:#e3ecf5;color:#2f4f6f}.epr .sd-사{background:#efe3e0;color:#7a3b2e}.epr .sd-마{background:#3a2a2a;color:#f0d8d0}.epr .sd-민{background:#eef0df;color:#55602f}.epr small{float:right;font-size:11px;color:#7b6d58}.epr .ew{font-size:12px;color:#5a5145;line-height:1.45;margin-top:2px}
 .br{display:grid;grid-template-columns:44px 1fr 92px;gap:8px;align-items:center;font-size:13px;margin:3px 0}.br .pg{margin:0}.br b{font-weight:500;font-size:12px;text-align:right;color:#4a4136}
 .ga{display:grid;gap:3px;margin:6px 0 8px}.ga-r{display:grid;grid-template-columns:62px 1fr;column-gap:8px;font-size:13px}.ga-r span{color:#7b6d5c}.ga-r b{font-weight:600}.ga-r b small{font-weight:400;color:#8a7c68;font-size:11px;margin-left:4px}.ga-r[data-tip]{cursor:help}.cp-x{margin-top:4px}.cp-x>summary{cursor:pointer;font-size:12px;color:#7b6d5c}
-.bdx{margin:8px 0}.bdx summary{cursor:pointer}.bdx summary small{font-weight:400;color:#8a7c68;margin-left:6px}.bdg{margin:4px 0 8px}.bdh{font-size:11.5px;color:#7b6d5c;border-bottom:1px solid #e3d9c4;margin-bottom:3px}.bdr{display:grid;grid-template-columns:76px 1fr auto;gap:6px;font-size:12px;line-height:1.7}.bdr b{font-weight:600}.bdr b.ok{color:#2f6b3a}.bdr b.ng{color:#a33}.bdr small{color:#8a7c68;font-size:11px}
+.bdx{margin:8px 0}.bdx summary{cursor:pointer}.bdx summary small{font-weight:400;color:#8a7c68;margin-left:6px}.bdg{margin:4px 0 8px}.bdh{font-size:11.5px;color:#7b6d5c;border-bottom:1px solid #e3d9c4;margin-bottom:3px}.bdr{display:grid;grid-template-columns:76px 34px 1fr;gap:6px;font-size:12px;line-height:1.7}.bdr b{text-align:right;font-weight:600}.bdr b.ok{color:#2f6b3a}.bdr b.ng{color:#a33}.bdr small{color:#8a7c68;font-size:11px}
 .gax{border:1px solid #e3d9c4;background:#f3eee2;border-radius:9px;padding:7px 10px;margin:5px 0}.gax summary{list-style:none;cursor:pointer}.gax summary::-webkit-details-marker{display:none}.gax .gh{display:flex;align-items:center;gap:8px;font-size:13px}.gax .gh span{width:34px;color:#7b6d5c}.gax .gh b{font-weight:500}.gax .tb{width:22px;height:22px;grid-row:auto;display:inline-flex;font-size:10.5px}.gax .gw{font-size:12px;color:#6b5f50;margin:5px 0 2px}.gax .gf{margin-top:6px}.brd summary{list-style:none;cursor:pointer}.brd summary::-webkit-details-marker{display:none}.brd[open] summary b{color:var(--red)}
 .gax .sub,.brd .sub{display:grid;grid-template-columns:52px 1fr;column-gap:8px;font-size:12px;margin:2px 0 6px 10px;padding-left:8px;border-left:2px solid #e3d9c4}.gax .sub b,.brd .sub b{font-weight:600;color:#3a332a}.gax .sub small,.brd .sub small{grid-column:1/-1;color:#7b6d58;font-size:11px;line-height:1.4}
 .aptg .rbar{display:block;height:4px;border-radius:2px;background:#d9cfbc;margin-top:5px;overflow:hidden}.aptg .rbar u{display:block;height:100%;background:#5a5145;text-decoration:none}.aptg .top .rbar u{background:#b8860b}.aptg .hi .rbar u{background:#2d7058}.aptg .lo .rbar u{background:#b55a48}.aptg .bot .rbar u{background:#8f1d14}.aptg em.fb{color:#7b6d58;font-size:11px}
@@ -161,7 +177,7 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--soft);cursor:pointer}.mrow small{display:block;font-size:12px;color:var(--ink3);line-height:1.4}
 .mini{border:0;background:var(--ink);color:#fff;padding:5px 11px;border-radius:5px;cursor:pointer;font-size:12.5px;white-space:nowrap}.mini.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line)}
 .pend{background:#fff5dc;border:1px solid #ecd59a;border-radius:6px;padding:7px 10px;margin:8px 0;font-size:13.5px}
-.achfx{position:fixed;left:50%;top:70px;transform:translate(-50%,0);opacity:1;z-index:60;min-width:220px;background:#fffaf0;border:1px solid #d4b467;border-radius:12px;padding:10px 24px;text-align:center;box-shadow:0 6px 24px rgba(120,90,30,.25);overflow:hidden;pointer-events:none;animation:achIn .45s ease both}
+.achfx{position:fixed;left:50%;top:18px;transform:translate(-50%,0);opacity:1;z-index:60;min-width:220px;background:#fffaf0;border:1px solid #d4b467;border-radius:12px;padding:10px 24px;text-align:center;box-shadow:0 6px 24px rgba(120,90,30,.25);overflow:hidden;pointer-events:none;animation:achIn .45s ease both}
 .achfx small{display:block;font-size:11px;color:#9a7a2a;letter-spacing:.08em}.achfx b{display:block;font-size:17px;color:#3b2f1c;margin-top:1px}.achfx em{display:block;font-style:normal;font-size:12px;color:#6f6352;margin-top:3px}
 .achfx.first{border-color:#c8961e;background:linear-gradient(#fffaf0,#fbefd2)}.achfx.first b::before,.achfx.first b::after{content:'✦';color:#c8961e;margin:0 8px;font-size:12px;vertical-align:2px}
 .achfx.first::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);background-size:250% 100%;background-position:120% 0;animation:achShine 1.3s ease .35s 1 forwards}
@@ -268,9 +284,10 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 
 
 .info{grid-column:1;grid-row:1;border-right:1px solid var(--line);box-shadow:4px 0 24px #4e3f2510;z-index:3}
-.story{grid-column:2;grid-row:1;border:0}.feed{padding:12px clamp(24px,4vw,76px) 340px}.ln{font-size:17px;line-height:1.95;padding:4px 0}.ln .tx img{width:42px;height:48px;border-radius:8px}.yh{color:#6c5740;letter-spacing:.05em;padding-top:24px;font-size:21px}.ln.birth{color:#78674e}.ln.thread{border-left:2px solid #ad873c;padding-left:12px;margin:12px 0;color:#66512d}
-.pane{padding:18px}
-.h5{margin-top:22px}.kv{font-size:13px;grid-template-columns:70px 1fr}.kv b{font-weight:500}.pp{grid-template-columns:95px 1fr;min-height:140px;align-items:center;gap:16px;padding:12px 0}.pp img{width:95px;height:134px;object-fit:contain;border-radius:8px;background:linear-gradient(#f8f5ee,#e9dfcb)}.pp b{font-size:16px}.pp .r{display:block;margin:3px 0}.pp small{font-size:12px}.saga-card,.story-ending{background:linear-gradient(110deg,#eae0cc,#f8f3e8);padding:16px;border:1px solid #d8c6a3;border-radius:8px;margin:18px 0}.saga-card small,.story-ending small{display:block;color:#947641;font-size:11px;letter-spacing:.2em}.saga-card b,.story-ending b{display:block;font-family:"Gowun Batang",serif;font-size:21px;margin:6px 0}.saga-card span,.story-ending span{font-size:13px;color:#78654a}
+#life{grid-template-columns:440px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.story{grid-column:2;grid-row:1;border:0}.shead{padding:18px 36px;background:#fcfaf5}.shead .at{font-size:13px}.shead .era{max-width:40%;text-align:right;font-size:11px}.feed{padding:12px clamp(24px,4vw,76px) 340px}.ln{font-size:17px;line-height:1.95;padding:4px 0}.ln .tx img{width:42px;height:48px;border-radius:8px}.yh{color:#6c5740;letter-spacing:.05em;padding-top:24px;font-size:21px}.ln.birth{color:#78674e}.ln.thread{border-left:2px solid #ad873c;padding-left:12px;margin:12px 0;color:#66512d}
+.pane{padding:22px}.bar{padding:12px;gap:6px;flex-wrap:wrap}.bar select{min-width:110px}.tabs{overflow-x:auto;flex:none;padding:0 4px}.tabs button{padding:11px 9px;font-size:13px;white-space:nowrap}.tabs kbd{display:none}
+.hero{grid-template-columns:164px 1fr;align-items:center;gap:18px}.hero .pic{height:310px;background:radial-gradient(ellipse at 50% 70%,#e5d9bf,#faf7f0 74%);border:1px solid #e7dfcd;border-radius:80px 80px 10px 10px}.hero .pic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 5px #46382020)}.hero .nm{font-size:30px}.hero .rl{font-size:20px}.hero .rl small{display:block;margin:5px 0 0}.tiles{grid-template-columns:repeat(2,1fr);gap:8px}.tiles div{padding:10px 12px}.tiles b{font-size:15px}.h5{margin-top:22px}.kv{font-size:13px;grid-template-columns:70px 1fr}.kv b{font-weight:500}.pp{grid-template-columns:95px 1fr;min-height:140px;align-items:center;gap:16px;padding:12px 0}.pp img{width:95px;height:134px;object-fit:contain;border-radius:8px;background:linear-gradient(#f8f5ee,#e9dfcb)}.pp b{font-size:16px}.pp .r{display:block;margin:3px 0}.pp small{font-size:12px}.saga-card,.story-ending{background:linear-gradient(110deg,#eae0cc,#f8f3e8);padding:16px;border:1px solid #d8c6a3;border-radius:8px;margin:18px 0}.saga-card small,.story-ending small{display:block;color:#947641;font-size:11px;letter-spacing:.2em}.saga-card b,.story-ending b{display:block;font-family:"Gowun Batang",serif;font-size:21px;margin:6px 0}.saga-card span,.story-ending span{font-size:13px;color:#78654a}
 #decision{z-index:15}#decision .ask,#decision .resb{margin:0;box-shadow:0 12px 60px #35271225}#decision .ask{border:1px solid #b7a483;border-radius:14px}#decision .top{padding:22px 26px;grid-template-columns:150px 1fr;align-items:center}#decision .top.noface{grid-template-columns:1fr}#decision .top img{width:150px;height:238px;object-fit:contain;background:radial-gradient(#eee3cd,#fbf9f4);border:1px solid var(--line)}#decision .q{font-size:18px}#decision .opts{padding:8px 14px 14px;background:#fcfaf6}#decision .opts button{border:1px solid #e2d7c4;border-radius:7px;margin:6px 0;padding:12px 14px;font-size:14.5px;transition:background .12s,transform .12s}#decision .opts button:active{transform:scale(.985)}#decision .opts button:disabled{opacity:.6;cursor:default}
 .bottom-choice{position:fixed;left:464px;right:24px;bottom:20px;max-height:48vh;overflow:auto;border-radius:14px}.bottom-choice .ask .top{padding:12px 18px!important;grid-template-columns:72px 1fr!important}.bottom-choice .ask .top.noface{grid-template-columns:1fr!important}.bottom-choice .ask .top img{width:72px!important;height:106px!important}.bottom-choice .ask .q{font-size:15px!important}.bottom-choice .opts{display:flex;flex-wrap:wrap;gap:6px}.bottom-choice .opts button{flex:1 1 190px!important;width:auto!important;margin:0!important;align-items:center!important}.bottom-choice .opts button em{font-size:11px}.bottom-choice .resb{padding:18px 24px}
 .modal-choice{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;background:#211b1470;backdrop-filter:blur(5px)}.modal-choice>.ask{width:min(820px,100%);max-height:88vh;overflow:auto;animation:arrive .2s ease-out}.modal-choice .k{font-size:13px;color:#a87b2b}.modal-choice .opts button:hover{background:#322a20}.modal-choice .q{line-height:1.9}
@@ -286,17 +303,21 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .cs-calc th,.cs-calc td{border-bottom:1px solid #eee4d3;padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums}.cs-calc th{text-align:left;font-weight:500;color:#5d4c36}.trait-pick label.bad .tp-n{color:#8a2f22}.trait-pick label.q1{border-left-color:#b89a74}.trait-pick label.q2{border-left-color:var(--q2,#b87333)}.trait-pick label.q3{border-left-color:var(--q3,#6f87a0)}.trait-pick label.q4{border-left-color:var(--q4,#7d52b3)}.trait-pick label.q5{border-left-color:#b8860b;background:linear-gradient(#fffaf0,#fff6e0)}.trait-pick [hidden]{display:none!important}.tp-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:#fbf8f1;padding:6px 0;border-bottom:1px solid var(--line)}.tp-bar #traitSearch{flex:1 1 260px;width:auto}.tp-tabs{display:flex;gap:6px;flex-wrap:wrap}.custom-start .tp-tabs button{padding:7px 14px;font-size:14px;background:#fff;border-radius:16px}.custom-start .tp-tabs button.on{background:#4a3a26;color:#fff;border-color:#4a3a26}.tp-chosen{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}.tp-chosen:empty{display:none}.custom-start .tp-chosen button{padding:4px 10px;font-size:13px;background:#fdf3d8;border-color:#d8b46a;border-radius:14px}.custom-start footer{display:flex;justify-content:space-between;margin-top:auto;padding:10px 0 2px;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:3;background:#fbf8f1}.custom-start .go{background:var(--ink);color:white}.cs-fixed{font-size:14px;color:#6b5a42;background:#f3ecdd;border-radius:6px;padding:8px 12px}.cs-starts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.custom-start label.cs-st{display:grid;grid-template-columns:20px 1fr;column-gap:8px;row-gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}.custom-start label.cs-st:has(input:checked){background:#fdf3d8;border-color:#b8860b;box-shadow:0 0 0 1px #b8860b inset}.cs-st input{grid-row:1/span 3;margin:3px 0 0;accent-color:#8a5a1a}.cs-st b{font-family:"Gowun Batang",serif;font-size:15px}.cs-st small{font-size:12px;line-height:1.45;color:#76654e;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cs-st em{font-style:normal;font-size:11.5px;color:#4f6b5a}.cs-seed{display:flex;gap:4px}.cs-seed input{flex:1}.custom-start .cs-seed button{padding:0 10px;background:#fff}.custom-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tp-bar select{padding:8px;border:1px solid var(--line);border-radius:5px}.custom-start label.tp-only{flex-direction:row;align-items:center;gap:5px;font-size:14px;cursor:pointer}.tp-none{color:#94836b;padding:20px 4px}
 @keyframes arrive{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes strike{0%{opacity:0;transform:scale(1.3)}35%{opacity:1}100%{opacity:0;transform:scale(1)}}
 /* 2026-12-02: 요약 칸 초상은 얼굴과 어깨만 크게. 전신은 사건 장면에서 보인다 */
-@media(max-width:1000px){.bottom-choice{left:354px;right:14px;bottom:14px}.feed{padding:12px 20px 340px}}
-@media(max-width:700px){body{overflow:auto}.pane{padding:12px 18px}.feed{padding-bottom:300px}.bottom-choice{left:10px;right:10px;bottom:10px;max-height:48dvh}.modal-choice{padding:14px}#decision .top{grid-template-columns:100px 1fr;padding:16px;gap:12px}#decision .top img{width:100px;height:180px}#decision .q{font-size:16px}.custom-grid{grid-template-columns:1fr 1fr}.tp-grid{grid-template-columns:1fr}.custom-start{padding:16px}.apt-grid{grid-template-columns:repeat(3,1fr)}#end .in{grid-template-columns:100px 1fr;margin:25px 18px;gap:16px}#end .in img{width:100px}}
+.hero .pic{height:200px!important;border-radius:12px!important;align-items:flex-start!important}
+.hero .pic img{width:130%!important;height:auto!important;max-width:none!important;object-fit:contain!important;margin:8px 0 0 0!important;flex:none}
+.hero .titles .here{background:var(--paper2,#f3efe6);color:var(--ink2);border:1px solid var(--line,#e2d9c6)}.hero .loc{font-size:12.5px;color:var(--ink2);margin-top:3px}.hero .loc span{color:var(--ink3);margin-right:6px;font-size:11.5px}
+@media(min-width:1600px){#life{grid-template-columns:500px minmax(0,1fr)}.bottom-choice{left:532px}.hero{grid-template-columns:200px 1fr}.hero .pic{height:350px}}
+@media(max-width:1000px){#life{grid-template-columns:340px minmax(0,1fr)}.bottom-choice{left:354px;right:14px;bottom:14px}.hero{grid-template-columns:120px 1fr;gap:12px}.hero .pic{height:250px}.hero .nm{font-size:25px}.pane{padding:14px}.shead{padding:12px 20px}.shead .era{display:none}.feed{padding:12px 20px 340px}}
+@media(max-width:700px){body{overflow:auto}#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:42vh minmax(0,1fr)}.info{grid-column:1;grid-row:1;border-bottom:1px solid var(--line)}.story{grid-column:1;grid-row:2}.pane{padding:12px 18px}.hero{grid-template-columns:105px 1fr}.hero .pic{height:190px}.hero .nm{font-size:25px}.tiles{grid-template-columns:repeat(4,1fr)}.tiles b{font-size:12px}.tiles div{padding:6px}.feed{padding-bottom:300px}.bottom-choice{left:10px;right:10px;bottom:10px;max-height:48dvh}.modal-choice{padding:14px}#decision .top{grid-template-columns:100px 1fr;padding:16px;gap:12px}#decision .top img{width:100px;height:180px}#decision .q{font-size:16px}.custom-grid{grid-template-columns:1fr 1fr}.tp-grid{grid-template-columns:1fr}.custom-start{padding:16px}.apt-grid{grid-template-columns:repeat(3,1fr)}#end .in{grid-template-columns:100px 1fr;margin:25px 18px;gap:16px}#end .in img{width:100px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
 .sense{margin-top:12px;border-left:2px solid #b59a65;padding:8px 12px;background:#f8f2e7;font:13px/1.8 "Noto Sans KR",sans-serif;color:#796449}
 
 /* 장면과 기록은 같은 공개된 사건을 다른 밀도로 보여 준다. */
 :root{--ink3:#716656}
-#life{--sheet:340px;grid-template-columns:var(--sheet) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-#life.fold{--sheet:0px}#life.fold .info{display:none}
+#life{grid-template-columns:440px minmax(0,1fr)}
 .info{grid-column:1;grid-row:1;min-width:0}.story{grid-column:2;grid-row:1;position:relative;min-width:0;background:radial-gradient(ellipse at 55% 30%,#eee4cc 0,#dfd5bd 45%,#c9bda3 100%)}
+.shead{padding:12px 22px;z-index:5;flex-wrap:wrap;gap:10px;background:#fbf8f1ed}.shead .era{margin-left:auto}.shead button{border:1px solid #9e8d70;background:#fffcf5;border-radius:5px;color:var(--ink);padding:7px 12px;cursor:pointer}
 .stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;overflow:hidden;padding:24px;gap:12px}
 .scene-art{position:absolute;inset:0 3% 16%;display:flex;align-items:flex-end;justify-content:center;gap:0;z-index:-1;pointer-events:none}
 .scene-art figure{height:100%;flex:0 1 560px;min-width:0;margin:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
@@ -330,13 +351,13 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 /* 이름표가 대화창에 가리지 않게(fitCaps가 --cap을 정한다), 장면 글의 사람·세력·곳 이름 강조(ui/core.js hiText) */
 .scene-art figcaption{bottom:max(8%,var(--cap,0px));z-index:1}.scene-art.ensemble figcaption{bottom:max(5%,var(--cap,0px))}
 .hi-n{color:#8c2f1f;font-weight:700}.hi-n.hi-w{color:#b0601e}.hi-n.hi-c{color:#3f5f80}.hi-f{color:#2f5677;font-weight:700}.hi-p{color:#3d6b4c;font-weight:700}
-.stage.history-open{visibility:hidden}.feed{position:absolute;inset:58px 0 0;background:var(--bg);z-index:3;padding:12px 24px 30px}
+.stage.history-open{visibility:hidden}.feed{position:absolute;inset:78px 0 0;background:var(--bg);z-index:3;padding:12px 24px 30px}
 .ln{line-height:1.95;padding:5px 0}.ln.world,.ln.muted{color:#716656}.yh small,.ln .m{color:#716656}
 .ln .tx img{width:42px;height:48px;border-radius:5px;object-fit:cover;object-position:50% 13%;background:#e9dfc9}
 .rs{border-left:2px solid #8a9c81;padding-left:9px;margin-top:8px;margin-bottom:14px}.sense{border:0;background:transparent;padding:0;margin-top:12px;color:#66523b;font-size:14px;line-height:1.9}
-@media(min-width:1600px){#life{--sheet:380px}}
-@media(max-width:1100px){#life{--sheet:290px}.stage{padding:14px}.scene-message{font-size:16px;padding:16px 20px}}
-@media(max-width:700px){.stage{padding:10px;gap:6px}.scene-art{inset:0 -10% 25%}.scene-art.ensemble{inset:0 -16% 30%}.scene-art.ensemble figure{margin:0 -10%}.scene-art figcaption{font-size:11px;padding:2px 8px}.scene-message{padding:12px 16px;font-size:15px;line-height:1.8;max-height:46%}.scene-message,#decision.scene-decision{max-height:68%}#decision.scene-decision .top{padding:12px 16px 8px}#decision.scene-decision .q{font-size:15px;line-height:1.8}#decision.scene-decision .opts{grid-template-columns:1fr;padding:9px 12px;gap:5px}#decision.scene-decision .opts button{font-size:13px;min-height:44px;padding:9px 12px}.feed{inset:52px 0 0;padding:10px 14px 24px}.scene-art img{max-width:none}}
+@media(min-width:1600px){#life{grid-template-columns:500px minmax(0,1fr)}}
+@media(max-width:1100px){#life{grid-template-columns:340px minmax(0,1fr)}.stage{padding:14px}.scene-message{font-size:16px;padding:16px 20px}.shead{padding:9px 14px}.shead .age{font-size:24px}.shead .era{display:none}}
+@media(max-width:700px){#life{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:30dvh minmax(0,1fr)}.info{grid-column:1;grid-row:1}.story{grid-column:1;grid-row:2}.stage{padding:10px;gap:6px}.shead{padding:5px 12px;gap:8px}.shead .at{font-size:11px}.shead button{font-size:12px;padding:5px 8px}.shead .age{font-size:22px}.scene-art{inset:0 -10% 25%}.scene-art.ensemble{inset:0 -16% 30%}.scene-art.ensemble figure{margin:0 -10%}.scene-art figcaption{font-size:11px;padding:2px 8px}.scene-message{padding:12px 16px;font-size:15px;line-height:1.8;max-height:46%}.scene-message,#decision.scene-decision{max-height:68%}#decision.scene-decision .top{padding:12px 16px 8px}#decision.scene-decision .q{font-size:15px;line-height:1.8}#decision.scene-decision .opts{grid-template-columns:1fr;padding:9px 12px;gap:5px}#decision.scene-decision .opts button{font-size:13px;min-height:44px;padding:9px 12px}.feed{inset:52px 0 0;padding:10px 14px 24px}.scene-art img{max-width:none}}
 
 
 /* 2026-12-04 대화창: 모던하되 무협 고풍. 한지 바탕, 먹선 두 겹, 붉은 낙관, 명조 본문. 대사는 말한 사람 이름표 아래 먹색으로 */
@@ -373,42 +394,35 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 :root{--bg:#f2ead9;--paper:#faf5ea;--paper2:#f1e8d5;--ink:#211a12;--ink2:#4e4030;--ink3:#7a6a52;--line:#d9c8a6;--soft:#efe6d3;--red:#8f2a1d;--seal:#8f2a1d;--gold:#b08a4a;--jade:#2f6b55}
 body{background:var(--bg);color:var(--ink)}
 /* 왼쪽 판: 한지, 오른쪽 가장자리에 먹선·금선 두 겹 */
-.info{background:var(--paper)!important;border-right:1px solid #6f5a3c!important;box-shadow:none!important}
+.info{background:var(--paper)!important;border-right:1px solid #6f5a3c!important;box-shadow:inset -4px 0 0 var(--paper),inset -5px 0 0 #cdb58a,6px 0 22px #2a1f1214!important}
+/* 위 조작줄: 먹빛 띠 */
+.bar{background:#2a2219!important;color:#e9dcbd;border-bottom:2px solid var(--seal)!important;padding:10px 14px 12px!important;gap:8px 12px!important;flex-wrap:wrap}
+.bar .pnow{flex-basis:100%;font-family:"Gowun Batang",serif;font-size:14px;color:#efe3c8!important;letter-spacing:.02em}
+.bar .pnow,.bar .autoL{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;text-align:left;cursor:pointer}.bar .pnow{font:14px/1.5 "Gowun Batang",serif}.bar .autoL{font:12px/1 "Noto Sans KR",sans-serif;min-height:30px}.bar .tg{display:inline-block}.bar button:focus-visible{outline:2px solid #e7b96a;outline-offset:2px;border-radius:2px}
+.bar .pnow{cursor:pointer}.bar .pnow:hover{text-decoration:underline dotted}.bar .pnow.on small{color:#e7b96a;font-size:12px}
+.bar .seg{border:1px solid #6b5a40!important;border-radius:3px!important;background:transparent}
+.bar .seg button{background:transparent!important;color:#cdbd99!important;padding:5px 11px!important;font-size:12.5px!important;border-right:1px solid #4a3d2c!important}
+.bar .seg button:last-child{border-right:0!important}.bar .seg button:hover{color:#fff!important;background:#3a2f22!important}
+.bar .seg button.on{background:var(--seal)!important;color:#fbf3e2!important;font-weight:700}
+.bar .autoL{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cdbd99;white-space:nowrap}
+.bar .tg{background:#5a4b37}.bar .tg.on{background:var(--seal)}
 .tg.on{background:var(--seal)}
-.tg.on{background:var(--seal)}
-/* 탭: 두 줄로 가지런히, 지금 탭은 붉은 줄 */
-.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 12px 0;border-bottom:1px solid #cdb58a}
-.tabs button{position:relative;border:0;background:none;padding:9px 0;font:15px/1.3 "Gowun Batang",serif;color:var(--ink3);cursor:pointer;white-space:nowrap}
-.tabs button:hover{color:var(--ink)}
-.tabs button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--seal)}
-.tabs .dot{position:absolute;top:8px;margin-left:3px;width:6px;height:6px;border-radius:50%;background:var(--seal)}
-/* 인물첩 첫 장(대개편 5-2): 얼굴과 이름, 그 밑에 한 줄씩 */
-.album{font-family:"Gowun Batang",serif}
-.album .al-pic{height:min(40vh,380px);display:flex;justify-content:center;border-bottom:1px solid #cdb58a}.album .al-pic img{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%}
-.album .al-nm{margin-top:16px;font-size:30px;font-weight:700;line-height:1.25;text-align:center;color:var(--ink)}.album .al-ep{margin-top:2px;font-size:17px;text-align:center;color:var(--seal)}
-.album dl{margin:16px 0 0}.album dl>div{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:9px 2px;border-top:1px solid var(--line);font-size:16px;line-height:1.55}
-.album dt{color:var(--ink3)}.album dd{margin:0;color:var(--ink);word-break:keep-all}.album .bad dd{color:var(--seal)}
-.album #pnowB{margin-top:4px;display:block;border:0;background:none;padding:2px 0;font:14px/1.5 "Gowun Batang",serif;color:var(--ink3);text-decoration:underline;text-underline-offset:4px;cursor:pointer}.album #pnowB:hover{color:var(--seal)}
+/* 탭: 명조 글씨, 지금 탭은 붉은 낙관 줄 */
+.tabs{background:var(--paper)!important;border-bottom:1px solid var(--line)!important;padding:0 10px!important;gap:2px}
+.tabs button{font-family:"Gowun Batang",serif;font-size:15px!important;color:var(--ink3)!important;padding:12px 10px 9px!important;border-bottom:2px solid transparent!important}
+.tabs button:hover{color:var(--ink)!important}
+.tabs button.on{color:var(--ink)!important;font-weight:700;border-bottom-color:var(--seal)!important}
+.tabs .dot{background:var(--seal)}
 /* 칸 제목: 붉은 짧은 획 + 자간 넓은 작은 글씨 */
 .h5{display:flex;align-items:center;gap:8px;font:700 12px/1.4 "Noto Sans KR",sans-serif!important;color:var(--ink2)!important;letter-spacing:.16em!important;margin:20px 0 8px!important}
 .h5::before{content:"";width:3px;height:12px;background:var(--seal);border-radius:1px}
 .h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .kv span{color:var(--ink3)}.kv b{font-weight:600;color:var(--ink)}
 /* 위 머리줄 */
-/* 머리줄(대개편 5-4): 먹빛 한 줄. 왼쪽에 나이와 자리, 오른쪽에 흐름 단추(#bar). 폰에서는 #bar가 아래 탭 줄로 내려간다(layoutTab) */
-.stop{flex:none;display:flex;align-items:center;gap:18px;box-sizing:border-box;height:58px;padding:0 20px;background:#191410;border-bottom:1px solid #8b7450;color:#f1e8d6;z-index:5}
-.shead{flex:1;min-width:0;gap:16px;font-family:"Gowun Batang",serif;white-space:nowrap}
-.shead .age{font-size:22px;font-weight:700;color:#fbf3e2}.shead .age small{margin-left:10px;font-size:15px;font-weight:400;color:#cbb489}
-.shead .at{font-size:15px;color:#cbb489}.shead .era{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#a8987c}
-.shead button,.bar button{border:1px solid #8b7450;border-radius:3px;background:none;color:#e9dcc0;font:14px/1.3 "Gowun Batang",serif;padding:7px 12px;cursor:pointer;white-space:nowrap}
-.shead button:hover,.bar button:hover{background:#3a2c1e;color:#fff}
-.shead #historyToggle{margin-left:auto}
-.bar{flex:none;display:flex;align-items:center;gap:10px}
-.bar .seg{display:flex;border:1px solid #8b7450;border-radius:3px;overflow:hidden}.bar .seg button{border:0;border-radius:0;padding:7px 14px}.bar .seg button+button{border-left:1px solid #5d4c33}
-.bar .seg button.on{background:#8f2a1d;color:#fff8ea;font-weight:700}
-.bar .sw{border-color:transparent;padding:7px 6px;color:#a8987c}.bar .sw[aria-pressed=true]{color:#f2c879;text-decoration:underline;text-underline-offset:5px}
-@media(max-width:1100px){.shead .era{display:none}.stop{gap:10px;padding:0 12px}}
-@media(max-width:1080px){.shead .at{display:none}}
+.shead{background:#faf5eaee!important;border-bottom:1px solid #cdb58a!important;box-shadow:0 1px 0 #faf5ea,0 2px 0 #e3d4b3}
+.shead .age{color:var(--ink)}.shead .age small{color:var(--seal)!important;font-weight:700}
+.shead button{border:1px solid #6f5a3c!important;background:transparent!important;border-radius:3px!important;font-family:"Gowun Batang",serif;color:var(--ink)!important}
+.shead button:hover{background:#2a2219!important;color:#f3e7cc!important}
 /* 기록(지난 일) */
 .feed{background:var(--paper)}
 .yh{background:var(--paper)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
@@ -528,10 +542,12 @@ body{background:var(--bg);color:var(--ink)}
   html,body{height:100%;overflow:hidden}
   #life{display:block;position:relative;height:100dvh;overflow:hidden;--dock:104px}
   .story{position:absolute;inset:0 0 var(--dock) 0;height:auto;border:0}
-  .stop{height:46px;padding:0 12px}
-  .shead{gap:10px}.shead .age{font-size:19px}.shead .age small{margin-left:7px;font-size:14px}.shead .at{display:block;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .shead button{flex:none;padding:7px 10px}#foldBtn{display:none}
-  .feed{inset:46px 0 0!important;padding:8px 14px 24px!important}
+  .shead{padding:6px 12px calc(6px) 12px!important;gap:6px 10px!important;flex-wrap:nowrap!important;align-items:center}
+  .shead .age{font-size:21px!important;flex:none}.shead .age small{font-size:13px!important}
+  .shead .at{font-size:11.5px!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shead .era{display:none!important}
+  .shead button{flex:none;font-size:12.5px!important;padding:7px 10px!important;min-height:36px}
+  .feed{inset:49px 0 0!important;padding:8px 14px 24px!important}
   .ln{font-size:15.5px!important;line-height:1.8!important;grid-template-columns:30px 1fr!important}
   .yh{font-size:17px!important;padding-top:14px!important}
   .stage{padding:8px!important;gap:6px!important}
@@ -550,6 +566,18 @@ body{background:var(--bg);color:var(--ink)}
   .resb .tale{font-size:13px!important;line-height:1.7!important}
   #contBtn{min-height:44px;padding:10px 22px!important;font-size:15px!important}
   .scene-message{font-size:15px!important;padding:14px 16px!important}
+  /* 시트 */
+  .info{position:fixed!important;left:0;right:0;bottom:0;top:auto;height:min(88dvh,calc(100dvh - 40px));z-index:40;display:flex;flex-direction:column;border:0!important;border-top:1px solid #6f5a3c!important;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #2a1f1233!important;transform:translateY(calc(100% - var(--dock)));transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+  .bar{border-radius:0!important;padding:4px 10px 8px!important;gap:6px 8px!important;flex-wrap:wrap!important;flex:none}
+  .bar .pnow{display:none}
+  .bar .pnow{font-size:13px!important}
+  .bar .seg button{padding:8px 9px!important;font-size:12.5px!important;min-height:36px}
+  .bar .autoL{font-size:12px!important}
+  .tabs{flex:none;padding:0 4px!important}
+  .tabs button{font-size:14px!important;padding:11px 9px 10px!important;min-height:44px}
+  .pane{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 30px!important}
+  .hero{grid-template-columns:110px 1fr!important}.hero .pic{height:150px!important}
+  .tiles{grid-template-columns:repeat(2,1fr)!important}
   .kv{grid-template-columns:78px 1fr!important}
   .mp{height:260px}
   .achfx{top:56px;max-width:92vw;padding:8px 18px}
@@ -579,6 +607,9 @@ body{background:var(--bg);color:var(--ink)}
 .stage{overflow:clip}
 @media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
   #decision.scene-decision:has(.opts){max-height:80%!important}
+  .bar{flex-wrap:nowrap!important}
+  .bar .seg{flex:1;min-width:0}.bar .seg button{flex:1;padding:8px 4px!important}
+  .bar .autoL{gap:4px!important}
 }
 
 /* 기록 속 대사: 제 줄, 작은 화자 표시 */
@@ -604,7 +635,12 @@ body{background:var(--bg);color:var(--ink)}
 /* 폰 가로: 조작줄과 탭을 한 줄로, 손잡이는 얇게 */
 @media (max-height:500px) and (orientation:landscape){
   #life{--dock:58px}
-  .stop{height:38px}.shead button{padding:4px 10px}
+  .info{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:10px auto minmax(0,1fr);height:92dvh!important}
+  .bar{grid-column:1;padding:4px 8px!important;flex-wrap:nowrap!important}.bar .seg{flex:none}.bar .seg button{flex:none;padding:6px 8px!important;min-height:32px}
+  .tabs{grid-column:2;background:#2a2219!important;border-bottom:2px solid var(--seal)!important;overflow-x:auto}
+  .tabs button{color:#cdbd99!important;min-height:40px;padding:8px 8px!important}.tabs button.on{color:#fbf3e2!important}
+  .pane{grid-column:1/-1}
+  .shead{padding:3px 12px!important}.shead .age{font-size:18px!important}.shead button{min-height:30px;padding:4px 10px!important}
   .feed{inset:38px 0 0!important}
   .stage{flex-direction:row!important;align-items:flex-end;justify-content:flex-end}
   .scene-art,.scene-art.ensemble{inset:0 46% 0 0!important}
@@ -614,23 +650,23 @@ body{background:var(--bg);color:var(--ink)}
   .scene-art figcaption,.scene-art.ensemble figcaption{bottom:6%!important}
 }
 
-/* ===== 폰 아래 줄: 이야기를 읽을 때는 「인물첩」 단추와 흐름 단추가 한 줄(대개편 5-4), 인물첩을 열면 그 탭들이 줄 자리에 놓이고 내용이 위를 다 쓴다 ===== */
+/* ===== 폰 탭 줄(2026-12-06 사용자: 그림이 잘 안 보이고 탭 이동이 어렵다) =====
+   아래쪽 시트 대신 탭 줄이 늘 맨 아래에 있다. 「이야기」면 장면이 위를 다 쓰고, 다른 탭이면 그 탭이 위를 다 쓴다 */
 @media (max-width:700px),(max-width:920px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
-  .info{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;border:0!important;background:#191410!important;padding-bottom:env(safe-area-inset-bottom)}
-  #life:not(.m-story) .info{top:0}
-  .info .pane{order:0;flex:1;min-height:0;overflow:auto;padding:16px 16px 24px;background:var(--paper)}
-  #acctLife{order:1;background:var(--paper)}
-  .info .tabs{order:2;grid-template-columns:repeat(5,1fr);padding:0 6px;border:0;border-top:1px solid #8b7450}
-  .tabs button{min-height:44px;font-size:14.5px;color:#cbb489}.tabs button:hover{color:#fff}.tabs button.on{color:#fff8ea;box-shadow:inset 0 -2px #c4452f}
-  .tabs .dot{background:#e0614c}
-  #life:not(.m-story) .info .bar{display:none}
-  #life.m-story .info{flex-flow:row wrap;align-items:center;border-top:1px solid #8b7450!important}
-  #life.m-story .pane,#life.m-story #acctLife:not(:has(button:not([hidden]))){display:none}
-  #life.m-story #acctLife{flex:1 1 100%;color:#cbb489;background:none;border:0;border-bottom:1px solid #5d4c33}
-  #life.m-story .tabs{display:block;border:0;padding:6px 0 6px 10px}#life.m-story .tabs button{min-height:38px;padding:7px 12px;border:1px solid #8b7450;border-radius:3px}
-  .bar{order:3;flex:1;justify-content:flex-end;gap:4px;padding:6px 10px 6px 0}
-  .bar button{min-height:38px}.bar .seg button{padding:7px 10px}.bar .sw{padding:7px 5px}.bar .autoS{display:none}
-  .album .al-pic{height:32vh}
+  .info{transform:none!important;transition:none!important;height:auto!important;top:auto;border-radius:0!important;box-shadow:0 -4px 16px #2a1f1222!important;display:flex!important;flex-direction:column}
+  #life:not(.m-story) .info{top:0!important;height:auto!important;border-top:0!important}
+  .info .pane{order:0}.info .bar{order:1}.info .tabs{order:2}
+  #life.m-story .info .pane{display:none!important}
+  #life:not(.m-story) .info .bar{display:none!important}
+  .bar .pnow{display:none!important}
+  .bar{padding:6px 8px!important}
+  .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;background:#2a2219!important;border-top:2px solid var(--seal)!important;border-bottom:0!important;padding:0 2px env(safe-area-inset-bottom)!important}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:1 1 auto;min-width:0;white-space:nowrap;color:#cdbd99!important;min-height:48px;padding:10px 3px!important;font-size:14px!important;letter-spacing:-.02em;border-bottom:3px solid transparent!important;background:none!important;position:relative}
+  .tabs button.on{color:#fbf3e2!important;border-bottom-color:#e0b35a!important;font-weight:700}
+  .tabs button .dot{position:absolute;top:8px;right:3px}
+  .tabs button kbd{display:none}
+  .pane{padding:14px 14px 24px!important}
   /* 그림이 더 보이게: 대화창을 낮추고 얼굴을 위로 */
   .scene-message,#decision.scene-decision{max-height:56%!important}
   #decision.scene-decision:has(.opts){max-height:72%!important}
@@ -638,12 +674,16 @@ body{background:var(--bg);color:var(--ink)}
   #decision.scene-decision .top,#decision.scene-decision .top.noface{padding:10px 14px 8px!important}
   #decision.scene-decision .resb{padding:10px 14px!important}
   #decision.scene-decision .opts{padding:8px 0 10px!important;gap:6px!important}
-  #peekBtn{margin-left:auto}.shead #peekBtn~#historyToggle{margin-left:0}
+  #peekBtn{margin-left:auto}
   #life.peek #decision,#life.peek .scene-message{opacity:0!important;pointer-events:none!important;transform:translateY(12px);transition:opacity .15s,transform .15s}
   #life.peek .scene-art{inset:0 -4% 2%!important}#life.peek .scene-art.ensemble{inset:0 -14% 2%!important}
 }
 @media (max-height:500px) and (orientation:landscape){
-  .info .tabs{grid-template-columns:repeat(9,1fr)}.tabs button{min-height:38px}
+  .info{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .info .pane{grid-column:1/-1;grid-row:1}
+  .info .bar{grid-column:1;grid-row:2}.info .tabs{grid-column:2;grid-row:2;border-top:0!important}
+  #life:not(.m-story) .info .tabs{grid-column:1/-1}
+  .tabs button{min-height:40px;padding:8px 9px!important}
 }
 .fm{margin:-2px 0 6px 10px;font-size:12px}.fm summary{cursor:pointer;color:var(--mut,#8a8070);font-size:11.5px}.fm-k{color:var(--mut,#8a8070);margin:3px 0}.fm-r{margin:2px 0;line-height:1.6}.fm-r b,.fm-f>b{font-weight:600;margin-right:6px}.fm-r span{display:inline-block;margin-right:8px;white-space:nowrap}.fm-r span i{font-style:normal;opacity:.6;margin-left:3px;font-size:11px}.fm-r span i:before{content:'('}.fm-r span i:after{content:')'}.fm-r .ok{color:#5d8a4e}.fm-r .ng{color:#b2513f}.fm-f>div{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:1px 0}.fm-f .off{opacity:.45}
 .cp{margin:4px 0 10px;font-size:12.5px;border:1px solid rgba(128,110,80,.25);border-radius:6px;padding:6px 8px}.cp summary{cursor:pointer;display:flex;gap:8px;align-items:baseline}.cp summary b{font-size:17px}.cp summary small{margin-left:auto;opacity:.6}.cp-l{opacity:.6;font-size:11px;margin:4px 0}.cp-p{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;margin:6px 0}.cp-p i{font-style:normal;opacity:.75}.cp-b>div{display:flex;flex-wrap:wrap;gap:2px 10px;margin:2px 0}.cp-b small{width:34px;opacity:.6}.cp-b span{white-space:nowrap}
@@ -772,7 +812,7 @@ body{background:var(--bg);color:var(--ink)}
 .cut-illustration,.cut-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.cut-illustration{object-position:center 42%;animation:cut-image-drift var(--cut-duration) ease-out both}.cut-shade{background:linear-gradient(180deg,#071c1608 15%,#071c1633 40%,#061712e8 100%)}.illustrated .cut-rays{opacity:.22}.illustrated .cut-copy{position:relative;align-self:end;margin-bottom:clamp(26px,7vh,88px);text-shadow:0 2px 12px #000}.illustrated .cut-copy h2{color:#fff3ce}.illustrated .cut-copy p{color:#f1f2d9}@keyframes cut-image-drift{from{transform:scale(1.045)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.cut-illustration{animation:none}}@media(max-width:700px){.cut-illustration{object-fit:cover;object-position:center center;background:#102722}.illustrated .cut-copy{margin-bottom:32px}}
 
 /* Long event names and choice hints must wrap inside the player viewport. */
-#stage,#decision,.stage,.ask .top>div,.ask .opts button>span,.resb {min-width:0;overflow-wrap:anywhere}.ask .opts button{flex-wrap:wrap}.ask .opts button em{white-space:normal;max-width:100%}.achfx{box-sizing:border-box;max-width:calc(100vw - 24px);min-width:min(220px,calc(100vw - 24px))}
+#stage,#decision,.stage,.ask .top>div,.ask .opts button>span,.resb,.bar .pnow{min-width:0;overflow-wrap:anywhere}.ask .opts button{flex-wrap:wrap}.ask .opts button em{white-space:normal;max-width:100%}.achfx{box-sizing:border-box;max-width:calc(100vw - 24px);min-width:min(220px,calc(100vw - 24px))}
 /* 수련의 나날·성장 카드(2026-12-14) */
 .stage.training{background-size:cover;background-position:center}.stage.training.wash{filter:none}.stage.training.wash::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,240,226,.15),rgba(246,240,226,.55));backdrop-filter:saturate(.75) blur(1.5px);pointer-events:none}
 .stage.training.train-art #sceneArt{opacity:0;transition:opacity .6s}
@@ -869,7 +909,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
   </div>
 </div></section>
 <section id="life" class="hide">
-  <div class="story"><div class="stop" id="stop"><div class="shead" id="shead"></div></div><div id="stage" class="stage" aria-label="현재 장면"><div id="sceneArt" class="scene-art"></div><div id="sceneMessage" class="scene-message"></div><div id="decision" class="hide"></div></div><div class="feed hide" id="feed" aria-label="지난 기록"></div></div>
+  <div class="story"><div class="shead" id="shead"></div><div id="stage" class="stage" aria-label="현재 장면"><div id="sceneArt" class="scene-art"></div><div id="sceneMessage" class="scene-message"></div><div id="decision" class="hide"></div></div><div class="feed hide" id="feed" aria-label="지난 기록"></div></div>
   <div class="info" id="info"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div class="pane" id="pane"></div><div class="acct" id="acctLife"></div></div>
 </section>
 <section id="end" class="hide"></section>
@@ -1457,6 +1497,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/data/cast-portraits.js?v=my3tv3t0"></script>
 <script src="v2/cast-visuals.js?v=my3tv3t0"></script>
 <script src="v2/leadtalk.js?v=my3tv3t0"></script>
+<script src="v2/scenetalk.js?v=my3tv3t0"></script>
 <script src="v2/market.js?v=my3tv3t0"></script>
 <script src="v2/outing.js?v=my3tv3t0"></script>
 <script src="v2/chapter.js?v=my3tv3t0"></script>
@@ -1498,16 +1539,16 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="ui/cutscenes.js?v=my3tv3t0"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
-const HOME_TAB = '인물'; // 인물첩 첫 장
-const TABS = [[HOME_TAB, 'S'], ['몸과 재주', 'B'], ['무공', 'K'], ['인연', 'R'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
+const HOME_TAB = '요약';
+const TABS = [[HOME_TAB, 'S'], ['인연', 'R'], ['무공', 'K'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
 const P_ = () => Game.P;
 // 평소에는 기록이 보이고, 사건(갈림길·결과)이 오면 장면과 대화창이 뜬다. 장면 중에도 기록을 잠깐 볼 수 있다(historyOpen)
 const annOpen = new Set(); // 펼쳐 둔 지난 해(v2/annals.js)
 let historyOpen = false, lastCur = null, lastAskQ = null;
 const STORY_TAB = '이야기', isMobile = () => isPhone(); // 폰은 「이야기」 탭과 정보 탭을 한 번에 하나씩 화면 전체로(2026-12-06 사용자: 그림이 잘 안 보이고 탭 이동이 어렵다)
 const tabList = () => isMobile() ? [[STORY_TAB, 'T'], ...TABS] : TABS;
-function layoutTab() { if (!isMobile() && tab === STORY_TAB) tab = HOME_TAB; $('life').classList.toggle('m-story', isMobile() && tab === STORY_TAB); $('life').classList.toggle('fold', !isMobile() && !!rec.sheetFold); const host = isMobile() ? $('info') : $('stop'); if ($('bar').parentNode !== host) host.append($('bar')); }
-function setTab(n) { tab = n; if (n !== STORY_TAB && rec.sheetFold && !isMobile()) { rec.sheetFold = false; save(); } layoutTab(); tabs(); pane(); $('pane').scrollTop = 0; if (P_()) story(); sheetDock(); }
+function layoutTab() { if (!isMobile() && tab === STORY_TAB) tab = HOME_TAB; $('life').classList.toggle('m-story', isMobile() && tab === STORY_TAB); }
+function setTab(n) { tab = n; layoutTab(); tabs(); pane(); $('pane').scrollTop = 0; if (P_()) story(); sheetDock(); }
 let tab = HOME_TAB, cur = null, pickResolve = null, results = [], shown = 10, stick = true, mapSel = null, mapAll = false;
 
 // 화면 글에 숫자를 쓰지 않는다(AGENTS.md): 달 이름, 나이, 모은 정도
@@ -1898,7 +1939,7 @@ function stretchDigest(P, endM, endAt) { try { return stretchDigest0(P, endM, en
 function stretchDigest0(P, endM, endAt) {
   if (!P || !stretch) return null;
   const D = stretch.snap && L.diff ? L.diff(P, stretch.snap) : [], by = k => D.filter(d => d.k === k);
-  const all = allLines(P).slice(stretch.at).filter(l => !DG_SKIP.test(l.cls || '') && !/class="nv-yr"/.test(l.t) && plain(l.t).trim());
+  const all = allLines(P).slice(stretch.at).filter(l => !l._tt && !DG_SKIP.test(l.cls || '') && !/class="nv-yr"/.test(l.t) && plain(l.t).trim());
   const rows = [], add = (k, t) => { if (t && !rows.some(r => r.t === t)) rows.push({ k, t }); };
   for (const d of by('무공').slice(0, 1)) add('수련', `「${d.v}」${dgJ(d.v, '을를').slice(d.v.length)} 새로 배웠다.`);
   for (const d of by('직위')) add('자리', `${dgJ(d.v, '이가')} 되었다.`);
@@ -1981,8 +2022,9 @@ function sayTone(dir) {
 let spkSeq = [], spkPerson = null; // 이 장의 화자 차례와, 대본이 알려 준 그 사람들
 // 넘길 장이 많으면 점 대신 말로
 const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1 >= n ? '마지막 장' : (k + 1) / n < .4 ? '아직 여러 장 남았다' : (k + 1) / n < .8 ? '반쯤 읽었다' : '거의 다 읽었다'}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
-function askNext() { if (!cur || cur.type !== 'ask') return false; const n = askPages(cur.q.text, cur.q.options.length, cur.q.stake).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
-const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= askPages(cur.q.text, cur.q.options.length, cur.q.stake).length - 1;
+const pagesOf = q => q._talk ? q._talk.pages : askPages(q.text, q.options.length, q.stake); // 대본 장면은 화자가 정해져 있어 장도 미리 나뉘어 온다(v2/scenetalk.js)
+function askNext() { if (!cur || cur.type !== 'ask') return false; const n = pagesOf(cur.q).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
+const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= pagesOf(cur.q).length - 1;
 // 2026-12-08 결과 장도 실제 줄 수로, 장마다 고르게(물음 장과 같은 pageMetrics). 줄마다 제 문단이고, 첫 장엔 고른 길(▸), 끝 장엔 바뀐 것(tales)이 붙고, 장마다 「계속」 단추가 있다.
 // 그래도 넘치면 story()가 그 결과만 한도를 줄여 다시 나눈다(r._fix)
 function resultCuts(r) {
@@ -2016,9 +2058,8 @@ function forksHTML(P) {
 function resNext() { if (!cur || cur.type !== 'res') return; if (cur.r._digest) { if ((cur.step || 0) < cur.r._digest.pages.length - 1) { cur.step = (cur.step || 0) + 1; story(); return; } return cur.go(); } if (cur.r._grow && Date.now() - (cur.r._t0 || 0) < (cur.r._fx && !cur.r._fxDone ? 5600 : 1500)) return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
 function story() {
   const P = P_(), fm = faceMap(P), T0 = !cur && L.TR ? trainT : null; /* 수련 중이면 사건이 없어도 장면을 보인다(2026-12-14) */
-  $('shead').innerHTML = `<button type="button" id="foldBtn" aria-controls="info" aria-expanded="${!rec.sheetFold}">${rec.sheetFold ? '인물첩 열기' : '인물첩 접기'}</button><span class="age">${ageText(P.age)}<small>${moWord(P.month)}</small></span><span class="at">${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) : ''}</span>${cur && isMobile() && !historyOpen ? `<button type="button" id="peekBtn" aria-pressed="false" title="대화창을 잠시 내리고 그림만 본다">그림</button>` : ''}${true ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}${historyOpen ? `<button type="button" id="dlLogMid" title="지금까지의 기록 전체(본문·대사·고른 것·고를 수 있던 길)를 글 파일로">기록 내려받기</button>` : ''}`;
+  $('shead').innerHTML = `<span class="age">${ageText(P.age)}<small>${moWord(P.month)}</small></span><span class="at">${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) + ' · ' : ''}${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur && isMobile() && !historyOpen ? `<button type="button" id="peekBtn" aria-pressed="false" title="대화창을 잠시 내리고 그림만 본다">그림</button>` : ''}${true ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}${historyOpen ? `<button type="button" id="dlLogMid" title="지금까지의 기록 전체(본문·대사·고른 것·고를 수 있던 길)를 글 파일로">기록 내려받기</button>` : ''}`;
   if (cur !== lastCur) { lastCur = cur; historyOpen = false; if (cur && isMobile() && tab !== STORY_TAB) { setTab(STORY_TAB); return; } } // 새 사건이 오면 장면으로 돌아온다(모바일은 이야기 탭으로)
-  $('foldBtn').onclick = () => { rec.sheetFold = !rec.sheetFold; save(); layoutTab(); story(); };
   const ht = $('historyToggle'); if (ht) ht.onclick = () => { historyOpen = !historyOpen; $('life').classList.remove('peek'); story(); };
   // 생 도중에도 기록 전체를 내려받는다(2026-12-09 사용자: 기록 전체 추출이 필요하다). 엔딩 화면의 내려받기와 같은 글
   const dm = $('dlLogMid'); if (dm) dm.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullLogText(P)], { type: 'text/plain' })); a.download = `${nameText(P) || '기록'}_${ageText(P.age)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
@@ -2038,7 +2079,7 @@ function story() {
     const html = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map((n, i) => `<figure class="${n.aura || ''}" style="--hs:${hsv[i].toFixed(3)};--hx:${headX(n.id)};--zi:${hsv.filter(h => h > hsv[i]).length}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
     if (html !== $('sceneArt').dataset.h) { $('sceneArt').innerHTML = html; $('sceneArt').dataset.h = html; } $('sceneArt').classList.toggle('ensemble', !sItem && cast.length > 1); };
   // 장면 배경: 있는 곳·밤·전쟁에 맞춰(ui/core.js bgOf). 기록을 펼치면 감춘다
-  const bg = bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
+  const bg = cur && InTalk.bg(cur.q || cur.type === 'res' && lastAskQ) || bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
   $('sceneMessage').innerHTML = cur ? '' : newsCur ? `<div class="scene-kicker">${newsCur.at} · ${esc(L.atText(P))}</div><div class="scene-line news-in ${LC(newsCur.cls)}" onclick="nextNews()">${hiText(newsCur.t)}</div><div class="news-hint">${newsQ.length ? '다음 소식' : '계속'} <kbd>Space</kbd></div>` : `<div class="scene-kicker">${ageText(P.age)} · ${esc(L.atText(P))}${T0 && T0.label ? ' · ' + esc(T0.label) : ''}</div><div class="scene-line flow-line">세월이 흐른다.</div>`;
   // 2026-12-15 사용자: 시간이 흐르는 동안 그달 기록이 그림 아래에 번쩍이며 바뀌어 읽을 수 없고 잘렸다. 흐르는 동안에는 수련 한 줄(철마다 바뀜)만 두고, 그달 일은 다음 갈림길의 「그동안」과 기록에서 본다
   $('sceneMessage').classList.toggle('hide', !!cur);
@@ -2074,10 +2115,10 @@ function story() {
   if (cur && cur.type === 'ask') {
     const q = cur.q, who = q.who || q.npc;
     const qItem = !cur.face && itemArt(q.ask + ' ' + plain(q.text || ''));
-    const pgs = askPages(q.text, q.options.length, q.stake); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1);
-    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(askHead(q))}${q.month ? ' · ' + moWord(q.month) : ''}</div>${qp === 0 ? askTitleHTML(q) : ''}${who && who.name && unkName(who.name) ? `<div class="who">??? · ${esc(L.KN.alias(P_(), who.name) || '처음 보는 사람')}</div>` : who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${pBond(who.name) ? `<span data-pcard="${esc(who.name)}">${esc(daoText(pBond(who.name) || who))}</span>` : esc(daoText(who))}${whoTail(who)}</div>` : ''}${qp === 0 && !(who && unkName(who.name)) ? whoNote(q, who) + whoFacts(who) : ''}${qp === 0 ? gapHTML(cur.gap) + miniHTML(cur.mini) + leadHTML(q.lead) : ''}${gistHTML(q, pgs, qp)}${(() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; spkPerson = ctx.person || null; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
+    const pgs = pagesOf(q); if (cur.qp == null) cur.qp = Game.auto || (P_() || {}).auto ? pgs.length - 1 : 0; const qp = Math.min(cur.qp, pgs.length - 1), hid = InTalk.hid(q, qp);
+    h += `<div class="ask"><div class="top ${cur.face || qItem ? '' : 'noface'}">${cur.face ? imgTag(cur.face, '', true) : itemTag(qItem)}<div><div class="k">${esc(askHead(q))}${q.month ? ' · ' + moWord(q.month) : ''}</div>${qp === 0 ? askTitleHTML(q) : ''}${who && who.name && (unkName(who.name) || hid) ? `<div class="who">??? · ${esc(L.KN.alias(P_(), who.name) || '처음 보는 사람')}</div>` : who && who.name ? `<div class="who">${who.epithet && ((who.rels || []).length || who.intel || who.fame >= 500000 || who.legend) ? '「' + esc(who.epithet) + '」 ' : ''}${pBond(who.name) ? `<span data-pcard="${esc(who.name)}">${esc(daoText(pBond(who.name) || who))}</span>` : esc(daoText(who))}${whoTail(who)}</div>` : ''}${qp === 0 && !(who && (hid || unkName(who.name))) ? whoNote(q, who) + whoFacts(who) : ''}${qp === 0 ? gapHTML(cur.gap) + miniHTML(cur.mini) + leadHTML(q.lead) : ''}${q._talk ? InTalk.html(P, q, qp) : gistHTML(q, pgs, qp)}${q._talk ? '' : (() => { const ctx = dlgUpTo(pgs, qp, dlgCtx([nameText(P), ...hiNames], who && who.name, scenePool())); const v = vnWrap(hiText(dlg(pgs[qp], ctx))); spkSeq = ctx.seq; spkPerson = ctx.person || null; askSpk = { hist: (ctx.hist || []).slice(), last: ctx.last }; return `<div class="q page fresh${v.say ? ' say' : ''}">${v.html}</div>`; })()}${qp < pgs.length - 1 ? `<div class="pgnext">${dotsHTML(qp, pgs.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}</div></div>
       ${qp < pgs.length - 1 ? '' : q.input ? '<div class="nameIn"><input id="nameIn" maxlength="12" placeholder="이름을 직접 쓴다"><button id="nameGo">이 이름으로</button></div>' : ''}
-      ${qp < pgs.length - 1 ? '' : `${window.MMAP ? MMAP.pickHTML(q) : ''}<div class="opts">${q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${replyHTML(o, q)}${optWho(o)}${window.MMAP ? MMAP.optLine(o, q) : ''}</span></button>`).join('')}${window.MMAP ? MMAP.extraBtn(q) : ''}</div>`}</div>`;
+      ${qp < pgs.length - 1 ? '' : `${window.MMAP ? MMAP.pickHTML(q) : ''}<div class="opts">${q._talk && q._talk.cont ? '<button type="button" id="contBtn" data-i="0">계속 <kbd>Space</kbd></button>' : q.options.map((o, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd><span>${replyHTML(o, q)}${optWho(o)}${window.MMAP ? MMAP.optLine(o, q) : ''}</span></button>`).join('')}${window.MMAP ? MMAP.extraBtn(q) : ''}</div>`}</div>`;
   } else if (cur && cur.type === 'res' && cur.r._digest) {
     h += digestHTML(cur.r._digest, cur.step);
   } else if (cur && cur.type === 'res') {
@@ -2086,7 +2127,7 @@ function story() {
     h += `<div class="resb ${good && !bad ? '' : bad && !good ? 'ng' : 'mid'}"><div class="k">${esc(!r._grow && lastAskQ && lastAskQ.cat !== '일과' ? askHead(lastAskQ) : r.title)}</div>${resultWhy(r, st)}<button id="contBtn">${more ? '다음 ▸' : '계속'} <kbd>Space</kbd></button></div>`;
   }
   // 말한 사람이 그림에 없으면 그 사람을 불러 세운다(사건 도중 상대가 바뀌는 경우)
-  drawCast(cur && !sItem ? sceneCastFor(P, cast, spkSeq) : cast);
+  { let cs = cur && !sItem ? sceneCastFor(P, cast, spkSeq) : cast; const w = cur && cur.type === 'ask' && cur.q._talk && (cur.q.who || {}).name; if (w && InTalk.hid(cur.q, cur.qp)) cs = cs.map(n => n.name === w ? Object.assign({}, n, { name: '???' }) : n); drawCast(cs); }
   const fd = $('feed');
   const box = document.createElement('div'); box.innerHTML = h;
   const active = box.querySelector('.ask, .resb');
@@ -2101,7 +2142,7 @@ function story() {
   if (stick) fd.scrollTop = fd.scrollHeight;
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
   const ng = $('nameGo'); if (ng) { const go = () => { const v = $('nameIn').value.trim(); if (v && pickResolve) pickResolve(v); }; ng.onclick = go; $('nameIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
-  const cb = $('contBtn'); if (cb) cb.onclick = () => resNext();
+  const cb = $('contBtn'); if (cb && cb.dataset.i == null) cb.onclick = () => resNext();
   markSpeakers(P);
   moreCue();
   fitCaps();
@@ -2132,32 +2173,34 @@ $('feed').addEventListener('scroll', () => { const f = $('feed'); stick = f.scro
 
 // ---------- 정보 쪽 ----------
 function bar() {
-  // 빠르기는 둘(대개편 5-4). 안쪽 값은 예전 한 배와 열 배다
-  const P = P_(), fast = Game.speed >= 10, now = Game.paused ? 0 : fast ? 10 : 1;
-  $('bar').innerHTML = `<div class="seg" role="group" aria-label="세월의 빠르기">${[[0, '멈춤'], [1, '느리게'], [10, '빠르게']].map(([v, t]) => `<button type="button" data-v="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${t}</button>`).join('')}</div>
-    <button type="button" class="sw" id="quietT" aria-pressed="${!!rec.quietSkip}" data-tip="켜면 고를 것이 없는 일(특성이 붙은 일 등)을 대화창으로 띄우지 않고 기록에만 남긴다">넘기기</button>
-    <button type="button" class="sw" id="autoT" aria-pressed="${!!Game.auto}" data-tip="켜면 갈림길에서 멈추지 않고 고른 성향대로 고른다">자동${Game.auto && P.autoStyle != null ? `<span class="autoS"> · ${esc(L.AUTO_STYLES[P.autoStyle].k)}${P.autoUntil != null ? ` · ${L.ageWord(P.autoUntil)}까지` : ''}</span>` : ''}</button>`;
-  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = v; } bar(); story(); });
+  const P = P_(), pn = L.planNow(P), redo = P.flags && P.flags.boardOpen, SP = [0, 1, 3, 10, 50];
+  $('bar').innerHTML = `<button type="button" class="pnow${redo ? ' on' : ''}" id="pnowB" data-tip="${esc(pn.tip)}${P.age >= 15 ? (redo ? ' · 다음 해 첫머리에 앞날을 다시 정한다(누르면 취소)' : ' · 누르면 다음 해 첫머리에 앞날을 다시 정한다') : ''}">${esc(pn.t)}${redo ? ' <small>· 다시 정할 참</small>' : ''}</button>
+    <div class="seg" role="group" aria-label="세월의 빠르기">${['멈춤', '한 배', '세 배', '열 배', '쉰 배'].map((t, i) => { const on = i ? !Game.paused && Game.speed === SP[i] : Game.paused; return `<button type="button" data-v="${i}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${t}</button>`; }).join('')}</div>
+    <button type="button" class="autoL" id="quietT" aria-pressed="${!!rec.quietSkip}" data-tip="켜면 고를 것이 없는 일(특성이 붙은 일, 말만 오가는 장면 등)을 대화창으로 띄우지 않고 기록에만 남긴다">넘기기 <span class="tg ${rec.quietSkip ? 'on' : ''}"></span></button>
+    <button type="button" class="autoL" id="autoT" aria-pressed="${!!Game.auto}" data-tip="켜면 갈림길에서 멈추지 않고 고른 성향대로 고른다">자동${Game.auto && P.autoStyle != null ? ` <small class="autoS">${esc(L.AUTO_STYLES[P.autoStyle].k)}${P.autoUntil != null ? ` · ${L.ageWord(P.autoUntil)}까지` : ''}</small>` : ''} <span class="tg ${Game.auto ? 'on' : ''}"></span></button>`;
+  $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = SP[v]; } bar(); story(); });
+  // 앞날은 처지가 바뀔 때만 묻는다. 그 사이에 바꾸고 싶으면 지금 하는 일을 눌러 다음 해 첫머리에 다시 정한다
+  $('pnowB').onclick = () => { if (P.age < 15 || !P.flags) return; P.flags.boardOpen = !P.flags.boardOpen; bar(); };
   $('quietT').onclick = () => { rec.quietSkip = !rec.quietSkip; save(); P.quietSkip = rec.quietSkip; bar(); };
-  $('autoT').onclick = () => {
-    if (Game.auto) { Game.setAuto(P, false); bar(); return; }
-    autoDialogOpen(P, (style, years) => { Game.setAuto(P, true, style, years); if (pickResolve && cur && cur.type === 'ask') pickResolve(L.autoPick(P, cur.q.options, Math.random)); if (cur && cur.type === 'res') cur.go(); bar(); });
-  };
+  $('autoT').onclick = autoToggle;
+}
+// 자동을 켜고 끈다. 열려 있던 갈림길·결과는 고른 성향대로 바로 넘긴다. 전체 화면 장면(v2/leadtalk.js)의 「자동」도 이것을 쓴다
+function autoToggle() {
+  const P = P_(); if (Game.auto) { Game.setAuto(P, false); bar(); return; }
+  autoDialogOpen(P, (style, years) => { Game.setAuto(P, true, style, years); if (window.LeadTalk && LeadTalk.open) LeadTalk.auto(); else if (pickResolve && cur && cur.type === 'ask') pickResolve(L.autoPick(P, cur.q.options, Math.random)); if (cur && cur.type === 'res') cur.go(); bar(); });
 }
 function tabs() {
   const P = P_(), dot = { 인연: P.bonds.some(b => b.alive && b.trouble), 지도: !!P.pendingTravel, [STORY_TAB]: !!cur && tab !== STORY_TAB };
   layoutTab();
-  const shut = isMobile() && tab === STORY_TAB; // 폰에서 이야기를 읽을 때는 「인물첩」 하나만
-  $('tabs').innerHTML = shut ? `<button type="button" data-t="${HOME_TAB}">인물첩${TABS.some(([n]) => dot[n]) ? '<i class="dot"></i>' : ''}</button>` : tabList().map(([n]) => `<button type="button" class="${tab === n ? 'on' : ''}" data-t="${n}">${n}${dot[n] ? '<i class="dot"></i>' : ''}</button>`).join('');
+  $('tabs').innerHTML = tabList().map(([n]) => `<button type="button" class="${tab === n ? 'on' : ''}" data-t="${n}">${n}${dot[n] ? '<i class="dot"></i>' : ''}</button>`).join('');
+  { const on = $('tabs').querySelector('button.on'); if (on && isMobile()) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => setTab(b.dataset.t));
 }
 function pane() {
   const P = P_(), keep = $('pane').scrollTop;
   if (tab === STORY_TAB) return;
-  $('pane').innerHTML = ({ [HOME_TAB]: tSum, '몸과 재주': tBody, 인연: tBonds, 무공: tArts, 소지품: tInv, 세력: tForce, 지도: tMap, 업적: tAch })[tab]();
+  $('pane').innerHTML = ({ [HOME_TAB]: tSum, 인연: tBonds, 무공: tArts, 소지품: tInv, 세력: tForce, 지도: tMap, 업적: tAch })[tab]();
   $('pane').scrollTop = keep;
-  // 앞날은 처지가 바뀔 때만 묻는다. 그 사이에 바꾸고 싶으면 여기서 다음 해 첫머리에 다시 정하기로 한다
-  { const pb = $('pnowB'); if (pb) pb.onclick = () => { P.flags.boardOpen = !P.flags.boardOpen; pane(); }; }
   $('pane').querySelectorAll('.pl, .mrow').forEach(g => g.onclick = () => { mapSel = g.dataset.p; pane(); });
   $('pane').querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.stopPropagation(); L.travelTo(P, b.dataset.go); mapSel = null; pane(); tabs(); });
   $('pane').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { mapAll = b.dataset.all === '1'; pane(); });
@@ -2220,30 +2263,25 @@ function traitList(P, list) {
     return `<span class="${mark} ${gc}" data-tip="${esc(`${g.bad ? '흠 ' : ''}${g.g}${g.mix ? ' · 양날' : ''}${L.TG ? ' · ' + L.TG.tip(P, t) : ''} · ${L.traitLine(t, P)}`)}">${esc(t.n)}${gn ? `<sup class="lv">${gn}</sup>` : ''}${inh ? '<sup>유전</sup>' : ''}</span>`;
   }).join('')}</div>`;
 }
-// 인물첩 첫 장(대개편 5-2): 얼굴·이름·별호와 자리·몸·살림 한 줄씩. 나머지는 「몸과 재주」·「소지품」·「세력」에 있다
+// 요약(2026-12-26 사용자: 25일 개편 전으로 되돌린다): 얼굴·이름·자리, 퍼진 이름, 돈과 몸, 정·기·신, 특성, 태생
 function tSum() {
   if (L.EP) { L.EP.list(P_()); L.EP.sync(P_()); }
-  const P = P_(), pn = L.planNow(P), w = L.woundView && L.woundView(P), redo = P.flags && P.flags.boardOpen;
-  const row = (k, v, cls, tip) => `<div${cls ? ` class="${cls}"` : ''}${tip ? ` data-tip="${esc(tip)}"` : ''}><dt>${k}</dt><dd>${v}</dd></div>`;
-  return `<div class="album"><div class="al-pic">${imgTag(portrait(P), '', true)}</div><div class="al-nm">${esc(daoMe(P))}</div>${P.epithet ? `<div class="al-ep">「${esc(P.epithet)}」</div>` : ''}<dl>
-    ${row('나이', ageText(P.age))}
-    ${P.age < 10 ? '' : row('자리', esc(roleText(P)))}
-    ${row('고을', esc(L.atText(P)) + (P.place !== P.home && P.home ? ' · 객지' : ''))}
-    ${row('몸', bodyText(P), P.hurt || P.poison ? 'bad' : '', w && w.tip)}
-    ${row('살림', esc(L.READ ? L.READ.purse(P.wealth) : L.money(P.wealth)))}
-    ${(v => v ? row('뜻', `${esc(v.t)}${v.near ? `<small class="aim-n">${esc(v.near)}</small>` : ''}`) : '')(L.AIM && L.AIM.view(P))}
-    ${P.age < 15 || !P.flags ? '' : row('요즘', `${esc(pn.t)}<button type="button" id="pnowB">${redo ? '다음 해에 앞날을 다시 정한다 · 그만두기' : '앞날을 다시 정하기'}</button>`, '', pn.tip)}
-  </dl></div>`;
+  const P = P_(), w = L.woundView && L.woundView(P), fam = P.house && !P.house.split && P.house.w >= 100 ? L.READ.purse(P.house.w) : '', aim = L.AIM && L.AIM.view(P);
+  return `<div class="hero"><div class="pic">${imgTag(portrait(P), '', true)}</div><div><div class="nm">${esc(daoMe(P))}</div>${P.epithet ? `<div class="ep">「${esc(P.epithet)}」</div>` : ''}<div class="mut">${ageText(P.age)}${P.age < 10 ? '' : ' · ' + esc(roleText(P))}</div><div class="titles"><span class="here">${esc(L.atText(P))}${P.place !== P.home && P.home ? ' · 객지' : ''}</span></div>
+    <div class="rl">${P.realm ? realmText(P) : ''}</div></div></div>
+    <div class="tiles t2"><div${fam ? ` data-tip="집안 가산은 내 돈이 아니다. 부모가 떠나면 나뉜다"` : ''}><small>내 돈</small><b>${esc(L.READ.purse(P.wealth))}</b>${fam ? `<small>가산은 ${esc(fam)}</small>` : ''}</div><div class="${P.hurt || P.poison ? 'bad' : ''}"${w ? ` data-tip="${esc(w.tip)}"` : ''}><small>몸</small><b>${bodyText(P)}</b></div></div>
+    ${aim ? `<div class="kv aim"><span>뜻</span><b>${esc(aim.t)}${aim.near ? `<small class="aim-n">${esc(aim.near)}</small>` : ''}</b></div>` : ''}
+    ${nameHTML(P)}${tBody()}`;
 }
 function tBody() {
-  const P = P_(), bi = L.birthInfo(P), rank = realmText(P);
-  return `${rank && P.realm ? `<div class="kv"><span>경지</span><b>${rank}</b></div>` : ''}${(() => { const mr = L.MAD ? L.MAD.view(P) : []; return mr.length ? `<div class="h5">마음과 마기</div><div class="kv">${mr.map(r => `<span>${esc(r[0])}</span><b${/이지|광마|광증|입마|낙인/.test(r[1]) ? ' class="bad"' : ''}>${esc(r[1])}</b>`).join('')}</div>` : ''; })()}
+  const P = P_(), bi = L.birthInfo(P);
+  return `${(() => { const mr = L.MAD ? L.MAD.view(P) : []; return mr.length ? `<div class="h5">마음과 마기</div><div class="kv">${mr.map(r => `<span>${esc(r[0])}</span><b${/이지|광마|광증|입마|낙인/.test(r[1]) ? ' class="bad"' : ''}>${esc(r[1])}</b>`).join('')}</div>` : ''; })()}
     <div class="h5">정·기·신</div>${L.gradeView(P).map(a => a.gi < 0 ? `<div class="gax gq${a.g === '상' ? 3 : a.g === '하' ? 0 : 1}"><div class="gh"><span>${a.k}</span><i class="tb t${a.g === '상' ? 3 : a.g === '하' ? 0 : 1}">${a.g === '중' ? '보통' : a.g === '상' ? '빼어남' : '못남'}</i><b>${esc(a.word)}</b></div></div>` : `<details class="gax gq${a.gi}"><summary class="gh"><span>${a.k}</span><i class="tb ${TIER_CLS[a.g]}" title="${a.g}">${esc(a.g)}</i><b>${esc(a.word)}</b></summary><div class="gw">${a.g}${a.lifted ? `. 타고나기는 ${a.born}. ${esc(a.why)}` : ''}.</div>${a.key === '근골' ? `<div class="gw">근섬유 · ${esc(L.fiberText(P))}</div>` : ''}${(a.extra || []).map(([n, w]) => `<div class="gw">${n} · ${esc(w)}</div>`).join('')}${a.facets.map(x => `<div class="gf"><div class="br nb"><span>${x.b}</span><b>${esc(x.word)}</b></div>${x.subs.some(u => u.use === UNK) ? `<div class="gw">${UNK}</div>` : ''}${x.subs.map(u => `<div class="sub"><span>${u.s}</span><b>${esc(u.word)}</b><small>${u.use === UNK ? '' : esc(u.use)}${u.capWord ? ` · 지금 경지에서 이 몸이 닿을 끝은 「${esc(u.capWord)}」쯤일 것 같다` : ''}</small></div>`).join('')}</div>`).join('')}</details>`).join('')}
     ${L.BS ? L.BS.html(P) : ''}
     ${traitGroups(P)}
-    <div class="h5">태생</div>`;
+    <div class="h5">태생</div><div class="kv"><span>고향</span><b>${esc(bi.home)}</b><span>집안</span><b>${esc(bi.origin)} · ${esc(bi.status)}</b><span>형편</span><b>${esc(bi.wealth)}</b>${L.SOC && L.SOC.status(P) !== bi.status ? `<span>지금 신분</span><b>${esc(L.SOC.status(P))}</b>` : ''}</div>`;
 }
-// 이름이 퍼진 정도·별호·거쳐 온 자리(세력 탭 첫머리)
+// 이름이 퍼진 정도·별호·거쳐 온 자리(요약)
 function nameHTML(P) {
   return `${(() => { const rn = L.renown(P); return `<div class="renown"><div class="rh"><small>이름</small><b>${rn.st ? esc(rn.reach) + '에 퍼짐' : '알려지지 않음'}</b>${rn.st ? `<span class="${rn.face === '악명' ? 'bad' : ''}">${esc(rn.face === '악명' ? rn.infamyN : rn.fameN)}${rn.face === '협명과 악명이 반반' ? ' · ' + esc(rn.infamyN) : ''}</span>` : ''}</div><p>${esc(rn.line)}</p></div>`; })()}
     ${(() => { const ev = L.EP ? L.EP.view(P) : []; return ev.length > 1 || (ev.length === 1 && ev[0].why) ? `<div class="h5">대표 별호</div><div class="eps">${ev.map(e => `<div class="epr${e.dim ? ' dim' : ''}${e.main ? ' main' : ''}"><b>「${esc(e.n)}」</b><span class="sd sd-${esc(e.sideK)}">${esc(e.side)}</span><small>${esc(e.state)}</small><div class="ew">${ageText(e.age)} · ${esc(e.from)}${e.why ? ' — ' + esc(e.why) : ''}</div></div>`).join('')}</div>` : ''; })()}
@@ -2725,7 +2763,7 @@ function tArts() {
 function tInv() { const P = P_(), inv = L.inventory(P); return (L.STA?.html?L.STA.html(P):'') + `<div class="it"><div class="ic">銀</div><div><b>${L.READ ? esc(L.READ.purse(P.wealth)) : L.money(P.wealth)}</b><small>은자</small></div>${L.ECON && P.age >= 10 && !P.jail && !P.captivity && L.ECON.names(P).length ? `<button class="bagUse" data-bag="shop">${P.pending === 'shop' ? '곧 들른다' : L.ECON.inHouse(P) ? '사문 창고에 들른다' : '가게에 들른다'}</button>` : ''}</div>` + inv.map(x => `<div class="it"><div class="ic">${itemTag(x.art || itemArt(x.n) || x.alt, '') || x.ch || INV_ICON[x.k] || '物'}</div><div><b>${esc(L.recText(P, x.n))}</b><small>${esc(x.k)}${x.d ? ' · ' + esc(L.recText(P, x.d)) : ''}</small></div>${x.verb ? `<button class="bagUse" data-bag="bag:${esc(x.id)}">${P.pending === 'bag:' + x.id ? '곧 한다' : esc(x.verb)}</button>` : ''}</div>`).join('') + estateHTML(P); }
 function tForce() {
   const P = P_(), f = P.member && L.facDef(P.member.fid), F = P.force;
-  let h = nameHTML(P) + `<div class="h5">소속</div>${f ? `<div class="kv"><span>세력</span><b>${esc(f.n)}</b><span>자리</span><b>${esc(L.rankName(P))}</b>${L.discName && L.discName(P) ? `<span>신분</span><b>${esc(L.discName(P))}</b>` : ''}<span>공적</span><b>${P.merit < 20 ? '거의 없다' : P.merit < 60 ? '조금 쌓였다' : P.merit < 150 ? '쌓였다' : P.merit < 300 ? '두텁다' : '산처럼 쌓였다'}</b>${P.member.warn ? `<span>경고</span><b style="color:var(--red)">${P.member.warn === 1 ? '한 번 받았다' : P.member.warn === 2 ? '두 번 받았다' : '여러 번 받았다'}</b>` : ''}</div>${L.SEATS ? L.SEATS.ladderHTML(P, esc) : ''}` : '<span class="mut">소속이 없다.</span>'}`;
+  let h = `<div class="h5" style="margin-top:0">소속</div>${f ? `<div class="kv"><span>세력</span><b>${esc(f.n)}</b><span>자리</span><b>${esc(L.rankName(P))}</b>${L.discName && L.discName(P) ? `<span>신분</span><b>${esc(L.discName(P))}</b>` : ''}<span>공적</span><b>${P.merit < 20 ? '거의 없다' : P.merit < 60 ? '조금 쌓였다' : P.merit < 150 ? '쌓였다' : P.merit < 300 ? '두텁다' : '산처럼 쌓였다'}</b>${P.member.warn ? `<span>경고</span><b style="color:var(--red)">${P.member.warn === 1 ? '한 번 받았다' : P.member.warn === 2 ? '두 번 받았다' : '여러 번 받았다'}</b>` : ''}</div>${L.SEATS ? L.SEATS.ladderHTML(P, esc) : ''}` : '<span class="mut">소속이 없다.</span>'}`;
   { const wv = L.WGL && L.WGL.view(P); if (wv && (wv.goal || wv.pacts.length || wv.debts.length)) h += `<div class="h5">세력의 움직임</div><div class="kv">${wv.goal ? `<span>지금</span><b>${esc(wv.goal)}</b>` : ''}${wv.pacts.length ? `<span>맹약</span><b>${esc(wv.pacts.join('·'))}</b>` : ''}${wv.debts.map(d => `<span>${esc(d.k === '혈채' ? '피의 빚' : d.k)}</span><b>${esc(d.o)}</b>`).join('')}</div>`; } // 시드 배치 층(engine/worldlife.js)
   { const cu = L.T && L.T.curriculum ? L.T.curriculum(P) : null; if (cu && cu.length) h += `<div class="h5">사문의 과정</div><div class="chips">${cu.map(x => `<span class="${x.done ? 'g' : 'u'}">${x.done ? '✓ ' : ''}${esc(x.n)}</span>`).join('')}</div>`; } // 사문의 수련 과정(engine/talent.js, p19 2-5)
   if ((P.posts || []).length) h += `<div class="h5">겸직</div><div class="kv">${P.posts.map(p => `<span>${esc(L.facDef(p.fid).n)}</span><b>${esc(p.k)} · ${L.whenWord(P, p.y)}부터</b>`).join('')}</div>`;
@@ -2765,7 +2803,7 @@ document.addEventListener('keydown', e => {
 let lastAdvance = 0;
 document.addEventListener('click', e => {
   if ($('life').classList.contains('hide') || !cur || (cur.type !== 'res' && askOnLast())) return;
-  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog, .info, .stop')) return;
+  if (e.target.closest('button, a, input, select, textarea, label, [data-p], [data-i], .tabs, #bar, dialog, .info')) return;
   if (String(window.getSelection && window.getSelection()).trim()) return;
   if (cur.type === 'ask') { askNext(); return; }
   resNext(); lastAdvance = Date.now();
@@ -2774,7 +2812,7 @@ document.addEventListener('click', e => {
 let touching = false, redrawQueued = false;
 // 2026-12-09 사용자: 자동으로 넘어가는 도중에는 다른 것을 눌러도 먹지 않는다 → 아무 데나 누르면 자동을 끈다(자동·빠르기 단추 자체는 그대로).
 // 끄는 것만 하고 다시 그리기는 손을 뗀 뒤로 미뤄(touching), 누른 단추가 바뀌어 클릭이 사라지지 않게 한다
-document.addEventListener('pointerdown', e => { touching = true; if (Game.auto && !(e.target.closest && e.target.closest('#bar button, #bar .tg'))) { Game.auto = false; if (P_()) P_().auto = false; redrawQueued = true; } }, true);
+document.addEventListener('pointerdown', e => { touching = true; if (Game.auto && !(e.target.closest && e.target.closest('#info, #bigmap, dialog, .menu')) /* 인연이나 지도를 들여다보는 동안에는 자동이 계속 흐른다. 이야기 쪽을 누를 때만 멈춘다 */) { Game.auto = false; if (P_()) P_().auto = false; redrawQueued = true; } }, true);
 document.addEventListener('pointerup', () => { touching = false; if (redrawQueued) { redrawQueued = false; requestAnimationFrame(draw); } }, true);
 document.addEventListener('pointercancel', () => { touching = false; }, true);
 function draw() {
@@ -2983,7 +3021,8 @@ function showGrow() {
 }
 const hooks = {
   onCombat(spec, gP) { return openBout(spec, gP); },
-  onTalk(seg, gP) { return LeadTalk.play(seg, gP); },
+  onTalk(seg, gP, o) { return seg.full ? LeadTalk.play(seg, gP) : InTalk.play(seg, gP, o); }, // 큰 화면은 엔진이 full로 알린 장면만(LIFE.LEV.full)
+  onChapter(seg) { return new Promise(res => openChapter(seg, res)); },
   onTick(k) { achWatch(); if (k === 'start' || k === 'month' || k === 'year') growTick(k); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
   onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(), d = !Game.auto && !(Game.demo && !Game.demo.hit) && !(cur && cur.type === 'res') ? stretchDigest(gP, q.month) : null; const open = () => { { const ks = knowSnap(q) || []; askKnow = (askKnow || []).concat(ks.filter(x => !(askKnow || []).some(y => y.b === x.b))); } cur = { type: 'ask', q, face, gap: null }; /* 이어지는 갈림길(찾아가기→무엇을)에서도 처음 본 때를 기준으로 둔다 */ if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; stretchStart(P_()); res(v); }; draw(); }; if (d && (d.pages.filter(x => Array.isArray(x)).flat().length > 2 || d.pages.some(x => !Array.isArray(x) && x.map))) openDigest(d, open); else { stretchStart(gP); open(); if (d) { cur.mini = d; draw(); } } }); },
   onAutoEnd() { bar(); story(); },
@@ -3260,6 +3299,12 @@ function clash() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const el = $('clash'); el.classList.remove('strike'); void el.offsetWidth; el.classList.add('strike');
   $('sceneArt')?.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 240 });
+}
+// 장이 바뀌는 때(v2/engine/chapters.js). 화면을 덮지 않고 「그동안」과 같은 대화창에 한 장씩 띄운다(2026-12-26 사용자: 화면을 다 쓰는 것은 주요 사건만)
+function openChapter(seg, done) {
+  const pages = []; if (seg.past) pages.push(seg.past.lines.map((t, i) => ({ k: i ? '' : '이 시절의 나', t })));
+  pages.push([{ k: seg.no, t: seg.n }, { k: '', t: seg.world }, { k: '', t: seg.me }].filter(x => x.t));
+  openDigest({ span: seg.past ? seg.past.n : seg.no, pages, chapter: true }, done, true);
 }
 function choose(i) {
   if (window.MMAP && pickResolve && MMAP.intercept(i)) return; /* 지도에서 갈 곳 고르기(ui/mapmoment.js) */

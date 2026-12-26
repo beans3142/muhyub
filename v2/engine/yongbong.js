@@ -7,6 +7,7 @@
 'use strict';
 const LIFE = G.LIFE, V2 = G.V2, LV = LIFE && LIFE.LEV, I = () => LIFE._in;
 if (!LV || !G.YB) return;
+const scr = (P, e, o) => LV.script(P, e, Object.assign({ full: true }, o)); // 대회는 저녁부터 마지막 밤까지 이어지는 한 편이라 큰 화면으로 본다
 const Y = G.YB, T = LIFE.TOURNAMENT;
 const PEERS = G.V2_PEERS || [], PEOPLE = G.V2_PEOPLE || [];
 const SIDE_OK = ['정', '중', '관'];
@@ -69,7 +70,7 @@ Y.run = function* (P) {
   if (st === '수행') { // 짐을 들고 따라간다
     yield* evening(V); if (!P.alive) return s; yield* day(V, true); if (!P.alive) return s;
     const nf = P.flags.ybFollow = (P.flags.ybFollow || 0) + 1; // 처음은 「짐을 든 사람」, 다시 따라가면 아직 안 본 장면. 「세 번째 낙양」은 세 번째부터
-    yield* LV.script(P, use(V, done.h_follow ? Y.home.filter(h => h.if === '수행' && h.id !== 'h_follow' && (h.id !== 'h_follow5' || nf >= 3)) : Y.home.filter(h => h.id === 'h_follow')), { vars: { elder }, tags: V.tags });
+    yield* scr(P, use(V, done.h_follow ? Y.home.filter(h => h.if === '수행' && h.id !== 'h_follow' && (h.id !== 'h_follow5' || nf >= 3)) : Y.home.filter(h => h.id === 'h_follow')), { vars: { elder }, tags: V.tags });
     s.result = '수행'; s.phase = '종료'; return s;
   }
   // 참가할지는 내가 정한다
@@ -85,7 +86,7 @@ Y.run = function* (P) {
   if (st === '문중') { const g = all.find(g => g.p.fid === P.member.fid && g.realm >= 2 && Math.abs(g.realm - P.realm) <= 1); if (g) rep = npcOf(P, g, '아는 사람'); }
   const call = rep && !done.call_rep ? Y.call.find(c => c.id === 'call_rep') : use(V, Y.call.filter(c => c.if !== '동행' && (c.if || '홀로') === st && inY(P, c.y) && (!c.again || nth >= (c.min || 2))));
   done[call.id] = P.year;
-  const how = yield* LV.script(P, call, { n: call.if === '동행' ? rep : null, vars: { elder, rep: rep ? rep.name : '' }, tags: V.tags });
+  const how = yield* scr(P, call, { n: call.if === '동행' ? rep : null, vars: { elder, rep: rep ? rep.name : '' }, tags: V.tags });
   if (!P.alive) return s; if (how) V.tags.push(how); s.standing = how;
   if ((P.hurt || 0) >= 2) { s.result = '접수 불가'; s.reason = '부상'; log('짐을 싸다가 주저앉았다. 다친 몸으로는 갈 수 없었다. 깃발은 다른 사람이 들고 떠났다.', 'muted'); return s; }
   mates(V, rep); yield* road(V);
@@ -109,7 +110,7 @@ function* stay(V, log) {
     s.phase = '관문'; const e = use(V, Y.gate.filter(g => g.id !== (V.gate || {}).id)); V.gate = e;
     const pool = all.filter(g => Y.casual.includes(g.p.name) && V.here.has(g.p.name) && !(P.member && g.p.fid === P.member.fid) && !used.has(g.p.name)), g = pool.find(g => V.seen.includes(g.p.name) && P.R() < 0.6) || pickR(P, pool); if (!g) break;
     used.add(g.p.name); const n = npcOf(P, g, '아는 사람');
-    const r = yield* LV.script(P, e, { n, vars: { foe: n.name }, tags: V.tags, ckMod: (P.realm - 2) * 8 - 14 }); if (!P.alive) return s;
+    const r = yield* scr(P, e, { n, vars: { foe: n.name }, tags: V.tags, ckMod: (P.realm - 2) * 8 - 14 }); if (!P.alive) return s;
     pass = r === '통과'; s.qualifiers.push({ stage: e.t, opponent: n.name, realm: n.realm, win: pass });
   }
   if (!pass) { s.result = '예선 탈락'; log(line(V, 'out', ['저녁에 본선 명부가 나붙었다. 아래에서부터 끝까지 읽었다. 내 이름은 없었다. 그래도 대회는 며칠이 더 남아 있었다.', '본선 명부에 이번에는 내 이름이 없었다. 짐을 싸는 대신 구경할 자리를 찾기로 했다.', '명부를 두 번 읽었다. 두 번 다 내 이름은 없었다. 아는 이름은 여럿 있었다.', '명부 앞에서 돌아섰다. 낙양에 온 까닭이 비무만은 아니었다.']), 'ng'); }
@@ -129,7 +130,7 @@ function* stay(V, log) {
   if (s.result === '우승') {
     i.addAch(P, '용봉지회 우승'); i.addFame(P, T.rules.용봉.fame); P.wealth += T.rules.용봉.prize; P.flags.bigWin = true; P.v2.yongbongWin = P.year; if (P.member) P.merit = (P.merit || 0) + (V.tags.includes('대표') ? 40 : 25);
     P.events.push(`${P.age}세에 용봉지회에서 우승했다`);
-    if (!done.h_win) { done.h_win = P.year; const last = s.matches[s.matches.length - 1]; yield* LV.script(P, Y.home.find(h => h.id === 'h_win'), { n: P.bonds.find(b => b.name === last.opponent) || null, vars: { elder }, tags: V.tags }); }
+    if (!done.h_win) { done.h_win = P.year; const last = s.matches[s.matches.length - 1]; yield* scr(P, Y.home.find(h => h.id === 'h_win'), { n: P.bonds.find(b => b.name === last.opponent) || null, vars: { elder }, tags: V.tags }); }
   } else {
     if (top) { i.addAch(P, '용봉지회 입상'); i.addFame(P, Math.round(T.rules.용봉.fame / 10) + 300); P.wealth += Math.round(T.rules.용봉.prize / 4); if (P.member) P.merit = (P.merit || 0) + 15; }
     const met = new Set(s.matches.map(m => m.opponent)), w = field.find(g => g.p.id === '위소청' && P.year === 1517) || field.find(g => !met.has(g.p.name) || s.matches.some(m => m.opponent === g.p.name && !m.win));
@@ -145,7 +146,7 @@ const line = (V, k, l) => { const K = 'ln_' + k, c = V.done[K] = (V.done[K] || 0
 const play = function* (V, e, o = {}) { // 한 사람의 자리면 그 사람을 앞에 세운다. 둘 이상이면 얼굴이 섞이지 않게 비워 둔다
   const need = e.need || (e.who ? [e.who] : []), d = dress(V.P, e); V.done[e.id] = V.P.year;
   const n = o.n || (need.length === 1 ? personOf(V, need[0]) : null); for (const nm of need) if (!V.seen.includes(nm)) V.seen.push(nm);
-  return yield* LV.script(V.P, d.e, Object.assign({ ckMod: 6 }, o, { n, tags: V.tags.concat(d.tag || [], o.tags || []) }));
+  return yield* scr(V.P, d.e, Object.assign({ ckMod: 6 }, o, { n, tags: V.tags.concat(d.tag || [], o.tags || []) }));
 };
 const personOf = (V, nm) => { const g = V.all.find(g => g.p.name === nm) || { p: NAMED[nm] }; return bondBy(V.P, nm) || npcOf(V.P, g, '아는 사람'); };
 const seats = (V, l) => l.filter(e => !V.done[e.id] && inY(V.P, e.y) && (e.need || []).every(nm => V.here.has(nm)));
@@ -153,7 +154,7 @@ function some(P, l, k) { const out = [], pool = l.slice(); while (out.length < k
 const PICK = ['가', '나', '다', '라'];
 function* choose(V, ask, bg, text, l) { // l: [{hint, go}]. 낙양의 배경 그대로 대화 화면에서 고른다(갈림길 창을 쓰면 사문 배경이 뜬다)
   if (l.length === 1) return yield* l[0].go();
-  const r = yield* LV.script(V.P, { id: 'pick', t: ask, bg, play: `${text}\n${l.map((x, k) => `* ${x.hint} -> ${PICK[k]}`).join('\n')}\n${l.map((x, k) => `# ${PICK[k]}\n~ out:${PICK[k]}\n-> 끝`).join('\n')}` }, { tags: V.tags });
+  const r = yield* scr(V.P, { id: 'pick', t: ask, bg, play: `${text}\n${l.map((x, k) => `* ${x.hint} -> ${PICK[k]}`).join('\n')}\n${l.map((x, k) => `# ${PICK[k]}\n~ out:${PICK[k]}\n-> 끝`).join('\n')}` }, { tags: V.tags });
   return yield* l[Math.max(0, PICK.indexOf(r))].go();
 }
 const seatOpt = (V, e, o) => ({ hint: dress(V.P, e).e.hint, go: () => play(V, e, o) });
@@ -193,7 +194,7 @@ function* road(V) {
   const P = V.P, k = V.st === '홀로' ? '홀로' : '문중';
   for (const m of V.mates) {
     const j = k === '홀로' ? (V.newPal ? 0 : Math.max(1, V.nth - 1)) : V.nth - 1, first = m === V.mates[0] ? Y.road[k][Math.min(j, 3)].replace(/\{a/g, '{' + m.k) : Y.roadB[Math.min(V.nth - 1, 3)];
-    yield* LV.script(P, { id: m.w.id + '_go', t: m.w.t, bg: m.k === 'a' ? 'village' : 'pass', play: first + m.w.road }, { n: m.n, vars: m.vars, tags: V.tags.concat(m.tags) });
+    yield* scr(P, { id: m.w.id + '_go', t: m.w.t, bg: m.k === 'a' ? 'village' : 'pass', play: first + m.w.road }, { n: m.n, vars: m.vars, tags: V.tags.concat(m.tags) });
   }
 }
 // 그 사람의 판이 어떻게 났는가. 거든 것이 조금 보탬이 된다
@@ -208,7 +209,7 @@ function settle(V) {
 function* arrive(V) { // 지난번에 정든 사람이 와 있으면 그 사람이 먼저 알아본다. 아니면 먼 데서 온 사람과 한방을 쓴다
   const { P, F } = V, my = P.member && P.member.fid;
   const back = Object.keys(Y.tie).filter(nm => V.here.has(nm) && F[nm] && F[nm].y < P.year && !F[nm].re && NAMED[nm].fid !== my && (bondBy(P, nm) || {}).bond >= 8).sort((x, y) => bondBy(P, y).bond - bondBy(P, x).bond)[0];
-  if (back) { F[back].re = P.year; const war = seats(V, Y.again).filter(e => e.w), e = use(V, war.length ? war : Y.again.filter(e => !e.y)), n = bondBy(P, back); V.seen.push(back); yield* LV.script(P, e, { n, vars: { n: n.name, re: Y.tie[back].re }, tags: V.tags.concat(F[back].reply && F[back].reply !== '안함' ? '편지' : []) }); return; }
+  if (back) { F[back].re = P.year; const war = seats(V, Y.again).filter(e => e.w), e = use(V, war.length ? war : Y.again.filter(e => !e.y)), n = bondBy(P, back); V.seen.push(back); yield* scr(P, e, { n, vars: { n: n.name, re: Y.tie[back].re }, tags: V.tags.concat(F[back].reply && F[back].reply !== '안함' ? '편지' : []) }); return; }
   const l = Y.room.filter(e => !V.done[e.id] && V.here.has(e.who) && !known(P, e.who) && NAMED[e.who].sex === P.sex && NAMED[e.who].fid !== my);
   if (l.length) yield* play(V, pickR(P, l)); else if (Y.floor.some(e => !V.done[e.id])) yield* play(V, use(V, Y.floor));
 }
@@ -219,7 +220,7 @@ function* evening(V) {
 }
 function* day(V, watching) { // 첫날과 둘째 날. 같이 온 사람의 판(a)은 첫날 저녁이라 첫날에만 거든다
   const P = V.P, two = V.second = V.first; V.first = true; const l = [];
-  for (const m of V.mates || []) if (!m.help && !(two && m.k === 'a')) l.push({ hint: LV.fill({ P, vars: m.vars, fac: '', force: '' }, m.w.hint), go: function* () { m.help = true; m.out = yield* LV.script(P, { id: m.w.id, t: m.w.t, bg: m.w.bg, play: m.w.play }, { n: m.n, vars: m.vars, tags: V.tags.concat(m.tags), ckMod: 6 }); } });
+  for (const m of V.mates || []) if (!m.help && !(two && m.k === 'a')) l.push({ hint: LV.fill({ P, vars: m.vars, fac: '', force: '' }, m.w.hint), go: function* () { m.help = true; m.out = yield* scr(P, { id: m.w.id, t: m.w.t, bg: m.w.bg, play: m.w.play }, { n: m.n, vars: m.vars, tags: V.tags.concat(m.tags), ckMod: 6 }); } });
   const train = !watching && !V.warm && Y.train.find(e => !V.done[e.id]), w = Y.watch.find(e => !V.done[e.id]), pair = w && some(P, V.all.filter(g => V.here.has(g.p.name) && !(G.LEAD_EV || {})[g.p.id] && !(V.mates || []).some(m => m.n.name === g.p.name || m.vars.r === g.p.name) && !V.s.matches.some(m => m.win && m.opponent === g.p.name)), 2), show = w && pair.length === 2 && (two || !train);
   const rest = 4 - l.length - (train ? 1 : 0) - (show ? 1 : 0);
   for (const e of some(P, seats(V, Y.day), Math.max(0, rest))) l.push(seatOpt(V, e));
@@ -247,7 +248,7 @@ function* bouts(V, field, log) { // 열여섯과 여덟은 짧게 넘기고, 넷
     const g = foeFor(P, field, round, met); met.add(g.p.name); const n = npcOf(P, g, '비무 상대'); n.realm = Math.max(n.realm || 0, g.realm);
     const vars = { foe: n.name }, tg = tags.concat(FORMAL(n.name) ? '존대' : []), ck = (P.realm - n.realm) * 14 + (P.realm - 2) * 5 + (V.warm ? 8 : 0), lead = g.lead;
     let r = null, how = '짧은 판';
-    if (round >= 8) r = yield* LV.script(P, use(V, lead ? Y.quick : Y.quick.concat(Y.main.force, Y.main.three)), { n, vars, tags: tg, ckMod: ck });
+    if (round >= 8) r = yield* scr(P, use(V, lead ? Y.quick : Y.quick.concat(Y.main.force, Y.main.three)), { n, vars, tags: tg, ckMod: ck });
     else {
       how = '비무'; const again = (n.ybLog || []).some(b => b.y < P.year) && !V.done['re_' + n.name], own = V.done['own_' + n.name] ? null : Y.say[n.name]; // 제 말은 한 생에 한 번. 세 번째부터는 공용 말
       if (again) V.done['re_' + n.name] = P.year;
@@ -255,7 +256,7 @@ function* bouts(V, field, log) { // 열여섯과 여덟은 짧게 넘기고, 넷
       const gen = again ? Y.rematch : own || use(V, Y.generic.map((x, j) => ({ id: 'gen' + j, x }))).x, ln = k => own && !again ? `{foe}: ${gen[k]}` : gen[k];
       const e = { id: 'm_bout', t: round === 2 ? '마지막 판' : '비무', bg: round === 2 ? 'palace' : 'temple2', play: `${round === 2 ? line(V, 'final', Y.final) : line(V, 'enter', Y.enter)}\n${ln(0)}\n! 비무 -> 이김 / 짐\n# 이김\n${ln(1)}\n~ out:이김 bond+8\n-> 끝\n# 짐\n${ln(2)}\n~ out:짐 bond+6` };
       const k0 = P.deeds && P.deeds.비무살인 || 0;
-      r = yield* LV.script(P, e, { n, vars, tags: tg, fightOpt: { tournament: '용봉' } }); if (!P.alive) return;
+      r = yield* scr(P, e, { n, vars, tags: tg, fightOpt: { tournament: '용봉' } }); if (!P.alive) return;
       if (r === '죽음' || (P.deeds && P.deeds.비무살인 || 0) > k0) { s.matches.push({ round, opponent: n.name, realm: n.realm, win: false }); s.result = '실격'; log('비무대가 조용해졌다. 심판이 내 목패를 받아 반으로 꺾었다. 아무도 나에게 말을 걸지 않았다.', 'ng'); return; }
     }
     if (!P.alive) return;
@@ -273,17 +274,17 @@ function* leave(V) { // 이번에 한자리에 있던 사람 가운데 가장 �
   for (const nm of V.seen) if (Y.tie[nm] && NAMED[nm].fid !== my) F[nm] = Object.assign({}, F[nm], { y: P.year });
   const nm = V.seen.filter(nm => Y.tie[nm] && NAMED[nm].fid !== my && !F[nm].bye && up(nm) >= 6 && (bondBy(P, nm) || {}).alive !== false).sort((x, y) => up(y) - up(x))[0]; if (!nm) return;
   const n = bondBy(P, nm), e = use(V, Y.leave.filter(x => !!x.stay === STAY.has(nm))); F[nm].bye = P.year;
-  const r = yield* LV.script(P, e, { n, vars: { n: n.name, bye: Y.tie[nm].bye }, tags: V.tags, ckMod: 6 });
+  const r = yield* scr(P, e, { n, vars: { n: n.name, bye: Y.tie[nm].bye }, tags: V.tags, ckMod: 6 });
   if (r === '편지') P.v2.queue.push({ k: 'ybtie', who: nm, step: 'letter', y: P.year + 1, mo: 2 + Math.floor(P.R() * 6) });
 }
 function* homeward(V) { // 같이 온 사람이 제 볼일이 어떻게 됐는지 말한다
   const { P, s } = V, key = s.result === '우승' ? '우승' : V.top ? '입상' : '탈락', where = V.st === '문중' || V.st === '사파' && P.member ? '문중' : '밖';
   const back = use(V, Y.back.filter(b => b.if === key)).play.trim(), close = use(V, Y.close.filter(c => c.if === where && (c.id !== 'c_flag' || V.tags.includes('대표')))).play.trim();
   const l = V.mates, titles = ['돌아가는 길', '낙양을 나서며', '성문 밖에서', '집으로 가는 길'], T1 = line(V, 'homeT', titles);
-  if (!l.length) { yield* LV.script(P, { id: 'h_go', t: T1, bg: 'village', play: `${back}\n${close}` }, { vars: { elder: V.elder }, tags: V.tags }); return; }
+  if (!l.length) { yield* scr(P, { id: 'h_go', t: T1, bg: 'village', play: `${back}\n${close}` }, { vars: { elder: V.elder }, tags: V.tags }); return; }
   for (let j = 0; j < l.length; j++) {
     const m = l[j], tg = V.tags.concat(m.tags); if (m.help) tg.push('도움'); if (m.out && m.out !== '됨') tg.push(m.out); if (m.k === 'a') tg.push(m.win ? '이겼다' : '졌다');
-    yield* LV.script(P, { id: m.w.id + '_home', t: j ? m.w.t : T1, bg: j ? 'pass' : 'village', play: `${j ? '' : back + '\n'}${m.w.home.trim()}\n# 맺음\n${j === l.length - 1 ? close : ''}` }, { n: m.n, vars: Object.assign({ elder: V.elder }, m.vars), tags: tg });
+    yield* scr(P, { id: m.w.id + '_home', t: j ? m.w.t : T1, bg: j ? 'pass' : 'village', play: `${j ? '' : back + '\n'}${m.w.home.trim()}\n# 맺음\n${j === l.length - 1 ? close : ''}` }, { n: m.n, vars: Object.assign({ elder: V.elder }, m.vars), tags: tg });
     m.n.bond = Math.min(100, (m.n.bond || 0) + 3); (m.n.log = m.n.log || []).push(`${P.age}세 · 용봉지회에 같이 다녀왔다. ${m.w.t}`);
   }
 }
@@ -293,13 +294,13 @@ Y.slot = function* (P, q, mo) {
   const F = P.flags.ybTie || {}, t = Y.tie[q.who], n = bondBy(P, q.who), p = NAMED[q.who], w = p && P.world.v2.people[p.id]; if (!t || !n || n.alive === false || w && w.diedY != null || n.captive || n.missing || P.jail || P.captivity) return;
   const done = P.flags.ybSeen = P.flags.ybSeen || {}, V = { P, done }, tie = F[q.who] = F[q.who] || { y: P.year }; P.month = mo;
   if (q.step === 'letter') {
-    const r = yield* LV.script(P, use(V, Y.letter), { n, vars: { n: n.name, la: t.let[0], lb: t.let[1] }, tags: P.member ? ['문중'] : [] }); tie.reply = r;
+    const r = yield* scr(P, use(V, Y.letter), { n, vars: { n: n.name, la: t.let[0], lb: t.let[1] }, tags: P.member ? ['문중'] : [] }); tie.reply = r;
     if (r === '길게') P.v2.queue.push({ k: 'ybtie', who: q.who, step: 'visit', y: P.year + 1, mo: 3 + Math.floor(P.R() * 7) });
     return;
   }
   if (P.chain || (P.hurt || 0) >= 2) { if ((q.late || 0) < 2) P.v2.queue.push(Object.assign({}, q, { y: P.year + 1, late: (q.late || 0) + 1 })); return; } // 싸움터에 있거나 다친 해에는 미룬다
   const seat = LIFE.REACH.seat(p.id, P.year), go = seat && seat === P.place ? '볼일이 없는 날이었다. 같은 고을이라 걸어서 갔다.' : (seat && LIFE.REACH.tripLine(P, p.id)) || '낙양을 지나는 길에 하루를 비웠다.';
-  tie.visit = P.year; yield* LV.script(P, Object.assign({}, Y.call_on, { bg: Y.at_bg[q.who] || 'town' }), { n, vars: { n: n.name, go, at: t.at[0], hi: t.at[1] }, tags: P.member ? ['문중'] : [] });
+  tie.visit = P.year; yield* scr(P, Object.assign({}, Y.call_on, { bg: Y.at_bg[q.who] || 'town' }), { n, vars: { n: n.name, go, at: t.at[0], hi: t.at[1] }, tags: P.member ? ['문중'] : [] });
 };
 // 이립 전 정파 최고 후기지수가 모이는 자리다. 본선은 일류 극부터, 우승을 다투는 사람은 절정 극에서 초절정 초입이다(2026-12-26 사용자). 전쟁 뒤처럼 사람이 모자란 해에만 그 아래가 메운다
 function lineup(P, all) { const l = all.filter(g => g.p.name !== P.name); return l.filter(g => g.cell >= 11).concat(l.filter(g => g.cell < 11)).slice(0, 15); }

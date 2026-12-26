@@ -35,12 +35,12 @@ ECON.settle = function (P, out) {
 ECON.tale = function* (P, mo) {
   const e = ECON.st(P); let t = e.tale;
   if (!t) { if (mo !== 3 || !canOpen(P) || P.R() >= 0.09) return; const role = ECON.role(P); t = e.tale = { y0: P.year, a0: P.age, role, act: 0, tags: [], who: {}, out: null }; }
-  if (t.out && !t.after) { if (mo !== 5 || P.year - t.endY < 3 || shut(P) || P.chain) return; t.after = P.year; const s = T.after[t.out]; yield* LIFE.LEV.script(P, s, { n: who(P, t, s.n), tags: t.tags }); return; }
+  if (t.out && !t.after) { if (mo !== 5 || P.year - t.endY < 3 || shut(P) || P.chain) return; t.after = P.year; const s = T.after[t.out]; yield* LIFE.LEV.script(P, s, { n: who(P, t, s.n), tags: t.tags, full: true }); return; }
   if (t.out || t.off) return;
   const due = t.act === 0 ? mo === 3 : t.act === 1 ? mo === 8 : mo === 12; if (!due || shut(P)) return;
   if (P.year - t.y0 > 4 || t.act && ECON.role(P) !== t.role && (t.role === 'rob' || t.role === 'hold')) { t.off = 1; ECON.taleOff(P); return; } // 그 자리를 떠났다. 남은 일은 남들의 손에서 끝난다
   const s = T.roles[t.role][t.act]; t.act++;
-  const out = yield* LIFE.LEV.script(P, s, { n: who(P, t, s.n), tags: t.tags });
+  const out = yield* LIFE.LEV.script(P, s, { n: who(P, t, s.n), tags: t.tags, full: true });
   if (!P.alive) return; if (t.act < 3) { if (out && !t.tags.includes(out)) t.tags.push(out); return; }
   t.out = MOD[out] ? out : '굳음'; t.endY = P.year; ECON.settle(P, t.out);
   (P.events = P.events || []).push(`${P.age}세에 장강 약재 값을 두고 성도 겨울 회합의 일에 얽혔다`);

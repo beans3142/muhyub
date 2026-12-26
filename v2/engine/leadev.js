@@ -450,6 +450,12 @@ const ctxRel = n => ({ lover: has(n, ['정인', '혼약']), spouse: has(n, '배�
 // ---------- 한 장면 ----------
 // 화면에는 { talk: { … } }를 낸다(ui/core.js drive → v2/leadtalk.js). 고를 것이 있으면 고른 번호를 돌려받는다.
 // 화면이 없거나 자동 진행이면 엔진이 고른다. 오간 말은 모두 기록에도 남는다.
+// 화면을 다 쓰는 자리인가(2026-12-26 사용자: 전체 화면은 진짜 주요 사건과 이어지는 이야기만). 나머지는 여느 사건처럼 대화창에 뜨고 자동 진행과 빠르기 단추가 그대로 있다.
+//  - 주요 인연: 온 대본이 있는 주연(LEAD_EV)의 사건 가운데 마음을 주고받거나(love), 사람을 보내거나(dead), 사이의 이름이 바뀌거나, 목숨을 거는 자리
+//  - 이어지는 이야기: 앞 사건을 겪어야 오는 사건(need). 사이드 스토리와 용봉지회와 상단 이야기는 부르는 쪽이 full로 알린다
+// 새 장면은 아무 말이 없으면 대화창이다. 꼭 크게 띄울 장면에는 대본에 full: true를 적는다
+const TURN = /~[^\n]*\b(?:(?:rel|unrel):|turn\b|quit\b)|^\s*! 생사/m;
+LV.full = (id, e, src) => e.full != null ? !!e.full : !!((G.LEAD_EV || {})[id] && (e.love || e.dead || e.need || TURN.test((src || e).play || '')));
 LV.play = function* (P, id, e, mo, pre0 = null) {
   const i = I(), s = st(P), p = PERSON[id];
   let n = bondOf(P, id);
@@ -462,18 +468,18 @@ LV.play = function* (P, id, e, mo, pre0 = null) {
   c.e = e = ver ? Object.assign({}, e, ver, { id: e.id, base: e }) : e;
   s.done[id + ':' + e.id] = P.year; s.met[id] = s.met[id] || P.year; s.yr[id] = P.year; P.month = mo || P.month || 5;
   const title = fill(c, e.t); (n.log = n.log || []).push(`${P.age}세 · ${title}`);
-  const picks = yield* run(P, c, ver || e, { id, ev: e.id, title, bg: e.bg, pre: pre0 });
+  const picks = yield* run(P, c, ver || e, { id, ev: e.id, title, bg: e.bg, pre: pre0, full: LV.full(id, e, ver) });
   s.log.push({ id, ev: e.id, y: P.year, picks });
 };
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
-function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
-  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => i.say(P, i.OWN + t, k || 'bond', P.month); // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
+function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null, full = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
+  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); if (P.auto || P.quietSkip && !full) return; const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
   let hid = !!(n && c.e && c.e.first === true && out.some(b => (b.k === 'nar' || b.k === 'say') && b.t.includes(n.name)));
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
-  const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
+  const seg = (opts, end) => { const q = { id, ev, title, full, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     const x = out[k++];
@@ -508,9 +514,9 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null })
   return picks;
 }
 // 주연 이야기가 아닌 자리(용봉지회)도 같은 대본으로 돌린다. vars는 글에 넣을 이름({foe}…), tags는 조건으로 쓸 낱말. 대본이 ~ out:낱말 로 남긴 결말을 돌려준다
-LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {} } = {}) {
+LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {}, full = null } = {}) {
   const c = ctx(P, n && n.v2id && PERSON[n.v2id] ? n.v2id : null, n); Object.assign(c, { e, vars, tags: new Set(tags), ckMod, fightOpt, dBond: 0 });
-  yield* run(P, c, e, { id: 'scene', ev: e.id, title: fill(c, e.t), bg: e.bg });
+  yield* run(P, c, e, { id: 'scene', ev: e.id, title: fill(c, e.t), bg: e.bg, full: full == null ? !!e.full : full });
   return c.dead ? '죽음' : c.out || null;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
