@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `30385ea05cbcb7e8e6004356258d97e534c8d50e777a7e5594d964109b684a8c`
+런타임 지문: `23fdff3b36af35ec6bbd126d058f4f8881a3256a4f5d615058e589a31f6c04ef`
 
 ## 도메인별 핵심 경로
 
@@ -1037,7 +1037,7 @@ base: `(없음)`
 | [v2/engine/side.js](../../../v2/engine/side.js) | 78 | v2/index.html #535 |
 | [v2/engine/succ.js](../../../v2/engine/succ.js) | 85 | v2/index.html #545 |
 | [v2/engine/teach.js](../../../v2/engine/teach.js) | 81 | v2/index.html #449 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1293 | v2/index.html #436 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1295 | v2/index.html #436 |
 | [v2/engine/yongbong.js](../../../v2/engine/yongbong.js) | 313 | v2/index.html #548 |
 | [v2/leadtalk.js](../../../v2/leadtalk.js) | 107 | v2/index.html #567 |
 | [v2/market.js](../../../v2/market.js) | 129 | v2/index.html #568 |
@@ -1447,7 +1447,7 @@ base: `(없음)`
 | [v2/data/leadev/dangsomi.js](../../../v2/data/leadev/dangsomi.js) | 4418 | v2/index.html #457 |
 | [v2/data/leadev/dangsomi_bit.js](../../../v2/data/leadev/dangsomi_bit.js) | 730 | v2/index.html #459 |
 | [v2/data/leadev/dangsomi_talk.js](../../../v2/data/leadev/dangsomi_talk.js) | 2017 | v2/index.html #458 |
-| [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1399 | v2/index.html #463 |
+| [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1404 | v2/index.html #463 |
 | [v2/data/leadev/docheongha_bit.js](../../../v2/data/leadev/docheongha_bit.js) | 803 | v2/index.html #497 |
 | [v2/data/leadev/docheongha_talk.js](../../../v2/data/leadev/docheongha_talk.js) | 1154 | v2/index.html #464 |
 | [v2/data/leadev/docheongha_talk2.js](../../../v2/data/leadev/docheongha_talk2.js) | 568 | v2/index.html #465 |
@@ -1486,7 +1486,7 @@ base: `(없음)`
 | [v2/data/leadmini.js](../../../v2/data/leadmini.js) | 568 | v2/index.html #450 |
 | [v2/data/leadmini2.js](../../../v2/data/leadmini2.js) | 581 | v2/index.html #451 |
 | [v2/data/leadmini3.js](../../../v2/data/leadmini3.js) | 464 | v2/index.html #452 |
-| [v2/data/leads.js](../../../v2/data/leads.js) | 9633 | v2/index.html #425 |
+| [v2/data/leads.js](../../../v2/data/leads.js) | 9630 | v2/index.html #425 |
 | [v2/data/outing.js](../../../v2/data/outing.js) | 136 | v2/index.html #508 |
 | [v2/data/partings.js](../../../v2/data/partings.js) | 1978 | v2/index.html #511 |
 | [v2/data/peers.js](../../../v2/data/peers.js) | 130 | v2/index.html #426 |
@@ -1501,7 +1501,7 @@ base: `(없음)`
 | [v2/data/side/heugun.js](../../../v2/data/side/heugun.js) | 491 | v2/index.html #513 |
 | [v2/data/side/tie.js](../../../v2/data/side/tie.js) | 995 | v2/index.html #516 |
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #515 |
-| [v2/data/world.js](../../../v2/data/world.js) | 193 | v2/index.html #427 |
+| [v2/data/world.js](../../../v2/data/world.js) | 194 | v2/index.html #427 |
 | [v2/data/yongbong.js](../../../v2/data/yongbong.js) | 1384 | v2/index.html #546 |
 | [v2/data/yongbong_days.js](../../../v2/data/yongbong_days.js) | 1705 | v2/index.html #547 |
 
@@ -1566,7 +1566,7 @@ base: `(없음)`
 | [tools/check_body_realm.cjs](../../../tools/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/check_bonds_view.js](../../../tools/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/check_bout_status.cjs](../../../tools/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/check_cast_visuals.cjs](../../../tools/check_cast_visuals.cjs) | 48 | 직접 src 목록 없음 |
+| [tools/check_cast_visuals.cjs](../../../tools/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/check_circle.js](../../../tools/check_circle.js) | 121 | 직접 src 목록 없음 |
 | [tools/check_coherence.js](../../../tools/check_coherence.js) | 151 | 직접 src 목록 없음 |
 | [tools/check_combat_moves.cjs](../../../tools/check_combat_moves.cjs) | 68 | 직접 src 목록 없음 |
@@ -1743,7 +1743,7 @@ base: `(없음)`
 | [tools/read_life.cjs](../../../tools/read_life.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/regress.js](../../../tools/regress.js) | 36 | 직접 src 목록 없음 |
 | [tools/regress_baseline.json](../../../tools/regress_baseline.json) | 44 | 직접 src 목록 없음 |
-| [tools/regress_times.json](../../../tools/regress_times.json) | 26 | 직접 src 목록 없음 |
+| [tools/regress_times.json](../../../tools/regress_times.json) | 27 | 직접 src 목록 없음 |
 | [tools/replay_tang_before_cut.cjs](../../../tools/replay_tang_before_cut.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/reserve_art_names.js](../../../tools/reserve_art_names.js) | 64 | 직접 src 목록 없음 |
 | [tools/retry_status_qa.py](../../../tools/retry_status_qa.py) | 18 | 직접 src 목록 없음 |

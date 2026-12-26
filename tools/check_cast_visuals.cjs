@@ -28,6 +28,7 @@ assert.doesNotMatch(ui.name('나', true), /lead-name/);
 assert.doesNotMatch(ui.name('평범한 행인'), /lead-name/);
 // Exercise the game's actual dialogue renderer, rather than only its theme helper.
 const gameHtml = fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8');
+ctx.plateName = n => n;
 ctx.plain = s => s.replace(/<[^>]*>/g, '');
 vm.runInContext(gameHtml.slice(gameHtml.indexOf('function vnWrap(html)'), gameHtml.indexOf('const SAY_TONE')), ctx);
 assert.match(vm.runInContext(`vnWrap('<span class="dq" data-spk="설빙화"><span class="dqt">기다리세요.</span></span>').html`, ctx), /lead-name motif-ice/);
