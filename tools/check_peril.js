@@ -13,24 +13,27 @@ function adult(seed, realm, infamy) {
   P.age = 30; P.realm = realm; P.infamy = infamy; P.alive = true; P.wounds = []; P.hurt = 0;
   return P;
 }
+// 사경(engine/brink.js, 2026-12-25): 처음 넘어가는 고비는 죽음이 아니라 사경이다. 게임은 다음 달에 사경 장면을 연다. pick 0은 누워 쉬는 길, 2는 목숨을 걸고 일어나는 길
+const settle = (P, pick = 0) => { if (P.alive && P.brink && P.brink.open) { drive(P, LIFE.BR.scene(P), () => pick); return true; } return false; };
+const fell = P => !P.alive || !!(P.brink && P.brink.open); // 고비를 넘겼다: 사경이거나 죽음
 const lines = P => P.log.flatMap(c => (c.lines || []).map(l => String(l.t)));
 // 1. 노림이 없으면 아무도 오지 않는다
 { const P = adult(11, 3, 0); for (let y = 0; y < 20; y++) drive(P, LIFE.PR.year(P)); assert.equal(lines(P).filter(t => /현상금|추살대|돈으로 칼을 샀다/.test(t)).length, 0, '노림 없는 사람에게 추적이 왔다'); }
 // 2. 악명이 천하에 퍼지면 거의 해마다 온다. 연달아 오는 해가 있다
-{ let came = 0, chain = 0, dead = 0, N = 60;
-  for (let s = 0; s < N; s++) { const P = adult(100 + s, 4, 1e7); for (let y = 0; y < 10 && P.alive; y++) { const before = lines(P).length; drive(P, LIFE.PR.year(P)); const t = lines(P).slice(before); if (t.some(x => /현상금|방이 붙었다/.test(x))) came++; if (t.some(x => /달포도 되지 않아 또/.test(x))) chain++; } if (!P.alive) dead++; }
-  console.log(`악명 최고 절정 ${N}명 × 10년: 추적 ${came}회, 연달아 ${chain}회, 죽음 ${dead}명`);
-  assert(came >= N * 3, '악명이 높은데 추적이 드물다'); assert(chain >= 1, '연달아 오는 해가 없다'); assert(dead >= 1, '아무도 죽지 않았다'); }
+{ let came = 0, chain = 0, dead = 0, brink = 0, first = 0, N = 60;
+  for (let s = 0; s < N; s++) { const P = adult(100 + s, 4, 1e7); for (let y = 0; y < 10 && P.alive; y++) { const before = lines(P).length; P.year++; drive(P, LIFE.PR.year(P)); const t = lines(P).slice(before); if (t.some(x => /현상금|방이 붙었다/.test(x))) came++; if (t.some(x => /달포도 되지 않아 또/.test(x))) chain++; if (settle(P)) brink++; } if (!P.alive) { dead++; if (!P.brink || !P.brink.n) first++; } }
+  console.log(`악명 최고 절정 ${N}명 × 10년: 추적 ${came}회, 연달아 ${chain}회, 사경 ${brink}번, 죽음 ${dead}명`);
+  assert(came >= N * 3, '악명이 높은데 추적이 드물다'); assert(chain >= 1, '연달아 오는 해가 없다'); assert(brink >= 1, '사경이 없다'); assert(dead >= N * 0.1, '악명 높은 사람이 거의 죽지 않는다'); assert.equal(first, 0, '예고 없이 첫 고비에 죽었다'); }
 // 3. 독: 알아채지 못한 범인은 자주 죽고, 화경은 거의 죽지 않는다
-{ const rate = realm => { let d = 0; for (let s = 0; s < 200; s++) { const P = adult(500 + s, realm, 0); P.real = 0; drive(P, LIFE.PR.poison(P, '원수', '검사')); if (!P.alive) { d++; assert.equal(P.causeKind, 'poison'); } } return d / 200; };
-  const r0 = rate(0), r6 = rate(6); console.log(`독으로 죽은 몫: 범인 ${(r0 * 100).toFixed(0)}%, 화경 ${(r6 * 100).toFixed(0)}%`);
+{ let again = 0; const rate = realm => { let d = 0; for (let s = 0; s < 200; s++) { const P = adult(500 + s, realm, 0); P.real = 0; drive(P, LIFE.PR.poison(P, '원수', '검사')); if (fell(P)) { d++; assert(P.alive, '첫 독에 예고 없이 죽었다'); settle(P); P.alive && drive(P, LIFE.PR.poison(P, '원수', '검사')); if (!P.alive) { again++; assert.equal(P.causeKind, 'poison'); } } } return d / 200; };
+  const r0 = rate(0), r6 = rate(6); console.log(`독으로 넘어간 몫: 범인 ${(r0 * 100).toFixed(0)}%, 화경 ${(r6 * 100).toFixed(0)}%, 잇달아 독을 먹고 죽은 사람 ${again}명`); assert(again >= 20, '사경 뒤에 또 독을 먹어도 죽지 않는다');
   assert(r0 >= 0.25 && r6 <= 0.05, '독의 치명도가 경지를 따르지 않는다'); }
 // 4. 주화입마의 폐인: 경지를 잃고 단전이 깨진다
 { let crip = 0; for (let s = 0; s < 100; s++) { const P = adult(900 + s, 3, 0); P.qi = 50; if (LIFE.crippleByQi(P, '검사')) { crip++; assert.equal(P.realm, 0); assert.equal(P.qi, 0); assert(P.flags.crippled); } }
   console.log(`일류 주화입마 실패 100번 중 폐인 ${crip}번`); assert(crip >= 20 && crip <= 55); }
 // 5. 사경을 헤매는 몸에 또 큰 상처가 나면 죽기도 한다(범인), 상처가 겹쳐 위중이 되면 갓 입은 위중으로 다시 센다
-{ let d = 0; for (let s = 0; s < 200; s++) { const P = adult(1300 + s, 0, 0); LIFE._in.hurtMe(P, 3, { kind: '외상' }); P.year += 3; LIFE._in.hurtMe(P, 3, { kind: '외상' }); if (!P.alive) d++; else assert.equal(Math.max(...P.wounds.map(w => w.y)), P.year); }
-  console.log(`범인 위중+위중 200번 중 그 자리 죽음 ${d}번`); assert(d >= 50 && d <= 140); }
+{ let d = 0; for (let s = 0; s < 200; s++) { const P = adult(1300 + s, 0, 0); LIFE._in.hurtMe(P, 3, { kind: '외상' }); P.year += 3; LIFE._in.hurtMe(P, 3, { kind: '외상' }); if (fell(P)) d++; if (P.alive) assert.equal(Math.max(...P.wounds.map(w => w.y)), P.year); }
+  console.log(`범인 위중+위중 200번 중 사경이나 죽음 ${d}번`); assert(d >= 50 && d <= 140); }
 // 6. 억지 부상 정리: 평범한 선택은 글에 없는 상처를 입지 않고, 몸을 건 선택만 적힌 대로 다친다(위중은 대실패에서만)
 { const tame = LIFE._in.tameHurt, P = adult(1700, 2, 0), T0 = { n: '장부 다툼', s: '빚쟁이가 장부를 내민다.' };
   assert.deepEqual(tame(P, T0, { t: '장부를 펴 놓고 따진다', c: '지략' }, '실패', ['hurt:중상', 'wealth-5'], '말이 막혔다.'), ['wealth-5']);

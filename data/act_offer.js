@@ -195,7 +195,7 @@ G.ACTS.px_offer = {
     opts: c => {
       const o = c.o, mo = o.motive, me = c.me, P = c.P, out = [];
       out.push({ id: 'take', t: '그 자리에서 손을 잡는다', hint: '상대의 사정에 따라 일이 달라진다', res: () => ({ next: accepted(c) }) });
-      out.push({ id: 'ask', t: '무슨 일이고 어디로 가는지 묻는다', hint: '눈썰미·말재주로 살핀다', res: () => ({ go: function* (c) {
+      out.push({ core: 1, id: 'ask', t: '무슨 일이고 어디로 가는지 묻는다', hint: '눈썰미·말재주로 살핀다', res: () => ({ go: function* (c) {
         const i = I(), n = o.n;
         const disc = i.check(P, '지략', 45 + n.cunning / 3, Math.min(20, P.real / 40) + Math.max(0, c.gap) * 5 + (me.sharp ? 10 : 0) + (me.tongue ? 5 : 0)).ok;
         c.acc.disc = disc; if (disc) reveal(c);

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `74be0ebeaec148f5c26c2c9c2a94969b3a1932a4b7469a3a64f73f03799c1fb4`
+런타임 지문: `a41adde4d913069f20bafe4a16ab6ff7444a12118f0778198be972cdabf0ff11`
 
 ## 도메인별 핵심 경로
 
@@ -1609,7 +1609,7 @@ base: `(없음)`
 | [tools/check_economy.cjs](../../../tools/check_economy.cjs) | 116 | 직접 src 목록 없음 |
 | [tools/check_editorial.cjs](../../../tools/check_editorial.cjs) | 59 | 직접 src 목록 없음 |
 | [tools/check_endarcs.js](../../../tools/check_endarcs.js) | 92 | 직접 src 목록 없음 |
-| [tools/check_event_branches.js](../../../tools/check_event_branches.js) | 156 | 직접 src 목록 없음 |
+| [tools/check_event_branches.js](../../../tools/check_event_branches.js) | 165 | 직접 src 목록 없음 |
 | [tools/check_event_expansion.cjs](../../../tools/check_event_expansion.cjs) | 89 | 직접 src 목록 없음 |
 | [tools/check_evledger.cjs](../../../tools/check_evledger.cjs) | 61 | 직접 src 목록 없음 |
 | [tools/check_family_economy.js](../../../tools/check_family_economy.js) | 71 | 직접 src 목록 없음 |
@@ -1640,7 +1640,7 @@ base: `(없음)`
 | [tools/check_origins_report.cjs](../../../tools/check_origins_report.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/check_partings.cjs](../../../tools/check_partings.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/check_people_traits.cjs](../../../tools/check_people_traits.cjs) | 28 | 직접 src 목록 없음 |
-| [tools/check_peril.js](../../../tools/check_peril.js) | 54 | 직접 src 목록 없음 |
+| [tools/check_peril.js](../../../tools/check_peril.js) | 57 | 직접 src 목록 없음 |
 | [tools/check_pill_absorb.js](../../../tools/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
 | [tools/check_portraits.js](../../../tools/check_portraits.js) | 408 | 직접 src 목록 없음 |
 | [tools/check_qinature.cjs](../../../tools/check_qinature.cjs) | 16 | 직접 src 목록 없음 |
@@ -1657,7 +1657,7 @@ base: `(없음)`
 | [tools/check_startup.js](../../../tools/check_startup.js) | 28 | 직접 src 목록 없음 |
 | [tools/check_status_report.cjs](../../../tools/check_status_report.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/check_statuses.cjs](../../../tools/check_statuses.cjs) | 868 | 직접 src 목록 없음 |
-| [tools/check_story.js](../../../tools/check_story.js) | 102 | 직접 src 목록 없음 |
+| [tools/check_story.js](../../../tools/check_story.js) | 104 | 직접 src 목록 없음 |
 | [tools/check_talent.js](../../../tools/check_talent.js) | 47 | 직접 src 목록 없음 |
 | [tools/check_talk.js](../../../tools/check_talk.js) | 47 | 직접 src 목록 없음 |
 | [tools/check_tang_cuts.cjs](../../../tools/check_tang_cuts.cjs) | 2 | 직접 src 목록 없음 |

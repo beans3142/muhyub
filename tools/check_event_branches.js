@@ -95,7 +95,11 @@ for (const t of MURIMBOOK6) {
 let fakeSeed;
 for (let seed = 1; seed <= 500; seed++) {
   const P = make(); P.R = LIFE.create({ seed, noWorld: true }).R;
-  if (LIFE.proposalBuild(P)?.motive === 'fakebook') { fakeSeed = seed; break; }
+  if (LIFE.proposalBuild(P)?.motive !== 'fakebook') continue;
+  // 한 번에 보이는 선택지는 넷이라 「묻는다」가 빠지는 생도 있다. 두 길이 다 보이는 생을 고른다
+  const Q = make(); Q.R = LIFE.create({ seed, noWorld: true }).R;
+  const opts = (test.proposalYear(Q, true).next().value?.options || []).map(o => o[0]).join('|');
+  if (/어디로 가는지 묻는다/.test(opts) && /손을 잡는다/.test(opts)) { fakeSeed = seed; break; }
 }
 assert(fakeSeed, 'fake offer seed');
 function fakeOffer(investigate) {
@@ -103,9 +107,14 @@ function fakeOffer(investigate) {
   const gen = test.proposalYear(P, true);
   const first = gen.next(); assert.equal(first.value.ask, '함께 일하자는 제안');
   P.R = () => investigate ? 0.98 : 0.01;
-  let r = gen.next(investigate ? 1 : 0);
-  if (investigate) { assert.equal(r.value.ask, '제안의 속사정'); assert.match(r.value.text, /구결은 몸 안에서 이어지지 않는다/); r = gen.next(1); }
-  assert(r.done);
+  // 제안 장면(data/act_offer.js)의 선택지는 사람마다 순서와 개수가 다르다. 번호가 아니라 글로 고른다
+  const choose = (r, re) => { const k = r.value.options.findIndex(o => re.test(o[0])); assert(k >= 0, `${re} 선택지가 없다: ${r.value.options.map(o => o[0]).join(' / ')}`); return gen.next(k); };
+  let r = choose(first, investigate ? /어디로 가는지 묻는다/ : /손을 잡는다/), guard = 0, seen = false;
+  while (!r.done && guard++ < 20) {
+    if (r.value && r.value.ask === '제안의 속사정') { seen = true; assert.match(r.value.text, /구결은 몸 안에서 이어지지 않는다/); r = choose(r, /자리에서 일어난다/); }
+    else r = gen.next(0);
+  }
+  assert(r.done); assert.equal(seen, investigate, '속사정은 물었을 때만 드러난다');
   return { P, text: first.value.text };
 }
 const accept = fakeOffer(false), investigate = fakeOffer(true);
