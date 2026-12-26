@@ -181,7 +181,7 @@ function ourCtx(P, d, x) {
   if (x.on === 'site') return !!(x.s && x.s.state === 'taken' && x.s.holder === fid);
   return false;
 }
-const busy = P => P.captivity || P.jail || P.closed || (P.chain && !P.chain.paused);
+const busy = P => P.captivity || P.jail || P.closed || (P.road || P.chain && !P.chain.paused);
 
 WEV.year = function* (P, evs) {
   if (!LIFE.WGL || !LIFE.WGL.on(P) || !P.alive || P.flags.quiet || P.age < 10 || busy(P)) return;

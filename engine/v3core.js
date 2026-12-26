@@ -259,14 +259,14 @@
     const s = new Set(), f = P.member && L.facDef && L.facDef(P.member.fid);
     if (P.captivity) s.add('포로'); if (P.jail) s.add('옥');
     if (P.chain && !P.chain.paused) s.add(P.chain.id === 'war' ? '전장' : '사슬');
-    if (P.plan === '폐관' || P.closed) s.add('폐관');
+    if (P.plan === '폐관' || P.closed) s.add('폐관'); if (P.road) s.add('길');
     if (P.flags && P.flags.jinsan > P.year) s.add('진산');
     if (L.CULT && L.CULT.inGwan && L.CULT.inGwan(P)) s.add('관생');
     if (f && f.lad === 'bandit') s.add('산적');
     return s;
   };
   // 바깥을 나다니지 못하는 처지: 나들이·찾아가기·실마리 쫓기·산문 밖 사건이 없다
-  V.STAY = ['포로', '옥', '폐관', '진산', '관생', '전장']; // 출정·포위 중에도 평시 장터·저잣거리 일은 없다(원장 L-A244)
+  V.STAY = ['포로', '옥', '폐관', '진산', '관생', '전장', '길']; // 출정·포위 중에도 평시 장터·저잣거리 일은 없다(원장 L-A244)
   V.stayWhy = P => { const s = V.sit(P); return V.STAY.find(x => s.has(x)) || null; };
   V.canGo = P => !V.stayWhy(P);
   V.OUT_AT = /찻집|객잔|장터|저잣거리|관도|기루|노름|주막|나루|시전|고을 어귀|마을 어귀|산길|숲길|들판|저자/;
