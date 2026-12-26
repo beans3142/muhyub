@@ -700,6 +700,12 @@ body{background:var(--bg);color:var(--ink)}
 .digest .dg-r{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:baseline}
 .digest .dg-r>b{font:700 13px/1.6 "Noto Sans KR",sans-serif;color:#c9a86a;text-align:right;border-right:2px solid #6d5634;padding-right:10px}
 .digest .dg-r p{margin:0;font-family:"Gowun Batang",serif;font-size:16.5px;line-height:1.7;color:inherit}
+.mlog .dg{gap:8px}.mlog .dg-l{margin:0;padding-left:14px;position:relative;font-family:"Gowun Batang",serif;font-size:16.5px;line-height:1.65;word-break:keep-all;animation:dgIn .45s ease both}
+.mlog .dg-l::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:#8a6a3a}.mlog .dg-l.own::before{background:#e0b35a;width:6px;height:6px}
+@keyframes dgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mlog .dg-l{animation:none}}
+@media(max-width:700px){.mlog .dg-l{font-size:15px;line-height:1.6}}
+.digest .dg-f .dg-b{display:flex;gap:8px;align-items:center}#dgSkip{background:none;border:0;color:#a8977a;font:13px "Noto Sans KR",sans-serif;padding:10px 8px;min-height:44px;cursor:pointer;text-decoration:underline}
 .digest .dg-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
 .digest .dg-f span{font:12.5px "Noto Sans KR",sans-serif;color:#a8977a}
 .scene-line.flow-line{font-size:15px;color:#7a6a52}
@@ -1500,10 +1506,19 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="engine/talkturn.js?v=my4pg0fr"></script>
 <script src="engine/record.js?v=my4pg0fr"></script>
 <script src="engine/small.js?v=my4pg0fr"></script>
-<script src="data/auto/base.js?v=my4pg0fr"></script>
+<script src="data/auto/a1.js?v=my4pg0fr"></script>
+<script src="data/auto/a2.js?v=my4pg0fr"></script>
+<script src="data/auto/a3.js?v=my4pg0fr"></script>
+<script src="data/auto/a4.js?v=my4pg0fr"></script>
+<script src="data/auto/a5.js?v=my4pg0fr"></script>
+<script src="data/auto/a6.js?v=my4pg0fr"></script>
+<script src="data/auto/a7.js?v=my4pg0fr"></script>
+<script src="data/auto/a8.js?v=my4pg0fr"></script>
+<script src="data/auto/a9.js?v=my4pg0fr"></script>
 <script src="engine/selfact.js?v=my4pg0fr"></script>
 <script src="engine/known.js?v=my4pg0fr"></script>
 <script src="engine/monthlog.js?v=my4pg0fr"></script>
+<script src="engine/selfback.js?v=my4pg0fr"></script>
 <script src="v2/ui-pre.js?v=my4pg0fr"></script>
 <script src="engine/statuses.js?v=my4pg0fr"></script>
 <script src="ui/account.js?v=my4pg0fr"></script>
@@ -1943,52 +1958,32 @@ let stretch = null;
 const heardOf = new WeakMap();
 function pendingSay(P) { let s = heardOf.get(P); if (!s) heardOf.set(P, s = new Set()); const a = allLines(P); return a.slice(-160).filter(l => /class="nv-yr"/.test(l.t) && P.year - l.year <= 1 && !s.has(l.t)); }
 function takeSay(P, n) { const l = pendingSay(P).slice(0, n); for (const x of l) heardOf.get(P).add(x.t); return l.map(x => ({ k: '말', t: plain(x.t).trim() })); }
-function stretchStart(P) { stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])) } : null; }
-const DG_SKIP = /^(pick|muted|opts|intro|wmem|qtext|hint|cold|recall|realm)$/;
-const dgJ = (w, p) => { try { return L._in.J(w, p); } catch (e) { return w + p.slice(-1); } };
-function dgWhole(t, max) { const x = plain(t).replace(/^\s*(그 철에 들린 강호 소문\.|강호 소문:)\s*/, '').trim(); return x && x.length <= (max || 72) && !/["“”]/.test(x) ? x : ''; }
+function stretchStart(P) { if (P && L.ML && !L.ML.count(P)) L.ML.clear(P); /* 적을 것이 없던 달은 다음 요약의 머리에 넣지 않는다 */ stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])) } : null; }
 // 한 번에 한 장, 나와 닿은 일만 적는다(2026-12-25 대개편 1-4). 능력치가 조금 는 것·나와 상관없는 세가 소식·재산의 들고 남·소문 지도는 싣지 않는다(시트와 기록에 있다).
 // 경지는 고비 대화창(showGrow)이 그 자리에서 보여 주므로 여기 다시 적지 않는다. 나와 닿은 일: 새 무공·특성·자리, 새로 맺거나 잃거나 크게 달라진 사람, 내 큰 일, 그리고 내 지방·내 소속·아는 사람·큰 줄기의 소식. 적을 것이 없으면 뜨지 않는다
-const DG_MAIN = /정마대전|대전이|천마|무림맹|사도련|단천|삼신|혈겁|토벌령|총동원/;
-function dgNear(P, t) {
-  const pl = PLACES2[P.place] || {}, f = P.member && L.facDef ? L.facDef(P.member.fid) : null;
-  if ((P.region && t.includes(P.region)) || (pl.n && pl.n.length > 1 && t.includes(pl.n)) || (f && t.includes(f.n)) || (P.force && P.force.name && t.includes(P.force.name)) || DG_MAIN.test(t)) return true;
-  return (P.bonds || []).some(b => b.name && b.name.length > 2 && ((b.rels || []).some(r => r !== '아는 사람') || Math.abs(b.bond || 0) >= 20) && t.includes(b.name));
-}
 function stretchDigest(P, endM, endAt) { try { return stretchDigest0(P, endM, endAt); } catch (e) { console.error('digest', e); return null; } }
+// 2026-12-27 사용자: 「1492년 1월~4월」 아래 수련, 몸, 친분, 저절로 지나간 일을 한 줄씩, 한 번에 전부가 아니라 몇 번에 나눠서.
+// 무엇을 적는지는 engine/monthlog.js(LIFE.ML)가 달마다 모아 둔다. 여기서는 몇 줄씩 장으로 나눠 가져오기만 한다. 좁은 화면은 한 장에 셋, 넓은 화면은 넷
 function stretchDigest0(P, endM, endAt) {
-  if (!P || !stretch) return null;
-  const D = stretch.snap && L.diff ? L.diff(P, stretch.snap) : [], by = k => D.filter(d => d.k === k);
-  const all = allLines(P).slice(stretch.at).filter(l => !l._tt && !DG_SKIP.test(l.cls || '') && !/class="nv-yr"/.test(l.t) && plain(l.t).trim());
-  const rows = [], add = (k, t) => { if (t && !rows.some(r => r.t === t)) rows.push({ k, t }); };
-  for (const d of by('무공').slice(0, 1)) add('수련', `「${d.v}」${dgJ(d.v, '을를').slice(d.v.length)} 새로 배웠다.`);
-  for (const d of by('직위')) add('자리', `${dgJ(d.v, '이가')} 되었다.`);
-  for (const d of by('특성').slice(0, 1)) add('특성', `「${d.v}」${dgJ(d.v, '이가').slice(d.v.length)} 생겼다.`);
-  if (by('부상').some(d => d.v === '나음')) add('몸', '다친 데가 나았다.');
-  const who = b => { const r = b.role || (b.rels || []).filter(x => x !== '가족').slice(-1)[0] || ''; return r && !/^(형제자매|아는 사람|가족)$/.test(r) && r.length <= 10 ? `${r} ${b.name}` : b.name; };
-  for (const b of P.bonds || []) { const o = stretch.bonds && stretch.bonds[b.id]; if (!b.name) continue;
-    if (!o) { const rel = (b.rels || []).find(r => !/^(아는 사람|제안자|습격자|단골)$/.test(r)); if (rel && b.alive !== false) add('사람', `${rel} ${b.name}${dgJ(b.name, '을를').slice(b.name.length)} 새로 알게 되었다.`); continue; }
-    if (o.a && b.alive === false) { add('사람', `${dgJ(who(b), '이가')} 세상을 떠났다.`); continue; }
-    const dv = (b.bond || 0) - o.v, w = who(b);
-    if (dv >= 20) add('사람', `${dgJ(w, '과와')} 크게 가까워졌다.`); else if (dv <= -15) add('사람', `${dgJ(w, '과와')} 사이가 크게 벌어졌다.`); }
-  for (const l of all.filter(l => /^(big|path|thread)$/.test(l.cls || '')).slice(-2)) add('일', dgWhole(l.t));
-  // 소식: 내 지방·내 소속·아는 사람·큰 줄기에 닿은 것만 하나
-  { const near = all.filter(l => /^(world|rumor)$/.test(l.cls || '')).flatMap(l => { const w = dgWhole(l.t, 90); return w ? [w] : plain(l.t).split(/(?<=[.!?])\s+/).map(x => dgWhole(x, 90)); }).filter(t => t && dgNear(P, t)); if (near.length) add('소문', near.sort((a, b) => DG_MAIN.test(b) - DG_MAIN.test(a))[0]); }
-  if (!rows.length && (endAt || !pendingSay(P).length)) return null;
-  const keep = [], cnt = {}; for (const r of rows) { cnt[r.k] = (cnt[r.k] || 0) + 1; if (cnt[r.k] <= 2 && keep.length < 5) keep.push(r); }
-  let say1 = null; if (keep.length > 2) keep.push(...takeSay(P, 2)); else if (!endAt) say1 = takeSay(P, 1); // 말 때문에 창이 따로 뜨거나 넘길 장이 늘지는 않는다
-  const merged = [keep];
-  const E = endAt || { y: P.year, m: endM || P.month || 1 }, m0 = stretch.m;
-  const span = stretch.y === E.y && m0 >= E.m ? L.whenWord(P, E.y, E.m) : L.spanWord(P, stretch.y, m0, E.y, E.m);
-  return { span, pages: merged, say1 };
+  if (!P || !stretch || !L.ML) return null;
+  const pg = L.ML.pages(P, { per: NARROW() ? 3 : 4, max: 4, end: endAt || { y: P.year, m: Math.max(endM || 1, P.month || 1) } });
+  if (!pg.length) { if (endAt || !pendingSay(P).length) return null; const E = { y: P.year, m: endM || P.month || 1 }; return { span: L.ML.span(E, E), spans: [], pages: [[]], say1: takeSay(P, 1), n: 0 }; }
+  const n = pg.reduce((x, p) => x + p.rows.length, 0), mini = !endAt && n <= 2 && !pg.some(p => p.rows.some(r => r.self)) && pg.reduce((x, p) => x + p.rows.reduce((y, r) => y + r.t.length, 0), 0) <= (NARROW() ? 60 : 90);
+  let say1 = null; if (mini) say1 = takeSay(P, 1); else if (!endAt) { const l = pg[pg.length - 1].rows; if (l.length < 4) l.push(...takeSay(P, 1)); } // 말 때문에 창이 따로 뜨거나 넘길 장이 늘지는 않는다
+  return { span: pg[0].span, spans: pg.map(p => p.span), pages: pg.map(p => p.rows), say1, n, open: !mini, ml: 1 };
 }
+// 이 요약을 따로 띄울까. 아니면 갈림길 위의 띠로 붙인다
+const digestBig = d => !!d && (d.ml ? d.open : d.pages.filter(x => Array.isArray(x)).flat().length > 2 || d.pages.some(x => !Array.isArray(x) && x.map));
+const DG_GAP = 420; // 줄이 하나씩 뜨는 사이(ms). 누르면 남은 줄이 한꺼번에 뜨고, 한 번 더 누르면 다음 장
 const digestHTML = (d, st) => { const k = Math.min(st || 0, d.pages.length - 1), pg = d.pages[k], last = k >= d.pages.length - 1;
   if (pg && !Array.isArray(pg) && pg.map && window.MMAP) return MMAP.pageHTML(d, pg.map).replace(/<\/div>$/, `<div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`);
-  const grp = []; for (const r of pg) { const g = grp[grp.length - 1]; if (g && g.k === r.k) g.ts.push(r.t); else grp.push({ k: r.k, ts: [r.t] }); }
-  return `<div class="resb digest"><div class="k">${esc(d.span)}</div><div class="dg">${grp.map(g => `<div class="dg-r"><b>${esc(g.k)}</b><div>${g.ts.map(t => `<p>${hiText(esc(t))}</p>`).join('')}</div></div>`).join('')}</div><div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`; };
+  if (d._k !== k) { d._k = k; d._t = Date.now(); } const at = Date.now() - d._t; // 다시 그려도 처음부터 다시 뜨지 않게, 흐른 만큼 당긴다
+  return `<div class="resb digest mlog"><div class="k">${esc((d.spans && d.spans[k]) || d.span)}</div><div class="dg">${pg.map((r, i) => `<p class="dg-l${r.self ? ' own' : ''}" style="animation-delay:${i * DG_GAP - at}ms">${hiText(esc(r.t))}</p>`).join('')}</div><div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<span class="dg-b">${last ? '' : '<button type="button" id="dgSkip" title="남은 장은 기록 보기에서 읽는다">건너뛰기</button>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></span></div></div>`; };
+// 아직 뜨는 중인 줄이 있으면 한꺼번에 띄우고 true
+const digestHurry = d => { if (!d || !d.ml || d._t == null) return false; const pg = d.pages[d._k] || [], need = (pg.length - 1) * DG_GAP; if (Date.now() - d._t >= need) return false; d._t = Date.now() - need - 600; return true; };
 // 두 줄 이하의 짧은 요약은 따로 띄우지 않고 갈림길 첫 장 위에 띠로 붙인다(갈림길이 연달아 올 때 한 달짜리 카드가 매번 끼어들지 않게)
-const miniHTML = d => d ? `<div class="gap dgmini"><b>${esc(d.span)}</b>${d.pages.filter(x => Array.isArray(x)).flat().concat(d.say1 || []).map(r => `<span><em>${esc(r.k)}</em> ${hiText(esc(r.t))}</span>`).join('')}</div>` : '';
-function openDigest(d, after, keep) { // 결과 대화창과 같은 자리·같은 넘김(Space·계속)으로 띄운다. 저절로 닫히지 않는다. keep: 묶음 구간을 끊지 않는다(거처 지도)
+const miniHTML = d => d && (d.n !== 0 || d.say1) ? `<div class="gap dgmini"><b>${esc(d.span)}</b>${d.pages.filter(x => Array.isArray(x)).flat().concat(d.say1 || []).map(r => `<span>${hiText(esc(r.t))}</span>`).join('')}</div>` : '';
+function openDigest(d, after, keep) { if (d.ml && L.ML) L.ML.clear(P_()); // 결과 대화창과 같은 자리·같은 넘김(Space·계속)으로 띄운다. 저절로 닫히지 않는다. keep: 묶음 구간을 끊지 않는다(거처 지도)
   const P = P_();
   Game.hold = true; stick = true;
   cur = { type: 'res', step: 0, r: { _digest: d, title: d.span, pick: null, lines: [], deltas: [], notes: [], at: allLines(P).length }, go: () => { cur = null; Game.hold = false; newsMark(); if (!keep) stretchStart(P_()); if (after) after(); else if (gQ.length) showGrow(); draw(); } };
@@ -2075,7 +2070,7 @@ function forksHTML(P) {
   const l = L.FORK ? L.FORK.list(P) : []; if (l.length < 3) return '';
   return `<div class="e-h">갈림길</div><ol class="forks">${l.map(f => `<li><small>${esc(f.when)} · 「${esc(f.n)}」</small><b>${esc(f.did)}.</b>${f.alt ? `<span>가지 않은 길 · ${esc(f.alt)}</span>` : ''}</li>`).join('')}</ol>`;
 }
-function resNext() { if (!cur || cur.type !== 'res') return; if (cur.r._digest) { if ((cur.step || 0) < cur.r._digest.pages.length - 1) { cur.step = (cur.step || 0) + 1; story(); return; } return cur.go(); } if (cur.r._grow && Date.now() - (cur.r._t0 || 0) < (cur.r._fx && !cur.r._fxDone ? 5600 : 1500)) return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
+function resNext() { if (!cur || cur.type !== 'res') return; if (cur.r._digest) { if (digestHurry(cur.r._digest)) { story(); return; } if ((cur.step || 0) < cur.r._digest.pages.length - 1) { cur.step = (cur.step || 0) + 1; story(); return; } return cur.go(); } if (cur.r._grow && Date.now() - (cur.r._t0 || 0) < (cur.r._fx && !cur.r._fxDone ? 5600 : 1500)) return; const n = resultCuts(cur.r).length; if ((cur.step || 0) < n - 1) { cur.step = (cur.step || 0) + 1; story(); } else cur.go(); }
 function story() {
   const P = P_(), fm = faceMap(P), T0 = !cur && L.TR && !P.road ? trainT : null; /* 수련 중이면 사건이 없어도 장면을 보인다(2026-12-14) */
   $('shead').innerHTML = `<span class="age">${ageText(P.age)}<small>${moWord(P.month)}</small></span><span class="at">${esc(L.atText(P))}</span><span class="era">${P.era ? esc(P.era.label) + ' · ' : ''}${Game.paused ? '멈춤' : '흐르는 중'}</span>${cur && isMobile() && !historyOpen ? `<button type="button" id="peekBtn" aria-pressed="false" title="대화창을 잠시 내리고 그림만 본다">그림</button>` : ''}${true ? `<button type="button" id="historyToggle" aria-controls="feed" aria-expanded="${historyOpen}">${historyOpen ? '장면으로' : '기록 보기'}</button>` : ''}${historyOpen ? `<button type="button" id="dlLogMid" title="지금까지의 기록 전체(본문·대사·고른 것·고를 수 있던 길)를 글 파일로">기록 내려받기</button>` : ''}`;
@@ -2164,6 +2159,7 @@ function story() {
   decision.querySelectorAll('[data-i]').forEach(b => b.onclick = () => choose(+b.dataset.i));
   const ng = $('nameGo'); if (ng) { const go = () => { const v = $('nameIn').value.trim(); if (v && pickResolve) pickResolve(v); }; ng.onclick = go; $('nameIn').onkeydown = e => { if (e.key === 'Enter') go(); }; }
   const cb = $('contBtn'); if (cb && cb.dataset.i == null) cb.onclick = () => resNext();
+  { const sk = $('dgSkip'); if (sk) sk.onclick = e => { e.stopPropagation(); if (cur && cur.r && cur.r._digest) cur.go(); }; }
   markSpeakers(P);
   moreCue();
   fitCaps();
@@ -2990,14 +2986,14 @@ function growTick(k) {
   if (k === 'start') { mmPlace = P.place; stretchStart(P); newsQ = []; newsCur = null; clearTimeout(newsTimer); newsSeen = 0; mileAt = null; yearSnap = null; gQ.length = 0; Game.hold = false; clearTimeout(trainHoldT); trainHolding = false; trainT = null; trainShown = -99; BOOKS.forEach(bookSrc); TRAIN_KEYS.forEach(trainSrc); return; }
   const ms = P.miles || []; if (mileAt == null) mileAt = ms.length;
   const fresh = ms.slice(mileAt); mileAt = ms.length;
-  if (Game.auto || (Game.demo && !Game.demo.hit)) { mmPlace = P.place; stretchStart(P); /* 자동으로 흐른 일은 묶음 요약에 쌓지 않는다(넘겨받은 뒤 구간이 몇 해 전부터 잡히던 것) */ if (k === 'year') yearSnap = L.TR.snap(P); return; }
+  if (Game.auto || (Game.demo && !Game.demo.hit)) { mmPlace = P.place; if (L.ML) L.ML.clear(P); stretchStart(P); /* 자동으로 흐른 일은 묶음 요약에 쌓지 않는다(넘겨받은 뒤 구간이 몇 해 전부터 잡히던 것) */ if (k === 'year') yearSnap = L.TR.snap(P); return; }
   // 바로 대화창을 띄우는 것은 큰 고비만(경지·관문·대성·자리·귀한 특성). 전수·대성의 벽·독물·작은 버릇은 한 해를 돌아볼 때 모아 본다. 수련 장면이 바뀌었다고 대화창을 띄우지 않는다
   const big = fresh.filter(m => /^(realm|gate|peak|rank)$/.test(m.kind) || (m.kind === 'trait' && m.big));
   if (big.length) gQ.push({ type: 'mile', items: big });
   if (P.road || L.GO && P.roadMo && P.roadMo.y * 12 + 12 >= P.year * 12 && mmPlace && P.place !== mmPlace && growTick.road) mmPlace = P.place; /* 길을 걸어온 이동은 걷는 동안 지도에서 이미 보았다 */ growTick.road = !!P.road;
   if (mmPlace && P.place && P.place !== mmPlace && window.MMAP) { const from = mmPlace; mmPlace = P.place; const d = (PLACES2[from] || {}).r !== (PLACES2[P.place] || {}).r && MMAP.moveDigest(P, from, P.place, L.whenWord(P, P.year, P.month || 1)); if (d) gQ.push({ type: 'digest', d, move: true }); } else if (!mmPlace) mmPlace = P.place; /* 다른 지방으로 옮긴 때만 지도가 끼어든다(2026-12-20 나, 2026-12-25 대개편 1-4). 지도에서 골라 떠난 길도 닿은 곳에서 무엇이 있는지 보인다 */
   if (k === 'month' && !cur) { trainPick(P); newsTick(P); }
-  if (k === 'year') { yearSnap = L.TR.snap(P); if (stretch && Game.speed < 50 && (P.year - stretch.y) * 12 + (P.month || 1) - stretch.m >= 24) /* 갈림길 없이 두 해 넘게 흐를 때(폐관 같은)만. 보통은 다음 갈림길 앞에서 한 번 */ { const d = stretchDigest(P, 12, { y: P.year - 1, m: 12 }); if (d) gQ.push({ type: 'digest', d }); else stretchStart(P); } } // 2026-12-20: 「한 해를 돌아보며」 대신 묶음 요약 한 장
+  if (k === 'year') { yearSnap = L.TR.snap(P); if (stretch && Game.speed < 50 && (P.year - stretch.y) * 12 + (P.month || 1) - stretch.m >= (L.ML && L.ML.count(P) >= 4 ? 12 : 24)) /* 갈림길 없이 두 해 넘게 흐를 때(폐관 같은), 적을 것이 넉 줄 넘게 쌓였으면 한 해. 보통은 다음 갈림길 앞에서 한 번 */ { const d = stretchDigest(P, 12, { y: P.year - 1, m: 12 }); if (d) gQ.push({ type: 'digest', d }); else stretchStart(P); } } // 2026-12-20: 「한 해를 돌아보며」 대신 묶음 요약 한 장
   showGrow();
 }
 // 고비 연출(2026-12-14 사용자: 경지가 오를 때마다 삼화취정 같은 이펙트, 특정 특성을 얻을 때 암전과 이펙트).
@@ -3048,7 +3044,7 @@ const hooks = {
   onTalk(seg, gP, o) { return seg.full ? LeadTalk.play(seg, gP) : InTalk.play(seg, gP, o); }, // 큰 화면은 엔진이 full로 알린 장면만(LIFE.LEV.full)
   onChapter(seg) { return new Promise(res => openChapter(seg, res)); },
   onTick(k) { achWatch(); if (k === 'start' || k === 'month' || k === 'year') growTick(k); if (k === 'end') { achQ.length = 0; $('decision').className = 'hide'; return; } if (k === 'month' && ++tick % (Game.speed >= 50 ? 12 : Game.speed >= 3 ? 3 : 1)) return; if (!cur || cur.type !== 'ask') draw(); },
-  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(), d = !Game.auto && !(Game.demo && !Game.demo.hit) && !(cur && cur.type === 'res') ? stretchDigest(gP, q.month) : null; const open = () => { { const ks = knowSnap(q) || []; askKnow = (askKnow || []).concat(ks.filter(x => !(askKnow || []).some(y => y.b === x.b))); } cur = { type: 'ask', q, face, gap: null }; /* 이어지는 갈림길(찾아가기→무엇을)에서도 처음 본 때를 기준으로 둔다 */ if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; stretchStart(P_()); res(v); }; draw(); }; if (d && (d.pages.filter(x => Array.isArray(x)).flat().length > 2 || d.pages.some(x => !Array.isArray(x) && x.map))) openDigest(d, open); else { stretchStart(gP); open(); if (d) { cur.mini = d; draw(); } } }); },
+  onAsk(q, face) { senseOnce(q); return new Promise(res => { const gP = P_(), d = !Game.auto && !(Game.demo && !Game.demo.hit) && !(cur && cur.type === 'res') ? stretchDigest(gP, q.month) : null; const open = () => { { const ks = knowSnap(q) || []; askKnow = (askKnow || []).concat(ks.filter(x => !(askKnow || []).some(y => y.b === x.b))); } cur = { type: 'ask', q, face, gap: null }; /* 이어지는 갈림길(찾아가기→무엇을)에서도 처음 본 때를 기준으로 둔다 */ if (gP) seenAt = allLines(gP).length; lastAskQ = q;  askSpk = null; stick = true; pickResolve = v => { pickResolve = null; cur = null; $('decision').className = 'hide'; stretchStart(P_()); res(v); }; draw(); }; if (digestBig(d)) openDigest(d, open); else { if (d && d.ml) L.ML.clear(gP); stretchStart(gP); open(); if (d) { cur.mini = d; draw(); } } }); },
   onAutoEnd() { bar(); story(); },
   onAutoResult(r) { if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); },
   onResult(r) { if ((r.cont || /^(하던 대로 지낸다|사문의 일과를 따른다)$/.test(r.pick || '')) && !resultReal(r).length && !(r.deltas || []).length) return Promise.resolve(); /* 아무 일 없이 지낸 달에 「일은 그렇게 마무리되었다」 창을 띄우지 않는다(2026-12-04 플레이 QA) */ /* 곧바로 싸움 같은 갈림길이 이어지고 보여 줄 것이 없으면 「그 일은 그렇게 끝났다」를 띄우지 않는다(2026-12-04 QA) */ achWatch(); if (r.lines.some(l => /싸워|겨뤄/.test(l.t))) clash(); { const kl = knowLearned(); if (kl.length) r.lines = (r.lines || []).concat(kl); } r.at = allLines(P_()).length; seenAt = r.at; stretchStart(P_()); results.push(r); return new Promise(res => { cur = { type: 'res', r, go: () => { cur = null; newsMark(); res(); draw(); } }; stick = true; draw(); }); }, /* 결과 대화창에서 읽은 줄은 소식으로 다시 띄우지 않는다 */ // 22단계: 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다

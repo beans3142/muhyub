@@ -30,9 +30,9 @@ S.me = function (P) {
 };
 // 까닭 한마디. 고른 길에 가장 크게 실린 성격이 말한다. 뒤에 「…했다」가 이어진다
 const WHY = {
-  정: ['모른 척할 수가 없어서', '마음이 쓰여서', '그냥 두고 볼 수 없어서', '남 일 같지 않아서'], 냉: ['따져 보니 그편이 나아서', '감정은 접어 두고', '길게 끌 일이 아니라고 보고'], 꾀: ['이쪽이 남는 셈이라', '속셈이 있어서', '잠깐 머리를 굴린 끝에'],
-  불: ['성미를 못 이기고', '참지 못하고', '생각보다 몸이 먼저 나가서'], 오: ['지고 싶지 않아서', '얕보이기 싫어서', '체면이 있어서'], 겁: ['괜히 일이 커질까 봐', '섣불리 나서기가 무서워서', '조심하는 편이 낫겠다 싶어서'], 믿: ['배운 가르침대로', '정해진 법도를 따라'], 끈: ['중간에 그만두는 성격이 아니라서', '한번 마음먹은 일이라'],
-  넉: ['사람 대하는 일이 어렵지 않아서', '넉살 좋게'], 낯: ['말을 길게 하는 것이 서툴러서', '낯을 가리는 편이라'], 밝: ['어딘가 이상한 데가 보여서', '눈에 걸리는 것이 있어서'], 정파: ['옳다고 여긴 대로'], 사파: ['내 방식대로'], 부: ['주머니에 여유가 있어서'], 빈: ['주머니가 비어서', '가진 돈이 없어서'], 다: ['몸이 성치 않아서'], 의: ['약과 침을 조금 알아서'], 힘: ['힘쓰는 일은 자신이 있어서'], 무: ['수련을 거르고 싶지 않아서'],
+  정: ['정이 많은 성격이라', '모른 척할 수가 없어서', '마음이 쓰여서'], 냉: ['냉정하게 따져 보고', '감정은 접어 두고', '차분히 생각한 끝에'], 꾀: ['셈이 빠른 편이라', '속셈이 있어서', '잠깐 머리를 굴린 끝에'],
+  불: ['성미가 급해서', '참지 못하고', '성미를 못 이기고'], 오: ['자존심이 강해서', '지고 싶지 않아서', '얕보이기 싫어서'], 겁: ['조심스러운 성격이라', '일이 커지는 것이 싫어서', '조심하는 편이 낫겠다 싶어서'], 믿: ['배운 가르침대로', '정해진 법도를 따라'], 끈: ['한번 시작하면 끝을 보는 성격이라', '포기를 모르는 성격이라'],
+  넉: ['넉살이 좋아서', '사람을 어려워하지 않는 성격이라'], 낯: ['낯을 가리는 편이라', '말수가 적은 편이라'], 밝: ['눈썰미가 좋아서', '어딘가 이상한 데가 보여서'], 정파: ['옳다고 여긴 대로'], 사파: ['내 방식대로'], 부: ['주머니에 여유가 있어서'], 빈: ['주머니가 비어서', '가진 돈이 없어서'], 다: ['몸이 성치 않아서'], 의: ['약과 침을 조금 알아서'], 힘: ['힘쓰는 일은 자신이 있어서'], 무: ['수련이 먼저라고 생각해서'],
 };
 S.WHY = WHY;
 
@@ -53,7 +53,7 @@ S.may = function (P, q) {
 const idsOf = q => { const L = q.options.map(lab); if (!q._oid) return L.map(() => null); const own = q._oid; return L.map((l, i) => { const x = own.find(o => plain(o[1]) === l); return x ? x[0] : own.length === L.length ? own[i][0] : null; }); };
 const optOf = (e, id, l) => { if (id && e.o[id]) return e.o[id]; for (const k in e.o) if (k[0] === '/' && new RegExp(k.slice(1)).test(l)) return e.o[k]; return null; };
 const LITTLE = 0.45; // 성격이 말해 주는 것이 없을 때만 갈리게 하는 작은 흔들림(해, 사람, 사건마다 정해진 값)
-S.score = (P, m, o, key) => { let s = o.b || 0, top = null; for (const k in o.p || {}) { const v = (m[k] || 0) * o.p[k]; s += v; if (v > 0 && (!top || v > top[1])) top = [k, v]; } return { s: s + (hash(`${P.name}|${P.born || 0}|${P.year}|${key}`) % 1000) / 1000 * LITTLE, top: top && top[1] >= 0.45 ? top[0] : null }; };
+S.score = (P, m, o, key) => { let s = o.b || 0, top = null; for (const k in o.p || {}) { const v = (m[k] || 0) * o.p[k]; s += v; if (v > 0 && (!top || v > top[1])) top = [k, v]; } return { s: s + (hash(`${P.name}|${P.born || 0}|${P.year}|${key}`) % 1000) / 1000 * LITTLE, top: top && top[1] >= 0.6 && o.p[top[0]] >= 2 ? top[0] : null }; };
 S.pick = function (P, q, e) {
   const m = S.me(P), ids = idsOf(q), key = S.keyOf(q); let best = null;
   q.options.forEach((o, i) => { const l = lab(o), x = optOf(e, ids[i], l); if (!x || x.if && !x.if(P, q)) return; const r = S.score(P, m, x, key + '|' + (ids[i] || l)); if (!best || r.s > best.s) best = { i, o: x, id: ids[i], l, s: r.s, top: r.top }; });
@@ -68,7 +68,7 @@ S.next = function (P, q) {
 };
 
 // ---------- 글 ----------
-// s: 무슨 일이 있었나(까닭이 뒤에 붙는다). a: 내가 한 일. bad: 뜻대로 안 됐을 때의 a. z: 그래서 어떻게 됐나(없으면 바뀐 것만 적는다)
+// s: 무슨 일이 있었나(까닭이 뒤에 붙는다). a: 내가 한 일(by: 사건의 결 ctx.mo마다 다른 a). m: 뒷날 상대가 떠올릴 이름. bad: 뜻대로 안 됐을 때의 a. z: 그래서 어떻게 됐나(없으면 바뀐 것만 적는다)
 const J = (w, p) => I().J(w, p), PJ = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' };
 const fill = (P, t, L, ctx) => { if (typeof t === 'function') t = t(P, ctx); if (!t) return ''; const v = k => k === 'n' ? L.n : k === 'me' ? P.name : L[k]; return String(t).replace(/\{([a-zA-Z]+)(?:\|([가-힣]+))?\}/g, (_, k, p) => { const w = v(k); return w == null ? '\u0000' : p ? J(w, PJ[p] || p) : w; }); };
 const good = t => !!t && !/[\u0000{}]|undefined|null|NaN/.test(t);
@@ -76,10 +76,12 @@ S.whyOf = function (P, k) { const l = WHY[k]; if (!l) return ''; const u = P.sel
 S.line = function (P, run, ctx) {
   const { e, best, q } = run, o = best.o, n = q.who || q.npc || null, L = Object.assign({}, run.lab, { n: n && n.name ? n.name : '그 사람' });
   if (ctx && ctx.label) for (const k of Object.keys(ctx.label)) if (L[k] == null) L[k] = ctx.label[k];
-  const bad = run.ok === false, a = fill(P, bad && o.bad ? o.bad : o.a, L, ctx), s = fill(P, o.s || e.s, L, ctx), z = bad ? '' : fill(P, o.z, L, ctx);
+  const bad = run.ok === false, by = ctx && o.by && o.by[ctx.mo], a = fill(P, by || (bad && o.bad ? o.bad : o.a), L, ctx), s = fill(P, o.s || e.s, L, ctx), z = bad || by ? '' : fill(P, o.z, L, ctx);
   if (!good(a) || s && !good(s)) return null;
-  const why = o.why === 0 || !best.top || P.selfY === `${P.year}` && !(hash(q.ask + P.year) % 3) ? '' : typeof o.why === 'string' ? o.why : S.whyOf(P, best.top); P.selfY = `${P.year}`;
-  return [s, `${why ? why + ' ' : ''}${a}`, good(z) ? z : ''].filter(Boolean).join(' ');
+  const say = o.why !== 0 && best.top && (P.selfL || []).filter(x => x === best.top).length < 1; // 까닭은 뚜렷할 때만, 같은 성격을 잇달아 대지 않는다
+  const why = !say ? '' : typeof o.why === 'string' ? o.why : S.whyOf(P, best.top); P.selfL = (P.selfL || []).concat(say ? best.top : '').slice(-3);
+  const again = s && P.selfN && P.selfN.k[run.key] ? '이번에도 ' : '';
+  return [again + s, `${why ? why + ' ' : ''}${a}`, good(z) ? z : ''].filter(Boolean).join(' ');
 };
 
 // ---------- 고르고 지나간다 ----------
@@ -92,26 +94,38 @@ function settle(P, r, ctx) {
   // 기록에는 온 글이 그대로 남는다. 묻지 않고 지나간 일이라는 표시만 단다(화면의 요약이 같은 일을 두 번 싣지 않는다)
   const mark = (c, from) => { if (c) for (const l of c.lines.slice(from)) { l.self = 1; if (l.cls === 'pick' && !/성격대로/.test(l.t)) l.t = `${l.t} <span class="selfmk">(성격대로)</span>`; } };
   const c1 = P.log && P.log[P.log.length - 1]; if (r.card === c1) mark(c1, r.ln); else { mark(r.card, r.ln); mark(c1, 0); }
-  const t = S.line(P, r, ctx); const b = snap(P), A0 = r.at, tl = S.tails(P, A0, b, r);
+  if (r.ok == null) { const ls = r.card === c1 ? (c1 ? c1.lines.slice(r.ln) : []) : [...(r.card ? r.card.lines.slice(r.ln) : []), ...(c1 ? c1.lines : [])], x = ls.find(l => l.cls === 'ok' || l.cls === 'ng'); if (x) r.ok = x.cls === 'ok'; } // 새 형식이 아닌 물음은 기록의 빛깔로 됐는지를 안다
+  const t = S.line(P, r, ctx); r.ctx = !!ctx; const b = snap(P), A0 = r.at, tl = S.tails(P, A0, b, r, t || '');
   const who = r.q.who && (P.bonds || []).includes(r.q.who) ? r.q.who : tl.who || null;
-  if (who && who.name) { who.self = (who.self || []).concat({ y: P.year, k: r.key, o: r.best.id || r.best.l, d: tl.dv || 0, ok: r.ok !== false }).slice(-6); } // 이 사람은 이 일을 기억한다. SELF.past로 읽는다
+  if (who && who.name) { who.self = (who.self || []).concat({ y: P.year, k: r.key, o: r.best.id || r.best.l, d: tl.dv || 0, ok: r.ok !== false, m: r.best.o.m || '' }).slice(-6); } // 이 사람은 이 일을 기억한다. SELF.past로 읽는다
   (P.selfN = P.selfN || { n: 0, k: {} }).n++; P.selfN.k[r.key] = P.year;
   if (LIFE.ML) LIFE.ML.add(P, { y: r.y, m: r.m, k: r.e.k || '일', t: [t || plain(r.best.l).replace(/^["“].*/, '') , ...tl.l].filter(Boolean).join(' '), self: 1, ev: r.key });
 }
 // 바뀐 것을 말로. 실제로 바뀐 것만 적는다
-S.tails = function (P, a, b, r) {
+S.tails = function (P, a, b, r, t) {
+  const kin = n => (n.rels || []).find(x => /^(스승|사부|제자|사형|사저|사제|사매|동료|벗|형제|자매|아버지|어머니|은인|이웃|부하|수하)$/.test(x)), nameOf = n => String(t).includes(n.name) || !kin(n) ? n.name : `${kin(n)} ${n.name}`;
   const l = [], up = [], dn = [], pick = (xs, k) => xs[hash(k + P.year + r.key) % xs.length]; let who = null, dv = 0;
-  for (const [n, x] of b.b) { const o = a.b.get(n), v = x.v - (o ? o.v : 0); if (!n.name || !x.a || !o && v < 3) continue; if (o && o.r !== x.r) { const nr = (n.rels || []).filter(y => !(o.r || '').split(',').includes(y))[0]; if (nr === '벗') { l.push(pick([`${J(n.name, '과와')} 벗이 되었다.`, `그 뒤로 ${J(n.name, '은는')} 나를 벗이라 부른다.`], n.name)); who = who || n; dv = v; continue; } }
+  for (const [n, x] of b.b) { const o = a.b.get(n), v = x.v - (o ? o.v : 0); if (!n.name || !x.a || !o && v < 3) continue; const inT = String(t).includes(n.name); if (!inT && !kin(n) && Math.abs(v) < 10 || !r.ctx && !inT && n !== (r.q.who || r.q.npc)) continue; // 글에 나오지 않은 사람은 누구인지 함께 말하고, 모르는 사람이면 말하지 않는다 if (o && o.r !== x.r) { const nr = (n.rels || []).filter(y => !(o.r || '').split(',').includes(y))[0]; if (nr === '벗') { l.push(pick([`${J(n.name, '과와')} 벗이 되었다.`, `그 뒤로 ${J(n.name, '은는')} 나를 벗이라 부른다.`], n.name)); who = who || n; dv = v; continue; } }
     if (v >= 3) up.push([n, v]); else if (v <= -3) dn.push([n, v]); }
   up.sort((x, y) => y[1] - x[1]); dn.sort((x, y) => x[1] - y[1]);
-  if (up.length) { who = who || up[0][0]; dv = dv || up[0][1]; const nm = up.slice(0, 2).map(x => x[0].name), w = nm.length > 1 ? `${J(nm[0], '과와')} ${nm[1]}` : nm[0]; if (!l.length) l.push(up[0][1] >= 12 ? pick([`${J(w, '과와')} 많이 가까워졌다.`, `${J(w, '이가')} 나를 다시 본 것 같다.`], w) : pick([`${J(w, '과와')} 조금 친해졌다.`, `${J(w, '과와')} 말이 늘었다.`, `${J(w, '과와')} 한결 편해졌다.`], w)); }
-  else if (dn.length) { who = who || dn[0][0]; dv = dn[0][1]; l.push(dn[0][1] <= -10 ? `${J(dn[0][0].name, '과와')} 사이가 틀어졌다.` : pick([`${J(dn[0][0].name, '과와')} 조금 서먹해졌다.`, `${J(dn[0][0].name, '은는')} 서운한 눈치였다.`], dn[0][0].name)); }
+  if (up.length) { who = who || up[0][0]; dv = dv || up[0][1]; const nm = up.slice(0, 2).map(x => nameOf(x[0])), w = nm.join(', '); if (!l.length) l.push(up[0][1] >= 12 ? pick([`${J(w, '과와')} 많이 가까워졌다.`, `${J(w, '이가')} 나를 다시 본 것 같다.`], w) : pick([`${J(w, '과와')} 조금 친해졌다.`, `${J(w, '과와')} 말이 늘었다.`, `${J(w, '과와')} 한결 편해졌다.`], w)); }
+  else if (dn.length) { who = who || dn[0][0]; dv = dn[0][1]; l.push(dn[0][1] <= -10 ? `${J(nameOf(dn[0][0]), '과와')} 사이가 틀어졌다.` : pick([`${J(nameOf(dn[0][0]), '과와')} 조금 서먹해졌다.`, `${J(nameOf(dn[0][0]), '은는')} 서운한 눈치였다.`], dn[0][0].name)); }
   const mr = b.mr - a.mr, fm = b.f - a.f, inf = b.i - a.i, wl = b.w - a.w;
-  if (b.h > a.h) l.push('그 일로 몸을 다쳤다.');
-  if (mr >= 2 && P.member) l.push(pick(['윗사람들이 나를 좋게 보는 것 같다.', '윗사람의 눈에 든 것 같다.'], 'mr')); else if (mr <= -2 && P.member) l.push(pick(['윗사람의 눈 밖에 난 것 같다.', '윗사람에게 한 소리 들었다.'], 'mr'));
+  const sure = !!r.ctx, OUTM = /샀|냈|치렀|갚아|대신 내|사 주/, INM = /팔|받았|벌|챙/; // 끝나는 자리를 정확히 아는 일(새 장면 형식)이 아니면 글이 말한 것과 맞는 돈만 적는다
+  if (b.h > a.h && !/다쳤|다쳐|베였|데었|부러|멍이|맞았/.test(t) && sure) l.push('그 일로 몸을 다쳤다.');
+  if (!sure) ; else if (mr >= 2 && P.member) l.push(pick(['윗사람들이 나를 좋게 보는 것 같다.', '윗사람의 눈에 든 것 같다.'], 'mr')); else if (mr <= -2 && P.member) l.push(pick(['윗사람의 눈 밖에 난 것 같다.', '윗사람에게 한 소리 들었다.'], 'mr'));
   else if (fm >= Math.max(3, a.f * 0.02)) l.push(pick(['주위에서 나를 좋게 말하는 것 같다.', '내 이름을 아는 사람이 조금 늘었다.'], 'fm')); else if (inf >= Math.max(3, a.i * 0.03)) l.push(pick(['뒤에서 수군대는 소리가 들린다.', '나를 피하는 사람이 생겼다.'], 'in'));
-  if (wl <= -Math.max(1, a.w * 0.03)) l.push(pick([`${J(I().moneyWord(-wl), '이가')} 나갔다.`, `${J(I().moneyWord(-wl), '을를')} 썼다.`], 'w')); else if (wl >= Math.max(1, a.w * 0.03)) l.push(pick([`${J(I().moneyWord(wl), '이가')} 들어왔다.`, `${J(I().moneyWord(wl), '을를')} 벌었다.`], 'w'));
+  if (wl <= -Math.max(1, a.w * 0.03) && (sure ? !/팔았/.test(t) : OUTM.test(t))) l.push(pick([`${J(I().moneyWord(-wl), '이가')} 나갔다.`, `${J(I().moneyWord(-wl), '을를')} 썼다.`], 'w')); else if (wl >= Math.max(1, a.w * 0.03) && (sure ? !/샀|치렀/.test(t) : INM.test(t) && !OUTM.test(t))) l.push(pick([`${J(I().moneyWord(wl), '이가')} 들어왔다.`, `${J(I().moneyWord(wl), '을를')} 벌었다.`], 'w'));
   return { l: l.slice(0, 2), who, dv };
+};
+// 해마다 한 번쯤: 같은 곳에서 함께 수련하는 또래와는 저절로 조금씩 가까워진다(사용자의 보기: 「같이 수련하던 A, B, C랑 조금 친해졌다」). 데면한 사이까지만이고 난수를 쓰지 않는다
+S.together = function (P) {
+  if (!P.alive || !P.member || P.flags && P.flags.ronin || P.captivity || P.jail || P.closed || P.plan === '폐관' || P.age > 45 || (P.hurt || 0) >= 2 || hash(`${P.name}함께${P.year}`) % 2) return;
+  const l = (P.bonds || []).filter(b => b.name && b.alive !== false && !b.gone && b.fid === P.member.fid && Math.abs((b.age != null ? b.age : P.year - (b.born || 0)) - P.age) <= 6 && (b.bond || 0) >= 0 && (b.bond || 0) < 35 && !(b.rels || []).some(r => /원수|정인|배우자|혼약|스승|제자/.test(r)))
+    .sort((a, b) => hash(a.name + P.year) - hash(b.name + P.year)).slice(0, 3); if (!l.length) return;
+  for (const n of l) { n.bond = Math.min(35, (n.bond || 0) + 2); if (LIFE.ML) LIFE.ML.skipBond(P, n, 2); }
+  const nm = J(l.map(n => n.name).join(', '), '과와');
+  if (LIFE.ML) LIFE.ML.add(P, { k: '사람', w: 3, t: LIFE.ML.say(P, '함께', [`같이 수련하던 ${nm} 조금 친해졌다.`, `아침마다 같이 뛰는 ${nm} 말이 늘었다.`, `수련이 끝나면 ${nm} 밥을 같이 먹는 날이 많아졌다.`, `${nm} 서로 초식을 봐 주는 사이가 되었다.`]) });
 };
 // 지난 일 읽기: 이 사람과 묻지 않고 지나간 일. 사건의 조건과 대사가 쓸 수 있다
 S.past = (P, n, key) => (n && n.self || []).filter(x => !key || x.k === key);

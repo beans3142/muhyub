@@ -54,7 +54,7 @@ T.play = async function (seg, P, o = {}) {
   const dg = !S.n && !S.nested && !(cur && cur.type === 'res') ? stretchDigest(P, P.month) : null, face = npc ? npcFace(npc, P) : null; S.n++;
   const v = await new Promise(res => {
     const open = () => { cur = { type: 'ask', q, face, gap: null }; lastAskQ = q; askSpk = null; stick = true; pickResolve = x => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(x); }; draw(); };
-    if (dg && (dg.pages.filter(x => Array.isArray(x)).flat().length > 2 || dg.pages.some(x => !Array.isArray(x) && x.map))) openDigest(dg, open); else { if (!S.nested && S.n === 1) stretchStart(P); open(); if (dg) { cur.mini = dg; draw(); } }
+    if (digestBig(dg)) openDigest(dg, open); else { if (dg && dg.ml) L.ML.clear(P); if (!S.nested && S.n === 1) stretchStart(P); open(); if (dg) { cur.mini = dg; draw(); } }
   });
   if (!S) return seg.opts ? v : null; // 새 생이 시작되었다
   S.hid = T.hid(q, pages.length - 1);
