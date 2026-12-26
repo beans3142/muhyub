@@ -1099,6 +1099,8 @@ const CHILD_PEERS = {
   ma: q => q.side === '마', bingung: q => q.fid === 'bingung', guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
 };
 function peerIntro(P, X) {
+  // 도청하는 2026-12-26에 화산에서 종남으로 옮겼다. 그 전에 저장한 생에서 만난 사람도 소속을 맞춘다
+  for (const b of P.bonds || []) if (b.v2id === 'pr_do_cheongha' && b.fid === 'huashan') { b.fid = 'zhongnan'; b.org = (FDEF.zhongnan || {}).n; }
   const i = I(), alive = q => X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year;
   if (!P.v2.kidPeers && P.age >= 7 && !P.captivity && !P.jail && P.place===(W.STARTS[P.v2.start]||{}).home && !P.flags.leftHome) {
     P.v2.kidPeers = true;

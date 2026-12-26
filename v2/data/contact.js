@@ -1545,7 +1545,7 @@ G.REACH_TRACE = [
   ['위소청', 1515, 1516, 'wuchang', '전쟁', 'sado_war'], ['맹상', 1515, 1516, 'wuchang', '전쟁', 'sado_war'], ['당설', 1515, 1516, 'wuchang', '전쟁', 'sado_war'], ['유표', 1515, 1516, 'wuchang', '전쟁', 'sado_war'], ['장각', 1515, 1516, 'wuchang', '전쟁', 'sado_war'], ['pr_wang_daegu', 1515, 1516, 'wuchang', '전쟁', 'sado_war'],
   ['pr_namgung_muhyeok', 1512, 1514, 'changan', '전쟁', 'war1'], ['pr_namgung_rin', 1512, 1514, 'changan', '전쟁', 'war1'], ['pr_ju_baekdo', 1516, 1516, 'tongguan', '전쟁', 'dancheon'],
   // 전쟁 동안 집을 지킨 사람들
-  ['pr_ha_somae', 1512, 1517, 'huashan', '집'], ['pr_do_cheongha', 1516, 1517, 'huashan', '집'], ['원각', 1512, 1517, 'songshan', '집'], ['pr_so_yeonbi', 1504, 1516, 'tianshan', '집'], ['고소란', 1504, 1516, 'tianshan', '집'],
+  ['pr_ha_somae', 1512, 1517, 'huashan', '집'], ['pr_do_cheongha', 1516, 1517, 'zhongnan', '집'], ['원각', 1512, 1517, 'songshan', '집'], ['pr_so_yeonbi', 1504, 1516, 'tianshan', '집'], ['고소란', 1504, 1516, 'tianshan', '집'],
   ['pr_gwak_eunseol', 1512, 1513, 'tongguan', '밀정', 'war1'], ['pr_gwak_eunseol', 1514, 1514, 'luoyang', '밀정'], ['pr_gwak_eunseol', 1515, 1515, 'wuchang', '밀정', 'sado_war'], ['pr_gwak_eunseol', 1516, 1517, 'luoyang', '밀정'],
   ['황보열', 1517, 1517, 'xining', '전쟁', 'court_intervenes'], ['사마경', 1517, 1517, 'xining', '전쟁', 'court_intervenes'], ['pr_jo_munhwan', 1517, 1517, 'luoyang', '밀정'],
 ];
