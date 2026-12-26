@@ -1820,7 +1820,7 @@ const Game = {
       // 주연과 마주 앉는 장면(v2/leadtalk.js): 고를 것이 있으면 고른 번호를 돌려준다. 자동·빨리 감기면 엔진이 고른다
       if (r.value && r.value.talk) {
         let res = null;
-        if (!this.auto && hooks.onTalk && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await hooks.onTalk(r.value.talk, P); }
+        demoTalk(this, P, r.value.talk, hooks); if (!this.auto && hooks.onTalk && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await hooks.onTalk(r.value.talk, P); }
         if (this.run !== run) return; closeTalk(this, r.value.talk);
         r = gen.next(res); continue;
       }
@@ -1838,7 +1838,7 @@ const Game = {
         if (carry) { if (carry.lines.length) q.lead = { pick: carry.pick, lines: carry.lines }; carry = null; }
         const face = npcFace(q.who || q.npc, P);
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
-        const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face));
+        const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face) || D.st === 'full' || D.st === 'talk');
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
         if (skip) { const a0 = q.input ? null : Math.floor(Math.random() * q.options.length); traceAsk(P, q, a0, '빨리감기'); r = gen.next(a0); continue; }
         this.autoCheck(P);
@@ -1853,6 +1853,7 @@ const Game = {
         let talked = 0;
         while (r.value && (r.value.combat || r.value.talk)) {
           let cres = null; const tk = r.value.talk, hook = tk ? hooks.onTalk : hooks.onCombat;
+          if (tk) demoTalk(this, P, tk, hooks);
           if (!this.auto && hook && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); cres = await hook(tk || r.value.combat, P, { snap }); if (tk) talked = tk.full ? 2 : talked || 1; }
           if (this.run !== run) return; if (tk) closeTalk(this, tk);
           r = gen.next(cres);
@@ -1950,6 +1951,8 @@ const PLACE_T = { 성: '큰 고을', 진: '작은 고을', 산: '산', 물: '물
 // 지도 그리기는 ui/worldmap.js(WMAP), 지도 탭·큰 지도는 ui/mapui.js가 맡는다(v3 세력 지도)
 
 // 점검용 주소: v1.html#demo=23&s=지도&st=ask|res|idle&face=1&seed=7
+// st=full은 그 나이 뒤 첫 전체 화면 장면에서, st=talk은 첫 이야기 자리 장면에서 멈춘다
+const demoTalk = (g, P, t, hooks) => { const D = g.demo; if (D && !D.hit && P.age >= D.age && D.st === (t.full ? 'full' : 'talk') && t.first && t.beats.length) { D.hit = true; hooks.onDemo && hooks.onDemo(D); } };
 function seedRandom(n) { let a = n >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 Game.demoArgs = function () {
   const m = new URLSearchParams(decodeURIComponent(location.hash.slice(1))); if (!m.has('demo')) return null;
