@@ -59,6 +59,11 @@ W.strip = function (P, o = {}) {
   if (P.pendingTravel) { const pl = GO().pending(P), mo = pl.mo; return `<div class="wy-strip"><b>${n ? `${esc(J(n.name, '을를'))} 만나러 ` : ''}${esc(J(nm(P.pendingTravel), '으로'))} 떠나기로 했다</b><span>${esc(LIFE.WAYS.say(pl))} ${GO().road(mo)}이다. ${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`; }
   const hold = P.age >= 10 && GO().hold(P); if (hold) return `<div class="wy-strip"><b>먼 길은 나서지 못한다</b><span>${esc(hold)}.${GO().visit && !P.jail && !P.captivity && !P.closed && left(P) ? ' 같은 고을 사람은 만날 수 있다.' : ''}</span></div>`; if (o.quiet || P.age < 10) return ''; const k = left(P); return `<div class="wy-strip calm"><span>${k ? `올해 ${cnt(k)} 번 더 찾아갈 수 있다` : '올해는 더 찾아갈 틈이 없다'}</span></div>`;
 };
+W.soon = function (P) { // 떠나기로 한 뒤 이야기 자리에 적는 한 줄. 휴대폰에서는 인연 탭이 닫히므로 여기서 알린다
+  const n = P.bonds.find(b => b.id === (P.rpWant || P.pendingTravel && (P.pendingHow || {}).visit)); if (!P.pendingTravel && !(P.rpWant && n)) return '';
+  const t = P.pendingTravel ? `${n ? `${J(n.name, '을를')} 만나러 ` : ''}${J(nm(P.pendingTravel), '으로')} 떠나기로 했다.` : `${J(n.name, '을를')} 찾아가기로 했다.`;
+  return `<div class="scene-line">${esc(t)}${Game.paused ? ' 시간이 멈춰 있다.' : ''}</div><div class="wy-ctl">${Game.paused ? '<button type="button" class="wy-l" data-way="run">시간을 흐르게 한다</button>' : ''}<button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`;
+};
 W.spot = V => { const a = V.cum[V.k] || 0, b = V.cum[V.k + 1]; return b > a && V.at - a > (b - a) * 0.3 ? `${J(nm(V.place), '을를')} 지나 ${J(nm(V.next), '으로')} 가는 길` : `지금 ${nm(V.place)}`; }; // 고을과 고을 사이에 있으면 그렇게 적는다
 W.turns = V => `<span class="wy-t">${V.back ? '' : `<button type="button" class="wy-l${open === 'r:' ? ' on' : ''}" data-way="open" data-k="r:" aria-expanded="${open === 'r:'}">${V.swap ? '바꾸기로 했다' : '가는 방법을 바꾼다'}</button><button type="button" class="wy-l${V.turn === 'back' ? ' on' : ''}" data-way="back">${V.turn === 'back' ? '계속 간다' : '되돌아간다'}</button>`}<button type="button" class="wy-l${V.turn === 'stay' ? ' on' : ''}" data-way="stay">${V.turn === 'stay' ? '계속 간다' : `${esc(nm(V.place))}에 머문다`}</button></span>`;
 W.after = w => bigAfter(w); // 큰 지도(ui/mapui.js)
