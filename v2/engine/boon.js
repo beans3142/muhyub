@@ -69,7 +69,7 @@ function endings(P, T) {
     if (P.year - r.y < GR[r.g].life) continue; const s = B.seekers(P, r).here[0], K = kindOf(r), w = `${place(r.town).n} ${wild(r).n}`.trim(); let t = null;
     if (r.lie) { if (r.heard) t = K.k === '짐승' ? `${w}에 산다던 ${J(K.n, '은는')} 아무도 다시 보지 못했다고 한다. 지어낸 말이었다는 사람이 많았다.` : { 숨김: `${w}의 ${K.n} 소문은 약초꾼이 제 자리를 감추려고 지어낸 말이었다고 한다.`, 값올림: `${w}에는 아무것도 없었다고 한다. 약재를 쌓아 두었던 상회만 돈을 벌었다.`, 착각: `${w}에서 캤다는 것을 약방에 가져가 보니 칡뿌리였다고 한다. 소문은 그날로 그쳤다.` }[r.lie]; if (r.lie === '덫' && r.heard) t = `${w}에 약초를 캐러 갔던 사람들이 돈을 털리고 돌아왔다고 한다. 소문을 낸 것이 도적들이었다.`; close(P, T, r, '헛것'); }
     else { if (r.heard || r.g >= 4 && H.tier(P) >= 2) t = !s ? `${w}의 ${J(K.n, '은는')} 끝내 아무도 찾지 못했다고 한다.` : s.k === '산문' ? `${w}의 ${J(K.n, '은는')} ${s.fn}의 약당으로 들어갔다고 한다.` : s.need === '목숨' ? `${w}의 ${J(K.n, '은는')} ${J(s.fid ? s.fn + ' 사람' : '한 떠돌이 무사', '이가')} 가져갔다고 한다. 앓는 사람을 살리는 데 썼다는 말이 뒤따랐다.` : s.need === '벽' ? `${w}의 ${J(K.n, '은는')} ${J(s.fid ? s.fn + ' 사람' : '한 떠돌이 무사', '이가')} 가져갔다고 한다. 그 뒤로 문을 닫고 나오지 않는다고 했다.` : `${w}의 ${J(K.n, '은는')} ${J(s.fid ? s.fn + ' 쪽' : s.k === '상회' ? '약재 상인' : s.k === '약초꾼' ? '마을 약초꾼들' : '한 떠돌이 무사', '이가')} 가져가 팔았다고 한다.`; close(P, T, r, s ? '임자' : '못찾음', s ? s.fn : null); }
-    if (t && !(T.said === P.year)) { T.said = P.year; I().say(P, t, 'world', P.month || 1); }
+    if (t && !(T.said === P.year) && (r.seen || !LIFE.DIR || !LIFE.DIR.far || LIFE.DIR.far(P, 0.5))) { T.said = P.year; I().say(P, t, 'world', P.month || 1); }
   }
 }
 

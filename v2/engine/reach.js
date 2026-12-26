@@ -176,22 +176,30 @@ R.leadMode = function (P, id, e, n, kase) { // 'near' | 'trip' | null
   if (['home', 'front', 'letter'].includes(e.at) || e.yb || e.dead || e.reg) return 'near';
   if (P.chain && P.chain.id === 'war') return 'near';
   const same = P.member && PERSON[id] && PERSON[id].fid === P.member.fid, away = R.stay(P, id);
-  if (same && !(away && away.k !== '전쟁' && !R.touch(P, id)) || n && ((n.rels || []).some(r => ['배우자', '수하'].includes(r)) || n.home === P.place) || R.touch(P, id)) return 'near';
+  if (same && !(away && away.k !== '전쟁' && !R.touch(P, id)) || n && ((n.rels || []).some(r => ['배우자', '수하'].includes(r)) || n.home === P.place)) return 'near';
+  // 이름이 닿는 거리와 얼굴을 보는 거리는 다르다(2026-12-26, v2/engine/village.js 행동 반경). 이웃 고을까지는 그냥 만나고, 그보다 멀면 길을 나선 까닭이 앞에 붙는다
+  const far = LIFE.VIL ? LIFE.VIL.far(P) : 999, touch = R.touch(P, id); if (touch && R.dist(R.seat(id, P.year, P), P.place) <= Math.max(far, 0.5)) return 'near';
   if (P.age < 15) return null;
   const T = P.v2.trip = P.v2.trip || { last: -99, by: {} };
+  if (touch) return (T.road !== P.year || LOOSE(P)) && !(LIFE.boundWhy && LIFE.boundWhy(P)) ? 'road' : null;
   if (P.year - T.last < 2 || P.year - (T.by[id] == null ? -99 : T.by[id]) < 4) return null;
   if (kase && FAC_CASE.test(kase.if || '')) return 'trip';
   if (e.first) return LOOSE(P) && P.age >= 17 ? 'trip' : null;
   return n && (n.bond || 0) >= 25 ? 'trip' : null;
 };
-R.noteTrip = (P, id) => { const T = P.v2.trip = P.v2.trip || { last: -99, by: {} }; T.last = P.year; T.by[id] = P.year; };
+R.noteTrip = (P, id, way) => { const T = P.v2.trip = P.v2.trip || { last: -99, by: {} }; if (way === 'road') { T.road = P.year; return; } T.last = P.year; T.by[id] = P.year; };
+// 길을 나선 까닭. 처지(LIFE.VIL.lot)마다 다르고, 한 생에 같은 줄이 되풀이되지 않게 차례로 쓴다. 산문 말은 산문에 사는 몸에게만
 const LINES = {
-  sect: ['사문의 서신을 전하러 {to}까지 갔다. 심부름은 사흘 만에 끝났고, 돌아갈 날까지 며칠이 남았다.', '{to}에서 물건을 받아 오라는 명이 있었다. 물건이 늦어져 그곳에 며칠 묵게 되었다.', '윗사람에게 말미를 얻어 {to}까지 갔다. 보고 싶은 사람이 있다고 하니 더 묻지 않았다.'],
-  loose: ['떠돌던 길이 {to}에 닿았다. 며칠 쉬어 가기로 했다.', '일거리를 따라 {to}까지 왔다. 일이 끝나고도 바로 떠나지 않았다.', '{to}로 가는 장사꾼 무리에 끼어 보름을 걸었다.'],
-  work: ['거래할 일이 있어 {to}까지 갔다. 흥정이 일찍 끝나 하루가 비었다.', '{to}에 볼일이 생겨 집을 비웠다. 온 김에 아는 얼굴을 찾아보기로 했다.'],
+  산문: ['사문의 서신을 전하러 {to}까지 갔다. 심부름은 사흘 만에 끝났고, 돌아갈 날까지 며칠이 남았다.', '{to}에서 물건을 받아 오라는 명이 있었다. 물건이 늦어져 그곳에 며칠 묵게 되었다.', '윗사람에게 말미를 얻어 {to}까지 갔다. 보고 싶은 사람이 있다고 하니 더 묻지 않았다.', '{to}에서 온 손님을 도로 모셔다드리는 일을 맡았다. 짐을 들어 주고 나니 할 일이 없었다.', '산에서 쓸 약재를 구하러 {to}로 갔다. 약방이 문을 열 때까지 이틀을 기다려야 했다.', '사숙의 짐을 지고 {to}까지 따라갔다. 사숙이 사람을 만나는 동안 나는 거리를 돌았다.', '{to}에 상이 나서 사문의 조문을 대신 갔다. 절을 하고 나오니 해가 아직 높았다.', '빌려 온 책을 돌려주러 {to}로 갔다. 주인이 집을 비워 하룻밤을 묵었다.'],
+  관: ['공문을 들고 {to}까지 갔다. 답을 받을 때까지 사흘을 기다리라고 했다.', '{to}에 사람을 넘겨주는 일을 맡았다. 도장을 받고 나니 빈손이었다.', '{to}의 창고를 세러 갔다. 장부가 맞지 않아 이틀을 더 묵었다.', '윗전의 행차를 앞질러 {to}의 길을 살피러 갔다. 비가 와서 행차가 늦어졌다.', '{to}에 증인을 만나러 갔다. 증인은 집에 없었다.'],
+  뒷골목: ['{to}에 전할 말이 있어 길을 나섰다. 적어 주지 않고 외우라고 한 말이었다.', '{to}에서 받을 셈이 있었다. 주기로 한 사람은 하루 늦게 나왔다.', '이 고을에서 얼굴이 알려져 한동안 {to}로 가 있기로 했다.', '{to}의 일손이 모자란다고 해서 불려 갔다. 가 보니 하는 일은 기다리는 것뿐이었다.', '{to}로 짐 하나를 옮겼다. 무엇이 들었는지는 묻지 않았고 말해 주지도 않았다.', '{to}에서 사람을 찾는 일을 맡았다. 이틀 만에 찾았고 남은 날은 내 것이었다.'],
+  길: ['떠돌던 길이 {to}에 닿았다. 며칠 쉬어 가기로 했다.', '일거리를 따라 {to}까지 왔다. 일이 끝나고도 바로 떠나지 않았다.', '{to}로 가는 장사꾼 무리에 끼어 보름을 걸었다.', '비를 피해 들어간 주막에서 {to}로 가는 배가 싸다는 말을 들었다. 달리 갈 데도 없었다.', '신발이 다 닳은 데가 {to}였다. 새 신을 삼을 때까지는 있기로 했다.', '{to}의 겨울이 덜 춥다고 들었다. 와 보니 그렇지도 않았다.', '길을 잘못 들어 {to}로 나왔다. 물어보니 이틀을 돌아온 셈이었다.', '{to}에 장이 선다고 해서 구경을 갔다. 하룻밤 자고 가기로 했다.'],
+  일: ['거래할 일이 있어 {to}까지 갔다. 흥정이 일찍 끝나 하루가 비었다.', '{to}에 볼일이 생겨 집을 비웠다. 온 김에 며칠 있기로 했다.', '{to}에 맡긴 물건을 찾으러 갔다. 아직 덜 되었으니 모레 오라고 했다.', '밀린 외상을 받으러 {to}로 갔다. 반만 받고 나머지는 말로 받았다.', '{to}에서 일손을 구한다기에 보름을 가 있었다. 품삯은 마지막 날에 준다고 했다.', '{to}에 사는 친척의 잔치에 갔다. 잔치가 끝나고 하루를 더 묵었다.', '연장을 새로 맞추러 {to}까지 갔다. 이름난 대장장이는 손님이 많았다.', '{to}로 가는 수레가 있어 얻어 탔다. 장을 보고 돌아올 셈이었다.'],
 };
-R.tripLine = function (P, id) {
-  const p = place(R.seat(id, P.year, P)), to = p ? `${p.r} ${p.n}` : '먼 고을', k = P.member && !P.flags.ronin ? 'sect' : P.career || P.force ? 'work' : 'loose', l = LINES[k];
-  return l[Math.floor(P.R() * l.length)].replace(/\{to\}(으로|로)?/g, (m, j) => j ? I().J(to, '으로') : to);
+R.lineOf = function (P) { const v = LIFE.VIL ? LIFE.VIL.lot(P) : P.member && !P.flags.ronin ? '산문' : '집', f = P.member && !P.flags.ronin && LIFE.facDef(P.member.fid); return v === '집' ? (LOOSE(P) && !P.career ? '길' : f && ['sect', 'clan', 'demon'].includes(f.lad) && P.member.disc !== '속가제자' ? '산문' : '일') : v; };
+R.tripLine = function (P, id, way, at) {
+  const p = place(at || R.seat(id, P.year, P)), to = p ? `${p.r} ${p.n}` : '먼 고을', k = R.lineOf(P), l = LINES[k], T = P.v2.trip = P.v2.trip || { last: -99, by: {} }, N = T.ln = T.ln || {};
+  const j0 = N[k] == null ? Math.floor((LIFE.LAND ? LIFE.LAND.hash(`${P.seed}|길|${k}`) : 0.5) * l.length) : N[k] + 1; N[k] = j0;
+  return l[j0 % l.length].replace(/\{to\}(으로|로)?/g, (m, j) => j ? I().J(to, '으로') : to);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

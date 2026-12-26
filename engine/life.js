@@ -1334,6 +1334,7 @@ function counterpart(P, age) {
 LIFE.counterpart = counterpart;
 const REGULAR_ROLE = /^(?:객잔 주인|주막 주모|주모|약방 주인|약방 할아버지|대장장이|대장간 주인|서당 훈장|훈장|촌장|마을 촌장|포두|관아의 포두|지현|전당포 주인|국숫집 주인|찻집 주인|기루 주인|기방 주인)$/;
 function makeNpc(P, role, d, opts = {}) {
+  if (LIFE.VIL && P.v2 && !opts._reg && !opts.name && role) { const f = LIFE.VIL.stand(P, role, opts); if (f) return f; } // 어린 날의 이웃은 난 마을에 사는 사람이다(v2/engine/village.js)
   // 한 고을의 붙박이 자리(객잔 주인·약방·대장간·훈장·촌장·포두·지현)는 그 고을에 한 사람이다. 같은 고을에서 다시 부르면 그 사람이 나온다(원장 L-A201)
   // 내 세력의 바로 윗자리(「흑수방의 조장」)는 내가 그 자리에 있는 동안 한 사람이다. 상납·처벌·명령이 사건마다 새 얼굴에게서 오던 것(원장 L-A409)
   if (!opts._reg && !opts.name && P.member && role) { const f = facDef(P.member.fid), lad = f && G.LADDER_OF(f);
@@ -3178,7 +3179,7 @@ function kinTales(P) {
   if (hk) { n.fid = hk.id; n.org = hk.n; n.martial = true; } /* 명문의 친가 어른은 그 집 무인이다 */
   n.role = r; n.kinOf = side; n.heard = true; n.know = 1; n.bond = 5;
   n.age = old ? p.age + 22 + Math.floor(P.R() * 10) : p.age + (r === '큰아버지' ? 2 + Math.floor(P.R() * 6) : -3 + Math.floor(P.R() * 7));
-  n.alive = !(old && P.R() < 0.35); n.home = nearPlace(P, 120);
+  n.alive = !(old && P.R() < 0.35); n.home = nearPlace(P, LIFE.VIL && P.v2 ? 30 : 120); if (n.home === P.place) n.home = nearPlace(P, 120);
   meet(P, n, '친척'); n.rels = n.rels.filter(x => x !== '아는 사람');
   say(P, n.alive
     ? pk(P, [`${J(side, '이가')} ${placeName(n.home)}에 사는 ${r} 이야기를 했다. 이름은 ${n.name}. 언제 한번 찾아뵙자고 했다.`, `${J(side, '이가')} 편지를 받고 한참 말이 없었다. ${placeName(n.home)}의 ${r} ${n.name}에게서 온 것이라 했다.`])
@@ -3602,7 +3603,7 @@ function* localCrisis(P, forced) {
       hurtMe(P, i === 1 ? 2 : 1, kind === 'plague' ? { kind: '병', why: data[0] } : { kind: '외상', why: data[0] }); if (P.R() < 0.35) loseFamily(P, `${data[0]}에`); if (P.R() < (i === 1 ? 0.06 : 0.03)) die(P, `${J(data[0], '을를')} 피하지 못했다`, 'disaster'); }
     if(kind==='plague'){P.wealth*=r.ok?.85:.8;say(P,'약값과 끼니를 마련하고 일을 쉬는 동안 살림이 줄었다.','muted');}
     else P.wealth *= i === 2 && r.ok ? 0.85 : 0.6;
-    if (P.alive && kind !== 'plague') relocate(P, nearPlace(P, 90)); // 집이 잠기거나 타면 한집 식구도 같이 새 거처로 옮긴다(원장 L-A358)
+    if (P.alive && kind !== 'plague') { if (!(LIFE.VIL && P.v2 && (yield* LIFE.VIL.move(P, kind)))) relocate(P, nearPlace(P, 90)); } /* 어디로 왜 옮기는지를 장면으로 쓴다(v2/engine/village.js) */ // 집이 잠기거나 타면 한집 식구도 같이 새 거처로 옮긴다(원장 L-A358)
     return;
   }
   const f = pk(P, raiders), f2 = raiders.find(x => x.id !== f.id);
@@ -4335,7 +4336,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
     npc = known || sibOf || sameCousin || (['known', 'family'].includes(t.who.k) ? null : makeNpc(P, t.who.r, t.who.d, Object.assign(civilTpl(t) ? { band: [0, 0] } : {}, t.who.r === '형제'||cousin||(clanKid && CLAN_KID_ROLE.test(t.who.r || '') && P.R() < 0.85) ? { surname: P.surname } : {})));
     if (pastK && PAST_TIE[t.id].dies) P._pastDie = pastK; // 부고: 장면이 끝나면 그 사람은 세상을 떠난 것으로 적는다
     /* 아이들 틈의 일(숙소 그릇 다툼)에 새로 나오는 「힘센 교도」는 몇 살 위 아이다. 어른으로 만들면 「어른 일에 끼어들었다가 밀려났다」로 끝났다(2026-12-16 1배 QA) */
-    if (npc && !known && !cousin && P.age < 15 && t.who.k === 'new' && /아이들|또래|녀석/.test([].concat(t.s || [], ((LIFE.SCENES || {})[t.id] || {}).s || []).join(' ')) && !/어른|장로|교관|교두|감독|사부|사범|훈장|영감|이야기꾼|설서|장수|의원|촌장|이장|대장장이|이웃 사내$|어멈|아낙|스님|도사|상인|행수|악사|무당|호위|표사|서리|아저씨|아주머니|노인|할|주인|관원|포졸|무사|대주|당주/.test(t.who.r || '')) { npc.age = P.age + 1 + Math.floor(P.R() * 3); npc.born = P.year - npc.age; }
+    if (npc && !known && !cousin && !npc.folk && P.age < 15 && t.who.k === 'new' && /아이들|또래|녀석/.test([].concat(t.s || [], ((LIFE.SCENES || {})[t.id] || {}).s || []).join(' ')) && !/어른|장로|교관|교두|감독|사부|사범|훈장|영감|이야기꾼|설서|장수|의원|촌장|이장|대장장이|이웃 사내$|어멈|아낙|스님|도사|상인|행수|악사|무당|호위|표사|서리|아저씨|아주머니|노인|할|주인|관원|포졸|무사|대주|당주/.test(t.who.r || '')) { npc.age = P.age + 1 + Math.floor(P.R() * 3); npc.born = P.year - npc.age; }
     if(cousin&&npc&&!sameCousin){npc.age=P.age+2;npc.born=P.year-npc.age;npc.fid=P.member?.fid;npc.org=facDef(npc.fid)?.n;npc.home=P.home;npc.t='정';}
     // 어린 날 옆집 아이는 커서 만나면 어릴 적 동무다
     if (npc && npc.role === '옆집 아이' && P.age >= 15) npc.role = '어릴 적 동무';
@@ -5207,7 +5208,8 @@ function* pathEvents(P) {
     else if (act === 'other') {
       setCareer(P, craft.id); P.plan = '생업 전념'; P.flags.workPathY = P.year;
     } else if (act === 'wander') {
-      P.flags.ronin = true; P.plan = '강호 유람'; say(P, '봇짐 하나를 메고 집을 나섰다. 강호로.', 'big');
+      if (LIFE.VIL && P.v2) yield* LIFE.VIL.leave(P, '강호');
+      P.flags.ronin = true; P.plan = '강호 유람'; say(P, '봇짐 하나를 메고 집을 나섰다. 강호로.', 'big'); if (LIFE.VIL && P.v2) LIFE.VIL.out(P);
       if (!P.arts.length) giveArt(P, '삼류', null, '떠돌이 무사에게 몇 수 배웠다');
       setCareer(P, 'hunter', '끼니를 위해 ');
     } else if (act === 'exam') { setCareer(P, 'scholar', '서당에 들어 '); P.plan = '글공부'; }
@@ -7934,7 +7936,7 @@ const NEWS = [
 ];
 function worldNews(P) {
   // 14단계 2-4: 소문은 내 무대에서 들린다. 활동 범위 안 세력일수록, 최근에 오르지 않은 세력일수록 자주 오른다
-  const lvR = rangeLevel(P), n = (P.R() < 0.7 ? 1 : 0) + (P.R() < 0.35 ? 1 : 0) + (lvR >= 3 && P.R() < 0.5 ? 1 : 0);
+  const lvR = rangeLevel(P), n = LIFE.DIR && LIFE.DIR.far ? (LIFE.DIR.far(P, lvR >= 3 ? 0.5 : 0.35) ? 1 : 0) : (P.R() < 0.7 ? 1 : 0) + (P.R() < 0.35 ? 1 : 0) + (lvR >= 3 && P.R() < 0.5 ? 1 : 0);
   if (!n) return;
   const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.prestige || 0) >= 2 && ['sect', 'clan'].includes(f.lad));
   if (!fs.length) return;
@@ -8348,14 +8350,14 @@ function* npcYear(P) {
         : (n.realm || 0) >= 1 && (n.age || 0) < 55 ? pk(P, ['오래 묵은 내상이 도져', '시비 끝의 칼부림에 휘말려', '길에서 만난 도적과 싸우다'])
         : /짐꾼|부두|어부|사공|광부|나무꾼|농/.test((n.role || '') + ' ' + ((P.origin && P.origin.n) || '')) && n.rels.some(r => ['아버지', '어머니', '형제자매'].includes(r)) ? pk(P, ['몸을 쓰는 일로 골병이 든 끝에', '일터에서 다친 데가 덧나'])
         : pk(P, ['돌림병을 앓다가', '겨울 고뿔이 가슴으로 번져', '오래 앓던 병으로']);
-      if (close) say(P, `${n.rels[0] && !['벗', '아는 사람'].includes(n.rels[0]) ? kinWord(P, n) + ' ' : ''}${J(n.name, '이가')} ${why} 세상을 떠났다.`, 'big');
+      if (close && !(LIFE.VIL && LIFE.VIL.row(n))) say(P, `${n.rels[0] && !['벗', '아는 사람'].includes(n.rels[0]) ? kinWord(P, n) + ' ' : ''}${J(n.name, '이가')} ${why} 세상을 떠났다.`, 'big');
       { const uf = LIFE.REL && LIFE.REL.unfinished ? LIFE.REL.unfinished(P, n) : ''; if (uf && close) say(P, uf, 'muted'); } // 열어 둔 고민을 부고가 짚는다(원장 L-A328)
       if (n.rels.includes('스승')) { P.trigger = 2; say(P, '스승의 임종을 지켰다. 마지막 가르침이 가슴에 남았다.', 'bond'); if (n.bond >= 40 && !n.taught2) giveArt(P, GRADES[Math.min(5, COMMON_GRADE[n.realm] || 0)], n, '스승의 유품 비급으로 익히기 시작했다'); }
       if (n === P.spouse) { say(P, '홀로 남았다.', 'muted'); }
       if (P.house && !P.house.split && (n.rels || []).some(r => r === '아버지' || r === '어머니') && P.house.w >= 10) inheritHouse(P, n);
       continue;
     }
-    npcLife(P, n);
+    if (!(n.folk && (n.bond || 0) < 35)) npcLife(P, n); // 난 마을 사람의 소식은 v2/engine/village.js가 전한다
     if (n.rels.includes('정인') || n.rels.includes('마음에 둔 사람')) continue;
     if (n.met != null && n.met < P.year - 3 && n.bond > 10 && !n.rels.includes('배우자')) n.bond -= 2;
   }

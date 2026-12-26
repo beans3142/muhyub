@@ -18,7 +18,7 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const DIR = LIFE.DIR = { stats: { shut: {} } };
 const GAP = 6, CAP = 2; // 여섯 해 간격. 한 생 세 번까지이되 한 장면이 같은 제목으로 두 번 묻기도 해, 두 번 물은 갈래는 새로 열지 않는다
-const cap = age => age < 15 ? 3 : age < 30 ? 5 : age < 50 ? 4 : 2;
+const cap = age => age < 15 ? 2 : age < 30 ? 3 : age < 50 ? 2 : 1; // 2026-12-26 사용자: 저절로 오는 사건을 절반쯤으로. 전에는 3·5·4·2였다
 const D = P => P.dir || (P.dir = { y: null, n: 0, mk: null, mn: 0, fam: {}, still: false, mark: null, marks: 0, todo: null, same: {}, last: null });
 const cur = P => { const d = D(P); if (d.y !== P.year) { d.y = P.year; d.n = 0; } return d; };
 
@@ -45,7 +45,7 @@ DIR.yearStart = function (P) {
   d.still = P.R() < p && !(P.chain && !P.chain.paused) && !P.captivity && !P.jail;
 };
 const learning = P => !!(LIFE.TR && LIFE.TR.on(P)) || !!(LIFE.SY && LIFE.SY.on && LIFE.SY.on(P));
-DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(2, cap(P.age) - (P.age >= 8 && P.age < 30 && learning(P) ? 1 : 0)); };
+DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(1, cap(P.age) - (P.age >= 8 && P.age < 30 && learning(P) ? 1 : 0)); };
 // ---------- 도는 이야기 ----------
 // 2026-12-25 사용자: 사이드 스토리는 중간 개입을 최대한 없앤다. 이어지는 이야기는 동시에 두 줄기까지다.
 //  chain 연계 이야기가 도는 동안 / side 사이드 스토리가 열리는 달의 앞뒤 한 달 / year 사이드 스토리가 있는 해의 나머지 달
@@ -58,7 +58,38 @@ DIR.tale = function (P) {
 };
 const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
 DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
-DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0); };
+DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && (tier !== 1 || P.R() < 0.6); };
+
+// ---------- 저절로 오는 일의 수(2026-12-26 사용자: 이벤트가 너무 많고 대부분 불필요하다. 절반쯤으로. 내가 찾아가는 일은 뺀다) ----------
+//  확률을 고루 반으로 자르지 않는다. 먼저 빠지는 것은 되풀이, 나와 줄이 닿지 않는 장면, 먼 세력의 소식, 뒤가 없는 한마디다.
+//  남기는 것은 내가 고른 일의 뒷일, 이어지는 이야기, 갈림길, 죽음과 이별, 고향의 사정, 결말이다
+//   DIR.far(P, p)    나와 상관없는 먼 소식 한 줄을 올해 더 들어도 되는가. 한 해에 하나, 큰 사건의 소식이 있는 해에는 없다
+//   DIR.talks(P)     올해 곁의 사람이 먼저 건네는 한마디의 수
+//   DIR.threads(P)   올해 저절로 여는 줄기 장면(주연·접점·소문·찾아온 사람…)의 수
+//   DIR.prune(P)     올해 잡힌 줄기 장면이 그 수를 넘으면 뒤가 이어지는 것부터 남기고 나머지는 다음 해로 돌린다
+const day = P => { const d = cur(P); if (d.py !== P.year) { d.py = P.year; d.far = 0; d.th = 0; } return d; };
+DIR.far = function (P, p = 0.5) {
+  const d = day(P), q = P.v2 && P.v2.newsQ; if (d.far >= 1 || q && q.some(x => x.y === P.year)) return false;
+  if (P.age < 12) p *= 0.6; if (LIFE.indoors && LIFE.indoors(P)) p *= 0.5; if (P.R() >= p) return false; d.far++; return true;
+};
+DIR.talks = P => P.age < 10 ? (P.year % 2 ? 1 : 0) : P.age < 15 || P.age >= 50 ? 1 : P.R() < 0.35 ? 2 : 1;
+DIR.threads = P => P.age < 15 ? 1 : P.age < 30 ? (P.R() < 0.5 ? 2 : 1) : P.age < 50 ? (P.R() < 0.2 ? 2 : 1) : 1;
+const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'heir', 'season', 'ybtie', 'vil', 'part']);
+// 이어지는 이야기인가. 클수록 먼저 남는다
+const weigh = function (P, q) {
+  if (q.part || q.k === 'part' || q.k === 'vil') return 9; // 뒷이야기, 이별과 재회, 귀향
+  if (q.k === 'hear') { const s = (G.HEAR || []).find(x => x.id === q.id) || {}; return s.home ? 9 : s.sit || s.march ? 5 : 2; }
+  if (q.k === 'arc') { const r = LIFE.V2 && LIFE.V2.arcRank ? LIFE.V2.arcRank(q.id) : G.V2 && G.V2.arcRank ? G.V2.arcRank(q.id) : 0; return r >= 4 || G.V2 && G.V2.arcCamp && G.V2.arcCamp(q.id) ? 9 : 3 + r / 10; }
+  if (q.k === 'lead') { const e = ((G.LEAD_EV || {})[q.id] || []).find(x => x.id === q.ev) || {}; return e.dead ? 9 : e.need ? 6 : e.love || e.rel ? 5 : 3; }
+  return { bit: 3, heir: 4, season: 2, ybtie: 3, hall: 3, contact: 1, cross: 2, boon: 1 }[q.k] || 1;
+};
+DIR.prune = function (P) {
+  const Q = P.v2 && P.v2.queue; if (!Q) return; const d = day(P), l = Q.filter(q => q.y === P.year && LOOSE.has(q.k)).map(q => ({ q, w: weigh(P, q) + P.R() * 0.9 })).sort((a, b) => b.w - a.w); let n = Math.max(0, DIR.threads(P) - d.th);
+  for (const x of l) { if (x.w >= 9 || n > 0) { n--; continue; } const q = x.q; Q.splice(Q.indexOf(q), 1); // 미뤄 둔 표시를 풀어 다음 해에 다시 살핀다
+    if (q.k === 'lead' && P.v2.lv && P.v2.lv.done) delete P.v2.lv.done[q.id + ':' + q.ev]; if (q.k === 'arc' && P.v2.arc && P.v2.arc[q.id] === -1) delete P.v2.arc[q.id]; if (q.k === 'hear' && P.v2.town && P.v2.town.cur && P.v2.town.cur.ask === P.year) P.v2.town.cur.ask = 0; }
+};
+DIR.thread = P => { const d = day(P), n = (P.v2 && P.v2.queue || []).filter(q => q.y === P.year && LOOSE.has(q.k)).length; return d.th + n < (P.age < 15 ? 1 : 2) && (P.age < 30 || d.th + n < 1 || P.R() < 0.2); }; // 달마다 살피는 길(찾아온 주연, 길에서 마주침)
+DIR.threadIn = P => { day(P).th++; };
 DIR.fresh = function (P, title, o = {}) {
   const k = fam(title), f = D(P).fam[k]; if (!k || (PLAIN.test(k) && !f)) return true;
   const n = Math.max(f ? f.n : 0, (P.titleN || {})[k] || 0), y = Math.max(f && f.y != null ? f.y : -1e9, (P.titleY || {})[k] ?? -1e9);

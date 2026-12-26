@@ -29,7 +29,7 @@ C.open = function (P, n, only) {
     .map(e => ({ n, e, tags, last, loose, w: W[e.k] * (e.k === '추적' && tags.includes('의뢰') ? 3 : 1) * (plan === '실전' && e.k !== '비무' ? 1.6 : 1) * (e.k === '비무' && last ? 1.8 : 1) * (why === '동행' ? 1.5 : why === '길' && P.plan !== '강호 유람' ? 0.6 : 1) }));
 };
 C.month = function (P, mo) {
-  if (!P.v2 || !free(P) || mo >= 12) return; const S = st(P); if (S.y === P.year || P.v2.queue.some(q => q.k === 'cross')) return;
+  if (!P.v2 || !free(P) || mo >= 12) return; const S = st(P); if (S.y === P.year || P.v2.queue.some(q => q.k === 'cross') || LIFE.DIR && LIFE.DIR.thread && !LIFE.DIR.thread(P)) return;
   const l = (P.bonds || []).filter(b => b.v2id).flatMap(b => C.open(P, b)); if (!l.length) return;
   if (P.R() > (l.some(x => x.e.k === '재등장') ? 0.2 : bounty(P) ? 0.16 : 0.1)) return;
   let t = l.reduce((a, x) => a + x.w, 0) * P.R(); const x = l.find(x => (t -= x.w) <= 0) || l[0]; P.v2.queue.push({ k: 'cross', id: x.n.v2id, ev: x.e.id, y: P.year, mo: mo + 1 });
