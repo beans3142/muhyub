@@ -83,7 +83,7 @@ V.near = P => { const l = Object.keys(A.map().at).filter(k => k !== P.place && p
 V.out = function (P) { const w = P.home === P.place && V.near(P); if (w) I().moveTo(P, w); };
 
 // ---------- 해마다 ----------
-const say = (P, t, c, mo) => I().say(P, t, c || 'bond', mo || P.month || 1);
+const say = (P, t, c, mo) => { if (mo && mo > (P.month || 1) && LIFE.INNER) (P.v2.lineQ = P.v2.lineQ || []).push({ y: P.year, mo, t, c: c || 'bond' }); else I().say(P, t, c || 'bond', mo || P.month || 1); }; // 앞달의 줄은 그 달이 올 때 적는다(LIFE.INNER.month). 한 해 기록의 달이 거꾸로 가지 않게
 const free = P => !P.jail && !P.captivity && !P.closed && P.plan !== '폐관' && !(P.chain && !P.chain.paused);
 V.year = function (P) {
   const s = V.setup(P); if (!s || !s.born || !P.alive) return;

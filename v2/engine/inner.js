@@ -111,6 +111,7 @@ function tokens(P, s) {
 const plain = t => String(t).replace(/<[^>]+>/g, '');
 N.month = function (P, mo) {
   const s = st(P); if (!s || !P.alive) return; const sh = shut(P);
+  if (P.v2.lineQ && P.v2.lineQ.length) { const q = P.v2.lineQ; P.v2.lineQ = q.filter(x => x.y === P.year && x.mo > mo); for (const x of q) if (x.y === P.year && x.mo <= mo && !sh) say(P, x.t, x.c, mo); }
   // 문을 닫고 있던 동안의 소식
   if (sh) s.sh = sh; else if (s.sh) { const k = s.sh, l = s.held.splice(0); s.sh = null; s.outY = P.year; if (l.length) { say(P, pick(P, G.INNER_HELD[k], '나온' + P.year), 'world', mo); for (const t of l.slice(-3)) say(P, t, 'world', mo); } }
   if (sh || P.age < 10) return; const L = P.card && P.card.year === P.year ? P.card.lines : (P.log && P.log[P.log.length - 1] || {}).lines || [];

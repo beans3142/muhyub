@@ -7937,7 +7937,7 @@ const NEWS = [
 ];
 function worldNews(P) {
   // 14단계 2-4: 소문은 내 무대에서 들린다. 활동 범위 안 세력일수록, 최근에 오르지 않은 세력일수록 자주 오른다
-  const lvR = rangeLevel(P), n = LIFE.DIR && LIFE.DIR.far ? (LIFE.DIR.far(P, lvR >= 3 ? 0.5 : 0.35) ? 1 : 0) : (P.R() < 0.7 ? 1 : 0) + (P.R() < 0.35 ? 1 : 0) + (lvR >= 3 && P.R() < 0.5 ? 1 : 0);
+  const lvR = rangeLevel(P), n = P.v2 && LIFE.DIR && LIFE.DIR.far ? (LIFE.DIR.far(P, lvR >= 3 ? 0.5 : 0.35) ? 1 : 0) : (P.R() < 0.7 ? 1 : 0) + (P.R() < 0.35 ? 1 : 0) + (lvR >= 3 && P.R() < 0.5 ? 1 : 0);
   if (!n) return;
   const fs = G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.prestige || 0) >= 2 && ['sect', 'clan'].includes(f.lad));
   if (!fs.length) return;

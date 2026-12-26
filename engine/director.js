@@ -18,7 +18,7 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const DIR = LIFE.DIR = { stats: { shut: {} } };
 const GAP = 6, CAP = 2; // 여섯 해 간격. 한 생 세 번까지이되 한 장면이 같은 제목으로 두 번 묻기도 해, 두 번 물은 갈래는 새로 열지 않는다
-const cap = age => age < 15 ? 2 : age < 30 ? 3 : age < 50 ? 2 : 1; // 2026-12-26 사용자: 저절로 오는 사건을 절반쯤으로. 전에는 3·5·4·2였다
+const cap = (age, v2) => !v2 ? (age < 15 ? 3 : age < 30 ? 5 : age < 50 ? 4 : 2) : age < 15 ? 2 : age < 30 ? 3 : age < 50 ? 2 : 1; // 2026-12-26 사용자: 저절로 오는 사건을 절반쯤으로. 전에는 3·5·4·2였다
 const D = P => P.dir || (P.dir = { y: null, n: 0, mk: null, mn: 0, fam: {}, still: false, mark: null, marks: 0, todo: null, same: {}, last: null });
 const cur = P => { const d = D(P); if (d.y !== P.year) { d.y = P.year; d.n = 0; } return d; };
 
@@ -45,7 +45,7 @@ DIR.yearStart = function (P) {
   d.still = P.R() < p && !(P.chain && !P.chain.paused) && !P.captivity && !P.jail;
 };
 const learning = P => !!(LIFE.TR && LIFE.TR.on(P)) || !!(LIFE.SY && LIFE.SY.on && LIFE.SY.on(P));
-DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(1, cap(P.age) - (P.age >= 8 && P.age < 30 && learning(P) ? 1 : 0)); };
+DIR.budget = P => { const d = cur(P); if (d.still) return 0; return Math.max(P.v2 ? 1 : 2, cap(P.age, !!P.v2) - (P.age >= 8 && P.age < 30 && learning(P) ? 1 : 0)); };
 // ---------- 도는 이야기 ----------
 // 2026-12-25 사용자: 사이드 스토리는 중간 개입을 최대한 없앤다. 이어지는 이야기는 동시에 두 줄기까지다.
 //  chain 연계 이야기가 도는 동안 / side 사이드 스토리가 열리는 달의 앞뒤 한 달 / year 사이드 스토리가 있는 해의 나머지 달
@@ -58,7 +58,7 @@ DIR.tale = function (P) {
 };
 const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
 DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
-DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && P.R() < [1, 0.32, 0.36, 0.48][tier]; };
+DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && (!P.v2 || P._mineArc || P.R() < [1, 0.32, 0.36, 0.48][tier]); };
 
 // ---------- 저절로 오는 일의 수(2026-12-26 사용자: 이벤트가 너무 많고 대부분 불필요하다. 절반쯤으로. 내가 찾아가는 일은 뺀다) ----------
 //  확률을 고루 반으로 자르지 않는다. 먼저 빠지는 것은 되풀이, 나와 줄이 닿지 않는 장면, 먼 세력의 소식, 뒤가 없는 한마디다.
