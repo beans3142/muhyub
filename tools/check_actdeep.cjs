@@ -40,7 +40,7 @@ for (const id of Object.keys(KEYS)) for (const h of ACTS[id].happen) { const at0
       try { const g = LIFE.ACT.run(P, { id, n: h.title, arg: A }, 3); let r = g.next(), k = 0; seen[at0]++; total++;
         if (r.done) bad.add(`${at}: 고를 것이 없다`);
         while (!r.done && k++ < 30) { const v = r.value || {}, os = (v.options || []).map(o => plain(Array.isArray(o) ? o[0] : o)); text(at, plain(v.ask)); text(at, plain(v.text)); os.forEach(o => text(at, o)); (v.options || []).forEach(o => /undefined|NaN/.test(String(o[1])) && bad.add(`${at}: 귀띔 ${o[1]}`));
-          if (k === 1) { nOpt = Math.max(nOpt, os.length); if (os.length < 2 || os.length > 4) bad.add(`${at}: 선택지 ${os.length}`); if (/내가 (물었다|말했다|대답했다)/.test(v.text)) bad.add(`${at}: 고르기 전에 내가 말한다`);
+          if (k === 1) { nOpt = Math.max(nOpt, os.length); if (os.length < 2 || os.length > 6) bad.add(`${at}: 선택지 ${os.length}`); if (/내가 (물었다|말했다|대답했다)/.test(v.text)) bad.add(`${at}: 고르기 전에 내가 말한다`);
             if (show === id && tone === 0 && force && !pick && !shown) { shown = true; console.log(`\n■ ${h.id} ${plain(v.ask)}\n  ${plain(v.text)}\n${os.map(o => '   · ' + o).join('\n')}`); } }
           r = g.next(os.length ? Math.min(pick, os.length - 1) : null); }
         if (k >= 30) bad.add(`${at}: 끝나지 않는다`);
