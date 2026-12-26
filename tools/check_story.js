@@ -93,10 +93,12 @@ for (let seed = 1; seed <= 200; seed++) {
   const f = FACTIONS.find(f => f.lad === 'bandit' && PLACES2[f.at] && (!f.from || f.from[0] <= P.year));
   P.place = P.home = f.at;
   for (const n of P.bonds.filter(n => n.family)) n.home = f.at;
+  if (seed % 2) P.brink = { n: 1, last: { 싸움: P.year - 1 }, push: null, open: null }; // 절반은 한 해 전에 사경을 겪은 몸이다. 첫 고비는 사경이고, 되풀이하면 죽는다(engine/brink.js)
   const gen = LIFE.localCrisis(P, 'raid'); let r = gen.next(), steps = 0;
   while (!r.done && steps++ < 20) r = gen.next(0);
-  outcomes.add(!P.alive ? 'death' : P.captivity ? 'captured' : P.hurt ? 'injured' : 'escaped');
+  assert(P.alive || seed % 2, '첫 고비에 예고 없이 죽었다');
+  outcomes.add(!P.alive ? 'death' : P.brink && P.brink.open ? 'brink' : P.captivity ? 'captured' : P.hurt ? 'injured' : 'escaped');
 }
-assert(outcomes.has('captured') && outcomes.has('death') && outcomes.has('escaped'), JSON.stringify([...outcomes]));
+assert(outcomes.has('captured') && outcomes.has('death') && outcomes.has('brink') && outcomes.has('escaped'), JSON.stringify([...outcomes]));
 console.log(JSON.stringify({ ...stats, storyKinds: kinds.size, completedAdultPct: +(100 * stats.completed / Math.max(1, stats.sagaAdults)).toFixed(1), raidOutcomes: [...outcomes], realms, seconds: +((Date.now() - t0) / 1000).toFixed(1) }, null, 2));
 })().catch(e => { console.error(e); process.exit(1); });

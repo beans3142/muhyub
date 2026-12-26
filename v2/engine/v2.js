@@ -614,7 +614,7 @@ function v2PlayerYear(P, put, closed) {
       if (killP(w, b.v2id, P.year, mine ? 'player' : 'life') && (mine || !b.v2peer)) X.broken.push({ y: P.year, k: mine ? 'kill' : 'fate', pid: b.v2id });
     }
     else if (q.diedY != null && b.alive !== false) { b.alive = false; b.died = q.diedY; }
-    const p = BY_ID[b.v2id]; if (p && b.alive !== false) { applyNamedRank(b,p,P.year); b.age = P.year - p.born; }
+    const p = BY_ID[b.v2id]; if (p && b.alive !== false) { applyNamedRank(b,p,P.year); v2Fresh(P, b, p); b.age = P.year - p.born; }
     const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { LIFE.GROW.sync(P, b); b.age = P.year - pq.born; }
   }
   for (const n of P.v2.fought || []) if (n.alive === false && n.v2id) { const q = X.people[n.v2id]; if (q && q.diedY == null && killP(w, n.v2id, P.year, 'player')) X.broken.push({ y: P.year, k: 'kill', pid: n.v2id }); }
@@ -1033,7 +1033,8 @@ function epAt(p, y) {
   return y >= from ? p.ep : null;
 }
 function seatAt(p, y, dflt) {
-  const m = String(p.seat || '').match(/\((\d{4})~/);
+  // 해는 첫 마디에서만 읽는다. 뒤에 적힌 맹주나 장문인의 해를 읽어 어른이 된 위소청이 「화산파 사람」으로 남았다(2026-12-26). 첫 마디에 해가 없으면 열다섯부터 그 자리다
+  const all = String(p.seat || ''), m = all.split('.')[0].match(/\((\d{4})~/) || (y - p.born < 15 && all.match(/\((\d{4})~/));
   if (m && y < +m[1]) { const f = FDEF[p.fid]; return f ? `${f.n} ${y - p.born < 15 ? '아이' : '사람'}` : dflt; }
   const h = (W.SEATS[p.fid] || []).find(x => x[0] === p.name); if (h && y < h[1] && /(가주|장문인|방장|방주|문주|맹주|도지휘사)/.test(roleOf(p.seat, ''))) return `${FDEF[p.fid].n} 사람`; // 글에 해가 없는 수장(팽무열)은 계승표의 해로 본다(2026-12-25: 스물여덟의 팽무열이 가주로 나왔다)
   return roleOf(p.seat, dflt);

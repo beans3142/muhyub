@@ -136,13 +136,13 @@ S.me = P => {
 
 // 화면에 보이는 제목: 판 자료의 head, 없으면 제목 자료(data/act_heads.js). 갈래 이름(title)은 엔진이 되풀이를 세고 자료를 찾는 열쇠로 그대로 간다. 바꿔 다는 곳은 engine/director.js DIR.show
 S.head = (ctx, t, h, sp) => { let v = sp.head || (sp.title && sp.title !== h.title ? null : h.head || ((G.ACT_HEADS || {})[t.id] || {})[h.id]); if (typeof v === 'function') v = v(ctx); return v ? slots(ctx, v) : undefined; };
-// 선택지는 넷까지: 첫 길과 물러서는 길을 남기고, 나에게서 나온 길(me: 1)을 먼저, 물러서는 길과 뜻이 같은 길(out: 1)은 빼고, 남는 자리는 해와 사람마다 다르게 채운다. 차례는 자료의 차례 그대로
+// 선택지는 넷까지: 첫 길과 물러서는 길과 그 장면에 꼭 있어야 하는 길(core: 1)을 남기고, 나에게서 나온 길(me: 1)을 먼저, 물러서는 길과 뜻이 같은 길(out: 1)은 빼고, 남는 자리는 해와 사람마다 다르게 채운다. 차례는 자료의 차례 그대로
 const OUT_ID = /^(no|home|down|flee|run|leave|back|refuse|decline|obey|tomorrow)$/;
 const hash = s => { let x = 7; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
 S.four = (ctx, t, opts) => {
   if (opts.length <= 4) return opts;
   const P = ctx.P, tx = o => slots(ctx, o.t), roll = o => hash(`${t.id}|${o.id}|${P.year}|${P.name || ''}`) % 1000, out = opts.slice(1).reverse().find(o => OUT_ID.test(o.id)) || null;
-  const pick = [opts[0], out].filter(Boolean), rest = opts.filter(o => !pick.includes(o) && !(out && o.out)).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || roll(a) - roll(b));
+  const pick = [...new Set([opts[0], out, ...opts.filter(o => o.core)])].filter(Boolean).slice(0, 4), rest = opts.filter(o => !pick.includes(o) && !(out && o.out)).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || roll(a) - roll(b));
   for (const o of rest) if (pick.length < 4 && !(L.RPT && pick.some(q => L.RPT.same(tx(q), tx(o))))) pick.push(o);
   return opts.filter(o => pick.includes(o));
 };

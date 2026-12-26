@@ -206,20 +206,20 @@ function* daeje(P) {
   const m = P.member, f = fac(P);
   if (P.flags.daeje || !DAE_OK(P) || P.age < 18 || P.age > 35 || (m.rank || 0) < 2 || m.disc === '대제자' || P.realm < 3 || P.R() >= 0.2) return false; // 다음 장문인이 될 사람이라 일류부터 물망에 오른다(2026-12-25)
   const rv = rivalFor(P, f), rel = rv.rels.find(r => SIB.includes(r)) || '사형';
-  const i = I(), fs = LIFE.fameName ? LIFE.fameName(P).fs : 0;
-  const per = (rv.realm || 0) > P.realm ? '실력은 한 수 위였다.' : (rv.realm || 0) < P.realm ? '실력은 내가 앞섰지만, 아래 사제들이 따르는 쪽은 저쪽이었다.' : '실력도 인망도 엇비슷했다.';
-  const win = d => {
-    bump(rv, d); m.disc = '대제자'; P.flags.daeje = { me: true, y: P.year };
-    if (LIFE.ORG) LIFE.ORG.st(P, 10);
+  const st = (v, t) => { if (LIFE.ORG) LIFE.ORG.st(P, v, t); }, w = LIFE.SCOUT.weigh(P, rv), h = LIFE.SCOUT.head(P, f);
+  if (!h) return false;
+  const win = () => {
+    bump(rv, -2); m.disc = '대제자'; P.flags.daeje = { me: true, y: P.year }; st(10);
     (P.events = P.events || []).push(`${P.age}세에 ${f.n}의 대제자가 되었다`);
   };
   const lose = d => { bump(rv, d); rv.title = `${f.n} 대제자`; P.flags.daeje = { id: rv.id, y: P.year }; };
-  const mine = (m.st ?? 30) + P.realm * 10 + fs * 5, his = 25 + P.R() * 35 + (rv.realm || 0) * 10;
-  // 장면은 data/act_circle.js의 dae_pick
-  yield* LIFE.BE.act(P, 'dae_pick', '대제자를 가리다', rv, { sure: mine >= his, label: { rel, per }, go: {
-    bout: function* () { const r = yield* i.fight(P, rv, { spar: true, noAfter: true, title: '대제자 비무' }); return !!(r && r.win); },
-    win: function* (c, P, d) { win(d); }, lose: function* (c, P, d) { lose(d); },
-    yield: function* () { if (LIFE.ORG) LIFE.ORG.st(P, 5, '자리를 양보한 일이 사문에 알려졌다.'); lose(20); },
+  // 비무로 가리지 않는다. 어른들이 저울(engine/scout.js weigh)로 고르고 장문인이 임명식에서 세운다. 장면은 data/act_circle.js의 dae_win·dae_lose
+  yield* LIFE.BE.act(P, w.win ? 'dae_win' : 'dae_lose', '대제자 임명식', rv, { cast: { h }, label: { rel, h: h.name, head: f.rel === '불' ? '방장' : '장문인', why: LIFE.SCOUT.WHY[w.top], lack: LIFE.SCOUT.LACK[w.low] }, go: {
+    take: function* () { win(); },
+    yield: function* () { st(5, '자리를 양보한 일이 사문에 알려졌다.'); lose(20); },
+    bow: function* () { lose(10); st(2); },
+    ask: function* () { lose(2); st(3); },
+    leave: function* () { lose(-8); st(-4, '임명식에서 먼저 나간 일이 어른들 귀에 들어갔다.'); },
   } });
   return true;
 }
@@ -354,7 +354,9 @@ C.year = function* (P) {
   awayYear(P);
   if (yield* homecoming(P)) return; if (!P.alive) return;
   if (yield* festival(P)) return; if (!P.alive) return;
+  if (LIFE.SCOUT) for (const n of P.bonds) LIFE.SCOUT.floor(P, n); // 자리에 오른 사람, 옛 저장의 사람
   if (yield* daeje(P)) return; if (!P.alive) return;
+  if (LIFE.SCOUT && (yield* LIFE.SCOUT.year(P))) return; if (!P.alive) return;
   if (yield* groupYear(P)) return; if (!P.alive) return;
   if (yield* groupAfter(P)) return; if (!P.alive) return;
   if (yield* daejeAfter(P)) return; if (!P.alive) return;

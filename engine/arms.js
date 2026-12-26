@@ -114,10 +114,25 @@ W.mul = function (P, def) {
 // 무위 배율은 가운데값 대비 0.9+0.3v/100의 비. 평균 세기는 그대로 두고 같은 경지 안의 결만 넓힌다
 const NPC_MED = [8, 30, 42, 55, 66, 76, 84, 90, 95];
 const hashS = s => { let x = 7; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+// 무엇을 쓰는 사람인가. 설정에 적힌 무공, 인물표의 무공과 별호, 몸담은 문파가 주로 가르치는 무공 순으로 본다. 아무것도 없는 사람만 이름에서 정한다
+const WORD_G = [[/암기|비도|비침|바늘/, '암기'], [/편법|채찍/, '편'], [/검/, '검'], [/도법|도결|도공|대도|도객|도왕|칼/, '도'], [/창|봉법|곤법|작살/, '창'], [/각법|퇴법/, '각'], [/권|장법|신장|주먹|조법|금나/, '권']];
+function npcGroup(n, h) {
+  if (n.art && n.art.k && grp(n.art.k)) return grp(n.art.k);
+  const lead = n.v2id && (G.V2_LEADS || {})[n.v2id];
+  for (const a of (lead && lead.arts && lead.arts.core) || []) { const d = (G.ARTS || []).find(x => x.n === a), g = d && grp(d.k); if (g) return g; }
+  const p = n.v2id && ((G.V2_PEERS || []).find(x => x.id === n.v2id) || (G.V2_PEOPLE || []).find(x => x.id === n.v2id));
+  const w = p && WORD_G.find(([re]) => re.test(`${typeof p.art === 'string' ? p.art : ''} ${p.ep || ''}`)); if (w) return w[1];
+  const f = n.fid && I().facDef(n.fid), sum = {}; for (const [k, c] of Object.entries((f && f.style && f.style.kinds) || {})) if (grp(k)) sum[grp(k)] = (sum[grp(k)] || 0) + c;
+  const l = Object.entries(sum).map(([k, c]) => [k, c * c]), all = l.reduce((a, x) => a + x[1], 0); // 그 문파의 으뜸 갈래로 크게 기운다
+  if (all) { let t = ((h >>> 7) % 1000) / 1000 * all; for (const [k, c] of l) if ((t -= c) < 0) return k; return l[0][0]; }
+  return GROUPS[(h >>> 7) % 5];
+}
 W.npc = function (n) {
   if (!n) return null;
-  if (n.wpn == null) { const r = Math.max(0, Math.min(8, n.realm || 0)), h = hashS((n.name || '') + (n.role || '') + (n.id || '')); n.wpn = Math.max(0, Math.min(CAP[r], NPC_MED[r] + (h % 25) - 12)); n.wpnG = n.wpnG || (n.art && grp(n.art.k)) || GROUPS[(h >>> 7) % 5]; }
-  return { g: n.wpnG, v: n.wpn, name: n.wpn >= 30 ? tierName(lvName(n.wpn), n.wpnG) : `${G_WORD[n.wpnG]} 입문` };
+  // 솜씨의 값은 지금 경지에서 잰다. 처음 만난 해의 값을 붙들고 있으면 그 사람이 자라도 솜씨가 그대로였다(2026-12-26)
+  const r = Math.max(0, Math.min(8, n.realm || 0)), h = n.wpnH != null ? n.wpnH : (n.wpnH = hashS((n.name || '') + (n.role || '') + (n.id || ''))), v = Math.max(0, Math.min(CAP[r], NPC_MED[r] + (h % 25) - 12));
+  if (!n.wpnOk) { n.wpnG = npcGroup(n, h); n.wpnOk = 1; }
+  return { g: n.wpnG, v, name: v >= 30 ? tierName(lvName(v), n.wpnG) : `${G_WORD[n.wpnG]} 입문` };
 };
 W.npcMul = function (n) { if (!n || !(n.realm > 0)) return 1; const x = W.npc(n), med = NPC_MED[Math.min(8, n.realm)]; return (0.9 + 0.3 * x.v / 100) / (0.9 + 0.3 * med / 100); };
 W.trainMul = function (P, a) { const g = a && a.def && grp(a.def.k); return g ? 0.8 + 0.5 * val(P, g) / 100 : 1; };

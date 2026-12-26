@@ -73,7 +73,7 @@ const GUARD = [0, 0, 30, 40, 45, 90, 120];
 const qk = k => clamp(k, 0.8, 1.2);
 const infOf = (lv, k) => 1 + (INFUSE[Math.min(6, lv || 0)] - 1) * qk(k);
 const guardOf = (lv, k) => GUARD[Math.min(6, lv || 0)] * qk(k);
-GA.guard = P => { const lv = LIFE.QC ? LIFE.QC.lv(P) : 0, k = I().effQi(P) / Math.max(1, I().REQQI[P.realm] || 1); return { lv, v: guardOf(lv, k), inf: infOf(lv, k) }; };
+GA.guard = P => { const lv = LIFE.QC ? LIFE.QC.lv(P) : 0, k = I().effQi(P) / Math.max(1, I().REQQI[P.realm] || 1); return { lv, v: guardOf(lv, k), inf: infOf(LIFE.QC && LIFE.QC.inLv ? LIFE.QC.inLv(P) : lv, k) }; };
 const guardWord = lv => lv >= 5 ? '호신강기' : lv >= 2 ? '기를 둘러 막는다' : '';
 // 쌓은 내공은 갑자로, 맑기는 말로(플레이어 글에 숫자 금지). 앞선 싸움에 내력을 써서 단전이 덜 찼으면 그것도 보인다(2026-12-17, engine/qi.js QC.qiStart)
 GA.axis2 = P => { const y = I().effQi(P), g = GA.guard(P), pur = P.pur || 0, q = LIFE.QC && LIFE.QC.qiStart ? LIFE.QC.qiStart(P) : 1;

@@ -23,7 +23,8 @@ const HWA = 18, HYEON = 21, JEOL = 12;
 
 // ---------- 걸음 ----------
 // 보통 재질(60)의 사람이 구파의 가르침을 받으며 한창때 한 해에 딛는 걸음. 높을수록 좁다. 화경의 벽(17 위)은 세월만으로는 거의 움직이지 않는다
-const STEP = [[3, 0.72], [6, 0.62], [9, 0.46], [12, 0.31], [15, 0.18], [17, 0.155], [18, 0.15], [21, 0.05]];
+const IN_HWA = 0.015; // 화경 안의 걸음. 환골탈태로 몸이 앞서므로 내공과 깨달음의 걸음을 좁혀야 완숙과 극이 문서만큼 드물다(2026-12-26 검수)
+const STEP = [[3, 0.72], [6, 0.62], [9, 0.46], [12, 0.31], [15, 0.18], [17, 0.155], [18, 0.15], [21, IN_HWA]];
 const stepOf = l => { for (const [top, v] of STEP) if (l < top) return v; return 0; };
 // 나이. 스물 안팎이 가장 빠르고 쉰을 넘으면 더디다. 내공은 늙어도 쌓인다. 몸은 예순다섯부터 내려앉는다(화경에 든 몸은 늙음이 더디다)
 const AGE = a => a < 8 ? 0.35 : a < 12 ? 0.75 : a < 28 ? 1.05 : a < 36 ? 0.95 : a < 46 ? 0.78 : a < 56 ? 0.58 : a < 66 ? 0.4 : 0.22;
@@ -117,16 +118,17 @@ const OWN = { 능소화: { real: 1.4 }, 독설: { sate: 0.4, body: 1.45 }, 설�
 const ownOf = (l, k) => { for (const t of l || []) if (OWN[t] && OWN[t][k]) return OWN[t][k]; return 0; };
 // 싸움 하나가 남기는 것. 비긴 상대와 목숨을 건 싸움이 가장 크고, 한참 아래와의 싸움은 남기는 것이 없다. 한 해에 거듭될수록 덜 남는다
 // o: { win, gap 상대−나, real, war, apt, cap, u }. 돌려주는 것: 이 싸움으로 다친 정도(0~3)
+const FH = 0.15; // 화경 안에서 비무 하나가 남기는 몫. 목숨을 건 싸움은 그 1.6배
 function battle(g, o) {
   const j = joint(g), gap = clamp(o.gap || 0, -9, 9), k = g.n = (g.n || 0) + 1;
   const near = gap <= -4 ? 0.12 : gap < -1 ? 0.55 : gap <= 3 ? 1.15 : gap <= 6 ? 0.9 : 0.6;
   let gain = (o.real ? 0.62 : 0.2) * near * (o.win ? 1.1 : 0.9) / (1 + 0.55 * (k - 1)) * (o.real && ownOf(g.traits, 'real') || 1) * (!o.win && ownOf(g.traits, 'lose') || 1) * (o.me ? ME : 1);
   // 높은 곳일수록 한 번의 싸움이 주는 것도 준다. 다만 세월의 걸음보다는 덜 줄어, 벽을 넘는 것은 결국 실전이다
-  gain *= clamp(0.35 + stepOf(Math.min(j, 17.5)) * 1.4, 0.4, 1.15) * (o.real && j >= JEOL && j < HWA ? 0.6 : 1) * (j >= 16.5 && j < HWA ? ripe(o) : j >= 13.5 && j < 15 ? Math.max(0.35, gifted(o)) : j >= 12 && j < 13.5 ? Math.max(0.35, green(o)) : 1) * apF(o.apt[1]); // 강기를 쓰는 사람에게는 싸움 하나가 남기는 것도 절반 아래다
+  gain *= clamp(0.35 + stepOf(Math.min(j, 17.5)) * 1.4, 0.4, 1.15) * (o.real && j >= JEOL && j < HWA ? 0.6 : j >= HWA ? (o.real ? FH * 1.6 : FH) : 1) * (j >= 16.5 && j < HWA ? ripe(o) : j >= 13.5 && j < 15 ? Math.max(0.35, gifted(o)) : j >= 12 && j < 13.5 ? Math.max(0.35, green(o)) : 1) * apF(o.apt[1]); // 강기를 쓰는 사람에게는 싸움 하나가 남기는 것도 절반 아래다
   g.e = Math.min(o.cap, g.e + gain); g.b = Math.min(o.cap, g.b + gain * 0.55 * Math.sqrt(apF(o.apt[0]))); g.q = Math.min(o.cap, g.q + gain * 0.35);
   if (gap > 0 && ownOf(g.traits, 'under') && o.u('열세') < ownOf(g.traits, 'under')) g.e = Math.min(o.cap, g.e + 0.3 * clamp(stepOf(Math.min(j, 17.5)) * 2, 0.35, 1)); // 밀리던 자리에서 문득 보인 길
   if (o.real && !o.win) g.lost = 1; // 올해 진 싸움이 있다. 이듬해 무엇을 닦을지에 든다(planOf)
-  g.w = (g.w || 0) + (o.win ? 1 : 0); g.l = (g.l || 0) + (o.win ? 0 : 1); if (o.real) g.r = (g.r || 0) + 1; else g.sp = (g.sp || 0) + 1; hone(g, o.real ? 0.012 : 0.003);
+  g.w = (g.w || 0) + (o.win ? 1 : 0); g.l = (g.l || 0) + (o.win ? 0 : 1); if (o.real) { g.r = (g.r || 0) + 1; if (o.win) g.rw = (g.rw || 0) + 1; else g.rl = (g.rl || 0) + 1; if (o.war && g.wnY !== o.age) { g.wnY = o.age; g.wn = (g.wn || 0) + 1; } } else g.sp = (g.sp || 0) + 1; hone(g, o.real ? 0.012 : 0.003);
   g.src = g.src || {}; const kind = o.war ? '전쟁' : o.me ? '나' : '싸움'; g.src[kind] = (g.src[kind] || 0) + gain;
   if (o.win) return 0;
   // 진 뒤: 마음이 단단한 사람은 이를 갈고, 무른 사람은 한동안 수련이 손에 안 붙는다
@@ -137,6 +139,43 @@ function battle(g, o) {
   if (r < 0.42) { injure(g, r < 0.2 ? 2 : 1, woundKind(g, o.u), partOf(o.u)); return r < 0.2 ? 2 : 1; }
   return 0;
 }
+// ---------- 살면서 얻는 특성 ----------
+// 2026-12-26 사용자: 인물도 플레이어처럼 특성을 얻는다. 타고난 것과 달리 그 사람이 실제로 겪은 일(전쟁, 싸움, 패배, 부상, 폐관, 깨달음, 경지)에서만 붙는다. 주연, 이름난 사람, 사는 동안 만난 사람이 같은 규칙을 쓴다
+// [이름, 겪은 일, 한 해에 붙는 몫, 소식]. 한 해에 하나, 겪어서 얻는 것은 평생 다섯까지. 경지가 주는 것은 셈에 넣지 않는다
+const EARN = [
+  ['삼화취정', g => g.c >= HWA, 1], ['오기조원', g => g.c >= 20, 1],
+  ['죽다 살아난 몸', g => g.maim > 0 && !(g.hurt > 0), 0.6, '{n} 죽을 고비를 넘기고 일어났다. 전보다 몸을 아끼지 않는다.'],
+  ['묵은 내상', g => g.deep > 0 && !(g.hurt > 0), 0.35, '{n} 내상을 다스렸지만 뿌리가 남았다. 기침이 잦아졌다.'],
+  ['실전에서 배운 칼', g => g.r >= 6 && g.rw * 2 >= g.r, 0.3, '{n} 손을 쓰는 데 군더더기가 없어졌다. 실전에서 배운 티가 난다.'],
+  ['피에 익숙함', g => g.wn >= 3, 0.35, '{n} 전장을 여러 해 겪었다. 이제 피를 보아도 눈빛이 흔들리지 않는다.'],
+  ['패배의 쓴맛', g => g.rl >= 3, 0.35, '{n} 여러 번 졌다. 그 뒤로 남보다 늦게까지 연무장에 남는다.'],
+  ['흉터투성이', g => g.hn >= 4, 0.4, '{n} 소매를 걷자 흉터가 겹겹이 드러났다.'],
+  ['기다릴 줄 앎', g => g.cl >= 4, 0.35, '{n} 폐관을 거듭하더니 서두르는 일이 없어졌다.'],
+  ['꾸준함', g => g.fo >= 9, 0.25, '{n} 같은 초식을 여러 해 되풀이했다. 하루도 거르지 않는 버릇이 들었다.'],
+  ['깨친 마음', g => g.c >= 15 && g.e - g.b >= 0.8, 0.12, '{n} 무언가를 깨친 듯하다. 웬만한 일에는 마음이 움직이지 않는다.'],
+];
+const EARN_ROW = {}; for (const x of EARN) EARN_ROW[x[0]] = x;
+const tn = t => typeof t === 'string' ? t : t && t.n;
+// 셈은 해마다 한 번. have는 이미 가진 특성
+function earn(g, have, y, u) {
+  if (g.plan === '폐관') g.cl = (g.cl || 0) + 1; if (g.plan === '초식') g.fo = (g.fo || 0) + 1;
+  if (g.hurt > 0 && g.hurtY !== y - 1) g.hn = (g.hn || 0) + 1; if (g.hurt > 0) g.hurtY = y; if (g.hurt >= 3 && g.wk === '내상') g.deep = 1;
+  const got = g.got || [], own = new Set([...(have || []).map(tn), ...got.map(x => x[0])]), n = got.filter(x => EARN_ROW[x[0]] && EARN_ROW[x[0]][3]).length;
+  for (const [t, ok, p, say] of EARN) { if (own.has(t) || (say && n >= 5) || !ok(g)) continue; if (u('얻음' + t) >= p) continue; (g.got = got).push([t, y]); if (say) return; }
+}
+const gotOf = g => ((g && g.got) || []).map(x => x[0]);
+const withGot = (l, g) => { const e = gotOf(g).filter(t => !(l || []).some(x => tn(x) === t)); return e.length ? (l || []).concat(e) : l || []; };
+GR.gotOf = (P, n) => gotOf(grOf(P, n));
+GR.traitsOf = (P, n) => withGot(n && n.traits, grOf(P, n));
+// 얻은 특성이 싸움에 드는 몫. 주연은 leadborn이 이미 셈하므로 뺀다. 타고난 재주를 넘지 못하게 폭을 좁힌다
+GR.gotMul = (P, n) => { if (!P || !n || !G.LEAD_TRAIT || (LIFE.BORN && LIFE.BORN.is(n))) return 1; let w = 1; for (const t of gotOf(grOf(P, n))) { const x = G.LEAD_TRAIT[t]; if (x) w *= (x.w || 1) * (1 + (x.exp || 0) * 0.5) * (x.tough ? 1 + (x.tough - 1) * 0.5 : 1); } return clamp(w, 0.8, 1.2); };
+// 새로 얻은 것을 알린다. 곁에 있거나 가까운 사람만
+GR.tellGot = function (P, n) {
+  const g = grOf(P, n); if (!g || !g.got) return; const k = g.told || 0; if (g.got.length <= k) return; const fresh = g.got.slice(k); g.told = g.got.length;
+  if (n.alive === false || !((n.bond || 0) >= 50 || P.comp === n.id)) return;
+  const x = fresh.filter(t => P.year - t[1] <= 1 && EARN_ROW[t[0]] && EARN_ROW[t[0]][3]).pop(); if (x) I().say(P, `${EARN_ROW[x[0]][3].replace('{n}', J(n.name, '은는'))} <b>${x[0]}</b>`, 'bond');
+};
+
 // ---------- 다친 몸 ----------
 // 2026-12-26 사용자: 인물도 플레이어처럼 부상이 있어야 한다. 외상은 몸을 쓰는 수련을, 내상은 기운을 돌리는 수련을 막는다. 다친 동안에는 싸움도 약하다(hurtMul)
 // g.hurt 깊이(1 가벼움, 2 깊음, 3 위중), g.wk 갈래, g.wp 다친 자리, g.scar 끝내 낫지 않은 자리
@@ -266,7 +305,7 @@ function note(g, y, k, win, w, who) { if (k === '전쟁') g.wy = y; (g.log = g.l
 
 // ---------- 아는 사람의 한 해 ----------
 const TRAINS = n => n.martial === true || (n.martial == null && (n.realm || 0) > 0) || rels(n, ['제자']);
-const envOf = (P, n, y) => ({ names: n.traits, care: CARE[tierOf(n)] || (/의원|약당|신의/.test(`${n.role || ''} ${n.job || ''}`) ? 0.4 : 0), ent: n.gr && n.gr.ent, brk: breakOf(strH(`${P.seed}|${n.id != null ? n.id : n.name}|화경의 벽`), aptOf(P, n)[1]), age: n.age == null ? 30 : n.age, nur: nurture(P, n), school: (SCHOOL[tierOf(n)] || 0) * (/속가|방계|외문/.test(n.role || '') ? 0.6 : 1), mst: P.alive !== false && (rels(n, ['제자']) || n.mst === 'me') && P.realm > (n.realm || 0) ? clamp(0.6 * (LIFE.T ? LIFE.T.teach(P) : 1), 0.4, 1) : 0, guide: guideOf(P, n), apt: aptOf(P, n), g: n.g, tr: traitF(n), late: isLate(n), cap: capOf(P, n), u: rnd(P, n, y) });
+const envOf = (P, n, y) => ({ names: n.traits, care: CARE[tierOf(n)] || (/의원|약당|신의/.test(`${n.role || ''} ${n.job || ''}`) ? 0.4 : 0), ent: n.gr && n.gr.ent, brk: breakOf(strH(`${P.seed}|${n.id != null ? n.id : n.name}|화경의 벽`), aptOf(P, n)[1]), age: n.age == null ? 30 : n.age, nur: nurture(P, n), school: (SCHOOL[tierOf(n)] || 0) * (/속가|방계|외문/.test(n.role || '') ? 0.6 : 1), mst: P.alive !== false && (rels(n, ['제자']) || n.mst === 'me') && P.realm > (n.realm || 0) ? clamp(0.6 * (LIFE.T ? LIFE.T.teach(P) : 1), 0.4, 1) : 0, guide: guideOf(P, n), apt: aptOf(P, n), g: n.g, tr: traitF({ traits: withGot(n.traits, n.gr) }), late: isLate(n), cap: capOf(P, n), u: rnd(P, n, y) });
 // 한 사람의 한 해. 경지가 올랐으면 true
 // 이름난 사람이 아니어도 명문의 자제면 집안이 먹이고 가르친다(house). 방계와 속가, 집을 나온 사람은 아니다
 const NOBLE = /직계|소가주|소문주|소장문|소궁주|소교주|소방주|공자|소저|영애|후계|장문인의|가주의|문주의|궁주의|교주의|장로의 (손|아들|딸)|수석제자|직전/, NOTNOBLE = /방계|속가|외문|호위|시녀|시동|하인|유모/;
@@ -274,16 +313,16 @@ const nobleOf = n => { const s = `${n.role || ''} ${n.title || ''}`; return n.fi
 GR.nobleOf = nobleOf;
 GR.step = function (P, n, o = {}) {
   if (!n || n.alive === false || n.beast || n.legend) return false;
-  if (n.v2id) return GR.sync(P, n);
+  if (n.v2id) { const r = GR.sync(P, n); GR.tellGot(P, n); return r; }
   const g = state(P, n); if (g.y >= P.year && !o.force) return false;
   if (!TRAINS(n) || n.quitArt) { g.y = P.year; return false; }
   const yrs = clamp(P.year - g.y, 1, 6), c0 = g.c; g.y = P.year; let up = false; // 건너뛴 해가 있으면(폐관·옛 저장) 그만큼 자란다
   for (let k = yrs - 1; k >= 0; k--) {
     const e = envOf(P, n, P.year - k); e.age -= k; e.aw = afterWar(P.world && P.world.v2, g, P.year - k); { const f = n.fid && !n.parted && I().facDef(n.fid); e.war = !!f && warOf(P.world, n.fid, n.t || f.t, P.year - k); } if (o.nur) e.nur *= o.nur; if (o.guide) e.guide = Math.max(e.guide || 0, o.guide); if (o.cap != null) e.cap = Math.min(e.cap, o.cap);
     { const nb = nobleOf(n); if (nb) { house(g, { seat: nb }, e, tierOf(n)); if (g.wash) e.tr = [e.tr[0], e.tr[1], e.tr[2] * 1.1]; } } // 살면서 만난 명문 자제도 집안의 뒷받침을 받는다
-    yearOf(g, e); lived(P, n, g, P.year - k, e);
+    yearOf(g, e); lived(P, n, g, P.year - k, e); earn(g, n.traits, P.year - k, e.u);
   }
-  up = settle(P, n, g, joint(g) < c0); return up;
+  up = settle(P, n, g, joint(g) < c0); GR.tellGot(P, n); return up;
 };
 GR.year = P => { const out = []; for (const n of P.bonds || []) if (GR.step(P, n)) out.push(n); return out; };
 GR.fought = function (P, n, r = {}) {
@@ -351,7 +390,7 @@ GR.master = function (X, id, y) { let v = 0, who = null; const mine = X && X.peo
 const wEnv = (seedN, q, p, y, side) => {
   const u = t => strH(`${seedN}|${p.id}|${y}|${t}`), f = I().facDef(p.fid), t = f && SR() ? SR().tierOf(f) : null;
   if (!q.born) { const b = GR.born(seedN, p.id); q.apt = b.apt; q.traits = b.traits; q.born = 1; }
-  const n = { traits: q.traits };
+  const n = { traits: withGot(q.traits, q) };
   const luck = !!p.hwaY && y - p.born >= 20 && !['nine', 'nineTop', 'clan5', 'demon', 'big'].includes(t); // 명문 밖에서 한 시대의 고수가 되는 사람(낭인, 사파의 방주, 관의 고수)은 기연이나 숨은 스승을 만난 사람이다
   return { named: 0.36, /* 이름난 사람은 재질이 높아 벽 앞에 일찍 닿는다. 그만큼 화경의 벽을 두껍게 세어 천하의 화경 수를 맞춘다 */ age: y - p.born, nur: NAMED_PACE * Math.max(luck ? 0.95 * PLACE.nine : 0, t ? PLACE[t] : p.home ? 0.55 : FREE) * (/속가/.test(p.seat || '') ? 0.8 : /졸개|일꾼|짐꾼/.test(p.seat || '') ? 0.9 : 1), guide: luck ? 18 : t ? GUIDE[t] : 11, apt: q.apt, g: t && ['nine', 'nineTop', 'clan5', 'demon'].includes(t) ? 4 : 2, school: Math.max(luck ? 0.85 : 0, (SCHOOL[t] || 0) * (/속가|방계|외문/.test(p.seat || '') ? 0.6 : 1)), tr: traitF(n, p.id), late: isLate(n), brk: breakOf(strH(`${seedN}|${p.id}|화경의 벽`), q.apt[1]), aw: q.aw || 1, ent: q.ent, ahead: ahead(p.id, q), cap: designTop(p.id) >= HYEON ? 23.99 : HYEON - 0.01, u, side, care: p.fid === 'tang' || p.fid === 'yaowang' ? 0.6 : CARE[t] || 0 }; // 이름난 사람이 저 혼자 생사경에 들지는 않는다
 };
@@ -416,6 +455,7 @@ GR.world = function (ctx, y) {
         if (!n && en.u('비무') < 0.5) bout(X, y, id, q, en, side, 9, false, false);
       }
       rebirth(q, y); const c = Math.max(q.c >= HWA ? HWA : 0, Math.floor(joint(q) + 1e-9)); if (c !== q.c && (c > q.c || q.hurt >= 3)) { if (Math.floor(c / 3) > Math.floor(q.c / 3)) q.up = y; q.c = c; }
+      earn(q, isLead(id) ? LIFE.BORN.traits(id, y, q.c) : q.traits, y, en.u);
       continue;
     }
   }

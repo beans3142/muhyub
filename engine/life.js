@@ -157,6 +157,14 @@ const GRADE_DIFF = [1, 0.8, 0.6, 0.45, 0.3, 0.2];
 const SUNG_CAP = [[3, 1, 0, 0, 0, 0], [12, 8, 5, 3, 1, 0], [12, 12, 8, 5, 3, 2], [12, 12, 12, 8, 5, 4], [12, 12, 12, 10, 8, 6], [12, 12, 12, 12, 10, 8], [12, 12, 12, 12, 12, 11], [12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12]];
 const COMMON_GRADE = [0, 0, 1, 2, 3, 3, 4, 4, 5];
 const ENL = ['범안', '견리', '득의', '통달', '조화', '현묘'];
+// 깨달음은 열 단계다(docs/v2-realms.md 3절). 셈은 여섯 칸(P.enl)으로 하고, 그 사이의 네 단계(입문·득기·합일·초탈)는 그 사람이 닿은 자리에서 읽는다
+LIFE.enlName = P => {
+  const e = P.enl || 0, r = P.realm || 0;
+  if (e === 0) return r >= 2 ? '범안' : '입문';
+  if (e === 1) return r >= 3 && effQi(P) >= NEXT[4][0] * 0.7 ? '득기' : '견리';
+  if (e === 3) return r >= 5 && P.stage >= 2 ? '합일' : '통달';
+  return e === 5 && r >= 8 ? '초탈' : ENL[e];
+};
 // 깨달음 단계마다 무엇이 보이게 되었는지(2026-12-03 QA: '깨달음이 왔다. 견리의 경지다'만으로는 무엇이 달라졌는지 알 수 없다)
 const ENL_LINE = ['', '같은 초식을 수없이 펼치다 손이 멈췄다. 초식마다 왜 그렇게 움직이는지가 처음으로 보였다.', '초식의 모양이 아니라 그 뜻이 손에 잡혔다. 뜻이 같으면 모양을 바꿔 펼쳐도 될 것 같다.', '따로 배운 무공들이 한 줄기로 이어졌다. 검과 장과 보법이 서로 다른 말이 아니었다.', '안의 기운과 밖의 몸이 따로 놀지 않는다. 숨 한 번에 초식이 저절로 따라 나온다.', '상대가 칼을 들기 전에 그 마음이 먼저 보였다. 보이는 것과 보이지 않는 것의 경계가 흐려졌다.'];
 const STAGES = ['초입', '완숙', '극'];
@@ -1072,7 +1080,7 @@ LIFE.nextAxes = function (P) {
     to: REALMS[P.realm + 1], ok,
     rows: [
       ['내공', `${effQi(P).toFixed(1)} / ${+qn0.toFixed(1)}년`, Math.min(1, effQi(P) / qn0)],
-      ['깨달음', `${ENL[P.enl]} / ${ENL[n[1]]}`, n[1] ? Math.min(1, P.enl / n[1]) : 1],
+      ['깨달음', `${LIFE.enlName(P)} / ${ENL[n[1]]}`, n[1] ? Math.min(1, P.enl / n[1]) : 1],
       ['몸', bodyNeed ? `${BODY_WORD[P.realm + 1]} / 외공 ${Math.floor(bodyAvg)}·${bodyNeed[0]} 또는 운용 ${Math.floor(P.flow)}·${bodyNeed[1]}` : '관문으로 본다', bodyFill],
       ['운용', `${Math.floor(P.flow)} / ${n[4]}`, n[4] ? Math.min(1, P.flow / n[4]) : 1],
       ['경지 숙련', P.realm < 4 ? '기초 단련' : `${REALMS[P.realm]} ${STAGES[P.stage]} / 극`, P.realm < 4 ? 1 : Math.min(1, p.progress / 100)],
@@ -1455,7 +1463,7 @@ const NPC_CAL = [1, 0.32, 0.64, 1.6, 1.17, 0.38, 1, 1, 1]; // 화경 위는 나�
 function npcWuwei(n, state = 1) {
   if (n.realm === 0) return 6 + n.qiK * 4;
   const mu = TECH[n.g] * Math.pow(n.sung / 12, 1.4) * (n.sung >= 12 ? 1.15 : 1);
-  return NPC_CAL[Math.min(8, n.realm)] * BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) * LIFE.EG.hardMul(n.realm, LIFE.EG.hardN(n)) : 1) * (LIFE.BORN ? LIFE.BORN.pow(LIFE._curP, n) : 1) * npcSeason(n) * (LIFE.GROW && LIFE.GROW.hurtMul ? LIFE.GROW.hurtMul(LIFE._curP, n) : 1) /* 다친 몸(v2/engine/growth.js) */ * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/arms.js)
+  return NPC_CAL[Math.min(8, n.realm)] * BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) * LIFE.EG.hardMul(n.realm, LIFE.EG.hardN(n)) : 1) * (LIFE.BORN ? LIFE.BORN.pow(LIFE._curP, n) : 1) * npcSeason(n) * (LIFE.GROW && LIFE.GROW.hurtMul ? LIFE.GROW.hurtMul(LIFE._curP, n) * (LIFE.GROW.gotMul ? LIFE.GROW.gotMul(LIFE._curP, n) : 1) : 1) /* 다친 몸과 살면서 얻은 특성(v2/engine/growth.js) */ * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/arms.js)
 }
 // 절정 위의 NPC가 쌓은 묘리(2026-12-15 감사: 같은 경지 싸움에서 절정 100%·초절정 97%를 이겼다. 나는 묘리·경지 밖의 힘으로 두 배 반을 더 받는데
 // NPC에게는 그 몫이 없었다). 경지가 높고 나이가 들수록 그 경지에서 오래 버틴 사람이다. 고유한 강함(edge)은 그 위에 따로 곱한다
@@ -2111,6 +2119,7 @@ function meet(P, n, rel) {
   // 사문 안에서 사형제·사문 어른으로 만난 사람은 그 문파 사람이다(2026-12-14: 소속 없이 다녀 그림이 일반 도사로 나왔다)
   if (n.fid == null && !n.org && P.member && !n.family) { const f = facDef(P.member.fid), kin = ['사형', '사저', '사제', '사매', '사문 어른'].includes(rel) && f && ['sect', 'clan'].includes(f.lad) ? f : sectKinFac(P, n, n.role); if (kin) { n.org = kin.n; n.fid = kin.id; } }
   LIFE.CONT?.role(P,n);
+  if (LIFE.SCOUT) LIFE.SCOUT.floor(P, n); // 대문파의 자리와 배분이 말하는 가장 낮은 경지(engine/scout.js)
   if (newT && P.alive && LIFE.BOARD && LIFE.BOARD.teacherCard) P._tcard = LIFE.BOARD.teacherCard(P, n); // 만난 장면의 첫 줄 뒤에 붙는다(say)
   return n;
 }
@@ -3263,7 +3272,7 @@ function* sagaYear(P, now) {
   // 흑도의 이야기(산채의 아이)는 정파·관부에 몸을 담으면 끊긴다(2026-12-03 QA: 남궁세가 사람이 산채 약탈에 끌려 나갔다)
   if (S.def.side === '사' && P.member && ['정', '관'].includes((facDef(P.member.fid) || {}).t)) { S.end = { n: '끊어진 산채의 연', s: `${facDef(P.member.fid).n}에 몸을 담은 뒤로 산채 사람들과는 길이 갈렸다.` }; return; }
   const win = ch.when.age || ch.when.gap || [0, 1], age = ch.when.gap ? P.age - S.lastAge : P.age;
-  if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l && typeof l === 'object' && l.act && LIFE.ACT && LIFE.ACT.def(l.act)) yield* LIFE.ACT.run(P, { id: l.act, n: l.n || S.def.n, arg: { S, ch } }, P.month); else if (l) say(P, storyText(P, l), 'bond'); } return; } /* 사이 해에 한 줄 대신 장면을 열 수도 있다: idle이 {act}를 돌려주면(원장 L-A313) */ // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
+  if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l && typeof l === 'object' && l.act && LIFE.ACT && LIFE.ACT.def(l.act)) yield* LIFE.ACT.run(P, { id: l.act, n: l.n || S.def.n, arg: { S, ch } }, P.month); else if (typeof l === 'string' && l) say(P, storyText(P, l), 'bond'); } return; } /* 사이 해에 한 줄 대신 장면을 열 수도 있다: idle이 {act}를 돌려주면(원장 L-A313) */ // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
   if (S.def.civil && ((orgBound(P) && age < win[1] + 8) || (P.flags.jinsan && P.year < P.flags.jinsan))) return; // 진산제자 수련 중에는 미룬 햇수가 지나도 산문을 나설 수 없다(원장 L-A076) /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
   if (ch.need && !ch.need(P, S)) { if (age < win[1]) return; if (ch.miss) { S.chapter = ch.miss; S.lastAge = P.age; return; } }
   // {아버지}·{어머니}가 산 사람으로 나오는 장과 선택지는 그 사람이 살아 있어야 열린다(2026-12-04 플레이 QA: 태어나기 전에 죽은 아버지가 피의 밤에 칼을 뽑았다)
@@ -5990,8 +5999,9 @@ function realmTraits(P) {
   for (let r=6;r<=P.realm;r++) list.push(...(REALM_TRAITS[r] || []));
   if (P.realm > 6 || P.realm === 6 && P.stage >= 1) list.push('반박귀진');
   if (P.realm > 6 || P.realm === 6 && P.stage >= 2) list.push('오기조원');
+  if (P.realm > 7 || P.realm === 7 && P.stage >= 1) list.push('만독불침');
   for (const n of list) {
-    const t = (G.TRAITS_REALM || []).find(x => x.n === n); if (!t || P.traits.some(x => x.n === n)) continue;
+    const t = (G.TRAITS_REALM || []).find(x => x.n === n) || (n === '만독불침' && (G.TRAITS_ALL_BY_N || {})[n]); if (!t || P.traits.some(x => x.n === n)) continue;
     if (n === '임독양맥 타통' && P.traits.some(x => x.n === '임독 자연타통')) continue; // 타고나 뚫린 임독을 화경에서 또 뚫지 않는다(원장 L-A116)
     P.traits.push(t);
     for (const [k, v] of Object.entries((t.fx || {}).stat || {})) if (k in P.apt) P.apt[k] += v;
@@ -10363,7 +10373,15 @@ function* year(P) {
   // 유람을 많이 한 해에만 가끔 떠돈 끝에 머무는 곳이 바뀐다(두 해에 한 번 넘지 않게)
   if ((sch.cnt.유람 || 0) >= 2 && P.year - (P.movedY ?? -99) >= 2 && P.R() < 0.3) { const from = P.place; moveTo(P, nearPlace(P, RANGE_DIST[lv] > 200 ? 160 : RANGE_DIST[lv])); if (P.place !== from) say(P, `떠돌다 보니 ${atText(P)}에 머물게 되었다.`, 'muted'); }
   trainYear(P, sch.cnt); if (!P.alive) return;
-  if (P._brk) { yield* breakYear(P); if (!P.alive) return; } // 돌파 장면(T24)
+  // 돌파 장면(T24). 깨달음과 몸이 앞서 있던 사람은 모자란 내공이 차는 해에 세 축이 닿는 곳까지 차례로 오른다(docs/v2-realms.md 4절). 절정 위는 경지마다 익힐 시간이 있어야 하니 여기서 멈춘다
+  while (P._brk) {
+    const was = P.realm, b = P._brk; yield* breakYear(P); if (!P.alive) return;
+    if (P.realm <= was || P.realm >= 4 || P.flags.crippled) break;
+    const ax = LIFE.nextAxes(P), gate = NEXT[P.realm + 1][5];
+    if (!ax || !ax.ok.slice(0, gate ? -1 : undefined).every(Boolean)) break;
+    if (gate && !P.gates[P.realm + 1]) { if (!check(P, '이해', 60, LIFE.T ? LIFE.T.gate(P) : 0, gate).ok) break; P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${gate}</b>. 검끝에서 기운이 뻗어 나갔다.`, 'big'); }
+    P._brk = { comp: null, cnt: b.cnt, trig: b.trig };
+  }
   gradeNote(P); // 깨달음·돌파로 오른 품은 그 장면 바로 뒤에 적는다. 이듬해 머리의 아무 사건 뒤에 붙지 않게(원장 L-A483)
   if (LIFE.EG && LIFE.EG.forge) { yield* LIFE.EG.forge(P); if (!P.alive) return; } // 실전이 고친 무공·손버릇(T26)
   if (LIFE.W) LIFE.W.year(P, sch.cnt);

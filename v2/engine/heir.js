@@ -41,12 +41,25 @@ H.scene = function* (P, q, mo) {
   T.done = P.year; P.flags.sectPillY = P.year;
   i.givePill(P, '극품', null, `「${name}」을 삼켰다.`.replace(/」을/, i.J('」' + name, '을를').endsWith('를') ? '」를' : '」을'), { name, fid: f.id });
 };
+// 세가에서 함께 물망에 오르는 사람. 맏이가 우선이라 내가 맏이가 아니면 늘 그 집의 맏아들과 겨룬다
+function clanRival(P, f) {
+  const i = I(), kin = (P.bonds || []).filter(b => b.alive !== false && !b.gone && b.fid === f.id && !b.crippled && b.age >= 16);
+  if (LIFE.SCOUT.eldest(P)) return kin.find(b => (b.rels || []).some(r => ['형제자매', '사촌'].includes(r)) && Math.abs(b.age - P.age) <= 8) || null;
+  let n = P.member.kind === '직계' ? (P.bonds || []).filter(b => b.alive !== false && !b.gone && !b.crippled && (b.rels || []).includes('형제자매') && b.sex !== 'f' && b.age >= 16).sort((a, b) => b.age - a.age)[0] : kin.find(b => b.firstborn);
+  if (n && !n.fid) { n.fid = f.id; n.org = f.n; n.martial = true; n.realm = Math.max(n.realm || 0, 2); }
+  // 세계에 이름이 있는 다음 가주(남궁세가의 남궁현)가 또래면 그 사람이다
+  const p = !n && (G.V2_PEOPLE || []).find(x => x.fid === f.id && x.sex !== 'f' && /가주/.test(x.seat || '') && P.year - x.born >= 16 && Math.abs(P.year - P.age - x.born) <= 14 && !(P.bonds || []).some(b => b.v2id === x.id && b.alive === false));
+  if (p && G.V2.meetV2) n = G.V2.meetV2(P, p, '사촌');
+  if (!n) { n = i.makeNpc(P, '가주의 맏아들', [-1, 1], { martial: true, keep: true, sex: 'm' }); n.sex = 'm'; n.age = Math.max(18, P.age - 2 + Math.floor(P.R() * 8)); n.realm = Math.max(2, P.realm - (P.R() < 0.5 ? 1 : 0)); n.fid = f.id; n.org = f.n; n.bond = 5; if (P.surname) n.name = P.surname + n.name.slice(1); i.meet(P, n, '사촌'); }
+  n.firstborn = true; return n;
+}
 function* pick(P, f) {
   const i = I(), kind = f.lad, sex = P.R() < 0.35 ? 'f' : 'm';
-  let n = (P.bonds || []).find(b => b.alive !== false && b.fid === f.id && Math.abs((b.age || 0) - P.age) <= 8 && b.age >= 16 && (b.rels || []).some(r => ['사촌', '형제자매', '동료', '맞수', '사형', '사저', '사제', '사매'].includes(r)));
+  let n = kind === 'clan' ? clanRival(P, f) : (P.bonds || []).find(b => b.alive !== false && b.fid === f.id && Math.abs((b.age || 0) - P.age) <= 8 && b.age >= 16 && (b.rels || []).some(r => ['사촌', '형제자매', '동료', '맞수', '사형', '사저', '사제', '사매'].includes(r)));
   if (!n) { n = i.makeNpc(P, RIVAL[kind], [-1, 1], { martial: true, keep: true, sex }); n.sex = sex; n.age = Math.max(18, P.age - 3 + Math.floor(P.R() * 7)); n.realm = Math.max(2, P.realm + (P.R() < 0.3 ? 1 : P.R() < 0.5 ? 0 : -1)); n.fid = f.id; n.org = f.n; n.martial = true; n.bond = 5; if (kind === 'clan' && P.surname) n.name = P.surname + n.name.slice(1); i.meet(P, n, kind === 'clan' ? '사촌' : '동료'); }
-  const st = P.member.st == null ? 30 : P.member.st, ahead = st + P.realm * 12 >= 25 + P.R() * 30 + (n.realm || 0) * 12;
-  const out = yield* LV.script(P, G.HEIR_PLAY[kind], { n, vars: { foe: n.name, head: TOPIC[kind], word: WORD[kind] }, tags: (ahead ? ['앞섬'] : []).concat(P.member.kind === '방계' ? ['방계'] : []) });
+  // 세가의 소가주는 가주가 임명한다. 강함과 공적과 재능과 믿음을 함께 본다(engine/scout.js weigh). 방과 산채는 겨뤄서 가리는 길도 있다
+  const w = LIFE.SCOUT.weigh(P, n), ahead = w.win;
+  const out = yield* LV.script(P, G.HEIR_PLAY[kind], { n, vars: { foe: n.name, head: TOPIC[kind], word: WORD[kind], why: LIFE.SCOUT.WHY[w.top], lack: LIFE.SCOUT.LACK[w.low] }, tags: (ahead ? ['앞섬'] : []).concat(P.member.kind === '방계' ? ['방계'] : [], n.firstborn ? ['맏이'] : [], LIFE.SCOUT.eldest(P) ? ['내가맏이'] : []) });
   if (!P.alive) return;
   const me = out === '됨'; P.flags.heir = { fid: f.id, me, id: me ? null : n.id, y: P.year };
   if (out === '죽음' || n.alive === false) { P.flags.heir.id = null; return; } // 겨루다 상대가 죽었다. 그 대의 후계 이야기는 여기서 닫힌다
