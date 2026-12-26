@@ -58,7 +58,17 @@ DIR.tale = function (P) {
 };
 const OWN = /^(chain:|SIDE\.)/, ownTale = P => (LIFE.srcOf ? LIFE.srcOf(P) : []).some(x => OWN.test(x));
 DIR.cut = (P, tier) => { const t = tier < 4 && !ownTale(P) && DIR.tale(P); return !!t; };
-DIR.room = function (P, tier = 2) { if (tier >= 4) return true; if (DIR.cut(P, tier)) return false; const b = DIR.budget(P), n = cur(P).n; return n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0) && (!P.v2 || P._mineArc || P._keep /* 한 생에 한 번뿐인 고비(스승이 바뀌는 날, 대제자를 세우는 날)는 절반으로 줄이지 않는다 */ || P.R() < [1, 0.32, 0.36, 0.48][tier]); };
+// what: 부르는 쪽이 아는 갈래(한 해 짜임의 칸 이름이나 사건 틀의 src). 넘기지 않으면 출처 더미에서 읽는다
+DIR.room = function (P, tier = 2, what) {
+  const w = !P.v2 || P._mineArc || P._keep /* 한 생에 한 번뿐인 고비(스승이 바뀌는 날, 대제자를 세우는 날)는 절반으로 줄이지 않는다 */ || !LIFE.WHEN ? null : LIFE.WHEN.gate(P, tier, what); // 처지와 결(engine/when.js)
+  if (w && w.ok === false) return false; if (tier >= 4) return true; if (DIR.cut(P, tier)) return false;
+  if (w && w.free) return cur(P).n < DIR.budget(P) + 2; // 내가 벌인 일은 찾아오는 일의 수에 묶이지 않는다. 한 해가 넘치지 않을 만큼만 본다
+  if (!DIR.roomy(P, tier)) return false; if (!P.v2 || P._mineArc || P._keep) return true;
+  const k = admKey(P, what), a = ADM.get(P); if (k && (a === k || a === 'S' + P.year + '|' + P.month)) { ADM.set(P, k); return true; } // 이미 뽑힌 일은 그 장면의 첫 물음에서 다시 뽑지 않는다. 전에는 한 번 부른 자리에서 두세 번 굴려, 어떤 길은 절반이고 어떤 길은 넷에 하나였다
+  if (P.R() >= (w && w.p != null ? w.p : [1, 0.32, 0.36, 0.48][tier])) return false; if (w && w.kind) LIFE.WHEN.took(P, w.kind); if (k) ADM.set(P, k); return true;
+};
+const ADM = new WeakMap(), PASS = /^(archAsks|year|DIR\.|LIFE\.|run|KN\.|KA\.|CHX\.|TT\.|SAFE)/ /* 겉을 싸는 이름들. 무슨 일인지 말해 주지 않는다 */, admKey = (P, what) => { const r = !what && LIFE.srcOf ? LIFE.srcOf(P).find(x => !PASS.test(x)) : null; return r ? P.year + '|' + r : null; };
+DIR.roomy = function (P, tier) { const b = DIR.budget(P); return cur(P).n < b - (tier === 1 ? Math.min(2, b - 1) : tier === 2 ? Math.min(1, b - 1) : 0); }; // 수만 본다. 뽑지 않는다
 
 // ---------- 저절로 오는 일의 수(2026-12-26 사용자: 이벤트가 너무 많고 대부분 불필요하다. 절반쯤으로. 내가 찾아가는 일은 뺀다) ----------
 //  확률을 고루 반으로 자르지 않는다. 먼저 빠지는 것은 되풀이, 나와 줄이 닿지 않는 장면, 먼 세력의 소식, 뒤가 없는 한마디다.
@@ -84,9 +94,11 @@ const weigh = function (P, q) {
   return { bit: 3, heir: 4, season: 2, ybtie: 3, hall: 3, contact: 1, cross: 2, boon: 1 }[q.k] || 1;
 };
 DIR.prune = function (P) {
-  const Q = P.v2 && P.v2.queue; if (!Q) return; const d = day(P), l = Q.filter(q => q.y === P.year && LOOSE.has(q.k)).map(q => ({ q, w: weigh(P, q) + P.R() * 0.9 })).sort((a, b) => b.w - a.w); let n = Math.max(0, DIR.threads(P) - d.th);
-  for (const x of l) { if (x.w >= 9 || n > 0) { n--; continue; } const q = x.q; Q.splice(Q.indexOf(q), 1); // 미뤄 둔 표시를 풀어 다음 해에 다시 살핀다
-    if (q.k === 'lead' && P.v2.lv && P.v2.lv.done) delete P.v2.lv.done[q.id + ':' + q.ev]; if (q.k === 'arc' && P.v2.arc && P.v2.arc[q.id] === -1) delete P.v2.arc[q.id]; if (q.k === 'hear' && P.v2.town && P.v2.town.cur && P.v2.town.cur.ask === P.year) P.v2.town.cur.ask = 0; }
+  const Q = P.v2 && P.v2.queue; if (!Q) return; const d = day(P), H = LIFE.WHEN, fold = q => { Q.splice(Q.indexOf(q), 1);
+    if (q.k === 'lead' && P.v2.lv && P.v2.lv.done) delete P.v2.lv.done[q.id + ':' + q.ev]; if (q.k === 'arc' && P.v2.arc && P.v2.arc[q.id] === -1) delete P.v2.arc[q.id]; if (q.k === 'hear' && P.v2.town && P.v2.town.cur && P.v2.town.cur.ask === P.year) P.v2.town.cur.ask = 0; };
+  if (H) for (const q of Q.slice()) if ((LOOSE.has(q.k) || q.k === 'side' && !q.part) && H.stale(P, q)) fold(q); // 처지에 막혀 묵힌 일이 때를 넘겼다
+  const l = Q.filter(q => q.y === P.year && LOOSE.has(q.k) && (!H || H.due(P, q))).map(q => ({ q, w: weigh(P, q) + P.R() * 0.9 })).sort((a, b) => b.w - a.w); let n = Math.max(0, DIR.threads(P) - d.th);
+  for (const x of l) { if (x.w >= 9 || n > 0) { n--; continue; } fold(x.q); /* 미뤄 둔 표시를 풀어 다음 해에 다시 살핀다 */ }
 };
 DIR.thread = P => { const d = day(P), n = (P.v2 && P.v2.queue || []).filter(q => q.y === P.year && LOOSE.has(q.k)).length; return d.th + n < (P.age < 15 ? 1 : 2) && (P.age < 30 || d.th + n < 1 || P.R() < 0.2); }; // 달마다 살피는 길(찾아온 주연, 길에서 마주침)
 DIR.threadIn = P => { day(P).th++; };
@@ -121,24 +133,21 @@ DIR.where = function (P, skipLast) {
   if (t != null) out.tier = t; return out;
 };
 const shut = (P, k) => { const o = DIR.stats.shut; o[k] = (o[k] || 0) + 1; return false; };
-DIR.enter = function (P) { const w = DIR.where(P, true); if (w.free || w.tier >= 4) return { ok: true, free: w.free, tier: w.tier }; return { ok: DIR.room(P, w.tier) || shut(P, 'room'), free: false, tier: w.tier }; };
+DIR.enter = function (P) { const w = DIR.where(P, true); if (w.free || w.tier >= 4 && DIR.room(P, 4)) return { ok: true, free: w.free, tier: w.tier }; return { ok: DIR.room(P, w.tier) || shut(P, 'room'), free: false, tier: w.tier }; };
 // 한 해 짜임의 칸
 const SLOT = { path: 4, incident: 1, single: 1, meet: 1, life: 1, state: 2, scope: 1, mask: 1, invite: 2, match: 4, talent: 4 /* 스승과 무공을 얻는 길. 장면이 줄어도 배움은 줄지 않게 */, career: 2, heir: 3, tourney: 3, fbiz: 3, planAct: 4, fitJob: 3, fitBond: 3, fitWound: 3, fitFac: 4, sect: 3, edge: 3 };
 DIR.slot = function (P, f) {
   if (f && typeof f === 'object') return true; // 인연의 떡밥(보은·설욕·복수): 지난 일의 뒤이음
-  const s = String(f); if (/^(follow:|sy:|d:(v2|jail)$)/.test(s)) return true;
-  if (P.v2 && s === 'meet' && P.age >= 16 && P.age < 36 && !P.spouse && !(P.bonds || []).some(b => b.alive !== false && (b.rels || []).some(r => ['정인', '혼약', '마음에 둔 사람'].includes(r)))) return P.R() < 0.75 || shut(P, 'slot:meet'); // 짝이 될 사람을 만나는 길은 남긴다
-  return DIR.room(P, SLOT[s] || (/^d:/.test(s) ? tierOf(s) || 2 : 2)) || shut(P, 'slot:' + s);
+  const s = String(f); ADM.delete(P); if (/^(follow:|sy:|d:(v2|jail)$)/.test(s)) return true; const yes = v => { if (v) ADM.set(P, 'S' + P.year + '|' + P.month); return v; }; // 여기서 뽑힌 칸은 첫 물음에서 다시 뽑지 않는다
+  if (P.v2 && s === 'meet' && P.age >= 16 && P.age < 36 && !P.spouse && !(P.bonds || []).some(b => b.alive !== false && (b.rels || []).some(r => ['정인', '혼약', '마음에 둔 사람'].includes(r)))) return yes(P.R() < 0.75) || shut(P, 'slot:meet'); // 짝이 될 사람을 만나는 길은 남긴다
+  const t = SLOT[s] || (/^d:/.test(s) ? tierOf(s) || 2 : 2); if (/^d:/.test(s) && LIFE.srcPush && P.v2) { const n = LIFE.srcPush(P, s); try { return yes(DIR.room(P, t)) || shut(P, 'slot:' + s); } finally { LIFE.srcPop(P, n); } }
+  return yes(DIR.room(P, t, s)) || shut(P, 'slot:' + s);
 };
 
 // ---------- 사건 틀(life.js tplOk·tplWeight가 묻는다) ----------
 const ONGOING = new Set(['후속', '세계', '큰']);
-// 산문이 없는 집에 몸담은 사람에게 산문 제자의 글(사형, 장로, 돌계단, 새벽 예불…)이 오지 않게 한다(2026-12-26: 하오문 사람이 산문에서 비질을 했다)
-const GATED = new WeakMap(), deep = x => typeof x === 'string' ? x : typeof x === 'function' ? String(x) : Array.isArray(x) ? x.map(deep).join(' ') : x && typeof x === 'object' ? Object.values(x).map(deep).join(' ') : '';
-const gated = t => { let r = GATED.get(t); if (r == null) { const s = [t.n, deep(t.s), deep(((LIFE.SCENES || {})[t.id] || {}).s)].join(' '); r = /산문|계율원|장경각|공양간|돌계단|산을 내려|산 아래/.test(s) && /사형|사저|사부|스승|장로|장문|문중|사문|우리 (?:문|파)/.test(s) ? 1 : 0; GATED.set(t, r); } return !!r; };
-const NOGATE = new Set(['gang', 'info', 'guard', 'escort', 'beggar', 'league', 'assassin', 'shadow', 'bandit']);
+// 산문이 없는 집 사람에게 산문 제자의 글이 오지 않게 하던 낱말 훑기는 사건마다의 꼬리표(산문)로 옮겼다(data/when_events.js)
 DIR.tpl = function (P, t) {
-  if (P.v2 && P.member && NOGATE.has((LIFE.facDef(P.member.fid) || {}).lad) && !(t.need && (t.need.fid || t.need.lad)) && (['문파', '의뢰', '스승'].includes(t.src) || t.need && t.need.member) && t.src !== '후속' && gated(t)) return false;
   if (ONGOING.has(t.src) || !t.n) return true;
   if (t.need && t.need.retryPath) return true; // 배움의 단계를 다시 두드리는 일
   return DIR.fresh(P, t.n, t.src === '놀이' ? { cap: 1 } : {});
@@ -149,7 +158,7 @@ const real = q => q && q.ask && !q.notice && !q.input && Array.isArray(q.options
 const lines = P => ((P.log && P.log[P.log.length - 1] || {}).lines || []).length + (P._sayLater || []).length;
 DIR.ok = function (P, q) {
   const w = DIR.where(P); if (w.free || q.sys || q.due) return true;
-  if (!DIR.fresh(P, q.fam || q.ask)) return shut(P, 'fam'); return w.tier >= 4 || DIR.room(P, w.tier) || shut(P, 'room');
+  if (!DIR.fresh(P, q.fam || q.ask)) return shut(P, 'fam'); return DIR.room(P, w.tier) || shut(P, 'room');
 };
 DIR.gate = function* (P, g) {
   const L0 = lines(P), base = (LIFE.srcOf(P) || []).length; let r = g.next(), first = true;

@@ -1489,6 +1489,7 @@ D.yearEnd = function (P, sch) {
       if (v && v.ask && typeof v.text === 'string' && LIFE.senseFix) { const t2 = LIFE.senseFix(P, v.text); if (t2 !== v.text) v = Object.assign({}, v, { text: t2 }); }
       /* 고를 길의 글도 같은 고침을 거친다. 마교 아이의 본문은 「교의 글선생」인데 길은 「훈장님께」로 남았다(2026-12-16 정독) */
       if (v && v.ask && Array.isArray(v.options) && LIFE.senseFix) { let ch = false; const o2 = v.options.map(o => { if (Array.isArray(o) && typeof o[0] === 'string') { const a = LIFE.senseFix(P, o[0]); if (a !== o[0]) { ch = true; return [a].concat(o.slice(1)); } } else if (typeof o === 'string') { const a = LIFE.senseFix(P, o); if (a !== o) { ch = true; return a; } } return o; }); if (ch) v = Object.assign({}, v, { options: o2 }); }
+      if (v && LIFE.WHEN) LIFE.WHEN.mark(P, v); // 어느 길로 온 무슨 결의 일인지(q.occ). 알아서 지나가게 할지 물을지는 이것을 보고 정한다
       if (v && v.ask && Array.isArray(v.options) && v.options.length > 1) LIFE.DIR.note(P, v); // 한 해에 받은 질문 수: 붐비는 해에는 곁가지 사건을 덜 꺼낸다
       P._optsRec = v && v.ask && Array.isArray(v.options) && v.options.length > 1 ? v.options.map(D.optRec) : null;
       // QA(2026-12-09 사용자: 이벤트의 선택·대화가 기록에 전부 나와야 한다): 질문 본문과 고른 것을 엔진이 안 남겼으면 여기서 남긴다

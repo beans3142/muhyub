@@ -3818,6 +3818,7 @@ LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
   const evk = LIFE.EVL ? LIFE.EVL.key(t.id) : t.id; if (LIFE.EVL && LIFE.EVL.cut(t.id)) return false; // 사건 정리 대장(engine/evledger.js)
   if (!premiseOk(P, t)) return false;
+  if (LIFE.WHEN && !LIFE.WHEN.tplOk(P, t)) return false; // 처지와 자리(engine/when.js, 표는 data/when.js·when_events.js)
   if (LIFE.SITEV && !LIFE.SITEV.ok(P, t)) return false; // 물 없는 고을의 나루 일처럼 그 땅에서 날 수 없는 일(v2/engine/siteev.js)
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
   if (t.need && t.need.start && !t.need.start.includes(P.v2 && P.v2.start)) return false; // 그 출신의 집에서만 일어나는 일(data/homekid.js)
@@ -5221,7 +5222,7 @@ function* pathEvents(P) {
     } else if (act === 'exam') { setCareer(P, 'scholar', '서당에 들어 '); P.plan = '글공부'; }
     else if (act === 'monk') {
       const l = regionFactions(P, f => (f.rel === '불' || f.rel === '도') && f.lad === 'sect' && (!f.entry.sex || f.entry.sex === P.sex));
-      if (l.length) { const jf = pk(P, l); join(P, jf.id, jf.rel === '불' ? '머리를 깎고 ' : '도관에 들어 ', 0, '입문제자'); } else { say(P, '가까운 절에 들었다. 이름 없는 산사였다.'); P.flags.temple = true; learn(P, pk(P, LIFE.FREE_HEART), '산사에서 배웠다'); P.plan = '무학 정진'; }
+      if (l.length) { const jf = pk(P, l); if (LIFE.VIL && P.v2) yield* LIFE.VIL.leave(P, '입문', jf.n); join(P, jf.id, jf.rel === '불' ? '머리를 깎고 ' : '도관에 들어 ', 0, '입문제자'); } else { say(P, '가까운 절에 들었다. 이름 없는 산사였다.'); P.flags.temple = true; learn(P, pk(P, LIFE.FREE_HEART), '산사에서 배웠다'); P.plan = '무학 정진'; }
     } else if (act === 'black') {
       const l = regionFactions(P, f => f.t === '사' && ['bandit', 'info'].includes(f.lad));
       if (l.length) join(P, pk(P, l).id, '연줄을 타고 '); else { P.flags.ronin = true; say(P, '뒷골목 패거리에 끼었다.'); giveArt(P, '삼류', null, '패거리에게 배웠다'); }
@@ -10209,7 +10210,7 @@ function* year(P) {
   // 사문에서 배우는 해(engine/sectyear.js): 봄 점검·가을 각·당 심사를 넣는다. 배우는 해에는 감독이 곁가지 자리를 하나 줄인다
   if (!inChain && !closed && LIFE.SY) LIFE.SY.plan(P, put);
   if (inChain) for (const k of Object.keys(plan)) { plan[k] = plan[k].filter(f => f === 'd:v2'); if (!plan[k].length) delete plan[k]; }
-  if (closed && P.R() < 0.12) { const t = LIFE.TPL.find(x => x.id === 'st_deviation'); if (t && tplOk(P, t)) put0(1 + Math.floor(P.R() * 12), t); }
+  if (closed && P.R() < (LIFE.WHEN && P.v2 && !P.jail && !P.captivity ? G.WHEN.CLOSED.p : 0.12)) { const t = LIFE.WHEN && P.v2 && !P.jail && !P.captivity ? wpick(P, LIFE.TPL.filter(x => G.WHEN.CLOSED.ids.includes(x.id) && tplOk(P, x)), x => tplWeight(P, x)) : LIFE.TPL.find(x => x.id === 'st_deviation'); if (t && tplOk(P, t)) put0(1 + Math.floor(P.R() * 12), t); }
   const lv = rangeLevel(P);
   const dz = P.era.dz, mulF = mulOf(P, 'eventRate') * Math.pow(1.15, Math.max(stageOf(P.fame), stageOf(P.infamy))) * Math.pow(1.1, Math.max(0, P.realm - 1)) * (hasTrait(P, '행운아') || hasTrait(P, '불운') ? 1.2 : 1) * (1 + 0.4 * Math.max(dz.bandit, dz.demon, dz.war));
   const months = []; for (const a of sch.list) for (let k = 0; k < 3; k++) months.push(a);
@@ -10287,7 +10288,7 @@ function* year(P) {
     if (LIFE.ECON && !P.road) { yield* LIFE.ECON.month(P, mo); if (!P.alive) return; } // 맡긴 물건·외상·물길 소식·약재 길 이야기(v2/engine/economy.js)
     else if (P.chain && !P.chain.paused || P.road) {}
     // 기회는 넉 달마다(3·7·11월), 이동은 해마다 7월에 한 번 + 다른 달에 가끔 섞인다(9-16, 9-18). 무공을 배우는 동안에는 한 해 한 번만(2026-12-14 사용자). 성인식을 치르는 해의 봄에는 묻지 않는다
-    else if (!shut() && !P.jail && !P.captivity && (mo === 3 || mo === 7 || mo === 11) && !(mo !== 7 && LIFE.TR && LIFE.TR.on(P)) && DIR.room(P, 2) && !(mo === 3 && P.age === 15)) { yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
+    else if (!shut() && !P.jail && !P.captivity && (mo === 3 || mo === 7 || mo === 11) && !(mo !== 7 && LIFE.TR && LIFE.TR.on(P)) && DIR.room(P, 2, '기회') && !(mo === 3 && P.age === 15)) { yield* opportunity(P, mo === 7 && P.R() < 0.5); if (!P.alive) return; }
     if (mo === 2 && !P.captivity && !P.jail && !P.road && !shut() && (P.threats || []).length) { yield* DIR.gate(P, threatYear(P)); if (!P.alive) return; }
     if (mo === 4 && P.unify && !P.captivity && !P.jail && !P.road) { yield* dreadYear(P); if (!P.alive) return; }
     if (mo === 5 && !P.captivity && !P.jail && !P.road) { yield* DIR.gate(P, pillStashYear(P)); if (!P.alive) return; }
@@ -10343,7 +10344,7 @@ function* year(P) {
     if (P.rumorQueue.length) P.rumorQueue = P.rumorQueue.filter(x => !(x.until < P.year * 12 + mo)); // 철 지난 소문은 버린다
     if (v2Mo() && mo < 12) for (const r of P.rumorQueue) if (r.month === mo) r.month = mo + 1; // 큰 사건 장면이 왔거나 갈림길이 찬 달에 들은 소문은 다음 달로
     if (LIFE.OUT && mo === 6) LIFE.OUT.hint(P);
-    for (const r of shut() || P.road || (P.chain && !P.chain.paused) || !DIR.room(P, 1) ? [] : P.rumorQueue.filter(x => x.month === mo && (!LIFE.OUT || LIFE.OUT.forced(P, x)) /* 흔한 소문은 객잔에서 듣는다(v2/engine/outing.js) */)) { P.rumorQueue.splice(P.rumorQueue.indexOf(r), 1); yield* rumorHear(P, r); if (!P.alive) return; }
+    for (const r of shut() || P.road || (P.chain && !P.chain.paused) || !P.rumorQueue.length || !DIR.room(P, 1, '소문') ? [] : P.rumorQueue.filter(x => x.month === mo && (!LIFE.OUT || LIFE.OUT.forced(P, x)) /* 흔한 소문은 객잔에서 듣는다(v2/engine/outing.js) */)) { P.rumorQueue.splice(P.rumorQueue.indexOf(r), 1); yield* rumorHear(P, r); if (!P.alive) return; }
     // 사슬·소문 쫓기(달마다 조금씩)
     for (const th of shut() || away ? [] : P.threads.slice()) {
       if (th.k.startsWith('소문:')) { if (P.R() < 0.25) { const res = yield* rumorStep(P, th); if (res !== 'go') P.threads.splice(P.threads.indexOf(th), 1); if (!P.alive) return; } }
@@ -10361,10 +10362,10 @@ function* year(P) {
     if (P.age >= 6 && got < 5 && !busy && !spilt) {
       const act = months[Math.floor((mo - 1) * n12) % months.length];
       // 아이 일정의 가족 칸(9~12월)은 거의 비어 가을·겨울 놀이(추수 장, 겨울 땔감)가 한 번도 안 떴다. 아이에게 가족 칸은 동네·집안 일 칸이다
-      let [p, src] = P.age < 15 && act === '가족' ? [0.3, '놀이'] : ACT_EV[act] || [0, null];
+      let [p, src] = P.age < 15 && act === '가족' ? [0.3, '놀이'] : ACT_EV[act] || [0, null]; if (!src && LIFE.WHEN && P.v2 && ['수련', '운기'].includes(act) && P.age >= 8) [p, src] = [G.WHEN.TRAIN * 3 / Math.max(1, mulF), '배움'];
       if (((P.hurt || 0) >= 2 || (LIFE.BG ? LIFE.BG.heavy(P) : LIFE.LOVE && LIFE.LOVE.heavy(P))) && ['유람', '협행', '의뢰'].includes(src)) src = null; // 배가 부른 몸(다섯 달째부터)도 바깥일을 나서지 않는다(2026-12-09) // 크게 다친 몸은 바깥일을 나서지 않는다(자동 진행은 autoRest가 요양으로 돌리지만 손으로 고른 길은 그대로였다)
       if (src === '생업' && !P.career) src = null; // 생업이 없는 몸에 가게 손님·보호비 사건이 오지 않는다
-      if (src && P.R() < p / 3 * mulF && DIR.room(P, ['협행', '의뢰', '유람'].includes(src) ? 2 : 1)) {
+      if (src && P.R() < p / 3 * mulF && DIR.room(P, ['협행', '의뢰', '유람'].includes(src) ? 2 : 1, src)) {
         let s = src;
         if (act === '탐색' && P.R() < 0.3) s = '기연';
         if (P.plan === '소속의 일' && ladOf(P) === 'escort' && src === '의뢰') s = '표행';
@@ -10378,7 +10379,7 @@ function* year(P) {
         // 큰 기연(engine/fortune.js): 기연 자질이 높을수록, 평범한 기연 대신 여러 단계짜리 큰 기연이 온다
         const big = s === '기연' && LIFE.KY && !(LIFE.indoors && LIFE.indoors(P)) && LIFE.KY.want(P);
         if (big) { got++; yield* LIFE.KY.run(P, mo); if (!P.alive) return; }
-        const t = big ? null : pickTpl(P, s) || pickTpl(P, src);
+        const t = big ? null : src === '배움' ? wpick(P, LIFE.WHEN.pool(P, '배움', tplOk), x => tplWeight(P, x)) : pickTpl(P, s) || pickTpl(P, src);
         if (t) { got++; if (src === '협행') P.deeds.협행 = (P.deeds.협행 || 0) + 1; if (s === '표행') P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (s === '약탈') P.deeds.약탈 = (P.deeds.약탈 || 0) + 1; yield* runTpl(P, t, mo); if (!P.alive) return; }
       }
       // 사문을 나온 몸(낭인)에게는 칸과 상관없이 가끔 낭인의 일이 온다: 사람이 붙고, 터가 생기고, 현판을 걸 때(2026-12-03 사용자 요청: 문파를 나와 세우는 이야기)
