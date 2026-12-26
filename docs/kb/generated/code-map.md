@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `cccc0efc552abdbf4c9936400de866059de601b27e2c8ad0ea71f7f5c72ebd2a`
+런타임 지문: `ab37cfbba42cedeef707484929f4cac41592a692c3cc8c2b96155f9e6c55b6c7`
 
 ## 도메인별 핵심 경로
 
@@ -1052,9 +1052,7 @@ base: `(없음)`
 | [v2/engine/site.js](../../../v2/engine/site.js) | 120 | v2/index.html #502 |
 | [v2/engine/succ.js](../../../v2/engine/succ.js) | 85 | v2/index.html #557 |
 | [v2/engine/teach.js](../../../v2/engine/teach.js) | 81 | v2/index.html #449 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1295 | v2/index.html #436 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1295 | v2/index.html #436 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1295 | v2/index.html #436 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1297 | v2/index.html #436 |
 | [v2/engine/yongbong.js](../../../v2/engine/yongbong.js) | 313 | v2/index.html #560 |
 | [v2/leadtalk.js](../../../v2/leadtalk.js) | 107 | v2/index.html #579 |
 | [v2/market.js](../../../v2/market.js) | 129 | v2/index.html #580 |
@@ -1473,7 +1471,7 @@ base: `(없음)`
 | [v2/data/leadev/dangsomi.js](../../../v2/data/leadev/dangsomi.js) | 4418 | v2/index.html #457 |
 | [v2/data/leadev/dangsomi_bit.js](../../../v2/data/leadev/dangsomi_bit.js) | 730 | v2/index.html #459 |
 | [v2/data/leadev/dangsomi_talk.js](../../../v2/data/leadev/dangsomi_talk.js) | 2017 | v2/index.html #458 |
-| [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1399 | v2/index.html #463 |
+| [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1404 | v2/index.html #463 |
 | [v2/data/leadev/docheongha_bit.js](../../../v2/data/leadev/docheongha_bit.js) | 803 | v2/index.html #497 |
 | [v2/data/leadev/docheongha_talk.js](../../../v2/data/leadev/docheongha_talk.js) | 1154 | v2/index.html #464 |
 | [v2/data/leadev/docheongha_talk2.js](../../../v2/data/leadev/docheongha_talk2.js) | 568 | v2/index.html #465 |
@@ -1512,7 +1510,7 @@ base: `(없음)`
 | [v2/data/leadmini.js](../../../v2/data/leadmini.js) | 568 | v2/index.html #450 |
 | [v2/data/leadmini2.js](../../../v2/data/leadmini2.js) | 581 | v2/index.html #451 |
 | [v2/data/leadmini3.js](../../../v2/data/leadmini3.js) | 464 | v2/index.html #452 |
-| [v2/data/leads.js](../../../v2/data/leads.js) | 9633 | v2/index.html #425 |
+| [v2/data/leads.js](../../../v2/data/leads.js) | 9630 | v2/index.html #425 |
 | [v2/data/outing.js](../../../v2/data/outing.js) | 136 | v2/index.html #512 |
 | [v2/data/partings.js](../../../v2/data/partings.js) | 1978 | v2/index.html #515 |
 | [v2/data/peers.js](../../../v2/data/peers.js) | 130 | v2/index.html #426 |
@@ -1527,7 +1525,7 @@ base: `(없음)`
 | [v2/data/side/heugun.js](../../../v2/data/side/heugun.js) | 491 | v2/index.html #517 |
 | [v2/data/side/tie.js](../../../v2/data/side/tie.js) | 995 | v2/index.html #520 |
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #519 |
-| [v2/data/world.js](../../../v2/data/world.js) | 193 | v2/index.html #427 |
+| [v2/data/world.js](../../../v2/data/world.js) | 194 | v2/index.html #427 |
 | [v2/data/yongbong.js](../../../v2/data/yongbong.js) | 1384 | v2/index.html #558 |
 | [v2/data/yongbong_days.js](../../../v2/data/yongbong_days.js) | 1705 | v2/index.html #559 |
 
@@ -1592,7 +1590,7 @@ base: `(없음)`
 | [tools/check_body_realm.cjs](../../../tools/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/check_bonds_view.js](../../../tools/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/check_bout_status.cjs](../../../tools/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/check_cast_visuals.cjs](../../../tools/check_cast_visuals.cjs) | 48 | 직접 src 목록 없음 |
+| [tools/check_cast_visuals.cjs](../../../tools/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/check_circle.js](../../../tools/check_circle.js) | 121 | 직접 src 목록 없음 |
 | [tools/check_coherence.js](../../../tools/check_coherence.js) | 151 | 직접 src 목록 없음 |
 | [tools/check_combat_moves.cjs](../../../tools/check_combat_moves.cjs) | 68 | 직접 src 목록 없음 |
