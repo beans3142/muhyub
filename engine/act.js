@@ -168,8 +168,10 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (typeof sp === 'function') sp = sp(ctx);
   if (!sp) return;
   const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
-  let opts = S.four(ctx, t, (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx))));
-  if (depth === 0 && L.MEANS && !ctx.drawn) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); // 내가 가진 것으로 여는 길(engine/means.js). 넷까지
+  let opts = (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx)));
+  if (opts.some(o => o.dr)) ; // 대사 뽑기 장면(engine/draw.js)은 이미 골라 온 것이다
+  else if (P.v2 && L.POOL && !L.POOL.off) { ctx.slots = s => slots(ctx, s); opts = L.POOL.act(ctx, t, h, opts, depth); } // 처지와 특성으로 무게를 달아 여섯까지 뽑는다(engine/pool.js)
+  else { opts = S.four(ctx, t, opts); if (depth === 0 && L.MEANS && !ctx.drawn) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); } // 1권: 넷까지
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
@@ -186,7 +188,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '']), at: t.at, month,
+    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true, _call: depth === 0 && opts.some(o => /\{pal/.test(o.t)) ? ctx.label.pal : undefined };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;

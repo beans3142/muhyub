@@ -1,5 +1,7 @@
 # 대사 뽑기
 
+> 쓰는 법의 기준은 [사건을 대화로 쓰는 법](dialogue-write-guide.md)이다(2026-12-26). 아래는 처음 설계의 기록이고, 다르면 그쪽을 따른다.
+
 같은 사건이 내 처지(경지·재물·이름·몸·사이·지난 일)에 따라 다른 전개, 다른 선택지, 다른 말로 흐르게 하는 장치와 쓰는 법. 규칙은 docs/rules/dialogue.md가 먼저다.
 
 - 엔진 `engine/draw.js`(LIFE.DRAW), 글 `data/draw/*.js`(G.DRAW_TEXT), 주연 대본은 `v2/engine/leadev.js`의 `? ` 줄.
