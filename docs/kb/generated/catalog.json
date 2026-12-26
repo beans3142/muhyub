@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "4a9e78e766784d67babcf0c66495b2b733266161bdcbb34240c9696323719d16",
+  "runtimeFingerprint": "c0bb4206d870560f24157c392a52c958b554328d10e535ad3588be49714d0439",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2284,
-    "code": 203,
+    "code": 206,
     "configuration": 12,
-    "data": 476,
+    "data": 490,
     "document": 177,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 287
+    "tool": 288
   },
   "domains": [
     {
@@ -2650,8 +2650,76 @@
           "target": "engine/small.js"
         },
         {
+          "src": "data/auto/a1.js?v=my4pg0fr",
+          "target": "data/auto/a1.js"
+        },
+        {
+          "src": "data/auto/a2.js?v=my4pg0fr",
+          "target": "data/auto/a2.js"
+        },
+        {
+          "src": "data/auto/a3.js?v=my4pg0fr",
+          "target": "data/auto/a3.js"
+        },
+        {
+          "src": "data/auto/a4.js?v=my4pg0fr",
+          "target": "data/auto/a4.js"
+        },
+        {
+          "src": "data/auto/a5.js?v=my4pg0fr",
+          "target": "data/auto/a5.js"
+        },
+        {
+          "src": "data/auto/a6.js?v=my4pg0fr",
+          "target": "data/auto/a6.js"
+        },
+        {
+          "src": "data/auto/a7.js?v=my4pg0fr",
+          "target": "data/auto/a7.js"
+        },
+        {
+          "src": "data/auto/a8.js?v=my4pg0fr",
+          "target": "data/auto/a8.js"
+        },
+        {
+          "src": "data/auto/a9.js?v=my4pg0fr",
+          "target": "data/auto/a9.js"
+        },
+        {
+          "src": "data/auto/a10.js?v=my4pg0fr",
+          "target": "data/auto/a10.js"
+        },
+        {
+          "src": "data/auto/a11.js?v=my4pg0fr",
+          "target": "data/auto/a11.js"
+        },
+        {
+          "src": "data/auto/a12.js?v=my4pg0fr",
+          "target": "data/auto/a12.js"
+        },
+        {
+          "src": "data/auto/chat1.js?v=my4pg0fr",
+          "target": "data/auto/chat1.js"
+        },
+        {
+          "src": "data/auto/chat2.js?v=my4pg0fr",
+          "target": "data/auto/chat2.js"
+        },
+        {
+          "src": "engine/selfact.js?v=my4pg0fr",
+          "target": "engine/selfact.js"
+        },
+        {
           "src": "engine/known.js?v=my4pg0fr",
           "target": "engine/known.js"
+        },
+        {
+          "src": "engine/monthlog.js?v=my4pg0fr",
+          "target": "engine/monthlog.js"
+        },
+        {
+          "src": "engine/selfback.js?v=my4pg0fr",
+          "target": "engine/selfback.js"
         },
         {
           "src": "v2/ui-pre.js?v=my4pg0fr",
@@ -2914,9 +2982,9 @@
     {
       "path": "AGENTS.md",
       "category": "document",
-      "bytes": 4256,
+      "bytes": 4245,
       "domains": [],
-      "sha256": "226d4cc2e90dae4a1ab1bfd62f80bd0c4b067ed876848b04c435e935597a4695",
+      "sha256": "b769e23312492c5888c0bb3d9d1704973f9a26beea0f643c164fa76fd254d445",
       "lines": 37,
       "title": "프로젝트 공통 지침",
       "summary": "- 구조를 파악할 때 [README.md](README.md)와 [KB](docs/kb/index.md)에서 시작한다. 현재 구현·설계·과거 기록을 구분한다.",
@@ -2944,14 +3012,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 335513,
+      "bytes": 336768,
       "domains": [],
-      "sha256": "7e0f5060ebd5ff4c379a46e77ea30fb446adea839ad235f45396f175f4b1778a",
-      "lines": 1591,
+      "sha256": "c50b7f1318d1ed9274a62fd95bd7abeb0269900efbd32b54ce9a815dd2bd5cd5",
+      "lines": 1601,
       "title": "인수인계 — 강호 천만 분의 일",
-      "summary": "- `tools/check_economy.cjs`는 병기를 견주는 새 말에 맞췄다.",
+      "summary": "- `engine/small.js`의 저절로 넘기기는 이 구조로 옮겼다.",
       "role": "history",
       "headings": [
+        "2026-12-27 · 짧은 사건은 성격대로 지나가고 몇 달 기록이 뜬다 (합치기 전)",
         "2026-12-26 · 사건 화면을 되돌리고 인연, 소지품, 길을 새로 짰다 (배포)",
         "2026-12-26 · 난 마을과 행동 반경, 주인공의 속, 저절로 오는 사건 절반 (배포)",
         "2026-12-26 · 고을이 사건을 고르고 세상이 넓어진다 (배포)",
@@ -2990,8 +3059,7 @@
         "2026-12-10 전투 여섯 — 4차: 화면 전면 재작성(시안 단계) ← 지금 여기",
         "반드시 먼저 읽을 것",
         "사용자가 반복해서 강하게 지적한 것(다시 지적받지 말 것)",
-        "레퍼런스(실제 전투 화면을 직접 확인함)",
-        "시안 현황 `v2/combat/draft/`"
+        "레퍼런스(실제 전투 화면을 직접 확인함)"
       ]
     },
     {
@@ -21887,6 +21955,230 @@
       ]
     },
     {
+      "path": "data/auto/a1.js",
+      "category": "data",
+      "bytes": 41158,
+      "domains": [],
+      "sha256": "7ba096887a9280fb28cf3beed3f98eb4eec32127959a3dd0a27f2233da6360f0",
+      "lines": 243,
+      "summary": "성격대로 지나가는 일의 글(1/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 591
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a10.js",
+      "category": "data",
+      "bytes": 45530,
+      "domains": [],
+      "sha256": "e43b16b8b91c12b47211ed9f71cc1b37b55fef42cbfdb8b4c16c811ca3a4ef5b",
+      "lines": 252,
+      "summary": "성격대로 지나가는 일의 글(사건 10). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 600
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a11.js",
+      "category": "data",
+      "bytes": 44482,
+      "domains": [],
+      "sha256": "f7fcbad2209dbca58033c90de9ddb184f342fa05d8bf868e8a8d0db0422721c2",
+      "lines": 252,
+      "summary": "성격대로 지나가는 일의 글(사건 11). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js 뺌: vow_uxin/wood, 혼인을 정하는 일이다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 601
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a12.js",
+      "category": "data",
+      "bytes": 44655,
+      "domains": [],
+      "sha256": "1fc4929c1395e7c8bf77082af1ce6c7fca8d3f824ece674306465d95d30876ad",
+      "lines": 245,
+      "summary": "성격대로 지나가는 일의 글(사건 12). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 602
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a2.js",
+      "category": "data",
+      "bytes": 40385,
+      "domains": [],
+      "sha256": "23072f43a91be408e773f78f14d0bf94db48a76b8ae4fbb4d25274375e94ff82",
+      "lines": 249,
+      "summary": "성격대로 지나가는 일의 글(2/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 592
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a3.js",
+      "category": "data",
+      "bytes": 36969,
+      "domains": [],
+      "sha256": "44313680f3837b2ae14b1876188d08417461fa973777f9a93ed0d38b072946bf",
+      "lines": 219,
+      "summary": "성격대로 지나가는 일의 글(3/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 593
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a4.js",
+      "category": "data",
+      "bytes": 41634,
+      "domains": [],
+      "sha256": "7dbb964a890c6eb95a4f0b65d8a730139f55afde96b81acc0d17c805e66e40a4",
+      "lines": 248,
+      "summary": "성격대로 지나가는 일의 글(4/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 594
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a5.js",
+      "category": "data",
+      "bytes": 41611,
+      "domains": [],
+      "sha256": "bd205bb826f247c04793323abc84f25d097d9980c8b092df02dff63063042f50",
+      "lines": 241,
+      "summary": "성격대로 지나가는 일의 글(5/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 595
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a6.js",
+      "category": "data",
+      "bytes": 41129,
+      "domains": [],
+      "sha256": "331e65c38e7346d59e654102c90ca274bcc6c636a6487d4ae1dba842dc49915e",
+      "lines": 242,
+      "summary": "성격대로 지나가는 일의 글(6/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 596
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a7.js",
+      "category": "data",
+      "bytes": 34601,
+      "domains": [],
+      "sha256": "a9f47fa5ad5256f2c042c4c81b45a2ee72e4a5934382fa75f7cb6641a477d2ff",
+      "lines": 208,
+      "summary": "성격대로 지나가는 일의 글(7/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 597
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a8.js",
+      "category": "data",
+      "bytes": 39913,
+      "domains": [],
+      "sha256": "4c3291f6c5f51718c400713cabac33c0c7bcce42c1c11c971f0e4282bb573b0a",
+      "lines": 221,
+      "summary": "성격대로 지나가는 일의 글(8/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 598
+        }
+      ]
+    },
+    {
+      "path": "data/auto/a9.js",
+      "category": "data",
+      "bytes": 40582,
+      "domains": [],
+      "sha256": "9a3e9464f17aa8ba2f36962ecb22cb0452b771fd8ea8785884a8ffa274509425",
+      "lines": 220,
+      "summary": "성격대로 지나가는 일의 글(9/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 599
+        }
+      ]
+    },
+    {
+      "path": "data/auto/chat1.js",
+      "category": "data",
+      "bytes": 24268,
+      "domains": [],
+      "sha256": "4bf657947d57286b655a2531df96a6135b4d814f08069419b8ba55a90f1c1fd8",
+      "lines": 164,
+      "summary": "성격대로 지나가는 일의 글(짧은 대화 1). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 603
+        }
+      ]
+    },
+    {
+      "path": "data/auto/chat2.js",
+      "category": "data",
+      "bytes": 26166,
+      "domains": [],
+      "sha256": "0458b1c1262024daebc9b344162944a909a6e9fa88cfdef7e5aa04824f9ec91f",
+      "lines": 178,
+      "summary": "성격대로 지나가는 일의 글(짧은 대화 2). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 604
+        }
+      ]
+    },
+    {
       "path": "data/bangbook.js",
       "category": "data",
       "bytes": 27214,
@@ -23794,7 +24086,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 596
+          "order": 613
         }
       ]
     },
@@ -25380,7 +25672,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 639
+          "order": 656
         }
       ]
     },
@@ -25396,7 +25688,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 636
+          "order": 653
         }
       ]
     },
@@ -25412,7 +25704,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 638
+          "order": 655
         }
       ]
     },
@@ -25428,7 +25720,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 637
+          "order": 654
         }
       ]
     },
@@ -25444,7 +25736,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 635
+          "order": 652
         }
       ]
     },
@@ -25460,7 +25752,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 608
+          "order": 625
         }
       ]
     },
@@ -25476,7 +25768,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 609
+          "order": 626
         }
       ]
     },
@@ -25492,7 +25784,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 624
+          "order": 641
         }
       ]
     },
@@ -25508,7 +25800,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 610
+          "order": 627
         }
       ]
     },
@@ -25524,7 +25816,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 611
+          "order": 628
         }
       ]
     },
@@ -25540,7 +25832,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 612
+          "order": 629
         }
       ]
     },
@@ -25556,7 +25848,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 613
+          "order": 630
         }
       ]
     },
@@ -25572,7 +25864,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 614
+          "order": 631
         }
       ]
     },
@@ -25588,7 +25880,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 615
+          "order": 632
         }
       ]
     },
@@ -25604,7 +25896,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 623
+          "order": 640
         }
       ]
     },
@@ -25620,7 +25912,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 616
+          "order": 633
         }
       ]
     },
@@ -25636,7 +25928,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 617
+          "order": 634
         }
       ]
     },
@@ -25652,7 +25944,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 618
+          "order": 635
         }
       ]
     },
@@ -25668,7 +25960,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 619
+          "order": 636
         }
       ]
     },
@@ -25684,7 +25976,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 620
+          "order": 637
         }
       ]
     },
@@ -25700,7 +25992,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 621
+          "order": 638
         }
       ]
     },
@@ -25716,7 +26008,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 625
+          "order": 642
         }
       ]
     },
@@ -25732,7 +26024,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 622
+          "order": 639
         }
       ]
     },
@@ -25748,7 +26040,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 626
+          "order": 643
         }
       ]
     },
@@ -25764,7 +26056,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 627
+          "order": 644
         }
       ]
     },
@@ -25780,7 +26072,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 628
+          "order": 645
         }
       ]
     },
@@ -25796,7 +26088,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 629
+          "order": 646
         }
       ]
     },
@@ -25812,7 +26104,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 630
+          "order": 647
         }
       ]
     },
@@ -25828,7 +26120,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 631
+          "order": 648
         }
       ]
     },
@@ -25844,7 +26136,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 632
+          "order": 649
         }
       ]
     },
@@ -27032,10 +27324,10 @@
     {
       "path": "docs/README.md",
       "category": "document",
-      "bytes": 8200,
+      "bytes": 8360,
       "domains": [],
-      "sha256": "a5c5766589a509874ece3fa4053c0ba3d1e911a313798627ae839b939dd75310",
-      "lines": 95,
+      "sha256": "f1f822bb7f5c880c42bd88aac8f8793b89ca2bdd68448c3a312c1e7dd35ee527",
+      "lines": 96,
       "title": "문서 지도 (2026-12-06)",
       "summary": "어느 문서에 무엇이 있는지 적는다. 문서를 새로 만들거나 지우면 이 표도 고친다.",
       "role": "navigation",
@@ -29716,9 +30008,9 @@
     {
       "path": "docs/rules/small.md",
       "category": "document",
-      "bytes": 1041,
+      "bytes": 1185,
       "domains": [],
-      "sha256": "e7774869587243c5ac58f91c684de39fae1785eb0eea05411bcb59dc11a10068",
+      "sha256": "82b6179b6f920d54f71881758a1e15543008ac401ceb4e25637f7a3894b522bb",
       "lines": 9,
       "title": "작은 일 규칙",
       "summary": "묻지 않고 넘기는 일을 정한다. 큰 사건인지 아닌지는 [사건 규칙](events.md)의 E1로 가른다.",
@@ -31438,10 +31730,10 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 150044,
+      "bytes": 150670,
       "domains": [],
-      "sha256": "8d4157d4bb20f4e6c6159277da54782a713f4fae3ea872eaf0722ef2875d2924",
-      "lines": 435,
+      "sha256": "2c0dd86c8be2ce46612e1fc6cca29dc210c93bab2fec0386f3b21ef3a1f9de75",
+      "lines": 437,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
       "role": "requirements",
@@ -31651,17 +31943,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 641
+          "order": 658
         }
       ]
     },
     {
       "path": "engine/act.js",
       "category": "code",
-      "bytes": 24607,
+      "bytes": 24919,
       "domains": [],
-      "sha256": "60792b0444dedaa8dbed28bb684450976842cfb7fdcaaac404c42859fe3cbcc3",
-      "lines": 268,
+      "sha256": "aaf691c8ef8a72617b56296c27da4ef215b2f13ac172bdb52e8c6f47e09c2f84",
+      "lines": 269,
       "summary": "장면 실행기(2026-12-14 사용자: 하나의 사건이 사람·처지·지난 일에 따라 수십 수백 사건 노릇을 해야 한다). 예전 장면 대본은 완성된 글 한 덩어리를 뽑고 그 위에 말씨·이름·경지 문구를 글자 단위로 덧칠했다. 그래서 시작과 끝이 다른 판본에서 나오고(연싸움의 겁 많던 아이가 결과에서 낄낄댄다), 대사 주인이 ",
       "registrations": [],
       "loadedBy": [
@@ -32580,7 +32872,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 591
+          "order": 606
         }
       ]
     },
@@ -33012,6 +33304,25 @@
       ]
     },
     {
+      "path": "engine/monthlog.js",
+      "category": "code",
+      "bytes": 18335,
+      "domains": [],
+      "sha256": "ce32332e761c44da466f6b55aa2284dd5d98b20c252d2b17f3d76b1ce1a0914d",
+      "lines": 123,
+      "summary": "몇 달 기록(2026-12-27 사용자: 1492년 1월~4월 아래 수련, 몸, 숙련, 친분, 있었던 일이 한 줄씩. 한 번에 전부가 아니라 몇 번에 나눠서). 달이 바뀔 때마다 지난번과 견주어 실제로 달라진 것만 한 줄로 적어 P.ml에 모아 둔다. 다음 사건 앞에서 화면(v2/index.html stretchDiges",
+      "registrations": [
+        "ML",
+        "run"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 607
+        }
+      ]
+    },
+    {
       "path": "engine/motive.js",
       "category": "code",
       "bytes": 71970,
@@ -33059,7 +33370,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 640
+          "order": 657
         }
       ]
     },
@@ -33075,7 +33386,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 633
+          "order": 650
         }
       ]
     },
@@ -33091,7 +33402,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 634
+          "order": 651
         }
       ]
     },
@@ -33486,16 +33797,50 @@
       ]
     },
     {
+      "path": "engine/selfact.js",
+      "category": "code",
+      "bytes": 20669,
+      "domains": [],
+      "sha256": "7c81b9caec26d9189b4988f58fd6c6618196e696f8e8d25e44d401f8a2f55185",
+      "lines": 167,
+      "summary": "성격대로 지나가는 일(2026-12-27 사용자: 짧거나 의미 없는 사건 30%쯤은 내 성정, 성격, 특성에 따라 자동으로 고르고 결과만 얻는다). 설계와 목록 고른 기준은 docs/self-act.md, 글은 data/auto/*.js(G.AUTO_EV), 보여 주는 곳은 engine/monthlog.js. - 표에 적",
+      "registrations": [
+        "SELF",
+        "run"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 605
+        }
+      ]
+    },
+    {
+      "path": "engine/selfback.js",
+      "category": "code",
+      "bytes": 8372,
+      "domains": [],
+      "sha256": "7f8c4f46b50aa774a0a5e06d691914803062e2760d4e02b06e1eacffa32b1f46",
+      "lines": 61,
+      "summary": "저절로 지나간 일의 뒤(2026-12-27 사용자: 짧은 일은 성격대로 지나가고 결과만 얻는다). 결과만 받은 일도 사람에게는 남는다. - 함께 수련한 또래와는 저절로 조금 가까워진다(engine/selfact.js SELF.together) - 내가 도와준 사람, 서운하게 한 사람은 몇 해 뒤 그 일을 들고 다시 나타난",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 608
+        }
+      ]
+    },
+    {
       "path": "engine/small.js",
       "category": "code",
-      "bytes": 3859,
+      "bytes": 3851,
       "domains": [],
-      "sha256": "cfd9905ff7309c9ead9f276f197e0393d00ec20f5a2eedf8aed488c470c72b82",
-      "lines": 46,
+      "sha256": "71da8208e9d8f08a2caf787d19585566450141dd9851340d56909229e4531c06",
+      "lines": 37,
       "summary": "작은 일은 묻지 않고 넘긴다(docs/rules/events.md E3, 2026-12-25 사용자: 의미 없는 일은 인물 성격에 맞게 자동으로). 여기 적은 물음은 화면을 세우지 않는다. 지금 몸 상태, 성격 특성, 주머니 차례로 하나를 고르고 왜 그랬는지를 기록에 한 줄 남긴다. 갈래마다 [선택지에서 찾을 말, 조건,",
       "registrations": [
         "SMALL",
-        "run",
         "smallPick"
       ],
       "loadedBy": [
@@ -33614,7 +33959,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 593
+          "order": 610
         }
       ]
     },
@@ -35846,6 +36191,16 @@
       ]
     },
     {
+      "path": "tools/check_self.cjs",
+      "category": "tool",
+      "bytes": 7112,
+      "domains": [],
+      "sha256": "69eb4e23cbb2bbacb4a62bd06bc2dc09e1761f645570939d3b387de9646acbb8",
+      "lines": 48,
+      "summary": "성격대로 지나가는 일(data/auto/*.js, engine/selfact.js, engine/selfback.js)과 몇 달 기록(engine/monthlog.js)을 검사한다. 설명은 docs/self-act.md node tools/check_self.cjs [시작=0] [몇 생=2] [show: 기록을 글로 찍는",
+      "registrations": []
+    },
+    {
       "path": "tools/check_short.js",
       "category": "tool",
       "bytes": 3097,
@@ -37636,7 +37991,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 594
+          "order": 611
         }
       ]
     },
@@ -37652,7 +38007,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 644
+          "order": 661
         }
       ]
     },
@@ -37670,7 +38025,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 595
+          "order": 612
         }
       ]
     },
@@ -37690,7 +38045,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 646
+          "order": 663
         }
       ]
     },
@@ -37706,7 +38061,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 599
+          "order": 616
         }
       ]
     },
@@ -37722,7 +38077,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 598
+          "order": 615
         }
       ]
     },
@@ -37740,7 +38095,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 643
+          "order": 660
         }
       ]
     },
@@ -37756,7 +38111,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 647
+          "order": 664
         }
       ]
     },
@@ -37774,7 +38129,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 645
+          "order": 662
         }
       ]
     },
@@ -37790,7 +38145,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 642
+          "order": 659
         }
       ]
     },
@@ -37806,7 +38161,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 597
+          "order": 614
         }
       ]
     },
@@ -37850,7 +38205,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 607
+          "order": 624
         }
       ]
     },
@@ -37876,7 +38231,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 601
+          "order": 618
         }
       ]
     },
@@ -37892,7 +38247,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 606
+          "order": 623
         }
       ]
     },
@@ -38834,7 +39189,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 600
+          "order": 617
         }
       ]
     },
@@ -41035,9 +41390,9 @@
     {
       "path": "v2/engine/leadev.js",
       "category": "code",
-      "bytes": 53725,
+      "bytes": 53803,
       "domains": [],
-      "sha256": "64367ee646140c0f646332ff0e664d9b92acf959f46f286f17f211dd7e4d502e",
+      "sha256": "b7f92c1be469dd2edd99651cfac7e92a5389f56c30e4c48c9d099f99c7db9781",
       "lines": 523,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/lead",
       "registrations": [
@@ -41365,12 +41720,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 418761,
+      "bytes": 420120,
       "domains": [
         "presentation"
       ],
-      "sha256": "74e695e0f47be3e998f1e693c7ff5816aba47c86ad7ea0ce5b600e1cbccb1249",
-      "lines": 3372
+      "sha256": "621e862195785a047258f72bc86d7b1f63659ca010cce2ac588b027554758976",
+      "lines": 3380
     },
     {
       "path": "v2/leadtalk.js",
@@ -41384,7 +41739,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 602
+          "order": 619
         }
       ]
     },
@@ -41400,7 +41755,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 604
+          "order": 621
         }
       ]
     },
@@ -41416,7 +41771,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 605
+          "order": 622
         }
       ]
     },
@@ -41432,23 +41787,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 648
+          "order": 665
         }
       ]
     },
     {
       "path": "v2/scenetalk.js",
       "category": "code",
-      "bytes": 6694,
+      "bytes": 6625,
       "domains": [],
-      "sha256": "aa6df6851b27f99891ca23f94ea97207484526b74b530a68322d91e56ee9a06f",
+      "sha256": "1a5413b3cefd6165496211ee67abdc26683b6c588d77239619ccf1c455dddbca",
       "lines": 67,
       "summary": "여느 장면(2026-12-26 사용자: 전체 화면은 주요 인연 사건과 이어지는 이야기만, 나머지는 예전처럼). 엔진이 넘긴 { talk } 조각 가운데 full이 아닌 것을 보통 사건과 같은 대화창에 띄운다. 무엇이 full인지는 엔진의 LV.full 한 곳이 정한다(v2/engine/leadev.js). 빠르기, 자동,",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 603
+          "order": 620
         }
       ]
     },
@@ -41484,7 +41839,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 592
+          "order": 609
         }
       ]
     },
@@ -41502,7 +41857,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 649
+          "order": 666
         }
       ]
     },
@@ -47768,7 +48123,109 @@
     },
     {
       "source": "v2/index.html",
+      "target": "data/auto/a1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a3.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a4.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a5.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a6.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a7.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a8.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a9.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a10.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a11.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/a12.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/chat1.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/auto/chat2.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/selfact.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "engine/known.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/monthlog.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/selfback.js",
       "kind": "script-src",
       "exists": true
     },
