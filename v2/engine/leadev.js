@@ -367,6 +367,7 @@ function parse(e) {
       const o = { cond, t: x[1].trim(), ck: x[2] ? [x[2], +x[3]] : null, to: x[4].trim(), no: x[5] ? x[5].trim() : null }, p = out[out.length - 1];
       if (p && p.k === 'ask') p.opts.push(o); else out.push({ k: 'ask', opts: [o] }); continue;
     }
+    const alt = /^\?\s/.test(l), n0 = out.length; if (alt) l = l.slice(1).trim(); // 이어진 「? 」 줄은 한 칸이다. 지금 처지에 가장 맞는 한 줄만 나온다(engine/draw.js D.lead)
     if ((m = l.match(/^\[([^\]]+)\]\s*/))) { cond = m[1]; l = l.slice(m[0].length); }
     if (l.startsWith('->')) out.push({ k: 'go', cond, to: l.slice(2).trim() });
     else if (l[0] === '~') out.push({ k: 'fx', cond, fx: fxOf(l.slice(1).trim()) });
@@ -374,6 +375,7 @@ function parse(e) {
     else if (l[0] === '!') { m = l.match(/^!\s*(비무|생사|흉적|함께)\s*->\s*([^/]+?)\s*\/\s*([^/]+?)(?:\s*\/\s*(.+))?$/); if (!m) throw Error(`대본 겨루기 모양: ${raw}`); out.push({ k: 'fight', cond, real: m[1] === '생사', vil: m[1] === '흉적' || m[1] === '함께', ally: m[1] === '함께', to: m[2].trim(), no: m[3].trim(), die: m[4] ? m[4].trim() : null }); }
     else if ((m = l.match(/^([가-힣][가-힣 ]{0,11}?|\?\?\?|\{[a-z]+\})(?:\(([^)]*)\))?:\s*(.+)$/))) out.push({ k: 'say', cond, who: m[1], dir: m[2] || '', t: m[3] });
     else out.push({ k: 'nar', cond, t: l });
+    if (alt) { const p = out[n0 - 1]; out[n0].alt = p && p.alt || n0 + 1; }
   }
   const r = { out, label }; CACHE.set(e, r); return r;
 }
@@ -477,7 +479,8 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null })
   const seg = (opts, end) => { const q = { id, ev, title, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
-    const x = out[k++];
+    let x = out[k++];
+    if (x.alt) { const g = [x]; while (out[k] && out[k].alt === x.alt) g.push(out[k++]); x = LIFE.DRAW ? LIFE.DRAW.lead(P, c, g, test) : g.find(q => !q.cond || test(c, q.cond)); if (!x) continue; }
     if (x.cond && !test(c, x.cond)) continue;
     if (x.k === 'nar') { const t = fill(c, x.t); if (hid && t.includes(n.name)) hid = false; beats.push({ t }); log(t); }
     else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나'; let who = fill(c, x.who); if (hid && t.includes(n.name)) hid = false; if (hid && who === n.name) who = '???'; beats.push({ who: me ? myName(P) : who, me, lead: !!n && (who === n.name || who === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`); }

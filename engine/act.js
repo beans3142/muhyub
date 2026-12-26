@@ -169,7 +169,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (!sp) return;
   const text = S.render(ctx, sp.open), shown = text || (depth ? ctx._tail || '' : ''); // 시작 글이 없는 갈림길은 방금 본 것을 붙들고 묻는다(빈 글에 선택지만 서던 것)
   let opts = S.four(ctx, t, (sp.opts ? sp.opts(ctx) : []).filter(o => o && (!o.if || o.if(ctx))));
-  if (depth === 0 && L.MEANS) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); // 내가 가진 것으로 여는 길(engine/means.js). 넷까지
+  if (depth === 0 && L.MEANS && !ctx.drawn) opts = L.MEANS.widen(P, ctx, t.id, h.id, opts); // 내가 가진 것으로 여는 길(engine/means.js). 넷까지
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
