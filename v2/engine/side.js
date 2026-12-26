@@ -69,7 +69,7 @@ function api(P, s, L) {
     *play(e, k, opt = {}) {
       for (const c in s.cast) A.who(c); // 곁에서 말하는 사람의 얼굴도 미리 정해 둔다
       const flags0 = marks(P);
-      const out = yield* LV.script(P, e, { n: k ? A.who(k) : null, tags: L.tags, vars: Object.assign({}, L.vars, opt.vars), ckMod: opt.ckMod || 0, fightOpt: opt.fightOpt || {} });
+      const out = yield* LV.script(P, e, { n: k ? A.who(k) : null, tags: L.tags, vars: Object.assign({}, L.vars, opt.vars), ckMod: opt.ckMod || 0, fightOpt: opt.fightOpt || {}, full: true });
       for (const x of marks(P)) if (!flags0.has(x)) A.tag(x.slice(x.indexOf('|') + 1));
       A.tag(out); return out;
     } };

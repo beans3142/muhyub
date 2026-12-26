@@ -39,18 +39,23 @@ const css = `
 @keyframes ltWarm{0%,100%{opacity:0}40%{opacity:.75}}
 @media(max-width:760px){#leadTalk .lt-fig{height:min(64vh,130vw)}#leadTalk .lt-you,#leadTalk .lt-grp{left:-16vw}#leadTalk .lt-me,#leadTalk .lt-oth{right:-22vw;height:min(56vh,112vw)}#leadTalk .lt-fig.dim{opacity:0}#leadTalk .lt-box{padding:22px 20px 26px;min-height:172px;bottom:calc(12px + env(safe-area-inset-bottom))}#leadTalk .lt-t{font-size:18px}#leadTalk .lt-title{font-size:19px;padding:8px 20px}#leadTalk .lt-opts{top:38%}#leadTalk .lt-opts button{font-size:17px;padding:13px 16px}}
 @media(max-height:500px){#leadTalk .lt-box{min-height:112px;padding:18px 24px}#leadTalk .lt-t{font-size:17px;line-height:1.6}#leadTalk .lt-opts{gap:7px;top:34%}#leadTalk .lt-opts button{padding:9px 16px;font-size:16px}}
+#leadTalk.down{display:none}
+#leadTab{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9001;padding:13px 26px;border:1px solid #d9c08e;border-radius:3px;background:#8f2a1d;color:#fff6e4;font:700 16px "Gowun Batang",serif;box-shadow:0 8px 24px #0006;cursor:pointer}
+@media(max-width:760px){#leadTalk .lt-tools{right:10px;left:10px;top:calc(10px + env(safe-area-inset-top));justify-content:flex-end;flex-wrap:wrap}#leadTalk .lt-tools button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){#leadTalk *,#leadTalk{animation-duration:.01s!important;transition:none!important}}`;
 const PEOPLE = {}; for (const p of (G.V2_PEOPLE || []).concat(G.V2_PEERS || [])) PEOPLE[p.name] = PEOPLE[p.name] || p;
-let el = null, hist = [], stop = null;
+let el = null, hist = [], stop = null, runAuto = null, tab = null;
+// 잠시 내리기: 장면은 그대로 두고 화면만 비킨다. 아래의 단추를 누르면 읽던 데서 이어진다
+function down(on) { if (!el) return; el.classList.toggle('down', on); if (tab) { tab.remove(); tab = null; } if (!on) return; tab = document.createElement('button'); tab.type = 'button'; tab.id = 'leadTab'; tab.textContent = '이야기로 돌아간다'; tab.onclick = () => down(false); document.body.append(tab); tab.focus({ preventScroll: true }); }
 const q = s => el.querySelector(s);
 function ensure() {
   if (el) return;
   if (!document.getElementById('ltCss')) { const s = document.createElement('style'); s.id = 'ltCss'; s.textContent = css; document.head.append(s); }
   el = document.createElement('div'); el.id = 'leadTalk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); hist = [];
-  el.innerHTML = '<div class="lt-bg"></div><div class="lt-shade"></div><div class="lt-fig lt-oth"></div><div class="lt-fig lt-grp" style="opacity:0"></div><div class="lt-fig lt-me away"></div><div class="lt-fig lt-you away"></div><div class="lt-tools"><button data-log>지난 말</button></div><div class="lt-box nar" aria-live="polite"><div class="lt-name"></div><div class="lt-dir"></div><p class="lt-t"></p></div>';
+  el.innerHTML = '<div class="lt-bg"></div><div class="lt-shade"></div><div class="lt-fig lt-oth"></div><div class="lt-fig lt-grp" style="opacity:0"></div><div class="lt-fig lt-me away"></div><div class="lt-fig lt-you away"></div><div class="lt-tools"><button type="button" data-log>지난 말</button><button type="button" data-skip title="고를 자리까지 한 번에 넘긴다">건너뛰기</button><button type="button" data-auto title="남은 이야기를 저절로 흘린다">자동</button><button type="button" data-down title="이야기를 잠시 접어 두고 인연이나 지도를 본다">잠시 내리기</button></div><div class="lt-box nar" aria-live="polite"><div class="lt-name"></div><div class="lt-dir"></div><p class="lt-t"></p></div>';
   document.body.append(el); requestAnimationFrame(() => el && el.classList.add('on'));
 }
-function close() { const x = el; el = null; if (!x) return; x.classList.remove('on'); setTimeout(() => x.remove(), 350); }
+function close() { const x = el; el = null; if (tab) { tab.remove(); tab = null; } if (!x) return; x.classList.remove('on'); setTimeout(() => x.remove(), 350); }
 function setBg(P, k) { const id = k && G.BG_FILES && BG_FILES.has(k) ? k : k && G.BG_FILES && BG_FILES.has(k.replace(/_night$/, '')) ? k.replace(/_night$/, '') : bgOf(P, null); q('.lt-bg').style.backgroundImage = id ? `url(art/bg/${id}.webp)` : ''; }
 function put(sel, id) { const f = q(sel); if (f.dataset.id === String(id)) return; f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
 function stage(who) { // who: 'you' | 'me' | 다른 사람 이름 | null 서술
@@ -77,8 +82,9 @@ function play(seg, P) {
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();
-    const done = v => { document.removeEventListener('keydown', key, true); if (el) { el.onclick = null; el.classList.remove('asking'); const o = q('.lt-opts'); if (o) o.remove(); } stop = null; if (seg.end) close(); res(v); };
+    const done = v => { document.removeEventListener('keydown', key, true); if (el) { el.onclick = null; el.classList.remove('asking'); const o = q('.lt-opts'); if (o) o.remove(); } stop = runAuto = null; if (seg.end) close(); res(v); };
     stop = () => { seg.end = true; done(null); };
+    runAuto = () => { seg.end = true; done(L0.opts ? LIFE.autoPick(P, L0.opts.map(t => [t, '']), Math.random) : null); }; // 자동을 켜면 남은 갈래는 성향대로 고르고 화면을 거둔다
     const next = () => {
       if (asking) return; const m = q('.lt-next'); if (m) m.remove();
       while (++i < L0.beats.length) if (show(P, L0.beats[i])) { if (!(i === L0.beats.length - 1 && L0.opts)) { const a = document.createElement('i'); a.className = 'lt-next'; q('.lt-box').append(a); return; } break; }
@@ -89,8 +95,11 @@ function play(seg, P) {
     };
     const logBox = () => { const old = q('.lt-log'); if (old) { old.remove(); return; } const d = document.createElement('div'); d.className = 'lt-log'; d.innerHTML = hist.map(b => b.pick ? `<p class="pk">${esc(b.pick)}</p>` : `<p>${b.who ? `<b>${esc(b.who)}</b>` : ''}${esc(b.t)}</p>`).join(''); d.onclick = e => { e.stopPropagation(); d.remove(); }; el.insertBefore(d, q('.lt-tools')); d.scrollTop = d.scrollHeight; };
     q('[data-log]').onclick = e => { e.stopPropagation(); logBox(); };
+    q('[data-skip]').onclick = e => { e.stopPropagation(); let g = 0, over = false; const d0 = res; res = v => { over = true; d0(v); }; while (!asking && !over && el && g++ < 400) next(); };
+    q('[data-auto]').onclick = e => { e.stopPropagation(); autoToggle(); };
+    q('[data-down]').onclick = e => { e.stopPropagation(); down(true); };
     const key = e => {
-      if (!el || document.querySelector('dialog[open]')) return;
+      if (!el || el.classList.contains('down') || document.querySelector('dialog[open]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (asking && /^[1-4]$/.test(e.key)) { const b = el.querySelectorAll('.lt-opts button')[+e.key - 1]; if (b) b.click(); }
       else if (asking && ['ArrowDown', 'ArrowUp'].includes(e.key)) { const l = [...el.querySelectorAll('.lt-opts button')], k = l.indexOf(document.activeElement); l[(k + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); }
@@ -103,5 +112,5 @@ function play(seg, P) {
     el.onclick = next; next();
   });
 }
-G.LeadTalk = { play, close: () => { if (stop) stop(); else close(); }, get open() { return !!el; } };
+G.LeadTalk = { play, auto: () => { if (runAuto) runAuto(); else close(); }, down, close: () => { if (stop) stop(); else close(); }, get open() { return !!el; } };
 })(window);

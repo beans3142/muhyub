@@ -31,6 +31,7 @@
 | design-reference | [docs/events-jianghu-cards.md](../../../docs/events-jianghu-cards.md) | 강호 사건 카드: 전쟁, 소속의 일, 의뢰, 다툼, 어린 시절 | — |
 | design-reference | [docs/events-people-cards.md](../../../docs/events-people-cards.md) | 벗·연정·집안·스승·원한 사건 카드 | — |
 | design-reference | [docs/events-sapa-cards.md](../../../docs/events-sapa-cards.md) | 사파·마교·전장 사건 카드 | — |
+| design-reference | [docs/journey.md](../../../docs/journey.md) | 길과 이동, 찾아가기 | — |
 | knowledge | [docs/kb/architecture.md](../../../docs/kb/architecture.md) | 실행 구조 | — |
 | knowledge | [docs/kb/assets-and-ui.md](../../../docs/kb/assets-and-ui.md) | 화면과 자산 | — |
 | knowledge | [docs/kb/decisions.md](../../../docs/kb/decisions.md) | 구조화 결정 기록 | — |
@@ -172,6 +173,7 @@
 | design-reference | [docs/v3-world-prd.md](../../../docs/v3-world-prd.md) | v3 세계: 시드로 만드는 천하와 세력 지도 — 요구사항(PRD) | — |
 | design-reference | [docs/v3-world-story.md](../../../docs/v3-world-story.md) | v3 세계 층 2판: 사람이 일을 만든다 | — |
 | design-reference | [docs/v3-world-tech.md](../../../docs/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
+| design-reference | [docs/village.md](../../../docs/village.md) | 난 마을과 행동 반경, 주인공의 속 | — |
 | design-reference | [docs/무협-클리셰-사전.md](../../../docs/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) | 무협 클리셰 사전: 새 사건을 쓸 때 꺼내 보는 장면 재료 | events |
 | requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | design-reference | [docs/서사-작법.md](../../../docs/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) | 서사 작법: 사건과 결과를 이야기로 쓰는 법 | events |
