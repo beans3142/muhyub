@@ -10316,6 +10316,7 @@ function* year(P) {
         if (held || onChain) {
           const hostile = (f && typeof f === 'object' && HUNT_HOOKS.includes(f.k)) || f === 'fitFac';
           const pass = held ? (P.jail && f === 'd:jail') : (hostile || (f === 'd:v2' && !P.road && LIFE.V2ONCHAIN && LIFE.V2ONCHAIN(P))); // 내 땅·내 문파가 겪는 큰 서브 스토리는 싸움터에 나가 있어도 온다(2026-12-13 QA: 빙궁 아래 마을 장면이 전선에 나간 해에 버려졌다)
+          if (pass && !held && P.road && f && f.k && LIFE.GO && P.R() < LIFE.GO.hide(P)) { if (mo < 12) (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } // 배와 상단에 섞이거나 산을 넘는 사람은 쫓는 쪽도 바로 찾지 못한다
           if (!pass && P.road && f === 'd:v2' && mo < 12) { (plan[mo + 1] = plan[mo + 1] || []).push(f); continue; } // 길에서는 큰 장면을 버리지 않고 닿은 달로 미룬다
           if (!pass) { if (typeof f === 'string' && f.startsWith('follow:') && fuOf[f.slice(7)]) P.followUps = (P.followUps || []).concat(fuOf[f.slice(7)]); continue; }
         } }

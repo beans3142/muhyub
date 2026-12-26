@@ -126,7 +126,7 @@
   // 두 고을을 잇는 길의 굽이. 그리는 길(roads)과 걷는 길(roadPts)이 같은 셈을 쓴다
   function bend(a, b) { const A = G.LIFE.LAND, s = a < b, p = G.PLACES2[s ? a : b], q = G.PLACES2[s ? b : a], o = (A.hash(s ? a + b : b + a) - 0.5) * 0.22; return [(p.x + q.x) / 2 + (q.y - p.y) * o, (p.y + q.y) / 2 - (q.x - p.x) * o]; }
   WM.roadPts = ids => { const out = []; for (let i = 1; i < ids.length; i++) { const p = G.PLACES2[ids[i - 1]], q = G.PLACES2[ids[i]], c = bend(ids[i - 1], ids[i]), l = []; for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; l.push([u * u * p.x + 2 * u * t * c[0] + t * t * q.x, u * u * p.y + 2 * u * t * c[1] + t * t * q.y]); } out.push(l); } return out; };
-  const wayD = (a, b) => { const GO = G.LIFE && G.LIFE.GO; return GO && a !== b ? dOf(WM.roadPts(GO.path(a, b).ids).flat(), false) : ''; }; // 고을에서 고을까지 길을 따라가는 선
+  const wayD = (a, b) => { const GO = G.LIFE && G.LIFE.GO; if (!GO || a === b) return ''; const P = typeof Game !== 'undefined' && Game.P, X = P && P.place === a && (P.pendingTravel === b ? GO.pending(P) : GO.plan(P, b)); return dOf(WM.roadPts(X && !X.none ? X.ids : GO.path(a, b).ids).flat(), false); }; // 고을에서 고을까지 길을 따라가는 선
   WM.wayD = wayD;
   function roads() {
     if (_road != null) return _road; const A = G.LIFE && G.LIFE.LAND; if (!A || !A.map) return _road = ''; const M = A.map(); let big = '', small = '';
