@@ -188,6 +188,7 @@ function snag(P, X) {
 // 길을 함께 걸은 사람. 옮겨 가는 길이면 그 사람의 집도 옮긴다
 function near(P, l, to) { for (const n of l) { n.bond = Math.min(100, (n.bond || 0) + 2); if (to && !has(n, ['배우자'])) n.home = to; } }
 function kin(P, X) { const l = (X.with || []).map(id => P.bonds.find(b => b.id === id)).filter(n => n && n.alive !== false); if (l.length) near(P, l, X.visit ? null : X.back ? null : X.to); }
+GO.here = (P, n) => !P.road || n.id === P.comp || (P.road.with || []).includes(n.id) || GO.where(P, n) === P.place && P.place !== P.road.from; // 길 위에서 부르면 올 수 있는 사람
 // 쫓는 사람의 눈을 피하는 정도(engine/life.js year). 배와 상단에 섞이거나 산을 넘으면 찾기 어렵다
 GO.hide = P => P.road ? (G.WAYS[nowWay(old(P.road))] || {}).hide || 0 : 0;
 function settle(P) { era(P); for (const x of (P.era && P.era.local) || []) say(P, x + '.', 'world'); if (LIFE.E && LIFE.E.arrive) LIFE.E.arrive(P); }

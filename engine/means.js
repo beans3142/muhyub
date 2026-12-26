@@ -28,7 +28,7 @@
     // 이 일을 거들 만한 아는 사람. 찾으면 장면에 이름({pal})으로 세운다
     pal: (c, re, f) => {
       const used = new Set(Object.entries(c.cast || {}).filter(([k, v]) => v && k !== 'pal').map(([, v]) => v)); // 앞서 찾은 {pal}은 다시 찾을 수 있다
-      const l = (c.P.bonds || []).filter(b => b && b.alive !== false && !b.captive && !b.missing && !b.gone && b.name && !used.has(b) && (b.bond || 0) >= 15 && (b.age || 20) >= 14 && !(b.rels || []).includes('원수') && (!re || re.test(`${b.role || ''} ${(b.rels || []).join(' ')}`)) && (!f || f(b)));
+      const l = (c.P.bonds || []).filter(b => b && b.alive !== false && !b.captive && !b.missing && !b.gone && b.name && !used.has(b) && (b.bond || 0) >= 15 && (b.age || 20) >= 14 && !(b.rels || []).includes('원수') && (!re || re.test(`${b.role || ''} ${(b.rels || []).join(' ')}`)) && (!f || f(b)) && (!c.P.road || !G.LIFE.GO || G.LIFE.GO.here(c.P, b)) /* 길 위에서는 함께 가는 이와 그 고을 사람만 */);
       if (!l.length) return null; l.sort((a, b) => (b.bond || 0) - (a.bond || 0)); c.cast.pal = l[0]; c.label.pal = l[0].name; return l[0];
     },
     once: (f, ...a) => function* (c, P) { if (!f) return null; const r = f(c, P, ...a); return r && typeof r.next === 'function' ? (yield* r) || null : null; },
