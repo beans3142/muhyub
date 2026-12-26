@@ -188,7 +188,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, step: depth > 0, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
+    i = yield { stake: 2, step: depth > 0, _ev: `${t.id}/${h.id}`, _oid: opts.map(o => [o.id, ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t)]) /* 어느 사건의 어느 길인가(engine/selfact.js) */, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true, _call: depth === 0 && opts.some(o => /\{pal/.test(o.t)) ? ctx.label.pal : undefined };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;
@@ -264,6 +264,7 @@ S.run = function* (P, t, month) {
   const main = ctx.cast[h.main || 'cousin'] || null;
   ctx.mem.push(Object.assign({ y: P.year, h: h.id, pick: ctx.pick, ok: ctx.ok0, picks: ctx.picks, mo: ctx.mo || null, peer: main ? main.name : null }, ctx.acc));
   if (ctx.mem.length > 12) ctx.mem.shift();
+  if (P._self && L.SELF) L.SELF.done(P, `${t.id}/${h.id}`, ctx); // 묻지 않고 성격대로 지나간 일이면 여기서 한 줄을 적는다
   // 돌아선 일의 뒷일을 예약한다(data/wev_past.js)
   { const f = ((G.AFTER_OF || {})[t.id + '/' + h.id] || {})[ctx.pick]; if (f && P.alive && L.WEV && L.WEV.byId(f[0]) && !(P.wgLater || []).some(l => l.id === f[0])) (P.wgLater = P.wgLater || []).push({ id: f[0], due: P.year + f[1], data: {}, from: t.id }); }
 };
