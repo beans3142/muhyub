@@ -60,7 +60,8 @@ ML.tick = function (P, atYear) {
     const d = v[0] - o[0]; if (d >= 15) near.push(n); else if (d <= -15) cold.push(n); else if (Math.abs(d) < 15 && d) bs[n.id] = [o[0], v[1], v[2]]; } // 조금씩 쌓인 것은 다음으로 넘긴다
   if (nb.length) { const nm = nb.slice(0, 3).map(who).join(', '); put('사람', say(P, '새사람', [`${J(nm, '을를')} 새로 알게 되었다.`, `${J(nm, '과와')} 처음 말을 텄다.`, `${J(nm, '과와')} 얼굴을 익혔다.`]), nb.every(n => /이웃|친척/.test(who(n))) ? 1 : 4); }
   if (near.length) put('사람', `${J(near.slice(0, 2).map(n => n.name).join(', '), '과와')} ${say(P, '가까움', ['많이 가까워졌다.', '부쩍 친해졌다.', '이제 스스럼없이 지낸다.'])}`, 5);
-  if (cold.length) put('사람', `${J(cold[0].name, '과와')} 사이가 크게 벌어졌다.`, 6);
+  const ca = s.ca || (s.ca = {}), cd = cold.find(n => ca[n.id] == null || y - ca[n.id] >= 6); // 틀어진 사이는 한 사람에 여섯 해에 한 번만 말한다
+  if (cd) { ca[cd.id] = y; put('사람', `${J(cd.name, '과와')} ${say(P, '멀어짐', ['사이가 크게 벌어졌다.', '부쩍 서먹해졌다.', '말을 잘 섞지 않게 되었다.'])}`, 6); }
   s.b = b; scan(P, false, y, m);
 };
 // 성격대로 지나간 일로 달라진 친분은 그 줄에서 이미 말했다. 그만큼은 셈에서 뺀다

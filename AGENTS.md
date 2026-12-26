@@ -22,7 +22,7 @@
 | 이름과 첫인상 | [소개](docs/rules/intro.md) | 아는 얼굴인가, 내 눈에 보이는 것, 사람들 말 |
 | 고르는 말 | [선택지](docs/rules/choices.md) | 할 행동, 손해 보는 사람, 내 처지 |
 | 끝맺음 | [결과](docs/rules/results.md) | 끝난 것, 남은 것, 기억 |
-| 묻지 않는 일 | [작은 일](docs/rules/small.md) | 거듭 고른 쪽, 성격, 형편 |
+| 묻지 않는 일 | [작은 일](docs/rules/small.md) | 성정, 특성, 형편 |
 | 대사 | [대사 규칙](docs/rules/dialogue.md) | 자리, 용건, 사이, 아는 것, 사람, 말버릇(앞의 것이 이긴다) |
 | 특성 | [특성 규칙](docs/rules/traits.md) | 이름의 뜻, 잘하는 일, 스탯, 크기, 대가, 가까운 특성 셋 |
 | 전투·대치 | [전투 규칙](docs/rules/combat.md) | 싸우는 까닭, 상대의 업, 성격, 사이, 내 처지, 보이는 것 |
