@@ -175,25 +175,36 @@ const SYL = ['청', '운', '천', '무', '현', '비', '혈', '설', '광', '태
 //  inv(투자): 문파·세가의 정식 제자, 나보다 높은 스승, 최근 열 해에 먹은 영약
 //  grit(실전): 해마다 치른 싸움을 쌓되 묵으면 옅어진다(실전을 멈추면 감이 무뎌진다). 해마다 두 번 남짓 칼을 섞어야 다 찬다
 //  road(강호행): 유람·협행·의뢰·소속의 일로 바깥을 돈 해. 강호와 연을 끊으면(quiet) 끊긴다
+// 스승의 솜씨(0~1). 나보다 높고, 가까이 있고, 가르칠 줄 아는 사람일수록 크다(2026-12-26 사용자: 스승의 존재가 특히 중요하다. 잘 가르치는 스승, 대문파의 체계적인 교육)
+const GOODT = /가르치는 기쁨|친전제자|자애로운|온후|정이 많음|꼼꼼함|기다릴 줄/, BADT = /냉혈|광기|오만|불같음|게으름|잔혹/;
+T.mentor = P => Math.max(0, ...I().relPeople(P, ['스승']).filter(n => n.alive !== false && !n.gone && !n.captive && (n.realm || 0) > (P.realm || 0)).map(n => {
+  const ts = (n.traits || []).map(t => typeof t === 'string' ? t : t.n || '');
+  return Math.max(0.3, Math.min(1, 0.5 + 0.1 * Math.min(3, n.realm - P.realm) + Math.max(-0.1, Math.min(0.15, (n.bond || 0) / 500)) + (ts.some(t => GOODT.test(t)) ? 0.2 : 0) - (ts.some(t => BADT.test(t)) ? 0.15 : 0)));
+}));
+// 큰 벽(초절정·화경)을 넘을 채비(0~1): 스승이 가장 크고, 초식 숙련과 실전이 뒤를 잇는다. 스승이 없으면 문파의 체계가 절반을 대신한다. 이름난 사람도 같은 몫으로 센다(v2/engine/growth.js ready)
+T.ready = function (P, to) {
+  const n = T.nurture(P), i = I(), m = i.mainArt(P);
+  const p = { 스승: Math.max(T.mentor(P), 0.5 * n.school), 실전: Math.min(1, (P.real || 0) / (to >= 6 ? 900 : 650)), 초식: m && !m.lock ? Math.min(1, i.s12(m) / (to >= 6 ? 12 : 10)) : 0 };
+  return { v: 0.4 * p.스승 + 0.3 * p.실전 + 0.3 * p.초식, low: ['스승', '초식', '실전'].sort((a, b) => p[a] - p[b])[0] };
+};
 T.nurture = function (P) {
   const X = I(), m = P.member, f = m && X.facDef(m.fid), fl = P.flags || {};
-  let inv = 0;
+  let inv = 0, school = 0;
   // 세력이 사람을 기르는 정도(v3 감사 2026-12-15: 「고용」 한 칸이 투자를 0으로 만들어 흑수방·녹림 생의 절정 도달이 백에 셋이었다).
   // 세력 종류가 기르는 정도를 정하고, 몸의 신분(정식·고용·객경)은 거기에 배수로만 곱한다. 교도 집에서 난 아이는 고용으로 적혀도 교가 기른다
   if (f && m) { const V = LIFE.V3, kind = V ? V.kindOf(f) : '문파';
     const RAISE = { 문파: 1, 불문: 1, 세가: 1, 교: 1, 암: 0.6, 관: 0.55, 방회: 0.45, 연합: 0.45, 표국: 0.45, 녹림: 0.4, 수채: 0.4, 방: 0.35, 상단: 0.2 };
     const bodyM = f.lad === 'demon' && m.kind === '고용' ? 1 : ({ 고용: 0.6, 객경: 0.4, 속가: 0.6 })[m.kind] ?? 1;
-    inv += ((f.prestige || 1) >= 2 ? 0.55 : 0.4) * (RAISE[kind] ?? 0.4) * bodyM; }
-  const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && (n.realm || 0) > (P.realm || 0));
-  if (tch.length) inv += 0.3;
+    inv += ((f.prestige || 1) >= 2 ? 0.55 : 0.4) * (RAISE[kind] ?? 0.4) * bodyM; school = ((f.prestige || 1) >= 2 ? 1 : 0.6) * (RAISE[kind] ?? 0.4) * bodyM; }
+  const mt = T.mentor(P); if (mt) inv += 0.1 + 0.35 * mt; // 잘 가르치는 스승은 문파 하나의 몫을 한다
   const pills = (P.medicineLedger || []).filter(r => r.year > P.year - 10).length;
   inv += Math.min(0.4, pills * 0.08);
   const grit = Math.min(1, (fl.grit || 0) / 10), road = fl.quiet ? 0 : Math.min(1, (fl.road || 0) / 2.5);
-  return { inv: Math.min(1.2, inv), grit, road };
+  return { inv: Math.min(1.2, inv), grit, road, school };
 };
 // 후천의 배율: 아무것도 없으면 0.5, 다 갖추면 1.5 언저리. 천무지체 같은 몸(fx.nurtureAmp)은 후천이 받쳐 줄수록 격이 다르게 벌어진다
 T.nurtureMul = function (P) {
-  const n = T.nurture(P), base = 0.5 + 0.5 * Math.min(1, n.inv) + 0.35 * n.grit + 0.15 * n.road;
+  const n = T.nurture(P), base = (LIFE.earlyMul ? LIFE.earlyMul(P.flags.artAge) : 1) * /* 일찍 배운 몸이 빠르다(v2/engine/growth.js early) */ (0.5 + 0.5 * Math.min(1, n.inv) + 0.35 * n.grit + 0.15 * n.road);
   const amp = best(P, 'nurtureAmp');
   return amp ? base * (1 + amp * Math.max(0, base - 0.65)) : base;
 };
@@ -208,6 +219,7 @@ T.pillAbsorb = P => Math.max(1, best(P, 'pillAbsorb'));
 T.nurtureYear = function (P, cnt) {
   const fl = P.flags, fresh = Math.max(0, (P.fights || 0) - (fl.gritF ?? (P.fights || 0)));
   fl.gritF = P.fights || 0;
+  if (fl.artAge == null && (P.arts || []).some(a => !a.lock)) fl.artAge = P.realm > 0 && P.age > 12 ? 8 : Math.max(4, P.age); // 첫 무공을 배운 나이. 이 칸이 없던 옛 저장은 보통 나이로 본다
   fl.gritNow = { y: P.year, n: fresh }; // 올해 칼을 섞은 횟수(돌파의 계기, engine/life.js breakYear)
   fl.grit = (fl.grit || 0) * 0.8 + Math.min(5, fresh);
   const out = (cnt.유람 || 0) + (cnt.협행 || 0) + (cnt.의뢰 || 0) + (cnt.탐색 || 0) + (cnt.사문 || 0) * 0.5;

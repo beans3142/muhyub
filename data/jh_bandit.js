@@ -135,4 +135,46 @@ X.jx_bandit = { ctx, happen: [
     { id: 'test', t: '"말로 이길 게 아니라 칼로 이겨 봐라." 하고 목검을 던져 준다', res: c => { c.a.done('win', { quiet: 1 }); return { on: 'son', fx: ['merit+5', 'rel:아는 사이'], beats: ['아이는 목검을 들고 덤볐다. 한 번 넘어뜨리고, 두 번 넘어뜨리고, 일곱 번을 넘어뜨렸다. 여덟 번째에 일어났을 때 {cap|이가} 손을 들었다.', ['cap', '', '천마께서는 일어나는 놈을 좋아하신다. 재는 제 손으로 먹고 싶을 때 먹게 해라.'], '교에서 그런 일이 없지는 않다. 강한 것이 먼저고 믿음은 따라온다고들 한다. 아이가 언제 재를 먹었는지는 모른다. 다음에 보았을 때는 나보다 큰 소리로 말씀을 외우고 있었다.'] }; } },
   ] },
 ] };
+
+// ───────── 산채 하나를 여러 해에 걸쳐 깬다(원장 L-I140) ─────────
+// 첫해 정탐(know), 이듬해 보급로(cut), 셋째 해부터 산채 공격. 정탐과 보급로가 잘되었을수록 공격 날 산채가 약하다(men). 지면 이듬해 다시 친다
+X.jx_fort = { gap: 0, max: null,
+  ctx: (P, t) => { const c = ctx(P, t); if (!c) return null; c.fo = t.arg.fo; c.label.boss = c.fo.boss.name; c.label.tn = c.fo.tn; return c; },
+  happen: [
+    { id: 'scout', again: true, title: '산채 하나', head: '산채를 엿본다', main: 'peer', w: c => (c.fo.step === 0 ? 1 : 0),
+      open: c => [['nar', '{fac}에서 {tn|을를} 뿌리째 뽑기로 했다. 해마다 졸개 몇을 잡아 넘기는 것으로는 끝이 없다는 것이었다. 첫해에 할 일은 산채가 어디 있고 몇이 있는지 아는 것이었다.'], ['peer', '{peer|이가} 지도를 펴며 말했다.', '산 아래 사람들은 다 안다는데, 막상 물으면 다 모른다고 해.']],
+      opts: c => { const P = c.P, fo = c.fo; return [
+        { id: 'guide', t: '나무꾼을 찾아 산길을 묻는다', hint: '산 사람이 길을 안다', c: '화술', dc: 45, res: (c, ok) => ok
+          ? { beats: [['nar', '늙은 나무꾼이 한참 망설이다 숯으로 땅에 그렸다. 산채로 드는 길은 둘이었다. 하나는 모두가 아는 길, 하나는 물 긷는 졸개들만 다니는 계곡 길이었다.']], go: function* () { fo.know = 2; fo.step = 1; } }
+          : { beats: [['nar', '나무꾼들은 고개를 저었다. 산채에 밉보이면 겨울 땔감을 못 한다고 했다. 아는 것은 산채가 동쪽 봉우리 어딘가에 있다는 것뿐이었다.']], go: function* () { fo.know = 1; fo.step = 1; } } },
+        { id: 'climb', t: '밤에 직접 산을 올라 산채를 본다', hint: '들키면 싸움이 된다', c: '은신', dc: 52, res: (c, ok) => ok
+          ? { beats: [['nar', '바위틈에 엎드려 새벽까지 지켜보았다. 목책 안 화톳불이 다섯, 불가의 그림자가 서른 남짓. 새벽이면 졸개 넷이 물을 길으러 계곡으로 내려왔다.']], go: function* () { fo.know = 2; fo.step = 1; c.a.done('back'); } }
+          : { beats: [['nar', '마른 가지를 밟았다. 목책 위에서 횃불이 켜졌다. 화살 두 대가 바위에 박혔다. 산을 굴러 내려왔다. 산채가 어디쯤인지는 알았다. 저쪽도 우리가 온다는 것을 알았다.']], go: function* () { fo.know = 1; fo.men += 1; fo.step = 1; I().hurtMe(P, 1, { kind: '외상', why: '산채를 엿보다' }); } } },
+        { id: 'ask', t: '지난번 붙잡은 졸개를 관아 옥에서 꺼내 묻는다', hint: '거짓말을 할 수 있다', c: '수읽기', dc: 50, res: (c, ok) => ok
+          ? { beats: [['nar', '졸개는 처음엔 엉뚱한 봉우리를 댔다. 같은 것을 세 번 다르게 묻자 말이 엉켰다. 네 번째에야 진짜 길이 나왔다. 채주 {boss}의 처소는 목책 맨 안쪽이라고 했다.']], go: function* () { fo.know = 2; fo.step = 1; } }
+          : { beats: [['nar', '졸개가 댄 길로 갔더니 낭떠러지였다. 산 위에서 누가 웃는 소리가 들렸다.']], go: function* () { fo.know = 0; fo.step = 1; } } },
+      ]; } },
+    { id: 'supply', again: true, title: '산채 하나', head: '보급로를 끊는다', main: 'peer', w: c => (c.fo.step === 1 ? 1 : 0),
+      open: c => [['nar', c.fo.know >= 2 ? '{tn|이가} 버티는 것은 산 아래 장터에서 쌀과 소금이 올라가기 때문이었다. 누가 대 주는지 알아냈다. 장터 끝의 객주였다.' : '{tn}에 쌀과 소금이 어디서 올라가는지부터 알아야 했다. 장터를 사흘 돌았다. 소금 값이 유난히 싼 객주 하나가 있었다.'], ['peer', '{peer|이가} 객주 쪽을 턱으로 가리켰다.', '저 집 수레가 보름마다 동쪽 길로 나간대.']],
+      opts: c => { const P = c.P, fo = c.fo; return [
+        { id: 'ambush', t: '동쪽 길목에서 수레를 막는다', hint: '산채가 맞으러 나올 수 있다', c: '싸움', dc: 50, res: (c, ok) => ok
+          ? { beats: [['nar', '수레를 막자 호위하던 졸개 셋이 칼을 뽑았다가 이내 달아났다. 쌀 스무 섬과 소금 다섯 가마를 관아로 넘겼다. 그해 겨울 산채의 불이 줄었다.']], go: function* () { fo.cut = 2; fo.men = Math.max(1, fo.men - 1); fo.step = 2; c.a.done('back'); } }
+          : { beats: [['nar', '수레 뒤에 졸개가 열 넘게 숨어 있었다. 길목을 내주고 물러났다. 수레는 산으로 올라갔다.']], go: function* () { fo.cut = 0; fo.step = 2; I().hurtMe(P, 1, { kind: '외상', why: '보급 수레를 막다가' }); } } },
+        { id: 'merchant', t: '객주를 찾아가 산채와 끊으라고 한다', hint: '협박이 될 수도 설득이 될 수도', c: '풍모', dc: 52, res: (c, ok) => ok
+          ? { beats: [['nar', '객주는 처음엔 모르는 일이라 했다. 장부를 펴 보이자 얼굴이 하얘졌다. "산채가 무서워서 그랬소. 그쪽이 다시 오면 나도 끝이오." 관아에 말해 객주 집 앞에 포졸 둘을 세웠다. 수레는 더 나가지 않았다.']], go: function* () { fo.cut = 2; fo.men = Math.max(1, fo.men - 1); fo.step = 2; I().addFame(P, 15); } }
+          : { beats: [['nar', '객주는 끝내 입을 다물었다. 이튿날 그 집 대문이 닫혀 있었다. 짐을 싸서 산으로 들어갔다는 말이 돌았다.']], go: function* () { fo.cut = 0; fo.men += 1; fo.step = 2; } } },
+        { id: 'skip', t: '보급로는 두고 바로 칠 날을 잡는다', hint: '산채는 배부른 채로 맞는다', res: () => ({ beats: [['nar', '쌀길을 끊는 데 한 해를 쓸 수는 없다고 했다. 어른들은 고개를 저었지만 날은 잡혔다.']], go: function* () { fo.cut = 0; fo.step = 2; } }) },
+      ]; } },
+    { id: 'assault', again: true, title: '산채 하나', head: '목책을 넘는 날', main: 'boss', w: c => (c.fo.step >= 2 ? 1 : 0),
+      open: c => [['nar', c.fo.men <= 1 ? '{tn}의 목책 안은 조용했다. 굶은 졸개들이 반쯤 도망쳤다고 했다. 남은 것은 채주 {boss}와 끝까지 남은 몇이었다.' : c.fo.men >= 4 ? '{tn|은는} 우리가 올 줄 알고 있었다. 목책이 두 겹이 되어 있었고, 화톳불이 전보다 많았다.' : '새벽에 {tn}의 목책 아래 모였다. 화톳불 몇 개가 꺼져 가고 있었다.'], c.fo.know >= 2 ? ['nar', '물 긷는 졸개들이 다니는 계곡 길이 있었다. 거기로 가면 목책 뒤로 들어간다.'] : null].filter(Boolean),
+      opts: c => { const P = c.P, fo = c.fo, i = I(); const fall = () => { fo.done = P.year; i.addFame(P, 80); P.merit = (P.merit || 0) + 30; P.deeds.협행 = (P.deeds.협행 || 0) + 1; };
+        const out = [];
+        if (fo.know >= 2) out.push({ id: 'back', t: '계곡 길로 돌아 목책 뒤로 든다', hint: '채주의 처소가 바로 앞이다', res: () => ({ go: function* () { const r = yield* c.a.fight(); if (!P.alive) return; if (r && r.win) { fall(); i.say(P, `목책 뒤에서 처소 문을 걷어찼다. ${i.J(fo.boss.name, '이가')} 칼을 든 채 쓰러졌다. 앞문에서 싸우던 졸개들이 그 소리를 듣고 칼을 버렸다. 그날 해 질 녘 ${fo.tn}의 목책에 불을 놓았다. 세 해 걸린 일이었다.`, 'big'); } else { fo.men = Math.max(1, fo.men); i.say(P, `처소 앞에서 ${fo.boss.name}에게 밀려났다. 졸개들이 몰려와 계곡 길로 다시 내려와야 했다. 산채는 그 길도 막을 것이다.`, 'ng'); fo.know = 1; } } }) });
+        out.push({ id: 'front', t: '앞문으로 정면으로 친다', hint: fo.men >= 4 ? '저쪽이 기다리고 있다' : '', res: () => ({ go: function* () { const r = yield* c.a.fight(); if (!P.alive) return; if (r && r.win && (fo.men <= 3 || P.R() < 0.6)) { fall(); i.say(P, `목책 문이 부서졌다. 마당에서 ${i.J(fo.boss.name, '과와')} 마주쳤다. 몇 합 만에 그가 무릎을 꿇었다. 졸개들이 흩어져 산을 내려갔다. ${i.J(fo.tn, '은는')} 그날로 이름만 남았다.`, 'big'); } else { fo.men += r && r.win ? 0 : 1; i.hurtMe(P, 1, { kind: '외상', why: `${fo.tn}의 목책 앞에서` }); i.say(P, r && r.win ? '채주는 꺾었지만 졸개들이 목책 안쪽 문을 걸어 잠갔다. 채주를 업고 들어간 자들이 다시 버틸 것이다. 이듬해 다시 와야 한다.' : '앞문 위에서 바위와 화살이 쏟아졌다. 물러섰다. 다친 사람을 업고 내려오는 길이 길었다.', 'ng'); } } }) });
+        out.push({ id: 'talk', t: '목책 앞에 홀로 나서 채주를 부른다', hint: '항복을 권한다', c: '풍모', dc: 50 + fo.men * 5, res: (c, ok) => ok
+          ? { beats: [['boss', '{boss|이가} 목책 위로 얼굴을 내밀었다. 한참 나를 내려다보았다.', '굶겨 놓고 항복하라는 거냐. …졸개들은 살려 주시오. 나는 관아로 가겠소.']], go: function* () { fo.done = P.year; i.addFame(P, 60); P.merit = (P.merit || 0) + 25; P.deeds.협행 = (P.deeds.협행 || 0) + 1; i.say(P, '그날 산채에서 내려온 사람은 스물이 넘었다. 대부분 굶주려 산에 들었던 농사꾼이었다.', 'ok'); } }
+          : { beats: [['boss', '목책 위에서 웃음소리가 났다.', '말로 될 일이면 여태 산에 있겠소?'], ['nar', '화살 한 대가 발 앞에 꽂혔다. 그날은 물러났다.']], go: function* () { } } });
+        return out; } },
+  ],
+};
 })(typeof window !== 'undefined' ? window : globalThis);

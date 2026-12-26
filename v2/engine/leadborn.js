@@ -10,7 +10,8 @@ const steps = {}; // id → [[해, 경지, 숙련]]
 const table = id => steps[id] || (steps[id] = leadOf(id).arts.realms.map(([y, t]) => { const [r, s] = String(t).split(' '); return [y, Math.max(0, REAL.indexOf(r)), STEP[s] || 0]; }));
 // 그해의 경지와 숙련. 주연이 아니면 null
 B.realm = (id, y) => { if (!leadOf(id)) return null; let v = [0, 0, 0]; for (const r of table(id)) if (r[0] <= y) v = r; return { realm: v[1], stage: v[2] }; };
-B.traits = (id, y) => { const l = leadOf(id); return l ? l.traits.born.concat(l.traits.gain.filter(g => { const m = /\d{4}/.exec(g.when); return !m || +m[0] <= y; }).map(g => g.n)) : []; };
+const NEED = { 삼화취정: 18, 오기조원: 20, 천인합일: 21, 반박귀진: 21 }; // 경지가 되어야 붙는 것은 해가 아니라 지금 경지를 따른다
+B.traits = (id, y, cell) => { const l = leadOf(id); return l ? l.traits.born.concat(l.traits.gain.filter(g => { if (cell != null && NEED[g.n]) return cell >= NEED[g.n]; const m = /\d{4}/.exec(g.when); return !m || +m[0] <= y; }).map(g => g.n)) : []; };
 // 생마다 한 번 정해지는 태생 값. 씨앗에서 뽑으므로 따로 적어 두지 않아도 같은 생에서는 늘 같다
 const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 B.apt = (P, id) => {
@@ -18,12 +19,16 @@ B.apt = (P, id) => {
   ['근골', '오성', '심성'].forEach((k, i) => { const [a, b] = G.LEAD_BORN[id][i]; out[k] = Math.round(a + hash(`${P ? P.seed : 0}|${id}|${k}`) * (b - a)); for (const t of l.traits.born) { const x = (G.TRAITS_ALL_BY_N || {})[t], add = x && x.fx && x.fx.add; if (add && add[k]) out[k] += add[k]; } });
   return out;
 };
-const uses = n => (n.traits || []).map(t => G.LEAD_TRAIT[t]).filter(Boolean);
+const DEG = { 하: 0.35, 중: 1, 상: 2, 극: 3.5 }, MULT = ['w', 'str', 'spd', 'tough', 'tec'];
+// 타고난 재능의 등급이 곱함의 1을 넘는 몫을 키운다. 등급은 v2/data/lead_born.js의 LEAD_GRADE
+B.deg = (id, t) => DEG[((G.LEAD_GRADE || {})[id] || {})[t]] || 1;
+const graded = (x, k) => { if (!x || k === 1) return x; const o = Object.assign({}, x); for (const m of MULT) if (o[m]) o[m] = 1 + (o[m] - 1) * k; return o; };
+const uses = n => (n.traits || []).map(t => graded(G.LEAD_TRAIT[t], B.deg(n.v2id, t))).filter(Boolean);
 const WATER = /강|호|하$|수$|삼협|무창|한구|사시|이릉|안경|무호|과주|양주|금릉|악주|구강|월항|천주|영파|대운하/;
 // 만나거나 싸우기 전에 그해의 특성과 태생 값을 그 사람에게 앉힌다
 B.seat = (P, n) => {
   if (!B.is(n) || n.bornY === P.year) return n;
-  n.bornY = P.year; n.apt = B.apt(P, n.v2id); n.traits = B.traits(n.v2id, P.year); n.edge = []; n.edgeSeen = false;
+  n.bornY = P.year; n.apt = B.apt(P, n.v2id); n.traits = B.traits(n.v2id, P.year, (n.realm || 0) * 3 + (n.stage || 0)); n.edge = []; n.edgeSeen = false;
   n.tal = 0.55 + 0.6 * clamp((n.apt.근골 + n.apt.오성) / 200, 0, 1); delete n.seenTi;
   n.qiK = 1.1; if (n.traits.some(t => (G.LEAD_TRAIT[t] || {}).immune)) n.poisonImmune = true;
   n.shown = n.traits.includes('반박귀진') ? Math.max(0, n.realm - 2) : n.realm;
@@ -39,7 +44,7 @@ B.pow = (P, n) => {
   if (u.some(t => t.late)) w *= (n.age || 30) >= 45 ? 1.2 : 0.9;
   if (P) {
     const pl = (G.PLACES2 || {})[P.place] || {}, m = I().mainArt ? I().mainArt(P) : null;
-    const c = { P, n, r: pl.r || '', water: WATER.test(pl.n || ''), art: m && m.def ? m.def.k : '', same: !!(P.member && P.member.fid === n.fid), climate: u.some(t => t.climate) };
+    const c = { P, n, r: pl.r || '', water: WATER.test(pl.n || ''), art: m && m.def ? m.def.k : '', same: !!(P.member && P.member.fid === n.fid), climate: u.some(t => t.climate), lost: (((P.world && P.world.v2 && P.world.v2.people) || {})[n.v2id] || {}).meL || 0 };
     const f = G.LEAD_WHEN[n.v2id]; if (f) w *= f(c);
     if (c.water) for (const t of u) if (t.water) w *= t.water;
     if (P.realm > (n.realm || 0)) for (const t of u) if (t.rise) w *= t.rise;
@@ -71,5 +76,5 @@ B.check = (P, n, stat) => {
   return clamp(Math.round(uses(n).reduce((x, t) => x + (t[s] || 0), 0) - (APT[s] ? (n.apt[APT[s]] - 65) / 5 : 0)), -25, 20);
 };
 // 정이 드는 빠르기. 틀어지는 쪽에는 쓰지 않는다
-B.warm = (P, n) => { if (!B.is(n)) return 1; B.seat(P, n); return clamp(uses(n).reduce((x, t) => x * (t.warm || 1), 1), 0.6, 1.5); };
+B.warm = (P, n) => { if (!B.is(n)) return 1; B.seat(P, n); return clamp(uses(n).reduce((x, t) => x * (t.stranger && (n.bond || 0) >= 30 ? 1 : t.warm || 1), 1), 0.6, 1.5); };
 })(typeof window !== 'undefined' ? window : globalThis);

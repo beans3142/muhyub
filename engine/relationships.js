@@ -322,7 +322,9 @@ L.npcProse=function(P,n){
   const facts=rows.filter(([key])=>k>=3&&['성정','좋아하는 것','싫어하는 것','사연'].includes(key)).map(([key,v])=>key+': '+v);
   if(away)facts.unshift(last?`${L.whenWord(P,last.year)} 직접 만난 기억이다. 그 뒤로 달라졌는지는 아직 모른다.`:'요즘 어떻게 지내는지는 아직 모른다.');
   if(k<2)facts.push('잠깐 마주쳤을 뿐이다. 성격이나 속사정은 아직 알지 못한다.');
-  return {list:fields,prose:facts.join(' · ')};
+  // 곁에서 보는 사람이면 다친 데, 요즘 하는 수련, 가까운 싸움과 함께 다녀서 좋은 점까지 적는다(v2/engine/growth.js, compfx.js)
+  const now=k>=2&&!away?[L.GROW&&L.GROW.lifeLine&&L.GROW.lifeLine(P,n),L.CF&&L.CF.line(P,n)].filter(Boolean).join(' '):'';
+  return {list:fields,prose:[facts.join(' · '),now].filter(Boolean).join('. ')};
 };
 R.cardHtml = function(P,n,esc=ESC) {
   return `<div class="kv relationship-evidence">${R.observed(P,n).map(([k,v])=>`<span>${esc(k)}</span><b>${esc(L.recText(P,v))}</b>`).join('')}</div>`;

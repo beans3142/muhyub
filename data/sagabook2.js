@@ -45,6 +45,15 @@ G.SAGAS = (G.SAGAS || []).concat([
   { id: 'twinblade', n: '쌍검(雙劍)', sub: '한 스승 아래 자란 두 칼', w: 1.8,
     fit: P => martial(P) ? 2.2 : 0.5,
     cast: { 사제: { role: '함께 자란 사제', band: [1, 2], cap: 5, sex: 'm', grow: 0.09 }, 스승: { role: '산중의 늙은 검객', band: [3, 4], sex: 'm' } },
+    // 장과 장 사이(원장 L-A313): 책을 본 뒤 피 묻은 산문 전에는 기미, 산문 일 뒤 추살령 전에는 사문의 추궁과 교의 사람. 각 한 번씩. data/act_after.js px_twin_mid
+    idle: (P, S, ch) => {
+      const j = S.cast.사제; if (!j || !j.alive || P.R() >= 0.6) return '';
+      const done = S.mid = S.mid || {};
+      if (ch.id === 'c3' && !done.sign) return { act: 'px_twin_mid', n: '쌍검 · 사제의 기미' };
+      if (ch.id === 'c4' && !done.sect) return { act: 'px_twin_mid', n: '쌍검 · 사문의 추궁' };
+      if (ch.id === 'c4' && !done.cult) return { act: 'px_twin_mid', n: '쌍검 · 교에서 온 사람' };
+      return '';
+    },
     ch: [
       K('c1', '제1장 한 쌍의 목검', { age: [9, 13] }, '스승', '{스승}이 목검 두 자루를 깎아 하나는 나에게, 하나는 {사제}에게 주었다. "둘이 한 쌍이다. 하나가 부러지면 남은 하나도 쓸모없다."',
         [O('{사제}와 목검을 맞대고 맹세한다', '없음', 0, ['meet:스승', 'castrel:스승:스승', 'meet:사제', 'castrel:사제:사제', 'teach:스승:삼류'], [], 'c2', { r: ['목검 끝을 맞대고 {사제}가 말했다. "사형, 누가 먼저 천하제일이 되든 서로 원망하지 않기." "원망은커녕 업고 다니마." {스승}이 툇마루에서 웃었다. "말은 쉽지." 그날 맞댄 목검 끝에 생긴 흠집은 오래 남았다.'] })]),

@@ -11,6 +11,7 @@ const Y = G.YB, T = LIFE.TOURNAMENT;
 const PEERS = G.V2_PEERS || [], PEOPLE = G.V2_PEOPLE || [];
 const SIDE_OK = ['정', '중', '관'];
 const realmOf = (p, y) => PEERS.includes(p) ? V2.peerRealm(p, y) : V2.realmAt(p, y);
+const stepOf = (p, y) => { const c = LIFE.GROW ? LIFE.GROW.cellOf(LIFE._curP, p.id, y) : null; return c == null ? realmOf(p, y) * 3 : c; }; // 초입·완숙·극까지 본 높이
 const facT = p => { const f = p.fid && I().facDef(p.fid); return f ? f.t : '중'; };
 const pickR = (P, l) => l[Math.floor(P.R() * l.length)];
 
@@ -22,9 +23,9 @@ function guests(P) {
     if (age < 15 || age > 29 || seen.has(p.name) || !SIDE_OK.includes(facT(p)) && !p.ronin || q && q.diedY != null) continue;
     const b = (P.bonds || []).find(b => b.v2id === p.id); if (b && (b.alive === false || b.captive || b.missing || (b.hurt || 0) >= 2)) continue;
     const realm = realmOf(p, P.year); if (realm < 1) continue;
-    seen.add(p.name); out.push({ p, age, realm: Math.max(realm, b ? b.realm || 0 : 0), lead: !!(G.LEAD_EV || {})[p.id] || (G.V2_LEADS || {})[p.id] && G.V2_LEADS[p.id].tier === '주연' });
+    seen.add(p.name); out.push({ p, age, cell: stepOf(p, P.year), realm: Math.max(realm, b ? b.realm || 0 : 0), lead: !!(G.LEAD_EV || {})[p.id] || (G.V2_LEADS || {})[p.id] && G.V2_LEADS[p.id].tier === '주연' });
   }
-  return out.sort((a, b) => b.realm - a.realm || (b.lead ? 1 : 0) - (a.lead ? 1 : 0) || (b.p.talent || 80) - (a.p.talent || 80));
+  return out.sort((a, b) => b.realm - a.realm || b.cell - a.cell || (b.lead ? 1 : 0) - (a.lead ? 1 : 0) || (b.p.talent || 80) - (a.p.talent || 80));
 }
 const npcOf = (P, g, rel) => PEERS.includes(g.p) ? V2.meetPeer(P, g.p, rel) : V2.meetV2(P, g.p, rel);
 const FORMAL = n => !Y.casual.includes(n);
@@ -300,7 +301,8 @@ Y.slot = function* (P, q, mo) {
   const seat = LIFE.REACH.seat(p.id, P.year), go = seat && seat === P.place ? '볼일이 없는 날이었다. 같은 고을이라 걸어서 갔다.' : (seat && LIFE.REACH.tripLine(P, p.id)) || '낙양을 지나는 길에 하루를 비웠다.';
   tie.visit = P.year; yield* LV.script(P, Object.assign({}, Y.call_on, { bg: Y.at_bg[q.who] || 'town' }), { n, vars: { n: n.name, go, at: t.at[0], hi: t.at[1] }, tags: P.member ? ['문중'] : [] });
 };
-function lineup(P, all) { return all.filter(g => g.p.name !== P.name).slice(0, 15); }
+// 이립 전 정파 최고 후기지수가 모이는 자리다. 본선은 일류 극부터, 우승을 다투는 사람은 절정 극에서 초절정 초입이다(2026-12-26 사용자). 전쟁 뒤처럼 사람이 모자란 해에만 그 아래가 메운다
+function lineup(P, all) { const l = all.filter(g => g.p.name !== P.name); return l.filter(g => g.cell >= 11).concat(l.filter(g => g.cell < 11)).slice(0, 15); }
 function foeFor(P, field, round, met) {
   const free = field.filter(g => !met.has(g.p.name)), other = free.filter(g => !(P.member && g.p.fid === P.member.fid)), l = round >= 8 && other.length ? other : free;
   const [a, b] = { 16: [0.5, 1], 8: [0.25, 0.7], 4: [0.05, 0.4], 2: [0, 0.18] }[round];

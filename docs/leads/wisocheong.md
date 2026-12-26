@@ -123,7 +123,7 @@
 
 ## 12. 작은 자리
 
-`v2/data/leadev/wisocheong_bit.js`에 39편이 있다. 형식은 `docs/lead-events.md`의 「작은 자리」를 따른다.
+`v2/data/leadev/wisocheong_bit.js`에 39편, `v2/data/crossing.js`에 3편이 있다. 길에서 마주치는 글 네 편도 `crossing.js`에 있다. 형식은 `docs/lead-events.md`의 「작은 자리」를 따른다.
 
 - **내가 찾아가는 자리** 25편: 이야기 10, 비무 4, 가르침 2, 지도 1, 부탁 1, 털어놓기 2, 술 1, 집안일 2, 일거리 1, 떠보기 1.
 - **이 사람이 오는 자리** 14편: 호법청 1, 호법섬 1, 지도 1, 배움 1, 비무 1, 고민 4, 문병 2, 심심 2, 부탁 1.

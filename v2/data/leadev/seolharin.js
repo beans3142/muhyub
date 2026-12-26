@@ -498,7 +498,7 @@ E[ID] = [
 돌아온 뒤로 그는 나를 {call:이라고} 불렀다. 땅 위에서만 불렀다. 얼음 위에서는 여전히 손을 들었다.
 ~ bond+4 grow:정신력` },
 
-{ id: 'salvage', t: '건지고 나서', kind: '싸움', y: [1516, 1516], age: [26, 26], mo: 10, bg: 'snow_war', w: 12, war: true, before: 'saeoe_leave',
+{ id: 'salvage', t: '건지고 나서', kind: '싸움', y: [1516, 1516], age: [26, 26], mo: 10, bg: 'snow_war', w: 12, war: true, before: 'saeoe_leave', ok: c => c.alive('pr_yeom_sohwa'), /* 물에 빠지는 염소화가 그해 이미 죽었으면 열지 않는다(v2_gate G1c) */
   card: '빠진 사람을 건지는 것 / 동료 절반을 죽인 진영의 사람이라 저도 손이 떨린다 / 적과 이름을 주고받는 것을 내가 본다',
   cases: [
 { if: '마교', play: `

@@ -67,7 +67,7 @@ function stayOf(P, X, id, y) {
   if (!home) return wander(P, X, id, y, age);
   // 벽 앞의 두 해. 설계된 사람은 이태 안에 큰 경지를 넘는 해, 규칙으로 자라는 또래는 절정 위에서 네 해째 멈춘 해
   if (!top && age < 64 && r >= 3 && !(f && f.t === '관') && peaks(home).length) { // 관에 매인 몸은 자리를 비우지 못한다
-    const wall = PEER.has(id) && g.c != null ? g.c >= 11 && g.c % 3 === 2 && g.up != null && [4, 5].includes((y - g.up) % 9) : realmY(id, p, y + 2) > r;
+    const wall = g.c != null ? g.c >= 11 && g.c % 3 === 2 && g.up != null && [4, 5].includes((y - g.up) % 9) : realmY(id, p, y + 2) > r;
     if (wall) { const l = peaks(home); return { at: l[Math.floor(hash(`${X.seed}|${id}|${r}|산`) * l.length)], k: '수행' }; }
   }
   return null;

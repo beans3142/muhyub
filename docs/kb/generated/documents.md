@@ -43,6 +43,7 @@
 | knowledge | [docs/kb/testing-release.md](../../../docs/kb/testing-release.md) | 검증과 배포 | — |
 | knowledge | [docs/kb/world-and-events.md](../../../docs/kb/world-and-events.md) | 세계와 사건 | — |
 | design-reference | [docs/killstar-research.md](../../../docs/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
+| design-reference | [docs/land.md](../../../docs/land.md) | 땅과 고을에서 나는 이야기 | — |
 | design-reference | [docs/lead-events.md](../../../docs/lead-events.md) | 주연 이야기 작법과 대본 형식 | — |
 | design-reference | [docs/lead-plan.md](../../../docs/lead-plan.md) | 주연 개편 작업 순서 | — |
 | design-reference | [docs/leads/bangsoyeon.md](../../../docs/leads/bangsoyeon.md) | 방소연 바탕 | — |
