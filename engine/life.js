@@ -3803,6 +3803,7 @@ LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
   const evk = LIFE.EVL ? LIFE.EVL.key(t.id) : t.id; if (LIFE.EVL && LIFE.EVL.cut(t.id)) return false; // 사건 정리 대장(engine/evledger.js)
   if (!premiseOk(P, t)) return false;
+  if (LIFE.SITEV && !LIFE.SITEV.ok(P, t)) return false; // 물 없는 고을의 나루 일처럼 그 땅에서 날 수 없는 일(v2/engine/siteev.js)
   if(LIFE.CONT&&!LIFE.CONT.allowed(P,t))return false;
   if (t.need && t.need.start && !t.need.start.includes(P.v2 && P.v2.start)) return false; // 그 출신의 집에서만 일어나는 일(data/homekid.js)
   if (t.need && t.need.start && !t.anyPlace && P.place && P.place !== P.home && !(LIFE.AB && LIFE.AB.atHome(P))) return false; // 집을 떠나 있으면 그 집의 일은 오지 않는다. 종남산에 있는데 무창 부두 일이 오던 것(원장 L-A192)

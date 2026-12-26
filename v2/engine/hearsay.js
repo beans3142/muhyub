@@ -26,7 +26,7 @@ function spots(P, s) { // 이 이야기가 날 수 있는 자리 [{town, vil, w,
   const M = A.map(), inn = LIFE.indoors(P), far = inn ? 18 : Math.min(60, R.mine(P)), out = [], put = o => out.push(o);
   const towns = Object.keys(M.at).filter(id => R.dist(id, P.place) <= far && mineLand(P, id));
   if (s.by) { const dw = A.dwell(P); for (const id of towns) for (const w of M.at[id].wild) { const x = dw[w], W = M.wild[w], t = x ? s.by[x.k] : s.by.빈자리; if (!t || s.wild && !s.wild.includes(W.kind)) continue; const v = x && x.vil || M.at[id].vil[0]; if (!v) continue; const V = A.vil(P, v); if (s.fit && !s.fit(P, V, x, W)) continue; put({ town: id, vil: v, w, truth: t, x }); } }
-  else if (s.site) for (const id of towns) { if (id !== P.place && !s.road || !A.has(P, id, s.site)) continue; put({ town: id, vil: M.at[id].vil[0], site: s.site, truth: s.truth ? pickT(P, s, id) : null }); }
+  else if (s.site) for (const id of towns) { if (id !== P.place && !s.road) continue; if (D.SITE[s.site].in === '마을') { for (const v of M.at[id].vil) if (A.has(P, v, s.site)) put({ town: id, vil: v, site: s.site, sat: v, truth: s.truth ? pickT(P, s, v) : null }); continue; } if (!A.has(P, id, s.site)) continue; put({ town: id, vil: M.at[id].vil[0], site: s.site, truth: s.truth ? pickT(P, s, id) : null }); }
   else if (s.free) { const f = D.FREE[s.free]; if (!inn && (R.dist(f.at[0], P.place) <= Math.max(70, R.mine(P)) || P.plan === '강호 유람' && R.dist(f.at[0], P.place) <= 140)) put({ town: f.at[0], vil: M.at[f.at[0]].vil[0], free: s.free, truth: s.truth ? pickT(P, s, s.free) : null }); }
   return out;
 }
@@ -44,14 +44,14 @@ H.year = function (P) {
   l.sort((a, b) => b[0].tier - a[0].tier); const top = l.filter(x => x[0].tier === l[0][0].tier || P.R() < 0.55), [s, x] = top[Math.floor(P.R() * top.length)];
   // 마을 일에 몸소 나서지 않는 사람은 아랫사람이 다녀온 말만 듣는다
   if (s.tier === 1 && under(P)) { const h = helper(P); T.done[s.id] = P.year; if (h && s.sent) { const L = open(P, s, x, h); settle(P, T, s, L, '맡김'); } return; }
-  P.v2.queue.push({ k: 'hear', id: s.id, at: { town: x.town, vil: x.vil, w: x.w || null, site: x.site || null, free: x.free || null, truth: x.truth }, y: P.year, mo: s.mo ? Math.max(s.mo, (P.month || 1) + 1) : Math.min(12, Math.max(P.month || 1, 2) + Math.floor(P.R() * 8)) });
+  P.v2.queue.push({ k: 'hear', id: s.id, at: { town: x.town, vil: x.vil, w: x.w || null, site: x.site || null, sat: x.sat || null, free: x.free || null, truth: x.truth }, y: P.year, mo: s.mo ? Math.max(s.mo, (P.month || 1) + 1) : Math.min(12, Math.max(P.month || 1, 2) + Math.floor(P.R() * 8)) });
 };
 
 // ---------- 사람과 이름 ----------
 // 임자 없는 곳에 젊은 제자를 보낼 만한 가까운 정파. 내 문파는 뺀다
 const rival = (P, town) => { const f = my(P), l = (G.FACTIONS || []).filter(x => x.t === '정' && (x.prestige || 0) >= 2 && x.id !== f && x.at && place(x.at) && ['sect', 'clan'].includes(x.lad) && I().factionAlive(P, x.id)).sort((a, b) => R.dist(a.at, town) - R.dist(b.at, town)); return l[0] ? l[0].n : '근처 문파'; };
 function open(P, s, x, help) {
-  const M = A.map(), V = x.vil ? A.vil(P, x.vil) : null, W = x.w ? M.wild[x.w] : null, S = x.site ? A.site(P, x.town, x.site) : null, p = place(x.town), f = my(P), F = f && LIFE.facDef(f), d = x.w && A.dwell(P)[x.w];
+  const M = A.map(), V = x.vil ? A.vil(P, x.vil) : null, W = x.w ? M.wild[x.w] : null, S = x.site ? A.site(P, x.sat || x.town, x.site) : null, p = place(x.town), f = my(P), F = f && LIFE.facDef(f), d = x.w && A.dwell(P)[x.w];
   const nm = (k, l) => l[Math.floor(A.hash(`${P.seed}|${s.id}|${x.town}|${k}`) * l.length)], hold = V && V.hold;
   const man = (s.name || (V && V.man.n)) || nm('사람', D.SUR) + '씨';
   const vars = { man, v: V ? V.n : p.n, town: p.n, w: W ? W.n : x.free || p.n, ruin: W && W.why || '오래전에 사람이 떠난 자리다', head: V ? V.head.n : '촌장', hold: hold ? hold.n : '근처 흑도', good: V ? V.good : '곡식', help: help ? help.name : '', up: elder(P), fac: F ? F.n : '', site: S ? S.name : '', own: S && S.run ? S.run.n : '', by: S && S.by ? S.by.n : '', gang: d && d.n || '산적 패', riv: rival(P, x.town) };
@@ -61,12 +61,12 @@ function open(P, s, x, help) {
 }
 function person(P, s, k, L) { // k: man 말하는 사람, foe 마주 서는 사람
   const T = st(P), d = k === 'foe' ? s.foe && (s.foe[L.truth] || s.foe.늘) : null, key = `${s.id}:${k}`; if (k === 'foe' && !d) return null; T.n = T.n || {}; const role = d ? d[0] : s.man, realm = d ? d[1] : s.realm || 0;
-  const n = I().makeNpc(P, role, [0, 0], { name: d ? (d[2] || L.vars.fo || D.SUR[Math.floor(A.hash(key + P.seed) * D.SUR.length)] + '씨') : L.man, sex: d ? d[3] || 'm' : s.sex || 'm', age: d ? 34 : s.old || 38, martial: realm > 0 });
+  const n = I().makeNpc(P, role, [0, 0], { name: d ? (d[2] || L.vars.fo || D.SUR[Math.floor(A.hash(key + P.seed) * D.SUR.length)] + '씨') : L.man, sex: d ? d[3] || 'm' : s.sex || 'm', age: d ? d[4] || 34 : s.old || 38, martial: realm > 0 });
   Object.assign(n, { name: d ? d[2] || n.name : L.man, realm, martial: realm > 0, fid: null, title: null }); if (s.face && !d) n.face = s.face; return n;
 }
 const obj = (s, k) => s['_' + k] || (s['_' + k] = { id: s.id + ':' + k, t: s.t, play: s[k], bg: s.bg ? s.bg : null });
 const bgOf = (P, s, L, k) => k !== 'hear' && L.w ? D.WILD[A.map().wild[L.w].kind].bg : s.bg || (L.vil ? A.vil(P, L.vil).bg : null);
-const play = function* (P, s, L, k, n) { const e = Object.assign({}, obj(s, k), { bg: bgOf(P, s, L, k) }); return yield* LV.script(P, e, { n, vars: L.vars, tags: L.tags }); };
+const play = function* (P, s, L, k, n) { const e = Object.assign({}, obj(s, k), { bg: bgOf(P, s, L, k) }); return yield* LV.script(P, e, Object.assign({ n, vars: L.vars, tags: L.tags }, s.rough && k !== 'hear' ? { fightOpt: { spar: false } } : {})); };
 
 H.scene = function* (P, q, mo) {
   const s = BY[q.id], T = st(P); if (!s || !P.alive || T.done[s.id] != null) return;

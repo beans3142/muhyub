@@ -22,7 +22,7 @@ const KINDS = [
   { k: '흰 사슴', c: '영물', rumor: '영물', t: ['산', '물'], reg: null, take: '잡아 녹혈을 받았다', for: ['목숨'] },
   { k: '외뿔 산양', c: '영물', rumor: '영물', t: ['산'], reg: ['서장', '감숙', '섬서', '사천', '서역', '운남'], take: '잡아 뿔을 거두었다', for: ['목숨'] },
   { k: '만년설삼', c: '영초', rumor: '천년 영초', t: ['산'], reg: ['요동', '북해', '서장', '감숙', '섬서', '산서', '하북'], take: '캐 갔다', for: ['목숨', '마지막 벽'] },
-  { k: '천년하수오', c: '영초', rumor: '천년 영초', t: ['산'], reg: null, take: '캐 갔다', for: ['목숨'] },
+  { k: '만년하수오', c: '영초', rumor: '천년 영초', t: ['산'], reg: null, take: '캐 갔다', for: ['목숨'] },
   { k: '공청석유', c: '영초', rumor: '천년 영초', t: ['산', '특수'], reg: null, take: '받아 갔다', for: ['마지막 벽'] },
   { k: '주과', c: '영초', rumor: '천년 영초', t: ['산'], reg: ['사천', '운남', '호남', '광동', '복건', '남만', '강남'], take: '따 갔다', for: ['목숨'] },
   { k: '바위에 꽂힌 옛 칼', c: '병기', rumor: '신병이기', t: ['산'], reg: null, take: '뽑아 갔다', for: ['이름'] },
@@ -264,8 +264,9 @@ const sick = (ctx, f) => ppl(ctx, f).find(p => p.body === '다침' || p.body ===
 // 바라는 사람(배치물 하나에 대해): 그 배치물이 채우는 사정을 가진 사람, 또는 아픈 사람을 대신해 나서는 사람
 function seekersFor(ctx, s, reach) {
   const W = ctx.wg, K = KINDS.find(k => k.k === s.k) || { for: [] }, out = [];
+  const seat = actors(ctx).find(f => f.home === s.place && sideOf(f) === '정'); // 그 산에 정파의 산문이 앉아 있으면 다른 정파는 사람을 보내지 않는다
   for (const f of actors(ctx)) {
-    if (f.state !== '정상' || _.dist(f.home, s.place) > reach) continue;
+    if (f.state !== '정상' || _.dist(f.home, s.place) > reach || seat && f !== seat && sideOf(f) === '정') continue;
     const ps = ppl(ctx, f);
     let x = ps.find(p => p.want && K.for.includes(p.want.k));
     if (x) { out.push({ pid: x.id, fid: f.id, want: x.want.k }); continue; }
@@ -290,7 +291,7 @@ function fillSites(ctx, all) {
   const W = ctx.wg;
   for (const [c, n] of Object.entries(WANT)) {
     const have = W.sites.filter(s => s.c === c && (s.state === 'hidden' || s.state === 'rumor')).length;
-    for (let i = have; i < n; i++) { if (!all && W.R() > 0.15) continue; spawnSite(ctx, pick(W.R, KINDS.filter(k => k.c === c))); }
+    for (let i = have; i < n; i++) { if (!all && W.R() > 0.15) continue; spawnSite(ctx, pick(W.R, KINDS.filter(k => k.c === c && !(k.k === '공청석유' && W.sites.some(s => s.k === k.k))))); /* 공청석유는 한 세계에 단 한 번 난다 */ }
   }
 }
 // 사람이 오가는 고을 둘레일수록 눈에 띈다

@@ -87,6 +87,10 @@ G.ECON_LANES = {
 const L = (...x) => x;
 G.GOODS = {
   // ---------- 영약과 단약 ----------
+  hasuo0: { n: '묵은하수오', g: '최하품', tags: L('영약', '약재', '흔함'), p: 1.5, lane: 'jang', art: 'hasuo', at: L('약방', '장터'), use: 'pill', d: '손가락 굵기의 검붉은 뿌리다. 닭과 함께 고아 먹는 집이 많다.' },
+  sam0: { n: '묵은산삼', g: '최하품', tags: L('영약', '약재', '흔함'), p: 2, lane: 'yodong', art: 'shanshen', at: L('약방'), use: 'pill', d: '잔뿌리가 성기다. 약방에서는 기운 없는 노인에게 달여 준다.' },
+  naedan1: { n: '작은 내단', g: '중품', tags: L('영약', '귀함'), p: 110, lane: 'local', art: 'naedan', at: L(), use: 'pill', d: '콩알만 한 구슬이다. 쥐고 있으면 맥이 뛰는 것 같다.' },
+  naedan2: { n: '온전한 내단', g: '상품', tags: L('영약', '귀함'), p: 1800, lane: 'local', art: 'naedan', at: L(), use: 'pill', d: '새알만 한 구슬 안에서 흐린 빛이 돈다.' },
   hasuo: { n: '백년하수오', g: '하품', tags: L('영약', '약재'), p: 7, lane: 'jang', art: 'hasuo', at: L('상회', '약방'), use: 'pill', d: '어른 주먹만 한 검붉은 덩이뿌리다. 자른 자리에 구름무늬가 돈다.' },
   hasuo2: { n: '천년하수오', g: '중품', tags: L('영약', '약재', '귀함'), p: 95, lane: 'jang', art: 'hasuo', at: L('안채'), use: 'pill', d: '뿌리 두 개가 서로 감고 자랐다. 껍질을 긁은 자리에서 단내가 난다.' },
   yeongji: { n: '백년영지', g: '하품', tags: L('영약', '약재'), p: 7, lane: 'unha', art: 'lingzhi', at: L('상회', '약방'), use: 'pill', d: '옻칠한 듯 윤이 나는 붉은 갓에 나이테가 촘촘하다.' },
