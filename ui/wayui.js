@@ -14,7 +14,7 @@ const left = P => L.RP.visitsLeft(P), cnt = n => ['', '한', '두', '세', '네'
 // ---------- 단추 ----------
 W.act = function (P, n) {
   if (P.rpWant === n.id || P.pendingTravel && P.pendingHow && P.pendingHow.visit === n.id) return `<button type="button" class="wy-b on" data-way="cancel">그만둔다<small>${P.rpWant === n.id ? '곧 찾아간다' : '곧 떠난다'}</small></button>`;
-  if (P.road) return P.road.visit === n.id && !P.road.back ? '<span class="wy-no">만나러 가는 길이다</span>' : ''; const v = GO().visit(P, n); if (!v.ok) return v.why ? `<span class="wy-no">${esc(v.why)}</span>` : '';
+  if (P.road) return P.road.visit === n.id && !P.road.back ? '<span class="wy-no">만나러 가는 길이다</span>' : ''; const v = GO().visit(P, n); if (!v.ok) return v.why && v.why !== GO().hold(P) ? `<span class="wy-no">${esc(v.why)}</span>` : '';
   const word = v.foe ? '마주한다' : '찾아간다'; if (v.kind === 'near') return `<button type="button" class="wy-b" data-way="visit" data-n="${n.id}">${word}</button>`;
   const pl = GO().plan(P, v.at, { round: true }), k = 'n:' + n.id; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">${word}<small>${pl.mo < 1 ? '며칠 길' : `가는 데 ${pl.word}`}</small></button>`;
 };
@@ -34,7 +34,7 @@ W.strip = function (P, o = {}) {
   const n = P.bonds.find(b => b.id === (P.rpWant || P.pendingTravel && (P.pendingHow || {}).visit));
   if (P.rpWant && n) return `<div class="wy-strip"><b>${esc(J(n.name, '을를'))} 찾아가기로 했다</b><span>${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`;
   if (P.pendingTravel) { const pl = GO().plan(P, P.pendingTravel), mo = P.pendingHow && P.pendingHow.horse && pl.horse ? pl.horse.mo : pl.mo; return `<div class="wy-strip"><b>${n ? `${esc(J(n.name, '을를'))} 만나러 ` : ''}${esc(J(nm(P.pendingTravel), '으로'))} 떠나기로 했다</b><span>${mo < 1 ? '며칠 길이다' : `가는 데 ${GO().word(mo)}`}. ${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`; }
-  if (o.quiet || P.age < 10) return ''; const k = left(P); return `<div class="wy-strip calm"><span>${k ? `올해 ${cnt(k)} 번 더 찾아갈 수 있다` : '올해는 더 찾아갈 틈이 없다'}</span></div>`;
+  const hold = P.age >= 10 && GO().hold(P); if (hold) return `<div class="wy-strip"><b>먼 길은 나서지 못한다</b><span>${esc(hold)}.${GO().visit && !P.jail && !P.captivity && !P.closed && left(P) ? ' 같은 고을 사람은 만날 수 있다.' : ''}</span></div>`; if (o.quiet || P.age < 10) return ''; const k = left(P); return `<div class="wy-strip calm"><span>${k ? `올해 ${cnt(k)} 번 더 찾아갈 수 있다` : '올해는 더 찾아갈 틈이 없다'}</span></div>`;
 };
 W.turns = V => `<span class="wy-t">${V.back ? '' : `<button type="button" class="wy-l${V.turn === 'back' ? ' on' : ''}" data-way="back">${V.turn === 'back' ? '계속 간다' : '되돌아간다'}</button>`}<button type="button" class="wy-l${V.turn === 'stay' ? ' on' : ''}" data-way="stay">${V.turn === 'stay' ? '계속 간다' : `${esc(nm(V.place))}에 머문다`}</button></span>`;
 W.gone = () => redraw('visit'); // 다른 화면에서 찾아가기로 했을 때(ui/bagui.js)

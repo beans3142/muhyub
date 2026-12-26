@@ -35,6 +35,7 @@
 | `docs/p2-traits-realms.md` | 특성과 경지, 돌파 | `data/traits.js`, `engine/life.js`, `tools/gen_traits.js` |
 | `docs/p3-arts.md` | 무공과 영약 | `data/arts.js`, `data/items.js`, `data/signature.js`, `engine/artfx.js` |
 | `docs/p4-factions.md` | 소속과 세력 | `data/factions.js`, `engine/orgs.js` |
+| `docs/journey.md` | 길과 이동, 찾아가기 | `v2/engine/journey.js`, `ui/wayui.js`, `ui/relationships.js` |
 | `docs/p5-careers.md` | 생업과 신분 | `data/careers.js`, `data/origins.js`, `engine/life.js` |
 | `docs/p6-bonds-fame.md` | 인연, 명성, 한 해의 일정 | `engine/life.js`, `data/events.js` |
 | `docs/p7-events.md` | 사건과 운명(사건이 생기는 길, 틀, 판정) | `engine/life.js`, `engine/fortune.js`, `engine/chain.js`, `data/eventbook.js` |

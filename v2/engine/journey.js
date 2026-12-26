@@ -30,19 +30,23 @@ GO.plan = function (P, to, o = {}) { // 화면이 떠나기 전에 보여 줄 �
 // ---------- 갈 수 있는가 ----------
 const STAY = { 포로: '붙잡힌 몸이다', 옥: '옥에 갇혀 있다', 폐관: '문을 걸고 수련하는 중이다', 진산: '산문을 나서지 못한다', 관생: '아직 관 밖으로 나서지 못한다', 전장: '싸움터에 나가 있다' };
 const SCALE = { 다친몸: '상처가 깊어 길을 나서지 못한다', 상중: '상중이라 집을 비우지 못한다' };
-GO.why = function (P, to) { // 못 가는 까닭. 갈 수 있으면 null
-  if (!P || !place(to)) return '모르는 곳이다'; if (to === P.place && !P.road) return '지금 있는 곳이다';
+GO.hold = function (P) { // 어디로든 먼 길을 못 나서는 까닭(내 쪽 사정). 화면은 이것을 한 번만 적는다
   if (P.road) return '이미 길 위에 있다';
   const st = LIFE.V3 && LIFE.V3.stayWhy && LIFE.V3.stayWhy(P); if (P.jail) return STAY.옥; if (P.captivity) return STAY.포로; if (st) return STAY[st] || '지금은 자리를 비우지 못한다';
   if (P.closed || P.plan === '폐관') return STAY.폐관;
   if (P.chain && !P.chain.paused) return '벌여 둔 일이 끝나야 떠날 수 있다';
   if (P.hurt >= 2) return SCALE.다친몸;
   if (LIFE.BG && LIFE.BG.heavy && LIFE.BG.heavy(P)) return '홀몸이 아니라 먼 길은 해산 뒤로 미룬다';
+  const b = LIFE.boundWhy && LIFE.boundWhy(P); if (b) return b;
+  if (LIFE.CONT && LIFE.CONT.canDepart && !LIFE.CONT.canDepart(P)) return '지금 맡은 자리를 비울 수 없다';
+  return null;
+};
+GO.why = function (P, to) { // 못 가는 까닭. 갈 수 있으면 null
+  if (!P || !place(to)) return '모르는 곳이다'; if (to === P.place && !P.road) return '지금 있는 곳이다';
+  const h = GO.hold(P); if (h) return h;
   const near = GO.path(P.place, to).d <= NEAR;
   if (LIFE.VIL && LIFE.VIL.scale) { const s = LIFE.VIL.scale(P), w = String(s.why || '').replace(/ /g, ''); if (s.k < 3 || s.k < 4 && !near) return SCALE[w] || (w === '산문' ? '사문의 명 없이 산문을 나서지 못한다' : near ? '아직 혼자 고을을 나설 나이가 아니다' : '아직 혼자 먼 길을 나설 나이가 아니다'); }
   else if (P.age < 12) return near ? '아직 혼자 고을을 나설 나이가 아니다' : '아직 혼자 먼 길을 나설 나이가 아니다';
-  const b = LIFE.boundWhy && LIFE.boundWhy(P); if (b) return b;
-  if (LIFE.CONT && LIFE.CONT.canDepart && !LIFE.CONT.canDepart(P)) return '지금 맡은 자리를 비울 수 없다';
   if ((P.wealth || 0) < LIFE.travelCost(P, to)) return '노잣돈이 모자란다';
   return null;
 };
