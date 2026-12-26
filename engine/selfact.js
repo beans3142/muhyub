@@ -105,7 +105,7 @@ function settle(P, r, ctx) {
 S.tails = function (P, a, b, r, t) {
   const kin = n => (n.rels || []).find(x => /^(스승|사부|제자|사형|사저|사제|사매|동료|벗|형제|자매|아버지|어머니|은인|이웃|부하|수하)$/.test(x)), nameOf = n => String(t).includes(n.name) || !kin(n) ? n.name : `${kin(n)} ${n.name}`;
   const l = [], up = [], dn = [], pick = (xs, k) => xs[hash(k + P.year + r.key) % xs.length]; let who = null, dv = 0;
-  for (const [n, x] of b.b) { const o = a.b.get(n), v = x.v - (o ? o.v : 0); if (!n.name || !x.a || !o && v < 3) continue; const inT = String(t).includes(n.name); if (!inT && !kin(n) && Math.abs(v) < 10 || !r.ctx && !inT && n !== (r.q.who || r.q.npc)) continue; // 글에 나오지 않은 사람은 누구인지 함께 말하고, 모르는 사람이면 말하지 않는다 if (o && o.r !== x.r) { const nr = (n.rels || []).filter(y => !(o.r || '').split(',').includes(y))[0]; if (nr === '벗') { l.push(pick([`${J(n.name, '과와')} 벗이 되었다.`, `그 뒤로 ${J(n.name, '은는')} 나를 벗이라 부른다.`], n.name)); who = who || n; dv = v; continue; } }
+  for (const [n, x] of b.b) { const o = a.b.get(n), v = x.v - (o ? o.v : 0); if (!n.name || !x.a || !o && v < 3) continue; const inT = String(t).includes(n.name); if (r.only && n !== r.only) continue; if (!inT && !kin(n) && Math.abs(v) < 10 || !r.ctx && !inT && n !== (r.q.who || r.q.npc)) continue; // 글에 나오지 않은 사람은 누구인지 함께 말하고, 모르는 사람이면 말하지 않는다 if (o && o.r !== x.r) { const nr = (n.rels || []).filter(y => !(o.r || '').split(',').includes(y))[0]; if (nr === '벗') { l.push(pick([`${J(n.name, '과와')} 벗이 되었다.`, `그 뒤로 ${J(n.name, '은는')} 나를 벗이라 부른다.`], n.name)); who = who || n; dv = v; continue; } }
     if (v >= 3) up.push([n, v]); else if (v <= -3) dn.push([n, v]); }
   up.sort((x, y) => y[1] - x[1]); dn.sort((x, y) => x[1] - y[1]);
   if (up.length) { who = who || up[0][0]; dv = dv || up[0][1]; const nm = up.slice(0, 2).map(x => nameOf(x[0])), w = nm.join(', '); if (!l.length) l.push(up[0][1] >= 12 ? pick([`${J(w, '과와')} 많이 가까워졌다.`, `${J(w, '이가')} 나를 다시 본 것 같다.`], w) : pick([`${J(w, '과와')} 조금 친해졌다.`, `${J(w, '과와')} 말이 늘었다.`, `${J(w, '과와')} 한결 편해졌다.`], w)); }
@@ -130,6 +130,13 @@ S.together = function (P) {
 // 지난 일 읽기: 이 사람과 묻지 않고 지나간 일. 사건의 조건과 대사가 쓸 수 있다
 S.past = (P, n, key) => (n && n.self || []).filter(x => !key || x.k === key);
 
+// 짧은 대화
+S.FAR = 40; // 이보다 가까우면 화면에서 직접 이야기한다
+S.chat = (P, t) => { const e = /^chat_/.test(t.ev || '') && !t.full ? A['chat:' + t.ev.slice(5)] : null, n = t.npc; return e && n && n.name && !n.v2id && (n.bond || 0) < S.FAR && !(n.rels || []).some(r => LOVE.includes(r) || r === '원수' || r === '벗' || r === '의형제') ? e : null; };
+S.talkPick = function (P, t, e, key) {
+  const m = S.me(P); let best = null; (t.go || []).forEach((k, i) => { const o = e.o[k]; if (!o) return; const x = S.score(P, m, o, key + '|' + k); if (!best || x.s > best.s) best = { i, o, id: k, l: t.opts[i], s: x.s, top: x.top }; });
+  return best || Object.assign({ i: 0, l: t.opts[0] }, S.next(P, { options: t.opts.map(x => [x]) }) || {});
+};
 const run0 = LIFE.run;
 LIFE.run = function* (P) {
   const g = run0.apply(this, arguments); let r = g.next(), cur = null;
@@ -146,6 +153,13 @@ LIFE.run = function* (P) {
     if (old) { P.smallN = (P.smallN || 0) + 1; if (LIFE.ML) LIFE.ML.add(P, { y: P.year, m: P.month || 1, k: '일', t: old.why, self: 1, ev: S.keyOf(q) }); I().say(P, old.why, 'muted', P.month); r = g.next(old.i); continue; }
     const e = S.off ? null : S.may(P, q), best = e ? S.pick(P, q, e) : null;
     if (best) { cur = P._self = start(P, q, e, best); r = g.next(best.i); continue; }
+    // 가깝지 않은 사람과의 짧은 대화(engine/npcchat.js): 처음부터 끝까지 성격대로 주고받고 한 줄만 남긴다. 가까운 사람과의 대화와 뒷이야기는 그대로 화면에서 나눈다
+    const c = !S.off && q && q.talk && q.talk.first && S.chat(P, q.talk);
+    if (c) {
+      const run = P._self = start(P, { ask: q.talk.title, who: q.talk.npc, options: [] }, c, null); run.key = 'chat:' + q.talk.ev.slice(5); let v = q;
+      while (!r.done && v && v.talk && v.talk.ev === q.talk.ev) { let a = null; if (v.talk.opts) { const b = S.talkPick(P, v.talk, c, run.key); if (b.o) run.best = b; a = b.i; } const last = v.talk.end; r = g.next(a); v = r.value; if (last) break; }
+      run.done = true; run.only = q.talk.npc; if (run.best) settle(P, run, { label: {}, ok0: true }); P._self = null; continue;
+    }
     const a = yield q; r = g.next(a);
   }
   end(); return r.value;
