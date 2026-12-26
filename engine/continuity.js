@@ -5,6 +5,8 @@ C.state=P=>P.continuity||(P.continuity={version:1,events:{},shared:{},practice:{
 C.key=n=>String(n?.v2id??n?.id??n?.name??'');
 C.contact=function(P,n){
  if(!n||n.alive===false||n.missing||n.gone||n.captive||n.storyOnly)return 'none';
+if(P._visitAt!=null&&P._visitAt===n.id&&!P.jail&&!P.captivity)return 'visit';// 찾아가 마주 앉은 동안(v2/engine/journey.js)
+ if(P.road&&!P.jail&&!P.captivity)return 'none';// 길 위에서는 만날 수도 글월을 받을 수도 없다
  const samePlace=n.home!=null&&n.home===P.place,near=!n.far&&(n.contact==='near'||samePlace||n.home==null&&n.fid&&n.fid===P.member?.fid);
  if(P.jail)return n.visitPermit&&samePlace?'visit':'none';
  if(P.captivity){if(n.captiveWith===P.captivity.owner&&samePlace)return 'visit';return P.captivity.mailAllowed&&C.canRead(P)?'letter':'none';}

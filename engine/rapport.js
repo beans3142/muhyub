@@ -841,13 +841,15 @@ RP.visitNow = function* (P) {
   const id = P.rpWant; P.rpWant = null;
   const n = P.bonds.find(b => b.id === id), foe = n && RP.canFace(P, n); if (!n || !(foe || RP.canVisit(P, n)) || !RP.visitsLeft(P)) return;
   if (LIFE.PART && (yield* LIFE.PART.visit(P, n))) { S(P).nVisit++; return; } // 산을 내려간 사람을 찾아간 날(v2/engine/partings.js)
-  if (LIFE.LEV && (yield* LIFE.LEV.visit(P, n))) { S(P).nVisit++; return; } // 주연이면 그 사람의 장면이 먼저 열린다(v2/engine/leadev.js)
+  const give = !foe && !P.auto && P.rpGive && P.rpGive.n === n.id ? P.rpGive.it : null; P.rpGive = null; // 소지품에서 줄 것을 골라 나선 걸음. 무엇을 하러 왔는지 다시 묻지 않는다
+  if (!give && LIFE.LEV && (yield* LIFE.LEV.visit(P, n))) { S(P).nVisit++; return; } // 주연이면 그 사람의 장면이 먼저 열린다(v2/engine/leadev.js)
   const l = (foe ? FOE_ACTS : ACTS).filter(a => a.need(P, n)), lead0 = foe ? null : RP.lead(P, n, '', null, true), hi = !foe && !lead0 && LIFE.NV ? LIFE.NV.greet(P, n) : '', lead = lead0 || (hi ? { pre: '' } : null);
   const grew = LIFE.GROW ? LIFE.GROW.seen(P, n) : ''; // 오랜만에 본 사람이 어떻게 달라졌는가(v2/engine/growth.js)
-  const text = foe ? `${n.name}. 풀리지 않은 원한이 있다. 어떻게 할까.` : `${J(named(n), '을를')} 찾아가기로 했다. ${(n.home && n.home !== P.place) ? `${I().placeName(n.home)}까지 길을 나섰다. ` : ''}${grew ? grew + ' ' : ''}${lead0 ? lead0.pre : hi ? hi + ' ' : ''}무엇을 하러 갈까. (올해 ${adn(RP.visitsLeft(P))} 번 남았다)`;
+  const text = foe ? `${n.name}. 풀리지 않은 원한이 있다. 어떻게 할까.` : `${J(named(n), '을를')} 찾아갔다. ${grew ? grew + ' ' : ''}${lead0 ? lead0.pre : hi ? hi + ' ' : ''}무엇을 할까. (올해 ${adn(RP.visitsLeft(P))} 번 남았다)`;
   if (hi) { say(P, hi, 'bond'); const l = (P.log[P.log.length - 1] || {}).lines; if (l && l.length) l[l.length - 1]._tt = 1; } // 물음에서 이미 읽은 첫마디는 결과 창에 다시 띄우지 않는다
   let ch = 0;
   if (P.auto) { const k = foe ? (P.realm > (n.realm || 0) ? 'duel' : 'dig') : natural(P, n); ch = Math.max(0, l.findIndex(a => a.k === k)); }
+  else if (give && l.some(a => a.k === 'gift')) { ch = l.findIndex(a => a.k === 'gift'); P._givePick = give; }
   else ch = yield { ask: '찾아가기', _menu: 1, text, month: P.month, who: n, npc: n, options: l.map(a => [a.t, a.k === 'spar' ? '비무' : a.k === 'gift' ? '무엇을 줄지는 가서 고른다' : a.k === 'ask' ? '들어주면 빚이 생긴다' : '']) };
   if (!l[ch]) ch = 0;
   S(P).nVisit++; say(P, `▸ ${l[ch].t}`, 'pick');
@@ -1004,7 +1006,7 @@ RP.cardHtml = function (P, n, esc) {
   if (la) h += `<p class="rplate"><b>요즘 사이</b> ${esc(la)}</p>`;
   { const mt = LIFE.MT ? LIFE.MT.note(P, n) : ''; if (mt) h += `<p class="rplate"><b>주고받은 것</b> ${esc(mt)}</p>`; }
   if (ch.length) h += `<div class="rpchron"><b>함께 겪은 일</b><ol>${ch.slice(-10).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
-  if (RP.canVisit(P, n)) { const left = RP.visitsLeft(P); h += P.rpWant === n.id ? '<p class="rpvis mut">곧 찾아갈 생각이다.</p>' : left ? `<button class="rpvis" data-visit="${n.id}">찾아간다 <small>올해 ${adn(left)} 번 남음</small></button>` : '<p class="rpvis mut">올해는 더 찾아갈 틈이 없다.</p>'; }
+  if (!LIFE.GO && RP.canVisit(P, n)) { const left = RP.visitsLeft(P); h += P.rpWant === n.id ? '<p class="rpvis mut">곧 찾아갈 생각이다.</p>' : left ? `<button class="rpvis" data-visit="${n.id}">찾아간다 <small>올해 ${adn(left)} 번 남음</small></button>` : '<p class="rpvis mut">올해는 더 찾아갈 틈이 없다.</p>'; }
   return h;
 };
 })();

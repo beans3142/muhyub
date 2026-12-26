@@ -251,7 +251,7 @@ function busy() { // 물음이나 다른 판이 떠 있거나 자동으로 흐�
   return !P || !P.alive || Game.auto || P.auto || !life || life.classList.contains('hide') || life.classList.contains('sheet') || el || (held() && held().type === 'ask') || G.LeadTalk && LeadTalk.open || G.Market && Market.open || G.ChapterCard && ChapterCard.open || (Game.demo && !Game.demo.hit);
 }
 function refresh() {
-  if (!btn) return; let hid = true; try { hid = !!busy(); } catch (e) { hid = true; } // 본 화면이 다 서기 전
+  if (!btn) return; let hid = true; try { hid = !!busy() || !!Game.P.road; } catch (e) { hid = true; } // 본 화면이 다 서기 전
   btn.classList.toggle('on', !hid); document.body.classList.toggle('out-go', !hid && !held()); if (hid) { why.classList.remove('on'); return; }
   const s = LIFE.OUT.state(Game.P); const w = s.wanted ? '나설 채비를 했다' : s.word; if (btn.textContent !== w) btn.textContent = w;
   btn.classList.toggle('wait', s.wanted); btn.classList.toggle('shut', !s.ok && !s.wanted);

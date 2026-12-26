@@ -7,7 +7,7 @@ global.window = global;
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) {
-  if (file.startsWith('ui/')) continue;
+  if (/^(v1\/)?ui\//.test(file)) continue;
   if (file === 'engine/life.js') {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     vm.runInThisContext(source.replace(/\}\)\(typeof window/, 'LIFE._testFamily = { npcLife, leadOffers, doAction, relHook, matchmaking, runTpl };\n})(typeof window'), { filename: file });
