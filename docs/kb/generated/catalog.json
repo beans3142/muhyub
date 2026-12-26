@@ -35244,9 +35244,9 @@
     {
       "path": "tools/check_economy.cjs",
       "category": "tool",
-      "bytes": 21215,
+      "bytes": 21225,
       "domains": [],
-      "sha256": "f0e9ff8923b1a89df31a1568fe06cd734e9210e22597c167507ea99f93ce3c7e",
+      "sha256": "8701badc7430e7e7ffa7aafa6b7c4c78a747e5e21c6ad28bb2eefaa0fa36c880",
       "lines": 116,
       "summary": "강호의 경제 검사(docs/v2-economy.md 7절). 실행: node tools/check_economy.cjs [생 수=12] [--show] 1 자료 · 2 같은 고을에서 사고팔아 남는 구멍 · 3 산지와 사건이 값에 드러나는가 · 4 사서 담고 먹고 입고 맡기고 갚고 선물하는 길 · 5 약재 길 대본의 모든 ",
       "registrations": []
