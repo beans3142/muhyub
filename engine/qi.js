@@ -1,7 +1,7 @@
 // 기의 발현과 교전의 수(2026-12-07 사용자: 상승 무공 = 기를 내보내는 무공으로. 검기·강기를 싸움에 접목해 "강기로 막는다", "검을 맞댄다",
 // 상대의 행동(맹렬히 몰아친다 등)과 그에 맞는 대응을 고정 선택지가 아니라 그때그때 나오게).
 // ① 발현 단계(docs/p1-combat.md 기 발현 표): 0 없음 · 1 기를 싣는다(일류) · 3 발출(절정 관문: 검기·도기·권풍·장풍) · 5 강기(초절정: 검강·호신강기) · 6 강기를 자유로이(화경 이상)
-//    기를 몸 밖으로 「내보내는」 것은 상승 이상 무공만 할 수 있다. 일류 이하 무공은 절정이 되어도 칼날에 기를 두르는 데(검기상인, 단계 2)까지다.
+//    기를 몸 밖으로 「내보내는」 것은 상승 이상 무공만 할 수 있다. 하승 무공(일류 이하)만 익히면 절정이 되어도 기를 겉으로 쓰지 못한다.
 // ② 발출 초식: 상승 이상 무공의 뒤쪽 초식은 기를 실어 내는 초식(f.q)이다. 발출(3) 전에는 형만 흉내 낼 뿐 펼치지 못한다.
 // ③ 교전: 상대가 그 사람답게(경지·결·내공·짐승 여부) 수를 내고, 나는 내가 가진 것(발현 단계·보법·초식·내공·스탯)으로 대응한다.
 //    두 단계 이상 높은 기는 낮은 쪽의 병기를 무시한다(검기는 강기를 못 뚫는다). 그 차이가 선택지의 승산과 문장에 그대로 드러난다.
@@ -29,12 +29,13 @@ const realmLv = r => r >= 6 ? 6 : r >= 5 ? 5 : r >= 4 ? 3 : r >= 3 ? 1 : 0;
 QC.lv = function (P) {
   if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))return 0;
   const i = I(), m = i.mainArt(P), rl = realmLv(P.realm);
-  if (!m) return Math.min(rl, 1);
-  return i.gIdx(m.def.g) >= 3 ? rl : Math.min(rl, 2);
+  // 기를 겉으로 쓰는 법은 상승 무공에만 담겨 있다(docs/v2-realms.md 2절, 2026-12-26). 하승 무공만 익힌 사람의 기는 몸 안에서 힘과 버티는 힘을 받칠 뿐이다
+  return m && i.gIdx(m.def.g) >= 3 ? rl : 0;
 };
+QC.inLv = P => Math.max(QC.lv(P), LIFE.FOUNDATION && !LIFE.FOUNDATION.hasDan(P) ? 0 : Math.min(realmLv(P.realm), 2)); // 몸 안에서 힘을 받치는 기. 무공의 등급을 가리지 않는다
 QC.npcLv = n => n.beast ? 0 : realmLv(n.realm || 0);
 const LV_N = ['없음', '기를 싣는다', '기를 두른다(검기상인)', '기 발출', '기 발출', '강기', '강기 자재'];
-QC.lvName = (P, lv) => { const t = toolOfK(I().mainArt(P) && I().mainArt(P).def.k); return lv >= 5 ? `${t[2]}·호신강기` : lv >= 3 ? t[1] : lv === 2 ? `${t[1]}상인(날에 두름)` : lv === 1 ? '내력을 싣는다' : '없음'; };
+QC.lvName = (P, lv) => { const t = toolOfK(I().mainArt(P) && I().mainArt(P).def.k); return lv >= 5 ? `${t[2]}·호신강기` : lv >= 3 ? t[1] : lv === 2 ? `${t[1]}상인(날에 두름)` : lv === 1 ? '기를 싣는다' : '없음'; };
 QC.LV_N = LV_N;
 // 실제 익힌 발현이 강기에 닿은 경우에만 상위 운용의 이치를 안내한다.
 QC.attainments = function(P) {

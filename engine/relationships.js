@@ -324,6 +324,7 @@ L.npcProse=function(P,n){
   if(k<2)facts.push('잠깐 마주쳤을 뿐이다. 성격이나 속사정은 아직 알지 못한다.');
   // 곁에서 보는 사람이면 다친 데, 요즘 하는 수련, 가까운 싸움과 함께 다녀서 좋은 점까지 적는다(v2/engine/growth.js, compfx.js)
   const now=k>=2&&!away?[L.GROW&&L.GROW.lifeLine&&L.GROW.lifeLine(P,n),L.CF&&L.CF.line(P,n)].filter(Boolean).join(' '):'';
+  const got=k>=3&&!away&&L.GROW&&L.GROW.gotOf?L.GROW.gotOf(P,n):[];if(got.length)facts.push('살면서 얻은 특성: '+got.join(', '));
   return {list:fields,prose:[facts.join(' · '),now].filter(Boolean).join('. ')};
 };
 R.cardHtml = function(P,n,esc=ESC) {

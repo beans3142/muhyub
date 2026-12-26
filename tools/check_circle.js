@@ -74,12 +74,12 @@ run('동행', sectP, P => { P.comp = null; }, function* (P) {
   P.flags.cc = c ? c.id : null; P.year += 2; T.compBack(P); P.year -= 2;
 }, P => { if (P.flags.cc == null) return '함께 갈 동문이 없다'; if (P.comp === P.flags.cc) return '강호행이 끝났는데 동행이 남아 있다'; });
 // 대제자
-run('대제자', sectP, P => { P.member.rank = Math.max(2, P.member.rank || 0); P.flags.daeje = null; if (P.member.disc === '대제자') P.member.disc = '진산제자'; P.age = Math.max(18, Math.min(35, P.age)); lowR(P); }, function* (P) { yield* T.daeje(P); }, (P, pick, asked) => {
+run('대제자', sectP, P => { P.member.rank = Math.max(2, P.member.rank || 0); P.flags.daeje = null; if (P.member.disc === '대제자') P.member.disc = '진산제자'; P.age = Math.max(18, Math.min(35, P.age)); P.realm = Math.max(3, P.realm); lowR(P); }, function* (P) { yield* T.daeje(P); }, (P, pick, asked) => {
   if (!asked.length) return '대제자 물음이 안 나옴';
   const d = P.flags.daeje; if (!d) return '결과가 남지 않음';
   if (d.me && P.member.disc !== '대제자') return '이겼는데 대제자가 아니다';
   if (!d.me && !P.bonds.some(b => b.id === d.id && /대제자/.test(b.title || ''))) return '맞수가 대제자 칭호를 받지 않음';
-  if (pick === 2 && d.me) return '양보했는데 내가 대제자';
+  if (pick !== 0 && d.me) return '사양했거나 뽑히지 않았는데 내가 대제자';
 });
 run('대제자 뒤', sectP, P => { P.flags.daeje = { me: true, y: P.year - 3 }; P.member.disc = '대제자'; lowR(P); }, function* (P) { yield* T.daejeAfter(P); }, (P, pick, asked) => { if (!asked.length) return '대사형 사건이 안 나옴'; });
 // 별호 묶음

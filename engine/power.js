@@ -54,7 +54,7 @@ CP.body = function (P) {
       ['실전', LIFE.realWords ? LIFE.realWords(P) : '', ''],
       // 정·기·신(engine/edge.js EG.axes)은 경지 안에서 얼마나 닦았는지(백이 끝)다
       ...(LIFE.EG ? [(() => { const a = LIFE.EG.axes(P); return ['정·기·신', ['정', '기', '신'].map(k => `${k} ${axWord(a[k])}`).join(' · '), '']; })()] : []),
-      ['깨달음', LIFE.ENL ? LIFE.ENL[P.enl] : '', ''],
+      ['깨달음', LIFE.enlName ? LIFE.enlName(P) : '', ''],
       ...(wp.length ? [['병기술', wp.map(([g, v]) => `${g} ${W.lvName(v)}`).join(' · '), '']] : []),
     ],
   };

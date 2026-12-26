@@ -78,7 +78,10 @@ G.ACT_HEADS = {
   // ---------- 고향·사형제·쫓기는 길(data/act_circle.js) ----------
   home_again: { bowl: '한 벌 더 놓인 수저', fence: '못을 입에 문 등', kid: '문을 연 낯선 아이', door: '붉어진 대문', fever: '등 뒤에 감춘 약사발' },
   old_friend: { name: '어릴 적 별명', debt: '손바닥의 흙구슬' },
-  dae_pick: { bell: '하나뿐인 종채', snow: '눈 덮인 산문 계단' },
+  scout_hall: { line: '담 밑에서 지켜보던 {n}', spar: '연무장에서 던져 준 목검' },
+  scout_elder: { tea: '{n}의 처소로 불려 간 날', gate: '누가 나를 맡을지 다툰 자리' },
+  dae_win: { call: '사흘째 저녁의 부름', altar: '향로 앞의 영패' },
+  dae_lose: { yard: '조사전 앞에서 불린 이름', table: '임명식 전날 들은 말' },
   dae_fault: { wine: '신을 손에 든 {n}', hurt: '끝이 갈라진 목검', book: '네모나게 부푼 품' },
   dae_teach: { step: '무릎에 덧댄 헝겊', small: '대숲에서 혼자 하는 초식' },
   dae_ask: { land: '방을 맴도는 {n}', boys: '목이 쉰 대제자', guest: '소매 밑의 부은 손목' },

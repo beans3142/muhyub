@@ -28,7 +28,8 @@ const WATER = /강|호|하$|수$|삼협|무창|한구|사시|이릉|안경|무�
 // 만나거나 싸우기 전에 그해의 특성과 태생 값을 그 사람에게 앉힌다
 B.seat = (P, n) => {
   if (!B.is(n) || n.bornY === P.year) return n;
-  n.bornY = P.year; n.apt = B.apt(P, n.v2id); n.traits = B.traits(n.v2id, P.year, (n.realm || 0) * 3 + (n.stage || 0)); n.edge = []; n.edgeSeen = false;
+  if ((G.LEAD_TEMPER || {})[n.v2id]) n.temper = G.LEAD_TEMPER[n.v2id];
+  n.bornY = P.year; n.apt = B.apt(P, n.v2id); n.traits = B.traits(n.v2id, P.year, (n.realm || 0) * 3 + (n.stage || 0)); if (LIFE.GROW && LIFE.GROW.traitsOf) n.traits = LIFE.GROW.traitsOf(P, n); /* 이 생에서 겪어 얻은 것 */ n.edge = []; n.edgeSeen = false;
   n.tal = 0.55 + 0.6 * clamp((n.apt.근골 + n.apt.오성) / 200, 0, 1); delete n.seenTi;
   n.qiK = 1.1; if (n.traits.some(t => (G.LEAD_TRAIT[t] || {}).immune)) n.poisonImmune = true;
   n.shown = n.traits.includes('반박귀진') ? Math.max(0, n.realm - 2) : n.realm;

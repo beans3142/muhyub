@@ -3048,7 +3048,7 @@
       p[1] *= 0.95;
     }
     const base = p.map((v) => +(v * (0.88 + 0.24 * R())).toFixed(3));
-    const traits = (n.traits || []).filter((t) => FIGHT_TR.includes(t));
+    const LG = typeof LIFE !== 'undefined' && LIFE.GROW, traits = (LG && LG.traitsOf && LIFE._curP ? LG.traitsOf(LIFE._curP, n) : n.traits || []).filter((t) => FIGHT_TR.includes(t));
     const roll = (name, pr) => {
       if (!traits.includes(name) && R() < pr) traits.push(name);
     };
