@@ -37,6 +37,7 @@ W.strip = function (P, o = {}) {
   const hold = P.age >= 10 && GO().hold(P); if (hold) return `<div class="wy-strip"><b>먼 길은 나서지 못한다</b><span>${esc(hold)}.${GO().visit && !P.jail && !P.captivity && !P.closed && left(P) ? ' 같은 고을 사람은 만날 수 있다.' : ''}</span></div>`; if (o.quiet || P.age < 10) return ''; const k = left(P); return `<div class="wy-strip calm"><span>${k ? `올해 ${cnt(k)} 번 더 찾아갈 수 있다` : '올해는 더 찾아갈 틈이 없다'}</span></div>`;
 };
 W.turns = V => `<span class="wy-t">${V.back ? '' : `<button type="button" class="wy-l${V.turn === 'back' ? ' on' : ''}" data-way="back">${V.turn === 'back' ? '계속 간다' : '되돌아간다'}</button>`}<button type="button" class="wy-l${V.turn === 'stay' ? ' on' : ''}" data-way="stay">${V.turn === 'stay' ? '계속 간다' : `${esc(nm(V.place))}에 머문다`}</button></span>`;
+W.after = w => bigAfter(w); // 큰 지도(ui/mapui.js)
 W.gone = () => redraw('visit'); // 다른 화면에서 찾아가기로 했을 때(ui/bagui.js)
 const redraw = w => { if ((w === 'go' || w === 'visit') && isMobile() && tab !== STORY_TAB) { if (W.after) W.after(w); return setTab(STORY_TAB); }
   if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); if (!cur) story(); if (W.after) W.after(w); };

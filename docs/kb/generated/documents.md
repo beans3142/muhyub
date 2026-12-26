@@ -31,6 +31,7 @@
 | design-reference | [docs/events-jianghu-cards.md](../../../docs/events-jianghu-cards.md) | 강호 사건 카드: 전쟁, 소속의 일, 의뢰, 다툼, 어린 시절 | — |
 | design-reference | [docs/events-people-cards.md](../../../docs/events-people-cards.md) | 벗·연정·집안·스승·원한 사건 카드 | — |
 | design-reference | [docs/events-sapa-cards.md](../../../docs/events-sapa-cards.md) | 사파·마교·전장 사건 카드 | — |
+| design-reference | [docs/journey.md](../../../docs/journey.md) | 길과 이동, 찾아가기 | — |
 | knowledge | [docs/kb/architecture.md](../../../docs/kb/architecture.md) | 실행 구조 | — |
 | knowledge | [docs/kb/assets-and-ui.md](../../../docs/kb/assets-and-ui.md) | 화면과 자산 | — |
 | knowledge | [docs/kb/decisions.md](../../../docs/kb/decisions.md) | 구조화 결정 기록 | — |

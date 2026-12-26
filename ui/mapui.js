@@ -104,7 +104,7 @@ function tMap() {
 function mapTabMounted() {
   const host = $('pane').querySelector('.mp'); if (!host || !window.WMAP) return;
   WMAP.mount(host); bindInfl($('pane'), host);
-  $('pane').querySelectorAll('.wrow[data-who]').forEach(b => b.onclick = () => { mapSel = b.dataset.who; pane(); });
+  $('pane').querySelectorAll('.wrow[data-who]').forEach(b => b.onclick = () => { mapSel = b.dataset.who; pane(); $('pane').scrollTop = 0; });
   $('pane').querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { tabView = b.dataset.tv; pane(); });
   $('pane').querySelectorAll('.flg .fl[data-f]').forEach(c => { c.onmouseenter = () => WMAP.highlight(host, c.dataset.f); c.onmouseleave = () => WMAP.highlight(host, null); });
 }
@@ -182,4 +182,4 @@ function bigSide() {
   });
 }
 // 큰 지도에서 길을 고르면 그 자리만 다시 그린다. 떠나기로 했으면 지도를 접고 길을 보여 준다
-WAY.after = w => { const el = document.getElementById('bigmap'); if (!el) return; if (w === 'go' || w === 'visit') return closeBigMap(); bigSide.keep = el.querySelector('.bm-side').scrollTop; bigDraw(); bigSide(); };
+function bigAfter(w) { const el = document.getElementById('bigmap'); if (!el) return; if (w === 'go' || w === 'visit') return closeBigMap(); const side = el.querySelector('.bm-side'), top = side.scrollTop; bigDraw(); bigSide(); side.scrollTop = top; }
