@@ -168,7 +168,7 @@ const asOpt = x => x.back ? [x.label, ''] : x.g ? [x.label + ' …', x.hint || '
 // 고른 수가 이어 부르는 물음(생사결·난전·이어지는 장면)도 한 화면에 넷까지
 function* capped(P, g) {
   let r = g.next();
-  while (!r.done) { const v = r.value; r = g.next(!P.auto && v && v.ask && !v.input && Array.isArray(v.options) && v.options.length > MAX ? yield* menu(P, v) : yield v); }
+  while (!r.done) { const v = r.value; r = g.next(!P.auto && v && v.ask && !v.input && Array.isArray(v.options) && v.options.length > (v.pool || MAX) ? yield* menu(P, v) : yield v); }
   return r.value;
 }
 function* menu(P, q) {
@@ -806,8 +806,9 @@ LIFE.run = function* (P) {
     if (!P.auto && typeof sq.text === 'string') { const tt = tidyText(seeFor(P, sq)); if (tt !== sq.text) sq = Object.assign({}, sq, { text: tt }); }
     if (!P.auto && LIFE.armFix) { const af = x => (LIFE.archFix || LIFE.armFix)(P, x), tt = typeof sq.text === 'string' ? af(sq.text) : sq.text, os = (sq.options || []).map(o => Array.isArray(o) && typeof o[0] === 'string' ? [af(o[0])].concat(o.slice(1)) : o); sq = Object.assign({}, sq, { text: tt, options: os }); } // 내 병기 낱말(engine/life.js armFix)
     if (!P.auto && LIFE.LV) sq = LIFE.LV.dressQ(P, sq); // 같은 선택지도 처지에 따라 다른 꼴로(engine/labelvar.js). 화면에만
-    if (!P.auto && q0.options.length > MAX) a = yield* menu(P, sq);
-    else if (q0.options.length > MAX && LIFE.RPT && !LIFE.RPT.LISTY(sq)) { const it = LIFE.RPT.four(P, sq, sq.options.map((o, i) => ({ i, label: lab(o), o })), l => EXIT.test(l)), k = yield Object.assign({}, sq, { options: it.map(x => x.o) }); a = Number.isInteger(k) && it[k] ? it[k].i : k; } // 자동 진행도 화면과 같은 넷 가운데서 고른다
+    const MAXQ = q.pool || MAX; // 뽑아 온 장면(engine/pool.js)은 여섯까지 한 화면에 세운다
+    if (!P.auto && q0.options.length > MAXQ) a = yield* menu(P, sq);
+    else if (q0.options.length > MAXQ && LIFE.RPT && !LIFE.RPT.LISTY(sq)) { const it = LIFE.RPT.four(P, sq, sq.options.map((o, i) => ({ i, label: lab(o), o })), l => EXIT.test(l)), k = yield Object.assign({}, sq, { options: it.map(x => x.o) }); a = Number.isInteger(k) && it[k] ? it[k].i : k; } // 자동 진행도 화면과 같은 넷 가운데서 고른다
     else a = yield sq;
     if (!P.auto && q.options.length > 1) habitNote(P, q0, a);
     let dp = null, askMark = null;
