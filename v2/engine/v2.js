@@ -740,7 +740,7 @@ function* v2Slot(P, mo) {
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
   const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
-  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order'));
+  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/when.js) */);
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
   // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게).
@@ -775,6 +775,7 @@ function* v2Slot(P, mo) {
   P.v2.scenes++;
 }
 // 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
+V2.warZones = X => warZones(X);
 function warZones(X) {
   const f = X.firedSet, z = {};
   if (!warOn(X)) return z;
@@ -1025,6 +1026,7 @@ function* ilEntry(P, mo) {
   const opts = st.entry.map(x => [x[1], x[2]]);
   const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
   const fid = (st.entry[ch] || st.entry[0])[0];
+  { const f = LIFE.facDef(fid); if (LIFE.VIL && f && ['sect', 'clan'].includes(f.lad)) yield* LIFE.VIL.leave(P, '입문', f.n); if (!P.alive) return; } // 산문에 들면 집을 떠난다. 전에는 이 길로 든 아이만 떠나기 전날이 없었다
   i.join(P, fid, `${who}의 소개로 `);
   P.v2.entered = true;
   if (gpAlive) meetV2(P, gp, '은인');

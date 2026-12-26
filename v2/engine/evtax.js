@@ -124,7 +124,7 @@ LIFE.EVX = {
   tplW(P, t) {
     // 싸움이 걸린 틀은 연관으로 더 뽑지 않는다(2026-12-13 게이트: 연관 가중을 싸움 틀에도 주니 서른 전에 죽는 생이 17/36에서 21/36으로 늘었다). 생사의 빈도는 경지·자리 쪽 규칙이 정한다
     const x = tplTax(t), fightT = x.fight; let w = fightT ? 1 : 1 + 0.3 * Math.min(4, x.strong);
-    if (x.rank <= 1 && !LIFE.DIR.room(P, 1)) w *= 0.4;
+    if (x.rank <= 1 && !LIFE.DIR.roomy(P, 1)) w *= 0.4;
     if (x.war) { const wf = warFor(P); if (wf) w *= fightT ? 1.15 : wf.ph === '현장' ? 2.5 : 1.8; }
     if (looksTpl(t)) { const pm = P.apt?.풍모 ?? 50; w *= Math.max(0.5, Math.min(2, 1 + (pm - 55) / 45)); }
     return w;

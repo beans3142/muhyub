@@ -12,7 +12,7 @@ ECON.role = function (P) {
   if (f && (f.lad === 'escort' || ['namgung', 'tang'].includes(f.id)) || P.career === 'merchant') return 'carry';
   return 'buy';
 };
-const shut = P => LIFE.boundWhy && LIFE.boundWhy(P) || P.closed || P.jail || P.captivity || P.hurt >= 3 || P.plan === '폐관' || P.chain && P.chain.id === 'war';
+const shut = P => LIFE.WHEN && LIFE.WHEN.shut(P, '장사') || LIFE.boundWhy && LIFE.boundWhy(P) || P.closed || P.jail || P.captivity || P.hurt >= 3 || P.plan === '폐관' || P.chain && P.chain.id === 'war';
 function canOpen(P) {
   const e = ECON.st(P), X = P.world && P.world.v2, on = id => X && X.firedSet && X.firedSet[id] != null;
   if (e.tale || !P.v2 || !X || !LIFE.LEV || !LIFE.LEV.script || P.age < 17 || P.age > 45 || shut(P) || P.chain) return false;
