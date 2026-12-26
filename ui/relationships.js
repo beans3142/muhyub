@@ -31,7 +31,7 @@ const YR=n=>LIFE.yearsWord?LIFE.yearsWord(n):'';
 function where(P,x){
  const n=x.n;if(x.dead)return '세상을 떠났다';if(n.missing)return '어디에 있는지 모른다';
  if(!x.at)return n.alive===false||x.v.why==='어디 사는지 모른다'?'':'어디 사는지 모른다';if(P.road)return x.at===P.road.from&&has(n,'배우자')?'집에 있다':nm(x.at);
- if(x.at===P.place)return has(n,'배우자')?'함께 산다':'같은 고을';const mo=LIFE.GO.plan(P,x.at).mo;return `${nm(x.at)}, ${LIFE.GO.road(mo)}`;
+ if(x.at===P.place)return has(n,'배우자')?'함께 산다':'같은 고을';const mo=LIFE.GO.plan(P,x.at,{round:true}).mo;return `${nm(x.at)}, ${LIFE.GO.road(mo)}`;
 }
 function row(P,x){
  const n=x.n,k='n:'+n.id,open=state.open===n.id,known=R.knowledge(P,n),fam=known>=2||has(n,...FAM),last=n.observed,away=R.away(P,n),pic=away&&last&&!((last.age??n.age)<16&&n.age>=16)?Object.assign({},n,{age:last.age,realm:last.realm,stage:last.stage}):n,face=fam&&!x.dead||fam?npcFace(pic,P):null;
@@ -51,7 +51,7 @@ function body(P){
  if(q){const l=live.concat(dead).filter(x=>match(P,x,q));return {n:l.length,h:list(P,'q',l)||`<p class="mut">「${E(q)}」에 맞는 사람이 없다. 이름, 사이, 소속, 고을로 찾을 수 있다.</p>`};}
  const s=state.scope,not=t=>`<p class="mut">${t}</p>`;
  if(s==='main'){const l=live.filter(x=>!x.lost&&x.w>=30);return {n:l.length,h:sec(P,'main','중요한 사람',l)+sec(P,'rest','그 밖에 아는 사람',live.filter(x=>!x.lost&&x.w<30))+sec(P,'lost','소식이 끊긴 사람',live.filter(x=>x.lost))||not('아직 인연을 맺은 사람이 없다.')};}
- if(s==='now'){const near=live.filter(x=>x.v.ok&&x.v.kind==='near'),days=live.filter(x=>x.v.ok&&x.v.kind==='trip'&&LIFE.GO.plan(P,x.at).mo<1);return {n:near.length+days.length,h:sec(P,'near','같은 고을',near)+sec(P,'days','며칠 길',days)||not(`지금 바로 볼 수 있는 사람이 없다.${P.age<10?' 열 살이 되면 혼자 찾아갈 수 있다.':''}`)};}
+ if(s==='now'){const near=live.filter(x=>x.v.ok&&x.v.kind==='near'),days=live.filter(x=>x.v.ok&&x.v.kind==='trip'&&LIFE.GO.plan(P,x.at,{round:true}).mo<1);return {n:near.length+days.length,h:sec(P,'near','같은 고을',near)+sec(P,'days','며칠 길',days)||not(`지금 바로 볼 수 있는 사람이 없다.${P.age<10?' 열 살이 되면 혼자 찾아갈 수 있다.':''}`)};}
  if(s==='long'){const l=live.filter(x=>x.g>=2&&!x.lost&&!has(x.n,'원수')&&x.w>=12).sort((a,b)=>b.g*(20+b.w)-a.g*(20+a.w));return {n:l.length,h:sec(P,'long','오래 못 본 사람',l)||not('두 해 넘게 못 본 사람이 없다.')};}
  if(s==='town'){const m=new Map();for(const x of live){const k=x.at||'';(m.get(k)||m.set(k,[]).get(k)).push(x);}
   const L=[...m].sort((a,b)=>(a[0]===P.place?-1:b[0]===P.place?1:!a[0]?1:!b[0]?-1:LIFE.GO.path(P.place,a[0]).d-LIFE.GO.path(P.place,b[0]).d));
