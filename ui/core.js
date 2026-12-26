@@ -1880,7 +1880,7 @@ const Game = {
         if (this.demo.st === 'idle' && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
         else { r = gen.next(ans); continue; }
       }
-      if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); await this.wait((P.age < 6 ? 40 : 110) + (!this.auto && hooks.readMs ? hooks.readMs(P) : 0), run); }
+      if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); if (!r.value.road) this.roadSkip = false; await this.wait((r.value.road && !this.roadSkip && window.WAY ? window.WAY.month * (this.auto ? 0.5 : 1) : P.age < 6 ? 40 : 110) + (!this.auto && hooks.readMs ? hooks.readMs(P) : 0), run); }
       else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); if (window.MuhyubResume && !this.demo && P.alive) MuhyubResume.save(P, { auto: this.auto }); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
       r = gen.next(ans);
     }

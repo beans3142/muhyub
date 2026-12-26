@@ -123,6 +123,11 @@
     if (_bio != null) return _bio; const own = {}; for (const id in G.PLACES2) { const l = WM.landOf(id); if (l) own[id] = l; }
     const T = WM.mesh(own, 62).area; return _bio = Object.keys(T).map(k => `<path d="${T[k].d}" fill="${WM.LANDS[k]}" stroke="${WM.LANDS[k]}" stroke-width="1.5" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>`).join('');
   }
+  // 두 고을을 잇는 길의 굽이. 그리는 길(roads)과 걷는 길(roadPts)이 같은 셈을 쓴다
+  function bend(a, b) { const A = G.LIFE.LAND, s = a < b, p = G.PLACES2[s ? a : b], q = G.PLACES2[s ? b : a], o = (A.hash(s ? a + b : b + a) - 0.5) * 0.22; return [(p.x + q.x) / 2 + (q.y - p.y) * o, (p.y + q.y) / 2 - (q.x - p.x) * o]; }
+  WM.roadPts = ids => { const out = []; for (let i = 1; i < ids.length; i++) { const p = G.PLACES2[ids[i - 1]], q = G.PLACES2[ids[i]], c = bend(ids[i - 1], ids[i]), l = []; for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; l.push([u * u * p.x + 2 * u * t * c[0] + t * t * q.x, u * u * p.y + 2 * u * t * c[1] + t * t * q.y]); } out.push(l); } return out; };
+  const wayD = (a, b) => { const GO = G.LIFE && G.LIFE.GO; return GO && a !== b ? dOf(WM.roadPts(GO.path(a, b).ids).flat(), false) : ''; }; // 고을에서 고을까지 길을 따라가는 선
+  WM.wayD = wayD;
   function roads() {
     if (_road != null) return _road; const A = G.LIFE && G.LIFE.LAND; if (!A || !A.map) return _road = ''; const M = A.map(); let big = '', small = '';
     for (const a in M.at) for (const b of M.at[a].road) if (a < b) { const p = G.PLACES2[a], q = G.PLACES2[b], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, o = (A.hash(a + b) - 0.5) * 0.22, d = `M${f1(p.x)} ${f1(p.y)}Q${f1(mx + (q.y - p.y) * o)} ${f1(my - (q.x - p.x) * o)} ${f1(q.x)} ${f1(q.y)}`; if (M.main.has(a + '|' + b)) big += d; else small += d; }
@@ -231,8 +236,9 @@
     const here = M.places.find(p => p.id === M.here), sel = o.sel && M.places.find(p => p.id === o.sel), pend = M.pending && M.places.find(p => p.id === M.pending);
     const tp = (o.trail || []).map(id => G.PLACES2[id]).filter(Boolean);
     let route = tp.length > 1 ? `<path d="${dOf(tp.map(p => [p.x, p.y]), false)}" fill="none" stroke="#b8862a" stroke-width="2" stroke-opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` : '';
-    if (here && sel && sel !== here) route += `<path d="M${here.x} ${here.y}L${sel.x} ${sel.y}" stroke="#b8321f" stroke-width="1.6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
-    if (here && pend) route += `<path d="M${here.x} ${here.y}L${pend.x} ${pend.y}" stroke="#c8961e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
+    if (here && sel && sel !== here && !M.road) route += `<path fill="none" d="${wayD(here.id, sel.id) || `M${here.x} ${here.y}L${sel.x} ${sel.y}`}" stroke="#b8321f" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (M.road) route += `<path fill="none" d="${dOf(WM.roadPts(M.road.ids).flat(), false)}" stroke="#b8321f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (here && pend) route += `<path fill="none" d="${wayD(here.id, pend.id) || `M${here.x} ${here.y}L${pend.x} ${pend.y}`}" stroke="#c8961e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
     // 지방 이름, 바다 이름(멀리 볼 때만)
     const regs = {}; for (const p of M.places) if (WM.sees(M, p.x, p.y)) (regs[p.r] = regs[p.r] || []).push(p); // 보이는 고을들의 가운데에 지방 이름을 쓴다
     const mk = (x, y, z, zmax, pr, w, h, inner, cls = '', extra = '') => !WM.sees(M, x, y) ? '' : `<g class="mk ${cls}" transform="translate(${f1(x)} ${f1(y)})" data-z="${z}"${zmax != null ? ` data-zx="${zmax}"` : ''} data-pr="${pr}" data-w="${w}" data-h="${h}"${extra}><g class="sc">${inner}</g></g>`;

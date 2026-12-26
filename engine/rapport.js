@@ -1004,7 +1004,7 @@ RP.cardHtml = function (P, n, esc) {
   if (la) h += `<p class="rplate"><b>요즘 사이</b> ${esc(la)}</p>`;
   { const mt = LIFE.MT ? LIFE.MT.note(P, n) : ''; if (mt) h += `<p class="rplate"><b>주고받은 것</b> ${esc(mt)}</p>`; }
   if (ch.length) h += `<div class="rpchron"><b>함께 겪은 일</b><ol>${ch.slice(-10).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
-  if (RP.canVisit(P, n)) { const left = RP.visitsLeft(P); h += P.rpWant === n.id ? '<p class="rpvis mut">곧 찾아갈 생각이다.</p>' : left ? `<button class="rpvis" data-visit="${n.id}">찾아간다 <small>올해 ${adn(left)} 번 남음</small></button>` : '<p class="rpvis mut">올해는 더 찾아갈 틈이 없다.</p>'; }
+  if (!LIFE.GO && RP.canVisit(P, n)) { const left = RP.visitsLeft(P); h += P.rpWant === n.id ? '<p class="rpvis mut">곧 찾아갈 생각이다.</p>' : left ? `<button class="rpvis" data-visit="${n.id}">찾아간다 <small>올해 ${adn(left)} 번 남음</small></button>` : '<p class="rpvis mut">올해는 더 찾아갈 틈이 없다.</p>'; }
   return h;
 };
 })();
