@@ -28,7 +28,7 @@ W.state = function (P) {
 };
 // ---------- 조건 이름 ----------
 // 몸·힘·이름·돈·자리·성정의 이름은 engine/situ.js 한 곳의 것을 쓴다. 땅에 관한 이름만 여기서 안다
-const ter = P => LIFE.LAND && LIFE.LAND.ter ? LIFE.LAND.ter(P.place) : [], site = (P, n) => !!(LIFE.SITEV && LIFE.SITEV.find(P, n));
+const ter = P => LIFE.LAND && LIFE.LAND.ter && place(P.place) ? LIFE.LAND.ter(P.place) : [], site = (P, n) => !!(LIFE.SITEV && LIFE.SITEV.find(P, n));
 const LOCAL = {
   지형: (P, a) => ter(P).some(x => a.includes(x)), 큰고을: P => !!(LIFE.BIG && LIFE.BIG.has(P.place)), 다투는땅: P => !!(LIFE.REACH && LIFE.REACH.contest(P, P.place)),
   혼기: P => P.age >= 17 && P.age <= 36 && !(P.spouse && P.spouse.alive !== false),
@@ -123,7 +123,7 @@ const TC = {}, FREE = /^(chain:|follow:|hook:|OUT\.|GO\.|RP\.visitNow|arc:|d:lat
 function parse(s) { const o = { need: [] }; for (const x of String(s).split(' ')) if (!x) continue; else if (x.startsWith('결:')) o.kind = x.slice(2); else if (['안', '밖', '길', '집', '나섬', '산문'].includes(x)) o[x] = true; else if (D.PLACE[x]) (o.at = o.at || []).push(x); else o.need.push(x); return o; }
 function tags(k) { return TC[k] !== undefined ? TC[k] : (TC[k] = EV[k] == null ? null : parse(EV[k])); }
 W.tags = tags;
-W.hasPlace = function (P, k) { const c = cache(P); c.pl = c.pl || {}; if (c.pl[k] != null) return c.pl[k]; const [t, ...a] = D.PLACE[k]; return c.pl[k] = t === 'any' ? true : t === 'ter' ? ter(P).some(x => a.includes(x)) || k === '물' && ['부두', '나루터', '고깃배 나루'].some(n => site(P, n)) : t === 'site' ? a.some(n => site(P, n)) : t === 'big' ? !!(LIFE.BIG && LIFE.BIG.has(P.place)) : a.includes(P.place); };
+W.hasPlace = function (P, k) { if (!place(P.place)) return true; const c = cache(P); c.pl = c.pl || {}; if (c.pl[k] != null) return c.pl[k]; const [t, ...a] = D.PLACE[k]; return c.pl[k] = t === 'any' ? true : t === 'ter' ? ter(P).some(x => a.includes(x)) || k === '물' && ['부두', '나루터', '고깃배 나루'].some(n => site(P, n)) : t === 'site' ? a.some(n => site(P, n)) : t === 'big' ? !!(LIFE.BIG && LIFE.BIG.has(P.place)) : a.includes(P.place); };
 const GATELESS = new Set(['gang', 'info', 'guard', 'escort', 'beggar', 'league', 'assassin', 'shadow', 'bandit']);
 W.gated = P => !!P.member && !P.flags.ronin && !GATELESS.has((LIFE.facDef(P.member.fid) || {}).lad);
 const roam = P => !!P.road || ROAM.includes(P.plan) || P.career === 'merchant' && P.plan === '생업';
