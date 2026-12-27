@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `bce491f784109a95962fc3b65ed1222db52ca00350467f89694f31262508a035`
+런타임 지문: `938a80ed1ce3da55b1d8612960ecbc35c16708918a9709429e4c47f5492892e6`
 
 ## 도메인별 핵심 경로
 
@@ -1715,7 +1715,7 @@ base: `(없음)`
 | [data/draw/w4_kin.js](../../../data/draw/w4_kin.js) | 2108 | v2/index.html #732 |
 | [data/draw/w4_love.js](../../../data/draw/w4_love.js) | 2490 | v2/index.html #733 |
 | [data/draw/w4_master.js](../../../data/draw/w4_master.js) | 1993 | v2/index.html #734 |
-| [data/draw/w4_road.js](../../../data/draw/w4_road.js) | 2850 | v2/index.html #735 |
+| [data/draw/w4_road.js](../../../data/draw/w4_road.js) | 2851 | v2/index.html #735 |
 | [data/draw/w5_a.js](../../../data/draw/w5_a.js) | 1629 | v2/index.html #737 |
 | [data/draw/w5_b.js](../../../data/draw/w5_b.js) | 1052 | v2/index.html #738 |
 | [data/draw/w5_c.js](../../../data/draw/w5_c.js) | 1440 | v2/index.html #739 |
@@ -2106,7 +2106,7 @@ base: `(없음)`
 | [v2/data/leadev/dangsomi_bit.js](../../../v2/data/leadev/dangsomi_bit.js) | 730 | v2/index.html #462 |
 | [v2/data/leadev/dangsomi_talk.js](../../../v2/data/leadev/dangsomi_talk.js) | 2017 | v2/index.html #461 |
 | [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1423 | v2/index.html #466 |
-| [v2/data/leadev/docheongha_bit.js](../../../v2/data/leadev/docheongha_bit.js) | 803 | v2/index.html #500 |
+| [v2/data/leadev/docheongha_bit.js](../../../v2/data/leadev/docheongha_bit.js) | 1487 | v2/index.html #500 |
 | [v2/data/leadev/docheongha_talk.js](../../../v2/data/leadev/docheongha_talk.js) | 1154 | v2/index.html #467 |
 | [v2/data/leadev/docheongha_talk2.js](../../../v2/data/leadev/docheongha_talk2.js) | 568 | v2/index.html #468 |
 | [v2/data/leadev/gangsoeo.js](../../../v2/data/leadev/gangsoeo.js) | 1530 | v2/index.html #495 |
@@ -2275,7 +2275,7 @@ base: `(없음)`
 | [tools/checks/check_journey.cjs](../../../tools/checks/check_journey.cjs) | 30 | 직접 src 목록 없음 |
 | [tools/checks/check_land.cjs](../../../tools/checks/check_land.cjs) | 63 | 직접 src 목록 없음 |
 | [tools/checks/check_lead_born.cjs](../../../tools/checks/check_lead_born.cjs) | 46 | 직접 src 목록 없음 |
-| [tools/checks/check_lead_events.cjs](../../../tools/checks/check_lead_events.cjs) | 95 | 직접 src 목록 없음 |
+| [tools/checks/check_lead_events.cjs](../../../tools/checks/check_lead_events.cjs) | 97 | 직접 src 목록 없음 |
 | [tools/checks/check_legacy.cjs](../../../tools/checks/check_legacy.cjs) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_life_titles.cjs](../../../tools/checks/check_life_titles.cjs) | 525 | 직접 src 목록 없음 |
 | [tools/checks/check_linebook.js](../../../tools/checks/check_linebook.js) | 44 | 직접 src 목록 없음 |
