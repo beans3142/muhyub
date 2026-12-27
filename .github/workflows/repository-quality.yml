@@ -14,6 +14,7 @@ concurrency:
 jobs:
   documents: # 문서 목록과 파일 배치. 게임과 상관없어 배포는 막지 않는다
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # 저장소를 받다가 멈추면 이 실행이 안 끝나 다음 배포가 줄에서 못 나온다(2026-12-28)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

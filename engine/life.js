@@ -3865,6 +3865,7 @@ function tplOk(P, t) {
   if (LIFE.KIDFIT && LIFE.KIDFIT.gbHome && GB_STREET.test(t.id) && LIFE.KIDFIT.gbHome(P)) return false; // 집에서 식구와 사는 개방 제자(정의파)에게 걸식·동냥 자리 다툼은 오지 않는다(원장 L-A247)
   if (P.age < 15 && LIFE.KIDFIT && !LIFE.KIDFIT.ok(P, t)) return false; // 어린 날의 처지: 산채·수채·부두 방·교도 마을·거지 아이에게 서당·저잣거리 일은 없다(v2/data/kidfit.js)
   if (t.who && t.who.r === '형제' && t.id !== 's4_lost_sibling' && !(P.bonds || []).some(b => (b.rels || []).includes('형제자매') && b.alive !== false && !b.captive && !b.missing)) return false; /* 형제가 없으면 형제 일도 없다 */
+  if (t.src === '마교' && LIFE.CULT && !LIFE.CULT.cultOf(P)) return false; // 「우리 교」의 일은 교도에게만 온다
   if (LIFE.SOC && !LIFE.SOC.tplOk(P, t)) return false; // 역병 마을은 역병 해에만, 상중에는 연애 사건 없음
   if (t.need && t.need.mon && P.month && !monIn(P.month, t.need.mon)) return false;
   if (!(t.need && t.need.mon) && P.month) { const sc = LIFE.SCENES && LIFE.SCENES[t.id]; if (t._snCh == null) t._snCh = JSON.stringify([t.ch, sc && sc.ch]); if (!seasonOk(P, t._snCh) || (!seasonOk(P, t.s) && !(sc && [].concat(sc.s || []).some(x => seasonOk(P, x))))) return false; } // 글(본문·결과)이 철을 못 박았으면 그 철에만 // 철이 있는 일(참외 서리는 여름, 추수는 가을). [11, 2]처럼 해를 넘기는 철도 된다
@@ -7725,8 +7726,8 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
   n.met = P.year; n.dateY = P.year;
   /* 같은 나들이를 같은 사람과 네 번 했다(2026-12-16 정독: 「함께 장을 보며 흥정을 했다」). 이미 한 것은 다 돌고 나서 다시 */
-  const du = n.dateUsed || (n.dateUsed = []), dl = DATE.filter(d => !du.includes(d[0])); if (!dl.length) du.length = 0;
-  const [txt, st, mem] = pk(P, dl.length ? dl : DATE); du.push(txt);
+  const du = n.dateUsed || (n.dateUsed = []), DL = gateIn(P) ? DATE.filter(d => !/장터|등불 축제/.test(d[2])) : DATE /* 산문 안에 있는 몸은 장터와 축제에 가지 못한다 */, dl = DL.filter(d => !du.includes(d[0])); if (!dl.length) du.length = 0;
+  const [txt, st, mem] = pk(P, dl.length ? dl : DL); du.push(txt);
   const r = check(P, st, 45, 0, `${txt} · 연정`);
   n.bond += r.crit ? 15 : r.ok ? 9 : r.fum ? -5 : 2;
   if (r.ok) { know(P, n); if (LIFE.LOVE) LIFE.LOVE.mark(P, n, mem); }
@@ -9857,6 +9858,7 @@ function* raidLair(P, f) {
   addAch(P, '소굴을 치다');
 }
 function* threatYear(P) {
+  if (gateIn(P)) { for (const t of P.threats || []) if (t.y <= P.year) { t.y = P.year + 1; t.held = (t.held || 0) + 1; } P.threats = (P.threats || []).filter(t => (t.held || 0) < 4); return; } // 보복하러 온 무리는 산문을 넘지 못한다. 내가 나올 때까지 기다리다가 네 해가 지나면 흩어진다
   const due = (P.threats || []).filter(t => t.y <= P.year); if (!due.length) return;
   P.threats = P.threats.filter(t => t.y > P.year);
   for (const t of due.slice(0, 1)) {

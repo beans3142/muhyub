@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `dd5eb3c6921b4af69434bd147ebcd50bf12c345d221d82f4091ea042d4b6d342`
+런타임 지문: `94e4df9442c731634170aa252cea211ae6fb45952fd41bf59549c9a0596b991a`
 
 ## 도메인별 핵심 경로
 
@@ -1155,7 +1155,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #349 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #681 |
 | [engine/events/when.js](../../../engine/events/when.js) | 174 | v2/index.html #625 |
-| [engine/life.js](../../../engine/life.js) | 11251 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11253 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #288 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #283 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #299 |
@@ -1181,7 +1181,7 @@ base: `(없음)`
 | [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) | 69 | v2/index.html #735 |
 | [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) | 302 | v2/index.html #736 |
 | [engine/relationships/persona.js](../../../engine/relationships/persona.js) | 85 | v2/index.html #163 |
-| [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) | 1012 | v2/index.html #282 |
+| [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) | 1013 | v2/index.html #282 |
 | [engine/relationships/relationships.js](../../../engine/relationships/relationships.js) | 333 | v2/index.html #423 |
 | [engine/relationships/romance.js](../../../engine/relationships/romance.js) | 435 | v2/index.html #277 |
 | [engine/relationships/speech.js](../../../engine/relationships/speech.js) | 881 | v2/index.html #340 |
@@ -1254,7 +1254,7 @@ base: `(없음)`
 | [v2/combat/tempo/tempo.js](../../../v2/combat/tempo/tempo.js) | 472 | 직접 src 목록 없음 |
 | [v2/combat/world/world.js](../../../v2/combat/world/world.js) | 3 | 직접 src 목록 없음 |
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #606 |
-| [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 327 | v2/index.html #442 |
+| [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 328 | v2/index.html #442 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #588 |
 | [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 128 | v2/index.html #583 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #605 |
@@ -1468,7 +1468,7 @@ base: `(없음)`
 | [data/draw/w5_g.js](../../../data/draw/w5_g.js) | 1406 | v2/index.html #799 |
 | [data/draw/w5_h.js](../../../data/draw/w5_h.js) | 1212 | v2/index.html #800 |
 | [data/draw/w5_start.js](../../../data/draw/w5_start.js) | 797 | v2/index.html #792 |
-| [data/draw/w6_a.js](../../../data/draw/w6_a.js) | 1266 | v2/index.html #801 |
+| [data/draw/w6_a.js](../../../data/draw/w6_a.js) | 1267 | v2/index.html #801 |
 | [data/draw/w6_b.js](../../../data/draw/w6_b.js) | 1191 | v2/index.html #802 |
 | [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) | 2 | v2/index.html #806 |
 | [data/draw_weight.js](../../../data/draw_weight.js) | 298 | v2/index.html #745 |
@@ -1804,9 +1804,9 @@ base: `(없음)`
 | [v2/data/act_succ.js](../../../v2/data/act_succ.js) | 85 | v2/index.html #597 |
 | [v2/data/act_teach.js](../../../v2/data/act_teach.js) | 102 | v2/index.html #453 |
 | [v2/data/act_want.js](../../../v2/data/act_want.js) | 55 | v2/index.html #448 |
-| [v2/data/arcs.js](../../../v2/data/arcs.js) | 522 | v2/index.html #434 |
-| [v2/data/arcs_main.js](../../../v2/data/arcs_main.js) | 145 | v2/index.html #437 |
-| [v2/data/arcs_main2.js](../../../v2/data/arcs_main2.js) | 195 | v2/index.html #438 |
+| [v2/data/arcs.js](../../../v2/data/arcs.js) | 523 | v2/index.html #434 |
+| [v2/data/arcs_main.js](../../../v2/data/arcs_main.js) | 147 | v2/index.html #437 |
+| [v2/data/arcs_main2.js](../../../v2/data/arcs_main2.js) | 196 | v2/index.html #438 |
 | [v2/data/arcs_war.js](../../../v2/data/arcs_war.js) | 433 | v2/index.html #436 |
 | [v2/data/biome.js](../../../v2/data/biome.js) | 145 | v2/index.html #505 |
 | [v2/data/boon.js](../../../v2/data/boon.js) | 891 | v2/index.html #587 |
@@ -1916,14 +1916,14 @@ base: `(없음)`
 | [v2/data/relations.js](../../../v2/data/relations.js) | 125 | v2/index.html #431 |
 | [v2/data/season.js](../../../v2/data/season.js) | 269 | v2/index.html #550 |
 | [v2/data/side/beast.js](../../../v2/data/side/beast.js) | 1190 | v2/index.html #530 |
-| [v2/data/side/blame.js](../../../v2/data/side/blame.js) | 817 | v2/index.html #534 |
-| [v2/data/side/drain.js](../../../v2/data/side/drain.js) | 782 | v2/index.html #532 |
+| [v2/data/side/blame.js](../../../v2/data/side/blame.js) | 818 | v2/index.html #534 |
+| [v2/data/side/drain.js](../../../v2/data/side/drain.js) | 783 | v2/index.html #532 |
 | [v2/data/side/expand.js](../../../v2/data/side/expand.js) | 564 | v2/index.html #529 |
 | [v2/data/side/fiend.js](../../../v2/data/side/fiend.js) | 566 | v2/index.html #528 |
 | [v2/data/side/herb.js](../../../v2/data/side/herb.js) | 463 | v2/index.html #525 |
 | [v2/data/side/heugun.js](../../../v2/data/side/heugun.js) | 491 | v2/index.html #524 |
-| [v2/data/side/pot.js](../../../v2/data/side/pot.js) | 353 | v2/index.html #531 |
-| [v2/data/side/saint.js](../../../v2/data/side/saint.js) | 980 | v2/index.html #533 |
+| [v2/data/side/pot.js](../../../v2/data/side/pot.js) | 360 | v2/index.html #531 |
+| [v2/data/side/saint.js](../../../v2/data/side/saint.js) | 982 | v2/index.html #533 |
 | [v2/data/side/tie.js](../../../v2/data/side/tie.js) | 995 | v2/index.html #527 |
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #526 |
 | [v2/data/spawn.js](../../../v2/data/spawn.js) | 122 | v2/index.html #573 |
