@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5538b3eed11cb9e9dda20713d79ae974b28cea6aba800a207a9eb4d2803dc12d`
+런타임 지문: `d68c3a00905688948d05fe90f6b9727db677908974e0bf14a224f0774efb177b`
 
 ## 도메인별 핵심 경로
 
@@ -1489,7 +1489,7 @@ base: `(없음)`
 | [engine/world/worldgen.js](../../../engine/world/worldgen.js) | 937 | v1/index.html #152, v2/index.html #161 |
 | [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 324 | v1/index.html #155, v2/index.html #164 |
 | [ui/account.js](../../../ui/account.js) | 124 | v1/index.html #336, v2/index.html #635 |
-| [ui/bagui.js](../../../ui/bagui.js) | 58 | v2/index.html #749 |
+| [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #749 |
 | [ui/core.js](../../../ui/core.js) | 1977 | v1/index.html #337, v2/index.html #637 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v1/index.html #343, v2/index.html #751 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #638 |
@@ -1558,7 +1558,7 @@ base: `(없음)`
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #452 |
 | [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 314 | v2/index.html #592 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #515 |
-| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 477 | v2/index.html #516 |
+| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 492 | v2/index.html #516 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #519 |
 | [v2/engine/systems/giving.js](../../../v2/engine/systems/giving.js) | 109 | v2/index.html #450 |
 | [v2/engine/systems/growth.js](../../../v2/engine/systems/growth.js) | 635 | v2/index.html #445 |
