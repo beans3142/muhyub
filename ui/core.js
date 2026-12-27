@@ -1192,7 +1192,7 @@ function auraOf(x, isPlayer) {
   return `aura a${Math.min(7, r)} a-${side === '정' ? 'j' : side === '마' ? 'm' : side === '사' || side === '암' ? 's' : 'n'}`;
 }
 // ---------- 그림 주소 ----------
-const tangArtRevision=id=>/^V2_(dangsomi|dangseol)(?:_s[0134])?$/.test(artFile(id))?'?v=0':'';
+const tangArtRevision=id=>/^V2_(dangsomi|dangseol|wisocheong)(?:_s[0134])?$/.test(artFile(id))?'?v=1227':'';
 const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp${tangArtRevision(id)}` : '';
 const bodySrc = id => id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` : '';
 const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
@@ -1748,7 +1748,7 @@ function speakerPerson(P, s, pool, person) {
   const w = npcClasses({ role: s }, P, 30), top = Math.max(...Object.values(w)), k = Object.keys(w).find(c => w[c] === top);
   return top >= 20 && k !== 'civ' ? { role: s, sex: SAY_F.test(s) ? 'f' : 'm', _cap: s } : none; // 의원·포졸·대장장이처럼 하는 일이 또렷한 말만 그 일의 그림을 쓴다
 }
-const speakerFace = (P, n) => !n || n.nopic ? null : npcFace(n._cap ? { role: n.role, fid: n.fid, sex: n.sex, age: n.age, realm: n.realm } : n, P);
+const speakerFace = (P, n, q) => !n || n.nopic ? null : npcFace(n._cap ? { role: n.role, fid: n.fid, sex: n.sex, age: n.age, realm: n.realm } : n, P, q);
 // 도가·불가 사람의 이름표: 「도호 옥운 · 이강」(2026-12-25 사용자). 본이름을 모르면 도호만
 function daoText(n) {
   if (!n || !n.name) return ''; const f = n.fid && L.facDef(n.fid), k = f && (f.rel === '불' ? '법명' : f.rel === '도' ? '도호' : ''), sec = n.secular && n.secular !== n.name ? n.secular : '';
@@ -1839,7 +1839,7 @@ const Game = {
         // 2026-12-08 같은 일(같은 사건·같은 상대)의 다음 갈림길이 곧바로 이어지면, 그 사이에 생긴 일을 따로 창으로 띄우지 않고 다음 갈림길 첫 장 머리(q.lead)에 붙인다.
         // 바뀐 것(deltas)은 첫 갈림길의 스냅샷부터 세어 마지막 결과에 한꺼번에 적는다
         if (carry) { if (carry.lines.length) q.lead = { pick: carry.pick, lines: carry.lines }; carry = null; }
-        const face = npcFace(q.who || q.npc, P);
+        const face = npcFace(q.who || q.npc, P, q);
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
         const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face) || D.st === 'full' || D.st === 'talk' || D.st === 'way');
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }

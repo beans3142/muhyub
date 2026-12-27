@@ -909,7 +909,7 @@ body{background:var(--bg);color:var(--ink)}
 .pk-w input{width:9em;background:#2a2219;color:#f1e8d6;border:1px solid #8b7450;border-radius:3px;padding:5px 8px;font:inherit;margin-left:8px}.pk-e p{margin:0 0 6px}.pk-e small{display:block;opacity:.75;font-size:13px}
 kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapHint{display:inline!important}
 </style><script src="v2/combat/draft/wakefx.js?v=my5siskg"></script>
-<script src="v2/skillfx.js?v=my5siskg"></script><link rel="stylesheet" href="v2/cast-visuals.css"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script src="v2/skillfx.js?v=my5siskg"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=20261227"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script></head><body>
 <section id="intro"><div class="in-bg" id="introBg"></div><div class="in-wrap">
   <header class="in-head"><h1>강호 천만 분의 일</h1><div class="sub">한 번 태어나 한 번 사는 무림의 일생</div></header>
@@ -1557,6 +1557,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="ui/mapui.js?v=my5siskg"></script>
 <script src="ui/mapmoment.js?v=my5siskg"></script>
 <script src="v2/data/cast-portraits.js?v=my5siskg"></script>
+<script src="v2/data/cast-wear.js?v=my5siskg"></script>
 <script src="v2/cast-visuals.js?v=my5siskg"></script>
 <script src="v2/leadtalk.js?v=my5siskg"></script>
 <script src="v2/scenetalk.js?v=my5siskg"></script>
@@ -1784,7 +1785,7 @@ function sceneState(P, current) {
   const q = current && current.type === 'ask' ? current.q : current && current.type === 'res' && typeof lastAskQ !== 'undefined' ? lastAskQ : null; // 결과에서도 그 일의 사람은 그대로 서 있다
   const people = q && q.people && q.people.length ? q.people : q && (q.who || q.npc) ? [q.who || q.npc] : !current ? (P.bonds || []).filter(n => n.name && n.name.length >= 2 && visible.some(l => String(l.t).includes(n.name))).slice(0, 3) : [];
   const far = q && /부고|기별|서신|편지|전갈|소식이 (왔|닿)/.test(plain(String(q.text || ''))); // 그 자리에 없는 사람(죽은 이·끌려간 이·글로만 온 이)은 세우지 않는다(원장 L-A447)
-  const faces = people.filter(n => n && n.alive !== false && !n.captive && !(n.jail && (P.year || 0) < n.jail) /* 옥에 갇힌 사람은 창살 너머다(2026-12-26 QA) */ && !n.noFace /* 맞는 그림이 없어 말만 하는 사람(data/act_lines.js) */ && !(far && n === (q.who || q.npc))).map(n => ({ id: npcFace(n, P), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex })).filter(n => n.id);
+  const faces = people.filter(n => n && n.alive !== false && !n.captive && !(n.jail && (P.year || 0) < n.jail) /* 옥에 갇힌 사람은 창살 너머다(2026-12-26 QA) */ && !n.noFace /* 맞는 그림이 없어 말만 하는 사람(data/act_lines.js) */ && !(far && n === (q.who || q.npc))).map(n => ({ id: npcFace(n, P, q), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex })).filter(n => n.id);
   if (q && !(q.people && q.people.length) && faces.length) faces.push({ id: portrait(P), name: nameText(P), aura: auraOf(P, true), tr: P.traits, age: P.age, sex: P.sex });
   const face = current && (current.face || current.r && current.r.face) || portrait(P);
   return { kind: current ? current.type : 'story', face, people: faces, lines: visible };
@@ -2105,7 +2106,7 @@ function sceneCastFor(P, base, seq) {
   const me = nameText(P), pool = scenePool(), talk = [];
   for (let i = seq.length - 1; i >= 0 && talk.length < 2; i--) { const s = seq[i]; if (s && s !== '나' && s !== '누군가' && s !== me && !talk.includes(s)) talk.unshift(s); }
   if (!talk.length) return base;
-  const said = talk.map(s => { const n = speakerPerson(P, s, pool, spkPerson); return { id: speakerFace(P, n), name: n._cap || n.name || s, aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex }; }).filter(f => f.id);
+  const said = talk.map(s => { const n = speakerPerson(P, s, pool, spkPerson); return { id: speakerFace(P, n, (cur && (cur.q || cur.type === 'res' && lastAskQ)) || null), name: n._cap || n.name || s, aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex }; }).filter(f => f.id);
   // 이 일의 상대(첫 사람)는 늘 남기고, 끼어든 사람은 가장 최근에 말한 이부터 하나 더. 나는 맨 끝. 모두 셋까지
   const main = base.find(f => f.name && f.name !== me), figs = [];
   const add = f => { if (f && !figs.some(x => x.name === f.name || (f.id && artFile(x.id) === artFile(f.id))) && f.name !== me) figs.push(f); }; // 같은 그림을 쓰는 둘(「마진도」와 그를 부르는 「스님」)은 한 사람으로 세운다
@@ -2993,15 +2994,16 @@ function openBout(spec, gP) {
     const mode = BOUT.pickMode(spec, Math.random());
     const page = mode === 'gan' ? '5-gan' : '1-ilhap'; // 웹툰식 화면은 쓰지 않는다(2026-12-15)
     const n = spec.npc;
-    spec.me.src = await artURL(portrait(gP)); spec.foes[0].src = await artURL(n ? npcFace(n, gP) : '');
+    spec.me.src = await artURL(portrait(gP)); const war1 = spec.spar ? null : { lethal: !!spec.lethal }; // 목숨을 건 싸움이면 싸움옷(v2/data/cast-wear.js)
+    spec.foes[0].src = await artURL(n ? npcFace(n, gP, war1) : '');
     for (const f of [...spec.foes,...spec.allies]) {
       if (f.mob) { f.src=new URL('v2/combat/world/img/M06.webp',document.baseURI).href;f.mobImgs=Array(5).fill(f.src); }
-      else if(f.id!=='f1') f.src=await artURL(npcFace(f.npc || f,gP));
+      else if(f.id!=='f1') f.src=await artURL(npcFace(f.npc || f,gP,war1));
     }
     // 2026-12-14: 싸움 화면도 장면과 같은 키(heightScale). 가장 큰 사람을 1로 두고 나머지는 그 비율로 작게 그린다
     { const hsOf = (id, n) => n ? heightScale(id, n.tr, n.age, n.sex, n.uid || n.name || id) : heightScale(id, gP.traits, gP.age, gP.sex, gP.seed != null ? gP.seed : nameText(gP));
-      spec.me.hs = hsOf(portrait(gP), null); spec.foes.forEach((f, i) => { if (!f.mob) f.hs = i === 0 && n ? hsOf(npcFace(n, gP), n) : hsOf(npcFace(f.npc || f, gP), f.npc || f); });
-      (spec.allies || []).forEach(f => { if (!f.mob) f.hs = hsOf(npcFace(f.npc || f, gP), f.npc || f); });
+      spec.me.hs = hsOf(portrait(gP), null); spec.foes.forEach((f, i) => { if (!f.mob) f.hs = i === 0 && n ? hsOf(npcFace(n, gP, war1), n) : hsOf(npcFace(f.npc || f, gP, war1), f.npc || f); });
+      (spec.allies || []).forEach(f => { if (!f.mob) f.hs = hsOf(npcFace(f.npc || f, gP, war1), f.npc || f); });
       const all = [spec.me, ...spec.foes, ...(spec.allies || [])].filter(f => f.hs), mx = Math.max(...all.map(f => f.hs));
       all.forEach(f => { f.hs = Math.round(f.hs / mx * 1000) / 1000; }); }
     const bg = bgOf(gP, null); spec.bg = bg ? new URL(`art/bg/${bg}.webp`, document.baseURI).href : '';

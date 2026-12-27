@@ -7769,6 +7769,7 @@ function* wed(P, n) {
   /* 혼례를 올린 다음 달에 다른 정인과 장을 보고, 이듬해 그 정인과 야반도주(2026-12-17 정독). 혼례로 다른 정인과의 사이는 끝난다 */
   for (const o of P.bonds.filter(b => b !== n && b.alive !== false && (b.rels || []).some(r => ['정인', '혼약'].includes(r)))) { o.rels = o.rels.filter(r => !['정인', '혼약', '마음에 둔 사람'].includes(r)).concat('헤어진 사람'); o.bond = (o.bond || 0) - 30; say(P, `${J(o.name, '은는')} 혼례 소식을 남에게서 들었다. 그 뒤로 다시 나를 찾지 않았다.`, 'muted', P.month); }
   addAch(P, '혼례');
+  if (LIFE.LEV && LIFE.LEV.wedding) yield* LIFE.LEV.wedding(P, n); // 혼례 장면이 따로 있는 주연(v2/data/leadev/*.js의 wedding)
 }
 // 중매·세가 혼담은 선을 보는 만남으로 시작한다
 function* matchmaking(P) {
