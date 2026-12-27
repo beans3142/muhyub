@@ -4741,9 +4741,9 @@
     {
       "path": "AGENTS.md",
       "category": "document",
-      "bytes": 5536,
+      "bytes": 5539,
       "domains": [],
-      "sha256": "e9ad4873321d10240c9d4d07d18c6108d70928e10bcb7a078861e6f7fc292789",
+      "sha256": "fe036c5ca4052269e34b67c048a55d0ec16c873297af1a44b5b93193d04beaa0",
       "lines": 47,
       "title": "프로젝트 공통 지침",
       "summary": "- 구조를 파악할 때 [README.md](README.md)와 [KB](docs/kb/index.md)에서 시작한다. 현재 구현·설계·과거 기록을 구분한다.",
@@ -31657,11 +31657,11 @@
     {
       "path": "docs/rules/repository.md",
       "category": "document",
-      "bytes": 5770,
+      "bytes": 6093,
       "domains": [
         "core"
       ],
-      "sha256": "dd5157c469a22ad1c9ac5883feaef659eab4fb296be70e162f9eb678fd221961",
+      "sha256": "2901074538c79a8dac54f2895132e3f500dc6635f52fd4a02b698470fa54e413",
       "lines": 65,
       "title": "저장소 구조 및 변경 승인 규칙",
       "summary": "모든 변경은 읽기 전용 조사 → 격리 구현 → 영향 검사 → 변경 근거 및 남은 문제 기록 → 안전한 통합의 순서다. 공유 main을 직접 편집하거나 강제로 초기화하지 않는다.",
