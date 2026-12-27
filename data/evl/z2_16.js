@@ -34,4 +34,20 @@ off('mt_heir', 'blood'); take('mt_heir', 'two', c => c.cast.b ? 1 : 0);
 off('mt_left', 'side'); take('mt_left', 'duel', c => ['여림', '무뚝뚝', '차가움'].includes(c.tone) || c.tone === '욕심' && ['shaolin', 'emei', 'wudang'].includes((c.P.member || {}).fid) && !c.P.force ? 0 : 1);
 Object.assign(W, { 'mt_heir/two': '결:소속', 'mt_heir/only': '결:소속', 'mt_next/hard': '결:소속 안', 'mt_next/soft': '결:소속 안', 'mt_back/thief': '결:배움 안' });
 
+// 길을 막은 산적·늦은 고백·같은 패의 일: 비슷한 글은 하나로 모은다
+off('px_compask', 'sib debt'); off('px_confess', 'coin name'); off('px_crew', 'roof');
+// 세력을 이끄는 일: 다툼·흉년·바깥의 손에 하나씩만 남긴다(rice와 wed는 처지가 달라 둘 다 둔다)
+off('px_force', 'blade book seed line three toll');
+// 소문: 종류마다 하나. 다 본 종류는 b1이 받는다. 비늘 글은 비늘 없는 짐승(백호 따위)에는 안 맞으니 그때도 b1이 받는다
+off('px_rumor', 'cow bow hoof digger barber well b2 b3 b4 b5');
+take('px_rumor', 'scale', c => c.a.kind === '영물' && !c.lastOf('scale') && (!c.a.site || /용|이무기|뱀|구렁|망|거북|룡|잉어|교/.test(c.a.site)) ? 1 : 0);
+take('px_rumor', 'b1', c => A.px_rumor.happen.some(q => q.id !== 'b1' && q.w(c) > 0) ? 0 : c.lastOf('b1') ? 0.3 : 1);
+// 묵은 앙금: 아픈 사람은 신발 가게, 갚으러 온 사람은 국밥집, 값을 부르는 사람은 찻집, 반쯤 턴 사람은 배 줍는 언덕
+off('px_grudge', 'ferry tofu fumble wait well');
+Object.assign(W, { 'px_grudge/shoe': '결:칼 고을', 'px_grudge/table': '결:칼 고을', 'px_grudge/pears': '결:칼 고을' });
+off('px_visit', 'gate');
+// 산채와 이웃 문파: 밥상(강한 이)·솥(아랫사람)·물·빈 산채, 저쪽 편은 아이들·장부·대문. 줄·북·겨울·차·혼자 남은 도장은 이것들과 겹쳐 닫는다
+off('jx_bandit', 'rope drum winter tea alone');
+Object.assign(W, { 'road_ear/danger': '결:급보 집' });
+
 })(typeof window !== 'undefined' ? window : globalThis);
