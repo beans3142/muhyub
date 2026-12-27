@@ -1,6 +1,6 @@
 # 초기 수련·영약·행적 기반 별호
 
-관련 모듈은 `engine/cultivation/foundation.js`, `engine/world/epithet-provenance.js`이며 기존 생활·전투·대회·별호 API에 연결한다. 플레이어 시점의 실제 로그 검토는 [두순의 삶 점검](../../qa/reviews/player-life-review.md), 검증과 전후 캡처는 [HTML 보고서](../../../artifacts/qa-life-titles/report.html)에 있다.
+관련 모듈은 `engine/cultivation/foundation.js`, `engine/world/epithet-provenance.js`이며 기존 생활·전투·대회·별호 API에 연결한다. 플레이어 시점의 실제 로그 검토는 [두순의 삶 점검](../../qa/reviews/player-life-review.md), 검증과 전후 캡처는 HTML 보고서(로컬 보관 `artifacts/qa-life-titles/report.html`)에 있다.
 
 ## 초기 성장과 영약
 

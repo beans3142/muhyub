@@ -14,12 +14,28 @@
 | docs/rules/ | 세부 제작 계약. 과거 설계보다 우선 |
 | docs/phases/ | 단계 자료 및 생성기 입력 |
 | docs/research/, docs/assets/ | 조사·자산 기준 |
-| docs/qa/, artifacts/ | QA 요약 및 재현 증거 |
+| docs/qa/ | QA 요약 |
+| artifacts/ | QA 보고서·캡처·원시 결과. 로컬 전용이며 Git과 배포에 넣지 않는다 |
 | docs/archive/ | 과거 계획, 기각된 설계 기록 |
 | skills/ | 공통 작업 절차 원본 |
 | tools/ | 검사·감사·QA·생성·유지보수 도구. 새 도구는 역할별 하위 폴더 |
 
 루트에는 진입점·프로젝트 안내·공통 지침·필수 설정만 둔다. 공급자별 작업물, 다운로드, 임시 캡처, 기각본은 Git에 넣지 않는다. 기존 경로 호환은 검사·실사용 근거를 기록한 경우만 허용한다.
+
+## 공개 범위
+
+저장소와 사이트는 누구나 볼 수 있다.
+
+- QA 보고서, 캡처, 원시 결과는 `artifacts/`나 `_workspace/`에 두고 올리지 않는다. 남길 결론은 `docs/qa/`에 글로 적는다.
+- 2026-12-28 이전에 올렸던 보고서는 `D:/workspace/muhyub-local-archive-20261228/repo/artifacts/`에 있다. 문서에 「로컬 보관」이라고 적힌 `artifacts/` 경로는 이 폴더에서 찾는다.
+- 사이트에는 게임 파일만 나간다. 내보낼 목록은 `tools/maintenance/build_site.py`가 정한다. 문서, 도구, 그림 원본, 그림 프롬프트 목록은 내보내지 않는다.
+
+## 그림의 기준
+
+- 게임에 든 그림의 기준은 최신 `origin/main`의 `art/`다. 뒤처진 로컬 체크아웃이나 옛 worktree의 그림을 근거로 삼지 않는다.
+- 아직 넣지 않은 승인본의 기준은 `_workspace/portrait_inventory/confirmed/`와 그 안의 `picks.json`뿐이다. 다른 곳의 파일은 이름에 「채택」이나 「approved」가 있어도 승인본이 아니다.
+- 기각본, 보류본, 옛 후보는 `D:/workspace/muhyub-local-archive-20261228/`과 `D:/workspace/muhyub-local-archive-20261227/`에 있다. 새 후보나 참고 그림을 고를 때 이 보관소에서 가져오지 않는다. 사용자가 그림을 짚어 다시 쓰라고 한 경우만 꺼낸다.
+- 사용자가 기각하거나 보류한 그림은 그 작업 안에서 보관소로 옮기고 `manifest.json`에 원래 경로, 까닭, SHA-256을 적는다. `_workspace/`에 기각 폴더를 새로 만들지 않는다.
 
 ## 강제 기준
 

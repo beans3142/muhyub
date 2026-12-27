@@ -6,7 +6,7 @@
 - [검색형 파일 지도](docs/kb/browse.html): 코드·문서·검사 도구의 경로, 분류, 진입점별 로드 관계
 - [전체 문서 목록](docs/kb/generated/documents.md): 현재 규칙·설계 자료·과거 기록 구분
 - [문서 지도](docs/README.md): 현행 규칙·단계 설계·과거 기록 구분
-- [구조화 검증 보고서](artifacts/qa-knowledge/report.html): 검사 범위·실제 화면·미검증 사항
+- 구조화 검증 보고서(로컬 보관 `artifacts/qa-knowledge/report.html`): 검사 범위·실제 화면·미검증 사항
 
 ## 실행
 
