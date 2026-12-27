@@ -1204,7 +1204,7 @@ function inV2World(P, nm) {
   return c.s.has(nm);
 }
 // 고을 군소 세력의 우두머리도 이름이 오르내린다(P.locals)
-function inLocals(P, nm) { for (const l of Object.values(P.locals || {})) for (const L of l || []) if (L && L.lead && L.lead.name === nm) return true; return false; }
+function inLocals(P, nm) { for (const l of Object.values(P.locals || {})) for (const L of l || []) if (L && (L.lead && L.lead.name === nm || L.gone && L.gone.includes(nm))) return true; return false; } // gone: 앞서 세상을 떠난 우두머리
 function nameTaken(P, nm) { return inWorldNews(P, nm) || inV2World(P, nm) || inLocals(P, nm) || (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
 function npcName(P, sex, surname) { return NAMER.person(P.R, { sex, sur: surname, surname: () => plainSur(P), bad: nm => nm === P.name || nameTaken(P, nm) }); }
 // 성만 바꾼다(세가 사촌·세가의 아가씨). 새 성과 붙어 낱말이 되면 이름까지 다시 짓는다
@@ -10577,7 +10577,7 @@ function localIntro(P, L) {
 }
 // 우두머리(죽었으면 뒤를 이은 사람)
 function leadOf(P, L) {
-  if (!L.lead || L.lead.alive === false) { const old = L.lead; L.lead = localLeader(P, L); if (L.seen) say(P, `${old ? `${old.name}의 뒤를 이어 ` : ''}${J(L.n, '은는')} 이제 ${J(L.lead.name, '이가')} 이끈다.`, 'muted'); }
+  if (!L.lead || L.lead.alive === false) { const old = L.lead; if (old) (L.gone = L.gone || []).push(old.name); L.lead = localLeader(P, L); if (L.seen) say(P, `${old ? `${old.name}의 뒤를 이어 ` : ''}${J(L.n, '은는')} 이제 ${J(L.lead.name, '이가')} 이끈다.`, 'muted'); }
   else L.lead.age = P.year - (L.lead.born ?? P.year - L.lead.age);
   return L.lead;
 }
@@ -10636,7 +10636,7 @@ function localYear(P) {
       else if (r < 0.05) L.power += P.R() < 0.5 ? 1 : -1;
       L.power = Math.min(5, L.power);
       if (L.power <= 0) { closeLocal(P, L, L.state === '빚' ? '빚을 끝내 갚지 못했다.' : ''); continue; }
-      if (L.state === '후계' && L.lead && L.lead.alive !== false && P.R() < 0.1) { const old = L.lead; old.alive = false; old.died = P.year; L.state = '한창'; L.stateTxt = G.LOCAL_STATE.한창; L.lead = localLeader(P, L); if (L.seen) say(P, `${L.n}의 ${old.role} ${J(old.name, '이가')} 세상을 떠났다. 뒤는 ${J(L.lead.name, '이가')} 이었다.`, 'muted'); }
+      if (L.state === '후계' && L.lead && L.lead.alive !== false && P.R() < 0.1) { const old = L.lead; old.alive = false; old.died = P.year; (L.gone = L.gone || []).push(old.name); L.state = '한창'; L.stateTxt = G.LOCAL_STATE.한창; L.lead = localLeader(P, L); if (L.seen) say(P, `${L.n}의 ${old.role} ${J(old.name, '이가')} 세상을 떠났다. 뒤는 ${J(L.lead.name, '이가')} 이었다.`, 'muted'); }
     }
     const pair = ls.find(L => L.alive && L.feud && (localById(P, L.feud) || {}).alive);
     if (pair && P.R() < 0.15) {

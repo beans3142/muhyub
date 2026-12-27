@@ -28,6 +28,8 @@ const Rr = global.MuhyubResume;
 // 저절로 지나간 일로 크게 다치거나 죽거나 소속이 바뀌거나 스승, 정인, 원수, 제자가 생기면 안 된다
 const near = P => (P.bonds || []).filter(b => (b.rels || []).some(r => /^(스승|정인|배우자|원수|의형제|혼약|제자)$/.test(r))).map(b => b.name), risk = { on: null };
 { const p0 = S.pick, a0 = LIFE.ML.add; S.pick = function (P, q, e) { const x = p0.apply(this, arguments); risk.on = x && !x.o.r ? { k: S.keyOf(q) + ' ' + x.l, h: P.hurt || 0, f: P.member ? P.member.fid : '', n: near(P), w: (P.wounds || []).length } : null; return x; };
+  // 같은 달에 뒤이어 온 죽을 고비(engine/events/brink.js)에서 다친 것은 앞서 고른 일의 탓이 아니다
+  { const h0 = LIFE.BR.hold; LIFE.BR.hold = function (P) { const v = h0.apply(this, arguments); if (risk.on) risk.on.h = Math.max(risk.on.h, P.hurt || 0); return v; }; }
   LIFE.ML.add = function (P, r) { const o = risk.on; if (r && r.self && o) { risk.on = null; const s = []; if ((P.hurt || 0) >= 2 && P.hurt > o.h) s.push('크게 다쳤다'); if (!P.alive) s.push('죽었다'); if ((P.member ? P.member.fid : '') !== o.f) s.push('소속이 바뀌었다'); const x = near(P).filter(y => !o.n.includes(y)); if (x.length) s.push('인연 ' + x); if (s.length) put('저절로 지나갔는데 큰일이 났다', `${o.k}: ${s.join(', ')}`); } return a0.apply(this, arguments); }; }
 // 한 생을 돌며 지나간 일과 기록 줄을 모은다. save: 이 나이의 해 틱에서 생을 담는다
 function live(P, { save = 0, to = 200, live0 = false } = {}) {

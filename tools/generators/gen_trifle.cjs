@@ -1,12 +1,13 @@
 // 하찮은 일 대장(data/trifle/ledger.js)을 만든다: 장면마다 고르는 길에 무엇이 걸렸는지 버리는 생에서 짚어 적는다(engine/trifle.js가 읽는다).
 // 게임 안에서 짚으면 장면이 사람을 세우거나 기억을 남겨 생이 바뀌므로, 여기서만 짚는다. 새 장면을 만들면 다시 돌린다.
-//   node tools/generators/gen_trifle.cjs          일꾼 넷이 두 번 나누어 돌고 합쳐 쓴다(100초쯤)
+//   node tools/generators/gen_trifle.cjs          일꾼 여덟 몫을 둘씩 돌려 합쳐 쓴다(몇 분)
 //   node tools/generators/gen_trifle.cjs --part k 일꾼 하나(안에서 쓴다)
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), cp = require('node:child_process'), root = path.join(__dirname, '..', '..'), N = 4; // 앞의 넷은 사건 목록을 짚고, 뒤의 넷은 생을 굴리며 물어 오는 장면을 그 자리에서 짚는다(부를 때 재료를 받아야 열리는 장면)
 const pi = process.argv.indexOf('--part');
 if (pi < 0) {
   const run = k => new Promise((ok, no) => { const p = cp.spawn(process.execPath, [__filename, '--part', k], { stdio: ['ignore', 'pipe', 'inherit'] }); let o = ''; p.stdout.on('data', d => o += d); p.on('close', c => c ? no(Error(`일꾼 ${k} 실패`)) : ok(JSON.parse(o))); });
-  Promise.all([...Array(N).keys()].map(run)).then(async a => a.concat(await Promise.all([4, 5, 6, 7].map(run)))).then(l => {
+  // 둘씩만 띄운다. 넷이 함께 돌면 개발 PC의 메모리를 다 쓴다(2026-12-28: PC가 멈췄다)
+  (async () => { const q = [...Array(N * 2).keys()], l = []; await Promise.all([0, 1].map(async () => { while (q.length) l.push(await run(q.shift())); })); return l; })().then(l => {
     const m = {}; for (const x of l) for (const k in x) { const a = m[k] || (m[k] = {}); for (const o in x[k]) a[o] = a[o] ? a[o].map((v, i) => Math.max(v, x[k][o][i])) : x[k][o]; }
     const keep = {}; let seed = 0; for (const k of Object.keys(m).sort()) if (Object.values(m[k]).some(v => v[0] === 3)) seed++; else if (Object.values(m[k]).some(v => v[0] === 0)) keep[k] = m[k];
     fs.writeFileSync(path.join(root, 'data/trifle/ledger.js'), `// tools/generators/gen_trifle.cjs가 만든다. 손으로 고치지 않는다. 장면: { 길: [무게(0 가볍다, 1 무겁다), 돈, 이름값] }. 2 이어지는 일이 걸렸다. 되돌릴 수 없는 것이 걸린 장면은 싣지 않는다\n(typeof window !== 'undefined' ? window : globalThis).TRIFLE_LEDGER = {\n${Object.keys(keep).map(k => `${JSON.stringify(k)}:${JSON.stringify(keep[k])}`).join(',\n')}\n};\n`);

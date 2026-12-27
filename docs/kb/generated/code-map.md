@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8139bded8408d9107285d588ff083223726c8dc2b0815e6976e9488bebd3f0d5`
+런타임 지문: `5538b3eed11cb9e9dda20713d79ae974b28cea6aba800a207a9eb4d2803dc12d`
 
 ## 도메인별 핵심 경로
 
@@ -2046,8 +2046,6 @@ base: `(없음)`
 | [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 946 | v2/index.html #571 |
 | [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 617 | v2/index.html #572 |
 | [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 477 | v2/index.html #574 |
-| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 477 | v2/index.html #574 |
-| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 477 | v2/index.html #574 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 645 | v2/index.html #435 |
 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 906 | v2/index.html #643 |
 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 66 | v2/index.html #644 |
@@ -2234,7 +2232,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 30 | 직접 src 목록 없음 |
+| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 32 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
@@ -2294,7 +2292,7 @@ base: `(없음)`
 | [tools/checks/check_scene_flow.cjs](../../../tools/checks/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/checks/check_scene_lines.js](../../../tools/checks/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_scenes.js](../../../tools/checks/check_scenes.js) | 47 | 직접 src 목록 없음 |
-| [tools/checks/check_self.cjs](../../../tools/checks/check_self.cjs) | 56 | 직접 src 목록 없음 |
+| [tools/checks/check_self.cjs](../../../tools/checks/check_self.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_side.cjs](../../../tools/checks/check_side.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_spawn.cjs](../../../tools/checks/check_spawn.cjs) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_speech.js](../../../tools/checks/check_speech.js) | 51 | 직접 src 목록 없음 |
@@ -2314,7 +2312,7 @@ base: `(없음)`
 | [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 91 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/random-baseline.json](../../../tools/checks/random-baseline.json) | 146 | 직접 src 목록 없음 |
-| [tools/checks/regress.js](../../../tools/checks/regress.js) | 44 | 직접 src 목록 없음 |
+| [tools/checks/regress.js](../../../tools/checks/regress.js) | 53 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 93 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
 | [tools/checks/suite.json](../../../tools/checks/suite.json) | 99 | 직접 src 목록 없음 |
@@ -2333,7 +2331,7 @@ base: `(없음)`
 | [tools/generators/gen_origins.js](../../../tools/generators/gen_origins.js) | 123 | 직접 src 목록 없음 |
 | [tools/generators/gen_places.js](../../../tools/generators/gen_places.js) | 358 | 직접 src 목록 없음 |
 | [tools/generators/gen_traits.js](../../../tools/generators/gen_traits.js) | 233 | 직접 src 목록 없음 |
-| [tools/generators/gen_trifle.cjs](../../../tools/generators/gen_trifle.cjs) | 38 | 직접 src 목록 없음 |
+| [tools/generators/gen_trifle.cjs](../../../tools/generators/gen_trifle.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/generators/gen_v2_cast_prompts.py](../../../tools/generators/gen_v2_cast_prompts.py) | 363 | 직접 src 목록 없음 |
 | [tools/generators/gen_variant_prompts.py](../../../tools/generators/gen_variant_prompts.py) | 70 | 직접 src 목록 없음 |
 | [tools/generators/hand_tags.js](../../../tools/generators/hand_tags.js) | 58 | 직접 src 목록 없음 |
