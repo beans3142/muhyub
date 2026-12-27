@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `eaca209973af3f81e9e0bff01cb727a5677f61fb3c6e60cbda5ad80ca9716ea0`
+런타임 지문: `a2dbb0f616f34c6557f6e8d9f611f9f1c2f17bb451b49a830a7c182078e7ae57`
 
 ## 도메인별 핵심 경로
 
@@ -1208,7 +1208,7 @@ base: `(없음)`
 | [data/auto/a1.js](../../../data/auto/a1.js) | 243 | v2/index.html #594 |
 | [data/auto/a10.js](../../../data/auto/a10.js) | 252 | v2/index.html #603 |
 | [data/auto/a11.js](../../../data/auto/a11.js) | 247 | v2/index.html #604 |
-| [data/auto/a12.js](../../../data/auto/a12.js) | 240 | v2/index.html #605 |
+| [data/auto/a12.js](../../../data/auto/a12.js) | 263 | v2/index.html #605 |
 | [data/auto/a2.js](../../../data/auto/a2.js) | 244 | v2/index.html #595 |
 | [data/auto/a3.js](../../../data/auto/a3.js) | 219 | v2/index.html #596 |
 | [data/auto/a4.js](../../../data/auto/a4.js) | 248 | v2/index.html #597 |

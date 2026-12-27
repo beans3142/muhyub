@@ -44,8 +44,8 @@ S.of = q => A[S.keyOf(q)] || null;
 const FIGHT = /정면으로 맞선다|정면으로 부딪친다|단숨에 파고든다|칼을 뽑아|벤다$|죽인다/;
 const LOVE = ['배우자', '정인', '혼약', '마음에 둔 사람'];
 S.may = function (P, q) {
-  if (!q || !q.ask || q.input || q.notice || q.sys || q.fork || q.major || !Array.isArray(q.options) || q.options.length < 2) return null;
-  const e = S.of(q); if (!e || q.step && q._ev) return null;
+  if (!q || !q.ask || q.input || q.notice || q.sys || q.fork || !Array.isArray(q.options) || q.options.length < 2) return null;
+  const e = S.of(q); if (q.major && !(e && e.major)) return null; if (!e || q.step && q._ev) return null;
   const n = q.who || q.npc; if (n && n.name) { const r = n.rels || []; if (r.some(x => LOVE.includes(x)) && !e.love) return null; if (n.v2id && ((n.bond || 0) >= 20 || r.includes('원수'))) return null; }
   if (e.if && !e.if(P, q)) return null;
   return e;
