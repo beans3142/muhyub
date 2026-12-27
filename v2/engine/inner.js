@@ -86,7 +86,7 @@ N.scene = function* (P, q, mo) {
   if (!P.alive || shut(P)) return; P.month = mo; const s = st(P), n = q.id != null ? (P.bonds || []).find(b => b.id === q.id) : null; if (q.id != null && (!n || n.alive === false)) return;
   if (q.s === 'why') { const f = P.member && fac(P.member.fid);
     if (q.w === '문') { if (!f) return; const g = GATE(f); yield* ask(P, '문', ctx(P, { at: f.at, gate: pick(P, G.INNER_GATE[g], '문간') }), null, mo); }
-    else if (q.w === '첫칼') { const k = P.v2.lastKill; yield* ask(P, '첫칼', ctx(P, { k: k && k.n ? `${k.n}. 이름을 알고 나니 더 그랬다.` : '' }), null, mo); }
+    else if (q.w === '첫칼') { const k = P.v2.lastKill; yield* ask(P, '첫칼', ctx(P, { k: k && k.n && !/^(?:살수|자객|도적|산적|수적|마적|왈패|흉수|괴한|복면인)$/.test(k.n) /* 이름을 모르는 상대 */ ? `${k.n}. 이름을 알고 나니 더 그랬다.` : '' }), null, mo); }
     else yield* ask(P, q.w, ctx(P), n, mo); return; }
   if (q.s === 'disc') { yield* N.disciple(P, n); return; }
   if (q.s === 'seen' || q.s === 'cross') { const D = DISC[q.s], f = fac(n.fid), m = P.member && fac(P.member.fid), v = { n: n.name, f: f ? f.n : '', o: m ? m.n : '' }; if (q.s === 'cross' && !m || !f) return; const text = fill(P, D.open, v), i = yield { ask: D.ask, text, who: q.s === 'cross' ? n : undefined, major: true, noVar: true, month: mo, options: D.l.map(x => [fill(P, x[0], v), '']) }, x = D.l[i] || D.l[0];

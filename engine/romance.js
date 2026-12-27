@@ -118,7 +118,7 @@ const KID = [
   { at: [1, 1], t: '돌잡이', act: 'kid_dol', arg: (P, k) => ({ label: { side: (spouseOf(P) || {}).name || '옆집 할머니' }, go: { take: function* (g) { k.doljabi = g; bump(k, 5); if (g === '목검') k.martial = true; } } }) },
   { at: [3, 6], t: '열병', act: 'kid_fever', arg: (P, k) => ({ go: { watch: function* () { bump(k, 10); }, qi: function* () { bump(k, 12); P.qi = (P.qi || 0) * 0.97; }, doc: function* () { P.wealth -= 8; bump(k, 8); } } }) },
   { at: [13, 16], t: '반항', act: 'kid_rebel', arg: (P, k) => ({ label: { pa: P.sex === 'f' ? '어머니' : '아버지' }, go: { scold: function* () { bump(k, -10); }, day: function* () { bump(k, 12); } } }) },
-  { at: [17, 30], t: '자식의 정인', need: (P, k) => !k.married && !(k.mateWait >= P.year), act: 'kid_match', arg: (P, k) => ({ kind: P._mateK = pk(P, ['poor', 'house', 'blade'].filter(k => k !== P._mateK)), go: {
+  { at: [20, 30], t: '자식의 정인', need: (P, k) => !k.married && !(k.mateWait >= P.year), act: 'kid_match', arg: (P, k) => ({ kind: P._mateK = pk(P, ['poor', 'house', 'blade'].filter(k => k !== P._mateK)), go: {
     yes: function* () { bump(k, 15); k.married = P.year; P.events.push(`${P.age}세에 ${kin(P, k) || '자식'} ${k.name}의 혼례를 치렀다`); },
     gone: function* () { bump(k, -20); k.married = P.year; k.home = null; }, cry: function* () { bump(k, -20); }, wait: function* () { bump(k, 3); k.mateWait = P.year; if (k.kdone) delete k.kdone['자식의 정인']; }, // 「한 해 동안 지켜보자」면 이듬해 다시 와서 혼사로 맺는다(원장 L-A485)
   } }) },

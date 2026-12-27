@@ -82,7 +82,7 @@ const ordered = P => { const f = my(P) && LIFE.facDef(my(P)); return !!f && f.t 
 B.cheap = (P, g) => g === 1 ? P.realm >= 2 || rankOf(P) >= 2 : g === 2 ? P.realm >= 4 || rankOf(P) >= 4 : g === 3 ? P.realm >= 6 : false; // 내 처지에 견주어 싼 물건
 function mayGo(P, r) { // 나도 같은 셈을 한다. 정파 사람은 남의 산에 청 없이 가지 않고, 다닐 수 없는 먼 곳은 듣기만 한다
   const own = seatOf(P, r.town), f = my(P) && LIFE.facDef(my(P)); if (own && big(own) && own.id !== my(P) && f && f.t === '정') return false;
-  return R.dist(r.town, P.place) <= Math.max(R.mine(P) * 1.4, r.g * 14) && P.realm >= [0, 0, 1, 2, 3][r.g] && P.age >= 15;
+  return R.dist(r.town, P.place) <= Math.max((LIFE.WHEN ? LIFE.WHEN.reach(P, '기연') : R.mine(P)) * 1.4, LIFE.WHEN && LIFE.WHEN.doing(P) === '수련' ? 0 : r.g * 14) && P.realm >= [0, 0, 1, 2, 3][r.g] && P.age >= 15;
 }
 const K2 = r => D.KIND[r.i].k === '짐승'; // 사람을 해치는 짐승 이야기는 약초보다 드물다
 const queued = P => P.v2.queue.some(q => ['boon', 'hear', 'contact', 'hall'].includes(q.k)) || P.v2.queue.length >= 4;

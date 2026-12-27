@@ -23,11 +23,11 @@ const ordered = P => { const f = my(P) && LIFE.facDef(my(P)); return !!f && f.t 
 // ---------- 어디의 무슨 일인가 ----------
 const mineLand = (P, town) => { const s = seatOf(P, town), f = my(P); return !s || s.id === f || s.t !== '정' && (s.prestige || 0) < 3; }; // 남의 큰 문파가 앉은 산 밑은 그 문파의 일이다
 function spots(P, s) { // 이 이야기가 날 수 있는 자리 [{town, vil, w, truth, x}]
-  const M = A.map(), inn = LIFE.indoors(P), far = inn ? 18 : Math.min(60, R.mine(P)), out = [], put = o => out.push(o);
+  const M = A.map(), inn = LIFE.indoors(P), far = inn ? 18 : LIFE.WHEN ? LIFE.WHEN.reach(P, '부탁') : Math.min(60, R.mine(P)), out = [], put = o => out.push(o);
   const towns = Object.keys(M.at).filter(id => (R.dist(id, P.place) <= far || !inn && LIFE.SPHERE && P.age >= 17 && LIFE.SPHERE.tieAt(P, id) && R.dist(id, P.place) <= far * 2.5) && mineLand(P, id));
   if (s.by) { const dw = A.dwell(P); for (const id of towns) for (const w of M.at[id].wild) { const x = dw[w], W = M.wild[w], t = x ? s.by[x.k] : s.by.빈자리; if (!t || s.wild && !s.wild.includes(W.kind)) continue; const v = x && x.vil || M.at[id].vil[0]; if (!v) continue; const V = A.vil(P, v); if (s.fit && !s.fit(P, V, x, W)) continue; put({ town: id, vil: v, w, truth: t, x }); } }
   else if (s.site) for (const id of towns) { if (id !== P.place && !s.road) continue; if (D.SITE[s.site].in === '마을') { for (const v of M.at[id].vil) if (A.has(P, v, s.site)) put({ town: id, vil: v, site: s.site, sat: v, truth: s.truth ? pickT(P, s, v) : null }); continue; } if (!A.has(P, id, s.site)) continue; put({ town: id, vil: M.at[id].vil[0], site: s.site, truth: s.truth ? pickT(P, s, id) : null }); }
-  else if (s.free) { const f = D.FREE[s.free]; if (!inn && (R.dist(f.at[0], P.place) <= Math.max(70, R.mine(P)) || P.plan === '강호 유람' && R.dist(f.at[0], P.place) <= 140)) put({ town: f.at[0], vil: M.at[f.at[0]].vil[0], free: s.free, truth: s.truth ? pickT(P, s, s.free) : null }); }
+  else if (s.free) { const f = D.FREE[s.free]; if (!inn && (R.dist(f.at[0], P.place) <= (LIFE.WHEN ? LIFE.WHEN.reach(P, '부탁') * 1.4 : Math.max(70, R.mine(P))) || P.plan === '강호 유람' && R.dist(f.at[0], P.place) <= 140)) put({ town: f.at[0], vil: M.at[f.at[0]].vil[0], free: s.free, truth: s.truth ? pickT(P, s, s.free) : null }); }
   return out;
 }
 const pickT = (P, s, k) => { if (!s.truth) return null; const l = s.truth, sum = l.reduce((a, x) => a + x[1], 0); let r = A.hash(`${(P.world.v2 && P.world.v2.seed) || P.seed}|${s.id}|${k}|속`) * sum; for (const x of l) if ((r -= x[1]) < 0) return x[0]; return l[0][0]; };
@@ -55,7 +55,7 @@ const rival = (P, town) => { const f = my(P), l = (G.FACTIONS || []).filter(x =>
 function open(P, s, x, help) {
   const M = A.map(), V = x.vil ? A.vil(P, x.vil) : null, W = x.w ? M.wild[x.w] : null, S = x.site ? A.site(P, x.sat || x.town, x.site) : null, p = place(x.town), f = my(P), F = f && LIFE.facDef(f), d = x.w && A.dwell(P)[x.w];
   const nm = (k, l) => l[Math.floor(A.hash(`${P.seed}|${s.id}|${x.town}|${k}`) * l.length)], hold = V && V.hold;
-  const man = (s.name || (V && V.man.n)) || nm('사람', D.SUR) + '씨';
+  let man = (s.name || (V && V.man.n)) || nm('사람', D.SUR) + '씨'; if (!s.name) { const D0 = new Set((P.bonds || []).filter(b => b.folk && b.alive === false).map(b => b.name)); if (D0.has(man)) { const l = D.SUR.filter(x => !D0.has(x + '씨')); if (l.length) man = nm('다른 사람', l) + '씨'; } } /* 죽은 이웃과 같은 이름으로 나오지 않게 */
   const vars = { man, v: V ? V.n : p.n, town: p.n, w: W ? W.n : x.free || p.n, ruin: W && W.why || '오래전에 사람이 떠난 자리다', head: V ? V.head.n : '촌장', hold: hold ? hold.n : '근처 흑도', good: V ? V.good : '곡식', help: help ? help.name : '', up: elder(P), fac: F ? F.n : '', site: S ? S.name : '', own: S && S.run ? S.run.n : '', by: S && S.by ? S.by.n : '', gang: d && d.n || '산적 패', riv: rival(P, x.town) };
   const tags = [x.truth, x.free].filter(Boolean); if (help) tags.push('맡길사람'); if (V) tags.push('성격:' + V.temper, V.temper); if (V && V.guan >= 2) tags.push('관가까움'); if (hold && hold.fid && hold.fid === f) tags.push('내사문'); if (hold) tags.push('임자');
   if (rank(P) >= 4) tags.push('윗사람'); if ((P.wealth || 0) >= 100) tags.push('부자'); if (F) tags.push(F.t === '정' ? '정파사람' : F.t === '마' ? '교인' : '사파사람'); else tags.push('홀몸'); if (S && S.by) tags.push('뒷배'); if (P.sex === 'f') tags.push('여인'); const K = LIFE.MEANS || {}; try { if (K.doc && K.doc({ P, me: {}, cast: {}, label: {} })) tags.push('의술'); } catch (e) { /* 능력 표가 없으면 넘어간다 */ }

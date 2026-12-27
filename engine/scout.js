@@ -124,10 +124,10 @@ S.year = function* (P) {
   const gen = tier === 2 ? 1 : 2, kind = tier === 2 ? '친전제자' : '내문제자', up = f.lad === 'sect' && gen < (m.gen || 3);
   const bump = (x, d) => { if (x) x.bond = Math.max(-100, Math.min(100, (x.bond || 0) + d)); };
   const allow = !old || (old.bond || 0) >= 45 || P.R() < 0.65;
-  return yield* LIFE.BE.act(P, tier === 2 ? 'scout_elder' : 'scout_hall', '나를 부르는 어른', n, { old, up, allow, cast: old ? { o: old } : {}, label: { seat: label(f, n), old: old ? old.name : '', gen: ['', '일대제자', '이대제자', '삼대제자'][gen] }, go: {
+  P._keep = 1; try { return yield* LIFE.BE.act(P, tier === 2 ? 'scout_elder' : 'scout_hall', '나를 부르는 어른', n, { old, up, allow, cast: old ? { o: old } : {}, label: { seat: label(f, n), old: old ? old.name : '', gen: ['', '일대제자', '이대제자', '삼대제자'][gen] }, go: {
     yes: function* () { take(P, n, old, gen, kind); bump(old, -12); },
     ask: function* () { if (allow) { take(P, n, old, gen, kind); bump(old, 5); } else bump(old, 6); },
     stay: function* () { bump(old, 15); bump(n, -3); },
-  } });
+  } }); } finally { delete P._keep; }
 };
 })(typeof window !== 'undefined' ? window : globalThis);
