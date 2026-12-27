@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `938a80ed1ce3da55b1d8612960ecbc35c16708918a9709429e4c47f5492892e6`
+런타임 지문: `5b77c1076069cad9cb66f8b5f57005f3ceedc804031da10929efb7cade8451a3`
 
 ## 도메인별 핵심 경로
 
@@ -1446,7 +1446,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v1/index.html #318, v2/index.html #349 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #625 |
 | [engine/events/when.js](../../../engine/events/when.js) | 174 | v2/index.html #602 |
-| [engine/life.js](../../../engine/life.js) | 11228 | v1/index.html #153, v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11229 | v1/index.html #153, v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v1/index.html #258, v2/index.html #288 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v1/index.html #254, v2/index.html #283 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v1/index.html #268, v2/index.html #299 |

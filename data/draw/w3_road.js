@@ -12,7 +12,7 @@ const end = (c, name, ev, ach) => { const P = c.P; c.st.a = 9; c.st.end = name; 
 // 점검 도구는 앞 토막이 없는 채로 장면을 세운다. 그때만 앞 토막의 갈래를 돌아가며 세워 본다(게임에서는 쓰이지 않는다)
 const turn = {}, spin = (key, l) => { const k = turn[key] = (turn[key] || 0) + 1; return l[k % l.length]; };
 const fake = (c, key, list, cast) => { if (c.st) return; c.st = Object.assign({ a: 1, fake: 1 }, spin(key, list)); for (const q of cast.split(' ')) if (!c.cast[q]) { const n = c.cast[q] = I().makeNpc(c.P, '사람', [0, 1], {}); c.label[q] = c.label[q] || n.name; } };
-const duel = function* (c, foe, name) { const r = yield* I().fightAsk(c.P, foe, name, { lethal: true, forced: true, noAfter: true }); return c.P.alive ? !!(r && r.win) : null; };
+const duel = function* (c, foe, name, fated) { const r = yield* I().fightAsk(c.P, foe, name, { lethal: true, forced: true, noAfter: true, fated }); return c.P.alive ? !!(r && r.win) : null; };
 
 // ═════════ 나를 쫓는 사람(data/act_circle.js run_hunt) ═════════
 // 어느 세력이 나를 잡으려고 사람을 보냈다. 셈은 engine/ties.js가 넘긴 것을 그대로 쓴다: fight 이기면 쫓는 눈이 풀린다(세 번이면 끝, a.after === 'end') · pay 속죄금
@@ -1502,8 +1502,8 @@ T.push(`
 // 셋째 토막: 세가와의 끝. 끝의 이름(restored·adopted·avenged·exposed·beggar·buried·foe)은 옛 장면의 것을 그대로 쓴다
 const fin = (o, bad) => function* (c) { const P = c.P, q = good(c) ? o : bad || o; love(c.cast.nurse, q.nurse || 0); if (q.rep && c.st.clan) I().repAdd(P, c.st.clan, q.rep); if (q.wanted) P.wanted = P.year + q.wanted; if (q.foe) foe(c.cast.head); end(c, ...q.end); return null; };
 const F = '다시 오른 깃발', KID = '불 속에서 살아난 아이';
-const headDuel = function* (c) { const w = yield* duel(c, c.cast.head, '세가의 가주'); if (w == null) return null; if (w) { dead(c.cast.head); end(c, 'avenged', '세가의 가주를 이겨 그날의 원수를 갚았다', KID); } else end(c, 'foe', '세가의 가주에게 지고 물러났다'); return w; };
-const sonDuel = function* (c) { const P = c.P, son = Object.assign(I().makeNpc(P, `${c.label.clan}의 맏아들`, [1, 2], c.clan ? { fac: c.clan, sex: 'm' } : { sex: 'm' }), { org: c.label.clan }), w = yield* duel(c, son, '세가의 맏아들'); if (w == null) return null; if (w) { dead(son); P.wanted = P.year + 4; end(c, 'avenged', '나를 죽이러 온 세가의 맏아들을 베었다', KID); } else end(c, 'foe', '세가의 맏아들에게 지고 고을을 떠났다'); return w; };
+const headDuel = function* (c) { const w = yield* duel(c, c.cast.head, '세가의 가주', true); if (w == null) return null; if (w) { dead(c.cast.head); end(c, 'avenged', '세가의 가주를 이겨 그날의 원수를 갚았다', KID); } else end(c, 'foe', '세가의 가주에게 지고 물러났다'); return w; };
+const sonDuel = function* (c) { const P = c.P, son = Object.assign(I().makeNpc(P, `${c.label.clan}의 맏아들`, [1, 2], c.clan ? { fac: c.clan, sex: 'm' } : { sex: 'm' }), { org: c.label.clan }), w = yield* duel(c, son, '세가의 맏아들', true); if (w == null) return null; if (w) { dead(son); P.wanted = P.year + 4; end(c, 'avenged', '나를 죽이러 온 세가의 맏아들을 베었다', KID); } else end(c, 'foe', '세가의 맏아들에게 지고 고을을 떠났다'); return w; };
 DO['ln_jade/a3'] = { prep: c => { jade(c, 'jade3', [{ r2: 'proof', paper: 1 }, { r2: 'named' }, { r2: 'inside' }, { r2: 'hunted' }, { r2: 'hunted', gb: 1 }]); c.label.nurse = c.label.nurseN; },
   duel: headDuel, fight: sonDuel, ask: function* (c) { return good(c) ? null : yield* sonDuel(c); },
   stone: fin({ nurse: 25, end: ['restored', '재산을 버리고 가문의 누명을 벗겼다', F] }), walk: fin({ nurse: 15, end: ['beggar', '세가가 내민 손을 뿌리치고 돌아왔다'] }),
@@ -1969,7 +1969,7 @@ T.push(`
 // 셋째 토막: 방주가 조장들을 모두 부른 밤. 끝의 이름(up·left·broke·refuge·lostward)은 옛 장면의 것이고 stay는 상도 벌도 없이 골목에 남는 끝이다
 const wend = (o, bad) => function* (c) { const P = c.P, q = good(c) ? o : bad || o; love(c.cast.hy, q.hy || 0); love(c.cast.rv, q.rv || 0); if (q.rank && P.member) P.member.rank = Math.max(0, (P.member.rank || 1) + q.rank); if (q.out) { if (c.st.fid) (P.flags.heat = P.flags.heat || {})[c.st.fid] = { lv: 2, y: P.year, how: 'ward' }; P.member = null; } end(c, ...q.end); return null; };
 DO['ln_ward/a3'] = { prep: c => wardP(c, 'ward3', [{ p1: 'pay', side: 'street', street: 1 }, { p1: 'pay', side: 'hy' }, { p1: 'hide', side: 'rv' }, { p1: 'hide', side: 'pd' }, { p1: 'take', side: 'alone', seenPd: 1 }, { p1: 'demoted', side: 'alone' }]),
-  duel: function* (c) { const P = c.P, w = yield* duel(c, c.cast.rv, '골목을 건 결판'); if (w == null) return null; if (w) { dead(c.cast.rv); if (P.member) P.member.rank = (P.member.rank || 1) + 1; end(c, 'up', '골목을 건 결판에서 이겨 방회의 윗자리에 올랐다', '골목의 주인'); } else end(c, 'lostward', '골목을 건 결판에서 지고 골목을 잃었다'); return w; },
+  duel: function* (c) { const P = c.P, w = yield* duel(c, c.cast.rv, '골목을 건 결판', true); if (w == null) return null; if (w) { dead(c.cast.rv); if (P.member) P.member.rank = (P.member.rank || 1) + 1; end(c, 'up', '골목을 건 결판에서 이겨 방회의 윗자리에 올랐다', '골목의 주인'); } else end(c, 'lostward', '골목을 건 결판에서 지고 골목을 잃었다'); return w; },
   raid: function* (c) { const P = c.P, gone = w => { if (c.st.fid) (P.flags.heat = P.flags.heat || {})[c.st.fid] = { lv: 2, y: P.year, how: 'ward' }; P.member = null; if (w) P.wanted = P.year + 3; }; if (good(c)) { P.member = null; end(c, 'broke', '포두와 손잡고 방회를 무너뜨렸다', '방을 깬 조장'); return null; }
     const w = yield* duel(c, c.cast.hy, '방주의 심판'); if (w == null) return null; gone(w); end(c, 'left', w ? '방주 앞에서 칼을 뽑고 빠져나왔다' : '방주 앞에서 지고 고을에서 쫓겨났다'); return w; },
   blame: wend({ rv: -60, rank: 1, end: ['up', '옆 골목 조장에게 죄를 덮어씌우고 윗자리에 올랐다'] }, { out: 1, end: ['left', '죄를 남에게 덮어씌우려다 들켜 방회에서 쫓겨났다'] }),
