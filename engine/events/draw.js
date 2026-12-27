@@ -21,6 +21,7 @@ const D = L.DRAW = { own: [] }, DO = G.DRAW_DO = G.DRAW_DO || {};
 //   [조건] 서술: 글 · [조건] 그(몸짓): 말 #표 · + 그: 이어지는 말    # 뒤의 표는 「나온말:표」로 받는다
 // 길 안의 이긴 · 진 · 죽인               그 길이 싸움으로 이어질 때, 싸움이 끝난 뒤의 칸과 값을 따로 적는다(없으면 옛 글)
 // 말 [조건] 선택지 글 · 값 [조건] bond+5;fame+3 · 일 pay · 원래 pay(옛 장면의 그 길을 그대로 쓴다) · 남김 표
+// 덤 [조건] trait:담력                  값이나 옛 길의 셈을 덮지 않고 더한다(값은 옛 셈을 덮는다)
 // 말씨: 해체로 적으면 그 사이의 말씨로 바꾼다(engine/relationships/npcreg.js). 해체 || 하오체 || 높임말 로 셋을 다 적을 수도 있다. =로 시작하면 적힌 그대로
 // 켤 때는 「=== 열쇠」로 자리만 나누고, 장면 하나는 처음 뜰 때 풀어 읽는다(글이 커서 켜는 시간을 줄인다). 같은 열쇠가 둘이면 뒤엣것이 이긴다
 let IDX = null; const GOT = {};
@@ -41,10 +42,11 @@ function read(src) {
       if ((m = l.match(/^무게\s+(.*?)\s*[×x]([\d.]+)$/))) { if (!way) throw Error(`길 밖의 무게 ${sc.key}`); way.w.push({ c: cut(m[1])[0], m: +m[2] }); continue; }
       if ((m = l.match(/^이음\s+(.*)$/))) { const [c, t] = cut(m[1]); if (!way) throw Error(`길 밖의 이음 ${sc.key}`); way.next.push({ c, n: t }); continue; }
       if (/^(이긴|진|죽인)$/.test(l)) { if (!way) throw Error(`길 밖의 ${l} ${sc.key}`); part = (way.after = way.after || {})[l] = { slots: [], fx: [] }; slot = null; continue; }
-      if ((m = l.match(/^길\s+(\S+)\s*(.*)$/))) { let [c, r] = cut(m[2]); const kk = [], fl = {}; r = r.replace(/<([^<>]+)>/g, (a, k) => (kk.push(k), '')).replace(/\*(기본|엉뚱|꼭)/g, (a, k) => (fl[k] = 1, '')).trim(); const h = r.match(/^\{(.*)\}$/); part = { id: m[1], c, k: kk[0] || null, base: !!fl.기본, odd: !!fl.엉뚱, core: !!fl.꼭, w: [], next: [], hint: h ? h[1] : r, slots: [], says: [], fx: [], old: null, go: null, ck: null, mark: [] }; way = part; list.push(part); slot = null; continue; }
+      if ((m = l.match(/^길\s+(\S+)\s*(.*)$/))) { let [c, r] = cut(m[2]); const kk = [], fl = {}; r = r.replace(/<([^<>]+)>/g, (a, k) => (kk.push(k), '')).replace(/\*(기본|엉뚱|꼭)/g, (a, k) => (fl[k] = 1, '')).trim(); const h = r.match(/^\{(.*)\}$/); part = { id: m[1], c, k: kk[0] || null, base: !!fl.기본, odd: !!fl.엉뚱, core: !!fl.꼭, w: [], next: [], hint: h ? h[1] : r, slots: [], says: [], fx: [], plus: [], old: null, go: null, ck: null, mark: [] }; way = part; list.push(part); slot = null; continue; }
       if ((m = l.match(/^칸(!?)\s+(\S+)\s*(.*)$/))) { slot = { n: m[2], must: !!m[1], c: cut(m[3])[0], l: [] }; part.slots.push(slot); continue; }
       if ((m = l.match(/^말\s+(.*)$/))) { const [c, t] = cut(m[1]); part.says.push({ c, t }); continue; }
       if ((m = l.match(/^값\s+(.*)$/))) { const [c, t] = cut(m[1]); part.fx.push({ c, t: t.split(';').map(x => x.trim()).filter(Boolean) }); continue; }
+      if ((m = l.match(/^덤\s+(.*)$/))) { if (!way || part !== way) throw Error(`길 밖의 덤 ${sc.key}`); const [c, t] = cut(m[1]); way.plus.push({ c, t: t.split(';').map(x => x.trim()).filter(Boolean) }); continue; }
       if ((m = l.match(/^판정\s+(\S+)\s+(\d+)$/))) { part.ck = [m[1], +m[2]]; continue; }
       if ((m = l.match(/^(일|원래|남김)\s+(\S+)$/))) { if (m[1] === '남김') part.mark.push(m[2]); else part[m[1] === '일' ? 'go' : 'old'] = m[2]; continue; }
       const more = l[0] === '+'; if (more) l = l.slice(1).trim();
@@ -106,10 +108,27 @@ const topic = t => { const k = t.replace(/^!/, '').replace(/^(모름|앎):/, '')
 const said = P => NV.st(P).said;
 const pickW = (P, l, w) => { const s = l.reduce((a, x) => a + w(x), 0); let r = NV.rnd(P) * s; for (const x of l) if ((r -= w(x)) <= 0) return x; return l[l.length - 1]; };
 
+// 글에 나오는데 사건 틀이 사람을 만들어 두지 않은 자리: 이름표에 맞는 사람을 그 자리에 세운다. 없으면 새 글이 통째로 접히고 옛 글이 떴다.
+// 가족·스승·정인은 지어내지 않는다. 그런 사람이 없는 생에서는 그 장면의 새 글을 열지 않는다
+const KIN = /^(우리 |내 )?(아버지|어머니|엄마|아빠|스승|스승님|사부|사부님|아내|남편|배우자|정인|아들|딸|자식|형|누나|언니|오빠|동생|할머니|할아버지)$/;
+const KINOF = { 엄마: ['어머니'], 아빠: ['아버지'], 스승님: ['스승', '사부'], 사부: ['스승', '사부'], 사부님: ['스승', '사부'], 스승: ['스승', '사부'], 아내: ['배우자'], 남편: ['배우자'], 아들: ['자식'], 딸: ['자식'], 동생: ['동생', '형제', '남동생', '여동생'] };
+const FEM = /할머니|할멈|노파|어머니|엄마|아주머니|아낙|부인|처녀|여인|여자|소녀|낭자|누이|누나|언니|딸|궁녀|비구니|과부|며느리|기생|무녀/, OLD = /노인|영감|할아버지|할머니|할멈|노파|늙은|어른|장로/, KID = /아이|소년|소녀|꼬마|막내|아기|동자/;
+D.stand = function (x, k) {
+  if (!x.cast) x.cast = {}; if (x.cast[k]) return x.cast[k];
+  const lb = (x.label || {})[k] || (/^[가-힣]/.test(k) ? k : ''); /* 이름표에 없는 사람은 「흑도 토호」처럼 말로 적는다 */ const kin = lb.match(KIN); if (kin) { const w = KINOF[kin[2]] || [kin[2]], b = (x.P.bonds || []).find(b => b && b.alive !== false && (b.rels || []).some(r => w.includes(r))); if (b) x.cast[k] = b; return b || null; }
+  if (!lb && k in x.cast && k !== 'none') return null;
+  const o = {}; if (FEM.test(lb)) o.sex = 'f'; if (KID.test(lb)) o.age = 11; else if (OLD.test(lb)) o.age = 66;
+  const n = I().makeNpc(x.P, lb || '사람', [0, 0], o); if (o.sex) n.sex = 'f'; if (o.age) n.age = o.age;
+  if (k !== 'none') { x.cast[k] = n; if (x.label && !x.label[k]) x.label[k] = n.name; } return n;
+};
+// 혼자 겪는 장면: 상대가 말하지도, 이름이 나오지도 않는다. 사람을 세우지 않고 말씨를 잴 자리만 채운다
+const solo = sc => { if (sc.solo == null) { const t = JSON.stringify([sc.open, sc.opts, sc.nodes]); sc.solo = !(t.includes('"who":"그"') || new RegExp(`"who":"${sc.who}"|\\{${sc.who}[|}]`).test(t)); } return sc.solo; };
+// 값 앞의 「@누구:」는 그 사람에게 가는 값이다(@kid:rel:제자). 없으면 장면의 임자에게 간다
+D.fx = function* (P, x, list, on, t) { let run = []; const flush = function* () { if (run.length) { const l = run; run = []; yield* I().applyFx(P, l, on, t); } }; for (const e of list) { const m = typeof e === 'string' && e.match(/^@([^:]+):(.+)$/); if (!m) { run.push(e); continue; } yield* flush(); const n = D.stand(x, m[1]); if (n) yield* I().applyFx(P, [m[2]], n, t); } yield* flush(); };
 D.ctx = function (x, sc) { // x: 장면의 처지(engine/events/act.js ctx)
-  const P = x.P, n = x.cast && x.cast[sc.who]; if (!n) return null;
+  const P = x.P, n = D.stand(x, sc.who) || (!KIN.test((x.label || {})[sc.who] || '') && solo(sc) ? I().makeNpc(P, '사람', [0, 0], {}) : null); if (!n) return null;
   const id = sc.key.split('/')[0], rec = ((P.actMem || {})[id] || []).filter(m => m.peer === n.name && m.h === sc.key.split('/')[1]);
-  return { P, n, x, sc, nv: NV.ctx(P, n), rec, tags: new Set(), topics: new Set(), took: new Set(), sure: new Set(sc.sure), pan: null, mate: null };
+  return { P, n, x, sc, nv: NV.ctx(P, n, { month: x._month }) /* 철은 해의 달이 아니라 이 장면이 놓인 달로 본다 */, rec, tags: new Set(), topics: new Set(), took: new Set(), sure: new Set(sc.sure), pan: null, mate: null };
 };
 // ---------- 말씨 ----------
 // {n|이가}는 장면이 채우고({engine/events/act.js slots}), {너}·{부름}·{남|여}는 말씨 자료가 채운다. {남|여}는 나를 부르는 말({형장이|낭자가}), {상대:남|여}는 내가 상대를 부르는 말이다. 둘이 서로를 건드리지 않게 가려 둔다
@@ -186,8 +205,9 @@ const after = (c, o, g) => function* (x, P) { const n0 = P.fights || 0, w0 = P.w
 D.res = function (x, o, b, good, st) {
   const c = x._draw; c.good = good; c.took.add(o.id); const nx = o.next.find(q => q.c.every(t => test(c, t))); c.topics = new Set(); /* 고른 뒤에는 이야깃거리를 새로 센다 */ const beats = D.fill(c, o.slots), r = b && b.res ? b.res(x, good, st) || {} : {};
   const fx = o.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, q) => q.s - p.s)[0], go0 = o.go && DO[c.sc.key] && DO[c.sc.key][o.go] || (o.after ? r.go : null), go = o.after && go0 ? after(c, o, go0) : go0;
+  const plus = o.plus.filter(f => f.c.every(t => test(c, t))).flatMap(f => f.t); // 덤: 값이나 옛 길의 셈을 덮지 않고 더한다(얻는 특성)
   // 새 글이 있으면 옛 길의 글은 쓰지 않고 그 길의 일(싸움·셈)만 잇는다
-  return Object.assign({}, r, beats.length ? { beats } : {}, fx ? { fx: fx.t } : beats.length && b ? { fx: r.fx || [] } : {}, go ? { go } : {}, nx ? { next: () => (c.P.alive ? D.node(x, c.sc, nx.n) : null) } : {}, { cls: r.cls || (good ? 'ok' : 'ng'), mark: Object.assign({}, r.mark || {}, { pan: c.pan }, Object.fromEntries(o.mark.map(k => [k, 1]))) });
+  return Object.assign({}, r, beats.length ? { beats } : {}, fx || plus.length ? { fx: (fx ? fx.t : r.fx || []).concat(plus) } : beats.length && b ? { fx: r.fx || [] } : {}, go ? { go } : {}, nx ? { next: () => (c.P.alive ? D.node(x, c.sc, nx.n) : null) } : {}, { cls: r.cls || (good ? 'ok' : 'ng'), mark: Object.assign({}, r.mark || {}, { pan: c.pan }, Object.fromEntries(o.mark.map(k => [k, 1]))) });
 };
 // 주연 대본(v2/engine/activities/leadev.js)의 ? 줄: 이어진 ? 줄은 한 칸이다. 조건이 가장 많이 맞는 줄에서 하나를 뽑는다
 D.lead = function (P, c, l, okf) {

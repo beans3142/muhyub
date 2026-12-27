@@ -178,8 +178,8 @@ W.STARTS = {
   ma: { n: '마', side: '마', title: '천산 교도 마을', origin: 'demon_189', home: 'tianshan', fid: 'demon', kid: '교도 마을', lim: { 근골: [20, 100], 심성: [5, 85] }, d: '천산 아래 교도 마을. 천마봉의 불을 보며 자란다. 교의 아이는 교의 무사가 된다. 시험에서 떨어진 아이는 광산과 제단의 노역으로 간다.' },
   bingung: { n: '새외', side: '새외', title: '북해빙궁 아래 마을', origin: 'bingung_217', home: 'beihai', fid: 'bingung', sect: 'bingung', kid: '얼음 마을', lim: { 근골: [15, 100] }, d: '북해 얼음 바다 기슭의 빙궁 아래 마을. 추위가 사람을 고른다. 스무 해 뒤 교가 북쪽 초원을 건너오기 전까지는 조용한 땅이다.' },
   guan: { n: '관', side: '관', title: '북경 금의위 군호', origin: 'jinyiwei_201', home: 'beijing', fid: 'jinyiwei', kid: '군호 골목', lim: { 근골: [15, 100] }, d: '북경 금의위 세습 군호의 집. 아버지의 자리를 잇는 것이 정해진 길이다. 관은 강호의 싸움에 오래 나서지 않는다.' },
-  il: { n: '일반', side: null, title: '낙양 장터 집안', origin: 'v2_luoyang_market', home: 'luoyang', fid: null, kid: '장터 골목', lim: { 오성: [20, 100], 근골: [5, 90] }, entry: [['gaibang', '개방을 따라간다', '소문과 사람을 배운다'], ['v2_tiejian', '철검문에 들어간다', '정파의 검을 배운다'], ['haomun', '하오문 일을 배운다', '낙양의 뒷길을 쥔다']], d: '낙양 장터의 가게 집. 칼을 뽑지 않는 중립의 도시다. 무림맹 본전과 하오문과 개방이 한 고을에 있다.' },
-  il_s: { n: '일반', side: null, title: '소주 비단 거리', origin: 'v2_suzhou_silk', home: 'suzhou', fid: null, kid: '비단 거리', lim: { 오성: [15, 100], 심성: [10, 100] }, entry: [['v2_qingyun', '청운장의 문객이 된다', '강남 상인과 칼을 함께 배운다'], ['v2_yinjian', '은검곡에 든다', '항주의 숨은 검을 배운다'], ['gaibang', '개방을 따라간다', '소문과 사람을 배운다']], d: '강남 소주 비단 거리의 직조공 집. 전쟁의 칼끝에서 가장 먼 고을이다. 돈과 소문은 이곳으로 모인다.' },
+  il: { n: '일반', side: null, title: '낙양 장터 집안', origin: 'v2_luoyang_market', home: 'luoyang', fid: null, kid: '장터 골목', lim: { 오성: [20, 100], 근골: [5, 90] }, entry: [['gaibang', '개방을 따라간다', '소문과 사람을 배운다'], ['v2_tiejian', '철검문에 들어간다', '정파의 검을 배운다'], ['haomun', '하오문 일을 배운다', '낙양의 뒷길을 쥔다']], d: '낙양 장터에서 벌어먹는 집. 칼을 뽑지 않는 중립의 도시다. 무림맹 본전과 하오문과 개방이 한 고을에 있다.' },
+  il_s: { n: '일반', side: null, title: '소주 비단 거리', origin: 'v2_suzhou_silk', home: 'suzhou', fid: null, kid: '비단 거리', lim: { 오성: [15, 100], 심성: [10, 100] }, entry: [['v2_qingyun', '청운장의 문객이 된다', '강남 상인과 칼을 함께 배운다'], ['v2_yinjian', '은검곡에 든다', '항주의 숨은 검을 배운다'], ['gaibang', '개방을 따라간다', '소문과 사람을 배운다']], d: '강남 소주 비단 거리의 집. 비단 짜는 소리를 듣고 자란다. 전쟁의 칼끝에서 가장 먼 고을이다. 돈과 소문은 이곳으로 모인다.' },
 };
 // 이름 없는 마을(v2/engine/world/spawn.js). 태어날 때마다 땅과 마을과 집이 달라진다. 열두 곳의 목록(START_IDS)에는 넣지 않는다
 W.STARTS.village = { n: '마을', side: null, title: '이름 없는 마을', origin: null, home: null, fid: null, kid: '마을', d: '천하 오백 마을 가운데 한 곳, 농부나 어부나 약초꾼의 집에서 태어난다. 어느 땅 어느 집인지는 태어나야 안다. 뒤를 봐줄 문파는 없지만 매인 데도 없다. 열네 살 무렵 앞길을 스스로 정한다.' };
@@ -192,6 +192,22 @@ W.ORIGINS = [
   { id: 'v2_suzhou_silk', n: '소주 비단 거리 직조공 집안', w: 0, wealth: 1, align: 0, status: '양민', career: 'merchant', region: '강남', tag: ['상인'] },
   { id: 'v2_luoyang_market', n: '낙양 장터 잡화점 집안', w: 0, wealth: 2, align: 0, status: '양민', career: 'merchant', region: '하남', tag: ['상인'] },
 ];
+// 집안 생업(2026-12-27): 같은 마을에서 태어나도 집마다 하는 일이 다르다. 태생이 시작점마다 하나뿐이라
+// 대장간·약방·객잔·놀이패 같은 집의 어린 시절 사건(조건 home:○○)이 어떤 시작에서도 뜨지 않았다. [생업, 집의 이름, 무게]
+W.HOME_TRADES = {
+  jeong: [['farm', '전답 소작', 3], ['hunter', '사냥꾼 집'], ['herb', '약초꾼 집'], ['smith', '대장간 집'], ['craft', '목수 집'], ['doctor', '작은 약방 집'], ['mudang', '무당 집'], ['fangshi', '부적 쓰는 방사의 집'], ['geomancer', '지관 집'], ['scholar', '훈장 집'], ['cook', '산길 객잔 집']],
+  bingung: [['farm', '전답 소작', 2], ['fisher', '어부 집', 3], ['hunter', '사냥꾼 집', 3], ['smith', '대장간 집'], ['herb', '약초꾼 집'], ['craft', '목수 집'], ['mudang', '무당 집']],
+  il: [['merchant', '잡화점 집안', 3], ['cook', '객잔 집안', 2], ['smith', '대장간 집안'], ['craft', '목수 집안'], ['doctor', '약방 집안'], ['artist', '악사 집안'], ['troupe', '놀이패 집안'], ['thief', '도둑의 집'], ['scholar', '가난한 서생의 집'], ['geomancer', '지관 집안'], ['fangshi', '부적 가게 집안'], ['mudang', '무당 집']],
+  il_s: [['merchant', '직조공 집안', 3], ['craft', '목수 집안'], ['artist', '악사 집안', 2], ['scholar', '가난한 서생의 집', 2], ['doctor', '약방 집안'], ['cook', '객잔 집안'], ['fisher', '물가 어부 집'], ['troupe', '놀이패 집안'], ['thief', '도둑의 집']],
+  guan: [['military', '군호(세습 군인)의 집']], nokrim: [['hunter', '졸개의 집']], river: [['fisher', '채 졸개의 집']],
+};
+W.HOME_TRADES.shaolin = W.HOME_TRADES.jeong;
+W.homeTrade = (start, seed) => {
+  const l = W.HOME_TRADES[start]; if (!l) return null;
+  let h = ((seed >>> 0) ^ 0x9e3779b9) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
+  let r = h / 4294967296 * l.reduce((n, x) => n + (x[2] || 1), 0);
+  return l.find(x => (r -= x[2] || 1) < 0) || l[0];
+};
 
 // ver 2 세계에 없는 세력의 이름(기록에 나오면 안 된다)
 // v1 글에 박힌 옛 세력 이름을 바꿔 넣을 ver 2 이름. GONE_NAMES와 짝을 맞춘다(긴 이름부터 바꾼다).

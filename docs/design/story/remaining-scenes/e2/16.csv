@@ -1,0 +1,90 @@
+사건,처리,합칠_곳,등장_조건,선택지_전후,까닭,후보
+bd_drink,자동,,결:배움 산문,cost 3(자동),술값 내기는 가벼운 일이라 묻지 않는다,
+bet_three,고도화,,결:벗,cup 3→8,내기가 세 번째에 이르러 술잔 하나로 끝을 보는 일,
+dae_ask,고도화,,결:소속 안 산문 · land 결:소속 안 산문,boys 닫음 · guest 닫음 · land 2→8,대제자에게 오는 부탁. 땅 다툼 하나로 모으고 나머지는 닫았다,
+dae_fault,고도화,,결:소속 안 산문,book 닫음 · hurt 닫음 · wine 3→9,아랫사람 잘못을 처리하는 일. 술 마신 일 하나로 모았다,
+dae_lose,합침,dae_lose/yard,결:소속 산문 안,table 닫음,진 날 밥상 갈래를 접고 같은 사건의 다른 갈래에 넘겼다,
+dae_teach,고도화,,결:소속 산문 안,small 2→8 · step 닫음,처음 가르치는 아이 하나로 모았다,
+gv_give,고도화,,결:벗 · top 결:소속 안 문주,arm 닫음 · art 닫음 · land 닫음 · money 1→8 · pill 닫음 · top 1→8,물건을 주는 자리. 물건마다 있던 다섯 갈래를 한 장면으로 모으고 대표 영단만 따로 둔다,
+gv_lure,고도화,,결:소속,letter 3→8 · tell 3→8,남의 사람을 데려오려다 드러나는 두 갈래. 겪는 쪽이 달라 둘 다 새로 썼다,
+gv_use,고도화,,결:벗 · dice 도박장 · pawn 전당포 · leak 결:소속 문파,arm 3(자동) · dice 3→8 · land 3(자동) · own 3→8 · pawn 3(자동) · seed 3→8 · leak 3→8,내가 준 물건을 어떻게 썼나. 노름·새는 돈은 새로 쓰고 무기·전당포·땅은 묻지 않는다,
+home_again,고도화,,결:집안 집,bowl 3→9 · door 3(자동) · fence 3(자동) · fever 3(자동) · kid 3(자동),고향에 돌아간 날. 밥그릇만 고르고 문·담·앓는 아이·이웃 아이는 묻지 않는다,
+home_row,고도화,,결:집안 집 유부,dish 3→8,고향집에서 벌어진 말다툼,
+jd,고도화,,결:소속 · margin 결:배움 안 · thousand 결:배움 안 · barrel 물 사파 · cart 안 산문 · coffin 산 사파 · curfew 관부 · deadrice 안 · finger 안 · haegeom 안 산문 정파 · lamps 물 사파 · maze 안 산문 · noodle 밖 사파 · rice 밖 마교 · rumor 밖 · seal 밖 길 · shoes 안 절 · thief 안 · wine 안 산문,margin 3(자동) · thousand 3(자동) · barrel 3→8 · cart 3(자동) · coffin 3→8 · curfew 3→8 · deadrice 3→8 · finger 3→8 · haegeom 3(자동) · lamps 3(자동) · maze 3(자동) · noodle 3(자동) · rain 3(자동) · rice 3→8 · rumor 3(자동) · seal 3→8 · shoes 3(자동) · thief 3→8 · wine 3(자동),소속의 일. 세력마다 다른 자리라 닫지 않고 무거운 여덟은 새로 쓰고 가벼운 열둘은 묻지 않는다. 등장은 옛 식(세력·자리·나이)과 결을 그대로 쓴다,특성:행색을 기억함·장부의 빈칸·말을 삼키는 버릇
+jx_bandit,고도화,,결:소속 문파 · bow 밖 사파/마교 이름남 · creed 밖 마교 · home 안 산 사파 · kettle 밖 산 나섬 · kids 밖 사파/마교 · name 밖 산 이름남 · river 밖 물 나섬 · table 밖 산 나섬 · twice 밖 사파/마교,alone 닫음 · bow 3→8 · creed 3(자동) · drum 닫음 · home 3→8 · kettle 3→8 · kids 3→8 · name 4→8 · river 3→8 · rope 닫음 · table 3→8 · tea 닫음 · twice 3→8 · winter 닫음,산채나 이웃 문파를 치는 일. 강함과 편마다 하나씩 여덟을 새로 쓰고 재를 먹이는 일은 묻지 않는다. 벼랑 줄·북소리·겨울 산·차·혼자 남은 도장은 겹쳐서 닫았다,특성:물길의 눈·약속의 값
+jx_fort,고도화,,결:소속 밖 나섬,assault 1→8 · scout 3→8 · supply 1→8,산채 하나를 세 해에 걸쳐 없애는 일. 살피기·쌀길 막기·치기 세 단계를 모두 새로 썼다,사이드: 세 해짜리 산채 이야기로 이미 이어져 있다
+kid_grand,고도화,,결:집안,far 3→8,손주가 먼 데서 온 날,
+kin_trial,고도화,,결:집안 유부,steward 3→8,집안사람을 벌할지 정하는 일,
+ln_jail,고도화,,결:집안 · a3run 결:먼벗 길 · a3free 결:배움,a3run 1→8 · a3free 1→8,옥에 갇힌 사람과 벗어나는 두 때를 새로 썼다,사이드: 옥에서 만난 사람이 나온 뒤까지 이어질 만하다
+love_bar,고도화,,결:연분 · field 결:연분 밖 · hall 결:연분 집,cough 4→8 · field 4→8 · hall 4→8 · open 2→8 · roof 닫음,혼인을 막는 어른과 다섯 해. 해마다 한 장면씩만 남겼다,사이드: 다섯 해에 걸친 혼인 허락 이야기
+love_doubt,고도화,,결:연분 집,glue 3→8 · pin 3→8,의심이 생긴 짝,
+love_found,고도화,,결:연분,door 3→8 · sleeve 닫음,숨긴 사이를 들킨 날,
+love_gift,고도화,,결:연분 밖,cake 1→8,선물로 준 과자,
+love_match,고도화,,결:연분,tea 4→8,다른 데서 혼담이 온 날,
+love_moon,고도화,,결:연분 · lantern 물,beard 2→8 · lantern 2→8 · loud 닫음 · stool 닫음 · wish 닫음,밤에 만나는 자리. 다섯 가운데 둘만 남겼다,
+love_road,고도화,,결:연분 · ferry 물,bill 닫음 · count 닫음 · ferry 2→8 · mimic 2→8,장터 길. 넷 가운데 둘만 남겼다,
+love_row,고도화,,결:연분,poster 3→8 · quiet 닫음,정인과 다툰 일. 방 붙인 일 하나만 남겼다,
+love_tempt,고도화,,결:연분 유부 · old 의원 · rain 물 길,old 3→8 · rain 3→8,다른 사람에게 마음이 흔들린 일. 옛 사람과 비 오는 날 둘,
+love_token,고도화,,결:연분,horse 닫음 · post 2→8 · route 닫음 · sack 2→8,떠나는 새벽. 넷 가운데 둘만 남겼다,
+mt_back,고도화,,결:배움 · herb 결:몸 · thief 결:배움 안,herb 3→8 · thief 3→8,다쳤을 때 돌아온 옛 마음과 약을 훔치러 온 제자. 전혀 다른 일이라 둘 다 새로 썼다,
+mt_first,고도화,,결:배움,quick 3→8,첫 제자가 몰래 배우다 들킨 일,
+mt_heir,고도화,,결:배움 · only 결:소속 · two 결:소속,blood 닫음 · only 3→8 · two 3→9,다음 우두머리를 정하는 일. 자식이 낀 갈래는 두 사람 장면에 합쳤다,"메인: 후계 정하기에서 떠나는 사람, 후계의 첫 잘못까지 한 줄기"
+mt_left,고도화,,결:소속 수하있음,duel 4→8 · pack 4→8 · side 닫음,뽑히지 못한 사람. 떠나려는 사람과 겨루자는 사람 둘만 남겼다,메인: 후계 이야기의 둘째 마디
+mt_miss,고도화,,결:소속 안,ask 4→8 · night 닫음,약을 못 받은 제자. 따지러 온 하나로 모았다,
+mt_next,고도화,,결:소속 · hard 결:소속 안 · soft 결:소속 안,hard 3→8 · soft 3→8,후계의 첫 결정. 너무 엄한 일과 너무 무른 일은 정반대라 둘 다 둔다,메인: 후계 이야기의 셋째 마디
+old_friend,합침,old_friend/debt,결:먼벗,name 닫음,비슷한 옛 동무 이야기가 둘이라 이름 갈래를 접고 흙구슬 빚(debt)에 넘겼다,
+px_bloodprice,고도화,,결:칼 무공,come 1→11,죽인 사람의 세력이 찾아온 일. 정파·사파·마교를 한 장면에서 가른다,사이드: 세 번까지 더 높은 사람이 오는 앙갚음
+px_comp,고도화,,결:벗,again 3→8 · ledger 3→8,"다시 같이 가자는 두 자리(앞에 같이 간 사람, 남아서 집을 지킨 사람)",
+px_compask,고도화,,결:벗,debt 닫음 · sib 닫음 · smoke 3→8,동행의 고향이 막힌 일 하나로 모았다,
+px_confess,고도화,,결:벗,coin 닫음 · name 닫음 · wall 3→8,옛 고자질을 털어놓는 일. 셋 가운데 하나로 모았다,
+px_crew,고도화,,결:소속 문파,banner 3(자동) · roof 닫음 · scarf 3→8 · wheel 3→8,표국 일과 살수 일은 하나씩만 새로 쓴다,
+px_cult_line,고도화,,결:소속 마교,raid 3→8 · watch 3→9,교 안에서 고른 편이 맡기는 일. 편마다 하나,
+px_escort_job,고도화,,결:부탁 밖 길 나섬,road 3→8,표행 호위. 짐이 무엇인지 아는 재미를 살렸다,
+px_favor,고도화,,결:부탁,house 2→8 · thug 2→8,부모의 집 문서와 가게의 건달,
+px_feud_end,고도화,,결:마디 밖 나섬,end 1→10,여러 해 쫓은 원수와의 끝. 모은 단서가 길을 연다,사이드: 원수 쫓기의 마지막 마디 · 특성:원수를 놓아준 손
+px_force,고도화,,결:소속 문주,blade 닫음 · book 닫음 · gate 4→8 · half 3→8 · line 닫음 · rice 2→8 · seed 닫음 · share 3→8 · three 닫음 · toll 닫음,세력을 이끄는 일. 다툼·흉년·상·바깥의 손마다 하나씩만 남겼다,
+px_grudge,고도화,,결:칼 · paid 집 · pears 결:칼 고을 · shoe 결:칼 고을 · table 결:칼 고을,day 2→8 · ferry 닫음 · fumble 닫음 · paid 3→8 · pears 4→8 · price 4→8 · shoe 4→8 · table 4→8 · tofu 닫음 · wait 닫음 · well 닫음,묵은 앙금. 찾아온 까닭마다 하나와 뒷자리 둘만 남겼다,
+px_ink_oath,고도화,,결:세력 문파,come 4→8,어릴 때 새긴 문신으로 몫을 달라는 형님,
+px_master,고도화,,결:배움,craft 3→8 · old 3→8 · old2 3(자동),일 가르치는 사부와 옛 스승,
+px_milk_after,고도화,,결:칼 · keep 결:부탁 · all 밖,keep 3→9 · all 3→8 · share 3→8,귀한 약을 어떻게 썼는지에 따라 오는 세 가지 일,특성:목숨을 건 신의
+px_rumor,고도화,,결:소문,b1 2→8 · b2 닫음 · b3 닫음 · b4 닫음 · b5 닫음 · barber 닫음 · bow 닫음 · burnt 2→8 · cow 닫음 · digger 닫음 · hoof 닫음 · map 2→8 · poster 2→8 · scale 2→8 · well 닫음,소문. 종류마다 겹치던 글을 하나씩으로 모았다,
+px_sin_return,고도화,,결:마디 · book 결:세력 밖 무공 · embezzle 결:소속 안 · hit 결:칼 밖,inform 3→8 · poison 3→8 · smuggle 4→8 · book 3→8 · embezzle 3→8 · hit 3→8,저지른 일이 몇 해 뒤 돌아옴. 저지른 일마다 하나씩 여섯,사이드: 저지른 일마다 갚는 이야기 · 특성:살아남은 겁쟁이
+px_spare,고도화,,결:칼,crowd 5→10,사람들 앞에서 쓰러뜨린 상대를 어떻게 할지,
+px_visit,고도화,,결:벗,bowl 2(자동) · fence 3→8 · gate 닫음 · letter 2(자동) · ox 2→8 · rainy 2(자동) · roofh 2(자동) · second 2→8 · slow 2→8 · song 2(자동) · well 2→8,찾아간 자리. 고를 만한 다섯만 묻고 나머지는 성격대로 지나간다,
+px_wall_dev,고도화,,결:배움 무공,dev 1→8,기운이 거꾸로 도는 위험한 때,
+road_ear,고도화,,결:소문 · danger 결:급보 집,danger 3→8,기루에서 들은 귓속말이 위험으로 돌아온 일. 글의 자리가 내 집 앞이라 조건을 고쳤다,
+road_pay,고도화,,결:고을 · door 결:고을 주루,door 3→8,돈으로 덮은 일이 돌아온 일,
+run_hunt,합침,run_hunt/inn run_hunt/lane run_hunt/night,결:칼,boat 닫음,추격은 남은 갈래로 넉넉해 배 갈래만 접었다,
+run_order,합침,run_order/post run_order/inn run_order/friend,결:칼,ferry 닫음,추살령은 남은 갈래로 넉넉해 나루 갈래만 접었다,
+run_wanted,고도화,,결:칼 길 · nose 결:칼 고을,kid 닫음 · land 닫음 · nose 4→8,수배 방의 코 그림 하나로 모으고 되풀이해 올 수 있게 했다,
+sib_favor,고도화,,결:배움 산문 안,called 2(자동) · passed 2→8,형제의 부탁이 지나간 뒤. 드러난 갈래는 새로 쓰고 부르러 온 갈래는 묻지 않는다,
+st_clan_feast,합침,집안마다 다른 상차림과 다툼으로 갈리는 새 장면을 다른 갈래에서 이미 써 두었다,안 · match 홀몸,cup 1(자동) · empty 3(자동) · match 3(자동) · share 3(자동),세가 잔치의 자잘한 일 넷. 묻지 않는다,
+trip_again,고도화,,결:먼벗 · foe 물,foe 3→8 · hall 2(자동) · home 2(자동) · maim 3→8 · plain 2→8,"헤어진 길동무를 다시 만남. 평범·원수·다친 사람은 새로, 마루와 집은 묻지 않는다",사이드: 길동무와의 만남에서 다시 만남까지
+trip_broke,고도화,,결:벗 길,purse 1→8 · thief 1(자동),길동무의 돈주머니. 도둑 갈래는 묻지 않는다,
+trip_cave,고도화,,결:기연 길 산 무공,bones 3→8,동굴의 뼈,
+trip_duo,고도화,,결:배움 무공,back 4→8 · more 4(자동) · name 4→8,둘을 한데 부르는 이름과 떨어진 날. 셋째 갈래는 묻지 않는다,
+trip_epithet,자동,,결:벗 길,sign 2(자동),별호가 적힌 간판. 가벼운 일,
+trip_flaw,고도화,,결:벗 길 · wine 결:벗 주루,dream 2(자동) · fear 2(자동) · quick 2(자동) · wine 2→8,길동무의 흠. 술 하나만 고르고 나머지는 묻지 않는다,
+trip_fork,고도화,,결:벗 길 · child 결:벗 길,cart 닫음 · child 3→8 · rope 닫음,갈림길에서 만난 아이 하나로 모았다,
+trip_name,고도화,,결:벗 길 · mine 주루,mine 2(자동) · theirs 2→8,"이름 부르는 일. 남의 이름은 새로, 내 이름은 묻지 않는다",
+trip_over,자동,,결:벗 길 무공,mine 2(자동) · theirs 2(자동),여행이 끝난 자리. 묻지 않는다,
+trip_past,고도화,,결:벗 길,debt 3→8 · fire 닫음 · school 닫음,쫓아온 빚쟁이 하나로 모았다,
+trip_saved,고도화,,결:벗 길,dart 닫음 · fever 2→8 · lost 닫음,쓰러진 나를 살린 길동무. 열병 하나로 모았다,
+trip_stay,고도화,,결:벗 길 · room 결:벗 길 · winter 산,cook 3(자동) · grave 3(자동) · offer 3→8 · post 4→8 · room 3(자동) · winter 3(자동),길에서 머무는 자리. 두 갈래만 고르고 나머지는 묻지 않는다,
+trip_swap,고도화,,결:벗 길 무공,fire 2→8,짐과 불을 바꾸어 맡는 밤,
+vow_cold,고도화,,결:연분 집 유부,door 닫음 · end 3→8 · line 3→8 · line2 닫음,각방 쓰는 부부. 벽 하나와 끝 하나만 남겼다,
+vow_covet,고도화,,결:연분,box 4→8,남의 짝을 탐낸 세도가의 상자,
+vow_debt,고도화,,결:연분 집 가난 홀몸,scale 3→8,토호에게 진 빚,사이드: 토호의 빚에서 앙갚음(vow_lord)까지 · 특성:장부의 빈칸
+vow_heir,고도화,,결:집안 집 유부,seal 3→8,대를 잇는 일로 온 도장,
+vow_land,고도화,,결:집안 집,stake 3→8,땅 말뚝 다툼,
+vow_leave,고도화,,결:집안 유부,key 3→8,열쇠를 두고 떠나려는 짝,
+vow_lord,고도화,,결:급보 · jail 관아,jail 3→9,토호에게 맞서 옥에 갇힌 일,사이드: vow_debt와 한 이야기
+vow_match,고도화,,결:연분 홀몸,house 4→9,자식 혼담으로 들어온 집,
+vow_uxin,고도화,,결:연분 집 여 홀몸,gift 4→8,데릴사위에게 준 선물,
+w_aid,고도화,,결:급보 무공,one 1→8,맹약 맺은 집을 도우러 가는 일. 길을 셋에서 여덟로 늘렸다,
+w_box,고도화,,결:벗,one 3→8,사이 나쁜 집 사람이 보낸 상자. 상대 성정에 따라 끝이 갈리는 것은 그대로 두었다,
+w_boy,고도화,,결:급보 집,one 3→8,쫓기는 아이를 숨겨 달라는 부탁. 옛 뒷장면(창고 싸움·아이의 말)으로 이어진다,
+w_brew,고도화,,결:벗,one 1→8,은혜 입은 사람이 술을 들고 네 번째 찾아온 날,
+w_jade,고도화,,결:급보,one 3→8,의형제에게 위험을 알리는 심부름,
+w_side,고도화,,결:세력 문파,one 1→8,은혜 갚으러 강둑 싸움에 서 달라는 부탁,
+w_vouch,고도화,,결:부탁,one 1→8,창고 돈을 훔쳤다고 몰린 사람을 보증하는 일,특성:대조하는 버릇

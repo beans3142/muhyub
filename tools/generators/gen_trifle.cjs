@@ -5,9 +5,8 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), cp = require('node:child_process'), root = path.join(__dirname, '..', '..'), N = 4; // 앞의 넷은 사건 목록을 짚고, 뒤의 넷은 생을 굴리며 물어 오는 장면을 그 자리에서 짚는다(부를 때 재료를 받아야 열리는 장면)
 const pi = process.argv.indexOf('--part');
 if (pi < 0) {
-  const run = k => new Promise((ok, no) => { const p = cp.spawn(process.execPath, [__filename, '--part', k], { stdio: ['ignore', 'pipe', 'inherit'] }); let o = ''; p.stdout.on('data', d => o += d); p.on('close', c => c ? no(Error(`일꾼 ${k} 실패`)) : ok(JSON.parse(o))); });
-  // 둘씩만 띄운다. 넷이 함께 돌면 개발 PC의 메모리를 다 쓴다(2026-12-28: PC가 멈췄다)
-  (async () => { const q = [...Array(N * 2).keys()], l = []; await Promise.all([0, 1].map(async () => { while (q.length) l.push(await run(q.shift())); })); return l; })().then(l => {
+  const run = k => require('../lib/slots.js').run(__filename, ['--part', String(k)]).then(({ err, so, se }) => { if (err) throw Error(`일꾼 ${k} 실패 ${se.slice(0, 300)}`); return JSON.parse(so); });
+  Promise.all([...Array(N).keys()].map(run)).then(async a => a.concat(await Promise.all([4, 5, 6, 7].map(run)))).then(l => {
     const m = {}; for (const x of l) for (const k in x) { const a = m[k] || (m[k] = {}); for (const o in x[k]) a[o] = a[o] ? a[o].map((v, i) => Math.max(v, x[k][o][i])) : x[k][o]; }
     const keep = {}; let seed = 0; for (const k of Object.keys(m).sort()) if (Object.values(m[k]).some(v => v[0] === 3)) seed++; else if (Object.values(m[k]).some(v => v[0] === 0)) keep[k] = m[k];
     fs.writeFileSync(path.join(root, 'data/trifle/ledger.js'), `// tools/generators/gen_trifle.cjs가 만든다. 손으로 고치지 않는다. 장면: { 길: [무게(0 가볍다, 1 무겁다), 돈, 이름값] }. 2 이어지는 일이 걸렸다. 되돌릴 수 없는 것이 걸린 장면은 싣지 않는다\n(typeof window !== 'undefined' ? window : globalThis).TRIFLE_LEDGER = {\n${Object.keys(keep).map(k => `${JSON.stringify(k)}:${JSON.stringify(keep[k])}`).join(',\n')}\n};\n`);
@@ -19,7 +18,7 @@ if (pi < 0) {
   LIFE.init();
   const SEED = LIFE.TRIFLE.SEED, HEAVY = LIFE.TRIFLE.HEAVY, OK = LIFE.TRIFLE.OKREL, num = e => { const m = /([+-])(\d+(?:\.\d+)?)/.exec(e); return m ? +m[2] : 0; }, out = {};
   const GOOD = /입문|join|enter|learn|art\b|grant|master|marry|propose|quest|seat/i;
-  const see = z => { let w = 0, money = 0, fame = 0; for (const e of [].concat(z.fx || []).map(String)) { if (HEAVY.test(e) || /^rel:/.test(e) && !OK.test(e)) w = 3; else if (SEED.test(e)) w = Math.max(w, 2); else if (/^hurt:(중상|위중)/.test(e)) w = Math.max(w, 1); if (/^wealth/.test(e)) money = Math.max(money, num(e)); if (/^(fame|merit|infamy|rep)/.test(e)) fame = Math.max(fame, num(e)); } if (z.go) w = Math.max(w, GOOD.test(String(z.go)) ? 3 : 1); if (z.next) w = Math.max(w, 1); return [w, money, fame]; };
+  const see = z => { let w = 0, money = 0, fame = 0; for (const e of [].concat(z.fx || []).map(e => String(e).replace(/^@[^:]+:/, ''))) { if (HEAVY.test(e) || /^rel:/.test(e) && !OK.test(e)) w = 3; else if (SEED.test(e)) w = Math.max(w, 2); else if (/^hurt:(중상|위중)/.test(e)) w = Math.max(w, 1); if (/^wealth/.test(e)) money = Math.max(money, num(e)); if (/^(fame|merit|infamy|rep)/.test(e)) fame = Math.max(fame, num(e)); } if (z.go) w = Math.max(w, GOOD.test(String(z.go)) ? 3 : 1); if (z.next) w = Math.max(w, 1); return [w, money, fame]; };
   const tpls = LIFE.TPL.filter(t => LIFE.TRIFLE.SRC.has(t.src) && ACTS[t.id]).filter((t, i) => i % N === part % N), t0 = Date.now(), CAR = Object.keys(CAREERS || {});
   const probe = P => { for (const t of tpls) { const D = ACTS[t.id], cs = [].concat((t.need || {}).career || []), was = [P.career, P.rung]; if (cs.length && !cs.includes(P.career)) { P.career = cs[0]; P.rung = Math.max(1, ((t.need || {}).rung || 0) + 1); }
     try { for (const h of D.happen) { const key = `${t.id}/${h.id}`; if (out[key] && out[key]._n > 5) continue; const ctx = D.ctx(P, t); if (!ctx) break; Object.assign(ctx, { P, mem: [], last: null, label: ctx.label || {}, me: ctx.me || LIFE.ACT.me(P), picks: [], acc: {}, lastOf: () => null }); let w = 0; try { w = h.w(ctx); } catch (e) { continue; } if (!(w > 0)) continue;

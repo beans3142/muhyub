@@ -412,7 +412,7 @@ function plagueRoll(P) {
 SOC.plague = P => { plagueRoll(P); return P.plagueY != null && P.year - P.plagueY <= 1 || (P.flags.lastCrisisK === 'plague' && P.year - P.flags.lastCrisis <= 1); };
 SOC.tplOk = function (P, t) {
   if (t.at === '역병 마을' && t.id === 'xy_plague_help') return SOC.plague(P);
-  if (t.src === '연애' && SOC.mourning(P)) return false;
+  if (t.src === '연애' && (SOC.mourning(P) || LIFE.palaceBody(P))) return false;
   return true;
 };
 

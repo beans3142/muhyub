@@ -213,14 +213,17 @@ V2.arcScene = function* (P, q, mo) {
   if (P.year > a.y[1]) return drop('late');
   if (a.notAtFront && P.chain && P.chain.id === 'war') return drop('front');
   // 전조는 그 일이 벌어진 뒤에 꺼내지 않는다
-  if (a.before && fired(X, a.before)) return drop('before');
+  // 큰 사건은 해 머리에 한꺼번에 적힌다. 올해 이 달보다 늦은 철의 일이면 아직 벌어지지 않은 것이다(2026-12-27: 「빈 깃발」과 「총공세 명단」이 같은 해 단천협 때문에 늘 접혔다)
+  if (a.before && fired(X, a.before)) { const f = X.fired.find(x => x.id === a.before); if (!(f && f.y === P.year && [3, 6, 9, 11][f.s || 0] > mo)) return drop('before'); }
   P.month = mo;
   const cp = a.camp ? CAMPS[a.camp] : null;
   const c = { a, i, X, J, P, flag: k => flag(P, k), realm: realmOf(P), job: P.career || null, trait: ns => hasTrait(P, [].concat(ns)), fac: (P.member && (i.facDef(P.member.fid) || {}).n) || '', place: (G.PLACES2[P.place] || {}).n || '', camp: cp, role: roleOf(P, cp), seat: seatOf(P), rank: (P.member && LIFE.rankName && LIFE.rankName(P)) || '' };
   c.n = npcFor(P, a, c);
   if (a.npc && a.npc.keep && a.npc.only && !c.n) return drop('nokeep');
   if (a.on) a.on(P, c); // 장면이 세상 일을 내 처지(식구·집)에 먼저 내린다(원장 L-A260)
-  const opts = (a.opts || []).filter(o => !o.if || o.if(P, c));
+  let opts = (a.opts || []).filter(o => !o.if || o.if(P, c));
+  // 후보가 여섯을 넘으면 여섯만 보인다. 물러설 길(must)은 늘, 내 처지로 열린 길(if)은 먼저 남긴다
+  if (a.pool && opts.length > 6) { const w = new Map(opts.map(o => [o, o.must ? 9 : P.R() + (o.if ? 0.6 : 0)])), keep = new Set(opts.slice().sort((x, y) => w.get(y) - w.get(x)).slice(0, 6)); opts = opts.filter(o => keep.has(o)); }
   const lead = lines(a.lead, P, c);
   for (const l of lead) i.say(P, l, 'big', mo);
   const text = txt(a.text, P, c);
@@ -248,6 +251,11 @@ V2.arcScene = function* (P, q, mo) {
     c.win = win;
     applyFx(P, win ? o.won : o.lost, c);
     for (const l of lines(win ? o.wonT : o.lostT, P, c)) i.say(P, l, win ? 'ok' : 'ng', mo);
+  }
+  if (o.ck) { // 능력 판정(v2/data/arcs_main.js)
+    P._drawn = true; const r = i.check(P, o.ck[0], o.ck[1], 0, shownT || ''); P._drawn = false; c.win = !!r.ok;
+    applyFx(P, r.ok ? o.ok : o.ng, c);
+    for (const l of lines(r.ok ? o.okT : o.ngT, P, c)) i.say(P, l, r.ok ? 'ok' : 'ng', mo);
   }
   applyFx(P, o.fx, c);
   for (const l of lines(o.out, P, c)) i.say(P, l, o.cls || '', mo);
@@ -304,7 +312,7 @@ for (const a of ARCS) {
   const w = a.who || {};
   if (!a.cls) a.cls = (a.rank || 0) >= 5 ? '필수' : w.job ? '직업' : a.camp ? '메인 스토리' : w.fid && !w.start && !w.at ? '문파' : '서브 스토리';
   if (!a.form) {
-    const sets = (a.opts || []).flatMap(o => [o.fx, o.won, o.lost].filter(Boolean).flatMap(x => [].concat(x.flag || [])));
+    const sets = (a.opts || []).flatMap(o => [o.fx, o.won, o.lost, o.ok, o.ng].filter(Boolean).flatMap(x => [].concat(x.flag || [])));
     a.form = a.npc && a.npc.keep ? '연계형'
       : (a.need && a.need.length) || /af(\.|\[)|flag\(/.test(SRC[a.id]) ? '회수형'
       : READ.has(a.id) || sets.some(k => READ.has(k)) ? '분기형'

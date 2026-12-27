@@ -29,6 +29,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 
 - 바뀐 파일과 그 파일이 하는 일 한 줄씩
 - 읽을 규칙: `docs/rules/scenario.md`, `docs/rules/dialogue.md`, `docs/rules/choices.md`
+- 장면을 바로 여는 법: `node tools/qa/qa_scene.cjs <장면,장면…>`. 조건이 맞는 해까지 빨리 살고 거기서 실제 화면을 연다. `--set`으로 처지를, `--pick`으로 고를 길을, `--phone`으로 폰 너비를 정한다. 글과 화면은 `artifacts/qa-scene/index.html`에 모인다
 - 생을 돌리는 법: 이번에 만든 읽기 도구(`tools/read_*.cjs`)와 명령
 - 읽을 양: 처지가 다른 생 넷 이상, 새 장면은 모든 갈래
 - 고치지 말고 찾기만 하라는 말

@@ -30,7 +30,7 @@ const text = (at, s) => { if (/\{|\}|undefined|NaN|\[object|\|/.test(s)) bad.add
 let total = 0; const seen = {}, check0 = I.check; let force = true;
 I.check = function () { const r = check0.apply(this, arguments); return Object.assign({}, r, { ok: force, stage: force ? '성공' : '실패' }); };
 const fa = I.fightAsk; I.fightAsk = function* (p, n, t) { text('fight', String(t)); return force ? { win: true } : { win: false }; };
-for (const id of Object.keys(KEYS)) for (const h of ACTS[id].happen) { const at0 = `${id}/${h.id}`; seen[at0] = 0; let shown = false;
+for (const id of Object.keys(KEYS)) for (const h of ACTS[id].happen) { if (h.off) continue; /* 원장에서 일부러 닫은 갈래(data/evl/z2_*.js off) */ const at0 = `${id}/${h.id}`; seen[at0] = 0; let shown = false;
   for (const tone of [0, 1, 2]) { LIFE.SP.rel = (p, n, c) => Object.assign({}, rel0(p, n, c), { reg: ['hae', 'hao', 'hapsyo'][tone] });
     for (const arg of args(id, h, tone)) { let nOpt = 1; for (let pick = 0; pick < nOpt; pick++) for (force of [true, false]) {
       const s0 = snap(), used = []; if (arg.cast.n && !P.bonds.includes(arg.cast.n)) P.bonds.push(arg.cast.n);

@@ -163,6 +163,8 @@ function* hold(P, ctx, t, h, sp, month, text, label) {
 // ---------- 한 장면(갈림길 하나) ----------
 // sp = { title, open, opts } 또는 고를 것 없이 이어지는 대목 { open, fx, next }.
 // 결과가 next를 주면 이야기가 거기서 이어진다: 되던진 뼈다귀에 맞은 아이가 상을 넘어오고, 싸움이 나면 어른이 끼어든다
+// 값을 준다. 새 글이 「@누구:값」을 읽는다. 새 글 없이 도는 자리(그림 검사)에서는 그대로 준다
+function* give(P, ctx, l, on, t) { yield* L.DRAW ? L.DRAW.fx(P, ctx, l, on, t) : LIFE._in.applyFx(P, l, on, t); }
 function* stage(P, t, month, ctx, h, sp, depth) {
   if (!sp) return;
   if (typeof sp === 'function') sp = sp(ctx);
@@ -175,7 +177,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
-    if (sp.fx && sp.fx.length) yield* I().applyFx(P, sp.fx, ctx.cast[sp.on || h.main || 'cousin'] || null, t);
+    if (sp.fx && sp.fx.length) yield* give(P, ctx, sp.fx, ctx.cast[sp.on || h.main || 'cousin'] || null, t);
     if (sp.mark) Object.assign(ctx.acc, sp.mark);
     const gv0 = sp.go ? yield* sp.go(ctx, P) : null; // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
     if (!P.alive) return;
@@ -196,7 +198,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (text) I().say(P, text, '', month);
   if (opts.length > 1) I().say(P, `▸ ${ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t)}`, 'pick', month); // 기록의 고른 줄도 화면 선택지와 같은 말로 남긴다(원장 L-A029)
   let st = '성공';
-  if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); st = r.stage; }
+  if (o.c) { P._drawn = !!ctx._draw; const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); P._drawn = false; st = r.stage; }
   const good = st === '대성공' || st === '성공';
   ctx.picks.push(o.id); if (depth === 0) { ctx.pick = o.id; ctx.ok0 = good; }
   ctx.ok = good;
@@ -210,7 +212,8 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   P.fxWhy = o.c ? `${o.c} 판정 · ${st}` : `「${slots(ctx, o.t)}」를 택해서`;
   // 새 대화 장면은 길마다 이어질 사이를 글쓴이가 정해 두었다. 거절이 아닌 길이면 그 마음을 내가 고른 것으로 본다(engine/relationships/consent.js CN.rel). 옛 글귀로만 가리면 「등 만드는 법을 가르쳐 달라」로 이어진 마음이 지워졌다
   const love = ctx.drawn && L.CN && o.k !== '거절'; if (love) L.CN.scene = true;
-  try { yield* I().applyFx(P, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; }
+  P._noTeach = !!ctx._draw && !/가르|초식|무공|검법|배우|배웠/.test(`${slots(ctx, o.t)} ${body}`); // 아이를 거두거나 곁에 두기만 한 길은 사문의 무공을 가르친 것이 아니다
+  try { yield* give(P, ctx, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; P._noTeach = false; }
   P.fxWhy = null;
   if (res.mark) Object.assign(ctx.acc, res.mark);
   let gv = null; if (res.go) { if (love) L.CN.scene = true; try { gv = yield* res.go(ctx, P); } finally { if (love) L.CN.scene = false; } } // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
@@ -229,18 +232,19 @@ S.can = (P, t) => {
   const mem = (P.actMem && P.actMem[t.id]) || [];
   Object.assign(ctx, { P, mem, last: mem[mem.length - 1] || null, label: ctx.label || {}, me: ctx.me || S.me(P), picks: [], acc: {} });
   ctx.lastOf = hid => { for (let k = mem.length - 1; k >= 0; k--) if (mem[k].h === hid) return mem[k]; return null; };
-  try { return D.happen.some(h => { const w = h.w(ctx) || 0; return w > 0 && (h.again || !mem.some(m => m.h === h.id)) && (['후속', '세계', '큰'].includes(t.src) || L.DIR.fresh(P, h.title || t.n)); }); } catch (e) { return true; }
+  try { return D.happen.some(h => { const w = h.w(ctx) || 0; return w > 0 && (!L.SCENE_MON || L.monOf(P, t.id, h.id)) && (h.again || !mem.some(m => m.h === h.id)) && (['후속', '세계', '큰'].includes(t.src) || L.DIR.fresh(P, h.title || t.n)); }); } catch (e) { return true; }
 };
 S.run = function* (P, t, month) {
+  if (P._parkMo > (month || 1)) { month = P._parkMo; if ((P.month || 1) < month) P.month = month; } // 앞 달에 시작한 일이 뒤로 밀려 이제 열리면, 글도 지금 달에 맞춘다(8월에 눈이 왔다)
   const D = S.def(t.id); if (!D) return;
   if (L.door && !L.door(P, t.id)) return; // 산문 안에 있는 몸에게 바깥 장면은 오지 않는다(engine/events/door.js)
   const adm = L.DIR.enter(P); if (!adm.ok) return; // 이야기 감독(engine/events/director.js): 올해 이 급의 자리가 없으면 장면을 열지 않는다
   const ctx = D.ctx(P, t);
   if (!ctx) return;
-  ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
+  ctx.P = P; ctx._month = month; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
   ctx.label = ctx.label || {}; ctx.me = ctx.me || S.me(P); ctx.picks = []; ctx.acc = {};
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
-  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && L.WHEN) w *= L.WHEN.own(P, t.id, h.id); /* 이 고을과 내 처지를 짚는 갈래가 앞선다(engine/events/when.js) */ if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
+  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && L.SCENE_MON && !L.monOf(P, t.id, h.id)) w = 0; /* 글이 철을 못 박은 장면은 그 철에만 */ if (w > 0 && L.WHEN) w *= L.WHEN.own(P, t.id, h.id); /* 이 고을과 내 처지를 짚는 갈래가 앞선다(engine/events/when.js) */ if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
   if (P._actForce) { const f = cand.filter(x => x[0].id === P._actForce); if (f.length) cand.splice(0, cand.length, ...f); } // 점검 도구용
   // 같은 갈래(제목)는 여섯 해 안에 다시 열지 않는다. 이미 열린 이야기의 뒤이음은 새 갈래를 먼저 고르되 막지는 않는다
   { const fr = cand.filter(x => L.DIR.fresh(P, x[0].title || t.n)); if (fr.length || !(adm.free || adm.tier >= 4)) cand.splice(0, cand.length, ...fr); }
@@ -263,6 +267,7 @@ S.run = function* (P, t, month) {
   // 이 형식의 사건은 제 간격(gap)·횟수(max)를 따르고, 지난번을 기억해 다른 일로 오기 때문에 다시 와도 같은 글이 아니다
   if (t.n) (P.titleN = P.titleN || {})[t.n] = (P.titleN[t.n] || 0) + 1;
   yield* stage(P, t, month, ctx, h, { title: h.title, open: h.open, opts: h.opts, main: h.main }, 0);
+  for (const b of (P.bonds || []).concat(Object.values(ctx.cast || {}))) if (b && b.alive === false && b.died === 0) b.died = P.year; // 장면의 글이 떠나보낸 사람은 올해 떠난 것이다(글 쪽은 해를 모르고 0을 적는다)
   const main = ctx.cast[h.main || 'cousin'] || null;
   ctx.mem.push(Object.assign({ y: P.year, h: h.id, pick: ctx.pick, ok: ctx.ok0, picks: ctx.picks, mo: ctx.mo || null, peer: main ? main.name : null }, ctx.acc));
   if (ctx.mem.length > 12) ctx.mem.shift();
