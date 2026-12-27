@@ -40,7 +40,7 @@
     const ps = q && (q._mmPs !== undefined ? q._mmPs : (q._mmPs = MM.optPlaces(q))); if (!ps) return '';
     const id = placeOfText(o[0]); if (!id) return '';
     const P = P_(), M = q._mmM || (q._mmM = L.mapData(P)), fs = placeFacts(M, id, q._mmSub ? 2 : 3);
-    if (q._mmSub || q.ask === '떠날 곳') { const why = plain(String(o[1] || '')).trim(); if (why) fs.unshift(why); if (L.travelCost && P.wealth < L.travelCost(P, id)) fs.push('노잣돈이 모자란다'); }
+    if (q._mmSub || q.ask === '떠날 곳') { const why = plain(String(o[1] || '')).trim(); if (why) fs.unshift(why); const w = L.GO && L.GO.why(P, id); if (w) fs.push(w); else if (L.GO) { const pl = L.GO.plan(P, id); fs.unshift(pl.mo < 1 ? '며칠 길' : `${pl.word} 걸리는 길`); } }
     return fs.length ? `<small class="owho">${esc(fs.join(' · '))}</small>` : '';
   };
 
@@ -56,7 +56,7 @@
   MM.intercept = i => {
     if (!cur || cur.type !== 'ask') return false; const q = cur.q;
     if (q._mmTravel && i === q.options.length) {
-      const sub = { ask: '떠날 곳', cat: '일과', text: '어디로 떠날까? 이번 달 일을 마치면 길을 나선다.', options: q._mmTravel.map(([pid, why]) => [L.atText({ place: pid }), why]).concat([['← 앞의 선택지로 되돌아간다', '']]), _mmSub: { parent: q, pids: q._mmTravel.map(x => x[0]) } };
+      const sub = { ask: '떠날 곳', cat: '일과', text: '어디로 떠날까? 이번 달 일을 마치면 길을 나선다. 가는 달마다 길 위에서 보낸다.', options: q._mmTravel.map(([pid, why]) => [L.atText({ place: pid }), why]).concat([['← 앞의 선택지로 되돌아간다', '']]), _mmSub: { parent: q, pids: q._mmTravel.map(x => x[0]) } };
       cur = Object.assign({}, cur, { q: sub }); draw(); return true;
     }
     if (q._mmSub) {
@@ -84,7 +84,7 @@
     host.innerHTML = WMAP.render(M, { box, view: 'land', trail: spec.route || null });
     const svg = WMAP.mount(host, { onPick: spec.onPick }); if (!svg) return;
     let g = '';
-    if (spec.route && spec.route[0] && spec.route[1]) { const a = PLACES2[spec.route[0]], b = PLACES2[spec.route[1]]; if (a && b) g += `<path class="mm-route" d="M${a.x} ${a.y}L${b.x} ${b.y}" vector-effect="non-scaling-stroke"/>`; }
+    if (spec.route && spec.route[0] && spec.route[1]) { const a = PLACES2[spec.route[0]], b = PLACES2[spec.route[1]]; if (a && b) g += `<path class="mm-route" d="${WMAP.wayD(spec.route[0], spec.route[1]) || `M${a.x} ${a.y}L${b.x} ${b.y}`}" vector-effect="non-scaling-stroke"/>`; }
     const here = PLACES2[P.place];
     for (const p of spec.pins || []) { const q = PLACES2[p.id]; if (!q) continue;
       if (spec.lines && here && p.id !== P.place) g += `<path class="mm-ray" d="M${here.x} ${here.y}L${q.x} ${q.y}" vector-effect="non-scaling-stroke"/>`;

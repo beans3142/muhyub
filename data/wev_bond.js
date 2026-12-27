@@ -1,13 +1,13 @@
-// 세계 사건 — 인연과 은원(세계 사람끼리 맺은 의형제·혼인·연모·맹우·은·원을 내가 곁에서 보거나 그 사이에 끼어든다). 작성 규칙: docs/v3-world-events.md
+// 세계 사건 — 인연과 은원(세계 사람끼리 맺은 의형제·혼인·연모·맹우·은·원을 내가 곁에서 보거나 그 사이에 끼어든다). 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;
 const hard = p => !!p && (p.nat === '유아' || p.nat === '반골');
-// 나 읽기(engine/act.js S.me): 성정·눈·말재주·정사마. 같은 사건에 사람마다 다른 길을 연다(2026-12-21)
+// 나 읽기(engine/events/act.js S.me): 성정·눈·말재주·정사마. 같은 사건에 사람마다 다른 길을 연다(2026-12-21)
 const meOf = x => (G.LIFE && G.LIFE.ACT && G.LIFE.ACT.me) ? G.LIFE.ACT.me(x.P) : {};
 const soft = p => !!p && (p.nat === '인선' || p.nat === '중용');
 const ok = p => !!p && !p.dead && !p.gone;
-// 대응 층의 수가 장면의 결말이면(route own) 그 수는 바탕의 물러서는 길에 얹힌다. 그 길의 결과·값까지 몰래 치르지 않게 한다(engine/bondev.js rpOwn과 같은 뜻, 4차 검수 p14).
+// 대응 층의 수가 장면의 결말이면(route own) 그 수는 바탕의 물러서는 길에 얹힌다. 그 길의 결과·값까지 몰래 치르지 않게 한다(engine/relationships/bondev.js rpOwn과 같은 뜻, 4차 검수 p14).
 // 바탕 길을 골랐으면 P.curPick이 그 길의 글이고, 대응 층의 수를 골랐으면 그 수의 글이다
 const rpOwn = (x, lab) => !!(x.P && !x.P.auto && x.P.curPick && x.P.curPick !== lab && G.LIFE && G.LIFE.RPT);
 // 불문 사람: 술·고기·정분이 걸린 장면에서는 빼거나 다르게 쓴다
@@ -317,8 +317,8 @@ E.push({
       } },
     { t: '차라리 함께 떠나라고 권한다', hint: '두 집은 서로를 탓할 것이다',
       go: function* (x, fx) { fx.tie(x.p1, '은', '함께 떠날 길을 일러 주었다'); fx.say(`그는 오래 말이 없었다. "어른들이 끝내 듣지 않으면 그렇게 하겠습니다." 그가 나간 뒤 문밖에서 빗소리가 굵어졌다.`, 'muted'); x.p1.loveFleeY = x.p2.loveFleeY = x.year; fx.later('bond.later.loveFlee', 1, { p1: x.p1, p2: x.p2, arc: x.arc.id }); } },
-    { t: '남의 집 피에는 끼지 않는다', hint: '',
-      go: function* (x, fx) { if (rpOwn(x, '남의 집 피에는 끼지 않는다')) return;
+    { t: '남의 집안 싸움에는 끼지 않는다', hint: '',
+      go: function* (x, fx) { if (rpOwn(x, '남의 집안 싸움에는 끼지 않는다')) return;
         if (x.p1.nat === '강직' || x.p1.nat === '반골') { x.t.hidden = false; fx.harm(x.p1, '다침'); fx.say(`며칠 뒤 그가 홀로 ${x.F2.n}의 문 앞에 무릎을 꿇었다가 매를 맞고 돌아왔다는 말이 들렸다. 두 사람의 일이 그렇게 세상에 나왔다.`, 'ng'); }
         else fx.say('그는 일어나 옷의 흙을 털었다. "폐를 끼쳤습니다." 그 뒤로 그를 다시 보지 못했다.', 'muted');
       } },
@@ -379,7 +379,7 @@ E.push({
   ask: '잔치의 아랫자리',
   text: x => `${x.F1.n}에서 연 잔치에 ${x.member ? '사문 몫으로' : '이름을 듣고 청을 받아'} 자리를 얻었다. 맹우인 ${x.J(x.nm(x.p2), '이가')} 아랫자리로 안내되자 잔을 내려놓았다. "맹우라더니 손님을 이렇게 앉히시오?" 사람들이 숨을 죽였다.`,
   opts: [
-    { t: '나서서 웃음으로 받는다', hint: '풍모가 받쳐야 한다',
+    { t: '나서서 농담으로 어색한 자리를 푼다', hint: '풍모가 받쳐야 한다',
       go: function* (x, fx) {
         if (fx.check('풍모', 55)) { fx.fame(15); fx.tie(x.p1, '은', '잔치의 시비를 웃음으로 덮었다'); fx.tie(x.p2, '은', '잔치의 시비를 웃음으로 덮었다'); fx.say(`"상석은 바람이 세서 귀한 손님은 아래에 모신다더이다." 좌중이 웃었다. ${x.J(x.short(x.p1), '이가')} 직접 내려와 잔을 따랐다.`, 'ok'); }
         else { fx.wtie(x.p2, x.p1, '원', '잔치 자리에서 모욕을 당했다'); fx.say('내 농은 허공에 떴다. 손님은 일어나 소매를 털었고, 주인은 붙잡지 않았다.', 'ng'); fx.later('bond.later.allyRift', 2, { p1: x.p1, p2: x.p2 }); }

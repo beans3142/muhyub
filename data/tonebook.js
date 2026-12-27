@@ -1,4 +1,4 @@
-// 사건의 결(점검표 T61). tools/tag_tone.js가 낱말로 매겨 쓴 표다. 손으로 고칠 값은 그 도구의 FIX에 적고 다시 돌린다.
+// 사건의 결(점검표 T61). tools/generators/tag_tone.js가 낱말로 매겨 쓴 표다. 손으로 고칠 값은 그 도구의 FIX에 적고 다시 돌린다.
 // 사건 데이터에 tone이 직접 적힌 사건은 여기 없다(데이터 값이 먼저다).
 (function (G) {
 const T = {};

@@ -18,6 +18,7 @@ const gbHome = P => !!(P.member && P.member.fid === 'gaibang') && atHome(P);
 function where(P) {
   if (P.member && P.member.fid === 'gaibang' && !atHome(P)) return '거지';
   if (/거지|걸인/.test((P.origin && P.origin.n) || '')) return '거지';
+  if (P.v2 && P.v2.sp) return { 길목: '장터', 고기잡이: '물가', 갯마을: '물가' }[P.v2.sp.work] || '마을'; // 이름 없는 마을(v2/engine/world/spawn.js)
   if (P.v2 && BY_START[P.v2.start]) return BY_START[P.v2.start];
   /* 출신으로 고른 생(v2 시작점 없음)도 같은 처지를 탄다. 마교도의 집 아이가 절에서 장작을 패고 서당 벼루 사건을 탔다(2026-12-16 정독) */
   const j = ((P.origin && P.origin.join) || [])[0];

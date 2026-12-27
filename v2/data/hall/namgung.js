@@ -1,4 +1,4 @@
-// 남궁세가 대문 안으로 들어온 일. 실행은 v2/engine/hall.js. {msg} 어린 사촌 · {run} 집을 나갔던 그 오라비 · {chase} 빚 받으러 온 사람 · {eld} 집안 어른 · {sa} {msg}가 나를 부르는 말
+// 남궁세가 대문 안으로 들어온 일. 실행은 v2/engine/world/hall.js. {msg} 어린 사촌 · {run} 집을 나갔던 그 오라비 · {chase} 빚 받으러 온 사람 · {eld} 집안 어른 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

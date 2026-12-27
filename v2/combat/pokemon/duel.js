@@ -1,4 +1,4 @@
-// 무공 대결 — 포켓몬식 동시 선택 턴, 묘리 상성과 효과. 설계 docs/combat-v3-design.md 5-1. 판정은 ../core/hab.js(선후수와 공유).
+// 무공 대결 — 포켓몬식 동시 선택 턴, 묘리 상성과 효과. 설계 docs/archive/history/combat-v3-design.md 5-1. 판정은 ../core/hab.js(선후수와 공유).
 (function () {
 const K = window.KH, H = window.HAB, J = H.J;
 const $ = s => document.querySelector(s);

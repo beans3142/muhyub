@@ -1,6 +1,6 @@
-// 성향 사건(engine/bent.js). 성정 값(P.bent)이나 정사 구간이 높아야 열린다. 까닭은 「내가 그렇게 살아온 것」이다:
-// 고른 길이 성정 값을 올리고(BENT.feed), 그 값이 쌓인 사람에게 그 성미가 부른 일이 온다. 특성 칸(engine/depth.js 'd:trait')에서 뽑힌다.
-// 새 효과 bent:갈래±n 은 그 성정 값을 직접 움직인다(engine/depth.js D.fx).
+// 성향 사건(engine/events/bent.js). 성정 값(P.bent)이나 정사 구간이 높아야 열린다. 까닭은 「내가 그렇게 살아온 것」이다:
+// 고른 길이 성정 값을 올리고(BENT.feed), 그 값이 쌓인 사람에게 그 성미가 부른 일이 온다. 특성 칸(engine/events/depth.js 'd:trait')에서 뽑힌다.
+// 새 효과 bent:갈래±n 은 그 성정 값을 직접 움직인다(engine/events/depth.js D.fx).
 (function (G) {
 const E = (id, n, need, who, at, s, ch, w) => ({ id, n, src: '특성', w: w || 10, need: Object.assign({ max: 1 }, need), who, at, s, ch, tw: [], grade: '흔함' });
 const C = (t, c, dc, ok, bad, r) => ({ t, c: c || '없음', dc: dc || 0, ok: ok || [], bad: bad || [], crit: [], fum: [], r: r || null });

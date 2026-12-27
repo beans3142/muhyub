@@ -1,9 +1,9 @@
-// 강호의 물건과 물길. 설계와 근거: docs/v2-economy.md 2절(산지·길·쥔 세력), 물건 값의 눈금은 docs/v2-arms.md와 docs/v2-elixirs-beasts.md를 따른다.
+// 강호의 물건과 물길. 설계와 근거: docs/design/systems/v2-economy.md 2절(산지·길·쥔 세력), 물건 값의 눈금은 docs/design/systems/v2-arms.md와 docs/design/systems/v2-elixirs-beasts.md를 따른다.
 // 길(ECON_LANES): run은 산지에서 먼 쪽으로 늘어놓은 지방이다. 뒤로 갈수록 비싸고, 적히지 않은 지방은 가장 멀다.
 //   who는 길을 쥔 세력. state(c)는 [상태, 까닭]을 낸다. 상태 0 열림, 1 빠듯함, 2 끊김. 까닭은 say의 열쇠다.
 //   say[까닭]은 [산지에서 하는 말, 먼 곳에서 하는 말]이다. 산지에서는 나가지 못해 쌓이고, 먼 곳에서는 들어오지 못해 비싸다.
-// 물건(GOODS): n 이름, g 품, tags(docs/lead-events.md의 선물 낱말), p 바탕 값(냥), lane 길, art art/items 그림, ch 그림이 없을 때 나무패에 적는 글자,
-//   d 눈에 보이는 모습, at 파는 곳, use 쓰임, likes 사람들이 좋아하는 것과 맞물리는 말(engine/ties.js LIKES)
+// 물건(GOODS): n 이름, g 품, tags(docs/design/story/lead-events.md의 선물 낱말), p 바탕 값(냥), lane 길, art art/items 그림, ch 그림이 없을 때 나무패에 적는 글자,
+//   d 눈에 보이는 모습, at 파는 곳, use 쓰임, likes 사람들이 좋아하는 것과 맞물리는 말(engine/relationships/ties.js LIKES)
 (function (G) {
 'use strict';
 G.ECON_LANES = {
@@ -165,7 +165,7 @@ G.GOODS = {
 };
 for (const [id, x] of Object.entries(G.GOODS)) x.id = id;
 
-// 문파가 제 사람에게만 내리는 단약. 밖에서는 팔지 않는다(docs/v2-elixirs-beasts.md)
+// 문파가 제 사람에게만 내리는 단약. 밖에서는 팔지 않는다(docs/design/systems/v2-elixirs-beasts.md)
 G.SECT_PILL = { huashan: ['매화단', '중품'], shaolin: ['소환단', '중품'], wudang: ['소청단', '중품'], qingcheng: ['소청단', '중품'], emei: ['금정단', '중품'], tang: ['당가 독단', '중품'] };
 
 // 상회: 지방마다 다른 상회가 자리를 잡고, 제 길의 물건을 앞에 놓는다
@@ -178,7 +178,7 @@ G.ECON_HOUSES = [
   { id: 'bokhang', n: '복항상회', r: ['복건', '광동'], lanes: ['namhae', 'jeonseo'], tone: 'soft', sign: '바닥에 모래가 밟힌다. 안에서 처음 듣는 말이 오간다.' },
   { id: 'jeonmabang', n: '전서마방', r: ['운남', '서장'], lanes: ['jeonseo', 'seojang'], tone: 'dry', sign: '말방울이 벽에 줄줄이 걸려 있다. 하나씩 임자가 있다고 한다.' },
 ];
-// 이름난 장인이 앉은 철방(docs/v2-arms.md). lv 3은 보검까지 벼린다
+// 이름난 장인이 앉은 철방(docs/design/systems/v2-arms.md). lv 3은 보검까지 벼린다
 G.ECON_SMITHS = {
   hangzhou: { n: '용천 구가', lv: 3, good: 'yongcheon', who: ['구자명', 'm', 58], sign: '화로 앞에 별 일곱 개를 새긴 모루가 있다.' },
   luan: { n: '택주 한가 철방', lv: 3, good: 'taekju', who: ['한경철', 'm', 51], sign: '마당 가득 검은 쇳덩이가 눈을 맞고 있다.' },

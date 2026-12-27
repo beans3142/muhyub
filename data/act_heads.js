@@ -1,6 +1,6 @@
 // 화면에 보이는 제목(2026-12-25 대개편 3-1). 갈래 이름(「동료의 빚」「소문」)은 엔진이 되풀이를 세고 자료를 찾는 열쇠로 그대로 두고,
-// 화면과 기록에는 판마다 그 판의 본문에서 온 제목을 보인다. 바꿔 다는 곳은 engine/director.js DIR.show 한 곳이다.
-//  ACT_HEADS[사건 id][판 id] = 제목 | c => 제목  (engine/act.js가 읽는다. {n} 같은 자리말을 쓸 수 있다. 판 자료에 head를 직접 적어도 된다)
+// 화면과 기록에는 판마다 그 판의 본문에서 온 제목을 보인다. 바꿔 다는 곳은 engine/events/director.js DIR.show 한 곳이다.
+//  ACT_HEADS[사건 id][판 id] = 제목 | c => 제목  (engine/events/act.js가 읽는다. {n} 같은 자리말을 쓸 수 있다. 판 자료에 head를 직접 적어도 된다)
 //  ASK_HEADS[갈래 이름]     = (q, P, J) => 제목 | null  (엔진이 직접 묻는 물음. null이면 갈래 이름 그대로)
 // 쓰는 법: 두 낱말에서 다섯 낱말. 본문 첫머리의 물건·사람·자리에서 짓는다. 줄거리를 미리 말하지 않는다. 숫자를 쓰지 않는다.
 (function (G) {
@@ -19,7 +19,7 @@ G.ACT_HEADS = {
   gv_give: { top: '창고 깊은 데 있던 함', arm: '{n} 앞에 놓은 병기', land: '이름을 적을 빈자리', money: '묵직한 돈주머니', pill: '{n} 앞에 연 약함', art: '{n}에게 해 보인 무공' },
   gv_use: { seed: '글씨 없는 간판', dice: '기둥에 묶인 {n}' },
   // ---------- 벗·동료·스승(data/act_bond.js) ----------
-  bd_debt: { pawn: '저울에 오른 은고리', horse: '다릿목에서 쓰러진 말', surety: '문 앞에 걸린 솥', sale: '멍석 위의 살림살이', twice: '거위 알로 갚는 빚', attic: '다락에서 우는 쥐', fist: '쫓기는 돈놀이꾼' },
+  bd_debt: { pawn: '저울에 오른 은팔찌', horse: '다릿목에서 쓰러진 말', surety: '문 앞에 걸린 솥', sale: '멍석 위의 살림살이', twice: '거위 알로 갚는 빚', attic: '다락에서 우는 쥐', fist: '쫓기는 돈놀이꾼' },
   bd_hurt: { door: '문짝에 실려 온 사람', swap: '붉게 젖은 답장', well: '분홍빛 두레박 물', again: '메고 온 쪽과 메인 쪽', smile: '문에 기대선 {n}', three: '왼손으로 뜨는 밥', purse: '전대부터 찾는 손', sorry: '비 오는 밤의 문틈' },
   bd_foe: { tablet: '무릎 위의 위패', sleeve: '빈 소매를 잡은 아이' },
   bd_ill: { cough: '약방의 외상장', chase: '담에 부딪힌 약사발' },

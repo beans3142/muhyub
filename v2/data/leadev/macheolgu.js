@@ -1,4 +1,4 @@
-// 마철구 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/macheolgu.md
+// 마철구 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/macheolgu.md
 // 결핍: 열네 살에 아버지를 잃고 아우 넷의 밥그릇을 떠맡았다. 욕망: 아우들이 짐을 지지 않아도 먹고사는 부두 한 구역. 물음: 어디까지가 제 식구인가.
 // 되풀이되는 것: 「내려놔」(텃세 → 걱정 → 업은 아우를 두고 듣는 말 → 끝내 안 내려놓는 것), 밥그릇의 수(모자란다 → 남는다 → 빌려 온다), 아버지의 짐 밧줄과 매듭, 「나는 셈을 못 하잖아」(차마 못 센다 → 정말로 안 보인다).
 // 말버릇: 사람보다 고함이 먼저 온다. 사람 수를 입으로 센다. 걱정은 「먹었냐」, 베푼 것은 묻지 않아도 「귀찮아서」. 안 할 말: 「미안하다」, 「살려 달라」, 「힘들다」.
@@ -6,7 +6,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_ma_cheolgu';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 G.LEAD_CALL = G.LEAD_CALL || {};
@@ -1443,6 +1443,16 @@ E[ID] = [
 ! 생사 -> 이김 / 짐 / 숨짐
 # 이김
 박도가 발판에 꽂혀 떨었다. 그가 한쪽 무릎을 꿇고 있었다. 살려 달라는 말은 하지 않았다.
+* 가라고 길을 내준다 -> 내줌
+* 나머지 무릎도 꿇으라고 한다 -> 꿇림
+# 꿇림
+마철구: 이건 꿇은 게 아니라 다리에 힘이 빠진 거다. 네가 보기에는 같으냐?
+뒤에 있던 행동대 아우 둘이 눈치를 보다가 대신 무릎을 꿇었다. 형님은 보내 달라고 했다. 그가 고개를 돌렸다.
+마철구: 일어나! 누가 꿇으래! 너희 집 어머니들이 그러라고 밥 먹였냐!
+소리치느라 상처가 벌어졌다. 아우들이 울면서 일어나 그를 양쪽에서 떠멨다. 떠메여 가면서도 그는 계속 고함을 질렀다. 나에게 하는 말은 하나도 없었다.
+~ bond-10 infamy+40 flag:foe_kneel
+-> 끝
+# 내줌
 마철구: 다음에는 더 큰 소리로 올게. 도망갈 시간은 주고.
 절뚝거리며 돌아가는데 행동대가 부축하려 하자 밀쳐 냈다. 나를 등지고 걷는 것이 분해서 자꾸 돌아보았다.
 ~ bond+8

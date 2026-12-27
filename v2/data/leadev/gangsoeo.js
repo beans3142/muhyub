@@ -1,4 +1,4 @@
-// 강소어 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/gangsoeo.md
+// 강소어 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/gangsoeo.md
 // 결핍: 제 것이 하나도 없다(배는 아버지 것, 물길은 채의 것, 몸은 빚값). 욕망: 제 배로 장강을 다 내려가는 것. 물음: 묶이지 않고도 놓치지 않을 수 있는가.
 // 되풀이되는 것: 줄 신호(한 번 「나 있다」, 두 번 「올려」, 세 번은 나와 둘이 정한 말), 붉은 끈(빚꾼의 표 → 제가 묶은 것 → 남이 묶어 준 것 → 남기는 것).
 // 말버릇: 시키는 말부터 나온다(타, 저어, 숨 쉬어). 때와 거리를 숨으로 잰다(두 숨이면 닿아). 겁이 나거나 거짓말을 하면 말을 멈추고 숨을 참는다.
@@ -7,7 +7,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_gang_soeo';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 // 어촌에서 함께 큰 사람과 가까운 사람은 이름으로, 나머지는 다 「뭍사람」이다. 오빠·언니라고는 부르지 않는다(내기에 이겨야 불러 준다)
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 (G.LEAD_CALL = G.LEAD_CALL || {})[ID] = c => c.spouse && c.age >= 66 ? (c.fem ? '할멈' : '영감') : c.P.v2.start === 'river' || c.same || c.bond >= 25 ? given(c.P) : '뭍사람';
@@ -1245,6 +1245,15 @@ E[ID] = [
 * 노를 집어 젓는다 -> 젓다
 * 그냥 앉아 있는다 -> 앉음
 * 배가 닿기 전에 물로 내려 헤엄쳐 간다 -> 헤엄
+* 강소어를 밀어 빠뜨리고 배를 빼앗는다 -> 빼앗음
+# 빼앗음
+등을 밀자 강소어가 물에 떨어졌다. 나는 노를 잡았다. 두 번을 젓기 전에 배 밑에서 손이 올라와 뱃전을 잡았다.
+강소어(물 위로 머리를 내밀고): 뭍사람이, 물에서, 나를 밀어?
+배가 통째로 뒤집혔다. 물속에서 누가 내 옷깃을 다시 잡았다. 이번에는 배에 올려 주지 않고 기슭까지 끌고 가서 자갈밭에 던졌다.
+강소어: 두 번 건졌어. 세 번째는 없어. 어촌마다 말해 둘 거야.
+그 뒤로 강가에서 나를 태워 주는 배가 없었다.
+~ bond-30 infamy+60 rel:원수 flag:wonsu_push
+-> 끝
 # 젓다
 강소어는 말리지 않았다. 고맙다고도 하지 않았다. 다만 내가 젓는 쪽에 맞추어 제 노를 늦추었다. 몸이 하는 일이라 어쩔 수 없는 것 같았다.
 기슭에 닿자 강소어가 턱으로 뭍을 가리켰다.

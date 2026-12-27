@@ -1,4 +1,4 @@
-// 나들이 화면. 상태는 v2/engine/outing.js가 { outing } 조각으로 넘기고, 고른 행동을 돌려준다(꼴은 그 파일 머리). 되고 안 되고·따고 잃고는 엔진이 정하고 여기서는 보이고 손놀림만 센다.
+// 나들이 화면. 상태는 v2/engine/activities/outing.js가 { outing } 조각으로 넘기고, 고른 행동을 돌려준다(꼴은 그 파일 머리). 되고 안 되고·따고 잃고는 엔진이 정하고 여기서는 보이고 손놀림만 센다.
 // 문패가 걸린 저잣거리(hub), 객잔(inn), 대소(dice), 숨 맞추기(breath), 때 맞추기(range), 종이 한 장(note). 본 화면 오른쪽 아래의 「나선다」 단추도 여기서 붙인다(mount).
 // 물음·가게·싸움이 끼어들면 진행기(ui/core.js)가 hide()로 비켜 세우고, 다음 조각이 오면 다시 선다.
 (function (G) {
@@ -125,7 +125,7 @@ function setBg(P, m) {
   const f = id && G.BG_FILES && BG_FILES.has(id) ? id : bgOf(P, null); q('.ot-bg').style.backgroundImage = f ? `url(art/bg/${f}.webp)` : '';
 }
 function person(P, n, line) {
-  const id = n ? npcFace(n, P) : '', f = q('.ot-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
+  const id = n ? npcFace(n, P, { out: true }) : '', f = q('.ot-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
   q('.ot-name').innerHTML = n ? V2_CAST_UI.name(n.name, false) : ''; q('.ot-say').style.display = n && line ? '' : 'none';
   const m = String(line || '').match(/^"([^"]*)"$/); q('.ot-say p').textContent = m ? m[1] : line || ''; // 말은 이름판이 대신하므로 따옴표를 뗀다
 }
@@ -251,7 +251,7 @@ function busy() { // 물음이나 다른 판이 떠 있거나 자동으로 흐�
   return !P || !P.alive || Game.auto || P.auto || !life || life.classList.contains('hide') || life.classList.contains('sheet') || el || (held() && held().type === 'ask') || G.LeadTalk && LeadTalk.open || G.Market && Market.open || G.ChapterCard && ChapterCard.open || (Game.demo && !Game.demo.hit);
 }
 function refresh() {
-  if (!btn) return; let hid = true; try { hid = !!busy(); } catch (e) { hid = true; } // 본 화면이 다 서기 전
+  if (!btn) return; let hid = true; try { hid = !!busy() || !!Game.P.road; } catch (e) { hid = true; } // 본 화면이 다 서기 전
   btn.classList.toggle('on', !hid); document.body.classList.toggle('out-go', !hid && !held()); if (hid) { why.classList.remove('on'); return; }
   const s = LIFE.OUT.state(Game.P); const w = s.wanted ? '나설 채비를 했다' : s.word; if (btn.textContent !== w) btn.textContent = w;
   btn.classList.toggle('wait', s.wanted); btn.classList.toggle('shut', !s.ok && !s.wanted);

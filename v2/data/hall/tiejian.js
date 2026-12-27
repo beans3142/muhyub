@@ -1,4 +1,4 @@
-// 낙양 철검문에서 난 일. 실행은 v2/engine/hall.js. {msg} 대장간 아이(문파 사람이 아님) · {eld} 대장장이 · {dad} 검을 사들이는 집사
+// 낙양 철검문에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 대장간 아이(문파 사람이 아님) · {eld} 대장장이 · {dad} 검을 사들이는 집사
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

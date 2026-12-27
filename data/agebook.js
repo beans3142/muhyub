@@ -1,5 +1,5 @@
-// 17단계 2-6 나이 특성 25종과 나이 사건(docs/p17-depth2.md).
-// TRAITS_AGE: 후천 특성(age: true는 나이 특성). 붙는 조건은 engine/depth.js AGE_RULES. fx 키는 엔진이 읽는 것만:
+// 17단계 2-6 나이 특성 25종과 나이 사건(docs/phases/p17-depth2.md).
+// TRAITS_AGE: 후천 특성(age: true는 나이 특성). 붙는 조건은 engine/events/depth.js AGE_RULES. fx 키는 엔진이 읽는 것만:
 //   cap{스탯}(상한), check{판정 이름}, inner/ng/enlight/deviate/train{mul}, resolve, aging(늙음을 늦춤, 년), life, mastery{모두}, bond{rate,start}, eventRate{mul}, outer[{mul}]
 // AGE_SCENES: 특성이 붙는 해의 한 줄
 // AGEBOOK: src '나이' 사건(50세 이상, 해마다 35%로 칸이 열린다). need.cond에 trait:이름이면 그 특성의 짝 사건
@@ -204,7 +204,7 @@ G.AGEBOOK = [
   T('ag_split', '문하의 분열', 5, { cond: 'disciple' }, { r: '제자', k: 'known', rel: '제자' }, '본당', '제자들이 둘로 갈려 다툰다. {who}가 한쪽 편을 들어 달라 한다.',
     [C('둘 다 불러 꾸짖는다', '풍모', 55, ['bond+10'], ['bond-20', 'men-2'], { ok: '두 제자가 무릎을 꿇었다. 오늘은 넘어갔다.', bad: '한쪽이 문을 박차고 나갔다.' })]),
   T('ag_advice', '은퇴 권유', 6, { realm: [1, 7], cond: '!retired' }, { r: '오랜 벗', k: 'any' }, '집', '{who}가 오랜만에 찾아와 술잔을 기울였다. 칼 잡은 내 손등의 검버섯을 한참 본다. "우리 또래는 거의 다 손을 씻었네. 자네도 이제 칼을 놓게. 칼 든 늙은이를 노리는 젊은 놈은 끝이 없어."',
-    [C('금분세수한다', '없음', 0, ['retire', 'fame+30'], [], { ok: '대야 물에 손을 씻었다. 강호에 은퇴를 알렸다.' }),
+    [C('금분세수하고 강호를 떠나기로 한다', '없음', 0, ['retire', 'fame+30'], [], { ok: '대야 물에 손을 씻었다. 강호에 은퇴를 알렸다.' }),
      C('아직 이르다 한다', '없음', 0, [], [], { ok: '"내 칼은 아직 녹슬지 않았네."' })]),
   T('ag_village_elder', '마을의 어른', 5, {}, { r: '마을 촌장', k: 'new' }, '마을', '마을에 다툼이 났다. {who}가 늙은 무인의 말이라면 듣겠다며 찾아왔다.',
     [C('중재한다', '지략', 45, ['fame+40', 'bond+20'], ['bond-5'], { ok: '양쪽 말을 다 듣고 반씩 양보하게 했다. 저녁에 두 집이 술을 마셨다.', bad: '한쪽이 불만을 품고 돌아갔다.' })]),

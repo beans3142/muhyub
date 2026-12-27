@@ -1,9 +1,9 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p16: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/scene.js(돈오·싸움 속 물음·소굴 앞에서·붙들 이치) · engine/talent.js(천재가 알려지는 일 열 가지) · data/act_clan.js(명절 잔치)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p16: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/events/scene.js(돈오·싸움 속 물음·소굴 앞에서·붙들 이치) · engine/cultivation/talent.js(천재가 알려지는 일 열 가지) · data/act_clan.js(명절 잔치)
 // - 싸움 속 물음(에워싸임·합마다의 수·마지막 한 수)은 원본에 _menu를 달아 공통 수가 붙지 않게 했다. 꼴만 단다.
-// - 붙들 이치·이치의 벽은 내 안의 길 고르기라 대응 층이 수를 붙이지 않는다(engine/repertoire.js solo 규칙). 꼴만 단다.
-// - 명절 잔치(data/act_clan.js)는 engine/act.js가 noVar로 묻는다. 수는 붙지 않고 꼴만 붙는다.
-// - 천재 사건(engine/talent.js)은 상대가 처음 보는 고수이거나 집안 어른이라 낯선 무인 대하는 공통 수·담소 수가 맞지 않는다. 모두 only로 전용 수만 쓴다.
+// - 붙들 이치·이치의 벽은 내 안의 길 고르기라 대응 층이 수를 붙이지 않는다(engine/cultivation/repertoire.js solo 규칙). 꼴만 단다.
+// - 명절 잔치(data/act_clan.js)는 engine/events/act.js가 noVar로 묻는다. 수는 붙지 않고 꼴만 붙는다.
+// - 천재 사건(engine/cultivation/talent.js)은 상대가 처음 보는 고수이거나 집안 어른이라 낯선 무인 대하는 공통 수·담소 수가 맞지 않는다. 모두 only로 전용 수만 쓴다.
 //   길: 'own'은 바탕의 물러서는 선택지로 닫힌다(그 길의 줄은 걷히고 값은 치러진다). 'accept'는 첫 선택지(받아들이는 길)로 이어지고 그 글이 뒤따른다.
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});
@@ -14,7 +14,7 @@
   const swift = c => c.artHas(/경신|신법|보법|경공/);
   const NOT_MINE = [/^(?!ev_p16_)/]; // only는 갈래 공통 수만 끈다. 어느 장면에나 붙는 수(이름 묻기·차 권하기·병기 보기)와 주연 수까지 이 사건에서는 뺀다
 
-  // ===== engine/scene.js =====
+  // ===== engine/events/scene.js =====
 
   // 돈오: 목숨을 건 싸움 한가운데서 벽이 깨지는 찰나. 바탕은 「보인 길을 따라 ○을 낸다」(초식이 몸에 새겨짐) · 「터진 기운을 끝까지 끌어올린다」(내공).
   // 찰나의 일이라 앉아 나누는 수는 하나도 맞지 않는다. 전용 수는 그 찰나에 마음을 어디에 두느냐이고, 결과 글은 바탕의 결말 앞에 붙는 한 박자다.
@@ -124,7 +124,7 @@
     },
   };
 
-  // ===== engine/talent.js =====
+  // ===== engine/cultivation/talent.js =====
 
   // 집안의 결정(세 살~여덟 살): 집안 어른이 마당에서 뛰놀던 나를 불러 뼈마디를 짚고 문을 닫았다. 숨길지 알릴지는 어른들이 정하지만 아이도 그 자리에 있다.
   // accept → 「숨긴다」(그 뒤 글이 이어짐), own → 「알린다」(잔치와 소문의 큰 글이 이어짐)

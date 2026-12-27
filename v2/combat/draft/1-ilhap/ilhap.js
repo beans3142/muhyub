@@ -79,7 +79,11 @@ function setHp(id, v) {
 function setSeal(id, my, cls) { const p = plate(id); if (!p) return; const s = p.querySelector('.seal'); s.textContent = SW[my] || my; s.dataset.g = my; s.className = 'seal ' + (cls || CLS[my] || 's-p'); }
 function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function flash(kind) { const f = $('#flash'); f.className = 'flash'; void f.offsetWidth; f.classList.add(kind); }
-function stamp(id, my) { const r = fig(id).getBoundingClientRect(), s = document.createElement('div'); s.className = 'stamp ' + CLS[my]; s.textContent = SW[my] || my; s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height * .3) + 'px'; scene.appendChild(s); setTimeout(() => s.remove(), 1300); }
+// 치는 몸이 맞을 몸 앞까지 뛰어든다. 멀리서 던지고 쏘는 무공과 무리는 제자리에서 낸다
+function clash(a, t, st) {
+  const A = FIGFIT.body(a.querySelector('img')), T = FIGFIT.body(t.querySelector('img')), dx = T.x - A.x, f = Math.sign(dx) || 1, reach = st.w === 'far' || st.w === 'palm' || a.classList.contains('mob') ? 34 : Math.max(40, Math.abs(dx) - (A.h + T.h) * .19), ty = T.y(.36), S = T.h, slope = Math.atan2(ty - A.y(.36), Math.abs(dx)) * .5;
+  return { f, S, x: T.x - f * T.w * .12, y: ty, dir: f > 0 ? slope : Math.PI - slope, dx: f * Math.min(reach, innerWidth * .46), dy: (T.r.bottom - A.r.bottom) * .55 };
+}
 async function splash(t) { $('#splashText').textContent = t; replay($('#splash'), 'on'); await sleep(900); }
 
 // ---------- 패 ----------
@@ -220,7 +224,7 @@ const MOBW = c => c >= 4 ? '두텁다' : c >= 3 ? '얇아졌다' : c >= 1 ? '흩
 const imgOf = n => /[/.]/.test(n) ? n : CAST.img(n);
 function figHTML(m, side, s) {
   const imgs = m.mob ? m.mob.map((n, i) => `<img src="${imgOf(n)}" alt="" style="--i:${i}">`).join('') : `<img src="${imgOf(m.src || m.img)}" alt="${m.n}">`;
-  return `<figure class="fig ${side}${m.mob ? ' mob' : ''}${m.id === 'me' ? ' me' : ''}" data-id="${m.id}" style="--h:${s.h * (m.mob ? 1 : m.hs || 1)}vh;--x:${s.x}%;--y:${s.y}%;--d:${4 + Math.random()}s;z-index:${Math.round(s.y)}">${imgs}</figure>`;
+  return `<figure class="fig ${side}${m.mob ? ' mob' : ''}${m.id === 'me' ? ' me' : ''}" data-id="${m.id}" style="--d:${4 + Math.random()}s;z-index:${Math.round(s.y)}">${imgs}</figure>`;
 }
 function plateHTML(m, side, s, seal) {
   const me = m.id === 'me';
@@ -234,14 +238,14 @@ function slots(side, list) {
     { const h = 86, wpx = 0.47 * h / 100 * innerHeight; out.me = { h, x: Math.max(15, (Math.max(wpx / 2 + 12, 260 + wpx * 0.16)) / innerWidth * 100), y: 97 }; }
     const A = named.length === 1 ? [{ h: 64, x: 31, y: 79 }] : [{ h: 60, x: 29, y: 80 }, { h: 52, x: 41, y: 74 }];
     named.forEach((m, i) => out[m.id] = A[i]);
-    if (mob) out[mob.id] = { h: 34, x: named.length ? 43 : 32, y: 66 };
+    if (mob) out[mob.id] = { h: 44, x: named.length ? 46 : 37, y: 74 };
   } else {
     // 앞사람이 오른쪽 앞에, 뒷사람일수록 가운데로 물러나 작아진다. 머리가 이름판 띠(위 190px) 아래에서 시작하게 키를 맞춘다
     const F = named.length <= 1 ? (mob ? [{ h: 60, x: 76, y: 86 }] : [{ h: 63, x: 72, y: 86 }])
       : named.length === 2 ? [{ h: 60, x: 81, y: 86 }, { h: 52, x: 65, y: 80 }]
       : [{ h: 58, x: 83, y: 86 }, { h: 52, x: 69, y: 80 }, { h: 46, x: 58, y: 75 }];
     named.forEach((m, i) => out[m.id] = F[i]);
-    if (mob) { const last = F[Math.max(0, named.length - 1)]; out[mob.id] = named.length ? { h: 34, x: last.x - 9, y: last.y - 12 } : { h: 46, x: 66, y: 84 }; }
+    if (mob) { const last = F[Math.max(0, named.length - 1)]; out[mob.id] = named.length ? { h: named.length > 2 ? 38 : 46, x: last.x - 15, y: last.y - 7 } : { h: 54, x: 68, y: 86 }; }
   }
   if(innerWidth<=760){
     if(side==='ally'){
@@ -254,8 +258,40 @@ function slots(side, list) {
   }
   return out;
 }
+// 자리표(slots)의 h는 캔버스가 아니라 몸 키다. 그림마다 다른 폭·머리 자리·머리 위로 든 병기를 재서(figfit.js) 실제 칸을 정한다.
+// 지킬 것: 몸은 이름판에 가리지 않는다 · 그림 끝이 화면 밖으로 나가지 않는다 · 옆 사람 몸을 덮지 않는다
+function settle() {
+  const W = innerWidth, H = innerHeight, phone = W <= 760, plateW = phone ? 0 : 252, roof = phone ? 50 : 62;
+  for (const side of ['ally', 'foe']) {
+    const list = Object.values(MEM).filter(x => x.side === side).map(x => x.m), sl = slots(side, list), sg = side === 'foe' ? -1 : 1;
+    let prev = null;
+    for (const m of list.filter(m => !m.mob).sort((a, b) => (b.id === 'me') - (a.id === 'me'))) {
+      const f = fig(m.id), img = f && f.querySelector('img'), s = sl[m.id]; if (!img) continue;
+      const fit = FIGFIT.of(m), feet = s.y / 100 * H, mid = FIGFIT.mid(fit); img._fit = fit;
+      let z = FIGFIT.size(img, s.h / 100 * H * (m.hs || 1), fit, feet - roof);
+      const most = phone ? W * 1.25 : W * .46; if (z.w > most) { const k = Math.max(.8, most / z.w); z = { w: z.w * k, h: z.h * k, body: z.body * k }; }
+      const half = z.body * .15, core = Math.min(z.w, z.body * .6);
+      let X = s.x / 100 * W;
+      if (prev) { const gap = (core + prev.core) * .42; X = sg > 0 ? Math.max(X, prev.X + gap) : Math.min(X, prev.X - gap); }
+      const lo = Math.max(plateW + half, phone ? 0 : 4 + z.w * mid), hi = W - Math.max(plateW + half, phone ? 0 : 4 + z.w * (1 - mid));
+      X = lo > hi ? W * (sg > 0 ? .3 : .7) : side === 'ally' ? Math.min(hi, Math.max(lo, X)) : Math.max(lo, Math.min(hi, X));
+      f.style.cssText += `;left:${(X + z.w * (.5 - mid)).toFixed(1)}px;top:${feet.toFixed(1)}px;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px;z-index:${Math.round(s.y)};--sx:${(mid * 100).toFixed(1)}%;--sw:${(z.body * .42).toFixed(0)}px`;
+      prev = { X, core };
+    }
+    for (const m of list.filter(m => m.mob)) {
+      const f = fig(m.id), s = sl[m.id]; if (!f) continue; const body = s.h / 100 * H, w = body * (phone ? 1.1 : 1.5), half = w / 2;
+      let X = s.x / 100 * W; if (prev && !phone) X = sg > 0 ? Math.max(X, prev.X + body * .5) : Math.min(X, prev.X - body * .5);
+      X = Math.min(W - half - (sg < 0 ? plateW * .4 : 0), Math.max(half + (sg > 0 ? plateW : 0), X));
+      f.style.cssText += `;left:${X.toFixed(1)}px;top:${(s.y / 100 * H).toFixed(1)}px;width:${w.toFixed(1)}px;height:${body.toFixed(1)}px;z-index:${Math.round(s.y)};--sx:50%;--sw:${(w * .9).toFixed(0)}px`;
+      // 앞줄 셋, 뒷줄 둘. 자리 = [가로, 키, 발끝 높이]
+      const ROW = [[.16, .95, 0], [.5, 1, -.02], [.84, .93, 0], [.33, .84, .1], [.67, .83, .1]];
+      f.querySelectorAll('img').forEach((img, i) => { const r = ROW[i % 5], fit = FIGFIT.of({ fit: (m.fits || [])[i] }), z = FIGFIT.size(img, body * r[1], fit), mid = FIGFIT.mid(fit); img._fit = fit; img.style.cssText += `;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px;left:${(w * r[0] - z.w * mid).toFixed(1)}px;bottom:${(body * r[2]).toFixed(1)}px`; });
+    }
+  }
+}
+let settleT = 0; addEventListener('resize', () => { clearTimeout(settleT); settleT = setTimeout(() => { if (B) { settle(); spreadFoePlates(); } }, 120); });
 function spreadFoePlates() {
-  const ps = $$('.plates-foe .plate').map(p => ({ p, x: parseFloat(fig(p.dataset.id).style.getPropertyValue('--x')) })).sort((a, b) => a.x - b.x);
+  const ps = $$('.plates-foe .plate').map(p => ({ p, x: parseFloat(fig(p.dataset.id).style.left) / innerWidth * 100 })).sort((a, b) => a.x - b.x);
   for (let i = 1; i < ps.length; i++) if (ps[i].x - ps[i - 1].x < 15.5) ps[i].x = ps[i - 1].x + 15.5;
   const over = ps.length ? ps[ps.length - 1].x - 91 : 0; if (over > 0) ps.forEach(o => o.x -= over);
   if(innerWidth<=760)ps.forEach((o,i)=>o.x=(i+.5)*100/ps.length);
@@ -266,8 +302,7 @@ function layout(side, list) {
   list.forEach(m => {
     MEM[m.id] = { m, side };
     const seal = BOUT.GLYPH[(B && B.fighters[m.id] && B.fighters[m.id].sty) || m.sty || '강'];
-    if (!fig(m.id)) flashEl.insertAdjacentHTML('beforebegin', figHTML(m, side, sl[m.id]));
-    else { const f = fig(m.id); f.style.setProperty('--h', sl[m.id].h * (m.mob ? 1 : m.hs || 1) + 'vh'); f.style.setProperty('--x', sl[m.id].x + '%'); f.style.setProperty('--y', sl[m.id].y + '%'); }
+    if (!fig(m.id)) { flashEl.insertAdjacentHTML('beforebegin', figHTML(m, side, sl[m.id])); fig(m.id).querySelectorAll('img').forEach(i => { if (!i.complete) FIGFIT.ready(i).then(settle); }); }
     if (!plate(m.id)) {
       const html = plateHTML(m, side, sl[m.id], seal);
       if (side === 'foe') $('#platesFoe').insertAdjacentHTML('beforeend', html);
@@ -275,6 +310,7 @@ function layout(side, list) {
     } else if (side === 'foe') plate(m.id).style.setProperty('--px', sl[m.id].x + '%');
     if (ST[m.id] == null) ST[m.id] = 1;
   });
+  settle();
   if (side === 'foe') spreadFoePlates();
 }
 const nm = id => MEM[id] ? MEM[id].m.n : '';
@@ -293,7 +329,7 @@ function sync() {
     // 상처: 나와 동료는 부위·단계를 다 안다(얕은 상처 · 상처 · 깊은 상처). 상대는 본 것만 이름판의 앎 줄에
     if (f.side !== 'foe' && !f.mob) { let wd = p.querySelector('.wd'); const hs = BOUT.PART.filter(pt => f.hurt[pt]); if (!wd) { wd = document.createElement('span'); wd.className = 'wd'; p.querySelector('.ln').before(wd); } wd.title = hs.map(pt=>BOUT.hurtTxt(pt,f.hurt[pt])).concat(BOUT.statusOf(B,id)).join(' · '); wd.innerHTML = hs.slice(0,2).map(pt => `<i class="w${f.hurt[pt]}" title="${BOUT.WNAME[f.hurt[pt]]}">${BOUT.hurtTxt(pt, f.hurt[pt])}</i>`).join('') + BOUT.statusOf(B,id).slice(0,2).map(t=>`<span>${t}</span>`).join(' · '); }
     if (id === 'me') { const q = p.querySelector('.qi'); if (q) q.textContent = f.qi > .7 ? '내공 넉넉' : f.qi > .4 ? '내공 절반' : f.qi > .15 ? '내공 바닥이 보인다' : '내공이 말랐다'; }
-    if (!f.alive) { fig(id) && fig(id).classList.add(f.mob ? 'leave' : 'down'); p.classList.add('gone'); if (!f.mob) p.querySelector('.st').textContent = B.spec.spar ? '물러섰다' : '쓰러졌다'; }
+    if (!f.alive) { fig(id) && fig(id).classList.add(f.mob ? 'leave' : 'down', ...(B.spec.spar ? ['spar'] : [])); p.classList.add('gone'); if (!f.mob) p.querySelector('.st').textContent = B.spec.spar ? '물러섰다' : '쓰러졌다'; }
   }
 }
 // ---------- 순서 띠 ----------
@@ -307,25 +343,30 @@ function ctShow(q, label) {
 const SPLIT_ART = /횡소|직도|일도|개산|양단|베기/;
 async function show(e, opt = {}) {
   const line = BOUT.say(B, e);
-  if (['hit', 'break', 'slip'].includes(e.k)) {
-    const a = fig(e.who), t = fig(e.to); if (!a || !t) return;
-    say(`${e.who === 'me' ? '' : `<em>${nm(e.who)}</em> — `}「${e.art}」${e.weight && e.weight !== '보통' ? ` · ${e.weight}` : ''}`);
-    replay(a, 'lunge'); await sleep(260); flash(e.to === 'me' || MEM[e.to] && MEM[e.to].side === 'ally' ? 'red' : 'white');
-    if (e.who === 'me') await splash(e.art);
-    replay(t, 'hit'); if (e.my) stamp(e.to, e.my);
-    // 타격 연출: 크게 들어간 수만. 권·장·지·풍은 뚫림·충격, 검은 갈림·검흔
-    const big = e.dmg >= 0.2 || e.kill >= 2 || e.k === 'break', spar = B.spec.spar, dead = B.fighters[e.to] && B.fighters[e.to].dead === true && !spar;
-    if (window.FX && big) { const kind = e.fx || (/[권장지풍]$/.test(e.art) ? (dead ? 'hole' : 'fist') : SPLIT_ART.test(e.art) && (dead || B.fighters[e.to] && B.fighters[e.to].mob) ? 'split' : 'marks'); await Promise.race([FX.beat({ fx: spar ? 'marks' : kind, kill: dead ? 1 : 0 }, t, e.art), sleep(1300)]); }
-    sync(); await sleep(500); logLine(e, line, e.to === 'me' || sideOf(e.to) === 'ally' ? 'hurt' : 'gap'); await sleep(readMs(line));
-    return;
-  }
-  if (['block', 'parry', 'evade', 'counter', 'miss'].includes(e.k)) {
-    const a = fig(e.who), t = fig(e.to);
-    say(`${e.who === 'me' ? '' : `<em>${nm(e.who)}</em> — `}「${e.art}」`); a && replay(a, 'lunge'); await sleep(300);
-    t && replay(t, e.k === 'evade' ? 'dodge' : 'guard'); flash('white'); sync(); await sleep(400); logLine(e, line); await sleep(readMs(line)); return;
+  if (['hit', 'break', 'slip', 'block', 'parry', 'evade', 'counter', 'miss'].includes(e.k)) {
+    const a = fig(e.who), t = fig(e.to), hit = ['hit', 'break', 'slip'].includes(e.k); if (!a || !t) return;
+    const A = B.fighters[e.who], D = B.fighters[e.to], spar = B.spec.spar, st = STRIKE.read(e, A), c = clash(a, t, st), mineHurt = sideOf(e.to) !== 'foe', S = c.S;
+    if (D && D.mob && hit) st.power = Math.min(1, .3 + .25 * (e.kill || 0));
+    say(`${e.who === 'me' ? '' : `<em>${nm(e.who)}</em> — `}「${e.art}」${hit && e.weight && e.weight !== '보통' ? ` · ${e.weight}` : ''}`);
+    const dead = hit && D && D.dead === true && !spar, big = hit && (e.dmg >= 0.2 || e.kill >= 2 || e.k === 'break');
+    if (e.who === 'me' && big) replay($('#call'), 'big'); // 큰 수는 위의 초식 이름이 크게 울린다. 사람 얼굴 위에 글자를 덮지 않는다
+    await STRIKE.dash(a, c.dx, c.dy, 1.04);
+    if (hit) {
+      STRIKE.paint(Object.assign(st, { x: c.x, y: c.y, S, dir: c.dir, spar }));
+      STRIKE.recoil(t, c.f * S * (.03 + .1 * st.power), 0, c.f * (1 + 4 * st.power)); replay(t, 'hit');
+      STRIKE.shake(scene, 3 + 15 * st.power, c.dir); if (mineHurt) flash('red');
+      // 숨을 끊는 수와 무리를 쓸어 낸 수만 몸이 갈리거나 뚫린다
+      if (window.FX && (dead || e.fx === 'split' && D && D.mob && e.kill >= 2)) { const kind = D.mob ? 'split' : e.fx || (st.w === 'palm' || st.w === 'fist' ? 'hole' : 'split'); await sleep(120); await Promise.race([FX.beat({ fx: kind, kill: dead ? 1 : 0 }, t, e.art), sleep(1300)]); }
+    } else if (e.k === 'evade' || e.k === 'miss') STRIKE.dodge(t, c.f * S * .2), STRIKE.paint(Object.assign(st, { x: c.x, y: c.y, S, dir: c.dir, spar: true, power: 0, elem: '' }));
+    else {
+      const bare = ['fist', 'palm'].includes(st.w) || ['fist', 'palm'].includes(STRIKE.read({}, D).w);
+      STRIKE.guard({ x: c.x - c.f * S * .06, y: c.y, S, dir: c.dir, how: e.k === 'block' ? 'block' : 'parry', bare }); STRIKE.recoil(t, c.f * S * (e.k === 'block' ? .05 : .02), 0, c.f); if (e.k === 'block') STRIKE.shake(scene, 5, c.dir);
+      if (e.k === 'counter') { await sleep(170); const s2 = STRIKE.read({ art: '되받아치기', dmg: e.dmg }, D), K = FIGFIT.body(a.querySelector('img')); STRIKE.paint(Object.assign(s2, { x: K.x, y: K.y(.36), S: K.h, dir: c.dir + Math.PI, spar })); STRIKE.recoil(a, -c.f * S * .08, 0, -c.f * 3); replay(a, 'hit'); }
+    }
+    sync(); await sleep(hit ? 460 : 380); logLine(e, line, hit ? (mineHurt ? 'hurt' : 'gap') : ''); await sleep(readMs(line)); return;
   }
   if (e.k === 'fall' || e.k === 'rout') { sync(); logLine({ who: e.who }, line, 'fall'); await sleep(Math.max(2200, readMs(line))); return; }
-  if (e.k === 'stance') { const f = fig(e.who); f && replay(f, 'guard'); logLine({ who: e.who }, line); await sleep(readMs(line)); return; }
+  if (e.k === 'stance') { const f = fig(e.who); f && replay(f, 'settle'); logLine({ who: e.who }, line); await sleep(readMs(line)); return; }
   if (e.k === 'learn' || e.k === 'readMe') { logLine(null, `<span class="kno">${e.k === 'learn' ? '알아챘다' : '읽혔다'}</span> ${line}`); sync(); await sleep(readMs(line) + 300); return; }
   if (e.k === 'insight' || e.k === 'dono') { const p = plate('me'); p && replay(p, 'grow'); if (window.WAKE) await window.WAKE(e); else await splash(e.k === 'dono' ? '돈오' : '깨달음'); logLine({ who: 'me' }, line, 'insight'); await sleep(Math.max(3400, readMs(line) + 800)); if (B.over == null) myoRow(); return; }
   if (e.k === 'grasp') { logLine({ who: 'me' }, line, 'grasp'); await sleep(readMs(line) + 600); return; } // 작은 이해: 조용히 한 줄
@@ -412,6 +453,7 @@ async function enter(j) {
   const side = j.side, m = j.m; BOUT.join(B, Object.assign({}, m, { mob: m.mob ? 5 : 0, count: m.mob ? 5 : undefined }), side);
   B.fighters[m.id].mob = !!m.mob;
   const list = Object.values(MEM).filter(x => x.side === side).map(x => x.m).concat([m]);
+  await FIGFIT.load([].concat(m.mob || m.src || m.img).map(imgOf));
   layout(side, list); const f = fig(m.id); f.classList.add('enter', side === 'ally' ? 'from-l' : 'from-r'); plate(m.id).classList.add('enter');
   say(j.s || BOUT.say(B, { k: side === 'foe' ? 'cut' : 'join', who: m.id })); sync(); ctShow(null); await sleep(1900);
 }
@@ -428,13 +470,15 @@ async function finale() {
   if (LIVE) parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: window.BOUT_LOG.slice() }) }, '*'); else location.reload();
 }
 // ---------- 시작 ----------
-function start(spec, joins, bg) {
+async function start(spec, joins, bg) {
   B = BOUT.create(spec);
   for (const f of Object.values(B.fighters)) if (f.mob && f.mobImgs) f.mobImgs = f.mobImgs;
   $$('.fig').forEach(f => f.parentNode.removeChild(f)); $('#platesFoe').innerHTML = ''; $('#platesAlly').innerHTML = '';
   for (const id in ST) delete ST[id];
   if (bg) $('.bg').style.backgroundImage = `url(${bg})`;
   const asM = f => Object.assign({}, f, { mob: f.mobImgs || (f.mob ? f.srcs : null) });
+  const srcsOf = f => [].concat(f.mobImgs || (f.mob ? f.srcs || [] : f.src || f.img || [])).map(imgOf);
+  await FIGFIT.load(Object.values(B.fighters).flatMap(srcsOf));
   layout('ally', [B.fighters.me, ...spec.allies.map(a => B.fighters[a.id])].map(asM));
   layout('foe', spec.foes.map(a => B.fighters[a.id]).map(asM));
   document.body.classList.add('sc'); sync(); ctShow(null); say(spec.line || (C && C.line) || `${nameOf(spec.foes[0].id)}와 맞섰다`);

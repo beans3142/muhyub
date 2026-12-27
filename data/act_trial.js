@@ -1,4 +1,4 @@
-// 「산문의 제자 시험」(engine/act.js 형식, 2026-12-21).
+// 「산문의 제자 시험」(engine/events/act.js 형식, 2026-12-21).
 // 전에는 「입문을 청한다 · 집에 남는다」 둘, 그리고 근골 판정 한 번으로 붙거나 떨어졌다. 몸이 약하면 길이 없었다.
 // 여기서는 시험장의 속을 먼저 정한다(engine/life.js earlyYear가 부른다).
 //  plain  적힌 대로 사흘 물지게를 버티는 시험
@@ -11,6 +11,7 @@ const I = () => G.LIFE._in;
 
 const pass = (c, how) => ({ go: function* (c) {
   const i = I(), P = c.P, a = c.a;
+  if (P.v2 && !P.auto && G.LIFE.VIL) yield* G.LIFE.VIL.leave(P, '입문', a.f.n); // 집 떠나기 전날(v2/engine/world/village.js)
   i.say(P, `${how} 이름이 불렸다. 그해 ${i.SEASON(P.month || 3)}, ${a.f.n}의 산문을 넘었다.`, 'big');
   // 산문을 넘기 전 마지막 물음(원장 L-I143). 대답은 P.flags.entryVow에 남아 뒤의 갈림길(총공세 전날 밤 등)이 짚는다
   if (!P.auto) {

@@ -18,7 +18,7 @@ K.make = (P, role, o = {}) => {
   else if (o.age) { n.age = o.age[0] + Math.floor(P.R() * (o.age[1] - o.age[0] + 1)); n.born = P.year - n.age; }
   n.home = n.home || P.home; return n;
 };
-// 통성명(docs/rules/intro.md I1): 처음 보는 사람은 첫 장면이 끝날 때 이름을 밝힌다(engine/known.js가 가리고 푼다). 끝까지 밝히지 않는 사람도 있다.
+// 통성명(docs/rules/intro.md I1): 처음 보는 사람은 첫 장면이 끝날 때 이름을 밝힌다(engine/relationships/known.js가 가리고 푼다). 끝까지 밝히지 않는 사람도 있다.
 // 여기 없는 사람은 한마을·한 일터의 아는 얼굴이라 처음부터 이름으로 부르되, 글이 누구인지 말해 주지 않으면 하는 일을 앞에 붙인다(K.intro)
 const STRANGER = new Set('sm_escort sm_appr cr_raft cr_bank cr_pupil cr_guild cr_lady craft_master smith_master fa_hand fa_tenant fa_book fa_inn fi_buyer fi_inn fi_cargo fisher_master hu_thief hu_pupil hu_furman hunter_master do_kid do_master me_master me_silk me_road me_escort me_kid me_scholar ar_kid ar_master ar_star fs_kid fs_kiln fs_master mu_drum sc_silk sc_pupil sc_young sc_book sc_dam scholar_master mi_hostage mi_widow military_master'.split(' '));
 const NAMELESS = new Set('cr_thief cr_hidden sm_avenger mi_foe mi_plow fi_smug'.split(' '));
@@ -281,10 +281,10 @@ act('smith', 'tr_sm_g3a', SM, [
   { id: 'contest', title: '단오장 칼 치기 겨루기', from: ['tr_sm_g3b'], cast: { who: RIV, judge: ['늙은 무인', { age: [62, 72], sex: 'm', d: [2, 3] }] },
     open: ['단오 장터에서 고을 대장장이들이 쇠 한 덩이씩을 받아 해 질 때까지 칼을 친다. 해마다 {who|이가} 이겼다. 올해는 {who}의 화로가 내 바로 옆이었다.', '한낮에 {who}의 풀무꾼 아이가 더위를 먹고 쓰러졌다. {who|이가} 한 손으로 풀무를 당기며 한 손으로 망치를 들었다. 쇠가 식어 가고 있었다. 이쪽은 보지 않았다.'],
     opts: c => [
-      ck('beat', '내 박자대로 따로 친다', '의지', 62,
+      ck('beat', '옆 화로는 모른 척하고 내 칼만 친다', '의지', 62,
         [['해 질 녘에 두 칼이 나란히 놓였다. 늙은 무인이 번갈아 휘둘러 보더니 내가 친 것을 들어 올렸다.', ['who', '{who|이가} 제 칼을 내려다보았다.', '식었어! 한나절을 식었다고! 식은 쇠로 이만큼 친 사람 있으면 나와 보라 그래! 없지? 없잖아!'], '사람들이 나를 명장이라 불렀다. 그 말을 들을 때마다 식어 가던 옆 화로가 생각났다.'], ['rungup', 'fame+120', 'rel:맞수']],
         [['옆 화로가 자꾸 눈에 밟혔다. 세 번째 접을 때 손이 늦었다. 해 질 녘 무인은 한 손으로 친 {who}의 칼을 들었다.', ['who', '', '너 자꾸 이쪽 봤지? 봤잖아! 내 불이 네 불이야? 내년에는 네 쇠나 봐! 고맙긴 뭐가 고마워, 안 고마워!']], ['skill+18', 'rel:맞수']]),
-      ck('share', '내 풀무꾼을 옆 화로로 보낸다', '체력', 60,
+      ck('share', '손이 모자란 옆 화로로 내 풀무꾼을 보낸다', '체력', 60,
         { beats: ['그때부터는 둘 다 혼자였다. 풀무를 당기고, 뛰어가 망치를 들고, 다시 풀무로 갔다. 구경꾼들이 조용해졌다.', ['judge', '늙은 무인이 두 칼을 내려놓았다.', '하나만 고르라면 이쪽인데, 저쪽에 물어보고 싶군.']],
           next: tn(['두 칼 가운데 하나만 상을 받는다. 늙은 무인이 우리 둘에게 어느 칼이 나으냐고 되물었다.'], [
             o('go', '{who|이가} 먼저 말하게 둔다', [[['who', '{who|이가} 내가 친 칼을 가리켰다.', '저거요. 난 손을 빌렸소.'], '그해부터 단오에는 풀무꾼을 둘씩 두게 되었다.'], ['rungup', 'fame+160', 'bond+20', 'skill+10']]),
@@ -347,7 +347,7 @@ act('smith', 'tr_sm_r1_neighbor', SM, [
       ck('pull', '못을 뽑아 고름을 빼고, 떠나지 말라고 버틴다', '의지', 50,
         [['고름이 터지자 말이 길게 숨을 내쉬고 내 어깨에 턱을 얹었다. 마부는 그것을 보고 짐을 내렸다.', ['who', '보름 뒤 마부가 말 세 마리를 끌고 왔다. 다른 마부들의 말이었다.', '삯은 반이나 물었지. 마누라한테는 다 받았다고 했어. 그러니까 이 세 놈은 싸게 좀 해 줘. 소문은 내가 내 줄게. 벌써 냈네, 사실.']], ['skill+15', 'fame+12']],
         [['마부는 욕을 하며 고삐를 채 갔다. 다른 대장간에서 편자를 박고 새벽에 떠났다고 들었다.', '달포 뒤 장터에서 그 마부를 보았다. 지게를 지고 있었다.'], ['skill+8']]),
-      ck('skip', '못 자리를 비켜 엇박아 하루만 버티게 해 준다', '정교', 55,
+      ck('skip', '곪은 데를 비켜 편자를 박아 하루만 버티게 해 준다', '정교', 55,
         [['얇은 편자에 못을 넷만 엇박았다. 말이 한 발씩 조심스레 디뎠다.', ['me', '', '고개 넘으면 바로 뽑고 소금물에 담그시오. 사흘은 쉬게 하고.'], '마부는 그 말대로 했다고, 돌아오는 길에 들러 말발굽을 들어 보였다. 새 살이 분홍빛이었다.'], ['skill+20', 'wealth+4', 'bond+5']],
         [['마지막 못이 곪은 데를 건드렸다. 말이 뛰어올라 화로를 걷어찼다. 불붙은 숯이 바닥에 흩어졌다.', '값을 받지 않았다. 마부는 말을 끌고 걸어서 갔다. 밤새 그 발이 디디는 소리를 떠올렸다.'], ['skill+10', 'wealth-3']]),
     ] },

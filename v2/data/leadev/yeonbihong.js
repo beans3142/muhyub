@@ -1,11 +1,11 @@
-// 연비홍 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/yeonbihong.md
+// 연비홍 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/yeonbihong.md
 // 결핍: 저를 저로 불러 주는 사람. 어디서나 유 장로의 외손녀다. 욕망: 사숙들보다 먼저 화경을 보고 제 이름으로 불리는 것. 물음: 그 칼을 든 것은 누구인가.
 // 되풀이되는 것: 「죽었어」(막대가 닿으면 하는 아이 말 → 비무의 인사 → 천산 뒤로 못 하는 말 → 늙어서 남이 되돌려주는 말), 「봐줬지」(가장 싫은 것 → 제가 아이에게 하는 것), 붉은 끈(달걀 매듭 → 전선의 이름 → 관에 못 넣은 것).
 // 말버릇: 참말이 먼저 나오고 곧 거둔다(「가지 마. 아니, 됐어. 가.」 한 장면에 한 번). 짧다. 고맙다는 말 대신 「봤어」. 안 할 말: 「고마워」, 「운이 나빴어」, 「우리 할아버지가 누군지 알아?」.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_yeon_bihong';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 (G.LEAD_GEN = G.LEAD_GEN || {})[ID] = 4; // 사대제자. 주인공이 삼대면 사질이다
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
@@ -1606,6 +1606,30 @@ E[ID] = [
 연비홍: 졌어. 그게 다야.
 * 칼을 거두고 지나간다 -> 지나감
 * 떨어진 붉은 끈을 주워 건넨다 -> 건넴
+* 무릎을 꿇고 빌라고 한다 -> 꿇림
+* [녹림,소속:river,사파] 붙잡아서 화산에 몸값을 부른다 -> 붙잡음
+# 꿇림
+연비홍: 하나.
+주저앉은 채로 셋을 세기 시작했다. 나는 무슨 뜻인지 몰라 서 있었다.
+연비홍: 둘. 셋 셀 때까지 베든지 가든지 해. 비는 건 안 해.
+* 칼을 거두고 간다 -> 거둠
+* 어깨를 눌러 억지로 꿇린다 -> 눌림
+# 거둠
+연비홍: …셋.
+등 뒤에서 들렸다. 그는 셋을 다 세고도 한참 동안 일어나지 못했다.
+~ bond+2
+-> 끝
+# 눌림
+무릎이 땅에 닿았다. 그는 소리를 지르지 않았다. 고개를 들고 내 얼굴을 끝까지 보고 있었다.
+연비홍: 봤어. 이것도 셀 거야.
+그 뒤로 산길에서 붉은 것만 보면 걸음이 멎었다.
+~ bond-18 infamy+40 flag:foe_kneel
+-> 끝
+# 붙잡음
+첫날에는 밥을 걷어찼고 둘째 날에는 먹었다. 셋째 날 아침에 보니 밧줄이 이로 끊겨 있었다. 광 바닥에 산초 껍질과 피가 조금 남아 있었다.
+화산에서 은자를 가져온 사람은 헛걸음을 하고도 웃으면서 돌아갔다. 빈 광을 지킨 형제들이 며칠 동안 놀림을 받았다.
+~ infamy+40 bond-10 flag:foe_held
+-> 끝
 # 지나감
 등 뒤에서 숨소리가 따라왔다. 칼은 따라오지 않았다. 스무 걸음을 갈 때까지 연비홍은 내 등을 보고 있었을 것이다.
 ~ bond+4 fame+30

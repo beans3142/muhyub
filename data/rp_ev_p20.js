@@ -1,6 +1,6 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p20: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/bound.js(거둔 사람·하위 세력·영역·용모의 인연) · engine/ties.js(옛사람·추살령·수배·손윗사람의 지적·추격)
-//   · engine/planpath.js(깃발을 넓힌다·무공을 다시 세운다) · data/clichebook.js(클리셰 사건 쉰하나) · data/v2book_a.js(전쟁·지방 사건 마흔여덟)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p20: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/organizations/bound.js(거둔 사람·하위 세력·영역·용모의 인연) · engine/relationships/ties.js(옛사람·추살령·수배·손윗사람의 지적·추격)
+//   · engine/events/planpath.js(깃발을 넓힌다·무공을 다시 세운다) · data/clichebook.js(클리셰 사건 쉰하나) · data/v2book_a.js(전쟁·지방 사건 마흔여덟)
 // 길(route) 메모: 'own'은 바탕의 물러서는 선택지(없으면 해가 없는 마지막 선택지)를 몰래 치른다. 그 길이 「내준다」 「깃발에서 내친다」처럼 무거운 사건이 많아
 //   이 묶음의 수는 대개 route에 정규식을 달아 맞는 바탕 길로 바로 잇는다. 그때 내 글은 그 길의 결과 글 앞에 붙는 한 박자다(결과를 단정하지 않는다).
 // 제목을 코드로 조립하던 사건(「○○의 자릿세」 등)은 원본에서 「○○ · 따로 걷는 자릿세」 꼴로 바꾸어 가운뎃점 뒤 낱말을 열쇠로 쓴다.
@@ -16,7 +16,7 @@
   const NOT_MURIM = ['mt_spar', 'mtx_flute', 'mtx_poison', 'mt_face', 'mt_alias', 'mt_block', 'mt_weapon', 'mt_guess'];
 
   // ===== frag_h.js =====
-  // ===== engine/bound.js: 거둔 사람의 뒷일 =====
+  // ===== engine/organizations/bound.js: 거둔 사람의 뒷일 =====
   // 물러서는 바탕 길이 「내준다」 「식솔까지 먹일 수는 없다」처럼 무거워서, 전용 수는 모두 정규식으로 맞는 바탕 길에 잇는다.
   // 그 길의 결과 글이 뒤따르므로 내 글은 앞의 한 박자다. 물러서는 길로 잇는 수만 끝까지 쓴다(그 길의 글은 숨는다).
 
@@ -236,7 +236,7 @@
     },
   };
 
-  // ===== engine/bound.js: 하위 세력 =====
+  // ===== engine/organizations/bound.js: 하위 세력 =====
   // 거둘 때 몰랐던 사정이 돌아왔다. 상대는 하위 세력의 두목
   E['거둘 때의 사정'] = {
     kind: 'hostile', deny: [...STRANGER, ...NOT_MURIM, 'a_bow', 'a_name', 'a_later', 'mh_cover'],
@@ -384,7 +384,7 @@
     },
   };
 
-  // ===== engine/bound.js: 영역 =====
+  // ===== engine/organizations/bound.js: 영역 =====
   // 수탈하던 땅이 들고일어났다. 상대는 장정 우두머리
   E['들고일어난 영역'] = {
     deny: [...STRANGER, ...NOT_MURIM, 'a_bow', 'a_name', 'a_later'],
@@ -459,7 +459,7 @@
     },
   };
 
-  // ===== engine/bound.js: 용모가 맺는 인연 =====
+  // ===== engine/organizations/bound.js: 용모가 맺는 인연 =====
   // 비무에서 칼을 맞댄 사람의 집안이 혼담을 넣었다. 상대는 그 사람
   E['비무가 맺은 혼담'] = {
     kind: 'romance', deny: [...STRANGER, 'a_bow', 'a_name', 'c_a_rematch', 'c_a_drink', 'c_a_bow', 'c_a_name', 'c_a_whence', 'sp_ice_blade', 'sp_ma_suck'],
@@ -526,14 +526,14 @@
     },
   };
 
-  // ===== engine/ties.js =====
+  // ===== engine/relationships/ties.js =====
 
   // 무림공적이 된 나에게 추살령이 닿았다. 상대 없음
 
 
   // 문파·세력의 추격. 상대는 추격자
 
-  // ===== engine/planpath.js =====
+  // ===== engine/events/planpath.js =====
 
 
   // 내 세력의 깃발을 더 멀리 꽂는다

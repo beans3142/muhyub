@@ -1,4 +1,4 @@
-// 발생 사이드 스토리 「영물 쟁탈전」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/side-stories.md.
+// 발생 사이드 스토리 「영물 쟁탈전」(2026-12-25). 실행은 v2/engine/activities/side.js, 설계는 docs/design/story/side-stories.md.
 //
 // 속사정: 산 아래 마을은 스무 해 전 산사태 전날 밤에 영물이 내려와 울어 준 덕에 살았다. 그 뒤로 마을은 영물 이야기를 밖에 하지 않았다.
 //   사냥꾼 장칠복이 손녀의 약값이 모자라 영물의 털 한 줌을 약재상 여만금에게 팔았다. 여만금은 그 소문을 여러 사람에게 저마다 「손님께만 알려 드립니다」 하고 팔았다.
@@ -1090,7 +1090,7 @@ const seatHere = at => (G.FACTIONS || []).some(f => f.at === at); // 문파가 �
 function setup(P, site) {
   const T = st(P); if (T.beast) return T.beast; const R = LIFE.REACH, i = LIFE._in, W = P.world && P.world.wg, y = P.year;
   const open = k => G.PLACES2[k] && G.PLACES2[k].t === '산' && !seatHere(k) && R.covers(P, k), near = (a, b) => R.dist(P.place, a) - R.dist(P.place, b);
-  // 세계에 숨은 영물이 가까이 있으면 그 짐승이다(engine/worldgen.js). 없으면 가까운 산 가운데 하나
+  // 세계에 숨은 영물이 가까이 있으면 그 짐승이다(engine/world/worldgen.js). 없으면 가까운 산 가운데 하나
   const s = site || (W ? W.sites.filter(s => s.c === '영물' && ['rumor', 'hidden'].includes(s.state) && BEASTS[s.k] && open(s.place)).sort((a, b) => near(a.place, b.place))[0] : null);
   if (site && !open(site.place)) return null;
   const my = P.member && P.member.fid, lead = LEADS(), hereAt = at => R.at(P, at).filter(x => !lead[x.id] && x.p.fid !== my && !(P.bonds || []).some(b => b.v2id === x.id)).map(x => Object.assign(x, { f: x.p.fid && i.facDef(x.p.fid), a: y - x.p.born, rl: LIFE.LEV.PERSON[x.id] ? realm(x.id, x.p, y) : 0 }));
@@ -1176,7 +1176,7 @@ S.push({
     if (A.has('be_shame')) meet(P, A.who('el'), '아는 사람', -25);
     if (A.has('be_betray')) meet(P, A.who('jang'), '아는 사람', -60); else if (A.has('be_hunter') || A.has('be_free')) meet(P, A.who('jang'), '아는 사람', A.has('be_beaten') ? 0 : 20);
     if (A.has('be_saved')) meet(P, A.who('dong'), '아는 사람', 25);
-    L.end = A.has('be_free') ? '늙은 영물이 산을 넘어갔다' : A.has('be_jegot') ? `내단은 ${B.elf}의 장로가 가져갔다` : A.has('be_toel') ? `얻은 내단을 ${B.elf}에 맡겼다` : A.has('be_tomer') ? '내단을 팔아 마을에 주었다' : A.has('be_tosa') ? `얻은 내단이 ${B.sa.name}에게 갔다` : A.has('be_me') ? '늙은 영물의 내단을 얻었다' : `내단은 ${LIFE._in.J(B.sa.name, '이가')} 가져갔다`;
+    L.end = A.has('be_free') ? '늙은 영물이 산을 넘어갔다' : A.has('be_jegot') ? `내단은 ${B.elf}의 장로가 가져갔다` : A.has('be_toel') ? `얻은 내단을 ${B.elf}에 맡겼다` : A.has('be_tomer') ? '내단을 팔아 마을에 주었다' : A.has('be_tosa') ? `얻은 내단이 ${B.sa.name}에게 갔다` : A.has('be_me') ? '늙은 영물의 내단을 얻었다' : `내단은 ${LIFE.josa(B.sa.name, '이가')} 가져갔다`;
   },
   later: [
     { id: 'seek', gap: 1, mo: 3, when: L => L.tags.includes('be_ate') || L.tags.includes('be_held'), *play(P, L, A) { if (!dead(P, setup(P).sa)) yield* A.play(SEEK, 'sa'); } },

@@ -1,4 +1,4 @@
-// 단천협의 공청석유(2026-12-26 사용자 확정: 삼신단천 뒤 한 세계에 단 한 번). 셈은 v2/engine/milk.js, 설계 docs/land.md 「단천협의 공청석유」.
+// 단천협의 공청석유(2026-12-26 사용자 확정: 삼신단천 뒤 한 세계에 단 한 번). 셈은 v2/engine/activities/milk.js, 설계 docs/design/world/land.md 「단천협의 공청석유」.
 // 왜 한 번뿐인가: 세 신의 싸움으로 산이 쪼개지며 막혀 있던 굴이 드러났고, 그때 물길도 끊겨 고여 있던 한 모금이 전부다.
 // 대본의 꼴은 v2/engine/leadev.js 「대본 읽기」. 이름 자리: town fac up lord man four foe
 (function (G) {

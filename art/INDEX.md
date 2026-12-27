@@ -1,10 +1,10 @@
 # 초상 그림 목록
 
-`node tools/gen_art_index.js`가 `art/roster*.json`에서 만든다. 손으로 고치지 않는다.
+`node tools/assets/gen_art_index.js`가 `art/roster*.json`에서 만든다. 손으로 고치지 않는다.
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 770장 중 458장 있음.
+전체 791장 중 479장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (91/92)
 
@@ -561,7 +561,7 @@
 | genre_market_credit_trait_f | 약속의 값 · market bookkeeper | 25 | 여 | 없음 |
 | genre_market_credit_scene | 약속의 값 ·  |  |  | 없음 |
 
-## 주인공 전용(P_성별풍모_나이단계_옷, tools/build_player_art.py) (81/81)
+## 주인공 전용(P_성별풍모_나이단계_옷, tools/assets/build_player_art.py) (81/81)
 
 원본 `art/roster_player.json`
 
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (161/161)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (182/182)
 
 원본 `art/roster_v2cast.json`
 
@@ -658,8 +658,8 @@
 | V2_wisocheong_s0 | ver 2 주연 위소청 · 어린 시절 ·  | 11 | 여 | 있음 |
 | V2_wisocheong_s1 | ver 2 주연 위소청 · 후기지수 ·  | 20 | 여 | 있음 |
 | V2_wisocheong | ver 2 주연 위소청 · 전성기(일대제자) ·  | 33 | 여 | 있음 |
-| V2_wisocheong_s3 | ver 2 주연 위소청 · 중년(장로·가주·교주) ·  | 50 | 여 | 있음 |
-| V2_wisocheong_s4 | ver 2 주연 위소청 · 노년 ·  | 68 | 여 | 있음 |
+| V2_wisocheong_s3 | 위소청 · 중년 ·  | 50 | 여 | 있음 |
+| V2_wisocheong_s4 | 위소청 · 노년 ·  | 68 | 여 | 있음 |
 | V2_namgunghyeon_s0 | ver 2 주연 남궁현 · 어린 시절 ·  | 11 | 남 | 있음 |
 | V2_namgunghyeon_s1 | ver 2 주연 남궁현 · 후기지수 ·  | 20 | 남 | 있음 |
 | V2_namgunghyeon | ver 2 주연 남궁현 · 전성기(일대제자) ·  | 33 | 남 | 있음 |
@@ -738,9 +738,9 @@
 | V2_danmokhwi_s4 | 단목휘 5_old ·  | 69 | 남 | 있음 |
 | V2_dangsomi_s0 | 당소미 1_child ·  | 8 | 여 | 있음 |
 | V2_dangsomi_s1 | 당소미 2_rising ·  | 20 | 여 | 있음 |
-| V2_dangsomi | 당소미 3_prime ·  | 32 | 여 | 있음 |
+| V2_dangsomi | 당소미 · 전성기 ·  | 32 | 여 | 있음 |
 | V2_dangsomi_s3 | 당소미 4_middle ·  | 48 | 여 | 있음 |
-| V2_dangsomi_s4 | 당소미 5_old ·  | 70 | 여 | 있음 |
+| V2_dangsomi_s4 | 당소미 · 노년 ·  | 70 | 여 | 있음 |
 | V2_seolharin_s0 | 설하린 1_child ·  | 8 | 여 | 있음 |
 | V2_seolharin_s1 | 설하린 2_rising ·  | 17 | 여 | 있음 |
 | V2_seolharin | 설하린 3_prime ·  | 28 | 여 | 있음 |
@@ -816,6 +816,27 @@
 | V2_yeomsohwa | 염소화 3_prime ·  | 28 | 여 | 있음 |
 | V2_yeomsohwa_s3 | 염소화 4_middle ·  | 48 | 여 | 있음 |
 | V2_yeomsohwa_s4 | 염소화 5_old ·  | 70 | 여 | 있음 |
+| V2_wisocheong_s1_daily | 위소청 · 후기지수 평상복 ·  | 17 | 여 | 있음 |
+| V2_wisocheong_daily | 위소청 · 전성기 평상복 ·  | 28 | 여 | 있음 |
+| V2_wisocheong_farm | 위소청 · 화산에 오르기 전 농가 ·  | 10 | 여 | 있음 |
+| V2_wisocheong_tianshan | 위소청 · 천산에서 돌아온 차림 ·  | 24 | 여 | 있음 |
+| V2_wisocheong_league2 | 위소청 · 맹주 정복 뒤 ·  | 52 | 여 | 있음 |
+| V2_wisocheong_league | 위소청 · 맹주 정복 ·  | 42 | 여 | 있음 |
+| V2_wisocheong_wed1 | 위소청 · 혼례복 이른 나이 ·  | 21 | 여 | 있음 |
+| V2_wisocheong_wed | 위소청 · 혼례복 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_silk | 당소미 · 석류자주 비단 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_red | 당소미 · 붉은 겉옷 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_teal | 당소미 · 청록 긴 옷 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_ochre | 당소미 · 황토 저고리 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_navy | 당소미 · 남색 활동복 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_outing | 당소미 · 청록 나들이 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_plum | 당소미 · 자두빛 저고리 ·  | 20 | 여 | 있음 |
+| V2_dangsomi_war | 당소미 · 전장 ·  | 26 | 여 | 있음 |
+| V2_dangsomi_wed | 당소미 · 혼례복 ·  | 28 | 여 | 있음 |
+| V2_dangseol_silk | 당설 · 살구 비단 ·  | 28 | 여 | 있음 |
+| V2_dangseol_clinic | 당설 · 진료 ·  | 28 | 여 | 있음 |
+| V2_dangseol_league | 당설 · 무림맹 의약당 ·  | 28 | 여 | 있음 |
+| V2_dangseol_war | 당설 · 전장 ·  | 28 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

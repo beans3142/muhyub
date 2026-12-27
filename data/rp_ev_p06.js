@@ -1,11 +1,11 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p06: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p06: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: engine/life.js 인연·떡밥·세력 대목(아이의 청 ~ 먼저 온 칼), data/act_repay.js, data/anchors.js(세계 연표, 선택지 없음)
 // 길(route) 메모: 이 대목의 바탕 사건은 물러서는 길(exit)이 가볍지 않은 곳이 있다.
 //  · 산문 아래의 서찰: 물러서는 길 = 「못 본 척한다」(이름이 조금 깎이고 일이 뒤로 미뤄진다). own 수는 「미룬다」로 끝나야 한다. 내려가는 수는 accept(산을 내려가 받는다)
 //  · 두 자리 사이: 물러서는 길이 「주 소속을 떠난다」라서 own을 쓰지 않는다. 모든 수가 accept(겸직을 내려놓는다)로 끝난다
 //  · 먼저 온 칼: own은 「물러나 지킨다」로 닫히고, accept는 「맞서 싸운다」(전쟁)로 이어진다
 //  · 싸움 문턱(원수·설욕·핏줄의 복수 등, engine/life.js fightAsk·realmGap): 「맞선다」가 손(hand)으로 잡히지 않아 fight 길이 없고 own은 달아나기 판정으로 닫힌다. 그래서 전용 수 없이 꼴(vary)만 단다
-// 은혜 갚음·제자를 찾는 까닭·스승을 쫓는 자들은 장면 형식(engine/act.js, noVar)이라 대응 층이 붙지 않는다. 수는 data/act_repay.js에 직접 더했다
+// 은혜 갚음·제자를 찾는 까닭·스승을 쫓는 자들은 장면 형식(engine/events/act.js, noVar)이라 대응 층이 붙지 않는다. 수는 data/act_repay.js에 직접 더했다
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});
   const D0 = [/^a_/, /^as_/, /^sp_/]; // 공통 인사·홀로 수·일반 특수 수는 이 대목들에서 장면과 어긋난다(아들에게 「스승 안부를 묻는다」 등)
@@ -369,7 +369,7 @@
         ok: '{n|은는} 웃지 않았다. 일어나 흙을 털고 가면서 말했다. "잊지 않을 겁니다. 두고 보십시오." 그 말이 오래 귀에 남았다.', fx: { hook: '연', p: 0.3 }, route: 'own' },
       { id: 'ev_p06_oa_test', fam: '겨룸', label: '먼저 무공을 보여 보라 한다', hint: '쓸모를 본다',
         ok: '{n|은는} 일어나 남은 힘을 다해 칼을 휘둘렀다. 거칠었지만 버릇이 정직했다. 다친 몸으로도 끝까지 휘두르는 것을 보고 받아들이기로 했다.', fx: { bond: 5 }, route: 'accept' },
-      { id: 'ev_p06_oa_bind', special: true, label: '그의 눈을 들여다보며 마음을 묶는다', hint: '섭혼·마공', when: c => c.artHas(/섭혼|마공|혈공/) || c.me.ma,
+      { id: 'ev_p06_oa_bind', special: true, label: '그의 눈을 들여다보며 내 말만 듣게 홀린다', hint: '섭혼·마공', when: c => c.artHas(/섭혼|마공|혈공/) || c.me.ma,
         ok: '그의 눈을 오래 들여다보았다. 동공이 천천히 풀렸다. 그가 다시 맹세할 때 목소리에 제 뜻이 남아 있지 않았다. 등을 돌릴 걱정은 없어졌다. 대신 그는 웃지 않는 사람이 되었다.', fx: { infamy: 4 }, route: 'accept' },
       { id: 'ev_p06_oa_pill', special: true, label: '해독약을 쥔 채 독환을 삼키게 한다', hint: '독공', when: c => c.artHas(/독공/),
         ok: '검은 환약을 내밀었다. {n|은는} 그것이 무엇인지 알면서도 삼켰다. "해마다 이맘때 해독약을 받으러 오너라." 맹세보다 단단한 끈이었다.', fx: { infamy: 3 }, route: 'accept' },
@@ -380,7 +380,7 @@
   E['객경 초빙'] = {
     kind: 'offer', only: true, deny: D0,
     vary: {
-      '겸하여 받아들인다': [[c => c.fame >= 4, '(천하가 아는 이름으로) 겸하여 받아들인다'], [c => c.wealth < 1, '(녹봉이 아쉬워) 겸하여 받아들인다'], [c => c.me.sly, '(양쪽에 발을 걸어 두려) 겸하여 받아들인다']],
+      '지금 자리에 있으면서 객경 자리도 받아들인다': [[c => c.fame >= 4, '(천하가 아는 이름으로) 겸하여 받아들인다'], [c => c.wealth < 1, '(녹봉이 아쉬워) 겸하여 받아들인다'], [c => c.me.sly, '(양쪽에 발을 걸어 두려) 겸하여 받아들인다']],
       '사양한다': [[c => c.me.loyal, '(사문에 대한 의리로) 사양한다'], [c => c.old, '(나이를 핑계로) 사양한다'], [c => c.me.cold, '(득실을 셈해 보고) 사양한다']],
     },
     add: [

@@ -1,7 +1,7 @@
 // 세력 지도 그리기(v3). 지형(data/mapgeo.js) 위에 세력 땅을 매끈한 국경으로 칠하고 깃발·고을·소문을 얹는다.
 // 그림은 세계 좌표(PLACES2와 같은 판)로 한 번 만들고, 확대·이동은 viewBox만 바꾼다. 글자·깃발·점은 화면 크기로 고정한다(--k).
-// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/land.md)
-// 설계: docs/v3-world-map-design.md(무엇을 어떻게 보이나), docs/v3-world-tech.md(그리는 방법과 대안)
+// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/design/world/land.md)
+// 설계: docs/design/world/v3-world-map-design.md(무엇을 어떻게 보이나), docs/design/world/v3-world-tech.md(그리는 방법과 대안)
 (function (G) {
   'use strict';
   const WM = G.WMAP = {};
@@ -123,6 +123,11 @@
     if (_bio != null) return _bio; const own = {}; for (const id in G.PLACES2) { const l = WM.landOf(id); if (l) own[id] = l; }
     const T = WM.mesh(own, 62).area; return _bio = Object.keys(T).map(k => `<path d="${T[k].d}" fill="${WM.LANDS[k]}" stroke="${WM.LANDS[k]}" stroke-width="1.5" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>`).join('');
   }
+  // 두 고을을 잇는 길의 굽이. 그리는 길(roads)과 걷는 길(roadPts)이 같은 셈을 쓴다
+  function bend(a, b) { const A = G.LIFE.LAND, s = a < b, p = G.PLACES2[s ? a : b], q = G.PLACES2[s ? b : a], o = (A.hash(s ? a + b : b + a) - 0.5) * 0.22; return [(p.x + q.x) / 2 + (q.y - p.y) * o, (p.y + q.y) / 2 - (q.x - p.x) * o]; }
+  WM.roadPts = ids => { const out = []; for (let i = 1; i < ids.length; i++) { const p = G.PLACES2[ids[i - 1]], q = G.PLACES2[ids[i]], c = bend(ids[i - 1], ids[i]), l = []; for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; l.push([u * u * p.x + 2 * u * t * c[0] + t * t * q.x, u * u * p.y + 2 * u * t * c[1] + t * t * q.y]); } out.push(l); } return out; };
+  const wayD = (a, b) => { const GO = G.LIFE && G.LIFE.GO; if (!GO || a === b) return ''; const P = typeof Game !== 'undefined' && Game.P, X = P && P.place === a && (P.pendingTravel === b ? GO.pending(P) : GO.plan(P, b)); return dOf(WM.roadPts(X && !X.none ? X.ids : GO.path(a, b).ids).flat(), false); }; // 고을에서 고을까지 길을 따라가는 선
+  WM.wayD = wayD;
   function roads() {
     if (_road != null) return _road; const A = G.LIFE && G.LIFE.LAND; if (!A || !A.map) return _road = ''; const M = A.map(); let big = '', small = '';
     for (const a in M.at) for (const b of M.at[a].road) if (a < b) { const p = G.PLACES2[a], q = G.PLACES2[b], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, o = (A.hash(a + b) - 0.5) * 0.22, d = `M${f1(p.x)} ${f1(p.y)}Q${f1(mx + (q.y - p.y) * o)} ${f1(my - (q.x - p.x) * o)} ${f1(q.x)} ${f1(q.y)}`; if (M.main.has(a + '|' + b)) big += d; else small += d; }
@@ -237,15 +242,16 @@
     const terr = `<g clip-path="url(#wmLand)" class="wm-terr">${fills}${bands}${lines}</g>`;
     // 내 활동 범위
     let reach = ''; // 갈 수 있는 고을은 점을 채우고 못 가는 고을은 비운다. 둘레 선은 긋지 않는다
-    // 사람의 영향 범위(v2/engine/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
+    // 사람의 영향 범위(v2/engine/world/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
     // 세력 색 위에 겹치면 읽히지 않으므로 「이름 닿는 곳」 보기에서만 그린다. 남의 둘레는 그 사람을 가리킬 때만 보인다
     if (nameView) (M.infl || []).forEach((f, i) => { reach += `<circle class="wm-inf${f.me ? ' me' : ''}" data-i="${i}" cx="${f.x}" cy="${f.y}" r="${f.r}" vector-effect="non-scaling-stroke"/>`; });
     // 지나온 길, 고른 곳까지 선, 떠날 곳
     const here = M.places.find(p => p.id === M.here), sel = o.sel && M.places.find(p => p.id === o.sel), pend = M.pending && M.places.find(p => p.id === M.pending);
     const tp = (o.trail || []).map(id => G.PLACES2[id]).filter(Boolean);
     let route = tp.length > 1 ? `<path d="${dOf(tp.map(p => [p.x, p.y]), false)}" fill="none" stroke="#b8862a" stroke-width="2" stroke-opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` : '';
-    if (here && sel && sel !== here) route += `<path d="M${here.x} ${here.y}L${sel.x} ${sel.y}" stroke="#b8321f" stroke-width="1.6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
-    if (here && pend) route += `<path d="M${here.x} ${here.y}L${pend.x} ${pend.y}" stroke="#c8961e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
+    if (here && sel && sel !== here && !M.road) route += `<path fill="none" d="${wayD(here.id, sel.id) || `M${here.x} ${here.y}L${sel.x} ${sel.y}`}" stroke="#b8321f" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (M.road) route += `<path fill="none" d="${dOf(WM.roadPts(M.road.ids).flat(), false)}" stroke="#b8321f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (here && pend) route += `<path fill="none" d="${wayD(here.id, pend.id) || `M${here.x} ${here.y}L${pend.x} ${pend.y}`}" stroke="#c8961e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
     // 지방 이름, 바다 이름(멀리 볼 때만)
     const regs = {}; for (const p of M.places) if (WM.sees(M, p.x, p.y)) (regs[p.r] = regs[p.r] || []).push(p); // 보이는 고을들의 가운데에 지방 이름을 쓴다
     const mk = (x, y, z, zmax, pr, w, h, inner, cls = '', extra = '') => !WM.sees(M, x, y) ? '' : `<g class="mk ${cls}" transform="translate(${f1(x)} ${f1(y)})" data-z="${z}"${zmax != null ? ` data-zx="${zmax}"` : ''} data-pr="${pr}" data-w="${w}" data-h="${h}"${extra}><g class="sc">${inner}</g></g>`;
@@ -256,10 +262,11 @@
     for (const p of M.places) if (LAN && LAN.scarred && LAN.scarred(p.id)) marks += mk(p.x, p.y, 0, null, 0, 0, 0, `<path d="M-34 -30L-22 -12L-28 -4L-12 10L-18 18L-4 34L-9 18L-3 10L-17 -4L-11 -12Z" fill="#3a2a20" stroke="#fff8e6" stroke-width="1.2" stroke-linejoin="round" transform="translate(-15 -3) scale(.62)"/>`, 'scar'); // 전쟁이 가른 땅(v2/engine/land.js A.scar)
     const markOf = new Set((M.marked || M.places.filter(p => p.mark)).map(p => p.id)), free = M.places.some(p => p.reach), seats = {};
     for (const f of order) { const h = facs[f].home; if (owners[h] === f && (!seats[h] || (facs[f].pr || 1) > (facs[seats[h]].pr || 1) || facs[f].mine)) seats[h] = f; }
+    const way = M.via || (M.road ? M.road.ids : []); // 지금 걷는 길. 가는 곳과 거치는 곳의 이름은 가리지 않는다
     for (const p of M.places) {
       if (p.id === 'heidian' && p.id !== M.here) continue; // 흑점은 도시마다 있는 가게다
       const me = p.id === M.here, isSel = p.id === o.sel, city = p.t === '성', imp = me || isSel || markOf.has(p.id) || p.id === M.pending || LAN && LAN.scarred && !!LAN.scarred(p.id), big = (G.BIG_CITIES || []).includes(p.id);
-      const z = imp ? 0 : big ? 0 : city ? 1 : p.reach ? 1 : 2, pr = me ? 0 : isSel ? 1 : big ? 2.6 : imp ? 2.8 : city ? 4 : p.reach ? 7 : 8;
+      const z = imp ? 0 : big ? 0 : city ? 1 : p.reach ? 1 : 2, pr = me ? 0 : isSel || p.id === (way.length ? way[way.length - 1] : M.pending) ? 1 : way.includes(p.id) ? 1.6 : big ? 2.6 : imp ? 2.8 : city ? 4 : p.reach ? 7 : 8;
       const r = city ? 8 : 6, open = me || !free || p.reach, col = me ? '#c0392b' : markOf.has(p.id) ? '#a8640a' : '#2f261c', fill = open ? col : '#fbf5e4';
       const fs = me ? 16 : big ? 15 : city ? 14 : 13, w = Math.round(p.n.length * fs * 0.98 + r + 8);
       const ring = isSel ? `<circle r="${r + 5}" fill="none" stroke="#b8321f" stroke-width="2"/>` : '';
@@ -272,7 +279,7 @@
       const c = WM.color(F, view === 'rel' ? 'rel' : 'side'), big = F.pr >= 3, z = F.mine || F.pr >= 2 ? 0 : 1, pr = F.mine ? 2 : big ? 2.4 : z === 1 ? 5 : 7.5, R0 = big || F.mine ? 11 : 9, fs = big || F.mine ? 13.5 : 12.5, nm = esc(F.n), pw = Math.round(F.n.length * fs + 8);
       marks += mk(q.x, q.y, z, null, pr, Math.max(pw, R0 * 2), R0 * 2 + 24, `<path d="M0 -3V-9" stroke="${c.edge}" stroke-width="2"/><circle cy="${-9 - R0}" r="${R0}" fill="${c.edge}" stroke="#fffaf0" stroke-width="2"/><text y="${-9 - R0 + R0 * 0.42}" font-size="${R0 * 1.15}" text-anchor="middle" class="wm-fg">${esc(F.n[0])}</text><text class="wm-fn" y="${-13 - R0 * 2}" text-anchor="middle" font-size="${fs}" fill="${c.edge}">${nm}</text><text class="wm-fn sd" x="${R0 + 4}" y="${-5 - R0}" font-size="${fs}" fill="${c.edge}">${nm}</text><title>${nm}${F.goal ? ' — ' + esc(F.goal) : ''}</title>`, 'flag', ` data-f="${esc(f)}" data-r0="${R0}"`);
     }
-    // 가까이 가면 마을과 험한 자리(v2/engine/land.js). 큰 지도에서만 그린다
+    // 가까이 가면 마을과 험한 자리(v2/engine/world/land.js). 큰 지도에서만 그린다
     const LA = G.LIFE && G.LIFE.LAND;
     if (o.deep && landView && LA && LA.map) {
       const LM = LA.map();
@@ -294,9 +301,9 @@
       if (f.me) return; const pw = Math.round(f.n.length * 12.5 + 14), near = WM.inflNear(M, f);
       marks += mk(f.x, f.y, 0, null, 1.5, pw, 32, `<path d="M0 -4V-13" stroke="${near ? '#1f4e66' : '#8d8068'}" stroke-width="1.6"/><g transform="translate(0 -13)"><rect x="${-pw / 2}" y="-18" width="${pw}" height="18" rx="3" fill="${near ? '#1f4e66' : '#f6efdd'}" stroke="${near ? '#1f4e66' : '#8d8068'}"/><text y="-5" text-anchor="middle" font-size="12.5" font-weight="700" fill="${near ? '#fff8ea' : '#5b4f3c'}">${esc(f.n)}</text></g>`, 'inf', ` data-i="${i}" data-above="1"`);
     });
-    // 소문 난 배치물, 최근 세상의 일
+    // 소문 난 배치물, 최근 세상의 일. 배치물은 맨 아래에 깔아 나와 사람의 이름을 덮지 않는다
     const SG = { 영물: '짐', 영초: '풀', 병기: '칼', 기연: '굴' };
-    for (const s of nameView ? [] : M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks += mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(-13 9)"><circle r="9" fill="#a8640a" stroke="#fff8e6" stroke-width="1.6"/><text y="4" font-size="11" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site'); }
+    for (const s of nameView ? [] : M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks = mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(-13 9)"><circle r="9" fill="#a8640a" stroke="#fff8e6" stroke-width="1.6"/><text y="4" font-size="11" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site') + marks; }
     // 살아 있는 갈등: 엇갈린 두 칼(시비는 옅게, 피를 본 뒤로는 짙게)
     const ARK = { 경계: '경계 다툼', 수탈: '수탈', 후계: '후계 다툼', 피값: '피의 빚' }, AST = ['', '시비', '피를 봄', '결판'];
     for (const a of nameView || landView ? [] : M.arcs || []) { const p = G.PLACES2[a.place]; if (!p) continue; const col = a.st >= 2 ? '#8e1f14' : '#b4572a'; marks += mk(p.x, p.y, 1, null, 55, 0, 0, `<g transform="translate(11 9)" opacity="${a.st >= 2 ? 1 : 0.8}"><circle r="7.5" fill="#fff8e6" stroke="${col}" stroke-width="1.4"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></g><title>${esc(p.n)} — ${esc([a.an, a.bn].filter(Boolean).join('·'))} ${esc(ARK[a.k] || a.k)}(${AST[a.st] || ''})
@@ -304,7 +311,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
     for (const e of view !== 'fac' ? [] : M.recent || []) { const p = G.PLACES2[e.place]; if (!p) continue; marks += mk(p.x, p.y, 1, null, 60, 0, 0, `<g transform="translate(-10 -9)"><path d="M0 -5L4.5 0L0 5L-4.5 0Z" fill="#8e1f14" stroke="#fff8e6" stroke-width="1"/></g><title>${esc(M.year != null && e.y >= M.year ? '올해' : G.LIFE.yearsWord(M.year - e.y) + ' 전')} · ${esc(e.t)}</title>`, 'ev'); }
     return `<svg class="wm${nameView ? ' names' : ''}${landView ? '' : ' faded'}" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"${M.sight ? ` data-mw="${f1(Math.max(WM.sightBox(M, box.W / box.H).W * 1.1, box.W))}"` : ''}><defs>${defs}</defs>${B.sea}${B.land}${_bioHTML()}<g class="wm-over">${B.over}</g><g class="wm-road">${roads()}</g>${terr}${edges()}${townCell(o.sel || M.here)}${B.coast}${reach}${o.deep && landView ? tufts(M) : ''}${fog(M)}${route}<g class="wm-mk">${marks}</g></svg>`;
   };
-  // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(v2/engine/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
+  // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(v2/engine/world/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
   WM.inflNear = (M, f) => { const me = (M.infl || []).find(x => x.me); return !!me && Math.hypot(me.x - f.x, me.y - f.y) <= Math.max(me.r, f.r); };
   WM.showInfl = function (host, i) { const s = host && host.querySelector('svg.wm'); if (s) s.querySelectorAll('.wm-inf:not(.me)').forEach(c => c.classList.toggle('on', c.dataset.i === String(i))); };
   function hullOf(pts) {

@@ -1,4 +1,4 @@
-// ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md
+// ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/archive/history/v2-phase1.md, 검사: docs/v2-gates.md
 // ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ver 2의 장면을 끼운다.
 // 불러오는 순서: ver 1 data·engine → v2/data/people.js · peers.js · world.js → 이 파일 → (화면) ui/core.js
 (function (G) {
@@ -72,7 +72,7 @@ function castPeer(P, X, b) {
   const q = pool.sort((x, y) => strHash(x.id + P.seed) - strHash(y.id + P.seed))[0], old = b.name;
   rc[q.id] = P.year;
   b.name = q.name; b.v2id = q.id; b.v2peer = true; b.peer = true; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n;
-  if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
+  if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/relationships/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
   for (const c of P.log.slice(-2)) for (const l of c.lines || []) if (l && typeof l.t === 'string' && l.t.includes(old)) l.t = swapName(l.t, old, q.name);
 }
 // 도가·불가 문파의 고정 인물 사형제도 그 산에서는 도호·법명으로 부른다(2026-12-15 사용자). 속명은 b.secular에 두고 그림은 속명으로 찾는다.
@@ -174,7 +174,7 @@ function trimScene(t) {
 function scrubLog(P) {
   // 세력 없는 출신은 ver 1이 지역의 아무 고을에서 태어나게 한 뒤 집을 옮긴다. 태어난 곳 줄을 시작점의 고을로 맞춘다
   if (P.v2 && !P.v2.bornFix && P.log && P.log.length) {
-    P.v2.bornFix = true; const st = W.STARTS[P.v2.start] || {}, pl = !st.fid && G.PLACES2[st.home];
+    P.v2.bornFix = true; const st = V2.startOf(P) || {}, pl = !st.fid && G.PLACES2[st.home];
     if (pl) for (const l of P.log[0].lines || []) if (typeof l.t === 'string') l.t = l.t.replace(/^[^.<,]+\.(?= )/, `${pl.r} ${pl.n}.`);
   }
   if(P.v2&&P.world?.v2&&!P.world.v2.seatIdentityVersion){
@@ -216,7 +216,7 @@ function isHeadSeat(s) { if (!s || /태상|부방주|부문주|전대|물러/.te
 function hwaYear(p) { for (const l of p.life || []) { const m = l.match(/(1\d\d\d)년(?:(?!1\d\d\d년)[^.])*?화경(?:의 [가-힣]+)?에 (?:이른다|오른다|든다|닿는다|이르|오르)/); if (m) return +m[1]; } return null; }
 for (const p of PEOPLE) { p.hwa = hwaYear(p); } // 글에 해가 둘이면 화경에 가까운 해를 읽는다. 글에 해가 없는 사람은 v2/data/hwa_stages.js가 채운다
 // 초기 배치는 문서의 1490년 경지·숙련을 우선한다. 나이는 상한이며 깨달음을 지급하지 않는다.
-// 설계가 정한 경지. 이 생에서 실제로 겪은 일을 더한 지금의 경지는 아래 realmAt이 돌려준다(v2/engine/growth.js)
+// 설계가 정한 경지. 이 생에서 실제로 겪은 일을 더한 지금의 경지는 아래 realmAt이 돌려준다(v2/engine/systems/growth.js)
 function designRealm(p, y) {
   const lb = LIFE.BORN && LIFE.BORN.realm(p.id, y); if (lb) return lb.realm; // 주연의 경지는 설정표(leads.js arts.realms)가 정한다
   const age = y - p.born; if (age < 6) return 0;
@@ -304,7 +304,7 @@ V2WS.step = function (ctx) {
   try { V1WS.step(ctx); } finally { ctx.list = all.concat(ctx.list.filter(f => !all.includes(f))); G.ANCHORS = keepA; }
   scrubNames(ctx, y);
   v2Year(ctx, y);
-  if (LIFE.GROW) LIFE.GROW.world(ctx, y); // 세계의 사람도 한 해를 산다(v2/engine/growth.js)
+  if (LIFE.GROW) LIFE.GROW.world(ctx, y); // 세계의 사람도 한 해를 산다(v2/engine/systems/growth.js)
 };
 for (const k of ['snapshot', 'addFaction', 'subjugate', 'crush', 'hero']) V2WS[k] = function (ctx, ...a) { return V1WS[k](ctx, ...a); };
 V2WS.START = V1WS.START; V2WS.END = V1WS.END;
@@ -360,7 +360,7 @@ function initManaged(ctx) {
 }
 
 // ---------- 한 해 ----------
-function alive(X, name) { const p = BY_NAME[name]; if (!p) return false; const q = X.people[p.id]; return !!q && q.diedY == null && !q.turned && p.born <= X.year; } // turned: 주인공 쪽으로 넘어간 사람은 옛 자리의 일을 하지 않는다(v2/engine/leadev.js)
+function alive(X, name) { const p = BY_NAME[name]; if (!p) return false; const q = X.people[p.id]; return !!q && q.diedY == null && !q.turned && p.born <= X.year; } // turned: 주인공 쪽으로 넘어간 사람은 옛 자리의 일을 하지 않는다(v2/engine/activities/leadev.js)
 function condFail(ctx, e) {
   const X = ctx.v2, n = e.need || {};
   for (const nm of n.alive || []) if (!alive(X, nm)) return `${nm} 없음`;
@@ -442,7 +442,7 @@ function v2Year(ctx, y) {
 // 수장: 문서의 계승을 따르되 사람이 먼저 죽으면 다음 사람이 앞당겨 잇고, 문서가 비우면 그 세력의 가장 강한 사람이 앉는다
 function seatFor(ctx, fid, y, taken) {
   const X = ctx.v2, list = W.SEATS[fid], cur = X.seat[fid];
-  // 대문파의 수장은 화경이라야 앉는다(docs/v2-scale.md 8절). 후계가 아직이면 화경인 어른이 자리를 지키다가 그가 화경에 오르는 해에 넘긴다
+  // 대문파의 수장은 화경이라야 앉는다(docs/design/world/v2-scale.md 8절). 후계가 아직이면 화경인 어른이 자리를 지키다가 그가 화경에 오르는 해에 넘긴다
   const great = y >= 1490 && hwaHead(fid), able = p => !great || LIFE.GROW.cellAt(X, p.id, y) >= 18;
   const ok = (nm, minAge = 18) => nm && alive(X, nm) && y - BY_NAME[nm].born >= minAge && !taken.has(BY_NAME[nm].id) && able(BY_NAME[nm]);
   if (cur && cur.peer && (X.people[cur.peer] || {}).diedY != null) cur.until = y;
@@ -513,9 +513,10 @@ G.NAMED = PEOPLE.filter(p => p.born < 1600).map(p => ({ v2id: p.id, id: p.art ||
 // ---------- 생 ----------
 V2.START_IDS = W.START_IDS;
 V2.STARTS = W.STARTS;
+V2.startOf = P => W.STARTS[P.v2.start] || {}; // 마을에서 난 생은 v2/engine/spawn.js가 덮는다
 V2.create = function (o = {}) {
-  const st = W.STARTS[o.start] || W.STARTS.jeong;
-  const seed = o.seed ?? Math.floor(Math.random() * 1e9);
+  const seed = o.seed ?? Math.floor(Math.random() * 1e9), sp = o.start === 'village' && LIFE.SPAWN ? LIFE.SPAWN.pick(seed, o.wish) : null; // 이름 없는 마을(v2/engine/world/spawn.js)
+  const st = sp || W.STARTS[o.start] || W.STARTS.jeong;
   for (const id of MANAGED) if (FDEF[id] && ORIG_N[id]) FDEF[id].n = ORIG_N[id];
   for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (p) { n.died = p.died || 1700; n.realm = realmAt(p,1490); n.stage = stageAt(p,1490); } }
   const custom = Object.assign({}, o.custom || {}, { year: 1490, origin: st.origin });
@@ -526,7 +527,7 @@ V2.create = function (o = {}) {
   CUR = { seed, start: o.start || 'jeong' };
   const P = CREATE0(opts);
   CUR.P = P;
-  P.v2 = { start: CUR.start, heard: [], orders: [], queue: [], memberAt1520: false, clash: 0, met: {}, setup: false, scenes: 0 };
+  P.v2 = { start: CUR.start, sp, heard: [], orders: [], queue: [], memberAt1520: false, clash: 0, met: {}, setup: false, scenes: 0 };
   return P;
 };
 
@@ -536,7 +537,7 @@ const SIDE_OF_T = { 정: '정', 사: '사', 마: '마', 관: '관', 중: '새외
 const sideOfFac = f => !f ? null : f.t === '중' ? (f.cat === '새외' || ['potala', 'bingung'].includes(f.id) ? '새외' : null) : (SIDE_OF_T[f.t] || null);
 // 전쟁 때 군량과 물자를 나르러 불려 가는 중립 세력
 const HAULERS = ['escortunion', 'merchants', 'smithunion', 'yaowang'];
-// 녹림과 장강수로채: 사파 쪽에 붙지만 사도련에 들지 않는 산적·수적(docs/v2-forces.md 녹림, docs/v2-sapa.md 7절)
+// 녹림과 장강수로채: 사파 쪽에 붙지만 사도련에 들지 않는 산적·수적(docs/design/world/v2-forces.md 녹림, docs/design/world/v2-sapa.md 7절)
 const OUTLAW = ['nokrim', 'river'];
 // 명의 글은 받는 편의 말로 적는다(사도련 사람에게 「맹주가 직접 이끈다」가 가지 않게)
 const orderTxt = (e, side) => (e.order.by && e.order.by[side]) || e.order.txt;
@@ -544,7 +545,7 @@ function mySide(P) {
   const i = I(), f = P.member && i.facDef(P.member.fid);
   if (f && sideOfFac(f)) return sideOfFac(f);
   if (f && HAULERS.includes(f.id)) return null;
-  return (W.STARTS[P.v2.start] || {}).side || null;
+  return (V2.startOf(P) || {}).side || null;
 }
 const REGION_OF = id => (G.PLACES2[id] || {}).r;
 // 이 사건이 주인공에게 어떻게 닿는가: order(사문의 명) · present(그 자리) · rumor(소문) · null
@@ -575,7 +576,7 @@ function orderedFac(P, e) {
   const w = e.war || [];
   if (w.includes(fid)) return true;
   if (e.id === 'yeolsa_war' || e.id === 'potala_war' || e.id === 'bingung_war') return fid === 'demon';
-  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha'].includes(fid) : f.t === '정'; // 녹림과 수로채는 련에 들지 않는다. 련과의 거래는 서브 스토리(nokrim_called, river_grain)가 맡는다(docs/v2-sapa.md 7절)
+  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha'].includes(fid) : f.t === '정'; // 녹림과 수로채는 련에 들지 않는다. 련과의 거래는 서브 스토리(nokrim_called, river_grain)가 맡는다(docs/design/world/v2-sapa.md 7절)
   if (e.order.side === '관') return f.t === '관'; // 칙명은 관에만 내려온다
   if (e.id === 'tianshan_raid') return f.t === '정' && fid !== 'gaibang';
   if (e.id === 'dancheon') return f.t === '정' || f.t === '마' || ['sado', 'heishui', 'tiexue', 'v2_xuelang'].includes(fid);
@@ -588,7 +589,7 @@ function newsLine(P, e, how) {
   if (P.age < 10) return `${KID_HEAR[(strHash(e.id) + P.seed) % KID_HEAR.length]} ${t}`;
   if (how === 'present' && !/밀약|밀서|은밀|몰래|비밀|밀회|암약|내통|뒷거래/.test(e.t)) return `그 일은 바로 내 눈앞에서 벌어졌다. ${e.t}`; /* 밀약은 같은 고을에 있어도 눈앞에서 보지 못한다. 소문으로 듣는다(2026-12-15 정독: 행동대원이 교와 련의 밀약을 「눈앞에서」) */
   const sd = mySide(P);
-  const st = W.STARTS[P.v2.start] || {}, vf = P.member ? P.member.fid : P.place === st.home ? st.fid : null; // 소문을 듣는 자리는 지금 사는 곳의 것이다
+  const st = V2.startOf(P) || {}, vf = P.member ? P.member.fid : P.place === st.home ? st.fid : null; // 소문을 듣는 자리는 지금 사는 곳의 것이다
   const via = vf === 'nokrim' ? ['산채 형님들에게서', '고갯길 행상에게서', '총채에 다녀온 사람에게서'] : vf === 'river' ? ['수채 형님들에게서', '나루 사공에게서', '파양호 뱃사람들에게서']
     : vf === 'haomun' ? ['객잔 점소이에게서', '기루에서', '정보상에게서'] // 하오문은 소문을 사고파는 곳이다
     : sd === '사' && vf ? ['부두 술청에서', '하오문 사람에게서', '방의 형님들에게서'] : sd === '마' ? ['교의 전령에게서', '성화각 어른들에게서', '마을 어귀에서']
@@ -631,7 +632,7 @@ function v2PlayerYear(P, put, closed) {
     const how = reach(P, e); if (!how) continue;
     const mo = W.SEASON_MONTH[f.s || 0];
     P.v2.heard.push({ id: f.id, y: P.year, how });
-    if (e.milk && LIFE.MILK && LIFE.MILK.queue(P, mo)) continue; // 단천협의 공청석유는 장면이 소식을 전한다(v2/engine/milk.js)
+    if (e.milk && LIFE.MILK && LIFE.MILK.queue(P, mo)) continue; // 단천협의 공청석유는 장면이 소식을 전한다(v2/engine/activities/milk.js)
     if (how === 'order') { P.v2.orders.push({ id: f.id, y: P.year }); P.v2.queue.push({ k: 'order', id: f.id, y: P.year, mo }); }
     else if (how === 'invite') { (P.v2.invites = P.v2.invites || []).push({ id: f.id, y: P.year }); P.v2.queue.push({ k: 'invite', id: f.id, y: P.year, mo }); }
     else if (how === 'present' && (e.raid || e.gods)) P.v2.queue.push({ k: 'present', id: f.id, y: P.year, mo });
@@ -648,22 +649,27 @@ function v2PlayerYear(P, put, closed) {
     if (pl) i.say(P, pl.r === P.region ? '별자리가 어지럽게 기울었다. 이듬해 내가 사는 이 땅에 큰일이 닥칠 것 같다.' : `별자리가 ${pl.r} 쪽으로 어지럽게 기울었다. 이듬해 그쪽에 큰일이 일 것 같다.`, 'world', mo0 || 1);
   }
   peerIntro(P, X);
-  if (LIFE.LAND) LIFE.LAND.scar(P); // 전쟁이 바꾼 땅(v2/engine/land.js)
-  if (LIFE.MILK) LIFE.MILK.year(P); // 단천협의 공청석유(v2/engine/milk.js)
-  if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/leadev.js)
-  if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/side.js)
-  if (LIFE.HALL) LIFE.HALL.year(P); // 산문으로 들어온 일(v2/engine/hall.js)
-  if (LIFE.SEASON) LIFE.SEASON.year(P); // 산문의 여름과 겨울(v2/engine/season.js)
-  if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/contact.js)
-  if (LIFE.SPHERE) LIFE.SPHERE.year(P); // 아는 세상이 넓어지는 때(v2/engine/sphere.js)
-  if (LIFE.TOWN) LIFE.TOWN.year(P); // 고을의 사정(v2/engine/townyear.js)
-  if (LIFE.BOON) LIFE.BOON.year(P); // 산에서 나는 약과 짐승(v2/engine/boon.js)
-  if (LIFE.HEAR) LIFE.HEAR.year(P); // 땅에서 난 일과 소문(v2/engine/hearsay.js)
-  if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/heir.js)
-  if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/partings.js)
-  if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
+  if (LIFE.LAND) LIFE.LAND.scar(P); // 전쟁이 바꾼 땅(v2/engine/world/land.js)
+  if (LIFE.MILK) LIFE.MILK.year(P); // 단천협의 공청석유(v2/engine/activities/milk.js)
+  if (LIFE.ORD) LIFE.ORD.year(P); // 인물이 겪는 일(v2/engine/world/ordeal.js). 주연 사건보다 먼저 자리를 잡는다
+  if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/activities/leadev.js)
+  if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/activities/side.js)
+  if (LIFE.HALL) LIFE.HALL.year(P); // 산문으로 들어온 일(v2/engine/world/hall.js)
+  if (LIFE.SEASON) LIFE.SEASON.year(P); // 산문의 여름과 겨울(v2/engine/world/season.js)
+  if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/world/contact.js)
+  if (LIFE.SPHERE) LIFE.SPHERE.year(P); // 아는 세상이 넓어지는 때(v2/engine/world/sphere.js)
+  if (LIFE.TOWN) LIFE.TOWN.year(P); // 고을의 사정(v2/engine/world/townyear.js)
+  if (LIFE.BOON) LIFE.BOON.year(P); // 산에서 나는 약과 짐승(v2/engine/activities/boon.js)
+  if (LIFE.INNER) LIFE.INNER.year(P); // 까닭, 기다린 혼약, 오래 못 본 사람(v2/engine/systems/inner.js)
+  if (LIFE.VIL) LIFE.VIL.year(P); // 난 마을 사람들, 떠난 뒤의 소식, 귀향(v2/engine/world/village.js)
+  if (LIFE.HEAR) LIFE.HEAR.year(P); // 땅에서 난 일과 소문(v2/engine/activities/hearsay.js)
+  if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/systems/heir.js)
+  if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/activities/partings.js)
+  if (LIFE.CALL) LIFE.CALL.year(P); // 삶의 길(v2/engine/activities/calling.js)
+  if (LIFE.SPAWN) LIFE.SPAWN.year(P); // 마을 아이가 앞길을 정하는 날(v2/engine/world/spawn.js)
+  if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/activities/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
-  if (W.STARTS[P.v2.start] && W.STARTS[P.v2.start].entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
+  if (V2.startOf(P).entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) { const t = '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.'; if ((mo0 || 1) >= 8) i.say(P, t, 'world', 8); else P.v2.newsQ.push({ y: P.year, mo: 8, t }); } }
   else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
@@ -675,6 +681,7 @@ function v2PlayerYear(P, put, closed) {
   placeDue(P, put, closed);
 }
 function placeDue(P, put, closed) {
+  if (LIFE.DIR && LIFE.DIR.prune) LIFE.DIR.prune(P); // 저절로 오는 줄기 장면은 한 해 하나둘(engine/events/director.js)
   const due = P.v2.queue.filter(q => q.y <= P.year);
   // 문을 걸고 폐관 중이어도 사문의 출정 명은 석실 문 앞까지 온다(2026-12-13 QA: 폐관한 해에 사도련 전쟁 명이 대기열에 묻혀 해마다 밀렸다)
   const shut = closed && !(due.some(q => q.k === 'order') && !P.jail && !P.captivity);
@@ -708,7 +715,7 @@ function frontLead(P, e) {
 }
 function startSetup(P) {
   P.v2.setup = true;
-  const st = W.STARTS[P.v2.start], i = I();
+  const st = V2.startOf(P), i = I();
   // 태생이 처음 스탯을 묶는다: 부두와 교도 마을의 아이는 몸이 단단하고, 장터 아이는 눈치가 밝다
   const lim = st.lim || {};
   const fixed = (P.opts && P.opts.custom && P.opts.custom.apt) || {}; // 시작 설정에서 적은 자질은 태생의 테두리를 넘어도 그대로 둔다
@@ -720,6 +727,7 @@ function startSetup(P) {
   if (st.sect && P.flags.sectAt) P.flags.sectAt.sure = false;
   if (st.sect && !P.flags.sectAt && !P.member) P.flags.sectAt = { fid: st.sect, age: 10, sure: false, rank: 0 };
   i.say(P, st.d, 'world');
+  if (LIFE.VIL) LIFE.VIL.start(P); // 난 마을(v2/engine/world/village.js)
 }
 const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null && (X.firedSet.war2 == null);
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604;
@@ -728,7 +736,7 @@ function yongbongOk(P) { return !!(G.YB && G.YB.standing && G.YB.standing(P)); }
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
 // 연계 이야기(전선 등) 도중에도 오는 칸: 그 해 잡힌 큰 서브 스토리(rank 4 이상)만
 // 전쟁 연계 도중에도 오는 장면: 무게 4 이상, 원정 묶음의 장면(그 싸움 자체의 이야기다), 그리고 단천협의 명(orderScene이 그 진을 거두고 동관으로 보낸다)
-const chainOkQ = q => (q.k === 'arc' && V2.arcRank && (V2.arcRank(q.id) >= 4 || !!(V2.arcCamp && V2.arcCamp(q.id)))) || (q.k === 'order' && BIG_ID[q.id] && BIG_ID[q.id].gods);
+const chainOkQ = q => !!q.ord || (q.k === 'arc' && V2.arcRank && (V2.arcRank(q.id) >= 4 || !!(V2.arcCamp && V2.arcCamp(q.id)))) || (q.k === 'order' && BIG_ID[q.id] && BIG_ID[q.id].gods);
 LIFE.V2ORDER = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && q.k === 'order'));
 LIFE.V2ONCHAIN = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && chainOkQ(q)));
 function* v2Slot(P, mo) {
@@ -738,41 +746,48 @@ function* v2Slot(P, mo) {
   const doorOnly = !!(P.closed || P.plan === '폐관');
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
-  const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
-  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'milk' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order'));
+  const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
+  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k) && !q.ord) && (!side || q.k === 'order' || q.k === 'milk' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/events/when.js) */);
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
   // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게).
   // 전쟁 연계 도중에는 달마다 전선의 갈림길이 있어 미루면 해를 넘긴다. 그때 원정 장면은 같은 달에 온다(2026-12-13 시뮬: 화염산 장면이 7번 해를 넘겨 버려짐)
   const k = P.year + '-' + mo;
   if ((P.v2.askMo || {})[k] && mo < 12 && !(onChain && chainOkQ(due[0]))) return;
+  // 섣달에는 미룰 달이 없다. 때를 가리지 않는 일은 이듬해 정월로 넘긴다
+  if ((P.v2.askMo || {})[k] && mo === 12 && !onChain && due.every(q => ['inner', 'call'].includes(q.k))) { for (const q of due) { q.y = P.year + 1; q.mo = 1; } return; }
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
   P.month = mo; if (onChain && q.k === 'arc') { P.chain.with = q.id; P.chain.withY = P.year; } if (tale === 'year' && THREAD.includes(q.k)) P.v2.withY = P.year;
-  P.v2.sceneMo = k;
+  P.v2.sceneMo = k; if (THREAD.includes(q.k) && LIFE.DIR && LIFE.DIR.threadIn) LIFE.DIR.threadIn(P);
   if (q.k === 'order') yield* orderScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'present') yield* presentScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'invite') yield* inviteScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'il_entry') yield* ilEntry(P, mo);
+  else if (q.k === 'call') yield* LIFE.CALL.scene(P, q, mo);
+  else if (q.k === 'spawn_cross') yield* LIFE.SPAWN.cross(P, mo);
   else if (q.k === 'yongbong') yield* yongbong(P, mo);
   else if (q.k === 'tianxia') yield* tianxia(P, mo);
   else if (q.k === 'civil') yield* civilScene(P, mo, q.z);
   else if (q.k === 'arc' && V2.arcScene) yield* V2.arcScene(P, q, mo);
   else if (q.k === 'lead' && LIFE.LEV) yield* LIFE.LEV.scene(P, q, mo);
-  else if (q.k === 'bit' && LIFE.LEV) yield* LIFE.LEV.bitScene(P, q, mo); // 주연이 먼저 찾아온다(v2/engine/leadbit.js)
-  else if (q.k === 'cross' && LIFE.CROSS) yield* LIFE.CROSS.scene(P, q, mo); // 제 일을 하던 인연과 길에서 마주친다(v2/engine/crossing.js)
+  else if (q.k === 'bit' && LIFE.LEV) yield* LIFE.LEV.bitScene(P, q, mo); // 주연이 먼저 찾아온다(v2/engine/activities/leadbit.js)
+  else if (q.k === 'cross' && LIFE.CROSS) yield* LIFE.CROSS.scene(P, q, mo); // 제 일을 하던 인연과 길에서 마주친다(v2/engine/activities/crossing.js)
   else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
   else if (q.k === 'hall' && LIFE.HALL) yield* LIFE.HALL.scene(P, q, mo);
   else if (q.k === 'season' && LIFE.SEASON) yield* LIFE.SEASON.scene(P, q, mo);
   else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
-  else if (q.k === 'boon' && LIFE.BOON) yield* LIFE.BOON.scene(P, q, mo); // 산에서 나는 약과 짐승(v2/engine/boon.js)
-  else if (q.k === 'hear' && LIFE.HEAR) yield* LIFE.HEAR.scene(P, q, mo); // 땅에서 난 일(v2/engine/hearsay.js)
-  else if (q.k === 'milk' && LIFE.MILK) yield* LIFE.MILK.scene(P, q, mo); // 단천협의 공청석유(v2/engine/milk.js)
+  else if (q.k === 'boon' && LIFE.BOON) yield* LIFE.BOON.scene(P, q, mo); // 산에서 나는 약과 짐승(v2/engine/activities/boon.js)
+  else if (q.k === 'hear' && LIFE.HEAR) yield* LIFE.HEAR.scene(P, q, mo); // 땅에서 난 일(v2/engine/activities/hearsay.js)
+  else if (q.k === 'milk' && LIFE.MILK) yield* LIFE.MILK.scene(P, q, mo); // 단천협의 공청석유(v2/engine/activities/milk.js)
+  else if (q.k === 'inner' && LIFE.INNER) yield* LIFE.INNER.scene(P, q, mo);
+  else if (q.k === 'vil' && LIFE.VIL) yield* LIFE.VIL.scene(P, q, mo); // 돌아온 고향(v2/engine/world/village.js)
   else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
-  else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/partings.js)
+  else if (q.k === 'part' && LIFE.PART) yield* LIFE.PART.scene(P, q, mo); // 길이 갈리는 일과 재회(v2/engine/activities/partings.js)
   P.v2.scenes++;
 }
 // 전란의 땅: 어느 사건이 일어났느냐에 따라 싸움이 번진 지역. 2는 싸움터 한가운데, 1은 그 언저리다
+V2.warZones = X => warZones(X);
 function warZones(X) {
   const f = X.firedSet, z = {};
   if (!warOn(X)) return z;
@@ -913,7 +928,7 @@ function* orderScene(P, e, mo) {
 // 누가 앞에 서나(2026-12-13 사용자): 열다섯이 넘으면 이대제자도 처음부터 전선에 선다. 직책 없는 제자는 사형·장로가 이끄는 단의 뒷줄에 서서 덜 위험하고,
 // 조장·대주·단주처럼 사람을 거느리는 자리면 제 단을 이끌고 앞에 선다(data/chainbook3.js의 junior). 마도는 나이를 따지지 않는다. 관은 열여덟에 군적에 오른다.
 function frontOk(P, e) {
-  const m = P.member, f = m && I().facDef(m.fid), t = f ? f.t : ({ 마: '마', 사: '사' }[(W.STARTS[P.v2.start] || {}).side] || '정');
+  const m = P.member, f = m && I().facDef(m.fid), t = f ? f.t : ({ 마: '마', 사: '사' }[(V2.startOf(P) || {}).side] || '정');
   if (t === '마') return true;
   if (t === '관') return P.age >= 18;
   return P.age >= 15;
@@ -1015,7 +1030,7 @@ function* presentScene(P, e, mo) {
 // 일반 출신: 낙양 장터에서 자란 아이가 무림에 들어서는 문(고팔 · 철검문 · 하오문)
 function* ilEntry(P, mo) {
   const i = I(); if (P.member) { P.v2.entered = true; return; }
-  const st = W.STARTS[P.v2.start] || W.STARTS.il, X = P.world.v2, south = P.v2.start === 'il_s';
+  const st = V2.startOf(P) || W.STARTS.il, X = P.world.v2, south = P.v2.start === 'il_s';
   const gp = BY_NAME['고팔'], gpAlive = gp && X.people[gp.id].diedY == null && !south;
   const who = gpAlive ? '개방 장로 고팔' : south ? '비단 거리를 드나들던 늙은 문객' : '개방의 늙은 거지';
   const where = south ? '비단 거리 뒷골목에서 왈패들과 엉켜 싸운 날' : '장터 뒷골목에서 소매치기 패거리와 엉켜 싸운 날';
@@ -1023,6 +1038,7 @@ function* ilEntry(P, mo) {
   const opts = st.entry.map(x => [x[1], x[2]]);
   const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
   const fid = (st.entry[ch] || st.entry[0])[0];
+  { const f = LIFE.facDef(fid); if (LIFE.VIL && f && ['sect', 'clan'].includes(f.lad)) yield* LIFE.VIL.leave(P, '입문', f.n); if (!P.alive) return; } // 산문에 들면 집을 떠난다. 전에는 이 길로 든 아이만 떠나기 전날이 없었다
   i.join(P, fid, `${who}의 소개로 `);
   P.v2.entered = true;
   if (gpAlive) meetV2(P, gp, '은인');
@@ -1060,7 +1076,7 @@ V2.meetV2 = meetV2;
 // 전설로 만나는 v2 인물이 그해의 자리·별호·성별·소속을 그대로 갖게(2026-12-15 감사: 흑수방 방주 풍패가 무소속 사본으로 다시 나와 무림맹 호법이 되었다)
 V2.person = id => BY_ID[id] || null; V2.epAt = epAt; V2.seatAt = seatAt;
 V2.mySide = mySide;
-// 사문이 밤에 습격당하는 일(engine/fit.js)은 세계의 흐름을 따른다(2026-12-13 QA).
+// 사문이 밤에 습격당하는 일(engine/events/fit.js)은 세계의 흐름을 따른다(2026-12-13 QA).
 // 교는 동쪽으로 돌아선 1511년부터 휴전 1517년까지만 중원 문파를 친다. 사파 세력이 정파 문파를 치는 것은 사도련이 칼을 든 1515~1516년과 련이 쪼개진 1535년 뒤다. 그 밖에는 다툼이 기별로만 닿는다
 LIFE.V2RAID = function (P, f, foe) {
   if (!P.v2) return true;
@@ -1091,34 +1107,34 @@ function tournamentPool(P, kind) {
 }
 function* yongbong(P, mo) {
   P.month=mo;
-  const s=yield*G.YB.run(P); // v2/engine/yongbong.js
+  const s=yield*G.YB.run(P); // v2/engine/activities/yongbong.js
   if(LIFE.ARC&&LIFE.ARC.onTour)LIFE.ARC.onTour(P,s);
   const X=P.world.v2;X.yongbong=X.yongbong||{};X.yongbong[P.year]=s.result==='우승'?P.name:'개최';return s;
 }
 function* tianxia(P, mo) { P.month=mo;return yield*LIFE.TOURNAMENT.run(P,'천하',{pool:()=>tournamentPool(P,'천하')}); }
 V2.tournaments={yongbong,tianxia,pool:tournamentPool};
 // 또래의 경지: 열셋 전에는 범인, 그 뒤 재능과 나이로 오른다(초절정까지. 화경은 세계가 따로 정한다)
-// 표가 없는 또래는 규칙으로 자란다(v2/engine/growth.js GR.world). 아래 어림셈은 지금 생의 올해가 아닌 해를 물을 때만 쓴다
+// 표가 없는 또래는 규칙으로 자란다(v2/engine/systems/growth.js GR.world). 아래 어림셈은 지금 생의 올해가 아닌 해를 물을 때만 쓴다
 function peerDesign(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if (lb) return lb.realm * 3 + lb.stage; const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(17, Math.round(((q.talent || 60) - 40) / 8 + (age - 14) / 2.6))); }
 function peerRealm(q, y) { const c = liveCell(q, y); return Math.floor((c == null ? peerDesign(q, y) : c) / 3); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하
 const CHILD_PEERS = {
-  jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494, shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
+  jeong: q => q.fid === 'huashan' && q.born >= 1489 && q.born <= 1494 && q.id !== 'pr_go_untaek', shaolin: q => q.fid === 'shaolin', namgung: q => q.fid === 'namgung', tang: q => q.fid === 'tang',
   sa: q => q.side === '사' && ['heishui', 'haomun', 'river', 'tiexue', 'sado'].includes(q.fid), nokrim: q => q.fid === 'nokrim', river: q => q.fid === 'river',
-  ma: q => q.side === '마', bingung: q => q.fid === 'bingung', guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
+  ma: q => q.side === '마', bingung: q => q.fid === 'bingung' && q.id !== 'pr_ulgar', /* 울가르는 열 살이 되어서야 북해에 온다 */ guan: q => q.fid === 'jinyiwei', il: q => q.side === '일반' && q.home !== 'suzhou', il_s: q => q.home === 'suzhou',
 };
 function peerIntro(P, X) {
   // 도청하는 2026-12-26에 화산에서 종남으로 옮겼다. 그 전에 저장한 생에서 만난 사람도 소속을 맞춘다
   for (const b of P.bonds || []) if (b.v2id === 'pr_do_cheongha' && b.fid === 'huashan') { b.fid = 'zhongnan'; b.org = (FDEF.zhongnan || {}).n; }
   const i = I(), alive = q => X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year;
-  if (!P.v2.kidPeers && P.age >= 7 && !P.captivity && !P.jail && P.place===(W.STARTS[P.v2.start]||{}).home && !P.flags.leftHome) {
+  if (!P.v2.kidPeers && P.age >= 7 && !P.captivity && !P.jail && P.place===(V2.startOf(P)||{}).home && !P.flags.leftHome) {
     P.v2.kidPeers = true;
     const pool = PEERS.filter(q => CHILD_PEERS[P.v2.start] && CHILD_PEERS[P.v2.start](q) && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 4);
-    const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).slice(0, (W.STARTS[P.v2.start] || {}).side ? 3 : 4);
+    const pick = pool.sort((a, b) => strHash(a.id + P.seed) - strHash(b.id + P.seed)).filter(q => !(LIFE.VIL && LIFE.VIL.other(P, q.id))).slice(0, 2);
     if (pick.length) {
       for (const q of pick) meetPeer(P, q, '아는 사람');
-      const where = (W.STARTS[P.v2.start] || {}).kid || '동네';
-      i.say(P, `${where}에서 함께 자란 또래들이 있었다. ${pick.map(q => q.name).join(', ')}.`, '', P.month || 3);
+      const where = (V2.startOf(P) || {}).kid || '동네';
+      i.say(P, `${where}에서 얼굴을 익힌 또래가 있었다. ${pick.map(q => q.name).join(', ')}.`, '', P.month || 3);
     }
   }
   const fid = P.member && P.member.fid;
@@ -1147,7 +1163,7 @@ function meetPeer(P, q, rel) {
     const y = P.year, r = peerRealm(q, y);
     b = i.makeNpc(P, roleOf(q.seat, '후기지수'), [0, 0], { name: q.name, sex: q.sex, band: [r, r] });
     b.v2id = q.id; b.v2peer = true; b.age = y - q.born; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n; b.peer = true;
-    if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
+    if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/relationships/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
   }
   peerFace(P, b, q);
   if (LIFE.GROW) LIFE.GROW.sync(P, b);
@@ -1158,7 +1174,8 @@ function meetPeer(P, q, rel) {
 V2.meetPeer = meetPeer; V2.peerDesign = peerDesign; V2.peerRealm = peerRealm; V2.realmAt = realmAt;
 
 // ---------- ver 1에 끼우기 ----------
-LIFE.V2NEWS = (P, mo) => { const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) i.say(P, x.t, x.cls || 'world', hi); P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
+const mine2 = (P, t) => { const s = String(t), f = P.member && I().facDef(P.member.fid), p = G.PLACES2[P.place]; return /대전|전쟁|휴전|침공|천마|맹주|난리|쳤다|무너졌/.test(s) || !!f && s.includes(f.n) || !!p && (s.includes(p.n) || s.includes(p.r)) || (P.bonds || []).some(b => b.name && (b.bond || 0) >= 20 && s.includes(b.name)); };
+LIFE.V2NEWS = (P, mo) => { if (P.v2 && LIFE.INNER) LIFE.INNER.month(P, mo); const q = P.v2 && P.v2.newsQ; if (!q || !q.length) return; const i = I(), hi = Math.max(mo, ...((P.card && P.card.year === P.year ? P.card.lines : []).map(l => l.m || 0))); for (const x of q.filter(x => x.y === P.year && x.mo <= mo)) if ((mine2(P, x.t) || P.R() < 0.38) && !(LIFE.INNER && LIFE.INNER.hold(P, x.t))) i.say(P, x.t, x.cls || 'world', hi); /* 나와 닿지 않는 먼 세력의 소식은 반만 듣는다 */ P.v2.newsQ = q.filter(x => !(x.y === P.year && x.mo <= mo)); };
 const D = LIFE.D, oPlan = D.plan, oSlot = D.slot;
 D.plan = function (P, put, closed, sch) {
   oPlan.call(this, P, put, closed, sch);
@@ -1176,7 +1193,7 @@ function quietAnswer(P, v) {
   const label = o => String(Array.isArray(o) ? o[0] : o && typeof o === 'object' ? (o.t || o.n || '') : o);
   if (/^이번 달 할 일/.test(k) && !v.due && !/ · /.test(k) && !LIFE.DIR.todo(P, opts, ASK_MONTHS)) { /* 2026-12-24 사용자: 비슷한 선택지만 나온다. 일과를 묻는 창은 두 해에 한 번. 그 사이에는 인연 탭에서 사람을 직접 찾는다 */ const r = opts.findIndex(o => /하던 대로|일과/.test(label(o))); return r >= 0 ? r : opts.length - 1; } // 고른 줄에 '99'가 찍히지 않게 '하던 대로'를 고른다. 할 만한 일이 하나뿐인 달(그 일 / 일과)은 묻지 않고 일과대로 둔다
   // 영약을 못 받은 해에 맞수가 호법을 청하는 갈림길은 처음 한 번만 묻는다. 그 뒤로는 앞서 고른 대로 한다(같은 물음의 되풀이)
-  { const a = LIFE.DIR.same(P, v); if (a != null) return a; } // 같은 물음이 같은 선택지로 세 번째 오면 앞서 고른 대로 한다(engine/director.js)
+  { const a = LIFE.DIR.same(P, v); if (a != null) return a; } // 같은 물음이 같은 선택지로 세 번째 오면 앞서 고른 대로 한다(engine/events/director.js)
   if (k === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exMe = (P.v2.exMe || 0) + 1; if (P.v2.exMe > 1) { const r = opts.findIndex(o => /호법을 부탁한다/.test(label(o))); if (r >= 0) return r; const q = opts.findIndex(o => label(o) === P.v2.exMeT); if (q >= 0) return q; return opts.length - 1; } } // 받은 해도 두 번째부터는 가장 가까운 이에게 맡긴다
   if (k === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) { P.v2.exAsk = (P.v2.exAsk || 0) + 1; if (P.v2.exAsk > 1 && P.v2.exPick != null) return P.v2.exPick; }
   if (k === '소문') {
@@ -1187,7 +1204,7 @@ function quietAnswer(P, v) {
     v.text = v.text + ' ' + why;
   }
   // 열 살에 집 앞 사문에 드는 출신은 그 전에 다른 문파의 산문 시험을 보러 떠나지 않는다(화산 아이가 무당 산문 앞에 서는 일)
-  if (k === '산문이 열린다' && !P.member && (W.STARTS[P.v2.start] || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
+  if (k === '산문이 열린다' && !P.member && (V2.startOf(P) || {}).sect && P.age < 11) { const r = opts.findIndex(o => /집에 남는다|나서지 않는다/.test(label(o))); if (r >= 0) return r; }
   // 교의 아이는 열다섯에 교를 나갈 길이 없다. 성인식은 묻지 않고 교에 남는다(배교자는 쫓긴다)
   if (k === '성인식' && P.member && P.member.fid === 'demon') { const r = opts.findIndex(o => /에 남아 수련한다/.test(label(o))); if (r >= 0) return r; }
   return null;
@@ -1220,7 +1237,7 @@ LIFE.run = function* (P) {
   const g = oRun(P); let r = g.next();
   while (!r.done) {
     const v = r.value;
-    // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
+    // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/archive/history/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
     if (P.v2 && v && v.tick === 'year' && P.alive && P.year >= V2_LAST + 1) {
       P.alive = false; P.causeKind = 'era'; P.cause = `그해의 마지막 날이 저물었다. 이 시대의 이야기는 여기서 닫힌다`;
       I().say(P, `그해의 마지막 날이 저물었다. 삼신과 오존십왕의 시대를 지나 여기까지 살았다.`, 'big');
@@ -1286,11 +1303,11 @@ LIFE.onFight = function (P, n, opts) {
 
 G.WORLDSIM = V2WS;
 
-// ---------- 검사기(tools/v2_gate.js)가 보는 것 ----------
+// ---------- 검사기(tools/checks/v2_gate.js)가 보는 것 ----------
 V2.GONE_NAMES = W.GONE_NAMES;
 V2.PEERS = PEERS;
 V2.PEOPLE = PEOPLE.map(p => ({ id: p.id, name: p.name, born: p.born, died: p.died }));
-V2.START_HOME = Object.fromEntries(Object.entries(W.STARTS).map(([k, v]) => [k, [v.home]]));
+V2.START_HOME = Object.fromEntries(W.START_IDS.map(k => [k, [W.STARTS[k].home]]));
 V2.SEAT_CHECK = (() => {
   const out = {};
   for (const y of [1490, 1505, 1515, 1516, 1517, 1533, 1536, 1545]) {

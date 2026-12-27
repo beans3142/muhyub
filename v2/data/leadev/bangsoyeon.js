@@ -1,4 +1,4 @@
-// 방소연 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/bangsoyeon.md
+// 방소연 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/bangsoyeon.md
 // 결핍: 열 살에 부엌을 맡은 뒤로 「너는 먹었느냐」고 물어 주는 사람이 없다. 욕망: 장터 끝 주막을 객잔으로 키우는 것. 물음: 준 밥은 어디에 적어 두는가.
 // 되풀이되는 것: 외상 금(문설주의 숯금 → 외상 장부 → 저 혼자 진 빚 → 태운 장부), 어머니의 국자, 비워 두는 문간 끝자리.
 // 말버릇: 딴 상에 소리치느라 말이 갈라진다. 사람을 시켜 먹는 것과 밥버릇으로 기억한다. 마음이 움직이면 값 이야기를 한다. 화가 나면 조용해지고 그릇 놓는 소리가 없어진다.
@@ -6,7 +6,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_bang_soyeon';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 const given = P => P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name;
 // 처음에는 손님, 자주 오면 단골, 장터에서 함께 큰 사람과 마음 준 사람은 이름. 어머니를 보낸 날 언니가 된 사람은 끝까지 언니
 (G.LEAD_CALL = G.LEAD_CALL || {})[ID] = c => {

@@ -1,6 +1,6 @@
 # 설하린 바탕
 
-1491년생. 북해빙궁 아래 어촌의 얼음 어부 집 맏딸, 1499년부터 빙궁 외문 아이. 주인공(1490년생)보다 한 살 아래다. 설정의 원본은 [주요 인물](../v2-leads.md)의 설하린과 `v2/data/leads.js`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `v2/data/leadev/seolharin.js`, 작법은 [주연 이야기 작법](../lead-events.md)과 [장면 짜임 기준](../scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
+1491년생. 북해빙궁 아래 어촌의 얼음 어부 집 맏딸, 1499년부터 빙궁 외문 아이. 주인공(1490년생)보다 한 살 아래다. 설정의 원본은 [주요 인물](../design/world/v2-leads.md)의 설하린과 `v2/data/leads.js`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `v2/data/leadev/seolharin.js`, 작법은 [주연 이야기 작법](../design/story/lead-events.md)과 [장면 짜임 기준](../design/story/scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
 
 ## 한 줄
 
@@ -107,7 +107,7 @@
 
 ## 작은 자리
 
-`v2/data/leadev/seolharin_bit.js`에 37편이 있다. 형식은 `docs/lead-events.md`의 「작은 자리」를 따른다.
+`v2/data/leadev/seolharin_bit.js`에 37편이 있다. 형식은 `docs/design/story/lead-events.md`의 「작은 자리」를 따른다.
 
 - **내가 찾아가는 자리** 23편: 이야기 9, 비무 3, 가르침 2, 지도 1, 부탁 1, 털어놓기 2, 술 1, 집안일 2, 일거리 1, 떠보기 1.
 - **이 사람이 오는 자리** 14편: 호법청 1, 호법섬 1, 지도 1, 배움 1, 비무 1, 고민 4, 문병 2, 심심 2, 부탁 1.

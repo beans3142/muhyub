@@ -1,4 +1,4 @@
-// 당설의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/dangseol.md
+// 당설의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/dangseol.md
 // 짧은 반말. 남의 말을 글자 그대로 듣고 되묻는다. 재치로 이기지 않는다. 남의 몸이 어떤지 궁금해하고 제 몸 이야기는 남의 일처럼 한다
 (function (G) {
 'use strict';

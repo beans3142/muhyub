@@ -1,4 +1,4 @@
-// 사건 묶음 4(docs/p10-engine.md 9-24). 빈 갈래를 채운다: 벗·연애·스승·제자·가족·쉼·숨기·낭인·세력, 직업별 생업, 직위별 문파 일, 절정 이상.
+// 사건 묶음 4(docs/phases/p10-engine.md 9-24). 빈 갈래를 채운다: 벗·연애·스승·제자·가족·쉼·숨기·낭인·세력, 직업별 생업, 직위별 문파 일, 절정 이상.
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, tw, grade) => ({ id, n, src, w, need: need || {}, who, at, s, ch, tw: tw || [], grade });
 const C = (t, c, dc, ok, bad, crit, fum) => ({ t, c, dc: dc || 0, ok: ok || [], bad: bad || [], crit: crit || [], fum: fum || [] });

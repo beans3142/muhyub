@@ -1,4 +1,4 @@
-// 강소어 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/gangsoeo.md
+// 강소어 평소 말과 문전박대. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/gangsoeo.md
 // 시키는 말이 먼저 나오고 까닭은 나중이다. 때와 거리를 숨과 물때로 잰다. 뭍에서는 멀미를 한다. 「기다렸어」는 대본의 「선창의 의자」에서만 한다
 (function (G) {
 'use strict';

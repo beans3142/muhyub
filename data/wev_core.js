@@ -1,4 +1,4 @@
-// 세계 사건(engine/worldevents.js) — 기준 사건. 다른 wev_*.js가 이 꼴을 따른다. 작성 규칙: docs/v3-world-events.md
+// 세계 사건(engine/world/worldevents.js) — 기준 사건. 다른 wev_*.js가 이 꼴을 따른다. 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 // 자리 낱말: [수장, 장로, 맏 후계, 둘째 후계]. 세력마다 장문인·가주·채주·교주…로 다르다
@@ -195,7 +195,7 @@ E.push({
         if (x.d.ok) { if (!x.p.fixed) G.WORLDGEN.wall(x.p, x.year); fx.merit(5); fx.say(`${x.J(x.short(x.p), '이가')} 정실 문을 열어 주었다. 벽의 손바닥 자국은 멀리서 보면 하나였는데 가까이서 보니 여러 개가 겹쳐 있었다. "맨 밑에 있는 게 첫해 것이다. 제일 깊지. 힘만 주던 때라 그렇다." 그는 마지막에 찍은 자국을 짚었다. 가장 얕은 그 자국 뒤로만 벽이 갈라져 있었다.`, 'ok'); }
         else { fx.harm(x.p, '다침'); fx.merit(-10); fx.rep(x.myF.id, 2); fx.tie(x.p, '은', '심부름한 것을 내 입으로 밝혔다'); fx.say(`한 걸음 나가서 내가 받아 왔다고 했다. 약방 주인이 숨을 내쉬었다. ${x.J(HW(x.myF)[0], '은는')} 누가 시켰느냐고 묻지 않고 석 달 동안 마당을 쓸라고 했다. 석 달째 되던 날 ${x.J(x.short(x.p), '이가')} 붕대 감은 손으로 비를 하나 더 들고 나왔다. "내 벌을 네가 다 하게 둘 수는 없지."`, 'act'); }
       } },
-    { t: '눈을 내리깔고 서 있는다', hint: '', go: function* (x, fx) {
+    { t: '나서지 않고 눈을 내리깐 채 서 있는다', hint: '', go: function* (x, fx) {
         if (x.d.ok) fx.say('그도 나도 그 일을 입에 올리지 않았다. 부엌 아이가 심부름 삯을 받았다며 새 신을 자랑했다. 아이는 누가 주었는지 모른다고 했다. 내 방에도 약첩이 하나 와 있었다. 손이 찬 사람에게 좋은 것이었다.', 'muted');
         else { fx.rep(x.myF.id, -4); fx.say(`약방 주인은 끝내 손가락을 들지 않았다. 다만 내 앞에서 조금 오래 섰다. ${x.J(HW(x.myF)[0], '은는')} 그것을 보았다. 아무것도 묻지 않았다. 그 뒤로 산 아래 심부름이 내게 오지 않았다.`, 'ng'); }
       } },

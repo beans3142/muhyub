@@ -1,5 +1,5 @@
-// 최상급 영약을 받은 뒤 찾아오는 사람(2026-12-25). 실행은 v2/engine/pill_envy.js, 대본 쓰는 법은 docs/lead-events.md 5절.
-// 최상급은 후계자의 대표 영단과 전설 고수의 무덤에서만 나온다(docs/v2-elixirs-beasts.md 1-9절). 받은 해가 지나면 그것을 못 받은 사람이 온다.
+// 최상급 영약을 받은 뒤 찾아오는 사람(2026-12-25). 실행은 v2/engine/activities/pill_envy.js, 대본 쓰는 법은 docs/design/story/lead-events.md 5절.
+// 최상급은 후계자의 대표 영단과 전설 고수의 무덤에서만 나온다(docs/design/systems/v2-elixirs-beasts.md 1-9절). 받은 해가 지나면 그것을 못 받은 사람이 온다.
 // {foe} 찾아온 사람 · {pill} 대표 영단 · {head} 수장을 부르는 말 · {word} 후계자를 부르는 말 · {yard} 몸 푸는 마당 · {tomb} 무덤 주인
 (function (G) {
 'use strict';

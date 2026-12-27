@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): leads — 상대가 주연(v2/data/leads.js tier '주연')일 때만 붙는 그 사람만의 수
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): leads — 상대가 주연(v2/data/leads.js tier '주연')일 때만 붙는 그 사람만의 수
 // 사람마다 일반 수 셋 이상(좋아하는 것·싫어하는 것·믿음을 건드리는 실제 화제와 행동)과 특수 수 하나 이상(숨긴 일·약점·숙원, 또는 그 사람다운 막장).
 // 같은 사람이라도 호감(c.bond)·관계(c.rel1)·경지·해(c.P.year)에 따라 다른 수가 열린다. 숨긴 일은 서술로 밝히지 않고 대사·몸짓으로만 비친다. 숫자 글자 금지
 (function (G) {

@@ -1,6 +1,6 @@
-// 33단계 둘째 묶음(docs/p33-endings.md 8장·9장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다.
-// 장면을 띄운 까닭(S.v.cause: world·foe·me)과 그 값(S.v.who 등)은 engine/endarcs.js A.begin이 넘긴다. 첫머리 글은 그 까닭을 말한다.
-// 장면이 끝나면 engine/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk·arcEnd·arcStop·arcFinal을 읽는다. 숫자는 쓰지 않는다. 앞일을 알려 주지 않는다.
+// 33단계 둘째 묶음(docs/phases/p33-endings.md 8장·9장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다.
+// 장면을 띄운 까닭(S.v.cause: world·foe·me)과 그 값(S.v.who 등)은 engine/world/endarcs.js A.begin이 넘긴다. 첫머리 글은 그 까닭을 말한다.
+// 장면이 끝나면 engine/world/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk·arcEnd·arcStop·arcFinal을 읽는다. 숫자는 쓰지 않는다. 앞일을 알려 주지 않는다.
 (function (G) {
 const CH = G.CHAINS = G.CHAINS || {};
 const LIFE = () => G.LIFE;
@@ -13,7 +13,7 @@ const unfoe = n => { if (n) n.rels = (n.rels || []).filter(r => r !== '원수');
 const i0 = () => G.LIFE._in;
 
 // ---------- 천하제일 ----------
-// 상대는 세계의 고정 인물이다(engine/endarcs.js A.greats·A.top). 장면을 띄운 까닭(S.v.who)이 정한 사람을 쓰고, 없으면 당대 천하제일로 꼽히는 사람
+// 상대는 세계의 고정 인물이다(engine/world/endarcs.js A.greats·A.top). 장면을 띄운 까닭(S.v.who)이 정한 사람을 쓰고, 없으면 당대 천하제일로 꼽히는 사람
 // 세계에 그런 사람이 없을 때만(이름난 고수가 모두 세상을 떠난 해) 이름을 지어 세운다
 function champ(P, S, i) {
   const s = P.arcs.peak, A = ARC(); let n = null;
@@ -177,7 +177,7 @@ const FEUD_WHY = {
   master: '{mas} 사부가 돌아오지 못한 싸움을 잊은 적이 없다. 그 싸움을 이끈 이름이 있었다.',
 };
 CH.arc_feud_trail = Object.assign({
-  late: '누워 지낸 사이 원수의 자취가 식었다. 길목에서 그를 보았다던 사람들도 떠나고 없었다.', // 두 해 넘게 앓으면 여기서 접고, 나중에 다시 찾는다(engine/chain.js)
+  late: '누워 지낸 사이 원수의 자취가 식었다. 길목에서 그를 보았다던 사람들도 떠나고 없었다.', // 두 해 넘게 앓으면 여기서 접고, 나중에 다시 찾는다(engine/events/chain.js)
   n: '원수의 행방', first: 'start',
   init(P, S, i) {
     const n = feudInit(P, S, i); S.v.hard = i.hasTrait(P, '복수귀') ? 1 : 0;
@@ -257,14 +257,14 @@ CH.arc_feud_end = Object.assign({
         { t: '벤다', fight: { use: 'foe', lethal: true }, h: ['오래 품은 것을 오늘 끝내게 될 것 같다', '지면 살아 돌아가지 못할 수 있다'],
           ok: { t: '긴 싸움이 끝났다. {foe:이} 무릎을 꿇었다.', go: (P, S) => S.v.kid ? 'after' : 'done', wait: 0 },
           bad: { t: '{foe}의 칼이 먼저 닿았다. 피를 쏟으며 물러섰다. {foe:은} 쫓아오지 않았다.', set: { arcEnd: 'beaten' } } },
-        { t: '그 집안의 칼까지 모두 벤다', need: (P, S) => P.align < 0 || i0().hasTrait(P, '복수귀'), fight: { use: 'foe', lethal: true }, h: ['그 핏줄에서 다시는 칼이 나오지 않을 것 같다', '사람들은 이 밤을 원수 갚은 일로 기억하지 않는다'],
+        { t: '원수와 그 집안 무사까지 모두 벤다', need: (P, S) => P.align < 0 || i0().hasTrait(P, '복수귀'), fight: { use: 'foe', lethal: true }, h: ['그 핏줄에서 다시는 칼이 나오지 않을 것 같다', '사람들은 이 밤을 원수 갚은 일로 기억하지 않는다'],
           ok: { t: '{foe:이} 쓰러진 뒤에도 칼을 거두지 않았다. 그 집에서 칼을 든 사람은 모두 쓰러졌다. 새벽에 거처를 나설 때 등 뒤가 조용했다.', set: (P, S) => ({ arcOk: 1, arcStop: 1, arcFinal: 'massacre' }), fx: ['align-30', 'infamy+60000'],
             run(P, S, i) { avenged(P, S, i, '원수를 갚고 그 집안의 칼까지 모두 꺾었다'); P.flags.massacre = { y: P.year, n: S.v.foeAt || `${S.v.foe}의 집안` }; P.deeds.도륙 = (P.deeds.도륙 || 0) + 1; if (S.n.kid) { S.n.kid.alive = false; S.n.kid.died = P.year; } } },
           bad: { t: '{foe}의 칼이 먼저 닿았다. 피를 쏟으며 물러섰다.', set: { arcEnd: 'beaten' } } },
         { t: '무공을 거두고 목숨은 남긴다', fight: { use: 'foe' }, h: ['죽이지 않고도 끝낼 수 있을 것 같다', ''],
           ok: { t: '{foe:을} 쓰러뜨린 뒤 단전을 짚었다. 평생 쌓은 내공이 손끝에서 흩어졌다. {foe:은} 소리 내어 울지도 못했다.', set: { arcOk: 1, arcStop: 1, arcFinal: 'cripple' }, run(P, S) { if (S.n.foe) { S.n.foe.realm = 0; S.n.foe.crippled = P.year; } } },
           bad: { t: '{foe}의 칼이 먼저 닿았다. 피를 쏟으며 물러섰다. {foe:은} 쫓아오지 않았다.', set: { arcEnd: 'beaten' } } },
-        { t: '칼을 거둔다', h: ['그 밤은 칼로도 돌아오지 않는다', ''],
+        { t: '원수를 갚지 않고 칼을 거둔다', h: ['그 밤은 칼로도 돌아오지 않는다', ''],
           ok: { t: '칼끝을 내렸다. "그날 밤은 칼로도 돌아오지 않는다." {foe:은} 한참 동안 고개를 들지 못했다. 돌아서는 등 뒤로 아무도 따라오지 않았다.', set: { arcOk: 1, arcStop: 1, arcFinal: 'spare' }, fx: ['align+8'], run(P, S) { unfoe(S.n.foe); } } },
       ] },
     done: {
@@ -373,7 +373,7 @@ CH.arc_demon_hunt = Object.assign({
         + '추살령이 내린 지 몇 달, 첫 추살대가 닿았다. 객잔 문을 열고 들어선 무인들이 자리마다 앉았다. 앞장선 사람은 {leadL}. 그가 탁자 위에 방문 한 장을 펼쳤다. 내 얼굴이었다. "순순히 가겠소, 아니면 여기서 끝내겠소?"',
       read: ['추살대 말고도 객잔 밖에 사람이 더 있다.', '{lead:은} 맹의 명으로 왔다. 제 사문의 이름을 걸고 왔으니 쉽게 물러서지 않는다.', '추살대 가운데 몇은 억지로 끌려 나온 얼굴이다. 기세에서 밀리면 먼저 칼을 내릴 사람들이다.'],
       ch: [
-        { t: '여기서 끝낸다', fight: { use: 'lead', lethal: true }, h: ['추살대를 꺾으면 한동안 아무도 오지 않을 것 같다', '추살령에 내 이름이 더 무겁게 적힌다'],
+        { t: '추살대와 싸워 여기서 끝낸다', fight: { use: 'lead', lethal: true }, h: ['추살대를 꺾으면 한동안 아무도 오지 않을 것 같다', '추살령에 내 이름이 더 무겁게 적힌다'],
           ok: { t: '{lead:이} 무릎을 꿇었다. 남은 자들이 칼을 버리고 달아났다. 객잔 바닥이 붉었다.', set: { arcOk: 1 }, fx: ['infamy+100000'] },
           bad: { t: '몸을 빼 창으로 뛰어내렸다. 등에 칼자국이 남았다.' } },
         { t: '뒷문으로 빠져나간다', c: '순발', dc: 60, h: ['싸우지 않고 빠질 수 있을 것 같다', '그 뒤로는 한 고을에 오래 머물 수 없다'],
@@ -482,17 +482,17 @@ CH.arc_hermit_visit = Object.assign({
       read: (P, S) => S.v.foeVis ? ['{vis:은} 오늘을 골라서 왔다. 손님들 앞에서 내가 칼을 들지 않으리라는 것을 안다.', '{vis}의 칼은 그날보다 무디다. 오래 원한만 품고 칼은 갈지 않았다.', '{vis:은} 갚을 것을 받으러 온 게 아니다. 끝을 보러 왔다.']
         : ['저 사람은 쉽게 돌아가지 않을 얼굴이다.', '저 사람이 정말 바라는 것은 무공이 아니다. 기댈 사람이다.', '저 사람 뒤에서 누군가 내 거처를 알아보라고 시켰다.'],
       ch: [
-        { t: '대야를 물리고 칼을 든다', need: (P, S) => !!S.v.foeVis, fight: { use: 'vis', lethal: true }, h: ['오늘로 그 빚을 끝내게 될 것 같다', '손을 씻는 날에 피를 보면 그 칼은 다시 걸기 어렵다'],
+        { t: '찾아온 사람과 싸우려고 대야를 물리고 칼을 든다', need: (P, S) => !!S.v.foeVis, fight: { use: 'vis', lethal: true }, h: ['오늘로 그 빚을 끝내게 될 것 같다', '손을 씻는 날에 피를 보면 그 칼은 다시 걸기 어렵다'],
           ok: { t: '{vis:이} 무릎을 꿇었다. 손님들 앞에서 칼을 닦아 다시 벽에 걸었다. 대야의 물이 붉었다. 그날 손을 씻었다고 믿는 사람은 몇 없었다.', set: { arcOk: 1, drewGold: 1 }, fx: ['fame+10000'], run(P, S) { kill(P, S.n.vis); } },
           bad: { t: '오래 쉰 칼이 무디었다. {vis:은} 내 어깨를 베고 돌아섰다. "이것으로 셈은 끝이오."', set: { arcOk: 1 }, fx: ['hurt:중상'], run(P, S) { unfoe(S.n.vis); } } },
         { t: '"빚이 있다면 내 목으로 갚겠소. 칼은 들지 않겠소."', need: (P, S) => !!S.v.foeVis, c: '풍모', dc: 60, h: ['칼 없이 끝낼 수 있을 것 같다', '믿지 않으면 칼이 먼저 온다'],
           ok: { t: '목을 내밀고 기다렸다. {vis}의 칼끝이 떨렸다. 손님들이 숨을 죽였다. 한참 뒤 {vis:은} 칼을 대야에 던져 넣고 돌아섰다. 그 칼을 건져 벽에 내 칼 옆에 걸었다.', set: { arcOk: 1 }, fx: ['align+8'], run(P, S) { unfoe(S.n.vis); } },
           bad: { t: '{vis:은} 믿지 않았다. 칼이 먼저 왔다. 손님들 가운데 몇이 나서서야 그 칼이 멈추었다.', set: { arcOk: 1 }, fx: ['hurt:경상'] } },
-        { t: '문을 닫는다', need: (P, S) => !S.v.foeVis, h: ['걸어 둔 칼은 그대로 둘 수 있을 것 같다', ''],
+        { t: '만나지 않고 문을 닫는다', need: (P, S) => !S.v.foeVis, h: ['걸어 둔 칼은 그대로 둘 수 있을 것 같다', ''],
           ok: { t: '문을 닫았다. 문 너머에서 한참 기척이 있다가 사라졌다. 그날 저녁 걸어 둔 칼을 오래 바라보았다.', set: { arcOk: 1 } } },
         { t: '하룻밤 묵게 하고 이야기만 나눈다', need: (P, S) => !S.v.foeVis, h: ['칼 이야기만 피하면 될 것 같다', ''],
           ok: { t: '밤늦도록 이야기를 나누었다. 강호 이야기는 내가 먼저 끊었다. 이튿날 아침, {vis:은} 빈손으로 돌아가면서도 웃고 있었다.', set: { arcOk: 1 }, run(P, S, i) { if (S.n.vis) { i.meet(P, S.n.vis); S.n.vis.bond = (S.n.vis.bond || 0) + 10; } } } },
-        { t: '따라 나선다', need: (P, S) => !S.v.foeVis, h: ['다시 강호로 나서게 될 것 같다', '걸어 둔 칼을 내리면 이 길은 끝난다'],
+        { t: '칼을 다시 들고 그 사람을 따라나선다', need: (P, S) => !S.v.foeVis, h: ['다시 강호로 나서게 될 것 같다', '걸어 둔 칼을 내리면 이 길은 끝난다'],
           ok: { t: '걸어 둔 칼을 내렸다. 칼집에 앉은 먼지가 손에 묻었다. 그날로 {vis:과} 함께 길을 나섰다.', set: { arcEnd: 'return' }, run(P) { leaveHermit(P); P.events.push(`${P.age}세에 걸어 둔 칼을 다시 내렸다`); } } },
       ] },
   },
@@ -512,7 +512,7 @@ CH.arc_hermit_heir = Object.assign({
           ok: { t: '아이에게 물동이 둘을 지워 산길을 오르내리게 했다. 한 달이 지나도록 이유는 말해 주지 않았다.', go: 'test', wait: 1 } },
         { t: '{kid:을} 전인으로 삼는다', h: ['평생의 무공이 이어질 것 같다', ''],
           ok: { t: '아이를 마당에 세우고 첫 초식을 가르쳤다. 평생 걸려 닦은 것을 남은 날 동안 하나씩 넘겨주었다.', set: { arcOk: 1, res: 'heir' }, run(P, S, i) { heirTake(P, S, i); } } },
-        { t: '아무것도 남기지 않는다', h: ['칼 쓰는 일은 내 대에서 끝날 것 같다', ''],
+        { t: '무공은 가르치지 않고 아무것도 남기지 않는다', h: ['칼 쓰는 일은 내 대에서 끝날 것 같다', ''],
           ok: { t: '아이에게는 글자와 셈만 가르쳤다. 칼 쓰는 일은 내 대에서 끝나도 된다.', set: { arcOk: 1, res: 'none' } } },
       ] },
     test: {

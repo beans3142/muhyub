@@ -1,6 +1,6 @@
-// 사람을 쓰고 이끄는 특성, 동행·문파·인연과 엮인 특성(2026-12-03, docs/인연-대사-문파-작업정리.md T2).
+// 사람을 쓰고 이끄는 특성, 동행·문파·인연과 엮인 특성(2026-12-03, docs/archive/history/인연-대사-문파-작업정리.md T2).
 // 선천 22종은 TRAITS_MINOR(가중치 w)에, 후천 30종은 TRAITS_LIFE(how)에 넣는다.
-// fx.check의 새 키는 engine/sect.js·engine/bondev.js가 읽는다: 용인(임명 궁합), 관상(사람 보는 눈), 통솔(수하·문도),
+// fx.check의 새 키는 engine/organizations/sect.js·engine/relationships/bondev.js가 읽는다: 용인(임명 궁합), 관상(사람 보는 눈), 통솔(수하·문도),
 // 교습(가르치는 힘), 영입(사람을 모으는 힘), 제약(영약 값), 합격(동행 합격술), 유람(동행 사건)
 (function (G) {
 const M = (id, n, w, good, e, fx, tier, c) => ({ id: 'tl_' + id, n, w, good, e, fx, tier: tier || '범품', c: c || '재능' });

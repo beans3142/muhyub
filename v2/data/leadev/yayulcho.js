@@ -1,11 +1,11 @@
-// 야율초 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/yayulcho.md
+// 야율초 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/yayulcho.md
 // 결핍: 아버지의 마지막 말이 명이었고 거두어 줄 사람이 죽었다. 욕망: 명이 나오는 자리(대주). 물음: 시킨 사람이 없을 때 나는 무엇을 하는가.
 // 되풀이되는 것: 아버지의 매 토시(크다 → 맞는다 → 헐겁다 → 남의 팔로 간다), 「명이오?」(칼 앞의 말 → 농담 → 제 뜻이라는 말 「명이 아니오」), 「언제까지요」(솥간 뒤 → 천산 벼랑 → 마지막 부탁).
 // 말버릇: 보고하듯 본 것과 받은 말만 말한다. 농담을 곧이곧대로 받는다. 소년병을 벗은 뒤로는 누구에게나 하오체다. 안 할 말: 「대주가 되고 싶소」, 「내 잘못이 아니오」, 「아버지가 보고 싶소」, 「내 생각에는」.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_yayul_cho';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 // 한마을에서 난 사람은 이름으로 부른다. 의를 맺으면 아우, 교를 등졌으면 배교자, 남에게는 그쪽이다가 오래 보면 그대
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
@@ -1496,6 +1496,19 @@ E[ID] = [
 ! 생사 -> 이김 / 짐 / 죽음
 # 이김
 그의 칼이 떨어졌다. 그는 주우려 하지 않았다.
+* 돌아가서 그대로 전하라고 한다 -> 전함
+* 무릎을 꿇고 다시는 오지 않겠다고 맹세하라고 한다 -> 꿇림
+# 꿇림
+야율초: 무릎은 꿇을 수 있소. 맹세는 못 하오. 명이 또 내려오면 또 와야 하오.
+그는 정말로 한쪽 무릎을 꿇었다. 그러고는 내 얼굴을 올려다보며 기다렸다. 이만하면 되었느냐고 묻는 얼굴이었다.
+* 일어나서 가라고 한다 -> 전함
+* 다음에 올 사람이 네가 아니게 하라고 한다 -> 다음사람
+# 다음사람
+야율초: 그것도 못 하오. 다른 사람이 오면 등 뒤에서 벨 거요.
+나를 걱정해서 하는 말인지 셈을 하는 것인지 알 수 없었다. 그는 무릎을 털고 칼을 주워 골목 밖으로 나갔다.
+~ flag:hunt_won flag:foe_kneel bond+4
+-> 끝
+# 전함
 야율초: 못 했다고 보고하겠소. 사실이니.
 절뚝거리며 골목을 나가다가, 떨어진 칼을 가지러 되돌아왔다. 내가 발로 밀어 주었다.
 ~ flag:hunt_won bond+6

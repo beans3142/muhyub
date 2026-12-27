@@ -1,4 +1,4 @@
-// 장강수로채 여울목에서 난 일. 실행은 v2/engine/hall.js. {msg} 등지기의 손자 · {eld} 여울목 등지기 · {dad} 물길을 맡은 조장 · {sa} {msg}가 나를 부르는 말
+// 장강수로채 여울목에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 등지기의 손자 · {eld} 여울목 등지기 · {dad} 물길을 맡은 조장 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

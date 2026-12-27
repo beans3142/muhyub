@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p11: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/rapport.js(되풀이되는 사이·먼저 다가오는 사람), v2/data/camps.js(원정 묶음)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p11: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/relationships/rapport.js(되풀이되는 사이·먼저 다가오는 사람), v2/data/camps.js(원정 묶음)
 // 찾아가기·올해 찾아갈 사람은 할 일 고르는 메뉴라 _menu로 닫았다. 사형제 이름이 들어가는 선택지(「○○ 쪽에 앉는다」)는 꼴을 걸지 않았다
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});
@@ -14,7 +14,7 @@
   const MEET = /^mt_/, TRADE = /^tr_/, KIN = /^kn_/;
   const hi = c => c.diff != null && c.diff >= 2, lo = c => c.diff != null && c.diff <= -2;
 
-  // ═════════ engine/rapport.js: 되풀이되는 사이 ═════════
+  // ═════════ engine/relationships/rapport.js: 되풀이되는 사이 ═════════
   E['새벽 대련'] = {
     deny: ['c_scout', 'c_night', 'c_provoke'].concat(CHAT),
     add: [
@@ -331,7 +331,7 @@
     },
   };
 
-  // ═════════ engine/rapport.js: 먼저 다가오는 사람 ═════════
+  // ═════════ engine/relationships/rapport.js: 먼저 다가오는 사람 ═════════
   E['찾아온 부탁'] = {
     deny: ['pl_secret'].concat(CIV),
     add: [
@@ -932,7 +932,7 @@
     ],
     vary: {
       '불을 놓는다': [[c => !!c.me.zeal, '교의 명대로 불을 놓는다'], [c => c.me.jeong, '(눈을 감고) 불을 놓는다']],
-      '승려를 끌어내고 경전은 뒷방에 몰아넣는다': [[c => c.has('불심'), '경전만은 살리려 뒷방에 몰아넣는다'], [c => !!c.me.sly, '태운 척 경전을 뒷방에 숨긴다']],
+      '승려를 끌어내고 경전은 태운 척 뒷방에 숨긴다': [[c => c.has('불심'), '경전만은 살리려 뒷방에 몰아넣는다'], [c => !!c.me.sly, '태운 척 경전을 뒷방에 숨긴다']],
       '승려들과 맞붙어 길을 연다': [[c => c.realm >= 4, '몽둥이 승려들을 맨손으로 밀어낸다'], [c => c.realm <= 1, '(몽둥이에 맞아 가며) 맞붙는다']],
     },
   };
@@ -958,7 +958,7 @@
     ],
     vary: {
       '의승에게 맡긴다': [[c => c.me.jeong, '의원의 눈을 믿고 맡긴다'], [c => c.has('의술'), '같은 의원으로서 맡긴다']],
-      '공이 큰 사람부터 쓰라고 한다': [[c => !!c.me.zeal, '교의 셈대로 공이 큰 자부터'], [c => !!c.me.cold, '살 쓸모가 큰 자부터 쓰라 한다']],
+      '공이 큰 교도부터 약을 쓰라고 한다': [[c => !!c.me.zeal, '교의 셈대로 공이 큰 자부터'], [c => !!c.me.cold, '살 쓸모가 큰 자부터 쓰라 한다']],
       '의승의 손을 풀어 준다': [[c => c.realm >= 4, '도망쳐도 잡을 수 있다며 풀어 준다'], [c => c.me.jeong, '의원의 손은 묶는 게 아니라며 푼다']],
     },
   };

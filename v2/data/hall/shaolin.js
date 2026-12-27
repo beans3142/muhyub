@@ -1,4 +1,4 @@
-// 소림사 경내로 들어온 일. 실행은 v2/engine/hall.js. {msg} 동자승 · {cook} 후원에서 불을 때는 일꾼 · {eld} 계율원 장로 · {sa} 그 아이가 나를 부르는 말
+// 소림사 경내로 들어온 일. 실행은 v2/engine/world/hall.js. {msg} 동자승 · {cook} 후원에서 불을 때는 일꾼 · {eld} 계율원 장로 · {sa} 그 아이가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

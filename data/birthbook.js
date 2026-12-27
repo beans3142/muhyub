@@ -1,4 +1,4 @@
-// 태생(docs/p12-story.md 3장): 가족, 태몽, 태어나던 날, 어린 날의 기억, 이야기 고리가 있는 출신.
+// 태생(docs/phases/p12-story.md 3장): 가족, 태몽, 태어나던 날, 어린 날의 기억, 이야기 고리가 있는 출신.
 // fx: apt{자질: ±}, saga{숙명 id: 가중치 배율}, motherDies, fatherDies, sibDies, wealth(배율)
 (function (G) {
 // 태몽 — 어머니(또는 할머니)가 꾼 꿈

@@ -51,7 +51,7 @@
     return `<span class="vn-name lead-name motif-${t.motif}" style="--lead-bg:${t.bg};--lead-ink:${t.ink}"><svg class="lead-mark" aria-hidden="true" viewBox="0 0 24 26">${marks[t.motif]}</svg><span class="lead-label">${esc(text)}</span><svg class="lead-end" aria-hidden="true" viewBox="0 0 36 24"><path d="M0 12h24m-7-5 7 5-7 5M28 12l4-4 4 4-4 4Z"/></svg></span>`;
   }
   const originalFace = npcFace;
-  npcFace = function (n, P) {
+  npcFace = function (n, P, q) { // q: 지금 장면(v2/data/cast-wear.js). 없으면 평소 옷
     const c = n && cast[n.name];
     if (!P || !P.v2 || !c || !c.stages.length || n.disguise || (n.v2id && n.v2id !== c.id)) return originalFace(n, P);
     // 이름만 든 대사 조각도 현재 연도와 생년으로 성장판을 고른다. 고인의 기록은 사망 당시 나이.
@@ -59,6 +59,8 @@
     if (!Number.isFinite(age) || age < 6) return originalFace(n,P);
     // 그림의 나이는 여덟·열일곱·스물여덟·마흔여덟·일흔. 지금 나이와 가장 가까운 판(열다섯이 여덟 살 그림으로 나오던 문제)
     const stage = age < 13 ? 0 : age < 23 ? 1 : age < 38 ? 2 : age < 59 ? 3 : 4;
+    const wear = G.V2_CAST_WEAR && G.V2_CAST_WEAR.pick(c.id, n, P, age, stage, q);
+    if (wear) return wear;
     // 미완성 단계는 직전 완성 초상. 어린 시절 그림이 없으면 첫 완성 초상을 쓴다.
     const ready = c.stages.filter(([k]) => k <= stage);
     return (ready.length ? ready[ready.length - 1] : c.stages[0])[1];

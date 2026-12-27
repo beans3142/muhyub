@@ -1,4 +1,4 @@
-// 회상 웹툰(docs/p33-endings.md 5장): 한 생의 끝을 세로로 내려 읽는 컷 띠로 보여 준다.
+// 회상 웹툰(docs/phases/p33-endings.md 5장): 한 생의 끝을 세로로 내려 읽는 컷 띠로 보여 준다.
 // 태어남 → 큰일 서너 컷 → 시나리오 컷 → 가장 큰 싸움 → 마지막 → 호 → 남은 사람들 → 닿은 결말.
 // 컷은 캔버스로 한 번 그린다. 화면에는 그 컷을 띠로 붙이고, 내려받기는 같은 컷을 한 장으로 잇는다(화면과 그림이 어긋나지 않게).
 // 새 그림은 쓰지 않는다: 있는 초상(portrait·npcFace)·배경(art/bg)·연출만 쓴다. 숫자는 쓰지 않는다(생몰 연대 한 줄만 기존 엔딩 화면처럼 둔다).
@@ -27,7 +27,7 @@ const loadSrc = src => src ? loadTag(`<img src="${src}">`) : Promise.resolve(nul
 const body = id => id ? loadTag(imgTag(id, '', true)) : Promise.resolve(null);
 
 // 그때 나이의 얼굴. 소속 옷은 그 나이에 몸담고 있었을 때만 입힌다(어린 날 장면에 장년의 무복이 나오지 않게)
-// snap: 그때 적어 둔 소속·재산(engine/endarcs.js s.at). 있으면 그 옷으로 그린다
+// snap: 그때 적어 둔 소속·재산(engine/world/endarcs.js s.at). 있으면 그 옷으로 그린다
 function faceAt(P, age, snap) {
   if (snap) { const o = Object.assign(Object.create(P), { age: Math.min(age, P.age), _face: null, _lk: null, wealth: snap.wealth != null ? snap.wealth : P.wealth, member: snap.fid ? Object.assign({}, P.member || {}, { fid: snap.fid, kind: snap.kind || (P.member && P.member.kind) }) : null }); try { return portrait(o); } catch (e) { return portrait(P); } }
   if (age == null || age >= P.age) return portrait(P);

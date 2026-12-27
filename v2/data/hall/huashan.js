@@ -1,4 +1,4 @@
-// 화산파 산문으로 들어온 일. 실행은 v2/engine/hall.js. {msg} 소식을 가져온 아랫사람 · {eld} 장로 · {sa} 그 아랫사람이 나를 부르는 말
+// 화산파 산문으로 들어온 일. 실행은 v2/engine/world/hall.js. {msg} 소식을 가져온 아랫사람 · {eld} 장로 · {sa} 그 아랫사람이 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

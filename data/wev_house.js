@@ -1,4 +1,4 @@
-// 세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/v3-world-events.md
+// 세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;
@@ -30,7 +30,7 @@ const F = (x, p) => x.facts(p || x.p) || {};
 const alive = p => !!p && !p.dead && !p.gone;
 const hard = p => p.nat === '강직' || p.nat === '유아' || p.nat === '반골';
 const proud = p => p.nat === '유아' || p.nat === '반골';
-// 나 읽기(engine/act.js S.me): 같은 자리에서도 성정·눈·말재주로 길이 갈린다(2026-12-21: 「밤의 연무장」「폐관의 문」「가로챈 공」「돌아간 자리」가 누구에게나 같은 세 갈래였다)
+// 나 읽기(engine/events/act.js S.me): 같은 자리에서도 성정·눈·말재주로 길이 갈린다(2026-12-21: 「밤의 연무장」「폐관의 문」「가로챈 공」「돌아간 자리」가 누구에게나 같은 세 갈래였다)
 const meOf = x => (G.LIFE && G.LIFE.ACT && G.LIFE.ACT.me) ? G.LIFE.ACT.me(x.P) : {};
 // 내 소속이 바깥과 벌이는 살아 있는 다툼(후계 다툼은 뺀다)
 const outArc = x => x.myF ? WG().liveArcs(x.w, x.myF.id).find(a => !a.blind && a.b && a.k !== '후계') || null : null;
@@ -192,7 +192,7 @@ E.push({
         if (x.p.nat === '유아') { fx.tie(x.p, '원', '내민 손을 뿌리쳤다'); fx.say(`"그래, 끝까지 심부름이나 해라." 그가 돌아섰다. 그 말은 저녁이 되기 전에 ${x.short(pt)}의 귀에도 들어갔다.`, 'muted'); }
         else fx.say(`그는 어깨를 으쓱했다. "충심이 깊구나. 그런 사람이 내 쪽에 없는 게 아쉽다." 며칠 뒤 ${x.J(x.short(pt), '이가')} 내 잔에 먼저 ${x.J(drink(x), '을를')} 따랐다.`, 'ok');
       } },
-    { t: '두 사람 사이에서 말을 옮기며 값을 올린다', hint: '수읽기가 모자라면 양쪽을 다 잃는다',
+    { t: '둘 사이에서 말을 전하며 내 몸값을 올린다', hint: '수읽기가 모자라면 양쪽을 다 잃는다',
       go: function* (x, fx) {
         const pt = patron(x);
         if (fx.check('수읽기', 60) && fx.check('지략', 55)) { fx.money(3); fx.merit(10); fx.mem('house.doubleDealt'); fx.say(`한쪽에는 저쪽의 제안을, 저쪽에는 이쪽의 걱정을 흘렸다. 두 사람 다 나를 붙잡으려 은자와 자리를 얹었다. 아직은 누구도 내 속을 모른다.`, 'act'); }
