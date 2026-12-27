@@ -104,7 +104,7 @@ W.queueRule = function (P, q) {
   const d = D.QUEUE[q.k]; if (!d) return null; const r = { lane: d[0], kind: d[1], keep: d[2], urgent: !!d[3] };
   if (q.k === 'side') { if (q.news) r.urgent = true; else if (q.part) { r.lane = '뒤'; r.kind = '벗'; r.keep = 3; } }
   else if (q.k === 'arc') { const A = G.V2 && G.V2.arcRank ? G.V2.arcRank(q.id) : 0; if (A >= 4 || G.V2 && G.V2.arcCamp && G.V2.arcCamp(q.id)) r.urgent = true; }
-  else if (q.k === 'lead') { const e = ((G.LEAD_EV || {})[q.id] || []).find(x => x.id === q.ev) || {}, at = seatOf(P, q.id), far = LIFE.VIL ? LIFE.VIL.far(P) : 20; if (e.dead) r.urgent = true; else if (at && !['home', 'front', 'letter'].includes(e.at) && !e.reg && LIFE.REACH.dist(P.place, at) > Math.max(far, 0.5)) r.kind = '먼벗'; }
+  else if (q.k === 'lead') { const e = ((G.LEAD_EV || {})[q.id] || []).find(x => x.id === q.ev) || {}, at = seatOf(P, q.id), far = LIFE.VIL ? LIFE.VIL.far(P) : 20; if (e.dead || q.ord) r.urgent = true; else if (at && !['home', 'front', 'letter'].includes(e.at) && !e.reg && LIFE.REACH.dist(P.place, at) > Math.max(far, 0.5)) r.kind = '먼벗'; }
   else if (q.k === 'hear') { const s = (G.HEAR || []).find(x => x.id === q.id) || {}; if (s.home) { r.lane = '뒤'; r.kind = '집안'; r.keep = 2; } else if (s.march) r.urgent = true; else if (s.order && LIFE.indoors && LIFE.indoors(P) || q.order) r.kind = '소속'; r.at = q.at && q.at.town; }
   else if (q.k === 'boon') { if (q.s !== 'hear') { r.lane = '뒤'; r.keep = 2; } if (q.order) r.kind = '소속'; }
   return r;

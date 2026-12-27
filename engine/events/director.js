@@ -87,7 +87,7 @@ DIR.threads = P => { const r = P.R(); return P.age < 15 ? (r < 0.8 ? 1 : 0) : P.
 const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'heir', 'season', 'ybtie', 'vil', 'part']);
 // 이어지는 이야기인가. 클수록 먼저 남는다
 const weigh = function (P, q) {
-  if (q.part || q.k === 'part' || q.k === 'vil') return 9; // 뒷이야기, 이별과 재회, 귀향
+  if (q.ord || q.part || q.k === 'part' || q.k === 'vil') return 9; // 뒷이야기, 이별과 재회, 귀향
   if (q.k === 'hear') { const s = (G.HEAR || []).find(x => x.id === q.id) || {}; return s.home ? 9 : s.sit || s.march ? 5 : 2; }
   if (q.k === 'arc') { const r = LIFE.V2 && LIFE.V2.arcRank ? LIFE.V2.arcRank(q.id) : G.V2 && G.V2.arcRank ? G.V2.arcRank(q.id) : 0; return r >= 4 || G.V2 && G.V2.arcCamp && G.V2.arcCamp(q.id) ? 9 : 3 + r / 10; }
   if (q.k === 'lead') { const e = ((G.LEAD_EV || {})[q.id] || []).find(x => x.id === q.ev) || {}; return e.dead ? 9 : e.need ? 6 : e.love || e.rel ? 5 : 3; }
