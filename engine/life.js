@@ -5264,7 +5264,7 @@ function* pathEvents(P) {
   // 마교는 교도가 제 뜻으로 손을 씻게 두지 않는다(원장 L-A259). 그날의 의식은 은거 이야기(endarcs.js hermit)가 그 철에 따로 보여 주므로 여기서는 날을 받는 데까지만
   if (P.age >= 55 && P.member && !cultBound(P) && !P.flags.retire && !P.flags.retired && P.R() < 0.06) {
     P.flags.retire = 1;
-    const ch = yield { ask: '금분세수', text: '강호에서 손을 씻을 때가 되었는가.', options: [['금분세수한다', '강호를 떠나 조용히 산다'], ['아직이다', '']] };
+    const ch = yield { ask: '금분세수', text: '강호에서 손을 씻을 때가 되었는가.', options: [['금분세수하고 강호를 떠나기로 한다', '강호를 떠나 조용히 산다'], ['아직은 떠날 때가 아니다', '']] };
     if (ch === 0) { P.flags.retired = true; P.flags.retireY = P.year; P.plan = '가족과 함께'; if ((P.peak || 0) >= 3) P.flags.goldWait = P.year; say(P, (P.peak || 0) >= 3 ? '금분세수할 날을 받았다. 평생 찬 칼을 벽에 걸어 두기로 했다.' : '금물을 받은 대야에 두 손을 담갔다 뺐다. 금분세수했다. 평생 찬 칼을 벽에 걸어 두었다.', 'big'); if (LIFE.W) LIFE.W.goQuiet(P, '이제 강호의 일은 내 일이 아니다.'); }
     else say(P, '대야를 도로 치웠다. 칼은 아직 내 손에 있었다.', 'muted'); /* 「아직이다」를 고르면 아무 줄 없이 끝났다(2026-12-22) */
   }
@@ -5630,7 +5630,7 @@ function* breakYear(P) {
       P.flags.brkPathY = P.year;
       const opts = [['문을 걸어 잠그고 폐관에 든다', '한 해를 벽 앞에서만 보낸다. 바깥일은 놓는다', 'fore']];
       const pill = (P.pills || []).slice().sort((x, y) => ['하품', '중품', '상품', '극품'].indexOf(y.g) - ['하품', '중품', '상품', '극품'].indexOf(x.g))[0];
-      if (pill) opts.push([`품에 간직한 ${pill.n ? '「' + pill.n + '」' : '영약'}을 이때 쓴다`, '아껴 둔 약 기운으로 문을 민다', 'fore']);
+      if (pill) opts.push([`품에 간직한 ${pill.n ? '「' + pill.n + '」' + J(pill.n, '을를').slice(-1) : '영약을'} 이때 쓴다`, '아껴 둔 약 기운으로 문을 민다', 'fore']);
       opts.push(['나보다 강한 자를 찾아 목숨을 건 싸움에 나선다', '그 싸움 속에서 문을 찾는다. 죽을 수도 있다', 'fore'], ['때가 아니다. 기다린다', '올해는 벽을 건드리지 않는다', 'fore']);
       const text = `${REALMS[P.realm + 1]}의 문 앞까지 왔다. 이 문은 해가 바뀐다고 열리지 않는다. 계기를 만들어야 한다.`;
       const ai = P.auto ? (P.R() < 0.55 ? 0 : pill && P.R() < 0.5 ? 1 : opts.length - 1) : yield { ask: `${REALMS[P.realm + 1]}의 문 앞`, text, options: opts };
@@ -9202,7 +9202,7 @@ function* postsYear(P) {
     const l = LIFE.nearOnly(P, G.FACTIONS.filter(f => f.id !== P.member.fid && !NO_GUEST.test(f.lad) && !(P.flags.gongjeok && ['정', '중', '관'].includes(f.t)) && factionAlive(P, f.id) && (f.prestige || 0) >= 1 && !(G.ALLIANCE_MEMBERS || {})[f.id] && sideOk(P, f) && !hostileTo(P, f.id) && !ps.some(p => p.fid === f.id) && P.realm >= guestRealm(f)));
     if (l.length) {
       const f = pk(P, l), me = facDef(P.member.fid);
-      const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '객경 초빙', text: `${f.n}에서 객경으로 모시겠다는 서신이 왔다. ${me.n} 사람인 줄 알고도 청한다. 해마다 녹봉이 나오고, 일이 생기면 부른다.`, month: P.month, options: [['겸하여 받아들인다', `${me.n}의 자리는 그대로`], ['사양한다', '']] };
+      const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '객경 초빙', text: `${f.n}에서 객경으로 모시겠다는 서신이 왔다. ${me.n} 사람인 줄 알고도 청한다. 해마다 녹봉이 나오고, 일이 생기면 부른다.`, month: P.month, options: [['지금 자리에 있으면서 객경 자리도 받아들인다', `${me.n}의 자리는 그대로`], ['사양한다', '']] };
       if (ch === 0) addPost(P, f.id, '객경', `${f.n}의 청을 받아 `); else say(P, `${f.n}의 초빙을 정중히 사양했다.`, 'muted');
     }
   }
@@ -10769,8 +10769,8 @@ function* blackmail(P, h, mo) {
   const w = h.n; if (!w || w.alive === false || !(P.shade > 0)) return;
   const fee = 30 + Math.round(P.wealth * 0.1);
   const text = `${w.role} ${J(w.name, '이가')} 찾아왔다. ${/「/.test(h.why || '') ? '남몰래 한 일' : h.why || '남몰래 한 일'}을 다 안다고 한다. 입을 다무는 값으로 ${money(fee)}을 달라 한다.`;
-  const ch = yield { ask: '협박', text, who: w, month: mo, options: [['돈을 준다', money(fee)], ['입을 막는다', '남몰래 한 일이 늘어난다'], ['털어놓는다', '드러난다']] };
-  say(P, text, 'ng', mo); say(P, `▸ ${['돈을 준다', '입을 막는다', '털어놓는다'][ch] || '돈을 준다'}`, 'pick', mo);
+  const ch = yield { ask: '협박', text, who: w, month: mo, options: [['돈을 준다', money(fee)], ['죽여서 입을 막는다', '남몰래 한 일이 늘어난다'], ['털어놓는다', '드러난다']] };
+  say(P, text, 'ng', mo); say(P, `▸ ${['돈을 준다', '죽여서 입을 막는다', '털어놓는다'][ch] || '돈을 준다'}`, 'pick', mo);
   if (ch === 1) { w.alive = false; w.died = P.year; say(P, `${J(w.name, '은는')} 그 뒤로 다시 보이지 않았다.`, 'muted', mo); P.fxWhy = '목격자의 입을 막아서'; addShade(P, 30, { n: '목격자의 입을 막은 일' }); P.fxWhy = null; }
   else if (ch === 2) exposeShade(P, '스스로 털어놓았다.');
   else { const paid = Math.min(fee, P.wealth); P.wealth -= paid; say(P, paid >= fee ? `${money(paid)}을 건넸다. ${J(w.name, '은는')} 웃으며 돌아갔다.` : `가진 것을 털어 ${money(paid)}을 건넸다. 부른 값에는 모자랐다. ${J(w.name, '은는')} 전대를 흔들어 보고 혀를 찼다. "나머지는 다음에 받으러 오지."`, 'muted', mo); if (paid < fee) addHook(P, { k: '협박', n: w, due: P.year + 1 + Math.floor(P.R() * 2), why: h.why }); else if (P.R() < 0.4) addHook(P, { k: '협박', n: w, due: P.year + 2 + Math.floor(P.R() * 3), why: h.why }); else w.witness = null; }

@@ -266,7 +266,7 @@ function* healAsk(P, m) {
   const i = I(), J = i.J, opts = [], acts = [];
   const helper = P.bonds.filter(b => b.alive && !b.gone && !b.captive && (b.bond || 0) >= 50 && b.rels.some(r => ['스승', '정인', '배우자', '의형제'].includes(r))).sort((a, b) => b.bond - a.bond)[0];
   if (helper) { opts.push([`${helper.name}에게 털어놓는다`, '곁에 있는 사람의 손']); acts.push('helper'); }
-  if (!m.monkNo) { opts.push(['고승을 찾아가 정심(正心)을 청한다', '먼 길. 불가의 법문']); acts.push('monk'); } /* 마교 사람이 세 번 같은 산사 문 앞에서 돌아섰다(2026-12-16 정독). 한 번 닫힌 문은 다시 고르지 않는다 */
+  if (!m.monkNo) { opts.push(['고승을 찾아가 마음 다스리는 법을 청한다', '먼 길. 불가의 법문']); acts.push('monk'); } /* 마교 사람이 세 번 같은 산사 문 앞에서 돌아섰다(2026-12-16 정독). 한 번 닫힌 문은 다시 고르지 않는다 */
   const cost = 30 + P.realm * 20;
   if (P.wealth >= cost) { opts.push(['청심단을 구해 먹는다', i.money(cost)]); acts.push('pill'); }
   opts.push(['문을 걸고 마음을 닦는다', '폐관 수양']); acts.push('close');
@@ -301,7 +301,7 @@ function* seen(P, m, q) {
   if (!f) return;
   const n = i.makeNpc(P, `${f.n}의 무인`, [0, 1]); n.org = f.n; n.fid = f.id; n.t = '정';
   m.seen++;
-  const c = yield { ask: '마기를 짚어 낸 무인', text: `${f.n}의 무인 ${J(n.name, '이가')} 객잔 문턱에서 걸음을 멈췄다. 내 눈자위를 한참 보더니 칼자루에 손을 얹었다. "마기(魔氣)로군. 어느 마두의 졸개냐."`, options: [['기운을 갈무리하고 모르는 척한다', '정신력'], ['맞선다', '생사결'], ['자리를 피한다', '순발']], who: n };
+  const c = yield { ask: '마기를 짚어 낸 무인', text: `${f.n}의 무인 ${J(n.name, '이가')} 객잔 문턱에서 걸음을 멈췄다. 내 눈자위를 한참 보더니 칼자루에 손을 얹었다. "마기(魔氣)로군. 어느 마두의 졸개냐."`, options: [['마공의 기운을 숨기고 모르는 척한다', '정신력'], ['맞선다', '생사결'], ['자리를 피한다', '순발']], who: n };
   const brand = () => { if (!P.flags.maBrand) { P.flags.maBrand = P.year; i.say(P, `${f.n}에서 마두가 나타났다는 말이 퍼졌다. 내 얼굴을 그린 종이가 정파 문파마다 돌았다. 이제 정파의 문은 나에게 닫혔다.`, 'big'); P.events.push(`${P.age}세에 정파에 마두로 낙인찍혔다`); } i.repAdd(P, f.id, -20); capReps(P); };
   if (c === 0) { const r = i.check(P, '정신력', 40 + q.ma / 2); if (r.ok) { i.say(P, `숨을 고르고 눈을 내리깔았다. ${J(n.name, '은는')} 한참을 노려보다 지나쳤다.`, 'ok'); return; } i.say(P, '갈무리하려던 기운이 오히려 눈가로 치솟았다.', 'ng'); }
   else if (c === 2) { const r = i.check(P, '순발', 50); if (r.ok) { i.say(P, '뒷문으로 빠져나왔다. 등 뒤에서 「마두다!」 하는 외침이 들렸다.', 'muted'); i.repAdd(P, f.id, -5); return; } }

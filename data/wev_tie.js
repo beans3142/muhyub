@@ -507,7 +507,7 @@ E.push({
   ask: '형제의 부름',
   text: x => { const a = myArc(x) || (x.pArcs || []).find(a => opp(x, a)), mine = x.P.member && opp(x, a) === x.P.member.fid; return `밤에 대문이 울려 나가 보니 젊은이 하나가 말고삐를 쥐고 서 있었다. 말도 사람도 땀에 젖어 있었다. ${x.pf.n}에서 왔다며 품에서 접은 종이를 꺼냈다. 의형제 ${x.nm(x.p)}의 글씨였다. ${x.J(foeN(x, a), '과와')} ${a.whyT || '땅'} 일로 곧 맞붙는다고 적혀 있었다.${mine ? ' 맞은편 이름을 두 번 읽었다. 내가 몸담은 곳이었다. 젊은이도 그것을 아는지 내 옷을 보지 않으려고 했다.' : ''} 맨 끝 줄만 먹이 짙었다. ${sib(x) ? '"아우, 이번엔 내 곁에 서 주게."' : '"형님, 이번엔 제 곁에 서 주십시오."'} 젊은이는 말에게 물을 먹이면서 내 대답을 기다렸다.`; },
   opts: [
-    { t: '그의 곁에 선다', hint: '맞은편이 내 사문이면 배신이 된다',
+    { t: '의형제를 도우러 가서 그의 곁에 선다', hint: '맞은편이 내 사문이면 배신이 된다',
       go: function* (x, fx) {
         const a = myArc(x) || (x.pArcs || []).find(a => opp(x, a)), f = opp(x, a);
         if (x.P.member && f === x.P.member.fid) { myRep(x, fx, -20); fx.merit(-20); fx.mem('tieBroOverSect'); }
