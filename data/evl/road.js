@@ -45,7 +45,7 @@ const AW = {
 };
 const val = (v, c) => typeof v === 'function' ? v(c) : v;
 function out(c, r) { r = val(r, c); if (!r) return { beats: [] }; const q = { beats: beats(c, r.l), fx: r.fx, cls: r.cls }; if (r.p) q.pre = r.p;
-  if (r.f) { const [k, o, win, lose] = r.f; q.go = function* (x, P) { const v = yield* I().fightAsk(P, x.cast[k], o.title || x.ttl, o); if (!P.alive) return null; const w = v && v.retreat ? (AW[o.title] || null) : val(v && v.win ? win : lose, x); if (!w) return null; const s = { open: beats(x, w.l), fx: w.fx, bad: w.cls === 'ng', on: w.who || k }; return w.nx ? Object.assign(stg(w.nx, x), { open: beats(x, w.l).concat(stg(w.nx, x).open) }) : s; }; }
+  if (r.f) { const [k, o, win, lose] = r.f; q.go = function* (x, P) { const v = yield* I().fightAsk(P, x.cast[k], o.title || x.ttl, o); if (!P.alive) return null; const w = v && v.retreat ? (AW[o.title] || null) : val(v && v.win ? win : lose, x); if (!w) return null; const s = { open: beats(x, w.l), fx: w.fx, bad: w.cls === 'ng', on: w.who || k, back: !!(v && v.retreat) }; return w.nx ? Object.assign(stg(w.nx, x), { open: beats(x, w.l).concat(stg(w.nx, x).open) }) : s; }; }
   if (r.nx) q.next = x => stg(val(r.nx, x), x); return q; }
 function stg(s, c) { return { title: s.title || c.ttl, main: s.main, open: beats(c, s.open), opts: () => opts(s.opts) }; }
 // 선택지: o(글, '능력치 난도' 또는 '', 됨, 안 됨, 그 밖)
