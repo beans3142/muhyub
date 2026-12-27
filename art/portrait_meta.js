@@ -7023,7 +7023,7 @@ window.PORTRAIT_META = {
   "age": 28,
   "sex": "m",
   "line": "C01_n2",
-  "cls": "tao",
+  "cls": "geo",
   "cm": 168,
   "build": "heavy",
   "fh": 0.949
@@ -7449,7 +7449,7 @@ window.PORTRAIT_META = {
   "age": 19,
   "sex": "m",
   "line": "B29_n2",
-  "cls": "scholar",
+  "cls": "shady",
   "mood": "warm",
   "tag": [
    "smile"

@@ -487,7 +487,9 @@ const TAO_ELDER = /(진인|도장|도사)$/;
 // 소속 칸은 비었는데 역할이 「사천당가의 고수」처럼 세력 이름과 자리를 말하면 그 세력 사람이다(하인·소작인 같은 말은 빼고)
 // 「소림사의 보초」 「숭산파의 추격대」처럼 자리 이름이 목록에 없어도 세력 이름으로 시작하면 그 세력 사람이다. 원수·손님·하인은 빼고
 const ROLE_OUT = /원수|손님|하인|하녀|머슴|소작|부엌|숙수|마부|나무꾼|의원|상인|장수|추격을|쫓기는|포로|인질|어부|촌장|아내|아비|어미|어머니|아버지|아들|딸/;
-const headFid = role => { const r = String(role || ''); if (ROLE_OUT.test(r)) return null; const f = FACTIONS.find(x => x.n.length >= 2 && (r.startsWith(x.n + '의 ') || r.startsWith(x.n + ' '))); return f ? f.id : null; };
+// 「화산 도사」「무당 장로」처럼 끝 글자(파·사·교)를 뗀 이름도 그 문파 사람이다. 소속을 못 읽어 화산 도사가 부적 든 노란 옷 술사로 나왔다(2026-12-28 사용자)
+const SECT_FOLK = /^\S+?(?:의)? .*(?:도사|도인|도장|진인|장로|제자|검수|고수|장문인|스님|무승|사형|사제|사저|사매)$/;
+const headFid = role => { const r = String(role || ''); if (ROLE_OUT.test(r)) return null; const f = FACTIONS.find(x => x.n.length >= 2 && (r.startsWith(x.n + '의 ') || r.startsWith(x.n + ' '))) || (SECT_FOLK.test(r) ? FACTIONS.find(x => /^[가-힣]{2,}[파사교]$/.test(x.n) && x.lad === 'sect' && (r.startsWith(x.n.slice(0, -1) + '의 ') || r.startsWith(x.n.slice(0, -1) + ' '))) : null); return f ? f.id : null; };
 const roleFid = role => { const h = headFid(role); if (h) return h; return roleFid0(role); };
 const roleFid0 = role => { const m = /^(\S+?)의 .*(?:고수|제자|무사|무인|검객|도객|장로|원로|당주|각주|단주|대주|향주|총관|호법|가주|장문인|방주|문주|공자|소저|규수|후계자|사형|사제|사저|사매|교두)$/.exec(role || ''), f = m && FACTIONS.find(x => x.n === m[1]); return f ? f.id : null; };
 const withFid = (n, P) => { if (n && !n.fid && !n.disguise) { const r = roleFid(n.role) || (n.org && !n.family && (FACTIONS.find(x => x.n === n.org) || {}).id); if (r) return Object.assign({}, n, { fid: r }); } if (!n || n.fid || !P || !P.member || !P.member.fid) return n; const f = L.facDef(P.member.fid); return PEER_ROLE.test(n.role || '') || (f && f.rel === '도' && (TAO_ELDER.test(n.role || '') || TAO_ELDER.test(n.name || ''))) ? Object.assign({}, n, { fid: P.member.fid }) : n; };
@@ -583,6 +585,10 @@ const ROLE_CLS = [
 ];
 // 역할 이름에 두 가지 일이 함께 들었을 때 사람이 실제로 하는 일. 「기루의 문지기」는 예인이 아니라 주먹이고, 「의원을 찾는 손님」은 의원이 아니다
 const ROLE_FIX = [
+  [/의승$/, { monk: 36, foreign: 36 }], // 붙잡힌 포달랍궁 의승이 쌍칼 든 서역 무희로 나왔다(2026-12-28)
+  [/수령$/, { gov: 30 }], // 고을 수령이 약초 바구니를 메고 나왔다(2026-12-28)
+  [/단방 도사|가짜 도사|퇴마/, { geo: 30, tao: 10 }],
+  [/^심부름꾼$/, { steward: 28, civ: 8 }],
   [/(?:산적|도적)이 된/, { black: 30 }],
   [/서리$|아전$|세리$/, { scholar: 30, gov: 14, civ: 6 }], // 흉배 달린 고관 옷을 입고 나왔다(2026-12-26)
   [/동자승|사미승/, { monk: 30 }], [/^교위$/, { gov: 30 }], [/셈꾼/, { merchant: 28 }],
@@ -661,7 +667,7 @@ function npcClasses(n, P, age) {
 // 아버지·외삼촌·옛 동무가 모두 그 얼굴로 나왔다(생 135번에 601번, 2026-12-24)
 const PLAIN_FOLK = new WeakSet();
 // 2026-12-26 눈으로 다시 가름: 붓·주판·열쇠 꾸러미·약통을 든 그림(선비 B22, 장사꾼 C18·B12, 집사 D14_n4, 서리 E03_n1, 의녀 B28)은 빼고, 손에 든 것이 살림살이거나 없는 그림만 남겼다
-const PLAIN_PIC = new Set('A23_n2 A23_n3 A23_n4 A23_n5 A23_n6 A26_n3 A26_n4 A26_n5 E01_n4 E01_n5 E01_n6 E04_n5 E04_n6 B07 B07_s2 C28_2 C28_3 D14_n3 A23_n1 N02 E01_s3 E01_n1 E01_n3 E01 E01_n2 B13_n8 E04_n3 G12 G11 B02_n3 B02_s4 B01_s2 E02_s2 B01 E02_n2 B02_s2 B02_n1 B02_n2 B02_n4 E02_n1 B01_s4'.split(' '));
+const PLAIN_PIC = new Set('A23_n2 A23_n3 A23_n4 A23_n5 A23_n6 A26_n3 A26_n4 A26_n5 E01_n4 E01_n5 E01_n6 E04_n5 E04_n6 B07 B07_s2 C28_2 C28_3 D14_n3 A23_n1 N02 E01_s3 E01_n1 E01_n3 E01 E01_n2 B13_n8 G12 G11 B02_n3 B02_s4 B01_s2 E02_s2 B01 E02_n2 B02_s2 B02_n1 B02_n2 B02_n4 E02_n1 B01_s4'.split(' '));
 // 하는 일이 뻔히 보이는 물건을 든 평민 그림: 그 일을 하는 사람에게만 제값을 주고 나머지에게는 뒤로 민다. off가 큰 음식 그림은 아예 쓰지 않는다
 const JOB_PIC = [
   { ids: 'A08_2 A08_2_s2 A23 A29_n1', re: /객잔|주막|숙수|점소이|주루|술집|주모|국밥|찻집|어멈|만두|요리|하녀|부엌/, car: /cook/, home: true, off: 99 },
@@ -675,6 +681,12 @@ const JOB_PIC = [
   { ids: 'D14_n3', re: /사냥|포수|궁수|활|호위|경비|파수/, car: /hunter|escort/, off: 12 }, // 화살통 멘 사내
   { ids: 'A14_n1', re: /짐꾼|길손|행상|나그네|떠돌|보부|마부|일꾼|품/, car: /merchant|escort/, off: 8 }, // 짐자루 멘 사내
   { ids: 'E02_s2', re: /나무꾼|짐꾼|장작|땔감|산골|머슴|일꾼/, car: /hunter|farm|herb/, off: 12 }, // 장작과 도끼
+  // 2026-12-28 그림 육백예순 장을 역할과 하나씩 대조해 채운 것
+  { ids: 'A29', re: /할머니|할미|할멈|노파|어머니|시어미|아낙|아내|과부|침모|바느질|마을|이웃|동네|고을|노인|노부인|단골/, car: /craft|farm/, off: 6 }, // 반짇고리
+  { ids: 'G12 A11 B02_n3', re: /농|소작|채소|나물|장터|시장|아낙|촌|마을|이웃|동네|고을|밭|닭|어머니|부인|과부|아내|좌판|딸|누이|아이|동무|손님|사람|여인|벗|친척|정인|연인|배우자|형제자매|부모/, car: /farm|herb/, off: 6 },
+  { ids: 'G20', re: /빨래|하녀|시녀|염색|물 긷|아낙|처녀|하인|이웃집 딸|소작 집 딸/, car: /farm/, off: 8 },
+  { ids: 'C28 C28_n4', re: /표국|표사|표두|쟁자수|호위|표행|심부름/, car: /escort/, off: 8 }, // 표국 깃발과 등짐
+  { ids: 'E04_n3', re: /소매치기|도둑|노름|골목|하오문|건달|빚|패거리/, car: /thief/, off: 99 }, // 동전 튕기는 소매치기
   { ids: 'A20 A26_n2', re: /상인|행수|객주|상단|가게|점원|장사|전주|거래|빚|(?<!는 |토벌 |관군 |수군 |의 )장수$/, car: /merchant/, off: 12 },
 ];
 const JOB_OF = new Map(JOB_PIC.flatMap(j => j.ids.split(' ').map(id => [id, j])));
@@ -689,16 +701,23 @@ const CIVIL_GOV_ROLE = /지현|현령|원님|탐관|나리|관리|관원|어사|
 // 창·활을 든 졸병 그림은 장수와 천호에게 주지 않는다
 const SOLDIER_PIC = new Set(['B24_s2', 'B25', 'E06_n2', 'E06_n3', 'E06_n4']), GENERAL_ROLE = /(^|의 |토벌 |관군 |수군 )장수$|장군|천호|도독|지휘사/;
 // 그 자리 사람에게만 어울리는 그림: 어깨를 드러낸 고운 장삼(G08)은 산채 여인이 아니라 기루 사람, 감정하는 노인(D12_n3)은 장물과 골동품을 보는 사람
-const ONLY_PIC = { G08: [/기루|기방|기녀|요녀|색공|미인계|포주/, null], D12_n3: [/장물|전당|골동|감정|흑점|고리대금|거간/, 'heidian'] };
+const COURTESAN = [/기루|기녀|기생|기방|포주|무희|퇴기|교방/, null], ABACUS = [/총관|집사|청지기|마름|행수|상단|장부|서기|주인/, null];
+const ONLY_PIC = {
+  // 기녀 차림은 기루 사람에게만. 맹인 악사와 광대패 꼭두쇠가 술병 든 기녀로 나왔다(2026-12-28)
+  ...Object.fromEntries('B18 B18_n2 G05 G06 G14 G14_s3 G15 G15_s3 G16 G23 G26 G27'.split(' ').map(k => [k, COURTESAN])),
+  ...Object.fromEntries('C05_s2 C05_s3 D14_n5'.split(' ').map(k => [k, ABACUS])), // 주판과 장부를 찬 총관. 세가 공자와 가주에게 갔다
+  B30_n1: [/하오문|정보|거간|객잔|주루|주막|찻집/, 'haomun'], // 찻쟁반 든 하오문 여인
+  D14_n1: [/하인|하녀|시녀|시동|심부름|찻|객잔|주막|가솔|종$/, null], // 찻쟁반 든 계집아이가 맹의 전령으로 나왔다
+  G08: [/기루|기방|기녀|요녀|색공|미인계|포주/, null], D12_n3: [/장물|전당|골동|감정|흑점|고리대금|거간/, 'heidian'] };
 const LAND_PIC = { C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
-const landOk = (k, n) => { const o = ONLY_PIC[k]; if (o && !o[0].test(n.role || '') && !(o[1] && n.fid === o[1])) return false; const l = LAND_PIC[k]; return !l || n.fid === l[0] || l[1].test(n.role || ''); };
+const landOk = (k, n) => { const o = ONLY_PIC[k]; if (o && !o[0].test(n.role || '') && !(o[1] && n.fid === o[1])) return false; if (/의승$|라마/.test(n.role || '') && (PORTRAIT_META[k] || {}).cls === 'foreign' && !/^(M21|C26m_n1)$/.test(k)) return false; /* 새외 승려는 승려 차림만 */ const l = LAND_PIC[k]; return !l || n.fid === l[0] || l[1].test(n.role || ''); };
 // 맞는 그림이 다 나와서 남은 것이 남의 일감을 든 그림뿐이면, 나이가 가까운 수수한 평민 차림에서 사람마다 하나
 // 앓는 사람·상을 당한 사람에게 일감 든 그림·웃는 그림은 쓰지 않는다(원장 L-A449)
 const moodOk = (k, n) => { const tg = (PORTRAIT_META[k] || {}).tag || [], r = n.role || ''; if (/앓|병든|병자|환자|누운|죽어 가|기침|열병/.test(r) && (tg.includes('tool') || tg.includes('smile') || JOB_OF.has(artFile(k)))) return false; if (/잃은|상주|과부|홀로 남|곡하/.test(r) && tg.includes('smile')) return false; return !tg.includes('gat') && !tg.includes('baby'); };
 const plainPic = (n, P) => { const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', l = [...PLAIN_PIC].filter(k => hasArt(k) && toolOk(k, n) && moodOk(k, n) && PORTRAIT_META[k].sex === sex && faceStage(PORTRAIT_META[k].age) === faceStage(age)); return l.length ? l[hashStr((n.name || n.role) + '|plain') % l.length] : null; };
 // 도구가 먼저 눈에 드는 생업 그림. 하는 일을 모르는 사람에게는 마을 사람일 때만 쓴다(비무 상대가 톱을, 사부가 약초 바구니를 들고 나오던 것, 2026-12-25)
 const TOOL_PIC = new Set('B07 B07_s2 B01 B01_s2 B01_s4 E02_s2 E02_n1 E02_n2 B02_n1 B02_s2 B02_n2 B02_s4 B02_n4'.split(' '));
-const toolOk = (k, n) => !TOOL_PIC.has(k) || /이웃|동네|마을|고을|촌|농|장정|건넛집|옆집/.test(n.role || '');
+const toolOk = (k, n) => !TOOL_PIC.has(k) || !/무당|방사|심부름|수령|이장/.test(n.role || '') && /이웃|동네|마을|고을|촌|농|장정|건넛집|옆집/.test(n.role || '');
 // 흰 도복 차림이라 어느 자리에도 안 맞는 그림(2026-12-25 사용자)
 const RETIRED = new Set(['B32_2', 'B32_3', 'C23f', 'C10f_n8']); // C10f_n8은 근육질 사내로 보인다 // C23f는 여자라 적혔지만 민머리의 근육질 사내로 보인다(2026-12-26)
 const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k) && !RETIRED.has(k)));
@@ -986,7 +1005,7 @@ function npcFaceOnce(n, P) {
   // 맞는 부류 그림이 키 색 무복뿐이라 걸러졌으면(사파 곡·새외 문파) 역할 규칙이 고른 그림을 그대로 쓴다
   let id = nearJob(n, P, fitFace(n, P, id0)) || (/^K_sect|^F_/.test(id0) ? null : (jobOff(id0, n, npcAge(n, P)) || (PORTRAIT_META[artFile(id0)] && !moodOk(artFile(id0), n))) ? plainPic(n, P) || id0 : id0);
   id = orSil(id, n, P); if (!id || isSil(id)) return id || null;
-  const wb = personWb(n, P), v0 = variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, wb, n.name || n.role)), v = n.fid && !n.disguise ? noHue(v0) : v0; // 세력 사람의 옷은 색을 돌리지 않는다(갑옷이 파랑·초록으로 갈렸다)
+  const wb = personWb(n, P), v1 = variant(id, n.name || n.role, npcAge(n, P), toneOf(n.career, n.role, wb, n.name || n.role)), v0 = misfit(v1, n, P) && !misfit(id, n, P) ? id : v1 /* 같은 줄기의 다른 그림으로 바꾸다 남의 일감을 들게 되던 것(2026-12-28) */, v = n.fid && !n.disguise ? noHue(v0) : v0; // 세력 사람의 옷은 색을 돌리지 않는다(갑옷이 파랑·초록으로 갈렸다)
   const f = n.fid && L.facDef(n.fid);
   if (f && (KID_SECT(f) || f.id === 'shaolin') && (f.id === 'shaolin' || facWear(f, v)) && PORTRAIT_META[artFile(v)] && (PORTRAIT_META[artFile(v)].cls !== 'civ' || sectKid(npcAge(n, P), n.fid) && isTot(v))) return facPaint(f, v);
   if (/^K_sect/.test(v)) return v.replace(/~|$/, m => m ? '~jeong+' : '~jeong');
@@ -1125,7 +1144,7 @@ function npcAge(n, P) {
 // 상대의 형편(옷차림): 역할 이름이 말하면 그대로, 아니면 평민
 const POOR_ROLE = /거지|가난|빈|고아|떠돌이|소매치기|머슴|하인|노비|업둥|동냥|짐꾼|품팔이|유랑민|난민|도망/;
 // 직계(세가 직계 자제·직계 사촌)도 넉넉한 집이다. 빠져 있어 열다섯 살 직계 사촌이 누더기 아이(A07)로 나왔다(2026-12-09)
-const RICH_ROLE = /가마 속|비단옷|댁의 (?:외동딸|외아들)|귀부인|세도가|토호|장원의|귀공자|안주인|선단 주인|도령|도련님|공자|아가씨|규수|부잣집|부호|유지|대인|나리|지주|고리대금|전주|세가|귀한|귀족|관리의|대갓집|직계/; // 권세가의 하인은 POOR_ROLE(하인)이 먼저
+const RICH_ROLE = /부유한|귀비|가마 속|비단옷|댁의 (?:외동딸|외아들)|귀부인|세도가|토호|장원의|귀공자|안주인|선단 주인|도령|도련님|공자|아가씨|규수|부잣집|부호|유지|대인|나리|지주|고리대금|전주|세가|귀한|귀족|관리의|대갓집|직계/; // 권세가의 하인은 POOR_ROLE(하인)이 먼저
 const roleWb = role => POOR_ROLE.test(role) ? 0 : RICH_ROLE.test(role) ? 2 : 1;
 // 집안 사람의 형편(2026-12-09): 낳아 준 집(부모·형제)은 출신 재산(0 가난, 1~2 평민, 3 이상 부잣집), 혼인으로 맺은 집(배우자·자식·손주)은 지금 내 형편.
 // 전에는 가족의 형편을 보지 않아 세가 직계의 늙은 아버지가 누더기 노인(A25)으로, 빈농 어머니가 부잣집 마님(G03)으로 나왔다
