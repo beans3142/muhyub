@@ -128,6 +128,7 @@
 | design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/self-act.md](../../../docs/self-act.md) | 성격대로 지나가는 사건과 몇 달 기록 | — |
 | design-reference | [docs/session-brief-2026-12-25.md](../../../docs/session-brief-2026-12-25.md) | 하위 세션 공통 지시 (2026-12-25) | — |
 | design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/situ.md](../../../docs/situ.md) | 처지 읽기 (engine/situ.js, LIFE.SITU) | — |

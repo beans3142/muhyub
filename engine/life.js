@@ -295,6 +295,18 @@ LIFE.plansFor = P => P.age < 15 || P.captivity ? [] : PLAN_DEF.filter(d => d[2](
 function houseBound(P) { const m = P.member; return !!m && !['객경', '고용', '속가'].includes(m.kind) && m.disc !== '속가제자' && !isHead(P) && !P.flags.ronin; }
 function planSlots(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return (PLANS[k] || PLANS.수련)(P); }
 const CHILD_ROLE = { '옆집 아이': '어릴 적 동무', '동네 골목대장': '어릴 적 골목대장', '골목대장 아이': '어릴 적 골목대장', '거지 아이': '어릴 적 장터 아이', '소매치기 아이': '어릴 적 장터 아이', '이웃 아이': '어릴 적 이웃', '지주 댁 아들': '어릴 적 글동무', '눈먼 아이': '어릴 적 동무', '줄 타는 아이': '줄 타는 재인' };
+// 문파 사람이 대회나 심부름으로 다른 고을에 갔다가 그대로 눌러사는 일이 있었다(2026-12-27 검수: 열네 살에 간 고을에서 스물일곱 해). 볼일이 없으면 해가 바뀔 때 본거지로 돌아온다
+function sectReturn(P) {
+  const m = P.member; if (!P.v2 || !m || P.age < 8 || P.flags.ronin || m.disc === '속가제자' || ['객경', '속가'].includes(m.kind) || P.captivity || P.jail || P.closed || P.road || P.plan === '폐관' || (P.chain && !P.chain.paused) || P.flags.roamUntil > P.year || P.flags.quiet || P.flags.retired) return;
+  const f = facDef(m.fid), at = f && f.at, w = P.world && P.world.F && P.world.F[m.fid];
+  if (!at || !G.PLACES2[at] || P.place === at || !(P.movedY < P.year) || (w && (w.alive === false || ['멸문', '잠적'].includes(w.state)))) return;
+  if (P.flags.awayTil > P.year || (P.home === P.place && regionOf(at) === P.region)) return; // 집을 나온 해, 본거지 곁의 고을에 식구와 사는 사람
+  const here = G.PLACES2[P.place].n, from = P.place;
+  say(P, (P.year + P.age) % 2 ? `${here}에서 해를 넘기자 ${f.n}에서 사람을 보내왔다. 자리가 너무 오래 비었다고 했다. 짐을 싸서 ${J(f.n, '으로')} 돌아왔다.` : `${here}에서 볼 일이 다 끝났다. 해가 바뀌자마자 ${J(f.n, '으로')} 돌아왔다.`, 'path');
+  moveTo(P, at);
+  for (const n of P.bonds || []) { const r = (n && n.rels) || []; if (n && n.alive !== false && !n.apart && !n.captive && !n.missing && n.home === from && (r.includes('배우자') || (r.includes('자식') && (n.age == null || n.age < 18)))) n.home = at; }
+  if (P.home === from) P.home = at;
+}
 function fixPlan(P) {
   if (P.flags.roamUntil && P.year >= P.flags.roamUntil && P.flags.roamBack) { P.plan = P.flags.roamBack; P.flags.roamBack = null; if (P.flags.roamWith && !P.member) { P.flags.roamWith = null; if (typeof P.home === 'string' && G.PLACES2[P.home] && P.place !== P.home) { moveTo(P, P.home); say(P, '스승과 다니던 길을 마치고 집으로 돌아왔다.', 'path'); } } /* 기연 스승을 따라 나섰던 아이(원장 L-I096) */ if (P.member) { say(P, `강호행을 마치고 ${J(facDef(P.member.fid).n, '으로')} 돌아왔다.`, 'path'); const at = facDef(P.member.fid).at; if (at && G.PLACES2[at]) moveTo(P, at); P.merit += 10; } }
   // 스승을 넘어서는 것은 사건이 아니라 상태다. 넘어서면 더 높은 고수의 스카우트가 기회에 섞인다(9-23)
@@ -10163,6 +10175,7 @@ function* year(P) {
   if (!P.captivity) { yield* rescueYear(P); if (!P.alive) return; if (!inChain && !DIR.tale(P) /* 사이드 스토리가 있는 해에는 긴 이야기의 다음 장이 한 해 기다린다 */ && !P.jail && !(P.plan === '폐관' && (P.flags.planUntil || 0) > P.year)) { yield* sagaYear(P); if (!P.alive) return; } } /* 이어지는 폐관·옥중에도 다음 장을 기다린다 */ /* 연계 이야기 도중엔 긴 이야기(사가)의 다음 장이 한 해 기다린다(2026-12-08: 용병 전장 한가운데 '다리 밑' 장이 열렸다) */
   autoRest(P);
   fixPlan(P);
+  sectReturn(P);
   // 열다섯의 성인식(진로)을 먼저 치르고 나서 앞으로 몇 해를 정한다. 그해 'path' 자리는 비운다
   if (P.age === 15 && !P.flags.path && !P.captivity) { yield* pathEvents(P); if (!P.alive) return; P.flags.pathEarly = P.year; }
   yield* commitYear(P); if (!P.alive) return;

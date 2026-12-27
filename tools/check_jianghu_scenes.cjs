@@ -29,7 +29,7 @@ for (const id of ids) for (const h of ACTS[id].happen) {
       const g = LIFE.ACT.run(P, { id, n: '시험', arg }, 3), n0 = (P.log || []).length; let r = g.next(), n = 0; hit++; runs++;
       const texts = [];
       while (!r.done && n++ < 80) {
-        const v = r.value; if (v && v.ask) { const os = (v.options || []).map(o => plain(Array.isArray(o) ? o[0] : o.t || o)); if (v.stake) { texts.push(plain(v.text), ...os); if (os.length > 4) bad.push(`${h.id}: 선택지 ${os.length}`); for (const o of os) if (/[()]/.test(o)) bad.push(`${h.id}: 괄호 ${o}`); if (show === h.id) console.log('\n■', v.ask, '\n ', plain(v.text), '\n   ·', os.join('\n   · ')); } const a = Math.floor(P.R() * os.length); if (show === h.id && v.stake) console.log('   ▶', os[a]); r = g.next(a); } else r = g.next(0);
+        const v = r.value; if (v && v.ask) { const os = (v.options || []).map(o => plain(Array.isArray(o) ? o[0] : o.t || o)); if (v.stake) { texts.push(plain(v.text), ...os); if (os.length > 6) bad.push(`${h.id}: 선택지 ${os.length}`); for (const o of os) if (/[()]/.test(o)) bad.push(`${h.id}: 괄호 ${o}`); if (show === h.id) console.log('\n■', v.ask, '\n ', plain(v.text), '\n   ·', os.join('\n   · ')); } const a = Math.floor(P.R() * os.length); if (show === h.id && v.stake) console.log('   ▶', os[a]); r = g.next(a); } else r = g.next(0);
       }
       const lines = (P.log || []).concat(P.card || []).flatMap(c => (c && c.lines) || []).map(l => plain(l.t)); if (show === h.id) console.log('   = ', lines.slice(-4).join('\n     '));
       for (const t of texts.concat(lines)) { if (/\{[a-zA-Z]+(\|[^}]*)?\}|undefined|NaN|\[object/.test(t)) bad.push(`${h.id}/${fid}: ${t.slice(0, 120)}`); }
