@@ -581,7 +581,8 @@ const YARD = { id: 'bl_yard', t: '장례 마당', bg: 'manor2', play: `
 포졸들이 구본돌을 데려갔다. 표만석의 관이 나갔다. 마당에는 구한만 남아 있었다. 유장백이 데려가서 밥을 먹였다고 한다.
 -> 끝
 # 이린
-송이린: 저요? 이 봐요, 귀까지 고쳐 드렸는데!
+[이린만남] 송이린: 저요? 이 봐요, 귀까지 고쳐 드렸는데!
+[!이린만남] 송이린: 저요? 우리 오늘 처음 봤잖아요! 그림 그린 게 죄예요?
 [bl_plate] 포졸들이 송이린의 수레를 뒤졌다. 책방에서 없어진 판목이 모두 나왔다. 사람들이 웅성거렸다.
 [!bl_plate] 밀린 그림값 이야기를 하자 사람들이 고개를 끄덕였다. 포졸들이 수레를 뒤지니 책방의 판목까지 나왔다.
 송이린: 판목은 가져왔어요. 돈을 안 주니까요! 그런데 내가 갔을 때는 벌써 죽어 있었다고요!
@@ -704,7 +705,7 @@ const BACK = { id: 'bl_back', t: '왼손으로 하는 초식', bg: 'village', pl
 -> 끝
 # 받아줌
 내 수를 왼손으로 하는 사람은 처음 받아 보았다. 셋째 수에서 소매가 스쳤다. 구한이 멈춰 서서 제 손을 보았다.
-구한: 지금 닿았죠? 제가 {대협|여협}한테 닿았죠? 저 이거 유 포두님한테 말해도 돼요?
+구한: 지금 닿았죠? 제가 {대협|여협}한테 닿았죠? 제가 진짜로 닿았어요!
 ~ bond+20 grow:반응
 -> 끝
 # 네수
@@ -777,7 +778,7 @@ S.push({
   },
   cast: {
     yu: man('고을의 포두', '유장백', 'm', 34, 1), man: man('책방 주인의 아우', '표만복', 'm', 43, 0), seo: man('그림 그리는 사람', '송이린', 'f', 27, 0),
-    dol: man('염색장이', '구본돌', 'm', 46, 0), han: man('염색집 아들', '구한', 'm', 17, 0), ma: man('싸움꾼', '마대풍', 'm', 31, 2),
+    dol: man('염색장이', '구본돌', 'm', 46, 0), han: man('염색집 아들', '구한', 'm', 17, 0, 'A13_3'), ma: man('싸움꾼', '마대풍', 'm', 31, 2),
   },
   *play(P, L, A) {
     Y = L.y; const h = A.has, S2 = LIFE.SIDE, f = fac(P), d = art(P) || { n: '독문 무공', k: '권' }, way = WAY(d.k);
@@ -785,7 +786,7 @@ S.push({
     A.tag(!f ? '그밖' : f.t === '관' ? '관인' : f.lad === 'bandit' ? '산채' : f.lad === 'sect' && LIFE.gateIn(P) ? '산문' : '그밖');
     L.out = yield* A.play(TABLE, 'man'); if (!P.alive) return; if (L.out !== '감') { L.out = '빠짐'; return; }
     const GO = { 염방: [BODY, 'yu'], 화공: [WITNESS, 'seo'], 책방: [SHOP, 'man'], 책집: [BOOK, 'yu'] };
-    for (let day = 0; day < 2; day++) { if (day) A.tag('둘째날'); const w = yield* A.play(WHERE, h('bl_rope') ? 'yu' : null); yield* A.play(GO[w][0], GO[w][1]); }
+    for (let day = 0; day < 2; day++) { if (day) A.tag('둘째날'); const w = yield* A.play(WHERE, h('bl_rope') ? 'yu' : null); yield* A.play(GO[w][0], GO[w][1]); if (w === '화공') A.tag('이린만남'); }
     yield* A.play(NIGHT, 'ma'); if (!P.alive) return;
     yield* A.play(DYE, 'han');
     // 한 짓을 보여 주는 것과 까닭이 함께 있어야 사람들이 믿는다
