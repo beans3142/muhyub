@@ -36461,10 +36461,10 @@
     {
       "path": "tools/checks/regress.js",
       "category": "tool",
-      "bytes": 5799,
+      "bytes": 6102,
       "domains": [],
-      "sha256": "b1e5605b13714f800c601704f2ca0291e4beaccb7ef8b084110d9eff3539facf",
-      "lines": 67,
+      "sha256": "5a98b2f06746f8925585b5c6953448200eb7d4cf471886e1f668a6623d219d83",
+      "lines": 69,
       "summary": "검사 묶음 실행기. 배포 전에 GitHub가 이것을 돌리고, 하나라도 실패하면 배포하지 않는다(.github/workflows/repository-quality.yml). 무엇을 돌리는지는 tools/checks/suite.json 하나가 정한다. - run    돌릴 명령. limits는 출력에서 센 수의 한도, mus",
       "registrations": []
     },
