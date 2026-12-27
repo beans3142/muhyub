@@ -870,6 +870,7 @@ G.WHEN_EVENTS = {
   'seat_sect_pupils': '결:배움 안',
   'seat_sect_share': '안',
   'seat_sect_vote': '안',
+  'self_back': '결:벗',
   'sib_book': '결:배움 산문 안',
   'sib_errand': '결:소속 밖 나섬 문파',
   'sib_favor': '결:배움 산문 안',

@@ -227,7 +227,7 @@ PLACE.candy = function* (P) { const can = P.wealth >= 0.02, t = can ? fresh(P, '
 // 흔한 소문(현상금 따위)은 객잔에 가야 듣는다. 드문 것부터는 예전처럼 찾아온다. 객잔에 새 말이 돌면 한 해에 한 번 귀띔한다
 // 자동 진행은 객잔에 가지 않는다. 그런 생에서는 흔한 소문도 셋에 하나쯤은 찾아온다
 OUT.forced = function (P, r) { const R0 = G.RUMORS[r.kind]; if (!R0 || (R0.grade || '흔함') !== '흔함' || P.age < 15) return true; if (!P.auto) return false; if (r.ah == null) r.ah = P.R() < 0.3; return r.ah; };
-OUT.hint = function (P) { const o = st(P); if (o.hintY === P.year || P.age < 15 || OUT.why(P)) return; if ((P.rumorQueue || []).some(r => RUMOR_OPEN(r) && !OUT.forced(P, r))) { o.hintY = P.year; say(P, '객잔에 새 말이 돈다고 했다.', 'rumor'); } };
+OUT.hint = function (P) { const o = st(P); if (o.hintY === P.year || P.age < 15 || OUT.why(P)) return; if ((P.rumorQueue || []).some(r => RUMOR_OPEN(r) && !OUT.forced(P, r))) { o.hintY = P.year; say(P, '객잔에 새 소문이 돈다고 한다. 가서 들어 보면 무슨 일인지 알 수 있겠다.', 'rumor'); } };
 
 const wrap = (name, fn) => function* (P) { const n = LIFE.srcPush(P, name); try { return yield* fn.apply(this, arguments); } finally { LIFE.srcPop(P, n); } };
 OUT.go = wrap('OUT.go', OUT.go);

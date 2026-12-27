@@ -23,7 +23,7 @@ const SINO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구',
 // 같은 말이 거듭 나오지 않게 갈래마다 차례로 돌려 쓴다
 const say = (P, k, xs) => { const s = st(P).said, i = s[k] = (s[k] == null ? hash(P.name + k) : s[k] + 1) % 5040; return xs[i % xs.length]; };
 ML.say = say;
-ML.add = function (P, r) { if (!r || !r.t) return; const s = st(P); if (s.l.some(x => x.t === r.t)) return; s.l.push(Object.assign({ y: P.year, m: P.month || 1, k: '일' }, r)); if (s.l.length > 60) s.l.splice(0, s.l.length - 60); };
+ML.add = function (P, r) { if (!r || !r.t) return; const s = st(P); if (r.self) s.l = s.l.filter(x => { const m = !x.self && x.k === '사람' && /^(\S+)[과와] (많이 가까워졌다|부쩍 친해졌다|이제 스스럼없이 지낸다)\.$/.exec(x.t); return !(m && r.t.includes(m[1])); }); if (s.l.some(x => x.t === r.t)) return; s.l.push(Object.assign({ y: P.year, m: P.month || 1, k: '일' }, r)); if (s.l.length > 60) s.l.splice(0, s.l.length - 60); };
 ML.last = (P, ev) => { const l = st(P).l; for (let i = l.length - 1; i >= 0; i--) if (l[i].ev === ev) return l[i].t; return null; };
 
 const STEP = {
@@ -60,10 +60,14 @@ ML.tick = function (P, atYear) {
   for (const n of P.bonds || []) { if (!n.name) continue; const o = a.bonds[n.id], v = bs[n.id]; if (!o) { if (rels(n)[0] && n.alive !== false) nb.push(n); continue; }
     if (o[1] && !v[1]) { if (!LIFE.REL || !LIFE.REL.deathKnown || LIFE.REL.deathKnown(P, n)) put('사람', `${J(who(n), '이가')} 세상을 떠났다.`, 9); continue; }
     const d = v[0] - o[0]; if (d >= 15) near.push(n); else if (d <= -15) cold.push(n); else if (Math.abs(d) < 15 && d) bs[n.id] = [o[0], v[1], v[2]]; } // 조금씩 쌓인 것은 다음으로 넘긴다
+  const told = n => st(P).l.some(r => r.self && r.t.includes(n.name)); // 성격대로 지나간 일의 줄에 이미 나온 사람은 가까워졌다, 알게 되었다를 다시 말하지 않는다
+  for (const l of [nb, near]) for (let i = l.length - 1; i >= 0; i--) if (told(l[i])) l.splice(i, 1);
   if (nb.length) { const nm = nb.slice(0, 3).map(who).join(', '); put('사람', say(P, '새사람', [`${J(nm, '을를')} 새로 알게 되었다.`, `${J(nm, '과와')} 처음 말을 텄다.`, `${J(nm, '과와')} 얼굴을 익혔다.`]), nb.every(n => /이웃|친척/.test(who(n))) ? 1 : 4); }
+  const undo = n => { const q = st(P); q.l = q.l.filter(x => x.self || x.k !== '사람' || !/친해졌다|가까워졌다|스스럼|벌어졌다|서먹해졌다|섞지 않게/.test(x.t) || !x.t.includes(n.name)); }; // 한 기록에 친해졌다와 멀어졌다가 함께 서지 않는다. 나중 것만 남긴다
+  near.slice(0, 2).forEach(undo);
   if (near.length) put('사람', `${J(near.slice(0, 2).map(n => n.name).join(', '), '과와')} ${say(P, '가까움', ['많이 가까워졌다.', '부쩍 친해졌다.', '이제 스스럼없이 지낸다.'])}`, 5);
   const ca = s.ca || (s.ca = {}), cd = cold.find(n => ca[n.id] == null || y - ca[n.id] >= 6); // 틀어진 사이는 한 사람에 여섯 해에 한 번만 말한다
-  if (cd) { ca[cd.id] = y; put('사람', `${J(cd.name, '과와')} ${say(P, '멀어짐', ['사이가 크게 벌어졌다.', '부쩍 서먹해졌다.', '말을 잘 섞지 않게 되었다.'])}`, 6); }
+  if (cd) { ca[cd.id] = y; undo(cd); put('사람', `${J(cd.name, '과와')} ${say(P, '멀어짐', ['사이가 크게 벌어졌다.', '부쩍 서먹해졌다.', '말을 잘 섞지 않게 되었다.'])}`, 6); }
   s.b = b; scan(P, false, y, m);
 };
 // 성격대로 지나간 일로 달라진 친분은 그 줄에서 이미 말했다. 그만큼은 셈에서 뺀다

@@ -1796,7 +1796,7 @@ function* fight(P, n, opts = {}) {
     // 전리품(9-38): 생사결이나 사파·마도 상대로 이기면 지닌 것을 거둔다 — 살려 보내기 전에 거둔다(보낸 뒤에 품을 뒤지던 것, 2026-12-04 QA)
     if (win && P.alive && !n.legend && !kid && !opts.scene && (n.realm || 0) >= 1 && (opts.lethal || stage === '대승')) loot(P, n, opts.lethal ? 1 : n.t === '사' || n.t === '마' ? 0.7 : 0.4); // 쓰러뜨린 상대의 품만 뒤진다. 그냥 이긴 판의 상대는 제 발로 물러갔다(원장 L-A109)
     let killed = null;
-    if (opts.lethal && win && P.alive && n.alive !== false && !n.saga && !n.legend && !opts.quiet && !n.beast && !opts.slay) killed = yield* spareAsk(P, n, opts); /* slay: 처음부터 죽이러 든 싸움(engine/choice.js 막장 길)은 다시 묻지 않는다 */
+    if (opts.lethal && win && P.alive && n.alive !== false && !n.saga && !n.legend && !opts.quiet && !n.beast && !opts.slay && !opts.noSpare) killed = yield* spareAsk(P, n, opts); /* slay: 처음부터 죽이러 든 싸움(engine/choice.js 막장 길)은 다시 묻지 않는다 */
     /* 짐승은 무릎 꿇고 피를 토하며 「다시 내 앞에 서지 마라」고 하지 않는다. 쓰러지거나 달아난다(2026-12-16 정독: 영초를 지키는 흰 원숭이가 소매로 입가를 훔치고, 다섯 해 뒤 설욕하러 왔다) */
     else if (opts.lethal && win && P.alive && n.alive !== false && n.beast && !opts.quiet) { killed = P.R() < 0.5; if (killed) { n.alive = false; say(P, pk(P, [`${J(n.name, '이가')} 마지막으로 한 번 몸을 떨더니 움직이지 않았다.`, `${J(n.name, '이가')} 길게 울고는 쓰러졌다. 다시 일어나지 않았다.`]), 'muted'); } else { n.fled = P.year; say(P, pk(P, [`${J(n.name, '이가')} 피를 흘리며 바위틈으로 달아났다. 쫓지 않았다.`, `${J(n.name, '이가')} 비틀거리며 숲으로 사라졌다. 다시는 이 벼랑에 오지 않을 것이다.`]), 'muted'); } }
     if (opts.lethal && win && (killed === true || (killed === null && (stage === '대승' || P.R() < 0.4)))) { P.kills = (P.kills || 0) + 1; c.lastKill = P.year; if (P.v2) P.v2.lastKill = { n: n && n.name && (P.bonds || []).includes(n) ? n.name : null, y: P.year }; if (LIFE.EP) LIFE.EP.onKill(P, n); if (LIFE.KS) LIFE.KS.onKill(P, n); if (LIFE.MAD) LIFE.MAD.onKill(P, n, opts); /* 마공 심법은 죽인 자의 기운을 빨아들인다 */ if ((n.t !== '마' && n.t !== '사') || (P.member && (facDef(P.member.fid).rules || []).includes('살생 금지'))) ruleBreak(P, '살생', `${J(n.name, '을를')} 베었다`, Object.assign({ n, battle: !!opts.battle, excuse: !opts.spar && (merciless || n.t === '마' || n.t === '사' || (n.rels || []).includes('원수') || /추격|쫓아온|쫓는|자객|살수|복면|습격/.test(n.role || '')) /* 상대가 먼저 목숨을 노린 싸움(원수·추격자·자객)도 참작한다(2026-12-03 Q13 검증: 200생 참작 0회) */ }, P._killCtx || {})); P._killCtx = null; }
@@ -3291,6 +3291,7 @@ function* sagaYear(P, now) {
   if (S.def.side === '사' && P.member && ['정', '관'].includes((facDef(P.member.fid) || {}).t)) { S.end = { n: '끊어진 산채의 연', s: `${facDef(P.member.fid).n}에 몸을 담은 뒤로 산채 사람들과는 길이 갈렸다.` }; return; }
   const win = ch.when.age || ch.when.gap || [0, 1], age = ch.when.gap ? P.age - S.lastAge : P.age;
   if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l && typeof l === 'object' && l.act && LIFE.ACT && LIFE.ACT.def(l.act)) yield* LIFE.ACT.run(P, { id: l.act, n: l.n || S.def.n, arg: { S, ch } }, P.month); else if (typeof l === 'string' && l) say(P, storyText(P, l), 'bond'); } return; } /* 사이 해에 한 줄 대신 장면을 열 수도 있다: idle이 {act}를 돌려주면(원장 L-A313) */ // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
+  if (P.v2 && !now && ch.when.age && win[1] <= 16 && P.age > win[1] + 2) { if (!S.history.length) P.saga = null; else S.end = { n: '갈림길에서 멈춘 이야기', s: '어린 날의 일은 거기서 더 이어지지 않았다.' }; return; } // 때를 놓친 어린 날의 장은 커서 열지 않는다(2026-12-27 검수: 스물한 살에 「꼬마야」)
   if (S.def.civil && ((orgBound(P) && age < win[1] + 8) || (P.flags.jinsan && P.year < P.flags.jinsan))) return; // 진산제자 수련 중에는 미룬 햇수가 지나도 산문을 나설 수 없다(원장 L-A076) /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
   if (ch.need && !ch.need(P, S)) { if (age < win[1]) return; if (ch.miss) { S.chapter = ch.miss; S.lastAge = P.age; return; } }
   // {아버지}·{어머니}가 산 사람으로 나오는 장과 선택지는 그 사람이 살아 있어야 열린다(2026-12-04 플레이 QA: 태어나기 전에 죽은 아버지가 피의 밤에 칼을 뽑았다)
@@ -8481,6 +8482,8 @@ function* spareAsk(P, n, fo = {}) {
   else if (P.auto) { const r = P.R(); ch = P.align >= 20 ? (r < 0.7 ? 1 : kneel && r < 0.85 ? 2 : 0) : P.align <= -20 ? (r < 0.6 ? 0 : kneel && r < 0.8 ? 2 : 1) : kneel && r < 0.25 ? 2 : r < 0.6 ? 1 : 0; }
   /* 두 경지 넘게 아래인 이름 없는 상대는 묻지 않고 내 성향대로 넘긴다(2026-12-04 QA: 졸개를 이길 때마다 「쓰러진 상대」를 물어 한 해 스무 번 넘게 묻는 해가 생겼다) */
   else if ((n.realm || 0) <= P.realm - 2 && !n.saga && !n.legend && !(n.men > 1) && !(n.rels || []).some(r => ['원수', '맞수', '스승', '벗', '의형제', '정인', '배우자'].includes(r))) ch = !noKill && P.align <= -30 ? 0 : 1;
+  /* 이야기 속의 싸움은 자리가 정해져 있다(벼랑, 배 위). 풀밭에 누운 상대 같은 장면을 끼우지 않고 짧게 묻는다(2026-12-27 검수) */
+  else if (fo.scene) { const c = yield { stake: 2, ask: '쓰러진 상대', text: `${J(n.name, '은는')} 쓰러져서 일어나지 못했다. 어떻게 할까.`, options: [['살려 둔다', ''], ['죽인다', killHint]], npc: { name: n.name, role: n.role }, who: n }; ch = c === 1 ? 0 : 1; }
   else { // 장면은 data/act_deep.js의 px_spare. 고른 길의 셈은 아래 settle이 맡는다
     let dead = false;
     const done = (k, cold) => {

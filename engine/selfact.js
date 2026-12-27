@@ -2,6 +2,7 @@
 // 설계와 목록 고른 기준은 docs/self-act.md, 글은 data/auto/*.js(G.AUTO_EV), 보여 주는 곳은 engine/monthlog.js.
 //  - 표에 적힌 사건만 묻지 않는다. 사건은 예전 그대로 벌어진다. 판정, 값, 사람의 기억, 뒷일이 모두 엔진의 것이고 여기서는 고르기와 한 줄만 맡는다
 //  - 고르기: 선택지마다 적어 둔 성격(o.p)에 내 성향(P.bent), 특성, 형편을 곱해 가장 나다운 것을 고른다. 난수를 쓰지 않는다: 같은 씨앗이면 같고, 이어하기로 바뀌지 않는다
+//  - 선택지에 r: 1이 붙은 길(크게 다칠 수 있다, 원수나 스승이 생긴다, 특성이 붙는다, 큰돈이 나간다)이 뽑히면 묻는다
 //  - 목숨, 싸움, 혼인과 정인, 소속이 걸리면 표에 있어도 묻는다(SELF.may). 이어진 물음에 싸움이 끼면 그 자리에서 화면을 세우고 앞일을 함께 보여 준다
 (function (G) {
 'use strict';
@@ -43,8 +44,8 @@ S.of = q => A[S.keyOf(q)] || null;
 const FIGHT = /정면으로 맞선다|정면으로 부딪친다|단숨에 파고든다|칼을 뽑아|벤다$|죽인다/;
 const LOVE = ['배우자', '정인', '혼약', '마음에 둔 사람'];
 S.may = function (P, q) {
-  if (!q || !q.ask || q.input || q.notice || q.sys || q.fork || q.major || !Array.isArray(q.options) || q.options.length < 2) return null;
-  const e = S.of(q); if (!e || q.step && q._ev) return null;
+  if (!q || !q.ask || q.input || q.notice || q.sys || q.fork || !Array.isArray(q.options) || q.options.length < 2) return null;
+  const e = S.of(q); if (q.major && !(e && e.major)) return null; if (!e || q.step && q._ev) return null;
   const n = q.who || q.npc; if (n && n.name) { const r = n.rels || []; if (r.some(x => LOVE.includes(x)) && !e.love) return null; if (n.v2id && ((n.bond || 0) >= 20 || r.includes('원수'))) return null; }
   if (e.if && !e.if(P, q)) return null;
   return e;
@@ -151,7 +152,7 @@ LIFE.run = function* (P) {
     }
     const old = LIFE.smallPick && q && q.ask ? LIFE.smallPick(P, q) : null;
     if (old) { P.smallN = (P.smallN || 0) + 1; if (LIFE.ML) LIFE.ML.add(P, { y: P.year, m: P.month || 1, k: '일', t: old.why, self: 1, ev: S.keyOf(q) }); I().say(P, old.why, 'muted', P.month); r = g.next(old.i); continue; }
-    const e = S.off ? null : S.may(P, q), best = e ? S.pick(P, q, e) : null;
+    const e = S.off ? null : S.may(P, q), own = e ? S.pick(P, q, e) : null, best = own && own.o.r ? null : own; // r: 크게 다치거나 원수, 스승, 특성, 큰돈이 걸린 길. 그 길이 나다우면 저절로 가지 않고 묻는다
     if (best) { cur = P._self = start(P, q, e, best); r = g.next(best.i); continue; }
     // 가깝지 않은 사람과의 짧은 대화(engine/npcchat.js): 처음부터 끝까지 성격대로 주고받고 한 줄만 남긴다. 가까운 사람과의 대화와 뒷이야기는 그대로 화면에서 나눈다
     const c = !S.off && q && q.talk && q.talk.first && S.chat(P, q.talk);
