@@ -86,9 +86,6 @@ C.year = function (P) {
 };
 C.scene = function* (P, q, mo) {
   const d = D[q.c], e = d && d.ev.find(x => x.id === q.id), T = st(P); if (!e || !P.alive) return; if (busy(P)) { delete (T.que || {})[q.c + ':' + q.id]; return; } // 묶인 몸이면 다음 해에 다시 온다
-  // 이미 큰 장면이나 다른 물음이 있는 달은 비켜 간다. 두 번까지 미룬다(2026-12-27: 한 달에 물음이 겹쳤다)
-  { const k = P.year + '-' + mo, busyMo = P.v2.sceneMo === k || ((P.v2.askMo || {})[k] || 0) > 0;
-    if (busyMo && (q.sh || 0) < 2 && !q.force) { const nm = mo + 1; P.v2.queue.push({ k: 'call', c: q.c, id: q.id, y: P.year + (nm > 12 ? 1 : 0), mo: nm > 12 ? nm - 12 : nm, sh: (q.sh || 0) + 1 }); return; } }
   if (!q.force && (e.after || []).some(x => T.done[q.c + ':' + x] == null)) { delete (T.que || {})[q.c + ':' + q.id]; return; }
   if (e.who && !e.dies && !q.force) { const w = C.who(P, q.c, e.who); if (w && w.alive === false) return; } // 떠난 사람의 장면은 오지 않는다
   T.done[q.c + ':' + q.id] = P.year;

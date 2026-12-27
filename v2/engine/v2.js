@@ -750,6 +750,8 @@ function* v2Slot(P, mo) {
   // 전쟁 연계 도중에는 달마다 전선의 갈림길이 있어 미루면 해를 넘긴다. 그때 원정 장면은 같은 달에 온다(2026-12-13 시뮬: 화염산 장면이 7번 해를 넘겨 버려짐)
   const k = P.year + '-' + mo;
   if ((P.v2.askMo || {})[k] && mo < 12 && !(onChain && chainOkQ(due[0]))) return;
+  // 섣달에는 미룰 달이 없다. 때를 가리지 않는 일은 이듬해 정월로 넘긴다
+  if ((P.v2.askMo || {})[k] && mo === 12 && !onChain && due.every(q => ['inner', 'call'].includes(q.k))) { for (const q of due) { q.y = P.year + 1; q.mo = 1; } return; }
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
   P.month = mo; if (onChain && q.k === 'arc') { P.chain.with = q.id; P.chain.withY = P.year; } if (tale === 'year' && THREAD.includes(q.k)) P.v2.withY = P.year;
   P.v2.sceneMo = k; if (THREAD.includes(q.k) && LIFE.DIR && LIFE.DIR.threadIn) LIFE.DIR.threadIn(P);

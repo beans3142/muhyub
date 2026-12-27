@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `9fa53f8fca6efece1f7cd2b174368c2b2467bbf615982f478f75a5354760bb02`
+런타임 지문: `ece9b26203b60fed1b6c873248735197bbc0a15b8405922652e033b6141ed098`
 
 ## 도메인별 핵심 경로
 
@@ -1537,7 +1537,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #593 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 319 | v2/index.html #440 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #576 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 104 | v2/index.html #572 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 101 | v2/index.html #572 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #592 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #509 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 56 | v2/index.html #511 |
@@ -1553,7 +1553,7 @@ base: `(없음)`
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #452 |
 | [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 314 | v2/index.html #588 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #514 |
-| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 465 | v2/index.html #515 |
+| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 477 | v2/index.html #515 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #518 |
 | [v2/engine/systems/giving.js](../../../v2/engine/systems/giving.js) | 109 | v2/index.html #450 |
 | [v2/engine/systems/growth.js](../../../v2/engine/systems/growth.js) | 635 | v2/index.html #445 |
@@ -1561,7 +1561,7 @@ base: `(없음)`
 | [v2/engine/systems/inner.js](../../../v2/engine/systems/inner.js) | 125 | v2/index.html #574 |
 | [v2/engine/systems/mentor.js](../../../v2/engine/systems/mentor.js) | 239 | v2/index.html #448 |
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #630 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1316 | v2/index.html #439 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1318 | v2/index.html #439 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #444 |
 | [v2/engine/world/contact.js](../../../v2/engine/world/contact.js) | 136 | v2/index.html #547 |
 | [v2/engine/world/hall.js](../../../v2/engine/world/hall.js) | 70 | v2/index.html #544 |
@@ -2007,7 +2007,7 @@ base: `(없음)`
 | [data/traits_more.js](../../../data/traits_more.js) | 134 | v1/index.html #14, v2/index.html #16 |
 | [data/traits_story.js](../../../data/traits_story.js) | 55 | v1/index.html #28, v2/index.html #30 |
 | [data/traits_tune.js](../../../data/traits_tune.js) | 218 | v1/index.html #275, v2/index.html #306 |
-| [data/trifle/calling.js](../../../data/trifle/calling.js) | 84 | v2/index.html #622 |
+| [data/trifle/calling.js](../../../data/trifle/calling.js) | 124 | v2/index.html #622 |
 | [data/trifle/common.js](../../../data/trifle/common.js) | 106 | v2/index.html #623 |
 | [data/trifle/ledger.js](../../../data/trifle/ledger.js) | 767 | v2/index.html #620 |
 | [data/trifle/minor.js](../../../data/trifle/minor.js) | 123 | v2/index.html #621 |
