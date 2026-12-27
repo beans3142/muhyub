@@ -360,6 +360,8 @@ function test(c, src) {
   }));
 }
 LV.test = test; LV.COND = COND;
+// 대본에서 쓰는 솜씨 이름과 그 밑에 놓인 능력치(2026-12-28). 이름은 판정의 꼬리표로 남겨 특성(말재주·말더듬)이 그대로 걸린다. 전에는 능력치가 없어 누가 해도 같은 판정이었고, 자란 것도 사라졌다
+const ALIAS = LV.ALIAS = { 언변: '성품', 위압: '의지', 통솔: '성품', 경공: '순발' };
 const CACHE = new WeakMap();
 function parse(e) {
   if (CACHE.has(e)) return CACHE.get(e);
@@ -397,7 +399,7 @@ function fxOf(s) {
     else if (w === 'teach') r.teach = 1; // 내가 가르친 것이 그 사람의 몸에 남는다
     else if ((m = w.match(/^flag:(.+)$/))) (r.flag = r.flag || []).push(m[1]);
     else if ((m = w.match(/^rel:(.+)$/))) r.rel = m[1].replace(/_/g, ' '); else if ((m = w.match(/^unrel:(.+)$/))) (r.unrel = r.unrel || []).push(m[1].replace(/_/g, ' '));
-    else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
+    else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[ALIAS[m[1]] || m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
     else if ((m = w.match(/^mem:(.+)$/))) r.court = m[1].replace(/_/g, ' ');
     else if ((m = w.match(/^out:(.+)$/))) r.out = m[1];
     else if ((m = w.match(/^meet:([가-힣]+)([+-]\d+)$/))) (r.meet = r.meet || []).push([m[1], +m[2]]);
@@ -518,24 +520,25 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
     else if (x.k === 'go') k = jump(x.to);
     else if (x.k === 'fx') yield* apply(P, c, x.fx);
     else if (x.k === 'fight') {
-      if (!P.auto) yield seg(null, true); first = true;
+      if (!P.auto) yield seg(null, true); first = true; P._sceneBg = bg; // 싸움 화면이 장면의 자리를 이어받는다(v2/index.html openBout)
       if (x.vil) {
         // 「함께」면 그 사람이 곁에 서고, 「흉적」이면 그 사람은 다른 일을 하는 중이라 이 싸움에 없다
         const comp = P.comp; let r; if (x.ally) P._withId = n.id; else { P._soloId = n.id; if (comp === n.id) P.comp = null; }
         try { r = yield* i.fight(P, c.vil, Object.assign({ scene: true, noGap: true, noAfter: true } /* 산 채로 잡는 싸움이다 */, x.ally ? { boutAlly: { who: n, k: 'bond' }, ally: true, pMul: 1.3 } : {})); }
-        finally { delete P._withId; delete P._soloId; if (!x.ally && comp === n.id && P.comp == null) P.comp = comp; } if (!P.alive) return picks;
+        finally { delete P._sceneBg; delete P._withId; delete P._soloId; if (!x.ally && comp === n.id && P.comp == null) P.comp = comp; } if (!P.alive) return picks;
         if (x.ally && LIFE.GROW) npcFought(P, c, !!(r && r.win)); if (!P.auto) yield seg(null); c.hurt = P.hurt || 0; k = jump(r && r.win ? x.to : x.no); continue; }
       const r = yield* i.fight(P, n, Object.assign({ spar: !x.real, lethal: x.real, scene: true, noGap: true, noSpare: !x.die /* 대본에 죽은 뒤의 갈래가 없으면 상대는 산다. 따로 묻지 않는다(2026-12-27) */ }, c.fightOpt)); if (!P.alive) return picks;
       if (n.alive === false && !x.die && c.fightOpt) { c.dead = true; return picks; } // 용봉지회는 부른 쪽이 맺는다
+      here = n.alive !== false; /* 방금 맞붙은 사람은 싸움 뒤 첫 줄부터 그 자리에 서 있다 */
       if (!P.auto) yield seg(null); // 싸움 끝(쓰러진 상대를 어떻게 할지)의 결과창에 다음 갈래의 글이 먼저 딸려 나오지 않게 여기서 한 번 끊는다
-      c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
+      delete P._sceneBg; c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
       const os = x.opts.filter(o => !o.cond || test(c, o.cond)).slice(0, full ? 6 : 4); /* 전체 화면은 여섯까지(docs/rules/README.md C8) */ if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
-      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
+      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => ALIAS[a] ? i.check(P, ALIAS[a], b, d, `${l} ${a}`) : i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
     }
   }
   if (!P.auto) yield seg(null, true);

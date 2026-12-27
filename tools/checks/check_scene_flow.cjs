@@ -58,8 +58,8 @@ function look(P, v, prev) {
   if (/쪽을 (골랐|택했)/.test(text) && !/갈림길/.test(text) || /때 「/.test(text) || (old.length && /때|생긴 실마리/.test(text.split(old[0])[1].slice(0, 12)))) put('기록_읊기', text.slice(0, 90));
   if (/만이구려|만이구나|만입니다|오랜만/.test(text)) { const w = v.npc || v.who, home = w && ((w.rels || []).some(r => /^(배우자|아내|남편)$/.test(r)) || w === P.spouse); if (hurt.test(text) || home) put('어긋난_인사', text.slice(0, 110)); }
   const tok = text.match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || [];
-  tok.forEach((t, i) => { if (v.drawn || /^["“]/.test(t) || !/^["“]/.test(tok[i + 1] || '')) return; const x = (t.split(/(?<=[.!?…])\s+/).filter(y => y.trim()).pop() || '').trim(); if (MINE.test(x) && !OTHERS.test(x) && !QUIET.test(x) && !(i === 0 && t.trim() === x && prev && prev.ask === ask)) put('고르기_전_내_말', `${x} ${tok[i + 1]}`.slice(0, 120)); }); // 고른 말을 옮기며 시작하는 다음 물음은 괜찮다
-  if (/data-by="나"/.test(String(v.text)) && !v._after && !v.drawn) put('고르기_전_내_말', text.slice(0, 110));
+  tok.forEach((t, i) => { if (v.drawn || v.keepTalk && ls.length < 2 || /^["“]/.test(t) || !/^["“]/.test(tok[i + 1] || '')) return; const x = (t.split(/(?<=[.!?…])\s+/).filter(y => y.trim()).pop() || '').trim(); if (MINE.test(x) && !OTHERS.test(x) && !QUIET.test(x) && !(i === 0 && t.trim() === x && prev && prev.ask === ask)) put('고르기_전_내_말', `${x} ${tok[i + 1]}`.slice(0, 120)); }); // 고른 말을 옮기며 시작하는 다음 물음은 괜찮다
+  if (/data-by="나"/.test(String(v.text)) && !v._after && !v.drawn && !(v.keepTalk && ls.length < 2) /* 고른 뒤에 이어지는 한 줄짜리 넘김(「자세를 잡는다」)은 고르기 전이 아니다 */) put('고르기_전_내_말', text.slice(0, 110));
   const cue = text.match(/\([가-힣 ]{2,18}\) ?["“]/); if (cue) put('괄호_지문', cue[0]);
   const m = text.replace(/"[^"]*"/g, ' ').match(new RegExp(`(내공이 얕아 보이는|기척이 묘한|가늠이 되지 않는|${REALM}(?:으로|로) 보이는) [가-힣]{2,}`)); if (m) put('이름_사이_경지', m[0]);
   if (!fight) { const ss = sents(text); let n = 0; while (n < ss.length && clues.has(key(ss[ss.length - 1 - n]))) n++; if (n >= 2 && ss.length > n + 1) put('끝에_몰린_단서', ss.slice(-n - 1).join(' ').slice(0, 160)); }

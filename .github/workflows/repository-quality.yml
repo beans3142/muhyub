@@ -21,6 +21,7 @@ jobs:
       - run: node tools/checks/check_startup.js
       - run: node tools/checks/check_cast_visuals.cjs
       - run: node tools/checks/check_ordeal.cjs
+      - run: node tools/checks/check_foes.cjs
       - run: node tools/checks/check_cast_wear.cjs
       - run: node tools/checks/check_event_expansion.cjs
       - run: node tools/checks/check_rules.cjs

@@ -36,8 +36,9 @@ function run(name, P0, prep, fn, check) {
   }
 }
 // 산문에 사는 본산제자 생애를 찾는다
+const hasPa = P => P.bonds.some(b => b.alive !== false && (b.rels || []).some(r => ['아버지', '어머니'].includes(r)) && b.rels.includes('가족')); // 기다리는 부모가 있어야 말미 물음이 나온다
 let sectSeed = null, sectAge = 0;
-for (let s = 1; s < 400 && sectSeed == null; s++) { const P = grow(s, 22, P => P.age >= 18 && I.settledIn(P) && P.realm >= 2); if (P && I.settledIn(P) && P.realm >= 2) { sectSeed = s; sectAge = P.age; } }
+for (let s = 1; s < 400 && sectSeed == null; s++) { const P = grow(s, 22, P => P.age >= 18 && I.settledIn(P) && P.realm >= 2 && hasPa(P)); if (P && I.settledIn(P) && P.realm >= 2 && hasPa(P)) { sectSeed = s; sectAge = P.age; } }
 console.log('본산제자 씨앗', sectSeed, '나이', sectAge);
 const sectP = () => sectSeed == null ? null : grow(sectSeed, sectAge + 1, P => P.age >= sectAge && I.settledIn(P));
 const anyP = () => { for (let s = 7; s < 60; s++) { const P = grow(s, 24); if (P && P.age >= 20 && fam(P).length) return P; } return null; };
@@ -60,7 +61,7 @@ run('귀향', anyP, P => { for (const n of fam(P)) { n.home = P.place; n.seenY =
   if (turned && !fam(P).some(n => (n.away || []).length)) return '돌아섰는데 소식을 다 들었다';
 });
 // 명절 말미
-run('명절 말미', sectP, P => { for (const n of fam(P)) { n.contact = 'letter'; n.away = [`19세 무렵 ${n.name}의 소식이 바뀌었다`]; } P.flags.leaveY = P.year - 5; lowR(P); }, function* (P) { yield* T.festival(P); }, (P, pick, asked) => {
+run('명절 말미', sectP, P => { for (const n of fam(P)) { n.contact = 'letter'; n.away = [`19세 무렵 ${n.name}의 소식이 바뀌었다`]; } P.flags.leaveY = P.year - 5; delete P.dir; /* 이 해에 이미 본 물음의 수는 이 검사가 보려는 것이 아니다 */ lowR(P); }, function* (P) { yield* T.festival(P); }, (P, pick, asked) => {
   const key = LIFE.ORG.formKey(I.facDef(P.member.fid)), f = I.facDef(P.member.fid);
   if (['great', 'mid'].includes(key) && f.rel !== '불' && !asked.length) return '말미 물음이 안 나옴';
 });
