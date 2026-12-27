@@ -30,7 +30,7 @@ function finish(c, end, ev, ach) {
   if (ach) I().addAch(P, ach);
 }
 const alive = n => n && n.alive !== false;
-const kill = n => { if (n) { n.alive = false; n.died = n.died || 0; } };
+const kill = (n, c) => { if (n) { n.alive = false; n.died = n.died || c.P.year; } };
 
 // ───────── 줄기 고르기와 진행 ─────────
 const LINES = [];
@@ -119,22 +119,22 @@ G.ACTS.ln_jail = {
       },
       opts: c => [
         { id: 'cover', t: '입을 다물고 집안을 지킨다', hint: '{wu|은는} 그믐날 죽는다', res: () => ({ cls: 'ng', beats: [['nar', '그믐날 저잣거리에 가지 않았다. 집에서 창을 닫고 있었다. 정오쯤 큰 소리가 한 번 나고 조용해졌다.'], ['nar', c.st.giMet ? '그날 밤 뒷문에 {gi|이가} 오지 않았다. 그 뒤로 다시는 오지 않았다.' : '그날 뒤로 옥 담 밑에 앉아 있던 아이는 보이지 않았다.']],
-            go: function* (c) { kill(c.cast.wu); c.st.r2 = 'dead'; step(c, 4 + Math.floor(c.P.R() * 3)); } }) },
+            go: function* (c) { kill(c.cast.wu, c); c.st.r2 = 'dead'; step(c, 4 + Math.floor(c.P.R() * 3)); } }) },
         { id: 'accuse', t: '윗 관아에 {boss}의 곳간을 고하는 투서를 쓴다', hint: '고하면 아버지도 문책을 피하기 어렵다', if: c => !!c.st.clue, c: '학식', dc: 50, mod: c => (c.st.dadKnows ? 15 : 0), res: (c, ok) => ok
           ? { beats: [['nar', '밤새 투서를 썼다. 곳간의 자물쇠, 무인의 손, 열쇠를 가진 사람. 윗 관아에서 사람이 내려와 {boss}의 곳간을 열었다. 관아 창고의 인이 찍힌 은자 상자가 나왔다.'], ['nar', '{boss|은는} 파직되어 끌려갔다. {wu|은는} 옥에서 나왔다. 옥을 지키던 아버지도 감독을 못 한 죄로 자리를 잃었다. 집에 쌀독이 가벼워졌다.']],
-              go: function* (c) { c.st.r2 = 'freed'; c.st.dadFell = 1; kill(c.cast.boss); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.6); c.cast.wu.bond = (c.cast.wu.bond || 0) + 40; if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) + (c.st.dadKnows ? 10 : -10); step(c, 3 + Math.floor(c.P.R() * 3)); } }
+              go: function* (c) { c.st.r2 = 'freed'; c.st.dadFell = 1; kill(c.cast.boss, c); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.6); c.cast.wu.bond = (c.cast.wu.bond || 0) + 40; if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) + (c.st.dadKnows ? 10 : -10); step(c, 3 + Math.floor(c.P.R() * 3)); } }
           : { cls: 'ng', beats: [['nar', '투서는 윗 관아에 닿기 전에 {boss}의 책상 위에 놓였다. 이튿날 아버지가 불려 갔다. 돌아온 아버지 옷에 매 자국이 있었다.'], ['dad', '', '…누가 썼는지 묻더라. 아비가 썼다고 했다.'], ['nar', '아버지는 옥을 지키는 자리에서 쫓겨났다. 그믐날 {wu|은는} 저잣거리에서 죽었다.']],
-              go: function* (c) { c.st.r2 = 'dead'; c.st.dadFell = 1; kill(c.cast.wu); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.5); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
+              go: function* (c) { c.st.r2 = 'dead'; c.st.dadFell = 1; kill(c.cast.wu, c); c.P.wealth = Math.floor((c.P.wealth || 0) * 0.5); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
         { id: 'break', t: '그믐날 전날 밤, 옥문 열쇠를 훔쳐 무인을 빼낸다', hint: '성공해도 나는 쫓기는 몸이 된다', c: '순발', dc: 55, res: (c, ok) => (ok && c.st.fleeTo == null && (c.st.fleeTo = I().nearPlace(c.P, 300)), ok)
           ? { beats: [['nar', '아버지가 잠든 사이 허리춤의 열쇠 꾸러미를 풀었다. 옥문이 열렸다. {wu|이가} 나를 한 번 보고, 아무 말 없이 내 어깨를 짚었다.'], ['nar', c.st.giMet ? '뒷담 밖에서 {gi|이가} 말 한 마리를 잡고 기다리고 있었다. 둘은 북쪽 길로 사라졌다.' : '무인은 담을 넘어 북쪽 길로 사라졌다.'], ['nar', '날이 밝자 관아가 뒤집혔다. 옥졸 하나가 내가 열쇠를 들고 가는 것을 보았다고 했다. 그날로 나는 집을 떠나야 했다.'], ['nar', `아버지는 해 지기를 기다려 나를 ${I().placeName(c.st.fleeTo)} 쪽으로 가는 짐수레에 태웠다. 그곳에 아버지와 군역을 같이 선 사람이 산다고 했다.`]], // 어디로 왜 갔는지 말한다(2026-12-26 QA: 열한 살이 까닭 없이 태행산에 머물게 되었다)
               go: function* (c) { c.st.r2 = 'escaped'; c.P.wanted = c.P.year + 4; (c.P.crimes || (c.P.crimes = [])).push({ y: c.P.year, n: '옥을 깬 일' }); { const P = c.P, m = P.member, f = m && G.LIFE.facDef(m.fid); if (f && (f.id === 'jinyiwei' || f.cat === '관부' || f.lad === 'gov')) { P.flags.leftSect = m.fid; P.member = null; (P.flags.shut = P.flags.shut || []).push(m.fid); } } /* 옥의 죄인을 빼돌린 수배자는 군적에서 지워진다(2026-12-26 QA: 쫓기는 열두 살이 「금의위 · 소기」 그대로였다) */ c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.wu.rels = (c.cast.wu.rels || []).filter(r => r !== '아는 사람').concat('은혜 입은 이'); I().relocate(c.P, c.st.fleeTo != null ? c.st.fleeTo : I().nearPlace(c.P, 300)); step(c, 1 + Math.floor(c.P.R() * 2)); } }
           : { cls: 'ng', beats: [['nar', '열쇠 꾸러미가 짤랑거렸다. 아버지가 눈을 떴다. 아버지는 내 손에서 열쇠를 빼앗아 다시 허리에 찼다.'], ['dad', '아버지 목소리가 떨렸다.', '네가 오늘 문을 열었으면, 내일 저잣거리에 목이 둘 걸린다. 너하고 아비 것.'], ['nar', '그믐날 {wu|은는} 죽었다. 아버지는 그해 겨울 내내 나와 눈을 맞추지 않았다.']],
-              go: function* (c) { c.st.r2 = 'dead'; kill(c.cast.wu); if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) - 15; step(c, 4 + Math.floor(c.P.R() * 3)); } } },
+              go: function* (c) { c.st.r2 = 'dead'; kill(c.cast.wu, c); if (c.cast.dad) c.cast.dad.bond = (c.cast.dad.bond || 0) - 15; step(c, 4 + Math.floor(c.P.R() * 3)); } } },
         { id: 'proof', t: '{gi|과와} 함께 {boss}의 곳간에서 증거를 꺼내 온다', hint: '들키면 둘 다 끝이다', if: c => !!c.st.giMet, c: '지략', dc: 50, res: (c, ok) => ok
           ? { beats: [['nar', '{gi|이가} 담을 넘고 나는 망을 보았다. 곳간 안 상자에 관아 창고의 인이 찍혀 있었다. 둘이 상자 뚜껑 하나를 떼어 왔다.'], ['nar', '뚜껑을 들고 윗 관아 앞에서 북을 쳤다. ' + (c.st.dadKnows ? '아버지가 옥사 문서를 들고 뒤따라와 곁에 섰다. ' : '') + '{boss|은는} 끌려갔다. 그믐날 저잣거리에서 목이 걸린 사람은 무인이 아니라 {boss|이었}다.']],
-              go: function* (c) { c.st.r2 = 'freed'; kill(c.cast.boss); c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.gi.bond = (c.cast.gi.bond || 0) + 40; c.st.dadFell = c.st.dadKnows ? 0 : 1; if (!c.st.dadKnows) c.P.wealth = Math.floor((c.P.wealth || 0) * 0.7); I().addFame(c.P, 40); step(c, 3 + Math.floor(c.P.R() * 3)); } }
+              go: function* (c) { c.st.r2 = 'freed'; kill(c.cast.boss, c); c.cast.wu.bond = (c.cast.wu.bond || 0) + 50; c.cast.gi.bond = (c.cast.gi.bond || 0) + 40; c.st.dadFell = c.st.dadKnows ? 0 : 1; if (!c.st.dadKnows) c.P.wealth = Math.floor((c.P.wealth || 0) * 0.7); I().addFame(c.P, 40); step(c, 3 + Math.floor(c.P.R() * 3)); } }
           : { cls: 'ng', beats: [['nar', '곳간 개가 짖었다. 횃불이 몰려왔다. 나는 담을 넘어 달아났고 {gi|은는} 붙잡혔다.'], ['nar', '이튿날 {gi|은는} 관아로 끌려가지 않았다. 어디로 갔는지 아무도 말하지 않았다. 그믐날 {wu|은는} 죽었다.']],
-              go: function* (c) { c.st.r2 = 'dead'; c.st.giLost = 1; kill(c.cast.wu); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
+              go: function* (c) { c.st.r2 = 'dead'; c.st.giLost = 1; kill(c.cast.wu, c); step(c, 4 + Math.floor(c.P.R() * 3)); } } },
       ] },
     // 3막: 몇 해 뒤 — 살린 무인이 오거나, 죽은 무인의 딸이 온다
     { id: 'a3free', again: true, title: '칼 한 자루', main: 'wu', w: c => (c.st.a === 2 && c.st.r2 === 'freed' && alive(c.cast.wu) ? 1 : 0),
@@ -174,9 +174,9 @@ G.ACTS.ln_jail = {
           : { cls: 'ng', beats: [['gi', '{gi|이가} 일어섰다.', '머리 숙이는 건 쉽지. 우리 아버지는 그 목을 저잣거리에 내놨어.'], ['nar', '그 뒤로 강호에서 {gi}의 이름이 들릴 때마다, 그 이름 곁에 내 이름이 원수로 붙어 다녔다.']], go: function* (c) { c.cast.gi.rels = (c.cast.gi.rels || []).concat('원수'); c.cast.gi.bond = Math.min(c.cast.gi.bond || 0, -30); finish(c, 'foe', '옥 담 밑의 아이가 원수로 돌아왔다'); } } },
         { id: 'truth', t: '진범이 {boss|이었}다는 것을 털어놓고 함께 갚자고 한다', hint: '{boss|은는} 아직 그 자리에 있다', if: c => !!c.st.clue && alive(c.cast.boss), res: () => ({ beats: [['nar', '곳간의 자물쇠와 열쇠 이야기를 했다. {gi}의 얼굴에서 핏기가 빠졌다.'], ['gi', '', W(c, '알고 있었어? 그때도?', '알고 있었소? 그때도?')], ['nar', '대답하지 못했다. {gi|이가} 검을 쥐고 일어섰다. 나도 따라 일어섰다.']],
             next: { title: '현령의 장원', main: 'boss', open: [['nar', '그믐밤, {boss}의 장원 담을 함께 넘었다. 늙은 {boss|이가} 침상에서 일어나 앉았다.']], opts: () => [
-              { id: 'kill', t: '{gi}의 칼이 내려가게 둔다', res: () => ({ cls: 'big', beats: [['nar', '{boss|은는} 소리도 내지 못했다. {gi|이가} 칼을 닦으며 처음으로 울었다.']], fx: ['infamy+30'], go: function* (c) { kill(c.cast.boss); c.cast.gi.bond = (c.cast.gi.bond || 0) + 40; c.P.wanted = c.P.year + 3; finish(c, 'avenged', '옥 담 밑의 아이와 함께 그날의 진범을 베었다', '늦은 판결'); } }) },
+              { id: 'kill', t: '{gi}의 칼이 내려가게 둔다', res: () => ({ cls: 'big', beats: [['nar', '{boss|은는} 소리도 내지 못했다. {gi|이가} 칼을 닦으며 처음으로 울었다.']], fx: ['infamy+30'], go: function* (c) { kill(c.cast.boss, c); c.cast.gi.bond = (c.cast.gi.bond || 0) + 40; c.P.wanted = c.P.year + 3; finish(c, 'avenged', '옥 담 밑의 아이와 함께 그날의 진범을 베었다', '늦은 판결'); } }) },
               { id: 'law', t: '칼을 거두게 하고 곳간 장부를 들고 나온다', hint: '관아의 판결로 갚는다', c: '학식', dc: 50, res: (c, ok) => ok
-                ? { beats: [['nar', '{gi}의 팔을 붙들었다. 곳간 장부를 품에 넣고 나왔다. 장부는 윗 관아로 갔다. {boss|은는} 늙은 몸으로 저잣거리에 섰다.'], ['gi', '', W(c, '…이게 맞는 거겠지. 우리 아버지가 바라던 것도.', '…이게 맞는 거겠지요. 우리 아버지가 바라던 것도.')]], go: function* (c) { kill(c.cast.boss); c.cast.gi.bond = (c.cast.gi.bond || 0) + 30; I().addFame(c.P, 60); finish(c, 'judged', '옥에 갇혔던 무인의 누명을 장부로 벗겼다', '늦은 판결'); } }
+                ? { beats: [['nar', '{gi}의 팔을 붙들었다. 곳간 장부를 품에 넣고 나왔다. 장부는 윗 관아로 갔다. {boss|은는} 늙은 몸으로 저잣거리에 섰다.'], ['gi', '', W(c, '…이게 맞는 거겠지. 우리 아버지가 바라던 것도.', '…이게 맞는 거겠지요. 우리 아버지가 바라던 것도.')]], go: function* (c) { kill(c.cast.boss, c); c.cast.gi.bond = (c.cast.gi.bond || 0) + 30; I().addFame(c.P, 60); finish(c, 'judged', '옥에 갇혔던 무인의 누명을 장부로 벗겼다', '늦은 판결'); } }
                 : { cls: 'ng', beats: [['nar', '장부를 들고 나오다 장원 무사들에게 막혔다. {gi|이가} 나를 밀어 담 밖으로 넘기고 돌아섰다. 그날 밤 {gi}의 소식은 끊겼다.']], go: function* (c) { c.st.giLost = 1; finish(c, 'lost', '옥 담 밑의 아이를 두 번 잃었다'); } } },
             ] } }) },
         { id: 'duel', t: '그 칼을 받겠다고 한다', hint: '비무로 끝낼지 목숨을 걸지는 그쪽이 정한다', res: () => ({ beats: [['nar', '객잔 뒤 공터로 나갔다. {gi|이가} 검을 뽑았다.']], pre: '맞선다', go: function* (c) {
@@ -253,7 +253,7 @@ G.ACTS.ln_lair = {
         { id: 'boss', t: '채주에게 가서 {dong}의 뜻을 알린다', hint: '형을 판다', res: () => ({ beats: [['nar', '날이 밝기 전에 채주를 찾아갔다. 채주는 끝까지 듣고 눈을 감았다.'], ['boss', '', '…그놈이 나를 칠 줄은 알았다. 네가 먼저 올 줄은 몰랐다.'], ['nar', '사흘 뒤 밤, 바위틈에 모인 것은 {dong}의 사람들이 아니라 채주의 사람들이었다.']],
             go: function* (c) { c.st.side = 'boss'; c.cast.boss.bond = (c.cast.boss.bond || 0) + 30; c.cast.dong.bond = -40; c.cast.dong.rels = (c.cast.dong.rels || []).concat('원수'); step(c, 1); } }) },
         { id: 'dong', t: '{dong}의 손을 잡는다', hint: '채주를 친다', res: () => ({ beats: [['nar', '사흘 뒤 밤, 채주의 처소를 에워쌌다. 늙은 채주는 칼을 뽑았다가 우리 얼굴을 보고 내려놓았다.'], ['boss', '', '…그래, 이게 산채다. 강한 놈이 앉는다.'], ['nar', '그날 밤 늙은 채주는 산채 뒤 벼랑길로 끌려갔다. 다시 올라오지 않았다.'], ['nar', '{dong|이가} 큰 바위에 앉았다. 나는 그 오른쪽에 섰다.']],
-            go: function* (c) { c.st.side = 'dong'; kill(c.cast.boss); c.cast.dong.bond = (c.cast.dong.bond || 0) + 30; c.P.merit = (c.P.merit || 0) + 8; step(c, 1); } }) },
+            go: function* (c) { c.st.side = 'dong'; kill(c.cast.boss, c); c.cast.dong.bond = (c.cast.dong.bond || 0) + 30; c.P.merit = (c.P.merit || 0) + 8; step(c, 1); } }) },
         { id: 'sell', t: '산을 내려가 관군에 길목을 알려 주고 사면을 받는다', hint: '산채를 통째로 판다', c: '지략', dc: 50, res: (c, ok) => ok
           ? { beats: [['nar', '밤에 산을 내려가 관군 진영을 찾았다. 군관은 내가 그린 산길 그림을 오래 보았다.'], ['nar', '"사면장은 산채가 무너진 날 준다. 그날 너는 앞에서 길을 잡아라."']], go: function* (c) { c.st.side = 'army'; step(c, 1); } }
           : { cls: 'ng', beats: [['nar', '관군 진영 앞에서 붙잡혔다. 군관은 내 말을 반도 듣지 않고 매를 쳤다. 이튿날 풀려나 산으로 돌아왔다. 등에 매 자국이 남았다.']], fx: ['hurt:경상'], go: function* (c) { c.st.side = 'none'; step(c, 1); } } },
@@ -274,7 +274,7 @@ G.ACTS.ln_lair = {
         if (s === 'boss' || s === 'dong') return [
           { id: 'hold', t: s === 'boss' ? '{dong|을를} 막아서서 목숨을 건다' : '앞문 곁에 서서 관군을 막는다', hint: '목숨을 건 싸움', res: () => ({ beats: [['nar', '목책이 무너졌다. 앞에 선 칼이 나를 향했다.']], pre: '맞선다', go: function* (c) {
               const foe = s === 'boss' ? c.cast.dong : Object.assign(I().makeNpc(P, '토벌대 군관', [0, 1]), { org: null }), r = yield* I().fightAsk(P, foe, '토벌전', { lethal: true, forced: true, noAfter: true, fated: s === 'boss' }); if (!P.alive) return null;
-              if (r && r.win) { if (s === 'boss') { kill(c.cast.dong); say(c, [['nar', '{dong|은는} 내 칼을 맞고 무릎을 꿇었다. 마지막으로 웃었다. "…시험은 합격이다."']], 'big'); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); }
+              if (r && r.win) { if (s === 'boss') { kill(c.cast.dong, c); say(c, [['nar', '{dong|은는} 내 칼을 맞고 무릎을 꿇었다. 마지막으로 웃었다. "…시험은 합격이다."']], 'big'); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); }
                 else { say(c, [['nar', '관군이 물러갔다. 그해 겨울 {dong|이가} 큰 바위 바로 옆자리에 나를 앉혔다. "앞문을 지킨 놈이 거기 앉는 거다." 그날부터 산채 사람들이 나를 두목이라 불렀다.']], 'big'); lairEnd(c, 'chief', '산채의 두령 자리에 앉았다', '녹림의 두령'); } }
               else { say(c, [['nar', '정신을 차렸을 때 산채는 불타고 있었다. 졸개 몇이 나를 업고 뒷산으로 빠졌다.']], 'ng'); lairEnd(c, 'burned', '산채가 불타고 떠돌이가 되었다'); }
               return null;
@@ -287,7 +287,7 @@ G.ACTS.ln_lair = {
             : { cls: 'ng', beats: [['nar', '숨은 길 끝에 관군이 먼저 와 있었다. 사람들이 흩어졌다. 나는 혼자 살아남았다.']], fx: ['hurt:중상'], go: function* (c) { lairEnd(c, 'burned', '산채가 불타고 떠돌이가 되었다'); } } },
         ];
         if (s === 'army') return [
-          { id: 'lead', t: '앞장서서 목책을 넘는다', hint: '산채는 무너지고 사면장을 받는다', res: () => ({ cls: 'ng', beats: [['nar', '목책을 넘었다. {dong|이가} 나를 보고 칼을 내렸다. 관군이 그를 묶었다.'], ['dong', '', '…산채 사람답다. 강한 쪽에 붙는 거.'], ['nar', '사면장은 산채가 다 탄 뒤에 나왔다. 군관은 나를 길잡이로 남겼다.']], fx: ['infamy+40'], go: function* (c) { kill(c.cast.dong); lairEnd(c, 'army', '산채를 관군에 팔고 관의 길잡이가 되었다', '관군의 길잡이'); } }) },
+          { id: 'lead', t: '앞장서서 목책을 넘는다', hint: '산채는 무너지고 사면장을 받는다', res: () => ({ cls: 'ng', beats: [['nar', '목책을 넘었다. {dong|이가} 나를 보고 칼을 내렸다. 관군이 그를 묶었다.'], ['dong', '', '…산채 사람답다. 강한 쪽에 붙는 거.'], ['nar', '사면장은 산채가 다 탄 뒤에 나왔다. 군관은 나를 길잡이로 남겼다.']], fx: ['infamy+40'], go: function* (c) { kill(c.cast.dong, c); lairEnd(c, 'army', '산채를 관군에 팔고 관의 길잡이가 되었다', '관군의 길잡이'); } }) },
           { id: 'gap', t: '뒷길 하나는 관군에 알리지 않고 열어 둔다', hint: '아는 얼굴들이 달아날 길이다', c: '지략', dc: 45, res: (c, ok) => ok
             ? { beats: [['nar', '관군이 앞문으로 몰리는 동안 뒷길에서 횃불이 하나씩 꺼졌다. 산채가 무너졌을 때 잡힌 사람은 생각보다 적었다.'], ['nar', '{dong|이가} 숲 가장자리에서 한 번 돌아보았다. 나를 본 것 같았다.']], go: function* (c) { lairEnd(c, 'army', '산채를 관군에 팔았지만 뒷길 하나를 열어 두었다', '관군의 길잡이'); } }
             : { cls: 'ng', beats: [['nar', '군관이 뒷길을 알아챘다. "길잡이가 길을 하나 빼먹었구나." 사면장은 찢겼다.']], go: function* (c) { c.P.wanted = c.P.year + 3; lairEnd(c, 'burned', '산채도 관군도 나를 버렸다'); } } },
@@ -468,7 +468,7 @@ G.ACTS.ln_ward = {
         if (c.st.p1 === 'hide') o.push({ id: 'girl', t: '먼 고을 국숫집으로 몸을 피한다', hint: '빼돌린 그 아이가 있는 곳이다', res: () => ({ beats: [['nar', '그 밤에 소금 배를 탔다. 먼 고을 국숫집 문을 열자 앞치마를 두른 여인이 국자를 떨어뜨렸다.'], ['girl', '', '…얼굴 기억한다고 했잖아요. 들어와요. 국수부터 말게요.'], ['nar', '그 고을에서 {gang}의 이름을 듣는 일은 없었다.']], go: function* (c) { if (P.member) P.member = null; c.cast.girl.bond = (c.cast.girl.bond || 0) + 30; I().relocate(P, I().nearPlace(P, 500)); finish(c, 'refuge', '빼돌린 짚신 장수의 딸이 사는 고을로 몸을 피했다', '국숫집의 은인'); } }) });
         if (o.length < 4 && (s === 'street' || s === 'alone' || s === 'hy' || s === 'rv')) o.push({ id: 'fight', t: '구역을 두고 {rv}에게 결판을 청한다', hint: '목숨을 건 싸움', res: () => ({ beats: [['nar', '방주 앞에서 {rv}에게 손가락을 들었다. 방주가 웃으며 마당을 비우라고 했다.']], pre: '마당으로 나선다', go: function* (c) {
             const r = yield* I().fightAsk(P, c.cast.rv, '구역의 결판', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) { return null; }
-            if (r && r.win) { kill(c.cast.rv); if (P.member) P.member.rank = (P.member.rank || 1) + 1; finish(c, 'up', '구역의 결판에서 이겨 방의 윗자리에 올랐다', '골목의 주인'); }
+            if (r && r.win) { kill(c.cast.rv, c); if (P.member) P.member.rank = (P.member.rank || 1) + 1; finish(c, 'up', '구역의 결판에서 이겨 방의 윗자리에 올랐다', '골목의 주인'); }
             else finish(c, 'lostward', '구역의 결판에서 지고 골목을 잃었다');
             return null;
           } }) });
@@ -565,10 +565,10 @@ G.ACTS.ln_jade = {
           { id: 'face', t: '집사 앞에서 옥패를 꺼내 보인다', hint: '숨는 것을 그만둔다', res: () => ({ beats: [['nar', '집사가 옥패를 보고 들고 있던 등불을 떨어뜨렸다. 그 밤에 {head|이가} 마구간으로 내려왔다.'], ['head', '', W(c, '…그 장부, 네가 들고 있다는 거 안다. 무엇을 바라느냐.', '…그 장부, 당신이 들고 있다는 거 아오. 무엇을 바라오.')]],
             next: { title: '마구간의 담판', main: 'head', open: [], opts: () => [
               { id: 'land', t: '나루와 염전을 돌려받고 장부를 넘긴다', res: () => ({ beats: [['nar', '장부와 나루 문서를 맞바꿨다. 그날의 죄는 장부와 함께 불에 들어갔다.']], fx: ['wealth+200'], go: function* (c) { finish(c, 'restored', '장부와 맞바꿔 가문의 나루를 되찾았다', '다시 오른 깃발'); } }) },
-              { id: 'all', t: '장부는 맹에 넘기겠다고 한다', res: () => ({ beats: [['head', '{head|이가} 등을 돌렸다.', W(c, '그럼 오늘 밤 이 마구간에서 나가지 못한다.', '그럼 오늘 밤 이 마구간에서 나가지 못하오.')]], pre: '맞선다', go: function* (c) { const r2 = yield* I().fightAsk(P, c.cast.head, '세가의 가주', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) return null; if (r2 && r2.win) { kill(c.cast.head); finish(c, 'avenged', '그날의 원수인 세가의 가주를 베었다', '불 속에서 살아난 아이'); } else finish(c, 'foe', '세가의 가주에게 지고 쫓겨났다'); return null; } }) },
+              { id: 'all', t: '장부는 맹에 넘기겠다고 한다', res: () => ({ beats: [['head', '{head|이가} 등을 돌렸다.', W(c, '그럼 오늘 밤 이 마구간에서 나가지 못한다.', '그럼 오늘 밤 이 마구간에서 나가지 못하오.')]], pre: '맞선다', go: function* (c) { const r2 = yield* I().fightAsk(P, c.cast.head, '세가의 가주', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) return null; if (r2 && r2.win) { kill(c.cast.head, c); finish(c, 'avenged', '그날의 원수인 세가의 가주를 베었다', '불 속에서 살아난 아이'); } else finish(c, 'foe', '세가의 가주에게 지고 쫓겨났다'); return null; } }) },
             ] } }) });
         if (r === 'hunted') o.push(
-          { id: 'fight', t: '맏아들과 칼을 겨룬다', hint: '목숨을 건 싸움', res: () => ({ beats: [['nar', '방 안의 등잔이 꺼졌다.']], pre: '맞선다', go: function* (c) { const son = Object.assign(I().makeNpc(P, `${c.label.clan}의 맏아들`, [1, 2], { fac: c.clan }), { org: c.label.clan }); const r2 = yield* I().fightAsk(P, son, '세가의 맏아들', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) return null; if (r2 && r2.win) { kill(son); P.wanted = P.year + 4; finish(c, 'avenged', '나를 죽이러 온 세가의 맏아들을 베었다', '불 속에서 살아난 아이'); } else finish(c, 'foe', '세가의 맏아들에게 쫓겨 고을을 떴다'); return null; } }) },
+          { id: 'fight', t: '맏아들과 칼을 겨룬다', hint: '목숨을 건 싸움', res: () => ({ beats: [['nar', '방 안의 등잔이 꺼졌다.']], pre: '맞선다', go: function* (c) { const son = Object.assign(I().makeNpc(P, `${c.label.clan}의 맏아들`, [1, 2], { fac: c.clan }), { org: c.label.clan }); const r2 = yield* I().fightAsk(P, son, '세가의 맏아들', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) return null; if (r2 && r2.win) { kill(son, c); P.wanted = P.year + 4; finish(c, 'avenged', '나를 죽이러 온 세가의 맏아들을 베었다', '불 속에서 살아난 아이'); } else finish(c, 'foe', '세가의 맏아들에게 쫓겨 고을을 떴다'); return null; } }) },
           { id: 'deal', t: '옥패를 넘기고 다시는 나타나지 않겠다고 한다', hint: '살아남는 길이다', res: () => ({ beats: [['nar', '옥패를 탁자에 놓았다. 맏아들은 옥패를 집어 들고 한참 보다가 칼을 거두었다.'], ['nar', c.beg ? '"…거지로 살아라. 그게 서로 좋다." 그 뒤로 나를 찾는 발소리는 없었다.' : '"…주운 집 자식으로 살아라. 그게 서로 좋다." 그 뒤로 나를 찾는 발소리는 없었다.']], go: function* (c) { finish(c, 'beggar', c.beg ? '옥패를 내주고 거지로 남기로 했다' : '옥패를 내주고 나를 키운 집의 자식으로 남기로 했다'); } }) },
           { id: 'flee', t: '창으로 뛰어내려 개방 분타로 숨는다', hint: '개방이 받아 줄지는 그간의 인연이다', if: c => c.gb, res: () => ({ beats: [['nar', '창을 깨고 뛰어내렸다. 다리 밑 분타로 숨어들었다. {old|이가} 거적을 들추고 나를 밀어 넣었다.'], ['old', '', '개방 다리 밑까지 칼 들고 들어오는 세가는 없다. 여기서는 네가 그냥 거지다.']], go: function* (c) { finish(c, 'beggar', '세가에 쫓겨 개방 다리 밑에 숨어 살았다'); } }) });
         if (r === 'proof') o.push(
@@ -578,7 +578,7 @@ G.ACTS.ln_jade = {
           { id: 'meet', t: '{head|이가} 청한 만남에 나간다', hint: '거래가 될지 칼이 될지', res: () => ({ beats: [['head', '{head|이가} 혼자 나와 있었다.', W(c, '그날 불을 지른 건 내 아우다. 아우는 이미 죽었다. 나는 그 뒤로 스무 해 동안 그 나루에서 나온 돈을 먹었다. …원하는 걸 말해라.', '그날 불을 지른 건 내 아우였소. 아우는 이미 죽었소. 나는 그 뒤로 스무 해 동안 그 나루에서 나온 돈을 먹었소. …원하는 걸 말하시오.')]],
             next: { title: '세가 가주와의 만남', main: 'head', open: [], opts: () => [
               { id: 'back', t: '나루와 염전, 그리고 {house}의 이름을 돌려 달라고 한다', res: () => ({ beats: [['nar', '{head|이가} 고개를 끄덕였다. 한 달 뒤 {house|이가} 역모가 아니었다는 글이 관아와 맹에 함께 올라갔다.']], fx: ['fame+120', 'wealth+150'], go: function* (c) { finish(c, 'restored', '세가 가주의 자백으로 가문의 이름을 되찾았다', '다시 오른 깃발'); } }) },
-              { id: 'duel', t: '생사결을 청한다', hint: '목숨을 건 싸움', res: () => ({ beats: [['head', '{head|이가} 웃었다.', W(c, '그 말을 기다렸다.', '그 말을 기다렸소.')]], pre: '맞선다', go: function* (c) { const r2 = yield* I().fightAsk(P, c.cast.head, '세가의 가주', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) return null; if (r2 && r2.win) { kill(c.cast.head); finish(c, 'avenged', '세가의 가주를 생사결로 베어 그날을 갚았다', '불 속에서 살아난 아이'); } else finish(c, 'foe', '세가의 가주에게 지고 물러났다'); return null; } }) },
+              { id: 'duel', t: '생사결을 청한다', hint: '목숨을 건 싸움', res: () => ({ beats: [['head', '{head|이가} 웃었다.', W(c, '그 말을 기다렸다.', '그 말을 기다렸소.')]], pre: '맞선다', go: function* (c) { const r2 = yield* I().fightAsk(P, c.cast.head, '세가의 가주', { lethal: true, forced: true, noAfter: true, fated: true }); if (!P.alive) return null; if (r2 && r2.win) { kill(c.cast.head, c); finish(c, 'avenged', '세가의 가주를 생사결로 베어 그날을 갚았다', '불 속에서 살아난 아이'); } else finish(c, 'foe', '세가의 가주에게 지고 물러났다'); return null; } }) },
               { id: 'keep', t: c.beg ? '아무것도 받지 않고 거지로 돌아간다' : '아무것도 받지 않고 나를 키운 집으로 돌아간다', res: () => ({ beats: [['nar', c.beg ? '아무것도 받지 않았다. 다리 밑으로 돌아왔다.' : '아무것도 받지 않았다. {homeT}의 그 집으로 돌아왔다.'], ['nar', '옥패는 여전히 목에 걸려 있었다. 이제 그 무게가 무엇인지 알았다.']], go: function* (c) { finish(c, 'beggar', c.beg ? '가문의 진실을 알고도 거지로 남기를 택했다' : '가문의 진실을 알고도 나를 키운 집으로 돌아갔다'); } }) },
             ] } }) });
         return o.slice(0, 4);
