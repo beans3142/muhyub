@@ -20,6 +20,7 @@ jobs:
       - run: python tools/build_knowledge_base.py --check
       - run: node tools/checks/check_startup.js
       - run: node tools/checks/check_cast_visuals.cjs
+      - run: node tools/checks/check_cast_wear.cjs
       - run: node tools/checks/check_event_expansion.cjs
       - run: node tools/checks/check_rules.cjs
       - run: node tools/checks/check_random.cjs

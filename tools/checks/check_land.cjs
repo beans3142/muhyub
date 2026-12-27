@@ -21,7 +21,7 @@ for (const s of G_HEAR()) {
   for (const t of Object.values(s.sent || {})) names(s.id, t[0]); for (const t of Object.values(s.pass || {})) if (t) names(s.id, t);
 }
 function G_HEAR() { return globalThis.HEAR; }
-for (const k in V2_WORLD.STARTS) if (homes[V2_WORLD.STARTS[k].home] !== 3) bad.push(`출발지 ${k}의 사정이 셋이 아니다`);
+for (const k in V2_WORLD.STARTS) if (V2_WORLD.STARTS[k].home /* 이름 없는 마을은 태어날 때 자리가 정해져 고을 이야기가 붙지 않는다 */ && homes[V2_WORLD.STARTS[k].home] !== 3) bad.push(`출발지 ${k}의 사정이 셋이 아니다`);
 for (const l of Object.values(globalThis.HEAR_MARCH)) l.forEach(t => names('march', t));
 { // 산에서 나는 약과 짐승(v2/data/boon.js)
   const B = globalThis.BOON, N = LIFE.BOON.NAMES, V2 = {}; N.forEach(k => V2[k] = '가');
