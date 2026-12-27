@@ -258,7 +258,7 @@ function* elope(P, lv, fa, b) {
   const h = st(P), i = I();
   h.betroth = null; if (b) { b.rels = (b.rels || []).filter(r => r !== '정혼자').concat('아는 사람'); b.grudge = (b.grudge || 0) + 1; }
   for (const p of parents(P).filter(alive)) bump(p, -25);
-  h.leftHome = P.year;
+  h.leftHome = P.year; P.flags.awayTil = P.year + 3; // 집을 나온 두 해는 문파로도 돌아가지 않는다(life.js sectReturn)
   const to = i.nearPlace(P, 160); if (to) i.moveTo(P, to);
   if (lv) { yield* marry(P, lv, '도피'); say(P, `${i.placeName ? i.placeName(P.place) : '낯선 고을'}에서 빌린 방은 문이 잘 닫히지 않았다. ${J(lv.name, '이가')} 문고리를 끈으로 묶었다. 아침에 풀 때는 둘이 같이 매달려야 했다.`, 'love'); }
   else say(P, `해가 뜰 무렵 ${i.placeName ? i.placeName(P.place) : '낯선 고을'} 어귀에 닿았다. 보따리를 풀어 보니 언제 넣었는지 모르는 주먹밥이 셋 들어 있었다.`, 'big');
