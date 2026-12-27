@@ -3367,7 +3367,7 @@ function clash() {
 // 장이 바뀌는 때(v2/engine/chapters.js). 화면을 덮지 않고 「그동안」과 같은 대화창에 한 장씩 띄운다(2026-12-26 사용자: 화면을 다 쓰는 것은 주요 사건만)
 function openChapter(seg, done) {
   const pages = []; if (seg.past) pages.push(seg.past.lines.map((t, i) => ({ k: i ? '' : '이 시절의 나', t })));
-  pages.push([{ k: seg.no, t: seg.n }, { k: '', t: seg.world }, { k: '', t: seg.me }].filter(x => x.t));
+  pages.push([{ k: seg.past ? seg.no : '', t: seg.n }, { k: '', t: seg.world }, { k: '', t: seg.me }].filter(x => x.t));
   openDigest({ span: seg.past ? seg.past.n : seg.no, pages, chapter: true }, done, true);
 }
 function choose(i) {
