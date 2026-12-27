@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ea71dbd4802ab369fff16f5103703f413497ea33701eede4d5e9746ec43aca14`
+런타임 지문: `bce491f784109a95962fc3b65ed1222db52ca00350467f89694f31262508a035`
 
 ## 도메인별 핵심 경로
 
@@ -1363,6 +1363,7 @@ base: `../`
 | 754 | [ui/resume.js](../../../ui/resume.js) |
 | 755 | [v2/recap.js](../../../v2/recap.js) |
 | 756 | [v2/ui.js](../../../v2/ui.js) |
+| 757 | [v2/codex.js](../../../v2/codex.js) |
 
 ### v3.html
 
@@ -1509,6 +1510,8 @@ base: `(없음)`
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #647 |
 | [v2/chapter.js](../../../v2/chapter.js) | 46 | v2/index.html #652 |
+| [v2/codex.css](../../../v2/codex.css) | 25 | 직접 src 목록 없음 |
+| [v2/codex.js](../../../v2/codex.js) | 84 | v2/index.html #757 |
 | [v2/combat/chronicle/chronicle.css](../../../v2/combat/chronicle/chronicle.css) | 146 | 직접 src 목록 없음 |
 | [v2/combat/chronicle/chronicle.js](../../../v2/combat/chronicle/chronicle.js) | 651 | 직접 src 목록 없음 |
 | [v2/combat/cooldown/breath.css](../../../v2/combat/cooldown/breath.css) | 101 | 직접 src 목록 없음 |
