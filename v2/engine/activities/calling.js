@@ -34,7 +34,7 @@ LV.TEST = Object.assign(LV.TEST || {}, {
   결말: (c, _a, _b, s) => { const [k, v] = s.split('='); return st(c.P).out[c.call + ':' + k] === v; },
 });
 LV.COND.독 = c => !!(LIFE.POISON && LIFE.POISON.knows && LIFE.POISON.knows(c.P)) || C.skill(c.P, 'herb') >= 200 && !!C.flag(c.P, '독배움');
-LV.COND.업없음 = c => !c.P.career && !c.P.member; LV.COND.부모 = c => (c.P.bonds || []).some(b => b.alive !== false && (b.rels || []).some(r => r === '아버지' || r === '어머니'));
+LV.COND.업없음 = c => !c.P.career && !c.P.member && !c.P.force; LV.COND.직업 = c => !!c.P.career && !c.P.member && !c.P.force; LV.COND.부모 = c => (c.P.bonds || []).some(b => b.alive !== false && (b.rels || []).some(r => r === '아버지' || r === '어머니'));
 C.flag = (P, k) => !!(((P.v2.lv || {}).flag || {})['null'] || {})[k];
 C.fx = function (P, c, l) {
   const i = I(), T = st(P), id = c.call || (C.active(P)[0]) || 'doctor';
@@ -43,7 +43,7 @@ C.fx = function (P, c, l) {
     else if (k === 'pay') { const n = Math.max(3, INC[Math.min(5, C.rung(P, id))] * PAY[Math.min(4, Math.abs(v))]); P.wealth = v > 0 ? (P.wealth || 0) + n : Math.max(0, (P.wealth || 0) - Math.min(n, (P.wealth || 0) * 0.6)); }
     else if (k === 'road') { const r = T.road[id] = T.road[id] || {}; r[v[0]] = (r[v[0]] || 0) + v[1]; }
     else if (k === 'open') C.open(P, v);
-    else if (k === 'take' && v === 'escort') { if (!P.member) i.join(P, 'escortunion', '짐꾼으로 ', 0, null, '고용'); C.open(P, 'escort', true); } // 표국은 소속이다
+    else if (k === 'take' && v === 'escort') { if (!P.member) P.career = null; if (!P.member) i.join(P, 'escortunion', '짐꾼으로 ', 0, null, '고용'); C.open(P, 'escort', true); } // 표국은 소속이다
     else if (k === 'take') { if (P.career !== v && (G.CAREERS || []).some(x => x.id === v)) i.setCareer(P, v, P.career ? '하던 일을 접고 ' : ''); C.open(P, C.ids.find(x => D[x].sk[0] === v) || id, true); }
     else if (k === 'rung') { const f = (G.CAREERS || []).find(x => x.id === P.career); if (f && C.now(P, id) >= 0 && P.rung + 1 < f.lad.length - 1 && i.rungUp) i.rungUp(P); }
     else if (k === 'item') { LIFE.BAG.add(P, v, D[id].n + ' 일'); }
@@ -82,10 +82,14 @@ C.ach = function (P) {
 // ---------- 해마다 ----------
 const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' || (P.hurt || 0) >= 3 || P.chain && !P.chain.paused || P.flags.madness);
 const ctx0 = (P, id) => Object.assign(LV.ctx(P, null, null), { call: id, tags: new Set() });
+// 이름이 높거나 윗자리에 앉은 사람에게 설거지와 붓 심부름을 권하지 않는다. 그 일을 업으로 삼은 사람은 빼고 본다
+const lofty = P => !!P.force || !!(P.member && (P.member.rank || 0) >= 3) || I().stageOf(P.fame) >= 3;
 C.ok = function (P, id, e, deep) { // deep: 큰일의 뒷이야기는 단이 넘어가도 이어진다
   const T = st(P), key = id + ':' + e.id, dn = (T.que || {})[key]; if (dn != null && !(e.rep && P.year - dn >= e.rep)) return false;
   if (e.main && C.now(P, id) < 0) return false; // 간판이 있어야 오는 일
-  const a = e.age || [12, 90]; if (P.age < a[0] || P.age > a[1]) return false; const r = C.rung(P, id), g = e.rung || [0, 5]; if (!(deep && e.after) && (r < g[0] || r > g[1])) return false;
+  const now = C.now(P, id) >= 0; if ((e.start || e.k === '문' && !/문파/.test(e.need || '')) && !now && lofty(P)) return false;
+  const a = e.age || [12, 90], up = now && (e.start || e.k === '길') ? 14 : 0; if (P.age < a[0] || P.age > a[1] + up) return false; // 늦게 시작한 사람도 첫걸음과 갈림길은 겪는다
+  const r = C.rung(P, id), g = e.rung || [0, 5]; if (!(deep && e.after) && (r < g[0] || r > g[1])) return false;
   for (const x of e.after || []) { const y = T.done[id + ':' + x]; if (y == null || P.year - y < (e.gap == null ? 1 : e.gap)) return false; }
   if (e.year && (P.year < e.year[0] || P.year > e.year[1])) return false;
   try { return !e.need || LV.test(ctx0(P, id), e.need); } catch (x) { return false; }

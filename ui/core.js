@@ -781,7 +781,7 @@ function fitFace0(n, P, cand, leadOk) {
     if (ts && (!/태상/.test(role) || age < 66 || keyed && worn.rel === '불')) continue; // 여든 안팎의 얼굴이라 예순여섯부터
     // 같은 나이 단계 안에서도 그림의 나이가 멀수록 뒤로(열일곱에게 서른한 살 얼굴, 쉰여섯에게 여든 얼굴이 가던 문제, 2026-12-24)
     const far = Math.max(0, Math.abs(m.age - age) - (age < 16 ? 2 : age < 35 ? 4 : 6)), ks = /^K_sect/.test(k) && age >= 35 && age < 55; // 서른여섯 당주에게 쉰 넘은 당주 얼굴보다 또래 무복이 낫다
-    const kid11 = age >= 13 && age < 16 && m.age <= 11; // 열다섯 소녀에게 당과를 든 꼬마 그림이 가던 것(2026-12-26)
+    const kid11 = age >= 13 && age < 16 && m.age <= 11 && m.cls === 'civ'; // 열다섯 소녀에게 당과를 든 꼬마 그림이 가던 것(2026-12-26)
     const plain = folk && PLAIN_PIC.has(k) && toolOk(k, n) && ageNear(m), job = !keyed && jobHit(k, n) && wb !== 2 && m.cls === 'civ' && age >= 13; // job: 제 일을 하는 사람(어부의 그물, 나무꾼의 도끼)
     let s = (job ? Math.max(base(m), Math.min(maxW, 25)) : plain ? Math.max(base(m), w.civ) : base(m)) - off + (ts ? 40 : 0) - (stA === faceStage(age) ? Math.min(ks || kid11 ? 45 : 14, far * (ks ? 5 : kid11 ? 12 : age < 16 ? 2 : 1.2)) : 0);
     // 역할 규칙이 고른 그림은 그 부류가 이 사람에게 으뜸 부류일 때만 덤을 받는다(평민 덤으로 흑도·표사를 이기던 문제)
@@ -789,8 +789,8 @@ function fitFace0(n, P, cand, leadOk) {
     if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb) && (m0.wb == null || m0.wb === wb)) s += 25;
     // 새 얼굴 그림(_n1, _n2)도 바탕 그림과 같은 덤(도박장 주인·촌장에 새 그림이 안 나오던 문제)
     if (pref.has(k.replace(/_\d$/, '')) || pref.has(k.replace(/_n\d+$/, ''))) s += 20;
-    // 여느 마을 사람에게 함께 쓰는 생업 차림도 평민 그림과 같은 덤을 받는다
-    if (plain && m.cls !== 'civ' && m0 && m0.cls === 'civ' || job && m0 && m0.cls !== 'civ') s += 25;
+    // 여느 마을 사람에게 함께 쓰는 생업 차림도 평민 그림과 같은 덤을 받는다. 하는 일이 정해진 사람은 빼고(소년 점소이가 왈패 아이 그림을 받았다, 2026-12-28)
+    if (plain && m.cls !== 'civ' && m0 && m0.cls === 'civ' && w.civ >= maxW - 10 || job && m0 && m0.cls !== 'civ') s += 25;
     if (m.cls === 'civ' && m.wb !== 0 && m.age >= 16 && /거지|걸인|구걸|동냥/.test(core)) s -= 24; // 마흔 줄 거지가 새장 든 부자와 배부른 상인으로 나왔다
     if (m.cls === 'gov' && (CIVIL_GOV_ROLE.test(core) && !CIVIL_GOV.has(k) || (ARMS_GOV_ROLE.test(core) || n.fid && !n.family && !CIVIL_GOV_ROLE.test(core)) && CIVIL_GOV.has(k))) s -= 20; // 금의위의 「같은 패」가 붓 쥔 문관으로 나왔다
     if (SOLDIER_PIC.has(k) && GENERAL_ROLE.test(core)) s -= 30;
@@ -847,7 +847,7 @@ function fitFace0(n, P, cand, leadOk) {
   if (FIT_PREV && list.length > 1) { let bs = 0.25; for (const k of list) { const sc = graphScore(FIT_PREV, k, age); if (sc > bs) { bs = sc; pick = k; } } }
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   // (꼬리를 살리는 것은 역할 규칙의 그림이 이 사람 나이에 맞을 때만. C28(14세)의 얼굴 판 C28_2(17세)가 뽑혔는데 C28을 돌려주어 열여섯 표사가 열네 살 그림으로 나왔다, 2026-12-09)
-  const out = !pick ? null : !keyed && c0 && m0 && faceStage(m0.age) === faceStage(age) && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') && !(fightish(n) && propArt(cand)) ? cand : pick; /* 싸움 상대에게 만두 찜기 든 그림(같은 얼굴의 다른 판)을 되돌려주지 않는다 */
+  const out = !pick ? null : !keyed && c0 && m0 && PORTRAIT_META[pick].cls === m0.cls && faceStage(m0.age) === faceStage(age) && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') && !(fightish(n) && propArt(cand)) ? cand : pick; /* 싸움 상대에게 만두 찜기 든 그림(같은 얼굴의 다른 판)을 되돌려주지 않는다 */
   if (!FIT_AVOID) fitCache.set(key, out);
   return out;
 }

@@ -58,6 +58,7 @@
 | design-reference | [docs/design/story/trade-events.md](../../../docs/design/story/trade-events.md) | 생업 사건 전체 설계 (2026-12-03) | organizations |
 | design-reference | [docs/design/story/처지별-사건표.md](../../../docs/design/story/%EC%B2%98%EC%A7%80%EB%B3%84-%EC%82%AC%EA%B1%B4%ED%91%9C.md) | 처지별로 생기는 일 (점검표 T12·T61) | — |
 | design-reference | [docs/design/systems/choice-pool.md](../../../docs/design/systems/choice-pool.md) | 선택지 뽑기 (engine/events/pool.js) | — |
+| design-reference | [docs/design/systems/codex.md](../../../docs/design/systems/codex.md) | 인물첩 | — |
 | design-reference | [docs/design/systems/life-titles-system.md](../../../docs/design/systems/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/design/systems/mentor.md](../../../docs/design/systems/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/design/systems/realm-baseline.md](../../../docs/design/systems/realm-baseline.md) | v2 초기 경지 기준 | cultivation |

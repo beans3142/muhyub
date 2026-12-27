@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `79467163a260badcce01c60f1a0226a14cd14115450ccb9cd930cc063ea9f742`
+런타임 지문: `bcccfb831d3507e0f10bddc6d6c713ca05255945dadae4bc29bf406dff192c3c`
 
 ## 도메인별 핵심 경로
 
@@ -1420,6 +1420,7 @@ base: `../`
 | 811 | [ui/resume.js](../../../ui/resume.js) |
 | 812 | [v2/recap.js](../../../v2/recap.js) |
 | 813 | [v2/ui.js](../../../v2/ui.js) |
+| 814 | [v2/codex.js](../../../v2/codex.js) |
 
 ### v3.html
 
@@ -1502,7 +1503,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v1/index.html #318, v2/index.html #349 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #679 |
 | [engine/events/when.js](../../../engine/events/when.js) | 174 | v2/index.html #623 |
-| [engine/life.js](../../../engine/life.js) | 11243 | v1/index.html #153, v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11246 | v1/index.html #153, v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v1/index.html #258, v2/index.html #288 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v1/index.html #254, v2/index.html #283 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v1/index.html #268, v2/index.html #299 |
@@ -1566,6 +1567,8 @@ base: `(없음)`
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #701 |
 | [v2/chapter.js](../../../v2/chapter.js) | 46 | v2/index.html #706 |
+| [v2/codex.css](../../../v2/codex.css) | 25 | 직접 src 목록 없음 |
+| [v2/codex.js](../../../v2/codex.js) | 84 | v2/index.html #814 |
 | [v2/combat/chronicle/chronicle.css](../../../v2/combat/chronicle/chronicle.css) | 146 | 직접 src 목록 없음 |
 | [v2/combat/chronicle/chronicle.js](../../../v2/combat/chronicle/chronicle.js) | 651 | 직접 src 목록 없음 |
 | [v2/combat/cooldown/breath.css](../../../v2/combat/cooldown/breath.css) | 101 | 직접 src 목록 없음 |
@@ -1603,7 +1606,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #604 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 327 | v2/index.html #442 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #587 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 124 | v2/index.html #583 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 128 | v2/index.html #583 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #603 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #512 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 56 | v2/index.html #514 |
@@ -1619,7 +1622,7 @@ base: `(없음)`
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #454 |
 | [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 314 | v2/index.html #599 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #517 |
-| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 492 | v2/index.html #518 |
+| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 496 | v2/index.html #518 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #521 |
 | [v2/engine/systems/giving.js](../../../v2/engine/systems/giving.js) | 109 | v2/index.html #452 |
 | [v2/engine/systems/growth.js](../../../v2/engine/systems/growth.js) | 635 | v2/index.html #447 |
@@ -2156,12 +2159,12 @@ base: `(없음)`
 | [v2/data/arcs_war.js](../../../v2/data/arcs_war.js) | 433 | v2/index.html #436 |
 | [v2/data/biome.js](../../../v2/data/biome.js) | 145 | v2/index.html #505 |
 | [v2/data/boon.js](../../../v2/data/boon.js) | 891 | v2/index.html #586 |
-| [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1673 | v2/index.html #577 |
-| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 806 | v2/index.html #582 |
-| [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 910 | v2/index.html #580 |
-| [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 974 | v2/index.html #578 |
-| [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 659 | v2/index.html #579 |
-| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 496 | v2/index.html #581 |
+| [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1679 | v2/index.html #577 |
+| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 832 | v2/index.html #582 |
+| [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 933 | v2/index.html #580 |
+| [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 991 | v2/index.html #578 |
+| [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 674 | v2/index.html #579 |
+| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 518 | v2/index.html #581 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 645 | v2/index.html #435 |
 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 906 | v2/index.html #699 |
 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 66 | v2/index.html #700 |
@@ -2295,7 +2298,7 @@ base: `(없음)`
 | [tools/assets/cast_map.py](../../../tools/assets/cast_map.py) | 46 | 직접 src 목록 없음 |
 | [tools/assets/gen_art_index.js](../../../tools/assets/gen_art_index.js) | 46 | 직접 src 목록 없음 |
 | [tools/assets/gen_face_graph.py](../../../tools/assets/gen_face_graph.py) | 124 | 직접 src 목록 없음 |
-| [tools/assets/gen_portrait_meta.js](../../../tools/assets/gen_portrait_meta.js) | 162 | 직접 src 목록 없음 |
+| [tools/assets/gen_portrait_meta.js](../../../tools/assets/gen_portrait_meta.js) | 163 | 직접 src 목록 없음 |
 | [tools/assets/import_art.py](../../../tools/assets/import_art.py) | 146 | 직접 src 목록 없음 |
 | [tools/assets/import_cast_visuals.py](../../../tools/assets/import_cast_visuals.py) | 48 | 직접 src 목록 없음 |
 | [tools/assets/import_lead_outfits.py](../../../tools/assets/import_lead_outfits.py) | 75 | 직접 src 목록 없음 |
@@ -2352,7 +2355,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 39 | 직접 src 목록 없음 |
+| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
@@ -2406,7 +2409,7 @@ base: `(없음)`
 | [tools/checks/check_people_traits.cjs](../../../tools/checks/check_people_traits.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_peril.js](../../../tools/checks/check_peril.js) | 57 | 직접 src 목록 없음 |
 | [tools/checks/check_pill_absorb.js](../../../tools/checks/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
-| [tools/checks/check_portraits.js](../../../tools/checks/check_portraits.js) | 408 | 직접 src 목록 없음 |
+| [tools/checks/check_portraits.js](../../../tools/checks/check_portraits.js) | 415 | 직접 src 목록 없음 |
 | [tools/checks/check_qinature.cjs](../../../tools/checks/check_qinature.cjs) | 16 | 직접 src 목록 없음 |
 | [tools/checks/check_random.cjs](../../../tools/checks/check_random.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_realm_progression.js](../../../tools/checks/check_realm_progression.js) | 151 | 직접 src 목록 없음 |

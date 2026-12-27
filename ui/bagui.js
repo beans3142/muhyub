@@ -28,8 +28,8 @@ function row(P, x) {
 // 거래 장부(2026-12-28): 주문한 것, 맡긴 쇠, 갚을 외상, 낯이 익은 집. 전에는 어디에서도 볼 수 없었다
 const BOOK_CH = { due: '債', order: '訂', work: '鍛', ban: '閉', keep: '店', give: '納' };
 function book(P) {
-  if (!E() || !E().book || P.age < 10) return ''; const l = E().book(P), s = E().supplyAt(P);
-  if (s && !E().closed(P)) l.unshift({ k: 'give', n: s.done ? '올해 낼 것은 이미 댔다' : `${s.shop.map((w, i) => i < s.shop.length - 1 ? w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이나' : '나') : w).join(' ')}에 내 것을 댈 수 있다`, d: s.done ? '이듬해에 다시 받는다' : '한 해에 한 번 받는다. 가게에 들러 넘긴다' });
+  if (!E() || !E().book || P.age < 10) return ''; const l = E().book(P), s = E().supplyAt(P), or = a => a.map((w, i) => i < a.length - 1 ? w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이나' : '나') : w).join(' ');
+  if (s && !E().closed(P)) l.unshift({ k: 'give', n: s.done ? '올해 낼 것은 이미 댔다' : s.shop.length ? `${or(s.shop)}에 내 것을 댈 수 있다` : `이 고을에는 내 것을 받을 ${J(or(s.far), '이가')} 없다`, d: s.done ? '이듬해에 다시 받는다' : s.shop.length ? '한 해에 한 번 받는다. 가게에 들러 넘긴다' : '큰 성에 가면 받는 집이 있다' });
   return l.length ? `<section class="bs"><h4>거래 장부</h4>${l.map(x => `<div class="bg bk${x.hot ? ' hot' : ''}"><div class="bg-m"><span class="bg-i"><i aria-hidden="true">${BOOK_CH[x.k]}</i></span><span class="bg-t"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span></div>${x.tag ? `<span class="bk-t">${esc(x.tag)}</span>` : ''}</div>`).join('')}</section>` : '';
 }
 // 독낭: 독을 다루지 않는 사람에게는 접어 둔다
