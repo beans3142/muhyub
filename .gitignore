@@ -1,6 +1,6 @@
 # Raw scraped wiki text (CC BY-NC-SA) and text derived from it
-sources/namu/
-sources/extract/
+scripts/legacy/sources/namu/
+scripts/legacy/sources/extract/
 # humanize-korean scratch output
 _workspace/
 .shots/

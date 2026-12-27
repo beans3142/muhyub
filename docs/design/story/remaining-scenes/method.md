@@ -165,10 +165,10 @@ node docs/design/story/remaining-scenes/remaining_scenes.cjs show 사건/갈래
 ### 3-4. 나다운 길은 더 자주 뜬다
 나다움은 조건이 아니라 무게다. 겁 많은 사람도 덤빌 수는 있다. 드물 뿐이다.
 
-- 뜻마다 두루 걸리는 무게는 `data/draw_weight.js`에 이미 있다. 정이 많으면 받아들임이 오르고, 셈이 밝으면 조건 걸기가 오른다. 여기 있는 것을 또 적지 않는다.
+- 뜻마다 두루 걸리는 무게는 `src/data/events/draw_weight.js`에 이미 있다. 정이 많으면 받아들임이 오르고, 셈이 밝으면 조건 걸기가 오른다. 여기 있는 것을 또 적지 않는다.
 - 그 길에만 특별한 것을 `무게`로 적는다. 산적 사건에서 「일단 밥부터 먹자고 한다」에는 `[나밥좋아함] ×2`, 춤추는 길에는 `[나노래그림] ×2.5`가 붙어 있다.
 - 한 번 본 길은 다음에 절반씩 덜 뜬다. 엔진이 하므로 적을 것이 없다.
-- 어떤 특성이 어디에 쓰였는지는 `node tools/metrics/count_choice_use.cjs`가 센다(넷째 묶음과 함께 들어온다).
+- 어떤 특성이 어디에 쓰였는지는 `node scripts/metrics/count_choice_use.cjs`가 센다(넷째 묶음과 함께 들어온다).
 
 ### 3-5. 늘 있어야 하는 길
 - 누구나 할 수 있는 길(`*기본`) 둘에서 넷. 조건을 거의 달지 않는다.
@@ -264,10 +264,10 @@ node docs/design/story/remaining-scenes/remaining_scenes.cjs show 사건/갈래
 쓴다 → 기계 점검 → 처지별로 편다 → 다른 눈으로 읽는다 → 고친다 → 처음부터 다시 점검
 ```
 
-1. **쓴다.** 1장의 차례대로 `data/draw/`의 새 파일에 쓴다. 파일은 `v2/index.html`에 `data/draw/zz_ready.js`보다 앞에 싣는다. 안 실으면 점검에서 「글이 없다」가 나온다.
+1. **쓴다.** 1장의 차례대로 `src/data/scenes/draw/`의 새 파일에 쓴다. 파일은 `v2/index.html`에 `src/data/scenes/draw/zz_ready.js`보다 앞에 싣는다. 안 실으면 점검에서 「글이 없다」가 나온다.
 2. **기계 점검.**
    ```
-   node tools/checks/check_draw.cjs 사건/갈래
+   node tests/checks/check_draw.cjs 사건/갈래
    ```
    통과한 모습은 이렇다.
    ```
@@ -276,7 +276,7 @@ node docs/design/story/remaining-scenes/remaining_scenes.cjs show 사건/갈래
    걸리면 `[돈]`, `[말씨]`, `[안 나옴]`처럼 까닭이 앞에 붙는다. `[안 나옴]`은 조건이 겹쳐 아무도 못 보는 줄이다. 조건을 풀거나 줄을 지운다. **점검을 고쳐서 통과시키지 않는다.**
 3. **편다.** 적어도 이 다섯 벌이다.
    ```
-   node tools/qa/show_draw.cjs 사건/갈래 ";크게다침;빈털터리;이름남,윗자리;동행,곁:말많음"
+   node tests/qa/show_draw.cjs 사건/갈래 ";크게다침;빈털터리;이름남,윗자리;동행,곁:말많음"
    ```
    이 사건의 판을 여는 처지가 빠졌으면 더한다. 원수가 나올 수 있으면 `원수`도 편다.
 4. **다른 눈으로 읽는다.** 새 세션이나 하위 작업자에게 **편 글과 5장의 검수표만** 준다. 카드, 의도, 옛 글은 주지 않는다. 알려 주면 막힌 줄을 못 찾는다. 이렇게 시킨다.
@@ -297,11 +297,11 @@ node docs/design/story/remaining-scenes/remaining_scenes.cjs show 사건/갈래
 
 | 명령 | 통과한 모습 |
 |---|---|
-| `node tools/checks/check_draw.cjs` | 새로 쓴 장면이 모두 `걸린 것 0`. `px_offer/offer`의 `[안 나옴]`은 전부터 걸리던 것이다 |
-| `node tools/checks/check_rules.cjs` | 종료 코드 0. `tools/checks/rules-baseline.json`을 늘려 통과시키지 않는다 |
-| `node tools/checks/check_self.cjs 0 2` | `걸린 곳 없음` |
-| `node tools/checks/check_when.cjs` | `✓ 걸린 것 없음` |
-| `node tools/checks/check_startup.js` | `passed` |
+| `node tests/checks/check_draw.cjs` | 새로 쓴 장면이 모두 `걸린 것 0`. `px_offer/offer`의 `[안 나옴]`은 전부터 걸리던 것이다 |
+| `node tests/checks/check_rules.cjs` | 종료 코드 0. `tests/checks/rules-baseline.json`을 늘려 통과시키지 않는다 |
+| `node tests/checks/check_self.cjs 0 2` | `걸린 곳 없음` |
+| `node tests/checks/check_when.cjs` | `✓ 걸린 것 없음` |
+| `node tests/checks/check_startup.js` | `passed` |
 | `node docs/design/story/remaining-scenes/remaining_scenes.cjs live 0 4 /tmp/a.json 5` | 오류 없이 `생 4`까지 끝남 |
 
 4. PC 화면에서 새 장면 둘을 직접 눌러 본다. 가운데 말이 빠지거나 이름표가 틀리는 것은 기계가 못 잡는다. 앞에서 새 장면 절반 넘게 가운데 말이 안 보인 적이 있다.

@@ -17,7 +17,7 @@ description: Run Muhyub whole-life QA in two modes, auto QA (60 lives, 12 origin
 
 출신은 `V2.START_IDS`의 열두 개다(jeong, sa, ma, il, shaolin, namgung, tang, nokrim, river, bingung, guan, il_s).
 
-특성은 단계를 나눠 준다. 정의는 [tools/qa/qa_tiers.cjs](../../tools/qa/qa_tiers.cjs) 한 곳에 있다.
+특성은 단계를 나눠 준다. 정의는 [tests/qa/qa_tiers.cjs](../../tests/qa/qa_tiers.cjs) 한 곳에 있다.
 
 | 단계 | 무엇을 더하나 | 보려는 것 |
 |---|---|---|
@@ -28,7 +28,7 @@ description: Run Muhyub whole-life QA in two modes, auto QA (60 lives, 12 origin
 | 극 | 극품·천품(천무지체, 만독지체, 금강지체, 경국지색 등) | 쟁탈·견제·휘말림, 폭주 여부 |
 | 흠 | 하품 하나와 해로운 특성 하나(맹인, 외팔, 절름발이, 병약 등) | 처지를 글이 지키는가(맹인이 「보았다」고 쓰지 않는가) |
 
-특성 등급은 현행 `engine/cultivation/grade.js`와 `data/traits_grade.js`에서 구현한다. 단, 현재 QA 표본 단계는 `tools/qa/qa_tiers.cjs`에서 품과 특성 이름으로 구성한 표본이며 실제 특성 등급을 고정하는 검사가 아니다. 단계 특성은 타고난 굴림에 더해진다(`V2.create`의 `custom.traits`).
+특성 등급은 현행 `src/engine/cultivation/grade.js`와 `src/data/cultivation/traits_grade.js`에서 구현한다. 단, 현재 QA 표본 단계는 `tests/qa/qa_tiers.cjs`에서 품과 특성 이름으로 구성한 표본이며 실제 특성 등급을 고정하는 검사가 아니다. 단계 특성은 타고난 굴림에 더해진다(`V2.create`의 `custom.traits`).
 
 단계 특성끼리, 또는 단계 특성과 타고난 굴림이 서로 부딪히는 짝(`G.TRAIT_OPPOSITES`, `TRAIT_EXCLUSIVE`, `TRAIT_SIDES`, 같은 group)이면 엔진이 하나를 버린다. `startTraits`는 단계 특성을 앞에 두어 단계 특성이 남게 한다. 단계 표를 고치면 회차 전에 모든 출신·단계·여러 시드로 태어나게 해서 단계 특성이 빠지지 않는지 확인한다(2026-12-22 회차: 흠 짝 「무골+병약」, 「말재주+말더듬」이 부딪혀 두 생의 흠이 빠졌다).
 
@@ -59,7 +59,7 @@ description: Run Muhyub whole-life QA in two modes, auto QA (60 lives, 12 origin
 ### 1-1. 돌리기
 
 ```
-node tools/qa/qa_auto_lives.cjs artifacts/qa-auto/<날짜>/lives
+node tests/qa/qa_auto_lives.cjs artifacts/qa-auto/<날짜>/lives
 ```
 
 열두 출신 × 다섯 단계(기본·하·중·상·극)를 엔진 자동 진행(`LIFE.autoPick`, `P.auto=true`)으로 끝까지 돌린다. 성향은 출신·단계마다 돌려 가며 쓴다. 파일 하나가 한 생이다. 머리에 단계·더한 특성·성향·시드·소스 해시가 있고, 갈림길마다 `[ask]` 본문 전체, `[opts]` 고를 수 있던 길(▸가 고른 것), `[trace]` 사건 출처와 그때 상태가 붙는다. `summary.json`에 표본 목록이 있다.
@@ -88,26 +88,26 @@ node tools/qa/qa_auto_lives.cjs artifacts/qa-auto/<날짜>/lives
 
 ## 2. 직접 QA (36생)
 
-출신마다 세 생(기본, 흠, 상 또는 극: 출신 순서로 번갈아)을 실제 화면에서 손으로 고르며 끝까지 산다. 단계는 `tools/qa/qa_tiers.cjs`의 `DIRECT_LEVELS`다.
+출신마다 세 생(기본, 흠, 상 또는 극: 출신 순서로 번갈아)을 실제 화면에서 손으로 고르며 끝까지 산다. 단계는 `tests/qa/qa_tiers.cjs`의 `DIRECT_LEVELS`다.
 
 ### 2-1. 실제 화면 서버
 
 ```
-node tools/qa/qa_play_server.cjs 8766            # 실제 v2 화면(브라우저)을 띄운다. playwright-core와 Edge/Chrome 필요(QA_PW, QA_BROWSER)
-node tools/qa/qa_play.cjs new <id> <출신> <시드> <단계>
-node tools/qa/qa_play.cjs state <id>              # 지금 처지·가족·가까운 사람·새로 쌓인 기록·갈림길과 선택 단추
-node tools/qa/qa_play.cjs pick <id> <번호>         # 화면의 선택 단추와 같은 choose(번호)
-node tools/qa/qa_play.cjs shot <id> <이름>         # 지금 화면을 찍는다(artifacts/qa-direct/shots)
-node tools/qa/qa_play.cjs close <id>
+node tests/qa/qa_play_server.cjs 8766            # 실제 v2 화면(브라우저)을 띄운다. playwright-core와 Edge/Chrome 필요(QA_PW, QA_BROWSER)
+node tests/qa/qa_play.cjs new <id> <출신> <시드> <단계>
+node tests/qa/qa_play.cjs state <id>              # 지금 처지·가족·가까운 사람·새로 쌓인 기록·갈림길과 선택 단추
+node tests/qa/qa_play.cjs pick <id> <번호>         # 화면의 선택 단추와 같은 choose(번호)
+node tests/qa/qa_play.cjs shot <id> <이름>         # 지금 화면을 찍는다(artifacts/qa-direct/shots)
+node tests/qa/qa_play.cjs close <id>
 ```
 
 여러 담당이 한 서버를 함께 쓴다. 다음을 지킨다.
 
 - `pick`은 오래 걸릴 수 있으니 셸 제한 시간을 넉넉히(600000ms) 준다. 셸이 끊겨도 서버는 그 선택을 넣는다. `qa_play.cjs`는 누르기 전에 지금 갈림길이 마지막으로 본 갈림길과 같은지 대조하고, 다르면 누르지 않고 지금 상태를 보여 준다(종료 코드 3). 그때는 같은 번호를 다시 누르지 말고 새 갈림길을 읽고 고른다.
 - 도우미 스크립트는 생 번호로 시작하는 이름으로만 만들고(예: `d07c_pick.sh`), `pick` 응답의 「--- 나 ---」 이름이 내 주인공인지 매번 확인한다. 공용 이름(`p.sh`)을 두 담당이 함께 써서 서로의 생을 누른 일이 있었다.
-- 고친 도구로 일부 생만 다시 돌릴 때는 돌고 있는 서버를 끄지 말고 다른 포트로 서버를 하나 더 띄운다(`node tools/qa/qa_play_server.cjs 8768`, 명령에는 `QA_PORT=8768`). 서버는 시작할 때 `qa_tiers.cjs`를 읽는다.
-- `pick`은 한 명령에 하나만 보낸다. 번호를 여럿 묶어 보내거나(`for p in 1 1 1`) 첫 칸을 누르는 스크립트를 돌리면 화면을 보기 전에 사건 갈림길이 눌린다. 「이번 달 할 일」에서 「하던 대로」만 찾아 누르고 다른 갈림길이면 멈추는 스크립트는 된다. 회차가 끝나면 `node tools/qa/qa_blind_audit.cjs <담당 기록 폴더>`로 묶음 누름을 감사하고, 걸린 구간은 다시 하거나 일지에 표시하고 그 선택에 기댄 지적을 뺀다(2026-12-22 회차: 다섯 생에서 걸렸다).
-- 게임이 묻지 않고 넘기는 갈림길이 있다(`v2/engine/v2.js`의 `quietAnswer`: 철이 아닌 달의 「이번 달 할 일」, 같은 물음·같은 선택지의 셋째부터, 출신 사문 아이의 산문 시험, 마교 성인식). 일지에 「누르지 않았는데 넘어감」으로 적고 이 규칙에 들어맞는지 본다.
+- 고친 도구로 일부 생만 다시 돌릴 때는 돌고 있는 서버를 끄지 말고 다른 포트로 서버를 하나 더 띄운다(`node tests/qa/qa_play_server.cjs 8768`, 명령에는 `QA_PORT=8768`). 서버는 시작할 때 `qa_tiers.cjs`를 읽는다.
+- `pick`은 한 명령에 하나만 보낸다. 번호를 여럿 묶어 보내거나(`for p in 1 1 1`) 첫 칸을 누르는 스크립트를 돌리면 화면을 보기 전에 사건 갈림길이 눌린다. 「이번 달 할 일」에서 「하던 대로」만 찾아 누르고 다른 갈림길이면 멈추는 스크립트는 된다. 회차가 끝나면 `node tests/qa/qa_blind_audit.cjs <담당 기록 폴더>`로 묶음 누름을 감사하고, 걸린 구간은 다시 하거나 일지에 표시하고 그 선택에 기댄 지적을 뺀다(2026-12-22 회차: 다섯 생에서 걸렸다).
+- 게임이 묻지 않고 넘기는 갈림길이 있다(`src/engine/v2.js`의 `quietAnswer`: 철이 아닌 달의 「이번 달 할 일」, 같은 물음·같은 선택지의 셋째부터, 출신 사문 아이의 산문 시험, 마교 성인식). 일지에 「누르지 않았는데 넘어감」으로 적고 이 규칙에 들어맞는지 본다.
 
 자동 고르기는 쓰지 않는다. 결과 대화창과 「지난 몇 해」 묶음은 서버가 넘기고, 그 사이 기록에 쌓인 글을 모두 돌려준다. 그 글을 다 읽는다. 전투는 엔진 판정으로 넘긴다(화면 전투 조작은 범위 밖). 연출 대기는 줄였으므로 글이 화면에 머무는 시간은 이 방법으로 재지 않는다(그것은 [1배 화면 확인](../../docs/qa-report-workflow.md)으로 따로 본다).
 
@@ -158,4 +158,4 @@ node tools/qa/qa_play.cjs close <id>
 - 자동·직접 두 summary를 묶어 `docs/qa/<날짜>-삶-QA.md`에 회차 결과를 적는다: 표본(출신·단계·시드·기준 커밋), 생별 발견 수, 겹침 비율, 자주 겹치는 것 상위, 고칠 순서 제안.
 - 새 발견을 [이전 발견 목록](../../docs/qa/ledger.md)에 더한다.
 - 자동 진행·실제 화면 직접 선택·고정 상태 검사를 섞어 쓰지 않는다. 확인하지 못한 범위(화면 전투, 1배 체류 시간, 모바일 화면 등)를 적는다.
-- `python tools/build_knowledge_base.py` 후 `--check`.
+- `python scripts/build_knowledge_base.py` 후 `--check`.

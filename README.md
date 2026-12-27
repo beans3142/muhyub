@@ -18,7 +18,7 @@ python -m http.server 8886 --bind 127.0.0.1
 
 게임: <http://127.0.0.1:8886/v2/index.html> (루트 `index.html`은 이 화면으로 넘긴다)
 
-2026-12-22부터 v2가 기본 화면이다. <https://daehoon.games/muhyub/>는 <https://daehoon.games/muhyub/v2/index.html>로 넘어간다. v1 화면은 2026-12-28에 지웠다(원본은 Git 기록에 있다). 공용 엔진만 굴리는 도구는 `tools/lib/base_scripts.html`의 스크립트 목록을 읽는다. `v3.html`은 루트로 보내는 호환 진입점이다. 배포 전 캐시 버전은 `node tools/maintenance/stamp.js`가 `v2/index.html`에 새로 붙인다.
+2026-12-22부터 v2가 기본 화면이다. <https://daehoon.games/muhyub/>는 <https://daehoon.games/muhyub/v2/index.html>로 넘어간다. v1 화면은 2026-12-28에 지웠다(원본은 Git 기록에 있다). 공용 엔진만 굴리는 도구는 `scripts/lib/base_scripts.html`의 스크립트 목록을 읽는다. `v3.html`은 루트로 보내는 호환 진입점이다. 배포 전 캐시 버전은 `node scripts/maintenance/stamp.js`가 `v2/index.html`에 새로 붙인다.
 
 ## 수정 시작점
 
@@ -36,14 +36,14 @@ Codex와 Claude의 공통 프로젝트 지침은 [AGENTS.md](AGENTS.md)다. 단�
 ## 지식 베이스 갱신
 
 ```text
-python tools/build_knowledge_base.py
-python tools/build_knowledge_base.py --check
+python scripts/build_knowledge_base.py
+python scripts/build_knowledge_base.py --check
 ```
 
 생성기는 Git이 추적하는 파일을 읽는다. 새 문서·코드·스킬을 만들면 먼저 해당 파일을 `git add`하고 다시 생성한다. 런타임 코드와 게임 데이터를 실행하거나 바꾸지 않는다. 생성되는 파일과 검사 범위는 [유지보수 규칙](docs/kb/maintenance.md)에 적었다.
 
 ## 저장소 구조와 변경 기준
 
-[저장소 구조 규칙](docs/rules/repository.md) · [도구 실행 지도](tools/README.md) · [문서 지도](docs/README.md)
+[저장소 구조 규칙](docs/rules/repository.md) · [도구 실행 지도](scripts/README.md) · [문서 지도](docs/README.md)
 
-`python tools/maintenance/check_repository.py`와 KB `--check`는 구조 변경 및 커밋 전에 실행한다.
+`python scripts/maintenance/check_repository.py`와 KB `--check`는 구조 변경 및 커밋 전에 실행한다.

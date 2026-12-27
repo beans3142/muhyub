@@ -336,7 +336,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 .scene-art figure.item{height:auto;align-self:flex-start;margin-top:5%}.scene-art figure.item img{width:min(240px,46vw);height:auto;object-position:center}
 .scene-art figcaption{position:absolute;bottom:8%;background:#fbf8f1ed;border:1px solid #b3a183;padding:4px 14px;border-radius:5px;font-weight:700;color:#463b2d}
 .submenu{opacity:.8;font-size:.95em}
-/* 경지 기운: 절정(4) 이상 고수는 그림 외곽선을 따라 빛이 돈다. 화경(6) 이상은 은은히 숨 쉰다. 색은 정 푸른빛·마 검붉은빛·사 보랏빛·그 밖 금빛 (ui/core.js auraOf) */
+/* 경지 기운: 절정(4) 이상 고수는 그림 외곽선을 따라 빛이 돈다. 화경(6) 이상은 은은히 숨 쉰다. 색은 정 푸른빛·마 검붉은빛·사 보랏빛·그 밖 금빛 (src/ui/core.js auraOf) */
 @property --ar{syntax:'<length>';inherits:true;initial-value:0px}
 .scene-art figure.aura img{filter:drop-shadow(0 10px 12px #5c4a3325) drop-shadow(0 0 var(--ar) var(--ac)) drop-shadow(0 0 calc(var(--ar) / 3) var(--ac))}
 .scene-art figure.a-j{--ac:#8cc4ffb0}.scene-art figure.a-m{--ac:#b8122fd0}.scene-art figure.a-s{--ac:#9d62d4b0}.scene-art figure.a-n{--ac:#ecc86cb0}
@@ -359,7 +359,7 @@ button{touch-action:manipulation}button:focus-visible,select:focus-visible,input
 /* 장면 배경(2026-12-03): 그림 위에 옅은 막을 덮어 인물이 묻히지 않게 하고, 대화창은 반투명으로 배경이 비치게 */
 .stage.has-bg{background-size:cover;background-position:center 70%}.stage.has-bg::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#f6efe000 0%,#f6efe01a 55%,#efe5cf55 100%);pointer-events:none}
 .stage.has-bg .scene-message,.stage.has-bg #decision.scene-decision{background:#fcfaf3b8;backdrop-filter:blur(6px)}.stage.has-bg #decision.scene-decision .opts{background:#f0e9da8c}.stage.has-bg #decision.scene-decision .opts button{background:#fffdf8d9}
-/* 이름표가 대화창에 가리지 않게(fitCaps가 --cap을 정한다), 장면 글의 사람·세력·곳 이름 강조(ui/core.js hiText) */
+/* 이름표가 대화창에 가리지 않게(fitCaps가 --cap을 정한다), 장면 글의 사람·세력·곳 이름 강조(src/ui/core.js hiText) */
 .scene-art figcaption{bottom:max(8%,var(--cap,0px));z-index:1}.scene-art.ensemble figcaption{bottom:max(5%,var(--cap,0px))}
 .hi-n{color:#8c2f1f;font-weight:700}.hi-n.hi-w{color:#b0601e}.hi-n.hi-c{color:#3f5f80}.hi-f{color:#2f5677;font-weight:700}.hi-p{color:#3d6b4c;font-weight:700}
 .stage.history-open{visibility:hidden}.feed{position:absolute;inset:78px 0 0;background:var(--bg);z-index:3;padding:12px 24px 30px}
@@ -474,7 +474,7 @@ body{background:var(--bg);color:var(--ink)}
 .guide{margin:0;padding-left:20px;line-height:1.85}.guide li+li{margin-top:6px}
 #intro .in-pop label{display:block;margin:0 0 12px}#intro .in-pop select{background:#2a2219;color:#f1e8d6;border:1px solid #8b7450;border-radius:3px;padding:5px 8px;font:inherit;margin-left:8px}#intro .in-pop input{accent-color:#8f2a1d}
 .unls .unl{padding:9px 0}.unl+.unl{border-top:1px solid #5d4c3380!important}
-/* 계정 알림(ui/account.js)이 앉는 자리. 첫 화면에서는 「태어나기」 밑, 사는 동안에는 인물첩 맨 아래 */
+/* 계정 알림(src/ui/account.js)이 앉는 자리. 첫 화면에서는 「태어나기」 밑, 사는 동안에는 인물첩 맨 아래 */
 .acct #account-records#account-records{position:static;transform:none;max-width:none;margin:0;padding:0;border:0;background:none;box-shadow:none;opacity:1;color:inherit;font:13px/1.6 "Noto Sans KR",sans-serif;gap:4px 12px}
 .acct #account-records a{color:inherit;text-underline-offset:3px}.acct #account-records button{border-color:#8b7450;border-radius:3px}
 #acctIntro{margin-top:14px;color:#b9a783}
@@ -817,7 +817,7 @@ body{background:var(--bg);color:var(--ink)}
 /* 폰에서 셋이 서면 양끝 두 사람 얼굴이 화면 옆으로 반씩 잘렸다. 화면 폭을 셋으로 똑같이 나눈다 */
 @media (max-width:700px){.scene-art.ensemble:has(figure:nth-child(3)){left:0!important;right:0!important}.scene-art.ensemble:has(figure:nth-child(3)) figure{margin:0!important;flex:1 1 0}.scene-art.ensemble:has(figure:nth-child(3)) figure:not(.talk){z-index:var(--zi,0)}} /* 작은 사람이 앞에 선다(큰 사람 몸에 얼굴이 가렸다) */
 @media (max-width:700px){.stage:has(#decision.scene-decision) .scene-art figure img{transform:translate(calc((.5 - var(--hx,.5)) * 100%),calc(var(--drop,28) * 1cqh))}}
-/* 손으로 겨루는 판(v2/combat) */
+/* 손으로 겨루는 판(src/combat) */
 .bout-box { position: fixed; inset: 0; z-index: 9000; background: #000; opacity: 0; transition: opacity .4s; }
 .bout-box.in { opacity: 1; }
 .bout-box iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -916,8 +916,8 @@ body{background:var(--bg);color:var(--ink)}
 .pk-a{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}.pk-a dt{color:#e8dcc0;font-size:14px}.pk-a dd{margin:0;font-size:13.5px}.pk-a dd small{display:block;color:#a9977a;font-size:12.5px}.pk-bar{display:inline-block;width:110px;height:6px;background:#3a3024;margin-right:9px;vertical-align:middle}.pk-bar b{display:block;height:100%;background:#c9a45c}
 .pk-w input{width:9em;background:#2a2219;color:#f1e8d6;border:1px solid #8b7450;border-radius:3px;padding:5px 8px;font:inherit;margin-left:8px}.pk-e p{margin:0 0 6px}.pk-e small{display:block;opacity:.75;font-size:13px}
 kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapHint{display:inline!important}
-</style><script src="v2/combat/draft/wakefx.js?v=my6gfr0l"></script>
-<script src="v2/skillfx.js?v=my6gfr0l"></script><link rel="stylesheet" href="v2/cast-visuals.css?v=my6gfr0l"><link rel="stylesheet" href="v2/codex.css?v=my6gfr0l"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+</style><script src="src/combat/shared/wakefx.js?v=my6gfr0l"></script>
+<script src="src/ui/skillfx.js?v=my6gfr0l"></script><link rel="stylesheet" href="src/ui/cast-visuals.css?v=my6gfr0l"><link rel="stylesheet" href="src/ui/codex.css?v=my6gfr0l"><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script></head><body>
 <section id="intro"><div class="in-bg" id="introBg"></div><div class="in-wrap">
   <header class="in-head"><h1>강호 천만 분의 일</h1><div class="sub">한 번 태어나 한 번 사는 무림의 일생</div></header>
@@ -929,7 +929,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
     <details name="in-more"><summary>타고날 것</summary><div class="in-pop unls" id="unls"></div></details>
     <details name="in-more" id="pastBox"><summary>지난 생</summary><div class="in-pop"><p class="mut" id="past"></p><div id="chron"></div><div id="livesBox"></div></div></details>
     <button type="button" id="codexBtn">인물첩</button>
-    <details name="in-more"><summary>설정</summary><div class="in-pop" id="introSet"><label><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label><label title="끄면 지금의 나에게 하찮은 일은 묻지 않고 몇 달 기록에 까닭과 함께 한 줄로 남는다"><input type="checkbox" id="triAsk"> 하찮은 일도 직접 고르기</label><a id="combatLink" href="v2/combat/" style="color:inherit">전투 방식 비교</a></div></details>
+    <details name="in-more"><summary>설정</summary><div class="in-pop" id="introSet"><label><input type="checkbox" id="autoStart"> 갈림길도 운명에 맡기기</label><label title="끄면 지금의 나에게 하찮은 일은 묻지 않고 몇 달 기록에 까닭과 함께 한 줄로 남는다"><input type="checkbox" id="triAsk"> 하찮은 일도 직접 고르기</label><a id="combatLink" href="src/combat/" style="color:inherit">전투 방식 비교</a></div></details>
   </div>
 </div></section>
 <section id="life" class="hide">
@@ -939,819 +939,819 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <section id="end" class="hide"></section>
 <div id="tip"></div><div id="clash" aria-hidden="true"></div>
 
-<script src="v2/combat/engine/conditions.js?v=my6gfr0l"></script>
-<script src="data/factions.js?v=my6gfr0l"></script>
-<script src="data/seat_realms.js?v=my6gfr0l"></script>
-<script src="data/places.js?v=my6gfr0l"></script>
-<script src="data/regions.js?v=my6gfr0l"></script>
-<script src="data/names.js?v=my6gfr0l"></script>
-<script src="data/anchors.js?v=my6gfr0l"></script>
-<script src="data/traits.js?v=my6gfr0l"></script>
-<script src="data/traitline.js?v=my6gfr0l"></script>
-<script src="data/traits_k50.js?v=my6gfr0l"></script>
-<script src="data/traits_life.js?v=my6gfr0l"></script>
-<script src="data/traits_compat.js?v=my6gfr0l"></script>
-<script src="data/traits_more.js?v=my6gfr0l"></script>
-<script src="data/traits_lead.js?v=my6gfr0l"></script>
-<script src="data/arts.js?v=my6gfr0l"></script>
-<script src="data/arts_basic.js?v=my6gfr0l"></script>
-<script src="data/arts_named.js?v=my6gfr0l"></script>
-<script src="data/arts_heir.js?v=my6gfr0l"></script>
-<script src="data/sglines.js?v=my6gfr0l"></script>
-<script src="data/signature.js?v=my6gfr0l"></script>
-<script src="data/careers.js?v=my6gfr0l"></script>
-<script src="data/origins.js?v=my6gfr0l"></script>
-<script src="data/birthbook.js?v=my6gfr0l"></script>
-<script src="data/origins_more.js?v=my6gfr0l"></script>
-<script src="data/sagabook.js?v=my6gfr0l"></script>
-<script src="data/sagabook2.js?v=my6gfr0l"></script>
-<script src="data/traits_story.js?v=my6gfr0l"></script>
-<script src="data/talentbook.js?v=my6gfr0l"></script>
-<script src="data/heirbook.js?v=my6gfr0l"></script>
-<script src="data/items.js?v=my6gfr0l"></script>
-<script src="data/eventbook.js?v=my6gfr0l"></script>
-<script src="data/lifebook.js?v=my6gfr0l"></script>
-<script src="data/alleybook.js?v=my6gfr0l"></script>
-<script src="data/homebook.js?v=my6gfr0l"></script>
-<script src="data/spiritbook.js?v=my6gfr0l"></script>
-<script src="data/dutybook.js?v=my6gfr0l"></script>
-<script src="data/murimbook.js?v=my6gfr0l"></script>
-<script src="data/murimbook2.js?v=my6gfr0l"></script>
-<script src="data/factionbook.js?v=my6gfr0l"></script>
-<script src="data/murimbook3.js?v=my6gfr0l"></script>
-<script src="data/murimbook4.js?v=my6gfr0l"></script>
-<script src="data/murimbook5.js?v=my6gfr0l"></script>
-<script src="data/murimbook6.js?v=my6gfr0l"></script>
-<script src="data/sectbook.js?v=my6gfr0l"></script>
-<script src="data/orgbook.js?v=my6gfr0l"></script>
-<script src="data/act_clan.js?v=my6gfr0l"></script>
-<script src="data/act_offer.js?v=my6gfr0l"></script>
-<script src="data/act_bond.js?v=my6gfr0l"></script>
-<script src="data/act_kin.js?v=my6gfr0l"></script>
-<script src="data/act_love.js?v=my6gfr0l"></script>
-<script src="data/act_heart.js?v=my6gfr0l"></script>
-<script src="data/act_gate.js?v=my6gfr0l"></script>
-<script src="data/act_come.js?v=my6gfr0l"></script>
-<script src="data/act_vow.js?v=my6gfr0l"></script>
-<script src="data/act_road.js?v=my6gfr0l"></script>
-<script src="data/act_circle.js?v=my6gfr0l"></script>
-<script src="data/act_scout.js?v=my6gfr0l"></script>
-<script src="data/act_world.js?v=my6gfr0l"></script>
-<script src="data/act_world2.js?v=my6gfr0l"></script>
-<script src="data/act_wall.js?v=my6gfr0l"></script>
-<script src="data/act_threat.js?v=my6gfr0l"></script>
-<script src="data/act_after.js?v=my6gfr0l"></script>
-<script src="data/act_lines.js?v=my6gfr0l"></script>
-<script src="data/act_grudge.js?v=my6gfr0l"></script>
-<script src="data/act_income.js?v=my6gfr0l"></script>
-<script src="data/act_repay.js?v=my6gfr0l"></script>
-<script src="data/act_trial.js?v=my6gfr0l"></script>
-<script src="data/act_life.js?v=my6gfr0l"></script>
-<script src="data/act_org.js?v=my6gfr0l"></script>
-<script src="data/orgbook2.js?v=my6gfr0l"></script>
-<script src="data/forcebook.js?v=my6gfr0l"></script>
-<script src="data/warbook.js?v=my6gfr0l"></script>
-<script src="data/tradebook.js?v=my6gfr0l"></script>
-<script src="data/trade_med.js?v=my6gfr0l"></script>
-<script src="data/trade_market.js?v=my6gfr0l"></script>
-<script src="data/trade_stage.js?v=my6gfr0l"></script>
-<script src="data/trade_spirit.js?v=my6gfr0l"></script>
-<script src="data/trade_hand.js?v=my6gfr0l"></script>
-<script src="data/trade_office.js?v=my6gfr0l"></script>
-<script src="data/hazebook.js?v=my6gfr0l"></script>
-<script src="data/factpatch.js?v=my6gfr0l"></script>
-<script src="data/factpatch2.js?v=my6gfr0l"></script>
-<script src="data/factpatch3.js?v=my6gfr0l"></script>
-<script src="data/factpatch4a.js?v=my6gfr0l"></script>
-<script src="data/factpatch4b.js?v=my6gfr0l"></script>
-<script src="data/factpatch4c.js?v=my6gfr0l"></script>
-<script src="data/factpatch4d.js?v=my6gfr0l"></script>
-<script src="data/sectoutcomes.js?v=my6gfr0l"></script>
-<script src="data/genrebook.js?v=my6gfr0l"></script>
-<script src="data/scopebook.js?v=my6gfr0l"></script>
-<script src="data/localbook.js?v=my6gfr0l"></script>
-<script src="data/outcomes.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b1.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b2.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b3.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b4.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b5.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b6.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b7.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b8.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b9.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b10.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b11.js?v=my6gfr0l"></script>
-<script src="data/outcomes_b12.js?v=my6gfr0l"></script>
-<script src="data/clichebook.js?v=my6gfr0l"></script>
-<script src="data/looksbook.js?v=my6gfr0l"></script>
-<script src="data/looksbook2.js?v=my6gfr0l"></script>
-<script src="data/looksbook3.js?v=my6gfr0l"></script>
-<script src="data/bearingbook.js?v=my6gfr0l"></script>
-<script src="data/sapabook.js?v=my6gfr0l"></script>
-<script src="data/sapabook_dark.js?v=my6gfr0l"></script>
-<script src="data/bangbook.js?v=my6gfr0l"></script>
-<script src="data/situations.js?v=my6gfr0l"></script>
-<script src="data/agebook.js?v=my6gfr0l"></script>
-<script src="data/traitbook.js?v=my6gfr0l"></script>
-<script src="data/depthbook.js?v=my6gfr0l"></script>
-<script src="data/flowbook.js?v=my6gfr0l"></script>
-<script src="data/scenekinds.js?v=my6gfr0l"></script>
-<script src="data/tplclass.js?v=my6gfr0l"></script>
-<script src="data/standbook.js?v=my6gfr0l"></script>
-<script src="data/crossbook.js?v=my6gfr0l"></script>
-<script src="data/v2book_a.js?v=my6gfr0l"></script>
-<script src="data/v2book_b.js?v=my6gfr0l"></script>
-<script src="data/tonebook.js?v=my6gfr0l"></script>
-<script src="data/latent.js?v=my6gfr0l"></script>
-<script src="data/chainbook.js?v=my6gfr0l"></script>
-<script src="data/chainbook2.js?v=my6gfr0l"></script>
-<script src="data/jh_war.js?v=my6gfr0l"></script>
-<script src="data/jh_duty.js?v=my6gfr0l"></script>
-<script src="data/jh_road.js?v=my6gfr0l"></script>
-<script src="data/jh_bandit.js?v=my6gfr0l"></script>
-<script src="data/chainbook3.js?v=my6gfr0l"></script>
-<script src="data/chainbook4.js?v=my6gfr0l"></script>
-<script src="data/arcbook.js?v=my6gfr0l"></script>
-<script src="data/arcbook2.js?v=my6gfr0l"></script>
-<script src="data/foresight_b1.js?v=my6gfr0l"></script>
-<script src="data/foresight_b2.js?v=my6gfr0l"></script>
-<script src="data/foresight_b3.js?v=my6gfr0l"></script>
-<script src="data/foresight_b4.js?v=my6gfr0l"></script>
-<script src="data/foresight_b5.js?v=my6gfr0l"></script>
-<script src="data/foresight_b6.js?v=my6gfr0l"></script>
-<script src="data/foresight_b7.js?v=my6gfr0l"></script>
-<script src="data/foresight_b8.js?v=my6gfr0l"></script>
-<script src="data/foresight_b9.js?v=my6gfr0l"></script>
-<script src="data/foresight_b10.js?v=my6gfr0l"></script>
-<script src="data/foresight_b11.js?v=my6gfr0l"></script>
-<script src="data/foresight_b12.js?v=my6gfr0l"></script>
-<script src="data/events.js?v=my6gfr0l"></script>
-<script src="data/starts.js?v=my6gfr0l"></script>
-<script src="data/canon.js?v=my6gfr0l"></script>
-<script src="data/named.js?v=my6gfr0l"></script>
-<script src="art/fac_art.js?v=my6gfr0l"></script>
-<script src="art/portrait_meta.js?v=my6gfr0l"></script>
-<script src="art/face_graph.js?v=my6gfr0l"></script>
-<script src="engine/core/random.js?v=my6gfr0l"></script>
-<script src="engine/world.js?v=my6gfr0l"></script>
-<script src="data/worldstory.js?v=my6gfr0l"></script>
-<script src="engine/world/worldgen.js?v=my6gfr0l"></script>
-<script src="engine/life.js?v=my6gfr0l"></script>
-<script src="engine/relationships/persona.js?v=my6gfr0l"></script>
-<script src="engine/world/worldlife.js?v=my6gfr0l"></script>
-<script src="engine/world/worldevents.js?v=my6gfr0l"></script>
-<script src="engine/events/cause.js?v=my6gfr0l"></script>
-<script src="data/wev_core.js?v=my6gfr0l"></script>
-<script src="data/wev_arc.js?v=my6gfr0l"></script>
-<script src="data/wev_tie.js?v=my6gfr0l"></script>
-<script src="data/wev_shut.js?v=my6gfr0l"></script>
-<script src="data/wev_past.js?v=my6gfr0l"></script>
-<script src="data/wev_bond.js?v=my6gfr0l"></script>
-<script src="data/wev_house.js?v=my6gfr0l"></script>
-<script src="data/wev_site.js?v=my6gfr0l"></script>
-<script src="engine/events/act.js?v=my6gfr0l"></script>
-<script src="engine/events/door.js?v=my6gfr0l"></script>
-<script src="engine/events/means.js?v=my6gfr0l"></script>
-<script src="data/more_bond.js?v=my6gfr0l"></script>
-<script src="data/more_home.js?v=my6gfr0l"></script>
-<script src="data/more_road.js?v=my6gfr0l"></script>
-<script src="data/more_trade.js?v=my6gfr0l"></script>
-<script src="data/more_teach.js?v=my6gfr0l"></script>
-<script src="data/more_mentor.js?v=my6gfr0l"></script>
-<script src="data/more_more.js?v=my6gfr0l"></script>
-<script src="engine/events/evledger.js?v=my6gfr0l"></script>
-<script src="data/evl/child.js?v=my6gfr0l"></script>
-<script src="data/evl/child2.js?v=my6gfr0l"></script>
-<script src="data/evl/child3.js?v=my6gfr0l"></script>
-<script src="data/evl/child4.js?v=my6gfr0l"></script>
-<script src="data/evl/child5.js?v=my6gfr0l"></script>
-<script src="data/evl/child6.js?v=my6gfr0l"></script>
-<script src="data/evl/road.js?v=my6gfr0l"></script>
-<script src="data/evl/sect.js?v=my6gfr0l"></script>
-<script src="data/evl/sect2.js?v=my6gfr0l"></script>
-<script src="data/evl/sect3.js?v=my6gfr0l"></script>
-<script src="data/evl/sect4.js?v=my6gfr0l"></script>
-<script src="data/evl/sect5.js?v=my6gfr0l"></script>
-<script src="data/evl/sect6.js?v=my6gfr0l"></script>
-<script src="data/evl/sect7.js?v=my6gfr0l"></script>
-<script src="data/evl/sect8.js?v=my6gfr0l"></script>
-<script src="data/evl/sapa.js?v=my6gfr0l"></script>
-<script src="data/evl/self.js?v=my6gfr0l"></script>
-<script src="data/evl/self2.js?v=my6gfr0l"></script>
-<script src="data/evl/self3.js?v=my6gfr0l"></script>
-<script src="data/evl/self4.js?v=my6gfr0l"></script>
-<script src="data/evl/self5.js?v=my6gfr0l"></script>
-<script src="data/evl/self6.js?v=my6gfr0l"></script>
-<script src="data/evl/self7.js?v=my6gfr0l"></script>
-<script src="data/evl/bonds.js?v=my6gfr0l"></script>
-<script src="data/act_deep.js?v=my6gfr0l"></script>
-<script src="data/act_tone.js?v=my6gfr0l"></script>
-<script src="data/act_tone2.js?v=my6gfr0l"></script>
-<script src="data/act_tone3.js?v=my6gfr0l"></script>
-<script src="data/act_heads.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea2.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea3.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea4.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea5.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea6.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea7.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea8.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea9.js?v=my6gfr0l"></script>
-<script src="data/evl/tradea10.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_merchant.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_cook.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_thief.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_doctor.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_herb.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_poison.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_mudang.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_fangshi.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_geomancer.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_sorc.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_artist.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_troupe.js?v=my6gfr0l"></script>
-<script src="data/evl/tradeb_cult.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/train.js?v=my6gfr0l"></script>
-<script src="engine/relationships/talk.js?v=my6gfr0l"></script>
-<script src="engine/events/flow.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/talent.js?v=my6gfr0l"></script>
-<script src="engine/combat/killstar.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/traitfx.js?v=my6gfr0l"></script>
-<script src="engine/events/reader.js?v=my6gfr0l"></script>
-<script src="engine/events/foresee.js?v=my6gfr0l"></script>
-<script src="engine/events/scene.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/artfx.js?v=my6gfr0l"></script>
-<script src="engine/events/fortune.js?v=my6gfr0l"></script>
-<script src="engine/events/edge.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/qinature.js?v=my6gfr0l"></script>
-<script src="engine/events/chain.js?v=my6gfr0l"></script>
-<script src="engine/events/stakes.js?v=my6gfr0l"></script>
-<script src="engine/events/fit.js?v=my6gfr0l"></script>
-<script src="engine/organizations/sectyear.js?v=my6gfr0l"></script>
-<script src="engine/events/depth.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/arms.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/forms.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/qi.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/artgate.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/body.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/bodylog.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/bodylore.js?v=my6gfr0l"></script>
-<script src="engine/combat/gauge.js?v=my6gfr0l"></script>
-<script src="engine/combat/power.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/marks.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/heart.js?v=my6gfr0l"></script>
-<script src="engine/relationships/ties.js?v=my6gfr0l"></script>
-<script src="engine/organizations/seatlife.js?v=my6gfr0l"></script>
-<script src="engine/world/newsline.js?v=my6gfr0l"></script>
-<script src="data/seatbook.js?v=my6gfr0l"></script>
-<script src="engine/organizations/society.js?v=my6gfr0l"></script>
-<script src="engine/relationships/bondev.js?v=my6gfr0l"></script>
-<script src="engine/organizations/sect.js?v=my6gfr0l"></script>
-<script src="data/orgforms.js?v=my6gfr0l"></script>
-<script src="engine/organizations/orgs.js?v=my6gfr0l"></script>
-<script src="engine/relationships/romance.js?v=my6gfr0l"></script>
-<script src="engine/relationships/looks.js?v=my6gfr0l"></script>
-<script src="engine/relationships/marry.js?v=my6gfr0l"></script>
-<script src="engine/relationships/circle.js?v=my6gfr0l"></script>
-<script src="engine/events/scout.js?v=my6gfr0l"></script>
-<script src="engine/relationships/rapport.js?v=my6gfr0l"></script>
-<script src="engine/organizations/board.js?v=my6gfr0l"></script>
-<script src="engine/events/kindacts.js?v=my6gfr0l"></script>
-<script src="engine/world/endv3.js?v=my6gfr0l"></script>
-<script src="engine/world/endarcs.js?v=my6gfr0l"></script>
-<script src="engine/world/epithet.js?v=my6gfr0l"></script>
-<script src="engine/organizations/bearing.js?v=my6gfr0l"></script>
-<script src="engine/organizations/sapa.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/heirart.js?v=my6gfr0l"></script>
-<script src="engine/organizations/council.js?v=my6gfr0l"></script>
-<script src="engine/events/offers.js?v=my6gfr0l"></script>
-<script src="engine/relationships/grudge.js?v=my6gfr0l"></script>
-<script src="engine/events/peril.js?v=my6gfr0l"></script>
-<script src="engine/events/brink.js?v=my6gfr0l"></script>
-<script src="engine/events/director.js?v=my6gfr0l"></script>
-<script src="engine/events/forks.js?v=my6gfr0l"></script>
-<script src="engine/organizations/estate.js?v=my6gfr0l"></script>
-<script src="engine/organizations/bound.js?v=my6gfr0l"></script>
-<script src="engine/organizations/forcerun.js?v=my6gfr0l"></script>
-<script src="engine/combat/war.js?v=my6gfr0l"></script>
-<script src="engine/combat/warlife.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/madness.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/cult.js?v=my6gfr0l"></script>
-<script src="engine/relationships/voice2.js?v=my6gfr0l"></script>
-<script src="data/traits_tune.js?v=my6gfr0l"></script>
-<script src="data/traits_bout.js?v=my6gfr0l"></script>
-<script src="data/traits_grade.js?v=my6gfr0l"></script>
-<script src="data/traits_audit.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/grade.js?v=my6gfr0l"></script>
-<script src="data/linebook1.js?v=my6gfr0l"></script>
-<script src="data/linebook2.js?v=my6gfr0l"></script>
-<script src="data/linebook3.js?v=my6gfr0l"></script>
-<script src="data/linebook4.js?v=my6gfr0l"></script>
-<script src="data/linebook5.js?v=my6gfr0l"></script>
-<script src="data/linebook6.js?v=my6gfr0l"></script>
-<script src="data/scenebook2.js?v=my6gfr0l"></script>
-<script src="data/scenebook8.js?v=my6gfr0l"></script>
-<script src="data/scenebook6.js?v=my6gfr0l"></script>
-<script src="data/scenebook3.js?v=my6gfr0l"></script>
-<script src="data/scenebook7.js?v=my6gfr0l"></script>
-<script src="data/scenebook10.js?v=my6gfr0l"></script>
-<script src="data/scenebook11.js?v=my6gfr0l"></script>
-<script src="data/scenebook4.js?v=my6gfr0l"></script>
-<script src="data/scenebook2x.js?v=my6gfr0l"></script>
-<script src="data/scenebook1.js?v=my6gfr0l"></script>
-<script src="data/scenebook3x.js?v=my6gfr0l"></script>
-<script src="data/scenebook5.js?v=my6gfr0l"></script>
-<script src="data/scenebook6x.js?v=my6gfr0l"></script>
-<script src="data/scenebook8x.js?v=my6gfr0l"></script>
-<script src="data/scenebook7x.js?v=my6gfr0l"></script>
-<script src="data/scenebook10x.js?v=my6gfr0l"></script>
-<script src="data/scenebook9.js?v=my6gfr0l"></script>
-<script src="data/scenebook_lk1.js?v=my6gfr0l"></script>
-<script src="data/scenebook_lk2.js?v=my6gfr0l"></script>
-<script src="data/scenebook_lk3.js?v=my6gfr0l"></script>
-<script src="data/scenebad1.js?v=my6gfr0l"></script>
-<script src="data/scenebad2.js?v=my6gfr0l"></script>
-<script src="data/scenebad3.js?v=my6gfr0l"></script>
-<script src="engine/relationships/speech.js?v=my6gfr0l"></script>
-<script src="engine/events/stance.js?v=my6gfr0l"></script>
-<script src="engine/events/plight.js?v=my6gfr0l"></script>
-<script src="data/bentbook.js?v=my6gfr0l"></script>
-<script src="data/bentevents.js?v=my6gfr0l"></script>
-<script src="engine/events/bent.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/growk.js?v=my6gfr0l"></script>
-<script src="data/handtags.js?v=my6gfr0l"></script>
-<script src="engine/events/planpath.js?v=my6gfr0l"></script>
-<script src="engine/events/standoff.js?v=my6gfr0l"></script>
-<script src="engine/events/motive.js?v=my6gfr0l"></script>
-<script src="data/rp_hostile.js?v=my6gfr0l"></script>
-<script src="data/rp_social.js?v=my6gfr0l"></script>
-<script src="data/rp_bond.js?v=my6gfr0l"></script>
-<script src="data/rp_sect.js?v=my6gfr0l"></script>
-<script src="data/rp_world.js?v=my6gfr0l"></script>
-<script src="data/rp_road.js?v=my6gfr0l"></script>
-<script src="data/rp_life.js?v=my6gfr0l"></script>
-<script src="data/rp_any.js?v=my6gfr0l"></script>
-<script src="data/rp_special.js?v=my6gfr0l"></script>
-<script src="data/rp_leads.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_base.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p01.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p02.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p03.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p04.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p05.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p06.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p07.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p08.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p09.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p10.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p11.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p12.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p13.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p14.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p15.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p16.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p17.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p18.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p19.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p20.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p21.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p22.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p23.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p24.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p25.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p26.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p27.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p28.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p29.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p30.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p31.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p32.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p33.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p34.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p35.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p36.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p37.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p38.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p39.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p40.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p41.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p42.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p43.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p44.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p45.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_p46.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_f1.js?v=my6gfr0l"></script>
-<script src="data/rp_ev_f2.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/repertoire.js?v=my6gfr0l"></script>
-<script src="engine/events/labelvar.js?v=my6gfr0l"></script>
-<script src="engine/events/choice.js?v=my6gfr0l"></script>
-<script src="v2/combat/engine/bout.js?v=my6gfr0l"></script>
-<script src="engine/relationships/continuity.js?v=my6gfr0l"></script>
-<script src="engine/events/editorial.js?v=my6gfr0l"></script>
-<script src="data/homekid.js?v=my6gfr0l"></script>
-<script src="data/kidpocket_sect.js?v=my6gfr0l"></script>
-<script src="data/kidpocket_clan.js?v=my6gfr0l"></script>
-<script src="data/kidpocket_town.js?v=my6gfr0l"></script>
-<script src="data/kidpocket_more.js?v=my6gfr0l"></script>
-<script src="data/kidpocket_edge.js?v=my6gfr0l"></script>
-<script src="engine/world/v3core.js?v=my6gfr0l"></script>
-<script src="engine/relationships/relationships.js?v=my6gfr0l"></script>
-<script src="engine/cultivation/foundation.js?v=my6gfr0l"></script>
-<script src="engine/world/epithet-provenance.js?v=my6gfr0l"></script>
-<script src="engine/combat/tournaments.js?v=my6gfr0l"></script>
-<script src="v2/data/people.js?v=my6gfr0l"></script>
-<script src="v2/data/leads.js?v=my6gfr0l"></script>
-<script src="v2/data/peers.js?v=my6gfr0l"></script>
-<script src="v2/data/world.js?v=my6gfr0l"></script>
-<script src="v2/data/relations.js?v=my6gfr0l"></script>
-<script src="v2/data/evfix.js?v=my6gfr0l"></script>
-<script src="v2/data/kidfit.js?v=my6gfr0l"></script>
-<script src="v2/data/arcs.js?v=my6gfr0l"></script>
-<script src="v2/data/camps.js?v=my6gfr0l"></script>
-<script src="v2/data/arcs_war.js?v=my6gfr0l"></script>
-<script src="v2/data/arcs_main.js?v=my6gfr0l"></script>
-<script src="v2/data/arcs_main2.js?v=my6gfr0l"></script>
-<script src="v2/data/chapters.js?v=my6gfr0l"></script>
-<script src="v2/data/evtax.js?v=my6gfr0l"></script>
-<script src="v2/engine/v2.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/arcs.js?v=my6gfr0l"></script>
-<script src="v2/data/lead_born.js?v=my6gfr0l"></script>
-<script src="v2/data/hwa_stages.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/leadborn.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/afterwar.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/growth.js?v=my6gfr0l"></script>
-<script src="v2/data/act_want.js?v=my6gfr0l"></script>
-<script src="v2/data/act_mentor.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/mentor.js?v=my6gfr0l"></script>
-<script src="v2/data/act_giving.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/giving.js?v=my6gfr0l"></script>
-<script src="v2/data/act_teach.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/teach.js?v=my6gfr0l"></script>
-<script src="v2/data/leadmini.js?v=my6gfr0l"></script>
-<script src="v2/data/leadmini2.js?v=my6gfr0l"></script>
-<script src="v2/data/leadmini3.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wisocheong.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wisocheong_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wisocheong_talk2.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wisocheong_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/dangsomi.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/dangsomi_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/dangsomi_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/dangseol.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/dangseol_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/dangseol_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/docheongha.js?v=my6gfr0l"></script><script src="v2/data/leadev/docheongha_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/docheongha_talk2.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yeonbihong.js?v=my6gfr0l"></script><script src="v2/data/leadev/yeonbihong_talk.js?v=my6gfr0l"></script><script src="v2/data/leadev/yeonbihong_talk2.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yeonbihong_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wonji.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wonji_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/wonji_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/namgungrin.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/namgungrin_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/namgungrin_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/macheolgu.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/macheolgu_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yayulcho.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yayulcho_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yayulcho_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yeomsohwa.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yeomsohwa_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/yeomsohwa_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/bangsoyeon.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/bangsoyeon_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/seolharin.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/seolharin_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/seolharin_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/gwakeunseol.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/gwakeunseol_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/gwakeunseol_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/gangsoeo.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/gangsoeo_talk.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/gangsoeo_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/bangsoyeon_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/macheolgu_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/leadev/docheongha_bit.js?v=my6gfr0l"></script>
-<script src="v2/data/land.js?v=my6gfr0l"></script>
-<script src="v2/data/ways.js?v=my6gfr0l"></script>
-<script src="v2/data/biome.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/reach.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/land.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/site.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/leadev.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/ordeal.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/leadbit.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/compfx.js?v=my6gfr0l"></script>
-<script src="v2/data/crossing.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/crossing.js?v=my6gfr0l"></script>
-<script src="v2/data/goods.js?v=my6gfr0l"></script>
-<script src="v2/data/econ_story.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/bag.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/economy.js?v=my6gfr0l"></script>
-<script src="v2/data/outing.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/outing.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/econtale.js?v=my6gfr0l"></script>
-<script src="v2/data/partings.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/partings.js?v=my6gfr0l"></script>
-<script src="v2/data/side/heugun.js?v=my6gfr0l"></script>
-<script src="v2/data/side/herb.js?v=my6gfr0l"></script>
-<script src="v2/data/side/tomb.js?v=my6gfr0l"></script>
-<script src="v2/data/side/tie.js?v=my6gfr0l"></script>
-<script src="v2/data/side/fiend.js?v=my6gfr0l"></script>
-<script src="v2/data/side/expand.js?v=my6gfr0l"></script>
-<script src="v2/data/side/beast.js?v=my6gfr0l"></script>
-<script src="v2/data/side/pot.js?v=my6gfr0l"></script>
-<script src="v2/data/side/drain.js?v=my6gfr0l"></script>
-<script src="v2/data/side/saint.js?v=my6gfr0l"></script>
-<script src="v2/data/side/blame.js?v=my6gfr0l"></script>
-<script src="data/evl/z_events.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/huashan.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/shaolin.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/namgung.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/tang.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/demon.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/nokrim.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/heishui.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/river.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/bingung.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/jinyiwei.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/haomun.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/gaibang.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/tiejian.js?v=my6gfr0l"></script>
-<script src="v2/data/hall/common.js?v=my6gfr0l"></script>
-<script src="v2/data/season.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/side.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/hall.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/season.js?v=my6gfr0l"></script>
-<script src="v2/data/contact.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/contact.js?v=my6gfr0l"></script>
-<script src="v2/data/hearsay.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/home_a.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/home_b.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/home_c.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/kid_a.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/kid_b.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/kid_c.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/kid_d.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/march.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/rumor_b.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/rumor_c.js?v=my6gfr0l"></script>
-<script src="v2/data/hear/rumor_d.js?v=my6gfr0l"></script>
-<script src="v2/data/townyear.js?v=my6gfr0l"></script>
-<script src="v2/data/village.js?v=my6gfr0l"></script>
-<script src="v2/data/village/a.js?v=my6gfr0l"></script>
-<script src="v2/data/village/b.js?v=my6gfr0l"></script>
-<script src="v2/data/village/c.js?v=my6gfr0l"></script>
-<script src="v2/data/spawn.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/hearsay.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/village.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/spawn.js?v=my6gfr0l"></script>
-<script src="v2/data/calling/doctor.js?v=my6gfr0l"></script>
-<script src="v2/data/calling/herb.js?v=my6gfr0l"></script>
-<script src="v2/data/calling/merchant.js?v=my6gfr0l"></script>
-<script src="v2/data/calling/farm.js?v=my6gfr0l"></script>
-<script src="v2/data/calling/office.js?v=my6gfr0l"></script>
-<script src="v2/data/calling/escort.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/calling.js?v=my6gfr0l"></script>
-<script src="v2/data/inner.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/inner.js?v=my6gfr0l"></script>
-<script src="v2/data/milk.js?v=my6gfr0l"></script>
-<script src="v2/data/boon.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/boon.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/milk.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/siteev.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/sphere.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/townyear.js?v=my6gfr0l"></script>
-<script src="v2/data/heir.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/heir.js?v=my6gfr0l"></script>
-<script src="v2/data/pill_envy.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/pill_envy.js?v=my6gfr0l"></script>
-<script src="v2/data/act_succ.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/succ.js?v=my6gfr0l"></script>
-<script src="v2/data/yongbong.js?v=my6gfr0l"></script>
-<script src="v2/data/yongbong_days.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/yongbong.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/evtax.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/ways.js?v=my6gfr0l"></script>
-<script src="v2/engine/world/journey.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/chapters.js?v=my6gfr0l"></script>
-<script src="v2/engine/activities/aim.js?v=my6gfr0l"></script>
-<script src="data/when.js?v=my6gfr0l"></script>
-<script src="data/when_events.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_01.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_02.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_03.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_04.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_05.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_06.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_07.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_08.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_09.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_10.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_11.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_12.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_13.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_14.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_15.js?v=my6gfr0l"></script>
-<script src="data/evl/z2_16.js?v=my6gfr0l"></script>
-<script src="engine/events/when.js?v=my6gfr0l"></script>
-<script src="engine/relationships/consent.js?v=my6gfr0l"></script>
-<script src="engine/relationships/talkturn.js?v=my6gfr0l"></script>
-<script src="engine/events/record.js?v=my6gfr0l"></script>
-<script src="engine/events/small.js?v=my6gfr0l"></script>
-<script src="data/auto/a1.js?v=my6gfr0l"></script>
-<script src="data/auto/a2.js?v=my6gfr0l"></script>
-<script src="data/auto/a3.js?v=my6gfr0l"></script>
-<script src="data/auto/a4.js?v=my6gfr0l"></script>
-<script src="data/auto/a5.js?v=my6gfr0l"></script>
-<script src="data/auto/a6.js?v=my6gfr0l"></script>
-<script src="data/auto/a7.js?v=my6gfr0l"></script>
-<script src="data/auto/a8.js?v=my6gfr0l"></script>
-<script src="data/auto/a9.js?v=my6gfr0l"></script>
-<script src="data/auto/a10.js?v=my6gfr0l"></script>
-<script src="data/auto/a11.js?v=my6gfr0l"></script>
-<script src="data/auto/a12.js?v=my6gfr0l"></script>
-<script src="data/auto/a13.js?v=my6gfr0l"></script>
-<script src="data/auto/a14.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_01.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_02.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_03.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_04.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_05.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_06.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_07.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_08.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_09.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_10.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_11.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_12.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_13.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_14.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_15.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_16.js?v=my6gfr0l"></script>
-<script src="data/draw/e3_palace.js?v=my6gfr0l"></script>
-<script src="data/draw/e3_rest.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_02.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_03.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_04.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_05.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_06.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_07.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_08.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_09.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_10.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_11.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_12.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_13.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_14.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_15.js?v=my6gfr0l"></script>
-<script src="data/auto/e2_16.js?v=my6gfr0l"></script>
-<script src="data/auto/chat1.js?v=my6gfr0l"></script>
-<script src="data/auto/chat2.js?v=my6gfr0l"></script>
-<script src="data/legacy.js?v=my6gfr0l"></script>
-<script src="engine/world/legacy.js?v=my6gfr0l"></script>
-<script src="engine/events/trifle.js?v=my6gfr0l"></script>
-<script src="data/trifle/ledger.js?v=my6gfr0l"></script>
-<script src="data/trifle/minor.js?v=my6gfr0l"></script>
-<script src="data/trifle/calling.js?v=my6gfr0l"></script>
-<script src="data/trifle/common.js?v=my6gfr0l"></script>
-<script src="engine/events/selfact.js?v=my6gfr0l"></script>
-<script src="engine/relationships/known.js?v=my6gfr0l"></script>
-<script src="engine/events/monthlog.js?v=my6gfr0l"></script>
-<script src="engine/events/selfback.js?v=my6gfr0l"></script>
-<script src="v2/ui-pre.js?v=my6gfr0l"></script>
-<script src="engine/combat/statuses.js?v=my6gfr0l"></script>
-<script src="v2/engine/systems/poison.js?v=my6gfr0l"></script>
-<script src="ui/account.js?v=my6gfr0l"></script>
-<script src="ui/triset.js?v=my6gfr0l"></script>
-<script src="ui/core.js?v=my6gfr0l"></script>
-<script src="ui/legacyui.js?v=my6gfr0l"></script>
-<script src="data/mapgeo.js?v=my6gfr0l"></script>
-<script src="ui/worldmap.js?v=my6gfr0l"></script>
-<script src="ui/mapui.js?v=my6gfr0l"></script>
-<script src="ui/mapmoment.js?v=my6gfr0l"></script>
-<script src="v2/data/cast-portraits.js?v=my6gfr0l"></script>
-<script src="v2/data/cast-wear.js?v=my6gfr0l"></script>
-<script src="v2/cast-visuals.js?v=my6gfr0l"></script>
-<script src="v2/leadtalk.js?v=my6gfr0l"></script>
-<script src="v2/scenetalk.js?v=my6gfr0l"></script>
-<script src="v2/market.js?v=my6gfr0l"></script>
-<script src="v2/outing.js?v=my6gfr0l"></script>
-<script src="v2/chapter.js?v=my6gfr0l"></script>
-<script src="v2/annals.js?v=my6gfr0l"></script>
-<script src="data/say/dajeong.js?v=my6gfr0l"></script>
-<script src="data/say/dangcha.js?v=my6gfr0l"></script>
-<script src="data/say/gojip.js?v=my6gfr0l"></script>
-<script src="data/say/habit_eye.js?v=my6gfr0l"></script>
-<script src="data/say/heoyeong.js?v=my6gfr0l"></script>
-<script src="data/say/jitgut.js?v=my6gfr0l"></script>
-<script src="data/say/naeng.js?v=my6gfr0l"></script>
-<script src="data/say/neugeut.js?v=my6gfr0l"></script>
-<script src="data/say/old.js?v=my6gfr0l"></script>
-<script src="data/say/old2.js?v=my6gfr0l"></script>
-<script src="data/say/old3.js?v=my6gfr0l"></script>
-<script src="data/say/old4.js?v=my6gfr0l"></script>
-<script src="data/say/old5.js?v=my6gfr0l"></script>
-<script src="data/say/old6.js?v=my6gfr0l"></script>
-<script src="data/say/plain.js?v=my6gfr0l"></script><script src="data/say/now.js?v=my6gfr0l"></script><script src="data/say/deep.js?v=my6gfr0l"></script>
-<script src="data/say/old7.js?v=my6gfr0l"></script>
-<script src="data/say/sem.js?v=my6gfr0l"></script>
-<script src="data/say/spar_foe.js?v=my6gfr0l"></script>
-<script src="data/say/suda.js?v=my6gfr0l"></script>
-<script src="data/say/ttukttuk.js?v=my6gfr0l"></script>
-<script src="data/say/uiri.js?v=my6gfr0l"></script>
-<script src="data/say/work.js?v=my6gfr0l"></script>
-<script src="data/say/yeorim.js?v=my6gfr0l"></script>
-<script src="engine/relationships/npcreg.js?v=my6gfr0l"></script>
-<script src="engine/relationships/npcsay.js?v=my6gfr0l"></script>
-<script src="data/say/chat_warm.js?v=my6gfr0l"></script>
-<script src="data/say/chat_loud.js?v=my6gfr0l"></script>
-<script src="data/say/chat_quiet.js?v=my6gfr0l"></script>
-<script src="data/say/chat_master.js?v=my6gfr0l"></script>
-<script src="data/say/chat_event.js?v=my6gfr0l"></script>
-<script src="engine/relationships/npcchat.js?v=my6gfr0l"></script>
-<script src="data/situ_traits.js?v=my6gfr0l"></script>
-<script src="engine/events/situ.js?v=my6gfr0l"></script>
-<script src="data/draw_weight.js?v=my6gfr0l"></script>
-<script src="engine/events/pool.js?v=my6gfr0l"></script>
-<script src="engine/events/draw.js?v=my6gfr0l"></script>
-<script src="data/draw/first.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_band.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_friend.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_hurt.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_kin.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_master.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_men.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_offer.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_past.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_road.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_spare.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_wall.js?v=my6gfr0l"></script>
-<script src="data/draw/w1_war.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_bd.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_elixir.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_kid.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_kin.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_ln.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_lova.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_lovb.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_md.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_mentor.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_road.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_spare.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_war.js?v=my6gfr0l"></script>
-<script src="data/draw/w2_world.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_band.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_book.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_disciple.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_kin.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_love.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_master.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_md.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_road.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_war.js?v=my6gfr0l"></script>
-<script src="data/draw/w3_world.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_band.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_blade.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_clan.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_demon.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_kin.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_love.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_master.js?v=my6gfr0l"></script>
-<script src="data/draw/w4_road.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_start.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_a.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_b.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_c.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_d.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_e.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_f.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_g.js?v=my6gfr0l"></script>
-<script src="data/draw/w5_h.js?v=my6gfr0l"></script>
-<script src="data/draw/w6_a.js?v=my6gfr0l"></script>
-<script src="data/draw/w6_b.js?v=my6gfr0l"></script>
-<script src="data/draw/e1_a.js?v=my6gfr0l"></script>
-<script src="data/draw/e1_b.js?v=my6gfr0l"></script>
-<script src="data/draw/e2_01.js?v=my6gfr0l"></script>
-<script src="data/draw/zz_ready.js?v=my6gfr0l"></script>
-<script src="engine/relationships/abode.js?v=my6gfr0l"></script>
-<script src="ui/wayui.js?v=my6gfr0l"></script>
-<script src="ui/relationships.js?v=my6gfr0l"></script>
-<script src="ui/bagui.js?v=my6gfr0l"></script>
-<script src="ui/statuses.js?v=my6gfr0l"></script>
-<script src="ui/cutscenes.js?v=my6gfr0l"></script>
+<script src="src/combat/engine/conditions.js?v=my6gfr0l"></script>
+<script src="src/data/world/factions.js?v=my6gfr0l"></script>
+<script src="src/data/characters/seat_realms.js?v=my6gfr0l"></script>
+<script src="src/data/world/places.js?v=my6gfr0l"></script>
+<script src="src/data/world/regions.js?v=my6gfr0l"></script>
+<script src="src/data/characters/names.js?v=my6gfr0l"></script>
+<script src="src/data/world/anchors.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traitline.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_k50.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_life.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_compat.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_more.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_lead.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/arts.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/arts_basic.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/arts_named.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/arts_heir.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/sglines.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/signature.js?v=my6gfr0l"></script>
+<script src="src/data/origins/careers.js?v=my6gfr0l"></script>
+<script src="src/data/origins/origins.js?v=my6gfr0l"></script>
+<script src="src/data/characters/birthbook.js?v=my6gfr0l"></script>
+<script src="src/data/origins/origins_more.js?v=my6gfr0l"></script>
+<script src="src/data/events/sagabook.js?v=my6gfr0l"></script>
+<script src="src/data/events/sagabook2.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_story.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/talentbook.js?v=my6gfr0l"></script>
+<script src="src/data/origins/heirbook.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/items.js?v=my6gfr0l"></script>
+<script src="src/data/events/eventbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/lifebook.js?v=my6gfr0l"></script>
+<script src="src/data/events/alleybook.js?v=my6gfr0l"></script>
+<script src="src/data/origins/homebook.js?v=my6gfr0l"></script>
+<script src="src/data/events/spiritbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/dutybook.js?v=my6gfr0l"></script>
+<script src="src/data/events/murimbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/murimbook2.js?v=my6gfr0l"></script>
+<script src="src/data/events/factionbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/murimbook3.js?v=my6gfr0l"></script>
+<script src="src/data/events/murimbook4.js?v=my6gfr0l"></script>
+<script src="src/data/events/murimbook5.js?v=my6gfr0l"></script>
+<script src="src/data/events/murimbook6.js?v=my6gfr0l"></script>
+<script src="src/data/events/sectbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/orgbook.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_clan.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_offer.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_bond.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_kin.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_love.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_heart.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_gate.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_come.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_vow.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_circle.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_scout.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_world.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_world2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_wall.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_threat.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_after.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/act_lines.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_grudge.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_income.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_repay.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_trial.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_life.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_org.js?v=my6gfr0l"></script>
+<script src="src/data/events/orgbook2.js?v=my6gfr0l"></script>
+<script src="src/data/events/forcebook.js?v=my6gfr0l"></script>
+<script src="src/data/events/warbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/tradebook.js?v=my6gfr0l"></script>
+<script src="src/data/events/trade_med.js?v=my6gfr0l"></script>
+<script src="src/data/events/trade_market.js?v=my6gfr0l"></script>
+<script src="src/data/events/trade_stage.js?v=my6gfr0l"></script>
+<script src="src/data/events/trade_spirit.js?v=my6gfr0l"></script>
+<script src="src/data/events/trade_hand.js?v=my6gfr0l"></script>
+<script src="src/data/events/trade_office.js?v=my6gfr0l"></script>
+<script src="src/data/events/hazebook.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch2.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch3.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch4a.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch4b.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch4c.js?v=my6gfr0l"></script>
+<script src="src/data/events/factpatch4d.js?v=my6gfr0l"></script>
+<script src="src/data/events/sectoutcomes.js?v=my6gfr0l"></script>
+<script src="src/data/events/genrebook.js?v=my6gfr0l"></script>
+<script src="src/data/world/scopebook.js?v=my6gfr0l"></script>
+<script src="src/data/world/localbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b1.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b2.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b3.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b4.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b5.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b6.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b7.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b8.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b9.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b10.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b11.js?v=my6gfr0l"></script>
+<script src="src/data/events/outcomes_b12.js?v=my6gfr0l"></script>
+<script src="src/data/events/clichebook.js?v=my6gfr0l"></script>
+<script src="src/data/characters/looksbook.js?v=my6gfr0l"></script>
+<script src="src/data/characters/looksbook2.js?v=my6gfr0l"></script>
+<script src="src/data/characters/looksbook3.js?v=my6gfr0l"></script>
+<script src="src/data/events/bearingbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/sapabook.js?v=my6gfr0l"></script>
+<script src="src/data/events/sapabook_dark.js?v=my6gfr0l"></script>
+<script src="src/data/events/bangbook.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/situations.js?v=my6gfr0l"></script>
+<script src="src/data/origins/agebook.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traitbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/depthbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/flowbook.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenekinds.js?v=my6gfr0l"></script>
+<script src="src/data/events/tplclass.js?v=my6gfr0l"></script>
+<script src="src/data/events/standbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/crossbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/v2book_a.js?v=my6gfr0l"></script>
+<script src="src/data/events/v2book_b.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/tonebook.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/latent.js?v=my6gfr0l"></script>
+<script src="src/data/events/chainbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/chainbook2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/jh_war.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/jh_duty.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/jh_road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/jh_bandit.js?v=my6gfr0l"></script>
+<script src="src/data/events/chainbook3.js?v=my6gfr0l"></script>
+<script src="src/data/events/chainbook4.js?v=my6gfr0l"></script>
+<script src="src/data/events/arcbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/arcbook2.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b1.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b2.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b3.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b4.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b5.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b6.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b7.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b8.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b9.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b10.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b11.js?v=my6gfr0l"></script>
+<script src="src/data/events/foresight_b12.js?v=my6gfr0l"></script>
+<script src="src/data/events/events.js?v=my6gfr0l"></script>
+<script src="src/data/origins/starts.js?v=my6gfr0l"></script>
+<script src="src/data/characters/canon.js?v=my6gfr0l"></script>
+<script src="src/data/characters/named.js?v=my6gfr0l"></script>
+<script src="assets/fac_art.js?v=my6gfr0l"></script>
+<script src="assets/portrait_meta.js?v=my6gfr0l"></script>
+<script src="assets/face_graph.js?v=my6gfr0l"></script>
+<script src="src/engine/core/random.js?v=my6gfr0l"></script>
+<script src="src/engine/world.js?v=my6gfr0l"></script>
+<script src="src/data/world/worldstory.js?v=my6gfr0l"></script>
+<script src="src/engine/world/worldgen.js?v=my6gfr0l"></script>
+<script src="src/engine/life.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/persona.js?v=my6gfr0l"></script>
+<script src="src/engine/world/worldlife.js?v=my6gfr0l"></script>
+<script src="src/engine/world/worldevents.js?v=my6gfr0l"></script>
+<script src="src/engine/events/cause.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_core.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_arc.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_tie.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_shut.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_past.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_bond.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_house.js?v=my6gfr0l"></script>
+<script src="src/data/world/wev_site.js?v=my6gfr0l"></script>
+<script src="src/engine/events/act.js?v=my6gfr0l"></script>
+<script src="src/engine/events/door.js?v=my6gfr0l"></script>
+<script src="src/engine/events/means.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_bond.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_home.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_road.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_trade.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_teach.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_mentor.js?v=my6gfr0l"></script>
+<script src="src/data/events/more_more.js?v=my6gfr0l"></script>
+<script src="src/engine/events/evledger.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/child.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/child2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/child3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/child4.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/child5.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/child6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect4.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect5.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect7.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sect8.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/sapa.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self4.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self5.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/self7.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/bonds.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_deep.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/act_tone.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/act_tone2.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/act_tone3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_heads.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea4.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea5.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea7.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea8.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea9.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradea10.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_merchant.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_cook.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_thief.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_doctor.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_herb.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_poison.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_mudang.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_fangshi.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_geomancer.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_sorc.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_artist.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_troupe.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/tradeb_cult.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/train.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/talk.js?v=my6gfr0l"></script>
+<script src="src/engine/events/flow.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/talent.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/killstar.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/traitfx.js?v=my6gfr0l"></script>
+<script src="src/engine/events/reader.js?v=my6gfr0l"></script>
+<script src="src/engine/events/foresee.js?v=my6gfr0l"></script>
+<script src="src/engine/events/scene.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/artfx.js?v=my6gfr0l"></script>
+<script src="src/engine/events/fortune.js?v=my6gfr0l"></script>
+<script src="src/engine/events/edge.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/qinature.js?v=my6gfr0l"></script>
+<script src="src/engine/events/chain.js?v=my6gfr0l"></script>
+<script src="src/engine/events/stakes.js?v=my6gfr0l"></script>
+<script src="src/engine/events/fit.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/sectyear.js?v=my6gfr0l"></script>
+<script src="src/engine/events/depth.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/arms.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/forms.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/qi.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/artgate.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/body.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/bodylog.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/bodylore.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/gauge.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/power.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/marks.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/heart.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/ties.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/seatlife.js?v=my6gfr0l"></script>
+<script src="src/engine/world/newsline.js?v=my6gfr0l"></script>
+<script src="src/data/events/seatbook.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/society.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/bondev.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/sect.js?v=my6gfr0l"></script>
+<script src="src/data/world/orgforms.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/orgs.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/romance.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/looks.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/marry.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/circle.js?v=my6gfr0l"></script>
+<script src="src/engine/events/scout.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/rapport.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/board.js?v=my6gfr0l"></script>
+<script src="src/engine/events/kindacts.js?v=my6gfr0l"></script>
+<script src="src/engine/world/endv3.js?v=my6gfr0l"></script>
+<script src="src/engine/world/endarcs.js?v=my6gfr0l"></script>
+<script src="src/engine/world/epithet.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/bearing.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/sapa.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/heirart.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/council.js?v=my6gfr0l"></script>
+<script src="src/engine/events/offers.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/grudge.js?v=my6gfr0l"></script>
+<script src="src/engine/events/peril.js?v=my6gfr0l"></script>
+<script src="src/engine/events/brink.js?v=my6gfr0l"></script>
+<script src="src/engine/events/director.js?v=my6gfr0l"></script>
+<script src="src/engine/events/forks.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/estate.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/bound.js?v=my6gfr0l"></script>
+<script src="src/engine/organizations/forcerun.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/war.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/warlife.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/madness.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/cult.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/voice2.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_tune.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_bout.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_grade.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/traits_audit.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/grade.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/linebook1.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/linebook2.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/linebook3.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/linebook4.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/linebook5.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/linebook6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook8.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook7.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook10.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook11.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook4.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook2x.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook1.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook3x.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook5.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook6x.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook8x.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook7x.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook10x.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook9.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook_lk1.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook_lk2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebook_lk3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebad1.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebad2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/scenebad3.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/speech.js?v=my6gfr0l"></script>
+<script src="src/engine/events/stance.js?v=my6gfr0l"></script>
+<script src="src/engine/events/plight.js?v=my6gfr0l"></script>
+<script src="src/data/events/bentbook.js?v=my6gfr0l"></script>
+<script src="src/data/events/bentevents.js?v=my6gfr0l"></script>
+<script src="src/engine/events/bent.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/growk.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/handtags.js?v=my6gfr0l"></script>
+<script src="src/engine/events/planpath.js?v=my6gfr0l"></script>
+<script src="src/engine/events/standoff.js?v=my6gfr0l"></script>
+<script src="src/engine/events/motive.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_hostile.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_social.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_bond.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_sect.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_world.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_road.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_life.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_any.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_special.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_leads.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_base.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p01.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p02.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p03.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p04.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p05.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p06.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p07.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p08.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p09.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p10.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p11.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p12.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p13.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p14.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p15.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p16.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p17.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p18.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p19.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p20.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p21.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p22.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p23.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p24.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p25.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p26.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p27.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p28.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p29.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p30.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p31.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p32.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p33.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p34.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p35.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p36.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p37.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p38.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p39.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p40.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p41.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p42.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p43.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p44.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p45.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_p46.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_f1.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/rp_ev_f2.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/repertoire.js?v=my6gfr0l"></script>
+<script src="src/engine/events/labelvar.js?v=my6gfr0l"></script>
+<script src="src/engine/events/choice.js?v=my6gfr0l"></script>
+<script src="src/combat/engine/bout.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/continuity.js?v=my6gfr0l"></script>
+<script src="src/engine/events/editorial.js?v=my6gfr0l"></script>
+<script src="src/data/origins/homekid.js?v=my6gfr0l"></script>
+<script src="src/data/origins/kidpocket_sect.js?v=my6gfr0l"></script>
+<script src="src/data/origins/kidpocket_clan.js?v=my6gfr0l"></script>
+<script src="src/data/origins/kidpocket_town.js?v=my6gfr0l"></script>
+<script src="src/data/origins/kidpocket_more.js?v=my6gfr0l"></script>
+<script src="src/data/origins/kidpocket_edge.js?v=my6gfr0l"></script>
+<script src="src/engine/world/v3core.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/relationships.js?v=my6gfr0l"></script>
+<script src="src/engine/cultivation/foundation.js?v=my6gfr0l"></script>
+<script src="src/engine/world/epithet-provenance.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/tournaments.js?v=my6gfr0l"></script>
+<script src="src/data/characters/people.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leads.js?v=my6gfr0l"></script>
+<script src="src/data/characters/peers.js?v=my6gfr0l"></script>
+<script src="src/data/world/world.js?v=my6gfr0l"></script>
+<script src="src/data/characters/relations.js?v=my6gfr0l"></script>
+<script src="src/data/events/evfix.js?v=my6gfr0l"></script>
+<script src="src/data/origins/kidfit.js?v=my6gfr0l"></script>
+<script src="src/data/events/arcs.js?v=my6gfr0l"></script>
+<script src="src/data/world/camps.js?v=my6gfr0l"></script>
+<script src="src/data/events/arcs_war.js?v=my6gfr0l"></script>
+<script src="src/data/events/arcs_main.js?v=my6gfr0l"></script>
+<script src="src/data/events/arcs_main2.js?v=my6gfr0l"></script>
+<script src="src/data/world/chapters.js?v=my6gfr0l"></script>
+<script src="src/data/events/evtax.js?v=my6gfr0l"></script>
+<script src="src/engine/v2.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/arcs.js?v=my6gfr0l"></script>
+<script src="src/data/characters/lead_born.js?v=my6gfr0l"></script>
+<script src="src/data/characters/hwa_stages.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/leadborn.js?v=my6gfr0l"></script>
+<script src="src/engine/world/afterwar.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/growth.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_want.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_mentor.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/mentor.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_giving.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/giving.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_teach.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/teach.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadmini.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadmini2.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadmini3.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wisocheong.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wisocheong_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wisocheong_talk2.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wisocheong_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/dangsomi.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/dangsomi_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/dangsomi_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/dangseol.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/dangseol_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/dangseol_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/docheongha.js?v=my6gfr0l"></script><script src="src/data/characters/leadev/docheongha_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/docheongha_talk2.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yeonbihong.js?v=my6gfr0l"></script><script src="src/data/characters/leadev/yeonbihong_talk.js?v=my6gfr0l"></script><script src="src/data/characters/leadev/yeonbihong_talk2.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yeonbihong_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wonji.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wonji_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/wonji_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/namgungrin.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/namgungrin_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/namgungrin_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/macheolgu.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/macheolgu_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yayulcho.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yayulcho_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yayulcho_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yeomsohwa.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yeomsohwa_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/yeomsohwa_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/bangsoyeon.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/bangsoyeon_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/seolharin.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/seolharin_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/seolharin_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/gwakeunseol.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/gwakeunseol_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/gwakeunseol_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/gangsoeo.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/gangsoeo_talk.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/gangsoeo_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/bangsoyeon_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/macheolgu_bit.js?v=my6gfr0l"></script>
+<script src="src/data/characters/leadev/docheongha_bit.js?v=my6gfr0l"></script>
+<script src="src/data/world/land.js?v=my6gfr0l"></script>
+<script src="src/data/world/ways.js?v=my6gfr0l"></script>
+<script src="src/data/world/biome.js?v=my6gfr0l"></script>
+<script src="src/engine/world/reach.js?v=my6gfr0l"></script>
+<script src="src/engine/world/land.js?v=my6gfr0l"></script>
+<script src="src/engine/world/site.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/leadev.js?v=my6gfr0l"></script>
+<script src="src/engine/world/ordeal.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/leadbit.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/compfx.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/crossing.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/crossing.js?v=my6gfr0l"></script>
+<script src="src/data/world/goods.js?v=my6gfr0l"></script>
+<script src="src/data/world/econ_story.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/bag.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/economy.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/outing.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/outing.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/econtale.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/partings.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/partings.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/heugun.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/herb.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/tomb.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/tie.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/fiend.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/expand.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/beast.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/pot.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/drain.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/saint.js?v=my6gfr0l"></script>
+<script src="src/data/characters/side/blame.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z_events.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/huashan.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/shaolin.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/namgung.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/tang.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/demon.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/nokrim.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/heishui.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/river.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/bingung.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/jinyiwei.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/haomun.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/gaibang.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/tiejian.js?v=my6gfr0l"></script>
+<script src="src/data/world/hall/common.js?v=my6gfr0l"></script>
+<script src="src/data/world/season.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/side.js?v=my6gfr0l"></script>
+<script src="src/engine/world/hall.js?v=my6gfr0l"></script>
+<script src="src/engine/world/season.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/contact.js?v=my6gfr0l"></script>
+<script src="src/engine/world/contact.js?v=my6gfr0l"></script>
+<script src="src/data/events/hearsay.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/home_a.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/home_b.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/home_c.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/kid_a.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/kid_b.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/kid_c.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/kid_d.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/march.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/rumor_b.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/rumor_c.js?v=my6gfr0l"></script>
+<script src="src/data/world/hear/rumor_d.js?v=my6gfr0l"></script>
+<script src="src/data/world/townyear.js?v=my6gfr0l"></script>
+<script src="src/data/events/village.js?v=my6gfr0l"></script>
+<script src="src/data/world/village/a.js?v=my6gfr0l"></script>
+<script src="src/data/world/village/b.js?v=my6gfr0l"></script>
+<script src="src/data/world/village/c.js?v=my6gfr0l"></script>
+<script src="src/data/world/spawn.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/hearsay.js?v=my6gfr0l"></script>
+<script src="src/engine/world/village.js?v=my6gfr0l"></script>
+<script src="src/engine/world/spawn.js?v=my6gfr0l"></script>
+<script src="src/data/origins/calling/doctor.js?v=my6gfr0l"></script>
+<script src="src/data/origins/calling/herb.js?v=my6gfr0l"></script>
+<script src="src/data/origins/calling/merchant.js?v=my6gfr0l"></script>
+<script src="src/data/origins/calling/farm.js?v=my6gfr0l"></script>
+<script src="src/data/origins/calling/office.js?v=my6gfr0l"></script>
+<script src="src/data/origins/calling/escort.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/calling.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/inner.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/inner.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/milk.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/boon.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/boon.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/milk.js?v=my6gfr0l"></script>
+<script src="src/engine/world/siteev.js?v=my6gfr0l"></script>
+<script src="src/engine/world/sphere.js?v=my6gfr0l"></script>
+<script src="src/engine/world/townyear.js?v=my6gfr0l"></script>
+<script src="src/data/characters/heir.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/heir.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/pill_envy.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/pill_envy.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/act_succ.js?v=my6gfr0l"></script>
+<script src="src/engine/world/succ.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/yongbong.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/yongbong_days.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/yongbong.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/evtax.js?v=my6gfr0l"></script>
+<script src="src/engine/world/ways.js?v=my6gfr0l"></script>
+<script src="src/engine/world/journey.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/chapters.js?v=my6gfr0l"></script>
+<script src="src/engine/activities/aim.js?v=my6gfr0l"></script>
+<script src="src/data/events/when.js?v=my6gfr0l"></script>
+<script src="src/data/events/when_events.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_01.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_02.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_03.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_04.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_05.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_06.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_07.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_08.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_09.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_10.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_11.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_12.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_13.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_14.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_15.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/evl/z2_16.js?v=my6gfr0l"></script>
+<script src="src/engine/events/when.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/consent.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/talkturn.js?v=my6gfr0l"></script>
+<script src="src/engine/events/record.js?v=my6gfr0l"></script>
+<script src="src/engine/events/small.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a1.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a2.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a3.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a4.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a5.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a6.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a7.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a8.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a9.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a10.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a11.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a12.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a13.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/a14.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_01.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_02.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_03.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_04.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_05.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_06.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_07.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_08.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_09.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_10.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_11.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_12.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_13.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_14.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_15.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_16.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e3_palace.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e3_rest.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_02.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_03.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_04.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_05.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_06.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_07.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_08.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_09.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_10.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_11.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_12.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_13.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_14.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_15.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/e2_16.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/chat1.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/auto/chat2.js?v=my6gfr0l"></script>
+<script src="src/data/world/legacy.js?v=my6gfr0l"></script>
+<script src="src/engine/world/legacy.js?v=my6gfr0l"></script>
+<script src="src/engine/events/trifle.js?v=my6gfr0l"></script>
+<script src="src/data/events/trifle/ledger.js?v=my6gfr0l"></script>
+<script src="src/data/events/trifle/minor.js?v=my6gfr0l"></script>
+<script src="src/data/events/trifle/calling.js?v=my6gfr0l"></script>
+<script src="src/data/events/trifle/common.js?v=my6gfr0l"></script>
+<script src="src/engine/events/selfact.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/known.js?v=my6gfr0l"></script>
+<script src="src/engine/events/monthlog.js?v=my6gfr0l"></script>
+<script src="src/engine/events/selfback.js?v=my6gfr0l"></script>
+<script src="src/ui/ui-pre.js?v=my6gfr0l"></script>
+<script src="src/engine/combat/statuses.js?v=my6gfr0l"></script>
+<script src="src/engine/systems/poison.js?v=my6gfr0l"></script>
+<script src="src/ui/account.js?v=my6gfr0l"></script>
+<script src="src/ui/triset.js?v=my6gfr0l"></script>
+<script src="src/ui/core.js?v=my6gfr0l"></script>
+<script src="src/ui/legacyui.js?v=my6gfr0l"></script>
+<script src="src/data/world/mapgeo.js?v=my6gfr0l"></script>
+<script src="src/ui/worldmap.js?v=my6gfr0l"></script>
+<script src="src/ui/mapui.js?v=my6gfr0l"></script>
+<script src="src/ui/mapmoment.js?v=my6gfr0l"></script>
+<script src="src/data/characters/cast-portraits.js?v=my6gfr0l"></script>
+<script src="src/data/characters/cast-wear.js?v=my6gfr0l"></script>
+<script src="src/ui/cast-visuals.js?v=my6gfr0l"></script>
+<script src="src/ui/leadtalk.js?v=my6gfr0l"></script>
+<script src="src/ui/scenetalk.js?v=my6gfr0l"></script>
+<script src="src/ui/market.js?v=my6gfr0l"></script>
+<script src="src/ui/outing.js?v=my6gfr0l"></script>
+<script src="src/ui/chapter.js?v=my6gfr0l"></script>
+<script src="src/ui/annals.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/dajeong.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/dangcha.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/gojip.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/habit_eye.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/heoyeong.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/jitgut.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/naeng.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/neugeut.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old2.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old3.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old4.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old5.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old6.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/plain.js?v=my6gfr0l"></script><script src="src/data/dialogue/say/now.js?v=my6gfr0l"></script><script src="src/data/dialogue/say/deep.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/old7.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/sem.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/spar_foe.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/suda.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/ttukttuk.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/uiri.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/work.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/yeorim.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/npcreg.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/npcsay.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/chat_warm.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/chat_loud.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/chat_quiet.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/chat_master.js?v=my6gfr0l"></script>
+<script src="src/data/dialogue/say/chat_event.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/npcchat.js?v=my6gfr0l"></script>
+<script src="src/data/cultivation/situ_traits.js?v=my6gfr0l"></script>
+<script src="src/engine/events/situ.js?v=my6gfr0l"></script>
+<script src="src/data/events/draw_weight.js?v=my6gfr0l"></script>
+<script src="src/engine/events/pool.js?v=my6gfr0l"></script>
+<script src="src/engine/events/draw.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/first.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_band.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_friend.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_hurt.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_kin.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_master.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_men.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_offer.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_past.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_spare.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_wall.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w1_war.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_bd.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_elixir.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_kid.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_kin.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_ln.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_lova.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_lovb.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_md.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_mentor.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_spare.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_war.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w2_world.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_band.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_book.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_disciple.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_kin.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_love.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_master.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_md.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_war.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w3_world.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_band.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_blade.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_clan.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_demon.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_kin.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_love.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_master.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w4_road.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_start.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_a.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_b.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_c.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_d.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_e.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_f.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_g.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w5_h.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w6_a.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/w6_b.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e1_a.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e1_b.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/e2_01.js?v=my6gfr0l"></script>
+<script src="src/data/scenes/draw/zz_ready.js?v=my6gfr0l"></script>
+<script src="src/engine/relationships/abode.js?v=my6gfr0l"></script>
+<script src="src/ui/wayui.js?v=my6gfr0l"></script>
+<script src="src/ui/relationships.js?v=my6gfr0l"></script>
+<script src="src/ui/bagui.js?v=my6gfr0l"></script>
+<script src="src/ui/statuses.js?v=my6gfr0l"></script>
+<script src="src/ui/cutscenes.js?v=my6gfr0l"></script>
 <script>
 // 왼쪽은 인물 정보, 오른쪽은 현재 장면과 선택이다. 지난 사건과 결과는 기록 보기에서 읽는다.
 const HOME_TAB = '요약';
 const TABS = [[HOME_TAB, 'S'], ['인연', 'R'], ['무공', 'K'], ['삶의 길', 'W'], ['소지품', 'I'], ['세력', 'F'], ['지도', 'M'], ['업적', 'A']];
-// 삶의 길 탭은 그 길을 아는 사람에게만 보인다(v2/engine/activities/calling.js)
+// 삶의 길 탭은 그 길을 아는 사람에게만 보인다(src/engine/activities/calling.js)
 const wayOn = () => { const P = P_(); return !!(P && L.CALL && L.CALL.active(P).length); };
 const P_ = () => Game.P;
 // 평소에는 기록이 보이고, 사건(갈림길·결과)이 오면 장면과 대화창이 뜬다. 장면 중에도 기록을 잠깐 볼 수 있다(historyOpen)
-const annOpen = new Set(); // 펼쳐 둔 지난 해(v2/annals.js)
+const annOpen = new Set(); // 펼쳐 둔 지난 해(src/ui/annals.js)
 let historyOpen = false, lastCur = null, lastAskQ = null;
 const STORY_TAB = '이야기', isMobile = () => isPhone(); // 폰은 「이야기」 탭과 정보 탭을 한 번에 하나씩 화면 전체로(2026-12-06 사용자: 그림이 잘 안 보이고 탭 이동이 어렵다)
 const tabList = () => (isMobile() ? [[STORY_TAB, 'T'], ...TABS] : TABS).filter(x => x[0] !== '삶의 길' || wayOn());
@@ -1780,10 +1780,10 @@ function startLife(extra) { if (extra && extra.type) extra = null; // 단추 클
   seenAt = -1;
   $('intro').classList.add('hide'); $('end').classList.add('hide'); $('life').classList.remove('hide'); $('life').classList.remove('sheet', 'peek'); Game.auto = $('autoStart').checked; cur = null; results = []; shown = 10; stick = true; tab = isMobile() ? STORY_TAB : HOME_TAB; layoutTab(); Game.start(hooks, extra || (customStart ? { custom: customStart, revealTraits: true } : undefined)); }
 $('goBtn').onclick = () => { if (!$('goBtn').dataset.shut) startLife(); }; // 잠긴 시작 자리(W.LOCK_ON)
-// 이어하기(ui/resume.js, 2026-12-22 사용자): 해가 바뀔 때마다 이 기기에 생을 담아 두고, 다시 들어오면 그 해 첫머리부터 잇는다.
+// 이어하기(src/ui/resume.js, 2026-12-22 사용자): 해가 바뀔 때마다 이 기기에 생을 담아 두고, 다시 들어오면 그 해 첫머리부터 잇는다.
 // 지난 생 기록: 끝난 생의 기록 전체 글을 최근 스무 생까지 이 기기에 남기고 여기서 내려받는다
 async function resumeIntro() {
-  const RS = window.MuhyubResume; if (!RS) { addEventListener('load', resumeIntro, { once: true }); return; } // ui/resume.js는 이 글보다 뒤에 읽힌다
+  const RS = window.MuhyubResume; if (!RS) { addEventListener('load', resumeIntro, { once: true }); return; } // src/ui/resume.js는 이 글보다 뒤에 읽힌다
   RS.nameOf = P => nameText(P);
   const m = await RS.peek(), box = $('resumeBox');
   if (box) box.innerHTML = m ? `<div class="resume"><button class="go" id="resumeBtn">이어하기</button><span class="mut"><b>${esc(m.name || '이름 모를 이')}</b> · ${esc(L.ageWord ? L.ageWord(m.age) : '')} · ${esc(m.origin || '')}<br><small>그 해 첫머리부터 다시 잇는다. 새로 태어나면 이 생은 지워진다.</small></span></div>` : '';
@@ -1826,7 +1826,7 @@ function hintJoin(s, kind) {
 function replyParts(hint, act) {
   if (!hint) return { pre: '', act, tags: '' };
   if (/…\s*$/.test(act)) return { pre: '', act, tags: String(hint) }; // 묶음 메뉴(「다른 길을 생각해 본다 …」)의 힌트는 안에 든 선택지 목록이다. 이음말로 바꾸지 않는다(2026-12-09 QA)
-  // engine/events/choice.js shapeHint: 「가능성 짐작(이미 ~지만/~니로 이음)\u241E결과 짐작」 → (짐작) 행동. (짐작)
+  // src/engine/events/choice.js shapeHint: 「가능성 짐작(이미 ~지만/~니로 이음)\u241E결과 짐작」 → (짐작) 행동. (짐작)
   if (String(hint).includes('\u241E')) { const [p, q] = String(hint).split('\u241E').map(x => x.trim().replace(/[.。]\s*$/, '')); return { pre: p ? p + ' ' : '', act: q && !/[.?!…"”」』)]$/.test(act) ? act + '.' : act, tags: q || '' }; }
   const ss = String(hint).split(/(?<=[.?!])\s+|\s+·\s+/).map(x => x.trim()).filter(Boolean), tags = [], cl = [];
   for (const s of ss) { if (/다$|몰라$/.test(s.replace(/[.!…]+$/, '')) || /\?$/.test(s)) cl.push(s); else tags.push(s.replace(/\.$/, '')); }
@@ -1847,7 +1847,7 @@ function replyHTML(o, q) {
   if (v) return `<span class="act say">“${esc(v)}”</span>`;
   return `<span class="act">${esc(act)}</span>${money ? ` (${esc(money)})` : ''}`;
 }
-// 2026-12-09 사용자: 인물이 다 같은 크기면 이상하다. 2026-12-14: 그림마다 키(cm)를 정하고 그 키대로 그린다(ui/core.js artScale).
+// 2026-12-09 사용자: 인물이 다 같은 크기면 이상하다. 2026-12-14: 그림마다 키(cm)를 정하고 그 키대로 그린다(src/ui/core.js artScale).
 // 그 위에 사람의 몸 특성(거인증·왜소증 등)을 곱한다
 const BODY_H = { '거인증': 1.1, '장대한 체구': 1.05, '왜소한 체구': 0.93, '땅딸막함': 0.92, '곱사등': 0.9, '왜소증': 0.78 };
 // 2026-12-14 사용자: 같은 그림을 여러 사람이 쓰므로 사람마다 키를 -3~+3% 달리한다(이름·씨앗으로 고정, 다시 그려도 같다).
@@ -1867,7 +1867,7 @@ function sceneState(P, current) {
   const q = current && current.type === 'ask' ? current.q : current && current.type === 'res' && typeof lastAskQ !== 'undefined' ? lastAskQ : null; // 결과에서도 그 일의 사람은 그대로 서 있다
   const people = q && q.people && q.people.length ? q.people : q && (q.who || q.npc) ? [q.who || q.npc] : !current ? (P.bonds || []).filter(n => n.name && n.name.length >= 2 && visible.some(l => String(l.t).includes(n.name))).slice(0, 3) : [];
   const far = q && /부고|기별|서신|편지|전갈|소식이 (왔|닿)/.test(plain(String(q.text || ''))); // 그 자리에 없는 사람(죽은 이·끌려간 이·글로만 온 이)은 세우지 않는다(원장 L-A447)
-  const faces = people.filter(n => n && n.alive !== false && !n.captive && !(n.jail && (P.year || 0) < n.jail) /* 옥에 갇힌 사람은 창살 너머다(2026-12-26 QA) */ && !n.noFace /* 맞는 그림이 없어 말만 하는 사람(data/act_lines.js) */ && !(far && n === (q.who || q.npc))).map(n => ({ id: npcFace(n, P, q), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex, role: n.role || n.title || '' })).filter(n => n.id);
+  const faces = people.filter(n => n && n.alive !== false && !n.captive && !(n.jail && (P.year || 0) < n.jail) /* 옥에 갇힌 사람은 창살 너머다(2026-12-26 QA) */ && !n.noFace /* 맞는 그림이 없어 말만 하는 사람(src/data/dialogue/act_lines.js) */ && !(far && n === (q.who || q.npc))).map(n => ({ id: npcFace(n, P, q), name: n.name || n.role || '', aura: auraOf(n), tr: n.traits, age: n.age, sex: n.sex, role: n.role || n.title || '' })).filter(n => n.id);
   if (q && !(q.people && q.people.length) && faces.length) faces.push({ id: portrait(P), name: nameText(P), aura: auraOf(P, true), tr: P.traits, age: P.age, sex: P.sex });
   const face = current && (current.face || current.r && current.r.face) || portrait(P);
   return { kind: current ? current.type : 'story', face, people: faces, lines: visible };
@@ -1948,7 +1948,7 @@ function resultSeq(r) {
   const seq = out.length ? out : [{ t: closeLine(r), cls: 'muted' }];
   // 2026-12-09 바뀐 것이 없는 결과는 두 덩이, 있으면 네 덩이, 큰 것(무공·경지·특성·큰 인연·죽음)이 바뀌면 여덟 덩이까지. 첫 덩이와 끝 덩이들을 남기고 가운데는 기록에만
   const ds = r.deltas || [], big = ds.some(d => /경지|무공|죽음|직위|특성|중독|내공|영약|병기|비급/.test(d.k) || (d.k === '인연' && /스승|원수|정인|배우자|의형제|제자|혼약/.test(d.v || '')) || (d.k === '부상' && /중상|위중|폐/.test(d.v || '')));
-  const keep = l.some(x => x.full) ? 99 /* 장면 형식(engine/events/act.js) 결과: 한 장에 한 덩이씩 끝까지 */ : !ds.length && !(r.notes || []).some(n => !n.judge) ? 4 : big ? 9 : 6;
+  const keep = l.some(x => x.full) ? 99 /* 장면 형식(src/engine/events/act.js) 결과: 한 장에 한 덩이씩 끝까지 */ : !ds.length && !(r.notes || []).some(n => !n.judge) ? 4 : big ? 9 : 6;
   if (seq.length > keep) seq.forEach((l, i) => { if (i >= 1 && i < seq.length - (keep - 1)) l.hide = true; }); // 첫 덩이(내가 한 일)와 끝 덩이들(일이 어떻게 끝났나)만 남긴다
   return (r._seq = seq);
 }
@@ -2009,7 +2009,7 @@ function packBeats(beats, size, lastMax) {
   if (cur.length) out.unshift(cur);
   return out;
 }
-// 같은 일에서 이어진 앞 수의 결과(q.lead, ui/core.js carry)를 첫 장 머리에 작게
+// 같은 일에서 이어진 앞 수의 결과(q.lead, src/ui/core.js carry)를 첫 장 머리에 작게
 // 선택지가 뜨는 장에는 이 일의 줄거리를 머리에 둔다. 앞 장을 건너뛰어도 무엇을 고르는지 안다(2026-12-09 사용자). 첫 장이 곧 선택 장이거나 그 장에 이미 줄거리가 있으면 두지 않는다
 function gistHTML(q, pgs, qp) {
   if (!q.gist || qp < pgs.length - 1 || qp === 0) return '';
@@ -2090,7 +2090,7 @@ function groupBeats(bs) {
   return out;
 }
 const REPLY_BEAT = /(다시|되물|대답|답했|되받|맞받|덧붙|말을 이었|그러자|고개를 (끄덕|저)|^"?\u2060?(아니|네[.,!]|예[.,!]|그래|그러니|그럼|그건|그게|그러|왜요|맞|글쎄|그렇|그쪽|귀가|뭐가|누가요|그래서))/;
-// 2026-12-27 새 대화 장면(engine/events/draw.js, q.drawn)은 주고받는 말이 이야기의 전부다. 가운데를 기록으로 보내면 「세 끼요?」만 남고 「하루 세 끼 줍니다」가 사라진다.
+// 2026-12-27 새 대화 장면(src/engine/events/draw.js, q.drawn)은 주고받는 말이 이야기의 전부다. 가운데를 기록으로 보내면 「세 끼요?」만 남고 「하루 세 끼 줍니다」가 사라진다.
 // 그래서 한 줄도 숨기지 않는다. 첫 장과 고르는 장은 한 마디, 가운데 장은 두 마디씩 묶어 누르는 수를 줄인다. 한 마디마다 이름표를 달도록 장을 다시 마디(parts)로 나눠 둔다.
 function drawnPages(bs) {
   const units = []; let cur = null; const cap = NARROW() ? 125 : 190, ln = u => u.reduce((n, b) => n + plain(b.t).length, 0);
@@ -2138,17 +2138,17 @@ const gapHTML = g => g && g.items.length ? `<div class="gap"><b>그동안</b>${g
 // 「1~8월 / ~를 수련했다 / 진산 제자 ~와 친해졌다 / ~라는 소문이 들린다 / 12월에 ~한다고 한다」처럼 한 장으로 보여 달라).
 // 흐르는 동안에는 기록을 펼치지 않고 장면만 두며, 다음 갈림길 바로 앞(갈림길 없이 한 해가 넘으면 그때)에 이 한 장을 띄운다
 let stretch = null;
-// 해마다의 한마디(engine/relationships/npcsay.js YR): 따로 창을 띄우지 않고, 어차피 뜨는 요약의 「말」 칸이나 갈림길 위의 띠에 붙인다. 붙일 자리가 없으면 다음까지 둔다
+// 해마다의 한마디(src/engine/relationships/npcsay.js YR): 따로 창을 띄우지 않고, 어차피 뜨는 요약의 「말」 칸이나 갈림길 위의 띠에 붙인다. 붙일 자리가 없으면 다음까지 둔다
 const heardOf = new WeakMap();
 function pendingSay(P) { let s = heardOf.get(P); if (!s) heardOf.set(P, s = new Set()); const a = allLines(P); return a.slice(-160).filter(l => /class="nv-yr"/.test(l.t) && P.year - l.year <= 1 && !s.has(l.t)); }
 function takeSay(P, n) { const l = pendingSay(P).slice(0, n); for (const x of l) heardOf.get(P).add(x.t); return l.map(x => ({ k: '말', t: plain(x.t).trim() })); }
 function stretchStart(P) { if (P && L.ML && !L.ML.count(P)) L.ML.clear(P); /* 적을 것이 없던 달은 다음 요약의 머리에 넣지 않는다 */ stretch = P ? { at: allLines(P).length, y: P.year, m: P.month || 1, age: P.age, snap: L.snapshot ? L.snapshot(P) : null, tsnap: L.TR ? L.TR.snap(P) : null, bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, { v: b.bond || 0, n: (b.log || []).length, a: b.alive !== false }])) } : null; }
 // 한 번에 한 장, 나와 닿은 일만 적는다(2026-12-25 대개편 1-4). 능력치가 조금 는 것·나와 상관없는 세가 소식·재산의 들고 남·소문 지도는 싣지 않는다(시트와 기록에 있다).
 // 경지는 고비 대화창(showGrow)이 그 자리에서 보여 주므로 여기 다시 적지 않는다. 나와 닿은 일: 새 무공·특성·자리, 새로 맺거나 잃거나 크게 달라진 사람, 내 큰 일, 그리고 내 지방·내 소속·아는 사람·큰 줄기의 소식. 적을 것이 없으면 뜨지 않는다
-const dgNear = (P, t) => !!(L.ML && L.ML.near(P, t)); // 나와 닿은 소식인가. 잣대는 engine/events/monthlog.js 한 곳
+const dgNear = (P, t) => !!(L.ML && L.ML.near(P, t)); // 나와 닿은 소식인가. 잣대는 src/engine/events/monthlog.js 한 곳
 function stretchDigest(P, endM, endAt) { try { return stretchDigest0(P, endM, endAt); } catch (e) { console.error('digest', e); return null; } }
 // 2026-12-27 사용자: 「1492년 1월~4월」 아래 수련, 몸, 친분, 저절로 지나간 일을 한 줄씩, 한 번에 전부가 아니라 몇 번에 나눠서.
-// 무엇을 적는지는 engine/events/monthlog.js(LIFE.ML)가 달마다 모아 둔다. 여기서는 몇 줄씩 장으로 나눠 가져오기만 한다. 좁은 화면은 한 장에 셋, 넓은 화면은 넷
+// 무엇을 적는지는 src/engine/events/monthlog.js(LIFE.ML)가 달마다 모아 둔다. 여기서는 몇 줄씩 장으로 나눠 가져오기만 한다. 좁은 화면은 한 장에 셋, 넓은 화면은 넷
 function stretchDigest0(P, endM, endAt) {
   if (!P || !stretch || !L.ML) return null;
   const pg = L.ML.pages(P, { per: NARROW() ? 3 : 4, max: 4, end: endAt || { y: P.year, m: Math.max(endM || 1, P.month || 1) } });
@@ -2160,7 +2160,7 @@ function stretchDigest0(P, endM, endAt) {
 // 이 요약을 따로 띄울까. 아니면 갈림길 위의 띠로 붙인다
 const digestBig = d => !!d && (d.ml ? d.open : d.pages.filter(x => Array.isArray(x)).flat().length > 2 || d.pages.some(x => !Array.isArray(x) && x.map));
 const DG_GAP = 420; // 줄이 하나씩 뜨는 사이(ms). 누르면 남은 줄이 한꺼번에 뜨고, 한 번 더 누르면 다음 장
-// 하찮은 일은 왜 묻지 않고 지나갔는지를 앞에 딱지로 단다(engine/events/trifle.js)
+// 하찮은 일은 왜 묻지 않고 지나갔는지를 앞에 딱지로 단다(src/engine/events/trifle.js)
 const triTag = r => r.tri && L.TRIFLE ? `<i class="tri-k" title="지금의 나에게는 하찮은 일이라 저절로 지나갔다">${esc(L.TRIFLE.WHY[r.tri] || '하찮은 일')}</i>` : r.day ? `<i class="tri-k day">${esc(r.day)}</i>` : '';
 const digestHTML = (d, st) => { const k = Math.min(st || 0, d.pages.length - 1), pg = d.pages[k], last = k >= d.pages.length - 1;
   if (pg && !Array.isArray(pg) && pg.map && window.MMAP) return MMAP.pageHTML(d, pg.map).replace(/<\/div>$/, `<div class="dg-f">${d.pages.length > 1 ? dotsHTML(k, d.pages.length) : '<span></span>'}<button id="contBtn">${last ? '계속' : '다음 ▸'} <kbd>Space</kbd></button></div></div>`);
@@ -2226,7 +2226,7 @@ function sayTone(dir) {
 let spkSeq = [], spkPerson = null; // 이 장의 화자 차례와, 대본이 알려 준 그 사람들
 // 넘길 장이 많으면 점 대신 말로
 const dotsHTML = (k, n) => n > 10 ? `<span class="dots num">${k + 1 >= n ? '마지막 장' : (k + 1) / n < .4 ? '아직 여러 장 남았다' : (k + 1) / n < .8 ? '반쯤 읽었다' : '거의 다 읽었다'}</span>` : `<span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span>`;
-const pagesOf = q => q._talk ? q._talk.pages : askPages(q.text, q.options.length, q.stake, q.drawn); // 대본 장면은 화자가 정해져 있어 장도 미리 나뉘어 온다(v2/scenetalk.js)
+const pagesOf = q => q._talk ? q._talk.pages : askPages(q.text, q.options.length, q.stake, q.drawn); // 대본 장면은 화자가 정해져 있어 장도 미리 나뉘어 온다(src/ui/scenetalk.js)
 function askNext() { if (!cur || cur.type !== 'ask') return false; const n = pagesOf(cur.q).length; if ((cur.qp || 0) >= n - 1) return false; cur.qp = (cur.qp || 0) + 1; story(); lastAdvance = Date.now(); return true; }
 const askOnLast = () => !cur || cur.type !== 'ask' || (cur.qp || 0) >= pagesOf(cur.q).length - 1;
 // 2026-12-08 결과 장도 실제 줄 수로, 장마다 고르게(물음 장과 같은 pageMetrics). 줄마다 제 문단이고, 첫 장엔 고른 길(▸), 끝 장엔 바뀐 것(tales)이 붙고, 장마다 「계속」 단추가 있다.
@@ -2254,7 +2254,7 @@ function resultWhy(r, step) {
   return `${k || !r.pick ? '' : `<div class="pickl">▸ ${esc(r.pick)}</div>`}<div class="rlines step${rv.say ? ' say' : ''}">${rv.html}</div>${!done ? `<div class="pgnext">${dotsHTML(k, cuts.length)}<span><span class="keyHint">넘기기 <kbd>Space</kbd></span><span class="tapHint">눌러서 넘기기 ▸</span></span></div>` : ''}
     ${talesHTML(tales)}`;
 }
-// 끝 화면의 「갈림길」: 이 생을 가른 자리에서 고른 길과 가지 않은 길(engine/events/forks.js)
+// 끝 화면의 「갈림길」: 이 생을 가른 자리에서 고른 길과 가지 않은 길(src/engine/events/forks.js)
 function forksHTML(P) {
   const l = L.FORK ? L.FORK.list(P) : []; if (l.length < 3) return '';
   return `<div class="e-h">갈림길</div><ol class="forks">${l.map(f => `<li><small>${esc(f.when)} · 「${esc(f.n)}」</small><b>${esc(f.did)}.</b>${f.alt ? `<span>가지 않은 길 · ${esc(f.alt)}</span>` : ''}</li>`).join('')}</ol>`;
@@ -2282,18 +2282,18 @@ function story() {
     if (hsv.length) { const mx = Math.max(...hsv), mn = Math.min(...hsv), z = Math.min(hsv.length > 2 && NARROW() ? 92 : 128, mx - mn > 0.01 ? 34 / (mx - mn) : 128); /* 폰에서 셋이면 덜 당긴다 */ $('sceneArt').style.setProperty('--z', z.toFixed(1)); $('sceneArt').style.setProperty('--drop', Math.max(0, z * mx - 100).toFixed(1)); }
     const html = sItem ? `<figure class="item">${itemTag(sItem)}</figure>` : cast.map((n, i) => `<figure class="${n.aura || ''}" style="--hs:${hsv[i].toFixed(3)};--hx:${headX(n.id)};--zi:${hsv.filter(h => h > hsv[i]).length}">${imgTag(n.id, '', true)}${n.name ? `<figcaption>${esc(n.name)}</figcaption>` : ''}</figure>`).join('');
     if (html !== $('sceneArt').dataset.h) { $('sceneArt').innerHTML = html; $('sceneArt').dataset.h = html; } $('sceneArt').classList.toggle('ensemble', !sItem && cast.length > 1); if (!sItem && window.CODEX) for (const n of cast) n.id === portrait(P) ? CODEX.see(n.id, '', '나') : CODEX.see(n.id, n.name, n.role); };
-  // 장면 배경: 있는 곳·밤·전쟁에 맞춰(ui/core.js bgOf). 기록을 펼치면 감춘다
-  const bg = cur && InTalk.bg(cur.q || cur.type === 'res' && lastAskQ) || bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(art/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
+  // 장면 배경: 있는 곳·밤·전쟁에 맞춰(src/ui/core.js bgOf). 기록을 펼치면 감춘다
+  const bg = cur && InTalk.bg(cur.q || cur.type === 'res' && lastAskQ) || bgOf(P, cur); $('stage').style.backgroundImage = bg ? `url(assets/bg/${bg}.webp)` : ''; $('stage').classList.toggle('has-bg', !!bg);
   $('sceneMessage').innerHTML = cur ? '' : newsCur ? `<div class="scene-kicker">${newsCur.at} · ${esc(L.atText(P))}</div><div class="scene-line news-in ${LC(newsCur.cls)}" onclick="nextNews()">${hiText(newsCur.t)}</div><div class="news-hint">${newsQ.length ? '다음 소식' : '계속'} <kbd>Space</kbd></div>` : `<div class="scene-kicker">${ageText(P.age)} · ${esc(L.atText(P))}${T0 && T0.label ? ' · ' + esc(T0.label) : ''}</div>${WAY.soon(P) || '<div class="scene-line flow-line">세월이 흐른다.</div>'}`;
   // 2026-12-15 사용자: 시간이 흐르는 동안 그달 기록이 그림 아래에 번쩍이며 바뀌어 읽을 수 없고 잘렸다. 흐르는 동안에는 수련 한 줄(철마다 바뀜)만 두고, 그달 일은 다음 갈림길의 「그동안」과 기록에서 본다
-  if (WAY.stage(P) && !newsCur) $('sceneMessage').innerHTML = WAY.line(P); // 길 위의 달은 지도로 흐른다(ui/wayui.js)
+  if (WAY.stage(P) && !newsCur) $('sceneMessage').innerHTML = WAY.line(P); // 길 위의 달은 지도로 흐른다(src/ui/wayui.js)
   $('sceneMessage').classList.toggle('hide', !!cur);
-  // 수련의 나날(2026-12-14 사용자): 무공을 배우는 동안 고를 일이 없는 달은 수련 장면으로 흐른다. 그림은 art/train/<key>.webp, 없으면 그 자리 배경을 옅게
+  // 수련의 나날(2026-12-14 사용자): 무공을 배우는 동안 고를 일이 없는 달은 수련 장면으로 흐른다. 그림은 assets/train/<key>.webp, 없으면 그 자리 배경을 옅게
   { const T = !historyOpen ? T0 : null, st = $('stage'), sm = $('sceneMessage');
     st.classList.toggle('training', !!T || !!(cur && cur.r && cur.r._grow));
     if (T) { const src = (T.keys || [T.key]).map(trainSrc).find(Boolean); st.classList.toggle('train-art', !!src); st.classList.toggle('wash', !src); if (src) st.style.backgroundImage = `url(${src})`;
     }
-    else if (cur && cur.r && cur.r._grow) { const r = cur.r, gi = r._img || (bg ? `art/bg/${bg}.webp` : ''); st.classList.remove('train-art', 'wash');
+    else if (cur && cur.r && cur.r._grow) { const r = cur.r, gi = r._img || (bg ? `assets/bg/${bg}.webp` : ''); st.classList.remove('train-art', 'wash');
       let cx = $('cineFx'); if (!cx) { cx = document.createElement('div'); cx.id = 'cineFx'; cx.className = 'cine'; st.prepend(cx); }
       const ck = r.title + '|' + r._head; if (cx.dataset.k !== ck) { cx.dataset.k = ck; cx.style.setProperty('--fc', facTheme().c1); cx.className = 'cine' + (r._kind === 'wall' ? ' wall' : '') + (r._fx ? ` fx fx-${r._fx}` : ''); cx.innerHTML = `<div class="cimg" style="background-image:url(${gi})"></div>${r._kind === 'wall' ? '' : '<div class="sweep"></div>'}${r._book ? `<img class="cbook" src="${r._book.src}" data-pal="${r._book.pal}" onload="palSwap(this)" alt="">` : ''}<div class="ctitle"><small>${esc(r.title)}</small><b>${hiText(r._head)}</b><i></i><em>${esc(r._sub || '')}</em></div>`; r._t0 = Date.now(); if (r._fx) skillFx(r._fx, r); }
       st.classList.add('cine-on'); st.classList.toggle('fxon', !!r._fx); }
@@ -2390,7 +2390,7 @@ function bar() {
   $('quietT').onclick = () => { rec.quietSkip = !rec.quietSkip; save(); P.quietSkip = rec.quietSkip; bar(); };
   $('autoT').onclick = autoToggle;
 }
-// 자동을 켜고 끈다. 열려 있던 갈림길·결과는 고른 성향대로 바로 넘긴다. 전체 화면 장면(v2/leadtalk.js)의 「자동」도 이것을 쓴다
+// 자동을 켜고 끈다. 열려 있던 갈림길·결과는 고른 성향대로 바로 넘긴다. 전체 화면 장면(src/ui/leadtalk.js)의 「자동」도 이것을 쓴다
 function autoToggle() {
   const P = P_(); if (Game.auto) { Game.setAuto(P, false); bar(); return; }
   autoDialogOpen(P, (style, years) => { Game.setAuto(P, true, style, years); if (window.LeadTalk && LeadTalk.open) LeadTalk.auto(); gQ.length = 0; /* 떠 있던 요약·성장 장과 그 뒤에 이어질 장까지 넘긴다. 하나만 넘기면 다음 장이 「계속」을 기다려 자동이 멈춘다(2026-12-26) */ for (let n = 0; cur && n < 24; n++) { if (cur.type === 'res') cur.go(); else if (cur.type === 'ask' && pickResolve) pickResolve(L.autoPick(P, cur.q.options, Math.random)); else break; } bar(); });
@@ -2424,7 +2424,7 @@ const BODY_MARK = /타통|삼화취정|오기조원|환골탈태|반로환동|�
 const isBodyMark = t => BODY_MARK.test(t.n);
 // 특성은 어디서 왔는지(선천·후천)가 아니라 무엇에 쓰이는지로 나눠 보인다(2026-12-09 사용자: 선천·후천 구분이 복잡하다)
 const T_DOM = [['무공', '무공 수련, 내공, 싸움에 쓰이는 것'], ['몸', '몸의 튼튼함, 병, 다친 자리, 늙음'], ['마음', '머리, 성정, 마음가짐'], ['사람과 운', '사람 사이, 생업, 운수']];
-// 무엇에 쓰이는지는 한 줄 설명(data/traitline.js)의 낱말로 가린다
+// 무엇에 쓰이는지는 한 줄 설명(src/data/cultivation/traitline.js)의 낱말로 가린다
 const DOM_RE = [
   /무공|내공|기운|수련|깨달|경지|싸움|싸우|검\(|도\(|창\(|검법|도법|창법|권법|각법|장법|봉법|암기|경공|주화입마|초식|절초|병기|비무|기세|단전|혈도|점혈|독공|무기|합에|기습|상대/g,
   /몸|병에|병을|부상|다치|상처|흉|수명|뼈|근육|힘이 세|체력|지치|숨이|늙|독을|눈이|귀가|먹|술|키가|살이|피부|추위|더위|잠이|오래 산|일찍 죽/g,
@@ -2435,7 +2435,7 @@ const G_DOM = () => (typeof window !== 'undefined' && window.TRAIT_DOM) || {};
 function traitDomain(t) {
   if (t._dom != null) return t._dom;
   const c = t.c || '';
-  let d = G_DOM()[t.n]; // 특성마다 정해 둔 쓰임새(data/traitline.js TRAIT_DOM)
+  let d = G_DOM()[t.n]; // 특성마다 정해 둔 쓰임새(src/data/cultivation/traitline.js TRAIT_DOM)
   if (d == null) d = { 지체: 0, 맥: 0, 재능: 0 }[c];
   if (d == null && isBodyMark(t)) d = 1;
   if (d == null) {
@@ -2499,7 +2499,7 @@ function estateHTML(P) {
     ${(() => { const ev = L.BD ? L.BD.view(P) : []; if (!ev.length) return ''; const f = P.force; return `<div class="h5">영역과 하위 세력${f && f.landInc ? ` · 지난해 세 ${esc(L.money(f.landInc))}` : ''}</div><div class="kv">${ev.map(e => `<span>${esc(e.k)}</span><b${e.lost ? ' style="opacity:.55"' : ''}>${esc(e.n)}<small style="display:block;color:var(--ink3)">${esc(e.line)}</small></b>`).join('')}</div>`; })()}
     ${P.ledger ? `<div class="h5">지난해 살림</div><div class="kv"><span>들어온 돈</span><b>${P.ledger.in.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b><span>나간 돈</span><b>${P.ledger.out.map(x => `${esc(x[0])} ${L.money(x[1])}`).join(', ') || '없음'}</b></div>` : ''}`;
 }
-// 26단계 누가 누구인지: 이름 뒤에 나와의 관계와 직함을 붙이고, 처음 나온 사람·오랜만에 보는 사람은 한 줄로 소개한다(engine/organizations/orgs.js)
+// 26단계 누가 누구인지: 이름 뒤에 나와의 관계와 직함을 붙이고, 처음 나온 사람·오랜만에 보는 사람은 한 줄로 소개한다(src/engine/organizations/orgs.js)
 // 사람 쪽지(2026-12-20 사용자: 이벤트 대화에서 정보를 너무 못 얻는다). 인연 탭에만 있던 「아는 만큼의 사람 정보」(L.npcInfo, 앎의 정도에 따라 가린다)를
 // 대화창에서 바로 보인다: 상대 이름 밑 한 줄, 사람을 고르는 선택지 밑 한 줄, 이름을 누르면 아는 것 전부. 새로 알게 된 것은 결과창에 적는다
 function pInfo(n) { const P = P_(); if (n && P && !(P.bonds || []).includes(n)) n = (P.bonds || []).find(b => b.name === n.name && (n.id == null || b.id === n.id)) || (P.bonds || []).find(b => b.name === n.name); /* 사건 쪽이 인연의 사본을 들고 오기도 한다 */ if (!n || !P || !L.npcInfo) return null; const face = faceNow(n); if (face && L.REL && L.REL.see) L.REL.see(P, n); try { return L.npcInfo(P, n).filter(([k, v]) => v && !/^아직 모른다/.test(String(v))).map(([k, v]) => [k, face ? String(v).replace(/^마지막으로 알기로는\s*/, '') : v]); } catch (e) { return null; } }
@@ -2580,7 +2580,7 @@ function knowLearned() {
     if (got.length) out.push({ t: learnLine(b, now, got), cls: 'learn' }); }
   askKnow = null; return out;
 }
-// 통성명 전이면 이름과 출신을 가린다(engine/relationships/known.js). 지금 넘긴 글 안에서 이름이 나왔으면 이름을 쓴다
+// 통성명 전이면 이름과 출신을 가린다(src/engine/relationships/known.js). 지금 넘긴 글 안에서 이름이 나왔으면 이름을 쓴다
 function unkName(name) {
   const KN = L.KN; if (!KN || !cur) return false; const P = P_(), q = cur.q; let seen = null;
   if (cur.type === 'ask' && q) { const pg = askPages(q.text, q.options.length, q.stake, q.drawn); seen = pg.slice(0, Math.min(cur.qp || 0, pg.length - 1) + 1).join(' '); }
@@ -2628,7 +2628,7 @@ const bvVeinWord = S => { const why = [S.god && '신맥', S.pills && `영약 ${L
   const w = S.vw >= 1.4 ? '강줄기처럼 넓다' : S.vw >= 1 ? '넓어졌다' : S.vw >= .65 ? '보통이다' : '가늘다';
   return `${w}${why ? ' (' + why + ')' : ''} · 열린 경맥 ${!S.openNames.length ? '아직 없다' : S.openNames.length >= 12 ? '열둘이 모두 열렸다' : L.nativeN(S.openNames.length) + ' 줄기'}${S.openNames.length && S.openNames.length < 12 ? ' (' + S.openNames.join('·') + ')' : ''}${S.ren ? ' · 임독' : ''} · 세맥 ${S.twigs.length ? '잔가지가 온몸에 뻗었다' : '아직 드러나지 않는다'} · 혈도 ${S.acuOpen < 10 ? '거의 닫혀 있다' : S.acuOpen < 90 ? '몇몇이 열렸다' : S.acuOpen < 180 ? '반의 반쯤 열렸다' : S.acuOpen < 290 ? '절반 넘게 열렸다' : S.acuOpen < 361 ? '거의 다 열렸다' : '온몸의 혈이 다 열렸다'}`; };
 const bvPurWord = p => p >= 92 ? '맑고 정순하다' : p >= 82 ? '잡기가 조금 섞였다' : p >= 68 ? '탁하다' : '몹시 탁하다';
-// 바탕 그림: 운기조식 자세의 웹툰 그림(art/med/<성별>_<나이대>.webp)의 윤곽만 쓴다. 위치표(0~1)로 경맥·단전을 그 몸에 맞춘다
+// 바탕 그림: 운기조식 자세의 웹툰 그림(assets/med/<성별>_<나이대>.webp)의 윤곽만 쓴다. 위치표(0~1)로 경맥·단전을 그 몸에 맞춘다
 const MED_ANCHOR = {"f_adult":{"crown":[0.5,0.02],"head":[0.5,0.21],"hr":0.131,"brow":[0.5,0.144],"chest":[0.5,0.575],"dan":[0.5,0.751],"shL":[0.348,0.4],"shR":[0.64,0.4],"elL":[0.308,0.638],"elR":[0.667,0.638],"hand":[0.505,0.816],"kneeL":[0.152,0.916],"kneeR":[0.832,0.916],"seat":0.986},"f_kid":{"crown":[0.5,0.059],"head":[0.5,0.254],"hr":0.135,"brow":[0.5,0.187],"chest":[0.5,0.596],"dan":[0.5,0.76],"shL":[0.36,0.44],"shR":[0.64,0.44],"elL":[0.311,0.659],"elR":[0.68,0.659],"hand":[0.501,0.825],"kneeL":[0.17,0.913],"kneeR":[0.825,0.913],"seat":0.983},"f_old":{"crown":[0.5,0.027],"head":[0.5,0.173],"hr":0.153,"brow":[0.5,0.096],"chest":[0.5,0.561],"dan":[0.5,0.74],"shL":[0.374,0.383],"shR":[0.627,0.383],"elL":[0.303,0.624],"elR":[0.693,0.624],"hand":[0.499,0.805],"kneeL":[0.147,0.906],"kneeR":[0.848,0.906],"seat":0.976},"f_young":{"crown":[0.5,0.12],"head":[0.5,0.262],"hr":0.098,"brow":[0.5,0.213],"chest":[0.5,0.586],"dan":[0.5,0.751],"shL":[0.361,0.42],"shR":[0.638,0.42],"elL":[0.29,0.648],"elR":[0.674,0.648],"hand":[0.498,0.816],"kneeL":[0.141,0.919],"kneeR":[0.855,0.919],"seat":0.989},"m_adult":{"crown":[0.5,0.079],"head":[0.5,0.225],"hr":0.101,"brow":[0.5,0.175],"chest":[0.5,0.565],"dan":[0.5,0.743],"shL":[0.311,0.386],"shR":[0.686,0.386],"elL":[0.258,0.627],"elR":[0.736,0.627],"hand":[0.498,0.808],"kneeL":[0.135,0.918],"kneeR":[0.862,0.918],"seat":0.988},"m_kid":{"crown":[0.5,0.108],"head":[0.5,0.268],"hr":0.11,"brow":[0.5,0.212],"chest":[0.5,0.591],"dan":[0.5,0.743],"shL":[0.36,0.44],"shR":[0.64,0.44],"elL":[0.32,0.653],"elR":[0.663,0.653],"hand":[0.5,0.808],"kneeL":[0.187,0.911],"kneeR":[0.81,0.911],"seat":0.981},"m_old":{"crown":[0.5,0.082],"head":[0.5,0.241],"hr":0.11,"brow":[0.5,0.186],"chest":[0.5,0.581],"dan":[0.5,0.751],"shL":[0.35,0.411],"shR":[0.646,0.411],"elL":[0.292,0.643],"elR":[0.709,0.643],"hand":[0.499,0.816],"kneeL":[0.16,0.919],"kneeR":[0.829,0.919],"seat":0.989},"m_young":{"crown":[0.5,0.132],"head":[0.5,0.261],"hr":0.089,"brow":[0.5,0.216],"chest":[0.5,0.576],"dan":[0.5,0.741],"shL":[0.348,0.41],"shR":[0.65,0.41],"elL":[0.28,0.638],"elR":[0.708,0.638],"hand":[0.499,0.806],"kneeL":[0.141,0.923],"kneeR":[0.85,0.923],"seat":0.993}};
 const MED_DEF = { crown: [.5, .07], head: [.5, .17], hr: .085, brow: [.5, .15], chest: [.5, .44], dan: [.5, .66], shL: [.33, .36], shR: [.67, .36], elL: [.24, .58], elR: [.76, .58], hand: [.5, .7], kneeL: [.16, .86], kneeR: [.84, .86], seat: .93 };
 const medKey = P => { const age = lookAge(P); return `${P.sex === 'f' ? 'f' : 'm'}_${age < 12 ? 'kid' : age < 26 ? 'young' : age < 56 ? 'adult' : 'old'}`; };
@@ -2636,7 +2636,7 @@ const BVFX = { st: null, parts: [], raf: 0, sprites: {}, last: 0, img: {}, fig: 
 function medImg(key) {
   let m = BVFX.img[key]; if (m) return m;
   m = BVFX.img[key] = { im: new Image(), ok: false, rim: null }; m.im.onload = () => { m.ok = true; };
-  m.im.src = `art/med/${key}.webp`; return m;
+  m.im.src = `assets/med/${key}.webp`; return m;
 }
 const bvQ = (a, c, b, n) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, v = 1 - u; return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]; });
 const bvL = (a, b, n) => bvQ(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b, n);
@@ -2965,7 +2965,7 @@ function tArts() {
   return `${L.STA?.symptomsHTML?L.STA.symptomsHTML(P):''}${L.CP ? L.CP.html(P) : ''}${L.QC ? `<div class="fm">${L.QC.html(P)}</div>` : ''}${bodyView(P)}<div class="kv"><span>${P.realm >= 4 ? '경지' : '기량'}</span><b>${realmText(P)}${P.realm >= 4 ? ' · 깨달음 ' + L.ENL[P.enl] : ''}</b><span>실전</span><b>${L.realWords(P)}</b></div>${realmTrainingView(P)}
     ${L.W ? L.W.html(P, esc) : ''}<div class="h5">품고 있는 비급</div>${P.saga && P.saga.def.id === 'legacy' && P.saga.flags.book && !P.saga.flags.complete ? '<div class="artrow"><b>' + (P.saga.flags.identified ? '풀이가 덜 된 반쪽 비급' : '이름 모를 반쪽 책') + '</b><span>남은 구결을 찾아야 한다</span></div>' : ''}${L.books(P).map(b => `<div class="artrow"><b>${esc(b.def.n)}</b><span>${esc(b.def.g)}</span><span>${b.tries ? L.timesWord(b.tries) + ' 읽었다' : '아직 펼치지 않았다'}</span></div>`).join('') || '<span class="mut">없음</span>'}<div class="h5">익힌 무공</div>${P.arts.slice().sort((a, b) => (b === m) - (a === m) || L.GRADES.indexOf(b.def.g) - L.GRADES.indexOf(a.def.g)).map(a => { const s = L.s12(a); return `<div class="artrow ${a === m ? 'main' : ''}"><span${a.def.d ? ` data-tip="${esc(a.def.d)}"` : ''}>${esc(a.def.n)}${a === m ? ' · 주무공' : ''}</span><span class="mut">${a.def.g} ${esc(a.def.k)}${L.styleOf && a.def.role !== '심법' ? ` · ${L.styleOf(a.def)}(${L.STYLE_N[L.styleOf(a.def)]})` : ''}</span><span title="${esc((L.artReq(P, a.def) || []).join(', '))}">${a.lock ? '조건 미달 · ' : ''}${a.cmo ? `<span class="mut" data-tip="혼자 붙든 구결. 해마다 오성·깨달음·수련으로 한 단계씩 깨치고, 깨친 데까지만 익힌다. 제대로 전수받으면 한꺼번에 풀린다. ${(p => p >= .5 ? '올해 안에 깨칠 것 같다' : p >= .25 ? '올해 깨칠지도 모른다' : '아직 한참 더 붙들어야 할 것 같다')(L.chamoP(P, a))}">참오 ${a.cu ? `${L.stepWord(a.cu, a.def.layers ? '층' : '성')}까지 깨침` : '구결만 품음'}</span> · ` : ''}${L.artLvTxt(a)}</span></div>${L.FM ? L.FM.html(P, a) : ''}`; }).join('') || '<span class="mut">아직 없다.</span>'}`;
 }
-// 삶의 길: 지금 하는 일과 걸어온 길, 겪은 일을 한자리에(v2/engine/activities/calling.js)
+// 삶의 길: 지금 하는 일과 걸어온 길, 겪은 일을 한자리에(src/engine/activities/calling.js)
 function tWay() {
   const P = P_(), C = L.CALL, D = window.CALLING || {};
   const ids = C.active(P), now = ids.filter(id => C.now(P, id) >= 0), rest = ids.filter(id => C.now(P, id) < 0);
@@ -2985,16 +2985,16 @@ function tWay() {
   return `<p class="mut" style="margin:0 0 10px">무공만이 삶은 아니다. 하는 일마다 그 나름의 길이 있고, 고른 것이 쌓여 그 길이 된다.</p>`
     + (now.concat(rest).map(card).join('') || '<p class="mut">아직 배운 일이 없다.</p>') + pois;
 }
-function tInv() { return BAGUI.html(P_()); } // ui/bagui.js
+function tInv() { return BAGUI.html(P_()); } // src/ui/bagui.js
 function tForce() {
   const P = P_(), f = P.member && L.facDef(P.member.fid), F = P.force;
   let h = `<div class="h5" style="margin-top:0">소속</div>${f ? `<div class="kv"><span>세력</span><b>${esc(f.n)}</b><span>자리</span><b>${esc(L.rankName(P))}</b>${L.discName && L.discName(P) ? `<span>신분</span><b>${esc(L.discName(P))}</b>` : ''}<span>공적</span><b>${P.merit < 20 ? '거의 없다' : P.merit < 60 ? '조금 쌓였다' : P.merit < 150 ? '쌓였다' : P.merit < 300 ? '두텁다' : '산처럼 쌓였다'}</b>${P.member.warn ? `<span>경고</span><b style="color:var(--red)">${P.member.warn === 1 ? '한 번 받았다' : P.member.warn === 2 ? '두 번 받았다' : '여러 번 받았다'}</b>` : ''}</div>${L.SEATS ? L.SEATS.ladderHTML(P, esc) : ''}` : '<span class="mut">소속이 없다.</span>'}`;
-  { const wv = L.WGL && L.WGL.view(P); if (wv && (wv.goal || wv.pacts.length || wv.debts.length)) h += `<div class="h5">세력의 움직임</div><div class="kv">${wv.goal ? `<span>지금</span><b>${esc(wv.goal)}</b>` : ''}${wv.pacts.length ? `<span>맹약</span><b>${esc(wv.pacts.join('·'))}</b>` : ''}${wv.debts.map(d => `<span>${esc(d.k === '혈채' ? '피의 빚' : d.k)}</span><b>${esc(d.o)}</b>`).join('')}</div>`; } // 시드 배치 층(engine/world/worldlife.js)
-  { const cu = L.T && L.T.curriculum ? L.T.curriculum(P) : null; if (cu && cu.length) h += `<div class="h5">사문의 과정</div><div class="chips">${cu.map(x => `<span class="${x.done ? 'g' : 'u'}">${x.done ? '✓ ' : ''}${esc(x.n)}</span>`).join('')}</div>`; } // 사문의 수련 과정(engine/cultivation/talent.js, p19 2-5)
+  { const wv = L.WGL && L.WGL.view(P); if (wv && (wv.goal || wv.pacts.length || wv.debts.length)) h += `<div class="h5">세력의 움직임</div><div class="kv">${wv.goal ? `<span>지금</span><b>${esc(wv.goal)}</b>` : ''}${wv.pacts.length ? `<span>맹약</span><b>${esc(wv.pacts.join('·'))}</b>` : ''}${wv.debts.map(d => `<span>${esc(d.k === '혈채' ? '피의 빚' : d.k)}</span><b>${esc(d.o)}</b>`).join('')}</div>`; } // 시드 배치 층(src/engine/world/worldlife.js)
+  { const cu = L.T && L.T.curriculum ? L.T.curriculum(P) : null; if (cu && cu.length) h += `<div class="h5">사문의 과정</div><div class="chips">${cu.map(x => `<span class="${x.done ? 'g' : 'u'}">${x.done ? '✓ ' : ''}${esc(x.n)}</span>`).join('')}</div>`; } // 사문의 수련 과정(src/engine/cultivation/talent.js, p19 2-5)
   if ((P.posts || []).length) h += `<div class="h5">겸직</div><div class="kv">${P.posts.map(p => `<span>${esc(L.facDef(p.fid).n)}</span><b>${esc(p.k)} · ${L.whenWord(P, p.y)}부터</b>`).join('')}</div>`;
   if (P.unify && (P.unify.won.length || P.unify.allied.length || P.flags.unified)) h += `<div class="h5">${P.flags.unified ? esc(P.flags.unified === '무림일통' ? '무림일통' : '천하일통') + ' 이룸' : '천하일통의 길'}</div><div class="kv"><span>꺾은 세력</span><b>${P.unify.won.map(id => esc(L.facDef(id).n)).join(', ') || '없음'}</b><span>맹약한 세력</span><b>${P.unify.allied.map(id => esc(L.facDef(id).n)).join(', ') || '없음'}</b><span>천하의 형세</span><b>${(k => k >= 12 ? '큰 세력이 거의 다 따른다' : k >= 8 ? '절반이 넘게 따른다' : k >= 4 ? '여러 곳이 따른다' : '아직 멀었다')(L.unifyPts(P))}</b></div>`;
   if (F) { const C = F.comp || { 무사: [], 식객: 0, 인부: 0 }; h += `<div class="h5">${esc(F.name)} · ${esc(L.forceTierName(F))}</div><div class="kv"><span>머릿수</span><b data-tip="${L.menWord(F.men)}">${esc(L.READ.heads(F.men))}</b><span>금고</span><b data-tip="${L.money(F.treasury || 0)}">${esc(L.READ.till(F.treasury))}</b><span>한 해 수입</span><b data-tip="${L.money(F.inc || 0)}">${esc(L.READ.flow(F.inc))}</b><span>무사</span><b>${C.무사.map((c, r) => c ? `${r ? R[r] : '졸개'} ${L.menWord(c)}` : '').filter(Boolean).join(', ') || '없음'}</b><span>식객·인부</span><b>${C.식객 ? '식객 ' + L.menWord(C.식객) : '식객이 없다'} · ${C.인부 ? '인부 ' + L.menWord(C.인부) : '인부가 없다'}</b><span>맹약</span><b>${(F.allies || []).map(a => esc(a.n) + '(' + a.k + ')').join(', ') || '없음'}</b></div>`; if (L.FR) { const v = L.FR.view(P); if (v) h += `<div class="kv"><span>사기</span><b>${esc(v.mood)}${v.ma ? ' · 수장의 마공이 알려졌다' : ''}</b><span>자리</span><b>${esc(v.posts.join(', ') || '비어 있다')}</b>${v.vassals.length ? `<span>하위 세력</span><b>${esc(v.vassals.join(', '))}</b>` : ''}${v.prodigy ? `<span>눈여겨보는 제자</span><b>${esc(v.prodigy)}</b>` : ''}<span>견제</span><b>${v.press >= 12 ? '강호가 경계한다' : v.press >= 7 ? '이웃이 눈치를 본다' : '조용하다'}${v.hunted ? ` · ${esc(v.hunted)}이 쫓는다` : ''}</b>${v.hist.length ? `<span>지난 해들</span><b>${esc(v.hist.join(' → '))}</b>` : ''}${v.year.length ? `<span>지난해 있었던 일</span><b>${v.year.map(x => esc(L.recText(P, x))).join('<br>')}</b>` : ''}</div>`; } }
-  if (L.WAR) h += L.WAR.html(P, esc); // 보급(군량·철·탄)과 병장기(engine/combat/war.js)
+  if (L.WAR) h += L.WAR.html(P, esc); // 보급(군량·철·탄)과 병장기(src/engine/combat/war.js)
   // 26단계 체제: 내 소속의 형태·기관과 수장·평판·돈벌이·교류, 집안 처지, 아는 세력의 체제
   if (L.ORG && f) { const v = L.ORG.view(P, f.id); if (v) { const m = P.member; h += `<div class="h5">${esc(v.n)}의 체제 · ${esc(v.form)}</div><div class="mut" style="font-size:12.5px;margin-bottom:4px">${esc(v.d)} 사람을 올리는 방식: ${esc(v.promo)}</div><div class="kv">${v.st ? `<span>${esc(v.stName)}</span><b>${esc(v.st)}</b><span>오르는 일</span><b>${esc(v.stHow)}</b><span>깎이는 일</span><b>${esc(v.stBad)}</b>` : ''}${v.inst.map(x => `<span>${esc(x.n)}${x.mine ? ' · 내 자리' : ''}</span><b>${esc(x.head)} ${x.who ? esc(x.who) : '<span class="mut">아직 모른다</span>'}<small style="display:block;color:var(--ink3)">${esc(x.does)}</small></b>`).join('')}<span>돈벌이</span><b>${esc(v.income.join(' · ') || '-')}</b><span>교류</span><b>${esc(v.exch.map(x => x.n || x).join(' · ') || '-')}</b></div>`; } }
   if (L.CIRCLE) { const cs = L.CIRCLE.status(P); if (cs.length) h += `<div class="h5">동문 사이의 이름</div><div class="kv">${cs.map(x => `<span>·</span><b>${esc(L.recText(P, x))}</b>`).join('')}</div>`; }
@@ -3004,7 +3004,7 @@ function tForce() {
   h += `<div class="h5">진행 중인 일</div><div class="kv">${t.map(x => `<span>쫓는 일</span><b>「${esc(x.kind)}」 ${x.step ? L.nativeN(x.step) + ' 걸음째' : '막 시작'} · ${esc(L.atText({ place: x.place }))}</b>`).join('')}${P.project ? `<span>여러 해의 일</span><b>${PROJECT_NAME[P.project.k]} ${P.project.prog ? L.yearsWord(P.project.prog) + '째' : '이제 막 시작했다'}</b>` : ''}${(P.leads || []).map(() => '<span>수소문</span><b>맡겨 둠</b>').join('')}</div>${!t.length && !P.project && !(P.leads || []).length ? '<span class="mut">없다.</span>' : ''}`;
   return h;
 }
-// 지도 탭(tMap)·큰 지도(openBigMap)·범례는 ui/mapui.js에 있다
+// 지도 탭(tMap)·큰 지도(openBigMap)·범례는 src/ui/mapui.js에 있다
 function tAch() { const P = P_(); return `<button type="button" class="cx-open" onclick="CODEX.open()">인물첩 보기</button><div class="mut" style="margin-bottom:8px">지금까지 모은 업적은 ${partWord(Object.keys(rec.achs).length, L.ACHS.length)}. 이번 생에 이룬 것은 굵게 적었다.</div><div class="ach">${L.ACHS.map(a => P.ach.has(a) ? `<span><b>${esc(a)}</b></span>` : rec.achs[a] ? `<span>${esc(a)}</span>` : '').join('')}</div>`; }
 
 document.addEventListener('keydown', e => {
@@ -3083,7 +3083,7 @@ function senseOnce(q) {
     return kept.length ? `<div class="sense">${kept.join(' ')}</div>` : '';
   });
 }
-// 손으로 겨루는 판(v2/combat, 2026-12-11): 게임의 싸움 한 판을 전체 화면 창에 띄운다. 비무·주요 일대일은 간, 나머지는 일합이 열에 여덟 반, 연의가 한 반 남짓
+// 손으로 겨루는 판(src/combat, 2026-12-11): 게임의 싸움 한 판을 전체 화면 창에 띄운다. 비무·주요 일대일은 간, 나머지는 일합이 열에 여덟 반, 연의가 한 반 남짓
 if (window.BOUT) { LIFE.BOUT = BOUT; LIFE.BOUT_ON = true; }
 async function artURL(id) {
   if (!id) return '';
@@ -3092,7 +3092,7 @@ async function artURL(id) {
   const im = new Image(); im.dataset.pal = pal;
   return new Promise(r => { im.onload = () => { try { palSwap(im); } catch (e) {} setTimeout(() => r(im.src || src), 30); }; im.onerror = () => r(src); im.src = src; });
 }
-// 그림 한 장의 몸 자리: 캔버스에서 머리끝~발끝의 비율(fh)과 얼굴의 가로 자리(hx). 싸움 화면(v2/combat/draft/figfit.js)이 이것으로 크기와 급소를 잡는다
+// 그림 한 장의 몸 자리: 캔버스에서 머리끝~발끝의 비율(fh)과 얼굴의 가로 자리(hx). 싸움 화면(src/combat/shared/figfit.js)이 이것으로 크기와 급소를 잡는다
 const figFit = (id, age) => { const m = window.PORTRAIT_META && PORTRAIT_META[artFile(id)] || {}; return { fh: m.fh || .975, hx: m.hx || .5, age: age != null ? age : m.age }; };
 // 무리의 얼굴: 어느 편 사람들인지에 맞춰 서로 다른 다섯. 앞에 선 우두머리와 같은 그림은 뺀다
 const MOB_FACES = {
@@ -3108,9 +3108,9 @@ const hasPic = id => !!(window.PORTRAIT_META && PORTRAIT_META[id] && PORTRAIT_ME
 function openBout(spec, gP) {
   return new Promise(async done => {
     const mode = BOUT.pickMode(spec, Math.random());
-    const page = mode === 'gan' ? '5-gan' : '1-ilhap'; // 웹툰식 화면은 쓰지 않는다(2026-12-15)
+    const page = mode === 'gan' ? 'duel' : 'skirmish'; // 웹툰식 화면은 쓰지 않는다(2026-12-15)
     const n = spec.npc;
-    spec.me.src = await artURL(portrait(gP)); const war1 = spec.spar ? null : { lethal: !!spec.lethal }; // 목숨을 건 싸움이면 싸움옷(v2/data/cast-wear.js)
+    spec.me.src = await artURL(portrait(gP)); const war1 = spec.spar ? null : { lethal: !!spec.lethal }; // 목숨을 건 싸움이면 싸움옷(src/data/characters/cast-wear.js)
     spec.foes[0].src = await artURL(n ? npcFace(n, gP, war1) : '');
     for (const f of [...spec.foes,...spec.allies]) {
       if (f.mob) { const ids = mobFaces(f, n, gP); f.mobImgs = await Promise.all(ids.map(artURL)); f.fits = ids.map(id => figFit(id)); f.src = f.mobImgs[0]; }
@@ -3122,9 +3122,9 @@ function openBout(spec, gP) {
       fitOf(spec.me, portrait(gP), null); for (const f of [...spec.foes, ...(spec.allies || [])]) if (!f.mob) { const who = f === spec.foes[0] && n || f.npc || f; fitOf(f, npcFace(who, gP, war1), who); }
       const all = [spec.me, ...spec.foes, ...(spec.allies || [])].filter(f => f.hs), mx = Math.max(...all.map(f => f.hs));
       all.forEach(f => { f.hs = Math.round(f.hs / mx * 1000) / 1000; }); }
-    const bg = gP._sceneBg && window.BG_FILES && BG_FILES.has(gP._sceneBg) ? gP._sceneBg : bgOf(gP, null); delete gP._sceneBg; spec.bg = bg ? new URL(`art/bg/${bg}.webp`, document.baseURI).href : '';
+    const bg = gP._sceneBg && window.BG_FILES && BG_FILES.has(gP._sceneBg) ? gP._sceneBg : bgOf(gP, null); delete gP._sceneBg; spec.bg = bg ? new URL(`assets/bg/${bg}.webp`, document.baseURI).href : '';
     spec.place = (window.PLACES2 && PLACES2[gP.place] && PLACES2[gP.place].n) || ''; spec.theme = facTheme(); // 깨달음 연출의 색(소속 컨셉 컬러)
-    const box = document.createElement('div'); box.className = 'bout-box'; box.innerHTML = `<iframe src="${new URL(`v2/combat/draft/${page}/index.html?live=1`, document.baseURI).href}" title="싸움"></iframe>`;
+    const box = document.createElement('div'); box.className = 'bout-box'; box.innerHTML = `<iframe src="${new URL(`src/combat/shared/${page}/index.html?live=1`, document.baseURI).href}" title="싸움"></iframe>`;
     document.body.appendChild(box); requestAnimationFrame(() => box.classList.add('in'));
     const fr = box.querySelector('iframe');
     const on = e => {
@@ -3135,12 +3135,12 @@ function openBout(spec, gP) {
     addEventListener('message', on);
   });
 }
-// 수련 그림: 있으면 쓰고, 없으면 배경으로 대신한다(그림은 Gemini로 뽑아 art/train/에 넣는다. docs/assets/train-art-prompts.md)
+// 수련 그림: 있으면 쓰고, 없으면 배경으로 대신한다(그림은 Gemini로 뽑아 assets/train/에 넣는다. docs/assets/train-art-prompts.md)
 const TRAIN_OK = {}, TRAIN_KEYS = ['sword', 'blade', 'fist', 'hidden', 'foot', 'mind', 'staff', 'poison', 'seclude', 'seclude_ma', 'master', 'practice_jeong', 'practice_clan', 'practice_sa', 'practice_ma', 'kid_jeong', 'kid_clan', 'kid_sa', 'kid_ma', 'spar_jeong', 'spar_sa', 'spar_ma', 'mates_jeong', 'mates_sa', 'mates_ma', 'grow_learn', 'grow_peak', 'grow_wall', 'grow_realm', 'grow_rank', 'grow_poison', 'grow_trait', 'year_review'], BOOKS = ['book_basic', 'book_mid', 'book_high', 'book_scroll', 'book_box', 'book_torn', 'book_slips', 'book_poison', 'book_demon'];
-function trainSrc(key) { if (!key) return null; const p = `art/train/${key}.webp`; if (TRAIN_OK[key] === undefined) { TRAIN_OK[key] = false; const im = new Image(); im.onload = () => { TRAIN_OK[key] = true; draw(); }; im.src = p; } return TRAIN_OK[key] ? p : null; }
-// 무공서 그림(2026-12-14 사용자: 무공서도 그림으로, 세력 색으로 바꿔 칠할 수 있게): art/items/book_<꼴>.webp. 표지는 키 파랑, 끈·띠는 키 초록으로 그려 palSwap이 세력 색으로 칠한다
+function trainSrc(key) { if (!key) return null; const p = `assets/train/${key}.webp`; if (TRAIN_OK[key] === undefined) { TRAIN_OK[key] = false; const im = new Image(); im.onload = () => { TRAIN_OK[key] = true; draw(); }; im.src = p; } return TRAIN_OK[key] ? p : null; }
+// 무공서 그림(2026-12-14 사용자: 무공서도 그림으로, 세력 색으로 바꿔 칠할 수 있게): assets/items/book_<꼴>.webp. 표지는 키 파랑, 끈·띠는 키 초록으로 그려 palSwap이 세력 색으로 칠한다
 const BOOK_OK = {};
-function bookSrc(id) { const p = `art/items/${id}.webp`; if (BOOK_OK[id] === undefined) { BOOK_OK[id] = false; const im = new Image(); im.onload = () => { BOOK_OK[id] = true; }; im.src = p; } return BOOK_OK[id] ? p : null; }
+function bookSrc(id) { const p = `assets/items/${id}.webp`; if (BOOK_OK[id] === undefined) { BOOK_OK[id] = false; const im = new Image(); im.onload = () => { BOOK_OK[id] = true; }; im.src = p; } return BOOK_OK[id] ? p : null; }
 function bookFor(P, name) {
   const a = (P.arts || []).find(a => a.def && a.def.n === name), d = (a && a.def) || {}, from = `${(a && a.from) || ''}`, g = d.g || '', f = d.f && d.f !== 'gen' && L.facDef ? L.facDef(d.f) : null;
   const id = /잔결|찢|타다 남/.test(from) ? 'book_torn' : (/마공|혈마|천마/.test(d.n + from) || (f && f.lad === 'demon')) ? 'book_demon' : (d.k === '독공' || /독/.test(d.n || '')) ? 'book_poison' : /비급/.test(from) ? 'book_slips' : /절정|초절정|화경|현경/.test(g) ? (f ? 'book_box' : 'book_scroll') : g === '일류' ? 'book_high' : g === '이류' ? 'book_mid' : 'book_basic';
@@ -3280,7 +3280,7 @@ const hooks = {
     $('life').classList.add('hide'); $('end').classList.remove('hide');
     const v3 = e.v3 || (L.END3 ? L.END3.make(P, e) : null);
     // 회상(docs/phases/p33-endings.md 9장): 먼저 한 박자씩 돌아보고(RECAP.play), 끝나면 이 요약 화면이 남는다.
-    // 요약: 왼쪽은 호·품·결말 도장·업적·내려받기, 오른쪽은 한 생을 내려 읽는 회상 웹툰(v2/recap.js). 결말과 업적은 나눈다
+    // 요약: 왼쪽은 호·품·결말 도장·업적·내려받기, 오른쪽은 한 생을 내려 읽는 회상 웹툰(src/ui/recap.js). 결말과 업적은 나눈다
     const parts = window.RECAP ? RECAP.split(P, e, info) : { ends: [{ n: e.name, g: e.grade, main: true, first: info.firstEnd }], miss: [], mile: [], achs: [...P.ach].map(n => ({ n, first: info.newA.includes(n) })) };
     const sealOf = (x, k, cls = '') => `<span class="seal${x.main ? ' main' : ''}${cls}" style="--d:${k};--r:${((k * 37) % 9 - 4) * 0.7}deg"><small>${x.g}</small><b>${esc(x.n)}</b>${x.first ? '<i>처음</i>' : ''}</span>`;
     const seals = parts.ends.map((x, k) => sealOf(x, k)).join('');
@@ -3335,11 +3335,11 @@ async function shareCard(P, e, v3) {
   for (const l of L.END3.cardLines(P, v3)) { y = wrap('· ' + l, 100, y, W - 200, 44, 3) + 14; }
   // 가장 큰 싸움의 한 컷: 칸 테두리와 집중선 위에 그 싸움을 한 줄로 적는다
   const fl = L.END3.fightLine(P), bf = P.bigFight;
-  if (fl) { // 전투 화면의 한 컷 시안(v2/combat/draft/2c-hancut)을 캔버스로: 그 싸움 자리의 배경, 비스듬히 갈린 두 칸에 나와 상대, 무공 갈래별 타격 연출, 집중선
+  if (fl) { // 전투 화면의 한 컷 시안(2026-12-28에 지운 2c-hancut)을 캔버스로: 그 싸움 자리의 배경, 비스듬히 갈린 두 칸에 나와 상대, 무공 갈래별 타격 연출, 집중선
     const top = Math.max(y + 16, 900), bh = H - top - 110, X0 = 90, CW = W - 180;
     g.save(); g.beginPath(); g.rect(X0, top, CW, bh); g.clip(); g.fillStyle = '#1d1712'; g.fillRect(X0, top, CW, bh);
     const pl0 = P.place; if (bf && bf.place) P.place = bf.place; const bgk = bgOf(P, null); P.place = pl0;
-    const bgi = bgk ? await load(`<img src="art/bg/${bgk}.webp">`) : null;
+    const bgi = bgk ? await load(`<img src="assets/bg/${bgk}.webp">`) : null;
     if (bgi) { const s = Math.max(CW / bgi.naturalWidth, bh / bgi.naturalHeight); g.globalAlpha = .55; g.drawImage(bgi, X0 + (CW - bgi.naturalWidth * s) / 2, top + (bh - bgi.naturalHeight * s) / 2, bgi.naturalWidth * s, bgi.naturalHeight * s); g.globalAlpha = 1; }
     const cx = W / 2 + 40, cy = top + bh * .45; g.strokeStyle = 'rgba(244,236,220,.20)'; g.lineWidth = 2;
     for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2, r0 = 70 + (k % 3) * 24; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * 900, cy + Math.sin(a) * 900); g.stroke(); }
@@ -3368,7 +3368,7 @@ function fullLogText(P) {
   if (!P) return '';
   const out = [`${nameText(P)} · ${ageText(P.age)}까지`];
   // 되짚기용 머리(2026-12-15 사용자): 시드·빌드·출신·특성. [trace] 줄은 갈림길마다 사건 출처·고른 번호·그때의 경지와 소속
-  const build = ((document.querySelector('script[src*="engine/life.js"]') || {}).src || '').split('?v=')[1] || '';
+  const build = ((document.querySelector('script[src*="src/engine/life.js"]') || {}).src || '').split('?v=')[1] || '';
   out.push(`# seed=${P.seed ?? ''} build=${build} 출신=${(P.v2 && P.v2.start) || (P.start && P.start.title) || ''} 성별=${P.sex || ''} 특성=${(P.traits || []).map(t => t.n || t).join('·')}`);
   const tr = {}; for (const s of P.trace || []) { const y = +s.split('|')[0]; (tr[y] = tr[y] || []).push(s); }
   for (const c of P.log) {
@@ -3416,7 +3416,7 @@ const tpAm = t => { const f = t.fx || {}, l = []; for (const [k, v] of Object.en
 const tpBd = t => tpAm(t) + tpBd0(t);
 const tpBd0 = t => { const bd = (t.fx || {}).bd; if (!bd) return ''; const l = Object.entries(bd).filter(([, v]) => typeof v === 'number' && v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3); return l.length ? `<small class="tp-bd">${l.map(([k, v]) => `${esc(k)} ${v > 0 ? '+' : '−'}${Math.abs(v)}`).join(' · ')}</small>` : ''; };
 // 34단계: 등급이 있는 특성은 고를 때 등급도 고른다(비우면 태어날 때 굴린다). 병기술처럼 다른 값이 등급을 정하는 것은 빼다
-// 결(같은 등급 안의 개인차, engine/cultivation/grade.js GR.q): 비우면 태어날 때 굴린다. 등급 없는 하나뿐인 몸도 결은 있다(±12%)
+// 결(같은 등급 안의 개인차, src/engine/cultivation/grade.js GR.q): 비우면 태어날 때 굴린다. 등급 없는 하나뿐인 몸도 결은 있다(±12%)
 const TP_Q = [['', '결 굴림'], ['0', '결 가장 낮음'], ['0.25', '결 낮음'], ['0.5', '결 보통'], ['0.75', '결 높음'], ['1', '결 가장 높음']];
 const tpGrade = (t, sel) => {
   if (!L.TG) return '';
@@ -3545,14 +3545,14 @@ function clash() {
   const el = $('clash'); el.classList.remove('strike'); void el.offsetWidth; el.classList.add('strike');
   $('sceneArt')?.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 240 });
 }
-// 장이 바뀌는 때(v2/engine/activities/chapters.js). 화면을 덮지 않고 「그동안」과 같은 대화창에 한 장씩 띄운다(2026-12-26 사용자: 화면을 다 쓰는 것은 주요 사건만)
+// 장이 바뀌는 때(src/engine/activities/chapters.js). 화면을 덮지 않고 「그동안」과 같은 대화창에 한 장씩 띄운다(2026-12-26 사용자: 화면을 다 쓰는 것은 주요 사건만)
 function openChapter(seg, done) {
   const pages = []; if (seg.past) pages.push(seg.past.lines.map((t, i) => ({ k: i ? '' : '이 시절의 나', t })));
   pages.push([{ k: seg.past ? seg.no : '', t: seg.n }, { k: '', t: seg.world }, { k: '', t: seg.me }].filter(x => x.t));
   openDigest({ span: seg.past ? seg.past.n : seg.no, pages, chapter: true }, done, true);
 }
 function choose(i) {
-  if (window.MMAP && pickResolve && MMAP.intercept(i)) return; /* 지도에서 갈 곳 고르기(ui/mapmoment.js) */
+  if (window.MMAP && pickResolve && MMAP.intercept(i)) return; /* 지도에서 갈 곳 고르기(src/ui/mapmoment.js) */
   if (!pickResolve || !cur || cur.type !== 'ask' || !Number.isInteger(i) || i < 0 || i >= cur.q.options.length) return;
   const q = cur.q, txt = (q.options[i] || [])[0] || '';
   if (/싸|겨룬|대결|맞붙|칼을|맞선|비무/.test(txt)) clash();
@@ -3590,8 +3590,8 @@ document.addEventListener('pointerdown', e => {
 installTips($('tip'));
 MuhyubAccount.ready(applyAccountRecord).then(() => { if (Game.demoArgs()) startLife(); else intro(); });
 </script>
-<script src="ui/resume.js?v=my6gfr0l"></script>
-<script src="v2/recap.js?v=my6gfr0l"></script>
-<script src="v2/ui.js?v=my6gfr0l"></script>
-<script src="v2/codex.js?v=my6gfr0l"></script></body></html>
+<script src="src/ui/resume.js?v=my6gfr0l"></script>
+<script src="src/ui/recap.js?v=my6gfr0l"></script>
+<script src="src/ui/ui.js?v=my6gfr0l"></script>
+<script src="src/ui/codex.js?v=my6gfr0l"></script></body></html>
 

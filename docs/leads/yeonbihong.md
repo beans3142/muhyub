@@ -1,6 +1,6 @@
 # 연비홍 바탕
 
-1496년생, 화산 사대제자. 주인공(1490년생)보다 늘 여섯 살 아래다. 설정의 원본은 `v2/data/leads.js`의 `pr_yeon_bihong`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `v2/data/leadev/yeonbihong.js`, 작법은 [주연 이야기 작법](../design/story/lead-events.md)과 [장면 짜임 기준](../design/story/scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
+1496년생, 화산 사대제자. 주인공(1490년생)보다 늘 여섯 살 아래다. 설정의 원본은 `src/data/characters/leads.js`의 `pr_yeon_bihong`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `src/data/characters/leadev/yeonbihong.js`, 작법은 [주연 이야기 작법](../design/story/lead-events.md)과 [장면 짜임 기준](../design/story/scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
 
 ## 한 줄
 
@@ -104,7 +104,7 @@
 
 ## 작은 자리
 
-`v2/data/leadev/yeonbihong_bit.js`. 쉰한 편이고 한 생에 한 번씩만 열린다. 찾아가서 하는 자리가 서른 편, 먼저 찾아오는 자리가 스물한 편이다. 내가 벽을 넘은 뒤에 하는 말(벽넘음, 벽막힘, 벽구함)도 이 파일에 있다.
+`src/data/characters/leadev/yeonbihong_bit.js`. 쉰한 편이고 한 생에 한 번씩만 열린다. 찾아가서 하는 자리가 서른 편, 먼저 찾아오는 자리가 스물한 편이다. 내가 벽을 넘은 뒤에 하는 말(벽넘음, 벽막힘, 벽구함)도 이 파일에 있다.
 
 - 말씨에 따라 자리를 나눈다. 반말을 하는 사이와, 화산의 아래 배분으로 해요체를 쓰는 사이가 따로 있다. 낯선 타문 사람에게 해요체를 쓰는 자리는 「목검 심판」 한 편이다.
 - 호법을 청할 때 바라는 것은 이름만 불러 주는 것, 손대지 않는 것, 걱정하는 티를 내지 않는 것이다. 누구 덕에 넘었다는 말을 듣기 싫어서다.

@@ -42,9 +42,9 @@
 
 묻는 것은 그대로 묻는다: 목숨, 큰 부상, 스승과 정인과 원수, 특성과 무공, 소속, 이어지는 이야기의 씨앗, 큰 사건, 주연.
 
-- 엔진은 `engine/events/trifle.js`(`LIFE.TRIFLE`)다. `engine/events/selfact.js`의 고르기 흐름에 이어 붙인다. 고르기는 성격을 따르고 난수를 더 쓰지 않는다. 하찮은 일에서는 판정이 넉넉하다.
+- 엔진은 `src/engine/events/trifle.js`(`LIFE.TRIFLE`)다. `src/engine/events/selfact.js`의 고르기 흐름에 이어 붙인다. 고르기는 성격을 따르고 난수를 더 쓰지 않는다. 하찮은 일에서는 판정이 넉넉하다.
 - 글은 그 사건에 원래 적힌 도입 한 문장과 결과 한두 문장을 쓴다. 새로 지어 붙이지 않는다.
-- 이와 따로 **소일**이 있다(`data/trifle/*.js`). 물음 없이 한 줄로만 지나가는 하루의 일이다. 생업과 단, 자리, 경지, 살림, 나이로 갈리고 솜씨나 정이 조금 붙는다.
+- 이와 따로 **소일**이 있다(`src/data/events/trifle/*.js`). 물음 없이 한 줄로만 지나가는 하루의 일이다. 생업과 단, 자리, 경지, 살림, 나이로 갈리고 솜씨나 정이 조금 붙는다.
 - 몇 달 기록에서 까닭이 앞에 딱지로 붙는다. 설정에서 끌 수 있다.
 
 ## 3. 지난 생이 남기는 것
@@ -72,7 +72,7 @@
 
 ### 엔진
 
-`v2/engine/activities/calling.js`(`LIFE.CALL`), 자료는 `v2/data/calling/*.js`(`G.CALLING`). 대본은 사이드 스토리와 같은 글틀(`LV.script`)을 쓴다.
+`src/engine/activities/calling.js`(`LIFE.CALL`), 자료는 `src/data/origins/calling/*.js`(`G.CALLING`). 대본은 사이드 스토리와 같은 글틀(`LV.script`)을 쓴다.
 
 ```js
 G.CALLING.push({

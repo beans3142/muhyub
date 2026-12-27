@@ -2,8 +2,8 @@
 
 수련 중 화면과 성장 카드에 쓰는 그림이다. 파일이 없으면 화면은 그 자리 배경을 옅게 깔아 대신한다. 그림을 넣으면 따로 코드를 고치지 않아도 바로 쓰인다.
 
-- 넣는 곳: `art/train/<이름>.webp` (가로 1920 × 세로 1080 안팎, 16:9)
-- PNG로 받으면 `art/train/`에 그대로 두고 알려 준다. webp로 바꿔 넣는다.
+- 넣는 곳: `assets/train/<이름>.webp` (가로 1920 × 세로 1080 안팎, 16:9)
+- PNG로 받으면 `assets/train/`에 그대로 두고 알려 준다. webp로 바꿔 넣는다.
 - 사람 얼굴은 또렷하게 그리지 않는다. 뒷모습, 먼 실루엣, 손이나 발 같은 부분만 보인다. 특정 인물로 읽히지 않아야 어느 주인공의 생에도 쓸 수 있다.
 - 글자, 낙관, 워터마크는 넣지 않는다.
 
@@ -53,7 +53,7 @@ Painterly digital illustration in the style of a Korean martial-arts webnovel co
 - 표지 천·종이: 키 파랑 `#4A78A8` 한 가지 색(명암은 같은 색상 안에서만)
 - 끈·매듭·띠·술: 키 초록 `#4AA85A`
 - 나머지(종이 속지, 나무, 쇠, 대나무, 피, 독 병)는 제 색으로 그린다. 파랑·초록 계열을 다른 곳에 쓰지 않는다.
-- 배경은 자홍 `#FF00FF` 단색. 3×3 한 장으로 받는다. 칸 순서대로 자르면 `art/items/<이름>.webp`가 된다(`python tools/assets/item_sheet.py 시트.png 3 3 book_basic,book_mid,book_high,book_scroll,book_box,book_torn,book_slips,book_poison,book_demon`).
+- 배경은 자홍 `#FF00FF` 단색. 3×3 한 장으로 받는다. 칸 순서대로 자르면 `assets/items/<이름>.webp`가 된다(`python scripts/assets/item_sheet.py 시트.png 3 3 book_basic,book_mid,book_high,book_scroll,book_box,book_torn,book_slips,book_poison,book_demon`).
 - 표지에 글자를 쓰지 않는다. 제목 띠는 비워 둔다.
 
 | 칸 | 이름 | 쓰는 때 | 꼴 |
@@ -87,6 +87,6 @@ Row 3: (7) a bundle of bamboo slips tied with cord; (8) a stained book with a sm
 - 스승 곁에서 `master`, 폐관 `seclude`·`seclude_ma`, 독 공부 `poison`
 - 무기 갈래 `sword`·`blade`·`fist`·`hidden`·`foot`·`mind`·`staff`
 - 성장 `grow_learn`(사람에게 전수받을 때)·`grow_peak`·`grow_wall`·`grow_realm`·`grow_rank`·`grow_poison`·`grow_trait`, 한 해 돌아보기 `year_review`
-- 혼자 익히거나 비급으로 익힐 때는 무기 갈래 장면 위에 무공서(`art/items/book_*.webp`, 세력 색으로 칠함)를 띄운다.
+- 혼자 익히거나 비급으로 익힐 때는 무기 갈래 장면 위에 무공서(`assets/items/book_*.webp`, 세력 색으로 칠함)를 띄운다.
 
 같은 장면의 변형을 여러 장 뽑으면 구도가 거의 같게 나온다. 그림마다 새 대화에서 구도·시간대·색·인원을 따로 정해 뽑는다.

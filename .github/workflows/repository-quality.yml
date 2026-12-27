@@ -1,6 +1,6 @@
 name: Repository quality
 # main에 올리면 검사를 돌리고, 검사가 모두 통과한 뒤에만 사이트를 내보낸다.
-# 검사 목록은 tools/checks/suite.json에 있다.
+# 검사 목록은 tests/checks/suite.json에 있다.
 on:
   pull_request:
   push:
@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python tools/maintenance/check_repository.py
-      - run: python tools/build_knowledge_base.py --check
+      - run: python scripts/maintenance/check_repository.py
+      - run: python scripts/build_knowledge_base.py --check
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node tools/checks/regress.js --shard ${{ matrix.shard }}/8
+      - run: node tests/checks/regress.js --shard ${{ matrix.shard }}/8
   deploy:
     needs: checks
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -54,7 +54,7 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/maintenance/build_site.py _site # 게임 파일만 담는다
+      - run: python3 scripts/maintenance/build_site.py _site # 게임 파일만 담는다
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

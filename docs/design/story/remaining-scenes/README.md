@@ -8,20 +8,20 @@
 
 - [scenes.csv](scenes.csv)에 「남음」으로 적힌 줄은 합치거나 닫아서 무게가 0인 옛 갈래다. 게임에서 뜨지 않는다.
 - 아래 2장의 「남은 것」 가·라는 이 개편 전의 기록이다.
-- 쓰는 법: 여는 글 하나, 길마다 짧은 결과, 서로 다른 선택지 여덟 넘게. 비슷한 글을 여러 벌 쓰지 않는다. 파일은 `data/draw/e1_*.js`, `e2_*.js`, `e3_*.js`, 자동은 `data/auto/e2_*.js`.
-- 합침과 제거는 `data/evl/z_events.js`와 `z2_*.js`에 한 줄씩 적는다. 옛 글과 코드는 남아 있고, 그 줄을 지우면 되살아난다.
-- 길게 갈 이야기는 `v2/data/side/`에 쓴다. `pot.js` 「빈 솥」, `drain.js` 「손 잡아 주는 장원」, `saint.js` 「가짜 성모」, `blame.js` 「내 무공을 쓴 살인자」가 있다.
-- 메인 장면은 `v2/data/arcs_main.js`(여섯)와 `arcs_main2.js`(일곱: 외상 장부, 사백 개의 손도장, 닫힌 성문, 아픈 이, 이가 빠진 사람, 땅을 나누는 회의, 서른 명이 건넌 개울)다. 점검은 `node tools/checks/check_main_arcs.cjs 1/3`, `2/3`, `3/3`이다.
+- 쓰는 법: 여는 글 하나, 길마다 짧은 결과, 서로 다른 선택지 여덟 넘게. 비슷한 글을 여러 벌 쓰지 않는다. 파일은 `src/data/scenes/draw/e1_*.js`, `e2_*.js`, `e3_*.js`, 자동은 `src/data/scenes/auto/e2_*.js`.
+- 합침과 제거는 `src/data/scenes/evl/z_events.js`와 `z2_*.js`에 한 줄씩 적는다. 옛 글과 코드는 남아 있고, 그 줄을 지우면 되살아난다.
+- 길게 갈 이야기는 `src/data/characters/side/`에 쓴다. `pot.js` 「빈 솥」, `drain.js` 「손 잡아 주는 장원」, `saint.js` 「가짜 성모」, `blame.js` 「내 무공을 쓴 살인자」가 있다.
+- 메인 장면은 `src/data/events/arcs_main.js`(여섯)와 `arcs_main2.js`(일곱: 외상 장부, 사백 개의 손도장, 닫힌 성문, 아픈 이, 이가 빠진 사람, 땅을 나누는 회의, 서른 명이 건넌 개울)다. 점검은 `node tests/checks/check_main_arcs.cjs 1/3`, `2/3`, `3/3`이다.
 
 ## 1. 바꾼 것
 
 | 무엇 | 어떻게 바뀌었나 | 주된 파일 | 문서 |
 |---|---|---|---|
-| 대화와 선택지 | 같은 사건이 부상, 명성, 직책, 동행, 상대 성격에 따라 갈린다. 두세 번 주고받고, 처지에 맞는 선택지를 여섯까지 뽑는다. 자주 뜨는 311장면을 새로 썼다 | `engine/events/draw.js`, `engine/events/pool.js`, `engine/events/situ.js`, `data/draw/*.js`, `data/draw_weight.js` | [쓰는 법](../dialogue-write-guide.md), [선택지](../../systems/choice-pool.md), [처지 이름](../../systems/situ.md), [쓰는 기준](../dialogue-draw-standard.md), [사용자가 고른 견본](../dialogue-draw-samples.md) |
-| 사건이 오는 때 | 내 범위 안에서 찾아오는 일과 내가 벌인 일로 나눴다. 폐관, 산문, 부상, 전쟁 중에는 안 맞는 일이 안 온다 | `engine/events/when.js`, `data/when.js`, `data/when_events.js` | [때와 곳](../../systems/when.md) |
-| 짧은 사건 | 사건 518개와 짧은 대화 74개는 묻지 않고 내 성격대로 지나간다. 결과는 몇 달 기록에 뜬다 | `engine/events/selfact.js`, `engine/events/monthlog.js`, `engine/events/selfback.js`, `data/auto/*.js` | [성격대로 지나가는 일](../../systems/self-act.md) |
-| 화면과 이동 | 전체 화면은 큰 인연과 이어지는 이야기에만 쓴다. 인연, 소지품, 가게, 길 떠나기를 고쳤다 | `v2/index.html`, `v2/scenetalk.js`, `v2/engine/world/journey.js` | [길과 이동](../../world/journey.md) |
-| 오류 | 거꾸로 가는 달, 죽은 사람의 말, 끝나지 않는 정혼, 임명식 건너뜀, 문파 사람이 타지에 눌러사는 일 | `engine/relationships/marry.js`, `v2/engine/activities/leadev.js` 밖 | `HANDOFF.md` |
+| 대화와 선택지 | 같은 사건이 부상, 명성, 직책, 동행, 상대 성격에 따라 갈린다. 두세 번 주고받고, 처지에 맞는 선택지를 여섯까지 뽑는다. 자주 뜨는 311장면을 새로 썼다 | `src/engine/events/draw.js`, `src/engine/events/pool.js`, `src/engine/events/situ.js`, `src/data/scenes/draw/*.js`, `src/data/events/draw_weight.js` | [쓰는 법](../dialogue-write-guide.md), [선택지](../../systems/choice-pool.md), [처지 이름](../../systems/situ.md), [쓰는 기준](../dialogue-draw-standard.md), [사용자가 고른 견본](../dialogue-draw-samples.md) |
+| 사건이 오는 때 | 내 범위 안에서 찾아오는 일과 내가 벌인 일로 나눴다. 폐관, 산문, 부상, 전쟁 중에는 안 맞는 일이 안 온다 | `src/engine/events/when.js`, `src/data/events/when.js`, `src/data/events/when_events.js` | [때와 곳](../../systems/when.md) |
+| 짧은 사건 | 사건 518개와 짧은 대화 74개는 묻지 않고 내 성격대로 지나간다. 결과는 몇 달 기록에 뜬다 | `src/engine/events/selfact.js`, `src/engine/events/monthlog.js`, `src/engine/events/selfback.js`, `src/data/scenes/auto/*.js` | [성격대로 지나가는 일](../../systems/self-act.md) |
+| 화면과 이동 | 전체 화면은 큰 인연과 이어지는 이야기에만 쓴다. 인연, 소지품, 가게, 길 떠나기를 고쳤다 | `v2/index.html`, `src/ui/scenetalk.js`, `src/engine/world/journey.js` | [길과 이동](../../world/journey.md) |
+| 오류 | 거꾸로 가는 달, 죽은 사람의 말, 끝나지 않는 정혼, 임명식 건너뜀, 문파 사람이 타지에 눌러사는 일 | `src/engine/relationships/marry.js`, `src/engine/activities/leadev.js` 밖 | `HANDOFF.md` |
 
 되돌릴 자리는 개편 전 `main`인 `375cceb`다.
 
@@ -29,30 +29,30 @@
 
 1. 자주 뜨는 장면부터 고른다. 비슷한 사건끼리 묶어 한 사람이 쓴다.
 2. 옛 장면을 읽는다. **누가 무슨 일로 왔는지와 셈은 지키고 글은 처음부터 새로 쓴다.** 싸움, 입문, 돈 치르기가 있는 길은 `원래 옛길아이디`로 잇는다.
-3. `data/draw/`에 쓴다. 누구나 고를 수 있는 길, 물러설 길, 특성이 여는 길, 엉뚱한 길을 갖춘다. 말이 안 되는 길은 조건으로 막고, 나다운 길은 무게로 올린다.
+3. `src/data/scenes/draw/`에 쓴다. 누구나 고를 수 있는 길, 물러설 길, 특성이 여는 길, 엉뚱한 길을 갖춘다. 말이 안 되는 길은 조건으로 막고, 나다운 길은 무게로 올린다.
 4. 점검하고, 처지를 바꿔 가며 소리 내어 읽는다. 걸린 것이 0이어야 한다.
    ```
-   node tools/checks/check_draw.cjs 사건/갈래
-   node tools/qa/show_draw.cjs 사건/갈래 "크게다침;동행,곁:말많음;빈털터리;원수;이름남,윗자리"
+   node tests/checks/check_draw.cjs 사건/갈래
+   node tests/qa/show_draw.cjs 사건/갈래 "크게다침;동행,곁:말많음;빈털터리;원수;이름남,윗자리"
    ```
 5. **쓰지 않은 다른 사람(다른 세션)이 읽는다.** 기계는 다친 몸의 결과, 돈 셈, 앞뒤가 안 맞는 말을 못 잡는다. 셋째 묶음에서 이런 곳이 많이 나왔다.
 6. 백 장면쯤마다 합치고 아래를 돌린다.
    ```
-   node tools/checks/check_draw.cjs
-   node tools/checks/check_rules.cjs
-   node tools/checks/check_self.cjs 0 2
-   node tools/checks/check_when.cjs
-   node tools/checks/check_startup.js
+   node tests/checks/check_draw.cjs
+   node tests/checks/check_rules.cjs
+   node tests/checks/check_self.cjs 0 2
+   node tests/checks/check_when.cjs
+   node tests/checks/check_startup.js
    ```
-   배포 전에는 `node tools/maintenance/stamp.js`도 돌린다. 안 돌리면 브라우저가 옛 파일을 쓴다.
+   배포 전에는 `node scripts/maintenance/stamp.js`도 돌린다. 안 돌리면 브라우저가 옛 파일을 쓴다.
 
 드는 양은 장면 하나에 7만에서 10만 토큰쯤이었다(어림).
 
 ### 겪은 함정
 
-- `사건/갈래`나 선택지 이름(id)을 바꾸면 `data/auto`, `data/when_events.js`, `data/wev_past.js`(뒷일)가 끊긴다. 바꾸지 않는다.
+- `사건/갈래`나 선택지 이름(id)을 바꾸면 `src/data/scenes/auto`, `src/data/events/when_events.js`, `src/data/world/wev_past.js`(뒷일)가 끊긴다. 바꾸지 않는다.
 - 새 글은 옛 장면 위에 얹힌다. 옛 장면을 지우면 새 글도 안 뜬다.
-- 옛 글귀로 거르는 검사가 새 장면의 결과를 지운 적이 있다(`engine/relationships/consent.js`, 고른 마음이 사라짐).
+- 옛 글귀로 거르는 검사가 새 장면의 결과를 지운 적이 있다(`src/engine/relationships/consent.js`, 고른 마음이 사라짐).
 - 견본의 씨앗은 숫자여야 한다. 글자면 이름이 빈다.
 - 개편 전에도 걸리던 검사: `check_speech`, `check_evledger`, `check_jianghu_scenes`, `check_tournaments`, `check_family_economy`, `check_scene`, `check_tang_pair`(브라우저 필요).
 
@@ -63,17 +63,17 @@
 - 실제 게임 주소에서 새 판이 뜨는지 보지 않았다.
 - 마흔까지 혼인하는 삶은 30%로 낮다. 명성은 한 번 잰 값에서 낮았고 까닭은 모른다(아래 나).
 - 넷째 묶음 101장면과 입문 시험 고침은 main에 들어갔지만 합친 뒤 검사는 하지 않았다(아래 가).
-- 저절로 도는 검사(CI)는 없다. `tools/check_*`를 손으로 돌린다. 되돌릴 자리는 `375cceb`다.
+- 저절로 도는 검사(CI)는 없다. `scripts/check_*`를 손으로 돌린다. 되돌릴 자리는 `375cceb`다.
 
 ### 가. 검사하지 않고 main에 들인 것
 - **대화 넷째 묶음 101장면**과 알아보기 어려운 선택지 사백여 곳을 쉬운 말로 바꾼 것. 열쇠는 [batch4.txt](batch4.txt)에 있다.
 - **사건 발생 조건의 마지막 고침**: 입문 시험이 말없이 사라지던 것 등(`681662e`).
-- 둘을 main에서 합친 뒤에는 검사도 삶 돌리기도 하지 않았다. 앞서 `check_when.cjs`가 잡던 네 이름(`lv_meet`와 `m_love_letter`의 `나이:20-`, `s4_teacher_secret_child`의 `스승남자`, `self_back`의 결)은 합친 코드에서 조건을 읽는 곳(`engine/events/situ.js`)과 표(`data/when_events.js`)에 모두 있다. 검사로 확인한 것은 아니다.
+- 둘을 main에서 합친 뒤에는 검사도 삶 돌리기도 하지 않았다. 앞서 `check_when.cjs`가 잡던 네 이름(`lv_meet`와 `m_love_letter`의 `나이:20-`, `s4_teacher_secret_child`의 `스승남자`, `self_back`의 결)은 합친 코드에서 조건을 읽는 곳(`src/engine/events/situ.js`)과 표(`src/data/events/when_events.js`)에 모두 있다. 검사로 확인한 것은 아니다.
 
 ### 나. 명성과 혼인 값
-지금 판에서 마흔까지 혼인하는 삶은 30%다. 사건 수를 줄이기 전에는 44%였다. 명성은 마흔의 가운데값이 앞서 잰 96생에서 2,163이었고, 낮아진 것이 우연인지 아직 못 가렸다. 손볼 곳은 `data/when.js`의 `KIND`(결마다의 잦기)와 `FIT`의 `혼기`다. 
+지금 판에서 마흔까지 혼인하는 삶은 30%다. 사건 수를 줄이기 전에는 44%였다. 명성은 마흔의 가운데값이 앞서 잰 96생에서 2,163이었고, 낮아진 것이 우연인지 아직 못 가렸다. 손볼 곳은 `src/data/events/when.js`의 `KIND`(결마다의 잦기)와 `FIT`의 `혼기`다. 
 
-**2026-12-27 밤에 고친 것:** `KIND`의 연분을 1.6에서 2로, `FIT`의 혼기를 2에서 2.6으로 올렸다. 30%에서 44%로 가려면 한 해 확률이 1.6배쯤 되어야 한다는 어림으로 정했다. `engine/events/when.js`가 `FIT`의 곱을 2.6에서 자르므로 혼기를 더 올려도 듣지 않는다. 명성은 손대지 않았다.
+**2026-12-27 밤에 고친 것:** `KIND`의 연분을 1.6에서 2로, `FIT`의 혼기를 2에서 2.6으로 올렸다. 30%에서 44%로 가려면 한 해 확률이 1.6배쯤 되어야 한다는 어림으로 정했다. `src/engine/events/when.js`가 `FIT`의 곱을 2.6에서 자르므로 혼기를 더 올려도 듣지 않는다. 명성은 손대지 않았다.
 
 **배포판에서 다시 잰 것(`6064a92`, 96생을 마흔까지):** 마흔까지 산 79생 가운데 혼인은 42%, 명성의 가운데값은 5,611이다. 혼인은 목표 44%에 가깝다. 명성은 고치지 않았는데 앞서 잰 2,163보다 높으므로, 낮아 보인 것이 표본 탓일 수 있다. 표본이 작아 단정하지 않는다.
 
@@ -102,8 +102,8 @@ node docs/design/story/remaining-scenes/remaining_scenes.cjs force 사건/갈래
 
 | 처리 | 이럴 때 | 하는 법 |
 |---|---|---|
-| 지움 | 뜰 수 없고 살릴 까닭도 없다. 또는 고른 것이 아무것도 안 바꾼다 | `data/evl/*.js` 대장에서 그 사건을 `['뺌', '까닭']`으로 바꾼다. 합쳐져 들어오는 틀이 있으면 그것도 함께 바꾼다. 먼저 표의 `걸린_곳`을 연다. 옛 저장이 찾을 수 있으니 사건 틀과 코드는 지우지 않는다 |
-| 자동 | 짧고, 바뀌는 것이 정, 적은 돈, 작은 소문, 가벼운 몸 상태뿐이다 | `data/auto/*.js`에 한 항목을 쓴다([적는 법](../../systems/self-act.md)) |
+| 지움 | 뜰 수 없고 살릴 까닭도 없다. 또는 고른 것이 아무것도 안 바꾼다 | `src/data/scenes/evl/*.js` 대장에서 그 사건을 `['뺌', '까닭']`으로 바꾼다. 합쳐져 들어오는 틀이 있으면 그것도 함께 바꾼다. 먼저 표의 `걸린_곳`을 연다. 옛 저장이 찾을 수 있으니 사건 틀과 코드는 지우지 않는다 |
+| 자동 | 짧고, 바뀌는 것이 정, 적은 돈, 작은 소문, 가벼운 몸 상태뿐이다 | `src/data/scenes/auto/*.js`에 한 항목을 쓴다([적는 법](../../systems/self-act.md)) |
 | 새로 씀 | 자주 뜨거나, 뜨면 기억에 남을 큰일이다 | 1장의 방식 |
 | 합침 | 다른 사건과 뼈대가 같다 | 대장에 `['합침', '대상 id']` |
 | 둠 | 뜨기는 하나 드물고 글이 읽을 만하다 | 까닭만 적는다 |

@@ -4,9 +4,9 @@
 
 같은 사건이 내 처지(경지·재물·이름·몸·사이·지난 일)에 따라 다른 전개, 다른 선택지, 다른 말로 흐르게 하는 장치와 쓰는 법. 규칙은 docs/rules/dialogue.md가 먼저다.
 
-- 엔진 `engine/events/draw.js`(LIFE.DRAW), 글 `data/draw/*.js`(G.DRAW_TEXT), 주연 대본은 `v2/engine/activities/leadev.js`의 `? ` 줄.
+- 엔진 `src/engine/events/draw.js`(LIFE.DRAW), 글 `src/data/scenes/draw/*.js`(G.DRAW_TEXT), 주연 대본은 `src/engine/activities/leadev.js`의 `? ` 줄.
 - 플레이 중에 AI를 부르지 않는다(D2). 글은 모두 미리 써 두고, 처지에 맞는 것을 골라 엮는다.
-- 옛 장면(`data/act_*.js`, `data/evl/*.js`) 위에 선다. 뽑기가 잘못되면 옛 글이 그대로 나온다. 2권(P.v2)에서만 돈다.
+- 옛 장면(`src/data/scenes/act_*.js`, `src/data/scenes/evl/*.js`) 위에 선다. 뽑기가 잘못되면 옛 글이 그대로 나온다. 2권(P.v2)에서만 돈다.
 
 ## 뽑는 차례
 
@@ -31,13 +31,13 @@
 말 "선택지 글"            판정 언변 50 · 값 bond+5;fame+3 · 원래 pay(옛 길을 잇는다) · 일 이름
 ```
 
-조건은 `engine/relationships/npcsay.js`의 것 전부와 `engine/events/draw.js` D.COND. `모름:힘`, `지난:고른길`, `나온말:표`, `판:이름`, `값:키`.
+조건은 `src/engine/relationships/npcsay.js`의 것 전부와 `src/engine/events/draw.js` D.COND. `모름:힘`, `지난:고른길`, `나온말:표`, `판:이름`, `값:키`.
 
 ## 점검
 
-- `node tools/qa/show_draw.cjs 사건/갈래 [처지,…]` 여러 처지로 펴서 나란히 읽는다. `강한벗+pay`처럼 지난 일을 붙인다.
-- `node tools/checks/check_draw.cjs` 처지·지난 일·말씨를 섞어 모두 펴고 빈칸·숫자·안 바뀐 말씨·안 나오는 줄·선택지 수·어긋난 조건을 잡는다.
-- `node tools/metrics/measure_state_diff.cjs [시작 생] [몇 생]` 실제 생에서 처지 하나만 바꿔 장면이 달라지는지 센다. `OLD=1`이면 뽑기를 끄고 잰다.
+- `node tests/qa/show_draw.cjs 사건/갈래 [처지,…]` 여러 처지로 펴서 나란히 읽는다. `강한벗+pay`처럼 지난 일을 붙인다.
+- `node tests/checks/check_draw.cjs` 처지·지난 일·말씨를 섞어 모두 펴고 빈칸·숫자·안 바뀐 말씨·안 나오는 줄·선택지 수·어긋난 조건을 잡는다.
+- `node scripts/metrics/measure_state_diff.cjs [시작 생] [몇 생]` 실제 생에서 처지 하나만 바꿔 장면이 달라지는지 센다. `OLD=1`이면 뽑기를 끄고 잰다.
 
 ## 2026-12-26 덧붙임
 

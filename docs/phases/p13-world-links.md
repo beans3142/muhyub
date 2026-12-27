@@ -1,6 +1,6 @@
 # 생활 세계관과 태생의 연결
 
-> 2026-12-06 코드 대조: 묶음 12개의 출신·특성·사건(`data/genrelinks.json` → `data/genrebook.js`), 사건 속사정 고정과 조사 1회(`engine/life.js` `variants`·`inspect`), 프롬프트 60개(`art/roster_genre.json`)는 들어갔다. 짝 코드: `tools/generators/gen_genre_prompts.js`, `data/genrebook.js`.
+> 2026-12-06 코드 대조: 묶음 12개의 출신·특성·사건(`src/data/events/genrelinks.json` → `src/data/events/genrebook.js`), 사건 속사정 고정과 조사 1회(`src/engine/life.js` `variants`·`inspect`), 프롬프트 60개(`assets/roster_genre.json`)는 들어갔다. 짝 코드: `scripts/generators/gen_genre_prompts.js`, `src/data/events/genrebook.js`.
 
 ## 범위
 
@@ -14,11 +14,11 @@
 
 ## 데이터와 실행
 
-`data/genrebook.js`의 묶음에서 출신·특성·사건을 등록한다. 출신은 기존 `ORIGINS`와 같은 가중치 추첨에 들어가며, 태생 효과로 관련 특성을 받는다. 특성은 기존 효과 키를 사용하고 무작위 소소한 특성 풀에는 더하지 않는다. 모든 출신에게 새 특성을 주지 않는다.
+`src/data/events/genrebook.js`의 묶음에서 출신·특성·사건을 등록한다. 출신은 기존 `ORIGINS`와 같은 가중치 추첨에 들어가며, 태생 효과로 관련 특성을 받는다. 특성은 기존 효과 키를 사용하고 무작위 소소한 특성 풀에는 더하지 않는다. 모든 출신에게 새 특성을 주지 않는다.
 
 사건은 최초 실행 때 속사정 하나를 고르고 끝날 때까지 유지한다. 같은 제안 문구라도 실제 화물·계약·사문 사정이 달라 결과가 갈린다. 조사 선택은 한 번만 가능하고 성공하면 선택된 속사정에 맞는 단서를 보여 준다. 조사 실패는 진상을 확정하지 않는다. 조사는 행동을 대신 해결하지 않으며 원래 선택지로 돌아간다. 숨은 속사정은 조사 전 문장과 그림에 노출하지 않는다.
 
-`tools/generators/gen_genre_prompts.js`는 출생·특성·사건용 프롬프트를 `art/roster_genre.json`에 만든다. 출생 초상은 어린아이, 성인 특성 초상은 남녀 각각으로 구분하고 기존 전신·투명 배경 그림체를 따른다. 사건 그림은 장소가 보이는 배경 그림이다. 출력에는 연결 식별자와 생성 대기 상태를 기록한다. 프롬프트 작성, 실제 이미지 생성, 화면 연결의 완료 상태를 구분한다.
+`scripts/generators/gen_genre_prompts.js`는 출생·특성·사건용 프롬프트를 `assets/roster_genre.json`에 만든다. 출생 초상은 어린아이, 성인 특성 초상은 남녀 각각으로 구분하고 기존 전신·투명 배경 그림체를 따른다. 사건 그림은 장소가 보이는 배경 그림이다. 출력에는 연결 식별자와 생성 대기 상태를 기록한다. 프롬프트 작성, 실제 이미지 생성, 화면 연결의 완료 상태를 구분한다.
 
 ## 검증
 
@@ -26,4 +26,4 @@
 
 ## 아직 안 된 것
 
-- 프롬프트로 실제 그림을 만들고 화면에 잇는 일. `art/fac_art.js`에 `genre_` 그림이 없다(그림 작업은 다른 세션 담당).
+- 프롬프트로 실제 그림을 만들고 화면에 잇는 일. `assets/fac_art.js`에 `genre_` 그림이 없다(그림 작업은 다른 세션 담당).

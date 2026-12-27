@@ -37,12 +37,12 @@
 
 ## 구조
 
-- `engine/relationships/relationships.js`: 관계 상태, 맥락 판정, 고민의 진행 상태, 교습, 상대에 대한 영향, 관찰 정보.
-- `engine/relationships/rapport.js`: 찾아가기·대화·자기 고민·가르치기·정기 만남을 새 관계 모델에 연결.
-- `v2/data/relations.js`: 주요 인물의 기존 말씨를 거리가 있는 사이·신뢰·갈등·교습·감사에 맞춰 분리한 대사.
-- `ui/relationships.js`: 검색·필터·관계 그룹·요약과 자세히 보기. 긴 목록은 12명씩 펼친다.
-- `ui/cutscenes.js`: 이벤트 목록과 중복 방지, 엔진 진행을 기다리는 전환. 자동 진행·고속 진행은 생략한다.
-- `v2/combat/engine/bout.js`: 상대별 교환 기억, 실패·성공한 방어의 학습, 반복 대응의 예측, 관찰 기반 공격 전술.
+- `src/engine/relationships/relationships.js`: 관계 상태, 맥락 판정, 고민의 진행 상태, 교습, 상대에 대한 영향, 관찰 정보.
+- `src/engine/relationships/rapport.js`: 찾아가기·대화·자기 고민·가르치기·정기 만남을 새 관계 모델에 연결.
+- `src/data/characters/relations.js`: 주요 인물의 기존 말씨를 거리가 있는 사이·신뢰·갈등·교습·감사에 맞춰 분리한 대사.
+- `src/ui/relationships.js`: 검색·필터·관계 그룹·요약과 자세히 보기. 긴 목록은 12명씩 펼친다.
+- `src/ui/cutscenes.js`: 이벤트 목록과 중복 방지, 엔진 진행을 기다리는 전환. 자동 진행·고속 진행은 생략한다.
+- `src/combat/engine/bout.js`: 상대별 교환 기억, 실패·성공한 방어의 학습, 반복 대응의 예측, 관찰 기반 공격 전술.
 
 관계 수치가 높다는 이유로 '목숨을 바칠 사람' 같은 사실을 확정하지 않는다. 대사와 카드에는 직접 나눈 이야기·도움·가르침·현재 관찰 가능한 모습만 적는다. 검색도 아는 소속·성격만 대상으로 한다.
 
@@ -67,11 +67,11 @@
 
 검사 결과와 재현 자료는 `artifacts/depth/`에 둔다.
 
-- `node tools/checks/check_depth.js`: 관계·시점·성장·영약·이탈·잔본·상호 학습 22개 검사 통과.
-- `node tools/checks/check_realm_progression.js`: 경지 숙련·생사 통찰·돌파 순서 14개 검사 통과.
-- `node tools/checks/check_event_branches.js`: 사건 틀 50개·선택 분기 284개, 조사·출신 연계 12종 통과.
-- `node tools/checks/check_story.js`: 1,000생, 데이터 연결·숙명·재난·포로 검사 통과. 숙명 18종과 재난의 네 결과 확인.
-- `node tools/checks/v2_gate.js 64`: v2 시대·세계·주인공 연결 게이트 통과. 최종 수정 후 16생도 재검사 통과.
-- `node tools/simulations/bout_sim.cjs 400`: 같은 몸의 대칭과 경지 차이·판단의 영향 검사 통과. 동일 조건의 고정 평·막기 승률 32.0%, 상황 판단 49.8%.
-- `node tools/qa/e2e_depth.cjs`: 1440px·390px, 실제 시작·인연 검색·낮은 정보량·컷신 검사 통과, 브라우저 오류 0건.
-- `node tools/qa/e2e_bout_learning.cjs`: 간 27수·일합 31수·연의 11수에 실제 버튼으로 종료. 간은 처음 3개에서 관찰 후 4~6개 선택으로 확장, 브라우저 오류 0건.
+- `node tests/checks/check_depth.js`: 관계·시점·성장·영약·이탈·잔본·상호 학습 22개 검사 통과.
+- `node tests/checks/check_realm_progression.js`: 경지 숙련·생사 통찰·돌파 순서 14개 검사 통과.
+- `node tests/checks/check_event_branches.js`: 사건 틀 50개·선택 분기 284개, 조사·출신 연계 12종 통과.
+- `node tests/checks/check_story.js`: 1,000생, 데이터 연결·숙명·재난·포로 검사 통과. 숙명 18종과 재난의 네 결과 확인.
+- `node tests/checks/v2_gate.js 64`: v2 시대·세계·주인공 연결 게이트 통과. 최종 수정 후 16생도 재검사 통과.
+- `node scripts/simulations/bout_sim.cjs 400`: 같은 몸의 대칭과 경지 차이·판단의 영향 검사 통과. 동일 조건의 고정 평·막기 승률 32.0%, 상황 판단 49.8%.
+- `node tests/qa/e2e_depth.cjs`: 1440px·390px, 실제 시작·인연 검색·낮은 정보량·컷신 검사 통과, 브라우저 오류 0건.
+- `node tests/qa/e2e_bout_learning.cjs`: 간 27수·일합 31수·연의 11수에 실제 버튼으로 종료. 간은 처음 3개에서 관찰 후 4~6개 선택으로 확장, 브라우저 오류 0건.

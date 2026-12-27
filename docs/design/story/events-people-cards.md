@@ -1,6 +1,6 @@
 # 벗·연정·집안·스승·원한 사건 카드
 
-`docs/design/story/scene-craft.md` 5절에 따라 쓴 카드다. 대본은 `data/act_bond.js`(벗·사형제·스승)와 `data/act_kin.js`(집안·혼인·연정)에 있다. 부르는 때와 돈·정·체면의 값은 `engine/relationships/bondev.js` `ties.js` `marry.js` `circle.js` `romance.js`가 정한다.
+`docs/design/story/scene-craft.md` 5절에 따라 쓴 카드다. 대본은 `src/data/scenes/act_bond.js`(벗·사형제·스승)와 `src/data/scenes/act_kin.js`(집안·혼인·연정)에 있다. 부르는 때와 돈·정·체면의 값은 `src/engine/relationships/bondev.js` `ties.js` `marry.js` `circle.js` `romance.js`가 정한다.
 
 한 갈래는 한 생에 한 번만 온다. 부고, 찾아온 친척, 혼담, 자식의 정인은 사람과 사정이 달라서 다시 올 수 있다. 한 제목에 갈래가 여럿이면 나눠 적는다. 「내 몫」은 내가 고르는 것이 무엇을 바꾸는지다.
 
@@ -51,7 +51,7 @@
 | 처가의 부탁 · 장독(jar), 가락지(ring) | 송사에 졌다 / 병이 깊다 | 내가 난처할까 봐 말하지 못한다 | 다 댈지, 조금 댈지, 거절할지 | 배우자가 이미 숨기고 있었다 | 해마다 오는 감, 가락지 밑의 실 |
 | 혼담(tea) | 상대 집안에 다녀온 일 | 그쪽은 서두르고 나는 모른다 | 받을지, 만나 볼지, 맹약만 할지, 돌려 드릴지 | 만나 보면 본인 말이 다르다 | 꼭 맞는 신, 돌려주지 못한 손수건 |
 
-## 연인·부부·자식·옛사람(`data/act_love.js`)
+## 연인·부부·자식·옛사람(`src/data/scenes/act_love.js`)
 
 | 사건 · 갈래 | 까닭 | 원함과 막힘 | 내 몫 | 뒤집힘 | 맺음 |
 |---|---|---|---|---|---|
@@ -67,7 +67,7 @@
 | 자식의 정인(meet, 둘째 아이는 steps) | 혼인하려는 사람을 데려왔다 | 연습한 말을 잊었다 | 허락할지, 막을지, 한 해를 볼지 | 그 사람의 처지가 셋으로 갈린다 | 잔칫날의 새 신, 큰 밥그릇, 빈 방 |
 | 옛사람 · 국숫집(noodle), 외나무다리(bridge) | 자리가 하나뿐이다 / 다리 가운데서 만났다 | 모른 척하고 싶은데 피할 데가 없다 | 말을 걸지, 비켜 줄지 | 옛 버릇이 먼저 나온다 | 멈춘 고기 한 점, 치르고 간 두 그릇 값 |
 
-「등 돌린 사람」은 싸움으로 바로 이어지는 사건이라 갈림길을 두지 않고, 길목에서 만나는 대목을 만난 횟수에 따라 넷으로 썼다(`engine/relationships/ties.js`).
+「등 돌린 사람」은 싸움으로 바로 이어지는 사건이라 갈림길을 두지 않고, 길목에서 만나는 대목을 만난 횟수에 따라 넷으로 썼다(`src/engine/relationships/ties.js`).
 
 ## 한 생 한 번으로 묶으며 더한 갈래
 
@@ -87,31 +87,31 @@
 
 장면의 뼈대는 두고 처음 몇 줄을 때·곳·누구·내가 하던 일이 보이게 다시 썼다.
 
-- 함께 일하자는 제안(`data/act_offer.js`): 만나는 자리 다섯 가운데 최근 셋을 피해 고른다. 거절하는 길의 말과 맺음도 다시 썼다.
-- 형제의 부름, 막힌 길(`data/wev_tie.js`)
-- 비어 버린 자리, 아랫사람의 실수(`data/wev_house.js`)
+- 함께 일하자는 제안(`src/data/scenes/act_offer.js`): 만나는 자리 다섯 가운데 최근 셋을 피해 고른다. 거절하는 길의 말과 맺음도 다시 썼다.
+- 형제의 부름, 막힌 길(`src/data/world/wev_tie.js`)
+- 비어 버린 자리, 아랫사람의 실수(`src/data/world/wev_house.js`)
 
 ## 장면은 다시 썼으나 카드를 적지 않은 사건
 
-원한의 술값, 피를 떨군 잔, 향 세 대, 피 묻은 손님, 늙은 원한, 밤의 연무장, 묵은 앙금, 돌잡이, 손주, 해산과 `data/act_world.js` `act_world2.js`의 사건들이다.
+원한의 술값, 피를 떨군 잔, 향 세 대, 피 묻은 손님, 늙은 원한, 밤의 연무장, 묵은 앙금, 돌잡이, 손주, 해산과 `src/data/scenes/act_world.js` `act_world2.js`의 사건들이다.
 
-## 엔진에서 옮긴 사건(2026-12-24, data/act_deep.js)
+## 엔진에서 옮긴 사건(2026-12-24, src/data/scenes/act_deep.js)
 
-벗·식구 118개 판정은 `data/evl/bonds.js` 끝의 대장에 있다. 엔진 함수에 글이 박혀 있던 사건은 `data/act_deep.js`로 옮겼고, 고른 뒤의 셈은 엔진의 `done`이 맡는다. 검사는 `node tools/checks/check_actdeep.cjs [장면 id]`.
+벗·식구 118개 판정은 `src/data/scenes/evl/bonds.js` 끝의 대장에 있다. 엔진 함수에 글이 박혀 있던 사건은 `src/data/scenes/act_deep.js`로 옮겼고, 고른 뒤의 셈은 엔진의 `done`이 맡는다. 검사는 `node tests/checks/check_actdeep.cjs [장면 id]`.
 
-- 함께 가겠다는 사람 `px_comp`, 동행의 부탁 `px_compask` (engine/events/depth.js)
-- 쓰러진 상대 `px_spare`, 소문 `px_rumor`, 털어놓은 사정 `px_secret` (engine/life.js)
-- 영약의 차례 `px_elixir` (engine/events/fit.js), 마지막 한 수 `LASTMOVE` (engine/events/scene.js가 글만 가져간다)
-- 사부의 처소 `px_master`, 찾아온 부탁 `px_favor`, 같은 패의 일 `px_crew`, 뒤늦은 고백 `px_confess`, 찾아간 자리 `px_visit` (engine/relationships/rapport.js)
-- 짐을 든 사람: 다시 따라가면 `h_follow2`, `h_follow3` (v2/data/yongbong.js)
+- 함께 가겠다는 사람 `px_comp`, 동행의 부탁 `px_compask` (src/engine/events/depth.js)
+- 쓰러진 상대 `px_spare`, 소문 `px_rumor`, 털어놓은 사정 `px_secret` (src/engine/life.js)
+- 영약의 차례 `px_elixir` (src/engine/events/fit.js), 마지막 한 수 `LASTMOVE` (src/engine/events/scene.js가 글만 가져간다)
+- 사부의 처소 `px_master`, 찾아온 부탁 `px_favor`, 같은 패의 일 `px_crew`, 뒤늦은 고백 `px_confess`, 찾아간 자리 `px_visit` (src/engine/relationships/rapport.js)
+- 짐을 든 사람: 다시 따라가면 `h_follow2`, `h_follow3` (src/data/scenes/yongbong.js)
 
 소문과 쓰러진 상대는 위의 장면을 다 본 뒤에 짧은 갈래가 온다. 소문은 흘려들은 갈래를 여덟 해 동안 다시 묻지 않고 들리기만 한다.
 
-- 내가 세운 세력의 일 `px_force`: 수하들의 다툼(share·blade·book), 고을의 흉년(gate·seed·line), 수하의 경조사(wed·rice), 바깥의 손(half·three·toll) (engine/events/depth.js forceSlot). 두 팔(a·b)은 성격대로 말한다
+- 내가 세운 세력의 일 `px_force`: 수하들의 다툼(share·blade·book), 고을의 흉년(gate·seed·line), 수하의 경조사(wed·rice), 바깥의 손(half·three·toll) (src/engine/events/depth.js forceSlot). 두 팔(a·b)은 성격대로 말한다
 
 ## 성격이 일을 가르는 장면(2026-12-25)
 
-같은 사건이라도 상대의 결(`LIFE.EVL.tone`: 밝음·거침·무뚝뚝·차가움·여림·욕심)에 따라 처음부터 다른 일이 벌어진다. 맞는 결의 장면이 먼저 오고, 다 보면 원래 장면으로 돌아간다. 값의 크기와 부르는 때는 그대로다. 검사는 `node tools/checks/check_tone.cjs [장면 id]`(여섯 결, 말씨 셋, 모든 선택지).
+같은 사건이라도 상대의 결(`LIFE.EVL.tone`: 밝음·거침·무뚝뚝·차가움·여림·욕심)에 따라 처음부터 다른 일이 벌어진다. 맞는 결의 장면이 먼저 오고, 다 보면 원래 장면으로 돌아간다. 값의 크기와 부르는 때는 그대로다. 검사는 `node tests/checks/check_tone.cjs [장면 id]`(여섯 결, 말씨 셋, 모든 선택지).
 
 | 사건 | 밝음 | 거침 | 무뚝뚝 | 차가움 | 여림 | 욕심 |
 |---|---|---|---|---|---|---|
@@ -124,8 +124,8 @@
 | 묵은 앙금 `px_grudge` | 이야기판의 못된 놈(stage), 안 뽑히는 칼(wait), 꼬이는 협박(fumble) | stage, fumble, 빠진 두레박(well) | 못 부친 서신(letter), well | letter, well | letter, wait, fumble | stage, wait, well |
 | 각방 `vow_cold` | 벽을 두드린다(knock) | 내 방문을 떼었다(door) | 원래 장면 | 원래 장면 | 문 앞까지 왔다 간다(line2) | knock |
 
-같은 길·밀회·정표·다툼·부부 싸움·다가오는 마음은 `data/act_tone.js`, 위의 것은 `data/act_tone2.js` `data/act_tone3.js`에 있다. 앙금은 찾아온 까닭 넷의 비율(`act_grudge.js` MO)을 지키고, 그 안에서 성격 장면이 일곱 할을 맡는다.
+같은 길·밀회·정표·다툼·부부 싸움·다가오는 마음은 `src/data/dialogue/act_tone.js`, 위의 것은 `src/data/dialogue/act_tone2.js` `src/data/dialogue/act_tone3.js`에 있다. 앙금은 찾아온 까닭 넷의 비율(`act_grudge.js` MO)을 지키고, 그 안에서 성격 장면이 일곱 할을 맡는다.
 
-장면을 따로 두지 않은 혼사·집안의 일은 뼈대 말만 성격으로 갈랐다: 앓는 부모, 찾아온 친척, 명절 말미, 감싸 주기, 처가의 부탁(`data/act_kin.js`), 집에 들일 사위, 처가를 나올까, 정혼, 끝내 남남, 눈독 들인 집(`data/act_vow.js`), 같은 길·밀회·정표(`data/act_love.js`), 다툼·노려지는 사람·기우는 마음·들킨 마음·의심(`data/act_heart.js`), 스승의 기침·술상·옛 원수(`data/act_bond.js`), 사부의 처소(`data/act_deep.js`).
+장면을 따로 두지 않은 혼사·집안의 일은 뼈대 말만 성격으로 갈랐다: 앓는 부모, 찾아온 친척, 명절 말미, 감싸 주기, 처가의 부탁(`src/data/scenes/act_kin.js`), 집에 들일 사위, 처가를 나올까, 정혼, 끝내 남남, 눈독 들인 집(`src/data/scenes/act_vow.js`), 같은 길·밀회·정표(`src/data/scenes/act_love.js`), 다툼·노려지는 사람·기우는 마음·들킨 마음·의심(`src/data/scenes/act_heart.js`), 스승의 기침·술상·옛 원수(`src/data/scenes/act_bond.js`), 사부의 처소(`src/data/scenes/act_deep.js`).
 
-이름판은 `node tools/metrics/show_speaker.cjs <장면을 돌리는 검사 도구>`로 본다. 앞 서술에 다른 사람이 나오면 말하는 사람을 주어로 한 지문을 넣는다. 비워 두면 화면이 앞사람 이름을 띄운다.
+이름판은 `node scripts/metrics/show_speaker.cjs <장면을 돌리는 검사 도구>`로 본다. 앞 서술에 다른 사람이 나오면 말하는 사람을 주어로 한 지문을 넣는다. 비워 두면 화면이 앞사람 이름을 띄운다.

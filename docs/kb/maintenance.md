@@ -19,8 +19,8 @@
 
 ```text
 git add <새 코드·문서·스킬 파일>
-python tools/build_knowledge_base.py
-python tools/build_knowledge_base.py --check
+python scripts/build_knowledge_base.py
+python scripts/build_knowledge_base.py --check
 ```
 
 Python 표준 라이브러리와 Git만 사용한다. 생성기는 저장소 루트를 자신의 위치로 결정하고 `git ls-files -z`로 추적 파일을 읽어 한글·공백 경로를 보존한다. 새 파일이 Git 목록에 없으면 목록에 나타나지 않으므로 먼저 staging한다. 생성 결과 자체는 입력 목록에서 제외한다.
@@ -49,4 +49,4 @@ Python 표준 라이브러리와 Git만 사용한다. 생성기는 저장소 루
 - 초상 ID는 화면에서 동적으로 결정될 수 있으므로 단순 문자열 미검색은 미사용의 증거가 아니다. 기각 사실, 최종 채택본, 자동 생성 목록, 런타임 선택·QA 참조를 대조한다. 확인된 기각본·중복본은 저장소 밖 로컬 폴더에 원래 상대 경로와 SHA-256, 사유, 대체본을 남긴 뒤 제거한다. 원시 QA와 채택 원본은 보존한다.
 - V1과 전투 시안의 이름만 보고 코드 삭제를 결정하지 않는다. HTML 로드뿐 아니라 테스트의 입력, 동적 경로 및 실제 화면 연결을 확인한다.
 
-새 파일과 문서의 허용 배치는 [저장소 구조 규칙](../rules/repository.md)에서 관리한다. `python tools/maintenance/check_repository.py`를 먼저 통과시키고 KB를 재생성한다.
+새 파일과 문서의 허용 배치는 [저장소 구조 규칙](../rules/repository.md)에서 관리한다. `python scripts/maintenance/check_repository.py`를 먼저 통과시키고 KB를 재생성한다.

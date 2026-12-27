@@ -1,6 +1,6 @@
 # 강호 사건 카드: 전쟁, 소속의 일, 의뢰, 다툼, 어린 시절
 
-`docs/design/story/scene-craft.md` 2절의 카드다. 차례는 열두 생을 뽑아 실제로 자주 뜬 순서를 따른다. 대본은 `data/jh_war.js`(전쟁), `data/jh_duty.js`(소속의 일과 바깥일), `data/jh_road.js`(어린 날, 마을, 다툼), `data/jh_bandit.js`(산적 소탕)에 있다. 카드에 없는 사건은 아직 손대지 않은 것이다.
+`docs/design/story/scene-craft.md` 2절의 카드다. 차례는 열두 생을 뽑아 실제로 자주 뜬 순서를 따른다. 대본은 `src/data/scenes/jh_war.js`(전쟁), `src/data/scenes/jh_duty.js`(소속의 일과 바깥일), `src/data/scenes/jh_road.js`(어린 날, 마을, 다툼), `src/data/scenes/jh_bandit.js`(산적 소탕)에 있다. 카드에 없는 사건은 아직 손대지 않은 것이다.
 
 ## 1. 전쟁
 
@@ -78,7 +78,7 @@
 
 ## 2. 소속의 일
 
-대본: `data/jh_duty.js`. `engine/organizations/orgs.js`가 해마다 하나씩 부른다. 한 생에 같은 이야기는 한 번만 온다. 세력 이름이 적힌 이야기는 그 세력에서만 뜬다.
+대본: `src/data/scenes/jh_duty.js`. `src/engine/organizations/orgs.js`가 해마다 하나씩 부른다. 한 생에 같은 이야기는 한 번만 온다. 세력 이름이 적힌 이야기는 그 세력에서만 뜬다.
 
 | 이야기 | 누구에게 | 까닭과 막힘 | 내 몫 | 뒤집힘 | 맺음 |
 |---|---|---|---|---|---|
@@ -116,7 +116,7 @@
 
 ## 3. 어린 날·마을·시비·봄 점검·전란의 마을
 
-대본: `data/jh_road.js`. 한 생에 같은 이야기는 한 번만 온다.
+대본: `src/data/scenes/jh_road.js`. 한 생에 같은 이야기는 한 번만 온다.
 
 | 이야기 | 까닭과 막힘 | 뒤집힘 |
 |---|---|---|
@@ -137,7 +137,7 @@
 
 ### 산적 소탕과 이웃 문파
 
-대본: `data/jh_bandit.js`. `engine/events/planpath.js`의 `PP.local`이 부른다. 맡는 일은 자리와 강함으로 나뉜다. 맨 아랫사람은 솥을 지고, 가운데는 벼랑과 앞줄을 맡고, 윗자리는 사람을 이끌고 처분을 정한다. 아주 강해지면 싸움이 일어나지 않는 까닭이 이야기가 된다. 산채에 몸담은 생에서는 내가 쫓기는 쪽이다.
+대본: `src/data/scenes/jh_bandit.js`. `src/engine/events/planpath.js`의 `PP.local`이 부른다. 맡는 일은 자리와 강함으로 나뉜다. 맨 아랫사람은 솥을 지고, 가운데는 벼랑과 앞줄을 맡고, 윗자리는 사람을 이끌고 처분을 정한다. 아주 강해지면 싸움이 일어나지 않는 까닭이 이야기가 된다. 산채에 몸담은 생에서는 내가 쫓기는 쪽이다.
 
 | 이야기 | 누구에게 | 까닭과 막힘 | 뒤집힘 | 맺음 |
 |---|---|---|---|---|
@@ -160,10 +160,10 @@
 
 | 연계 | 대본 | 새로 세운 까닭 |
 |---|---|---|
-| 용병단 | `data/chainbook.js` CH.merc | 고용주는 관군이다. 값을 주는 사람과 싸울 까닭을 아는 사람이 다르다 |
-| 영물 사냥 | `data/chainbook.js` CH.beast | 먼저 온 사냥꾼은 내단이 아니라 아우의 활 때문에 왔다 |
-| 흉적 현상금 | `data/chainbook2.js` CH.bounty | 벽의 그림과 실제 사람이 다르다 |
-| 토벌 | `data/arcbook2.js` CH.arc_demon_siege | 추살대가 내가 죽인 사람들의 이름을 읽는다 |
+| 용병단 | `src/data/events/chainbook.js` CH.merc | 고용주는 관군이다. 값을 주는 사람과 싸울 까닭을 아는 사람이 다르다 |
+| 영물 사냥 | `src/data/events/chainbook.js` CH.beast | 먼저 온 사냥꾼은 내단이 아니라 아우의 활 때문에 왔다 |
+| 흉적 현상금 | `src/data/events/chainbook2.js` CH.bounty | 벽의 그림과 실제 사람이 다르다 |
+| 토벌 | `src/data/events/arcbook2.js` CH.arc_demon_siege | 추살대가 내가 죽인 사람들의 이름을 읽는다 |
 
 ### 세계 사건
 

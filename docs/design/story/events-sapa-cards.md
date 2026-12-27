@@ -1,6 +1,6 @@
 # 사파·마교·전장 사건 카드
 
-`docs/design/story/scene-craft.md` 2절의 카드다. 대본과 정리 대장은 `data/evl/sapa.js`, 원래 사건 목록은 `docs/ev-ledger/sapa.tsv`에 있다. 전쟁 장면 백셋은 대장 밖이고 `v2/data/arcs.js`와 `v2/data/camps.js`에 있다. 자주 뜨는 장면과 뼈대가 되는 장면은 1절에 카드로 적고, 나머지는 2절에 제목과 합친 내력만 적는다.
+`docs/design/story/scene-craft.md` 2절의 카드다. 대본과 정리 대장은 `src/data/scenes/evl/sapa.js`, 원래 사건 목록은 `docs/ev-ledger/sapa.tsv`에 있다. 전쟁 장면 백셋은 대장 밖이고 `src/data/events/arcs.js`와 `src/data/world/camps.js`에 있다. 자주 뜨는 장면과 뼈대가 되는 장면은 1절에 카드로 적고, 나머지는 2절에 제목과 합친 내력만 적는다.
 
 ## 세력의 결
 

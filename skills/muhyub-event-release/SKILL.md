@@ -20,9 +20,9 @@ description: Write or finish Muhyub game events, validate layered clues and dela
 
 가장 먼저 [제작 규칙](../../docs/rules/README.md)과 해당 문서를 읽고 카드를 채운다. 카드 없이 글을 쓰지 않는다.
 
-그다음 저장소의 `AGENTS.md`, `docs/v2-event-types.md`, `docs/v2-gates.md`를 읽는다. 연표·소속이 필요하면 `v2/data/world.js`, `v2/engine/v2.js`, 관련 세계관 문서를 확인한다. `data/v2book_a.js`, `data/v2book_b.js`, `data/factpatch4a.js`~`4d.js`가 실제 데이터 형식의 예다.
+그다음 저장소의 `AGENTS.md`, `docs/v2-event-types.md`, `docs/v2-gates.md`를 읽는다. 연표·소속이 필요하면 `src/data/world/world.js`, `src/engine/v2.js`, 관련 세계관 문서를 확인한다. `src/data/events/v2book_a.js`, `src/data/events/v2book_b.js`, `src/data/events/factpatch4a.js`~`4d.js`가 실제 데이터 형식의 예다.
 
-- 사건의 나이·소속·지방·연도·전쟁 조건에 실제 원인이 있어야 한다. `war`, `wst`, `ph`, `yr`, `region`, `pm`, `pmMax`, `seat`의 의미는 위 문서와 평가기 `v2/engine/activities/evtax.js`를 기준으로 한다. 시작점의 편과 현재 소속의 편을 혼동하지 않는다.
+- 사건의 나이·소속·지방·연도·전쟁 조건에 실제 원인이 있어야 한다. `war`, `wst`, `ph`, `yr`, `region`, `pm`, `pmMax`, `seat`의 의미는 위 문서와 평가기 `src/engine/activities/evtax.js`를 기준으로 한다. 시작점의 편과 현재 소속의 편을 혼동하지 않는다.
 - 서로 다른 능력으로 읽는 관찰과 처지에 따른 차이를 쓴다. 단어만 더한 반복 묘사보다 구체물과 행동을 제시한다. 숨은 동기를 전지적으로 확정하지 않는다.
 - 새 사실 조각의 선택지는 보통 `at: 1` 또는 `at: 2`와 연결한다. `seen:` 꼬리표가 실제로 생성되는지 검사한다. 높은 통찰에서 선택지가 열린다는 것과 확신 문장을 보여 주는 것은 별개다. 아동·인지 제한도 확인한다.
 - 결과는 선택한 행동과 실제 효과가 일치해야 한다. 받지 않은 물건을 추적하거나, 반환한 물건을 계속 가진 것처럼 쓰지 않는다. 관계·이득·부상은 대사와 행동으로 드러내고 효과와 맞춘다.
@@ -35,13 +35,13 @@ description: Write or finish Muhyub game events, validate layered clues and dela
 프로젝트에 해당 검사가 존재하는지 확인하고 변경 범위에 맞게 실행한다.
 
 ```text
-node tools/checks/check_rules.cjs
-node tools/checks/check_event_expansion.cjs
-node tools/checks/v2_gate.js 120 --show
-node tools/checks/v2_gate.js 120 --long --show
-node tools/simulations/v2_story.js 48
-node tools/checks/check_startup.js
-node tools/checks/check_cast_visuals.cjs
+node tests/checks/check_rules.cjs
+node tests/checks/check_event_expansion.cjs
+node tests/checks/v2_gate.js 120 --show
+node tests/checks/v2_gate.js 120 --long --show
+node scripts/simulations/v2_story.js 48
+node tests/checks/check_startup.js
+node tests/checks/check_cast_visuals.cjs
 ```
 
 `check_event_expansion.cjs`는 페이지의 실제 스크립트 순서로 로드한다. 정규식으로 데이터 파일을 읽는 임시 검사기가 "사건 0, 오류 0"을 출력하면 통과 근거로 쓰지 않는다. 추가 사건 수·패치 수·단서 수가 실제로 검사됐는지 확인한다. 콘텐츠를 늘리거나 줄였으면 검사기의 기대 수치도 근거를 확인해 함께 유지한다.

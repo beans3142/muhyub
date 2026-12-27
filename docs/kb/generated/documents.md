@@ -8,12 +8,12 @@
 | guidance | [CLAUDE.md](../../../CLAUDE.md) | 프로젝트 안내 | — |
 | history | [HANDOFF.md](../../../HANDOFF.md) | 정리 작업 (2026-12-27) | — |
 | navigation | [README.md](../../../README.md) | 강호 천만 분의 일 | — |
-| asset-reference | [art/FACE_GRAPH.md](../../../art/FACE_GRAPH.md) | 얼굴 성장 그래프 | — |
-| asset-reference | [art/INDEX.md](../../../art/INDEX.md) | 초상 그림 목록 | — |
-| asset-reference | [art/cast_map.md](../../../art/cast_map.md) | 초상 그림 대조표 | — |
-| asset-reference | [art/chars/README.md](../../../art/chars/README.md) | 캐릭터 그림 (92장) | — |
-| asset-reference | [art/prompts-sample.md](../../../art/prompts-sample.md) | 캐릭터 견본 프롬프트 (13명, 채팅 4개) | — |
-| asset-reference | [art/prompts-v2-cast.md](../../../art/prompts-v2-cast.md) | ver 2 주요 인물 그림 문구 | — |
+| asset-reference | [assets/FACE_GRAPH.md](../../../assets/FACE_GRAPH.md) | 얼굴 성장 그래프 | — |
+| asset-reference | [assets/INDEX.md](../../../assets/INDEX.md) | 초상 그림 목록 | — |
+| asset-reference | [assets/cast_map.md](../../../assets/cast_map.md) | 초상 그림 대조표 | — |
+| asset-reference | [assets/chars/README.md](../../../assets/chars/README.md) | 캐릭터 그림 (92장) | — |
+| asset-reference | [assets/prompts-sample.md](../../../assets/prompts-sample.md) | 캐릭터 견본 프롬프트 (13명, 채팅 4개) | — |
+| asset-reference | [assets/prompts-v2-cast.md](../../../assets/prompts-v2-cast.md) | ver 2 주요 인물 그림 문구 | — |
 | navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 | — |
 | plan | [docs/archive/history/PHASES.md](../../../docs/archive/history/PHASES.md) | 설계 단계 계획 — 강호 천만 분의 일 | — |
 | historical-log | [docs/archive/history/art-gen-2026-11-30.md](../../../docs/archive/history/art-gen-2026-11-30.md) | 2026-11-30 그림 생성 묶음 | — |
@@ -57,13 +57,13 @@
 | design-reference | [docs/design/story/side-stories.md](../../../docs/design/story/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
 | design-reference | [docs/design/story/trade-events.md](../../../docs/design/story/trade-events.md) | 생업 사건 전체 설계 (2026-12-03) | organizations |
 | design-reference | [docs/design/story/처지별-사건표.md](../../../docs/design/story/%EC%B2%98%EC%A7%80%EB%B3%84-%EC%82%AC%EA%B1%B4%ED%91%9C.md) | 처지별로 생기는 일 (점검표 T12·T61) | — |
-| design-reference | [docs/design/systems/choice-pool.md](../../../docs/design/systems/choice-pool.md) | 선택지 뽑기 (engine/events/pool.js) | — |
+| design-reference | [docs/design/systems/choice-pool.md](../../../docs/design/systems/choice-pool.md) | 선택지 뽑기 (src/engine/events/pool.js) | — |
 | design-reference | [docs/design/systems/codex.md](../../../docs/design/systems/codex.md) | 인물첩 | — |
 | design-reference | [docs/design/systems/life-titles-system.md](../../../docs/design/systems/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/design/systems/mentor.md](../../../docs/design/systems/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/design/systems/realm-baseline.md](../../../docs/design/systems/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/design/systems/self-act.md](../../../docs/design/systems/self-act.md) | 성격대로 지나가는 사건과 몇 달 기록 | — |
-| design-reference | [docs/design/systems/situ.md](../../../docs/design/systems/situ.md) | 처지 읽기 (engine/events/situ.js, LIFE.SITU) | — |
+| design-reference | [docs/design/systems/situ.md](../../../docs/design/systems/situ.md) | 처지 읽기 (src/engine/events/situ.js, LIFE.SITU) | — |
 | design-reference | [docs/design/systems/stats.md](../../../docs/design/systems/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/design/systems/status-system.md](../../../docs/design/systems/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | design-reference | [docs/design/systems/tournaments.md](../../../docs/design/systems/tournaments.md) | 대회 출전·예선·본선 | reputation |
@@ -96,7 +96,7 @@
 | design-reference | [docs/design/world/v2-sapa.md](../../../docs/design/world/v2-sapa.md) | ver 2 사파: 방파와 뒷골목 | world |
 | design-reference | [docs/design/world/v2-scale.md](../../../docs/design/world/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리 | organizations, world |
 | design-reference | [docs/design/world/v2-sect-units.md](../../../docs/design/world/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
-| design-seed | [docs/design/world/v2-world-150-seed.md](../../../docs/design/world/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/simulations/chronicle150.js 출력 그대로) | — |
+| design-seed | [docs/design/world/v2-world-150-seed.md](../../../docs/design/world/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (scripts/simulations/chronicle150.js 출력 그대로) | — |
 | design-reference | [docs/design/world/v2-world-150.md](../../../docs/design/world/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |
 | design-reference | [docs/design/world/v3-world-events.md](../../../docs/design/world/v3-world-events.md) | 세계 사건 작성 규칙 | — |
 | design-reference | [docs/design/world/v3-world-map-design.md](../../../docs/design/world/v3-world-map-design.md) | v3 세력 지도 — 디자인 명세 | — |
@@ -144,11 +144,11 @@
 | phase-design-reference | [docs/phases/p18-flow.md](../../../docs/phases/p18-flow.md) | 18단계 — 삶의 흐름: 처지에 맞는 분기, 처지가 바뀌는 갈림목 (2026-12-01) | life |
 | phase-design-reference | [docs/phases/p19-talent.md](../../../docs/phases/p19-talent.md) | 19단계 — 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성 (2026-12-01) | — |
 | phase-design-reference | [docs/phases/p2-traits-realms.md](../../../docs/phases/p2-traits-realms.md) | 단계 2. 특성과 경지 | cultivation |
-| phase-design-reference | [docs/phases/p20-fit.md](../../../docs/phases/p20-fit.md) | 20단계 맞춤 사건 (engine/events/fit.js) | — |
+| phase-design-reference | [docs/phases/p20-fit.md](../../../docs/phases/p20-fit.md) | 20단계 맞춤 사건 (src/engine/events/fit.js) | — |
 | phase-design-reference | [docs/phases/p21-unify.md](../../../docs/phases/p21-unify.md) | 21단계 — 겸직, 천하제일인, 천하일통 (2026-12-01, 2026-12-07 코드에 맞춤) | — |
 | phase-design-reference | [docs/phases/p22-events.md](../../../docs/phases/p22-events.md) | 22단계 — 사건 체계 손질: 처지에 맞는 사건, 대화창에서 끝맺는 결과, 지난 일 회상, 읽는 눈, 보상의 무게 | — |
 | phase-design-reference | [docs/phases/p23-foresight.md](../../../docs/phases/p23-foresight.md) | 23단계 — 읽는 눈과 이어지는 이야기 | events |
-| phase-design-reference | [docs/phases/p25-arms-trades.md](../../../docs/phases/p25-arms-trades.md) | 25단계 병기술·기초 무공·강호와 연을 끊는 삶 (engine/cultivation/arms.js) | — |
+| phase-design-reference | [docs/phases/p25-arms-trades.md](../../../docs/phases/p25-arms-trades.md) | 25단계 병기술·기초 무공·강호와 연을 끊는 삶 (src/engine/cultivation/arms.js) | — |
 | phase-design-reference | [docs/phases/p26-bonds.md](../../../docs/phases/p26-bonds.md) | 26단계 인연의 얼굴과 깊이 — 누가 누구인지, 그리고 소속·혼인·제자·내 문파의 사람들 | relationships |
 | phase-design-reference | [docs/phases/p26-orgs.md](../../../docs/phases/p26-orgs.md) | 26단계 — 세력의 체제, 문파 생활, 연애·혼인·집안, 누가 누구인지 | organizations |
 | phase-design-reference | [docs/phases/p27-traits.md](../../../docs/phases/p27-traits.md) | 27단계 — 특성 약 200종 추가, 사라지는 규칙 개편 | traits |
@@ -204,12 +204,12 @@
 | contract | [docs/v2-gates.md](../../../docs/v2-gates.md) | ver 2 검토 게이트 | — |
 | requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | design-reference | [lore.md](../../../lore.md) | 세계관 설정집 — 강호 천만 분의 일 | — |
+| design-reference | [scripts/README.md](../../../scripts/README.md) | 도구 실행 지도 | — |
+| design-reference | [scripts/legacy/README.md](../../../scripts/legacy/README.md) | 보존용 레거시 검산 도구 | — |
 | procedure | [skills/muhyub-deploy-qa/SKILL.md](../../../skills/muhyub-deploy-qa/SKILL.md) | 배포하고, 읽히고, 고치기 | — |
 | procedure | [skills/muhyub-event-release/SKILL.md](../../../skills/muhyub-event-release/SKILL.md) | Muhyub 사건 작성과 배포 | — |
 | procedure | [skills/muhyub-knowledge/SKILL.md](../../../skills/muhyub-knowledge/SKILL.md) | Muhyub 지식 베이스 유지 | — |
 | procedure | [skills/muhyub-life-qa/SKILL.md](../../../skills/muhyub-life-qa/SKILL.md) | Muhyub 삶 QA: 자동 QA와 직접 QA | — |
-| design-reference | [tools/README.md](../../../tools/README.md) | 도구 실행 지도 | — |
-| design-reference | [tools/legacy/README.md](../../../tools/legacy/README.md) | 보존용 레거시 검산 도구 | — |
 
 ## 완전 동일 Markdown
 

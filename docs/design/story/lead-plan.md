@@ -17,7 +17,7 @@
    - ★ 같은 사건도 내 자리에 따라 다른 대본: 같은 사문, 이웃 문파, 적, 윗사람, 더 센 사람
 2. **NPC**
    - 주인공과 같은 이치로 자란다: 싸움 경험, 재능, 오성, 무공이 내공·깨달음·몸을 키우고 셋이 함께 닿은 곳이 경지다
-   - 결과는 문서의 자리별 인원과 강함에 얼추 맞는다(`data/seat_realms.js`, `docs/design/world/v2-scale.md`)
+   - 결과는 문서의 자리별 인원과 강함에 얼추 맞는다(`src/data/characters/seat_realms.js`, `docs/design/world/v2-scale.md`)
    - ★ 길이 갈리는 일: 하산해 속가를 연다, 생업으로 돌아간다, 혼인해 떠난다. 헤어지는 자리와 뒷날의 재회가 있다
 3. **대사와 이벤트 전개**
    - 이벤트가 주고받는 대화로 나아간다. 고르는 것은 내가 하는 말이다
@@ -51,20 +51,20 @@
 
 | 갈래 | 할 일 | 맡은 파일 |
 |---|---|---|
-| 장면 흐름 | 엔진이 사건 앞뒤와 선택지에 덧붙이는 층을 정리한다 | `engine/events/choice.js` `labelvar.js` `talkturn.js` `repertoire.js` `scene.js`, `engine/relationships/rapport.js`의 `RP.lead`, `engine/life.js`의 `recallLine` |
-| 사건 다시 쓰기: 사람 | 벗·연정·집안·원한 사건 | `engine/relationships/bondev.js` `romance.js` `marry.js` `ties.js` `circle.js`, `data/wev_bond.js` `wev_tie.js` `wev_house.js` `act_*.js` |
-| 사건 다시 쓰기: 강호 | 어린 시절·소속·의뢰·전쟁 사건 | `data/events*.js` `chainbook*.js` `kidpocket*.js` `homekid.js` `orgforms.js` `wev_site.js` `wev_arc.js` `wev_core.js`, `engine/organizations/orgs.js` `sectyear.js` `worldlife.js`, `v2/data/arcs.js` `camps.js` |
-| NPC 성장 | 싸움·재능·무공으로 자라기, 길이 갈리는 일 | 새 파일 `v2/engine/systems/growth.js` `partings.js`, `engine/life.js`의 `trainRise`·`npcLife` |
-| 경제 | 상회·철방·약방·흑점·잡화, 시세와 물길, 가방, 선물 고르기 | 새 파일 `v2/data/goods.js` `v2/engine/systems/economy.js` `bag.js` `v2/market.js`, `engine/life.js`의 상점 대목 |
-| 위소청 / 당소미 / 당설 | 설정 심화와 스물여덟 편, 문턱·말감·선물 | `docs/leads/<id>.md` `v2/data/leadev/<id>.js` |
-| 틀과 용봉지회(본 갈래) | 대본 실행기, 대화 화면, 검사기, 용봉지회, 합치기 | `v2/engine/activities/leadev.js` `yongbong.js` `v2/leadtalk.js` `v2/index.html` `tools/checks/check_lead_events.cjs` |
+| 장면 흐름 | 엔진이 사건 앞뒤와 선택지에 덧붙이는 층을 정리한다 | `src/engine/events/choice.js` `labelvar.js` `talkturn.js` `repertoire.js` `scene.js`, `src/engine/relationships/rapport.js`의 `RP.lead`, `src/engine/life.js`의 `recallLine` |
+| 사건 다시 쓰기: 사람 | 벗·연정·집안·원한 사건 | `src/engine/relationships/bondev.js` `romance.js` `marry.js` `ties.js` `circle.js`, `src/data/world/wev_bond.js` `wev_tie.js` `wev_house.js` `act_*.js` |
+| 사건 다시 쓰기: 강호 | 어린 시절·소속·의뢰·전쟁 사건 | `src/data/events/events*.js` `chainbook*.js` `kidpocket*.js` `homekid.js` `orgforms.js` `wev_site.js` `wev_arc.js` `wev_core.js`, `src/engine/organizations/orgs.js` `sectyear.js` `worldlife.js`, `src/data/events/arcs.js` `camps.js` |
+| NPC 성장 | 싸움·재능·무공으로 자라기, 길이 갈리는 일 | 새 파일 `src/engine/systems/growth.js` `partings.js`, `src/engine/life.js`의 `trainRise`·`npcLife` |
+| 경제 | 상회·철방·약방·흑점·잡화, 시세와 물길, 가방, 선물 고르기 | 새 파일 `src/data/world/goods.js` `src/engine/systems/economy.js` `bag.js` `src/ui/market.js`, `src/engine/life.js`의 상점 대목 |
+| 위소청 / 당소미 / 당설 | 설정 심화와 스물여덟 편, 문턱·말감·선물 | `docs/leads/<id>.md` `src/data/characters/leadev/<id>.js` |
+| 틀과 용봉지회(본 갈래) | 대본 실행기, 대화 화면, 검사기, 용봉지회, 합치기 | `src/engine/activities/leadev.js` `yongbong.js` `src/ui/leadtalk.js` `v2/index.html` `tests/checks/check_lead_events.cjs` |
 
 맞물리는 자리의 약속:
 
 - 가방 `LIFE.BAG`: `add(P, 물건)` `list(P, 낱말)` `take(P, id)` `use(P, id)`. 물건 한 개는 `{ id, g, n, tags, q, y, from }`이고 `g`는 `G.GOODS`의 열쇠, `tags`는 [주연 이야기 작법](lead-events.md)의 선물 낱말이다.
 - 선물 `LIFE.LEV.gift(P, n, 물건)`: 주연이면 그 사람의 대본을 돌리고 `'받음'` 또는 `'거절'`을 돌려준다. 주연이 아니면 `null`이고 경제 갈래의 보통 반응을 쓴다.
 - 성장 `LIFE.GROW`: `cell(P, n)`(지금 경지 칸) `year(P)`(한 해) `fought(P, n, { win, gap, real })`(싸움이 남긴 것).
-- `engine/life.js`는 여러 갈래가 닿는다. 새 일은 새 파일에 쓰고 `life.js`에는 부르는 한 줄만 둔다. 줄바꿈과 서식은 건드리지 않는다.
+- `src/engine/life.js`는 여러 갈래가 닿는다. 새 일은 새 파일에 쓰고 `life.js`에는 부르는 한 줄만 둔다. 줄바꿈과 서식은 건드리지 않는다.
 - `v2/index.html`에 스크립트를 더할 때는 한 줄만 더한다. 나머지는 합칠 때 정리한다.
 
 ## 조사한 방식을 어디에 적용하는가
@@ -83,7 +83,7 @@
 
 ### 태생 값
 
-주인공과 같은 자로 잰다(보통 사람 40~64). 생마다 범위 안에서 정해지고 그 생 동안 바뀌지 않는다. 특성이 더하는 값은 이 위에 얹힌다. 값은 `v2/data/lead_born.js`에 있다. 화면에는 숫자를 보이지 않는다.
+주인공과 같은 자로 잰다(보통 사람 40~64). 생마다 범위 안에서 정해지고 그 생 동안 바뀌지 않는다. 특성이 더하는 값은 이 위에 얹힌다. 값은 `src/data/characters/lead_born.js`에 있다. 화면에는 숫자를 보이지 않는다.
 
 - **근골**: 싸움에서 힘과 맷집. 몸으로 겨루는 판정의 상대값.
 - **오성**: 싸움에서 기술과 눈. 속이거나 속을 읽는 판정의 상대값.

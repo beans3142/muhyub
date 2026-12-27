@@ -11,18 +11,18 @@
 
 ## 1. 누가 어느 책을 쓰는가
 
-세션 하나가 책 파일 하나만 고친다. 엔진(engine/*.js)과 다른 책 파일은 건드리지 않는다.
+세션 하나가 책 파일 하나만 고친다. 엔진(src/engine/*.js)과 다른 책 파일은 건드리지 않는다.
 
 | 책 파일 | 전역 | 생업(career id) | 특수 길 |
 |---|---|---|---|
-| data/trade_med.js | G.TRADE_MED | doctor 의원, herb 약초꾼 | 독(독을 다루는 사람의 길) |
-| data/trade_market.js | G.TRADE_MARKET | merchant 상인, cook 숙수, thief 도둑 | |
-| data/trade_stage.js | G.TRADE_STAGE | artist 기예인, troupe 광대 | 색공 |
-| data/trade_spirit.js | G.TRADE_SPIRIT | mudang 무당, fangshi 방사, geomancer 풍수가 | 방술·식신·도술 |
-| data/trade_hand.js | G.TRADE_HAND | smith 대장장이, craft 장인, farm 농부, fisher 어부, hunter 사냥꾼 | |
-| data/trade_office.js | G.TRADE_OFFICE | military 무관, eunuch 환관, scholar 학자관료 | |
+| src/data/events/trade_med.js | G.TRADE_MED | doctor 의원, herb 약초꾼 | 독(독을 다루는 사람의 길) |
+| src/data/events/trade_market.js | G.TRADE_MARKET | merchant 상인, cook 숙수, thief 도둑 | |
+| src/data/events/trade_stage.js | G.TRADE_STAGE | artist 기예인, troupe 광대 | 색공 |
+| src/data/events/trade_spirit.js | G.TRADE_SPIRIT | mudang 무당, fangshi 방사, geomancer 풍수가 | 방술·식신·도술 |
+| src/data/events/trade_hand.js | G.TRADE_HAND | smith 대장장이, craft 장인, farm 농부, fisher 어부, hunter 사냥꾼 | |
+| src/data/events/trade_office.js | G.TRADE_OFFICE | military 무관, eunuch 환관, scholar 학자관료 | |
 
-- 이미 있는 data/tradebook.js(의원·상인·기예인·무당·방사 첫 묶음, 생업마다 11개)는 그대로 두고 센다. 같은 장면을 다시 쓰지 않는다.
+- 이미 있는 src/data/events/tradebook.js(의원·상인·기예인·무당·방사 첫 묶음, 생업마다 11개)는 그대로 두고 센다. 같은 장면을 다시 쓰지 않는다.
 - 다른 책에 이미 있는 생업 사건도 겹치지 않게 먼저 읽는다. 생업별 기존 사건 목록은 이렇게 뽑는다.
   ```
   node -e "..."   # TPL에서 need.career에 그 생업이 든 것
@@ -75,9 +75,9 @@
 - 색공처럼 몸이 얽히는 소재는 드러내지 않는다. 기운·대가·관계의 결로 쓴다(사파 채음보양의 해악, 피해자, 맞서는 이).
 - 대사는 큰따옴표 안에 쓴다. 홑따옴표(')는 JS 문자열을 끊으니 본문에 쓰지 않는다.
 - 판정 스탯은 이미 쓰는 이름만 쓴다: 지략 싸움 풍모 의지 학식 수읽기 성품 정교 정신력 순발 이해 위압 지속 유연 반응 체력 근력.
-  생업의 주·부 스탯은 data/careers.js의 st에 있다(예: 의원 학식·정교).
+  생업의 주·부 스탯은 src/data/origins/careers.js의 st에 있다(예: 의원 학식·정교).
 
-## 4. 틀 (data/tradebook.js의 생성자를 복사해 쓴다)
+## 4. 틀 (src/data/events/tradebook.js의 생성자를 복사해 쓴다)
 
 ```js
 const T = (id, n, w, need, who, at, s, ch) => ({ id, n, src: '생업', w, need, who, at, s, ch, tw: [], homeLife: true });
@@ -125,7 +125,7 @@ const KNOWN = rel => ({ k: 'known', rel });                 // 이미 아는 사
    ```
    WT=<worktree> node crash.js 150
    ```
-   오류 0이어야 한다. crash.js는 공유 노트 폴더의 tools/에 있다(dump.js, crash.js, careers.js).
+   오류 0이어야 한다. crash.js는 공유 노트 폴더의 scripts/에 있다(dump.js, crash.js, careers.js).
 2. 개수
    - 생업마다 새 사건 40 이상.
    - 2장 표의 축별 최소 개수를 표로 세어 노트에 적는다.
@@ -137,7 +137,7 @@ const KNOWN = rel => ({ k: 'known', rel });                 // 이미 아는 사
    - 생업마다 2생을 처음부터 끝까지 읽는다. 하나는 무공 없이, 하나는 무공을 익힌 삶이다.
    - 꼬임을 찾아 고친다. 예: 상태 모순, 사부 없는데 사부 이야기, 망했는데 가게 수입, 같은 사람이 둘.
 5. 배포
-   - `node tools/maintenance/stamp.js`
+   - `node scripts/maintenance/stamp.js`
    - 자기 책 파일과 index.html만 커밋한다.
    - `git fetch && git rebase origin/main && git push origin HEAD:main`
    - index.html이 충돌하면 origin/main 것을 받고 다시 stamp한다.
@@ -145,7 +145,7 @@ const KNOWN = rel => ({ k: 'known', rel });                 // 이미 아는 사
 
 ## 7. 측정 스크립트 예
 
-공유 노트 폴더 tools/의 dump.js를 쓴다. `WT` 환경변수에 worktree 경로를 준다. dump.js는 path.resolve를 쓴다.
+공유 노트 폴더 scripts/의 dump.js를 쓴다. `WT` 환경변수에 worktree 경로를 준다. dump.js는 path.resolve를 쓴다.
 
 ```js
 const L = require('./dump.js');
@@ -157,6 +157,6 @@ console.log(T.length, T.map(t => t.id + ' ' + t.n).join('\n'));
 
 2026-12-06 코드 대조로 찾은 것이다.
 
-- 학자관료(scholar)는 관문 사건이 4개뿐이다. 과거 틀은 7단이라 단마다 2개에 못 미친다. 관문이 없는 단은 판정으로 조용히 오른다(`engine/life.js` 생업 승급, 3692~3695줄 무렵).
+- 학자관료(scholar)는 관문 사건이 4개뿐이다. 과거 틀은 7단이라 단마다 2개에 못 미친다. 관문이 없는 단은 판정으로 조용히 오른다(`src/engine/life.js` 생업 승급, 3692~3695줄 무렵).
 - 무관(military)은 명성 축 사건이 5개다. 최소 6에 하나 모자란다.
 - 조건 문법 목록(4장)은 대부분 엔진이 읽는 것을 확인했다. 조건 하나하나를 다 대조하지는 않았다.

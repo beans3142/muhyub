@@ -1,0 +1,403 @@
+// 세력 지도 그리기(v3). 지형(src/data/world/mapgeo.js) 위에 세력 땅을 매끈한 국경으로 칠하고 깃발·고을·소문을 얹는다.
+// 그림은 세계 좌표(PLACES2와 같은 판)로 한 번 만들고, 확대·이동은 viewBox만 바꾼다. 글자·깃발·점은 화면 크기로 고정한다(--k).
+// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/design/world/land.md)
+// 설계: docs/design/world/v3-world-map-design.md(무엇을 어떻게 보이나), docs/design/world/v3-world-tech.md(그리는 방법과 대안)
+(function (G) {
+  'use strict';
+  const WM = G.WMAP = {};
+  const ST = 2.5, RAD = 34; // 영역 칸 크기, 주인 있는 고을이 미치는 거리
+  const f1 = v => Math.round(v * 10) / 10;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  // ---------- 도형 도구 ----------
+  function rng(s) { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function chaikin(p, n, closed) {
+    for (let k = 0; k < n; k++) {
+      const q = [], m = p.length;
+      for (let i = 0; i < (closed ? m : m - 1); i++) { const a = p[i], b = p[(i + 1) % m]; q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+      if (!closed) { q.unshift(p[0]); q.push(p[m - 1]); }
+      p = q;
+    }
+    return p;
+  }
+  // 선을 잘게 나눠 옆으로 흔든다(해안이 붓으로 그은 듯 보이게). 판 가장자리 위의 선은 흔들지 않는다
+  function rough(p, amp, seed, closed) {
+    const R = rng(seed), out = [], m = p.length, W = 650, H = 520, edge = q => q[0] <= -300 || q[0] >= W + 300 || q[1] <= -300 || q[1] >= H + 300;
+    for (let i = 0; i < (closed ? m : m - 1); i++) {
+      const a = p[i], b = p[(i + 1) % m], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.round(L / 3.5)), nx = -dy / L, ny = dx / L, A = edge(a) && edge(b) ? 0 : amp;
+      for (let j = 0; j < n; j++) { const t = j / n, o = j === 0 ? 0 : (R() - 0.5) * 2 * A; out.push([a[0] + dx * t + nx * o, a[1] + dy * t + ny * o]); }
+    }
+    if (!closed) out.push(p[m - 1]);
+    return out;
+  }
+  const dOf = (p, closed) => p.map((q, i) => (i ? 'L' : 'M') + f1(q[0]) + ' ' + f1(q[1])).join('') + (closed ? 'Z' : '');
+  function pip(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+
+  // ---------- 칸: 칸마다 뭍인지, 가장 가까운 고을 ----------
+  let _grid = null;
+  function grid() {
+    if (_grid) return _grid;
+    const g = G.MAPGEO, P = G.PLACES2, ids = Object.keys(P), NX = Math.ceil(g.W / ST), NY = Math.ceil(g.H / ST);
+    const near = new Int16Array(NX * NY).fill(-1), land = new Uint8Array(NX * NY), B = {};
+    ids.forEach((id, i) => { const p = P[id], k = Math.floor(p.x / RAD) + ',' + Math.floor(p.y / RAD); (B[k] = B[k] || []).push(i); });
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const cx = (i + 0.5) * ST, cy = (j + 0.5) * ST, bx = Math.floor(cx / RAD), by = Math.floor(cy / RAD); let best = -1, bd = RAD * RAD;
+      for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const pi of B[(bx + u) + ',' + (by + v)] || []) { const p = P[ids[pi]], d = (p.x - cx) ** 2 + (p.y - cy) ** 2; if (d < bd) { bd = d; best = pi; } }
+      near[j * NX + i] = best;
+      land[j * NX + i] = pip(g.land, cx, cy) || g.isles.some(s => pip(s.pts, cx, cy)) ? 1 : 0;
+    }
+    _grid = { NX, NY, ids, near, land, B, idx: Object.fromEntries(ids.map((id, i) => [id, i])) };
+    return _grid;
+  }
+
+  // ---------- 땅 나누기 ----------
+  // 칸마다 가장 가까운 고을. 땅은 고을 단위로 나뉜다
+  const _cell = {};
+  function cellTown(rad) {
+    if (_cell[rad]) return _cell[rad]; const gr = grid(), P = G.PLACES2, n = Math.ceil(rad / RAD), out = new Int16Array(gr.near.length).fill(-1), NX = gr.NX;
+    for (let c = 0; c < out.length; c++) { const cx = (c % NX + 0.5) * ST, cy = (((c / NX) | 0) + 0.5) * ST, bx = Math.floor(cx / RAD), by = Math.floor(cy / RAD); let bd = rad * rad;
+      for (let u = -n; u <= n; u++) for (let v = -n; v <= n; v++) for (const pi of gr.B[(bx + u) + ',' + (by + v)] || []) { const id = gr.ids[pi]; if (id === 'heidian') continue; const p = P[id], d = (p.x - cx) ** 2 + (p.y - cy) ** 2; if (d < bd) { bd = d; out[c] = pi; } } }
+    return _cell[rad] = out;
+  }
+  // 고을마다 붙은 이름(own: place id → 이름)으로 땅을 나눈다. 이웃한 두 땅은 같은 선 하나를 나눠 갖는다. 그래서 경계가 겹쳐 보이지 않고 틈도 없다
+  // 돌려주는 것: area { 이름: {d, n} }, line(고르기) 경계선
+  const _mesh = new Map();
+  WM.mesh = function (own, rad) {
+    const gr = grid(), key = rad + ':' + gr.ids.map(id => own[id] || '').join(','); if (_mesh.has(key)) return _mesh.get(key);
+    const T = cellTown(rad), NX = gr.NX, NY = gr.NY, names = [], idx = {}, lab = pi => { const o = pi >= 0 && own[gr.ids[pi]]; if (!o) return -1; if (idx[o] == null) idx[o] = names.push(o) - 1; return idx[o]; }, tl = gr.ids.map((_, i) => lab(i));
+    const L = (i, j) => { if (i < 0 || j < 0 || i >= NX || j >= NY) return -1; const t = T[j * NX + i]; return t < 0 ? -1 : tl[t]; }, W = NX + 1, segs = [], at = new Map(), cnt = names.map(() => 0);
+    const add = (p, q, a, b) => { const k = segs.push([p, q, Math.min(a, b), Math.max(a, b)]) - 1; for (const v of [p, q]) { const l = at.get(v); if (l) l.push(k); else at.set(v, [k]); } };
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const c = L(i, j), l = L(i - 1, j), u = L(i, j - 1); if (c >= 0) cnt[c]++; if (c !== l) add(j * W + i, (j + 1) * W + i, l, c); if (c !== u) add(j * W + i, j * W + i + 1, u, c); }
+    const used = new Uint8Array(segs.length), chains = [], XY = v => [(v % W) * ST, ((v / W) | 0) * ST];
+    const walk = (v, k) => { const [, , a, b] = segs[k], pts = [v]; for (;;) { used[k] = 1; const s = segs[k]; v = s[0] === v ? s[1] : s[0]; pts.push(v); const l = at.get(v); if (l.length !== 2) break; const nx = l[0] === k ? l[1] : l[0]; if (used[nx]) break; k = nx; } chains.push({ a, b, from: pts[0], to: pts[pts.length - 1], pts }); };
+    for (const [v, l] of at) if (l.length !== 2) for (const k of l) if (!used[k]) walk(v, k);
+    segs.forEach((s, k) => { if (!used[k]) walk(s[0], k); });
+    for (const c of chains) { // 계단을 편다. 세 땅이 만나는 점은 움직이지 않는다
+      let p = c.pts.map(XY); const ring = c.from === c.to && p.length > 4; if (ring) p.pop(); const n = p.length;
+      for (let t = 0; t < 6; t++) p = p.map((q, i) => { if (!ring && (i === 0 || i === n - 1)) return q; const a = p[(i + n - 1) % n], b = p[(i + 1) % n]; return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4]; });
+      if (ring) p.push(p[0]); c.p = p;
+    }
+    const area = {}; names.forEach((nm, x) => { const my = chains.filter(c => c.a === x || c.b === x), on = new Map(), done = new Set(); let d = ''; my.forEach(c => { for (const v of [c.from, c.to]) { const l = on.get(v); if (l) l.push(c); else on.set(v, [c]); } });
+      for (const c0 of my) { if (done.has(c0)) continue; done.add(c0); let r = c0.p.slice(), v = c0.to; while (v !== c0.from) { const nx = (on.get(v) || []).find(c => !done.has(c)); if (!nx) break; done.add(nx); const f = nx.from === v; r = r.concat((f ? nx.p : nx.p.slice().reverse()).slice(1)); v = f ? nx.to : nx.from; } d += dOf(r, true); }
+      area[nm] = { d, n: cnt[x] }; });
+    const out = { area, line: ok => chains.filter(c => ok(c.a < 0 ? null : names[c.a], names[c.b])).map(c => dOf(c.p, false)).join('') };
+    if (_mesh.size > 24) _mesh.clear(); _mesh.set(key, out); return out;
+  };
+
+  // ---------- 색 ----------
+  const SIDE = { 정: ['#3f7fb0', '#1c4f7a'], 사: ['#d07f2e', '#8a4a0c'], 마: ['#8a4aa8', '#54206e'], 관: ['#b8982e', '#6b5410'], 중: ['#6f8a5a', '#3f5530'], 암: ['#77706a', '#3f3a36'] };
+  const REL = { mine: ['#d9553a', '#8e1f14'], ally: ['#5c9e5f', '#245a2a'], foe: ['#b0453a', '#5e1611'], none: ['#b4aa98', '#6d6555'] };
+  WM.color = function (F, view) {
+    if (F.mine) return { fill: REL.mine[0], edge: REL.mine[1] };
+    if (view === 'rel') { const r = REL[F.rel] || REL.none; return { fill: r[0], edge: r[1] }; }
+    const t = SIDE[F.t] ? F.t : '중'; return { fill: SIDE[t][0], edge: SIDE[t][1] };
+  };
+
+  // ---------- 땅의 색: 바이옴 스무 가지를 눈으로 가려지는 여덟 가지로 묶는다 ----------
+  WM.LANDS = { 들: '#efe0ae', '물가 들': '#c9dda2', 누런언덕: '#e2bd7c', 산: '#c3b89c', 숲: '#93b183', 초원: '#d6d98f', 사막: '#f2dba2', 눈: '#dfe7ea' };
+  const LAND_OF = { 중원들: '들', 남쪽들: '물가 들', 강마을들: '물가 들', 물가: '물가 들', 늪들: '물가 들', 촉들: '물가 들', 바닷가: '물가 들', 섬: '숲', 황토언덕: '누런언덕', 바위산: '산', 깊은산: '숲', 푸른산: '숲', 고원숲: '숲', 밀림: '숲', 북쪽숲: '숲', 초원: '초원', 고원: '초원', 사막: '사막', 눈산: '눈', 얼음땅: '눈' };
+  WM.landOf = id => { const A = G.LIFE && G.LIFE.LAND; return A && A.biome && G.PLACES2[id] ? LAND_OF[A.biome(id)] || '들' : null; };
+  let _bio = null, _road = null, _edge = null;
+  // 경계: 지방은 늘 보이고, 고을은 고른 하나만 둘러 준다(townCell)
+  const REG_AS = { guihun: '사천' }; // 이웃 지방에 외따로 박힌 고을은 둘러싼 지방에 넣어 그린다
+  function edges() {
+    if (_edge != null) return _edge; const reg = {}; for (const id in G.PLACES2) reg[id] = REG_AS[id] || G.PLACES2[id].r;
+    const d1 = WM.mesh(reg, 62).line(() => true);
+    return _edge = `<g class="wm-edge" clip-path="url(#wmLand)"><path class="eg0" d="${d1}" vector-effect="non-scaling-stroke"/><path class="eg1" d="${d1}" vector-effect="non-scaling-stroke"/></g>`;
+  }
+  // 지금 고른 고을의 땅만 둘러 준다. 모든 고을의 경계를 다 긋지 않는다
+  function townCell(id) { const own = {}; for (const k in G.PLACES2) own[k] = k; const a = id && WM.mesh(own, 62).area[id]; return a ? `<path class="wm-cell" clip-path="url(#wmLand)" d="${a.d}" vector-effect="non-scaling-stroke"/>` : ''; }
+  // 보이는 땅(M.sight: LIFE.mapSight). 내가 오가는 만큼만 보이고 그 바깥은 종이로 덮는다. 가 본 곳과 사문·고향은 작은 구멍으로 남는다
+  WM.sees = (M, x, y) => !M.sight || M.sight.some(c => (c.x - x) ** 2 + (c.y - y) ** 2 <= c.r * c.r);
+  WM.sightBox = function (M, aspect) {
+    if (!M.sight) return null; const l = M.sight, x0 = Math.min(...l.map(c => c.x - c.r)), x1 = Math.max(...l.map(c => c.x + c.r)), y0 = Math.min(...l.map(c => c.y - c.r)), y1 = Math.max(...l.map(c => c.y + c.r)), W = Math.max((x1 - x0) * 1.06, (y1 - y0) * 1.06 * aspect), H = W / aspect;
+    return { x0: (x0 + x1 - W) / 2, y0: (y0 + y1 - H) / 2, W, H };
+  };
+  let _fogN = 0;
+  function fog(M) {
+    if (!M.sight) return ''; const id = 'wmFog' + (++_fogN);
+    return `<defs><radialGradient id="${id}g"><stop offset=".86" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1450" height="1320"><rect x="-400" y="-400" width="1450" height="1320" fill="#fff"/>${M.sight.map(c => `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(c.r * 1.08)}" fill="url(#${id}g)"/>`).join('')}</mask></defs><rect class="wm-fog" x="-400" y="-400" width="1450" height="1320" mask="url(#${id})"/>`;
+  }
+  // 땅의 색 자리는 세력 땅과 같은 셈으로 뽑되 더 멀리 번진다. 두 번 바뀌지 않으므로 한 번만 만든다
+  function biomes() {
+    if (_bio != null) return _bio; const own = {}; for (const id in G.PLACES2) { const l = WM.landOf(id); if (l) own[id] = l; }
+    const T = WM.mesh(own, 62).area; return _bio = Object.keys(T).map(k => `<path d="${T[k].d}" fill="${WM.LANDS[k]}" stroke="${WM.LANDS[k]}" stroke-width="1.5" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>`).join('');
+  }
+  // 두 고을을 잇는 길의 굽이. 그리는 길(roads)과 걷는 길(roadPts)이 같은 셈을 쓴다
+  function bend(a, b) { const A = G.LIFE.LAND, s = a < b, p = G.PLACES2[s ? a : b], q = G.PLACES2[s ? b : a], o = (A.hash(s ? a + b : b + a) - 0.5) * 0.22; return [(p.x + q.x) / 2 + (q.y - p.y) * o, (p.y + q.y) / 2 - (q.x - p.x) * o]; }
+  WM.roadPts = ids => { const out = []; for (let i = 1; i < ids.length; i++) { const p = G.PLACES2[ids[i - 1]], q = G.PLACES2[ids[i]], c = bend(ids[i - 1], ids[i]), l = []; for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; l.push([u * u * p.x + 2 * u * t * c[0] + t * t * q.x, u * u * p.y + 2 * u * t * c[1] + t * t * q.y]); } out.push(l); } return out; };
+  const wayD = (a, b) => { const GO = G.LIFE && G.LIFE.GO; if (!GO || a === b) return ''; const P = typeof Game !== 'undefined' && Game.P, X = P && P.place === a && (P.pendingTravel === b ? GO.pending(P) : GO.plan(P, b)); return dOf(WM.roadPts(X && !X.none ? X.ids : GO.path(a, b).ids).flat(), false); }; // 고을에서 고을까지 길을 따라가는 선
+  WM.wayD = wayD;
+  function roads() {
+    if (_road != null) return _road; const A = G.LIFE && G.LIFE.LAND; if (!A || !A.map) return _road = ''; const M = A.map(); let big = '', small = '';
+    for (const a in M.at) for (const b of M.at[a].road) if (a < b) { const p = G.PLACES2[a], q = G.PLACES2[b], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, o = (A.hash(a + b) - 0.5) * 0.22, d = `M${f1(p.x)} ${f1(p.y)}Q${f1(mx + (q.y - p.y) * o)} ${f1(my - (q.x - p.x) * o)} ${f1(q.x)} ${f1(q.y)}`; if (M.main.has(a + '|' + b)) big += d; else small += d; }
+    return _road = `<path class="rd2" d="${small}" vector-effect="non-scaling-stroke"/><path class="rd0" d="${big}" vector-effect="non-scaling-stroke"/><path class="rd1" d="${big}" vector-effect="non-scaling-stroke"/>`;
+  }
+
+  // 가까이 볼 때 둘레의 땅에 그 지형의 그림을 흩어 놓는다. 큰 산줄기 그림은 이 배율에서 숨으므로 이것이 없으면 빈 종이로 보인다
+  const TUFT = { 산: ['M-11 6L-3 -8L2 0L5 -4L12 6Z', '#b3a585', '#8d7c5c'], 숲: ['M0 -9L6 3H1V7H-1V3H-6Z', '#7fa06f', '#5e7f52'], 들: ['M-7 -2H7M-7 1.5H7M-7 5H7', 'none', '#c2aa68'], '물가 들': ['M-5 5L-6 -4M0 5V-7M5 5L6 -4', 'none', '#7d9c5b'], 누런언덕: ['M-11 5Q-4 -7 3 5M0 1Q6 -5 12 5', '#d3a963', '#a8803f'], 초원: ['M-4 4L-6 -3M0 4V-5M4 4L6 -3', 'none', '#9aa352'], 사막: ['M-11 3Q-4 -4 3 3Q7 -1 12 3', 'none', '#c99f50'], 눈: ['M-10 6L0 -8L10 6Z', '#f4f8f9', '#a9bcc3'] };
+  function tufts(M) {
+    const A = G.LIFE && G.LIFE.LAND, c = M.sight && M.sight[0]; if (!c || c.r > 20 || !A || !A.map) return '';
+    const L = A.map(), pts = [...Object.values(G.PLACES2), ...Object.values(L.vil), ...Object.values(L.wild)].filter(p => Math.hypot(p.x - c.x, p.y - c.y) < c.r + 3), out = [], PL = Object.entries(G.PLACES2);
+    for (let i = 0; i < 150 && out.length < 42; i++) {
+      const a = A.hash(`풀${M.here}|${i}`) * 6.283, r = Math.sqrt(A.hash(`${i}|풀${M.here}`)) * c.r, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r;
+      if (Math.abs(x - c.x) < 2.6 && y > c.y - 1.8 && y < c.y + 6 || pts.some(p => y > p.y - 1.3 && y < p.y + 1.3 && x > p.x - 1.3 && x < p.x + 4) || out.some(q => Math.hypot(q[0] - x, q[1] - y) < 1.9)) continue;
+      let id = null, d = 1e9; for (const [k, p] of PL) { const e = Math.hypot(p.x - x, p.y - y); if (e < d) { d = e; id = k; } } out.push([x, y, WM.landOf(id)]);
+    }
+    return `<g class="wm-tuft">${out.map(([x, y, l]) => { const t = TUFT[l] || TUFT.들; return `<g transform="translate(${f1(x)} ${f1(y)})"><path class="sc" d="${t[0]}" fill="${t[1]}" stroke="${t[2]}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></g>`; }).join('')}</g>`;
+  }
+
+  // ---------- 바탕(지형): 한 번 만들어 둔다 ----------
+  let _base = null;
+  function base() {
+    if (_base) return _base;
+    const g = G.MAPGEO, landP = chaikin(rough(g.landX || g.land, 1.6, 7, true), 1, true), isles = g.isles.map((s, i) => chaikin(rough(s.pts, 0.8, 30 + i, true), 2, true));
+    const landD = dOf(landP, true) + isles.map(p => dOf(p, true)).join('');
+    const blob = (pts, s) => dOf(chaikin(rough(pts, 3, s, true), 3, true), true);
+    const R = rng(91);
+    // 산: 산줄기를 따라, 그리고 산 고을마다 봉우리 하나
+    const peaks = [];
+    // 산줄기를 따라 4단위마다 봉우리 하나, 좌우로 흩고 크기를 섞는다. 가끔 곁에 작은 봉우리를 하나 더 둔다
+    g.ranges.forEach(r => { const pts = chaikin(r.pts, 2, false); let acc = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; acc += L; while (acc >= 4.2) { acc -= 4.2; const t = 1 - acc / L, o = (R() - 0.5) * 7 * r.s, x = a[0] + (b[0] - a[0]) * t + nx * o, y = a[1] + (b[1] - a[1]) * t + ny * o; peaks.push([x, y, r.s * (0.55 + R() * 0.6)]); if (R() < 0.35) peaks.push([x + (R() - 0.5) * 6, y + 2 + R() * 2, r.s * (0.4 + R() * 0.3)]); } } });
+    for (const p of Object.values(G.PLACES2)) if (p.t === '산') peaks.push([p.x, p.y - 2, 1.25]);
+    peaks.sort((a, b) => a[1] - b[1]);
+    const mtn = peaks.map(([x, y, s]) => { const w = 3.4 * s, h = 4.6 * s, lx = x - w, rx = x + w * 0.9, pk = x + w * 0.08; return `<path d="M${f1(lx)} ${f1(y)}Q${f1(x - w * 0.45)} ${f1(y - h * 0.55)} ${f1(pk)} ${f1(y - h)}Q${f1(x + w * 0.5)} ${f1(y - h * 0.45)} ${f1(rx)} ${f1(y)}Z" fill="#efe4c9" opacity=".92"/><path d="M${f1(pk)} ${f1(y - h)}Q${f1(x + w * 0.5)} ${f1(y - h * 0.45)} ${f1(rx)} ${f1(y)}L${f1(x + w * 0.15)} ${f1(y)}Q${f1(x + w * 0.2)} ${f1(y - h * 0.5)} ${f1(pk)} ${f1(y - h)}Z" fill="#bda983" opacity=".85"/><path d="M${f1(lx)} ${f1(y)}Q${f1(x - w * 0.45)} ${f1(y - h * 0.55)} ${f1(pk)} ${f1(y - h)}Q${f1(x + w * 0.5)} ${f1(y - h * 0.45)} ${f1(rx)} ${f1(y)}" fill="none" stroke="#5f4f3a" stroke-width=".75" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`; }).join('');
+    const rivers = g.rivers.map(r => `<path d="${dOf(chaikin(r.pts, 3, false), false)}" fill="none" stroke="${r.n === '황하' ? '#a88d58' : '#6f90a3'}" stroke-width="${r.w * 0.8}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><title>${esc(r.n)}</title></path>`).join('');
+    const lakes = g.lakes.map(([x, y, rx, ry, rot, n]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="#bcd0cf" stroke="#6b8590" stroke-width=".8" vector-effect="non-scaling-stroke"><title>${esc(n)}</title></ellipse>`).join('');
+    const wall = dOf(chaikin(g.wall, 2, false), false);
+    _base = {
+      defs: `<pattern id="wmWave" width="14" height="9" patternUnits="userSpaceOnUse"><path d="M1 6q2.5-3 5 0t5 0" fill="none" stroke="#86a3a6" stroke-width=".55" opacity=".55"/></pattern>`
+        + `<pattern id="wmDot" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#a88a55" opacity=".55"/><circle cx="3" cy="3" r=".35" fill="#a88a55" opacity=".4"/></pattern>`
+        + `<pattern id="wmHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v5" stroke="#9c8b73" stroke-width=".45" opacity=".45"/></pattern>`
+        + `<pattern id="wmGrass" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M1 5l1-2M4 4l.8-1.6" stroke="#8b9a5a" stroke-width=".45" opacity=".55"/></pattern>`
+        + `<clipPath id="wmLand"><path d="${landD}"/></clipPath>`
+        + `<radialGradient id="wmPaper" cx="45%" cy="45%" r="75%"><stop offset="0" stop-color="#f3ead3"/><stop offset="1" stop-color="#e6d8b6"/></radialGradient>`,
+      sea: `<rect x="-400" y="-400" width="1450" height="1320" fill="#cbd9d6"/><rect x="-400" y="-400" width="1450" height="1320" fill="url(#wmWave)" class="wv"/><path d="${landD}" fill="none" stroke="#a9c0bd" stroke-width="9" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${landD}" fill="none" stroke="#bcd0cc" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`,
+      land: `<path d="${landD}" fill="url(#wmPaper)"/>`
+        + `<g clip-path="url(#wmLand)">`
+        + g.plateau.map((p, i) => `<path d="${blob(p, 60 + i)}" fill="#e0d3bd" opacity=".55"/><path d="${blob(p, 60 + i)}" fill="url(#wmHatch)"/>`).join('')
+        + g.steppe.map((p, i) => `<path d="${blob(p, 70 + i)}" fill="#e2e2bd" opacity=".55"/><path d="${blob(p, 70 + i)}" fill="url(#wmGrass)"/>`).join('')
+        + g.desert.map((p, i) => `<path d="${blob(p, 80 + i)}" fill="#ead7a6" opacity=".7"/><path d="${blob(p, 80 + i)}" fill="url(#wmDot)"/>`).join('')
+        + `</g>`,
+      over: `<g class="mt" style="pointer-events:none">${mtn}</g><g style="pointer-events:none">${rivers}</g>`
+        + `<path d="${dOf(g.canal, false)}" fill="none" stroke="#6f90a3" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke" opacity=".8" style="pointer-events:none"/>`
+        + `<g style="pointer-events:none">${lakes}</g>`
+        + `<path d="${wall}" fill="none" stroke="#f3ead3" stroke-width="3.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${wall}" fill="none" stroke="#6e5c44" stroke-width="2.2" stroke-dasharray="2.2 1.2" vector-effect="non-scaling-stroke"><title>장성</title></path>`,
+      coast: `<path d="${landD}" fill="none" stroke="#5e4f3c" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="pointer-events:none"/>`,
+    };
+    return _base;
+  }
+
+  // ---------- 보는 범위 ----------
+  // 열두 살 전이나 범위가 좁으면 둘레가 보이게 넓힌다. 화면 비율(aspect)에 맞춰 가운데를 맞춘다
+  WM.fitBox = function (M, all, aspect) {
+    if (all && M.sight) return WM.sightBox(M, aspect);
+    const box = all ? null : M.places.filter(p => p.reach || p.id === M.here || p.id === M.home);
+    let x0, y0, W, H;
+    if (!box) { x0 = -6; y0 = -6; W = 662; H = 532; if (aspect < 1) { x0 = 175; W = 400; y0 = 90; H = W / aspect; } } // 세로로 긴 화면은 중원에 맞춘다
+    else { const pad = 26; x0 = Math.min(...box.map(p => p.x)) - pad; y0 = Math.min(...box.map(p => p.y)) - pad; W = Math.max(...box.map(p => p.x)) - x0 + pad; H = Math.max(...box.map(p => p.y)) - y0 + pad; }
+    if (W < 170) { x0 -= (170 - W) / 2; W = 170; } if (H < 120) { y0 -= (120 - H) / 2; H = 120; }
+    if (W / H < aspect) { x0 -= (H * aspect - W) / 2; W = H * aspect; } else { y0 -= (W / aspect - H) / 2; H = W / aspect; }
+    return { x0, y0, W, H };
+  };
+
+  // ---------- 그리기 ----------
+  // M: LIFE.mapData의 결과. o: { box, view: fac|side|rel, sel, owners(지난 판도), trail, hl }
+  // 표지(점·글자·깃발)는 data-z(보이기 시작하는 확대 단계)와 data-pr(겹칠 때 먼저 남는 차례)을 가진다. mount가 정리한다
+  const _bioHTML = () => `<g class="wm-bio" clip-path="url(#wmLand)">${biomes()}</g>`;
+  // 고을 그림: 성은 성문, 산은 봉우리, 그 밖은 지붕
+  const ICON = { 성: 'M-8 6V-4H-5V-7H-2V-4H2V-7H5V-4H8V6H3V1Q0 -2 -3 1V6Z', 산: 'M-8 6L-2 -6L1 -1L3 -4L8 6Z', 고을: 'M-7 -1L0 -7L7 -1H5V5H-5V-1Z' };
+  const FAR = 40; // 고을에서 이만큼 떨어진 땅은 누구 것도 아니다
+  WM.render = function (M, o = {}) {
+    const B = base(), box = o.box || WM.fitBox(M, true, 1.25), view = o.view || 'land', landView = view === 'land';
+    const owners = o.owners || Object.fromEntries(M.places.filter(p => p.own).map(p => [p.id, p.own]));
+    const facs = M.facs || {}, T = WM.mesh(owners, FAR).area;
+    const order = Object.keys(T).filter(f => facs[f]).sort((a, b) => (facs[a].mine ? 1 : 0) - (facs[b].mine ? 1 : 0) || T[b].n - T[a].n);
+    // 「정사마」·「내 처지」 보기는 같은 편끼리 땅을 합쳐 칠한다(세력 하나하나의 국경 대신 큰 판도가 보이게)
+    let TT = T, gfac = facs, gorder = order, go2 = null;
+    const nameView = view === 'name'; // 이름 닿는 곳: 땅 색을 죽이고 사람과 내 둘레만 보인다
+    if (view === 'rel') {
+      const keyOf = f => { const F = facs[f]; return F.mine ? 'g:mine' : 'g:' + (F.rel || 'none'); };
+      const go = {}; for (const pid in owners) if (facs[owners[pid]]) go[pid] = keyOf(owners[pid]);
+      go2 = go; TT = WM.mesh(go, FAR).area; gfac = {};
+      for (const k in TT) { const t = k.slice(2); gfac[k] = { id: k, t, rel: t, mine: t === 'mine' }; }
+      gorder = Object.keys(TT).sort((a, b) => (gfac[a].mine ? 1 : 0) - (gfac[b].mine ? 1 : 0) || TT[b].n - TT[a].n);
+    }
+    let defs = B.defs, fills = '', bands = '', lines = '';
+    gorder.forEach((f, i) => {
+      const F = gfac[f], c = WM.color(F, view), d = TT[f].d; if (!d) return;
+      if (nameView) { lines += `<path d="${d}" fill="none" stroke="#8d8068" stroke-width=".8" stroke-opacity=".35" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`; return; }
+      if (landView) { if (F.mine) lines += `<path d="${d}" fill="#c0392b" fill-opacity=".1" stroke="#a52a1c" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`; return; }
+      if (view === 'fac' && !F.mine && !(F.pr >= 3)) { // 이름난 세력과 내 소속만 진하게. 작은 세력은 옅은 바탕으로 물러난다
+        fills += `<path d="${d}" fill="${c.fill}" fill-opacity=".34" fill-rule="evenodd" data-f="${esc(f)}"/>`; return;
+      }
+      defs += `<clipPath id="wmc${i}"><path d="${d}" clip-rule="evenodd"/></clipPath>`;
+      fills += `<path d="${d}" fill="${c.fill}" fill-opacity="${F.mine ? 0.4 : view === 'rel' && F.rel === 'none' ? 0.18 : 0.42}" fill-rule="evenodd" data-f="${esc(f)}"/>`;
+      bands += `<path d="${d}" fill="none" stroke="${c.fill}" stroke-width="${F.mine ? 10 : 8}" stroke-opacity="${F.mine ? 0.6 : 0.5}" clip-path="url(#wmc${i})" vector-effect="non-scaling-stroke" data-f="${esc(f)}"/>`;
+      lines += `<path d="${d}" fill="none" stroke="${c.edge}" stroke-width="${F.mine ? 2.6 : 1.2}" stroke-opacity="${F.mine ? 1 : 0.75}" vector-effect="non-scaling-stroke" stroke-linejoin="round" data-f="${esc(f)}"/>`;
+    });
+    // 편이 갈리는 곳에만 선을 하나 긋는다. 같은 편 작은 세력끼리의 경계는 긋지 않는다
+    if (view === 'fac' || view === 'rel') { const lab = {}; if (go2) Object.assign(lab, go2); else for (const id in owners) { const F = facs[owners[id]]; if (F) lab[id] = F.mine || F.pr >= 3 ? 'f:' + F.id : 's:' + F.t; }
+      lines = `<path d="${WM.mesh(lab, FAR).line(() => true)}" fill="none" stroke="#4a3a2a" stroke-width="1.5" stroke-opacity=".8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` + lines; }
+    const terr = `<g clip-path="url(#wmLand)" class="wm-terr">${fills}${bands}${lines}</g>`;
+    // 내 활동 범위
+    let reach = ''; // 갈 수 있는 고을은 점을 채우고 못 가는 고을은 비운다. 둘레 선은 긋지 않는다
+    // 사람의 영향 범위(src/engine/world/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
+    // 세력 색 위에 겹치면 읽히지 않으므로 「이름 닿는 곳」 보기에서만 그린다. 남의 둘레는 그 사람을 가리킬 때만 보인다
+    if (nameView) (M.infl || []).forEach((f, i) => { reach += `<circle class="wm-inf${f.me ? ' me' : ''}" data-i="${i}" cx="${f.x}" cy="${f.y}" r="${f.r}" vector-effect="non-scaling-stroke"/>`; });
+    // 지나온 길, 고른 곳까지 선, 떠날 곳
+    const here = M.places.find(p => p.id === M.here), sel = o.sel && M.places.find(p => p.id === o.sel), pend = M.pending && M.places.find(p => p.id === M.pending);
+    const tp = (o.trail || []).map(id => G.PLACES2[id]).filter(Boolean);
+    let route = tp.length > 1 ? `<path d="${dOf(tp.map(p => [p.x, p.y]), false)}" fill="none" stroke="#b8862a" stroke-width="2" stroke-opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` : '';
+    if (here && sel && sel !== here && !M.road) route += `<path fill="none" d="${wayD(here.id, sel.id) || `M${here.x} ${here.y}L${sel.x} ${sel.y}`}" stroke="#b8321f" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (M.road) route += `<path fill="none" d="${dOf(WM.roadPts(M.road.ids).flat(), false)}" stroke="#b8321f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (here && pend) route += `<path fill="none" d="${wayD(here.id, pend.id) || `M${here.x} ${here.y}L${pend.x} ${pend.y}`}" stroke="#c8961e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
+    // 지방 이름, 바다 이름(멀리 볼 때만)
+    const regs = {}; for (const p of M.places) if (WM.sees(M, p.x, p.y)) (regs[p.r] = regs[p.r] || []).push(p); // 보이는 고을들의 가운데에 지방 이름을 쓴다
+    const mk = (x, y, z, zmax, pr, w, h, inner, cls = '', extra = '') => !WM.sees(M, x, y) ? '' : `<g class="mk ${cls}" transform="translate(${f1(x)} ${f1(y)})" data-z="${z}"${zmax != null ? ` data-zx="${zmax}"` : ''} data-pr="${pr}" data-w="${w}" data-h="${h}"${extra}><g class="sc">${inner}</g></g>`;
+    const LAN = G.LIFE && G.LIFE.LAND; let marks = '';
+    for (const [r, l] of Object.entries(regs)) { if (M.sight && l.length < 2) continue; const cx = l.reduce((a, p) => a + p.x, 0) / l.length, cy = l.reduce((a, p) => a + p.y, 0) / l.length; marks += mk(cx, cy, 0, 2, 2.7, 0, 0, `<text class="wm-reg" text-anchor="middle" y="5">${esc(r)}</text>`, 'rg', ` data-n="${r.length}"`); }
+    for (const [n, x, y, rot] of G.MAPGEO.seas) marks += mk(x, y, 0, 1, 99, 0, 0, `<text class="wm-sea" text-anchor="middle" transform="rotate(${rot})">${esc(n)}</text>`);
+    // 고을: 성은 네모, 나머지는 동그라미. 갈 수 있으면 채우고 못 가면 비운다
+    for (const p of M.places) if (LAN && LAN.scarred && LAN.scarred(p.id)) marks += mk(p.x, p.y, 0, null, 0, 0, 0, `<path d="M-34 -30L-22 -12L-28 -4L-12 10L-18 18L-4 34L-9 18L-3 10L-17 -4L-11 -12Z" fill="#3a2a20" stroke="#fff8e6" stroke-width="1.2" stroke-linejoin="round" transform="translate(-15 -3) scale(.62)"/>`, 'scar'); // 전쟁이 가른 땅(src/engine/land.js A.scar)
+    const markOf = new Set((M.marked || M.places.filter(p => p.mark)).map(p => p.id)), free = M.places.some(p => p.reach), seats = {};
+    for (const f of order) { const h = facs[f].home; if (owners[h] === f && (!seats[h] || (facs[f].pr || 1) > (facs[seats[h]].pr || 1) || facs[f].mine)) seats[h] = f; }
+    const way = M.via || (M.road ? M.road.ids : []); // 지금 걷는 길. 가는 곳과 거치는 곳의 이름은 가리지 않는다
+    for (const p of M.places) {
+      if (p.id === 'heidian' && p.id !== M.here) continue; // 흑점은 도시마다 있는 가게다
+      const me = p.id === M.here, isSel = p.id === o.sel, city = p.t === '성', imp = me || isSel || markOf.has(p.id) || p.id === M.pending || LAN && LAN.scarred && !!LAN.scarred(p.id), big = (G.BIG_CITIES || []).includes(p.id);
+      const z = imp ? 0 : big ? 0 : city ? 1 : p.reach ? 1 : 2, pr = me ? 0 : isSel || p.id === (way.length ? way[way.length - 1] : M.pending) ? 1 : way.includes(p.id) ? 1.6 : big ? 2.6 : imp ? 2.8 : city ? 4 : p.reach ? 7 : 8;
+      const r = city ? 8 : 6, open = me || !free || p.reach, col = me ? '#c0392b' : markOf.has(p.id) ? '#a8640a' : '#2f261c', fill = open ? col : '#fbf5e4';
+      const fs = me ? 16 : big ? 15 : city ? 14 : 13, w = Math.round(p.n.length * fs * 0.98 + r + 8);
+      const ring = isSel ? `<circle r="${r + 5}" fill="none" stroke="#b8321f" stroke-width="2"/>` : '';
+      const dot = `<path d="${ICON[city ? '성' : p.t === '산' ? '산' : '고을']}" fill="${fill}" stroke="${open ? '#fffaf0' : col}" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke"/>`;
+      marks += mk(p.x, p.y, z, null, pr, w, fs + 4, `${ring}${dot}<circle r="11" fill="transparent"/><text class="wm-t${me ? ' me' + (o.face ? ' hid' : '') : imp ? ' imp' : open ? '' : ' far'}" x="${r + 4}" y="${fs * 0.36}" font-size="${fs}">${esc(p.n)}</text><title>${esc(p.n)}${p.own && facs[p.own] ? ` · ${esc(facs[p.own].n)}의 땅` : ''}</title>`, 'pl', ` data-p="${p.id}"`);
+    }
+    // 문파와 세가의 도장: 근거지에 선다. 빛깔은 편, 크기는 이름값. 큰 세력은 멀리서도, 작은 세력은 가까이서
+    for (const h in nameView ? {} : seats) {
+      const f = seats[h], F = facs[f], q = G.PLACES2[h]; if (!q) continue;
+      const c = WM.color(F, view === 'rel' ? 'rel' : 'side'), big = F.pr >= 3, z = F.mine || F.pr >= 2 ? 0 : 1, pr = F.mine ? 2 : big ? 2.4 : z === 1 ? 5 : 7.5, R0 = big || F.mine ? 11 : 9, fs = big || F.mine ? 13.5 : 12.5, nm = esc(F.n), pw = Math.round(F.n.length * fs + 8);
+      marks += mk(q.x, q.y, z, null, pr, Math.max(pw, R0 * 2), R0 * 2 + 24, `<path d="M0 -3V-9" stroke="${c.edge}" stroke-width="2"/><circle cy="${-9 - R0}" r="${R0}" fill="${c.edge}" stroke="#fffaf0" stroke-width="2"/><text y="${-9 - R0 + R0 * 0.42}" font-size="${R0 * 1.15}" text-anchor="middle" class="wm-fg">${esc(F.n[0])}</text><text class="wm-fn" y="${-13 - R0 * 2}" text-anchor="middle" font-size="${fs}" fill="${c.edge}">${nm}</text><text class="wm-fn sd" x="${R0 + 4}" y="${-5 - R0}" font-size="${fs}" fill="${c.edge}">${nm}</text><title>${nm}${F.goal ? ' — ' + esc(F.goal) : ''}</title>`, 'flag', ` data-f="${esc(f)}" data-r0="${R0}"`);
+    }
+    // 가까이 가면 마을과 험한 자리(src/engine/world/land.js). 큰 지도에서만 그린다
+    const LA = G.LIFE && G.LIFE.LAND;
+    if (o.deep && landView && LA && LA.map) {
+      const LM = LA.map();
+      for (const v of Object.values(LM.vil)) marks += mk(v.x, v.y, 3, null, 9, Math.round(v.n.length * 13 + 14), 16, `<path d="M-5 5V0H5V5Z" fill="#fffaf0" stroke="#5b3a22" stroke-width="1.2"/><path d="M-8 1L0 -6L8 1Z" fill="#a4502c" stroke="#5b3a22" stroke-width="1.2" stroke-linejoin="round"/><circle r="10" fill="transparent"/><text class="wm-v" x="11" y="4.6">${esc(v.n)}</text>`, 'vl', ` data-p="${v.town}"`);
+      // 가 본 고을은 안의 자리까지. 고을을 가운데 두고 둥글게 늘어놓는다(실제 거리의 배치가 아니라 무엇이 있는지 보이는 그림이다)
+      for (const p of M.places) { if (!LA.known || !LA.known(M.P, p.id) || !LA.sitesOf) continue; const l = LA.sitesOf(M.P, p.id); l.forEach((x, i) => { const a = (i + 0.5) / l.length * 6.283 - 1.57, r = i % 2 ? 2.5 : 1.7; marks += mk(p.x + Math.cos(a) * r * 1.25, p.y + Math.sin(a) * r, 4, null, 8.5, Math.round(x.name.length * 12.5 + 14), 16, `<rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#8a5a24" stroke="#fffaf0" stroke-width="1.2"/><text class="wm-v" x="8" y="4.2">${esc(x.name)}</text>`, 'vl', ` data-p="${p.id}"`); }); }
+      for (const w of Object.values(LM.wild)) marks += mk(w.x, w.y, 3, null, 9.5, Math.round(w.n.length * 12 + 12), 15, `<path d="M-5 4L0 -4.5L5 4Z" fill="#9a8c70" stroke="#fffaf0" stroke-width="1"/><text class="wm-v w" x="8" y="4.2">${esc(w.n)}</text>`, 'vl', ` data-p="${w.town}"`);
+    }
+    // 나와 아는 사람은 얼굴로 선다. 고을 점의 아래에 매달아 문파 도장(위)과 이름(오른쪽)을 가리지 않는다
+    if (o.face) {
+      const pic = (n, x, y, R, col, w) => `<circle cx="${x}" cy="${y}" r="${R + w}" fill="${col}"/><foreignObject x="${x - R}" y="${y - R}" width="${R * 2}" height="${R * 2}"><div xmlns="http://www.w3.org/1999/xhtml" class="wm-face">${o.face(n) || esc((n.name || '나')[0])}</div></foreignObject>`, by = {};
+      for (const x of M.people || []) (by[x.at] = by[x.at] || []).push(x);
+      const COL = { 원수: '#7d1d14', 짝: '#c2185b', 인연: '#3d6b4a' };
+      for (const at in by) { const q = G.PLACES2[at], l = by[at], me = at === M.here; if (!q || me) continue; const a = l[0], R = a.k === '인연' ? 15 : 18, more = l.slice(1, 3), nm = a.n.name + (l.length > 1 ? ` 외 ${l.length > 3 ? '여럿' : ['', '한 명', '두 명'][l.length - 1]}` : ''), jb = [a.job, a.rel].filter(Boolean).join(' · '), w = Math.max(nm.length * 12.5 + 8, jb.length * 10.4 + 8, R * 2 + more.length * 24 + 8);
+        marks += mk(q.x, q.y, a.k === '인연' ? 1 : 0, null, a.k === '인연' ? 3 : 1 + l.length * 0.001, w, R * 2 + 44, `<path d="M0 8L-5 14H5Z" fill="${COL[a.k]}"/>${more.map((x, i) => pic(x.n, (i + 1) * 21, 15 + R, 11, COL[x.k], 1.6)).reverse().join('')}${pic(a.n, 0, 14 + R, R, COL[a.k], 2.4)}<text class="wm-pn" text-anchor="middle" y="${R * 2 + 28}" font-size="12.5" fill="${COL[a.k]}">${esc(nm)}</text>${jb ? `<text class="wm-pj" text-anchor="middle" y="${R * 2 + 42}" font-size="11">${esc(jb)}</text>` : ''}<title>${esc(l.map(x => [x.n.name, x.job, x.rel].filter(Boolean).join(' · ')).join('\n'))}</title>`, 'who', ` data-below="1" data-p="${at}"`); }
+      if (here) { const l = (by[M.here] || []).slice(0, 3), ml = '나 · ' + here.n, mw = Math.round(ml.length * 12.5 + 14), w = Math.max(mw, 60 + l.length * 54); marks += mk(here.x, here.y, 0, null, -1, w, 74, `<circle class="wm-pulse" r="13" fill="none" stroke="#d1281a" stroke-width="3"/><path d="M0 7L-8 17H8Z" fill="#c4261a"/>${l.map((x, i) => pic(x.n, 40 + i * 27, 44, 12, COL[x.k], 1.8)).reverse().join('')}${pic({ me: true }, 0, 40, 25, '#c4261a', 3.6)}<rect x="${-mw / 2}" y="60" width="${mw}" height="21" rx="10" fill="#c4261a" stroke="#fffaf0" stroke-width="1.6"/><text y="75.4" text-anchor="middle" font-size="14" class="wm-fg">${esc(ml)}</text>`, 'who meP', ` data-below="1" data-p="${M.here}"`); }
+    }
+    if (nameView) (M.infl || []).forEach((f, i) => {
+      if (f.me) return; const pw = Math.round(f.n.length * 12.5 + 14), near = WM.inflNear(M, f);
+      marks += mk(f.x, f.y, 0, null, 1.5, pw, 32, `<path d="M0 -4V-13" stroke="${near ? '#1f4e66' : '#8d8068'}" stroke-width="1.6"/><g transform="translate(0 -13)"><rect x="${-pw / 2}" y="-18" width="${pw}" height="18" rx="3" fill="${near ? '#1f4e66' : '#f6efdd'}" stroke="${near ? '#1f4e66' : '#8d8068'}"/><text y="-5" text-anchor="middle" font-size="12.5" font-weight="700" fill="${near ? '#fff8ea' : '#5b4f3c'}">${esc(f.n)}</text></g>`, 'inf', ` data-i="${i}" data-above="1"`);
+    });
+    // 소문 난 배치물, 최근 세상의 일. 배치물은 맨 아래에 깔아 나와 사람의 이름을 덮지 않는다
+    const SG = { 영물: '짐', 영초: '풀', 병기: '칼', 기연: '굴' };
+    for (const s of nameView ? [] : M.sites || []) { const p = G.PLACES2[s.place]; if (!p) continue; marks = mk(p.x, p.y, 0, null, 50, 0, 0, `<g transform="translate(-13 9)"><circle r="9" fill="#a8640a" stroke="#fff8e6" stroke-width="1.6"/><text y="4" font-size="11" text-anchor="middle" class="wm-fg">${SG[s.c] || '?'}</text></g><title>${esc(p.n)} — ${esc(s.k)} 소문${s.want && s.want.length ? ` · ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</title>`, 'site') + marks; }
+    // 살아 있는 갈등: 엇갈린 두 칼(시비는 옅게, 피를 본 뒤로는 짙게)
+    const ARK = { 경계: '경계 다툼', 수탈: '수탈', 후계: '후계 다툼', 피값: '피의 빚' }, AST = ['', '시비', '피를 봄', '결판'];
+    for (const a of nameView || landView ? [] : M.arcs || []) { const p = G.PLACES2[a.place]; if (!p) continue; const col = a.st >= 2 ? '#8e1f14' : '#b4572a'; marks += mk(p.x, p.y, 1, null, 55, 0, 0, `<g transform="translate(11 9)" opacity="${a.st >= 2 ? 1 : 0.8}"><circle r="7.5" fill="#fff8e6" stroke="${col}" stroke-width="1.4"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></g><title>${esc(p.n)} — ${esc([a.an, a.bn].filter(Boolean).join('·'))} ${esc(ARK[a.k] || a.k)}(${AST[a.st] || ''})
+${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
+    for (const e of view !== 'fac' ? [] : M.recent || []) { const p = G.PLACES2[e.place]; if (!p) continue; marks += mk(p.x, p.y, 1, null, 60, 0, 0, `<g transform="translate(-10 -9)"><path d="M0 -5L4.5 0L0 5L-4.5 0Z" fill="#8e1f14" stroke="#fff8e6" stroke-width="1"/></g><title>${esc(M.year != null && e.y >= M.year ? '올해' : G.LIFE.yearsWord(M.year - e.y) + ' 전')} · ${esc(e.t)}</title>`, 'ev'); }
+    return `<svg class="wm${nameView ? ' names' : ''}${landView ? '' : ' faded'}" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"${M.sight ? ` data-mw="${f1(Math.max(WM.sightBox(M, box.W / box.H).W * 1.1, box.W))}"` : ''}><defs>${defs}</defs>${B.sea}${B.land}${_bioHTML()}<g class="wm-over">${B.over}</g><g class="wm-road">${roads()}</g>${terr}${edges()}${townCell(o.sel || M.here)}${B.coast}${reach}${o.deep && landView ? tufts(M) : ''}${fog(M)}${route}<g class="wm-mk">${marks}</g></svg>`;
+  };
+  // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(src/engine/world/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
+  WM.inflNear = (M, f) => { const me = (M.infl || []).find(x => x.me); return !!me && Math.hypot(me.x - f.x, me.y - f.y) <= Math.max(me.r, f.r); };
+  WM.showInfl = function (host, i) { const s = host && host.querySelector('svg.wm'); if (s) s.querySelectorAll('.wm-inf:not(.me)').forEach(c => c.classList.toggle('on', c.dataset.i === String(i))); };
+  function hullOf(pts) {
+    const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+
+  // ---------- 화면에 붙이기: 글자 크기, 겹침 정리, 확대·이동, 고르기 ----------
+  // 확대 단계: 화면 1px에 세계 단위가 몇인가(k)로 정한다. 0 멀리, 1 중간, 2 가까이
+  const zoomLevel = k => k > 0.42 ? 0 : k > 0.24 ? 1 : k > 0.13 ? 2 : k > 0.045 ? 3 : 4; // 4에서는 고을 안의 자리까지 보인다
+  function layout(svg) {
+    const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const k = Math.max(vb.width / r.width, vb.height / r.height), zl = zoomLevel(k);
+    svg.style.setProperty('--k', k.toFixed(4)); svg.dataset.zl = zl;
+    const S = zl >= 3 && r.width > 600 ? 1.22 : 1; svg.style.setProperty('--s', S); // 가까이 가면 글자와 그림도 조금 커진다
+    const items = [...svg.querySelectorAll('.wm-mk > .mk')], keep = [];
+    const parse = g => { if (!g._xy) { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')); g._xy = [+m[1], +m[2]]; } return g._xy; };
+    items.sort((a, b) => a.dataset.pr - b.dataset.pr);
+    for (const g of items) {
+      const z = +g.dataset.z, zx = g.dataset.zx != null ? +g.dataset.zx : 9, [x, y] = parse(g);
+      let show = zl >= z && zl <= zx && x >= vb.x - 40 * k && x <= vb.x + vb.width + 40 * k && y >= vb.y - 40 * k && y <= vb.y + vb.height + 40 * k;
+      const w = +g.dataset.w * S, h = +g.dataset.h * S; g.classList.remove('side');
+      if (g.classList.contains('rg')) { // 지방 이름은 빈 데를 찾아 위아래로 비켜 앉는다
+        const sx = (x - vb.x) / k, sy = (y - vb.y) / k, hw = g.dataset.n * 15; let at = null;
+        if (show) for (const [ox, oy] of [[0, 0], [0, -22], [0, 22], [-30, 0], [30, 0], [-24, -22], [24, 22], [24, -22], [-24, 22]].filter(q => Math.hypot(q[0], q[1]) * k < 17)) { const b = [sx + ox - hw, sx + ox + hw, sy + oy - 14, sy + oy + 9]; if (!keep.some(q => b[0] < q[1] && b[1] > q[0] && b[2] < q[3] && b[3] > q[2])) { at = [ox, oy]; keep.push(b); break; } }
+        g.style.display = at ? '' : 'none'; if (at) g.querySelector('text').setAttribute('transform', `translate(${at[0]} ${at[1]})`); continue;
+      }
+      if (show && w) {
+        const dn = g.dataset.below, fl = g.classList.contains('flag') || g.dataset.above || dn, sx = (x - vb.x) / k, sy = (y - vb.y) / k, bx = fl ? [sx - w / 2, sx + w / 2] : [sx - 5, sx + w], by = dn ? [sy + 10 * S, sy + h] : fl ? [sy - h, sy - 9 * S] : [sy - h / 2, sy + h / 2];
+        if (keep.some(q => bx[0] < q[1] && bx[1] > q[0] && by[0] < q[3] && by[1] > q[2])) {
+          // 고을 점은 남기고 글자만 숨긴다. 깃발은 통째로 숨긴다
+          if (g.dataset.r0) { // 도장은 이름을 옆으로 돌려 한 번 더 앉혀 본다
+            const R1 = +g.dataset.r0, c = [sx - R1 - 1, sx + R1 + w + 2, sy - 10 - R1 * 2, sy + 2]; if (!keep.some(q => c[0] < q[1] && c[1] > q[0] && c[2] < q[3] && c[3] > q[2])) { keep.push(c); g.classList.add('side'); g.style.display = ''; continue; }
+          }
+          if (fl) show = false; else if (g.classList.contains('vl')) show = false; else { g.classList.add('nolab'); g.style.display = zl < 1 || g.classList.contains('vl') && zl < 3 ? 'none' : ''; continue; }
+        } else keep.push([bx[0], bx[1], by[0], by[1]]);
+      }
+      g.classList.remove('nolab'); g.style.display = show ? '' : 'none';
+      if (!show && !w && zl >= z && zl <= zx) g.style.display = '';
+    }
+  }
+  // o: { zoom: 확대·이동 허용, onPick(placeId), onView(box) }
+  WM.mount = function (host, o = {}) {
+    injectCss();
+    const svg = host.querySelector('svg.wm'); if (!svg) return null;
+    const run = () => layout(svg); run();
+    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(run); ro.observe(svg); svg._ro = ro; }
+    svg.querySelectorAll('.mk.inf').forEach(g => { g.onmouseenter = () => WM.showInfl(host, g.dataset.i); g.onmouseleave = () => WM.showInfl(host, null); });
+    let moved = false;
+    svg.addEventListener('click', e => { if (moved) { moved = false; return; } const g = e.target.closest('[data-p]'); if (g && o.onPick) o.onPick(g.dataset.p); });
+    if (o.zoom) {
+      const vb = () => svg.viewBox.baseVal, set = (x, y, w, h) => { w = Math.min(+svg.dataset.mw || 700, Math.max(16, w)); h = w * (vb().height / vb().width); x = Math.min(650 - w * 0.3, Math.max(-w * 0.7, x)); y = Math.min(520 - h * 0.3, Math.max(-h * 0.7, y)); svg.setAttribute('viewBox', `${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}`); requestAnimationFrame(run); if (o.onView) o.onView({ x0: x, y0: y, W: w, H: h }); };
+      WM.zoomBy = (f, cx, cy) => { const v = vb(); if (cx == null) { cx = v.x + v.width / 2; cy = v.y + v.height / 2; } set(cx - (cx - v.x) * f, cy - (cy - v.y) * f, v.width * f, v.height * f); };
+      svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(), v = vb(), k = Math.max(v.width / r.width, v.height / r.height), ox = (r.width - v.width / k) / 2, oy = (r.height - v.height / k) / 2; const cx = v.x + (e.clientX - r.left - ox) * k, cy = v.y + (e.clientY - r.top - oy) * k; WM.zoomBy(e.deltaY > 0 ? 1.18 : 1 / 1.18, cx, cy); }, { passive: false });
+      let drag = null;
+      svg.addEventListener('pointerdown', e => { if (e.button !== 0) return; const v = vb(); drag = { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y }; moved = false; });
+      addEventListener('pointermove', e => { if (!drag || !svg.isConnected) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; svg.classList.add('dragging'); const r = svg.getBoundingClientRect(), v = vb(), k = Math.max(v.width / r.width, v.height / r.height); set(drag.vx - dx * k, drag.vy - dy * k, v.width, v.height); });
+      addEventListener('pointerup', () => { drag = null; svg.classList.remove('dragging'); });
+      svg.addEventListener('dblclick', e => { e.preventDefault(); const r = svg.getBoundingClientRect(), v = vb(), k = Math.max(v.width / r.width, v.height / r.height), ox = (r.width - v.width / k) / 2, oy = (r.height - v.height / k) / 2; WM.zoomBy(1 / 1.6, v.x + (e.clientX - r.left - ox) * k, v.y + (e.clientY - r.top - oy) * k); });
+    }
+    return svg;
+  };
+  // 한 세력만 밝힌다(null이면 모두)
+  WM.highlight = function (host, fid) {
+    const svg = host && host.querySelector('svg.wm'); if (!svg) return;
+    svg.classList.toggle('hl', !!fid);
+    svg.querySelectorAll('[data-f]').forEach(e => e.classList.toggle('on', e.dataset.f === fid));
+  };
+  function injectCss() {
+    if (document.getElementById('wm-css')) return;
+    const s = document.createElement('style'); s.id = 'wm-css';
+    s.textContent = `svg.wm{display:block;width:100%;height:100%;user-select:none;font-family:inherit}svg.wm .sc{transform:scale(calc(var(--k)*var(--s,1)))}svg.wm .wm-face{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#efe3c8;display:flex;align-items:center;justify-content:center;font-weight:800;color:#5b4632}svg.wm .wm-face img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.55);transform-origin:50% 8%}svg.wm .wm-pj{fill:#3a2f22;font-weight:600;paint-order:stroke;stroke:#fffaf0;stroke-width:3px;stroke-linejoin:round}svg.wm .wm-pn{font-weight:800;stroke:#fffaf0;stroke-width:4px}svg.wm .who{cursor:pointer}svg.wm .wm-t.hid{display:none}svg.wm .wm-fog{fill:#e9dec4;pointer-events:none}svg.wm .wm-cell{fill:#fffdf2;fill-opacity:.32;stroke:#c4261a;stroke-width:1.6;stroke-opacity:.6;pointer-events:none}svg.wm[data-zl="0"] .wm-cell{fill-opacity:.7}@keyframes wmPulse{0%{r:11px;opacity:1}100%{r:24px;opacity:0}}svg.wm .wm-pulse{animation:wmPulse 1.8s ease-out infinite}@media (prefers-reduced-motion:reduce){svg.wm .wm-pulse{animation:none}}
+svg.wm text{paint-order:stroke;stroke-linejoin:round}
+svg.wm .wm-t{fill:#241b12;stroke:#fbf5e4;stroke-width:3.6px;font-weight:700}svg.wm .wm-t.far{fill:#6b5f4d;font-weight:500}svg.wm .wm-t.imp{font-weight:800;fill:#8a4c00}svg.wm .wm-v{font-size:13px;font-weight:700;fill:#4a3a28;stroke:#fbf5e4;stroke-width:3px}svg.wm .wm-v.w{fill:#7a6c52;font-weight:500;font-size:12px}svg.wm .vl{cursor:pointer}
+svg.wm[data-zl="1"] .wv{opacity:.45}svg.wm[data-zl="2"] .wv,svg.wm[data-zl="3"] .wv{opacity:.2}
+svg.wm .wm-tuft{pointer-events:none;opacity:.75}svg.wm[data-zl="0"] .wm-tuft,svg.wm[data-zl="1"] .wm-tuft,svg.wm[data-zl="2"] .wm-tuft{display:none}svg.wm .wm-edge{pointer-events:none}svg.wm .wm-edge path{fill:none;stroke-linejoin:round}svg.wm .eg0{stroke:#fff6de;stroke-width:4.5;stroke-opacity:.6}svg.wm .eg1{stroke:#7b4a2c;stroke-width:1.9;stroke-dasharray:11 3 2 3;stroke-opacity:.9}svg.wm[data-zl="3"] .mt,svg.wm[data-zl="4"] .mt{display:none}svg.wm.faded .eg0{display:none}svg.wm.faded .eg1{stroke-width:1.1;stroke-opacity:.42}svg.wm[data-zl="4"] .wv{opacity:.1}
+svg.wm .wm-road path{fill:none;stroke-linecap:round;pointer-events:none}svg.wm .rd0{stroke:#fbf2da;stroke-width:4}svg.wm .rd1{stroke:#a5763c;stroke-width:2}svg.wm .rd2{stroke:#a5865a;stroke-width:1.2;opacity:.45}svg.wm[data-zl="0"] .rd2{display:none}svg.wm[data-zl="0"] .rd0{stroke-width:3}svg.wm[data-zl="0"] .rd1{stroke-width:1.3}svg.wm .wm-bio{opacity:.62}svg.wm.faded .wm-bio{opacity:.2}svg.wm.faded .wm-road{opacity:.35}svg.wm .wm-t.me{font-weight:800;fill:#8e1f14}
+svg.wm .nolab .wm-t,svg.wm .wm-fn.sd,svg.wm .side .wm-fn{display:none}svg.wm .side .wm-fn.sd{display:block}
+svg.wm .wm-inf{pointer-events:none;fill:#1f4e66;fill-opacity:.1;stroke:#1f4e66;stroke-width:2;display:none}svg.wm .wm-inf.on{display:block}svg.wm .wm-inf.me{display:block;fill:#c0392b;fill-opacity:.13;stroke:#a52a1c;stroke-width:2.4}svg.wm .wm-over{opacity:.9}svg.wm.faded .wm-over{opacity:.45}svg.wm.names .wm-over{opacity:.4}svg.wm.names .wm-reg{opacity:.22}svg.wm .mk.inf{cursor:pointer}
+svg.wm .wm-reg{font-size:21px;font-weight:800;letter-spacing:7px;fill:#6a4a22;fill-opacity:.62;stroke:#fbf5e4;stroke-opacity:.55;stroke-width:4px;pointer-events:none}svg.wm[data-zl="2"] .wm-reg{font-size:28px;fill-opacity:.4}svg.wm .wm-sea{font-size:13px;letter-spacing:6px;fill:#3f626c;opacity:.75;stroke:none;font-style:italic}
+svg.wm .wm-fn{font-weight:800;stroke:#fffaf0;stroke-width:3.6px}svg.wm .wm-fg{fill:#fff;font-weight:800;stroke:none}
+svg.wm .pl{cursor:pointer}svg.wm .pl:hover .wm-t{fill:#8e1f14}svg.wm.dragging{cursor:grabbing}svg.wm .flag{cursor:default}
+svg.wm.hl .wm-terr [data-f]{opacity:.18;transition:opacity .15s}svg.wm.hl .wm-terr [data-f].on{opacity:1}svg.wm.hl .flag:not(.on){opacity:.3}`;
+    document.head.append(s);
+  }
+  WM._ = { grid, chaikin, rough, pip, base, zoomLevel };
+})(typeof window !== 'undefined' ? window : globalThis);

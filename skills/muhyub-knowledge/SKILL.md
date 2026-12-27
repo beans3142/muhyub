@@ -21,7 +21,7 @@ description: Maintain the Muhyub repository knowledge base, code and document ma
 | --- | --- |
 | 현재 구조와 개념 설명 | `docs/kb/*.md` |
 | 도메인별 핵심 코드·문서·검사 연결 | `docs/kb/map.json` |
-| 분류·정적 추출·검색 목록 생성 방식 | `tools/build_knowledge_base.py` |
+| 분류·정적 추출·검색 목록 생성 방식 | `scripts/build_knowledge_base.py` |
 | 반복 작업 절차 | `skills/<name>/SKILL.md` |
 | 공급자별 스킬 입구 | 생성기로 갱신하는 `.agents/skills/`, `.claude/skills/` |
 
@@ -29,7 +29,7 @@ description: Maintain the Muhyub repository knowledge base, code and document ma
 
 ## 갱신과 검증
 
-새 입력 파일을 `git add`한 뒤 `python tools/build_knowledge_base.py`를 실행한다. `python tools/build_knowledge_base.py --check`로 생성물, 관리 대상 링크, 실제 진입점 참조, 도메인 경로, 두 종류의 스킬 진입점을 확인한다. 생성된 문서·JSON·HTML·진입점을 직접 수정하지 않는다.
+새 입력 파일을 `git add`한 뒤 `python scripts/build_knowledge_base.py`를 실행한다. `python scripts/build_knowledge_base.py --check`로 생성물, 관리 대상 링크, 실제 진입점 참조, 도메인 경로, 두 종류의 스킬 진입점을 확인한다. 생성된 문서·JSON·HTML·진입점을 직접 수정하지 않는다.
 
 생성기를 바꿨으면 정상 출력과 `--check`의 읽기 전용 동작, 누락·오래된 출력·잘못된 경로를 실제로 검출하는지 확인한다. 로컬 파일·한글·공백 경로가 유지돼야 한다. 검사 범위를 설명하고 과거 문서 전체 링크를 감사한 것처럼 보고하지 않는다.
 
@@ -37,4 +37,4 @@ description: Maintain the Muhyub repository knowledge base, code and document ma
 
 완료할 때 수정된 입구, 정본·생성물 구분, 검증 결과와 미검증 범위를 알린다. 동작·원격 반영을 확인하지 않은 상태에서 코드 분리 완료나 배포 완료라고 주장하지 않는다.
 
-[저장소 구조 규칙](../../docs/rules/repository.md)을 읽고 `python tools/maintenance/check_repository.py`를 실행한다. 새 도구는 역할별 하위 폴더에 배치한다.
+[저장소 구조 규칙](../../docs/rules/repository.md)을 읽고 `python scripts/maintenance/check_repository.py`를 실행한다. 새 도구는 역할별 하위 폴더에 배치한다.

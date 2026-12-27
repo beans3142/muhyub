@@ -1,12 +1,12 @@
 # 뽑아야 할 인물 그림
 
-맞는 그림이 없는 사람은 남의 옷을 입히지 않고 검은 실루엣(`art/chars/SIL_<성별><0 아이·1 어른·2 노인>.png`)으로 세운다. 판정은 `ui/core.js`의 `misfit`과 `orSil`이다. 그림을 뽑아 `art/chars`에 넣고 부류를 적으면 실루엣은 저절로 사라진다.
+맞는 그림이 없는 사람은 남의 옷을 입히지 않고 검은 실루엣(`assets/chars/SIL_<성별><0 아이·1 어른·2 노인>.png`)으로 세운다. 판정은 `src/ui/core.js`의 `misfit`과 `orSil`이다. 그림을 뽑아 `assets/chars`에 넣고 부류를 적으면 실루엣은 저절로 사라진다.
 
 다시 세는 법:
 
-- `node tools/audits/face_audit/pairs.js artifacts/face-audit/n1.json 31337 45000` (씨앗을 바꿔 셋을 나란히), 이어서 `node tools/audits/face_audit/need.js artifacts/face-audit/n*.json`
-- 드문 역할까지: `node tools/audits/face_audit/roles.js`
-- 눈으로 보기: `python tools/audits/face_audit/people.py out.jpg 1 artifacts/face-audit/n*.json`
+- `node scripts/audits/face_audit/pairs.js artifacts/face-audit/n1.json 31337 45000` (씨앗을 바꿔 셋을 나란히), 이어서 `node scripts/audits/face_audit/need.js artifacts/face-audit/n*.json`
+- 드문 역할까지: `node scripts/audits/face_audit/roles.js`
+- 눈으로 보기: `python scripts/audits/face_audit/people.py out.jpg 1 artifacts/face-audit/n*.json`
 
 아래는 2026-12-26에 생 45번, 사람 4,690명을 센 값이다.
 
@@ -26,9 +26,9 @@
 
 ## 뽑는 법
 
-1. `python tools/assets/style_sheet.py sheet.png N02 E04_n3 B12_n2 C16_n1`처럼 우리 그림 넷을 한 장에 모은다. 옷에 때와 누더기가 많은 그림만 모으면 얼룩 질감이 덧칠되므로 깨끗한 옷을 고른다.
+1. `python scripts/assets/style_sheet.py sheet.png N02 E04_n3 B12_n2 C16_n1`처럼 우리 그림 넷을 한 장에 모은다. 옷에 때와 누더기가 많은 그림만 모으면 얼룩 질감이 덧칠되므로 깨끗한 옷을 고른다.
 2. Gemini에 그 장을 올리고 「같은 작가의 다섯째 인물」을 청한다. 「옷은 단색, 때·꿰맨 자국·빗금 없음, 중국 옛 옷, 바탕은 #FF00FF」를 매번 적는다. 외투·허리띠라고만 쓰면 서양 옷이 나온다.
-3. `python tools/assets/key_magenta.py`로 바탕을 지우고, 있는 그림 옆에 놓고 견준다.
+3. `python scripts/assets/key_magenta.py`로 바탕을 지우고, 있는 그림 옆에 놓고 견준다.
 
 ## 따로 있으면 좋은 것
 

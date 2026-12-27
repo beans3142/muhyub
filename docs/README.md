@@ -7,8 +7,8 @@
 | [제작 규칙](rules/README.md) | 현재 작업 계약 |
 | [사건 개편 인수인계](design/story/remaining-scenes/README.md) | 2026-12-27 개편에서 바꾼 것, 일한 방식과 검수 기준, 사건 1,651개의 처리 표(events.csv) |
 | [대사 개편 이어 가기](design/story/dialogue-status.md) | 새로 쓴 장면의 수와 비율, 한 묶음을 쓰고 읽고 점검하는 차례, 남긴 것 |
-| `docs/design/systems/when.md` | 사건이 오는 때와 곳 | `engine/events/when.js`, `data/when.js`, `data/when_events.js` |
-| `docs/design/systems/self-act.md` | 성격대로 지나가는 사건과 몇 달 기록 | `engine/events/selfact.js`, `engine/events/monthlog.js`, `engine/events/selfback.js`, `data/auto/*.js` |
+| `docs/design/systems/when.md` | 사건이 오는 때와 곳 | `src/engine/events/when.js`, `src/data/events/when.js`, `src/data/events/when_events.js` |
+| `docs/design/systems/self-act.md` | 성격대로 지나가는 사건과 몇 달 기록 | `src/engine/events/selfact.js`, `src/engine/events/monthlog.js`, `src/engine/events/selfback.js`, `src/data/scenes/auto/*.js` |
 | [사용자 요구 점검표](사용자-요구-점검표.md) | 요구와 상태 정본 |
 | [QA 규칙](qa-report-workflow.md) | 전후 증거와 검증 절차 |
 | [KB](kb/index.md) | 현행 구현 탐색과 검사 연결 |

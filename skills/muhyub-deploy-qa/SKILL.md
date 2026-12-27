@@ -12,9 +12,9 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 ## 1. 올리기 전
 
 1. 새 글을 [시나리오 규칙](../../docs/rules/scenario.md) 4절의 물음으로 한 번 읽는다.
-2. 검사: `node tools/checks/check_rules.cjs`, `node tools/checks/check_self.cjs`, 이번에 만든 검사와 바꾼 파일에 걸리는 검사. 무거운 검사는 한 번에 둘까지만 돌린다. 전체 묶음은 배포 전에 GitHub가 돌리므로 개발 PC에서 여러 묶음을 함께 돌리지 않는다(2026-12-28 PC가 멈췄다).
+2. 검사: `node tests/checks/check_rules.cjs`, `node tests/checks/check_self.cjs`, 이번에 만든 검사와 바꾼 파일에 걸리는 검사. 무거운 검사는 한 번에 둘까지만 돌린다. 전체 묶음은 배포 전에 GitHub가 돌리므로 개발 PC에서 여러 묶음을 함께 돌리지 않는다(2026-12-28 PC가 멈췄다).
 3. 바뀐 화면을 넓은 화면과 폰 너비로 띄워 본다. 콘솔 오류가 없어야 한다.
-4. `node tools/maintenance/stamp.js`, 그다음 `python tools/build_knowledge_base.py`와 `--check`. main을 합치는 중이면 충돌을 풀어 `git add`한 뒤에 만든다.
+4. `node scripts/maintenance/stamp.js`, 그다음 `python scripts/build_knowledge_base.py`와 `--check`. main을 합치는 중이면 충돌을 풀어 `git add`한 뒤에 만든다.
 
 ## 2. 올리기
 
@@ -29,8 +29,8 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 
 - 바뀐 파일과 그 파일이 하는 일 한 줄씩
 - 읽을 규칙: `docs/rules/scenario.md`, `docs/rules/dialogue.md`, `docs/rules/choices.md`
-- 장면을 바로 여는 법: `node tools/qa/qa_scene.cjs <장면,장면…>`. 조건이 맞는 해까지 빨리 살고 거기서 실제 화면을 연다. `--set`으로 처지를, `--pick`으로 고를 길을, `--phone`으로 폰 너비를 정한다. 글과 화면은 `artifacts/qa-scene/index.html`에 모인다
-- 생을 돌리는 법: 이번에 만든 읽기 도구(`tools/read_*.cjs`)와 명령
+- 장면을 바로 여는 법: `node tests/qa/qa_scene.cjs <장면,장면…>`. 조건이 맞는 해까지 빨리 살고 거기서 실제 화면을 연다. `--set`으로 처지를, `--pick`으로 고를 길을, `--phone`으로 폰 너비를 정한다. 글과 화면은 `artifacts/qa-scene/index.html`에 모인다
+- 생을 돌리는 법: 이번에 만든 읽기 도구(`scripts/read_*.cjs`)와 명령
 - 읽을 양: 처지가 다른 생 넷 이상, 새 장면은 모든 갈래
 - 고치지 말고 찾기만 하라는 말
 

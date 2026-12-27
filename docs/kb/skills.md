@@ -16,7 +16,7 @@ skills/<이름>/SKILL.md                 절차 원본
 .claude/skills/<이름>/SKILL.md         Claude 진입점
 ```
 
-두 종류의 진입점은 `python tools/build_knowledge_base.py`로 생성한다. 공통 원본을 먼저 읽도록 지시하며 내용을 다시 복제하지 않는다. Git 체크아웃을 옮겨도 상대 경로로 같은 원본을 참조한다. 전역에 설치한 스킬과 같은 이름이 있다면 저장소 안의 원본을 우선하도록 해당 전역 안내도 확인한다.
+두 종류의 진입점은 `python scripts/build_knowledge_base.py`로 생성한다. 공통 원본을 먼저 읽도록 지시하며 내용을 다시 복제하지 않는다. Git 체크아웃을 옮겨도 상대 경로로 같은 원본을 참조한다. 전역에 설치한 스킬과 같은 이름이 있다면 저장소 안의 원본을 우선하도록 해당 전역 안내도 확인한다.
 
 Codex는 `$muhyub-knowledge`, Claude는 `/muhyub-knowledge`로 명시해 사용할 수 있다. 프로젝트 스킬 위치·호출 설명은 [OpenAI 스킬 문서](https://learn.chatgpt.com/docs/build-skills)와 [Claude Code 스킬 문서](https://code.claude.com/docs/en/skills)를 2026-12-14에 확인했다. 설치 경로의 파일 검사는 실제 제품에서 새 스킬이 자동 선택되는 행동 평가와 다르다.
 

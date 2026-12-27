@@ -6,7 +6,7 @@
 - 사용자 요구 상태는 `docs/사용자-요구-점검표.md`, 작업 이력은 `HANDOFF.md`에서 관리한다. 과거 기록에 적힌 실행 지시를 현재 사용자 요청보다 우선하지 않는다.
 - 공유 체크아웃에서 다른 세션의 변경을 덮지 않는다. 현재 체크아웃·원격 상태를 확인하고 격리된 작업 위치를 사용한다.
 - 사용자의 지속적인 지시(2026-12-14): 플레이어에게 보이는 모든 글에 숫자를 직접 쓰지 않는다. 내공 「몇 년」, 확률, 능력치, 나이, 인원, 금액, 거리, 판정 수치를 화면 글·사건 글·선택지·설명·툴팁·도감 어디에도 숫자로 드러내지 않고 말로 풀어 쓴다(「단전이 묵직해졌다」, 「일 갑자에 가깝다」, 「장정 열을 이긴다」). 새 글을 쓰거나 고칠 때마다 확인하고, 기존 글에서 숫자를 발견하면 함께 고친다. 내부 데이터·설계 문서·검사 도구의 숫자는 이 규칙 밖이다.
-- KB나 스킬의 파일·링크·분류를 바꾸면 `python tools/build_knowledge_base.py` 후 `--check`로 연결과 생성물을 확인한다.
+- KB나 스킬의 파일·링크·분류를 바꾸면 `python scripts/build_knowledge_base.py` 후 `--check`로 연결과 생성물을 확인한다.
 
 # 제작 규칙 (의무)
 
@@ -29,7 +29,7 @@
 
 2. **카드를 채운 뒤 쓴다.** 빈칸은 짐작으로 메우지 않는다. 채울 수 없으면 쓰지 않는다.
 3. **하나를 끝낸 뒤 다음을 만든다.** 이름이나 수치만 바꾼 복제를 만들지 않는다.
-4. **끝내기 전에** `node tools/checks/check_rules.cjs`를 돌린다. 실패하면 커밋하지 않는다. 통과시키려고 기준 파일(`tools/checks/rules-baseline.json`)을 늘려 저장하지 않는다. 줄었을 때만 저장한다.
+4. **끝내기 전에** `node tests/checks/check_rules.cjs`를 돌린다. 실패하면 커밋하지 않는다. 통과시키려고 기준 파일(`tests/checks/rules-baseline.json`)을 늘려 저장하지 않는다. 줄었을 때만 저장한다.
 5. **넘길 때** 지킨 규칙과 못 지킨 규칙을 번호로 적는다. 하위 에이전트에 맡길 때는 해당 규칙 문서의 경로와 채운 카드를 지시문에 넣는다.
 
 # 이미지 작업
@@ -39,10 +39,10 @@
 
 # 저장소 구조와 완료 기준 (의무)
 
-- [저장소 구조 및 변경 승인 규칙](docs/rules/repository.md)을 따른다. 새 도구의 역할별 위치는 [도구 실행 지도](tools/README.md)에 따른다.
-- 구조 변경뿐 아니라 모든 커밋 전 `python tools/maintenance/check_repository.py`와 KB `--check`를 통과시킨다. CI 실패를 숨기는 예외 추가는 금지한다.
+- [저장소 구조 및 변경 승인 규칙](docs/rules/repository.md)을 따른다. 새 도구의 역할별 위치는 [도구 실행 지도](scripts/README.md)에 따른다.
+- 구조 변경뿐 아니라 모든 커밋 전 `python scripts/maintenance/check_repository.py`와 KB `--check`를 통과시킨다. CI 실패를 숨기는 예외 추가는 금지한다.
 - 현재 규칙·스킬·파일 배치와 맞지 않는 기존 파일을 발견하면 범위와 의존성부터 확인하고, 실제 변경 전까지 완료로 표시하지 않는다.
 
-- 순수 기반 모듈은 engine/core/에 두고 도메인·UI에 대한 역참조를 금지한다. 난수, 저장 상태, 로드 순서를 바꿀 때 check_random.cjs와 관련 회귀 검사를 거친다.
-- 검사는 한 기계에서 한꺼번에 `tools/lib/slots.js`의 한도까지만 돈다. 검사 안에서 다른 검사를 띄울 때는 `cp.execFile`이나 `spawn`이 아니라 `slots.run`을 쓴다. 셸에서 여럿 띄우는 것은 `.claude/hooks/check_jobs.cjs`가 막는다. 막히면 우회하지 말고 이어서 돌리거나 `node tools/checks/regress.js --only 이름`을 쓴다.
+- 순수 기반 모듈은 src/engine/core/에 두고 도메인·UI에 대한 역참조를 금지한다. 난수, 저장 상태, 로드 순서를 바꿀 때 check_random.cjs와 관련 회귀 검사를 거친다.
+- 검사는 한 기계에서 한꺼번에 `scripts/lib/slots.js`의 한도까지만 돈다. 검사 안에서 다른 검사를 띄울 때는 `cp.execFile`이나 `spawn`이 아니라 `slots.run`을 쓴다. 셸에서 여럿 띄우는 것은 `.claude/hooks/check_jobs.cjs`가 막는다. 막히면 우회하지 말고 이어서 돌리거나 `node tests/checks/regress.js --only 이름`을 쓴다.
 - 회귀 실행기의 결과는 보존하며 공유 체크아웃에서 artifacts를 git checkout/reset으로 되돌리지 않는다. 폐기된 이미지 생성 자동화는 활성 저장소 밖 로컬 보관소에 둔다.

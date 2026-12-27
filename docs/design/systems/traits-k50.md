@@ -179,10 +179,10 @@
 
 ## 엔진 연결 (넣을 때 할 일)
 
-1. **타고난 50**: `data/traits_tune.js` NEW_BIG처럼 TRAITS에 넣는다. `line`은 `G.TRAIT_LINE`에도 넣는다.
+1. **타고난 50**: `src/data/cultivation/traits_tune.js` NEW_BIG처럼 TRAITS에 넣는다. `line`은 `G.TRAIT_LINE`에도 넣는다.
    - 기존 TRAITS의 tier는 하품·중품·상품·극품·천품뿐이다. 범품은 TRAITS_MINOR에만 있다 (범품 226개).
    - 그래서 `tier:'범품'`인 9종은 TRAITS_MINOR 쪽에 넣는다. 주먹이 먼저, 서늘한 얼굴, 체면이 목숨 등이다.
-2. **성정 8갈래 씨앗**: 새 성정 특성이 bent 값을 처음에 올리게 하려면 `engine/events/stance.js` TEMPER 표에 이름을 더한다.
+2. **성정 8갈래 씨앗**: 새 성정 특성이 bent 값을 처음에 올리게 하려면 `src/engine/events/stance.js` TEMPER 표에 이름을 더한다.
    - 주먹이 먼저 → hot
    - 서늘한 얼굴 → cold
    - 군자의 탈, 능청, 남의 비급을 탐함 → sly
@@ -191,7 +191,7 @@
    - 계율이 몸에 밴 → zeal
    - 도망은 빠름 → timid
    - 한번 품은 앙심, 일편단심 → grudge
-3. **talent 층**: `engine/cultivation/talent.js` GIFT_KEYS에 든 키를 가진 특성은 재능 점수에 들어간다. GIFT_KEYS는 train, enlight, ng, insight, real, pace 등이다.
+3. **talent 층**: `src/engine/cultivation/talent.js` GIFT_KEYS에 든 키를 가진 특성은 재능 점수에 들어간다. GIFT_KEYS는 train, enlight, ng, insight, real, pace 등이다.
    - 여기에 해당하는 새 특성: 무학의 눈, 재주 많은 단명, 받아들이는 경맥, 기인의 기질
    - 무학의 눈은 train 0.8이 있어서 enlight와 상쇄된다. 의도대로다.
 4. **후천 50**: TRAITS_LIFE에 `{n,e,fx,good,tier:'후천',c:'후천'}`로 넣는다.

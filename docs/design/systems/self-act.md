@@ -36,14 +36,14 @@
 
 짧은 대화(`chat:*`)는 상대와의 정이 40보다 낮고 벗, 정인, 의형제, 원수, 주연이 아닐 때만 저절로 지나간다. 가까운 사람과의 대화는 그대로 뜬다.
 
-사건의 온 목록은 `data/auto/*.js`의 열쇠다. 사건 516개와 짧은 대화 74개다.
+사건의 온 목록은 `src/data/scenes/auto/*.js`의 열쇠다. 사건 516개와 짧은 대화 74개다.
 
 ## 어떻게 고르나
 
-`engine/events/selfact.js`의 `LIFE.SELF`가 맡는다.
+`src/engine/events/selfact.js`의 `LIFE.SELF`가 맡는다.
 
 1. 선택지마다 어떤 성격이 고를 길인지 적어 두었다(`p`).
-2. 내 성정(`engine/events/bent.js`), 특성, 지금 형편(넉넉함, 빈 주머니, 다친 몸)을 곱해 가장 나다운 길을 고른다.
+2. 내 성정(`src/engine/events/bent.js`), 특성, 지금 형편(넉넉함, 빈 주머니, 다친 몸)을 곱해 가장 나다운 길을 고른다.
 3. 성격이 말해 주는 것이 없을 때만 해, 사람, 사건에서 나온 정해진 값으로 가른다. 난수를 쓰지 않으므로 같은 씨앗이면 결과가 같고, 저장했다가 이어 해도 바뀌지 않는다.
 4. 고른 답을 엔진에 그대로 넘긴다. 판정, 돈, 사람과의 정, 사람의 기억, 뒷일은 모두 원래 사건의 것이다.
 5. 끝나면 앞뒤를 견주어 실제로 바뀐 것만 글 뒤에 붙인다. 글에 없는 사람이면 누구인지 함께 적는다.
@@ -77,11 +77,11 @@ A['jx_exam/before'] = { k: '수련', s: '봄 시험에서 바로 앞의 {top|이
 - 결과 글은 그 선택지의 원래 글과 값에 맞춘다. 돈을 받는다고 썼는데 돈이 늘지 않으면 안 된다.
 - 말투는 [대사 규칙](../../rules/dialogue.md)을 따른다. 처음 읽는 사람이 바로 알아듣는 쉬운 말로 쓰고, 한 줄은 두세 문장까지다.
 - 표에서 열쇠를 지우면 그 사건은 다시 묻는 사건이 된다. 갈래나 선택지의 이름을 바꿔도 마찬가지이므로 표도 함께 고친다.
-- 고친 뒤 `node tools/checks/check_self.cjs`를 돌린다.
+- 고친 뒤 `node tests/checks/check_self.cjs`를 돌린다.
 
 ## 몇 달 기록
 
-`engine/events/monthlog.js`의 `LIFE.ML`이 모으고 `v2/index.html`의 `stretchDigest0`이 보여 준다.
+`src/engine/events/monthlog.js`의 `LIFE.ML`이 모으고 `v2/index.html`의 `stretchDigest0`이 보여 준다.
 
 - 지난 사건 뒤로 달라진 것을 모은다. 무공 성취, 몸, 병기 숙련, 내공, 부상과 회복, 사람과의 정, 성격대로 지나간 일이다. 실제로 달라진 것만 적는다.
 - 다음 사건 앞에서 "1492년 1월~4월"처럼 머리를 달고 한 장에 네 줄까지 보여 준다. 줄은 하나씩 나타나고, 누르면 그 장이 다 나온다. 한 번에 넉 장까지이고 「건너뛰기」로 바로 사건으로 간다.
@@ -91,16 +91,16 @@ A['jx_exam/before'] = { k: '수련', s: '봄 시험에서 바로 앞의 {top|이
 
 ## 뒤에 남는 것
 
-- 지나간 일은 상대의 기억에도 남는다(`SELF.past`). 두 해에서 여덟 해 뒤에 그 사람이 찾아와 고마움이나 서운함을 말할 수 있다. 한 사람에 한 번이고, 다음 사람까지 세 해는 비운다(`engine/events/selfback.js`).
+- 지나간 일은 상대의 기억에도 남는다(`SELF.past`). 두 해에서 여덟 해 뒤에 그 사람이 찾아와 고마움이나 서운함을 말할 수 있다. 한 사람에 한 번이고, 다음 사람까지 세 해는 비운다(`src/engine/events/selfback.js`).
 - 함께 수련하는 또래와는 해마다 정이 조금 쌓인다. 한 해 2씩, 35에서 멈춘다. 벗이 되려면 여전히 사건이 있어야 한다.
 
 ## 파일
 
 | 파일 | 맡은 일 |
 |---|---|
-| `engine/events/selfact.js` | 고르기, 결과 한 줄, 짧은 대화 |
-| `engine/events/monthlog.js` | 달라진 것을 모으고 장으로 나누기 |
-| `engine/events/selfback.js` | 지난 일로 찾아오는 사람, 함께 수련한 또래 |
-| `engine/events/act.js` | 물음에 열쇠(`_ev`)와 길 이름(`_oid`)을 달고, 끝난 자리에서 `SELF.done`을 부른다 |
-| `data/auto/a1.js`~`a12.js`, `chat1.js`, `chat2.js` | 사건과 결과 글 |
-| `tools/checks/check_self.cjs` | 글, 같은 씨앗, 이어하기, 거듭 나오는 말, 몫을 본다 |
+| `src/engine/events/selfact.js` | 고르기, 결과 한 줄, 짧은 대화 |
+| `src/engine/events/monthlog.js` | 달라진 것을 모으고 장으로 나누기 |
+| `src/engine/events/selfback.js` | 지난 일로 찾아오는 사람, 함께 수련한 또래 |
+| `src/engine/events/act.js` | 물음에 열쇠(`_ev`)와 길 이름(`_oid`)을 달고, 끝난 자리에서 `SELF.done`을 부른다 |
+| `src/data/scenes/auto/a1.js`~`a12.js`, `chat1.js`, `chat2.js` | 사건과 결과 글 |
+| `tests/checks/check_self.cjs` | 글, 같은 씨앗, 이어하기, 거듭 나오는 말, 몫을 본다 |

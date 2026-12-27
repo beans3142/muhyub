@@ -74,9 +74,9 @@
 
 비교 대상:
 
-- `engine/combat/killstar.js`
-- `data/traits.js`·`traits_tune.js`의 천살성 fx
-- `engine/cultivation/madness.js`: 천살성이면 광기가 해마다 더 쌓인다.
+- `src/engine/combat/killstar.js`
+- `src/data/cultivation/traits.js`·`traits_tune.js`의 천살성 fx
+- `src/engine/cultivation/madness.js`: 천살성이면 광기가 해마다 더 쌓인다.
 
 | 게임 설계 | 작품 근거 | 판단 |
 |---|---|---|
@@ -92,7 +92,7 @@
 
 ## 4. 권하는 보완
 
-작은 것부터 적었다. 모두 `engine/combat/killstar.js` 안의 몇 줄로 끝난다.
+작은 것부터 적었다. 모두 `src/engine/combat/killstar.js` 안의 몇 줄로 끝난다.
 
 1. **붉은 영패의 뒷일 (근거: 마교 연결, 네 작품).**
    - `ksCourt`가 있으면, 몇 해 뒤 그 세력이 영패를 근거로 일을 맡기러 오는 사건을 하나 붙인다.

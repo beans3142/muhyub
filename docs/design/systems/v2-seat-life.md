@@ -2,11 +2,11 @@
 
 2026-12-24 사용자 요구다. 소속에 따라 사건이 남의 영역을 침범하지 않아야 하고, 파문당했는데 제자가 그대로 남는 것 같은 인연 모순이 없어야 한다. 사건은 세력, 자리, 나이, 강함에 따라 갈려야 한다. 플레이어에게는 오를 수 있는 자리를 보여 주고, 세력별·자리별 사건을 더한다. 자리 묶음은 조장급·당주급·장로급 셋이 아니라 더 잘게 나눈다.
 
-코드는 [engine/organizations/seatlife.js](../../../engine/organizations/seatlife.js)(`LIFE.SEATS`), 자리 사건은 [data/seatbook.js](../../../data/seatbook.js)에 있다. `engine/life.js`에는 부르는 줄만 두었다. 측정 도구는 [tools/audits/audit_standing.cjs](../../../tools/audits/audit_standing.cjs)다.
+코드는 [src/engine/organizations/seatlife.js](../../../src/engine/organizations/seatlife.js)(`LIFE.SEATS`), 자리 사건은 [data/seatbook.js](../../../src/data/events/seatbook.js)에 있다. `src/engine/life.js`에는 부르는 줄만 두었다. 측정 도구는 [scripts/audits/audit_standing.cjs](../../../scripts/audits/audit_standing.cjs)다.
 
 ## 1. 자리 칸
 
-사다리의 칸마다 그 자리에 앉은 사람의 자리(`data/seat_realms.js`의 칸)를 정해 두고(`RUNG_SEAT`) 이를 다시 열한 칸으로 읽는다. 사건은 `need.post`로 이 칸을 고른다.
+사다리의 칸마다 그 자리에 앉은 사람의 자리(`src/data/characters/seat_realms.js`의 칸)를 정해 두고(`RUNG_SEAT`) 이를 다시 열한 칸으로 읽는다. 사건은 `need.post`로 이 칸을 고른다.
 
 | 칸 | 누구 | 예 |
 |---|---|---|
@@ -72,7 +72,7 @@
 
 ## 7. 잰 것
 
-`node tools/audits/audit_standing.cjs 36`으로 실제 게임 경로의 자동 진행 서른여섯 생을 돌려 쟀다.
+`node scripts/audits/audit_standing.cjs 36`으로 실제 게임 경로의 자동 진행 서른여섯 생을 돌려 쟀다.
 
 | 셈 | 고치기 전 | 고친 뒤 |
 |---|---|---|
@@ -89,23 +89,23 @@
 
 | 단위 | 고친 자리 |
 |---|---|
-| 신참·입문 사건이 오른 직급·나이를 안 봄 | `SEATS.tplOk`, `engine/events/offers.js`의 피의 증명, `engine/cultivation/heart.js`의 텃세 |
+| 신참·입문 사건이 오른 직급·나이를 안 봄 | `SEATS.tplOk`, `src/engine/events/offers.js`의 피의 증명, `src/engine/cultivation/heart.js`의 텃세 |
 | 입문·기초 단계 사건이 나이로만 뜸 | `SEATS.tplOk` |
 | 사문 직책을 일상 사건이 안 봄(벌로 청소) | `SEATS.tplOk` |
 | 사건 속 세력이 내 소속인 줄 모름, 남의 천마각 | `SEATS.tplOk`, `life.js`의 `archFix` |
 | 소속을 옮기거나 늦게 들 때 졸개로 듦 | `SEATS.joinRank` |
 | 장로에게 진산제자 시험 권유 | `life.js`의 진산제자 조건 |
 | 장로 대협에게 「윗사람의 말이니 따른다」 | `SEATS.tplOk` |
-| 상사 괴롭힘 줄기가 윗사람 없는 사람에게 붙음 | `engine/cultivation/heart.js`의 색탐 조건 |
-| 마도관 단 시험이 일류에게 삼류 단부터, 경지 구간 문장 노출 | `engine/cultivation/cult.js` |
+| 상사 괴롭힘 줄기가 윗사람 없는 사람에게 붙음 | `src/engine/cultivation/heart.js`의 색탐 조건 |
+| 마도관 단 시험이 일류에게 삼류 단부터, 경지 구간 문장 노출 | `src/engine/cultivation/cult.js` |
 | 파문·떠남 뒤 스승·제자·사형제가 그대로 | `SEATS.watch`, `SEATS.relFix` |
 
 아래 단위는 같은 갈래에 들지만 고칠 파일을 다른 작업 갈래가 맡고 있어 손대지 않았다. 갈래마다 맡은 파일은 주연 개편 작업 순서의 파일 표를 따른다.
 
 | 단위 | 맡은 갈래와 파일 |
 |---|---|
-| 지휘·수하 선택지가 직급 없이 열림 | 강호(`data/chainbook3.js`), 사람(`engine/relationships/bondev.js`) |
-| 공용 사건의 내 배역이 처지보다 낮음 | 사람(`data/wev_bond.js`) |
-| 세상 층 부름 「젊은 제자들을 불렀다」가 내 자리를 안 봄 | 강호(`engine/world/worldlife.js`) |
-| 동문 자리 비무가 생사결 문구, 「한 스승 밑이라도」 | 사람·장면 흐름(`data/linebook4.js`) |
-| 좌천·영창·옥이 신분 기록에 안 남음 | 강호(`engine/organizations/orgs.js`, `engine/organizations/sectyear.js`) |
+| 지휘·수하 선택지가 직급 없이 열림 | 강호(`src/data/events/chainbook3.js`), 사람(`src/engine/relationships/bondev.js`) |
+| 공용 사건의 내 배역이 처지보다 낮음 | 사람(`src/data/world/wev_bond.js`) |
+| 세상 층 부름 「젊은 제자들을 불렀다」가 내 자리를 안 봄 | 강호(`src/engine/world/worldlife.js`) |
+| 동문 자리 비무가 생사결 문구, 「한 스승 밑이라도」 | 사람·장면 흐름(`src/data/dialogue/linebook4.js`) |
+| 좌천·영창·옥이 신분 기록에 안 남음 | 강호(`src/engine/organizations/orgs.js`, `src/engine/organizations/sectyear.js`) |

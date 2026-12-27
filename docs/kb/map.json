@@ -5,25 +5,25 @@
       "id": "core",
       "title": "공용 기반·난수",
       "sources": [
-        "engine/core/random.js"
+        "src/engine/core/random.js"
       ],
       "documents": [
         "docs/kb/architecture.md",
         "docs/rules/repository.md"
       ],
       "tools": [
-        "tools/checks/check_random.cjs"
+        "tests/checks/check_random.cjs"
       ]
     },
     {
       "id": "life",
       "title": "생애와 일정",
       "sources": [
-        "engine/life.js",
-        "engine/events/depth.js",
-        "engine/events/flow.js",
-        "v2/engine/world/journey.js",
-        "v2/engine/world/site.js"
+        "src/engine/life.js",
+        "src/engine/events/depth.js",
+        "src/engine/events/flow.js",
+        "src/engine/world/journey.js",
+        "src/engine/world/site.js"
       ],
       "documents": [
         "docs/phases/p10-engine.md",
@@ -33,21 +33,21 @@
         "docs/design/world/land.md"
       ],
       "tools": [
-        "tools/checks/check_event_expansion.cjs",
-        "tools/simulations/v2_story.js"
+        "tests/checks/check_event_expansion.cjs",
+        "scripts/simulations/v2_story.js"
       ]
     },
     {
       "id": "world",
       "title": "세계와 V2 연표",
       "sources": [
-        "engine/world.js",
-        "v2/engine/v2.js",
-        "v2/data/world.js",
-        "v2/data/people.js",
-        "v2/data/leads.js",
-        "v2/data/peers.js",
-        "v2/data/relations.js"
+        "src/engine/world.js",
+        "src/engine/v2.js",
+        "src/data/world/world.js",
+        "src/data/characters/people.js",
+        "src/data/characters/leads.js",
+        "src/data/characters/peers.js",
+        "src/data/characters/relations.js"
       ],
       "documents": [
         "docs/design/world/v2-world-150.md",
@@ -62,32 +62,32 @@
         "docs/design/world/v2-regions.md"
       ],
       "tools": [
-        "tools/checks/v2_gate.js",
-        "tools/metrics/v2_mainstream.js",
-        "tools/metrics/show_v2_adjacent.js"
+        "tests/checks/v2_gate.js",
+        "scripts/metrics/v2_mainstream.js",
+        "scripts/metrics/show_v2_adjacent.js"
       ]
     },
     {
       "id": "events",
       "title": "사건·관찰·후속",
       "sources": [
-        "engine/events/foresee.js",
-        "engine/events/scene.js",
-        "engine/events/chain.js",
-        "engine/events/stakes.js",
-        "v2/engine/activities/arcs.js",
-        "v2/engine/activities/evtax.js",
-        "v2/data/arcs.js",
-        "v2/data/camps.js",
-        "v2/data/evtax.js",
-        "data/eventbook.js",
-        "data/factpatch.js",
-        "data/factpatch4a.js",
-        "data/factpatch4b.js",
-        "data/factpatch4c.js",
-        "data/factpatch4d.js",
-        "data/v2book_a.js",
-        "data/v2book_b.js"
+        "src/engine/events/foresee.js",
+        "src/engine/events/scene.js",
+        "src/engine/events/chain.js",
+        "src/engine/events/stakes.js",
+        "src/engine/activities/arcs.js",
+        "src/engine/activities/evtax.js",
+        "src/data/events/arcs.js",
+        "src/data/world/camps.js",
+        "src/data/events/evtax.js",
+        "src/data/events/eventbook.js",
+        "src/data/events/factpatch.js",
+        "src/data/events/factpatch4a.js",
+        "src/data/events/factpatch4b.js",
+        "src/data/events/factpatch4c.js",
+        "src/data/events/factpatch4d.js",
+        "src/data/events/v2book_a.js",
+        "src/data/events/v2book_b.js"
       ],
       "documents": [
         "docs/v2-event-types.md",
@@ -97,27 +97,27 @@
         "docs/research/무협-클리셰-사전.md"
       ],
       "tools": [
-        "tools/checks/check_event_expansion.cjs",
-        "tools/audits/audit_events_static.js",
-        "tools/checks/check_event_branches.js"
+        "tests/checks/check_event_expansion.cjs",
+        "scripts/audits/audit_events_static.js",
+        "tests/checks/check_event_branches.js"
       ]
     },
     {
       "id": "cultivation",
       "title": "성장·무공·내공",
       "sources": [
-        "engine/cultivation/talent.js",
-        "engine/cultivation/arms.js",
-        "engine/cultivation/artfx.js",
-        "engine/cultivation/artgate.js",
-        "engine/cultivation/forms.js",
-        "engine/cultivation/foundation.js",
-        "engine/cultivation/qi.js",
-        "engine/cultivation/body.js",
-        "data/arts.js",
-        "data/arts_basic.js",
-        "data/arts_named.js",
-        "data/arts_heir.js"
+        "src/engine/cultivation/talent.js",
+        "src/engine/cultivation/arms.js",
+        "src/engine/cultivation/artfx.js",
+        "src/engine/cultivation/artgate.js",
+        "src/engine/cultivation/forms.js",
+        "src/engine/cultivation/foundation.js",
+        "src/engine/cultivation/qi.js",
+        "src/engine/cultivation/body.js",
+        "src/data/cultivation/arts.js",
+        "src/data/cultivation/arts_basic.js",
+        "src/data/cultivation/arts_named.js",
+        "src/data/cultivation/arts_heir.js"
       ],
       "documents": [
         "docs/design/systems/v2-realms.md",
@@ -129,50 +129,50 @@
         "docs/design/systems/v2-elixirs-beasts.md"
       ],
       "tools": [
-        "tools/checks/check_initial_realms.js",
-        "tools/checks/check_realm_progression.js",
-        "tools/audits/audit_arts.js"
+        "tests/checks/check_initial_realms.js",
+        "tests/checks/check_realm_progression.js",
+        "scripts/audits/audit_arts.js"
       ]
     },
     {
       "id": "traits",
       "title": "특성과 광증",
       "sources": [
-        "engine/cultivation/traitfx.js",
-        "engine/cultivation/marks.js",
-        "engine/cultivation/heart.js",
-        "engine/cultivation/madness.js",
-        "engine/cultivation/cult.js",
-        "data/traits.js",
-        "engine/cultivation/grade.js",
-        "data/traits_grade.js"
+        "src/engine/cultivation/traitfx.js",
+        "src/engine/cultivation/marks.js",
+        "src/engine/cultivation/heart.js",
+        "src/engine/cultivation/madness.js",
+        "src/engine/cultivation/cult.js",
+        "src/data/cultivation/traits.js",
+        "src/engine/cultivation/grade.js",
+        "src/data/cultivation/traits_grade.js"
       ],
       "documents": [
         "docs/phases/p27-traits.md",
         "docs/phases/p29-madness.md"
       ],
       "tools": [
-        "tools/checks/check_trait_keys.js",
-        "tools/metrics/measure_trait_impact.js",
-        "tools/checks/check_madness.js"
+        "tests/checks/check_trait_keys.js",
+        "scripts/metrics/measure_trait_impact.js",
+        "tests/checks/check_madness.js"
       ]
     },
     {
       "id": "relationships",
       "title": "관계·가족·대화",
       "sources": [
-        "engine/relationships/relationships.js",
-        "engine/relationships/continuity.js",
-        "engine/events/editorial.js",
-        "engine/relationships/rapport.js",
-        "engine/relationships/romance.js",
-        "engine/relationships/marry.js",
-        "engine/relationships/speech.js",
-        "engine/relationships/talk.js",
-        "engine/relationships/bondev.js",
-        "engine/relationships/circle.js",
-        "engine/relationships/ties.js",
-        "ui/relationships.js"
+        "src/engine/relationships/relationships.js",
+        "src/engine/relationships/continuity.js",
+        "src/engine/events/editorial.js",
+        "src/engine/relationships/rapport.js",
+        "src/engine/relationships/romance.js",
+        "src/engine/relationships/marry.js",
+        "src/engine/relationships/speech.js",
+        "src/engine/relationships/talk.js",
+        "src/engine/relationships/bondev.js",
+        "src/engine/relationships/circle.js",
+        "src/engine/relationships/ties.js",
+        "src/ui/relationships.js"
       ],
       "documents": [
         "docs/qa/reviews/player-life-review.md",
@@ -180,24 +180,24 @@
         "docs/phases/p32-rapport.md"
       ],
       "tools": [
-        "tools/checks/check_continuity.cjs",
-        "tools/checks/check_editorial.cjs",
-        "tools/checks/check_bonds_view.js",
-        "tools/checks/check_house.js"
+        "tests/checks/check_continuity.cjs",
+        "tests/checks/check_editorial.cjs",
+        "tests/checks/check_bonds_view.js",
+        "tests/checks/check_house.js"
       ]
     },
     {
       "id": "organizations",
       "title": "문파·조직·생업",
       "sources": [
-        "engine/organizations/orgs.js",
-        "engine/organizations/sect.js",
-        "engine/organizations/council.js",
-        "engine/organizations/estate.js",
-        "engine/organizations/bound.js",
-        "engine/organizations/forcerun.js",
-        "data/orgforms.js",
-        "data/careers.js"
+        "src/engine/organizations/orgs.js",
+        "src/engine/organizations/sect.js",
+        "src/engine/organizations/council.js",
+        "src/engine/organizations/estate.js",
+        "src/engine/organizations/bound.js",
+        "src/engine/organizations/forcerun.js",
+        "src/data/world/orgforms.js",
+        "src/data/origins/careers.js"
       ],
       "documents": [
         "docs/phases/p26-orgs.md",
@@ -207,23 +207,23 @@
         "docs/design/world/v2-sect-units.md"
       ],
       "tools": [
-        "tools/checks/check_force_pledge.cjs",
-        "tools/checks/check_family_economy.js",
-        "tools/audits/audit_member.js"
+        "tests/checks/check_force_pledge.cjs",
+        "tests/checks/check_family_economy.js",
+        "scripts/audits/audit_member.js"
       ]
     },
     {
       "id": "combat",
       "title": "전투·전쟁·상태",
       "sources": [
-        "engine/combat/power.js",
-        "engine/combat/gauge.js",
-        "engine/combat/war.js",
-        "engine/combat/warlife.js",
-        "engine/combat/statuses.js",
-        "v2/combat/engine/bout.js",
-        "v2/combat/engine/conditions.js",
-        "ui/statuses.js"
+        "src/engine/combat/power.js",
+        "src/engine/combat/gauge.js",
+        "src/engine/combat/war.js",
+        "src/engine/combat/warlife.js",
+        "src/engine/combat/statuses.js",
+        "src/combat/engine/bout.js",
+        "src/combat/engine/conditions.js",
+        "src/ui/statuses.js"
       ],
       "documents": [
         "docs/design/systems/status-system.md",
@@ -231,27 +231,26 @@
         "docs/design/combat/combat-v4-brief.md"
       ],
       "tools": [
-        "tools/qa/shot_combat_routes.cjs",
-        "tools/checks/check_bout_status.cjs",
-        "tools/checks/check_statuses.cjs",
-        "tools/checks/check_war.js"
+        "tests/checks/check_bout_status.cjs",
+        "tests/checks/check_statuses.cjs",
+        "tests/checks/check_war.js"
       ]
     },
     {
       "id": "reputation",
       "title": "대회·명성·별호",
       "sources": [
-        "engine/combat/tournaments.js",
-        "engine/world/epithet.js",
-        "engine/world/epithet-provenance.js"
+        "src/engine/combat/tournaments.js",
+        "src/engine/world/epithet.js",
+        "src/engine/world/epithet-provenance.js"
       ],
       "documents": [
         "docs/design/systems/tournaments.md",
         "docs/design/systems/life-titles-system.md"
       ],
       "tools": [
-        "tools/checks/check_tournaments.cjs",
-        "tools/checks/check_life_titles.cjs"
+        "tests/checks/check_tournaments.cjs",
+        "tests/checks/check_life_titles.cjs"
       ]
     },
     {
@@ -260,27 +259,27 @@
       "sources": [
         "index.html",
         "v2/index.html",
-        "ui/core.js",
-        "ui/cutscenes.js",
-        "v2/ui-pre.js",
-        "v2/ui.js",
-        "v2/cast-visuals.js",
-        "v2/data/cast-portraits.js",
-        "art/fac_art.js",
-        "art/portrait_meta.js",
-        "ui/wayui.js",
-        "ui/bagui.js",
-        "ui/resume.js"
+        "src/ui/core.js",
+        "src/ui/cutscenes.js",
+        "src/ui/ui-pre.js",
+        "src/ui/ui.js",
+        "src/ui/cast-visuals.js",
+        "src/data/characters/cast-portraits.js",
+        "assets/fac_art.js",
+        "assets/portrait_meta.js",
+        "src/ui/wayui.js",
+        "src/ui/bagui.js",
+        "src/ui/resume.js"
       ],
       "documents": [
         "docs/phases/p11-cast.md",
         "docs/assets/tang-visual-direction.md"
       ],
       "tools": [
-        "tools/checks/check_startup.js",
-        "tools/checks/check_cast_visuals.cjs",
-        "tools/assets/gen_art_index.js",
-        "tools/assets/gen_portrait_meta.js"
+        "tests/checks/check_startup.js",
+        "tests/checks/check_cast_visuals.cjs",
+        "scripts/assets/gen_art_index.js",
+        "scripts/assets/gen_portrait_meta.js"
       ]
     }
   ],
@@ -346,6 +345,7 @@
     "index.html",
     "v2/index.html",
     "v3.html",
-    "v2/combat/index.html"
+    "src/combat/duel/index.html",
+    "src/combat/skirmish/index.html"
   ]
 }
