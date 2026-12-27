@@ -1,4 +1,4 @@
-// 사건 앞뒤와 선택지에 엔진이 덧붙이는 층이 장면을 깨지 않는지 실제 생에서 센다(docs/scene-craft.md 1절의 증상)
+// 사건 앞뒤와 선택지에 엔진이 덧붙이는 층이 장면을 깨지 않는지 실제 생에서 센다(docs/design/story/scene-craft.md 1절의 증상)
 // node tools/check_scene_flow.cjs [시작 번호=0] [몇 생=6] [show]
 // 한 증상이라도 기준(물음 1,000개에 몇 번)을 넘으면 1로 끝난다. 한 생에 물음 300개까지만 보므로 여섯 생에 1분을 넘지 않는다. 나눠 돌리려면 시작 번호를 바꾼다(둘까지 동시에)
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = process.env.FLOW_ROOT || path.join(__dirname, '..');

@@ -1,4 +1,4 @@
-// 인물이 겪은 일로 특성을 얻는가, 병기술이 그 사람의 무공을 따르는가, 화경 극이 문서만큼 드문가(docs/v2-growth.md 1-2절). 실행: node tools/check_people_traits.cjs [생 수]
+// 인물이 겪은 일로 특성을 얻는가, 병기술이 그 사람의 무공을 따르는가, 화경 극이 문서만큼 드문가(docs/design/systems/v2-growth.md 1-2절). 실행: node tools/check_people_traits.cjs [생 수]
 global.window = global; const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\//.test(m[1])) require(path.join(root, m[1]));
 LIFE.init(); let bad = 0; const need = (ok, t) => { console.log(ok ? '통과' : '실패', t); if (!ok) bad++; };

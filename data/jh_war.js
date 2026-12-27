@@ -1,4 +1,4 @@
-// 전쟁 이야기의 장면 대본(2026-12-24). 카드는 docs/events-jianghu-cards.md 1절.
+// 전쟁 이야기의 장면 대본(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 1절.
 // data/chainbook3.js의 걸음(gen)이 G.JHWAR.step(갈래)로 부르고, engine/act.js가 돌린다. 이 형식에는 덧붙임 층이 끼지 않는다.
 // 뒷줄에 선 젊은 제자(S.v.junior)와 단을 이끄는 사람은 할 수 있는 일이 달라 대본을 따로 쓴다.
 // 한 전쟁 안에서 같은 사람들(사형·동기·수레꾼 / 부단주·막내)이 이어서 나온다. S.n에 두고, 앞 장면에서 한 일은 S.v에 적어 뒤 장면이 읽는다.

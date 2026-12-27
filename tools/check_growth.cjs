@@ -1,6 +1,6 @@
-// NPC의 성장이 세계관 설정과 맞는지 잰다(docs/v2-growth.md). node tools/check_growth.cjs [생 수=24] [몫/나눔]
+// NPC의 성장이 세계관 설정과 맞는지 잰다(docs/design/systems/v2-growth.md). node tools/check_growth.cjs [생 수=24] [몫/나눔]
 // 나눠 돌릴 때는 1/3, 2/3, 3/3처럼 함께 돌린다. 문파 인구(①~③)는 첫 몫만 잰다
-// ① 문파 인구를 규칙만으로 예순 해 굴려 자리·나이별 경지를 문서(docs/v2-scale.md 4절, data/seat_realms.js)와 견준다 ② 싸움을 겪은 사람과 안 겪은 사람 ③ 재질의 차이
+// ① 문파 인구를 규칙만으로 예순 해 굴려 자리·나이별 경지를 문서(docs/design/world/v2-scale.md 4절, data/seat_realms.js)와 견준다 ② 싸움을 겪은 사람과 안 겪은 사람 ③ 재질의 차이
 // ④ 실제 생: 만난 사람의 경지, 현경의 수, 설계표가 있는 사람이 설계에서 벗어난 폭 ⑤ 성장 기록이 없는 옛 저장
 global.window = global;
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
@@ -56,7 +56,7 @@ if (PART === 1) {
   for (const fid of ['shaolin', 'huashan', 'namgung', big1]) { const clan = fid === 'namgung', e = dr(fid, '장로', 60), t = dr(fid, clan ? '태상가주' : '태상장로', 78), h = dr(fid, clan ? '가주' : '장문인', 58), y = l => share(l, c => c >= 18);
     need(y(e) >= 0.18 && y(e) <= 0.42 && e.every(c => c >= 15) && y(t) >= 0.58 && y(t) <= 0.82 && t.every(c => c >= 17) && y(h) === 1, `자리표 ${fid}: 장로 화경 ${pct(y(e))}, 태상 화경 ${pct(y(t))}, 수장 화경 ${pct(y(h))}`); }
   need(Math.max(...g.u30) <= 15, `서른 전 가장 높은 사람 ${nm(Math.max(...g.u30))} (문서 초절정 초입)`);
-  // 장로 수: 삼대제자 삼백(열다섯~스물하나)인 구파라면 한 해에 마흔셋이 들고, 일대제자 마흔(서른~쉰)이면 한 해 치에서 둘이 남는다(docs/v2-faction-table.md 화산 정원). 쉰을 넘겨 살아 있는 절반 가운데 초절정에 닿은 사람을 센다
+  // 장로 수: 삼대제자 삼백(열다섯~스물하나)인 구파라면 한 해에 마흔셋이 들고, 일대제자 마흔(서른~쉰)이면 한 해 치에서 둘이 남는다(docs/design/world/v2-faction-table.md 화산 정원). 쉰을 넘겨 살아 있는 절반 가운데 초절정에 닿은 사람을 센다
   const stay = raise('huashan', 240, 71).hist[60].sort((x, y) => y - x).slice(0, Math.round(240 * 2 / 43)), eld = stay.filter(c => c >= 15).length / 240 * 43 * 20 * 0.5;
   need(eld >= 6 && eld <= 22, `구파 한 곳의 장로감(쉰~일흔, 초절정 이상) ${Math.round(eld)}명 (문서 여섯~스물)`);
   const S = SEAT_REALMS.T; near(T.중형.head, S.mid.head.mode, 2, '중형 문파 수장'); near(T.사파.head, S.gang.head.mode, 2, '작은 방파 수장');

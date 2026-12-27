@@ -1,4 +1,4 @@
-// 길동무와 겪는 일, 다시 만난 사람, 귓속말(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다.
+// 길동무와 겪는 일, 다시 만난 사람, 귓속말(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
 // 부르는 때와 값은 engine/bondev.js(TRAVEL·reunion·whisper·payoffBack·stayAsk)가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
 (function (G) {
 'use strict';

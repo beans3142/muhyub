@@ -1,4 +1,4 @@
-// 세계 층 2판의 장면 글(docs/v3-world-story.md). engine/worldgen.js가 고른다.
+// 세계 층 2판의 장면 글(docs/design/world/v3-world-story.md). engine/worldgen.js가 고른다.
 // 글은 함수다. c에는 이름과 조사 함수가 들어 있다.
 //  c.A·c.B 세력 이름, c.pa·c.pb 「자리 이름」(장로 송학), c.wi·c.lo 이긴 사람·진 사람, c.WI·c.LO 그 세력,
 //  c.pl 고을 이름, c.th 배치물, c.why 까닭 말, c.take 거둔 말, c.M 중재한 쪽, c.hd 수장, c.HW 수장 낱말,

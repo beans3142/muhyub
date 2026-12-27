@@ -12,11 +12,11 @@
 
 | 문서 | 내용 |
 |---|---|
-| `docs/v2-world-150.md` | 세계의 큰 틀, 삼신, 오존십왕, 세력(마교 4궁 포함), 새외오궁, 연대기 1490~1639 |
-| `docs/v2-cast-150.md` | 주요 인물 표(욕망, 비밀, 말투, 끝)와 인물끼리의 선 |
-| `docs/v2-jeongpa-1490.md` | 정파 문파의 층과 짜임, 무림맹 직제, 1490년 정파 화경 72명 |
-| `docs/v2-lives.md` | 주요 화경 인물과 군사의 일생 (1층) |
-| `docs/v2-genre-research.md` | 장르 조사 |
+| `docs/design/world/v2-world-150.md` | 세계의 큰 틀, 삼신, 오존십왕, 세력(마교 4궁 포함), 새외오궁, 연대기 1490~1639 |
+| `docs/design/world/v2-cast-150.md` | 주요 인물 표(욕망, 비밀, 말투, 끝)와 인물끼리의 선 |
+| `docs/design/world/v2-jeongpa-1490.md` | 정파 문파의 층과 짜임, 무림맹 직제, 1490년 정파 화경 72명 |
+| `docs/design/world/v2-lives.md` | 주요 화경 인물과 군사의 일생 (1층) |
+| `docs/research/v2-genre-research.md` | 장르 조사 |
 | `docs/archive/history/v2-handoff.md` | 이 문서 |
 
 ## 2. 작업 규칙 (사용자가 정한 것)
@@ -48,7 +48,7 @@
 
 ### A. 2층: 정파 밖 1490년 화경 한 줄 명단
 
-새 문서 `docs/v2-masters-1490.md`를 만든다. 정파 문서(`v2-jeongpa-1490.md`)와 같은 꼴로 쓴다. 아래 표를 그대로 옮기고, 세력마다 머리말 두세 줄과 규모를 붙인다. 이미 다른 문서에 정해진 사실과 맞춘다.
+새 문서 `docs/design/world/v2-masters-1490.md`를 만든다. 정파 문서(`v2-jeongpa-1490.md`)와 같은 꼴로 쓴다. 아래 표를 그대로 옮기고, 세력마다 머리말 두세 줄과 규모를 붙인다. 이미 다른 문서에 정해진 사실과 맞춘다.
 
 - 마교 머리말에는 세계 문서 4절의 4궁·직제를 가리키는 줄을 넣는다.
 - 사파 머리말에는 "사도련 밖의 방파는 방주 한 명만 화경"을 적는다.
@@ -195,7 +195,7 @@
 
 ### B. 3층: 화경에 오를 후보의 규칙
 
-`docs/v2-masters-1490.md` 끝에 "화경 후보 규칙" 절을 둔다. 사람을 고정하지 않고 규칙으로 정한다. 판마다 시뮬레이션(`tools/chronicle150.js`)이 이 규칙으로 누가 오르는지 정한다. 표 한 장과 설명 몇 줄이면 된다. 크게 만들지 않는다.
+`docs/design/world/v2-masters-1490.md` 끝에 "화경 후보 규칙" 절을 둔다. 사람을 고정하지 않고 규칙으로 정한다. 판마다 시뮬레이션(`tools/chronicle150.js`)이 이 규칙으로 누가 오르는지 정한다. 표 한 장과 설명 몇 줄이면 된다. 크게 만들지 않는다.
 
 - **표의 칸.** 세력 / 후보 수(1490~1520년의 초절정 극) / 십 년마다 화경에 오를 확률 / 확률을 올리는 것 / 내리는 것.
 - **올리는 것.** 사문의 절학, 기연, 전쟁터의 생사결, 스승의 화경.
@@ -260,9 +260,9 @@
 # 옛 이름이 남아 있지 않은지 (0이어야 한다)
 grep -c "오성\|1차 정마대전\|1494~1582" docs/v2-*.md
 # 칭호가 두 글자인지
-grep -o "[가-힣]왕(" docs/v2-world-150.md | sort -u
+grep -o "[가-힣]왕(" docs/design/world/v2-world-150.md | sort -u
 # 화경 수 (마교 35, 사파 쪽 24, 관 7, 새외 12)
-grep -c "| 화경 " docs/v2-masters-1490.md
+grep -c "| 화경 " docs/design/world/v2-masters-1490.md
 ```
 
 - 표의 행 수를 세서 세력별 숫자와 맞춘다.
@@ -305,7 +305,7 @@ The user has not yet decided the first slice or whether the v1 patch agents stop
 
 **World frame (user decided, 2026-12-09):** The whole game world is one fixed 150-year span, not the old ~1000-year range. Every life is born somewhere inside that span. Because the span is fixed, the world can have a fixed cast: numbered generations of seats such as the n-th 무림맹주 and the m-th 천마신교 교주, plus named heads of houses and sects with set reigns, heirs and fates. The world's set people and big events are the same in every life; where and when I am born decides which of them I meet and at what age. This is a fixed world to be born into, not a "carry what I learned into the next run" loop. Do not frame it as 활협전-style replays. The protagonist is not tied to one faction (unlike 조활 in 당문): lives start from many places and stations — sects, houses, 사파 gangs, the cult, villages, merchants — and each reaches the same fixed world from its own door.
 
-**The 150 years (user decided, 2026-12-09):** 1490–1639, from 무림 부흥기 to 쇠퇴기, including 새외 and 황궁. The world opens with three 현경, one each for 정·사·마 (a 삼존/삼성-style trio), and their mutual deterrence is the balance. Big factions must not be wiped out (멸문 금지); the world stays balanced, and wars move land, seats and standing. Building the history from simulation runs ("플레이 기반") is welcome. Current draft: docs/v2-world-150.md (천하삼존 = 검존 진무량, 도존 독고무, 마존 혁무진; genre research in docs/v2-genre-research.md).
+**The 150 years (user decided, 2026-12-09):** 1490–1639, from 무림 부흥기 to 쇠퇴기, including 새외 and 황궁. The world opens with three 현경, one each for 정·사·마 (a 삼존/삼성-style trio), and their mutual deterrence is the balance. Big factions must not be wiped out (멸문 금지); the world stays balanced, and wars move land, seats and standing. Building the history from simulation runs ("플레이 기반") is welcome. Current draft: docs/design/world/v2-world-150.md (천하삼존 = 검존 진무량, 도존 독고무, 마존 혁무진; genre research in docs/research/v2-genre-research.md).
 
 **User corrections on the 150-year story (2026-12-10):**
 - The user said my world read like I had not read any wuxia. Study genre sources (namu.wiki, DC, web novels) before designing world structure.
@@ -377,7 +377,7 @@ The user has not yet decided the first slice or whether the v1 patch agents stop
   - The court acts in the 2nd 정마대전 instead, through cult manipulation.
   - The player stays free to cross these lines.
 - **Full chronicle and cast (2026-12-10).**
-  - The user asked for a concrete chronicle through the end of the 2nd war and for the main characters. Both now live in docs/v2-world-150.md and docs/v2-cast-150.md.
+  - The user asked for a concrete chronicle through the end of the 2nd war and for the main characters. Both now live in docs/design/world/v2-world-150.md and docs/design/world/v2-cast-150.md.
   - Dates: 1차 정마대전 1520–1539, 2차 정마대전 1604–1619, 북망 휴전 1619.
   - 새외오궁 = 북해빙궁, 포달랍궁, 남만 야수궁, 대막 열사궁, 요동 흑룡궁. The last two are invented for this world.
   - Model birth years are 1493 and 1577.
@@ -392,7 +392,7 @@ The user has not yet decided the first slice or whether the v1 patch agents stop
   - **Court.** It joins near the end of the 1st war and needs a strongest figure. The doc uses 황보열, 금의위 도지휘사.
   - **Rankings after the war.** 오성 = 정3, 사1, 관1 at 화경 극. 십왕 = 정5, 사2, 관2, 낭인1 at 화경 완숙. They are used in the 부흥기 and 쇠퇴기.
   - **Cult.** It is left out of the rankings because it was publicly near-destroyed. In hiding it has one 오성-level master whose insight is intact but whose body is ruined, plus two sound 왕-level masters raising heirs.
-  - **Naming.** The user asked me to recommend names and affiliations. My picks are in docs/v2-world-150.md section 3, and the user has not confirmed them.
+  - **Naming.** The user asked me to recommend names and affiliations. My picks are in docs/design/world/v2-world-150.md section 3, and the user has not confirmed them.
 - **Naming corrections (user, 2026-12-10).**
   - 녹림 is not 사파.
   - Use unique 별호 instead of weapon-plus-tier titles: no 검성 / 검왕 split, no 살왕, 불수왕 or 무영왕.
@@ -435,5 +435,5 @@ The user has not yet decided the first slice or whether the v1 patch agents stop
 - **150 화경 (user).** 백대고수 = active famous tier, not literally 100.
   - **사파.** 사파 gangs outside 사도련 rarely have 2 화경. 녹림 and 수로채 side with 사파.
   - **관 and 낭인.** 관 has 7 화경: 3 public, 4 hidden at 초입. 낭인 attach to factions.
-  - **정파 tiers.** 정파 has big sects outside 구파일방, plus countless mid and small sects. 표국 has no 화경. Detailed in docs/v2-jeongpa-1490.md.
+  - **정파 tiers.** 정파 has big sects outside 구파일방, plus countless mid and small sects. 표국 has no 화경. Detailed in docs/design/world/v2-jeongpa-1490.md.
   - **Cult structure.** The cult has 4궁 8각 24당 24단. 교두 is a post, not a rank.

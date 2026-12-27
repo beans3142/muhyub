@@ -1,4 +1,4 @@
-// 세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/v3-world-events.md
+// 세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;

@@ -1,4 +1,4 @@
-// 당소미의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/dangsomi.md
+// 당소미의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/dangsomi.md
 // 빠른 반말. 묻고 제가 먼저 답한다. 막히면 냄새나 배고픔으로 말을 돌린다. 급하면 웃음이 사라지고 말이 짧아진다. 「미안해」와 「괜찮을 거야」는 하지 않는다
 (function (G) {
 'use strict';

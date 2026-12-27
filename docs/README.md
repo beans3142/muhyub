@@ -14,3 +14,14 @@
 | [작업 이력](../HANDOFF.md) | 날짜별 기록 |
 
 인물 설계는 `leads/`, 사건 검토는 `ev-ledger/`, 과거 기록은 `archive/`, QA 기록은 `qa/`에 둔다. 기존 단계 설계는 자동으로 최신 규칙이 되지 않는다. 새 파일이 생기거나 이동하면 KB 생성기를 갱신한다.
+
+## 상세 설계와 자료
+
+- `design/world/`: 세계·지형·인물·세력
+- `design/systems/`: 성장·경지·생업·상태·무공
+- `design/story/`: 사건·대사·주연·서사
+- `design/combat/`: 전투 설계
+- `assets/`: 초상·자산 기준, `research/`: 조사 자료
+- `qa/reviews/`: 검토 결과, `archive/history/`: 과거 작업 기록
+
+[저장소 구조 규칙](rules/repository.md)은 새 파일 배치와 검증의 정본이다.

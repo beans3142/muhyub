@@ -36,3 +36,5 @@ description: Maintain the Muhyub repository knowledge base, code and document ma
 검색 HTML을 바꿨으면 브라우저에서 검색·분류·파일 링크와 작은 화면을 확인한다. 게임 런타임을 바꾸지 않은 문서 작업에 대규모 생애 시뮬레이션을 반복하지 않는다. 실제 바뀐 실행 경로가 있으면 그 범위의 검사를 추가한다.
 
 완료할 때 수정된 입구, 정본·생성물 구분, 검증 결과와 미검증 범위를 알린다. 동작·원격 반영을 확인하지 않은 상태에서 코드 분리 완료나 배포 완료라고 주장하지 않는다.
+
+[저장소 구조 규칙](../../docs/rules/repository.md)을 읽고 `python tools/maintenance/check_repository.py`를 실행한다. 새 도구는 역할별 하위 폴더에 배치한다.

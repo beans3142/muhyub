@@ -1,6 +1,6 @@
 # 위소청 바탕
 
-1493년생, 화산 삼대제자. `v2/data/leads.js`의 설정을 뼈대로 두고 비어 있던 곳을 채운다. 대본은 `v2/data/leadev/wisocheong.js`, 작법은 [주연 이야기 작법](../lead-events.md)과 [장면 짜임 기준](../scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
+1493년생, 화산 삼대제자. `v2/data/leads.js`의 설정을 뼈대로 두고 비어 있던 곳을 채운다. 대본은 `v2/data/leadev/wisocheong.js`, 작법은 [주연 이야기 작법](../design/story/lead-events.md)과 [장면 짜임 기준](../design/story/scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
 
 ## 1. 한 줄
 
@@ -123,7 +123,7 @@
 
 ## 12. 작은 자리
 
-`v2/data/leadev/wisocheong_bit.js`에 39편, `v2/data/crossing.js`에 3편이 있다. 길에서 마주치는 글 네 편도 `crossing.js`에 있다. 형식은 `docs/lead-events.md`의 「작은 자리」를 따른다.
+`v2/data/leadev/wisocheong_bit.js`에 39편, `v2/data/crossing.js`에 3편이 있다. 길에서 마주치는 글 네 편도 `crossing.js`에 있다. 형식은 `docs/design/story/lead-events.md`의 「작은 자리」를 따른다.
 
 - **내가 찾아가는 자리** 25편: 이야기 10, 비무 4, 가르침 2, 지도 1, 부탁 1, 털어놓기 2, 술 1, 집안일 2, 일거리 1, 떠보기 1.
 - **이 사람이 오는 자리** 14편: 호법청 1, 호법섬 1, 지도 1, 배움 1, 비무 1, 고민 4, 문병 2, 심심 2, 부탁 1.

@@ -1,4 +1,4 @@
-// 합(合) 코어 — 무공 대결(pokemon/)과 선후수(tempo/) 두 엔진만 쓰는 판정 규칙. 설계 docs/combat-v3-design.md 3절.
+// 합(合) 코어 — 무공 대결(pokemon/)과 선후수(tempo/) 두 엔진만 쓰는 판정 규칙. 설계 docs/archive/history/combat-v3-design.md 3절.
 // 다른 엔진은 이 파일을 읽지 않는다. 화면·진행 방식(동시 선택 턴, 행동 시각표)은 각 엔진이 따로 만든다.
 // 화면에는 숫자를 내지 않는다: 이 파일의 기혈·단계·배율은 판정용이고, 밖으로는 말(line)과 표지만 나간다.
 (function (G) {

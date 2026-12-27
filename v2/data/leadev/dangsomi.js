@@ -1,4 +1,4 @@
-// 당소미 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/dangsomi.md
+// 당소미 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/dangsomi.md
 // 결핍: 제가 빠진 자리를 동생이 채웠다. 욕망: 당가 밖에서 제 이름을 얻는 것. 물음: 내가 빠진 자리는 누가 채우는가.
 // 되풀이되는 것: 찻잔(골탕 → 가르침 → 나를 살리는 버릇 → 내가 그에게 하는 일), 신(훔친 것 → 해마다 보내는 것), 셋째 바늘집(산초 → 던지지 않은 바늘 → 산초).
 // 말버릇: 묻고 제가 먼저 답한다. 막히면 냄새로 말을 돌린다. 급하면 웃음이 사라지고 말이 짧아진다. 안 할 말: 「미안해」, 「내 덕이지」, 「괜찮을 거야」.

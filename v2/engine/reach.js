@@ -1,7 +1,7 @@
 // 지역과 영향 범위(2026-12-25 사용자: 지역마다 사람과 세력을 심어 두고, 문명처럼 서로의 영향력이 맞닿을 때 자연스럽게 만난다).
 // 세상 사람과 세력은 저마다 자리(place)와 영향 범위(지도 거리)를 갖는다. 범위는 경지·직책·이름값이 오를수록 넓어진다.
 // 내 범위와 저쪽 범위가 맞닿으면 서로 만날 수 있다. 닿지 않으면 소문이나 서신으로만 안다.
-// 쓰는 곳: 주연 사건(v2/engine/leadev.js), 사이드 스토리(v2/engine/side.js). 설계는 docs/side-stories.md.
+// 쓰는 곳: 주연 사건(v2/engine/leadev.js), 사이드 스토리(v2/engine/side.js). 설계는 docs/design/story/side-stories.md.
 // 지도 거리의 어림: 화산에서 낙양 23, 숭산 41, 무당 59, 무창 100, 성도 122, 천산 290.
 (function (G) {
 'use strict';
@@ -13,7 +13,7 @@ const place = id => (G.PLACES2 || {})[id] || null;
 R.dist = (a, b) => { const p = place(a), q = place(b); return p && q ? Math.hypot(p.x - q.x, p.y - q.y) : Infinity; };
 
 // ---------- 자리 ----------
-// 사람은 집에 산다. 다른 고을에 머무는 때는 까닭이 있을 때뿐이다(docs/side-stories.md 1절). 까닭은 여섯이고 위에서부터 본다.
+// 사람은 집에 산다. 다른 고을에 머무는 때는 까닭이 있을 때뿐이다(docs/design/story/side-stories.md 1절). 까닭은 여섯이고 위에서부터 본다.
 //   혼사  나와 혼인했거나 내 밑에 든 사람은 나와 함께 산다
 //   글    인물 문서에 적힌 자취(G.REACH_TRACE, v2/data/contact.js)
 //   승진  맹주와 련주에 오른 사람은 그 본전에서 산다(세계의 수장 기록)

@@ -15,8 +15,8 @@
         "docs/phases/p10-engine.md",
         "docs/phases/p17-depth2.md",
         "docs/phases/p18-flow.md",
-        "docs/journey.md",
-        "docs/land.md"
+        "docs/design/world/journey.md",
+        "docs/design/world/land.md"
       ],
       "tools": [
         "tools/check_event_expansion.cjs",
@@ -36,16 +36,16 @@
         "v2/data/relations.js"
       ],
       "documents": [
-        "docs/v2-world-150.md",
-        "docs/v2-forces.md",
-        "docs/v2-cast-150.md",
-        "docs/v2-lives.md",
-        "docs/v2-scale.md",
-        "docs/v2-sect-units.md",
-        "docs/v2-clans.md",
-        "docs/v2-mid-sects.md",
-        "docs/v2-sapa.md",
-        "docs/v2-regions.md"
+        "docs/design/world/v2-world-150.md",
+        "docs/design/world/v2-forces.md",
+        "docs/design/world/v2-cast-150.md",
+        "docs/design/world/v2-lives.md",
+        "docs/design/world/v2-scale.md",
+        "docs/design/world/v2-sect-units.md",
+        "docs/design/world/v2-clans.md",
+        "docs/design/world/v2-mid-sects.md",
+        "docs/design/world/v2-sapa.md",
+        "docs/design/world/v2-regions.md"
       ],
       "tools": [
         "tools/v2_gate.js",
@@ -79,8 +79,8 @@
         "docs/v2-event-types.md",
         "docs/phases/p7-events.md",
         "docs/phases/p23-foresight.md",
-        "docs/서사-작법.md",
-        "docs/무협-클리셰-사전.md"
+        "docs/rules/서사-작법.md",
+        "docs/research/무협-클리셰-사전.md"
       ],
       "tools": [
         "tools/check_event_expansion.cjs",
@@ -106,13 +106,13 @@
         "data/arts_heir.js"
       ],
       "documents": [
-        "docs/v2-realms.md",
-        "docs/realm-baseline.md",
+        "docs/design/systems/v2-realms.md",
+        "docs/design/systems/realm-baseline.md",
         "docs/phases/p2-traits-realms.md",
         "docs/phases/p3-arts.md",
-        "docs/v2-arts.md",
-        "docs/v2-arms.md",
-        "docs/v2-elixirs-beasts.md"
+        "docs/design/systems/v2-arts.md",
+        "docs/design/systems/v2-arms.md",
+        "docs/design/systems/v2-elixirs-beasts.md"
       ],
       "tools": [
         "tools/check_initial_realms.js",
@@ -161,7 +161,7 @@
         "ui/relationships.js"
       ],
       "documents": [
-        "docs/player-life-review.md",
+        "docs/qa/reviews/player-life-review.md",
         "docs/phases/p26-bonds.md",
         "docs/phases/p32-rapport.md"
       ],
@@ -188,9 +188,9 @@
       "documents": [
         "docs/phases/p26-orgs.md",
         "docs/phases/p5-careers.md",
-        "docs/trade-events.md",
-        "docs/v2-scale.md",
-        "docs/v2-sect-units.md"
+        "docs/design/story/trade-events.md",
+        "docs/design/world/v2-scale.md",
+        "docs/design/world/v2-sect-units.md"
       ],
       "tools": [
         "tools/check_force_pledge.cjs",
@@ -212,9 +212,9 @@
         "ui/statuses.js"
       ],
       "documents": [
-        "docs/status-system.md",
+        "docs/design/systems/status-system.md",
         "docs/phases/p30-war.md",
-        "docs/combat-v4-brief.md"
+        "docs/design/combat/combat-v4-brief.md"
       ],
       "tools": [
         "tools/check_combat_routes.cjs",
@@ -232,8 +232,8 @@
         "engine/epithet-provenance.js"
       ],
       "documents": [
-        "docs/tournaments.md",
-        "docs/life-titles-system.md"
+        "docs/design/systems/tournaments.md",
+        "docs/design/systems/life-titles-system.md"
       ],
       "tools": [
         "tools/check_tournaments.cjs",
@@ -260,7 +260,7 @@
       ],
       "documents": [
         "docs/phases/p11-cast.md",
-        "docs/tang-visual-direction.md"
+        "docs/assets/tang-visual-direction.md"
       ],
       "tools": [
         "tools/check_startup.js",
@@ -282,10 +282,10 @@
     "HANDOFF.md": "history",
     "docs/archive/history/v2-handoff.md": "historical-handoff",
     "docs/archive/history/설계-구현-대조-2026-12-06.md": "historical-audit",
-    "docs/combat-feedback.md": "historical-feedback",
-    "docs/combat-v3-design.md": "historical-design",
-    "docs/combat-v4-brief.md": "design-reference",
-    "docs/v2-world-150-seed.md": "design-seed",
+    "docs/qa/reviews/combat-feedback.md": "historical-feedback",
+    "docs/archive/history/combat-v3-design.md": "historical-design",
+    "docs/design/combat/combat-v4-brief.md": "design-reference",
+    "docs/design/world/v2-world-150-seed.md": "design-seed",
     "docs/phases/p1-combat.md": "phase-design-reference",
     "docs/phases/p10-engine.md": "phase-design-reference",
     "docs/phases/p11-cast.md": "phase-design-reference",

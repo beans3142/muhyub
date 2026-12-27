@@ -1,5 +1,5 @@
 // 협객 일행 — RPG 메이커식 정면 일행 전투. 일행 넷의 명령을 차례로 넣고, 한 라운드를 빠르기 순으로 푼다.
-// 설계 docs/combat-v3-design.md 5-3. 공유 코어를 쓰지 않는다: 이 엔진의 판정은 「공격·방어·빠르기·명중」 수치와 대상 범위(하나·한 줄·모두)다.
+// 설계 docs/archive/history/combat-v3-design.md 5-3. 공유 코어를 쓰지 않는다: 이 엔진의 판정은 「공격·방어·빠르기·명중」 수치와 대상 범위(하나·한 줄·모두)다.
 (function () {
 const K = window.KH;
 const $ = s => document.querySelector(s);

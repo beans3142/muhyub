@@ -1,4 +1,4 @@
-// 주연의 태생 값과 특성이 실제로 힘을 쓰는지 잰다(docs/lead-plan.md 1단계). node tools/check_lead_born.cjs [판 수] [몫/나눔]. 나눠 돌릴 때는 1/3, 2/3, 3/3처럼 함께 띄운다
+// 주연의 태생 값과 특성이 실제로 힘을 쓰는지 잰다(docs/design/story/lead-plan.md 1단계). node tools/check_lead_born.cjs [판 수] [몫/나눔]. 나눠 돌릴 때는 1/3, 2/3, 3/3처럼 함께 띄운다
 // ① 특성마다 쓰임이 있다 ② 태생 값이 범위 안이고 생마다 다르다 ③ 경지가 설정표와 같다 ④ 특성을 뺀 같은 사람과 승산·실제 싸움이 다르다 ⑤ 경지의 벽은 남는다
 global.window = global;
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');

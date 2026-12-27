@@ -1,4 +1,4 @@
-// 고을과 마을에서 도는 소문(2026-12-26). 실행은 v2/engine/hearsay.js, 땅은 v2/engine/land.js, 설계는 docs/land.md.
+// 고을과 마을에서 도는 소문(2026-12-26). 실행은 v2/engine/hearsay.js, 땅은 v2/engine/land.js, 설계는 docs/design/world/land.md.
 // 말하는 사람은 제가 본 것만 말한다. 그것이 무엇인지는 듣는 사람이 제 아는 만큼 짐작한다. 참·착각·거짓·덫은 생마다 다르다.
 //  tier 1 마을의 일 · 2 고을의 일 · 3 지방의 일 · 4 천하의 일     wild 일이 난 자리의 결     man 본 사람
 //  truth 속은 그 자리에 정말 사는 사람이 정한다. by { 임자: 속 }. 임자는 v2/data/biome.js의 DWELL     hear 듣는 자리     go 가 본 자리     foe 거기서 마주 서는 사람

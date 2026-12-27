@@ -1,5 +1,5 @@
 // 주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다).
-// v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/lead-events.md.
+// v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/design/story/lead-events.md.
 // 장면이 오는 자리 넷: 해마다(한 해 많아야 셋, 한 사람은 한 번) · 찾아가기(engine/rapport.js visitNow) · 용봉지회 앞뒤(yb) · 그 사람이 죽은 해(dead)
 // 불러오는 순서: v2/engine/v2.js, v2/engine/arcs.js, v2/data/leadev/*.js 다음.
 (function (G) {

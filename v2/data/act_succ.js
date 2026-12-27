@@ -1,4 +1,4 @@
-// 내가 수장일 때의 후계 이야기(engine/act.js 형식). 부르는 때와 셈은 v2/engine/succ.js, 카드는 docs/mentor.md 12절
+// 내가 수장일 때의 후계 이야기(engine/act.js 형식). 부르는 때와 셈은 v2/engine/succ.js, 카드는 docs/design/systems/mentor.md 12절
 //   mt_heir 다음 수장을 정하는 자리 · mt_left 뽑히지 못한 제자 · mt_next 후계가 처음 혼자 정한 일
 // 대표 영단을 내리는 자리는 v2/data/act_giving.js의 gv_give/top이다. 내가 찾아가 주는 일로만 연다
 (function (G) {

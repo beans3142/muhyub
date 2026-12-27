@@ -1,6 +1,6 @@
 # ver 2 인물 데이터를 문서에서 뽑는다. 정본은 이 스크립트가 만드는 v2/data/people.js다.
 # 실행: python3 tools/v2_build_people.py
-# 읽는 문서: docs/v2-jeongpa-1490.md, docs/v2-masters-1490.md, docs/v2-lives.md, docs/v2-cast-150.md, docs/v2-world-150.md, docs/v2-forces.md
+# 읽는 문서: docs/design/world/v2-jeongpa-1490.md, docs/design/world/v2-masters-1490.md, docs/design/world/v2-lives.md, docs/design/world/v2-cast-150.md, docs/design/world/v2-world-150.md, docs/design/world/v2-forces.md
 import re, json, os
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
@@ -68,7 +68,7 @@ def rows(text):
             yield [c.strip() for c in line.strip().strip('|').split('|')]
 
 # ---- 정파 문서 ----
-jp = rd('docs/v2-jeongpa-1490.md')
+jp = rd('docs/design/world/v2-jeongpa-1490.md')
 sec = None
 for line in jp.split('\n'):
     if line.startswith('### '): sec = line[4:]; continue
@@ -88,7 +88,7 @@ for line in jp.split('\n'):
         pass
 
 # ---- 정파 밖 명단 ----
-ms = rd('docs/v2-masters-1490.md')
+ms = rd('docs/design/world/v2-masters-1490.md')
 part = None
 for line in ms.split('\n'):
     if line.startswith('## '): part = line[3:]
@@ -108,7 +108,7 @@ for line in ms.split('\n'):
         add(c[2], b, d, sex, c[1], f, c[4], realm_of(c[5]), c[6], 'masters')
 
 # ---- 인물 표(욕망·비밀·말투) ----
-cs = rd('docs/v2-cast-150.md')
+cs = rd('docs/design/world/v2-cast-150.md')
 for c in rows(cs):
     if len(c) != 8 or c[0].startswith('별호'): continue
     nm = lastname(c[0].split()); ep = ' '.join(c[0].split()[:-len(nm.split())]) or None
@@ -116,7 +116,7 @@ for c in rows(cs):
     add(nm, b, d, sex, ep, fid_of(c[2]), c[2], realm_of(c[3]), c[7], 'cast')
 
 # ---- 일생 ----
-lv = rd('docs/v2-lives.md')
+lv = rd('docs/design/world/v2-lives.md')
 for m in re.finditer(r'\*\*([^*]+)\*\* \(([남여]) (1\d\d\d)~(1\d\d\d)?, ([^)]*)\)', lv):
     parts = m.group(1).split(); nm = lastname(parts); ep = ' '.join(parts[:-len(nm.split())]) or None
     if nm in ('라마',): nm = ' '.join(parts[-2:]); ep = ' '.join(parts[:-2]) or None
@@ -124,7 +124,7 @@ for m in re.finditer(r'\*\*([^*]+)\*\* \(([남여]) (1\d\d\d)~(1\d\d\d)?, ([^)]*
     add(nm, int(m.group(3)), int(m.group(4)) if m.group(4) else None, {'남': 'm', '여': 'f'}[m.group(2)], ep, fid_of(rest), rest.split(',')[0], realm_of(rest), None, 'lives')
 
 # ---- 세계 문서의 존·왕 표 ----
-wd = rd('docs/v2-world-150.md')
+wd = rd('docs/design/world/v2-world-150.md')
 for c in rows(wd):
     if len(c) == 7 and c[0] in ('존', '왕'):
         b = re.match(r'(1\d\d\d)~(1\d\d\d)?', c[3])
@@ -132,7 +132,7 @@ for c in rows(wd):
     if len(c) == 5 and re.match(r'1\d\d\d~', c[2] or ''):
         b = re.match(r'(1\d\d\d)~(1\d\d\d)?', c[2])
         add(c[1], int(b.group(1)), int(b.group(2)) if b.group(2) else None, None, c[0].split('(')[0], fid_of(c[3]), c[3], realm_of(c[4]), None, 'world')
-for m in re.finditer(r'([가-힣]{2,4})\(([남여]) (1\d\d\d)~(1\d\d\d), ([^)]*)\)', wd + rd('docs/v2-forces.md')):
+for m in re.finditer(r'([가-힣]{2,4})\(([남여]) (1\d\d\d)~(1\d\d\d), ([^)]*)\)', wd + rd('docs/design/world/v2-forces.md')):
     add(m.group(1), int(m.group(3)), int(m.group(4)), {'남': 'm', '여': 'f'}[m.group(2)], None, None, None, realm_of(m.group(5)), None, 'world')
 
 # ---- 인물 표의 욕망·비밀·말투 ----
@@ -179,7 +179,7 @@ out = sorted(people.values(), key=lambda p: (p['born'], p['name']))
 for p in out: p['src'] = ','.join(p['src'])
 os.makedirs(os.path.join(ROOT, 'v2', 'data'), exist_ok=True)
 with open(os.path.join(ROOT, 'v2', 'data', 'people.js'), 'w', encoding='utf-8', newline='') as f:
-    f.write('// 자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/v2-*.md)를 고치고 다시 만든다.\n')
+    f.write('// 자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/design/world/v2-*.md)를 고치고 다시 만든다.\n')
     f.write('// id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 생애에 이르는 가장 높은 경지 번호 · end 기본 흐름의 끝\n')
     f.write('(function (G) {\nG.V2_PEOPLE = [\n')
     for p in out: f.write('  ' + json.dumps(p, ensure_ascii=False) + ',\n')

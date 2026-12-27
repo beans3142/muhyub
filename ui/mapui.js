@@ -1,6 +1,6 @@
 // 지도 탭과 큰 지도 창(v3 세력 지도). 그림은 ui/worldmap.js(WMAP), 자료는 LIFE.mapData가 맡는다.
 // v2/index.html과 index.html이 같이 쓴다. 이 파일의 함수는 쪽 스크립트의 P_·L·esc·$·mapSel·mapAll·pane·tabs·PLACE_T를 부를 때 쓴다.
-// 설계: docs/v3-world-map-design.md 7~10장
+// 설계: docs/design/world/v3-world-map-design.md 7~10장
 /* global WAY, imgTag, portrait, npcFace, P_, L, esc, $, mapSel, mapAll, pane, tabs, PLACE_T, WMAP */
 const SIDE_NAME = { 정: '정파', 사: '사파', 마: '마도', 관: '관부', 중: '중립', 암: '암중' };
 const VIEW_NAME = { land: '땅', fac: '세력', rel: '내 편과 적', name: '이름 닿는 곳' };

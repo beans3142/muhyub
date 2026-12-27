@@ -1,4 +1,4 @@
-// 최상급 영약을 받은 뒤의 시샘(2026-12-25). 대본은 v2/data/pill_envy.js, 까닭은 docs/v2-elixirs-beasts.md 1-9절.
+// 최상급 영약을 받은 뒤의 시샘(2026-12-25). 대본은 v2/data/pill_envy.js, 까닭은 docs/design/systems/v2-elixirs-beasts.md 1-9절.
 // 받은 해가 지나면 한 생에 한 번씩, 그 약을 바라던 사람이 찾아온다. 차례는 v2/engine/heir.js의 줄(k: 'heir')을 함께 쓴다.
 (function (G) {
 'use strict';

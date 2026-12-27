@@ -318,7 +318,7 @@ def prompt(sex, fac, leader, ident, age, desc, follow):
 def main():
     queue, md = [], []
     md.append('# ver 2 주요 인물 그림 문구\n')
-    md.append('`docs/v2-lives.md`의 인물을 그리는 ChatGPT 문구다. `python tools/gen_v2_cast_prompts.py`가 이 파일과 대기열 '
+    md.append('`docs/design/world/v2-lives.md`의 인물을 그리는 ChatGPT 문구다. `python tools/gen_v2_cast_prompts.py`가 이 파일과 대기열 '
               '`art/prompts-v2-cast.json`을 함께 만든다. 고칠 때는 스크립트를 고치고 다시 돌린다.\n')
     md.append('## 규칙\n')
     md.append('- 그림체는 `art/prompts-sample.md`의 개정 4 블록이다. 개정 4의 고정 얼굴 문장(뾰족한 턱, 8등신)은 뺐다. '

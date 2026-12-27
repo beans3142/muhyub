@@ -54,7 +54,7 @@ CHX.pick = function (P, t, chs, baseN, npc, body, base0) {
     const h = (seen[keyOf(c.t)] || []).filter(x => now - x <= 12).length;
     return s - 1.3 * h + P.R() * 0.8;
   };
-  // 처지가 연 길은 이 장면의 글에서 말이 되는 것만 남긴다(2026-12-24 docs/scene-craft.md): 글에 없는 사람을 가리키는 길, 맞설 상대가 없는데 맞서는 길, 이미 선 길과 뜻이 같은 길은 뺀다
+  // 처지가 연 길은 이 장면의 글에서 말이 되는 것만 남긴다(2026-12-24 docs/design/story/scene-craft.md): 글에 없는 사람을 가리키는 길, 맞설 상대가 없는데 맞서는 길, 이미 선 길과 뜻이 같은 길은 뺀다
   if (body != null && base0) {
     const FIGHTW = /맞선|맞서|싸[우운]|칼을 뽑|벤다|덤빈|덤벼|친다$|겨룬|겨루|꺾|주먹|막아선|받아친|쳐든|쓰러뜨/, all0 = `${plain(body)} ${base0.map(c => c.t).join(' ')}`, names = (P.bonds || []).filter(b => b && b.name && b !== npc && !all0.includes(b.name)).map(b => b.name);
     for (let i = 0; i < base0.length; i++) if (chs[i] !== base0[i] && chs[i]._bent && !FIGHTW.test(base0[i].t)) chs[i] = base0[i]; // 「남편을 찾으러 간다」를 「떨리는 손을 감추고 맞선다」로 바꿔 그리던 것
@@ -736,7 +736,7 @@ function* goOdd(P, s) {
 }
 // 원한 장부(2026-12-21 판세 계획 「지금과 나중」): 약한데 모욕·위협을 받고 물러서면, 앙심 깊은 사람은 그 얼굴을 기억해 둔다.
 // 선택지를 하나 더 얹지 않고(물러서는 길과 겹친다) 물러선 결과에 한 줄로 붙는다. 그 사람은 원수가 되어, 훗날 내가 강해지면 판세 게이트가 「죽인다」를 연다
-// 살핀 것은 물음 바로 앞이 아니라 그 앞에 둔다(2026-12-24 docs/scene-craft.md). 마지막에 남는 것은 상대의 말이나 눈앞의 일이어야 선택지가 그 말에 대한 답이 된다.
+// 살핀 것은 물음 바로 앞이 아니라 그 앞에 둔다(2026-12-24 docs/design/story/scene-craft.md). 마지막에 남는 것은 상대의 말이나 눈앞의 일이어야 선택지가 그 말에 대한 답이 된다.
 // 끝 덩이: 마지막 문장, 따옴표로 끝나면 그 말과 말머리까지. 글이 한 덩이뿐이면 뒤에 붙인다
 const beatsIn = s => (String(s).match(/(?:"[^"]*"|“[^”]*”|(?:[^"“”.!?…]|[.!?…](?![\s"“.!?…]|$))+[.!?…]*|[.!?…]+)\s*/g) || []); // 「지나가니…」처럼 묶음표 안에 있는 말줄임은 문장 끝이 아니다. 여기서 글이 흩어져 단서가 물음 맨 끝에 붙었다
 CHX.slipIn = function (text, add) {

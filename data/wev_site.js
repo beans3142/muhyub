@@ -1,5 +1,5 @@
 // 세계 사건 — 배치물(영물·영초·병기·기연) 둘레의 사람들. 소문을 쫓는 일 자체는 생의 소문 이야기(engine/life.js)가 맡고,
-//  여기서는 그 물건을 두고 얽히는 사람(다투는 무리, 길잡이, 거둔 사람, 잃은 쪽, 장물, 마을)을 다룬다. 작성 규칙: docs/v3-world-events.md
+//  여기서는 그 물건을 두고 얽히는 사람(다투는 무리, 길잡이, 거둔 사람, 잃은 쪽, 장물, 마을)을 다룬다. 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 

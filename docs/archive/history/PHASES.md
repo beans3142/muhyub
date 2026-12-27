@@ -123,7 +123,7 @@
 | `data/factions.js` | 세력 103곳 정본(스키마·사다리·관계·입문·계율·무공 생성 설정) | 4단계 기준으로 합침(완료) |
 | `data/origins.js`, `tools/gen_origins.js` | 출신 675종(세력 출신은 규모 비례), 생업 키 16종·신분 | 5단계 기준으로 보강(완료) |
 | `data/careers.js`, `tools/gen_careers.js` | 생업 16 + 세력 사다리 생업 6, 사다리 틀·재산·신분. 5단계 문서 표에서 생성 | 5단계(완료) |
-| `docs/stats.md` | 스탯 지도(자질 숨김, 스탯 18·갈래 6, 주고받는 관계, 쓰이는 곳) | 1·2단계 개정 4와 함께 씀 |
+| `docs/design/systems/stats.md` | 스탯 지도(자질 숨김, 스탯 18·갈래 6, 주고받는 관계, 쓰이는 곳) | 1·2단계 개정 4와 함께 씀 |
 | `tools/p5_sim.js` | 생업 사다리 검산(생업 16개, 숙련 상한은 스탯 바탕값) | 5단계 문서 9장 |
 | `docs/phases/p6-bonds-fame.md`, `tools/p6_sim.js` | 인연·명성·악명·평판·한 해 일정, 명성 검산 | 6단계 |
 | `docs/phases/p7-events.md`, `data/eventbook.js`, `tools/p7_sim.js` | 사건 틀 100·반전 79·사슬 12, 다양성 검산 | 7단계. 옛 `data/events.js`의 TEACHERS·EVENTS·LEGEND·EPITHET는 그대로 쓴다 |
@@ -162,7 +162,7 @@
 | 22 | `docs/phases/p22-events.md` | 사건 체계 손질 |
 | 23 | `docs/phases/p23-foresight.md` | 읽는 눈과 이어지는 이야기 |
 | 24 | (문서 없음, 코드 주석 「24단계」) | 2026-12-02 요구사항 총정리의 손질(무위 눈금 확대, 칭호 현·전, 사문과 은원, 시작 설정 채우기, 고수의 잔일). 요구는 점검표 1-10 |
-| — | `docs/trade-events.md`, `docs/인연-대사-문파-작업정리.md` | 생업 사건 전체 설계, 인연·대사·동료·문파(2026-12-03) |
+| — | `docs/design/story/trade-events.md`, `docs/archive/history/인연-대사-문파-작업정리.md` | 생업 사건 전체 설계, 인연·대사·동료·문파(2026-12-03) |
 | 25 | `docs/phases/p25-arms-trades.md` | 병기술, 기초 무공, 강호와 연을 끊는 삶 |
 | 26 | `docs/phases/p26-orgs.md`, `docs/phases/p26-bonds.md` | 세력의 체제·문파 생활·연애·혼인·집안(구현) / 인연의 얼굴과 깊이(설계 초안) |
 | 27 | `docs/phases/p27-traits.md` | 특성 약 200종, 사라지는 규칙 |

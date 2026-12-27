@@ -240,7 +240,7 @@ const TERRAIN = [
   { k: '눈', t: /새외|산/, line: '눈이 발목까지 쌓였다. 숨이 하얗게 흩어진다.', opt: ['눈을 차올려 시야를 가린다', '한순간 눈을 가릴 수 있을 것 같다', '순발'], ok: '발등으로 눈을 차올렸다. 흰 가루 너머로 {foe}의 수가 반 박자 늦었다.', ng: '차올린 눈이 바람에 내 쪽으로 되날아왔다.', when: P => [11, 12, 1, 2].includes(P.month) },
 ];
 const YARD = '사람들이 물러서며 둥글게 자리가 비었다. 숨을 데도 핑계 댈 데도 없다.';
-// 싸움 바로 앞 장면이 말한 자리. 객잔 앞에서 불려 나갔는데 산비탈이고, 뜰에서 목검을 받았는데 골목이던 것을 막는다(2026-12-24 docs/scene-craft.md)
+// 싸움 바로 앞 장면이 말한 자리. 객잔 앞에서 불려 나갔는데 산비탈이고, 뜰에서 목검을 받았는데 골목이던 것을 막는다(2026-12-24 docs/design/story/scene-craft.md)
 const SPOT = [[/소나무 아래|솔밭/, ['해', '비', '눈']], [/뒷담|담을 넘|지붕/, ['비', '눈']], [/산길|고개|비탈|벼랑|산문 앞|숲/, ['비탈', '숲', '해', '비', '눈']], [/강가|나루|부두|물가|뱃전|개울/, ['강가', '해', '비']], [/골목/, ['골목', '비']], [/객잔 안|주막 안|술청|탁자/, ['객잔']], [/뜰|마당|연무장|장터|저잣거리|비무대|투기장|(?:대|단) 위|(?:문|객잔|집) 앞|들판|길을 막/, ['해', '비', '눈']], [/방 안|대청|동굴|창고|감방|신궁|처소|구덩이/, []]];
 function justSeen(P) { const l = LIFE._seenAsk; return l && l.P === P && l.y === P.year && l.m === P.month ? l.t : ''; }
 // 물음과 싸움 사이에 적힌 두 줄(「사흘째 밤, 지붕 위에서 기와 밟는 소리가 났다」)도 함께 본다
@@ -350,7 +350,7 @@ SC.duel = function* (P, n, opts, per) {
   }
   // 1. 대치
   const TIP = (k, d) => (LIFE.READ ? LIFE.READ.tip(P, k) : d);
-  // 살핀 것은 상대의 말 앞에, 한 가지만 놓는다(docs/scene-craft.md). 둘러싼 무리를 이미 말했으면 머릿수를 다시 말하지 않는다
+  // 살핀 것은 상대의 말 앞에, 한 가지만 놓는다(docs/design/story/scene-craft.md). 둘러싼 무리를 이미 말했으면 머릿수를 다시 말하지 않는다
   const flat = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const senseOf = cr => (flat(LIFE.GA ? LIFE.GA.sense(P, n) : '') || (cr ? '' : flat(LIFE.senseScene ? LIFE.senseScene(P, n, true) : ''))).split(/(?<=[.!?])\s+/).filter(x => !(/단전/.test(x) && /내공이 얕/.test(per.see || ''))).slice(0, 2).join(' '); // 내공은 기감으로 짐작, 외공은 부딪혀 봐야 안다
   const terr = terrainOf(P, n, opts), crowd = !opts.spar && !n.beast && (n.men || 0) >= 2, near = opts.spar ? null : (a => a && a.k === 'bond' && !crowd && !seenT.includes(a.who.name) ? null : a)(allyNear(P, n)); /* 같은 고을에 산다고 외길의 결투에 불쑥 곁에 서지 않는다. 무리가 붙은 난전이거나 장면에 나온 사람일 때만 */ let terrUsed = !terr || !terr.opt, jointUsed = false, gangDone = false;

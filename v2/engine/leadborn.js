@@ -1,4 +1,4 @@
-// 주연의 태생 값과 특성을 싸움·판정·정에 싣는다. 값은 v2/data/lead_born.js, 까닭은 docs/lead-plan.md 1단계.
+// 주연의 태생 값과 특성을 싸움·판정·정에 싣는다. 값은 v2/data/lead_born.js, 까닭은 docs/design/story/lead-plan.md 1단계.
 // 경지는 설정(leads.js arts.realms)이 정하고, 여기서는 같은 경지 안의 세고 약함만 가른다.
 (function (G) {
 const LIFE = G.LIFE, B = LIFE.BORN = {}, I = () => LIFE._in;

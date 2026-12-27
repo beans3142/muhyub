@@ -1,4 +1,4 @@
-// 주연이 아닌 사람들의 말을 실제 생에서 검사한다(docs/npc-voice.md)
+// 주연이 아닌 사람들의 말을 실제 생에서 검사한다(docs/design/story/npc-voice.md)
 // node tools/check_npc_voice.cjs [시작 번호=0] [몇 생=6] [show] [life=번호: 그 생에서 가장 많이 말한 다섯 사람의 말을 순서대로 뽑는다]
 // 하나라도 나오면 1로 끝난다. 사건 글(data/evl, data/act_*)에서 온 되풀이는 따로 세고 실패로 치지 않는다
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');

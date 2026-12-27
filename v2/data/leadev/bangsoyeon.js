@@ -1,4 +1,4 @@
-// 방소연 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/bangsoyeon.md
+// 방소연 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/bangsoyeon.md
 // 결핍: 열 살에 부엌을 맡은 뒤로 「너는 먹었느냐」고 물어 주는 사람이 없다. 욕망: 장터 끝 주막을 객잔으로 키우는 것. 물음: 준 밥은 어디에 적어 두는가.
 // 되풀이되는 것: 외상 금(문설주의 숯금 → 외상 장부 → 저 혼자 진 빚 → 태운 장부), 어머니의 국자, 비워 두는 문간 끝자리.
 // 말버릇: 딴 상에 소리치느라 말이 갈라진다. 사람을 시켜 먹는 것과 밥버릇으로 기억한다. 마음이 움직이면 값 이야기를 한다. 화가 나면 조용해지고 그릇 놓는 소리가 없어진다.

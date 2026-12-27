@@ -20,7 +20,7 @@
 |---|---|
 | [제작 규칙](../../rules/README.md) | 사건·대사·특성·전투를 만들 때 반드시 따르는 규칙. 무엇을 바탕으로 만들고 어떻게 검사하는지 |
 | `HANDOFF.md` | 인수인계. 날짜별 작업 기록, 단계별 진행 상황, 파일 지도, 중단된 작업 |
-| `docs/person-picture-needs.md` | 뽑아야 할 인물 그림: 그림이 없어 실루엣인 자리, 같은 얼굴이 되풀이되는 자리 |
+| `docs/assets/person-picture-needs.md` | 뽑아야 할 인물 그림: 그림이 없어 실루엣인 자리, 같은 얼굴이 되풀이되는 자리 |
 | `docs/사용자-요구-점검표.md` | 사용자 요구 정본. 요구마다 상태와 근거, 4장에 남은 것 |
 | `docs/archive/history/PHASES.md` | 설계 단계 계획. 1~30단계가 어느 문서·코드로 갔는지 |
 | `docs/archive/history/design.md` | 처음 설계(2026-11 초). 대부분 단계 문서로 대체됐다. 처음 뜻과 「바뀜」을 함께 본다 |
@@ -29,15 +29,15 @@
 
 | 문서 | 다루는 것 | 짝 코드 |
 |---|---|---|
-| `docs/combat-pc-review.md` | 사용자 반려 뒤 PC 임시 수정본·남은 조작 개편·검증 범위 | `v2/combat/`, `tools/e2e_combat_pc.cjs` |
-| `docs/combat-six-code-audit.md` | 사용자 반려 뒤 기존 코드와 여섯 비교판의 대조·재작업 기준 | `engine/life.js`, `engine/scene.js`, `engine/artfx.js`, `engine/war.js` |
-| `docs/combat-six-design.md` | 독립 전투 여섯 방식의 규칙·참고 원본·생애 연결 범위 | `v2/combat/` |
-| `docs/combat-six-qa.md` | 브라우저 조작 검증·검토에서 고친 문제·남은 한계 | `tools/e2e_combat_six.cjs`, `tools/audit_combat_six.cjs` |
+| `docs/qa/reviews/combat-pc-review.md` | 사용자 반려 뒤 PC 임시 수정본·남은 조작 개편·검증 범위 | `v2/combat/`, `tools/e2e_combat_pc.cjs` |
+| `docs/qa/reviews/combat-six-code-audit.md` | 사용자 반려 뒤 기존 코드와 여섯 비교판의 대조·재작업 기준 | `engine/life.js`, `engine/scene.js`, `engine/artfx.js`, `engine/war.js` |
+| `docs/design/combat/combat-six-design.md` | 독립 전투 여섯 방식의 규칙·참고 원본·생애 연결 범위 | `v2/combat/` |
+| `docs/qa/reviews/combat-six-qa.md` | 브라우저 조작 검증·검토에서 고친 문제·남은 한계 | `tools/e2e_combat_six.cjs`, `tools/audit_combat_six.cjs` |
 | `docs/phases/p1-combat.md` | 전투력(무위 곱셈식, 판정, 싸움) | `engine/life.js` |
 | `docs/phases/p2-traits-realms.md` | 특성과 경지, 돌파 | `data/traits.js`, `engine/life.js`, `tools/gen_traits.js` |
 | `docs/phases/p3-arts.md` | 무공과 영약 | `data/arts.js`, `data/items.js`, `data/signature.js`, `engine/artfx.js` |
 | `docs/phases/p4-factions.md` | 소속과 세력 | `data/factions.js`, `engine/orgs.js` |
-| `docs/journey.md` | 길과 이동, 찾아가기 | `v2/engine/journey.js`, `ui/wayui.js`, `ui/relationships.js` |
+| `docs/design/world/journey.md` | 길과 이동, 찾아가기 | `v2/engine/journey.js`, `ui/wayui.js`, `ui/relationships.js` |
 | `docs/phases/p5-careers.md` | 생업과 신분 | `data/careers.js`, `data/origins.js`, `engine/life.js` |
 | `docs/phases/p6-bonds-fame.md` | 인연, 명성, 한 해의 일정 | `engine/life.js`, `data/events.js` |
 | `docs/phases/p7-events.md` | 사건과 운명(사건이 생기는 길, 틀, 판정) | `engine/life.js`, `engine/fortune.js`, `engine/chain.js`, `data/eventbook.js` |
@@ -75,8 +75,8 @@
 
 | 문서 | 무엇 | 짝 코드 |
 |---|---|---|
-| `docs/trade-events.md` | 생업 18종의 사건 설계 지침 | `data/trade_*.js`, `data/tradebook.js` |
-| `docs/인연-대사-문파-작업정리.md` | 인연·대사·동료·문파 작업 정리(2026-12-03 세션) | `engine/talk.js`, `engine/bondev.js`, `engine/sect.js`, `engine/voice2.js`, `engine/speech.js` |
+| `docs/design/story/trade-events.md` | 생업 18종의 사건 설계 지침 | `data/trade_*.js`, `data/tradebook.js` |
+| `docs/archive/history/인연-대사-문파-작업정리.md` | 인연·대사·동료·문파 작업 정리(2026-12-03 세션) | `engine/talk.js`, `engine/bondev.js`, `engine/sect.js`, `engine/voice2.js`, `engine/speech.js` |
 | `docs/superpowers/plans/2026-12-03-realm-mastery.md` | 경지 숙련과 생사경 구현 계획(모두 끝남) | `engine/life.js`, `tools/check_realm_progression.js` |
 
 ## 참고 문서
@@ -84,11 +84,11 @@
 | 문서 | 무엇 |
 |---|---|
 | `docs/archive/system-초안.md` | 옛 시스템 설계 초안(보관, 지금 기준은 p1·p2·p3·p29) |
-| `docs/stats.md` | 스탯 정리 |
+| `docs/design/systems/stats.md` | 스탯 정리 |
 | `lore.md` | 세계관 설정집 |
-| `docs/서사-작법.md` | 사건과 결과를 이야기로 쓰는 법 |
-| `docs/무협-클리셰-사전.md` | 새 사건을 쓸 때 꺼내 보는 장면 재료 |
-| `docs/research-community.md` | 한국 무협 설정 관례 조사 |
+| `docs/rules/서사-작법.md` | 사건과 결과를 이야기로 쓰는 법 |
+| `docs/research/무협-클리셰-사전.md` | 새 사건을 쓸 때 꺼내 보는 장면 재료 |
+| `docs/research/research-community.md` | 한국 무협 설정 관례 조사 |
 
 ## 기록 문서
 

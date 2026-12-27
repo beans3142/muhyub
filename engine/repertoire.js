@@ -295,7 +295,7 @@ RP.open = function (P, q, taken) {
     famN[f] = (famN[f] || 0) + 1; out.push(k); if (SOLO.has(k.x)) soloN++;
   }
   RP.last = { q, kind, base: ls.length + (taken || []).length, reg: out.length, sp: spOut.length, skip: false, fams: famN };
-  // 고른 뒤 끝맺는 방식(2026-12-24 docs/scene-craft.md). 예전엔 수를 치른 다음 「들을 것은 들었다. 이제 내 차례다.」 같은 때움 글로 바탕 물음을 다시 내서,
+  // 고른 뒤 끝맺는 방식(2026-12-24 docs/design/story/scene-craft.md). 예전엔 수를 치른 다음 「들을 것은 들었다. 이제 내 차례다.」 같은 때움 글로 바탕 물음을 다시 내서,
   // 이미 한 일이 없던 일이 되고 같은 물음을 두 번 받았다(표본 여덟 생에서 뜬 덧붙은 수의 절반이 이 구조였다).
   //  ask: 알아보기만 했다. 알아낸 것(내 한마디와 상대의 반응)이 두 번째 물음의 글이 되고, 이미 한 일과 어긋나는 길은 빠진다(engine/choice.js)
   //  via: 고른 일이 바탕 길 하나로 이어진다. 결과 글 뒤에 그 결말이 바로 온다

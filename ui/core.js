@@ -940,7 +940,7 @@ function nearJob(n, P, id) {
   return near[hashStr((n.name || n.role) + '|job') % near.length];
 }
 // ---------- 맞는 그림이 없는 사람 ----------
-// 남의 옷을 입혀 억지로 세우지 않고 검은 실루엣으로 둔다(2026-12-26 사용자). 어떤 그림이 모자라는지는 tools/face_audit/need.js가 이 판정으로 센다
+// 남의 옷을 입혀 억지로 세우지 않고 검은 실루엣으로 둔다(2026-12-26 사용자). 어떤 그림이 모자라는지는 tools/audits/face_audit/need.js가 이 판정으로 센다
 const isSil = id => /^SIL_/.test(id || '');
 const silOf = (age, sex) => `SIL_${sex === 'f' ? 'f' : 'm'}${age < 16 ? 0 : age < 55 ? 1 : 2}`;
 // 서로 바꿔 입어도 그 사람으로 보이는 차림

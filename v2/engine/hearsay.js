@@ -1,4 +1,4 @@
-// 땅에서 난 일이 나에게 닿는 길(2026-12-26). 자료 G.HEAR(v2/data/hearsay.js와 v2/data/hear/*.js), 땅은 v2/engine/land.js와 site.js, 설계 docs/land.md.
+// 땅에서 난 일이 나에게 닿는 길(2026-12-26). 자료 G.HEAR(v2/data/hearsay.js와 v2/data/hear/*.js), 땅은 v2/engine/land.js와 site.js, 설계 docs/design/world/land.md.
 //  - 소문의 속은 그 자리에 정말 누가 사는지가 정한다. 불 켜진 빈터에 유민이 살면 유민 이야기, 도적이 살면 도적 이야기다. 따로 뽑지 않는다
 //  - 내 경지와 직책과 이름값이 들리는 거리와 크기를 정한다. 작은 일은 큰 사람에게 묻지 않고 아랫사람이 다녀온다
 //  - 문파는 남의 산 밑에 사람을 보내지 않는다. 제 산 밑과 임자 없는 곳만이다

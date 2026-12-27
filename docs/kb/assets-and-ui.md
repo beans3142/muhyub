@@ -22,7 +22,7 @@ V2에는 `v2/ui-pre.js`, `v2/ui.js`, `v2/cast-visuals.js`, `v2/cast-visuals.css`
 | `art/portrait_meta.js` | `tools/gen_portrait_meta.js`의 출력. 원본 자료와 정규식에 따라 분류가 달라짐 |
 | `art/face_graph.js` | 얼굴 연결 자료. 파일명만으로 원본·출력을 단정하지 말고 호출·생성 도구를 확인 |
 | `v2/data/cast-portraits.js` | V2 주요 인물·또래의 나이별 초상 매핑과 부분 세트 처리 |
-| `generated_images/`, `artifacts/` | 생성·검토 자료와 QA 증거. 여기 있다는 것만으로 본편 사용 중인 자산은 아님. 채택 원본·재현 도구 및 QA 증거는 보존 |
+| `art/source/tang/`, `artifacts/` | 생성·검토 자료와 QA 증거. 여기 있다는 것만으로 본편 사용 중인 자산은 아님. 채택 원본·재현 도구 및 QA 증거는 보존 |
 
 현재 사용자의 프로젝트 지침은 새 이미지 생성 금지다. 기존 실제 자산의 연결·검증과 QA 화면 캡처를 구별한다. 메타데이터 도구에서 `\bshy`를 `shy`로 바꾸면 `bushy`가 잘못 분류되는 사례가 있었다. 생성 도구를 바꾸면 출력의 의미 차이를 검사한다.
 

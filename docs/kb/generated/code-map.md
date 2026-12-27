@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ba6806d9db6761ff46438417821e3cddd965a28d33e7c438d53f6378e95de0e7`
+런타임 지문: `6734c736a996ce5efe8075a98efe53636f65bb08e5aa148ccc2e3e5f54a6e912`
 
 ## 도메인별 핵심 경로
 
@@ -18,8 +18,8 @@
 | documents | [docs/phases/p10-engine.md](../../../docs/phases/p10-engine.md) |
 | documents | [docs/phases/p17-depth2.md](../../../docs/phases/p17-depth2.md) |
 | documents | [docs/phases/p18-flow.md](../../../docs/phases/p18-flow.md) |
-| documents | [docs/journey.md](../../../docs/journey.md) |
-| documents | [docs/land.md](../../../docs/land.md) |
+| documents | [docs/design/world/journey.md](../../../docs/design/world/journey.md) |
+| documents | [docs/design/world/land.md](../../../docs/design/world/land.md) |
 | tools | [tools/check_event_expansion.cjs](../../../tools/check_event_expansion.cjs) |
 | tools | [tools/v2_story.js](../../../tools/v2_story.js) |
 
@@ -34,16 +34,16 @@
 | sources | [v2/data/leads.js](../../../v2/data/leads.js) |
 | sources | [v2/data/peers.js](../../../v2/data/peers.js) |
 | sources | [v2/data/relations.js](../../../v2/data/relations.js) |
-| documents | [docs/v2-world-150.md](../../../docs/v2-world-150.md) |
-| documents | [docs/v2-forces.md](../../../docs/v2-forces.md) |
-| documents | [docs/v2-cast-150.md](../../../docs/v2-cast-150.md) |
-| documents | [docs/v2-lives.md](../../../docs/v2-lives.md) |
-| documents | [docs/v2-scale.md](../../../docs/v2-scale.md) |
-| documents | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) |
-| documents | [docs/v2-clans.md](../../../docs/v2-clans.md) |
-| documents | [docs/v2-mid-sects.md](../../../docs/v2-mid-sects.md) |
-| documents | [docs/v2-sapa.md](../../../docs/v2-sapa.md) |
-| documents | [docs/v2-regions.md](../../../docs/v2-regions.md) |
+| documents | [docs/design/world/v2-world-150.md](../../../docs/design/world/v2-world-150.md) |
+| documents | [docs/design/world/v2-forces.md](../../../docs/design/world/v2-forces.md) |
+| documents | [docs/design/world/v2-cast-150.md](../../../docs/design/world/v2-cast-150.md) |
+| documents | [docs/design/world/v2-lives.md](../../../docs/design/world/v2-lives.md) |
+| documents | [docs/design/world/v2-scale.md](../../../docs/design/world/v2-scale.md) |
+| documents | [docs/design/world/v2-sect-units.md](../../../docs/design/world/v2-sect-units.md) |
+| documents | [docs/design/world/v2-clans.md](../../../docs/design/world/v2-clans.md) |
+| documents | [docs/design/world/v2-mid-sects.md](../../../docs/design/world/v2-mid-sects.md) |
+| documents | [docs/design/world/v2-sapa.md](../../../docs/design/world/v2-sapa.md) |
+| documents | [docs/design/world/v2-regions.md](../../../docs/design/world/v2-regions.md) |
 | tools | [tools/v2_gate.js](../../../tools/v2_gate.js) |
 | tools | [tools/v2_mainstream.js](../../../tools/v2_mainstream.js) |
 | tools | [tools/v2_adjacent.js](../../../tools/v2_adjacent.js) |
@@ -72,8 +72,8 @@
 | documents | [docs/v2-event-types.md](../../../docs/v2-event-types.md) |
 | documents | [docs/phases/p7-events.md](../../../docs/phases/p7-events.md) |
 | documents | [docs/phases/p23-foresight.md](../../../docs/phases/p23-foresight.md) |
-| documents | [docs/서사-작법.md](../../../docs/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) |
-| documents | [docs/무협-클리셰-사전.md](../../../docs/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) |
+| documents | [docs/rules/서사-작법.md](../../../docs/rules/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) |
+| documents | [docs/research/무협-클리셰-사전.md](../../../docs/research/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) |
 | tools | [tools/check_event_expansion.cjs](../../../tools/check_event_expansion.cjs) |
 | tools | [tools/audit_events_static.js](../../../tools/audit_events_static.js) |
 | tools | [tools/check_event_branches.js](../../../tools/check_event_branches.js) |
@@ -94,13 +94,13 @@
 | sources | [data/arts_basic.js](../../../data/arts_basic.js) |
 | sources | [data/arts_named.js](../../../data/arts_named.js) |
 | sources | [data/arts_heir.js](../../../data/arts_heir.js) |
-| documents | [docs/v2-realms.md](../../../docs/v2-realms.md) |
-| documents | [docs/realm-baseline.md](../../../docs/realm-baseline.md) |
+| documents | [docs/design/systems/v2-realms.md](../../../docs/design/systems/v2-realms.md) |
+| documents | [docs/design/systems/realm-baseline.md](../../../docs/design/systems/realm-baseline.md) |
 | documents | [docs/phases/p2-traits-realms.md](../../../docs/phases/p2-traits-realms.md) |
 | documents | [docs/phases/p3-arts.md](../../../docs/phases/p3-arts.md) |
-| documents | [docs/v2-arts.md](../../../docs/v2-arts.md) |
-| documents | [docs/v2-arms.md](../../../docs/v2-arms.md) |
-| documents | [docs/v2-elixirs-beasts.md](../../../docs/v2-elixirs-beasts.md) |
+| documents | [docs/design/systems/v2-arts.md](../../../docs/design/systems/v2-arts.md) |
+| documents | [docs/design/systems/v2-arms.md](../../../docs/design/systems/v2-arms.md) |
+| documents | [docs/design/systems/v2-elixirs-beasts.md](../../../docs/design/systems/v2-elixirs-beasts.md) |
 | tools | [tools/check_initial_realms.js](../../../tools/check_initial_realms.js) |
 | tools | [tools/check_realm_progression.js](../../../tools/check_realm_progression.js) |
 | tools | [tools/audit_arts.js](../../../tools/audit_arts.js) |
@@ -139,7 +139,7 @@
 | sources | [engine/circle.js](../../../engine/circle.js) |
 | sources | [engine/ties.js](../../../engine/ties.js) |
 | sources | [ui/relationships.js](../../../ui/relationships.js) |
-| documents | [docs/player-life-review.md](../../../docs/player-life-review.md) |
+| documents | [docs/qa/reviews/player-life-review.md](../../../docs/qa/reviews/player-life-review.md) |
 | documents | [docs/phases/p26-bonds.md](../../../docs/phases/p26-bonds.md) |
 | documents | [docs/phases/p32-rapport.md](../../../docs/phases/p32-rapport.md) |
 | tools | [tools/check_continuity.cjs](../../../tools/check_continuity.cjs) |
@@ -161,9 +161,9 @@
 | sources | [data/careers.js](../../../data/careers.js) |
 | documents | [docs/phases/p26-orgs.md](../../../docs/phases/p26-orgs.md) |
 | documents | [docs/phases/p5-careers.md](../../../docs/phases/p5-careers.md) |
-| documents | [docs/trade-events.md](../../../docs/trade-events.md) |
-| documents | [docs/v2-scale.md](../../../docs/v2-scale.md) |
-| documents | [docs/v2-sect-units.md](../../../docs/v2-sect-units.md) |
+| documents | [docs/design/story/trade-events.md](../../../docs/design/story/trade-events.md) |
+| documents | [docs/design/world/v2-scale.md](../../../docs/design/world/v2-scale.md) |
+| documents | [docs/design/world/v2-sect-units.md](../../../docs/design/world/v2-sect-units.md) |
 | tools | [tools/check_force_pledge.cjs](../../../tools/check_force_pledge.cjs) |
 | tools | [tools/check_family_economy.js](../../../tools/check_family_economy.js) |
 | tools | [tools/audit_member.js](../../../tools/audit_member.js) |
@@ -180,9 +180,9 @@
 | sources | [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) |
 | sources | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) |
 | sources | [ui/statuses.js](../../../ui/statuses.js) |
-| documents | [docs/status-system.md](../../../docs/status-system.md) |
+| documents | [docs/design/systems/status-system.md](../../../docs/design/systems/status-system.md) |
 | documents | [docs/phases/p30-war.md](../../../docs/phases/p30-war.md) |
-| documents | [docs/combat-v4-brief.md](../../../docs/combat-v4-brief.md) |
+| documents | [docs/design/combat/combat-v4-brief.md](../../../docs/design/combat/combat-v4-brief.md) |
 | tools | [tools/check_combat_routes.cjs](../../../tools/check_combat_routes.cjs) |
 | tools | [tools/check_bout_status.cjs](../../../tools/check_bout_status.cjs) |
 | tools | [tools/check_statuses.cjs](../../../tools/check_statuses.cjs) |
@@ -195,8 +195,8 @@
 | sources | [engine/tournaments.js](../../../engine/tournaments.js) |
 | sources | [engine/epithet.js](../../../engine/epithet.js) |
 | sources | [engine/epithet-provenance.js](../../../engine/epithet-provenance.js) |
-| documents | [docs/tournaments.md](../../../docs/tournaments.md) |
-| documents | [docs/life-titles-system.md](../../../docs/life-titles-system.md) |
+| documents | [docs/design/systems/tournaments.md](../../../docs/design/systems/tournaments.md) |
+| documents | [docs/design/systems/life-titles-system.md](../../../docs/design/systems/life-titles-system.md) |
 | tools | [tools/check_tournaments.cjs](../../../tools/check_tournaments.cjs) |
 | tools | [tools/check_life_titles.cjs](../../../tools/check_life_titles.cjs) |
 
@@ -218,7 +218,7 @@
 | sources | [ui/bagui.js](../../../ui/bagui.js) |
 | sources | [ui/resume.js](../../../ui/resume.js) |
 | documents | [docs/phases/p11-cast.md](../../../docs/phases/p11-cast.md) |
-| documents | [docs/tang-visual-direction.md](../../../docs/tang-visual-direction.md) |
+| documents | [docs/assets/tang-visual-direction.md](../../../docs/assets/tang-visual-direction.md) |
 | tools | [tools/check_startup.js](../../../tools/check_startup.js) |
 | tools | [tools/check_cast_visuals.cjs](../../../tools/check_cast_visuals.cjs) |
 | tools | [tools/gen_art_index.js](../../../tools/gen_art_index.js) |
@@ -1946,6 +1946,7 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
+| [tools/README.md](../../../tools/README.md) | 21 | 직접 src 목록 없음 |
 | [tools/_sitscan.js](../../../tools/_sitscan.js) | 18 | 직접 src 목록 없음 |
 | [tools/add_growth_rows.py](../../../tools/add_growth_rows.py) | 26 | 직접 src 목록 없음 |
 | [tools/arc_freq.js](../../../tools/arc_freq.js) | 36 | 직접 src 목록 없음 |
@@ -1976,10 +1977,19 @@ base: `(없음)`
 | [tools/audit_top_arts.js](../../../tools/audit_top_arts.js) | 33 | 직접 src 목록 없음 |
 | [tools/audit_traits.js](../../../tools/audit_traits.js) | 39 | 직접 src 목록 없음 |
 | [tools/audit_war_flow.js](../../../tools/audit_war_flow.js) | 86 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/color.js](../../../tools/audits/face_audit/color.js) | 36 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/lives.js](../../../tools/audits/face_audit/lives.js) | 15 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/merge.js](../../../tools/audits/face_audit/merge.js) | 4 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/mis.js](../../../tools/audits/face_audit/mis.js) | 12 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/need.js](../../../tools/audits/face_audit/need.js) | 15 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/pairs.js](../../../tools/audits/face_audit/pairs.js) | 12 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/people.py](../../../tools/audits/face_audit/people.py) | 13 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/roles.js](../../../tools/audits/face_audit/roles.js) | 7 | 직접 src 목록 없음 |
+| [tools/audits/face_audit/sheet.py](../../../tools/audits/face_audit/sheet.py) | 26 | 직접 src 목록 없음 |
 | [tools/bg_clean.py](../../../tools/bg_clean.py) | 31 | 직접 src 목록 없음 |
 | [tools/bout_sim.cjs](../../../tools/bout_sim.cjs) | 33 | 직접 src 목록 없음 |
 | [tools/build_current_qa_report.py](../../../tools/build_current_qa_report.py) | 46 | 직접 src 목록 없음 |
-| [tools/build_knowledge_base.py](../../../tools/build_knowledge_base.py) | 310 | 직접 src 목록 없음 |
+| [tools/build_knowledge_base.py](../../../tools/build_knowledge_base.py) | 316 | 직접 src 목록 없음 |
 | [tools/build_player_art.py](../../../tools/build_player_art.py) | 86 | 직접 src 목록 없음 |
 | [tools/build_realm_qa.py](../../../tools/build_realm_qa.py) | 22 | 직접 src 목록 없음 |
 | [tools/capture_clash_qa.cjs](../../../tools/capture_clash_qa.cjs) | 2 | 직접 src 목록 없음 |
@@ -2102,15 +2112,6 @@ base: `(없음)`
 | [tools/econ_measure.cjs](../../../tools/econ_measure.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/editorial_extract.py](../../../tools/editorial_extract.py) | 20 | 직접 src 목록 없음 |
 | [tools/end3_freq.js](../../../tools/end3_freq.js) | 25 | 직접 src 목록 없음 |
-| [tools/face_audit/color.js](../../../tools/face_audit/color.js) | 36 | 직접 src 목록 없음 |
-| [tools/face_audit/lives.js](../../../tools/face_audit/lives.js) | 15 | 직접 src 목록 없음 |
-| [tools/face_audit/merge.js](../../../tools/face_audit/merge.js) | 4 | 직접 src 목록 없음 |
-| [tools/face_audit/mis.js](../../../tools/face_audit/mis.js) | 12 | 직접 src 목록 없음 |
-| [tools/face_audit/need.js](../../../tools/face_audit/need.js) | 15 | 직접 src 목록 없음 |
-| [tools/face_audit/pairs.js](../../../tools/face_audit/pairs.js) | 12 | 직접 src 목록 없음 |
-| [tools/face_audit/people.py](../../../tools/face_audit/people.py) | 13 | 직접 src 목록 없음 |
-| [tools/face_audit/roles.js](../../../tools/face_audit/roles.js) | 7 | 직접 src 목록 없음 |
-| [tools/face_audit/sheet.py](../../../tools/face_audit/sheet.py) | 26 | 직접 src 목록 없음 |
 | [tools/fix_linebook.py](../../../tools/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/foe_audit.js](../../../tools/foe_audit.js) | 8 | 직접 src 목록 없음 |
 | [tools/gen_art_index.js](../../../tools/gen_art_index.js) | 46 | 직접 src 목록 없음 |
@@ -2144,6 +2145,8 @@ base: `(없음)`
 | [tools/link_foresight.py](../../../tools/link_foresight.py) | 9 | 직접 src 목록 없음 |
 | [tools/list_missing_outcomes.js](../../../tools/list_missing_outcomes.js) | 29 | 직접 src 목록 없음 |
 | [tools/lv_stat.js](../../../tools/lv_stat.js) | 36 | 직접 src 목록 없음 |
+| [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 67 | 직접 src 목록 없음 |
+| [tools/maintenance/legacy-root-tools.json](../../../tools/maintenance/legacy-root-tools.json) | 280 | 직접 src 목록 없음 |
 | [tools/make_silhouettes.py](../../../tools/make_silhouettes.py) | 13 | 직접 src 목록 없음 |
 | [tools/measure_depth.js](../../../tools/measure_depth.js) | 17 | 직접 src 목록 없음 |
 | [tools/measure_evledger.cjs](../../../tools/measure_evledger.cjs) | 12 | 직접 src 목록 없음 |

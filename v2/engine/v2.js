@@ -1,4 +1,4 @@
-// ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md
+// ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/archive/history/v2-phase1.md, 검사: docs/v2-gates.md
 // ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ver 2의 장면을 끼운다.
 // 불러오는 순서: ver 1 data·engine → v2/data/people.js · peers.js · world.js → 이 파일 → (화면) ui/core.js
 (function (G) {
@@ -442,7 +442,7 @@ function v2Year(ctx, y) {
 // 수장: 문서의 계승을 따르되 사람이 먼저 죽으면 다음 사람이 앞당겨 잇고, 문서가 비우면 그 세력의 가장 강한 사람이 앉는다
 function seatFor(ctx, fid, y, taken) {
   const X = ctx.v2, list = W.SEATS[fid], cur = X.seat[fid];
-  // 대문파의 수장은 화경이라야 앉는다(docs/v2-scale.md 8절). 후계가 아직이면 화경인 어른이 자리를 지키다가 그가 화경에 오르는 해에 넘긴다
+  // 대문파의 수장은 화경이라야 앉는다(docs/design/world/v2-scale.md 8절). 후계가 아직이면 화경인 어른이 자리를 지키다가 그가 화경에 오르는 해에 넘긴다
   const great = y >= 1490 && hwaHead(fid), able = p => !great || LIFE.GROW.cellAt(X, p.id, y) >= 18;
   const ok = (nm, minAge = 18) => nm && alive(X, nm) && y - BY_NAME[nm].born >= minAge && !taken.has(BY_NAME[nm].id) && able(BY_NAME[nm]);
   if (cur && cur.peer && (X.people[cur.peer] || {}).diedY != null) cur.until = y;
@@ -536,7 +536,7 @@ const SIDE_OF_T = { 정: '정', 사: '사', 마: '마', 관: '관', 중: '새외
 const sideOfFac = f => !f ? null : f.t === '중' ? (f.cat === '새외' || ['potala', 'bingung'].includes(f.id) ? '새외' : null) : (SIDE_OF_T[f.t] || null);
 // 전쟁 때 군량과 물자를 나르러 불려 가는 중립 세력
 const HAULERS = ['escortunion', 'merchants', 'smithunion', 'yaowang'];
-// 녹림과 장강수로채: 사파 쪽에 붙지만 사도련에 들지 않는 산적·수적(docs/v2-forces.md 녹림, docs/v2-sapa.md 7절)
+// 녹림과 장강수로채: 사파 쪽에 붙지만 사도련에 들지 않는 산적·수적(docs/design/world/v2-forces.md 녹림, docs/design/world/v2-sapa.md 7절)
 const OUTLAW = ['nokrim', 'river'];
 // 명의 글은 받는 편의 말로 적는다(사도련 사람에게 「맹주가 직접 이끈다」가 가지 않게)
 const orderTxt = (e, side) => (e.order.by && e.order.by[side]) || e.order.txt;
@@ -575,7 +575,7 @@ function orderedFac(P, e) {
   const w = e.war || [];
   if (w.includes(fid)) return true;
   if (e.id === 'yeolsa_war' || e.id === 'potala_war' || e.id === 'bingung_war') return fid === 'demon';
-  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha'].includes(fid) : f.t === '정'; // 녹림과 수로채는 련에 들지 않는다. 련과의 거래는 서브 스토리(nokrim_called, river_grain)가 맡는다(docs/v2-sapa.md 7절)
+  if (e.id === 'sado_war') return f.t === '사' ? ['sado', 'heishui', 'tiexue', 'v2_xuelang', 'heisha', 'v2_guidao', 'v2_xuesha'].includes(fid) : f.t === '정'; // 녹림과 수로채는 련에 들지 않는다. 련과의 거래는 서브 스토리(nokrim_called, river_grain)가 맡는다(docs/design/world/v2-sapa.md 7절)
   if (e.order.side === '관') return f.t === '관'; // 칙명은 관에만 내려온다
   if (e.id === 'tianshan_raid') return f.t === '정' && fid !== 'gaibang';
   if (e.id === 'dancheon') return f.t === '정' || f.t === '마' || ['sado', 'heishui', 'tiexue', 'v2_xuelang'].includes(fid);
@@ -1223,7 +1223,7 @@ LIFE.run = function* (P) {
   const g = oRun(P); let r = g.next();
   while (!r.done) {
     const v = r.value;
-    // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
+    // 생의 끝: 죽거나 1639년이 저물면 끝난다(docs/archive/history/v2-phase1.md). 그 뒤의 세계는 v2가 굴리지 않는다
     if (P.v2 && v && v.tick === 'year' && P.alive && P.year >= V2_LAST + 1) {
       P.alive = false; P.causeKind = 'era'; P.cause = `그해의 마지막 날이 저물었다. 이 시대의 이야기는 여기서 닫힌다`;
       I().say(P, `그해의 마지막 날이 저물었다. 삼신과 오존십왕의 시대를 지나 여기까지 살았다.`, 'big');

@@ -80,7 +80,7 @@ T.sectHeir = (P, f) => {
   if (home === f.id && T.isHeir(P)) return true;
   return (m.gen || 3) === 1 && ['친전제자', '직전제자', '진산제자'].includes(m.disc) && (m.rank || 0) >= 3 && P.realm >= 5;
 };
-// 사문과 집안이 내리는 상품 영약은 한 생에 한 번이다. 그다음부터는 중품이 온다(2026-12-25, docs/v2-elixirs-beasts.md 1-9절)
+// 사문과 집안이 내리는 상품 영약은 한 생에 한 번이다. 그다음부터는 중품이 온다(2026-12-25, docs/design/systems/v2-elixirs-beasts.md 1-9절)
 T.highPill = P => P.flags.sectHigh ? '중품' : (P.flags.sectHigh = P.year, '상품');
 const HEIR_PILL = { 3: ['중품', '상품'], 2: ['하품', '중품'], 1: ['하품', '하품'] };
 T.enlTrig = P => I().fxAll(P, 'enlTrig').some(Boolean);

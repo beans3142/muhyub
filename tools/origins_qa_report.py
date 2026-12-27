@@ -66,7 +66,7 @@ with zipfile.ZipFile(zbuf,'w',zipfile.ZIP_DEFLATED)as z:
  files += [O/'before'/s for s in beforefiles]
  for phase in ['before','after']:
   files += [O/f'engine-{phase}/summary.json']+[O/f'engine-{phase}/{s}.json.gz'for s in starts]
- files += [ROOT/'docs/qa-origins-editorial.md']
+ files += [ROOT/'docs/qa/reviews/qa-origins-editorial.md']
  for p in files:
   if p.exists():z.write(p,str(p.relative_to(ROOT)))
 rawzip=b64(zbuf.getvalue())

@@ -1,5 +1,5 @@
 // 무협 클리셰 특성 백 가지(2026-12-15 사용자: 「천살성도 서치하고 무협 클리셰에 따른 특성 추가 50종」 「성장 + 클리셰 신규 동일」).
-// 조사와 출처: docs/traits-k50.md. 두 작품 넘게 겹치는 구조만 썼다.
+// 조사와 출처: docs/design/systems/traits-k50.md. 두 작품 넘게 겹치는 구조만 썼다.
 // TRAITS_K50: 타고나는 특성 쉰 가지. 범품은 소소한 특성(TRAITS_MINOR)에, 그 위는 큰 특성(TRAITS)에 든다.
 // TRAITS_G50: 살면서 붙는 특성. when.rule이 해마다 참이면 p의 확률로 붙는다(engine/growk.js). why가 붙는 까닭 한 줄이다.
 (function (G) {

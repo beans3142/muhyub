@@ -4,7 +4,7 @@
 //  - 길 위의 달에는 갈림길이 오지 않는다. 떠난 줄, 사이의 한두 줄, 닿은 줄만 적는다. 세상의 달은 그대로 흐른다(engine/life.js year가 P.road를 본다)
 //  - 사람을 찾아가면 만난 뒤 온 길로 돌아온다. 가 보니 없을 수도 있다
 //  - 누가 어디까지 갈 수 있는지는 행동 반경(LIFE.VIL, v2/engine/village.js)을 그대로 따른다. 이웃 고을은 셋째 자(이웃 고을)부터, 먼 길은 넷째 자(길)부터다
-// 화면은 GO.visit, GO.plan, GO.why로 묻고 GO.set으로 고른다. 규칙은 모두 여기 있다. 설계는 docs/journey.md
+// 화면은 GO.visit, GO.plan, GO.why로 묻고 GO.set으로 고른다. 규칙은 모두 여기 있다. 설계는 docs/design/world/journey.md
 (function (G) {
 'use strict';
 const LIFE = G.LIFE, A = LIFE && LIFE.LAND, R = LIFE && LIFE.REACH, RP = LIFE && LIFE.RP; if (!A || !R || !RP) return;

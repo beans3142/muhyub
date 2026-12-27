@@ -29,7 +29,7 @@ const realmLv = r => r >= 6 ? 6 : r >= 5 ? 5 : r >= 4 ? 3 : r >= 3 ? 1 : 0;
 QC.lv = function (P) {
   if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))return 0;
   const i = I(), m = i.mainArt(P), rl = realmLv(P.realm);
-  // 기를 겉으로 쓰는 법은 상승 무공에만 담겨 있다(docs/v2-realms.md 2절, 2026-12-26). 하승 무공만 익힌 사람의 기는 몸 안에서 힘과 버티는 힘을 받칠 뿐이다
+  // 기를 겉으로 쓰는 법은 상승 무공에만 담겨 있다(docs/design/systems/v2-realms.md 2절, 2026-12-26). 하승 무공만 익힌 사람의 기는 몸 안에서 힘과 버티는 힘을 받칠 뿐이다
   return m && i.gIdx(m.def.g) >= 3 ? rl : 0;
 };
 QC.inLv = P => Math.max(QC.lv(P), LIFE.FOUNDATION && !LIFE.FOUNDATION.hasDan(P) ? 0 : Math.min(realmLv(P.realm), 2)); // 몸 안에서 힘을 받치는 기. 무공의 등급을 가리지 않는다

@@ -13,7 +13,7 @@ test('확정된 화경 돌파 해에는 초입으로 시작한다',()=>{const p=
 test('실제 만남에도 그해의 경지·숙련이 적용된다',()=>{const P=hero(3,0),p=person('혜공'),n=V2.meetV2(P,p,'아는 사람');assert.equal(n.realm,V2.realmAt(p,P.year));assert.equal(n.stage,V2.stageAt(p,P.year))});
 test('삼신은 실제 교전 진입에서도 현경 초기 배치를 유지한다',()=>{for(const name of ['진무량','독고무','혁무진']){const P=hero(3,0),n=V2.meetV2(P,person(name),'아는 사람');P.auto=true;LIFE._in.fight(P,n,{noScene:true,noGap:true,noBout:true,quiet:true}).next();assert.equal(n.realm,7,name);assert.equal(n.stage,0)}});
 test('전설로 등장해도 모든 인물을 극으로 덮어쓰지 않는다',()=>{const P=hero(3,0),saved=NAMED;global.NAMED=[{...person('혜공'),stage:1,died:1600}];try{assert.equal(LIFE._in.legendNpc(P).stage,1)}finally{global.NAMED=saved}});
-// docs/v2-realms.md(2026-12-15 사용자 기준): 일류는 내공이 없어도 되지만 깨달음 「견리」는 있어야 한다
+// docs/design/systems/v2-realms.md(2026-12-15 사용자 기준): 일류는 내공이 없어도 되지만 깨달음 「견리」는 있어야 한다
 test('일류는 내공 없이 오르되 깨달음은 요구한다',()=>{assert.equal(LIFE._in.NEXT[3][0],0);assert(LIFE._in.NEXT[3][1]>=1)});
 test('초절정 극부터 탄검강을 안내한다',()=>{assert(!LIFE.QC.attainments(hero(5,1)).includes('탄검강'));assert(LIFE.QC.attainments(hero(5,2)).includes('탄검강'))});
 test('화경 초입은 삼화취정·환골탈태, 극은 오기조원, 현경은 두 번째 환골탈태와 반로환동',()=>{const P=hero(6,0);P.traits=[];LIFE.realmTraits(P);const has=n=>P.traits.some(t=>t.n===n);for(const n of ['삼화취정','임독양맥 타통','환골탈태'])assert(has(n),n);for(const n of ['오기조원','두 번째 환골탈태','반로환동'])assert(!has(n),n);P.stage=2;LIFE.realmTraits(P);assert(has('오기조원'));assert(!has('반로환동'));P.realm=7;P.stage=0;LIFE.realmTraits(P);for(const n of ['두 번째 환골탈태','반로환동'])assert(has(n),n);assert(!LIFE.GA.axis1(hero(6,0)).tip.includes('오기조원'))});

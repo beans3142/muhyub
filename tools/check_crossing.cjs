@@ -1,4 +1,4 @@
-// 인물의 부상·수련 고르기·동행의 덕·마주침 검사(docs/v2-growth.md 1-2절, docs/lead-events.md 「마주침」). node tools/check_crossing.cjs
+// 인물의 부상·수련 고르기·동행의 덕·마주침 검사(docs/design/systems/v2-growth.md 1-2절, docs/design/story/lead-events.md 「마주침」). node tools/check_crossing.cjs
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..'); global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.join(root, m[1]));
 LIFE.init(); const ok = t => console.log('통과 ' + t), GR = LIFE.GROW, C = GR.core, S = '위소청', D = 'pr_dang_somi', T = '당설';

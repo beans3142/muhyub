@@ -1,4 +1,4 @@
-// docs/v2-leads.md를 v2/data/leads.js(G.V2_LEADS)에서 다시 만든다. node tools/v2_leads_doc.js
+// docs/design/world/v2-leads.md를 v2/data/leads.js(G.V2_LEADS)에서 다시 만든다. node tools/v2_leads_doc.js
 // 머리말(## 차례 앞)과 끝의 「## 어긋남」 절은 지금 문서에서 그대로 가져온다. 사람 절만 다시 쓴다.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const R = path.join(__dirname, '..');
@@ -7,7 +7,7 @@ for (const f of ['v2/data/people.js', 'v2/data/peers.js', 'v2/data/leads.js']) v
 const P = {}; ctx.V2_PEOPLE.forEach(p => { P[p.id] = p; });
 ctx.V2_PEERS.forEach(p => { if (!P[p.id]) P[p.id] = Object.assign({ peer: true }, p); });
 const L = ctx.V2_LEADS;
-const DOC = path.join(R, 'docs/v2-leads.md');
+const DOC = path.join(R, 'docs/design/world/v2-leads.md');
 const old = fs.readFileSync(DOC, 'utf8').replace(/\r\n/g, '\n');
 const head = old.slice(0, old.indexOf('## 차례'));
 const tailAt = old.indexOf('\n## 어긋남');

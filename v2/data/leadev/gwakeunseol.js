@@ -1,4 +1,4 @@
-// 곽은설 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/gwakeunseol.md
+// 곽은설 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/gwakeunseol.md
 // 결핍: 아무도 사실대로 말해 주지 않았다(어머니는 「멀리 갔다」). 욕망: 여인의 이름을 막힌 자리에 올리는 것. 물음: 적지 않은 것도 거짓인가.
 // 되풀이되는 것: 「적었어요」(이르는 말 → 자랑 → 짐 → 내가 그에게 해 주는 말), 먹통(어머니의 눈썹먹 그릇 → 얼어붙은 먹 → 마른 먹통).
 // 말버릇: 본 것과 들은 것을 가른다. 같은 일을 강호 말과 관 말로 옮긴다. 모르면 모른다고 한다. 평소에는 해요체, 보고할 때만 합니다체.

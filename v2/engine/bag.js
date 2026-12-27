@@ -1,4 +1,4 @@
-// 가방(LIFE.BAG): 산 것, 받은 것, 주운 것을 두고 골라 쓰거나 건넨다. 설계: docs/v2-economy.md 4절.
+// 가방(LIFE.BAG): 산 것, 받은 것, 주운 것을 두고 골라 쓰거나 건넨다. 설계: docs/design/systems/v2-economy.md 4절.
 //   add(P, 물건 열쇠|{…}, from) · list(P, 거르는 함수?) · get(P, id) · take(P, id) · use*(P, id)
 //   물건 { id, g(GOODS 열쇠), n, tags, q(품), y, from } + worn 차고 있다 · broken 부러지거나 해졌다 · hot 임자가 찾는 물건 · sect 문파의 낙인 · job 맡은 짐
 // 영약(P.pills)과 보물(P.treasures)은 다른 사건들도 읽고 쓴다. 두 벌로 갖고 있으면 어긋나므로 영약은 P.pills를 그대로 가방의 칸으로 쓰고,

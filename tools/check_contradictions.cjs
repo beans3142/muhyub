@@ -1,4 +1,4 @@
-// 글이 지금 처지와 어긋나는 자리를 실제 생에서 센다(docs/scene-craft.md)
+// 글이 지금 처지와 어긋나는 자리를 실제 생에서 센다(docs/design/story/scene-craft.md)
 // node tools/check_contradictions.cjs [시작 번호=0] [몇 생=6] [show]
 // 하나라도 나오면 1로 끝난다. 번호가 같으면 같은 생이다. 나눠 돌리려면 시작 번호를 바꾼다(둘까지 동시에)
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = process.env.FLOW_ROOT || path.join(__dirname, '..');

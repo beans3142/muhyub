@@ -1,4 +1,4 @@
-// 세계 사건 — 인연과 은원(세계 사람끼리 맺은 의형제·혼인·연모·맹우·은·원을 내가 곁에서 보거나 그 사이에 끼어든다). 작성 규칙: docs/v3-world-events.md
+// 세계 사건 — 인연과 은원(세계 사람끼리 맺은 의형제·혼인·연모·맹우·은·원을 내가 곁에서 보거나 그 사이에 끼어든다). 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;

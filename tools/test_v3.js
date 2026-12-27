@@ -58,7 +58,7 @@ const L = LIFE, V = L.V3;
   ok('canCast 죽은 사람 거름', V.castWhy(P, { alive: false }) === '죽은 사람');
   ok('canCast 산 사람 통과', V.canCast(P, { alive: true, rels: ['벗'] }, { rel: '벗' }));
 }
-{ // 처지에 따라 선택지 앞에 말을 붙이지 않는다. 「힘껏 장대를 붙잡고 버틴다」처럼 뜻이 같은 길을 새로 만들지 않는다(docs/scene-craft.md)
+{ // 처지에 따라 선택지 앞에 말을 붙이지 않는다. 「힘껏 장대를 붙잡고 버틴다」처럼 뜻이 같은 길을 새로 만들지 않는다(docs/design/story/scene-craft.md)
   const P = V2.create({ seed: 9, start: 'sa' }); P.age = 8; P.apt = Object.assign({}, P.apt, { 근골: 90, 오성: 40 }); P.auto = false;
   const W = L.LV.dressQ(P, { ask: '물놀이', text: '', options: [['장대를 붙잡고 버틴다', ''], ['돌아서서 달아난다', '']] });
   const labs = W.options.map(o => o[0]);
@@ -215,7 +215,7 @@ const L = LIFE, V = L.V3;
   t.alive = false; P.age = 12; L.roughTeacher(P);
   ok('그 스승이 죽으면 방의 형님·교두가 맡는다', L._in.relPeople(P, ['스승']).some(n => n.alive !== false && /형님|교두/.test(n.role)));
 }
-{ // 내공 없는 사람의 삼류~일류 벽은 기운이 아니라 몸과 초식(docs/v2-realms.md, engine/life.js breakYear)
+{ // 내공 없는 사람의 삼류~일류 벽은 기운이 아니라 몸과 초식(docs/design/systems/v2-realms.md, engine/life.js breakYear)
   const P = V2.create({ seed: 83002, start: 'sa' }); L._curP = P; L.run(P).next();
   Object.assign(P, { age: 14, realm: 1, stage: 2, qi: 0, auto: false }); P.flags = P.flags || {};
   P._brk = { comp: null, cnt: {}, trig: 0 }; const guide0 = L.T.guide; L.T.guide = () => 2; // 길잡이가 있는 아이

@@ -1,5 +1,5 @@
 // NPC의 성장(2026-12-24 사용자: NPC도 플레이어처럼 전투로 싸움 경험을 쌓고 재능, 오성, 무공을 바탕으로 다 같이 성장한다).
-// 규칙과 잰 값: docs/v2-growth.md. 경지의 뜻: docs/v2-realms.md. 자리별 경지: data/seat_realms.js. 검사: tools/check_growth.cjs
+// 규칙과 잰 값: docs/design/systems/v2-growth.md. 경지의 뜻: docs/design/systems/v2-realms.md. 자리별 경지: data/seat_realms.js. 검사: tools/check_growth.cjs
 //
 // 사람마다 내공(q)·깨달음(e)·몸(b)이 해마다 쌓이고 가장 낮은 것이 경지다. 세 축 모두 「경지 단계」 칸으로 센다(삼류 초입 3, 일류 초입 9, 절정 초입 12 … 현경 초입 21).
 // 난수는 생의 씨앗·사람·해에서 뽑는다(P.R을 쓰지 않는다). 그래서 사람 하나를 더 셈해도 다른 사건의 주사위가 흔들리지 않는다.
@@ -532,7 +532,7 @@ GR.castWall = function (p, y) {
   g.c = Math.max(g.c || 0, r * 3); g.up = y; g.src = g.src || {}; g.src.사건 = (g.src.사건 || 0) + 1; p.realm = r; return true;
 };
 
-// 대문파의 수장 자리를 물려받는 해. 앞 수장과 집안 어른이 가전 절기의 끝과 공력을 전해, 초절정 완숙을 넘긴 후계는 마지막 벽을 넘는다(docs/v2-scale.md 8절)
+// 대문파의 수장 자리를 물려받는 해. 앞 수장과 집안 어른이 가전 절기의 끝과 공력을 전해, 초절정 완숙을 넘긴 후계는 마지막 벽을 넘는다(docs/design/world/v2-scale.md 8절)
 GR.inherit = function (X, id, y) {
   const q = ((X && X.people[id]) || {}).gr; if (!q || q.c == null || q.c < 16 || q.c >= HWA) return false;
   for (const k of ['q', 'e']) q[k] = Math.max(q[k] || 0, HWA + 0.05); q.hurt = 0; q.wk = q.wp = null; rebirth(q, y); q.c = Math.max(HWA, Math.floor(joint(q) + 1e-9)); q.up = y; q.why = '계승'; return true;

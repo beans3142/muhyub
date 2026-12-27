@@ -1,4 +1,4 @@
-// 강소어의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/gangsoeo.md
+// 강소어의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/gangsoeo.md
 // 시키는 말이 먼저고 까닭은 나중이다. 때와 거리는 숨과 물때로 잰다. 겁나거나 거짓말할 때 볼이 부푼다. 「기다렸어」 「무서워」 「내 덕이야」와 끝까지 하는 「고마워」는 하지 않는다
 (function (G) {
 'use strict';

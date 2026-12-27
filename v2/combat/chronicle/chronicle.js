@@ -1,5 +1,5 @@
 // 강호 공방 — V1 「대치 → 교전 → 전환 → 결착」을 합 단위 형세 싸움으로 고도화하고, 방침에 따른 자동 진행과 중요한 순간의 정지를 더했다.
-// 설계 docs/combat-v3-design.md 5-2. 이 엔진은 공유 코어를 쓰지 않는다: 판정은 형세(밧줄)와 「그 자리의 맞음」(V1 engine/forms.js F.chance의 상황 읽기)이다.
+// 설계 docs/archive/history/combat-v3-design.md 5-2. 이 엔진은 공유 코어를 쓰지 않는다: 판정은 형세(밧줄)와 「그 자리의 맞음」(V1 engine/forms.js F.chance의 상황 읽기)이다.
 (function () {
 const K = window.KH;
 const $ = s => document.querySelector(s);

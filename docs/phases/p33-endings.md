@@ -1,6 +1,6 @@
 # 33단계 — 결말 시나리오와 회상 웹툰
 
-작성 2026-12-20. 앞 문서: [p9-endings.md](p9-endings.md)(등급·업적·해금), [v3-design.md](../v3-design.md) 9장(네 축 엔딩·회상·공유 카드).
+작성 2026-12-20. 앞 문서: [p9-endings.md](p9-endings.md)(등급·업적·해금), [v3-design.md](../design/systems/v3-design.md) 9장(네 축 엔딩·회상·공유 카드).
 
 ## 1. 지금 무엇이 모자란가
 

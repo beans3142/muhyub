@@ -45,7 +45,7 @@ def category(p):
         return 'document'
     if p.startswith('data/') or p.startswith('v2/data/'):
         return 'data'
-    if p.startswith('art/') or p.startswith('generated_images/') or Path(p).suffix in {'.png', '.jpg', '.webp', '.gif'}:
+    if p.startswith('art/') or Path(p).suffix in {'.png', '.jpg', '.webp', '.gif'}:
         return 'asset'
     if p.endswith('.html'):
         return 'entrypoint'
@@ -59,6 +59,12 @@ def doc_role(p, policy):
         return policy[p]
     if p.startswith('docs/kb/'):
         return 'knowledge'
+    if p.startswith('docs/rules/'):
+        return 'contract'
+    if p.startswith('docs/qa/'):
+        return 'evidence'
+    if p.startswith('docs/research/'):
+        return 'research'
     if p.startswith('skills/'):
         return 'procedure'
     if p.startswith('artifacts/'):
@@ -141,7 +147,7 @@ def build():
         is_text = file.suffix in TEXT_EXT or file.name in {'.gitignore', '.gitattributes', '.nojekyll'}
         size = len(file.read_bytes().replace(b'\r\n', b'\n')) if is_text else file.stat().st_size
         item = {'path': p, 'category': category(p), 'bytes': size, 'domains': sorted(set(domains[p]))}
-        if file.suffix in TEXT_EXT and not p.startswith(('artifacts/', 'generated_images/')):
+        if file.suffix in TEXT_EXT and not p.startswith(('artifacts/', 'art/source/')):
             text = contents[p] = read(p)
             item['sha256'] = digest(text)
             item['lines'] = len(text.splitlines())
@@ -256,7 +262,7 @@ q.addEventListener('input',render);kind.addEventListener('change',render);role.a
 
 
 def validate_links(outputs):
-    managed = {'README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/qa-report-workflow.md'}
+    managed = {'README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/qa-report-workflow.md', 'tools/README.md', 'docs/rules/repository.md'}
     managed.update(p.relative_to(ROOT).as_posix() for p in KB.glob('*.md'))
     managed.update(p.relative_to(ROOT).as_posix() for p in (ROOT / 'skills').glob('*/SKILL.md'))
     managed.update(p for p in outputs if p.endswith('.md'))

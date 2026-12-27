@@ -13,7 +13,7 @@ function rng(seed, at) {
   return f;
 }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-// 사파 연합(2026-12-09 사마외도): 정해진 세월 없이 강한 련주가 있을 때만 서고, 련주가 쓰러지면 대개 흩어진다(docs/무협-클리셰-사전.md 9-0).
+// 사파 연합(2026-12-09 사마외도): 정해진 세월 없이 강한 련주가 있을 때만 서고, 련주가 쓰러지면 대개 흩어진다(docs/research/무협-클리셰-사전.md 9-0).
 // 련이 없는 동안 사파 세력이 둘 넘게 살아 있으면 해마다 몇 %로 그 시대의 이름(def.union 연도 폭)을 단 련이 다시 선다.
 // 정본 세계의 난수 흐름을 흔들지 않으려고 이 판정은 ctx.R이 아니라 (seed, 연도)의 해시로 굴린다.
 function hfrac(seed, y, k) { let h = ((seed >>> 0) ^ Math.imul(y + 4096, 0x9e3779b1) ^ Math.imul(k, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }

@@ -1,4 +1,4 @@
-// 강호의 경제(LIFE.ECON): 물길과 시세, 가게마다 다른 일, 사람이 남기는 기억. 설계와 근거: docs/v2-economy.md. 자료: v2/data/goods.js, 이야기 대본: v2/data/econ_story.js
+// 강호의 경제(LIFE.ECON): 물길과 시세, 가게마다 다른 일, 사람이 남기는 기억. 설계와 근거: docs/design/systems/v2-economy.md. 자료: v2/data/goods.js, 이야기 대본: v2/data/econ_story.js
 // 화면에는 { market: 상태 }를 내고 고른 행동 { a, i, … }을 돌려받는다(ui/core.js drive → v2/market.js). 화면이 없거나 자동 진행이면(답이 null) 형편에 맞게 엔진이 고른다.
 // 값 = 바탕 값 × 지방 물가 × 산지까지의 거리 × 물길의 형편 × 가게의 이문 × 사이. 되팔 때는 시세의 절반이 안 되게 쳐 준다. 그래서 같은 고을에서 사고팔아 남는 돈이 없다.
 (function (G) {

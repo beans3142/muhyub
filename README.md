@@ -41,3 +41,9 @@ python tools/build_knowledge_base.py --check
 ```
 
 생성기는 Git이 추적하는 파일을 읽는다. 새 문서·코드·스킬을 만들면 먼저 해당 파일을 `git add`하고 다시 생성한다. 런타임 코드와 게임 데이터를 실행하거나 바꾸지 않는다. 생성되는 파일과 검사 범위는 [유지보수 규칙](docs/kb/maintenance.md)에 적었다.
+
+## 저장소 구조와 변경 기준
+
+[저장소 구조 규칙](docs/rules/repository.md) · [도구 실행 지도](tools/README.md) · [문서 지도](docs/README.md)
+
+`python tools/maintenance/check_repository.py`와 KB `--check`는 구조 변경 및 커밋 전에 실행한다.

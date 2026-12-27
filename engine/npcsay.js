@@ -1,4 +1,4 @@
-// 주연이 아닌 사람들의 평소 말(docs/npc-voice.md). 글은 data/say/*.js(G.NPC_SAY), 성격은 engine/persona.js.
+// 주연이 아닌 사람들의 평소 말(docs/design/story/npc-voice.md). 글은 data/say/*.js(G.NPC_SAY), 성격은 engine/persona.js.
 // 하는 일 셋: 그 사람의 성격·사이·나이·하는 일·지금 형편에 맞는 토막을 고른다 / 한 생에 한 번 나온 토막은 다시 내지 않는다 / 맞는 것이 없으면 null을 준다(말하지 않는다).
 // 주사위는 생의 난수(P.R)를 쓰지 않는다. 말이 늘어도 그 생에서 벌어지는 일은 달라지지 않는다.
 (function (G) {

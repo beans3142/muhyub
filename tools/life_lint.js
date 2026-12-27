@@ -1,4 +1,4 @@
-// 한 생의 기록(.txt, tools/v2_lifelog.js 또는 게임의 「기록 내보내기」)을 통째로 읽고 플레이어 글의 깨진 곳을 센다(2026-12-15, docs/v3-design.md 11장).
+// 한 생의 기록(.txt, tools/v2_lifelog.js 또는 게임의 「기록 내보내기」)을 통째로 읽고 플레이어 글의 깨진 곳을 센다(2026-12-15, docs/design/systems/v3-design.md 11장).
 // 잡는 것: 숫자 노출, 원시 토큰·HTML 조각, 낫표 뒤 받침이 틀린 조사, 같은 글이 한 생에 다시 나옴.
 // 실행: node tools/life_lint.js <기록 폴더 또는 파일...> [--show N]   (N: 갈래마다 보여 줄 예시 수, 기본 5)
 const fs = require('node:fs'), path = require('node:path');

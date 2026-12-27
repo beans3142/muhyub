@@ -1,4 +1,4 @@
-// 사람의 성격을 정하고 읽는 곳(docs/npc-voice.md). 다른 파일은 n.temper를 제 나름으로 가르지 않고 여기 물어본다.
+// 사람의 성격을 정하고 읽는 곳(docs/design/story/npc-voice.md). 다른 파일은 n.temper를 제 나름으로 가르지 않고 여기 물어본다.
 // 세 겹이다.
 //   바탕  LIFE.PS.base(n)     결 열둘 가운데 하나. n.temper에 적힌 말에서 읽는다. 거의 바뀌지 않는다
 //   버릇  LIFE.PS.habit(n)    말버릇 여섯 가운데 하나. 바탕과 어울리는 것 가운데 이름으로 정한다

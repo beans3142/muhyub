@@ -1,4 +1,4 @@
-// ver 2 세계 데이터: 세력, 자리, 큰 사건, 시작점. 규칙: docs/v2-phase1.md, 세계: docs/v2-world-150.md, 세력: docs/v2-forces.md
+// ver 2 세계 데이터: 세력, 자리, 큰 사건, 시작점. 규칙: docs/archive/history/v2-phase1.md, 세계: docs/design/world/v2-world-150.md, 세력: docs/design/world/v2-forces.md
 // 사람은 v2/data/people.js(자동 생성)와 v2/data/peers.js(후기지수·또래)에 있다.
 (function (G) {
 const W = G.V2_WORLD = {};
@@ -43,8 +43,8 @@ W.NEW = [
   { id: 'v2_yeolsa', n: '열사궁', cat: '새외', t: '중', rel: '없음', lad: 'sect', at: 'turfan', from: [1300, 1300], prestige: 2, size: 400, d: '대막의 궁. 하서회랑 서쪽 끝의 오아시스와 기병을 쥔다' },
   { id: 'v2_heukryong', n: '흑룡궁', cat: '새외', t: '중', rel: '없음', lad: 'sect', at: 'heilong', from: [1350, 1350], prestige: 2, size: 400, d: '요동 너머 흑룡강의 궁. 국경 장사로 모용세가와 얽힌다' },
 ];
-// 사람 수(1490): 세력의 규모와 단위. 비율이 아니라 자리를 채운 수다(docs/v2-forces.md)
-// 사도련에 든 방. ver 1의 ALLIANCE_MEMBERS.sado(녹림·수로채·하오문·흑점)를 이것으로 바꾼다. 녹림과 수로채는 련과 거래만 한다(docs/v2-forces.md)
+// 사람 수(1490): 세력의 규모와 단위. 비율이 아니라 자리를 채운 수다(docs/design/world/v2-forces.md)
+// 사도련에 든 방. ver 1의 ALLIANCE_MEMBERS.sado(녹림·수로채·하오문·흑점)를 이것으로 바꾼다. 녹림과 수로채는 련과 거래만 한다(docs/design/world/v2-forces.md)
 W.UNION_MEMBERS = { sado: ['heishui', 'tiexue', 'v2_xuelang'] };
 W.SIZE = { demon: 5000, league: 300, shaolin: 4500, wudang: 3000, huashan: 900, sado: 1200 };
 

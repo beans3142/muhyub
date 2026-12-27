@@ -1,6 +1,6 @@
 // 5단계 생업 사다리 검산 (엔진 아님). node tools/p5_sim.js [생 수]
 // 무공 없이 한 생업만 하는 사람의 일생을 해마다 굴려 각 단 이상에 닿은 비율을 본다.
-// 개정 2(2026-11-24): 숙련 상한을 자질 대신 스탯 바탕값으로 정한다(docs/stats.md 7장).
+// 개정 2(2026-11-24): 숙련 상한을 자질 대신 스탯 바탕값으로 정한다(docs/design/systems/stats.md 7장).
 'use strict';
 const N = +process.argv[2] || 100000;
 let seed = 11;

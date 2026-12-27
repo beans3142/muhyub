@@ -1,4 +1,4 @@
-// 특성 효과 보강(2026-12-06, docs/phases/p2-traits-realms.md 2-5·3장, docs/stats.md).
+// 특성 효과 보강(2026-12-06, docs/phases/p2-traits-realms.md 2-5·3장, docs/design/systems/stats.md).
 // 나이 구간(fx.age)은 life.js fxAll이, 종류 한정 수련(fx.artTrain)은 engine/talent.js T.artMul이 읽는다.
 // 여기서는 그 밖의 것을 맡는다.
 //  - 해마다(TF.year, acqYear 바로 뒤): 성향 기울기(align), 실전 감각이 무뎌짐, 살생·약탈·배신으로 성품이 깎임, 조건부 특성(3-11), 행운아의 재굴림 되살림

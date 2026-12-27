@@ -1,5 +1,5 @@
 'use strict';
-// 돈의 드나듦을 실제 생으로 잰다. 결과는 docs/v2-economy.md 1절의 표가 된다.
+// 돈의 드나듦을 실제 생으로 잰다. 결과는 docs/design/systems/v2-economy.md 1절의 표가 된다.
 // 실행: node tools/econ_measure.cjs [생 수] [--base 다른 checkout 경로]
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const args = process.argv.slice(2), N = +(args.find((a, k) => /^\d+$/.test(a) && args[k - 1] !== '--from') || 48);

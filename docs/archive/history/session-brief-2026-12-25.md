@@ -7,7 +7,7 @@
 ## 1. 시작하기 전에
 
 1. 자기 브랜치에 로컬 브랜치 `improve/rules-on-overhaul`을 합친다(`git merge improve/rules-on-overhaul`). 이 브랜치에 규칙, 영향 범위, 사이드 스토리, 후계자가 들어 있다. 커밋하지 않은 것이 있으면 먼저 커밋한다.
-2. `docs/side-stories.md`, `docs/rules/`의 모든 문서(`README.md`부터), `docs/scene-craft.md`, `docs/lead-events.md` 5절을 읽는다.
+2. `docs/design/story/side-stories.md`, `docs/rules/`의 모든 문서(`README.md`부터), `docs/design/story/scene-craft.md`, `docs/design/story/lead-events.md` 5절을 읽는다.
 3. 본보기는 `v2/data/side/heugun.js`(이야기)와 `v2/data/contact.js`(처음 만남)다.
 
 ## 2. 지킬 것
@@ -42,7 +42,7 @@
 | lead-wisocheong | 도청하와 연비홍의 평소 말 | 두 사람의 `_talk.js` |
 | npc-growth | 지역 체계 둘째 단계: 사람의 이동과 세력의 영향력 | `v2/engine/reach.js`, `v2/engine/contact.js`, `v2/data/contact.js` |
 | economy | 최상급·상급 영약이 나오는 길 전부 점검 | 영약을 주는 자리들 |
-| mentor-aid | 후계자와 내가 먼저 주는 체계 잇기 | `docs/mentor.md`에 적은 파일들 |
+| mentor-aid | 후계자와 내가 먼저 주는 체계 잇기 | `docs/design/systems/mentor.md`에 적은 파일들 |
 | scene-flow | 고르기 전에 내 말이 나오는 자리, 이야기 도중 끼어드는 사건 | 검사에 걸리는 장면 |
 | ev-tradea | 합치기 충돌 풀기, 합친 뒤 검사 | `data/evl/tradea*.js` |
 | ev-tradeb | 멈춘 일 마무리 | `data/evl/tradeb*.js` |

@@ -1,4 +1,4 @@
-// 세계 층(engine/worldgen.js 2판)과 생을 잇는다. 설계: docs/v3-world-story.md 4장.
+// 세계 층(engine/worldgen.js 2판)과 생을 잇는다. 설계: docs/design/world/v3-world-story.md 4장.
 //  - 태어난 자리: 고향 둘레의 갈등·배치물·고을 주인 가운데 가장 가까운 것 하나가 집안의 처지가 된다. 어린 날 어른들의 말로 듣는다
 //  - 귀: 들리는 거리 안의 장면이 그해 기록에 온다(한 해 셋까지). 속이 보이는 길이 열려 있으면 속을, 아니면 겉을 듣는다
 //  - 손: 내 소속이 걸린 갈등의 시비·피 단계에서 고른다. 속을 알면 알릴지·팔지·묻을지 고른다
@@ -25,7 +25,7 @@ function near(P, e) {
   const p = G.PLACES2[e.place]; if (p && p.r === P.region) return 1;
   return i.placesInRange(P, null, 0).some(([id]) => id === e.place) ? 1 : 0;
 }
-// 속이 보이는가(docs/v3-world-story.md 3.4)
+// 속이 보이는가(docs/design/world/v3-world-story.md 3.4)
 function sees(P, e) {
   if (!e.tr) return false;
   const ids = mine(P);

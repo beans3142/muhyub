@@ -2912,7 +2912,7 @@ function openBout(spec, gP) {
     addEventListener('message', on);
   });
 }
-// 수련 그림: 있으면 쓰고, 없으면 배경으로 대신한다(그림은 Gemini로 뽑아 art/train/에 넣는다. docs/train-art-prompts.md)
+// 수련 그림: 있으면 쓰고, 없으면 배경으로 대신한다(그림은 Gemini로 뽑아 art/train/에 넣는다. docs/assets/train-art-prompts.md)
 const TRAIN_OK = {}, TRAIN_KEYS = ['sword', 'blade', 'fist', 'hidden', 'foot', 'mind', 'staff', 'poison', 'seclude', 'seclude_ma', 'master', 'practice_jeong', 'practice_clan', 'practice_sa', 'practice_ma', 'kid_jeong', 'kid_clan', 'kid_sa', 'kid_ma', 'spar_jeong', 'spar_sa', 'spar_ma', 'mates_jeong', 'mates_sa', 'mates_ma', 'grow_learn', 'grow_peak', 'grow_wall', 'grow_realm', 'grow_rank', 'grow_poison', 'grow_trait', 'year_review'], BOOKS = ['book_basic', 'book_mid', 'book_high', 'book_scroll', 'book_box', 'book_torn', 'book_slips', 'book_poison', 'book_demon'];
 function trainSrc(key) { if (!key) return null; const p = `art/train/${key}.webp`; if (TRAIN_OK[key] === undefined) { TRAIN_OK[key] = false; const im = new Image(); im.onload = () => { TRAIN_OK[key] = true; draw(); }; im.src = p; } return TRAIN_OK[key] ? p : null; }
 // 무공서 그림(2026-12-14 사용자: 무공서도 그림으로, 세력 색으로 바꿔 칠할 수 있게): art/items/book_<꼴>.webp. 표지는 키 파랑, 끈·띠는 키 초록으로 그려 palSwap이 세력 색으로 칠한다

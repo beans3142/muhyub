@@ -1,4 +1,4 @@
-// 벗·사형제·스승 사이의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다.
+// 벗·사형제·스승 사이의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
 // 전에는 engine/bondev.js가 한 줄 도입과 한 줄 결과로 치렀다. 부르는 때와 사람 고르기, 값의 크기는 그대로 두고 장면만 여기서 짠다.
 // arg = { n, cost, doc, grow, … }. 상대가 나에게 쓰는 말은 U, 내가 상대에게 쓰는 말은 M으로 [하오, 해, 합쇼] 가운데 하나를 고른다.
 (function (G) {

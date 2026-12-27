@@ -1,4 +1,4 @@
-// 연비홍 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/yeonbihong.md
+// 연비홍 평소 말과 문전박대. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/yeonbihong.md
 // 카드
 //   용건: 겨루자, 국수 먹자, 봐주지 마라, 아이들 일을 도와 달라, 이름으로 불러 달라. 빙 돌리지 않고 첫마디에 나온다
 //   사람: 지는 것보다 봐준 것을 더 싫어한다. 걱정은 시비처럼 들리게 하고, 참말이 먼저 나오면 곧 거둔다(열 토막에 한 번쯤만)

@@ -2,7 +2,7 @@
 //  - 한 가지 일에 자리마다 다른 대본이 있다. 제자는 보고 듣고 청하고, 사형은 맡아 나서고, 장로는 정한다(docs/rules/events.md E5)
 //  - 고른 결말(~ out:낱말)은 한두 해 뒤의 뒷일로 돌아온다
 //  - 맞는 일이 없는 해는 아무것도 띄우지 않고 넘어간다
-// 자료는 v2/data/hall/*.js의 G.HALL_STORY. 칸 설명은 docs/side-stories.md 「산문으로 들어온 일」. 사람은 사이드 스토리의 틀(LIFE.SIDE.who)을 같이 써서 얼굴과 나이가 한 생 동안 이어진다
+// 자료는 v2/data/hall/*.js의 G.HALL_STORY. 칸 설명은 docs/design/story/side-stories.md 「산문으로 들어온 일」. 사람은 사이드 스토리의 틀(LIFE.SIDE.who)을 같이 써서 얼굴과 나이가 한 생 동안 이어진다
 (function (G) {
 'use strict';
 const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, S = LIFE && LIFE.SIDE, V2 = G.V2; if (!LV || !S) return;

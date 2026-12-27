@@ -1,4 +1,4 @@
-// 후진 양성과 도움 주고받기(LIFE.MT). 설계: docs/mentor.md. 글: v2/data/act_mentor.js. 검사: tools/check_mentor.cjs
+// 후진 양성과 도움 주고받기(LIFE.MT). 설계: docs/design/systems/mentor.md. 글: v2/data/act_mentor.js. 검사: tools/check_mentor.cjs
 // 사람마다 장부(n.mt)를 두고 지도 비무·나눔·보살핌·돌아옴이 모두 그것을 읽고 쓴다. 장부에 없는 일은 돌아오지 않는다.
 //   n.mt  { ok 고친 버릇들, cur 지금 버릇, miss { k, p, y, way } 어긋난 지도, way soft|hard|show, tale { y, k, good, way } 아직 못 들은 소식, no 내가 거절한 해, got 약을 받은 해, over 못 받은 해 }
 //   P.mt  { n 일마다 센 수, y 일마다 마지막 해, seen 이 생에 쓴 토막글 }

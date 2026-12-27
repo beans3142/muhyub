@@ -225,7 +225,7 @@ test("NPC도 같은 본선 자격을 따르고 무명 31명은 절정 이상이�
   assert.equal(field.length, 31);
   assert(!field.includes(bad));
   for (const n of field) {
-    assert(n.realm >= 4 || (n.realm === 3 && n.stage === 2)); // docs/v2-scale.md 4절
+    assert(n.realm >= 4 || (n.realm === 3 && n.stage === 2)); // docs/design/world/v2-scale.md 4절
     assert(n.age >= 15 && n.age <= 29);
   }
   assert(field.filter((n) => n.realm === 3).length <= 4);

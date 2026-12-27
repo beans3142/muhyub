@@ -1,4 +1,4 @@
-// 후계자 대본(2026-12-25). 실행은 v2/engine/heir.js, 대본 쓰는 법은 docs/lead-events.md 5절.
+// 후계자 대본(2026-12-25). 실행은 v2/engine/heir.js, 대본 쓰는 법은 docs/design/story/lead-events.md 5절.
 // {foe} 함께 물망에 오른 사람 · {head} 지금 수장을 부르는 말 · {word} 후계자를 부르는 말 · {pill} 대표 영단. 앞섬은 어른들이 이미 나를 더 쳐줄 때
 (function (G) {
 'use strict';

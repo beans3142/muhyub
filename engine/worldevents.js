@@ -1,4 +1,4 @@
-// 세계 사건: 세계 층(engine/worldgen.js)의 갈등·은원·인연이 생에 닿는 갈림길. 설계: docs/v3-world-story.md 11장.
+// 세계 사건: 세계 층(engine/worldgen.js)의 갈등·은원·인연이 생에 닿는 갈림길. 설계: docs/design/world/v3-world-story.md 11장.
 //  사건 정의는 data/wev_*.js가 G.WORLDEVENTS에 넣는다. 이 파일은 고르기·보여 주기·결과 적용만 한다.
 //  - 계기(on): arc(올해 장면이 난 갈등), tie(나와 은원·인연이 있는 세계 사람), wtie(가까운 세계 사람끼리 맺은 인연·원한),
 //    person(내 소속 안의 사람과 그 욕심), site(배치물), later(지난 선택이 남긴 뒷일, 정해진 해에 온다)

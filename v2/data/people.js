@@ -1,4 +1,4 @@
-// 자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/v2-*.md)를 고치고 다시 만든다.
+// 자동 생성: python3 tools/v2_build_people.py. 손으로 고치지 않는다. 문서(docs/design/world/v2-*.md)를 고치고 다시 만든다.
 // id 이름(같은 이름이 둘이면 이름_생년) · born · died · sex · ep 별호 · fid 세력 · seat 자리 · realm 생애에 이르는 가장 높은 경지 번호 · end 기본 흐름의 끝
 (function (G) {
 G.V2_PEOPLE = [

@@ -1,7 +1,7 @@
 // 후계자(2026-12-25 사용자): 문파의 대제자, 세가의 소가주, 사파의 소방주와 소채주, 개방의 후개, 마교의 소교주.
 // 후계자는 다음 수장이 될 사람이다. 문파의 대표 영단(대환단·자소단·혼원단 같은 약)은 후계자에게 평생 한 번만 내려온다.
 // 문파의 대제자는 engine/circle.js의 daeje가 뽑는다. 나머지는 여기서 뽑는다. 대본은 v2/data/heir.js.
-// 설계는 docs/side-stories.md.
+// 설계는 docs/design/story/side-stories.md.
 (function (G) {
 'use strict';
 const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, I = () => LIFE._in; if (!LV || !G.HEIR_PLAY) return;

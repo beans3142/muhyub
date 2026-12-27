@@ -1,4 +1,4 @@
-// 내가 수장일 때 다음 수장을 세우는 일(LIFE.SUC). 글은 v2/data/act_succ.js, 설계는 docs/mentor.md 12절
+// 내가 수장일 때 다음 수장을 세우는 일(LIFE.SUC). 글은 v2/data/act_succ.js, 설계는 docs/design/systems/mentor.md 12절
 // 내가 남의 후계가 되는 이야기는 v2/engine/heir.js, 내 세력에 천재가 나는 이야기는 engine/forcerun.js가 맡는다. 셋이 같은 이름(대제자·소가주·소방주)을 쓴다
 //   P.suc { seat, y0 맡은 해, omen 조짐이 보인 해, id 후계, y 세운 해, wait 미룬 해, asked 물은 까닭들, first 첫 일을 본 해, stand }
 //   n.passed 후계에서 밀린 해(engine/society.js의 직전제자도 같은 칸을 쓴다) · n.leftY 그 뒤에 나를 찾아온 해 · n.sour 풀리지 않은 채 남은 해

@@ -1,4 +1,4 @@
-// 주연 대본 검사(docs/lead-events.md, docs/scene-craft.md). node tools/check_lead_events.cjs [인물 id] [--draft]
+// 주연 대본 검사(docs/design/story/lead-events.md, docs/design/story/scene-craft.md). node tools/check_lead_events.cjs [인물 id] [--draft]
 // 1) 대본 모양: 갈래 이름, 이름 자리, 없는 사람·능력치, 선택지 수  2) 갈래를 모두 걸어 보아 닿지 않는 갈래, 다른 갈래로 새는 갈래, 맺지 않고 도는 갈래
 // 3) 작법: 빈 카드, 갈래별 편수, 숫자, 긴 서술, 똑같은 첫 문장·맺음·되풀이된 줄, 고른 뒤 같은 대꾸, 실패 갈래에 할 말이 없음  4) 실제 엔진으로 돌려 오류를 본다
 // --draft: 편수와 빈 카드는 알리기만 한다

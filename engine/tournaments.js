@@ -163,7 +163,7 @@
         : Math.max(25, n.age || 40);
     return n;
   }
-  // 용봉지회 본선 서른두 자리(docs/v2-scale.md 4절): 대부분 절정, 몇은 절정에 맞서는 일류 극, 서른 전에 초절정에 닿은 사람은 한 세대에 한둘뿐이라 드물게 하나
+  // 용봉지회 본선 서른두 자리(docs/design/world/v2-scale.md 4절): 대부분 절정, 몇은 절정에 맞서는 일류 극, 서른 전에 초절정에 닿은 사람은 한 세대에 한둘뿐이라 드물게 하나
   function youthSeat(P, i) {
     if (i < 4) return [3, 2];
     if (i === 30 && P.R() < 0.35) return [5, 0];

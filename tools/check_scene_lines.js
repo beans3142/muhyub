@@ -1,4 +1,4 @@
-// 장면 대본 조각의 대사 줄 수(C15, 2026-12-08). 지침: 본문 4줄 이상·결과 2줄 이상(docs/인연-대사-문파-작업정리.md 2-8).
+// 장면 대본 조각의 대사 줄 수(C15, 2026-12-08). 지침: 본문 4줄 이상·결과 2줄 이상(docs/archive/history/인연-대사-문파-작업정리.md 2-8).
 // 실행: node tools/check_scene_lines.js [목록 개수=0]
 global.window = global;
 const path = require('path'), fs = require('fs');

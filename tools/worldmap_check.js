@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 세력 지도(ui/worldmap.js) 점검: 세계 몇 개의 판도로 지도를 그려
 // ① 그림에 NaN·undefined가 없는지 ② 땅을 쥔 세력마다 영역 경로가 있고 닫혀 있는지
-// ③ 고을이 모두 뭍(또는 섬) 위에 있는지 ④ 그리는 시간이 예산 안인지 본다. 설계: docs/v3-world-tech.md 4·6장
+// ③ 고을이 모두 뭍(또는 섬) 위에 있는지 ④ 그리는 시간이 예산 안인지 본다. 설계: docs/design/world/v3-world-tech.md 4·6장
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..');
 global.window = global; global.G = global;

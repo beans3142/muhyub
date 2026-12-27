@@ -1,4 +1,4 @@
-// 원지의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/wonji.md
+// 원지의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/wonji.md
 // 해라체로 짧게 끊고, 아직 말을 놓지 않은 바깥사람에게만 하오체를 쓴다. 우스개도 사실처럼 말하고 묻지 않은 데까지 답한다. 난처하면 일거리로 돌린다
 // 「밥은 먹었느냐」는 큰 장면의 말이라 쓰지 않는다. 「괜찮다」 「네 탓이다」 「죽여라」는 하지 않는다. 연정의 말은 없다
 (function (G) {

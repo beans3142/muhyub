@@ -1,4 +1,4 @@
-// 가진 것을 내주며 마음을 얻는 일(LIFE.GV). 설계: docs/mentor.md. 글: v2/data/act_giving.js. 검사: tools/check_mentor.cjs
+// 가진 것을 내주며 마음을 얻는 일(LIFE.GV). 설계: docs/design/systems/mentor.md. 글: v2/data/act_giving.js. 검사: tools/check_mentor.cjs
 // 언제나 내가 사람을 찾아가 시작한다. 물건을 얻었을 때 누구에게 줄지 먼저 묻지 않는다(2026-12-25 사용자).
 //   줄 것: 병장기(소지품) · 땅과 가게(P.estate, P.biz) · 돈 · 영약(P.pills) · 무공(P.arts)
 //   바라는 것: 없음 · 내 사람이 되어 달라 · 다쳐 누웠을 때 한 번 지키러 와 달라. 받아들일지는 준 것의 무게, 그 사람에게 필요한 것이었는지, 정과 성품으로 갈린다

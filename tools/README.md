@@ -1,0 +1,21 @@
+# 도구 실행 지도
+
+루트의 실행 파일은 이전 호출 경로와 기존 검사 의존을 유지하기 위한 호환 경로다. 새 도구는 기능별 하위 폴더에 만든다. 기존 파일 이동은 상대 require, __dirname, HTML 로드, 결과 경로 및 문서 호출을 검증한 단위로 진행한다.
+
+| 분류 | 새 경로 | 역할 |
+|---|---|---|
+| 검사 | checks/ | 읽기 전용 회귀 검사, 실패 시 종료 코드 |
+| 조사 | audits/ | 표본·분포·진단, 통과와는 구별 |
+| 화면 QA | qa/ | 실제 플레이·캡처·보고서 |
+| 데이터 생성 | generators/ | 입력·출력·재현 명령 명시, 임의 덮어쓰기 금지 |
+| 저장소 관리 | maintenance/ | 파일 구조·문서 연결·배포 무결성 |
+| 공용 함수 | lib/ | 도구들이 공유하는 모듈 |
+| 보관 | legacy/ | 현행 실행과 분리된 과거 도구 |
+
+현재 실행 명령은 [검증과 배포](../docs/kb/testing-release.md), [코드 지도](../docs/kb/generated/code-map.md)에 있다. 기존 루트 경로의 허용 목록은 maintenance/legacy-root-tools.json이며 새 예외를 기본으로 추가하지 않는다. 이미지 생성은 사용자 지시로 금지한다. 현행 자료 재생성도 기존 수작업 변경과 충돌하는지 먼저 확인한다.
+
+```text
+python tools/maintenance/check_repository.py
+python tools/build_knowledge_base.py --check
+node tools/check_startup.js
+```

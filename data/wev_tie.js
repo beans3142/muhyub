@@ -1,5 +1,5 @@
 // 세계 사건 — 나와 세계 사람 사이의 은원(on: 'tie'). 은·빚·원·원수·의형제·정, 그리고 그 뒷일(tie.later.*).
-// 작성 규칙: docs/v3-world-events.md. 기준 사건: data/wev_core.js
+// 작성 규칙: docs/design/world/v3-world-events.md. 기준 사건: data/wev_core.js
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 

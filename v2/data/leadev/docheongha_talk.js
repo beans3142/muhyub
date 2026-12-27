@@ -1,4 +1,4 @@
-// 도청하 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/docheongha.md
+// 도청하 평소 말과 문전박대. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/docheongha.md
 // 본 것을 먼저 말하고, 부탁과 대답은 한 마디로 끝낸다. 위소청처럼 세거나 고쳐 말하지 않고, 되묻는 농담도 하지 않는다
 (function (G) {
 'use strict';

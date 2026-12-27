@@ -1,7 +1,7 @@
 // 사이드 스토리(2026-12-25 사용자): 메인 스토리와 따로 가는 큰 이야기. 한번 시작하면 끝까지 이어지고, 그 사이에 상관없는 사건이 끼어들지 않는다.
 // 고정: 세상에서 꼭 일어난다. 해만 생마다 조금 다르다. 내가 닿지 않는 곳에 있으면 남들끼리 치르고 소문만 온다.
 // 발생: 조건이 맞을 때 생긴다(kind: '발생', open(P, X)이 참인 해).
-// 자료는 v2/data/side/*.js(G.SIDE_STORY). 설계와 칸 설명은 docs/side-stories.md.
+// 자료는 v2/data/side/*.js(G.SIDE_STORY). 설계와 칸 설명은 docs/design/story/side-stories.md.
 (function (G) {
 'use strict';
 const LIFE = G.LIFE, LV = LIFE && LIFE.LEV, I = () => LIFE._in; if (!LV) return;

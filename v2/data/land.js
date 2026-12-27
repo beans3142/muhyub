@@ -1,5 +1,5 @@
 // 땅의 자료(2026-12-26 사용자: 마을을 쫙 깔고 그 위에 세력을 하나씩 심는다. 영산·성지·험지·폐허·황무지·사막, 시장거리와 항구 같은 구역도 있어야 한다).
-// 지방(G.REGIONS) > 고을(G.PLACES2) > 마을과 험한 자리(여기서 만든다) > 구역. 실행은 v2/engine/land.js, 설계는 docs/land.md.
+// 지방(G.REGIONS) > 고을(G.PLACES2) > 마을과 험한 자리(여기서 만든다) > 구역. 실행은 v2/engine/land.js, 설계는 docs/design/world/land.md.
 // 이 파일의 이름과 자리는 생마다 같다. 누가 힘을 쓰는지, 형편이 어떤지는 엔진이 생마다 새로 정한다.
 (function (G) {
 'use strict';

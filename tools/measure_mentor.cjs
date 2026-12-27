@@ -1,4 +1,4 @@
-// 후진 양성과 도움 주고받기가 한 생에 몇 번 나오고 무엇을 바꾸는지 잰다(docs/mentor.md).
+// 후진 양성과 도움 주고받기가 한 생에 몇 번 나오고 무엇을 바꾸는지 잰다(docs/design/systems/mentor.md).
 // 실행: node tools/measure_mentor.cjs [출신마다 생 수=4] [시드 바탕=5100] [--jobs 나눌 수=8]   P.auto를 끄고 LIFE.autoPick으로 답한다(P.auto에서는 막힌 물음이 있다).
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..'), cp = require('node:child_process');
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; }, part = opt('--part', null);

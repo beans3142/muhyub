@@ -141,7 +141,7 @@ CH.war = {
     edict: { gen: (P, S, i, mo) => G.LIFE.WAR.L.edict(P, S, mo), go: next },
     marked: { gen: (P, S, i, mo) => G.LIFE.WAR.L.marked(P, S, mo), go: next },
     turn: { gen: (P, S, i, mo) => G.LIFE.WAR.L.turn(P, S, mo), go: next },
-    // 장면 대본(data/jh_war.js, 카드는 docs/events-jianghu-cards.md): 뒷줄과 단주의 이야기가 따로 있다
+    // 장면 대본(data/jh_war.js, 카드는 docs/design/story/events-jianghu-cards.md): 뒷줄과 단주의 이야기가 따로 있다
     supply: { gen: G.JHWAR.step('supply'), go: next },
     assault: { gen: G.JHWAR.step('assault'), go: next },
     nightraid: { gen: G.JHWAR.step('nightraid'), go: next },

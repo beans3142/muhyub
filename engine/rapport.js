@@ -166,7 +166,7 @@ RP.lead = function (P, n, body, t, visit) {
   if (!n || typeof n !== 'object' || !P.bonds.includes(n) || !alive(n) || (n.age != null && n.age < 6)) return null;
   if (!(n.rels || []).length && !(n.mem || []).length) return null;
   const s = S(P); s.nLead++;
-  // 이미 말하고 있는 사람·한집이나 한 산문에서 날마다 보는 사람·실려 오거나 다친 사람에게는 인사를 붙이지 않는다. 찾아왔거나 마주친 장면, 내가 찾아간 자리(visit)에서만(2026-12-24 docs/scene-craft.md)
+  // 이미 말하고 있는 사람·한집이나 한 산문에서 날마다 보는 사람·실려 오거나 다친 사람에게는 인사를 붙이지 않는다. 찾아왔거나 마주친 장면, 내가 찾아간 자리(visit)에서만(2026-12-24 docs/design/story/scene-craft.md)
   if (/"|“/.test(body || '') || DAILY(P, n) || (!visit && !RP.ARRIVE.test(body || '')) || /실려|업혀|들것|부축|피투성|상처|다쳐|다친|신음|갇혀|갇힌|끌려/.test(body || '')) return null;
   if (SAD.test(body || '') || (t && /^(lf_parent_death|ms_master_dies)$/.test(t.id))) return null;
   if (/전갈|기별이 왔|앓아누웠다는|편지가 왔|글월이 왔|남에게 들었|전해 들|소문이|말이 줄었|아무 말도 하지 않|눈을 피|등을 돌|소식이 왔|서신이 왔|빚쟁이|금이 갔|틀어졌/.test(body || '')) return null; // 그 사람이 눈앞에 없거나 사이가 틀어진 장면에서 '그때 진 빚, 잊지 않았다'를 하지 않는다(2026-12-08)

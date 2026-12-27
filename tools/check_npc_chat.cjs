@@ -1,4 +1,4 @@
-// 주고받는 일상 대화(data/say/chat_*.js, engine/npcchat.js)를 검사한다(docs/npc-voice.md)
+// 주고받는 일상 대화(data/say/chat_*.js, engine/npcchat.js)를 검사한다(docs/design/story/npc-voice.md)
 // node tools/check_npc_chat.cjs [시작 번호=0] [몇 생=0] [show=말씨: 그 말씨로 바꾼 글을 모두 찍는다]
 // 생을 돌리지 않으면 글만 본다. 말씨마다 모든 편을 바꾸어 못 바꾸는 줄, 남은 빈칸, 숫자, 없던 물건, 끊긴 갈래를 센다. 하나라도 나오면 1로 끝난다
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');

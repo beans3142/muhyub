@@ -1,4 +1,4 @@
-// 난 마을과 주인공의 속 검사(2026-12-26, docs/village.md): 자료의 빈칸과 숫자, 떠올리는 낱말이 정말 그 이야기에 있는지, 까닭의 갈래, 생을 돌려 말없는 이사와 어긋난 줄이 없는지. node tools/check_village.cjs [시작 번호] [몇 생]
+// 난 마을과 주인공의 속 검사(2026-12-26, docs/design/world/village.md): 자료의 빈칸과 숫자, 떠올리는 낱말이 정말 그 이야기에 있는지, 까닭의 갈래, 생을 돌려 말없는 이사와 어긋난 줄이 없는지. node tools/check_village.cjs [시작 번호] [몇 생]
 global.window = global; const fs = require('fs'), path = require('path'), bad = [];
 for (const m of fs.readFileSync('v2/index.html', 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
 LIFE.init(); const M = LIFE.LAND.map(), flat = x => typeof x === 'string' ? x : typeof x === 'function' ? '' : Array.isArray(x) ? x.map(flat).join('\n') : x && typeof x === 'object' ? Object.values(x).map(flat).join('\n') : '';

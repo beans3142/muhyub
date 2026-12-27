@@ -1,6 +1,6 @@
 # ver 2 주요 인물 그림 문구
 
-`docs/v2-lives.md`의 인물을 그리는 ChatGPT 문구다. `python tools/gen_v2_cast_prompts.py`가 이 파일과 대기열 `art/prompts-v2-cast.json`을 함께 만든다. 고칠 때는 스크립트를 고치고 다시 돌린다.
+`docs/design/world/v2-lives.md`의 인물을 그리는 ChatGPT 문구다. `python tools/gen_v2_cast_prompts.py`가 이 파일과 대기열 `art/prompts-v2-cast.json`을 함께 만든다. 고칠 때는 스크립트를 고치고 다시 돌린다.
 
 ## 규칙
 

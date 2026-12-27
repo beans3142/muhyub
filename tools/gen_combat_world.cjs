@@ -1,4 +1,4 @@
-// 전투 엔진 여섯이 함께 읽는 세계 데이터(데이터만, 함수 없음)를 만든다. 설계: docs/combat-v3-design.md 2절.
+// 전투 엔진 여섯이 함께 읽는 세계 데이터(데이터만, 함수 없음)를 만든다. 설계: docs/archive/history/combat-v3-design.md 2절.
 // 실행: node tools/gen_combat_world.cjs  → v2/combat/world/world.js, v2/combat/world/img/*.webp
 // 원본 게임(index.html의 스크립트)을 불러 무공 데이터(data/arts.js)와 초식 생성기(engine/forms.js F.forms·F.describe)를 그대로 쓴다.
 global.window = global;
@@ -206,7 +206,7 @@ for (const id of imgIds) {
 if (missing.length) throw new Error('그림 없음: ' + missing.join(', '));
 
 const W = { REALMS, MULT, STAGES, STAGE_MUL, QI_YEARS, QI_STEPS, QI_NAMES, REALM_LINE, MY_CYCLE: ['쾌', '강', '환', '유'], MY_LINE: { 쾌: '빠른 수가 무거운 수보다 먼저 닿는다', 강: '힘이 허초를 통째로 부순다', 환: '흘려 낼 실체가 없다', 유: '빠른 힘일수록 흘려 되돌리기 쉽다' }, MY_GLYPH: { 쾌: '快', 강: '剛', 환: '幻', 유: '柔' }, ARTS: ARTS_OUT, CAST, MOBS, SCENES, ROLES, PREPS, ORDERS, PLOYS, SOLDIER, ITEMS, IMG: 'v2/combat/world/img/' };
-const head = `// 자동 생성: node tools/gen_combat_world.cjs. 손으로 고치지 않는다. 설계 docs/combat-v3-design.md 2절.\n// 전투 엔진 여섯이 함께 읽는 데이터만 있다(함수 없음). 원본: data/arts.js, engine/forms.js, engine/life.js MULT, art/.\n`;
+const head = `// 자동 생성: node tools/gen_combat_world.cjs. 손으로 고치지 않는다. 설계 docs/archive/history/combat-v3-design.md 2절.\n// 전투 엔진 여섯이 함께 읽는 데이터만 있다(함수 없음). 원본: data/arts.js, engine/forms.js, engine/life.js MULT, art/.\n`;
 fs.writeFileSync(path.join(OUT, 'world.js'), head + 'window.KH = ' + JSON.stringify(W) + ';\n');
 const nForms = Object.values(ARTS_OUT).reduce((s, a) => s + (a.forms ? a.forms.length : 0), 0);
 console.log(`무공 ${Object.keys(ARTS_OUT).length} · 초식 ${nForms} · 인물 ${Object.keys(CAST).length} · 그림 ${imgIds.size} · ${(fs.statSync(path.join(OUT, 'world.js')).size / 1024).toFixed(0)}KB`);

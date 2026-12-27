@@ -1,4 +1,4 @@
-// 집과 산문과 벗, 그리고 나를 쫓는 사람(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다.
+// 집과 산문과 벗, 그리고 나를 쫓는 사람(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
 // 부르는 때와 값은 engine/circle.js·ties.js·rapport.js가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
 (function (G) {
 'use strict';

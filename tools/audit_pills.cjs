@@ -1,5 +1,5 @@
 'use strict';
-// 한 생에 상급·최상급 영약이 몇 번, 어디서 들어오는지 잰다. 결과는 docs/v2-elixirs-beasts.md 1-9절의 표가 된다.
+// 한 생에 상급·최상급 영약이 몇 번, 어디서 들어오는지 잰다. 결과는 docs/design/systems/v2-elixirs-beasts.md 1-9절의 표가 된다.
 // 실행: node tools/audit_pills.cjs [시작점마다 생 수] [--greedy] [--base 다른 checkout 경로] [--from 씨앗 자리] [--start 시작점 id,…] [--json 낼 파일] [--merge 파일,…] [--show]
 //   나눠 돌릴 때는 --start로 가르고 --json으로 낸 뒤 --merge로 합친다
 //   --gifted 천무지체에 근골과 오성이 뛰어난 사람(사문이 가장 아끼는 처지)

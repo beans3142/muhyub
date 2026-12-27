@@ -1,7 +1,7 @@
 // 세력 지도 그리기(v3). 지형(data/mapgeo.js) 위에 세력 땅을 매끈한 국경으로 칠하고 깃발·고을·소문을 얹는다.
 // 그림은 세계 좌표(PLACES2와 같은 판)로 한 번 만들고, 확대·이동은 viewBox만 바꾼다. 글자·깃발·점은 화면 크기로 고정한다(--k).
-// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/land.md)
-// 설계: docs/v3-world-map-design.md(무엇을 어떻게 보이나), docs/v3-world-tech.md(그리는 방법과 대안)
+// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/design/world/land.md)
+// 설계: docs/design/world/v3-world-map-design.md(무엇을 어떻게 보이나), docs/design/world/v3-world-tech.md(그리는 방법과 대안)
 (function (G) {
   'use strict';
   const WM = G.WMAP = {};

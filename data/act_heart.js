@@ -1,4 +1,4 @@
-// 연인·부부 사이의 일 둘째 묶음(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다.
+// 연인·부부 사이의 일 둘째 묶음(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
 // 부르는 때와 값은 engine/bondev.js(LOVER)·romance.js가 정해 넘기고, 여기서는 장면만 짠다. 내 말은 고른 길에서만 나온다.
 (function (G) {
 'use strict';

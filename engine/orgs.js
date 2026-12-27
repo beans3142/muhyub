@@ -124,7 +124,7 @@ ORG.st = st;
 const bump = (n, d) => { if (n) n.bond = clamp((n.bond || 0) + d, -100, 100); };
 const merit = (P, d) => { P.merit = Math.max(0, (P.merit || 0) + d); };
 const grow = (P, k, v) => I().grow(P, k, v * 0.04); // 사건 하나의 성장은 작게(남은 몫의 몇 %)
-// 기관의 일(당번·경계·수련·장부…)은 장면 대본 data/jh_duty.js가 맡는다(2026-12-24). 카드는 docs/events-jianghu-cards.md 2절
+// 기관의 일(당번·경계·수련·장부…)은 장면 대본 data/jh_duty.js가 맡는다(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 2절
 
 // 같은 돈벌이 장면이 해마다 같은 글로 되풀이됐다(2026-12-16 정독: 「병든 신도의 은비녀」 다섯 번). 바로 앞에 본 것은 피하고, 한 번 고른 글은 질문과 기록에 같게 쓴다
 const incText = (P, k, l) => { const f = P.flags.incT || (P.flags.incT = {}); if (f.cur && f.cur.k === k && f.cur.y === P.year && f.cur.m === P.month) return f.cur.t; const c = l.filter(x => x !== f[k]); const t = pk(P, c.length ? c : l); f[k] = t; f.cur = { k, y: P.year, m: P.month, t }; return t; };

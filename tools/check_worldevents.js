@@ -1,4 +1,4 @@
-// 세계 사건(engine/worldevents.js, data/wev_*.js) 점검. 규칙: docs/v3-world-events.md
+// 세계 사건(engine/worldevents.js, data/wev_*.js) 점검. 규칙: docs/design/world/v3-world-events.md
 // 1) 정의: 수, id 겹침, 계기·선택지 꼴, 뒷일(fx.later) 대상이 있는지
 // 2) 생: 출신마다 여러 생을 자동으로 굴리며 아직 안 나온 사건을 먼저 부른다(WEV.prefer). 나온 사건·고른 길을 세고,
 //    사건이 남긴 글의 숫자·원시 토큰·이름 뒤 조사를 본다

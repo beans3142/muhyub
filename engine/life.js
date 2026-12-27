@@ -145,7 +145,7 @@ const SLOPE = [2, 1.77, 1.73, 1.97, 2.36, 2.72, 3.38, 4.36, 5.45];
 const CAPA = [10, 20, 40, 70, 120, 200, 360, 99999, 99999];
 const REQQI = [1, 1, 10, 20, 40, 60, 90, 120, 200];
 // 다음 경지 조건: [유효 내공, 깨달음, 주무공 최소 등급(0 삼류…), 성(12 기준), 운용, 관문]
-// 2026-12-14 사용자: 삼류·이류·일류 구간이 너무 오래 걸린다. 정본(docs/v2-realms.md 1절)대로 삼류~일류는 내공·운용·무공 등급을 요구하지 않는다(기술과 몸의 경지). 이류는 초식 여섯 성, 일류는 견리 깨달음과 초식 열 성(삼류 무공 기준 위력)
+// 2026-12-14 사용자: 삼류·이류·일류 구간이 너무 오래 걸린다. 정본(docs/design/systems/v2-realms.md 1절)대로 삼류~일류는 내공·운용·무공 등급을 요구하지 않는다(기술과 몸의 경지). 이류는 초식 여섯 성, 일류는 견리 깨달음과 초식 열 성(삼류 무공 기준 위력)
 const NEXT = [null, [1, 0, 0, 3, 0, null], [0, 0, 0, 6, 0, null], [0, 1, 0, 10, 0, null], [40, 2, 2, 9, 50, '기 발출'], [60, 3, 3, 8, 70, '강기'], [110, 4, 3, 12, 85, '삼화취정'], [160, 5, 4, 11, 95, '천인합일'], [260, 5, 5, 12, 100, '생사현관 너머']]; // 화경 이상 내공 조건: 예전 90·120·200
 // 화경부터 문이 좁아진다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 예전 [.., 100, 110, 130]
 const BREAK_DC = [0, 30, 45, 62, 82, 92, 115, 145, 150]; // 2026-12-26: 화경 135 → 115. 일흔두 생 가운데 화경이 하나도 없었다(원장 L-A155). 장로 가운데 최강은 오르는 자리다 // 2026-12-14: 화경·현경의 문턱을 더 높였다(장문인·장로 가운데 최강만 화경). 예전 120·132
@@ -157,7 +157,7 @@ const GRADE_DIFF = [1, 0.8, 0.6, 0.45, 0.3, 0.2];
 const SUNG_CAP = [[3, 1, 0, 0, 0, 0], [12, 8, 5, 3, 1, 0], [12, 12, 8, 5, 3, 2], [12, 12, 12, 8, 5, 4], [12, 12, 12, 10, 8, 6], [12, 12, 12, 12, 10, 8], [12, 12, 12, 12, 12, 11], [12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12]];
 const COMMON_GRADE = [0, 0, 1, 2, 3, 3, 4, 4, 5];
 const ENL = ['범안', '견리', '득의', '통달', '조화', '현묘'];
-// 깨달음은 열 단계다(docs/v2-realms.md 3절). 셈은 여섯 칸(P.enl)으로 하고, 그 사이의 네 단계(입문·득기·합일·초탈)는 그 사람이 닿은 자리에서 읽는다
+// 깨달음은 열 단계다(docs/design/systems/v2-realms.md 3절). 셈은 여섯 칸(P.enl)으로 하고, 그 사이의 네 단계(입문·득기·합일·초탈)는 그 사람이 닿은 자리에서 읽는다
 LIFE.enlName = P => {
   const e = P.enl || 0, r = P.realm || 0;
   if (e === 0) return r >= 2 ? '범안' : '입문';
@@ -1063,12 +1063,12 @@ function wuwei(P, state = 1) {
 }
 LIFE.wuwei = wuwei;
 // 경지 다섯 축(시트용)
-// 삼류~일류의 몸 문턱: [외공으로 다진 몸(근력·체력·강골 평균), 또는 몸 안에 기를 돌리는 운용]. docs/v2-realms.md 1절 「몸의 관문」
+// 삼류~일류의 몸 문턱: [외공으로 다진 몸(근력·체력·강골 평균), 또는 몸 안에 기를 돌리는 운용]. docs/design/systems/v2-realms.md 1절 「몸의 관문」
 const BODY_GATE = [null, [18, 3], [40, 8], [40, 15]]; // 34단계: 바탕으로 잰다(예전 일류 문턱 60은 이류 배율 1.5를 곱한 값)
 const BODY_WORD = [null, '근골을 단련한다', '몸이 장정을 넘어서거나 기가 몸통을 한 바퀴 돈다', '칼날을 몇 번 받아 내는 몸이 되거나 기가 팔다리 끝까지 닿는다'];
 LIFE.nextAxes = function (P) {
   const n = NEXT[P.realm + 1]; if (!n) return null;
-  // 2026-12-21 사용자(여러 번): 주무공과 경지는 별개다. 경지는 내공·깨달음·몸 세 축으로만 본다(docs/v2-realms.md 1절). 무공의 등급과 성은 경지 조건이 아니다.
+  // 2026-12-21 사용자(여러 번): 주무공과 경지는 별개다. 경지는 내공·깨달음·몸 세 축으로만 본다(docs/design/systems/v2-realms.md 1절). 무공의 등급과 성은 경지 조건이 아니다.
   // 셋째 축은 몸이다. 삼류~일류는 외공으로 다진 몸(근력·체력·강골)이나, 몸 안에 기를 돌리는 길(운용: 소주천, 팔다리 끝까지) 가운데 하나가 닿으면 된다. 절정부터 몸의 관문은 아래 관문 축이 맡는다
   const bodyNeed = BODY_GATE[P.realm + 1], bodyAvg = (['근력', '체력', '강골'].reduce((v, k) => v + (P.st[k] || 0), 0)) / 3;
   const bodyOk = !bodyNeed || bodyAvg >= bodyNeed[0] || P.flow >= bodyNeed[1], bodyFill = bodyNeed ? Math.min(1, Math.max(bodyAvg / bodyNeed[0], P.flow / bodyNeed[1])) : 1;
@@ -3765,7 +3765,7 @@ const MASTER_NO = {
 };
 // 22단계(docs/phases/p22-events.md 3장): 지난 일을 다시 꺼낼 때 붙이는 머리말. 몇 달·몇 해 전인지와 무엇을 했는지
 function agoText(P, y, m) { const mon = (P.year - y) * 12 + ((P.month || 1) - (m || P.month || 1)); const KN = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한']; return mon <= 1 ? '얼마 전' : mon < 12 ? `${KN[mon]} 달 전` : mon < 24 ? '한 해 전' : mon < 36 ? '두 해 전' : mon < 60 ? '몇 해 전' : '여러 해 전'; }
-// 이어진 사건은 제 글이 앞일을 말한다. 예전에는 「한 해 전 「출신은 안 묻는다」 때 「선금만 받고 생각해 보겠다 한다」 쪽을 골랐었다」처럼 기록의 제목과 선택지 글을 읊었다(2026-12-24 docs/scene-craft.md 4절)
+// 이어진 사건은 제 글이 앞일을 말한다. 예전에는 「한 해 전 「출신은 안 묻는다」 때 「선금만 받고 생각해 보겠다 한다」 쪽을 골랐었다」처럼 기록의 제목과 선택지 글을 읊었다(2026-12-24 docs/design/story/scene-craft.md 4절)
 function recallLine() { return ''; }
 LIFE.agoText = agoText;
 // 후속 사건 예약(next:사건id:몇 해 뒤)
@@ -4378,7 +4378,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
   // 사람을 여러 번 부르면 처음에만 역할·경지를 붙이고 다음부터는 이름만 부른다(2026-12-03 QA: "같은 소속의 동료 요혜령"이 한 장면에 세 번)
   const nameSlots = x => String(x).replace(/\{(force|sect)\}(?:(이|가|은|는|을|를|과|와)(?![가-힣]))?/g, (_, k, p) => { const n = slotName(P, k); return p ? J(n, PAIRS[p]) : n; }); // 내 세력·옛 사문 이름
   P._junF = P.sex === 'f' && !!npc && (npc.rels || []).concat(npc.role || '').some(r => r === '사제' || r === '사매');
-  // 한 장면에서 살피는 것은 둘까지. 셋을 다 늘어놓으면 물음이 묻힌다(docs/scene-craft.md 1절)
+  // 한 장면에서 살피는 것은 둘까지. 셋을 다 늘어놓으면 물음이 묻힌다(docs/design/story/scene-craft.md 1절)
   const factL = t.facts && t.facts.length > 2 ? [t.facts[0], t.facts[1 + Math.floor(P.R() * (t.facts.length - 1))]] : t.facts;
   const factR = npc && npc.role ? String(npc.role).split(' ').pop() : '';
   const factT = factL ? fill(reveal(P, nameSlots(scene(P, factL, npc)), npc), npc ? npc.name : '그', at) : ''; // 이 장면에서 눈에 들어온 것(data/factpatch). 본문 끝이 아니라 아래 senses에서 장면 안에 놓는다
@@ -4391,7 +4391,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
   // 싸움이 걸린 낯선 상대는 겉으로 본 솜씨를 그 사람이 처음 나온 문장 뒤에 한 줄로(perceive의 see)
   const whoSaid = npc ? (body0.match(new RegExp(`[^.!?"]*${npc.name.replace(/[^가-힣]/g, '.')}[^.!?"]*[.!?]`)) || [''])[0] : ''; // 글이나 소문으로만 나온 사람의 솜씨는 볼 수 없다(「담사양을 죽여 달라는 글이었다. 이류였다」)
   if (npc && per && per.see && /막|섰|서 있|나섰|나왔|나타|다가|외쳤|소리|말했|웃|노려|뽑|겨누|들이닥|찾아|앉아|걸어|가리켰|내밀|던졌/.test(whoSaid) && !/서신|편지|글이|표적|소문(?!주)|이름이 적|방이 붙|없었다|보이지 않|이름은|사라졌/.test(whoSaid) && t.ch.some(c => c.c === '싸움') && !(t.who && t.who.k === 'family') && LIFE.CHX) body0 = LIFE.CHX.afterName(body0, npc.name, per.see);
-  // 인사는 그 사람이 찾아오거나 오랜만에 마주친 장면에서만(2026-12-24 docs/scene-craft.md): 실려 온 동료·함께 사는 아내가 「삼 년 만이구려」라고 하던 것
+  // 인사는 그 사람이 찾아오거나 오랜만에 마주친 장면에서만(2026-12-24 docs/design/story/scene-craft.md): 실려 온 동료·함께 사는 아내가 「삼 년 만이구려」라고 하던 것
   const arrive = LIFE.RP ? LIFE.RP.ARRIVE.test(body0.replace(/"[^"]*"/g, '')) : false;
   // 한집 식구는 찾아온 사람 맞듯 말하지 않는다(2026-12-03 QA: 열한 살 아이에게 어머니가 "왔느냐. 마침 차를 끓였다")
   const homeKin = npc && ((P.age < 18 && (npc.rels || []).some(r => ['아버지', '어머니', '형제자매', '사촌', '조부모'].includes(r))) || (npc === P.spouse || (npc.rels || []).some(r => /^(배우자|아내|남편)$/.test(r)))); /* 한집 사는 짝도 '이게 얼마 만이에요? 살아 있었군요'로 맞지 않는다(2026-12-08 UI QA) */
@@ -4437,7 +4437,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
   if (LIFE.CHX) LIFE.CHX.pick(P, t, chs, baseN, npc, `${body0} ${factT}`, base0);
   // 23단계: 선택지마다 읽는 힘(판정 갈래·눈치·경지)만큼 결과를 미리 본다. 'fore' 표시는 힌트 거르개를 지나간다
   const opts = chs.map(c => LIFE.V ? [c.t, LIFE.V.hint(P, c, npc, per, U, t), 'fore'] : [c.t, c.c === '싸움' ? (per ? guessOdds(P, npc, per) : '') : '']);
-  // 살핀 것은 한 장면에 하나, 두 문장까지(2026-12-24 docs/scene-craft.md). 예전에는 기척·눈치·속사정·얼굴빛이 저마다 물음 바로 앞에 한 줄씩 쏟아졌다.
+  // 살핀 것은 한 장면에 하나, 두 문장까지(2026-12-24 docs/design/story/scene-craft.md). 예전에는 기척·눈치·속사정·얼굴빛이 저마다 물음 바로 앞에 한 줄씩 쏟아졌다.
   // 이 사건을 보고 쓴 단서(data/foresight)가 먼저고, 그다음이 속사정, 둘러싼 머릿수, 낯빛 차례다. 자리는 상대의 마지막 말이나 눈앞의 일 앞이다(engine/choice.js slipIn)
   const senses = [() => t.s ? factT : '', () => LIFE.V ? LIFE.V.intro(P, t) : '', () => uTxt, () => sensed ? senseScene(P, npc, true) : '', () => npc && !wasNew && LIFE.V2 && LIFE.V2.face ? LIFE.V2.face(P, npc) : ''];
   let slip = ''; for (const f of senses) { slip = senseDedupe(text, String(f() || '').replace(/<[^>]+>/g, ' ').trim()).split(/(?<=[.!?])\s+/).slice(0, f === senses[0] ? 9 : 2).join(' '); if (slip) break; }
@@ -5539,7 +5539,7 @@ const BRK_WALL = {
   7: '안과 밖의 경계가 흐려지는 순간이 가끔 온다. 그 순간을 붙들면 넘는다. 놓치면 처음부터다.',
   8: '숨을 멈추고 앉아 있으면 삶과 죽음의 경계가 한 걸음 앞에 보인다. 그 한 걸음을 디딜지는 내 몫이다.',
 };
-// 삼류·이류·일류는 기술과 몸의 경지다(docs/v2-realms.md: 내공이 없어도 된다). 내공을 거의 쌓지 않은 사람의 벽은 기운이 아니라 몸과 초식에 있다(2026-12-15 정독: 내공 없는 열세 살 부두 아이의 이류 벽이 「소주천」이었다)
+// 삼류·이류·일류는 기술과 몸의 경지다(docs/design/systems/v2-realms.md: 내공이 없어도 된다). 내공을 거의 쌓지 않은 사람의 벽은 기운이 아니라 몸과 초식에 있다(2026-12-15 정독: 내공 없는 열세 살 부두 아이의 이류 벽이 「소주천」이었다)
 const BODY_WALL = {
   1: '몸이 초식을 따라가지 못했다. 손이 나가면 발이 늦고, 발이 나가면 손이 늦었다. 둘이 한 박자로 맞는 날이 무인의 첫걸음이다.',
   2: '같은 초식을 셀 수 없이 되풀이했다. 몸이 먼저 움직이기는 하는데, 힘이 늘 허리에서 어깨로 넘어가는 자리에서 끊겼다.',
@@ -6572,7 +6572,7 @@ function realmCap(P, n) {
   // 호출이 많아(band: P.realm±1) 내가 일찍 높아지면 또래도 따라 올라갔다. 싸움 직전 한 곳에서 나이의 천장을 씌운다:
   // 자리표의 나이 끝(data/seat_realms.js ageTop): 열여섯까지 일류, 서른 전 절정(그 나이 최고 인재·용봉지회 본선급), 마흔 전 초절정. 자리·줄거리로 정한 사람(seatLv·전설·세계 고정 인물)은 빼고
   if (n.age != null && !n.seatLv && !n.contender && !n.prodigy && !n.v2id && !n._v2cast) c = Math.min(c, G.SEAT_REALMS ? Math.min(8, Math.floor(G.SEAT_REALMS.ageTop(n.age) / 3)) : n.age < 12 ? 2 : n.age < 17 ? 3 : n.age < 30 ? 4 : n.age < 40 ? 5 : 8);
-  return Math.min(c, P.v2 && !n.v2id ? 6 : 7); // 현경은 설계된 절대고수뿐이다(docs/v2-growth.md 3절)
+  return Math.min(c, P.v2 && !n.v2id ? 6 : 7); // 현경은 설계된 절대고수뿐이다(docs/design/systems/v2-growth.md 3절)
 }
 // 한 번 정해진 경지는 뒤에 자리를 잃었다고 내려가지 않는다. 새로 오른 몫만 자리 수에 맞춰 깎는다(2026-12-03 사용자 지적: 화경이던 사람이 수하가 되자 초절정)
 function capRealm(P, n) { if (!n) return; const c = Math.max(realmCap(P, n), Math.min(n.realm, n.capR ?? -1)); if (n.realm > c) { n.realm = c; n.g = COMMON_GRADE[c]; if (n.shown > c) n.shown = c; } n.capR = n.realm; }
@@ -7286,7 +7286,7 @@ function economyYear(P, cnt) {
   // 24단계: 이름값. 높은 경지·큰 이름에는 가르침을 청하는 사례, 세가·상단의 예물, 일을 맡기는 값이 따른다(절정 수십 냥 → 현경 수천~만 냥)
   { const fs = Math.max(stageOf(P.fame), Math.floor(stageOf(P.infamy) * 0.7)), byRealm = [0, 0, 0, 5, 40, 250, 1500, 8000, 40000][P.realm] || 0, byFame = [0, 5, 40, 300, 2000][fs] || 0;
     const v = Math.max(byRealm, byFame) * (0.6 + 0.25 * fs) * (P.flags.tianxiaWin ? 2 : P.flags.tianxiaBout ? 1.4 : 1) * (P.flags.hidden ? 0.2 : 1);
-    // 사문에 매인 사람에게 온 예물은 사문 곳간으로 들어가고 몫만 남는다. 들인 만큼은 공적 장부에 적힌다(docs/v2-economy.md 1절)
+    // 사문에 매인 사람에게 온 예물은 사문 곳간으로 들어가고 몫만 남는다. 들인 만큼은 공적 장부에 적힌다(docs/design/systems/v2-economy.md 1절)
     const house = m && f && ['sect', 'demon'].includes(f.lad) && !['객경', '속가'].includes(m.kind) && !P.flags.hidden, gift = v >= 1 && P.age >= 18 ? v * (0.7 + P.R() * 0.6) : 0;
     if (gift && house) { gain(gift * 0.3, f.lad === 'demon' ? '교에 바치고 남은 예물' : '사문 곳간에 들이고 남은 예물'); P.merit = (P.merit || 0) + Math.min(6, Math.floor(gift / 40)); }
     else if (gift) { back = P.flags.hidden ? 0 : gift * 0.45; gain(gift, P.flags.hidden ? '숨어 사는 와중에도 찾아온 이들의 사례' : stageOf(P.infamy) > stageOf(P.fame) ? '이름을 두려워하는 이들이 바친 것' : '이름을 듣고 찾아온 이들의 예물과 사례'); } }
@@ -7341,7 +7341,7 @@ function loot(P, n, scale = 1, why) {
   if (coin > 0) { P.wealth += coin; got.push(`은자 ${money(coin)}`); }
   // 23단계: 상대의 경지만큼 지닌 것도 무겁다. 영약·병기·비급·호신구가 더 자주 나온다
   let pill = null;
-  // 품에서 나오는 약은 싸움터에 지니고 다니는 상비약이다. 상품은 화경에 이른 사람의 품에서만 드물게, 극품은 나오지 않는다(2026-12-25 사용자: 최상급 영약 얻기가 너무 쉽다. docs/v2-elixirs-beasts.md 1-9절)
+  // 품에서 나오는 약은 싸움터에 지니고 다니는 상비약이다. 상품은 화경에 이른 사람의 품에서만 드물게, 극품은 나오지 않는다(2026-12-25 사용자: 최상급 영약 얻기가 너무 쉽다. docs/design/systems/v2-elixirs-beasts.md 1-9절)
   if (P.R() < Math.min(0.25, 0.08 * scale * (1 + lv * 0.5))) { pill = lv >= 6 && P.R() < 0.3 ? '상품' : lv >= 4 ? '중품' : lv >= 2 ? '하품' : '최하품'; got.push('기름종이에 싼 환약 한 알'); }
   // 잡졸(삼류·이류, 졸개 배역)의 품에는 명병·비급이 없다. 명병은 이류 넘는 사람, 비급은 일류 넘는 이름 있는 사람의 품에서만(원장 L-A164)
   const grunt = /졸개|잡졸|똘마니|하수인|패거리|떨거지/.test(n.role || '');
@@ -7366,7 +7366,7 @@ function sackForce(P, name, men, avgRealm) {
 }
 function giveWeapon(P, g) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[g] || 1; if (lv > (P.weapon || 0)) { P.weapon = lv; say(P, `${J(g, '을를')} 손에 넣었다.`, 'ok'); } else P.wealth += [0, 24, 800, 20000][lv]; }
 // ---------- 상점 ----------
-// 가게·시세·흥정·되팔기는 v2/engine/economy.js(LIFE.ECON), 산 물건은 v2/engine/bag.js(LIFE.BAG). 설계: docs/v2-economy.md
+// 가게·시세·흥정·되팔기는 v2/engine/economy.js(LIFE.ECON), 산 물건은 v2/engine/bag.js(LIFE.BAG). 설계: docs/design/systems/v2-economy.md
 // 만나는 상대의 격(2026-12-02, H5): 흑점·하오문 같은 곳도 내 돈·이름·자리만큼의 사람이 나온다.
 // 푼돈 든 낭인은 좌판 장물아비와 심부름꾼 꼬마를, 이름난 고수나 세력의 우두머리는 대행수와 분타주를 만난다
 const CONTACT = {
@@ -8075,7 +8075,7 @@ function trainRise(P, n, sameHouse, quiet) {
 LIFE.riseNews = (P, n) => { n.shown = Math.max(n.shown || 0, n.realm); if (P.v2 && (n.bond || 0) < 30 && !(n.rels || []).some(r => ['스승', '제자', '배우자', '정인', '의형제', '맞수', '원수', '형제자매', '자식'].includes(r))) return; /* 데면데면한 사람의 경지 소식은 전하지 않는다 */  newsOf(P, n, LIFE.GROW.news(P, n)); };
 LIFE.realmCapOf = realmCap;
 // 화경의 빈자리: 그 시대에 함께 설 수 있는 만큼만(topSeats). 서른 전에는 오르지 못한다
-// 대문파의 쉰 넘은 어른은 그 문파의 자리에 앉는 것이라 이 수에 걸리지 않는다. 장로 셋 가운데 하나쯤이 화경이라는 비율은 성장 규칙이 지킨다(2026-12-24 사용자, docs/v2-growth.md)
+// 대문파의 쉰 넘은 어른은 그 문파의 자리에 앉는 것이라 이 수에 걸리지 않는다. 장로 셋 가운데 하나쯤이 화경이라는 비율은 성장 규칙이 지킨다(2026-12-24 사용자, docs/design/systems/v2-growth.md)
 const GREAT_TIER = ['nineTop', 'nine', 'clan5', 'big', 'demon', 'league'];
 LIFE.hwaOpen = (P, n) => (n.age || 0) >= 50 && !!n.fid && !!G.SEAT_REALMS && GREAT_TIER.includes(G.SEAT_REALMS.tierOf(facDef(n.fid))) || (n.age || 0) >= 40 && (P.realm >= 6 ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= 6).length < topSeats(P)[6];
 function npcLife(P, n) {
@@ -8406,7 +8406,7 @@ const temperWord = n => n.temper ? TEMPER_ADN[n.temper] || n.temper : '';
 function addHook(P, h) {
   if (!h.n) return;
   P.hooks = (P.hooks || []).filter(x => !(x.k === h.k && x.n === h.n));
-  // 뒷날 꺼낼 때 사건 제목을 읊지 않게, 그 일이 있던 곳으로 적어 둔다(docs/scene-craft.md 4절): 「마을의 부탁」 때 도와준 일 → 무창에서 도와준 일
+  // 뒷날 꺼낼 때 사건 제목을 읊지 않게, 그 일이 있던 곳으로 적어 둔다(docs/design/story/scene-craft.md 4절): 「마을의 부탁」 때 도와준 일 → 무창에서 도와준 일
   if (typeof h.why === 'string') h.why = h.why.replace(/「[^」]+」 때의 일/, `${atText(P)}에서 있었던 일`).replace(/「[^」]+」 때 /, `${atText(P)}에서 `);
   h.y = P.year; P.hooks.push(h);
   if (P.hooks.length > 10) P.hooks.shift();
@@ -9732,7 +9732,7 @@ function afterBeatBacked(P, n) {
   if (n.backerKnown && (n.backerShown || n.intel)) { say(P, `${J(n.name, '이가')} ${f.n}의 줄을 탄 자라는 것은 싸우기 전부터 알았다. 이제 ${f.n}${J(f.n, '이가').slice(-1)} 나를 기억할 것이다.`, 'ng'); return; }
   n.backerKnown = false;
   const alive = n.alive !== false, sharp = check(P, '수읽기', 50, 0, '뒤에 선 세력을 짚는다 · 정보').ok;
-  // 독단(docs/무협-클리셰-사전.md 1-5): 마교·혈교·살수 조직원은 붙잡히면 어금니의 독단을 깨문다. 막아야 신문이 열린다
+  // 독단(docs/research/무협-클리셰-사전.md 1-5): 마교·혈교·살수 조직원은 붙잡히면 어금니의 독단을 깨문다. 막아야 신문이 열린다
   const sworn = !/낭인/.test(n.role || '') && (f.t === '마' || ['demon', 'shadow'].includes(f.lad) || /살수|자객|세작|첩자/.test(n.role || ''));
   if (alive && sworn) {
     const fast = P.realm > (n.realm || 0) || check(P, '반응', 55).ok;
@@ -10388,7 +10388,7 @@ function* year(P) {
   if (!P.road && (sch.cnt.유람 || 0) >= 2 && P.year - (P.movedY ?? -99) >= 2 && P.R() < 0.3) { const from = P.place; moveTo(P, nearPlace(P, RANGE_DIST[lv] > 200 ? 160 : RANGE_DIST[lv])); if (P.place !== from) say(P, `떠돌다 보니 ${atText(P)}에 머물게 되었다.`, 'muted'); }
   if (LIFE.GO) sch.cnt = LIFE.GO.tithe(P, sch.cnt); // 길 위에서 보낸 달만큼 그해의 수련과 일이 준다
   trainYear(P, sch.cnt); if (!P.alive) return;
-  // 돌파 장면(T24). 깨달음과 몸이 앞서 있던 사람은 모자란 내공이 차는 해에 세 축이 닿는 곳까지 차례로 오른다(docs/v2-realms.md 4절). 절정 위는 경지마다 익힐 시간이 있어야 하니 여기서 멈춘다
+  // 돌파 장면(T24). 깨달음과 몸이 앞서 있던 사람은 모자란 내공이 차는 해에 세 축이 닿는 곳까지 차례로 오른다(docs/design/systems/v2-realms.md 4절). 절정 위는 경지마다 익힐 시간이 있어야 하니 여기서 멈춘다
   while (P._brk) {
     const was = P.realm, b = P._brk; yield* breakYear(P); if (!P.alive) return;
     if (P.realm <= was || P.realm >= 4 || P.flags.crippled) break;

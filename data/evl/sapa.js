@@ -1,5 +1,5 @@
 // 사파·마교·전장 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/sapa.tsv
-// 카드는 docs/events-sapa-cards.md. 마교는 광신과 강자존(사람을 소모품으로 쓰고 매수되지 않는다), 사파는 자유와 분열과 수탈(거래와 상납)이다.
+// 카드는 docs/design/story/events-sapa-cards.md. 마교는 광신과 강자존(사람을 소모품으로 쓰고 매수되지 않는다), 사파는 자유와 분열과 수탈(거래와 상납)이다.
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER = G.EV_LEDGER || {}, A = G.ACTS = G.ACTS || {};

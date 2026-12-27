@@ -1,4 +1,4 @@
-// 한 생을 플레이어가 읽는 차례 그대로 글로 뽑는다(docs/scene-craft.md 5절 「플레이로 다시 읽기」).
+// 한 생을 플레이어가 읽는 차례 그대로 글로 뽑는다(docs/design/story/scene-craft.md 5절 「플레이로 다시 읽기」).
 // node tools/read_life.cjs <시작 번호> <몇 생> <나올 폴더> [제목에 든 말]
 // 넷째 값을 주면 그 말이 제목에 든 물음과 그 뒤에 이어진 글만 뽑는다. 번호가 같으면 같은 생이다. 여러 개를 나눠 동시에 돌려도 된다(둘까지)
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..');

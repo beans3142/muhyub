@@ -1,5 +1,5 @@
 // 호흡 사이 — 정적 텍스트 게임의 시간 전투. 상대의 기척(예고)이 차오르는 동안 흘리고, 피하고, 끊는다.
-// 설계 docs/combat-v3-design.md 5-5. 근거는 A Dark Room의 구조(버튼마다 재사용 시간, 적은 자기 주기로 친다). 판정·시계·화면 모두 이 파일 하나.
+// 설계 docs/archive/history/combat-v3-design.md 5-5. 근거는 A Dark Room의 구조(버튼마다 재사용 시간, 적은 자기 주기로 친다). 판정·시계·화면 모두 이 파일 하나.
 (function () {
 const K = window.KH;
 const $ = s => document.querySelector(s);
