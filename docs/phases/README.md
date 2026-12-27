@@ -30,6 +30,7 @@
 - [p32-rapport](p32-rapport.md)
 - [p33-endings](p33-endings.md)
 - [p34-trait-grades](p34-trait-grades.md)
+- [p35-duel-sight](p35-duel-sight.md)
 - [p4-factions](p4-factions.md)
 - [p5-careers](p5-careers.md)
 - [p6-bonds-fame](p6-bonds-fame.md)
