@@ -121,6 +121,7 @@
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
 | design-reference | [docs/remaining-scenes/README.md](../../../docs/remaining-scenes/README.md) | 사건 개편 인수인계 (2026-12-27) | — |
+| design-reference | [docs/remaining-scenes/log.md](../../../docs/remaining-scenes/log.md) | 남은 장면 작업 기록 | — |
 | design-reference | [docs/remaining-scenes/method.md](../../../docs/remaining-scenes/method.md) | 장면을 새로 쓰는 방식과 검수 기준 | — |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
 | design-reference | [docs/rules/README.md](../../../docs/rules/README.md) | 제작 규칙 | — |
