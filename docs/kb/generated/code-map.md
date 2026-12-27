@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `84304c4c444675fbe2fe11704ef14888f2bb948d52c0bb7d16a0f0eb6f22c29e`
+런타임 지문: `c073b4272efdd82c6741277ca27b58cb60c3ea399d030103e8c599b06a5e8ea9`
 
 ## 도메인별 핵심 경로
 
@@ -1004,13 +1004,13 @@ base: `(없음)`
 | [engine/kindacts.js](../../../engine/kindacts.js) | 173 | v2/index.html #283 |
 | [engine/known.js](../../../engine/known.js) | 87 | v2/index.html #609 |
 | [engine/labelvar.js](../../../engine/labelvar.js) | 80 | v2/index.html #410 |
-| [engine/life.js](../../../engine/life.js) | 11184 | v2/index.html #161 |
-| [engine/looks.js](../../../engine/looks.js) | 117 | v2/index.html #277 |
+| [engine/life.js](../../../engine/life.js) | 11200 | v2/index.html #161 |
+| [engine/looks.js](../../../engine/looks.js) | 118 | v2/index.html #277 |
 | [engine/madness.js](../../../engine/madness.js) | 449 | v2/index.html #302 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #265 |
 | [engine/marry.js](../../../engine/marry.js) | 502 | v2/index.html #278 |
 | [engine/means.js](../../../engine/means.js) | 53 | v2/index.html #176 |
-| [engine/monthlog.js](../../../engine/monthlog.js) | 123 | v2/index.html #610 |
+| [engine/monthlog.js](../../../engine/monthlog.js) | 127 | v2/index.html #610 |
 | [engine/motive.js](../../../engine/motive.js) | 561 | v2/index.html #349 |
 | [engine/newsline.js](../../../engine/newsline.js) | 41 | v2/index.html #269 |
 | [engine/npcchat.js](../../../engine/npcchat.js) | 132 | v2/index.html #660 |
@@ -1038,7 +1038,7 @@ base: `(없음)`
 | [engine/seatlife.js](../../../engine/seatlife.js) | 235 | v2/index.html #268 |
 | [engine/sect.js](../../../engine/sect.js) | 348 | v2/index.html #273 |
 | [engine/sectyear.js](../../../engine/sectyear.js) | 154 | v2/index.html #254 |
-| [engine/selfact.js](../../../engine/selfact.js) | 167 | v2/index.html #608 |
+| [engine/selfact.js](../../../engine/selfact.js) | 168 | v2/index.html #608 |
 | [engine/selfback.js](../../../engine/selfback.js) | 61 | v2/index.html #611 |
 | [engine/situ.js](../../../engine/situ.js) | 101 | v2/index.html #662 |
 | [engine/small.js](../../../engine/small.js) | 37 | v2/index.html #593 |
@@ -1207,16 +1207,16 @@ base: `(없음)`
 | [data/arts_named.js](../../../data/arts_named.js) | 80 | v2/index.html #20 |
 | [data/auto/a1.js](../../../data/auto/a1.js) | 243 | v2/index.html #594 |
 | [data/auto/a10.js](../../../data/auto/a10.js) | 252 | v2/index.html #603 |
-| [data/auto/a11.js](../../../data/auto/a11.js) | 252 | v2/index.html #604 |
-| [data/auto/a12.js](../../../data/auto/a12.js) | 245 | v2/index.html #605 |
-| [data/auto/a2.js](../../../data/auto/a2.js) | 249 | v2/index.html #595 |
+| [data/auto/a11.js](../../../data/auto/a11.js) | 247 | v2/index.html #604 |
+| [data/auto/a12.js](../../../data/auto/a12.js) | 263 | v2/index.html #605 |
+| [data/auto/a2.js](../../../data/auto/a2.js) | 244 | v2/index.html #595 |
 | [data/auto/a3.js](../../../data/auto/a3.js) | 219 | v2/index.html #596 |
 | [data/auto/a4.js](../../../data/auto/a4.js) | 248 | v2/index.html #597 |
 | [data/auto/a5.js](../../../data/auto/a5.js) | 241 | v2/index.html #598 |
-| [data/auto/a6.js](../../../data/auto/a6.js) | 242 | v2/index.html #599 |
+| [data/auto/a6.js](../../../data/auto/a6.js) | 236 | v2/index.html #599 |
 | [data/auto/a7.js](../../../data/auto/a7.js) | 208 | v2/index.html #600 |
-| [data/auto/a8.js](../../../data/auto/a8.js) | 221 | v2/index.html #601 |
-| [data/auto/a9.js](../../../data/auto/a9.js) | 220 | v2/index.html #602 |
+| [data/auto/a8.js](../../../data/auto/a8.js) | 214 | v2/index.html #601 |
+| [data/auto/a9.js](../../../data/auto/a9.js) | 216 | v2/index.html #602 |
 | [data/auto/chat1.js](../../../data/auto/chat1.js) | 164 | v2/index.html #606 |
 | [data/auto/chat2.js](../../../data/auto/chat2.js) | 178 | v2/index.html #607 |
 | [data/bangbook.js](../../../data/bangbook.js) | 93 | v2/index.html #115 |
@@ -1564,7 +1564,7 @@ base: `(없음)`
 | [data/wev_site.js](../../../data/wev_site.js) | 817 | v2/index.html #173 |
 | [data/wev_tie.js](../../../data/wev_tie.js) | 747 | v2/index.html #168 |
 | [data/when.js](../../../data/when.js) | 95 | v2/index.html #587 |
-| [data/when_events.js](../../../data/when_events.js) | 1228 | v2/index.html #588 |
+| [data/when_events.js](../../../data/when_events.js) | 1229 | v2/index.html #588 |
 | [data/worldstory.js](../../../data/worldstory.js) | 360 | v2/index.html #159 |
 | [v2/data/act_giving.js](../../../v2/data/act_giving.js) | 126 | v2/index.html #448 |
 | [v2/data/act_mentor.js](../../../v2/data/act_mentor.js) | 258 | v2/index.html #446 |
@@ -1808,7 +1808,7 @@ base: `(없음)`
 | [tools/check_scene_flow.cjs](../../../tools/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/check_scene_lines.js](../../../tools/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/check_scenes.js](../../../tools/check_scenes.js) | 47 | 직접 src 목록 없음 |
-| [tools/check_self.cjs](../../../tools/check_self.cjs) | 48 | 직접 src 목록 없음 |
+| [tools/check_self.cjs](../../../tools/check_self.cjs) | 56 | 직접 src 목록 없음 |
 | [tools/check_short.js](../../../tools/check_short.js) | 35 | 직접 src 목록 없음 |
 | [tools/check_side.cjs](../../../tools/check_side.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/check_speaker.cjs](../../../tools/check_speaker.cjs) | 24 | 직접 src 목록 없음 |
