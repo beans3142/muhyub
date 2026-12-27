@@ -3881,7 +3881,7 @@ function tplOk(P, t) {
   if (n.career && (Array.isArray(n.career) ? !n.career.includes(P.career) : P.career !== n.career)) return false;
   if (t.src === '약탈' && !(P.member && facDef(P.member.fid).lad === 'bandit')) return false;
   if (t.src === '세력' && !P.force) return false;
-  if (n.tag && !(n.heir && n.tag === '마교' && (P.origin.join || [])[0] === 'demon') && !(P.origin.tag || []).some(x => (Array.isArray(n.tag) ? n.tag : [n.tag]).includes(x))) return false;
+  if (n.tag && !([].concat(n.tag).includes('문파') && P.member && !P.force) && !([].concat(n.tag).includes('절맥') && P.traits.some(x => /절맥/.test(x.n))) && !(n.heir && n.tag === '마교' && (P.origin.join || [])[0] === 'demon') && !(P.origin.tag || []).some(x => (Array.isArray(n.tag) ? n.tag : [n.tag]).includes(x))) return false;
   if (n.align != null && (n.align > 0 ? P.align < n.align : P.align > n.align)) return false;
   if (n.rel && !P.bonds.some(b => b.alive && b.rels.includes(n.rel))) return false;
   if (n.tierUp && !P.flags.tierUp) return false;
@@ -4259,6 +4259,13 @@ function seasonOk(P, txt) {
   return true;
 }
 LIFE.seasonOk = seasonOk;
+// 새 글(data/draw)의 여는 글이 철을 말하는 장면. 사건 전체가 아니라 그 장면만 그 철에 연다(engine/act.js)
+LIFE.SCENE_MON = {
+  'wb_nemesis_war/flag': [6, 9], 'p13_yin_cave/stone': [11, 3], 'd5_last/d5_last': [11, 3], 'hb_g3b/h3_snow': [2, 4], 'ts_t_r0_winter/ts_t_r0_winter': [10, 12], 'ts_a_lo_fire/ts_a_lo_fire': [11, 2],
+  'ts_mu_royal/ts_mu_royal': [6, 8], 'ts_sorc_crane/ts_sorc_crane': [6, 8], 'qy_dying_master/creek': [11, 3], 'c_military_border/thin': [2, 5], 'tr_cr_lo_collapse/flood': [6, 8], 'tr_fa_hi_award/torch': [11, 2], 'tr_fi_fe1/flood': [6, 8],
+  'tr_hu_gu1/snow': [11, 3], 'to_mi_bd1/snow': [10, 12], 'hf2_bird/glean': [9, 11], 'tr_sm_r1_neighbor/half': [7, 9], 'tr_cr_g1a/coffin': [6, 8], 'b_friend_betray_suspect/latch': [11, 3], 'ag_ev_lonely/wall': [11, 3],
+};
+LIFE.monOf = (P, id, h) => { const m = LIFE.SCENE_MON[id + '/' + h]; return !m || !P.month || monIn(P.month, m); };
 // 결과 글에 시작 글에 없던 사람이 나오지 않게 고른다(2026-12-16 송진 생 QA: 아버지와 나선 장길의 결과에 「이웃 사내」가 하오체로 말했다)
 const CAST = ['사내', '아저씨', '할머니', '노파', '할아버지', '노인', '아버지', '어머니', '짐꾼', '아낙', '점소이', '스님', '도사', '포졸', '관리', '상인', '나그네', '소년', '소녀', '처녀', '과부', '장로', '교두'];
 const castOf = s => new Set(CAST.filter(w => String(s || '').includes(w)));
