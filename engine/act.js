@@ -188,7 +188,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   let i = 0;
   if (opts.length > 1) {
     const title = sp.title || h.title || t.n, gist = sp.gist || (depth ? '' : h.gist || '');
-    i = yield { stake: 2, step: depth > 0, _ev: `${t.id}/${h.id}`, _oid: opts.map(o => [o.id, ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t)]) /* 어느 사건의 어느 길인가(engine/selfact.js) */, drawn: ctx.drawn || undefined /* 새로 쓴 대화 장면 */, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, typeof o.hint === 'function' ? o.hint(ctx) || '' : o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
+    i = yield { stake: 2, step: depth > 0, _ev: `${t.id}/${h.id}`, _oid: opts.map(o => [o.id, ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t)]) /* 어느 사건의 어느 길인가(engine/selfact.js) */, drawn: ctx.drawn || undefined /* 새로 쓴 대화 장면 */, _k: ctx.drawn ? opts.map(o => o.k || '') : undefined /* 길의 뜻(거절·속내…). engine/consent.js가 본다 */, ask: title, head: S.head(ctx, t, h, sp), gist: ctx.fix ? ctx.fix(slots(ctx, gist)) : slots(ctx, gist), text: shown, options: opts.map(o => [ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t), o.hint ? slots(ctx, typeof o.hint === 'function' ? o.hint(ctx) || '' : o.hint) : '', ...(o.k || o.odd ? [{ k: o.k, odd: o.odd ? 1 : undefined, n: main ? main.id : undefined }] : [])]), at: t.at, month, pool: P.v2 && L.POOL ? L.POOL.MAX : undefined,
       npc: main && { name: main.name, role: main.role }, who: main, people: people.length > 1 ? people : undefined, keepTalk: true, noVar: true, _call: depth === 0 && opts.some(o => /\{pal/.test(o.t)) ? ctx.label.pal : undefined };
   }
   if (!Number.isInteger(i) || !opts[i]) i = 0;
@@ -208,10 +208,12 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   else if (body) { I().say(P, body, cls, month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln && ln.cls === cls) ln.full = true; } // 손으로 짠 결과는 결과 창이 가운데를 접지 않는다(v2 resultSeq)
   const on = ctx.cast[o.on || sp.main || h.main || 'cousin'] || null;
   P.fxWhy = o.c ? `${o.c} 판정 · ${st}` : `「${slots(ctx, o.t)}」를 택해서`;
-  yield* I().applyFx(P, res.fx || [], on, t);
+  // 새 대화 장면은 길마다 이어질 사이를 글쓴이가 정해 두었다. 거절이 아닌 길이면 그 마음을 내가 고른 것으로 본다(engine/consent.js CN.rel). 옛 글귀로만 가리면 「등 만드는 법을 가르쳐 달라」로 이어진 마음이 지워졌다
+  const love = ctx.drawn && L.CN && o.k !== '거절'; if (love) L.CN.scene = true;
+  try { yield* I().applyFx(P, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; }
   P.fxWhy = null;
   if (res.mark) Object.assign(ctx.acc, res.mark);
-  const gv = res.go ? yield* res.go(ctx, P) : null; // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
+  let gv = null; if (res.go) { if (love) L.CN.scene = true; try { gv = yield* res.go(ctx, P); } finally { if (love) L.CN.scene = false; } } // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
   if (!P.alive) return;
   const nx = typeof res.next === 'function' ? res.next(ctx) : res.next || gv;
   if (nx && depth < 5) yield* stage(P, t, month, ctx, h, nx, depth + 1);

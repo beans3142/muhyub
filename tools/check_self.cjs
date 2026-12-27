@@ -17,10 +17,18 @@ for (const k in A) {
   const ts = [[e.s, 60]]; for (const i in e.o) { const o = e.o[i]; paths++; if (u && !u.body.includes('# ' + i)) put('없는 갈래', k + ' ' + i); for (const x in o.p || {}) if (!S.KEYS.includes(x)) put('모르는 성격', k + ' ' + x); ts.push([o.s, 60], [o.a, 60], [o.bad, 70], [o.z, 60], ...Object.values(o.by || {}).map(x => [x, 70])); if (o.m && !/일$/.test(o.m)) put('기억의 이름', k + ' ' + o.m); }
   for (const [t, max] of ts) { if (t == null || t === '') continue; if (typeof t !== 'string') { put('글이 아님', k); continue; } if (/[0-9]/.test(t)) put('숫자', k + ' ' + t); if (/["“”!?—–…()]/.test(t)) put('부호', k + ' ' + t); if (!/다\.$/.test(t)) put('끝맺음', k + ' ' + t); if (t.replace(/\{[^}]*\}/g, '이름이').length > max) put('길이', k + ' ' + t); for (const m of t.matchAll(/\{([a-zA-Z]+)(?:\|([^}]*))?\}/g)) if (m[2] && !PJ.test(m[2])) put('조사', k + ' ' + m[0]); }
 }
+// 크게 다치거나 죽거나 원수, 스승, 특성이 생기는 길은 r: 1을 달아 묻는다. 장면 글에 바로 적힌 값만 본다. 나머지는 아래에서 살아 보며 센다
+const HARD = /hurt:(중상|위중)|death:|trait:[가-힣]|rel:(스승|정인|배우자|원수|의형제|혼약|제자)/;
+for (const k in A) { if (/^(q|chat):/.test(k)) continue; const [a, h] = k.split('/'), x = ((ACTS[a] || {}).happen || []).find(y => y.id === h); if (!x) continue; const src = String(x.opts) + String((typeof ACT_MORE !== 'undefined' && ACT_MORE[k]) || '');
+  for (const o in A[k].o) { if (A[k].o[o].r || o[0] === '/') continue; const i = src.search(new RegExp(`\\bid: ?['"]${o}['"]`)); if (i < 0) continue; let b = src.slice(i + 4); const n = b.search(/\bid: ?['"]/); if (n > 0) b = b.slice(0, n); const m = b.match(HARD); if (m) put('묻지 않고 가면 안 되는 길', `${k} ${o} ${m[0]}`); } }
 console.log(`사건 ${Object.keys(A).filter(k => !k.startsWith('chat:')).length}개, 짧은 대화 ${Object.keys(A).filter(k => k.startsWith('chat:')).length}편, 길 ${paths}개`);
 // ---------- 생 ----------
 const answer = (P, q) => q.ask && q.options && !q.input ? hash(P.year + plain(q.ask) + q.options.length) % q.options.length : q.talk && q.talk.opts ? hash(P.year + q.talk.ev) % q.talk.opts.length : null;
 const Rr = global.MuhyubResume;
+// 저절로 지나간 일로 크게 다치거나 죽거나 소속이 바뀌거나 스승, 정인, 원수, 제자가 생기면 안 된다
+const near = P => (P.bonds || []).filter(b => (b.rels || []).some(r => /^(스승|정인|배우자|원수|의형제|혼약|제자)$/.test(r))).map(b => b.name), risk = { on: null };
+{ const p0 = S.pick, a0 = LIFE.ML.add; S.pick = function (P, q, e) { const x = p0.apply(this, arguments); risk.on = x && !x.o.r ? { k: S.keyOf(q) + ' ' + x.l, h: P.hurt || 0, f: P.member ? P.member.fid : '', n: near(P), w: (P.wounds || []).length } : null; return x; };
+  LIFE.ML.add = function (P, r) { const o = risk.on; if (r && r.self && o) { risk.on = null; const s = []; if ((P.hurt || 0) >= 2 && P.hurt > o.h) s.push('크게 다쳤다'); if (!P.alive) s.push('죽었다'); if ((P.member ? P.member.fid : '') !== o.f) s.push('소속이 바뀌었다'); const x = near(P).filter(y => !o.n.includes(y)); if (x.length) s.push('인연 ' + x); if (s.length) put('저절로 지나갔는데 큰일이 났다', `${o.k}: ${s.join(', ')}`); } return a0.apply(this, arguments); }; }
 // 한 생을 돌며 지나간 일과 기록 줄을 모은다. save: 이 나이의 해 틱에서 생을 담는다
 function live(P, { save = 0, to = 200, live0 = false } = {}) {
   const out = { rows: [], ask: 0, chat: 0, talk: 0, full: 0, pack: null, y: null }, add0 = LIFE.ML.add; if (live0) P._resume = 1;
