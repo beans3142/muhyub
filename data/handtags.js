@@ -1,6 +1,6 @@
 // 선택지 손 꼬리표(2026-12-21 판세 게이트 3단계). 사건 틀의 선택지 7399개를 글을 읽고 하나씩 매겼다.
 // 열쇠: 사건 틀 id#선택지 순번. 손: 칼·죽임·모질게·챙김·베풂·말·꾀·살핌·돌봄·윗선·물러남·받아들임·버팀·닦음
-// engine/events/choice.js 게이트가 한 물음에 손마다 하나만 남길 때 쓴다. 틀이 바뀌어 순번이 어긋나면 tools/hand_tags.js로 빈 곳을 찾는다
+// engine/events/choice.js 게이트가 한 물음에 손마다 하나만 남길 때 쓴다. 틀이 바뀌어 순번이 어긋나면 tools/generators/hand_tags.js로 빈 곳을 찾는다
 window.HAND_TAGS = {
 "rm_inn_brawl#0":"칼",
 "rm_inn_brawl#1":"베풂",

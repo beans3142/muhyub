@@ -22,7 +22,7 @@ const SRC_W = { grudge: 3.6, side: 3.4, intel: 2.6, gap: 2.4, fame: 2.2, fac: 4,
 const keyOf = t => plain(t).replace(/「[^」]*」/g, '「」').replace(/\([^)]*\)/g, '').replace(/[0-9,]+/g, '#').replace(/\s+/g, ' ').trim();
 const handOfC = c => { if (!c) return null; if (c._hand) return c._hand; const B = LIFE.BENT; if (!B) return null; const h = B.handOf(Object.assign({}, c, { _src: null })); return h === '모질게' && /숨통|목을 벤|죽인다|죽여|끝장/.test(String(c.t || '')) ? '죽임' : h; };
 CHX.handOf = handOfC; CHX.tagOf = (t, c) => tagOf(t, c);
-// 사건 틀의 바탕 길은 꼬리표 표(data/handtags.js, tools/hand_tags.js가 만들고 글을 읽어 매긴 것)를 먼저 본다. 선택지 글의 {who}는 채워져 오니 틀 글과 견줄 때 비워 둔다
+// 사건 틀의 바탕 길은 꼬리표 표(data/handtags.js, tools/generators/hand_tags.js가 만들고 글을 읽어 매긴 것)를 먼저 본다. 선택지 글의 {who}는 채워져 오니 틀 글과 견줄 때 비워 둔다
 const tagOf = (t, c) => { const T = G_.HAND_TAGS; if (!T || !t || !t.ch) return null; let k = t.ch.indexOf(c); if (k < 0) { const ct = String(c.t || ''); k = t.ch.findIndex(x => { const xt = String(x.t || ''); if (xt === ct) return true; if (!/\{who\}/.test(xt)) return false; const [a, b] = xt.split('{who}'); return ct.startsWith(a) && ct.endsWith(b.split('{who}')[0] === b ? b : ''); }); } if (k < 0) return null; return (G_.HAND_FIX && G_.HAND_FIX[`${t.id}#${k}`]) || T[`${t.id}#${k}`] || null; };
 const G_ = typeof window !== 'undefined' ? window : globalThis;
 const BENT_PRI = c => c._bent ? 0 : !c._src ? 1 : c._src === 'tmp' || c._src === 'fac' ? 2 : 3;
@@ -110,7 +110,7 @@ function tree(P, q) {
   } else if (/^앞으로 몇 해$/.test(plain(q.ask)) && Array.isArray(q.groups)) {
     // 처지별 갈래(2026-12-21 사용자): 사문의 거취 · 세력 · 무공 · 강호 주유 · 생업과 식구. 길마다 engine/life.js planGroup이 붙인 갈래로 묶는다
     const hw = LIFE.PP ? LIFE.PP.house(P) : '사문', fn = P.force ? P.force.name : P.member && LIFE._in ? (LIFE._in.facDef(P.member.fid) || {}).n : null;
-    const GL = { house: `${hw}에서의 거취를 정한다`, force: `${fn ? `${LIFE._in.J(fn, '을를')} ` : '세력을 '}이끈다`, arts: '무공을 닦는다', roam: '강호를 주유한다', home: '생업과 식구 곁에서 지낸다' };
+    const GL = { house: `${hw}에서의 거취를 정한다`, force: `${fn ? `${LIFE.josa(fn, '을를')} ` : '세력을 '}이끈다`, arts: '무공을 닦는다', roam: '강호를 주유한다', home: '생업과 식구 곁에서 지낸다' };
     for (const k of ['house', 'force', 'arts', 'roam', 'home']) take(x => q.groups[x.i] === k, GL[k]);
     var keepGroups = true; // 갈래 이름과 첫 길이 나란히 서면(「무공을 단련한다 / 무공을 닦는다 …」) 같은 말이 겹쳐 보인다. 묶음은 묶음대로 둔다
   } else if (/^앞으로 몇 해$/.test(plain(q.ask))) {
@@ -181,7 +181,7 @@ function* menu(P, q) {
     if (steps > 120) { const leaf = root.find(x => !x.g && !x.back); if (leaf) return leaf.i; } // 무작위로 누르는 시험 도구가 끝없이 오갈 때만 멈춘다
     const v = stack.length === 1 ? Object.assign({}, q, { options: items.map(asOpt), _menu: 1 })
       : Object.assign({}, q, { text: subHead(q) + `<span class="submenu">${top.g.label}.</span>`, options: items.map(asOpt), lead: undefined, sub: true, _menu: 1, keepTalk: true });
-    if (stack.length === 1 && LIFE._forcePick) { const f = LIFE._forcePick(P, q); if (f != null) return f; } // 재현 도구(tools/rp_review.js)가 이 사건의 한 길을 골라 다시 굴려 볼 때만
+    if (stack.length === 1 && LIFE._forcePick) { const f = LIFE._forcePick(P, q); if (f != null) return f; } // 재현 도구(tools/qa/rp_review.js)가 이 사건의 한 길을 골라 다시 굴려 볼 때만
     const a = yield v; steps++;
     const x = Number.isInteger(a) ? items[a] : null;
     if (!x && stack.length > 1) { stack.pop(); continue; } // 하위 단에서 답이 없으면 앞으로 되돌아간다
@@ -610,30 +610,30 @@ function dpScene(P, q) {
 }
 // 판세가 여는 말: 보는 눈이 없고 한참 아래인 상대는 흔적 없이 묻을 수 있다. 보이는 뒷배는 귀띔에 적는다(숨은 뒷배는 적지 않는다: 몰랐던 값은 나중에 온다)
 const buryOk = s => !!(s.so && s.so.eyes <= 1 && s.est != null && s.est >= 2 && !s.spar);
-const backWord = s => s.so && s.so.back && s.so.back.seen && s.so.back.lv >= 2 ? `. 뒤에 ${s.so.back.lv >= 3 ? LIFE._in.J(s.so.back.name, '이라') + '는 큰 그늘이' : LIFE._in.J(s.so.back.name, '이가')} 있다` : '';
+const backWord = s => s.so && s.so.back && s.so.back.seen && s.so.back.lv >= 2 ? `. 뒤에 ${s.so.back.lv >= 3 ? LIFE.josa(s.so.back.name, '이라') + '는 큰 그늘이' : LIFE.josa(s.so.back.name, '이가')} 있다` : '';
 const estWord = e => e == null ? '' : e >= 2 ? '내 칼을 받아 낼 사람이 아니다' : e === 1 ? '한 수 아래로 보인다' : e === 0 ? '엇비슷해 보인다' : '나보다 위로 보인다';
 // [성향 조건, 판세 조건, 글, 귀띔, 치르기]. 위에서부터 둘까지
 const DISPO = [
   // 잔악 + 내가 강해 보임: 어느 자리든 죽인다
   // 2026-12-21 사용자: 「죽인다가 좀 자주 떠도 된다」. 잔악하면 엇비슷한 상대에게도, 원수가 아무도 안 보는 곳에서 목숨을 걸고 오면 누구에게나
   { id: 'kill', when: (P, s, t) => s.n && !s.upper && (s.n.bond || 0) < 40 && s.est != null && ((t.cruel && s.est >= 0) || ((P.align || 0) <= -40 && s.est >= 1) || (s.so && s.so.tie <= -2 && s.so.eyes <= 1 && s.est >= 1) || (s.so && s.so.stake >= 4 && s.so.tie <= -1 && s.est >= 1)),
-    label: (P, s) => buryOk(s) ? `아무도 없는 곳에서 ${LIFE._in.J(s.n.name, '을를')} 흔적 없이 묻어 버린다` : `${LIFE._in.J(s.n.name, '을를')} 죽인다`,
+    label: (P, s) => buryOk(s) ? `아무도 없는 곳에서 ${LIFE.josa(s.n.name, '을를')} 흔적 없이 묻어 버린다` : `${LIFE.josa(s.n.name, '을를')} 죽인다`,
     hint: (P, s) => `${estWord(s.est)}${backWord(s)}${s.spar ? '. 겨루는 자리에서 사람을 죽이면 강호가 등을 돌린다' : buryOk(s) ? '. 보는 눈이 없다' : s.so && s.so.eyes >= 3 ? '. 보는 눈이 많다. 소문이 크게 난다' : '. 피를 보면 뒤탈이 따른다'}`, go: (P, s) => goSlay(P, s, buryOk(s)) },
   // 잔악·탐욕 + 내 소속 윗사람: 기습하고 곳간을 털어 달아난다
   { id: 'betray', when: (P, s, t) => s.upper && (t.cruel || t.greedy || (P.align || 0) <= -30) && P.age >= 18 && s.est != null && s.est >= 0,
-    label: (P, s) => `밤을 틈타 ${LIFE._in.J(s.n.name, '을를')} 기습하고 곳간을 털어 달아난다`, hint: (P, s) => `${estWord(s.est)}. ${LIFE._in.J(s.f.n, '을를')} 버린다. 배신자로 쫓긴다`, go: (P, s) => goBetray(P, s, true) },
+    label: (P, s) => `밤을 틈타 ${LIFE.josa(s.n.name, '을를')} 기습하고 곳간을 털어 달아난다`, hint: (P, s) => `${estWord(s.est)}. ${LIFE.josa(s.f.n, '을를')} 버린다. 배신자로 쫓긴다`, go: (P, s) => goBetray(P, s, true) },
   // 탐욕 + 눈앞의 재물: 챙겨 달아난다
   { id: 'rob', when: (P, s, t) => s.loot && s.f && s.n && !/영약|단약|복용|삼킨|기운을 어떻게/.test(s.text) && (t.greedy || t.cruel || (P.align || 0) <= -30) && P.age >= 18 && !/불|도/.test(s.f.rel || ''),
-    label: () => '눈앞의 재물을 챙겨 그대로 달아난다', hint: (P, s) => `발이 빠르면 빠져나간다. ${LIFE._in.J(s.f.n, '을를')} 버린다`, go: (P, s) => goBetray(P, s, false) },
+    label: () => '눈앞의 재물을 챙겨 그대로 달아난다', hint: (P, s) => `발이 빠르면 빠져나간다. ${LIFE.josa(s.f.n, '을를')} 버린다`, go: (P, s) => goBetray(P, s, false) },
   // 오만 + 내가 강해 보임: 무릎 꿇리고 사과를 받아 낸다
   { id: 'kneel', when: (P, s, t) => s.n && t.proud && s.est != null && s.est >= 1 && !s.upper && DP_HOSTILE.test(s.text),
-    label: (P, s) => `${LIFE._in.J(s.n.name, '을를')} 그 자리에 무릎 꿇린다`, hint: (P, s) => `${estWord(s.est)}. 원한을 산다`, go: (P, s) => goKneel(P, s) },
+    label: (P, s) => `${LIFE.josa(s.n.name, '을를')} 그 자리에 무릎 꿇린다`, hint: (P, s) => `${estWord(s.est)}. 원한을 산다`, go: (P, s) => goKneel(P, s) },
   // 교활: 그 자리는 웃어넘기고 뒤로 약점을 캔다
   { id: 'dirt', when: (P, s, t) => s.n && t.sly && !s.spar,
     label: (P, s) => `웃어넘기고 뒤로 ${s.n.name}의 약점을 캔다`, hint: () => '머리를 쓴다. 들키면 사이가 틀어진다', go: (P, s) => goDirt(P, s) },
   // 미모: 홀려서 역이용한다
   { id: 'charm', when: (P, s, t) => s.n && t.charm && s.n.sex && s.n.sex !== P.sex && P.age >= 16 && !s.spar,
-    label: (P, s) => `눈웃음 한 번으로 ${LIFE._in.J(s.n.name, '을를')} 내 편으로 돌린다`, hint: () => '얼굴이 먹힐 것 같다. 뒷말이 남는다', go: (P, s) => goCharm(P, s) },
+    label: (P, s) => `눈웃음 한 번으로 ${LIFE.josa(s.n.name, '을를')} 내 편으로 돌린다`, hint: () => '얼굴이 먹힐 것 같다. 뒷말이 남는다', go: (P, s) => goCharm(P, s) },
   // 기행: 엉뚱한 답
   { id: 'odd', when: (P, s, t) => t.odd && s.n && !s.spar && !/정혼|혼인|혼담|장례|문상|임종|병상|숨을 거|울었|눈물/.test(s.text) && !(P.flags.oddY > P.year - 3) && P.R() < 0.2,
     label: (P, s, t) => ODD_L[(P.year + s.ask.length) % ODD_L.length], hint: () => '무슨 일이 날지 모른다', go: (P, s) => goOdd(P, s) },

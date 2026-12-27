@@ -4,7 +4,7 @@
 (function (G) {
 'use strict';
 const D = G.LAND, LIFE = G.LIFE, A = LIFE && LIFE.LAND, R = LIFE && LIFE.REACH; if (!D || !D.SITE || !A || !R) return;
-const hash = A.hash, place = id => G.PLACES2[id], of = (l, s) => l[Math.floor(hash(s) * l.length)], J = (a, b) => LIFE._in.J(a, b);
+const hash = A.hash, place = id => G.PLACES2[id], of = (l, s) => l[Math.floor(hash(s) * l.length)], J = (a, b) => LIFE.josa(a, b);
 const any = (a, b) => a.some(x => b.includes(x));
 
 // ---------- 늘 같은 겹 ----------

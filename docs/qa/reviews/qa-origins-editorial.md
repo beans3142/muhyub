@@ -48,7 +48,7 @@ UI 완주는 **12생·질문 1,872회·결과 화면 1,583회**다. 녹림 72세
 HTML은 실제 캡처의 보기용 WebP, 출신별 사건 검색과 원시 대화·소스 해시·검사 ZIP을 내장한다. 보고서에 실은 원본 PNG는 별도 ZIP으로 제공한다. 본문·이미지·대화 원시는 외부 서비스 없이 열도록 내장했다.
 
 - `tools/qa/play_origins_qa.cjs`: 실제 시작 화면·선택 실행기. `QA_FAST=1`은 버튼과 같은 `choose`를 호출한다. `QA_SMOKE=1`은 시작 흐름만 검사하며 완주가 아니다. 대기·전환 시간을 줄이고 화면 전투 수동 조작은 제외한다. 생존·경지·나이를 강제하지 않는다.
-- `tools/run_origins_story.cjs before|after|merged`: 화면 없는 선택 경로. before는 기준 커밋의 사후 재현이다.
+- `tools/qa/run_origins_story.cjs before|after|merged`: 화면 없는 선택 경로. before는 기준 커밋의 사후 재현이다.
 - `tools/qa/capture_origins.cjs`, `tools/qa/capture_editorial.cjs`: 고정 조건의 실제 UI 렌더러.
 - `tools/qa/capture_force_pledge.cjs`: 비공개 압박 함수를 검사 환경에서 노출해 해당 실행기만 실행한다. 자연 플레이가 아니다.
 - `tools/qa/capture_clash_qa.cjs`: 충격 연출 프레임을 고정한 문서 폭 검사.

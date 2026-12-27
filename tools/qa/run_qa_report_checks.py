@@ -16,7 +16,7 @@ def fingerprint():
 manifest={'started_at':stamp(),'base_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'source_before':fingerprint(),'checks':[]}
 def save(): (OUT/'checks.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
 save()
-checks=[('engine',['node','tools/checks/check_depth.js']),('realm',['node','tools/checks/check_realm_progression.js']),('branches',['node','tools/checks/check_event_branches.js']),('startup',['node','tools/checks/check_startup.js']),('v2-final',['node','tools/v2_gate.js','16']),('balance-after',['node','tools/measure_depth.js','16'])]
+checks=[('engine',['node','tools/checks/check_depth.js']),('realm',['node','tools/checks/check_realm_progression.js']),('branches',['node','tools/checks/check_event_branches.js']),('startup',['node','tools/checks/check_startup.js']),('v2-final',['node','tools/checks/v2_gate.js','16']),('balance-after',['node','tools/metrics/measure_depth.js','16'])]
 for name,cmd in checks:
     started=stamp();start=time.monotonic();env=None
     if name=='balance-before':

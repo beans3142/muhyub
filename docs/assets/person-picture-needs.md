@@ -26,9 +26,9 @@
 
 ## 뽑는 법
 
-1. `python tools/style_sheet.py sheet.png N02 E04_n3 B12_n2 C16_n1`처럼 우리 그림 넷을 한 장에 모은다. 옷에 때와 누더기가 많은 그림만 모으면 얼룩 질감이 덧칠되므로 깨끗한 옷을 고른다.
+1. `python tools/assets/style_sheet.py sheet.png N02 E04_n3 B12_n2 C16_n1`처럼 우리 그림 넷을 한 장에 모은다. 옷에 때와 누더기가 많은 그림만 모으면 얼룩 질감이 덧칠되므로 깨끗한 옷을 고른다.
 2. Gemini에 그 장을 올리고 「같은 작가의 다섯째 인물」을 청한다. 「옷은 단색, 때·꿰맨 자국·빗금 없음, 중국 옛 옷, 바탕은 #FF00FF」를 매번 적는다. 외투·허리띠라고만 쓰면 서양 옷이 나온다.
-3. `python tools/key_magenta.py`로 바탕을 지우고, 있는 그림 옆에 놓고 견준다.
+3. `python tools/assets/key_magenta.py`로 바탕을 지우고, 있는 그림 옆에 놓고 견준다.
 
 ## 따로 있으면 좋은 것
 

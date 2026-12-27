@@ -1289,7 +1289,7 @@ LIFE.onFight = function (P, n, opts) {
 
 G.WORLDSIM = V2WS;
 
-// ---------- 검사기(tools/v2_gate.js)가 보는 것 ----------
+// ---------- 검사기(tools/checks/v2_gate.js)가 보는 것 ----------
 V2.GONE_NAMES = W.GONE_NAMES;
 V2.PEERS = PEERS;
 V2.PEOPLE = PEOPLE.map(p => ({ id: p.id, name: p.name, born: p.born, died: p.died }));

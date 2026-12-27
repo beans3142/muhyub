@@ -18,8 +18,8 @@ V2에는 `v2/ui-pre.js`, `v2/ui.js`, `v2/cast-visuals.js`, `v2/cast-visuals.css`
 | --- | --- |
 | `art/chars/`, `art/thumbs/`, `art/bg/` | 초상·얼굴 썸네일·배경의 실제 자산 |
 | `art/roster*.json` | 자산 목록과 생성·설명 메타데이터. 생성 도구가 실제로 읽는 파일을 확인 |
-| `art/fac_art.js`, `art/INDEX.md` | `tools/gen_art_index.js`가 쓰는 출력. 손으로만 수정하면 재생성 시 덮일 수 있음 |
-| `art/portrait_meta.js` | `tools/gen_portrait_meta.js`의 출력. 원본 자료와 정규식에 따라 분류가 달라짐 |
+| `art/fac_art.js`, `art/INDEX.md` | `tools/assets/gen_art_index.js`가 쓰는 출력. 손으로만 수정하면 재생성 시 덮일 수 있음 |
+| `art/portrait_meta.js` | `tools/assets/gen_portrait_meta.js`의 출력. 원본 자료와 정규식에 따라 분류가 달라짐 |
 | `art/face_graph.js` | 얼굴 연결 자료. 파일명만으로 원본·출력을 단정하지 말고 호출·생성 도구를 확인 |
 | `v2/data/cast-portraits.js` | V2 주요 인물·또래의 나이별 초상 매핑과 부분 세트 처리 |
 | `art/source/tang/`, `artifacts/` | 생성·검토 자료와 QA 증거. 여기 있다는 것만으로 본편 사용 중인 자산은 아님. 채택 원본·재현 도구 및 QA 증거는 보존 |

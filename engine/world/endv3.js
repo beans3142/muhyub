@@ -10,7 +10,7 @@
 const LIFE = G.LIFE;
 const E3 = LIFE.END3 = {};
 const I = () => LIFE._in;
-const J = (a, b) => LIFE._in.J(a, b);
+const J = (a, b) => LIFE.josa(a, b);
 E3.SEATS = ['이름 없음', '한 고을·한 업의 이름', '한 세력의 기둥', '천하의 이름'];
 E3.DEEDS = ['협', '중', '사', '마'];
 E3.ENDS = ['끝까지 지킴', '바르게 떠남', '쫓김', '세우거나 꺾음'];

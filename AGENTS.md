@@ -41,3 +41,6 @@
 - [저장소 구조 및 변경 승인 규칙](docs/rules/repository.md)을 따른다. 새 도구의 역할별 위치는 [도구 실행 지도](tools/README.md)에 따른다.
 - 구조 변경뿐 아니라 모든 커밋 전 `python tools/maintenance/check_repository.py`와 KB `--check`를 통과시킨다. CI 실패를 숨기는 예외 추가는 금지한다.
 - 현재 규칙·스킬·파일 배치와 맞지 않는 기존 파일을 발견하면 범위와 의존성부터 확인하고, 실제 변경 전까지 완료로 표시하지 않는다.
+
+- 순수 기반 모듈은 engine/core/에 두고 도메인·UI에 대한 역참조를 금지한다. 난수, 저장 상태, 로드 순서를 바꿀 때 check_random.cjs와 관련 회귀 검사를 거친다.
+- 회귀 실행기의 결과는 보존하며 공유 체크아웃에서 artifacts를 git checkout/reset으로 되돌리지 않는다. 폐기된 이미지 생성 자동화는 활성 저장소 밖 로컬 보관소에 둔다.

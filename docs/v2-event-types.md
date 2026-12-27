@@ -20,7 +20,7 @@
 
 물건·영입·의뢰의 후속 사건에는 `hookContext`로 `what`, `giver`(엔진이 채움), `group` 또는 실제 `fid`, 필요하면 `complaint`를 보존한다. 묘사 패치는 `FACTPATCH[id].hookContext`를 쓴다. 이름 없는 모임에 가상의 문파를 붙이지 않는다. 물건을 받지 않은 행동에 물건 추적을 붙이지 말고, 이미 돌려준 물건 때문에 다시 반환을 요구하지 않는다. 명시된 사건에는 무작위 속셈을 겹치지 않는다.
 
-검사: `node tools/checks/check_event_expansion.cjs`(실제 페이지 로드 순서, 93개 사건, 단서 선택지, 조건 경계, 추가된 후속 효과), `node tools/v2_gate.js 120`, `node tools/v2_gate.js 120 --long`. `--long`은 예순 이전 사망을 막는 시험용 표본이며 정상 생존율·밸런스의 증거가 아니다. 화면 비교와 원시 결과는 `artifacts/qa-event-expansion/report.html`에 기록한다.
+검사: `node tools/checks/check_event_expansion.cjs`(실제 페이지 로드 순서, 93개 사건, 단서 선택지, 조건 경계, 추가된 후속 효과), `node tools/checks/v2_gate.js 120`, `node tools/checks/v2_gate.js 120 --long`. `--long`은 예순 이전 사망을 막는 시험용 표본이며 정상 생존율·밸런스의 증거가 아니다. 화면 비교와 원시 결과는 `artifacts/qa-event-expansion/report.html`에 기록한다.
 
 2026-12-13 작업분. 큰 줄기(1490~1535, 삼신단천 이후까지)의 큰 사건마다 전조부터 여파까지 크고 작은 장면을 묶고, 모든 장면에 다섯 축의 분류를 붙인다.
 

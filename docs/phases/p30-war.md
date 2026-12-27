@@ -3,7 +3,7 @@
 agent용 설계 기록. 사용자 요청: 「세력전 고도화 진행. 사기 시스템, 기세 시스템, 고수들의 대전, 실제 전략, 장비, 보급의 철·탄 등 다양한 전술적 요소 추가」.
 보급은 군량(식)·철·탄(炭, 숯)으로 읽었다. 탄은 대장간 화덕과 겨울 야영의 불이다.
 
-코드: `engine/combat/war.js`(`LIFE.WAR`, index.html에서 peril.js 다음에 로드, tools/sim_lives.js에도 넣음). 검사: `node tools/checks/check_war.js`.
+코드: `engine/combat/war.js`(`LIFE.WAR`, index.html에서 peril.js 다음에 로드, tools/simulations/sim_lives.js에도 넣음). 검사: `node tools/checks/check_war.js`.
 
 ## 1. 전에는
 

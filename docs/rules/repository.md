@@ -42,4 +42,8 @@ CI는 위 구조 검사와 지정된 회귀 검사를 수행한다. 브랜치 �
 - 공용 엔진은 `engine/life.js`, `engine/world.js`를 진입점으로, `events/`, `relationships/`, `cultivation/`, `organizations/`, `combat/`, `world/`에 책임별 모듈을 둔다.
 - V2 확장은 `v2/engine/v2.js`를 진입점으로, `activities/`, `systems/`, `world/`로 분리한다. 전투 전용 구현은 기존 `v2/combat/engine/`에 둔다.
 - 로드 순서는 HTML이 정본이다. 모듈 이동은 순서와 등록 부작용을 유지하며 V1·V2의 스크립트 목록, 참조 경로, 시작·성장·사건 검사를 확인한다.
-- 검사·감사·화면 QA는 각각 `tools/checks/`, `tools/audits/`, `tools/qa/`를 사용한다. 루트의 기존 도구 허용 목록은 축소만 허용한다.
+- 검사·감사·화면 QA는 각각 `tools/checks/`, `tools/audits/`, `tools/qa/`를 사용한다. 루트에는 KB 빌드 진입점과 안내 문서만 허용한다.
+
+도구의 세부 분류는 [도구 안내](../../tools/README.md)를 따른다. 루트에는 KB 빌드 진입점만 예외로 둔다. 측정·생성 결과의 임시 파일은 _workspace/에 쓰며 QA 보고서를 임의로 되돌리거나 타 세션의 결과를 지우지 않는다. 역사적 검산은 tools/legacy/에 두고, 폐기된 이미지 생성 자동화는 활성 저장소 밖 보관소에 둔다.
+
+공용 엔진의 시뮬레이션 상태에 의존하지 않는 순수 기반 코드는 engine/core/에 둔다. core는 생활·세계·UI 모듈을 참조하지 않는다. 난수 스트림의 시드와 재개 상태는 호환성 계약이며 기존 시퀀스 검사를 유지한다.

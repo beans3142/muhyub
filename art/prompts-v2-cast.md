@@ -1,6 +1,6 @@
 # ver 2 주요 인물 그림 문구
 
-`docs/design/world/v2-lives.md`의 인물을 그리는 ChatGPT 문구다. `python tools/gen_v2_cast_prompts.py`가 이 파일과 대기열 `art/prompts-v2-cast.json`을 함께 만든다. 고칠 때는 스크립트를 고치고 다시 돌린다.
+`docs/design/world/v2-lives.md`의 인물을 그리는 ChatGPT 문구다. `python tools/generators/gen_v2_cast_prompts.py`가 이 파일과 대기열 `art/prompts-v2-cast.json`을 함께 만든다. 고칠 때는 스크립트를 고치고 다시 돌린다.
 
 ## 규칙
 
@@ -696,10 +696,7 @@ Generate an image. Single full-body standing character illustration for a wuxia 
 ```
 
 
-## 이미지 세션에 넘길 메모
 
-- 생성은 ChatGPT로만 한다. Gemini 같은 다른 생성기는 쓰지 않는다.
-- 무인 실행: ChatGPT 채팅 탭에서 `tools/chatgpt_queue.js`를 실행하고 `art/prompts-v2-cast.json`을 고른다. 문구를 차례로 보내고 그림을 `<id>.png`로 내려받는다. 진행은 탭의 localStorage에 남아 다시 실행하면 이어서 한다.
-- Codex CLI로는 `tools/codex_gen.py`를 쓸 수 있다. 사용량 한도에 자주 걸린다.
-- 사용자에게 손으로 내려받게 하지 않는다. 내려받은 그림은 하나씩 눈으로 본 뒤 가져온다.
-- 가져온 뒤 키를 다시 잰다(`ART_H`). 등록은 `art/INDEX.md`와 `art/roster_named.json`의 기존 꼴을 따른다.
+## 사용 범위
+
+기존 인물 설계와 초상 프롬프트의 기록이다. 2026-12-13 사용자 지시에 따라 이미지 생성·자동 생성 큐·외부 모델 실행을 하지 않는다. 채택 이미지의 반입 및 메타데이터 점검은 기존 그림만 대상으로 한다.

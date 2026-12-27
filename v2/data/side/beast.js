@@ -1176,7 +1176,7 @@ S.push({
     if (A.has('be_shame')) meet(P, A.who('el'), '아는 사람', -25);
     if (A.has('be_betray')) meet(P, A.who('jang'), '아는 사람', -60); else if (A.has('be_hunter') || A.has('be_free')) meet(P, A.who('jang'), '아는 사람', A.has('be_beaten') ? 0 : 20);
     if (A.has('be_saved')) meet(P, A.who('dong'), '아는 사람', 25);
-    L.end = A.has('be_free') ? '늙은 영물이 산을 넘어갔다' : A.has('be_jegot') ? `내단은 ${B.elf}의 장로가 가져갔다` : A.has('be_toel') ? `얻은 내단을 ${B.elf}에 맡겼다` : A.has('be_tomer') ? '내단을 팔아 마을에 주었다' : A.has('be_tosa') ? `얻은 내단이 ${B.sa.name}에게 갔다` : A.has('be_me') ? '늙은 영물의 내단을 얻었다' : `내단은 ${LIFE._in.J(B.sa.name, '이가')} 가져갔다`;
+    L.end = A.has('be_free') ? '늙은 영물이 산을 넘어갔다' : A.has('be_jegot') ? `내단은 ${B.elf}의 장로가 가져갔다` : A.has('be_toel') ? `얻은 내단을 ${B.elf}에 맡겼다` : A.has('be_tomer') ? '내단을 팔아 마을에 주었다' : A.has('be_tosa') ? `얻은 내단이 ${B.sa.name}에게 갔다` : A.has('be_me') ? '늙은 영물의 내단을 얻었다' : `내단은 ${LIFE.josa(B.sa.name, '이가')} 가져갔다`;
   },
   later: [
     { id: 'seek', gap: 1, mo: 3, when: L => L.tags.includes('be_ate') || L.tags.includes('be_held'), *play(P, L, A) { if (!dead(P, setup(P).sa)) yield* A.play(SEEK, 'sa'); } },

@@ -271,7 +271,7 @@
   V.canGo = P => !V.stayWhy(P);
   V.OUT_AT = /찻집|객잔|장터|저잣거리|관도|기루|노름|주막|나루|시전|고을 어귀|마을 어귀|산길|숲길|들판|저자/;
   // 사건 틀이 지금 처지에 맞는가: 묶인 몸에게 산문 밖 자리의 일은 없고, 산적 무리의 사람에게 산적을 막아 달라는 부탁은 없다
-  // 템플릿 분류(설계 7.3, tools/tpl_classify.js → data/tplclass.js): 가둠은 그 세력 종류에서만, 합침은 한 줄기에 한 번만, 뺌은 그 고장 밖에서 내지 않는다
+  // 템플릿 분류(설계 7.3, tools/generators/tpl_classify.js → data/tplclass.js): 가둠은 그 세력 종류에서만, 합침은 한 줄기에 한 번만, 뺌은 그 고장 밖에서 내지 않는다
   V.tplClassOk = function (P, t) {
     const C = G.TPL_CLASS, c = C && C[t.id]; if (!c || c[0] === '살림') return true;
     if (c[0] === '가둠') { const f = P.member && LIFE.facDef && LIFE.facDef(P.member.fid), k = f ? V.kindOf(f) : null; return c[1] === '문파' ? ['문파', '불문'].includes(k) : ['문파', '불문', '세가'].includes(k); }

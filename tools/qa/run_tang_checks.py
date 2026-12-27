@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,concurrent.futures,json,datetime,sys
 O=Path('artifacts/qa-continuity')
-jobs=[('continuity',['node','tools/checks/check_continuity.cjs']),('pair',['node','tools/checks/check_tang_pair.cjs']),('tang',['node','tools/checks/check_tang_visuals.cjs']),('cast',['node','tools/checks/check_cast_visuals.cjs']),('portraits',['node','tools/checks/check_portraits.js']),('depth',['node','tools/checks/check_depth.js']),('foundation',['node','tools/checks/check_life_titles.cjs']),('statuses',['node','tools/checks/check_statuses.cjs']),('branches',['node','tools/checks/check_event_branches.js']),('cuts',['node','tools/checks/check_tang_cuts.cjs']),('tournaments',['node','tools/checks/check_tournaments.cjs']),('gate',['node','tools/v2_gate.js','12'])]
+jobs=[('continuity',['node','tools/checks/check_continuity.cjs']),('pair',['node','tools/checks/check_tang_pair.cjs']),('tang',['node','tools/checks/check_tang_visuals.cjs']),('cast',['node','tools/checks/check_cast_visuals.cjs']),('portraits',['node','tools/checks/check_portraits.js']),('depth',['node','tools/checks/check_depth.js']),('foundation',['node','tools/checks/check_life_titles.cjs']),('statuses',['node','tools/checks/check_statuses.cjs']),('branches',['node','tools/checks/check_event_branches.js']),('cuts',['node','tools/checks/check_tang_cuts.cjs']),('tournaments',['node','tools/checks/check_tournaments.cjs']),('gate',['node','tools/checks/v2_gate.js','12'])]
 previous=json.loads((O/'checks.json').read_text()) if (O/'checks.json').exists() else {}
 if len(sys.argv)>1:jobs=[j for j in jobs if j[0] in sys.argv[1].split(',')]
 def run(job):

@@ -4,7 +4,7 @@
 //  2) 빈자리를 채운다: 여러 무협에 두루 나오는 체질·재능·성품(선천진기, 금강지체, 천생신력, 일문지십, 일심이용, 무치 …)
 //  3) 몸·싸움 특성은 세부 능력치를 직접 움직인다: fx.bd{세부|갈래|모두: 더함}, fx.bdg{…: 단련 배율}, fx.bdcap{…: 단련 한계 더함}(engine/cultivation/body.js)
 //  4) 천무지체: 가장 센 체질. 몸에 흠은 없고, 대가는 사람에게서 온다(쟁탈·공동전인·견제, engine/cultivation/talent.js prodigyYear)
-// 측정: node tools/measure_traits.js 60 (같은 seed에서 특성 하나만 붙인 생과 견준다)
+// 측정: node tools/metrics/measure_traits.js 60 (같은 seed에서 특성 하나만 붙인 생과 견준다)
 (function (G) {
 // 이름만 다르고 뜻이 같은 것만 합친다. 결이 조금이라도 다른 것(승부욕·호승심, 냉혈·냉정, 큰소리·허세 …)은 따로 둔다
 const ALIAS = {

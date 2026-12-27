@@ -1,4 +1,4 @@
-// 장면 종류 표(v3 설계 6.2). tools/scene_kinds.js가 만든다. 손으로 고치지 말고 사건 틀에 kind를 적은 뒤 다시 돌린다.
+// 장면 종류 표(v3 설계 6.2). tools/generators/scene_kinds.js가 만든다. 손으로 고치지 말고 사건 틀에 kind를 적은 뒤 다시 돌린다.
 window.SCENE_KINDS = {
 "L3_sixty":["축하·장례"],
 "L3_thirty":["축하·장례"],

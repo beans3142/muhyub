@@ -163,7 +163,7 @@ flowchart LR
 
 ## 8. 반영한 곳
 
-이 문서의 결정을 2026-11-24에 아래 파일에 옮겼다(1단계·2단계 개정 4). 개정 전 파일은 `sources/backup/rev3/`에 있다. `tools/p2_sim.js`는 심성을 쓰지 않아 경지 분포가 그대로다. `data/items.js`의 공청석유·미혼약과 `data/events.js`의 은거기인 시험도 함께 고쳤다.
+이 문서의 결정을 2026-11-24에 아래 파일에 옮겼다(1단계·2단계 개정 4). 개정 전 파일은 `sources/backup/rev3/`에 있다. `tools/legacy/p2_sim.js`는 심성을 쓰지 않아 경지 분포가 그대로다. `data/items.js`의 공청석유·미혼약과 `data/events.js`의 은거기인 시험도 함께 고쳤다.
 
 | 파일 | 고친 것 |
 |---|---|
@@ -172,8 +172,8 @@ flowchart LR
 | `docs/phases/p3-arts.md` | 마공·겸수·탈혼·공청석유의 심성 판정 → 정신력 |
 | `docs/phases/p4-factions.md` | 입문 면담 → 성품 |
 | `docs/phases/p5-careers.md` | 숙련 상한을 스탯 바탕값으로, 생업별 주·부 스탯, 검산 다시 |
-| `tools/gen_traits.js`, `data/traits.js` | 새 스탯 이름 인식, 재생성 |
-| `tools/p5_sim.js` | 생업 숙련 상한을 스탯 바탕값으로, 생업 16개 전부 검산 |
+| `tools/generators/gen_traits.js`, `data/traits.js` | 새 스탯 이름 인식, 재생성 |
+| `tools/legacy/p5_sim.js` | 생업 숙련 상한을 스탯 바탕값으로, 생업 16개 전부 검산 |
 | `HANDOFF.md` 1장 | "주사위 판정을 화면에 드러낸다" → 뒤에서 굴리고 결과만 보인다 |
 
 ## 9. 확인하지 못한 것

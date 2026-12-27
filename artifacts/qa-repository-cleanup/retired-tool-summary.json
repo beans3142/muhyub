@@ -1,0 +1,38 @@
+[
+  {
+    "original": "tools/chatgpt_queue.js",
+    "retired_path": "tools/legacy/chatgpt_queue.js",
+    "archived": "retired-tools/chatgpt_queue.js",
+    "sha256": "a6a04eee3b6a3d2bc022410ce631821cb25731003e7e91a65cfa016e1c8b4883"
+  },
+  {
+    "original": "tools/codex_gen.py",
+    "retired_path": "tools/legacy/codex_gen.py",
+    "archived": "retired-tools/codex_gen.py",
+    "sha256": "d6282a71f8c3c7abe6dbbfeccd5cb9912b6b93f945930ca5df61a82b8d8af9cd"
+  },
+  {
+    "original": "tools/gen_npc2.py",
+    "retired_path": "tools/legacy/gen_npc2.py",
+    "archived": "retired-tools/gen_npc2.py",
+    "sha256": "ec63fe43345f64d616cce7491bc6314ea847cae518150b8b43220f63b56cfd6c"
+  },
+  {
+    "original": "tools/gen_npc3.py",
+    "retired_path": "tools/legacy/gen_npc3.py",
+    "archived": "retired-tools/gen_npc3.py",
+    "sha256": "c9dc9bda468f67ba4731106bd2bc6a0c2c4cf103287397e64d87eea4e0d15df0"
+  },
+  {
+    "original": "tools/med_gen.py",
+    "retired_path": "tools/legacy/med_gen.py",
+    "archived": "retired-tools/med_gen.py",
+    "sha256": "57d2838fa213a7ae78b92ad12a068ecda253c0988ffb6ad9a1181bc3278a6592"
+  },
+  {
+    "original": "tools/med_style.txt",
+    "retired_path": "tools/legacy/med_style.txt",
+    "archived": "retired-tools/med_style.txt",
+    "sha256": "a0a9786ac8503b8f332fd341516087d17b3f3b3f3ae5441be2b9eb1a804a9e97"
+  }
+]

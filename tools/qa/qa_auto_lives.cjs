@@ -1,7 +1,7 @@
 // 자동 QA 표본: 열두 출신 × 특성 단계 다섯(기본·하·중·상·극) = 예순 생을 끝까지 돌려 사람이 읽을 기록을 남긴다.
 // 절차: skills/muhyub-life-qa/SKILL.md. 자동 진행(LIFE.autoPick)이므로 사람 플레이 감상이 아니다. 기록은 정독용 원문이다.
 // 실행: node tools/qa/qa_auto_lives.cjs [출력 폴더] [시드 바탕]   (기본 출력 artifacts/qa-auto/<오늘>/lives, 시드 바탕 20261222)
-// 기록 꼴은 tools/v2_lifelog.js와 같고, 머리에 단계·더한 특성·성향·시드·소스 해시를 붙인다. 질문 본문은 자르지 않는다.
+// 기록 꼴은 tools/qa/v2_lifelog.js와 같고, 머리에 단계·더한 특성·성향·시드·소스 해시를 붙인다. 질문 본문은 자르지 않는다.
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), root = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8'), hash = crypto.createHash('sha256');

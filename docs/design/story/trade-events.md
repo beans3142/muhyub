@@ -137,7 +137,7 @@ const KNOWN = rel => ({ k: 'known', rel });                 // 이미 아는 사
    - 생업마다 2생을 처음부터 끝까지 읽는다. 하나는 무공 없이, 하나는 무공을 익힌 삶이다.
    - 꼬임을 찾아 고친다. 예: 상태 모순, 사부 없는데 사부 이야기, 망했는데 가게 수입, 같은 사람이 둘.
 5. 배포
-   - `node tools/stamp.js`
+   - `node tools/maintenance/stamp.js`
    - 자기 책 파일과 index.html만 커밋한다.
    - `git fetch && git rebase origin/main && git push origin HEAD:main`
    - index.html이 충돌하면 origin/main 것을 받고 다시 stamp한다.

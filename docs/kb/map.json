@@ -2,6 +2,20 @@
   "schemaVersion": 1,
   "domains": [
     {
+      "id": "core",
+      "title": "공용 기반·난수",
+      "sources": [
+        "engine/core/random.js"
+      ],
+      "documents": [
+        "docs/kb/architecture.md",
+        "docs/rules/repository.md"
+      ],
+      "tools": [
+        "tools/checks/check_random.cjs"
+      ]
+    },
+    {
       "id": "life",
       "title": "생애와 일정",
       "sources": [
@@ -20,7 +34,7 @@
       ],
       "tools": [
         "tools/checks/check_event_expansion.cjs",
-        "tools/v2_story.js"
+        "tools/simulations/v2_story.js"
       ]
     },
     {
@@ -48,9 +62,9 @@
         "docs/design/world/v2-regions.md"
       ],
       "tools": [
-        "tools/v2_gate.js",
-        "tools/v2_mainstream.js",
-        "tools/v2_adjacent.js"
+        "tools/checks/v2_gate.js",
+        "tools/metrics/v2_mainstream.js",
+        "tools/checks/v2_adjacent.js"
       ]
     },
     {
@@ -265,8 +279,8 @@
       "tools": [
         "tools/checks/check_startup.js",
         "tools/checks/check_cast_visuals.cjs",
-        "tools/gen_art_index.js",
-        "tools/gen_portrait_meta.js"
+        "tools/assets/gen_art_index.js",
+        "tools/assets/gen_portrait_meta.js"
       ]
     }
   ],

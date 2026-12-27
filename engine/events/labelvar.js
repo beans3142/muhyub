@@ -4,7 +4,7 @@
 //  1. CLEAR: 뜻이 흐린 선택지를 무엇을 하는 것인지 보이게 고친 글
 //  2. 사건마다 손으로 쓴 꼴(data/rp_ev_*.js의 vary) 가운데 고른 일을 바꾸지 않는 것: 바탕 글이 그대로 남고 앞에 까닭이나 태도만 붙은 것(「내기의 판이 될 생각은 없다며 사양한다」).
 //     바탕에 없는 행동을 더한 꼴(「의원까지 불러 주고 나서 묻는다」)은 결과 글에 그 일이 없으므로 쓰지 않는다. 남는 사백여 개는 하나씩 읽고 두었다
-// LIFE.LV.forms(P, q, label)은 지금 처지에서 열린 꼴 목록(측정용, tools/lv_stat.js)
+// LIFE.LV.forms(P, q, label)은 지금 처지에서 열린 꼴 목록(측정용, tools/metrics/lv_stat.js)
 (function (G) {
   const LIFE = G.LIFE; if (!LIFE) return;
   const LV = LIFE.LV = {};

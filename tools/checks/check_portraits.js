@@ -50,7 +50,7 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   assert.deepEqual([aged('어린 자객', 40, 'f'), aged('이웃 처녀', 46, 'f'), aged('고을 아이', 40, 'm'), aged('상복 입은 소년', 43, 'm'), aged('젊은 두목', 60, 'm'), aged('이웃 처녀', 22, 'f'), aged('소년의 누이', 40, 'f')], ['자객', '이웃 여인', '고을 사내', '나에게 아버지를 잃은 사내', '두목', '이웃 처녀', '소년의 누이'], '나이 든 사람의 이름표에 어린 때의 말이 남지 않는다'); }
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
-  assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/gen_art_index.js 를 다시 돌릴 것'); }
+  assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/assets/gen_art_index.js 를 다시 돌릴 것'); }
 // ver 2 주연 성장판(art/roster_v2cast.json): 나이에 가장 가까운 판을 쓴다(2026-12-10)
 assert.deepEqual([12, 20, 30, 47, 65].map(a => run(`namedStage('V2_wisocheong', ${a})`)), ['V2_wisocheong_s0', 'V2_wisocheong_s1', 'V2_wisocheong', 'V2_wisocheong_s3', 'V2_wisocheong_s4'], '주연 성장판은 나이별로 다른 그림');
 // 실제 로스터 프롬프트와 선택된 초상을 교차 검증한다.

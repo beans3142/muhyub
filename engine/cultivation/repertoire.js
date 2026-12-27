@@ -219,7 +219,7 @@ const WENT = /(짐을 꾸렸다|길을 나섰다|따라나섰다|그러기로 �
 RP.went = function (q, left, said) { if (!WENT.test(plain(said))) return -1; const ls = q.options.map(labOf); return left.findIndex(i => !NOPE.test(ls[i]) && !INFO.test(bare(ls[i]))); };
 RP.left = function (q, label) { const ls = q.options.map(labOf); return ls.map((l, i) => i).filter(i => !UNSAID.test(ls[i]) && !RP.same(ls[i], label)); };
 RP.open = function (P, q, taken) {
-  RP.last = { q, kind: null, base: q && q.options ? q.options.length + (taken || []).length : 0, reg: 0, sp: 0, skip: true }; // 측정용(tools/rp_stat.js)
+  RP.last = { q, kind: null, base: q && q.options ? q.options.length + (taken || []).length : 0, reg: 0, sp: 0, skip: true }; // 측정용(tools/metrics/rp_stat.js)
   if (!P || P.auto || !q || q.input || q.sub || q.noVar || q._menu || !Array.isArray(q.options) || !q.options.length || !P.alive || P.captivity) return [];
   // 등록된 사건(LIFE.TPL)의 물음이면 제목에 「약방」「가게」가 있어도 상점 메뉴가 아니다. 외길 사건도 수를 붙인다(수를 치른 뒤 그 길을 간다)
   const tplQ = !!(P._scene && P._tplName && plain(q.ask).replace(/^.*· /, '').split(/[:：]/)[0].trim() === P._tplName.replace(/^.*· /, ''));

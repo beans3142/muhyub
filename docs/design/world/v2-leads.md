@@ -1,6 +1,6 @@
 # ver 2 주요 인물 128명의 상세 설계
 
-ver 2의 주요 인물 128명을 한 사람씩 적는다. 주연 36명, 조연 56명, 단역 36명이다. 사람은 [`v2/data/people.js`](../../../v2/data/people.js)의 `G.V2_PEOPLE`과 또래 [`v2/data/peers.js`](../../../v2/data/peers.js)의 `G.V2_PEERS`에서 골랐다. 데이터는 [`v2/data/leads.js`](../../../v2/data/leads.js)의 `G.V2_LEADS`에 있고, 이 문서는 `node tools/v2_leads_doc.js`로 그 데이터에서 만든다. 아직 엔진에 연결하지 않았다.
+ver 2의 주요 인물 128명을 한 사람씩 적는다. 주연 36명, 조연 56명, 단역 36명이다. 사람은 [`v2/data/people.js`](../../../v2/data/people.js)의 `G.V2_PEOPLE`과 또래 [`v2/data/peers.js`](../../../v2/data/peers.js)의 `G.V2_PEERS`에서 골랐다. 데이터는 [`v2/data/leads.js`](../../../v2/data/leads.js)의 `G.V2_LEADS`에 있고, 이 문서는 `node tools/generators/v2_leads_doc.js`로 그 데이터에서 만든다. 아직 엔진에 연결하지 않았다.
 
 **등급.** 주연은 주인공이 엮이면 세계나 그 생의 줄기가 바뀌는 사람이다. 주인공과 같은 세대(1485~1500년생)로 연인, 배우자, 사형제, 의형제가 될 수 있는 또래 열둘을 넣었다. 조연은 주연의 곁에서 사건을 움직이는 사람이고, 단역은 한 시기의 자리를 채우는 사람이다. 주연은 그림을 모두 뽑으므로 외모를 서로 겹치지 않게 적었다.
 

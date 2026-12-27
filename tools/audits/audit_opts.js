@@ -1,6 +1,6 @@
 // 소속·성정 길 전수 검사(2026-12-09). 길 글이 전제하는 것(싸움·위협·칼·죽음·의식 자리)이 그 장면에 있는지 본다.
 // 1) 길마다 붙을 수 있는 갈래 목록: node tools/audits/audit_opts.js --table
-// 2) 짝 검사: ORIG=<출신> PAIRS=1 node tools/sim_opts.js 30 > 파일  을 출신마다 돌린 뒤  node tools/audits/audit_opts.js 파일...
+// 2) 짝 검사: ORIG=<출신> PAIRS=1 node tools/simulations/sim_opts.js 30 > 파일  을 출신마다 돌린 뒤  node tools/audits/audit_opts.js 파일...
 //    (길, 사건 id) 짝마다 한 번씩 보고, 전제가 장면에 없으면 FLAG로 적는다
 const fs = require('node:fs'), path = require('node:path');
 global.window = global;

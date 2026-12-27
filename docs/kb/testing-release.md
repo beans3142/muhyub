@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | KB·스킬·문서 연결 | `python tools/build_knowledge_base.py --check` | 생성물 일치, 관리 대상 Markdown 링크, 진입점 로드 경로, 도메인 경로와 스킬 진입점. 런타임 동작 검사가 아님 |
 | 사건 조건·단서·후속 | `node tools/checks/check_event_expansion.cjs` | 실제 V2 로드 순서, 등록 수, 조건 경계, 단서와 후속 효과. 모든 문장의 서사 품질 검사가 아님 |
-| 세계·생몰·계승·사건 몰림 | `node tools/v2_gate.js 120 --show` | [게이트 계약](../v2-gates.md)의 오류·비율 기준 |
-| 후반 연표·장기 후속 | `node tools/v2_gate.js 120 --long --show` | 예순 이전 생존을 강제. 정상 밸런스·생존율로 해석하지 않음 |
-| 반복·매인 몸의 행동 | `node tools/v2_story.js 48` | 진단 출력. 종료 코드만으로 반복이 없다고 판단하지 않음 |
+| 세계·생몰·계승·사건 몰림 | `node tools/checks/v2_gate.js 120 --show` | [게이트 계약](../v2-gates.md)의 오류·비율 기준 |
+| 후반 연표·장기 후속 | `node tools/checks/v2_gate.js 120 --long --show` | 예순 이전 생존을 강제. 정상 밸런스·생존율로 해석하지 않음 |
+| 반복·매인 몸의 행동 | `node tools/simulations/v2_story.js 48` | 진단 출력. 종료 코드만으로 반복이 없다고 판단하지 않음 |
 | 진입 경로·설정 접근 | `node tools/checks/check_startup.js` | 루트 이동·쿼리/해시 보존과 V2 시작 설정 및 캐시 키의 정적 검사. 실제 브라우저 조작과 구분 |
 | 초상·성장 세트 | `node tools/checks/check_cast_visuals.cjs` | 이미지·매핑과 fallback. 화면 렌더링은 별도 |
 | 삶의 맥락·인물 역할 | `tools/checks/check_continuity.cjs`, `check_editorial.cjs` | 각 파일의 실행법과 시나리오를 확인 |
@@ -26,3 +26,6 @@ QA 보고 방식의 정본은 [QA 보고서 작성 규칙](../qa-report-workflow
 푸시 성공 → 해당 커밋의 Pages 작업 성공 → 실서비스가 새 진입 HTML과 변경 파일을 제공함을 각각 확인한다. `https://daehoon.games/muhyub/v2/index.html`은 확인된 명시적 경로다. 2026-12-22부터 루트 `/muhyub/`는 이 v2 화면으로 넘기고, v1 원본은 `v1/index.html`에 보관만 한다. 2026-12-14 검증 당시 도메인의 `/muhyub/v2/` 디렉터리 주소는 404였으므로 같은 경로라고 가정하지 않는다.
 
 과거 인수인계의 “바로 main 푸시” 문구가 새로운 작업의 배포 권한을 자동으로 만들지는 않는다. 현재 사용자 요청과 이 세션에서 확인한 권한을 따른다. 원격이 바뀌면 다른 세션의 변경을 보존해 통합하며 강제로 덮지 않는다.
+
+- 난수 변경: `node tools/checks/check_random.cjs`로 기존 시드·재개 상태·브라우저/Node 구현 일치를 검증한다.
+- 회귀 목록 확인: `node tools/checks/regress.js --all --list`. 실제 실행 시 QA 증거는 남기고, 시간 캐시는 _workspace/에 쓴다.

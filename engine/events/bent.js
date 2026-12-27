@@ -72,7 +72,7 @@ B.intro = function (P, t, chs) {
 // ---------- 고르기 ----------
 const JP = { 을: '을를', 를: '을를', 이: '이가', 가: '이가', 은: '은는', 는: '은는', 과: '과와', 와: '과와' };
 // {who} 뒤 조사는 이름 받침에 맞춘다(「장성를」 같은 어긋남, 2026-12-15)
-const fill = (s, npc) => { const w = npc ? (npc.name || npc.role || '그') : '그'; return String(s).replace(/\{who\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => LIFE._in.J(w, JP[p])).replace(/\{who\}/g, w); };
+const fill = (s, npc) => { const w = npc ? (npc.name || npc.role || '그') : '그'; return String(s).replace(/\{who\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => LIFE.josa(w, JP[p])).replace(/\{who\}/g, w); };
 const tailOn = (r, tail) => {
   if (!r || !tail) return r;
   const one = x => typeof x === 'string' ? `${x} ${tail}` : x && typeof x === 'object' && typeof x.t === 'string' ? Object.assign({}, x, { t: `${x.t} ${tail}` }) : x;

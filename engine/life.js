@@ -7,7 +7,8 @@ const LIFE = {};
 
 // ---------- 굴림 ----------
 // 난수의 속 상태를 꺼내고 넣을 수 있다(이어하기가 생을 저장할 때 rngAt으로 읽고, 되살릴 때 rng(0, 상태)로 다시 만든다)
-function rng(seed, at) { let a = at != null ? at | 0 : seed >>> 0; const f = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; Object.defineProperty(f, 'rngAt', { get: () => a, enumerable: false }); return f; }
+const { rng } = G.MUHYUB_RANDOM || (typeof module !== 'undefined' && module.exports ? require('./core/random.js') : {});
+if (!rng) throw new Error('Load engine/core/random.js before the engine');
 LIFE.rng = rng;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function J(w, p) {
@@ -16,6 +17,8 @@ function J(w, p) {
   const m = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 과와: ['과', '와'], 으로: [rieul ? '로' : '으로', '로'], 이다: ['이다', '다'], 아야: ['아', '야'], 이라: ['이라', '라'], 이었: ['이었', '였'] }[p];
   return w + (has ? m[0] : m[1]);
 }
+// Stable text-formatting API; event modules need not access LIFE._in for this.
+LIFE.josa = J;
 const num = n => Math.round(n).toLocaleString('ko-KR');
 // 받침 따라 '이었다/였다'
 const ESS = w => String(w) + (J(w, '이가').slice(String(w).length) === '이' ? '이었다' : '였다');
@@ -5482,7 +5485,7 @@ function trainYear(P, cnt) {
   if (h && (!LIFE.FOUNDATION||LIFE.FOUNDATION.hasDan(P)) && (slotted || bth > 0)) {
     const breath0 = breath;
     { const breath = slotted ? breath0 * Math.max(1, bth) : 0.4 * bth;
-    const rate = (P.flags.crippled ? 0 : 1) * (LIFE.T ? LIFE.T.qiMul(P) : 1) * NGB[gIdx(h.def.g)] * (h.def.ng ? h.def.ng / NGB[gIdx(h.def.g)] : 1) * mulOf(P, 'ng') * qiNatureMul(P, h.def) * (P.realm < 4 ? 2.5 : 1.6) * (1 + 0.08 * P.realm) * breath * closed * (isDemonArt(h.def) && !h.def.ng ? 1.5 : 1) * (LIFE.AF ? LIFE.AF.ngMul(P, h.def) : 1); // 마공 축기 ×1.5는 데이터 ng에 이미 들어 있다(tools/gen_arts.js). ng가 없는 마공 심법(지은 무공 등)만 여기서 곱한다
+    const rate = (P.flags.crippled ? 0 : 1) * (LIFE.T ? LIFE.T.qiMul(P) : 1) * NGB[gIdx(h.def.g)] * (h.def.ng ? h.def.ng / NGB[gIdx(h.def.g)] : 1) * mulOf(P, 'ng') * qiNatureMul(P, h.def) * (P.realm < 4 ? 2.5 : 1.6) * (1 + 0.08 * P.realm) * breath * closed * (isDemonArt(h.def) && !h.def.ng ? 1.5 : 1) * (LIFE.AF ? LIFE.AF.ngMul(P, h.def) : 1); // 마공 축기 ×1.5는 데이터 ng에 이미 들어 있다(tools/generators/gen_arts.js). ng가 없는 마공 심법(지은 무공 등)만 여기서 곱한다
     qiNatureYear(P, h.def, breath * closed);
     P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'));
     P.qi = Math.min(P.capa, P.qi + rate * (P.flags.jadeSeat ? 2 : 1));
@@ -11084,7 +11087,7 @@ LIFE.init = function () {
     (o.ch || []).forEach((r, i) => { const c = tp.ch[i < nO ? i : at + (i - nO)]; if (!c || !r) return; if (r.base) { for (const k of ['ok', 'bad', 'crit', 'fum']) if (r.base[k]) c[k] = r.base[k]; } c.r = r; });
   }
   // 싸움 선택지의 상대(2026-12-15 감사): 상대를 따로 적지 않은 싸움은 사건의 {who}와 싸운다. 그런데 {who}가 지켜야 할 사람·의뢰인·같은 편인 사건이 서른여덟 있었다
-  // (금분세수에서 막아선다를 고르자 지키던 고수를 죽였다). 이 표가 그 선택지에 진짜 상대(foe)를 세운다. c:'없음'은 싸움 판정 자체가 맞지 않는 것, spar는 대련. 찾기: tools/foe_audit.js
+  // (금분세수에서 막아선다를 고르자 지키던 고수를 죽였다). 이 표가 그 선택지에 진짜 상대(foe)를 세운다. c:'없음'은 싸움 판정 자체가 맞지 않는 것, spar는 대련. 찾기: tools/metrics/foe_audit.js
   { const FOE_FIX = [{"id": "xy_corrupt", "t": "밤에 찾아가 겁을 준다", "foe": "지현의 호위"}, {"id": "ms_errand", "t": "해낸다", "foe": "산 아래 흑도 무리"}, {"id": "wd_war_draft", "t": "따라간다", "foe": "적병"}, {"id": "wd_zhengmo", "t": "최전선에 선다", "foe": "마교 무사"}, {"id": "tr_sm_mu_wounded", "t": "끊어 주고 쫓아오는 자들을 막아선다", "foe": "추격해 온 자"}, {"id": "tr_sm_mu_sect", "t": "{who} 앞에서 내 칼로 시험을 보이고 조건을 고친다", "foe": "문파 제자", "spar": 1}, {"id": "tr_cr_mu_hidden", "t": "방을 짜고 그 집에 습격이 오면 돕겠다고 한다", "foe": "습격해 온 원수 문파 무인"}, {"id": "tr_fi_mu_sect", "t": "조건으로 수채와 맞설 때 나도 칼을 들겠다고 한다", "foe": "수채 두목"}, {"id": "tr_mk_r4_hostage", "t": "내가 직접 은신처로 들어간다", "foe": "은신처의 방회 칼잡이"}, {"id": "tr_mk_b_salt2", "t": "두목 앞의 칼 찬 사내 하나를 꺾어 보인다", "foe": "염방의 칼잡이"}, {"id": "h1_lodge", "t": "무공을 아는 몸이라 산막 앞에서 길을 막는다", "foe": "추격해 온 자"}, {"id": "to_mi_m5_war", "t": "정예를 직접 이끌고 무림맹과 함께 싸운다", "foe": "마교 무사"}, {"id": "to_eu_m2_guard", "t": "지붕 위에 숨어 밤을 새운다", "foe": "침전을 노리는 자객"}, {"id": "ts_t_mw_fugitive", "t": "{who}와 함께 포졸들을 막아선다", "foe": "관문 포졸"}, {"id": "cg_d_family", "t": "무인들과 맞선다", "foe": "아들이 데려온 무인"}, {"id": "m_sect_dispute", "t": "힘으로 눌러 칼을 거두게 한다", "foe": "맞선 문파 장로"}, {"id": "m_tax_collector", "t": "하졸들을 내쫓는다", "foe": "탐관오리의 하졸"}, {"id": "m_false_accused", "t": "옥을 깬다", "foe": "옥졸"}, {"id": "m_two_sect_heirs", "t": "대신 나선다", "foe": "상대 세가의 대리 무사"}, {"id": "m_retired_master", "t": "막아선다", "foe": "원수 집안 우두머리"}, {"id": "f_brother_wrong", "t": "끌고 나온다", "foe": "흑도 왈패"}, {"id": "n_ronin_brother", "t": "{who}와 함께 고개 산적에게서 몫을 되찾으러 간다", "foe": "고개 산적 두목"}, {"id": "j_farm_landlord", "t": "밤에 지주를 찾아간다", "foe": "지주의 하인"}, {"id": "x_black_tribute", "t": "가게를 부순다", "c": "없음"}, {"id": "ob_bandit_sado_call", "t": "내가 직접 가는 것으로 대신한다", "foe": "정파 무사"}, {"id": "ob_assassin_target_good", "t": "호족을 대신 친다", "foe": "호족"}, {"id": "s4_rain_shelter", "t": "쫓기는 자 편에 선다", "foe": "쫓는 자"}, {"id": "s4_rain_shelter", "t": "쫓는 자 편에 선다", "foe": "쫓기는 자"}, {"id": "s4_exile_prince", "t": "뒤를 지켜 준다", "foe": "귀공자를 쫓는 자객"}, {"id": "cl_bimu_bride", "t": "비무대에 오른다", "foe": "비무대의 도전자", "spar": 1}, {"id": "cl_tournament_invite", "t": "참가한다", "foe": "대회의 고수", "spar": 1}, {"id": "cl_last_job", "t": "마지막 일을 맡는다", "foe": "마지막 일의 상대"}, {"id": "lk_a_y_banner", "t": "창술로 뽑아 달라고 청한다", "foe": "창 잘 쓰는 고참", "spar": 1}, {"id": "lk_a_a_magistrate", "t": "밤에 옥을 깨고 남편을 빼낸다", "foe": "옥졸"}, {"id": "lk_b_a_parade", "t": "도독 앞에서 창술을 펼쳐 눈에 띈다", "foe": "교위의 심복", "spar": 1}, {"id": "sp_patron_night", "t": "활잡이의 시위부터 끊고 {who}에게 머릿수가 모자라다고 알린다", "foe": "채주 쪽 활잡이"}, {"id": "md_outsiders", "t": "본보기로 하나를 벤다", "c": "없음"}, {"id": "ag_ev_retired", "t": "걸어 둔 칼을 내린다", "foe": "사문을 친 적"}];
     const byId = {}; for (const t of LIFE.TPL) byId[t.id] = t;
     for (const x of FOE_FIX) { const t = byId[x.id]; const c = t && (t.ch || []).find(c => c.t === x.t && c.c === '싸움'); if (!c) continue; if (x.c) c.c = x.c; if (x.foe) c.foe = x.foe; if (x.spar) c.spar = true; } }

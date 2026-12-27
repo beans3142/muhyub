@@ -2,7 +2,7 @@
 
 사용자 요청(2026-12-06): 「별호는 하나가 아닐 수 있음. 가장 유명한 것 혹은 윗줄의 고수가 지어 주거나 계승하는 형식. 뇌기의 무공을 다루는 후기지수 → 뇌룡, 나이 좀 먹고 뇌전협검. 검왕을 이기고 검왕 칭호 계승. 정파에선 뭐로 불려도 사파에선 뭐로 불리는 시스템」.
 
-코드: `engine/world/epithet.js`(`LIFE.EP`). index.html에서 circle.js 다음, `tools/sim_lives.js` 목록에도 있다. 옛 별호 규칙(명성 단계·별호 사건·`G.EPITHET`)은 `docs/phases/p6-bonds-fame.md` 5장에 그대로 있고, 이 문서는 그 위에 얹은 것이다.
+코드: `engine/world/epithet.js`(`LIFE.EP`). index.html에서 circle.js 다음, `tools/simulations/sim_lives.js` 목록에도 있다. 옛 별호 규칙(명성 단계·별호 사건·`G.EPITHET`)은 `docs/phases/p6-bonds-fame.md` 5장에 그대로 있고, 이 문서는 그 위에 얹은 것이다.
 
 ## 1. 별호 목록
 

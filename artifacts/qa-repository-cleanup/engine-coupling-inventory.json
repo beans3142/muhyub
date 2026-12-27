@@ -1,0 +1,881 @@
+{
+  "method": "Text token counts; not runtime call graph, comments/strings may count.",
+  "modules": [
+    {
+      "path": "engine/events/choice.js",
+      "lines": 896,
+      "life_internal_tokens": 20,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/life.js",
+      "lines": 11181,
+      "life_internal_tokens": 7,
+      "world_tokens": 12
+    },
+    {
+      "path": "v2/engine/systems/economy.js",
+      "lines": 465,
+      "life_internal_tokens": 5,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/marks.js",
+      "lines": 408,
+      "life_internal_tokens": 3,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/chain.js",
+      "lines": 223,
+      "life_internal_tokens": 3,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/depth.js",
+      "lines": 1507,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/rapport.js",
+      "lines": 1012,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/speech.js",
+      "lines": 881,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/fit.js",
+      "lines": 609,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/scene.js",
+      "lines": 573,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/voice2.js",
+      "lines": 325,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/bodylog.js",
+      "lines": 189,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/cause.js",
+      "lines": 36,
+      "life_internal_tokens": 2,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/v2.js",
+      "lines": 1309,
+      "life_internal_tokens": 1,
+      "world_tokens": 4
+    },
+    {
+      "path": "engine/cultivation/cult.js",
+      "lines": 858,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/talent.js",
+      "lines": 834,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/bodylore.js",
+      "lines": 734,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/council.js",
+      "lines": 708,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/bondev.js",
+      "lines": 687,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/heart.js",
+      "lines": 686,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/stance.js",
+      "lines": 658,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/growth.js",
+      "lines": 635,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/motive.js",
+      "lines": 561,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/edge.js",
+      "lines": 548,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/war.js",
+      "lines": 541,
+      "life_internal_tokens": 1,
+      "world_tokens": 5
+    },
+    {
+      "path": "engine/world/endarcs.js",
+      "lines": 538,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/epithet.js",
+      "lines": 535,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/leadev.js",
+      "lines": 523,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/foresee.js",
+      "lines": 495,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/marry.js",
+      "lines": 491,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/orgs.js",
+      "lines": 473,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/ties.js",
+      "lines": 470,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/forcerun.js",
+      "lines": 465,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/bound.js",
+      "lines": 455,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/madness.js",
+      "lines": 449,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/society.js",
+      "lines": 440,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/romance.js",
+      "lines": 435,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/repertoire.js",
+      "lines": 427,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/qi.js",
+      "lines": 417,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/artfx.js",
+      "lines": 415,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/warlife.js",
+      "lines": 382,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/circle.js",
+      "lines": 380,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/reader.js",
+      "lines": 379,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/estate.js",
+      "lines": 365,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/offers.js",
+      "lines": 351,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/sect.js",
+      "lines": 348,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/v3core.js",
+      "lines": 346,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/talk.js",
+      "lines": 336,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/worldlife.js",
+      "lines": 324,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/stakes.js",
+      "lines": 321,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/worldevents.js",
+      "lines": 321,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/arcs.js",
+      "lines": 319,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/yongbong.js",
+      "lines": 314,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/body.js",
+      "lines": 299,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/endv3.js",
+      "lines": 287,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/forms.js",
+      "lines": 280,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/arms.js",
+      "lines": 270,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/gauge.js",
+      "lines": 246,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/heirart.js",
+      "lines": 243,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/mentor.js",
+      "lines": 239,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/sapa.js",
+      "lines": 236,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/seatlife.js",
+      "lines": 235,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/outing.js",
+      "lines": 234,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/fortune.js",
+      "lines": 223,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/journey.js",
+      "lines": 215,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/village.js",
+      "lines": 206,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/reach.js",
+      "lines": 205,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/planpath.js",
+      "lines": 201,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/partings.js",
+      "lines": 200,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/director.js",
+      "lines": 188,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/boon.js",
+      "lines": 188,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/grudge.js",
+      "lines": 178,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/kindacts.js",
+      "lines": 173,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/traitfx.js",
+      "lines": 171,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/flow.js",
+      "lines": 168,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/brink.js",
+      "lines": 166,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/land.js",
+      "lines": 163,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/bent.js",
+      "lines": 162,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/sectyear.js",
+      "lines": 154,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/killstar.js",
+      "lines": 145,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/consent.js",
+      "lines": 143,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/contact.js",
+      "lines": 136,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/scout.js",
+      "lines": 133,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/artgate.js",
+      "lines": 129,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/hearsay.js",
+      "lines": 127,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/inner.js",
+      "lines": 125,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/ways.js",
+      "lines": 124,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/peril.js",
+      "lines": 120,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/bag.js",
+      "lines": 120,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/standoff.js",
+      "lines": 119,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/train.js",
+      "lines": 117,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/looks.js",
+      "lines": 117,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/giving.js",
+      "lines": 109,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/power.js",
+      "lines": 108,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/townyear.js",
+      "lines": 103,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/chapters.js",
+      "lines": 100,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/aim.js",
+      "lines": 89,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/known.js",
+      "lines": 87,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/qinature.js",
+      "lines": 85,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/succ.js",
+      "lines": 85,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/leadborn.js",
+      "lines": 81,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/teach.js",
+      "lines": 81,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/side.js",
+      "lines": 78,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/leadbit.js",
+      "lines": 73,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/hall.js",
+      "lines": 70,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/heir.js",
+      "lines": 68,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/siteev.js",
+      "lines": 61,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/sphere.js",
+      "lines": 61,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/crossing.js",
+      "lines": 56,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/means.js",
+      "lines": 53,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/systems/econtale.js",
+      "lines": 50,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/small.js",
+      "lines": 46,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/season.js",
+      "lines": 46,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/pill_envy.js",
+      "lines": 44,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/newsline.js",
+      "lines": 41,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/compfx.js",
+      "lines": 40,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/bearing.js",
+      "lines": 36,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/growk.js",
+      "lines": 34,
+      "life_internal_tokens": 1,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/statuses.js",
+      "lines": 1114,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/world/worldgen.js",
+      "lines": 937,
+      "life_internal_tokens": 0,
+      "world_tokens": 1
+    },
+    {
+      "path": "engine/world.js",
+      "lines": 561,
+      "life_internal_tokens": 0,
+      "world_tokens": 1
+    },
+    {
+      "path": "engine/world/epithet-provenance.js",
+      "lines": 496,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/combat/tournaments.js",
+      "lines": 471,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/relationships.js",
+      "lines": 333,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/npcsay.js",
+      "lines": 302,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/act.js",
+      "lines": 268,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/foundation.js",
+      "lines": 232,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/cultivation/grade.js",
+      "lines": 216,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/activities/evtax.js",
+      "lines": 157,
+      "life_internal_tokens": 0,
+      "world_tokens": 2
+    },
+    {
+      "path": "engine/relationships/abode.js",
+      "lines": 152,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/npcchat.js",
+      "lines": 132,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/site.js",
+      "lines": 120,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/plight.js",
+      "lines": 115,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/continuity.js",
+      "lines": 110,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/talkturn.js",
+      "lines": 86,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/persona.js",
+      "lines": 85,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/labelvar.js",
+      "lines": 80,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/organizations/board.js",
+      "lines": 69,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/relationships/npcreg.js",
+      "lines": 69,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/editorial.js",
+      "lines": 67,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/record.js",
+      "lines": 66,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/forks.js",
+      "lines": 57,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/door.js",
+      "lines": 31,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/events/evledger.js",
+      "lines": 19,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "v2/engine/world/afterwar.js",
+      "lines": 18,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    },
+    {
+      "path": "engine/core/random.js",
+      "lines": 17,
+      "life_internal_tokens": 0,
+      "world_tokens": 0
+    }
+  ]
+}

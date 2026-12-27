@@ -53,7 +53,7 @@ Painterly digital illustration in the style of a Korean martial-arts webnovel co
 - 표지 천·종이: 키 파랑 `#4A78A8` 한 가지 색(명암은 같은 색상 안에서만)
 - 끈·매듭·띠·술: 키 초록 `#4AA85A`
 - 나머지(종이 속지, 나무, 쇠, 대나무, 피, 독 병)는 제 색으로 그린다. 파랑·초록 계열을 다른 곳에 쓰지 않는다.
-- 배경은 자홍 `#FF00FF` 단색. 3×3 한 장으로 받는다. 칸 순서대로 자르면 `art/items/<이름>.webp`가 된다(`python tools/item_sheet.py 시트.png 3 3 book_basic,book_mid,book_high,book_scroll,book_box,book_torn,book_slips,book_poison,book_demon`).
+- 배경은 자홍 `#FF00FF` 단색. 3×3 한 장으로 받는다. 칸 순서대로 자르면 `art/items/<이름>.webp`가 된다(`python tools/assets/item_sheet.py 시트.png 3 3 book_basic,book_mid,book_high,book_scroll,book_box,book_torn,book_slips,book_poison,book_demon`).
 - 표지에 글자를 쓰지 않는다. 제목 띠는 비워 둔다.
 
 | 칸 | 이름 | 쓰는 때 | 꼴 |

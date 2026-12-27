@@ -10,7 +10,7 @@
 4. 되풀이되지 않고 억지스럽지 않은 진행
 5. 복잡하지 않고 무협풍이 사는 화면
 
-진행 상태는 이 문서 끝의 [진행 기록](#진행-기록)에 적는다. 측정 도구는 `tools/overhaul_measure.cjs`(엔진 자동 진행 36생)와 `tools/overhaul_drive.cjs`(실제 화면을 눌러 한 생)다.
+진행 상태는 이 문서 끝의 [진행 기록](#진행-기록)에 적는다. 측정 도구는 `tools/metrics/overhaul_measure.cjs`(엔진 자동 진행 36생)와 `tools/qa/overhaul_drive.cjs`(실제 화면을 눌러 한 생)다.
 
 ## 1. 점검한 방법
 
@@ -128,9 +128,9 @@
 - 첫 묶음(함께): 1단계, 2-1·2-2, 2-3(한 사람에 작업자 하나), 5-1~5-4.
 - 둘째 묶음(첫 묶음을 합친 뒤): 3단계, 4단계.
 - 셋째 묶음: 5-5 통합 검증과 고치기.
-- 합칠 때마다 `tools/checks/check_startup.js`, `tools/checks/check_event_expansion.cjs`, `tools/checks/check_lead_events.cjs`, `tools/v2_gate.js 60`, `tools/overhaul_measure.cjs`를 돌린다. 엔진 파일을 고친 뒤에는 `node --check`로 문법도 본다(`check_startup`은 엔진 파일의 문법 오류를 잡지 못한다).
+- 합칠 때마다 `tools/checks/check_startup.js`, `tools/checks/check_event_expansion.cjs`, `tools/checks/check_lead_events.cjs`, `tools/checks/v2_gate.js 60`, `tools/metrics/overhaul_measure.cjs`를 돌린다. 엔진 파일을 고친 뒤에는 `node --check`로 문법도 본다(`check_startup`은 엔진 파일의 문법 오류를 잡지 못한다).
 
-## 6. 기준 수치(고치기 전, `node tools/overhaul_measure.cjs 3 20261225`)
+## 6. 기준 수치(고치기 전, `node tools/metrics/overhaul_measure.cjs 3 20261225`)
 
 | 항목 | 값 |
 |---|---|
@@ -156,7 +156,7 @@
 
 ## 고친 뒤의 수치
 
-`node tools/overhaul_measure.cjs 3 20261225`(시작점 열둘에 세 생씩, 36생). 이름 거르기가 난수의 흐름을 바꿔 같은 시드의 생이 달라졌으므로, 생 하나하나가 아니라 묶음의 값으로 견준다.
+`node tools/metrics/overhaul_measure.cjs 3 20261225`(시작점 열둘에 세 생씩, 36생). 이름 거르기가 난수의 흐름을 바꿔 같은 시드의 생이 달라졌으므로, 생 하나하나가 아니라 묶음의 값으로 견준다.
 
 | 항목 | 고치기 전 | 고친 뒤 | 기준 |
 |---|---|---|---|

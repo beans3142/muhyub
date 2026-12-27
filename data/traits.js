@@ -1,4 +1,4 @@
-// 특성 데이터 (자동 생성: node tools/gen_traits.js). 정본: docs/phases/p2-traits-realms.md 3장. 손으로 고치지 말고 문서를 고친 뒤 다시 생성한다.
+// 특성 데이터 (자동 생성: node tools/generators/gen_traits.js). 정본: docs/phases/p2-traits-realms.md 3장. 손으로 고치지 말고 문서를 고친 뒤 다시 생성한다.
 // MINOR 소소한 특성(범품, 누구나 2d3개를 w 가중치로 뽑음), BIG 큰 특성(p 천만 분율로 따로 굴림, tier 하품~극품, 천무지체만 천품·유일)
 // COND 조건부, ACQ 후천(counter 문턱, check 판정, lose 사라지는 길), EVENT 사건, REALM 경지
 // good 1 이로움·0 해로움·2 양면, group 같은 묶음에서 하나만, sex 성별 한정, e 문서의 효과 원문, fx 해석한 효과 키(docs/p2 2-5)

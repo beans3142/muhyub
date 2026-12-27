@@ -37,9 +37,9 @@ description: Write or finish Muhyub game events, validate layered clues and dela
 ```text
 node tools/checks/check_rules.cjs
 node tools/checks/check_event_expansion.cjs
-node tools/v2_gate.js 120 --show
-node tools/v2_gate.js 120 --long --show
-node tools/v2_story.js 48
+node tools/checks/v2_gate.js 120 --show
+node tools/checks/v2_gate.js 120 --long --show
+node tools/simulations/v2_story.js 48
 node tools/checks/check_startup.js
 node tools/checks/check_cast_visuals.cjs
 ```

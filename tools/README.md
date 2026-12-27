@@ -12,7 +12,7 @@
 | 공용 함수 | lib/ | 도구들이 공유하는 모듈 |
 | 보관 | legacy/ | 현행 실행과 분리된 과거 도구 |
 
-현재 실행 명령은 [검증과 배포](../docs/kb/testing-release.md), [코드 지도](../docs/kb/generated/code-map.md)에 있다. 기존 루트 경로의 허용 목록은 maintenance/legacy-root-tools.json이며 새 예외를 기본으로 추가하지 않는다. 이미지 생성은 사용자 지시로 금지한다. 현행 자료 재생성도 기존 수작업 변경과 충돌하는지 먼저 확인한다.
+현재 도구 목록은 [검증과 배포](../docs/kb/testing-release.md), [코드 지도](../docs/kb/generated/code-map.md)에 있다. 루트 허용 파일은 maintenance/check_repository.py에서 고정한다. 새 도구는 목적별 폴더에 둔다.
 
 ```text
 python tools/maintenance/check_repository.py
@@ -21,3 +21,12 @@ node tools/checks/check_startup.js
 ```
 
 검사와 감사, 브라우저 QA는 이제 각각 분류 디렉터리에서 실행한다. 모든 명령의 실행 위치는 저장소 루트다. 이전 도구 경로와 새 경로는 [검사·감사 이동 목록](../artifacts/qa-repository-cleanup/tool-moves.json), [QA 이동 목록](../artifacts/qa-repository-cleanup/qa-tool-moves.json)에서 확인할 수 있다.
+
+## 전체 분류
+
+- assets/: 기존 이미지의 변환·반입·메타데이터, 새 이미지 생성 금지.
+- metrics/: 결과·분포·수치를 관찰하는 측정 도구.
+- simulations/: 시뮬레이션 및 반복 실험.
+- generators/: 게임 데이터·설계 표·프롬프트의 텍스트 생성. 폐기된 이미지 생성기는 저장소 밖 로컬 보관소에 보관한다.
+- tools/build_knowledge_base.py만 공통 지침에 명시된 루트 진입점으로 유지한다.
+- node tools/checks/regress.js --all --list로 실행 목록을 검증할 수 있다. 시간 캐시는 _workspace/에 기록한다. QA 결과는 자동으로 되돌리지 않는다.

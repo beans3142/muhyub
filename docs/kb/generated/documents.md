@@ -78,7 +78,7 @@
 | design-reference | [docs/design/world/v2-sapa.md](../../../docs/design/world/v2-sapa.md) | ver 2 사파: 방파와 뒷골목 | world |
 | design-reference | [docs/design/world/v2-scale.md](../../../docs/design/world/v2-scale.md) | ver 2 세계의 잣대: 땅의 크기, 문파와 세가, 자리 | organizations, world |
 | design-reference | [docs/design/world/v2-sect-units.md](../../../docs/design/world/v2-sect-units.md) | ver 2 주요 문파와 세가의 편제와 이름 | organizations, world |
-| design-seed | [docs/design/world/v2-world-150-seed.md](../../../docs/design/world/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/chronicle150.js 출력 그대로) | — |
+| design-seed | [docs/design/world/v2-world-150-seed.md](../../../docs/design/world/v2-world-150-seed.md) | 정본 뼈대 원본: 시뮬레이션 시드 4817551, 1490~1639년 (tools/simulations/chronicle150.js 출력 그대로) | — |
 | design-reference | [docs/design/world/v2-world-150.md](../../../docs/design/world/v2-world-150.md) | ver 2 고정 세계: 1490~1639년, 구무림에서 신무림까지 | world |
 | design-reference | [docs/design/world/v3-world-events.md](../../../docs/design/world/v3-world-events.md) | 세계 사건 작성 규칙 | — |
 | design-reference | [docs/design/world/v3-world-map-design.md](../../../docs/design/world/v3-world-map-design.md) | v3 세력 지도 — 디자인 명세 | — |
@@ -87,7 +87,7 @@
 | design-reference | [docs/design/world/v3-world-tech.md](../../../docs/design/world/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
 | design-reference | [docs/design/world/village.md](../../../docs/design/world/village.md) | 난 마을과 행동 반경, 주인공의 속 | — |
 | design-reference | [docs/ev-ledger/README.md](../../../docs/ev-ledger/README.md) | 사건 정리 대장 | — |
-| knowledge | [docs/kb/architecture.md](../../../docs/kb/architecture.md) | 실행 구조 | — |
+| knowledge | [docs/kb/architecture.md](../../../docs/kb/architecture.md) | 실행 구조 | core |
 | knowledge | [docs/kb/assets-and-ui.md](../../../docs/kb/assets-and-ui.md) | 화면과 자산 | — |
 | knowledge | [docs/kb/decisions.md](../../../docs/kb/decisions.md) | 구조화 결정 기록 | — |
 | knowledge | [docs/kb/glossary.md](../../../docs/kb/glossary.md) | 코드 용어 | — |
@@ -174,7 +174,7 @@
 | contract | [docs/rules/events.md](../../../docs/rules/events.md) | 사건 규칙 | — |
 | contract | [docs/rules/intro.md](../../../docs/rules/intro.md) | 소개 규칙 | — |
 | contract | [docs/rules/place.md](../../../docs/rules/place.md) | 장소 규칙 | — |
-| contract | [docs/rules/repository.md](../../../docs/rules/repository.md) | 저장소 구조 및 변경 승인 규칙 | — |
+| contract | [docs/rules/repository.md](../../../docs/rules/repository.md) | 저장소 구조 및 변경 승인 규칙 | core |
 | contract | [docs/rules/results.md](../../../docs/rules/results.md) | 결과 규칙 | — |
 | contract | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | contract | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
@@ -189,6 +189,7 @@
 | procedure | [skills/muhyub-knowledge/SKILL.md](../../../skills/muhyub-knowledge/SKILL.md) | Muhyub 지식 베이스 유지 | — |
 | procedure | [skills/muhyub-life-qa/SKILL.md](../../../skills/muhyub-life-qa/SKILL.md) | Muhyub 삶 QA: 자동 QA와 직접 QA | — |
 | design-reference | [tools/README.md](../../../tools/README.md) | 도구 실행 지도 | — |
+| design-reference | [tools/legacy/README.md](../../../tools/legacy/README.md) | 보존용 레거시 검산 도구 | — |
 
 ## 완전 동일 Markdown
 

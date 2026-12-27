@@ -1,6 +1,5 @@
 """Read-only repository layout gate. Checks tracked paths and live documentation links."""
 from pathlib import Path
-import json
 import re
 import subprocess
 import sys
@@ -15,15 +14,15 @@ DOC_FILES = {'README.md','사용자-요구-점검표.md','qa-report-workflow.md'
              'v2-event-types.md','v2-gates.md'}
 DOC_DIRS = {'archive','assets','design','ev-ledger','kb','leads','overhaul',
             'phases','qa','research','rules','superpowers'}
-TOOL_DIRS = {'checks','audits','qa','generators','maintenance','legacy','lib'}
-ENGINE_DIRS = {'events','relationships','cultivation','organizations','combat','world'}
+ROOT_TOOL_FILES = {'tools/README.md','tools/build_knowledge_base.py'}
+TOOL_DIRS = {'checks','audits','qa','generators','maintenance','legacy','lib','assets','metrics','simulations'}
+ENGINE_DIRS = {'core','events','relationships','cultivation','organizations','combat','world'}
 V2_ENGINE_DIRS = {'activities','systems','world'}
 
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     files = set(subprocess.check_output(['git','-C',str(ROOT),'ls-files','-z']).decode().split('\0')) - {''}
-    old = set(json.loads((ROOT/'tools/maintenance/legacy-root-tools.json').read_text(encoding='utf8')))
     errors = []
     for name in sorted(files):
         parts = name.split('/')
@@ -36,13 +35,18 @@ def main():
         if parts[0] == 'docs' and ((len(parts)==2 and parts[1] not in DOC_FILES) or
                                     (len(parts)>2 and parts[1] not in DOC_DIRS)):
             errors.append(f'Unclassified documentation: {name}')
-        if parts[0]=='tools' and ((len(parts)==2 and name not in old and name!='tools/README.md') or
+        if parts[0]=='tools' and ((len(parts)==2 and name not in ROOT_TOOL_FILES) or
                                    (len(parts)>2 and parts[1] not in TOOL_DIRS)):
             errors.append(f'Unclassified tool: {name}')
         if parts[0]=='engine' and ((len(parts)==2 and parts[1] not in {'life.js','world.js'}) or (len(parts)>2 and parts[1] not in ENGINE_DIRS)):
             errors.append(f'Unclassified common engine module: {name}')
         if parts[:2]==['v2','engine'] and ((len(parts)==3 and parts[2]!='v2.js') or (len(parts)>3 and parts[2] not in V2_ENGINE_DIRS)):
             errors.append(f'Unclassified V2 engine module: {name}')
+        if parts[:2]==['engine','core'] and name.endswith('.js') and (ROOT/name).is_file():
+            # Core modules cannot import domain state, browser UI or a parent directory.
+            code=(ROOT/name).read_text(encoding='utf8')
+            if re.search(r'\b(?:LIFE|WORLDSIM|V2|document)\s*\.|require\s*\([\x22\x27]\.\./',code):
+                errors.append(f'Core module refers to upper layer: {name}')
         if not (ROOT/name).is_file():
             errors.append(f'Tracked file missing on disk: {name}')
     # Only live Markdown, archival QA can intentionally describe old paths.

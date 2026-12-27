@@ -5,7 +5,7 @@
 const A = G.ACTS, { U, M: V } = G.ACTU, LIFE = G.LIFE;
 const E = (id, happen) => { A[id] = { gap: 0, max: null, happen: happen.map(h => Object.assign({ main: 'n' }, h)), ctx: (P, t) => { const a = t.arg; if (!a || !a.cast) return null; return { a, cast: Object.assign({}, a.cast), tone: LIFE.PS.tone6(a.cast.n), label: Object.assign({ n: a.cast.n.name }, a.label || {}) }; } }; };
 const u = l => c => U(c, ...l), v = l => c => V(c, ...l), by = (c, o) => o[c.tone] == null ? o.기본 : o[c.tone];
-const J = (w, p) => LIFE._in.J(w, p);
+const J = (w, p) => LIFE.josa(w, p);
 
 // 무엇이 아쉬운 사람인지 드러나는 모습. 고르기 전에 보인다
 const NEED = {

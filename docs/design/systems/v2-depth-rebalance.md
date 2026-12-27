@@ -71,7 +71,7 @@
 - `node tools/checks/check_realm_progression.js`: 경지 숙련·생사 통찰·돌파 순서 14개 검사 통과.
 - `node tools/checks/check_event_branches.js`: 사건 틀 50개·선택 분기 284개, 조사·출신 연계 12종 통과.
 - `node tools/checks/check_story.js`: 1,000생, 데이터 연결·숙명·재난·포로 검사 통과. 숙명 18종과 재난의 네 결과 확인.
-- `node tools/v2_gate.js 64`: v2 시대·세계·주인공 연결 게이트 통과. 최종 수정 후 16생도 재검사 통과.
-- `node tools/bout_sim.cjs 400`: 같은 몸의 대칭과 경지 차이·판단의 영향 검사 통과. 동일 조건의 고정 평·막기 승률 32.0%, 상황 판단 49.8%.
+- `node tools/checks/v2_gate.js 64`: v2 시대·세계·주인공 연결 게이트 통과. 최종 수정 후 16생도 재검사 통과.
+- `node tools/simulations/bout_sim.cjs 400`: 같은 몸의 대칭과 경지 차이·판단의 영향 검사 통과. 동일 조건의 고정 평·막기 승률 32.0%, 상황 판단 49.8%.
 - `node tools/qa/e2e_depth.cjs`: 1440px·390px, 실제 시작·인연 검색·낮은 정보량·컷신 검사 통과, 브라우저 오류 0건.
 - `node tools/qa/e2e_bout_learning.cjs`: 간 27수·일합 31수·연의 11수에 실제 버튼으로 종료. 간은 처음 3개에서 관찰 후 4~6개 선택으로 확장, 브라우저 오류 0건.

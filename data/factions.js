@@ -1,7 +1,7 @@
 // 세력 데이터 (단일 정본). 규칙: docs/phases/p4-factions.md. 이전 world.js FACTIONS·tools/faction_styles.js·FACTIONS2를 합쳤다.
 // cat 계열, t 성향(정·중·사·마·관·암), rel 종교(불·도·마·없음), lad 직위 사다리(LADDERS 키), at 근거지(places), from/to 개파·멸문 연도 범위,
 // fall 생마다 멸문 확률(%), prestige 위상 1~3, size 문도 수(대략), entry 입문(age 나이, dc 시험 DC(d100, 40 + 위상 × 10), via 길, sex 성별 제한), rules 계율(엔진이 「살생 금지」「사사로운 살생」「혼인 금지」「무단 전수·유출 금지」「가문 명예」「음주 금지」 글귀를 읽는다), town 1이면 고을 하나의 소방파, style.mr 문파의 결(docs/phases/p3-arts.md 9-3),
-// style 무공 생성 설정(tools/gen_arts.js가 읽음: n 생성 수, attr 성질, roots 어근, kinds 종류 가중치, fixed [이름, 종류, 등급] 장르 공통 이름)
+// style 무공 생성 설정(tools/generators/gen_arts.js가 읽음: n 생성 수, attr 성질, roots 어근, kinds 종류 가중치, fixed [이름, 종류, 등급] 장르 공통 이름)
 // 세력 147곳 (2026-12-09: 강소 방 19곳, cat '방'. 2026-12-14: ver 2 중형 문파 여섯과 도시 소방파 열일곱(town) 추가)
 (function (G) {
 G.FACTIONS = [

@@ -209,7 +209,7 @@
 
 ## 10. 데이터
 
-세력 정본은 `data/factions.js` 하나다(103곳). 예전 `world.js` FACTIONS·LADDERS와 `tools/faction_styles.js`는 여기로 합치고 지웠다. 무공 생성기(`tools/gen_arts.js`)와 출신 생성기(`tools/gen_origins.js`)가 이 파일을 읽는다.
+세력 정본은 `data/factions.js` 하나다(103곳). 예전 `world.js` FACTIONS·LADDERS와 `tools/faction_styles.js`는 여기로 합치고 지웠다. 무공 생성기(`tools/generators/gen_arts.js`)와 출신 생성기(`tools/generators/gen_origins.js`)가 이 파일을 읽는다.
 
 | 값 | 내용 |
 |---|---|

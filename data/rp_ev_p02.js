@@ -70,7 +70,7 @@
     const k = `${f.n}에서 온 말`;
     if (!E[k]) Object.defineProperty(E, k, { value: RECRUIT, enumerable: false, configurable: true });
   }
-  E['흑수방에서 온 말'] = RECRUIT; // 대표 열쇠 하나만 세게 둔다(tools/rp_check.js ev가 이 항목으로 수를 점검)
+  E['흑수방에서 온 말'] = RECRUIT; // 대표 열쇠 하나만 세게 둔다(tools/checks/rp_check.js ev가 이 항목으로 수를 점검)
 
   // ================= engine/life.js earlyYear: 산문의 제자 시험(아이) =================
   E['산문의 제자 시험'] = {

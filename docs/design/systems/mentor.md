@@ -1,10 +1,10 @@
 # 후진 양성과 도움 주고받기
 
-내가 아랫사람을 가르치고, 가진 것을 내주며 마음을 얻고, 윗사람에게 보살핌을 받고, 그것이 몇 해 뒤 돌아오는 일을 다룬다. 가르침과 보살핌은 `v2/engine/systems/mentor.js`(`LIFE.MT`)와 `v2/data/act_mentor.js`에, 내주는 일은 `v2/engine/systems/giving.js`(`LIFE.GV`)와 `v2/data/act_giving.js`에 있다. 검사는 `tools/checks/check_mentor.cjs`, 재는 도구는 `tools/measure_mentor.cjs`이다.
+내가 아랫사람을 가르치고, 가진 것을 내주며 마음을 얻고, 윗사람에게 보살핌을 받고, 그것이 몇 해 뒤 돌아오는 일을 다룬다. 가르침과 보살핌은 `v2/engine/systems/mentor.js`(`LIFE.MT`)와 `v2/data/act_mentor.js`에, 내주는 일은 `v2/engine/systems/giving.js`(`LIFE.GV`)와 `v2/data/act_giving.js`에 있다. 검사는 `tools/checks/check_mentor.cjs`, 재는 도구는 `tools/metrics/measure_mentor.cjs`이다.
 
 ## 1. 만들기 전에 있던 것
 
-2026-12-25에 출신마다 열다섯 생, 모두 180생을 돌려 쟀다(`node tools/measure_mentor.cjs 15 5100`).
+2026-12-25에 출신마다 열다섯 생, 모두 180생을 돌려 쟀다(`node tools/metrics/measure_mentor.cjs 15 5100`).
 
 | 한 생에 | 모든 생 | 제자를 둔 생(52) |
 |---|---|---|
