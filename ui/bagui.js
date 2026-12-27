@@ -25,6 +25,13 @@ function row(P, x) {
   const it = x.it, d = B().def(it), on = open === it.id, k = 'bag:' + it.id;
   return `<div class="bg${on ? ' open' : ''}"><button type="button" class="bg-m" data-bg="${esc(it.id)}" aria-expanded="${on}">${icon(x)}<span class="bg-t"><b>${esc(L.recText(P, x.n))}</b><small>${esc(what(P, it, d))}</small></span></button>${x.verb ? `<button type="button" class="wy-b${P.pending === k ? ' on' : ''}" data-bag="${esc(k)}">${P.pending === k ? '그만둔다' : esc(x.verb)}</button>` : ''}${on ? more(P, x, d) : ''}</div>`;
 }
+// 거래 장부(2026-12-28): 주문한 것, 맡긴 쇠, 갚을 외상, 낯이 익은 집. 전에는 어디에서도 볼 수 없었다
+const BOOK_CH = { due: '債', order: '訂', work: '鍛', ban: '閉', keep: '店', give: '納' };
+function book(P) {
+  if (!E() || !E().book || P.age < 10) return ''; const l = E().book(P), s = E().supplyAt(P);
+  if (s && !E().closed(P)) l.unshift({ k: 'give', n: s.done ? '올해 낼 것은 이미 댔다' : `${s.shop.map((w, i) => i < s.shop.length - 1 ? w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이나' : '나') : w).join(' ')}에 내 것을 댈 수 있다`, d: s.done ? '이듬해에 다시 받는다' : '한 해에 한 번 받는다. 가게에 들러 넘긴다' });
+  return l.length ? `<section class="bs"><h4>거래 장부</h4>${l.map(x => `<div class="bg bk${x.hot ? ' hot' : ''}"><div class="bg-m"><span class="bg-i"><i aria-hidden="true">${BOOK_CH[x.k]}</i></span><span class="bg-t"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span></div>${x.tag ? `<span class="bk-t">${esc(x.tag)}</span>` : ''}</div>`).join('')}</section>` : '';
+}
 // 독낭: 독을 다루지 않는 사람에게는 접어 둔다
 const ills = P => L.STA && L.STA.symptomsHTML ? L.STA.symptomsHTML(P) : ''; // 앓는 데가 있으면 맨 위
 function poison(P) { const h = L.STA && L.STA.html ? L.STA.html(P).slice(ills(P).length) : ''; if (!h) return ''; const t = P.toxicology || {}, any = o => Object.values(o || {}).some(n => n > 0), used = String(P.pending || '').startsWith('toxicology') || any(t.stock) || any(t.materials) || (t.samples || []).length || (t.recipes || []).length; return `<details class="bg-x"${(U.pox == null ? used : U.pox) ? ' open' : ''}><summary>독낭과 약재</summary>${h}</details>`; }
@@ -36,7 +43,7 @@ U.html = function (P) {
   return `${ills(P)}<div class="bg-p"><span><small>지닌 돈</small><b>${L.READ ? esc(L.READ.purse(P.wealth)) : L.money(P.wealth)}</b></span>${shut ? `<span class="wy-no">${esc(shut)}</span>` : `<button type="button" class="wy-b${P.pending === 'shop' ? ' on' : ''}" data-bag="shop">${P.pending === 'shop' ? '그만둔다' : E().inHouse(P) ? '사문 창고에 들른다' : '가게에 들른다'}</button>`}</div>
    ${p ? `<div class="wy-strip"><b>${esc(p)}</b><span>${WAY.when('한다')}</span></div>` : ''}
    ${P.age >= 6 ? `<section class="bs"><h4>몸에 지닌 것</h4>${slot('병기', '지닌 것이 없다', (d, it) => it.lv != null || d.use === 'arm')}${slot('속갑', '받쳐 입은 것이 없다', d => d.use === 'mail')}</section>` : ''}
-   ${sec('맡은 짐', job)}${g.map(([t, l]) => sec(t, l)).join('')}${bag.length ? '' : '<p class="mut">짐에 든 것이 없다. 가게에서 사거나, 사건에서 얻는다.</p>'}${sec('익힌 책과 그 밖의 것', rest)}${estateHTML(P)}${poison(P)}`;
+   ${sec('맡은 짐', job)}${book(P)}${g.map(([t, l]) => sec(t, l)).join('')}${bag.length ? '' : '<p class="mut">짐에 든 것이 없다. 가게에서 사거나, 사건에서 얻는다.</p>'}${sec('익힌 책과 그 밖의 것', rest)}${estateHTML(P)}${poison(P)}`;
 };
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-bg],[data-bg-give],[data-bg-to]'); if (!b || !Game.P) return; const P = Game.P;
@@ -53,6 +60,7 @@ const css = document.createElement('style'); css.textContent = `
 .bg-t{min-width:0;word-break:keep-all}.bg-t b{display:block;font:700 15px/1.35 "Noto Sans KR",sans-serif;color:#2b2218}.bg-t small{display:block;font:400 12.5px/1.45 "Noto Sans KR",sans-serif;color:#5f523f}.bg.none .bg-i{background:none;box-shadow:inset 0 0 0 1px #d8c8a4}.bg.none b{color:#7b6c56;font-weight:600}
 .bg-d{grid-column:1/-1;padding:8px 0 4px}.bg-d p{margin:0 0 6px;font:14px/1.6 "Noto Sans KR",sans-serif;color:#4a3d2c;word-break:keep-all}.bg-d p.mut{color:#7b6c56}.bg-d p b{color:#8f2a1d;margin-right:4px}.bg-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.bg-a .wy-no{text-align:left}
 .bg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}.bg-g button{display:block;padding:8px 4px;border:1px solid #cdb98f;border-radius:5px;background:#fffaf0;cursor:pointer;text-align:center}.bg-g span{display:block;width:44px;height:48px;margin:0 auto 4px;overflow:hidden;border-radius:4px}.bg-g img{width:100%;transform:scale(2.05);transform-origin:50% 5%}.bg-g b{display:block;font:700 13px "Noto Sans KR",sans-serif;color:#2b2218}.bg-g small{font:12px "Noto Sans KR",sans-serif;color:#6d5f4a}
+.bk-t{align-self:center;max-width:9em;text-align:right;font:12.5px/1.45 "Noto Sans KR",sans-serif;color:#5f523f;word-break:keep-all}.bk.hot .bg-t b,.bk.hot .bk-t{color:#8f2a1d}
 .bg-x{margin-top:16px;border-top:1px solid var(--line,#d7c9ae)}.bg-x>summary{padding:12px 0;font:700 15px/1.4 "Gowun Batang",serif;color:#3a2d1e;cursor:pointer}.bg-x .status-card{margin:0;padding:0;border:0;background:none;color:#4a3d2c}.bg-x .status-card>h3{display:none}
 .bg-p{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;border-bottom:1px solid var(--line,#d7c9ae);margin-bottom:6px}.bg-p small{display:block;font:12.5px "Noto Sans KR",sans-serif;color:#7b6c56}.bg-p b{font:700 18px/1.3 "Gowun Batang",serif;color:#2b2218}`; document.head.append(css);
 })(window);

@@ -11,17 +11,19 @@ body.paused * { animation-play-state: paused !important; }
 
 /* ---------- 상대 ---------- */
 .stage { position: fixed; inset: 0; }
-.foe { position: absolute; left: 50%; bottom: 7vh; height: min(calc(90vh * var(--hs, 1)), 92vh); /* 머리는 화면 안에, 발은 아래 판 뒤에. 아주 큰 상대만 화면 높이에서 멈춘다 */ aspect-ratio: 531 / 1100; transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .5s var(--ease), filter .6s; }
-.foe img { width: 100%; height: 100%; display: block; filter: brightness(.96) drop-shadow(0 0 1px rgba(243, 230, 200, .7)) drop-shadow(0 12px 26px rgba(0, 0, 0, .55)); transition: filter .4s; animation: breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
+.foe { position: absolute; left: 50%; bottom: 7vh; height: 90vh; /* 폭·높이·가로 자리는 그림의 원본 비율과 머리 자리로 gan.js stand()가 정한다 */ transform: translateX(-50%); transform-origin: var(--ox, 50%) 10%; transition: transform .5s var(--ease), filter .6s; }
+.foe > img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; filter: brightness(.96) drop-shadow(0 0 1px rgba(243, 230, 200, .7)) drop-shadow(0 12px 26px rgba(0, 0, 0, .55)); transition: filter .4s; animation: breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes breathe { 50% { transform: scale(1.006, 1.012); } }
 .foe.near img { filter: brightness(1.04) drop-shadow(0 0 2px rgba(243, 230, 200, .8)) drop-shadow(0 12px 26px rgba(0, 0, 0, .55)); }
 .foe.stagger { transform: translateX(-50%) rotate(-2.5deg) translateY(1.5vh); }
 .foe.kneel { transform: translateX(-50%) translateY(20vh) rotate(-4deg); filter: brightness(.7) saturate(.7); }
 .foe.lower { transform: translateX(-50%) translateY(3vh); filter: brightness(.85); }
 .foe.hit img { animation: jolt .4s ease-out; }
-@keyframes jolt { 20% { transform: translateX(1.5%) scale(1.01); filter: brightness(1.5); } }
-.wound { position: absolute; left: var(--wx, 50%); top: var(--wy, 30%); width: 0; height: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 10, 6, .8), rgba(110, 6, 4, .3) 60%, transparent); transform: translate(-50%, -50%); transition: width 1.2s var(--ease), height 1.2s var(--ease); pointer-events: none; mix-blend-mode: multiply; }
-.wound.on { width: var(--ws, 30%); height: var(--ws, 30%); }
+@keyframes jolt { 0%, 16% { filter: brightness(1.5) contrast(1.12) saturate(.6); } 45% { filter: brightness(.78) sepia(.18) saturate(1.35); } }
+/* 상처는 그림의 윤곽 안에만 번진다 */
+@property --wq { syntax: '<number>'; inherits: false; initial-value: 0; }
+.wound { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; --wq: 0; transition: --wq 1.2s var(--ease); background: radial-gradient(circle calc(var(--wr, 90px) * var(--wq) + 1px) at var(--wx, 50%) var(--wy, 30%), rgba(150, 10, 6, .85), rgba(110, 6, 4, .4) 55%, transparent); -webkit-mask: var(--mask, none) 50% 100% / contain no-repeat; mask: var(--mask, none) 50% 100% / contain no-repeat; }
+.wound.on { --wq: var(--ws, .3); }
 /* 고르는 동안: 풍경만 가라앉고 상대는 굳은 채 또렷하다 */
 body.frozen .foe img { animation-play-state: paused; }
 body.frozen .moon { filter: brightness(.6) saturate(.6); }
@@ -58,8 +60,10 @@ body.paused::after { content: '멈췄다. 위의 「이어서」를 누르면 �
 /* 섬광 */
 .flash { position: fixed; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
 .flash.go { animation: flash .5s ease-out; }
-.flash.red { background: radial-gradient(circle at var(--fx) var(--fy), #fff 0, #ffd8d0 12%, rgba(255, 60, 40, .6) 30%, transparent 60%); }
+.flash.red { background: radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(150, 12, 6, .72) 100%); }
 .flash.soft { background: radial-gradient(circle at var(--fx) var(--fy), rgba(255,255,255,.8), rgba(255,255,255,.2) 25%, transparent 55%); }
+/* 내 수가 닿은 자리만 짧게 밝다. 화면 전체를 하얗게 덮지 않는다 */
+.flash.hit { background: radial-gradient(circle at var(--fx) var(--fy), rgba(255,244,220,.75), rgba(255,226,180,.18) 16%, transparent 34%); }
 @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 .slash { position: fixed; height: 3px; width: 60vw; background: linear-gradient(90deg, transparent, #fff 20%, #ffb3a6 70%, transparent); box-shadow: 0 0 16px #ff5a46; transform-origin: 50% 50%; pointer-events: none; animation: slash .45s ease-out forwards; }
 @keyframes slash { 0% { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(0); } 40% { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1.1); opacity: 0; } }
@@ -125,7 +129,7 @@ body.sc .foe { transition: transform .5s var(--ease), filter .6s, opacity .38s; 
 
 @media (max-width: 760px) {
   /* 폰: 고를 수는 아래 판 안에 줄로 놓인다. 한 번 누르면 바로 그 수로 간다 */
-  .foe { height: min(calc(76vh * var(--hs, 1)), 82vh); bottom: 14vh; }
+  .foe { height: 74vh; bottom: 14vh; }
   .words { width: auto; left: 8px; right: 8px; bottom: 8px; min-height: 150px; padding: 14px 16px 44px; }
   .told { display: none; } .tell, .lead { font-size: 17px; line-height: 1.6; }
   .breath { left: 16px; right: 16px; bottom: 10px; font-size: 14.5px; }

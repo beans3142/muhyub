@@ -1,6 +1,6 @@
 # V2 모든 출신 QA — 2026-12-13
 
-[전후 HTML 보고서](https://beans3142.github.io/muhyub/artifacts/qa-origins/report.html) · [V2](https://beans3142.github.io/muhyub/v2/)
+전후 HTML 보고서(로컬 보관 `artifacts/qa-origins/report.html`) · [V2](https://beans3142.github.io/muhyub/v2/)
 
 당가를 포함한 12개 출신의 대표 삶을 종료까지 실행하고, 인물의 나이·초상·접촉 가능성·대사·선택 결과·관계 연속성을 보완했다. 보고서는 실제 캡처, 사건별 원문/선택/결과, 실행 소스 해시와 원시 자료를 담는다. 이미지 생성 도구는 사용하지 않았다. 상류의 초상 갱신은 보존했다.
 

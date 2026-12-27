@@ -340,6 +340,21 @@ function* auto(P, V, l) {
     const dear = (P.bonds || []).find(n => n.alive !== false && (n.rels || []).some(r => ['배우자', '정인'].includes(r))); if (dear && P.R() < 0.5) yield* buy(sh, stk, g => g.tags.includes('장신구') || g.tags.includes('옷감')); });
 }
 
+// 거래 장부: 맡기고 기다리는 것, 갚을 것, 낯이 익은 집. 소지품 화면(ui/bagui.js)이 읽는다. 여기서 새 사람을 만들거나 난수를 쓰지 않는다
+ECON.book = function (P) {
+  const e = st(P), when = (y, s) => (y <= P.year ? '올해 ' : y === P.year + 1 ? '이듬해 ' : '몇 해 뒤 ') + s, town = key => (G.PLACES2[String(key).split(':')[0]] || {}).n || '', out = [];
+  for (const d of e.due) out.push({ k: 'due', n: `${d.hn}에 달아 둔 외상`, d: `${d.g} 값이다. ${when(d.y, '가을')}에 점원이 받으러 온다. 그 전에 가게에서 갚을 수 있다`, tag: money(d.v), hot: d.y <= P.year });
+  for (const o of e.order) out.push({ k: 'order', n: `${J(B.name(P, o.g), '을를')} 구해 달라고 했다`, d: `${o.hn}에서 ${when(o.y, '봄')}에 들고 온다. 그때 남은 값을 치른다`, tag: money(o.rest) });
+  for (const w of e.work) out.push({ k: 'work', n: `${J(w.ore, '으로')} ${J(w.w, '을를')} 맞췄다`, d: `${w.sn}에 맡겼다. ${when(w.y, '봄')}에 다 된다`, tag: '값은 치렀다' });
+  const ban = Object.entries(e.ban || {}).filter(([, y]) => y > P.year).map(([h]) => (G.ECON_HOUSES.find(x => x.id === h) || {}).n).filter(Boolean);
+  for (const n of ban) out.push({ k: 'ban', n: `${n}의 문은 닫혔다`, d: '떼어먹은 외상을 아직 기억한다' });
+  const kp = Object.entries(e.keep).filter(([, x]) => x && x.trust >= 2 && !(x.died && x.died <= P.year)).sort((a, b) => b[1].trust - a[1].trust).slice(0, 4);
+  for (const [key, x] of kp) { const k = key.split(':')[1]; if (k === '창고') continue; out.push({ k: 'keep', n: `${town(key)} ${k}의 ${x.name}`, d: [k === '상회' ? '안채까지 들여보내 준다' : '', x.trust >= 3 ? '나에게는 값을 조금 덜 부른다' : k === '상회' ? '' : '흥정이 전보다 잘 통한다'].filter(Boolean).join('. '), tag: k === '상회' && !e.due.length && x.trust >= 1 ? '외상이 된다' : '' }); }
+  return out;
+};
+// 생업이 닿는 가게와 올해 댔는지. { shop: ['약방'], done }
+ECON.supplyAt = P => { const C = LIFE.CALL, mine = x => C && C.ids.includes(x) ? C.now(P, x) >= 0 || C.skill(P, x) >= 150 : P.career === x, l = Object.keys(SUPPLY).filter(k => SUPPLY[k].some(mine)); return l.length && P.age >= 13 ? { shop: l, done: st(P).supY === P.year } : null; };
+
 // ---------- 들를 까닭 ----------
 // 기회 추첨(engine/life.js opportunity)이 묻는다: 지금 가게에 갈 까닭이 있는가
 ECON.wants = function (P) {

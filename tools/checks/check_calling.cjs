@@ -18,8 +18,15 @@ for (const id of C.ids) { if (only && id !== only) continue; const d = G.CALLING
       if ((x.k === 'nar' || x.k === 'say') && /[0-9~]|^\*|->/.test(x.t)) say(at, `글에 기호나 숫자: ${x.t.slice(0, 40)}`); }
     r.out.forEach((x, i) => { if (x.k === 'label' && !used.has(x.n)) { const p = r.out[i - 1]; if (p && (p.k === 'ask' || p.k === 'go' && !p.cond)) say(at, `닿지 않는 갈래: ${x.n}`); } });
     for (const m of e.play.matchAll(/~[^\n]*?grow:([가-힣]+)/g)) if (!STAT.has(m[1])) say(at, `없는 능력치 성장: ${m[1]}`);
+    for (const m of e.play.matchAll(/~[^\n]*?item:(\S+)/g)) if (!G.GOODS[m[1]]) say(at, `없는 물건: ${m[1]}`);
+    // 문을 두드리는 일은 그 일을 하겠다고 답할 수 있어야 한다. 물어 놓고 끝내지 않는다
+    if (e.k === '문' && !/문파/.test(e.need || '') && !/take:/.test(e.play)) say(at, '이 일을 하겠다고 고를 길이 없다');
+    // 대본의 마지막 말이 물음이면 대답할 자리가 있어야 한다
+    { const body = e.play.trim().split('\n').filter(l => l.trim() && !/^[~#*]|^->/.test(l.trim())), z = body[body.length - 1] || ''; if (/\?\s*$/.test(z) && e.play.trim().endsWith(z.trim())) say(at, `물어 놓고 끝난다: ${z.trim().slice(0, 40)}`); }
     const conds = []; for (const x of r.out) { if (x.cond) conds.push(x.cond); if (x.k === 'ask') for (const o of x.opts) if (o.cond) conds.push(o.cond); }
     for (const c0 of conds) for (const t of c0.split(/[,&]/)) { const w = t.replace('!', '').trim(); if (w.includes(':') ? !(LV.TEST[w.split(':')[0]] || /^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정|일|상)$/.test(w.split(':')[0])) : false) say(at, `조건 낱말: ${w}`); } } }
+// 그 일을 시작하면 엔진도 그 일을 하는 사람으로 보아야 한다(2026-12-28: 표국 사람이 표사로 안 보여 자리가 있어야 오는 일이 하나도 오지 않았다)
+{ const TAKE = { office: 'scholar' }; for (const id of C.ids) { const P = V2.create({ seed: 31, start: 'village' }); P.age = 20; P.career = null; P.member = null; C.fx(P, { call: id }, [['take', TAKE[id] || id]]); if (C.now(P, id) < 0) say(id, '이 일을 시작해도 하는 사람으로 보지 않는다'); } }
 // 표시(flag)는 어디선가 켜져야 물을 수 있다
 const made = new Set(), asked = {}; for (const id of C.ids) for (const e of G.CALLING[id].ev) { let r; try { r = LV.parse(e); } catch (x) { continue; } for (const x of r.out) { if (x.k === 'fx') for (const f of x.fx.flag || []) made.add(f); const cs = [x.cond].concat((x.opts || []).map(o => o.cond)).concat([e.need]).filter(Boolean); for (const c of cs) for (const t of c.split(/[,&]/)) { const w = t.replace('!', '').trim(); if (!w.includes(':') && !LV.COND[w]) asked[w] = `${id}/${e.id}`; } } }
 for (const w in asked) if (!made.has(w) && !['문파', '떠돌이'].includes(w)) say(asked[w], `아무도 켜지 않는 표시: ${w}`);

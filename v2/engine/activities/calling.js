@@ -15,6 +15,8 @@ C.ids = Object.keys(D);
 C.SK = {}; for (const id of C.ids) if (D[id].sk) C.SK[D[id].sk[2] || D[id].n] = id;
 const carRung = (P, ids) => { for (const id of ids) if (P.career === id) return P.rung || 0; return -1; };
 C.carRung = carRung;
+// 직업이 아니라 소속으로 하는 일(표국). 소속의 사다리를 이 길의 단으로 옮긴다
+C.facRung = (P, lad, map) => { const m = P.member, f = m && LIFE.facDef(m.fid); return f && f.lad === lad ? map[Math.min(map.length - 1, m.rank || 0)] : -1; };
 C.now = (P, id) => D[id].is(P); // 지금 그 일을 업으로 삼으면 단, 아니면 -1
 C.rung = (P, id) => { const r = C.now(P, id); if (r >= 0) return r; const s = C.skill(P, id); return s >= 700 ? 4 : s >= 480 ? 3 : s >= 260 ? 2 : s >= 110 ? 1 : 0; };
 C.skill = (P, id) => { if (!D[id]) return P.skill[id] || 0; const k = D[id].sk[0]; return k === 'escort' ? Math.max(P.skill.escort || 0, C.now(P, id) * 150) : k === 'office' ? Math.max(P.skill.office || 0, P.skill.scholar || 0, (P.skill.military || 0) * 0.8) : P.skill[k] || 0; };
@@ -41,9 +43,10 @@ C.fx = function (P, c, l) {
     else if (k === 'pay') { const n = Math.max(3, INC[Math.min(5, C.rung(P, id))] * PAY[Math.min(4, Math.abs(v))]); P.wealth = v > 0 ? (P.wealth || 0) + n : Math.max(0, (P.wealth || 0) - Math.min(n, (P.wealth || 0) * 0.6)); }
     else if (k === 'road') { const r = T.road[id] = T.road[id] || {}; r[v[0]] = (r[v[0]] || 0) + v[1]; }
     else if (k === 'open') C.open(P, v);
+    else if (k === 'take' && v === 'escort') { if (!P.member) i.join(P, 'escortunion', '짐꾼으로 ', 0, null, '고용'); C.open(P, 'escort', true); } // 표국은 소속이다
     else if (k === 'take') { if (P.career !== v && (G.CAREERS || []).some(x => x.id === v)) i.setCareer(P, v, P.career ? '하던 일을 접고 ' : ''); C.open(P, C.ids.find(x => D[x].sk[0] === v) || id, true); }
     else if (k === 'rung') { const f = (G.CAREERS || []).find(x => x.id === P.career); if (f && C.now(P, id) >= 0 && P.rung + 1 < f.lad.length - 1 && i.rungUp) i.rungUp(P); }
-    else if (k === 'item') { if (LIFE.BAG && LIFE.BAG.gain) LIFE.BAG.gain(P, v); }
+    else if (k === 'item') { LIFE.BAG.add(P, v, D[id].n + ' 일'); }
     else if (k === 'poison') { if (LIFE.POISON && LIFE.POISON.learn) LIFE.POISON.learn(P, v); else P.v2.poisonPt = (P.v2.poisonPt || 0) + v; }
     else if (k === 'mend') { P.hurt = Math.max(0, (P.hurt || 0) - 1); }
     else if (k === 'die') { const n = C.who(P, id, v); if (n && n.alive !== false) { n.alive = false; n.died = P.year; } } // 이 길에서 그 사람이 세상을 떠난다

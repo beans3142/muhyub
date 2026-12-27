@@ -10,8 +10,10 @@ const list = SIDE_STORY.filter(s => !only || s.id === only), bad = {}, seen = {}
 if (!list.length) { console.log('그런 이야기가 없다'); process.exit(1); }
 const t0 = Date.now(), pick = n => Math.floor(Math.random() * n);
 for (const s of list) for (const p of Object.values(s.plays || {})) try { LIFE.LEV.parse(p); } catch (e) { bad[`${s.id} ${p.id}: ${e.message}`] = 1; }
-for (let k = 0; Date.now() - t0 < limit; k++) {
-  const s = list[k % list.length], start = STARTS[Math.floor(k / list.length) % STARTS.length], P = V2.create({ seed: 4000 + k, start }); P.auto = true;
+// 시간이 다 되어도 한 번도 못 본 이야기가 있으면 그것만 더 돌린다(주인공이 그 해 전에 죽으면 못 본다)
+const left = () => list.filter(s => !seen[s.id] || !seen[s.id].돌림);
+for (let k = 0, more; Date.now() - t0 < limit || (more = left()).length && Date.now() - t0 < limit * 4; k++) {
+  const s = more ? more[k % more.length] : list[k % list.length], start = STARTS[Math.floor(k / list.length) % STARTS.length], P = V2.create({ seed: 4000 + k, start }); P.auto = true;
   const life = LIFE.run(P); let r = life.next(), m = 0; const year = s.y ? s.y[0] + 1 : 1512;
   while (!r.done && P.alive && P.year < year && m++ < 4000) r = life.next(r.value && r.value.options ? LIFE.autoPick(P, r.value.options, P.R) : 0);
   if (!P.alive) continue;

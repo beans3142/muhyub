@@ -5,5 +5,5 @@ sources/extract/
 _workspace/
 .shots/
 
-artifacts/face-audit/
-artifacts/qa-scene/
+# QA 보고서와 원시 결과: 로컬에만 둔다(docs/rules/repository.md)
+artifacts/
