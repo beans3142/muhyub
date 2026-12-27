@@ -4265,7 +4265,13 @@ LIFE.SCENE_MON = {
   'ts_mu_royal/ts_mu_royal': [6, 8], 'ts_sorc_crane/ts_sorc_crane': [6, 8], 'qy_dying_master/creek': [11, 3], 'c_military_border/thin': [2, 5], 'tr_cr_lo_collapse/flood': [6, 8], 'tr_fa_hi_award/torch': [11, 2], 'tr_fi_fe1/flood': [6, 8],
   'tr_hu_gu1/snow': [11, 3], 'to_mi_bd1/snow': [10, 12], 'hf2_bird/glean': [9, 11], 'tr_sm_r1_neighbor/half': [7, 9], 'tr_cr_g1a/coffin': [6, 8], 'b_friend_betray_suspect/latch': [11, 3], 'ag_ev_lonely/wall': [11, 3],
 };
-LIFE.monOf = (P, id, h) => { const m = LIFE.SCENE_MON[id + '/' + h]; return !m || !P.month || monIn(P.month, m); };
+// 첫머리가 거의 같은 장면은 한 생에 하나만 겪는다(2026-12-27 새 글 2,209장면을 서로 견주어 고름)
+LIFE.SCENE_TWIN = [
+  ['a3_first_kill/roof', 'ob_assassin_rival_killer/roof'], ['cl_snakebite_friend/ankle', 'hk_snake/hk_snake'], ['tk_cook/soup', 'cr_secret_recipe/water'], ['p12_oath_wine/third', 'fr_oath/cup'],
+  ['tr_cr_lo_collapse/fire', 'tr_sm_lo_fire/fire', 'tr_ck_l_fire/tr_ck_l_fire'], ['cb_doctor_plague/well', 'xy_plague_help/well'], ['m_doctor_night/torch', 'ts_mu_hide/ts_mu_hide'], ['hb_g1b/hb_g1b', 'ts_geo_lostridge/ts_geo_lostridge'],
+];
+const TWIN = {}; for (const g of LIFE.SCENE_TWIN) for (const k of g) TWIN[k] = g.filter(x => x !== k).map(x => x.split('/'));
+LIFE.monOf = (P, id, h) => { const k = id + '/' + h, m = LIFE.SCENE_MON[k]; return (!m || !P.month || monIn(P.month, m)) && !(TWIN[k] || []).some(([a, b]) => ((P.actMem || {})[a] || []).some(x => x.h === b)); };
 // 결과 글에 시작 글에 없던 사람이 나오지 않게 고른다(2026-12-16 송진 생 QA: 아버지와 나선 장길의 결과에 「이웃 사내」가 하오체로 말했다)
 const CAST = ['사내', '아저씨', '할머니', '노파', '할아버지', '노인', '아버지', '어머니', '짐꾼', '아낙', '점소이', '스님', '도사', '포졸', '관리', '상인', '나그네', '소년', '소녀', '처녀', '과부', '장로', '교두'];
 const castOf = s => new Set(CAST.filter(w => String(s || '').includes(w)));
