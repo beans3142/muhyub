@@ -116,7 +116,7 @@ D.ctx = function (x, sc) { // x: 장면의 처지(engine/act.js ctx)
 const F = (c, t) => { t = t.replace(/\{곁/g, '{mate'); const P = c.P, w = P.epithet ? `「${P.epithet}」` : P.name; return NV.fill(c.nv, t.replace(/\{상대:([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.n.sex === 'f' ? b : a)).replace(/\{(\w+)\|/g, '{$1\u000e').replace(/\{별호(?::([^}]+))?\}/g, (m, p) => p === '이에요' ? w + (I().J(P.epithet || P.name, '이가').endsWith('이') ? '이에요' : '예요') : w)).replace(/\u000e/g, '|'); };
 const FAM = r => (r === 'hao' ? 1 : r === 'haeyo' || r === 'hapsyo' ? 2 : 0);
 const shut = t => t.replace(/\{(\w+)\|/g, '{$1\u000e'), open1 = t => t == null ? t : t.replace(/\u000e/g, '|'); // {n|이가}가 {남|여}로 읽히지 않게
-function voice(c, who, t) { const r = voice0(c, who, shut(t)); if (r == null) { (c.lost = c.lost || []).push([who, t]); } return r == null ? r : eung(open1(r), who === '나' ? FAM(L.SP.relMe(c.P, c.n).reg) : who === '곁' ? FAM(c.mnv.rel.reg) : who === '그' ? FAM(c.nv.rel.reg) : 0); }
+function voice(c, who, t) { const r = voice0(c, who, shut(t)); if (r == null) { (c.lost = c.lost || []).push([who, t]); } return r == null ? r : t[0] === '=' ? open1(r) : eung(open1(r), who === '나' ? FAM(L.SP.relMe(c.P, c.n).reg) : who === '곁' ? FAM(c.mnv.rel.reg) : who === '그' ? FAM(c.nv.rel.reg) : 0); }
 const noun = t => t.replace(/([가-힣]*상)읍시다(?=\?)/g, '$1자'); // 「무슨 상자?」는 청하는 말이 아니다
 const eung = (t, f) => (!f ? t : noun(t).replace(/(^|[.!?…] |^…)응([.!,])/g, (m, a, b) => a + (f === 1 ? (b === ',' ? '음' : '그렇소') : '네') + b)); // 짧은 대답은 말씨 바꾸는 표에 없다
 const pick3 = (l, r) => l[FAM(r)].replace(/^=/, '');
