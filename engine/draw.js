@@ -21,6 +21,7 @@ const D = L.DRAW = { own: [] }, DO = G.DRAW_DO = G.DRAW_DO || {};
 //   [조건] 서술: 글 · [조건] 그(몸짓): 말 #표 · + 그: 이어지는 말    # 뒤의 표는 「나온말:표」로 받는다
 // 길 안의 이긴 · 진 · 죽인               그 길이 싸움으로 이어질 때, 싸움이 끝난 뒤의 칸과 값을 따로 적는다(없으면 옛 글)
 // 말 [조건] 선택지 글 · 값 [조건] bond+5;fame+3 · 일 pay · 원래 pay(옛 장면의 그 길을 그대로 쓴다) · 남김 표
+// 덤 [조건] trait:담력                  값이나 옛 길의 셈을 덮지 않고 더한다(값은 옛 셈을 덮는다)
 // 말씨: 해체로 적으면 그 사이의 말씨로 바꾼다(engine/npcreg.js). 해체 || 하오체 || 높임말 로 셋을 다 적을 수도 있다. =로 시작하면 적힌 그대로
 // 켤 때는 「=== 열쇠」로 자리만 나누고, 장면 하나는 처음 뜰 때 풀어 읽는다(글이 커서 켜는 시간을 줄인다). 같은 열쇠가 둘이면 뒤엣것이 이긴다
 let IDX = null; const GOT = {};
@@ -41,10 +42,11 @@ function read(src) {
       if ((m = l.match(/^무게\s+(.*?)\s*[×x]([\d.]+)$/))) { if (!way) throw Error(`길 밖의 무게 ${sc.key}`); way.w.push({ c: cut(m[1])[0], m: +m[2] }); continue; }
       if ((m = l.match(/^이음\s+(.*)$/))) { const [c, t] = cut(m[1]); if (!way) throw Error(`길 밖의 이음 ${sc.key}`); way.next.push({ c, n: t }); continue; }
       if (/^(이긴|진|죽인)$/.test(l)) { if (!way) throw Error(`길 밖의 ${l} ${sc.key}`); part = (way.after = way.after || {})[l] = { slots: [], fx: [] }; slot = null; continue; }
-      if ((m = l.match(/^길\s+(\S+)\s*(.*)$/))) { let [c, r] = cut(m[2]); const kk = [], fl = {}; r = r.replace(/<([^<>]+)>/g, (a, k) => (kk.push(k), '')).replace(/\*(기본|엉뚱|꼭)/g, (a, k) => (fl[k] = 1, '')).trim(); const h = r.match(/^\{(.*)\}$/); part = { id: m[1], c, k: kk[0] || null, base: !!fl.기본, odd: !!fl.엉뚱, core: !!fl.꼭, w: [], next: [], hint: h ? h[1] : r, slots: [], says: [], fx: [], old: null, go: null, ck: null, mark: [] }; way = part; list.push(part); slot = null; continue; }
+      if ((m = l.match(/^길\s+(\S+)\s*(.*)$/))) { let [c, r] = cut(m[2]); const kk = [], fl = {}; r = r.replace(/<([^<>]+)>/g, (a, k) => (kk.push(k), '')).replace(/\*(기본|엉뚱|꼭)/g, (a, k) => (fl[k] = 1, '')).trim(); const h = r.match(/^\{(.*)\}$/); part = { id: m[1], c, k: kk[0] || null, base: !!fl.기본, odd: !!fl.엉뚱, core: !!fl.꼭, w: [], next: [], hint: h ? h[1] : r, slots: [], says: [], fx: [], plus: [], old: null, go: null, ck: null, mark: [] }; way = part; list.push(part); slot = null; continue; }
       if ((m = l.match(/^칸(!?)\s+(\S+)\s*(.*)$/))) { slot = { n: m[2], must: !!m[1], c: cut(m[3])[0], l: [] }; part.slots.push(slot); continue; }
       if ((m = l.match(/^말\s+(.*)$/))) { const [c, t] = cut(m[1]); part.says.push({ c, t }); continue; }
       if ((m = l.match(/^값\s+(.*)$/))) { const [c, t] = cut(m[1]); part.fx.push({ c, t: t.split(';').map(x => x.trim()).filter(Boolean) }); continue; }
+      if ((m = l.match(/^덤\s+(.*)$/))) { if (!way || part !== way) throw Error(`길 밖의 덤 ${sc.key}`); const [c, t] = cut(m[1]); way.plus.push({ c, t: t.split(';').map(x => x.trim()).filter(Boolean) }); continue; }
       if ((m = l.match(/^판정\s+(\S+)\s+(\d+)$/))) { part.ck = [m[1], +m[2]]; continue; }
       if ((m = l.match(/^(일|원래|남김)\s+(\S+)$/))) { if (m[1] === '남김') part.mark.push(m[2]); else part[m[1] === '일' ? 'go' : 'old'] = m[2]; continue; }
       const more = l[0] === '+'; if (more) l = l.slice(1).trim();
@@ -186,8 +188,9 @@ const after = (c, o, g) => function* (x, P) { const n0 = P.fights || 0, w0 = P.w
 D.res = function (x, o, b, good, st) {
   const c = x._draw; c.good = good; c.took.add(o.id); const nx = o.next.find(q => q.c.every(t => test(c, t))); c.topics = new Set(); /* 고른 뒤에는 이야깃거리를 새로 센다 */ const beats = D.fill(c, o.slots), r = b && b.res ? b.res(x, good, st) || {} : {};
   const fx = o.fx.filter(f => f.c.every(t => test(c, t))).map(f => ({ s: score(f.c), t: f.t })).sort((p, q) => q.s - p.s)[0], go0 = o.go && DO[c.sc.key] && DO[c.sc.key][o.go] || (o.after ? r.go : null), go = o.after && go0 ? after(c, o, go0) : go0;
+  const plus = o.plus.filter(f => f.c.every(t => test(c, t))).flatMap(f => f.t); // 덤: 값이나 옛 길의 셈을 덮지 않고 더한다(얻는 특성)
   // 새 글이 있으면 옛 길의 글은 쓰지 않고 그 길의 일(싸움·셈)만 잇는다
-  return Object.assign({}, r, beats.length ? { beats } : {}, fx ? { fx: fx.t } : beats.length && b ? { fx: r.fx || [] } : {}, go ? { go } : {}, nx ? { next: () => (c.P.alive ? D.node(x, c.sc, nx.n) : null) } : {}, { cls: r.cls || (good ? 'ok' : 'ng'), mark: Object.assign({}, r.mark || {}, { pan: c.pan }, Object.fromEntries(o.mark.map(k => [k, 1]))) });
+  return Object.assign({}, r, beats.length ? { beats } : {}, fx || plus.length ? { fx: (fx ? fx.t : r.fx || []).concat(plus) } : beats.length && b ? { fx: r.fx || [] } : {}, go ? { go } : {}, nx ? { next: () => (c.P.alive ? D.node(x, c.sc, nx.n) : null) } : {}, { cls: r.cls || (good ? 'ok' : 'ng'), mark: Object.assign({}, r.mark || {}, { pan: c.pan }, Object.fromEntries(o.mark.map(k => [k, 1]))) });
 };
 // 주연 대본(v2/engine/leadev.js)의 ? 줄: 이어진 ? 줄은 한 칸이다. 조건이 가장 많이 맞는 줄에서 하나를 뽑는다
 D.lead = function (P, c, l, okf) {
