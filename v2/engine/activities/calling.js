@@ -28,7 +28,7 @@ C.check = function (P, nm, dc, extra, label) { const id = C.SK[nm], d = D[id], s
 // ---------- 대본의 낱말 ----------
 LV.TEST = Object.assign(LV.TEST || {}, {
   단: (c, a, b) => { const r = C.rung(c.P, c.call || 'doctor'); return r >= a && r <= (b == null ? 9 : b); }, 솜: (c, a) => C.skill(c.P, c.call || 'doctor') >= a, 돈: (c, a) => (c.P.wealth || 0) >= a,
-  길: (c, _a, _b, s) => s.split('/').includes(C.road(c.P, c.call)), 유품: (c, _a, _b, s) => !!(LIFE.PAST && LIFE.PAST.hasRelic(c.P, s)), 업: (c, _a, _b, s) => s.split('/').some(id => D[id] ? C.now(c.P, id) >= 0 : c.P.career === s), 겪음: (c, _a, _b, s) => s.split('/').some(k => st(c.P).done[k.includes('.') ? k.replace('.', ':') : c.call + ':' + k] != null), 열림: (c, _a, _b, s) => C.knows(c.P, s),
+  길: (c, _a, _b, s) => s.split('/').includes(C.road(c.P, c.call)), 유품: (c, _a, _b, s) => !!(LIFE.PAST && LIFE.PAST.hasRelic(c.P, s)), 업: (c, _a, _b, s) => s.split('/').some(id => D[id] ? C.now(c.P, id) >= 0 : c.P.career === id), 겪음: (c, _a, _b, s) => s.split('/').some(k => st(c.P).done[k.includes('.') ? k.replace('.', ':') : c.call + ':' + k] != null), 열림: (c, _a, _b, s) => C.knows(c.P, s),
   결말: (c, _a, _b, s) => { const [k, v] = s.split('='); return st(c.P).out[c.call + ':' + k] === v; },
 });
 LV.COND.독 = c => !!(LIFE.POISON && LIFE.POISON.knows && LIFE.POISON.knows(c.P)) || C.skill(c.P, 'herb') >= 200 && !!C.flag(c.P, '독배움');
@@ -87,7 +87,9 @@ C.year = function (P) {
 C.scene = function* (P, q, mo) {
   const d = D[q.c], e = d && d.ev.find(x => x.id === q.id), T = st(P); if (!e || !P.alive) return; if (busy(P)) { delete (T.que || {})[q.c + ':' + q.id]; return; } // 묶인 몸이면 다음 해에 다시 온다
   if (!q.force && (e.after || []).some(x => T.done[q.c + ':' + x] == null)) { delete (T.que || {})[q.c + ':' + q.id]; return; }
-  if (e.who && !e.dies && !q.force) { const w = C.who(P, q.c, e.who); if (w && w.alive === false) return; } // 떠난 사람의 장면은 오지 않는다
+  // 떠난 사람이 대본에 나오면 그 장면은 오지 않는다(2026-12-27 점검: 장례를 치른 스승이 나를 배웅했다)
+  if (!q.force) { const T0 = st(P); for (const k in d.cast) { if (e.dies && k === e.who) continue; if (!new RegExp('(^|\\n)\\s*(\\[[^\\]]+\\]\\s*)?' + d.cast[k].name + '(\\(|:)').test(e.play) && k !== e.who) continue;
+    const w = (T0.who || {})[q.c + ':' + k]; const n0 = w && ((P.bonds || []).find(b => b.id === w.id) || w); if (n0 && n0.alive === false) { delete (T0.que || {})[q.c + ':' + q.id]; return; } } }
   T.done[q.c + ':' + q.id] = P.year;
   P.month = mo; const n = e.who ? C.who(P, q.c, e.who) : null; for (const k in d.cast) if (new RegExp('(^|\\n)\\s*(\\[[^\\]]+\\]\\s*)?' + d.cast[k].name + '(\\(|:)').test(e.play)) C.who(P, q.c, k);
   const place = G.PLACES2[P.place] || {}, vars = { town: place.n || '고을', reg: place.r || '', lad: (C.now(P, q.c) >= 0 && LIFE.CALL.title(P, q.c)) || d.n };
