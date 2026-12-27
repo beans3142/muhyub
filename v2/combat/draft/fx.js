@@ -19,7 +19,7 @@ function layer(cls) {
 }
 const drop = (n, ms) => { const o = n.drop || n; setTimeout(() => o.parentNode && o.parentNode.removeChild(o), ms); };
 // 그림이 실제로 차지한 몸통 영역(투명 여백 제외 근사): 가로 가운데 60%, 세로 8~80%
-function body(img) { const r = img.getBoundingClientRect(); return { x: r.left + r.width * .2, y: r.top + r.height * .08, w: r.width * .6, h: r.height * .72, r }; }
+function body(img) { if (window.FIGFIT) { const b = FIGFIT.body(img); return { x: b.x - b.w * .5, y: b.y(.08), w: b.w, h: b.h * .72, r: b.r }; } const r = img.getBoundingClientRect(); return { x: r.left + r.width * .2, y: r.top + r.height * .08, w: r.width * .6, h: r.height * .72, r }; }
 
 // ---- 검흔: n 줄을 빠르게 긋고, 붉은 자국으로 남았다가 사라진다
 async function marks(el, n, big) {
@@ -84,7 +84,7 @@ async function split(el, deg = -18) {
 // ---- 뚫림: 장력·지력이 몸을 꿰뚫는다. 구멍 너머로 뒤 배경이 보인다
 async function hole(el, kill) {
   const img = lead(el); if (!img) return; const r = img.getBoundingClientRect();
-  const X = r.width * .5, Y = r.height * .34, R = Math.min(r.width * .34, r.height * .13);
+  const b = body(img), X = b.x + b.w * .5 - r.left, Y = b.y + b.h * .33 - r.top, R = Math.min(b.w * .5, b.h * .15);
   const L = layer(); const ring = document.createElement('i'); ring.className = 'fx-ring';
   Object.assign(ring.style, { left: r.left + X + 'px', top: r.top + Y + 'px', '--r': R * 2 + 'px' }); L.appendChild(ring);
   const rim = document.createElement('i'); rim.className = 'fx-rim'; Object.assign(rim.style, { left: r.left + X + 'px', top: r.top + Y + 'px', width: R * 2 + 'px', height: R * 2 + 'px' }); L.appendChild(rim);

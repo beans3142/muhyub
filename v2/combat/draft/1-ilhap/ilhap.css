@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fig.a2 img { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .45)) brightness(.9); }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 50% { transform: scale(1.006, 1.014) rotate(-.25deg); } }
 .f1 { z-index: 2; } .f2 { z-index: 3; } .a2 { z-index: 4; } .me { z-index: 5; }
-.fig::after { content: ''; position: absolute; left: 50%; bottom: -1.2%; width: 70%; height: 5%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); z-index: -1; }
+.fig::after { content: ''; position: absolute; left: var(--sx, 50%); bottom: -1.2%; width: var(--sw, 70%); height: 5%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); z-index: -1; }
 
 /* 노릴 수 있는 상대 */
 .scene.aiming .fig.foe { pointer-events: auto; cursor: crosshair; }
@@ -53,15 +53,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fig.dim img { filter: brightness(.55) saturate(.7); transition: filter .3s; }
 
 /* 동작 */
-.fig.lunge { animation: lunge .55s var(--ease); }
-@keyframes lunge { 40% { transform: translate(-28%, -102%) scale(1.06); } }
-.fig.foe.lunge { animation: lungeF .55s var(--ease); }
-@keyframes lungeF { 40% { transform: translate(-80%, -101%) scale(1.06); } }
-.fig.hit { animation: hit .5s ease-out; }
-@keyframes hit { 15% { transform: translate(-46%, -100%); filter: brightness(2.2) saturate(0); } 35% { transform: translate(-54%, -100%); } 55% { transform: translate(-48%, -100%); } }
-.stamp { position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; display: grid; place-items: center; font: 400 70px/1 'Song Myung', serif; z-index: 9; pointer-events: none; color: var(--sc); border: 4px solid var(--sc); border-radius: 12px; outline: 2px solid var(--sc); outline-offset: -12px; background: rgba(18, 10, 6, .42); text-shadow: 0 0 14px var(--sc); box-shadow: 0 0 26px var(--sc), inset 0 0 18px rgba(0, 0, 0, .4); animation: stamp 1.2s var(--ease) forwards; }
-.stamp.s-q { --sc: #ff6a43; } .stamp.s-g { --sc: #f0bb52; } .stamp.s-h { --sc: #a98bff; } .stamp.s-y { --sc: #4fd1ad; }
-@keyframes stamp { 0% { transform: scale(2.4) rotate(-14deg); opacity: 0; } 18% { transform: scale(.92) rotate(-6deg); opacity: .96; } 26% { transform: scale(1) rotate(-6deg); } 80% { opacity: .96; } 100% { transform: scale(1.04) rotate(-6deg); opacity: 0; } }
+/* 치러 드는 몸·맞아 밀리는 몸·비키는 몸은 strike.js가 움직인다(여기서 transform을 바꾸면 발끝 자리가 어긋난다) */
+.fig.hit { animation: hit .42s ease-out; }
+@keyframes hit { 0%, 14% { filter: brightness(1.5) contrast(1.12) saturate(.6); } 40% { filter: brightness(.78) sepia(.18) saturate(1.35); } }
 
 .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 8; }
 .flash.white { background: #fff8ec; animation: fl .35s ease-out; }
@@ -69,7 +63,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @keyframes fl { 0% { opacity: .85; } 100% { opacity: 0; } }
 
 /* 초식명 붓글씨 */
-.splash { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 10; pointer-events: none; opacity: 0; white-space: nowrap; }
+.splash { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 13; pointer-events: none; opacity: 0; white-space: nowrap; }
 .splash b { position: relative; font: 400 112px/1 'Song Myung', serif; letter-spacing: .06em; color: #fffaf0; text-shadow: 0 4px 0 rgba(0, 0, 0, .35), 0 0 40px rgba(0, 0, 0, .5); }
 .splash .stroke { position: absolute; left: -12%; right: -12%; top: 50%; height: 64%; transform: translateY(-40%) skewX(-12deg); background: linear-gradient(90deg, transparent, var(--cin) 8%, #a3241a 60%, rgba(163, 36, 26, .0) 100%); -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent); mask: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent); }
 .splash.on { animation: splash 1.15s var(--ease) forwards; }
@@ -83,6 +77,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .back::before { content: '← '; }
 .back:hover { color: var(--ivory); }
 .call { font: 400 28px/1.2 'Song Myung', serif; letter-spacing: .04em; text-shadow: 0 2px 12px rgba(0, 0, 0, .7); transition: opacity .25s, transform .25s var(--ease); }
+.call.big { animation: callBig 1.1s var(--ease); }
+@keyframes callBig { 0% { transform: scale(.9); } 16%, 60% { transform: scale(1.5) translateY(4px); color: #ffd9a8; } 100% { transform: none; } }
 .call.swap { opacity: 0; transform: translateY(-6px); }
 .call em { font-style: normal; color: #ffd9a8; }
 
@@ -206,8 +202,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .form.no b { bottom: 26px; }
   .form.no::after { font-size: 11px; bottom: 8px; }
   .splash b { font-size: 52px; }
-  .stamp { width: 84px; height: 84px; font-size: 54px; }
-  .cancel { right: 16px; bottom: 16px; font-size: 16px; }
+    .cancel { right: 16px; bottom: 16px; font-size: 16px; }
 }
 
 /* ---------- 상황 장면: 무리·합류·난입·이탈 ---------- */
@@ -226,8 +221,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .plate.enter { animation: fadeIn .8s both; }
 .fig.leave { transform: translate(10%, -100%); opacity: 0; transition: transform 1.2s var(--ease), opacity 1.2s; }
 .plate.gone { opacity: .25; }
-.fig.down { transform: translate(-50%, -100%) translateY(14%) rotate(5deg); }
-.fig.down img { filter: brightness(.5) saturate(.6); }
 .fig.pair img { filter: drop-shadow(0 0 18px rgba(255, 196, 120, .85)) brightness(1.08); }
 .plate.grow b { color: #ffe08a; text-shadow: 0 0 18px rgba(255, 210, 110, .8); }
 .front { position: fixed; z-index: 16; top: 66px; left: 50%; width: 520px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; font: 400 15px/1 'Song Myung', serif; color: var(--mute); }
@@ -317,10 +310,8 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 .wt .mq i:first-child { outline: 2px solid rgba(255,255,255,.85); outline-offset: 1px; }
 .wt small, .wt em { grid-column: 1 / -1; }
 /* 받기·비키기 */
-.fig.guard img { animation: guardK .45s ease-out; }
-@keyframes guardK { 30% { transform: translateX(-10px) scale(.985); filter: brightness(1.25); } }
-.fig.dodge { animation: dodgeK .5s cubic-bezier(.2,.8,.2,1); }
-@keyframes dodgeK { 35% { translate: 0 0; transform: translateX(-70px) skewX(-6deg); opacity: .55; } }
+.fig.settle img { animation: settleK .9s ease-in-out; }
+@keyframes settleK { 40% { transform: scale(1.012, .975); filter: brightness(1.18); } }
 /* 끝 */
 .endcard { position: fixed; z-index: 40; left: 50%; top: 50%; transform: translate(-50%, -40%); opacity: 0; display: grid; justify-items: center; gap: 10px; padding: 30px 54px 26px; background: radial-gradient(ellipse at center, rgba(16,11,8,.92), rgba(16,11,8,.82)); box-shadow: 0 0 0 1px rgba(210,174,99,.55), 0 30px 80px rgba(0,0,0,.6); transition: .5s var(--ease); }
 .endcard.in { opacity: 1; transform: translate(-50%, -50%); }
@@ -329,7 +320,10 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 .endcard button { margin-top: 8px; padding: 10px 26px; font: 400 18px/1 'Song Myung', serif; color: var(--ivory); background: none; border: 0; box-shadow: inset 0 0 0 1px rgba(243,217,154,.7); cursor: pointer; }
 .endcard button:hover { background: rgba(243,217,154,.12); }
 /* 쓰러짐: 무릎이 꺾이며 가라앉고 빛이 빠진다 */
-.fig.down { animation: none; transition: transform 1.1s cubic-bezier(.5,0,.75,0), filter 1.1s, opacity 1.1s; transform: translate(-50%, -100%) translateY(16%) rotate(7deg) scale(.96); filter: grayscale(.85) brightness(.55); opacity: .55; }
+/* 쓰러진 몸은 무릎이 꺾이며 먹에 잠기듯 사라진다. 비무에서 진 사람은 한 걸음 물러설 뿐이다 */
+.fig.down { animation: downK 1.5s cubic-bezier(.4,0,.7,.4) .25s both; }
+@keyframes downK { 35% { transform: translate(-50%, -100%) translateY(3%) rotate(3deg); filter: grayscale(.4) brightness(.7); opacity: 1; } 100% { transform: translate(-50%, -100%) translateY(13%) rotate(9deg) scale(.96); filter: grayscale(1) brightness(.12) blur(3px); opacity: 0; } }
+.fig.down.spar { animation: none; transition: transform .9s var(--ease), filter .9s; transform: translate(-50%, -100%) scale(.95); filter: grayscale(.5) brightness(.66); }
 .fig.down img { animation: none !important; }
 
 /* ---------- 2026-12-11 몸으로 겨루기: 묘리 줄 · 받는 법 · 앎 · 상처 ---------- */
@@ -419,6 +413,5 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 /* 2026-12-24: 인장에 한자 대신 우리말(빠름·힘·흐름…)을 쓴다. 두 글자가 들어가게 폭을 글에 맞춘다 */
 .seal { width: auto; min-width: 26px; padding: 0 5px; font: 600 12px/1 'Noto Serif KR', serif; }
 @media (max-width: 760px) { .seal { min-width: 20px; padding: 0 4px; font-size: 11px; } }
-.stamp { font-size: 36px; width: auto; min-width: 104px; padding: 0 10px; }
 .form .sl { width: auto; min-width: 40px; padding: 0 6px; font-size: 15px; transform: translateX(-50%); margin-left: 0; }
-@media (max-width: 760px) { .stamp { font-size: 28px; min-width: 84px; } .form .sl { min-width: 30px; font-size: 12px; margin-left: 0; } }
+@media (max-width: 760px) { .form .sl { min-width: 30px; font-size: 12px; margin-left: 0; } }

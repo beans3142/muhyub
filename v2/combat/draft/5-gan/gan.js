@@ -36,6 +36,20 @@ function place(el, at) { el.style.left = AT[at].x + '%'; el.style.top = AT[at].y
 function spot(at) { const g = $('#foe').getBoundingClientRect(); return [g.left + g.width * AT[at].x / 100, g.top + g.height * AT[at].y / 100]; }
 function breathSet(n) { const b = $('#breath'); b.textContent = BREATH[Math.min(3, n)]; b.classList.toggle('bad', n >= 2); }
 function flash(cls, x, y) { const f = $('#flash'); f.className = 'flash'; if (x != null) { f.style.setProperty('--fx', x + 'px'); f.style.setProperty('--fy', y + 'px'); } void f.offsetWidth; f.className = 'flash go ' + (cls || ''); }
+// 상대를 세운다: 원본 비율 그대로, 머리끝이 화면 안에, 얼굴이 가운데에. 빛 자리(AT)도 그 그림의 몸에 맞춰 다시 잡는다(figfit.js)
+let FIT = null, HS = 1;
+function stand() {
+  const foe = $('#foe'), img = foe.querySelector('img'); if (!FIT || !img.naturalWidth) return;
+  const W = innerWidth, H = innerHeight, phone = W <= 760, up = (phone ? .14 : .07) * H, z = FIGFIT.size(img, (phone ? .74 : .9) * H * HS, FIT, H - up - (phone ? 58 : 12)), mid = FIGFIT.mid(FIT);
+  img._fit = FIT; foe.style.width = z.w + 'px'; foe.style.height = z.h + 'px'; foe.style.left = W / 2 + z.w * (.5 - mid) + 'px';
+  foe.style.setProperty('--ox', FIT.hx * 100 + '%'); foe.style.setProperty('--wr', z.body * .22 + 'px'); foe.style.setProperty('--mask', `url("${img.src}")`);
+  Object.assign(AT, FIGFIT.spots(img, FIT));
+  if (!phone) { const r = foe.getBoundingClientRect(), low = ($('#words').getBoundingClientRect().top - 34 - r.top) / r.height * 100; if (AT.legs.y > low) AT.legs.y = low; } // 다리의 빛이 아래 판에 묻히지 않게
+  document.querySelectorAll('.glint').forEach((b, i) => { const L = STEPS[step] && STEPS[step].lights[i]; if (L) place(b, L.at); }); if ($('#labels').children.length && STEPS[step]) layoutBoxes(STEPS[step]);
+}
+let standT = 0; addEventListener('resize', () => { clearTimeout(standT); standT = setTimeout(stand, 120); });
+// 상대가 내 앞으로 들이친다. 얼굴을 축으로 커져서 머리가 화면 위로 나가지 않는다
+const rush = () => STRIKE.dash($('#foe'), innerWidth * .012, innerHeight * .035, 1.13);
 function jolt() { const foe = $('#foe'); foe.classList.toggle('hit', false); void foe.offsetWidth; foe.classList.add('hit'); }
 // 기록 내려받기에 싸움 한 판의 글을 남긴다(2026-12-16 사용자: 선택지·대화 내역이 전부 기록에 나와야 한다)
 window.BOUT_LOG = [];
@@ -260,15 +274,32 @@ if (C || LIVE) {
       const line = (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') return;
       beatOf(e);
       const [x, y] = spot(at || 'torso');
-      if (e.to && e.to !== 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
-        flash('red', x, y);
-        if (e.dmg >= .12) { const sl = document.createElement('i'); sl.className = 'slash'; sl.style.left = x + 'px'; sl.style.top = y + 'px'; sl.style.setProperty('--r', (-24 + Math.random() * 18) + 'deg'); document.body.appendChild(sl); setTimeout(() => sl.parentNode && sl.parentNode.removeChild(sl), 600); }
-        const w = $('#wound'), f = B.fighters[e.to]; w.style.setProperty('--wx', AT[at || 'torso'].x + '%'); w.style.setProperty('--wy', AT[at || 'torso'].y + '%'); w.style.setProperty('--ws', Math.round((1 - f.hp) * 48 + 10) + '%'); w.classList.add('on');
-        jolt(); if (e.stag && f.hp > 0) $('#foe').classList.add('stagger');
-        const kill = f.dead === true && !B.spec.spar; if (window.FX && (e.dmg >= .2 || kill)) FX.beat({ fx: kill ? (e.fx || 'split') : 'marks', kill: kill ? 1 : 0 }, $('#foe'), e.art);
-      } else if (e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k)) {
-        bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', innerWidth / 2, innerHeight * .55); wounds++;
-      } else if (['block', 'parry', 'evade'].includes(e.k)) { flash('soft', x, y); if (e.to !== 'me') jolt(); }
+      const HITS = ['hit', 'break', 'slip'], spar = B.spec.spar, foeEl = $('#foe'), F = FIGFIT.body(foeEl.querySelector('img'));
+      if (e.to && e.to !== 'me' && HITS.includes(e.k)) {
+        // 내 수가 닿는다: 아래쪽 내 자리에서 짚은 급소로
+        const st = STRIKE.read(e, B.fighters.me), f = B.fighters[e.to], dir = x < innerWidth / 2 ? -.35 : Math.PI + .35, kill = f.dead === true && !spar;
+        STRIKE.paint(Object.assign(st, { x, y, S: F.h * .8, dir, spar })); flash('hit', x, y); jolt();
+        STRIKE.recoil(foeEl, Math.cos(dir) * F.h * (.012 + .05 * st.power), F.h * .012 * st.power, Math.cos(dir) * 3 * st.power); STRIKE.shake($('#stage'), 3 + 13 * st.power, dir);
+        const w = $('#wound'); w.style.setProperty('--wx', AT[at || 'torso'].x + '%'); w.style.setProperty('--wy', AT[at || 'torso'].y + '%'); w.style.setProperty('--ws', Math.min(1, (1 - f.hp) * .85 + .2).toFixed(2)); if (!spar) w.classList.add('on');
+        if (e.stag && f.hp > 0) foeEl.classList.add('stagger');
+        if (window.FX && kill) { await wait(140); FX.beat({ fx: e.fx || (st.w === 'palm' || st.w === 'fist' ? 'hole' : 'split'), kill: 1 }, foeEl, e.art); }
+      } else if (e.to === 'me' && [...HITS, 'block', 'parry', 'evade', 'counter'].includes(e.k)) {
+        // 상대의 수가 내게 온다: 들이치는 몸 → 눈앞을 지나는 획
+        const st = STRIKE.read(e, B.fighters[e.who]), X = innerWidth / 2, Y = innerHeight * .5, S = innerHeight * .95, dir = Math.PI / 2 + .5;
+        await rush();
+        if (HITS.includes(e.k)) { STRIKE.paint(Object.assign(st, { x: X, y: Y, S, dir, spar })); bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', X, Y); STRIKE.shake($('#stage'), 7 + 18 * st.power, dir); wounds++; }
+        else if (e.k === 'evade') STRIKE.paint(Object.assign(st, { x: X + (Math.random() < .5 ? -1 : 1) * innerWidth * .17, y: Y, S: S * .8, dir, spar: true, power: 0, elem: '' }));
+        else {
+          STRIKE.guard({ x: X, y: Y * .92, S: S * .8, dir, how: e.k === 'block' ? 'block' : 'parry', bare: ['fist', 'palm'].includes(st.w) || !!(MV && MV.bare(B.fighters.me)) }); STRIKE.shake($('#stage'), e.k === 'block' ? 7 : 3, dir);
+          if (e.k === 'counter') { await wait(190); const [cx, cy] = spot('torso'); STRIKE.paint(Object.assign(STRIKE.read({ art: '되받아치기', dmg: e.dmg }, B.fighters.me), { x: cx, y: cy, S: F.h * .8, dir: -.35, spar })); jolt(); STRIKE.recoil(foeEl, F.h * .04, 0, 3); }
+        }
+      } else if (e.who === 'me' && ['block', 'parry', 'evade', 'miss', 'counter'].includes(e.k)) {
+        // 내 수가 막혔다: 상대가 비키면 빈 자리를 지나고, 막으면 부딪힌다
+        const st = STRIKE.read(e, B.fighters.me), dir = x < innerWidth / 2 ? -.35 : Math.PI + .35;
+        if (e.k === 'evade' || e.k === 'miss') { STRIKE.dodge(foeEl, Math.cos(dir) * F.h * .16); STRIKE.paint(Object.assign(st, { x, y, S: F.h * .7, dir, spar: true, power: 0, elem: '' })); }
+        else { STRIKE.guard({ x, y, S: F.h * .75, dir, how: e.k === 'block' ? 'block' : 'parry', bare: ['fist', 'palm'].includes(st.w) || !!(MV && MV.bare(B.fighters[foeId])) }); STRIKE.recoil(foeEl, Math.cos(dir) * F.h * .015, 0); STRIKE.shake($('#stage'), e.k === 'block' ? 5 : 2, dir); }
+        if (e.k === 'counter') { await rush(); STRIKE.paint(Object.assign(STRIKE.read({ art: '되받아치기', dmg: e.dmg }, B.fighters[foeId]), { x: innerWidth / 2, y: innerHeight * .5, S: innerHeight * .9, dir: Math.PI / 2, spar })); flash('red', innerWidth / 2, innerHeight * .5); bleedAdd('b', Math.min(.6, e.dmg * 2.2)); }
+      }
       if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
       const ins = e.k === 'insight' || e.k === 'dono';
       if (ins && e.who === 'me' && window.WAKE) await Promise.race([window.WAKE(e), wait(7000)]); // 깨달음 연출(시간이 멎고 묘리 글자가 맺힌다). 연출이 끝을 알리지 못해도 싸움은 이어진다
@@ -346,7 +377,8 @@ window.BOUT_AUTO_NOW = autoResolve;
     const f = B.fighters[foeId], img = $('#foe img');
     img.src = spec.foes[0].src || (window.CAST ? CAST.img(spec.foes[0].img) : img.src); img.alt = f.n;
     // 게임이 보낸 키 비율: 상대가 나보다 작으면 작게, 크면 조금 크게 선다
-    if (spec.foes[0].hs && spec.me.hs) $('#foe').style.setProperty('--hs', Math.max(.5, Math.min(1.15, spec.foes[0].hs / spec.me.hs)).toFixed(3));
+    if (spec.foes[0].hs && spec.me.hs) HS = Math.max(.5, Math.min(1.06, spec.foes[0].hs / spec.me.hs));
+    FIT = FIGFIT.of(spec.foes[0]); FIGFIT.ready(img).then(stand);
     if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
     breathNow(); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
     setTimeout(loop, 2200 / (window.BOUT_SPEED || 1));
