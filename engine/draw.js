@@ -118,7 +118,7 @@ const FAM = r => (r === 'hao' ? 1 : r === 'haeyo' || r === 'hapsyo' ? 2 : 0);
 const shut = t => t.replace(/\{(\w+)\|/g, '{$1\u000e'), open1 = t => t == null ? t : t.replace(/\u000e/g, '|'); // {n|이가}가 {남|여}로 읽히지 않게
 function voice(c, who, t) { const r = voice0(c, who, shut(t)); if (r == null) { (c.lost = c.lost || []).push([who, t]); } return r == null ? r : eung(open1(r), who === '나' ? FAM(L.SP.relMe(c.P, c.n).reg) : who === '곁' ? FAM(c.mnv.rel.reg) : who === '그' ? FAM(c.nv.rel.reg) : 0); }
 const noun = t => t.replace(/([가-힣]*상)읍시다(?=\?)/g, '$1자'); // 「무슨 상자?」는 청하는 말이 아니다
-const eung = (t, f) => (!f ? t : noun(t).replace(/(^|[.!?…] )응([.!,])/g, (m, a, b) => a + (f === 1 ? (b === ',' ? '음' : '그렇소') : '네') + b)); // 짧은 대답은 말씨 바꾸는 표에 없다
+const eung = (t, f) => (!f ? t : noun(t).replace(/(^|[.!?…] |^…)응([.!,])/g, (m, a, b) => a + (f === 1 ? (b === ',' ? '음' : '그렇소') : '네') + b)); // 짧은 대답은 말씨 바꾸는 표에 없다
 const pick3 = (l, r) => l[FAM(r)].replace(/^=/, '');
 function voice0(c, who, t) {
   if (who === '서술') return F(c, t);
@@ -155,7 +155,7 @@ D.fill = function (c, slots) {
 const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who === '곁' ? 'mate' : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && (t.startsWith(c.x.label[k]) || ['이', '가', '은', '는'].some(j => t.includes(c.x.label[k] + j))) || /\{\w+(?:\|(?:이가|은는|이서)|\})/.test(t) || !c.x.label[k] || /^(주인|도박장 주인|두목|낫을 든 장정|낫 든 장정|장정|고개 아래|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
 D.start = function (x, sc) {
   const c = x._draw = D.ctx(x, sc); if (!c) return null;
-  { const m = x.cast.mate || L.SITU.mate(c.P, sc.key, { not: Object.values(x.cast).filter(v => v && v.name) }); if (m && m !== c.n) { c.mate = x.cast.mate = m; x.label.mate = m.name; c.mnv = NV.ctx(c.P, m); } }
+  { const m = x.cast.mate || (x.label.mate && x.label.mate !== '동행' ? null : L.SITU.mate(c.P, sc.key, { not: Object.values(x.cast).filter(v => v && v.name) })); /* 장면이 짝의 이름을 mate로 쓰고 있으면 덮지 않는다 */ if (m && m !== c.n) { c.mate = x.cast.mate = m; x.label.mate = m.name; c.mnv = NV.ctx(c.P, m); } }
   const l = sc.pan.filter(p => p.c.every(t => test(c, t))).map(p => ({ p, s: score(p.c) })), top = Math.max(-1, ...l.map(q => q.s)), z = l.filter(q => q.s === top);
   c.pan = z.length ? pickW(c.P, z, () => 1).p.n : null; x.판 = c.pan; return c;
 };
