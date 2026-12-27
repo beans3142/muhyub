@@ -31867,9 +31867,9 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 155944,
+      "bytes": 155987,
       "domains": [],
-      "sha256": "4b78187ea8807b03bc7c00cc23dc3186ff20567e52ac06a658821dacacd75107",
+      "sha256": "6bda049f757f628d6e83a9009c0d3be46fd4e1cd9b58075e8f1fe283e36b9c4a",
       "lines": 461,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
