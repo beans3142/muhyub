@@ -27,4 +27,4 @@
 
 이 변경은 초기 배치와 진입·특성 시점을 바로잡는 작업이다. 모든 출신의 생애 성장 속도, 세계 인구 전체의 경지 분포, 현경·생사경 도달률에 대한 후속 리밸런싱을 완료한 것으로 보지 않는다.
 
-[전후 QA HTML](../../../artifacts/qa-realms/report.html).
+전후 QA HTML(로컬 보관 `artifacts/qa-realms/report.html`).

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ce00d0fc088b277c6dd72f6cc3d4b0ee1872212d360225b6e3a9872d0af1a551`
+런타임 지문: `994e1e7df98cfee505cd03e2a2b558522497b8483a8d0931eebb286f7fde9bc0`
 
 ## 도메인별 핵심 경로
 
@@ -2351,6 +2351,7 @@ base: `(없음)`
 | [tools/legacy/p7_sim.js](../../../tools/legacy/p7_sim.js) | 104 | 직접 src 목록 없음 |
 | [tools/lib/draw_lib.cjs](../../../tools/lib/draw_lib.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/lib/life_lint.js](../../../tools/lib/life_lint.js) | 59 | 직접 src 목록 없음 |
+| [tools/maintenance/build_site.py](../../../tools/maintenance/build_site.py) | 65 | 직접 src 목록 없음 |
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/maintenance/link_foresight.py](../../../tools/maintenance/link_foresight.py) | 9 | 직접 src 목록 없음 |
