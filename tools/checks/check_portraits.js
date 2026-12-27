@@ -51,6 +51,13 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
 { const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
   assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/assets/gen_art_index.js 를 다시 돌릴 것'); }
+// 점소이는 만두 찜기 든 점소이 그림, 객잔 손님과 동네 아이는 아니다. 일이 정해진 아이에게 왈패 아이 그림(E04)을 주지 않는다(2026-12-28)
+{ const pic = (role, age, i) => String(run(`npcFaceOnce(${JSON.stringify({ name: `점${i}`, role, sex: 'm', age, realm: 0 })}, null)`)).split('~')[0];
+  for (let i = 0; i < 12; i++) {
+    for (const role of ['점소이', '객잔 점소이']) for (const age of [11, 14, 15]) assert.equal(pic(role, age, i), 'A08_2', `${role} ${age}살`);
+    for (const role of ['객잔 손님', '마을 아이']) for (const age of [11, 14, 22]) assert(!/^A08_2/.test(pic(role, age, i)), `${role} ${age}살이 만두 찜기를 들었다`);
+    for (const role of ['점소이', '하인']) for (const age of [12, 15]) assert(!/^E04/.test(pic(role, age, i)), `${role} ${age}살이 왈패 아이 그림`);
+  } }
 // ver 2 주연 성장판(art/roster_v2cast.json): 나이에 가장 가까운 판을 쓴다(2026-12-10)
 assert.deepEqual([12, 20, 30, 47, 65].map(a => run(`namedStage('V2_wisocheong', ${a})`)), ['V2_wisocheong_s0', 'V2_wisocheong_s1', 'V2_wisocheong', 'V2_wisocheong_s3', 'V2_wisocheong_s4'], '주연 성장판은 나이별로 다른 그림');
 // 실제 로스터 프롬프트와 선택된 초상을 교차 검증한다.
