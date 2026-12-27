@@ -144,7 +144,7 @@ def build():
         file = ROOT / p
         if not file.is_file():
             raise ValueError(f'Git 추적 파일이 작업 디렉터리에 없음: {p}')
-        is_text = file.suffix in TEXT_EXT or file.name in {'.gitignore', '.gitattributes', '.nojekyll'}
+        is_text = file.suffix in TEXT_EXT | {'.log', '.csv', '.tsv'} or file.name in {'.gitignore', '.gitattributes', '.nojekyll'}
         size = len(file.read_bytes().replace(b'\r\n', b'\n')) if is_text else file.stat().st_size
         item = {'path': p, 'category': category(p), 'bytes': size, 'domains': sorted(set(domains[p]))}
         if file.suffix in TEXT_EXT and not p.startswith(('artifacts/', 'art/source/')):
