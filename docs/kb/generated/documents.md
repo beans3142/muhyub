@@ -82,6 +82,7 @@
 | design-reference | [docs/design/systems/전투-수치-정리.md](../../../docs/design/systems/%EC%A0%84%ED%88%AC-%EC%88%98%EC%B9%98-%EC%A0%95%EB%A6%AC.md) | 싸움 수치·세부 스탯·특성·무공·깨달음 정리 (2026-12-07 기준 코드) | — |
 | design-reference | [docs/design/world/journey.md](../../../docs/design/world/journey.md) | 길과 이동, 찾아가기 | life |
 | design-reference | [docs/design/world/land.md](../../../docs/design/world/land.md) | 땅과 고을에서 나는 이야기 | life |
+| design-reference | [docs/design/world/neighborhood.md](../../../docs/design/world/neighborhood.md) | 생활권과 오가는 삶 | — |
 | design-reference | [docs/design/world/v2-cast-150.md](../../../docs/design/world/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
 | design-reference | [docs/design/world/v2-clans.md](../../../docs/design/world/v2-clans.md) | ver 2 세가: 오대세가 밖의 집안들 | world |
 | design-reference | [docs/design/world/v2-faction-table.md](../../../docs/design/world/v2-faction-table.md) | ver 2 세력 설정표 (제안 초안) | — |
