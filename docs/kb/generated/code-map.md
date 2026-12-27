@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d68c3a00905688948d05fe90f6b9727db677908974e0bf14a224f0774efb177b`
+런타임 지문: `ce00d0fc088b277c6dd72f6cc3d4b0ee1872212d360225b6e3a9872d0af1a551`
 
 ## 도메인별 핵심 경로
 
@@ -1542,7 +1542,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #597 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 319 | v2/index.html #440 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #580 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 121 | v2/index.html #576 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 124 | v2/index.html #576 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #596 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #510 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 56 | v2/index.html #512 |
@@ -2041,11 +2041,11 @@ base: `(없음)`
 | [v2/data/biome.js](../../../v2/data/biome.js) | 145 | v2/index.html #503 |
 | [v2/data/boon.js](../../../v2/data/boon.js) | 891 | v2/index.html #579 |
 | [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1673 | v2/index.html #570 |
-| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 767 | v2/index.html #575 |
-| [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 871 | v2/index.html #573 |
-| [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 946 | v2/index.html #571 |
-| [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 617 | v2/index.html #572 |
-| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 477 | v2/index.html #574 |
+| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 806 | v2/index.html #575 |
+| [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 910 | v2/index.html #573 |
+| [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 974 | v2/index.html #571 |
+| [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 659 | v2/index.html #572 |
+| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 496 | v2/index.html #574 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 645 | v2/index.html #435 |
 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 906 | v2/index.html #643 |
 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 66 | v2/index.html #644 |
@@ -2232,7 +2232,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 32 | 직접 src 목록 없음 |
+| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
@@ -2312,7 +2312,7 @@ base: `(없음)`
 | [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 91 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/random-baseline.json](../../../tools/checks/random-baseline.json) | 146 | 직접 src 목록 없음 |
-| [tools/checks/regress.js](../../../tools/checks/regress.js) | 53 | 직접 src 목록 없음 |
+| [tools/checks/regress.js](../../../tools/checks/regress.js) | 67 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 93 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
 | [tools/checks/suite.json](../../../tools/checks/suite.json) | 99 | 직접 src 목록 없음 |
