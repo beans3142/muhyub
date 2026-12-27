@@ -10,6 +10,16 @@
 
 > 현재 코드·문서를 찾는 입구는 [프로젝트 KB](docs/kb/index.md)다. 아래는 날짜별 이력이며 당시 미완료 표시와 실행 지시를 현재 백로그·권한으로 자동 적용하지 않는다.
 
+## 2026-12-28 · 검사가 통과해야 배포된다
+
+- 사용자 요청: 테스트를 전부 점검해 알맞게 고치고, 실패하면 배포가 막히게 한다. 대사는 새로 쓰는 중이라 `check_draw`가 찾은 658건은 고치지 않는다.
+- 배포: `.github/workflows/repository-quality.yml`이 검사를 여덟 몫으로 나눠 돌리고, 모두 통과해야 사이트를 내보낸다. Pages 설정은 GitHub Actions로 아직 바꾸지 않았다. 가지 `ci/check-gate`에만 있고 main에는 없다.
+- 남은 일: 시험 실행(52129649763)에서 `check_fit_events`, `check_circle`, `worldgen_check`, `check_fight_realm`, `check_side`가 실패하고 `check_lead_events`가 시간을 넘겼다. 이것을 고쳐 가지에서 모두 통과시킨 다음, main에 합치면서 `gh api -X PUT repos/beans3142/muhyub/pages -f build_type=workflow`로 설정을 바꾼다.
+- 목록: `tools/checks/suite.json` 하나다. 여기에 없는 검사 파일이 있으면 실패한다. 「알려진 실패」 목록은 없앴다.
+- 쉬는 검사: `check_draw`, `check_evledger`, `check_speech`. 새 대사가 자리 잡으면 `paused`에서 `checks`로 옮긴다.
+- 닫은 v1을 보던 검사를 v2로 옮겼다. `check_story`는 나이와 경지를 정한 생이 필요해 v1 목록으로 공용 엔진만 본다.
+- 급할 때 배포를 앞 판으로 되돌리려면 main에서 해당 커밋을 되돌려 올린다. 검사를 끄지 않는다.
+
 ## 2026-12-27 · 약초꾼과 상인의 길, 독 장부, 가게 납품 (배포)
 
 - 약초꾼(`v2/data/calling/herb.js`) 사건 스물넷: 들머리 둘, 열 뿌리와 닮은 것 셋, 산신제(여럿이 배움)와 약왕곡의 밭(혼자 배움), 독 품은 골짜기 넉 장, 백 년 묵은 삼 석 장, 배노인의 지도와 산 문서.
