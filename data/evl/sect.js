@@ -96,7 +96,7 @@ E.o = (id, t, beats, fx, x) => Object.assign({ id, t, res: () => Object.assign({
 E.q = (id, t, k, dc, good, gfx, badb, bfx, x) => Object.assign({ id, t, c: k, dc, res: (c, ok) => Object.assign(ok ? { beats: good, fx: gfx || [] } : { beats: badb, fx: bfx || [], cls: 'ng' }, x && x.res) }, x && x.opt);
 // 맨손으로 싸우는 사람. 병기 칸에 주먹이 적힌 사람도 맨손이다. 칼을 꺼내거나 내려놓는 장면은 이 사람에게 서지 않는다
 E.bare = c => { const b = c.P.blade, m = G.LIFE.QC && G.LIFE.QC.myW ? G.LIFE.QC.myW(c.P) : ''; return /주먹|손|발|몸|기|소리/.test((b && b.kind) || (b ? '칼' : m) || ''); };
-E.duel = (key, title, o, win, wfx, lose, lfx) => function* (c, P) { const r = yield* I().fightAsk(P, c.cast[key], title, Object.assign({}, o)); if (!P.alive) return null; const v = x => (typeof x === 'function' ? x(c) : x) || [], foe = c.cast[key];
+E.duel = (key, title, o, win, wfx, lose, lfx) => function* (c, P) { const n0 = P.fights || 0, r = yield* I().fightAsk(P, c.cast[key], title, Object.assign({}, o)); if (!P.alive) return null; if (r && r.retreat && (P.fights || 0) === n0) return { open: E.lines(c, '싸우지 않고 물러났다. 상대도 더 따라오지 않았다.'), fx: [], back: true }; /* 싸우기 전에 물러선 것은 진 것이 아니다 */ const v = x => (typeof x === 'function' ? x(c) : x) || [], foe = c.cast[key];
   // slay: 이기면 상대가 죽는 이야기다. 그 밖에는 상대가 살아 있다고 보고 썼으므로, 비무가 생사결로 바뀌어 죽었으면 뒤 이야기를 잇지 않는다
   if (r && r.win && o.slay && foe.alive !== false) { foe.alive = false; foe.died = P.year; }
   if (r && r.win && !o.slay && foe.alive === false && !o.any) return { open: E.lines(c, `{${key}|은는} 다시 일어나지 않았다. 숨을 고르고 한참 서 있었다. 하려던 말은 끝내 하지 못했다.`), fx: v(wfx).filter(x => !/^(bond|rel|align\+|hook)/.test(x)) };
