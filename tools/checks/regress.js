@@ -50,6 +50,8 @@ async function room() {
     await new Promise(r => setTimeout(r, 5000));
   }
 }
+// 걸린 줄은 출력 어디에 있든 먼저 보인다. 끝 몇 줄만 남기면 까닭이 잘려 나간다
+const tell = out => { const l = out.trim().split('\n').map(x => x.slice(0, 400)), bad = l.slice(0, -40).filter(x => /^\s*(BAD|ERR|CHECK|✗|틀린|걸림)/.test(x)).slice(0, 20); return bad.concat(bad.length ? ['…'] : [], l.slice(-40)).join('\n'); };
 const run = c => new Promise(res => {
   const [file, ...a] = c.run.split(' '), t0 = Date.now();
   cp.execFile(process.execPath, [path.join(__dirname, file), ...a], { cwd: root, maxBuffer: 1 << 27, timeout: 900000 }, (err, so, se) => {
@@ -61,7 +63,7 @@ const run = c => new Promise(res => {
   const q = list.slice(), done = [], wide = Math.max(1, Math.min(CI ? 4 : 2, os.cpus().length - 1));
   await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { await room(); const c = q.shift(); if (!c) break; const r = await run(c); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
   const fail = done.filter(r => !r.ok);
-  for (const r of fail) console.log(`\n──── ${r.c.run}: ${r.why}\n${r.out.trim().split('\n').slice(-40).map(l => l.slice(0, 400)).join('\n')}`);
+  for (const r of fail) console.log(`\n──── ${r.c.run}: ${r.why}\n${tell(r.out)}`);
   for (const p of suite.paused) console.log(`쉬는 검사 ${p.run}: ${p.why}`);
   console.log(`\n통과 ${done.length - fail.length}, 실패 ${fail.length}, 쉬는 것 ${suite.paused.length}`); if (fail.length) process.exit(1);
 })();
