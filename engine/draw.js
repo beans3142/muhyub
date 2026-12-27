@@ -22,15 +22,17 @@ const D = L.DRAW = { own: [] }, DO = G.DRAW_DO = G.DRAW_DO || {};
 // 길 안의 이긴 · 진 · 죽인               그 길이 싸움으로 이어질 때, 싸움이 끝난 뒤의 칸과 값을 따로 적는다(없으면 옛 글)
 // 말 [조건] 선택지 글 · 값 [조건] bond+5;fame+3 · 일 pay · 원래 pay(옛 장면의 그 길을 그대로 쓴다) · 남김 표
 // 말씨: 해체로 적으면 그 사이의 말씨로 바꾼다(engine/npcreg.js). 해체 || 하오체 || 높임말 로 셋을 다 적을 수도 있다. =로 시작하면 적힌 그대로
-let ALL = null;
+// 켤 때는 「=== 열쇠」로 자리만 나누고, 장면 하나는 처음 뜰 때 풀어 읽는다(글이 커서 켜는 시간을 줄인다). 같은 열쇠가 둘이면 뒤엣것이 이긴다
+let IDX = null; const GOT = {};
+D.index = () => { if (IDX) return IDX; IDX = {}; for (const src of G.DRAW_TEXT || []) { const at = [...src.matchAll(/^[ \t]*=== (\S+)/gm)]; at.forEach((m, i) => { IDX[m[1]] = src.slice(m.index, i + 1 < at.length ? at[i + 1].index : src.length); }); } return IDX; };
+D.scene = key => GOT[key] || (D.index()[key] ? GOT[key] = read(IDX[key]) : null);
+D.parse = () => Object.fromEntries(Object.keys(D.index()).map(k => [k, D.scene(k)]));
 const COND = /^\[([^\]]*)\]\s*/, conds = s => (s || '').split(/\s+/).filter(Boolean);
-D.parse = () => {
-  if (ALL) return ALL; ALL = {};
-  for (const src of G.DRAW_TEXT || []) {
+function read(src) {
     let sc = null, part = null, slot = null, cand = null, way = null, list = null;
     for (const raw of src.split('\n')) {
       let l = raw.trim(), m; if (!l || l.startsWith('//')) continue;
-      if ((m = l.match(/^=== (\S+)(?:\s*\|\s*(\S+))?/))) { sc = ALL[m[1]] = { key: m[1], who: m[2] || 'n', pan: [], sure: [], open: { slots: [] }, opts: [], nodes: {} }; list = sc.opts; part = way = null; continue; }
+      if ((m = l.match(/^=== (\S+)(?:\s*\|\s*(\S+))?/))) { sc = { key: m[1], who: m[2] || 'n', pan: [], sure: [], open: { slots: [] }, opts: [], nodes: {} }; list = sc.opts; part = way = null; continue; }
       const cut = s => { const c = s.match(COND); return c ? [conds(c[1]), s.slice(c[0].length).trim()] : [[], s.trim()]; };
       if ((m = l.match(/^@안다\s+(.+)/))) { sc.sure = m[1].split(/\s+/); continue; }
       if ((m = l.match(/^@판\s+(\S+)\s*(.*)$/))) { sc.pan.push({ n: m[1], c: cut(m[2])[0] }); continue; }
@@ -52,9 +54,8 @@ D.parse = () => {
       if (more) { cand.beats.push(Object.assign(b, { c })); continue; }
       cand = { c, tag: m[4] || null, beats: [b] }; cand.id = 'd' + NV_hash(sc.key + part.id + slot.n + b.t); slot.l.push(cand);
     }
-  }
-  return ALL;
-};
+    return sc;
+}
 const NV_hash = s => L.PS.hash(s).toString(36);
 
 // ---------- 처지 ----------
@@ -112,30 +113,35 @@ D.ctx = function (x, sc) { // x: 장면의 처지(engine/act.js ctx)
 };
 // ---------- 말씨 ----------
 // {n|이가}는 장면이 채우고({engine/act.js slots}), {너}·{부름}·{남|여}는 말씨 자료가 채운다. {남|여}는 나를 부르는 말({형장이|낭자가}), {상대:남|여}는 내가 상대를 부르는 말이다. 둘이 서로를 건드리지 않게 가려 둔다
-const F = (c, t) => { t = t.replace(/\{곁/g, '{mate'); const P = c.P, w = P.epithet ? `「${P.epithet}」` : P.name; return NV.fill(c.nv, t.replace(/\{상대:([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.n.sex === 'f' ? b : a)).replace(/\{(\w+)\|/g, '{$1\u0001').replace(/\{별호(?::([^}]+))?\}/g, (m, p) => p === '이에요' ? w + (I().J(P.epithet || P.name, '이가').endsWith('이') ? '이에요' : '예요') : w)).replace(/\u0001/g, '|'); };
+const F = (c, t) => { t = t.replace(/\{곁/g, '{mate'); const P = c.P, w = P.epithet ? `「${P.epithet}」` : P.name; return NV.fill(c.nv, t.replace(/\{상대:([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.n.sex === 'f' ? b : a)).replace(/\{(\w+)\|/g, '{$1\u000e').replace(/\{별호(?::([^}]+))?\}/g, (m, p) => p === '이에요' ? w + (I().J(P.epithet || P.name, '이가').endsWith('이') ? '이에요' : '예요') : w)).replace(/\u000e/g, '|'); };
 const FAM = r => (r === 'hao' ? 1 : r === 'haeyo' || r === 'hapsyo' ? 2 : 0);
-const shut = t => t.replace(/\{(\w+)\|/g, '{$1\u0001'), open1 = t => t == null ? t : t.replace(/\u0001/g, '|'); // {n|이가}가 {남|여}로 읽히지 않게
-function voice(c, who, t) { const r = voice0(c, who, shut(t)); if (r == null) { (c.lost = c.lost || []).push([who, t]); } return open1(r); }
+const shut = t => t.replace(/\{(\w+)\|/g, '{$1\u000e'), open1 = t => t == null ? t : t.replace(/\u000e/g, '|'); // {n|이가}가 {남|여}로 읽히지 않게
+function voice(c, who, t) { const r = voice0(c, who, shut(t)); if (r == null) { (c.lost = c.lost || []).push([who, t]); } return r == null ? r : eung(open1(r), who === '나' ? FAM(L.SP.relMe(c.P, c.n).reg) : who === '곁' ? FAM(c.mnv.rel.reg) : who === '그' ? FAM(c.nv.rel.reg) : 0); }
+const noun = t => t.replace(/([가-힣]*상)읍시다(?=\?)/g, '$1자'); // 「무슨 상자?」는 청하는 말이 아니다
+const eung = (t, f) => (!f ? t : noun(t).replace(/(^|[.!?…] )응([.!,])/g, (m, a, b) => a + (f === 1 ? (b === ',' ? '음' : '그렇소') : '네') + b)); // 짧은 대답은 말씨 바꾸는 표에 없다
+const pick3 = (l, r) => l[FAM(r)].replace(/^=/, '');
 function voice0(c, who, t) {
   if (who === '서술') return F(c, t);
   if (t[0] === '=') return F(c, t.slice(1));
   const three = t.split(/\s*\|\|\s*/);
-  if (who === '나') { const r = L.SP.relMe(c.P, c.n); if (three.length === 3) return F(c, three[FAM(r.reg)]); const o = L.NR.fit(t, r.reg, { you: r.you, humble: r.humble, hon: r.hon, addr: '', proud: !r.humble, keepPolite: r.reg === 'hao' }); return o; }
-  if (who === '곁') { const m = c.mnv; return three.length === 3 ? NV.fill(m, F(c, three[FAM(m.rel.reg)])) : NV.speak(m, { h: {}, t: t.replace(/\{곁/g, '{mate') }); }
-  if (three.length === 3) return F(c, three[FAM(c.nv.rel.reg)]);
+  if (who === '나') { const r = L.SP.relMe(c.P, c.n); if (three.length === 3) return F(c, pick3(three, r.reg)); const o = L.NR.fit(t, r.reg, { you: r.you, humble: r.humble, hon: r.hon, addr: '', proud: !r.humble, keepPolite: r.reg === 'hao' }); return o; }
+  if (who === '곁') { const m = c.mnv; return three.length === 3 ? NV.fill(m, F(c, pick3(three, m.rel.reg))) : NV.speak(m, { h: {}, t: t.replace(/\{곁/g, '{mate') }); }
+  if (three.length === 3) return F(c, pick3(three, c.nv.rel.reg));
   return who === '그' ? NV.speak(c.nv, { h: {}, t }) : F(c, t); // 구경꾼의 말은 적힌 그대로
 }
 // 선택지 속의 내 말도 그 사이의 말씨로 바꾼다
-const label = (c, t) => { if (t[0] === '=') return F(c, t.slice(1)); let bad = false; const three = t.split(/\s*\|\|\s*/); if (three.length === 3) return F(c, three[FAM(L.SP.relMe(c.P, c.n).reg)]); const o = F(c, t).replace(/"([^"]+)"/g, (m, q) => { const y = voice(c, '나', q); if (y == null) bad = true; return `"${y}"`; }); return bad ? null : o; };
+const label = (c, t) => { if (t[0] === '=') return F(c, t.slice(1)); let bad = false; const three = t.split(/\s*\|\|\s*/); if (three.length === 3) return F(c, pick3(three, L.SP.relMe(c.P, c.n).reg)); const o = F(c, t).replace(/"([^"]+)"/g, (m, q) => { const y = voice(c, '나', q); if (y == null) bad = true; return `"${y}"`; }); return bad ? null : o; };
 
 // ---------- 뽑기 ----------
+const TIGHT = /^(판|나온말|고른|지난|값):|^(크게다침|다침|빈털터리|가난|성공|실패|다시)$/;
 D.fill = function (c, slots) {
   const out = [];
   for (const s of slots) {
     if (!s.c.every(t => test(c, t))) continue;
     const S0 = said(c.P), ok = [];
     for (const u of s.l) { const w0 = u.beats[0].who; if (!c.mate && u.beats.some(b => b.who === '곁' && !b.c.length)) continue; if (!u.c.every(t => test(c, t, w0))) continue; const v = u.beats.filter(b => (b.who !== '곁' || c.mate) && (!b.c || b.c.every(t => test(c, t, b.who)))).map(b => [b, voice(c, b.who, b.t)]); if (v.some(x => x[1] == null)) continue; ok.push({ u, v, sc: score(u.c), old: S0[u.id] ? 1 : 0 }); }
-    let l = ok.filter(x => !x.old); if (!l.length) { if (!s.must) continue; l = ok; } if (!l.length) { if (s.must) throw Error(`뽑기 빈칸 ${c.sc.key} ${s.n}`); continue; }
+    const hi = Math.max(-9, ...ok.map(x => x.sc)), band = ok.filter(x => x.sc >= hi - 1.5), base = band.some(x => x.u.c.some(t => TIGHT.test(t))) ? band : ok; // 그 사정에 맞춰 쓴 줄이 있으면, 이미 나왔더라도 사정이 다른 바탕 줄로 내려가지 않는다
+    let l = base.filter(x => !x.old); if (!l.length) { if (!s.must) continue; l = base; } if (!l.length) { if (s.must) throw Error(`뽑기 빈칸 ${c.sc.key} ${s.n}`); continue; }
     // 한 장면에서 같은 이야깃거리(내 힘, 내 돈…)를 두 칸이 되풀이하지 않게 한 번 나온 것은 뒤로 민다
     for (const x of l) if (x.u.c.some(t => t[0] !== '!' && c.topics.has(topic(t))) && !x.u.c.some(t => /^(판|나온말|지난):|^살려줬음$|^원수$/.test(t))) x.sc = Math.min(x.sc, 0.5);
     const top = Math.max(...l.map(x => x.sc)), z = l.filter(x => x.sc >= top - 1.5), k = pickW(c.P, z, x => Math.pow(2, x.sc - top));
@@ -146,8 +152,7 @@ D.fill = function (c, slots) {
   return out;
 };
 // 몸짓만 적으면 누가 했는지 붙인다. 「{n|이가} …」처럼 임자가 있으면 그대로 둔다
-const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who === '곁' ? 'mate' : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && (t.startsWith(c.x.label[k]) || ['이', '가', '은', '는'].some(j => t.includes(c.x.label[k] + j))) || /\{\w+(?:\||\})/.test(t) || !c.x.label[k] || /^(주인|도박장 주인|두목|낫을 든 장정|낫 든 장정|장정|고개 아래|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
-D.scene = key => D.parse()[key] || null;
+const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who === '곁' ? 'mate' : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && (t.startsWith(c.x.label[k]) || ['이', '가', '은', '는'].some(j => t.includes(c.x.label[k] + j))) || /\{\w+(?:\|(?:이가|은는|이서)|\})/.test(t) || !c.x.label[k] || /^(주인|도박장 주인|두목|낫을 든 장정|낫 든 장정|장정|고개 아래|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
 D.start = function (x, sc) {
   const c = x._draw = D.ctx(x, sc); if (!c) return null;
   { const m = x.cast.mate || L.SITU.mate(c.P, sc.key, { not: Object.values(x.cast).filter(v => v && v.name) }); if (m && m !== c.n) { c.mate = x.cast.mate = m; x.label.mate = m.name; c.mnv = NV.ctx(c.P, m); } }
@@ -192,13 +197,13 @@ D.lead = function (P, c, l, okf) {
 
 // ---------- 옛 장면 위에 세우기 ----------
 D.install = function () {
-  for (const [key, sc] of Object.entries(D.parse())) {
+  for (const key of Object.keys(D.index())) {
     const [id, hid] = key.split('/'), A = (G.ACTS || {})[id], h = A && A.happen.find(x => x.id === hid); if (!h || h._draw0) continue;
     const o0 = h.open, p0 = h.opts, prep = h.prep; h._draw0 = { open: o0, opts: p0 };
     if (DO[key] && DO[key].prep) h.prep = c => { if (prep) prep(c); if (c.P.v2) DO[key].prep(c); };
-    h.open = c => { c._draw = null; if (c.P.v2 && !D.off) try { const b = D.open(c, sc); if (b && b.length) { c.fix = c.fixDraw || null; return b; } } catch (e) { if (D.strict) throw e; c._draw = null; } return typeof o0 === 'function' ? o0(c) : o0; };
-    h.opts = c => { const old = p0 ? p0(c) : []; if (c._draw) try { const l = D.opts(c, sc, old); if (l && l.length >= 2) return l; } catch (e) { if (D.strict) throw e; c._draw = null; } c.drawn = false; return old; };
+    h.open = c => { c._draw = null; if (c.P.v2 && !D.off) try { const b = D.open(c, D.scene(key)); if (b && b.length) { c.fix = c.fixDraw || null; return b; } } catch (e) { if (D.strict) throw e; c._draw = null; } return typeof o0 === 'function' ? o0(c) : o0; };
+    h.opts = c => { const old = p0 ? p0(c) : []; if (c._draw) try { const l = D.opts(c, D.scene(key), old); if (l && l.length >= 2) return l; } catch (e) { if (D.strict) throw e; c._draw = null; } c.drawn = false; return old; };
   }
 };
-D.test = test; D.score = score; D.known = t => { t = t.replace(/^!/, ''); let m; if (/^(판|나온말|지난|고른|값):./.test(t) || t === '동행') return true; if ((m = t.match(/^(모름|앎):(.+)$/))) return !!NEED[m[2]] && D.known(m[2]); if ((m = t.match(/^곁:(.+)$/))) return /^그[남여]$/.test(m[1]) || L.SITU.known(m[1]); if (t.includes('/') && !t.includes(':')) return t.split('/').every(D.known); return !!C[t] || !!NV.COND[t] || L.SITU.known(t) || /^(그나이|해):\d+/.test(t) || /^(뒤|난):/.test(t); }; D.NEED = NEED; D.ready = () => { D.parse(); D.install(); };
+D.test = test; D.score = score; D.known = t => { t = t.replace(/^!/, ''); let m; if (/^(판|나온말|지난|고른|값):./.test(t) || t === '동행') return true; if ((m = t.match(/^(모름|앎):(.+)$/))) return !!NEED[m[2]] && D.known(m[2]); if ((m = t.match(/^곁:(.+)$/))) return /^그[남여]$/.test(m[1]) || L.SITU.known(m[1]); if (t.includes('/') && !t.includes(':')) return t.split('/').every(D.known); return !!C[t] || !!NV.COND[t] || L.SITU.known(t) || /^(그나이|해):\d+/.test(t) || /^(뒤|난):/.test(t); }; D.NEED = NEED; D.ready = () => D.install();
 })(typeof window !== 'undefined' ? window : globalThis);
