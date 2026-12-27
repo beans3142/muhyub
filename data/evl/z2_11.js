@@ -21,6 +21,6 @@ Object.assign(W, {
   'rm_inn_brawl': '밖', 'rm_lost_child': '밖', 'rm_old_beggar': '밖', 'rm_poisoned_well': '결:고을 밖', 'w_duel_watch': '밖', 'lk_painter': '밖',
   'lk_a_a_deal': '결:장사', 'lk_a_a_deal/hill': '밖', 'lk_a_a_deal/bell': '밖', 'lk_a_a_doctor': '결:부탁', 'lk_a_a_doctor/pulse': '밖', 'lk_a_a_doctor/pin': '결:소속 안',
   'lk_a_y_banquet': '결:고을 밖', 'lk_b_y_doctor': '결:부탁',
-  'lk_a_y_banquet/flag': '결:소속', 'rm_bandit_road/log': '길', // 산은 사건 줄에 있다. 표국이 있는 고을이어야 한다는 조건은 뺐다
+  'lk_a_y_banquet/flag': '결:소속', 'rm_bandit_road/log': '밖', // 산은 사건 줄에 있다. 표국이 있는 고을이어야 한다는 조건은 뺐다
 });
 })(typeof window !== 'undefined' ? window : globalThis);
