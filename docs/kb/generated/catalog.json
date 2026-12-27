@@ -4733,10 +4733,10 @@
     {
       "path": ".github/workflows/repository-quality.yml",
       "category": "configuration",
-      "bytes": 1667,
+      "bytes": 1983,
       "domains": [],
-      "sha256": "7e7e84a2b8c1f1a27748c051e45c50b12bc33d1d19a243be751129f003140208",
-      "lines": 55
+      "sha256": "b4974ed4fe117aee4546b897d9d02e7c93bfce10fc87dc36229e7b891ed2fdd9",
+      "lines": 61
     },
     {
       "path": ".gitignore",
