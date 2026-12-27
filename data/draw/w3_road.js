@@ -4,7 +4,7 @@
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const I = () => G.LIFE._in, good = c => !c._draw || c._draw.good !== false;
-const love = (n, v) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + v)); }, dead = n => { if (n) { n.alive = false; n.died = n.died || 0; } }, foe = n => { if (n) { n.rels = (n.rels || []).filter(r => r !== '원수').concat('원수'); n.bond = Math.min(n.bond || 0, -40); } };
+const love = (n, v) => { if (n) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + v)); }, dead = (n, c) => { if (n) { n.alive = false; n.died = n.died || c.P.year; } }, foe = n => { if (n) { n.rels = (n.rels || []).filter(r => r !== '원수').concat('원수'); n.bond = Math.min(n.bond || 0, -40); } };
 const flag = (c, o) => { c.a = Object.assign({}, c.a); for (const [k, v] of Object.entries(o)) if (v) c.a[k] = 1; };
 // ln_ 줄기의 셈. 앞 토막에서 고른 것은 c.st에 있다(data/act_lines.js)
 const step = (c, y) => { c.st.a = (c.st.a || 0) + 1; c.st.next = c.P.year + (y || 1); }, lots = (c, a, b) => a + Math.floor(c.P.R() * b);
@@ -1502,8 +1502,8 @@ T.push(`
 // 셋째 토막: 세가와의 끝. 끝의 이름(restored·adopted·avenged·exposed·beggar·buried·foe)은 옛 장면의 것을 그대로 쓴다
 const fin = (o, bad) => function* (c) { const P = c.P, q = good(c) ? o : bad || o; love(c.cast.nurse, q.nurse || 0); if (q.rep && c.st.clan) I().repAdd(P, c.st.clan, q.rep); if (q.wanted) P.wanted = P.year + q.wanted; if (q.foe) foe(c.cast.head); end(c, ...q.end); return null; };
 const F = '다시 오른 깃발', KID = '불 속에서 살아난 아이';
-const headDuel = function* (c) { const w = yield* duel(c, c.cast.head, '세가의 가주'); if (w == null) return null; if (w) { dead(c.cast.head); end(c, 'avenged', '세가의 가주를 이겨 그날의 원수를 갚았다', KID); } else end(c, 'foe', '세가의 가주에게 지고 물러났다'); return w; };
-const sonDuel = function* (c) { const P = c.P, son = Object.assign(I().makeNpc(P, `${c.label.clan}의 맏아들`, [1, 2], c.clan ? { fac: c.clan, sex: 'm' } : { sex: 'm' }), { org: c.label.clan }), w = yield* duel(c, son, '세가의 맏아들'); if (w == null) return null; if (w) { dead(son); P.wanted = P.year + 4; end(c, 'avenged', '나를 죽이러 온 세가의 맏아들을 베었다', KID); } else end(c, 'foe', '세가의 맏아들에게 지고 고을을 떠났다'); return w; };
+const headDuel = function* (c) { const w = yield* duel(c, c.cast.head, '세가의 가주'); if (w == null) return null; if (w) { dead(c.cast.head, c); end(c, 'avenged', '세가의 가주를 이겨 그날의 원수를 갚았다', KID); } else end(c, 'foe', '세가의 가주에게 지고 물러났다'); return w; };
+const sonDuel = function* (c) { const P = c.P, son = Object.assign(I().makeNpc(P, `${c.label.clan}의 맏아들`, [1, 2], c.clan ? { fac: c.clan, sex: 'm' } : { sex: 'm' }), { org: c.label.clan }), w = yield* duel(c, son, '세가의 맏아들'); if (w == null) return null; if (w) { dead(son, c); P.wanted = P.year + 4; end(c, 'avenged', '나를 죽이러 온 세가의 맏아들을 베었다', KID); } else end(c, 'foe', '세가의 맏아들에게 지고 고을을 떠났다'); return w; };
 DO['ln_jade/a3'] = { prep: c => { jade(c, 'jade3', [{ r2: 'proof', paper: 1 }, { r2: 'named' }, { r2: 'inside' }, { r2: 'hunted' }, { r2: 'hunted', gb: 1 }]); c.label.nurse = c.label.nurseN; },
   duel: headDuel, fight: sonDuel, ask: function* (c) { return good(c) ? null : yield* sonDuel(c); },
   stone: fin({ nurse: 25, end: ['restored', '재산을 버리고 가문의 누명을 벗겼다', F] }), walk: fin({ nurse: 15, end: ['beggar', '세가가 내민 손을 뿌리치고 돌아왔다'] }),
@@ -1969,7 +1969,7 @@ T.push(`
 // 셋째 토막: 방주가 조장들을 모두 부른 밤. 끝의 이름(up·left·broke·refuge·lostward)은 옛 장면의 것이고 stay는 상도 벌도 없이 골목에 남는 끝이다
 const wend = (o, bad) => function* (c) { const P = c.P, q = good(c) ? o : bad || o; love(c.cast.hy, q.hy || 0); love(c.cast.rv, q.rv || 0); if (q.rank && P.member) P.member.rank = Math.max(0, (P.member.rank || 1) + q.rank); if (q.out) { if (c.st.fid) (P.flags.heat = P.flags.heat || {})[c.st.fid] = { lv: 2, y: P.year, how: 'ward' }; P.member = null; } end(c, ...q.end); return null; };
 DO['ln_ward/a3'] = { prep: c => wardP(c, 'ward3', [{ p1: 'pay', side: 'street', street: 1 }, { p1: 'pay', side: 'hy' }, { p1: 'hide', side: 'rv' }, { p1: 'hide', side: 'pd' }, { p1: 'take', side: 'alone', seenPd: 1 }, { p1: 'demoted', side: 'alone' }]),
-  duel: function* (c) { const P = c.P, w = yield* duel(c, c.cast.rv, '골목을 건 결판'); if (w == null) return null; if (w) { dead(c.cast.rv); if (P.member) P.member.rank = (P.member.rank || 1) + 1; end(c, 'up', '골목을 건 결판에서 이겨 방회의 윗자리에 올랐다', '골목의 주인'); } else end(c, 'lostward', '골목을 건 결판에서 지고 골목을 잃었다'); return w; },
+  duel: function* (c) { const P = c.P, w = yield* duel(c, c.cast.rv, '골목을 건 결판'); if (w == null) return null; if (w) { dead(c.cast.rv, c); if (P.member) P.member.rank = (P.member.rank || 1) + 1; end(c, 'up', '골목을 건 결판에서 이겨 방회의 윗자리에 올랐다', '골목의 주인'); } else end(c, 'lostward', '골목을 건 결판에서 지고 골목을 잃었다'); return w; },
   raid: function* (c) { const P = c.P, gone = w => { if (c.st.fid) (P.flags.heat = P.flags.heat || {})[c.st.fid] = { lv: 2, y: P.year, how: 'ward' }; P.member = null; if (w) P.wanted = P.year + 3; }; if (good(c)) { P.member = null; end(c, 'broke', '포두와 손잡고 방회를 무너뜨렸다', '방을 깬 조장'); return null; }
     const w = yield* duel(c, c.cast.hy, '방주의 심판'); if (w == null) return null; gone(w); end(c, 'left', w ? '방주 앞에서 칼을 뽑고 빠져나왔다' : '방주 앞에서 지고 고을에서 쫓겨났다'); return w; },
   blame: wend({ rv: -60, rank: 1, end: ['up', '옆 골목 조장에게 죄를 덮어씌우고 윗자리에 올랐다'] }, { out: 1, end: ['left', '죄를 남에게 덮어씌우려다 들켜 방회에서 쫓겨났다'] }),
@@ -2203,8 +2203,8 @@ DO['ln_jail/a3grudge'] = {
   excuse: grudge({ gi: -10, end: ['part', '옥 담 밑의 아이를 빈손으로 돌려보냈다'] }), grave: grudge({ gi: 25, end: ['forgiven', '옥 담 밑의 아이를 아버지의 무덤에 데려갔다'] }), dadgo: grudge({ gi: 25, dad: 10, end: ['forgiven', '옥 담 밑의 아이에게 아버지의 유품을 돌려주었다'] }),
   listen: grudge({ gi: 12, end: ['part', '옥 담 밑의 아이가 살아온 이야기를 들었다'] }), money: grudge({ foe: 1, end: ['foe', '돈으로 달래려다 옥 담 밑의 아이를 원수로 만들었다'] }), guard: grudge({ foe: 1, end: ['foe', '옥 담 밑의 아이를 관아에 넘기려 했다'] }),
   yieldto: grudge({ gi: 20, end: ['forgiven', '옥 담 밑의 아이에게 목숨을 맡겼다'] }, { gi: 5, end: ['duel', '옥 담 밑의 아이에게 칼을 맞고 그날 일을 끝냈다'] }),
-  kill: function* (c) { dead(c.cast.boss); love(c.cast.gi, 40); c.P.wanted = c.P.year + 3; end(c, 'avenged', '옥 담 밑의 아이와 함께 그날의 진범을 베었다', '늦은 판결'); return null; },
-  law: function* (c) { if (good(c)) { dead(c.cast.boss); love(c.cast.gi, 30); I().addFame(c.P, 60); end(c, 'judged', '옥에 갇혔던 무인의 누명을 장부로 벗겼다', '늦은 판결'); } else { c.st.giLost = 1; end(c, 'lost', '옥 담 밑의 아이와 다시 헤어졌다'); } return null; },
+  kill: function* (c) { dead(c.cast.boss, c); love(c.cast.gi, 40); c.P.wanted = c.P.year + 3; end(c, 'avenged', '옥 담 밑의 아이와 함께 그날의 진범을 베었다', '늦은 판결'); return null; },
+  law: function* (c) { if (good(c)) { dead(c.cast.boss, c); love(c.cast.gi, 30); I().addFame(c.P, 60); end(c, 'judged', '옥에 갇혔던 무인의 누명을 장부로 벗겼다', '늦은 판결'); } else { c.st.giLost = 1; end(c, 'lost', '옥 담 밑의 아이와 다시 헤어졌다'); } return null; },
   words: function* (c) { love(c.cast.gi, 25); end(c, 'judged', '그날의 진범에게 제 손으로 죄를 쓰게 했다', '늦은 판결'); return null; },
 };
 T.push(`

@@ -7,7 +7,7 @@ const I = () => G.LIFE._in, none = l => Object.fromEntries(l.split(' ').map(k =>
 // ── ln_ 줄기의 셈. 앞 토막에서 고른 것은 c.st에 있다(data/act_lines.js). 그것을 「값:…」 조건으로 옮겨 적는다
 const step = (c, y) => { c.st.a = (c.st.a || 0) + 1; c.st.next = c.P.year + (y || 1); };
 const end = (c, name, ev, ach) => { const P = c.P; c.st.a = 9; c.st.end = name; c.st.endY = P.year; if (ev) P.events.push(`${P.age}세에 ${ev}`); if (ach) I().addAch(P, ach); };
-const lots = (c, a, b) => a + Math.floor(c.P.R() * b), dead = n => { if (n) { n.alive = false; n.died = n.died || 0; } }, love = (n, v) => { if (n) n.bond = (n.bond || 0) + v; };
+const lots = (c, a, b) => a + Math.floor(c.P.R() * b), dead = (n, c) => { if (n) { n.alive = false; n.died = n.died || c.P.year; } }, love = (n, v) => { if (n) n.bond = (n.bond || 0) + v; };
 const good = c => !c._draw || c._draw.good !== false, purse = (c, k) => { c.P.wealth = Math.floor((c.P.wealth || 0) * k); };
 // 점검 도구는 앞 토막이 없는 채로 장면을 세운다. 그때만 앞 토막의 갈래를 돌아가며 세워 본다(게임에서는 쓰이지 않는다)
 const turn = {}, fake = (c, key, list, cast) => { if (c.st) return; const k = turn[key] = (turn[key] || 0) + 1; c.st = Object.assign({ a: 1, fake: 1 }, list[k % list.length]); for (const q of cast.split(' ')) if (!c.cast[q]) { const n = c.cast[q] = I().makeNpc(c.P, '사람', [0, 1], {}); c.label[q] = c.label[q] || n.name; } };
@@ -22,7 +22,7 @@ const LAIR = 'dong boss old';
 const lair = c => { c.label.boss = '채주'; c.label.old = '촌장'; c.label.home = c.label.home || '고향 마을'; };
 const quit = c => { const P = c.P, m = P.member, f = m && G.LIFE.facDef && G.LIFE.facDef(m.fid); if (f && f.lad === 'bandit') { P.flags.leftSect = m.fid; P.member = null; P.flags.ronin = true; } };
 // 편을 정한다. 채주가 죽는 길과 살아서 물러나는 길이 있다
-const pick = (side, o = {}) => function* (c) { const q = good(c) ? o : o.bad || o; c.st.side = q.side || side; if (q.kill) dead(c.cast.boss); if (q.old && c.cast.boss) c.cast.boss.role = '물러난 채주'; if (q.dong != null) love(c.cast.dong, q.dong); if (q.foe) { c.cast.dong.rels = (c.cast.dong.rels || []).concat('원수'); c.cast.dong.bond = -40; } love(c.cast.boss, q.boss || 0); love(c.cast.old, q.vil || 0); if (q.merit) c.P.merit = (c.P.merit || 0) + q.merit; if ((q.side || side) === 'village') quit(c); step(c); };
+const pick = (side, o = {}) => function* (c) { const q = good(c) ? o : o.bad || o; c.st.side = q.side || side; if (q.kill) dead(c.cast.boss, c); if (q.old && c.cast.boss) c.cast.boss.role = '물러난 채주'; if (q.dong != null) love(c.cast.dong, q.dong); if (q.foe) { c.cast.dong.rels = (c.cast.dong.rels || []).concat('원수'); c.cast.dong.bond = -40; } love(c.cast.boss, q.boss || 0); love(c.cast.old, q.vil || 0); if (q.merit) c.P.merit = (c.P.merit || 0) + q.merit; if ((q.side || side) === 'village') quit(c); step(c); };
 DO['ln_lair/a2'] = {
   prep: c => { fake(c, 'lair2', [{ p1: 'take' }, { p1: 'pay', villageOwes: 1 }, { p1: 'half', owesDong: 1 }, { p1: 'argued' }, { p1: 'won' }, { p1: 'lost' }], LAIR); lair(c); const s = c.st; flag(c, { 걷음: s.p1 === 'take', 고마움: s.villageOwes, 빚: s.owesDong, 따짐: s.p1 === 'argued', 겨룸: s.p1 === 'won' || s.p1 === 'lost', 이김: s.p1 === 'won' }); },
   tax: pick('dong', { kill: 1, dong: 15, vil: 20 }), sick: pick('dong', { kill: 1, dong: -5 }), sit: pick('dong', { kill: 1, dong: 20, merit: 8 }),
@@ -265,10 +265,10 @@ T.push(`
 // ═════════ 산채의 신참 셋째 토막: 토벌전(ln_lair/a3) ═════════
 // 둘째 토막에서 고른 편에 따라 네 갈래다. 여기서 이야기가 끝난다(끝 이름은 data/act_lines.js lairEnd와 같다: chief 두령 · burned 불탐 · exodus 빠져나옴 · army 관군 · guard 마을 · killdong 형을 벰)
 const lairEnd = (c, name, ev, ach) => { const P = c.P, m = P.member, f = m && G.LIFE.facDef && G.LIFE.facDef(m.fid), camp = !!(f && f.lad === 'bandit'); if (camp && name === 'chief') m.rank = Math.max(m.rank || 0, 4); else if (camp && ['burned', 'exodus', 'army', 'guard'].includes(name)) { quit(c); if (name === 'army') (P.flags.shut = P.flags.shut || []).push(f.id); } end(c, name, ev, ach); };
-const fin = (a, b) => function* (c) { const q = good(c) || !b ? a : b; if (q.dong != null) love(c.cast.dong, q.dong); if (q.kill) dead(c.cast.dong); if (q.peace) c.cast.dong.rels = (c.cast.dong.rels || []).filter(r => r !== '원수'); if (q.jail) c.cast.dong.jail = c.P.year + 2; if (q.vil) love(c.cast.old, q.vil); if (q.wanted) c.P.wanted = c.P.year + q.wanted; lairEnd(c, ...q.end); };
+const fin = (a, b) => function* (c) { const q = good(c) || !b ? a : b; if (q.dong != null) love(c.cast.dong, q.dong); if (q.kill) dead(c.cast.dong, c); if (q.peace) c.cast.dong.rels = (c.cast.dong.rels || []).filter(r => r !== '원수'); if (q.jail) c.cast.dong.jail = c.P.year + 2; if (q.vil) love(c.cast.old, q.vil); if (q.wanted) c.P.wanted = c.P.year + q.wanted; lairEnd(c, ...q.end); };
 const BURNED = ['burned', '산채가 불타고 떠돌이가 되었다'], CHIEF = ['chief', '산채의 두령 자리에 앉았다', '녹림의 두령'];
 // 형과 싸우는 길. 이기면 형은 죽는다(옛 장면과 같은 셈)
-const vsDong = function* (c) { const w = yield* duel(c, c.cast.dong, '토벌전'); if (w == null) return null; if (w) { dead(c.cast.dong); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); } else lairEnd(c, ...BURNED); return { bad: !w, cls: w ? 'big' : 'ng' }; };
+const vsDong = function* (c) { const w = yield* duel(c, c.cast.dong, '토벌전'); if (w == null) return null; if (w) { dead(c.cast.dong, c); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); } else lairEnd(c, ...BURNED); return { bad: !w, cls: w ? 'big' : 'ng' }; };
 const vsArmy = (win, lose) => function* (c) { const w = yield* duel(c, officer(c), '토벌전'); if (w == null) return null; if (!w && lose && lose.wanted) c.P.wanted = c.P.year + lose.wanted; lairEnd(c, ...(w ? win || CHIEF : BURNED)); return { bad: !w, cls: w ? 'big' : 'ng' }; };
 DO['ln_lair/a3'] = {
   prep: c => { fake(c, 'lair3', [{ side: 'boss' }, { side: 'dong' }, { side: 'army' }, { side: 'village' }, { side: 'none' }], LAIR); if (c.st.fake && G.LIFE.SITU.is(c.P, '의술앎')) c.st.side = 'village'; lair(c); const s = c.st.side; flag(c, { 채주편: s === 'boss', 형편: s === 'dong', 관군편: s === 'army', 외톨: s !== 'boss' && s !== 'dong' && s !== 'army' && s !== 'village', 채주산: s === 'dong' && c.cast.boss && c.cast.boss.alive !== false }); },
@@ -1090,14 +1090,14 @@ T.push(`
 // 나는 열두세 살 아이다. 무거운 자리라 웃기지 않는다. c.st.r2: dead 죽음 · freed 풀려남 · escaped 달아남. 셋째 토막이 이것을 읽는다
 // 딸을 돌보거나 말을 전해 준 길은 셋째 토막(딸이 원수로 온다)과 맞지 않으므로 여기서 이야기를 맺는다
 const girl = c => { if (!c.cast.gi) { const n = c.cast.gi = I().makeNpc(c.P, '무인의 딸', [0, 0], { sex: 'f' }); n.age = c.P.age; n.org = null; c.label.gi = n.name; I().meet(c.P, n, '아는 사람'); c.st.gi = n.id; } return c.cast.gi; };
-const verdict = (r2, y, o = {}) => function* (c) { const q = good(c) ? Object.assign({ r2, y }, o) : Object.assign({ r2: 'dead', y: 4 }, o.bad); c.st.r2 = q.r2; if (q.r2 === 'dead') dead(c.cast.wu); if (q.boss) dead(c.cast.boss); if (q.fell) { c.st.dadFell = 1; purse(c, 0.6); } love(c.cast.wu, q.wu || 0); love(c.cast.dad, q.dad || 0); step(c, q.y + lots(c, 0, 3)); };
+const verdict = (r2, y, o = {}) => function* (c) { const q = good(c) ? Object.assign({ r2, y }, o) : Object.assign({ r2: 'dead', y: 4 }, o.bad); c.st.r2 = q.r2; if (q.r2 === 'dead') dead(c.cast.wu, c); if (q.boss) dead(c.cast.boss, c); if (q.fell) { c.st.dadFell = 1; purse(c, 0.6); } love(c.cast.wu, q.wu || 0); love(c.cast.dad, q.dad || 0); step(c, q.y + lots(c, 0, 3)); };
 DO['ln_jail/a2'] = {
   prep: c => { fake(c, 'jail2', [{ p1: 'feed', clue: 1 }, { p1: 'tell', dadKnows: 1 }, { p1: 'let', giMet: 1, clue: 1 }, { p1: 'away' }, { p1: 'hush' }, { p1: 'caught', clue: 1 }], 'wu boss dad'); if (c.st.giMet && !c.cast.gi) girl(c); const army = c.label.bossT === '천호'; c.label.bossT = c.label.bossT || '현령'; c.label.boss = c.label.bossT; c.label.dad = '아버지'; const s = c.st;
     flag(c, { 단서: s.clue, 아버지앎: s.dadKnows, 딸앎: s.giMet, 밥줌: s.p1 === 'feed', 지나침: s.p1 === 'away', 혼남: s.p1 === 'caught' || s.p1 === 'scold', 천호: army }); },
   asked: function* (c) { c.st.clue = 1; love(c.cast.wu, 10); },
   dad: verdict('freed', 3, { boss: 1, fell: 1, wu: 30, dad: 15, bad: { dad: 5 } }), plea: verdict('freed', 3, { wu: 30, dad: 5, bad: { dad: 0 } }), shout: verdict('freed', 3, { wu: 40, dad: 10, bad: { fell: 1, dad: -5 } }),
-  letter: function* (c) { dead(c.cast.wu); c.st.r2 = 'dead'; love(girl(c), 25); end(c, 'letter', '옥에서 죽은 무인의 마지막 말을 딸에게 전했다'); },
-  keep: function* (c) { dead(c.cast.wu); c.st.r2 = 'dead'; const g = girl(c); g.role = '한집에서 자란 벗'; g.rels = (g.rels || []).filter(r => r !== '아는 사람').concat('벗'); love(g, 40); end(c, 'ward', '옥에서 죽은 무인의 딸을 집에 데려왔다'); },
+  letter: function* (c) { dead(c.cast.wu, c); c.st.r2 = 'dead'; love(girl(c), 25); end(c, 'letter', '옥에서 죽은 무인의 마지막 말을 딸에게 전했다'); },
+  keep: function* (c) { dead(c.cast.wu, c); c.st.r2 = 'dead'; const g = girl(c); g.role = '한집에서 자란 벗'; g.rels = (g.rels || []).filter(r => r !== '아는 사람').concat('벗'); love(g, 40); end(c, 'ward', '옥에서 죽은 무인의 딸을 집에 데려왔다'); },
 };
 T.push(`
 === ln_jail/a2 | wu
