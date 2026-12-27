@@ -35855,11 +35855,11 @@
     {
       "path": "tools/checks/check_gate.cjs",
       "category": "tool",
-      "bytes": 3013,
+      "bytes": 3386,
       "domains": [],
-      "sha256": "4a24ffe59e9e25f4e2276b4d421904bcfbff9621a747af6b12dc4abcd30c47c0",
-      "lines": 25,
-      "summary": "산문 안에 있는 몸에게 바깥 자리의 장면이 오는지 센다(docs/rules/place.md W1·W4). node tools/checks/check_gate.cjs [부분 0-2] [문파 id]   한 부분에 사십 초쯤. 셋을 같이 돌리고 더해서 본다 명을 받아 나와 있거나(연계·출정), 이야기의 명으로 나간 길은 세지 ",
+      "sha256": "89bfbbee55621f835762d44157dc5cff9c1c6d2c99d34e0144063e698bce2222",
+      "lines": 27,
+      "summary": "산문 안에 있는 몸에게 바깥 자리의 장면이 오는지 센다(docs/rules/place.md W1·W4). node tools/checks/check_gate.cjs [부분 0-2] [문파 id]   한 부분에 생 열넷, 사십 초쯤. 시간으로 끊으면 빠른 기계에서만 걸려 같은 코드가 붙었다 떨어졌다 한다(2026-12-28",
       "registrations": []
     },
     {
