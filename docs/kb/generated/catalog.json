@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "a7f8751a501fae0752b5b9d7d0fb27eb29e1113f718e5be627df18a48f1ae816",
+  "runtimeFingerprint": "af5e4bee6076b6a03a13956357de898533041e1c68d46725a0725b5523d56ead",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
@@ -12333,12 +12333,12 @@
     {
       "path": "art/portrait_meta.js",
       "category": "asset",
-      "bytes": 188592,
+      "bytes": 188570,
       "domains": [
         "presentation"
       ],
-      "sha256": "9327004dec29c4a2dfd528dec1a607669a35365292f1473677f1e8b21edf882b",
-      "lines": 13317,
+      "sha256": "57ec5a52ae64e023d316c7ffcdfdbb506cc9a00c9080f1ddb7b0182f39a5888c",
+      "lines": 13315,
       "summary": "tools/assets/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.",
       "registrations": [],
       "loadedBy": [
@@ -12438,17 +12438,17 @@
     {
       "path": "art/roster.json",
       "category": "asset",
-      "bytes": 114604,
+      "bytes": 115015,
       "domains": [],
-      "sha256": "765da27e5729d2881d62caf1bf0a5c7bcf6be313747cb2733810cba11aee3d65",
+      "sha256": "7c0f12ea681f1ff7df1600ddaae3f4672cbb42e30a24a38195f5c4581d721acc",
       "lines": 646
     },
     {
       "path": "art/roster_extra.json",
       "category": "asset",
-      "bytes": 40470,
+      "bytes": 40528,
       "domains": [],
-      "sha256": "2d17e0a875e9934a9064b75dbce487c5609a5c0c4d80eb3ee791cecb97b0910a",
+      "sha256": "68c94880e163592e9e56a111f54bdcd1584e2662883b3f78b2503f5ab8168e60",
       "lines": 219
     },
     {
@@ -12502,9 +12502,9 @@
     {
       "path": "art/roster_npc3.json",
       "category": "asset",
-      "bytes": 747486,
+      "bytes": 747641,
       "domains": [],
-      "sha256": "b8d776ace6a07ae9a0435316e6e66ac57c7bf1275f3132ad0e1c8cb24a3e5073",
+      "sha256": "2dfa2309632a143e3ec173b782e88177db0b2257cd5553b6e8be6e6b3a037da7",
       "lines": 3397
     },
     {
@@ -34945,12 +34945,12 @@
     {
       "path": "tools/assets/gen_portrait_meta.js",
       "category": "tool",
-      "bytes": 28237,
+      "bytes": 28426,
       "domains": [
         "presentation"
       ],
-      "sha256": "5f39577531c13bb59f686d6dbd77c37b3f32f05c866412b1a55e14359dd7207b",
-      "lines": 162,
+      "sha256": "4aae48929464f847c14f19d15cc13831687f54f496aae85eee45ef180ed9ee32",
+      "lines": 163,
       "summary": "기존 생성 프롬프트의 명시 나이·성별만 옮긴다. 새 이미지를 만들지 않는다. 그림의 부류(cls)·형편(wb)·우두머리(lead)·원로(elder)·표정(mood). ui/core.js가 사람의 역할·소속·성정과 맞춰 고른다",
       "registrations": []
     },
@@ -36118,10 +36118,10 @@
     {
       "path": "tools/checks/check_portraits.js",
       "category": "tool",
-      "bytes": 49990,
+      "bytes": 50865,
       "domains": [],
-      "sha256": "9a1c7111a2fba5a9d6724dfc8423d657f1d38317895d1ae9ea5d983ece4ee705",
-      "lines": 408,
+      "sha256": "71e034ec09732f4ef5a5ab54f660b340a31b84e620f13f6d20001b090f32c6d8",
+      "lines": 415,
       "summary": "",
       "registrations": []
     },
@@ -38125,11 +38125,11 @@
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 229950,
+      "bytes": 230138,
       "domains": [
         "presentation"
       ],
-      "sha256": "6b597ee1793deb4760a80e24c8ed72ddee2af44c56bff85448d075cfe6dc6f5b",
+      "sha256": "abaf5f5295bc417e2ffcf2b861c7eb06d9771357ebaccb95902af0c1ed7e30c4",
       "lines": 1977,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.",
       "registrations": [],
