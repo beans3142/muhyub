@@ -3832,6 +3832,7 @@ function premiseOk(P, t) {
 LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
   const evk = LIFE.EVL ? LIFE.EVL.key(t.id) : t.id; if (LIFE.EVL && LIFE.EVL.cut(t.id)) return false; // 사건 정리 대장(engine/evledger.js)
+  if (P.flags.dr_side && /^cg_/.test(t.id)) return false; // 「손 잡아 주는 장원」(v2/data/side/drain.js)이 온 생에는 기예인·광대의 옛 단발 줄기를 막는다
   if (!premiseOk(P, t)) return false;
   if (LIFE.WHEN && !LIFE.WHEN.tplOk(P, t)) return false; // 처지와 자리(engine/when.js, 표는 data/when.js·when_events.js)
   if (LIFE.SITEV && !LIFE.SITEV.ok(P, t)) return false; // 물 없는 고을의 나루 일처럼 그 땅에서 날 수 없는 일(v2/engine/siteev.js)
