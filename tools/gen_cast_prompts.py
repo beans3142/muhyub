@@ -1,4 +1,4 @@
-# 네임드 인물·세력 초상 프롬프트를 만든다. 규칙: docs/p11-cast.md 2-4, 3장.
+# 네임드 인물·세력 초상 프롬프트를 만든다. 규칙: docs/phases/p11-cast.md 2-4, 3장.
 # 실행: node -e "global.window=global;require('./data/named.js');require('fs').writeFileSync('_workspace/named.json',JSON.stringify(NAMED))"
 #       python tools/gen_cast_prompts.py
 # 산출: art/roster_named.json(네임드), art/roster_fac.json(세력 1차: 구파일방)

@@ -1,4 +1,4 @@
-// 세력전 고도화(2026-12-06, docs/p30-war.md). LIFE.WAR
+// 세력전 고도화(2026-12-06, docs/phases/p30-war.md). LIFE.WAR
 // 사용자 요청: 「세력전 고도화. 사기 시스템, 기세 시스템, 고수들의 대전, 실제 전략, 장비, 보급의 철·탄 등 다양한 전술적 요소」.
 // 지휘하는 세력전(토벌·굴복, 먼저 쳐들어온 연합, 작은 세력 토벌, 동맹 원군)을 원정 몇 장면으로 푼다.
 //   출정 준비(곳간에서 군량·철·탄, 철로 병장기 정비) → 행군(군량 소모, 겨울엔 탄) → 척후(적 계책 읽기·보급로 끊기·이간)
@@ -9,7 +9,7 @@
 (function (root) {
 const G = root, LIFE = G.LIFE;
 if (!LIFE) return;
-// 난이도 손잡이(2026-12-07 맞춤, docs/p30-war.md 5장): 본산 결집 배율, 연합 배율, 저쪽 고수·무리 경지 바닥, 명분 없는 싸움의 사기 감점
+// 난이도 손잡이(2026-12-07 맞춤, docs/phases/p30-war.md 5장): 본산 결집 배율, 연합 배율, 저쪽 고수·무리 경지 바닥, 명분 없는 싸움의 사기 감점
 const K = { rally: 0.75, rallyP: 0.15, coal: 1.3, dreadFloor: 0.95, champGap: 1, avgGap: 0.3, noCause: 6, champCap: 1.15, momIn: 20, read: 0.6, counter: 0.3, morW: 0.6, sharp: 0.9, leadAcc: [0.6, 0.3], dieP: [0.09, 0.18], tacW: 1.6, edge: 0.78 };
 const W = LIFE.WAR = { host: P => host(P), K, legacy: false, stats: { camp: 0, win: 0, asks: 0, rounds: 0, rout: 0, routed: 0, died: 0, duel: 0, duelWin: 0, kinds: {}, kindWin: {}, maxAsk: 0 } };
 const I = () => LIFE._in;
@@ -494,7 +494,7 @@ W.campaign = function* (P, o) {
     st.maxAsk = Math.max(st.maxAsk, B.asks); P.flags.warEndY = P.year;
     if (WL) WL.end(P, X, win);
     if (W.trace) W.trace.push({ k: o.kind, men: men0, foe: foe.men0, r: P.realm, lr: L.realm, avg: +myAvg.toFixed(1), favg: o.avg, mor: Math.round(me.mor), fmor: Math.round(foe.mor), mom: Math.round(B.mom), win, routed, eq: me.eq, feq: foe.eq, ps: B.ps, duel: B.duelR });
-    // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/p8-world.md 4-2)
+    // 세계: 내가 이끈 싸움의 결과가 다음 판도에 남는다(world.js heroMul, docs/phases/p8-world.md 4-2)
     if (P.world && G.WORLDSIM.hero && C.wid && o.fid) G.WORLDSIM.hero(P.world, win ? { fid: C.wid, foe: o.fid, mul: Math.min(1.5, 1.15 + Math.max(0, B.mom) / 300) } : { fid: o.fid, foe: C.wid, mul: 1.15 });
     return { win, outcome: win ? (routed > 0 && foeLost > foe.men0 * 0.4 ? '대성공' : '성공') : '실패', retreat, lost: me.lost, foeLost, mom: B.mom };
   }

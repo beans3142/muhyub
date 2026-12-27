@@ -1,4 +1,4 @@
-// 17단계 사건 묶음(docs/p17-depth2.md): 요양 2-10, 소문이 내 일이 됨 2-9, 가족 2-14, 관부·옥살이 2-15, 병기 일대기 2-13, 의뢰의 숨은 사정 2-12.
+// 17단계 사건 묶음(docs/phases/p17-depth2.md): 요양 2-10, 소문이 내 일이 됨 2-9, 가족 2-14, 관부·옥살이 2-15, 병기 일대기 2-13, 의뢰의 숨은 사정 2-12.
 // src: 요양 · 소문(kind로 소문 종류와 짝, {f} 세력 {n} 이름 {p} 장소) · 가족2 · 관부 · 옥중 · 병기 · 의뢰반전. 칸은 engine/depth.js D.plan이 연다
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, x) => Object.assign({ id, n, src, w, need: need || {}, who, at, s, ch, tw: [], grade: '흔함' }, x || {});

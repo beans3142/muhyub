@@ -1,4 +1,4 @@
-// 마공·사공·광증(engine/madness.js, docs/p29-madness.md) 회귀 검사.
+// 마공·사공·광증(engine/madness.js, docs/phases/p29-madness.md) 회귀 검사.
 // 실행: node tools/check_madness.js
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');

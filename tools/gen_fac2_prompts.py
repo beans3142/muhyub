@@ -1,4 +1,4 @@
-# 세력 초상 2차 프롬프트(docs/p11-cast.md 3-3): 오대세가 5, 마교 계열 3, 혈교, 동창 = 10개 세력 × 4단 × 남녀 = 80장.
+# 세력 초상 2차 프롬프트(docs/phases/p11-cast.md 3-3): 오대세가 5, 마교 계열 3, 혈교, 동창 = 10개 세력 × 4단 × 남녀 = 80장.
 # 실행: python tools/gen_fac2_prompts.py → art/roster_fac2.json. 1차(art/roster_fac.json)는 건드리지 않는다.
 # 단: 0 말단(방계·교도·말단·소기), 1 중간(직계 자제·무사·조장), 2 장로급(원로·호법·장로·지휘첨사), 3 수장(가주·교주·수뇌·지휘사)
 import json, random, sys

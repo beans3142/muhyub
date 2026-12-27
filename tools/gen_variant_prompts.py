@@ -1,4 +1,4 @@
-# 많이 쓰이는 초상 자리에 다른 사람 그림(변형)을 더하는 프롬프트를 만든다. 규칙: docs/p11-cast.md 3-7.
+# 많이 쓰이는 초상 자리에 다른 사람 그림(변형)을 더하는 프롬프트를 만든다. 규칙: docs/phases/p11-cast.md 3-7.
 # 실행: python tools/gen_variant_prompts.py  → art/roster_variants.json (id: 원래id_2, 원래id_3)
 # 자리(나이·성별·형편·역할·옷)는 원래 그림과 같게 두고 얼굴·체격·머리·표정·자세만 바꾼다.
 import json, random, sys
@@ -6,7 +6,7 @@ import json, random, sys
 sys.stdout.reconfigure(encoding='utf-8')
 roster = {r['id']: r for r in json.load(open('art/roster.json', encoding='utf-8'))}
 SLOTS = [f'A{k:02d}' for k in range(1, 19)] + ['B31', 'B32', 'C13', 'C14', 'C23', 'C28']
-# 2026-11-30 추가: 60생 집계에서 변형 없이 많이 쓰인 자리(art/TODO.md 3장)
+# 2026-11-30 추가: 60생 집계에서 변형 없이 많이 쓰인 자리(docs/archive/history/art-todo-2026-11-30.md 3장)
 SLOTS += ['C29', 'C02', 'A20', 'A26', 'C08', 'C07', 'C15', 'A23', 'C01', 'B27']
 
 KID = dict(
@@ -57,7 +57,7 @@ try:
     old = {r['id']: r for r in json.load(open('art/roster_variants.json', encoding='utf-8'))}
 except FileNotFoundError:
     old = {}
-# 자리별 변형 수(_2부터). 60생 집계의 쓰임 비율로 정했다(art/TODO.md 3장): 6% 이상 5장, 3~6% 4장, 1.5~3% 3장, 그 아래 2장
+# 자리별 변형 수(_2부터). 60생 집계의 쓰임 비율로 정했다(docs/archive/history/art-todo-2026-11-30.md 3장): 6% 이상 5장, 3~6% 4장, 1.5~3% 3장, 그 아래 2장
 COUNT = {'A14': 5, 'C29': 5, 'B31': 5, 'C02': 5, 'A20': 4, 'A26': 4, 'B32': 4, 'A07': 4, 'C08': 4, 'C07': 4,
          'A04': 3, 'C15': 3, 'A08': 3, 'A17': 3, 'A23': 3, 'C13': 3, 'A18': 3, 'C01': 3, 'A10': 3, 'B27': 3}
 SLOTS += ['A30', 'B22', 'C25', 'A21', 'C19', 'A29', 'A24']

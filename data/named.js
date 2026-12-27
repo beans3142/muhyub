@@ -1,4 +1,4 @@
-// 네임드 인물. 규칙: docs/p11-cast.md 2장.
+// 네임드 인물. 규칙: docs/phases/p11-cast.md 2장.
 // 지난 생 기록(LIFE.legendOf)과 같은 키(name, ep, born, died, realm, place, art)에 다음을 더한다.
 // id 초상 파일 이름 · sex m|f · fid 소속 세력 id(null이면 무소속) · rank founder|head|elder|disciple|null · kind real|made
 // realm은 REALMS 번호(3 일류, 4 절정, 5 초절정, 6 화경, 7 현경, 8 생사경: 달마·장삼봉 같은 전설) · look 초상 프롬프트용 외형(영어)

@@ -218,7 +218,7 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 @media (max-width:900px){#end .in2{grid-template-columns:1fr;gap:20px}#end .e-side{position:static;max-height:none;overflow:visible}}
 #end .seals.sm{gap:8px 8px}#end .seal.sm{padding:3px 9px 5px;border-width:2px;outline-offset:-5px}#end .seal.sm b{font-size:14px}#end .seal.sm small{font-size:10px}
 #end .e-ach{margin-top:10px}#end .e-ach span.new{border-color:#b8892e;background:#fbf1d8;color:#5b3d0a}#end .e-ach span i{font-style:normal;font-size:10.5px;background:#2b2118;color:#fbf3e4;padding:0 5px;border-radius:2px;margin-left:3px}
-/* 엔딩 돌아보기(docs/p33-endings.md 9장): 한 박자씩 넘기는 전체 화면. 누르거나 넘길 때만 다음으로 간다 */
+/* 엔딩 돌아보기(docs/phases/p33-endings.md 9장): 한 박자씩 넘기는 전체 화면. 누르거나 넘길 때만 다음으로 간다 */
 #endShow{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 45%,#2a201a 0%,#120d0a 70%,#0b0806 100%);color:#efe3cd;overflow:hidden;cursor:pointer;outline:none;--px:0;--py:0;user-select:none;-webkit-user-select:none}
 #endShow .es-stage{position:absolute;inset:0}
 #endShow .es-beat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4vh 4vw 7vh;opacity:0;transition:opacity .6s ease}
@@ -3056,7 +3056,7 @@ const hooks = {
     $('decision').className = 'hide';
     $('life').classList.add('hide'); $('end').classList.remove('hide');
     const v3 = e.v3 || (L.END3 ? L.END3.make(P, e) : null);
-    // 회상(docs/p33-endings.md 9장): 먼저 한 박자씩 돌아보고(RECAP.play), 끝나면 이 요약 화면이 남는다.
+    // 회상(docs/phases/p33-endings.md 9장): 먼저 한 박자씩 돌아보고(RECAP.play), 끝나면 이 요약 화면이 남는다.
     // 요약: 왼쪽은 호·품·결말 도장·업적·내려받기, 오른쪽은 한 생을 내려 읽는 회상 웹툰(v2/recap.js). 결말과 업적은 나눈다
     const parts = window.RECAP ? RECAP.split(P, e, info) : { ends: [{ n: e.name, g: e.grade, main: true, first: info.firstEnd }], miss: [], mile: [], achs: [...P.ach].map(n => ({ n, first: info.newA.includes(n) })) };
     const sealOf = (x, k, cls = '') => `<span class="seal${x.main ? ' main' : ''}${cls}" style="--d:${k};--r:${((k * 37) % 9 - 4) * 0.7}deg"><small>${x.g}</small><b>${esc(x.n)}</b>${x.first ? '<i>처음</i>' : ''}</span>`;

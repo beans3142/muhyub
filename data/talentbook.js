@@ -1,4 +1,4 @@
-// 19단계: 하늘이 내린 재능. 새 재능 특성과 기존 체질의 효과 보강. 규칙: docs/p19-talent.md
+// 19단계: 하늘이 내린 재능. 새 재능 특성과 기존 체질의 효과 보강. 규칙: docs/phases/p19-talent.md
 // data/traits.js는 생성기(tools/gen_traits.js)가 다시 만들므로, 보강은 여기서 런타임에 덧붙인다.
 // 새 효과 키(engine/talent.js가 읽는다): breath(숨만 쉬어도 쌓이는 내공 배율), qiReq(돌파에 필요한 내공 배율), artTrain([{k|yy|g|all, mul}]),
 //   flowMul, gate(관문 판정 +), noLock(무공 요구 조건 무시), idea(해마다 무공이 떠오를 확률), scout(고수가 찾아올 확률), teach(제자 성장 배율), insight(싸움 속 깨달음 배율), reversal(역전 +)

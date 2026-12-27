@@ -1,4 +1,4 @@
-// 19단계: 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성(docs/p19-talent.md).
+// 19단계: 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성(docs/phases/p19-talent.md).
 // life.js가 LIFE.T의 함수를 연결 지점에서 부른다. 데이터: data/talentbook.js(새 재능·체질 보강), data/signature.js(사문 과정)
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;

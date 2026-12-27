@@ -1,4 +1,4 @@
-// 문파별 고유 사건(docs/p10-engine.md 9-29). need.fid: 그 세력 소속일 때만, need.fcat: 그 갈래(구파일방·세가·사교 등) 소속일 때만.
+// 문파별 고유 사건(docs/phases/p10-engine.md 9-29). need.fid: 그 세력 소속일 때만, need.fcat: 그 갈래(구파일방·세가·사교 등) 소속일 때만.
 // 갈래는 사문 칸(의뢰)과 상태로 온다. 이름은 장르에서 흔히 쓰는 문파 고유 장치(나한진·매화검수·타구봉 등)를 빌렸다.
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, tw, grade) => ({ id, n, src, w, need: need || {}, who, at, s, ch, tw: tw || [], grade });

@@ -1,4 +1,4 @@
-// 33단계(docs/p33-endings.md): 결말 시나리오의 단계 장면. 형식은 연계 이야기(data/chainbook.js)와 같다.
+// 33단계(docs/phases/p33-endings.md): 결말 시나리오의 단계 장면. 형식은 연계 이야기(data/chainbook.js)와 같다.
 // 장면이 끝나면 engine/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk(단계를 넘음)·S.v.arcEnd(그 까닭으로 닫음)를 읽는다. 둘 다 없으면 실패로 적고 몇 해 뒤 다시 온다.
 // 진영마다 결이 다르다: 정파 문파는 장로회의 추대와 비무로, 세가는 원로회와 혈통으로, 사파 무리는 칼로 자리를 빼앗는다. 숫자는 쓰지 않는다.
 (function (G) {

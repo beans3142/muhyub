@@ -1,4 +1,4 @@
-// 사건 묶음 3: 볼륨 확장(docs/p10-engine.md 9-24). 문법은 7단계(docs/p7-events.md 3장)·lifebook.js와 같다.
+// 사건 묶음 3: 볼륨 확장(docs/phases/p10-engine.md 9-24). 문법은 7단계(docs/phases/p7-events.md 3장)·lifebook.js와 같다.
 // 경지마다 맞는 일이 따로 있다: need.realm으로 범인·삼류의 생계, 이류·일류의 강호 일, 절정 이상의 무림 대사를 나눴다.
 // 갈림길은 되도록 셋: 힘으로·꾀로·물러서기, 또는 의리·이익·명분처럼 값이 다른 길.
 // 마지막 칸 grade는 사건 등급(9-19). 비우면 흔함.

@@ -1,4 +1,4 @@
-// 세력전(engine/war.js, docs/p30-war.md) 회귀 검사.
+// 세력전(engine/war.js, docs/phases/p30-war.md) 회귀 검사.
 // 실행: node tools/check_war.js [판 수]
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');

@@ -11,11 +11,11 @@
 - `docs/v3-audit.md` 전체(화면 1배 QA, 글·반복·자유도 감사, 밸런스 감사, 특성 감사, 1배 정독 첫째~열넷째 묶음)
 - `docs/사용자-요구-점검표.md` 전체. 플레이에서 관찰된 문제와 어색함만 옮겼다. 순수 기능 요청은 개선점 쪽에 꼭 필요한 것만 남겼다. 부록 A(적대적 QA)와 부록 B(세 판 동시 플레이 QA)를 포함한다.
 - `docs/player-life-review.md`, `docs/tang-event-review.md`, `docs/qa-origins-editorial.md`, `docs/kb/known-gaps.md`
-- `docs/v3-progress.md`(1배 QA, 출신 열두 생 정독, 왼쪽 경지 호칭 절), `docs/left-2026-12-17.md`
+- `docs/v3-progress.md`(1배 QA, 출신 열두 생 정독, 왼쪽 경지 호칭 절), `docs/archive/history/left-2026-12-17.md`
 - `docs/combat-feedback.md`, `docs/combat-pc-review.md`(전투 화면에 대한 사용자 지적)
 - `D:\univ\muhyub\artifacts\qa-wonun-34\issues.md`(원운 34세 기록, 저장소 밖 미추적 파일)
 - 사용자 지적 메모 `C:\Users\green\.claude\projects\D--univ-muhyub\memory\muhyub-*.md` 가운데 이야기·사건·글·화면·QA에 관한 것. 그림 생성 절차 메모는 뺐다.
-- 훑고 뺀 것: `docs/설계-구현-대조-2026-12-06.md`는 설계 문서와 코드를 대조한 것이라 플레이에서 본 문제가 아니어서 옮기지 않았다. `docs/kb/known-gaps.md`는 문서 해석상의 한계 목록이라 플레이 발견으로 옮긴 것은 반복 진단(48생 중 21생) 한 가지뿐이다. `artifacts/qa-auto/2026-12-22/`는 지금 진행 중인 새 QA의 산출물이라 원장에 넣지 않았다.
+- 훑고 뺀 것: `docs/archive/history/설계-구현-대조-2026-12-06.md`는 설계 문서와 코드를 대조한 것이라 플레이에서 본 문제가 아니어서 옮기지 않았다. `docs/kb/known-gaps.md`는 문서 해석상의 한계 목록이라 플레이 발견으로 옮긴 것은 반복 진단(48생 중 21생) 한 가지뿐이다. `artifacts/qa-auto/2026-12-22/`는 지금 진행 중인 새 QA의 산출물이라 원장에 넣지 않았다.
 
 출처 표기는 파일 이름만 쓴다. `memory/`는 위 메모 폴더이고, `qa-wonun-34/issues.md`는 원운 기록이다.
 

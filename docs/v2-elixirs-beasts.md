@@ -2,7 +2,7 @@
 
 이 문서는 영약과 그것을 빚는 곳, 영물과 맹수와 신수, 짐승을 길들이는 일, 부적·강시·고독 같은 방술을 다룬다. 영약 하나를 먹을 때 얼마를 받는지는 [v2-realms.md](v2-realms.md) 5절 「영약을 받는 몫」이 정했고 엔진에 들어가 있다. 이 문서는 그 규칙을 바꾸지 않는다. 그 바깥, 곧 약이 어디서 와서 누구 손을 거쳐 누구 입에 들어가는지를 채운다.
 
-기준은 1490년의 세계다([v2-world-150.md](v2-world-150.md)). 경지는 [v2-realms.md](v2-realms.md) 6절, 땅과 세력은 [v2-forces.md](v2-forces.md)와 [p8-geography.md](p8-geography.md)를 따른다. 영약 목록과 연화의 옛 규칙은 [p3-arts.md](p3-arts.md) 8장과 [p1-combat.md](p1-combat.md) 4-4에 있다.
+기준은 1490년의 세계다([v2-world-150.md](v2-world-150.md)). 경지는 [v2-realms.md](v2-realms.md) 6절, 땅과 세력은 [v2-forces.md](v2-forces.md)와 [p8-geography.md](phases/p8-geography.md)를 따른다. 영약 목록과 연화의 옛 규칙은 [p3-arts.md](phases/p3-arts.md) 8장과 [p1-combat.md](phases/p1-combat.md) 4-4에 있다.
 
 ## 0. 있는 것과 없는 것
 
@@ -62,7 +62,7 @@
 
 ### 1-3. 재료와 산지
 
-영약의 값은 재료에서 온다. 재료가 나는 땅이 곧 영약을 둘러싼 다툼의 땅이다. 아래는 [p8-geography.md](p8-geography.md)의 지역 특산과 이어 놓은 것이다.
+영약의 값은 재료에서 온다. 재료가 나는 땅이 곧 영약을 둘러싼 다툼의 땅이다. 아래는 [p8-geography.md](phases/p8-geography.md)의 지역 특산과 이어 놓은 것이다.
 
 | 재료 | 나는 땅 | 누가 쥐는가, 무엇이 위험한가 |
 |---|---|---|

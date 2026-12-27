@@ -1,4 +1,4 @@
-// 자동 생성: node tools/gen_places.js. 규칙: docs/p8-geography.md. 손으로 고치지 않는다.
+// 자동 생성: node tools/gen_places.js. 규칙: docs/phases/p8-geography.md. 손으로 고치지 않는다.
 // t 종류: 산 / 물 / 관문 / 성 / 진 / 섬 / 새외 / 특수. r 지역(data/regions.js), x·y 지도 좌표(viewBox 0 0 640 520), v 영역 값
 (function (G) {
 G.PLACES2 = {

@@ -1,4 +1,4 @@
-// 17단계 측정(docs/p17-depth2.md 2-20). 실행: node tools/p17_measure.js [생 수] [시작 seed]
+// 17단계 측정(docs/phases/p17-depth2.md 2-20). 실행: node tools/p17_measure.js [생 수] [시작 seed]
 // 향년·사인·등급, 판정에 붙은 특성 키, 특성 선택지·사건, 나이 특성, 사건발 떡밥 회수, 일반 결과 문구, 반복 문장
 global.window = global;
 const path = require('path'), fs = require('fs');

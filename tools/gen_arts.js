@@ -1,4 +1,4 @@
-// 무공 데이터 생성기 (3단계 문서 docs/p3-arts.md 기준). 실행: node tools/gen_arts.js
+// 무공 데이터 생성기 (3단계 문서 docs/phases/p3-arts.md 기준). 실행: node tools/gen_arts.js
 // 산출: data/arts.js (ART_RULES + ARTS), data/signature.js (세력별 대표 무공 15개 이상)
 // 이름은 뜻 음절의 조합이고, 효과는 그 음절에서 계산한다. 같은 시드면 같은 결과.
 'use strict';
@@ -484,7 +484,7 @@ const counts = {}; for (const o of out) counts[o.g] = (counts[o.g] || 0) + 1;
 const MASTERY = { 성: { 10: [[1, 2, '입문'], [3, 5, '소성'], [6, 8, '중성'], [9, 9, '극성'], [10, 10, '대성']], 12: [[1, 3, '입문'], [4, 6, '소성'], [7, 9, '중성'], [10, 11, '극성'], [12, 12, '대성']] }, 층: '심법은 N층, 마지막 층이 대성', 공력: { 신중: 7, 평상: 10, 사생결단: 12, 동귀어진: 12, 회광반조: 12 } };
 const RULES = { MASTERY, GRADES, GM, TECH, NG, COST, ROLE, LINEAGE, SYN: { generic: SYN.generic, named: SYN.named }, MURI, MURI_RULE, KIND: Object.fromEntries(Object.entries(KIND).map(([k, v]) => [k, { grow: v.grow, w: v.w }])), SYL: SYL.map(e => Object.assign({}, e)), IMG };
 const head = [
-  '// 무공 데이터 (자동 생성: node tools/gen_arts.js, 규칙: docs/p3-arts.md). 손으로 고치지 말고 생성기를 고친다.',
+  '// 무공 데이터 (자동 생성: node tools/gen_arts.js, 규칙: docs/phases/p3-arts.md). 손으로 고치지 말고 생성기를 고친다.',
   '// n 이름, k 종류, g 등급(삼류·이류·일류·상승·절세·신공), f 세력 id(free=무소속), tg 꼬리표(마공·사공·독문·가전·비전), yy 음양, wx 오행, sp 특수 속성,',
   '// my 묘리, eff 갈래 배율(주무공일 때), fx 특수효과, gr 수련 때 오르는 스탯, cost 내공 소모, ng·pur 심법 축기 기준·정순도,',
   '// tech 무학 등급 위력(p1 5-2), role 역할(공격·심법·경신·방어·잡, p3 9-1), def 1이면 방어 역할도 채움, roles 여러 역할, pre/nx 계보의 앞·다음 무공(p3 9-2),',

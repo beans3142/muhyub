@@ -1,4 +1,4 @@
-// 한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치).
+// 한 생을 돌리는 엔진. 규칙: docs/phases/p10-engine.md(구조), 1~9단계 문서(수치).
 // DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다.
 // 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS, CAREERS, CAREER_FRAMES, CAREER_RULE, WEALTH,
 // EVENT_TEMPLATES, EVENT_TWISTS, EVENT_THREADS, EVENT_RULES, PLACES2, REGIONS, STARTS, NAME_STYLE, SURNAME_*, EPITHET, WORLDSIM(선택)
@@ -871,7 +871,7 @@ const STYLE_N = { 쾌: '빠른', 강: '무거운', 유: '부드러운', 변: '�
 const STYLE_BEAT = { 유: '강', 강: '변', 변: '쾌', 쾌: '유' };
 function styleOf(def) {
   if (!def) return '강'; if (def.sty) return def.sty;
-  // 데이터의 묘리(my)를 먼저 본다: 중·둔은 강, 환은 변, 절은 쾌(docs/p3-arts.md 1장)
+  // 데이터의 묘리(my)를 먼저 본다: 중·둔은 강, 환은 변, 절은 쾌(docs/phases/p3-arts.md 1장)
   if (def.my && def.my.length) { const s = { 쾌: '쾌', 강: '강', 중: '강', 둔: '강', 패: '강', 유: '유', 원: '유', 변: '변', 환: '변', 절: '쾌' }[def.my[0]]; if (s) return def.sty = s; }
   const n = def.n || '', k = def.k || '';
   return def.sty = /쾌|속|섬|광|전|뇌|비|풍/.test(n) ? '쾌' : /유|면|운|류|수|태극|선/.test(n) ? '유' : /환|변|영|허|미|천변|만화/.test(n) ? '변' : /강|금강|철|패|중|산|진|폭/.test(n) ? '강'
@@ -932,7 +932,7 @@ LIFE.senseScore = senseScore;
 function senseScene(P, n, bare) { // bare: 이름·경지 줄은 앞 문장이 이미 말했다
   if (!n || !n.alive || P.age < 6) return '';
   const lines = [], per = perceive(P, n);
-  // 22단계(docs/p22-events.md 4장): 기감은 경지와 실전으로 깊어진다. 낮으면 '혼자가 아니다'만, 높으면 머릿수와 기척의 수준, 더 높으면 자리까지 읽는다
+  // 22단계(docs/phases/p22-events.md 4장): 기감은 경지와 실전으로 깊어진다. 낮으면 '혼자가 아니다'만, 높으면 머릿수와 기척의 수준, 더 높으면 자리까지 읽는다
   if (n.men > 1) {
     const sense = senseScore(P), gr = Math.max(0, n.realm - 2), gr2 = Math.max(0, n.realm - 1);
     const many = n.men <= 4 ? '서넛' : n.men <= 8 ? '대여섯' : n.men <= 15 ? '열 명 남짓' : n.men <= 30 ? '스무 명 남짓' : '수십 명';
@@ -2417,7 +2417,7 @@ function sideOk(P, f) { return !!f && (SIDE_OK[sideOf(P)] || []).includes(f.t) &
 // 객경으로 모실 만한 경지: 위상 1 이류, 2 일류, 3 절정
 function guestRealm(f) { return [2, 2, 3, 4][(f && f.prestige) || 1]; }
 LIFE.sideOf = sideOf; LIFE.sideOk = sideOk; LIFE.guestRealm = guestRealm;
-// 22단계(docs/p22-events.md 1장): 한 세력을 이끄는 사람(문주·내 세력의 주인·맹주·채주).
+// 22단계(docs/phases/p22-events.md 1장): 한 세력을 이끄는 사람(문주·내 세력의 주인·맹주·채주).
 // 남의 문하 입문·객경 초빙·말단의 잔일은 이런 사람에게 오지 않는다
 function isHead(P) { return !!(P.force || P.flags.leagueHead || (P.member && P.flags.leader === P.member.fid) || (P.lot && P.lot.k === '채주')); }
 // 무림공적 선포의 뒤끝: 정파 소속이면 파문, 정파 겸직은 거두어 간다
@@ -3763,7 +3763,7 @@ const MASTER_NO = {
   심성: ['"마음이 흔들리는 아이는 무공에 먹힌다."', '사흘을 꿇어앉았지만 나흘째 아침에 일어나 버렸다. 노인은 그것을 보고 있었다.'],
   풍모: ['"눈빛이 마음에 들지 않는다."'],
 };
-// 22단계(docs/p22-events.md 3장): 지난 일을 다시 꺼낼 때 붙이는 머리말. 몇 달·몇 해 전인지와 무엇을 했는지
+// 22단계(docs/phases/p22-events.md 3장): 지난 일을 다시 꺼낼 때 붙이는 머리말. 몇 달·몇 해 전인지와 무엇을 했는지
 function agoText(P, y, m) { const mon = (P.year - y) * 12 + ((P.month || 1) - (m || P.month || 1)); const KN = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한']; return mon <= 1 ? '얼마 전' : mon < 12 ? `${KN[mon]} 달 전` : mon < 24 ? '한 해 전' : mon < 36 ? '두 해 전' : mon < 60 ? '몇 해 전' : '여러 해 전'; }
 // 이어진 사건은 제 글이 앞일을 말한다. 예전에는 「한 해 전 「출신은 안 묻는다」 때 「선금만 받고 생각해 보겠다 한다」 쪽을 골랐었다」처럼 기록의 제목과 선택지 글을 읊었다(2026-12-24 docs/scene-craft.md 4절)
 function recallLine() { return ''; }
@@ -3918,7 +3918,7 @@ function tplOk(P, t) {
   if (used >= 1 && !['후속', '세계', '큰'].includes(t.src)) { const vu = (P.flags.varUsed || {})[t.id] || []; if (!(t.variants && t.variants.length > vu.length)) return false; }
   return true;
 }
-// 22단계(docs/p22-events.md 1장): 사건 문장이 전제하는 처지와 지금 처지가 어긋나면 뽑지 않는다.
+// 22단계(docs/phases/p22-events.md 1장): 사건 문장이 전제하는 처지와 지금 처지가 어긋나면 뽑지 않는다.
 //  잔일(심부름·품삯·호원 구함): 세력을 이끄는 사람, 열다섯 넘은 절정 이상에게는 오지 않는다
 //  말단 제자의 일(사부의 심부름·사형과의 대련): 수장이나 사문의 윗자리(rank 3 이상)에게는 오지 않는다
 //  남이 나를 데려가려는 말(객경으로 모시겠다·말단부터): 수장에게는 오지 않는다
@@ -4664,7 +4664,7 @@ function gradeEff(P, eff, c, stage, margin) {
   }
   return out;
 }
-// 22단계(docs/p22-events.md 5장): 보상의 크기는 사건의 무게를 따른다.
+// 22단계(docs/phases/p22-events.md 5장): 보상의 크기는 사건의 무게를 따른다.
 // 효과마다 값어치를 매겨, 드묾·희귀·전설(기연·큰 사건은 한 등급 위로) 사건을 해냈는데 값어치가 모자라면 판정 갈래에 맞는 보상을 채운다.
 // 흔한 일은 작게 둔다. 대성공이면 문턱이 1.5 오른다
 const GRADE_TARGET = { 일상: 0, 흔함: 0, 드묾: 2.5, 희귀: 4, 전설: 6 };
@@ -6936,7 +6936,7 @@ function* tourneyYear(P) {
 }
 
 // ---------- 전설(10단계 9-8) ----------
-// 네임드 인물(data/named.js)과 지난 생 기록을 함께 쓴다(docs/p11-cast.md 2-3)
+// 네임드 인물(data/named.js)과 지난 생 기록을 함께 쓴다(docs/phases/p11-cast.md 2-3)
 const legendsOf = P => (G.NAMED || []).concat(P.opts.legends || []);
 function legendNpc(P) {
   // 이미 아는 사람(같은 v2 인물)·원수·이미 죽은 사람은 「찾아온 이름난 고수」로 다시 뽑지 않는다(2026-12-15 감사: 흑수방 방주 풍패가 처음 보는 고수로 찾아와 스승이 되었다)
@@ -9149,7 +9149,7 @@ function* oath(P, n) {
 LIFE.oathAfter = oath; // 연계 이야기가 결과 글 뒤에 맹세를 받는다(engine/chain.js, 원장 L-A321)
 
 // 세력이 있을 때의 기회: 제자 모집, 토벌·습격으로 하위 세력 거두기(사용자 검토 2026-11-25)
-// ---------- 21단계(docs/p21-unify.md): 겸직, 천하제일인, 천하일통 ----------
+// ---------- 21단계(docs/phases/p21-unify.md): 겸직, 천하제일인, 천하일통 ----------
 const POST_PAY = { 호법: 100, 부맹주: 300, 맹주: 800 };
 const postsOf = P => P.posts || (P.posts = []);
 function postTitle(p) { const f = facDef(p.fid); return `${f ? f.n + ' ' : ''}${p.k}`; }
@@ -10465,7 +10465,7 @@ function yearLine(P, sch) {
   return t ? (LIFE.D ? LIFE.D.vary(P, top[0], t) : t) : null;
 }
 
-// ---------- 16단계: 고을의 군소 세력·인물의 사연·두 얼굴·경지의 체감 (docs/p16-stories.md) ----------
+// ---------- 16단계: 고을의 군소 세력·인물의 사연·두 얼굴·경지의 체감 (docs/phases/p16-stories.md) ----------
 const P16 = P => P.p16 || (P.p16 = { met: 0, reuse: 0, closed: 0, opened: 0, feuds: 0, secrets: 0, pasts: 0, witness: 0, exposed: 0, react: 0 });
 // 지역 안 지명에서 그 종류의 근거지가 될 만한 곳
 function localSeats(region, K) { return Object.entries(G.PLACES2).filter(([, p]) => p.r === region && p.v > 0 && K.seats.includes(p.t)).map(([id]) => id); }

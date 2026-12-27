@@ -1,4 +1,4 @@
-// 17단계 2-3 특성이 부르는 사건과 특성 기연(docs/p17-depth2.md).
+// 17단계 2-3 특성이 부르는 사건과 특성 기연(docs/phases/p17-depth2.md).
 // src '특성': 그 특성이 있어야만 나온다(해마다 18%로 칸이 열린다). src '기연' + tk: 특성 기연(탐색 칸의 기연과 특성 칸 양쪽에서 뽑힌다)
 // 형식은 data/clichebook.js와 같다. 새 효과: flip:특성(뒤집기), hook:종류:최소:최대, debt+냥, debt:pay, blade:name 등(engine/depth.js D.fx)
 (function (G) {

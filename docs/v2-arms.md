@@ -2,7 +2,7 @@
 
 무림인이 드는 병기와 몸에 지니는 기보를 다룬다. 갈래와 등급, 재료와 산지, 장인 집안, 경지와 병기의 관계, 손질과 수리, 1490년의 이름난 병기와 그 뒤의 행방, 얻는 길과 값, 사건 재료, 주요 인물의 병기가 이 체계의 어디에 드는지, 주요 인물과 큰 사건에 닿는 고리를 정한다. 이미 있는 규칙은 링크만 하고 빈 곳을 채운다.
 
-경지는 [v2-realms.md](v2-realms.md), 기 발현 단계와 무위의 병기 항은 [p1-combat.md](p1-combat.md) 4-5절·5-3절, 병기술과 기초 무공은 [p25-arms-trades.md](p25-arms-trades.md), 무공 종류와 문파의 결은 [p3-arts.md](p3-arts.md) 2절·9-3절을 따른다. 인물의 병기는 [v2-leads.md](v2-leads.md)에 적힌 그대로 쓴다.
+경지는 [v2-realms.md](v2-realms.md), 기 발현 단계와 무위의 병기 항은 [p1-combat.md](phases/p1-combat.md) 4-5절·5-3절, 병기술과 기초 무공은 [p25-arms-trades.md](phases/p25-arms-trades.md), 무공 종류와 문파의 결은 [p3-arts.md](phases/p3-arts.md) 2절·9-3절을 따른다. 인물의 병기는 [v2-leads.md](v2-leads.md)에 적힌 그대로 쓴다.
 
 ## 1. 지금 있는 것
 
@@ -11,7 +11,7 @@
 - **병기 일대기 `P.blade`.** 검·도·창·봉·편 무공을 처음 익히면 칼이 생기고, 이름이 붙고, 부러지고, 다시 벼리고, 물려준다(`engine/depth.js` 2-13). 등급과 따로 논다.
 - **얻는 길.** 상점 여덟, 사건 효과 `weapon:`, 벗의 선물, 사문 공적, 왕부의 경매, 대장장이의 벼리기. 값 `WPRICE`는 명병 30냥, 보검 1,500냥, 신병이기 30,000냥.
 - **기보 `G.TREASURES` 열둘**(`data/items.js`). 효과가 걸린 것은 천잠보의(부상 한 단계 덜기 40%)와 냉옥 좌대(축기 두 배)뿐이다. 재료 넷(현철·만년한철·묵철·운철)은 사고팔기만 된다.
-- **특산.** 산서 묵철, 북해 만년한철([p8-geography.md](p8-geography.md)). 왜도는 왜구를 쓰지 않는 사용자 결정([v2-handoff.md](v2-handoff.md))에 따라 쓰지 않는다.
+- **특산.** 산서 묵철, 북해 만년한철([p8-geography.md](phases/p8-geography.md)). 왜도는 왜구를 쓰지 않는 사용자 결정([v2-handoff.md](archive/history/v2-handoff.md))에 따라 쓰지 않는다.
 - **ver 2 전투**(`v2/combat`)는 병기를 갈래 글자로만 안다.
 
 ## 2. 병기의 갈래

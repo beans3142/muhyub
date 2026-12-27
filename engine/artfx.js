@@ -1,9 +1,9 @@
 // 무공 데이터의 효과를 엔진에 잇는다(2026-12-06). 데이터(data/arts.js)에 있던 칸들:
-//   fx 특수효과 18종(docs/p3-arts.md 5장), uq 고유 효과 19종(9-4), syn 상성 짝(9-2), eff 갈래 배율(4-1), my 묘리(4갈래 상성으로),
+//   fx 특수효과 18종(docs/phases/p3-arts.md 5장), uq 고유 효과 19종(9-4), syn 상성 짝(9-2), eff 갈래 배율(4-1), my 묘리(4갈래 상성으로),
 //   mv 초식 수(slow 성취 ×0.9, peak 대성 ×1.2), st 신공 고유 단계(3-3), cost 내공 소모(긴 싸움)
-// 경지 표지(docs/p1-combat.md 4-5, docs/p2-traits-realms.md 1-5): 기 발현 7단계(검기·검사·검강·이기어검·심검…)와
+// 경지 표지(docs/phases/p1-combat.md 4-5, docs/phases/p2-traits-realms.md 1-5): 기 발현 7단계(검기·검사·검강·이기어검·심검…)와
 //   두 단계 차이의 병기 무시·병기 파괴, 절정의 범병 파괴, 초절정의 암습 간파, 회광반조(죽을 고비의 마지막 힘)
-// 극품 영약의 부효과(docs/p3-arts.md 8-3): 사망 면제·임독양맥·수명·단전 확장·평생 축기 배율
+// 극품 영약의 부효과(docs/phases/p3-arts.md 8-3): 사망 면제·임독양맥·수명·단전 확장·평생 축기 배율
 // life.js는 짧은 연결만 둔다: wuwei(ngTerm·bodyAdd), muhak(muhakMul), fight(pre·post·end·hoegwang), hurtMe(hurtLv), die(save), 성취(trainMul·year), 영약(pillSide)
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;

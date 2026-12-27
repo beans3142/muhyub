@@ -1,10 +1,10 @@
 // 생업 데이터 생성기. 실행: node tools/gen_careers.js → data/careers.js
-// 정본은 docs/p5-careers.md다. 문서의 표(사다리 틀, 재산, 생업 목록, 무림 접점, 과거, 신분)를 읽어 만든다.
+// 정본은 docs/phases/p5-careers.md다. 문서의 표(사다리 틀, 재산, 생업 목록, 무림 접점, 과거, 신분)를 읽어 만든다.
 // 문서를 고치면 이 생성기를 다시 돌린다.
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const DOC = path.join(__dirname, '..', 'docs', 'p5-careers.md');
+const DOC = path.join(__dirname, '..', 'docs', 'phases', 'p5-careers.md');
 const OUT = path.join(__dirname, '..', 'data', 'careers.js');
 const doc = fs.readFileSync(DOC, 'utf8').replace(/\r/g, '');
 
@@ -123,7 +123,7 @@ if (CAREERS.length < 15) throw new Error('생업 15개 미만');
 
 const NL = String.fromCharCode(10);
 const body = [
-  '// 자동 생성: node tools/gen_careers.js (정본 docs/p5-careers.md). 손으로 고치지 않는다.',
+  '// 자동 생성: node tools/gen_careers.js (정본 docs/phases/p5-careers.md). 손으로 고치지 않는다.',
   '// CAREER_RULE: 숙련 상한 = 주 스탯 바탕값 × 4 + 부 스탯 바탕값 × 2 (최대 1000), 재주 「생업 ×n」은 적성 ×n·상한 +(n−1)×300',
   '// 승급: 숙련 ≥ th[단] 이고 그해 gate[단] 확률로 관문이 열리면 d100 + (숙련 − th) / margin ≥ dc[단]. 정점은 숙련 apexSkill 이상 + apexWin',
   '(function (G) {',

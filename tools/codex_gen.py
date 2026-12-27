@@ -16,10 +16,12 @@ CODEX = os.path.expanduser(r'~\.codex\.sandbox-bin\codex.exe')
 GEN = os.path.expanduser(r'~\.codex\generated_images')
 WORK = os.path.join(ROOT, '_workspace', 'codex_run')
 LEAD = 'Use your built-in image generation tool to create exactly one image, then stop. Do not write code or files. '
-# 다시 그릴 것(art/TODO.md 4장): 화면 캡처로 되살린 저해상도 11장, 성별이 애매한 C08f
+# 다시 그릴 것(docs/archive/history/art-todo-2026-11-30.md 4장): 화면 캡처로 되살린 저해상도 11장, 성별이 애매한 C08f
 REDO = {'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A08', 'B11', 'B24', 'C01', 'C10', 'C08f'}
 
 sys.stdout.reconfigure(encoding='utf-8')
+if __name__ == '__main__':
+    raise SystemExit('Disabled: project prohibits image generation. Preserve existing assets only.')
 stop = threading.Event()
 lock = threading.Lock()
 

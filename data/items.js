@@ -1,4 +1,4 @@
-// 영약·영물·내단·독·기보 데이터. 규칙: docs/p1-combat.md 4-4(복용과 연화), docs/p3-arts.md 8장(목록).
+// 영약·영물·내단·독·기보 데이터. 규칙: docs/phases/p1-combat.md 4-4(복용과 연화), docs/phases/p3-arts.md 8장(목록).
 // qi 약기(년), pur 정순도(%), yy 음양(음·양·중화), wx 오행, sp 특수(독·혈), refine 연화량 배율, risk 복용 즉시 판정 DC(d100, 없으면 0)
 // side 부효과(엔진 키), q 품(하품·중품·상품·극품), src 얻는 곳(7단계 사건이 장소를 고를 때 씀)
 (function (G) {

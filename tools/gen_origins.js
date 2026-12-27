@@ -73,7 +73,7 @@ const BY_LAD = {
 };
 
 const out = [];
-// 신분(docs/p5-careers.md 7장). 적지 않은 출신은 양민이다.
+// 신분(docs/phases/p5-careers.md 7장). 적지 않은 출신은 양민이다.
 const STATUS_OF = {
   천민: ['slave', 'gisaeng', 'troupe', 'acrobat', 'exile'],
   '사(士)': ['scholar', 'teacher', 'translator'],

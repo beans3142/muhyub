@@ -28,7 +28,7 @@ description: Run Muhyub whole-life QA in two modes, auto QA (60 lives, 12 origin
 | 극 | 극품·천품(천무지체, 만독지체, 금강지체, 경국지색 등) | 쟁탈·견제·휘말림, 폭주 여부 |
 | 흠 | 하품 하나와 해로운 특성 하나(맹인, 외팔, 절름발이, 병약 등) | 처지를 글이 지키는가(맹인이 「보았다」고 쓰지 않는가) |
 
-특성 등급 하·중·상·극([p34](../../docs/p34-trait-grades.md))이 엔진에 들어오면 단계를 그 등급으로 바꾼다. 그때까지는 품으로 나눈다. 단계 특성은 타고난 굴림에 더해진다(`V2.create`의 `custom.traits`).
+특성 등급은 현행 `engine/grade.js`와 `data/traits_grade.js`에서 구현한다. 단, 현재 QA 표본 단계는 `tools/qa_tiers.cjs`에서 품과 특성 이름으로 구성한 표본이며 실제 특성 등급을 고정하는 검사가 아니다. 단계 특성은 타고난 굴림에 더해진다(`V2.create`의 `custom.traits`).
 
 단계 특성끼리, 또는 단계 특성과 타고난 굴림이 서로 부딪히는 짝(`G.TRAIT_OPPOSITES`, `TRAIT_EXCLUSIVE`, `TRAIT_SIDES`, 같은 group)이면 엔진이 하나를 버린다. `startTraits`는 단계 특성을 앞에 두어 단계 특성이 남게 한다. 단계 표를 고치면 회차 전에 모든 출신·단계·여러 시드로 태어나게 해서 단계 특성이 빠지지 않는지 확인한다(2026-12-22 회차: 흠 짝 「무골+병약」, 「말재주+말더듬」이 부딪혀 두 생의 흠이 빠졌다).
 

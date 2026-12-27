@@ -1,4 +1,4 @@
-// 33단계 둘째 묶음(docs/p33-endings.md 8장·9장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다.
+// 33단계 둘째 묶음(docs/phases/p33-endings.md 8장·9장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다.
 // 장면을 띄운 까닭(S.v.cause: world·foe·me)과 그 값(S.v.who 등)은 engine/endarcs.js A.begin이 넘긴다. 첫머리 글은 그 까닭을 말한다.
 // 장면이 끝나면 engine/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk·arcEnd·arcStop·arcFinal을 읽는다. 숫자는 쓰지 않는다. 앞일을 알려 주지 않는다.
 (function (G) {

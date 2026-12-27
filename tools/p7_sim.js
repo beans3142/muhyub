@@ -1,6 +1,6 @@
 // 7단계 사건 다양성 검산 (엔진 아님). node tools/p7_sim.js [생 수]
 // 같은 출신(강남 어부의 집)으로 여러 생을 돌려, 사건 틀이 나온 순서가 얼마나 겹치는지 본다.
-// 겹침 기준(docs/p7-events.md 7장): 두 생의 앞 30개 사건 틀 열의 최장 공통 부분열(LCS)이 30의 절반(15) 이상이면 "겹친다".
+// 겹침 기준(docs/phases/p7-events.md 7장): 두 생의 앞 30개 사건 틀 열의 최장 공통 부분열(LCS)이 30의 절반(15) 이상이면 "겹친다".
 'use strict';
 require('../data/eventbook.js');
 const T = globalThis.EVENT_TEMPLATES, TW = globalThis.EVENT_TWISTS, TH = globalThis.EVENT_THREADS, RULE = globalThis.EVENT_RULES;

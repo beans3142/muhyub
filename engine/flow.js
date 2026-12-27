@@ -1,4 +1,4 @@
-// 18단계 삶의 흐름(docs/p18-flow.md). life.js가 LIFE.F의 함수를 연결 지점에서 부른다.
+// 18단계 삶의 흐름(docs/phases/p18-flow.md). life.js가 LIFE.F의 함수를 연결 지점에서 부른다.
 // 데이터: data/flowbook.js(FLOW_GATES 사건 문턱, FLOW_SYS 행사 문턱, CROSSROADS 갈림목, FLOWBOOK 뒷이야기)
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;

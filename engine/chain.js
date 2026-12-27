@@ -1,4 +1,4 @@
-// 23단계(docs/p23-foresight.md 6장): 연계 이야기 — 한 번 고르고 끝나는 사건이 아니라 여러 달에 걸쳐 이어지는 이야기.
+// 23단계(docs/phases/p23-foresight.md 6장): 연계 이야기 — 한 번 고르고 끝나는 사건이 아니라 여러 달에 걸쳐 이어지는 이야기.
 // 데이터: data/chainbook.js(G.CHAINS). life.js의 한 해(year)가 달마다 LIFE.C.month를 부르고, 이야기가 이어지는 동안에는
 // 다른 사건 대신 몇 가지(본가에 닥친 일, 크게 다친 몸)만 끼어든다.
 (function (G) {

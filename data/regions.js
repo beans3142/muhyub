@@ -1,4 +1,4 @@
-// 자동 생성: node tools/gen_places.js. 규칙: docs/p8-geography.md. 손으로 고치지 않는다.
+// 자동 생성: node tools/gen_places.js. 규칙: docs/phases/p8-geography.md. 손으로 고치지 않는다.
 // zone 권역, pop 출생 인구 배율(중원만), price 물가, career 생업 배율, sp 특산(data/items.js id), goods 상품, names 이름 짓기 키(data/names.js), hz 재해 {k 종류, p 해마다 %, y 연도 범위}
 (function (G) {
 G.REGIONS = {

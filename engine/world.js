@@ -1,7 +1,7 @@
-// 세계 시뮬레이션. 규칙: docs/p8-world.md, docs/p8-lineage.md, lore.md 5장.
+// 세계 시뮬레이션. 규칙: docs/phases/p8-world.md, docs/phases/p8-lineage.md, lore.md 5장.
 // DOM을 쓰지 않는다. 같은 seed와 같은 데이터면 같은 세계가 나온다.
 // 필요 데이터: FACTIONS, RIVALS, ALLIES, ALLIANCE_MEMBERS(data/factions.js), ANCHORS(data/anchors.js), NAME_STYLE·SURNAME_*(data/names.js),
-// PLACES2(data/places.js), REGIONS(data/regions.js). 영역 규칙: docs/p8-geography.md 4장
+// PLACES2(data/places.js), REGIONS(data/regions.js). 영역 규칙: docs/phases/p8-geography.md 4장
 (function (G) {
 const WS = {};
 const START = -500, END = 1840;
@@ -63,7 +63,7 @@ function activate(ctx, f, year, how) {
 }
 function newLeader(ctx, f, year, founder) {
   const R = ctx.R; f.gen += 1;
-  // 네임드(docs/p11-cast.md 2-3): 개파조사·수장 자리에 그 해 살아 있고 아직 앉지 않은 네임드가 있으면 그 사람이 앉는다
+  // 네임드(docs/phases/p11-cast.md 2-3): 개파조사·수장 자리에 그 해 살아 있고 아직 앉지 않은 네임드가 있으면 그 사람이 앉는다
   const named = ctx.opts.named || [], used = ctx.namedUsed = ctx.namedUsed || {};
   const fits = n => n.fid === f.id && year >= n.born + 20 && year <= n.died - 3 && !used[n.id];
   let fixed = founder && ((ctx.opts.founders && ctx.opts.founders[f.id]) || f.def.founder);
@@ -223,7 +223,7 @@ function chooseOut(ctx, a, year) {
   for (let i = 0; i < ws.length; i++) if ((r -= ws[i]) <= 0) return a.out[i];
   return a.out[a.out.length - 1];
 }
-// 주인공 보정(docs/p8-world.md 4-2, 2026-12-06 세력전): 주인공이 이끌거나 싸운 전쟁의 결과가 몇 해 동안 그 편의 힘에 곱해진다(최대 1.5).
+// 주인공 보정(docs/phases/p8-world.md 4-2, 2026-12-06 세력전): 주인공이 이끌거나 싸운 전쟁의 결과가 몇 해 동안 그 편의 힘에 곱해진다(최대 1.5).
 // h = { fid: 편든 세력, t: 편든 성향, foe, foeT, mul, until }. 닻 갈래(by.pow)와 세력 사이 전쟁의 해마다 판정에 쓴다
 function heroMul(ctx, f, year) {
   const h = ctx.hero; if (!h || !f || h.until < year) return 1;
@@ -294,7 +294,7 @@ function stepAnchors(ctx, year) {
     let [lo, hi] = Array.isArray(a.y) ? a.y : [a.y, a.y];
     if (ctx.opened[a.id] != null) { lo = Math.max(lo, ctx.opened[a.id]); if (hi < lo) hi = lo + 5; }
     if (year < lo || year > hi) continue;
-    // 정본 세계는 lore.md를 따른다: 메인 서사 닻은 조건을 보지 않고 시기 창 안에서 반드시 일어난다(docs/p8-world.md 2장)
+    // 정본 세계는 lore.md를 따른다: 메인 서사 닻은 조건을 보지 않고 시기 창 안에서 반드시 일어난다(docs/phases/p8-world.md 2장)
     const ok = (ctx.opts.canon && a.k === '메인') || condOk(ctx, a, year);
     if (ok && (year === hi || ctx.R() < 1 / (hi - year + 1))) fire(ctx, a, year);
     else if (!ok && year === hi) {
@@ -528,13 +528,13 @@ WS.runTo = function (ctx, year) { while (ctx.year <= year) WS.step(ctx); return 
 WS.snapshot = function (ctx) {
   return alive(ctx).map(f => ({ id: f.id, n: f.n, t: f.t, state: f.state, pow: Math.round(power(ctx, f)), land: +f.land.toFixed(2), home: f.home, places: f.places.slice(), coh: Math.round(f.coh), fame: Math.round(f.fame), leader: f.leader && `${f.gen}대 ${f.leader.name}`, war: f.war && f.war.with }));
 };
-// 생 도중에 세력을 더한다(주인공이 세운 세력, docs/p10-engine.md 9-5)
+// 생 도중에 세력을 더한다(주인공이 세운 세력, docs/phases/p10-engine.md 9-5)
 WS.addFaction = function (ctx, def, year) {
   const d = Object.assign({ id: 'pf' + (ctx.list.length + 1), cat: '신생', rel: '없음', fall: 30, prestige: 1, size: 60 }, def);
   const f = newFaction(ctx, d, year); f.rels = {}; f.generated = true; ctx.F[f.id] = f; ctx.list.push(f);
   activate(ctx, f, year); return f.id;
 };
-// 주인공 세력이 다른 세력을 꺾어 거둔다: 지명을 넘겨받고 진 세력은 무너진다(docs/p10-engine.md 9-16)
+// 주인공 세력이 다른 세력을 꺾어 거둔다: 지명을 넘겨받고 진 세력은 무너진다(docs/phases/p10-engine.md 9-16)
 WS.subjugate = function (ctx, loserId, winnerId, year) {
   const l = ctx.F[loserId], w = winnerId && ctx.F[winnerId]; if (!l || !l.alive) return;
   if (w && w.alive) { for (const id of [...l.places]) claim(ctx, w, id); w.pow += l.pow * 0.5; }

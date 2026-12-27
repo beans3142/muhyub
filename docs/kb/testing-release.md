@@ -9,7 +9,7 @@
 | 세계·생몰·계승·사건 몰림 | `node tools/v2_gate.js 120 --show` | [게이트 계약](../v2-gates.md)의 오류·비율 기준 |
 | 후반 연표·장기 후속 | `node tools/v2_gate.js 120 --long --show` | 예순 이전 생존을 강제. 정상 밸런스·생존율로 해석하지 않음 |
 | 반복·매인 몸의 행동 | `node tools/v2_story.js 48` | 진단 출력. 종료 코드만으로 반복이 없다고 판단하지 않음 |
-| 진입 경로·설정 접근 | `node tools/check_startup.js` | 스크립트 내부의 실제 assertion 범위를 확인 |
+| 진입 경로·설정 접근 | `node tools/check_startup.js` | 루트 이동·쿼리/해시 보존과 V2 시작 설정 및 캐시 키의 정적 검사. 실제 브라우저 조작과 구분 |
 | 초상·성장 세트 | `node tools/check_cast_visuals.cjs` | 이미지·매핑과 fallback. 화면 렌더링은 별도 |
 | 삶의 맥락·인물 역할 | `tools/check_continuity.cjs`, `check_editorial.cjs` | 각 파일의 실행법과 시나리오를 확인 |
 | 관계·대회·상태 | `tools/check_bonds_view.js`, `check_tournaments.cjs`, `check_statuses.cjs` | 도메인 검사. 보고서 생성기·브라우저 검사는 의존성과 경로를 별도 확인 |

@@ -1,4 +1,4 @@
-// 23단계(docs/p23-foresight.md): 선택지마다 결과를 미리 읽는다, 제안 뒤의 속사정(순수·영입·장물·찾는 물건)과 그 뒤끝.
+// 23단계(docs/phases/p23-foresight.md): 선택지마다 결과를 미리 읽는다, 제안 뒤의 속사정(순수·영입·장물·찾는 물건)과 그 뒤끝.
 // life.js 뒤, depth.js 앞에 불러야 한다. runTpl이 LIFE.V.under / readUnder / hint / afterUnder를 부르고, hookEvent가 LIFE.V.hook을 부른다.
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;

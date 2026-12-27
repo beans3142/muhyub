@@ -1,4 +1,4 @@
-// 지명·지역 데이터를 만든다. 규칙: docs/p8-geography.md.
+// 지명·지역 데이터를 만든다. 규칙: docs/phases/p8-geography.md.
 // 실행: node tools/gen_places.js  → data/places.js, data/regions.js (검사 결과를 출력한다)
 // 지명 좌표: 기존 78곳은 손으로 놓은 좌표를 그대로 쓴다. 새 중원 지명은 경도·위도를 적고,
 // 기존 지명 가운데 경위도를 아는 것으로 맞춘 1차 변환으로 좌표를 구한다. 새외는 가장자리에 도식적으로 놓는다.
@@ -317,7 +317,7 @@ const SEATS = {
 };
 
 // ---------- 출력 ----------
-const hdr = '// 자동 생성: node tools/gen_places.js. 규칙: docs/p8-geography.md. 손으로 고치지 않는다.\n';
+const hdr = '// 자동 생성: node tools/gen_places.js. 규칙: docs/phases/p8-geography.md. 손으로 고치지 않는다.\n';
 const lines = Object.entries(PLACES).map(([id, p]) => `  ${JSON.stringify(id)}: ${JSON.stringify(p)},`);
 fs.writeFileSync(path.join(ROOT, 'data', 'places.js'), hdr +
   '// t 종류: 산 / 물 / 관문 / 성 / 진 / 섬 / 새외 / 특수. r 지역(data/regions.js), x·y 지도 좌표(viewBox 0 0 640 520), v 영역 값\n' +

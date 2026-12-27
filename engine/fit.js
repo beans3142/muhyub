@@ -1,4 +1,4 @@
-// 20단계 맞춤 사건(docs/p20-fit.md). life.js가 LIFE.E의 함수를 연결 지점에서 부른다.
+// 20단계 맞춤 사건(docs/phases/p20-fit.md). life.js가 LIFE.E의 함수를 연결 지점에서 부른다.
 // 1 떠날 곳에 까닭을 붙인다  2 다친 몸의 일  3 소속에 맞는 일(낮은 직위)  4 사문과 이웃 세력의 사이  5 맺은 인연의 첫 후속
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;

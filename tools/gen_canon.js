@@ -1,4 +1,4 @@
-// 정본 세계와 시작점을 만든다. 규칙: docs/p8-world.md 2장·5장.
+// 정본 세계와 시작점을 만든다. 규칙: docs/phases/p8-world.md 2장·5장.
 // 실행: node tools/gen_canon.js  → data/canon.js, data/starts.js
 // 정본 세계는 CANON_SEED 하나로 돌리고 모든 닻을 정본 갈래(out[0])로 강제한다.
 // 게임은 시작점 연도까지 같은 seed·canon 옵션으로 세계를 다시 돌려 같은 상태를 얻는다(스냅숏은 저장하지 않는다).
@@ -7,7 +7,7 @@ global.window = global;
 for (const f of ['data/factions.js', 'data/places.js', 'data/regions.js', 'data/names.js', 'data/anchors.js', 'data/named.js', 'engine/world.js']) require(path.join(__dirname, '..', f));
 const WS = global.WORLDSIM;
 const CANON_SEED = 20261124, VERSION = 2;
-// 개파조사와 네임드 수장은 data/named.js(docs/p11-cast.md)
+// 개파조사와 네임드 수장은 data/named.js(docs/phases/p11-cast.md)
 const FOUNDERS = global.FOUNDERS, NAMED = global.NAMED;
 const CHAPTERS = [
   [-500, -222, '검의 시대'], [-221, 219, '제국과 유협'], [220, 588, '산문의 시작'], [589, 906, '승병과 이교'], [907, 1126, '문파의 태동'],

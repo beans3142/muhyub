@@ -1,4 +1,4 @@
-// 엔진을 화면 없이 N생 돌려 엔딩·경지 분포를 센다. 규칙: docs/p9-endings.md 6장.
+// 엔진을 화면 없이 N생 돌려 엔딩·경지 분포를 센다. 규칙: docs/phases/p9-endings.md 6장.
 // 실행: node tools/sim_lives.js [생 수] [--world] [--log]
 //   --world  세계 시뮬레이션까지 돌린다(한 생에 약 1초 더 든다). 없으면 세계 사건 없이 돈다.
 //   --log    첫 생의 기록을 출력한다.

@@ -1,4 +1,4 @@
-// 25단계(docs/p25-arms-trades.md): 병기술, 공용 기초 무공, 무공을 얻는 길 좁히기, 강호와 연을 끊는 삶, 평범한 사람에게 무인의 일을 주지 않기.
+// 25단계(docs/phases/p25-arms-trades.md): 병기술, 공용 기초 무공, 무공을 얻는 길 좁히기, 강호와 연을 끊는 삶, 평범한 사람에게 무인의 일을 주지 않기.
 // life.js가 LIFE.W의 함수를 연결 지점에서 부른다. 데이터(기초 무공·특성)는 LIFE.init 전에 G에 넣는다.
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;

@@ -1,4 +1,4 @@
-// 평범한 삶 점검(docs/p25-arms-trades.md 2-6): 입문·제자·표행 제안을 사양하고 생업 쪽을 고르는 사람으로 돌려,
+// 평범한 삶 점검(docs/phases/p25-arms-trades.md 2-6): 입문·제자·표행 제안을 사양하고 생업 쪽을 고르는 사람으로 돌려,
 // 무인이 아닌 동안 어떤 사건을 겪는지 센다. 실행: node tools/audit_civil.js [생 수] [--quiet]
 global.window = global;
 const path = require('path'), fs = require('fs');
