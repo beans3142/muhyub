@@ -89,8 +89,8 @@ H.kidSurname = function (P, def) {
 };
 function uxOffer(P) {
   const i = I(), rich = P.realm >= 2 || i.stageOf(P.fame) >= 1;
-  const near = rich && W.FACTIONS ? W.FACTIONS.filter(x => x.cat === '세가' && (!P.v2 || !LIFE.LAND || LIFE.LAND.why(P, x.id))) : [], f = near.length ? pk(P, near) : null; // 이 고을을 아는 세가만 사위를 찾는다. 없으면 고을 부잣집이다
-  const sur = f ? (f.sur || f.n[0]) : pk(P, ['진', '왕', '조', '심', '육', '하', '방', '두']);
+  const near = rich && W.FACTIONS ? W.FACTIONS.filter(x => x.cat === '세가' && (x.sur || x.n[0]) !== P.surname && !(P.member && P.member.fid === x.id) /* 내 집안이 나를 사위로 찾지 않는다 */ && (!P.v2 || !LIFE.LAND || LIFE.LAND.why(P, x.id))) : [], f = near.length ? pk(P, near) : null; // 이 고을을 아는 세가만 사위를 찾는다. 없으면 고을 부잣집이다
+  const sur = f ? (f.sur || f.n[0]) : pk(P, ['진', '왕', '조', '심', '육', '하', '방', '두'].filter(x => x !== P.surname));
   const house = f ? f.n : `${sur}씨 댁`;
   const fa = npc(P, '장인', 'm', { surname: sur, age: 52 + Math.floor(P.R() * 10) });
   const bride = npc(P, `${house}의 외동딸`, 'f', { surname: sur, age: Math.max(16, P.age - 2 - Math.floor(P.R() * 4)) });
