@@ -1,4 +1,4 @@
-// 장(章) 표지: 장이 바뀔 때 화면을 덮는 먹빛 한 장. 조각은 v2/engine/chapters.js가 { chapter }로 넘기고 ui/core.js 진행기가 여기로 부른다.
+// 장(章) 표지: 장이 바뀔 때 화면을 덮는 먹빛 한 장. 조각은 v2/engine/activities/chapters.js가 { chapter }로 넘기고 ui/core.js 진행기가 여기로 부른다.
 // 막 끝난 장의 「이 시절의 나」가 있으면 먼저 보이고, 누르면 새 장의 이름이 뜬다. 한 번 더 누르면 닫힌다.
 (function (G) {
 'use strict';

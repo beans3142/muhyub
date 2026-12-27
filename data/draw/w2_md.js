@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 마교 여섯, 정파 이름값 둘, 사파 둘, 포쾌 하나, 소식 장사 하나. 옛 장면은 data/evl/sapa.js · self2.js · sect7.js. 싸움과 뒷일(next:)의 셈은 옛 길의 이름과 값을 지킨다
 (function (G) {
 'use strict';

@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 스승에게 배우고, 스승을 보내고, 내가 가르친 사람이 돌아오는 장면들
 (function (G) {
 'use strict';
@@ -530,7 +530,7 @@ T.push(`
 + 서술: 노인은 해가 질 때까지 내 왼발에 돌멩이를 던졌다. 끌면 맞고 들면 안 맞았다. 저녁에는 한 대도 맞지 않았다. 스승은 달라진 내 걸음을 보고, 누구를 만났는지 묻지도 않고 알았다.
 값 grow:순발:0.03;real+12
 `);
-// 나를 닮은 싸움(v2/engine/mentor.js tale): done('soft') 다음부터 부드럽게 가르친다 · done('again') 지도 한 번만큼 자란다
+// 나를 닮은 싸움(v2/engine/systems/mentor.js tale): done('soft') 다음부터 부드럽게 가르친다 · done('again') 지도 한 번만큼 자란다
 const D = (c, k, o) => (c.a && typeof c.a.done === 'function' ? c.a.done(k, o) || {} : {});
 const grown = function* (c) { D(c, 'soft'); const r = D(c, 'again'), I = G.LIFE._in; if (r.up) I.say(c.P, `그해가 가기 전에 ${I.J(c.cast.n.name, '이가')} ${r.up}에 올랐다.`, 'bond', c.P.month); };
 DO['mt_tale/show'] = { prep: c => { c.label.foe = c.label.foe || '지나던 낭인'; c.label.o = '노인'; }, 제길: grown, 겨룸: grown };
@@ -969,7 +969,7 @@ T.push(`
 + 서술: 나는 그 말 때문에 스승을 원망한 적이 있었다. 스승은 새벽에 숨을 거두었다. 상자에는 이름을 적은 나무패가 두 개 들어 있었다. 하나는 그 사람 것이고 하나는 내 것이었다.
 값 thread:유언;grow:이해:0.03;grow:의지:0.02
 `);
-// 내가 가르친 대로(v2/engine/mentor.js back): way 내가 예전에 가르치던 방식(hard 엄하게 · soft 기다리며 · show 보여 주며)
+// 내가 가르친 대로(v2/engine/systems/mentor.js back): way 내가 예전에 가르치던 방식(hard 엄하게 · soft 기다리며 · show 보여 주며)
 let kidTurn = 0;
 DO['mt_back/child'] = { prep: c => { const w = c.a.way || (c.a.way = ['soft', 'hard', 'show'][kidTurn++ % 3]); c.a.엄 = w === 'hard'; c.a.참 = w === 'soft'; c.a.닮 = w === 'show'; c.label.k = '아이'; }, 고침: function* (c) { D(c, 'other'); }, 이야기: function* (c) { D(c, 'talk'); }, 둠: function* (c) { D(c, 'let'); } };
 T.push(`
@@ -1919,7 +1919,7 @@ T.push(`
 + 그: =도망쳐라. 다음에는 꼭 도망쳐. 그런 말은 내가 다 듣겠다.
 값 bond+15;grow:성품:0.02
 `);
-// 고갯마루에 앉은 제자(v2/engine/teach.js TC.leave): 보냄 내 곁을 떠난다 · 머묾 남는다 · 겨룸은 실력(ready)이 정한다
+// 고갯마루에 앉은 제자(v2/engine/activities/teach.js TC.leave): 보냄 내 곁을 떠난다 · 머묾 남는다 · 겨룸은 실력(ready)이 정한다
 const go1 = (k, o) => function* (c) { D(c, k, o); };
 let nightTurn = 0;
 DO['mt_leave/night'] = { prep: c => { if (!c.a.kind) Object.assign(c.a, { kind: 'night', want: true, ready: nightTurn++ % 2 === 0 }); c.label.gate = c.label.gate || '문을'; }, 보냄: go1('send'), 머묾: go1('stay'), 여행: go1('stay', { real: 10 }), 겨룸: function* (c) { if (c.a.ready) D(c, 'send'); else D(c, 'stay', { taught: true }); } };

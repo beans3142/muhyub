@@ -1,6 +1,6 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p19: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: data/arcbook2.js(천하제일·복수·마두·은거의 단계 장면) · engine/marry.js(집안 일) · v2/data/world.js(묻는 자리는 「장터의 아이」 하나뿐이고 _menu라 대응 층이 붙지 않는다)
-// 연계 이야기(engine/chain.js)의 물음에는 상대(who)가 실리지 않는다. 그래서 글에 {n}을 쓰지 않고, 이름은 이야기 상태(P.chain.n)에서 꺼낸다.
+// 사건 하나하나에 맞춘 수·꼴(묶음 p19: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: data/arcbook2.js(천하제일·복수·마두·은거의 단계 장면) · engine/relationships/marry.js(집안 일) · v2/data/world.js(묻는 자리는 「장터의 아이」 하나뿐이고 _menu라 대응 층이 붙지 않는다)
+// 연계 이야기(engine/events/chain.js)의 물음에는 상대(who)가 실리지 않는다. 그래서 글에 {n}을 쓰지 않고, 이름은 이야기 상태(P.chain.n)에서 꺼낸다.
 // 연계 장면의 'own'은 해가 없는 마지막 선택지로 조용히 이어지는데, 그 선택지가 이야기를 접는 길(원한을 내려놓는다·따라 나선다·칼을 버리고 걸어 나간다)이면 안 된다.
 // 그래서 이 묶음의 수는 대부분 route에 정규식을 써서 맞는 바탕 길을 직접 가리킨다.
 (function (G) {
@@ -617,7 +617,7 @@
     },
   };
 
-  // ================= engine/marry.js: 집안 일(데릴사위·정혼·빚·친척) =================
+  // ================= engine/relationships/marry.js: 집안 일(데릴사위·정혼·빚·친척) =================
   // 상대(who)가 실리는 사건이라 {n}을 쓸 수 있다. 낯선 무인을 대하는 인사 수(a_)는 혼인·식구 장면에 맞지 않아 뺀다
   const NA = /^a_/;
   const nn = c => c.nm || (c.n && c.n.name) || '그 사람';

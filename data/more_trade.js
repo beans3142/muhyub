@@ -1,4 +1,4 @@
-// 내가 가진 것으로 여는 길: 생업의 큰 장면(data/evl/tradea*.js). 고르는 것은 engine/means.js
+// 내가 가진 것으로 여는 길: 생업의 큰 장면(data/evl/tradea*.js). 고르는 것은 engine/events/means.js
 // 이름값은 한 단(천)이면 연다. 세 단(오십만)은 생업만 한 사람이 닿지 못해 길이 죽는다
 (function (G) {
 'use strict';

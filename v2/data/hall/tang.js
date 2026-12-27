@@ -1,4 +1,4 @@
-// 사천당가 의방으로 들어온 일. 실행은 v2/engine/hall.js. {msg} 의방 일을 배우는 어린 사촌 · {dad} 앓는 아이의 아버지 · {eld} 의방 어른 · {sa} {msg}가 나를 부르는 말
+// 사천당가 의방으로 들어온 일. 실행은 v2/engine/world/hall.js. {msg} 의방 일을 배우는 어린 사촌 · {dad} 앓는 아이의 아버지 · {eld} 의방 어른 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

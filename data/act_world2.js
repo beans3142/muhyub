@@ -1,4 +1,4 @@
-// 세계 사람과 얽힌 일, 둘째 묶음(engine/act.js 형식, 2026-12-24). 형식과 뜻은 data/act_world.js와 같다.
+// 세계 사람과 얽힌 일, 둘째 묶음(engine/events/act.js 형식, 2026-12-24). 형식과 뜻은 data/act_world.js와 같다.
 // 언제 누구에게 오는지와 값은 data/wev_tie.js·wev_bond.js·wev_house.js의 act·arg·go가 정한다. 여기에는 글만 둔다.
 (function (G) {
 'use strict';

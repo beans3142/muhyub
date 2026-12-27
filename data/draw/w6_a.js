@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건 여섯째 묶음(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건 여섯째 묶음(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 신세를 갚으러 온 사람 · 아직 서운한 사람 · 혼담 넣으러 온 말 · 첫눈 온 밤의 눈사람 · 반만 던져 준 비급
 (function (G) {
 'use strict';
@@ -38,7 +38,7 @@ const sortDeed = (l, food) => c => {
   a[f[0]] = true; c.label.food = f[0]; c.label.gift = f[1];
 };
 
-// ═════════ 신세를 갚으러 온 사람(engine/selfback.js self_back/thanks) ═════════ 몇 해 전에 내가 해 준 일을 갚고 싶어 한다. 무엇을 해 주면 되는지 모른다
+// ═════════ 신세를 갚으러 온 사람(engine/events/selfback.js self_back/thanks) ═════════ 몇 해 전에 내가 해 준 일을 갚고 싶어 한다. 무엇을 해 주면 되는지 모른다
 DO['self_back/thanks'] = { prep: sortDeed(GOOD, true) };
 T.push(`
 === self_back/thanks | n
@@ -406,7 +406,7 @@ T.push(`
 값 bond+9
 `);
 
-// ═════════ 아직 서운한 사람(engine/selfback.js self_back/sore) ═════════ 몇 해 전에 내가 한 일이 아직 서운하다. 먼저 말하지는 않았다
+// ═════════ 아직 서운한 사람(engine/events/selfback.js self_back/sore) ═════════ 몇 해 전에 내가 한 일이 아직 서운하다. 먼저 말하지는 않았다
 DO['self_back/sore'] = { prep: sortDeed(BAD) };
 T.push(`
 === self_back/sore | n
@@ -618,7 +618,7 @@ const pair = c => { const n = c.cast.n, a = c.a = c.a || {}; if (adult(c.P) && a
 const part = function* (c, P) { const n = c.cast.n; n.rels = (n.rels || []).filter(r => !['정인', '혼약', '마음에 둔 사람'].includes(r)); if (!n.rels.includes('헤어진 사람')) n.rels.push('헤어진 사람'); n.bond = Math.min(n.bond || 0, 0); return null; };
 const know = rel => function* (c, P) { if (c.cast.r) I().meet(P, c.cast.r, rel); return null; };
 
-// ═════════ 혼담을 싣고 온 말(data/act_love.js love_rival/horse) ═════════ 내가 사귀는 사람의 집에 다른 사람이 혼담을 넣었다. 옛 셈(engine/romance.js): trust 믿음이 깊으면 가까워지고 얕으면 크게 멀어진다 · talk · ask
+// ═════════ 혼담을 싣고 온 말(data/act_love.js love_rival/horse) ═════════ 내가 사귀는 사람의 집에 다른 사람이 혼담을 넣었다. 옛 셈(engine/relationships/romance.js): trust 믿음이 깊으면 가까워지고 얕으면 크게 멀어진다 · talk · ask
 DO['love_rival/horse'] = { prep: c => { pair(c); Object.assign(c.label, { kid: '문간 아이', el: '집안 어른' }); }, part, 아는사이: know('아는 사람'), 맞수: know('맞수') };
 T.push(`
 === love_rival/horse | ad

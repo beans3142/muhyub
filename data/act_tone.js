@@ -1,6 +1,6 @@
 // 성격에 따라 벌어지는 일부터 다른 장면(2026-12-25). 되풀이해 만나는 짝과 벗에게만 온다.
 // 말끝만 바꾼 여섯 줄이 아니라, 짓궂은 사람과 무뚝뚝한 사람에게 저마다 다른 일이 일어나게 갈래를 따로 둔다. 결은 LIFE.EVL.tone이 정한다.
-// 부르는 때와 값은 그대로다: 같은 길·밀회·정표·부부 싸움은 engine/romance.js, 다툼·기우는 마음은 engine/bondev.js·romance.js
+// 부르는 때와 값은 그대로다: 같은 길·밀회·정표·부부 싸움은 engine/relationships/romance.js, 다툼·기우는 마음은 engine/relationships/bondev.js·romance.js
 (function (G) {
 'use strict';
 const A = G.ACTS, I = () => G.LIFE._in, { U, M, once } = G.ACTU;

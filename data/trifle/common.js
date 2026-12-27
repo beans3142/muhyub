@@ -1,4 +1,4 @@
-// 소일: 물음 없이 한 줄로 지나가는 하루의 일(engine/trifle.js). 설계는 docs/life-paths.md 2절.
+// 소일: 물음 없이 한 줄로 지나가는 하루의 일(engine/events/trifle.js). 설계는 docs/design/story/life-paths.md 2절.
 // c 생업 · r 단 · realm 경지 · age 나이 · w 재산 · boss 아랫사람을 두는 자리 · lad 소속의 갈래 · free 매인 데 없는 몸 · mo 달 · tag 삶의 길에서 남은 표 · fx 조금 붙는 것
 // 쓰는 법: 내가 한 일과 그 끝이 한 줄에 다 있다. 처지가 드러나는 일만 쓴다. 숫자와 비유는 쓰지 않는다
 (function (G) {

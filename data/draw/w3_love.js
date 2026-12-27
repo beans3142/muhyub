@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 마음이 오가는 자리 열둘: 처음 눈에 밟힌 사람, 전하지 못한 편지, 옛 정인, 다툼과 잔치와 생일
 (function (G) {
 'use strict';
@@ -9,7 +9,7 @@ const ADULT = 20;
 const grown = (c, k) => { const n = c.cast[k]; if (n && (c.P.age || 0) >= ADULT && (n.age || 0) >= ADULT) { c.cast.ad = n; c.label.ad = c.label[k] || n.name; return true; } return false; };
 // 이 장면을 위해 새로 만든 사람은 내 나이에 맞춰 세우므로 열아홉으로 나올 때가 있다. 그 한 살만 맞춘다. 더 어린 사람이면 새 글을 세우지 않는다
 const fresh = (c, k) => { const n = c.cast[k]; if (n && (c.P.age || 0) >= ADULT && n.age === ADULT - 1) { n.age = ADULT; n.born = c.P.year - ADULT; } return grown(c, k); };
-// 점검 도구는 부르는 쪽(engine/romance.js, engine/bondev.js)의 셈을 비워 두고 부른다. 게임에서는 진짜 값이 이긴다
+// 점검 도구는 부르는 쪽(engine/relationships/romance.js, engine/relationships/bondev.js)의 셈을 비워 두고 부른다. 게임에서는 진짜 값이 이긴다
 const none = s => Object.fromEntries(s.split(' ').map(k => [k, function* () {}]));
 const go = (k, ...x) => function* (c, P) { const g = c.a.go && c.a.go[k]; return g ? yield* g(c, P, ...x) : null; };
 
@@ -877,7 +877,7 @@ b: =지금 둘이 싸워요. 서로 자기한테 온 편지래요.
 `);
 
 // ═════════ 문을 열자 날아온 접시 ═════════
-// 정인과 부부의 다툼. 부르는 쪽(engine/bondev.js)이 여유 돈(can)을 정하고, 돈은 옛 길 gift가 낸다
+// 정인과 부부의 다툼. 부르는 쪽(engine/relationships/bondev.js)이 여유 돈(can)을 정하고, 돈은 옛 길 gift가 낸다
 const kinOf = n => (n && (n.rels || []).includes('배우자') ? (n.sex === 'f' ? '아내' : '남편') : '내 정인'); // 첫 화면에서 이 사람이 누구인지 한마디로 알린다
 const pair = c => { const n = c.cast.n; if (!c.fake) { const r = n.rels = n.rels || []; if (!r.some(x => ['배우자', '정인', '혼약'].includes(x))) r.push('정인'); } if (!c.label.home) c.label.home = '집'; c.a.wed = (n.rels || []).includes('배우자'); if (c.a.cost == null) c.a.cost = 1; };
 DO['love_row/plate'] = { prep: c => { pair(c); grown(c, 'n'); Object.assign(c.label, { rl: kinOf(c.cast.n), b: '옆집 아저씨', m: '옆집 아주머니' }); } };
@@ -1211,7 +1211,7 @@ k(대나무 자를 높이 들었다.): =내 자로 쟀소! 이 자가 틀렸다�
 `);
 
 // ═════════ 장난꾸러기가 조용한 날 ═════════
-// 셈은 부르는 쪽(engine/romance.js nearScene)의 go가 한다. own 마음에 둔 사람이 된다 · warm 저쪽도 마음이 있다 · cold 어색해진다 · far, keep 마음을 접는다. 점검 도구에서는 비워 두고 부른다
+// 셈은 부르는 쪽(engine/relationships/romance.js nearScene)의 go가 한다. own 마음에 둔 사람이 된다 · warm 저쪽도 마음이 있다 · cold 어색해진다 · far, keep 마음을 접는다. 점검 도구에서는 비워 두고 부른다
 let turn = 0;
 const near = (mem, more) => {
   const run = k => function* (c, P) { const g = c.a.go && c.a.go[k]; if (g) yield* g(c, P, mem); };
@@ -1822,7 +1822,7 @@ T.push(`
 값 bond-5
 `);
 
-// ═════════ 대문에 끼워진 신발 한 짝 ═════════ 무거운 자리라 엉뚱한 길을 두지 않는다. 싸움과 돈의 셈은 부르는 쪽(engine/bondev.js)의 go가 한다
+// ═════════ 대문에 끼워진 신발 한 짝 ═════════ 무거운 자리라 엉뚱한 길을 두지 않는다. 싸움과 돈의 셈은 부르는 쪽(engine/relationships/bondev.js)의 go가 한다
 DO['love_taken/shoe'] = { prep: c => { const a = c.a = c.a || {}; if (!a.go) { a.go = none('foe pay'); a.men = c.P.men >= 5 || c.P.hurt >= 2 && c.P.seed % 2 === 1 || !!(c.P.force && c.P.force.men >= 5); a.can3 = c.P.wealth >= 30; a.cost3 = 30; a.gov = c.P.seed % 2 === 0 || c.P.fame >= 1000; } grown(c, 'n'); Object.assign(c.label, { rl: kinOf(c.cast.n), k: '두목', b: '신기료장수' }); } };
 T.push(`
 === love_taken/shoe | ad

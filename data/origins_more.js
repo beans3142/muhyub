@@ -147,7 +147,7 @@ for (const [id, n, w, wealth, align, status, career, martial, tag, saga, join] o
 G.ORIGINS_MORE = out;
 for (const o of out) if (G.ORIGINS && !G.ORIGINS.some(x => x.id === o.id)) G.ORIGINS.push(o);
 // ---------- 고급 태생·세력 출신 세분화(2026-12-07 사용자: 출신을 더 잘게, 교주의 자식·가주의 손주 같은 고급 태생과 이야기의 큰 출생처를 넣고, 어느 한 세력에 몰리지 않게) ----------
-// 세력마다 직위 사다리(lad)에 맞춰 높은 자리의 혈육과 세력 안 생업 집안을 더한다. rank 1 이상이면 명문의 자제(engine/talent.js isHeir)로 영약·후계 다툼 사건을 받는다.
+// 세력마다 직위 사다리(lad)에 맞춰 높은 자리의 혈육과 세력 안 생업 집안을 더한다. rank 1 이상이면 명문의 자제(engine/cultivation/talent.js isHeir)로 영약·후계 다툼 사건을 받는다.
 // [이름 꼬리, 상대 가중치, 재산, 직책 단(null이면 소속만), 무가, 숙명 배율, tag, 조건(세력) , 생업]
 const TOP = { nokrim: '총채주', river: '총채주', dongting18: '총채주', sado: '련주', mazei: '대두령', kuangfeng: '사주', haisha: '방주', dongying: '두령', dongyingro: '두령',
   merchants: '상단주', smithunion: '방주', qingbang: '방주', heidian: '흑점주', gaibang: '방주', escortunion: '총국주', league: '맹주', jinyiwei: '지휘사', jinjun: '통령', liushan: '총포두' };

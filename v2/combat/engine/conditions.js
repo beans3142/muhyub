@@ -338,7 +338,7 @@
       if (KILL[aw] === dw) v *= d.qiNature?.five ? 1 : 1.1;
       else if (KILL[dw] === aw) v *= a.qiNature?.five ? 1 : 0.9;
     }
-    // 도기·불기와 마기, 자연지기, 음양의 부딪침(engine/qinature.js). 절정부터 온전히 드러난다
+    // 도기·불기와 마기, 자연지기, 음양의 부딪침(engine/cultivation/qinature.js). 절정부터 온전히 드러난다
     if (a.qiNature && d.qiNature && root.LIFE?.QN && Math.min(a.realm || 0, d.realm || 0) >= 3)
       v *= root.LIFE.QN.clash(a.qiNature, d.qiNature);
     if (f.yy && a.qiNature?.yy != null) {

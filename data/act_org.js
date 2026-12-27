@@ -1,7 +1,7 @@
-// 소속 안의 나날 세 사건을 engine/act.js 장면 형식으로(2026-12-14). 120생 실측에서 소속이 있는 생 대부분에 뜬 사건들이다:
+// 소속 안의 나날 세 사건을 engine/events/act.js 장면 형식으로(2026-12-14). 120생 실측에서 소속이 있는 생 대부분에 뜬 사건들이다:
 //   윗사람의 눈(sb_og_elder_eye) 76생 · 다친 동료(sb_og_hurt_peer) 70생 · 합격진 훈련(sb_og_formation) 68생.
 // 예전에는 정파 문파든 마교든 산채든 같은 글(「수련을 맡은 윗사람」, 「계율당 순찰」)이 떴다.
-// 여기서는 소속의 결(docs/무협-클리셰-사전.md 9-0, engine/stance.js와 같은 갈래)이 진의 이름·벌·동료의 말을 정한다:
+// 여기서는 소속의 결(docs/research/무협-클리셰-사전.md 9-0, engine/events/stance.js와 같은 갈래)이 진의 이름·벌·동료의 말을 정한다:
 //   정파 문파·불가: 배분이 말씨를 정한다(먼저 든 사형·사저에게는 높이고, 사제·사매는 낮춘다). 불가는 죽이지 않는다.
 //   세가: 가전 검진과 교두. 마교: 광신과 강자존, 약한 자는 버려지고 형당이 벌한다. 산채·방회: 진법 대신 몰이, 뒷배와 셈.
 // 지난번 일을 기억한다: 같은 사건이 다시 뜨면(한 생에 두 번까지) 지난번에 고른 것에서 이어진다.
@@ -36,7 +36,7 @@ const ROAD = {
 // 소속 안의 사람들: 나와 나이가 가까운 동료 하나, 수련을 맡은 윗사람 하나
 function orgCtx(P, o = {}) {
   const i = I(), Ah = A(), b = Ah.bucket(P) || 'sect';
-  // 같은 사건이 다시 뜨면 지난번 그 사람이 다시 선다(살아 있고 같은 소속이면). 기억은 사건의 주인공 이름(engine/act.js mem.peer)
+  // 같은 사건이 다시 뜨면 지난번 그 사람이 다시 선다(살아 있고 같은 소속이면). 기억은 사건의 주인공 이름(engine/events/act.js mem.peer)
   const mem = o.id ? Ah.mem(P, o.id) : [], last = mem[mem.length - 1];
   const again = last && last.peer && P.bonds.find(x => Ah.alive(x) && x.name === last.peer && x.fid === P.member.fid && !/수련을 맡은/.test(x.role || ''));
   const peer = o.peer || again || Ah.peer(P, o.peerOpt || {});

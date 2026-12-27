@@ -1,4 +1,4 @@
-// 길의 자료(2026-12-26 사용자: 이동 방식도 다양하게, 마차 도보 경공, 섞고 도중에 바꾸기). 규칙은 v2/engine/journey.js, 설계는 docs/journey.md
+// 길의 자료(2026-12-26 사용자: 이동 방식도 다양하게, 마차 도보 경공, 섞고 도중에 바꾸기). 규칙은 v2/engine/world/journey.js, 설계는 docs/design/world/journey.md
 (function (G) {
 'use strict';
 const L = s => s.split(' ');

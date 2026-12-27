@@ -7,7 +7,7 @@
   const RO = w => w + (bat(w) && bat(w) !== 8 ? '으로' : '로');
   const NUM = ['', '한', '두', '세', '네', '다섯', '여섯'];
 
-  // 초식 이름 뒷말 → 그 초식이 무엇인지(engine/forms.js FAM.words)
+  // 초식 이름 뒷말 → 그 초식이 무엇인지(engine/cultivation/forms.js FAM.words)
   const WORD = {};
   const put = (txt, list) => list.split(' ').forEach(w => WORD[w] = txt);
   put('구슬 꿰듯 잇달아 몰아치는 수', '연주 연환 쇄쇄 폭우 만천 쌍룡 쌍장 쌍구 원앙');

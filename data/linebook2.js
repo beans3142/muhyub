@@ -1,4 +1,4 @@
-// 대사 갈래 묶음 2: 같은 대사가 매번 똑같이 나오지 않도록 성정별 갈래를 둔다(engine/speech.js SP.vary).
+// 대사 갈래 묶음 2: 같은 대사가 매번 똑같이 나오지 않도록 성정별 갈래를 둔다(engine/relationships/speech.js SP.vary).
 LIFE.LINEBOOK = LIFE.LINEBOOK || {};
 LIFE.addLines = LIFE.addLines || (o => { for (const [k, e] of Object.entries(o)) { const d = LIFE.LINEBOOK[k] || (LIFE.LINEBOOK[k] = {}); for (const [t, a] of Object.entries(e)) d[t] = [...new Set([...(d[t] || []), ...a])]; } });
 LIFE.addLines({

@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 정혼 둘(빚·강) · 집에 들일 사위 · 남궁의 하늘과 빈 비무 · 흑도 방회의 빈 의자 · 정파의 추살대 · 끊지 못하는 단약 · 숙청 명단 · 원수의 아들 · 옛 스승의 추격
 (function (G) {
 'use strict';
@@ -6,7 +6,7 @@ const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const I = () => G.LIFE._in, good = c => !(c._draw && c._draw.good === false);
 // 혼사는 나도 상대도 스물이 넘었을 때만 새 글로 연다. 상대의 자리(w)를 비워 두면 engine/draw.js가 옛 글로 돌아간다
 const grown = (P, n) => (P.age || 0) >= 20 && !!n && (n.age || 0) >= 20;
-let turn = 0; // 점검 도구는 부르는 쪽(engine/marry.js)의 손 없이 장면을 연다. 그때만 쓰는 값이다
+let turn = 0; // 점검 도구는 부르는 쪽(engine/relationships/marry.js)의 손 없이 장면을 연다. 그때만 쓰는 값이다
 const wed = (names, more) => c => {
   const a = c.a = c.a || {}, tool = !a.go; if (tool) { turn++; const f = function* () { return true; }; a.go = Object.fromEntries(names.map(k => [k, f])); if (turn % 3 === 0) a.lv = 1; if (turn % 5 === 0) a.forced = 1; more.tool(c, a); }
   if (tool || grown(c.P, c.cast.n)) { c.cast.w = c.cast.n; c.label.w = c.label.n || c.cast.n.name; }

@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 기우는 마음(love_near) 여덟 자리와 함께하는 밤(love_night) 둘. 옛 장면은 data/act_heart.js, data/act_tone.js
 (function (G) {
 'use strict';
@@ -10,7 +10,7 @@ for (const id of ['love_near', 'love_night']) for (const h of ((G.ACTS || {})[id
 // 기우는 마음의 상대를 고르는 쪽에서도 같은 문을 지난다. 어리면 이 자리를 그냥 보내지 않고 다른 만남으로 넘어간다
 { const L = G.LIFE && G.LIFE.LOVE; if (L && L.nearOnes) { const old = L.nearOnes; L.nearOnes = P => old(P).filter(n => grown(P, n)); } }
 
-// ---------- 함께 쓰는 셈 ---------- 옛 장면의 a.go(engine/romance.js nearScene)를 그대로 부른다. own 마음에 둔 사람이 된다 · warm 저쪽도 마음이 있다 · cold 어색해진다 · far, keep 마음을 접는다
+// ---------- 함께 쓰는 셈 ---------- 옛 장면의 a.go(engine/relationships/romance.js nearScene)를 그대로 부른다. own 마음에 둔 사람이 된다 · warm 저쪽도 마음이 있다 · cold 어색해진다 · far, keep 마음을 접는다
 let turn = 0; // 점검 도구는 셈 없이 장면을 연다. 그때만 쓰는 값이다
 const REL = ['벗', '동료', '사형', '맞수', '은인'];
 const near = (mem, more) => {
@@ -1789,7 +1789,7 @@ T.push(`
 값 bond+0
 `);
 
-// ---------- 함께하는 밤 ---------- 셈은 engine/bondev.js(LOVER date): a.light 경공 · a.poem 학식 · a.can/cost 주루 값 · a.go.lamp 지붕에 오른 뒤의 정
+// ---------- 함께하는 밤 ---------- 셈은 engine/relationships/bondev.js(LOVER date): a.light 경공 · a.poem 학식 · a.can/cost 주루 값 · a.go.lamp 지붕에 오른 뒤의 정
 const night = more => ({ prep: c => {
   const a = c.a = c.a || {}, n = c.cast.n, r = n.rels || []; if (!a.go) { a.go = {}; a.light = a.poem = a.can = true; } // 점검 도구는 셈 없이 장면을 연다
   c.label.line = `${G.LIFE._in.J(n.name, '과와')} 나는 ${r.includes('배우자') ? '혼인한' : r.includes('혼약') ? '혼인을 약속한' : '서로 좋아하는'} 사이다.`; more(c);

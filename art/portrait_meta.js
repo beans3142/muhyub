@@ -1,4 +1,4 @@
-// tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.
+// tools/assets/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.
 window.PORTRAIT_META = {
  "A01": {
   "age": 6,

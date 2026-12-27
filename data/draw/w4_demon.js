@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 마교와 산채의 무거운 일: 달아난 네 식구 · 스무 명을 내놓으라는 사자 · 사부를 넘는 날 · 굶는 마을의 쌀 · 마공의 값 · 마을 태우는 밤 · 성검과 첩자 · 본보기 열 명 · 담 너머의 아이 · 문가의 잠자리 · 피의 맹세 · 죽은 형제의 몫
 (function (G) {
 'use strict';

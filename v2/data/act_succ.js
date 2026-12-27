@@ -1,9 +1,9 @@
-// 내가 수장일 때의 후계 이야기(engine/act.js 형식). 부르는 때와 셈은 v2/engine/succ.js, 카드는 docs/mentor.md 12절
+// 내가 수장일 때의 후계 이야기(engine/events/act.js 형식). 부르는 때와 셈은 v2/engine/world/succ.js, 카드는 docs/design/systems/mentor.md 12절
 //   mt_heir 다음 수장을 정하는 자리 · mt_left 뽑히지 못한 제자 · mt_next 후계가 처음 혼자 정한 일
 // 대표 영단을 내리는 자리는 v2/data/act_giving.js의 gv_give/top이다. 내가 찾아가 주는 일로만 연다
 (function (G) {
 'use strict';
-const A = G.ACTS, { U } = G.ACTU, LIFE = G.LIFE, tone = n => LIFE.PS.tone6(n), J = (w, p) => LIFE._in.J(w, p);
+const A = G.ACTS, { U } = G.ACTU, LIFE = G.LIFE, tone = n => LIFE.PS.tone6(n), J = (w, p) => LIFE.josa(w, p);
 const E = (id, main, happen) => { A[id] = { gap: 0, max: null, happen: happen.map(h => Object.assign({ main }, h)), ctx: (P, t) => { const a = t.arg; if (!a || !a.cast) return null; const n = a.cast[main]; return { a, cast: Object.assign({}, a.cast), tone: tone(n), label: Object.assign(Object.fromEntries(Object.entries(a.cast).map(([k, x]) => [k, x.name])), a.label || {}) }; } }; };
 const u = (l, w) => c => U(c, ...l, w || 'n'), nar = t => ['nar', t], at = (t, x) => t.replace(/\{x/g, '{' + x);
 

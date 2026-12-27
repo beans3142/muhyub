@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 산채를 세어 오는 일 · 산채의 밥하는 사람 · 모래를 실은 수레 · 도끼 자국 · 큰 삿갓을 산 사내 · 지붕을 고치는 산적 · 노인의 손도장 · 손이 부러진 대장장이
 (function (G) {
 'use strict';

@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 마음과 혼사 열둘: 쪼갠 은전의 정혼과 그 결판, 고향에서 온 신, 우물과 길목과 장작, 정 없이 시작한 부부, 별을 틀린 밤, 아이의 성, 막아선 대문, 숨긴 붕대
 (function (G) {
 'use strict';
@@ -8,7 +8,7 @@ const I = () => G.LIFE._in, bump = (n, d) => { if (n) n.bond = (n.bond || 0) + d
 // ---------- 어른 둘일 때만 ---------- 말하는 자리를 나도 상대도 스물이 넘었을 때만 세운다. 비면 engine/draw.js가 옛 글로 돌아간다. 나이를 모르는 사람은 어른으로 치지 않는다
 const ADULT = 20, adult = n => !!n && (n.age || 0) >= ADULT;
 const pair = (c, k, to) => { const n = c.cast[k]; if (adult(c.P) && adult(n)) { c.cast[to] = n; c.label[to] = c.label[k] || n.name; return true; } return false; };
-// 점검 도구는 부르는 쪽(engine/marry.js, engine/romance.js)의 손 없이 장면을 연다. 그때만 빈 손을 쥐여 준다. 게임에서는 진짜 값이 이긴다
+// 점검 도구는 부르는 쪽(engine/relationships/marry.js, engine/relationships/romance.js)의 손 없이 장면을 연다. 그때만 빈 손을 쥐여 준다. 게임에서는 진짜 값이 이긴다
 let turn = 0; const none = s => Object.fromEntries(s.split(' ').map(k => [k, function* () { return true; }]));
 const tool = (c, names) => { const a = c.a = c.a || {}; if (a.go) return false; a.go = none(names); turn++; return true; };
 // 부르는 쪽의 손(go)을 부른다. more는 그 뒤에 더할 셈
@@ -18,7 +18,7 @@ const split = d => function* (c, P) { const n = c.cast.n; n.rels = (n.rels || []
 // 마음에 두었던 것을 접는다(engine/life.js 고백 자리의 「마음에서 내려놓는다」와 같은 셈). 벗으로는 남는다
 const drop = function* (c, P) { const n = c.cast.n; n.rels = (n.rels || []).filter(r => r !== '마음에 둔 사람'); if (!n.rels.length) n.rels.push('아는 사람'); n.bond = Math.min(n.bond || 0, 25); n.loveNo = P.year; return null; };
 
-// ---------- 정혼 ---------- 옛 셈(engine/marry.js betrothAsk): yes 혼인 · free/rage 사귀는 사람을 밝힌다 · pact 혼사가 없어지거나(참) 한 해 밀린다(거짓) · no · wait · out · elope · hold
+// ---------- 정혼 ---------- 옛 셈(engine/relationships/marry.js betrothAsk): yes 혼인 · free/rage 사귀는 사람을 밝힌다 · pact 혼사가 없어지거나(참) 한 해 밀린다(거짓) · no · wait · out · elope · hold
 const BET = 'yes free rage elope hold pact no wait out';
 const betPrep = more => c => {
   const t = tool(c, BET), a = c.a;
@@ -691,7 +691,7 @@ b(방앗간 아주머니가 뒤에서 물통을 내려놓았다.): =둘이 얘�
 값 bond+0
 `);
 
-// ---------- 정 없이 시작한 부부 ---------- 옛 셈(engine/marry.js coldYear): up(더할 정) · drift 집을 비운다 · free 혼인을 푼다(정은 남는다)
+// ---------- 정 없이 시작한 부부 ---------- 옛 셈(engine/relationships/marry.js coldYear): up(더할 정) · drift 집을 비운다 · free 혼인을 푼다(정은 남는다)
 const cold = names => c => { const t = tool(c, 'up drift free part'); if (t) { c.label.yrs = '세 해'; if (!c.cast.x) { c.cast.x = I().makeNpc(c.P, '옛 정인', [0, 0], {}); c.label.x = '하윤'; c.label.xr = '옛 정인'; } } pair(c, 'n', 'sp'); Object.assign(c.label, names || {}); };
 
 // ═════════ 짝의 옛사람이 고을에 왔다(data/act_vow.js vow_cold/past) ═════════
@@ -1722,7 +1722,7 @@ el: =이 애 위로 형제가 하나 더 있었소. 떠돌아다니는 사람하
 값 bond+3
 `);
 
-// ═════════ 숨긴 붕대(data/act_heart.js love_row/bandage) ═════════ 부르는 쪽(engine/bondev.js)이 여유 돈(can)과 값(cost)을 정하고, 돈은 옛 길 gift가 낸다. 다친 몸일 때만 온다
+// ═════════ 숨긴 붕대(data/act_heart.js love_row/bandage) ═════════ 부르는 쪽(engine/relationships/bondev.js)이 여유 돈(can)과 값(cost)을 정하고, 돈은 옛 길 gift가 낸다. 다친 몸일 때만 온다
 DO['love_row/bandage'] = { prep: c => { const n = c.cast.n; if (!c.a.go && !(n.rels || []).some(x => ['배우자', '정인', '혼약'].includes(x))) { (n.rels = n.rels || []).push(++turn % 2 ? '정인' : '배우자'); c.label.home = turn % 2 ? `${n.name}의 집` : '집'; }
     const r = n.rels || []; c.a.wed = r.includes('배우자'); c.a.free = !c.a.wed && !r.includes('혼약'); pair(c, 'n', 'ad'); if (c.a.cost == null) c.a.cost = 1; if (!c.label.home) c.label.home = '집'; }, part: split(0) };
 T.push(`

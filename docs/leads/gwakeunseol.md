@@ -1,6 +1,6 @@
 # 곽은설 바탕
 
-1492년생. 북경 금의위 군호 골목, 백호 곽진명의 외동딸. 주인공(1490년생)보다 늘 두 살 아래다. 설정의 원본은 `v2/data/leads.js`의 `pr_gwak_eunseol`이고, 여기서는 비어 있던 곳만 채운다. ★는 이 문서에서 새로 정한 것이다. 대본은 `v2/data/leadev/gwakeunseol.js`, 작법은 [주연 이야기 작법](../lead-events.md)과 [장면 짜임 기준](../scene-craft.md)을 따른다.
+1492년생. 북경 금의위 군호 골목, 백호 곽진명의 외동딸. 주인공(1490년생)보다 늘 두 살 아래다. 설정의 원본은 `v2/data/leads.js`의 `pr_gwak_eunseol`이고, 여기서는 비어 있던 곳만 채운다. ★는 이 문서에서 새로 정한 것이다. 대본은 `v2/data/leadev/gwakeunseol.js`, 작법은 [주연 이야기 작법](../design/story/lead-events.md)과 [장면 짜임 기준](../design/story/scene-craft.md)을 따른다.
 
 ## 한 줄
 

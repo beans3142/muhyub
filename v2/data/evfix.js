@@ -2,7 +2,7 @@
 // ver 1 파일(data/*.js)은 다른 세션의 것이라 그대로 두고, ver 2 화면에서 불러온 뒤 메모리에서만 고친다.
 // 1) 자주 나오는데 조건 없이 보이는 선택지가 둘뿐인 사건에, 조건 없는 선택지를 하나 더한다.
 // 2) 아무 일도 일어나지 않는 선택지(지나친다, 가지 않는다)에는 작은 결과를 붙인다. 고르지 않은 것도 삶에 남는다.
-// 사건이 자주 나오는지는 node tools/v2_events.js 60 으로 본다.
+// 사건이 자주 나오는지는 node tools/metrics/v2_events.js 60 으로 본다.
 (function (G) {
 const C = (t, c, dc, ok, bad, r) => ({ t, c: c || '없음', dc: dc || 0, ok: ok || [], bad: bad || [], crit: [], fum: [], r: r || {} });
 const ADD = {

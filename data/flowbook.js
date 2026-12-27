@@ -1,5 +1,5 @@
-// 18단계 삶의 흐름(docs/p18-flow.md): 처지에 맞지 않는 사건을 막는 문턱, 처지가 바뀌는 순간의 갈림목, 갈림목의 뒷이야기.
-// 갈림목 효과 어휘(engine/flow.js): plan:방침, leave(소속을 떠남), seek:정|사|마|관|표국(그 편 세력의 문을 두드림),
+// 18단계 삶의 흐름(docs/phases/p18-flow.md): 처지에 맞지 않는 사건을 막는 문턱, 처지가 바뀌는 순간의 갈림목, 갈림목의 뒷이야기.
+// 갈림목 효과 어휘(engine/events/flow.js): plan:방침, leave(소속을 떠남), seek:정|사|마|관|표국(그 편 세력의 문을 두드림),
 // career:auto(생업을 잡음), home(고향으로), far(먼 곳으로), infamy-N%(악명을 덜어 냄), pupil(제자 하나), spouseBond±N, loverGo(정인·배우자 편으로)
 // 그 밖의 효과는 기존 어휘(align±, fame+, wealth±, trait:, next:사건:해, enlight, qiNature:demon …)를 그대로 쓴다.
 (function (G) {
@@ -18,7 +18,7 @@ G.FLOW_SYS = {
   마교습격: { side: NOT_MA },
 };
 
-// ── 갈림목: 처지가 바뀐 순간 한 번 묻는다. when은 engine/flow.js의 TRIGGER 이름
+// ── 갈림목: 처지가 바뀐 순간 한 번 묻는다. when은 engine/events/flow.js의 TRIGGER 이름
 const X = (id, when, n, s, ch) => ({ id, when, n, s, ch });
 const C = (t, hint, fx, out, need) => ({ t, hint: hint || '', fx: fx || [], out, need });
 G.CROSSROADS = [

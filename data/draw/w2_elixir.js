@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 영약의 차례(px_elixir) · 영약 소문(px_pill_rumor) · 간직한 영약(mt_pill/hurt) · 산문 안의 도둑(px_inner_thief)
 (function (G) {
 'use strict';
@@ -8,10 +8,10 @@ const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const I = () => G.LIFE._in, is = (c, t, n) => G.LIFE.SITU.is(c.P, t, n);
 // 장면에 세우는 사람. 생의 난수(P.R)를 쓰지 않는다
 const extra = (P, key, role, age) => { const R = P.R; let n; P.R = G.LIFE.rng(Math.floor(G.LIFE.SITU.hash(`${P.seed || P.name}|${P.year}|${key}`) * 1e9)); try { n = I().makeNpc(P, role, [0, 0], {}); } finally { P.R = R; } n.age = age; return n; };
-// 점검 도구(tools/draw_lib.cjs)는 장면의 자료(arg) 없이 연다. 그때 볼 값을 차례로 바꿔 넣는다. 게임에서는 쓰이지 않는다
+// 점검 도구(tools/lib/draw_lib.cjs)는 장면의 자료(arg) 없이 연다. 그때 볼 값을 차례로 바꿔 넣는다. 게임에서는 쓰이지 않는다
 let turn = 0;
 
-// ---------- 영약의 차례 ---------- 셈은 engine/fit.js elixirDay의 done이 한다. 받은 날은 guard(지켜 줄 사람) · alone(버텼나) · keep, 못 받은 날은 guard · self
+// ---------- 영약의 차례 ---------- 셈은 engine/events/fit.js elixirDay의 done이 한다. 받은 날은 guard(지켜 줄 사람) · alone(버텼나) · keep, 못 받은 날은 guard · self
 // 먹는 길은 엔진이 「어떻게 받아들일까」를 한 번 더 묻는다. 먹고 나면 「이긴」, 마지막에 도로 싸 두면 「진」의 글이 나온다
 const got = f => c => {
   const a = c.a;
@@ -2000,7 +2000,7 @@ so: ={형|누나}, 저 사실 왜 아픈지 알아요. 집에는 말하지 마�
 + 나: =안 돼.
 값 align+2
 `);
-// ---------- 간직한 영약(다친 몸) ---------- 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
+// ---------- 간직한 영약(다친 몸) ---------- 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/activities/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
 const way = (k, o) => function* (c) { c.a.done(k, o); };
 DO['mt_pill/hurt'] = {
   prep: c => {

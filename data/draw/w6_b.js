@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건 여섯째 묶음(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건 여섯째 묶음(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 물러서라는 소가주 · 같은 방 동문과의 비무 · 돌림병 도는 겨울 · 글을 읽어 주는 서생 · 사제의 편지를 가져온 사내 · 부채주의 다섯째 잔
 (function (G) {
 'use strict';

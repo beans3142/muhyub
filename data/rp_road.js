@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): 길·탐색·소문·구휼·전장
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): 길·탐색·소문·구휼·전장
 // 대부분 상대가 없는 장면이다. {n}을 쓰는 수는 needN. 같은 뉘앙스(fam)는 경지·직책·처지로만 갈린다. 숫자 글자 금지
 (function (G) {
 const R = G.RP_DATA = G.RP_DATA || {};

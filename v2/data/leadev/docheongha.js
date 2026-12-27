@@ -1,11 +1,11 @@
-// 도청하 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/docheongha.md
+// 도청하 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/docheongha.md
 // 결핍: 집에서는 남는 셋째라 산에 맡겨졌고, 종남산에서는 남을 사람이라 남겨졌다. 욕망: 화산의 위소청을 제 손으로 한 번 이기는 것. 물음: 서지 않은 판은 진 판인가.
 // 되풀이되는 것: 소매끈(흘러내리는 형의 옷 → 할 말을 삼키는 손 → 시신을 업은 끈 → 떨려서 못 묶는 끈), 종이(대추처럼 그린 진 수 → 부치지 못한 말), 대추(값 → 미안하다는 말).
 // 말버릇: 사람을 만나면 손목과 발부터 말한다. 칭찬은 「한 번 더」. 말이 막히면 「됐다」로 끊는다. 남들이 웃는 말을 웃기려고 하지 않는다. 안 할 말: 「봐줬다」, 「위소청 탓이다」, 「운이 나빴다」.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_do_cheongha';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 
 // 의를 맺으면 형·누님(나는 한 살 위다), 늦게 든 동문은 사제·사매, 같은 산의 장문이면 장문인. 그 밖에는 이름

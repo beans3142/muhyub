@@ -1,4 +1,4 @@
-// 재주를 알아본 어른이 제자로 부르는 장면(engine/act.js 형식). 부르는 때와 값은 engine/scout.js가 정한다.
+// 재주를 알아본 어른이 제자로 부르는 장면(engine/events/act.js 형식). 부르는 때와 값은 engine/events/scout.js가 정한다.
 (function (G) {
 'use strict';
 const A = G.ACTS = G.ACTS || {}, { once } = G.ACTU;

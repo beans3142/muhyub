@@ -1,10 +1,10 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 부부와 정인 사이의 일: 다툼, 아이, 처가의 부탁, 먼저 꺼낸 말
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 
-// 점검 도구는 장면의 인자를 비워 두고 부른다. 게임에서는 부르는 쪽(engine/romance.js, engine/bondev.js)이 넣어 준 진짜 값이 이긴다
+// 점검 도구는 장면의 인자를 비워 두고 부른다. 게임에서는 부르는 쪽(engine/relationships/romance.js, engine/relationships/bondev.js)이 넣어 준 진짜 값이 이긴다
 const none = s => Object.fromEntries(s.split(' ').map(k => [k, function* () {}]));
 // 부부와 정인의 글은 둘 다 어른(열아홉부터)일 때만 선다. 말하는 자리(sp)를 어른일 때만 세우므로, 아니면 뽑기가 서지 않고 옛 장면이 그대로 뜬다
 const sp = c => { const n = c.cast.n; if ((c.P.age || 0) >= 19 && (n.age || 0) >= 19) { c.cast.sp = n; c.label.sp = n.name; } };
@@ -12,7 +12,7 @@ const pair = c => { const n = c.cast.n, r = n.rels = n.rels || []; if (!r.some(x
 DO['love_row/pack'] = { prep: c => { sp(c); pair(c); c.label.doc = '의원'; } };
 DO['love_row/list'] = { prep: c => { sp(c); pair(c); } };
 DO['love_row/soup'] = { prep: c => { sp(c); pair(c); c.label.gran = '옆집 할머니'; } };
-// 해산하는 달에 곁에 있겠다고 한 것과 같은 셈(engine/romance.js 의 g.care)을 새 길에도 잇는다
+// 해산하는 달에 곁에 있겠다고 한 것과 같은 셈(engine/relationships/romance.js 의 g.care)을 새 길에도 잇는다
 const bairn = c => { sp(c); const a = c.a, kid = (c.P.bonds || []).filter(b => b.alive !== false && (b.rels || []).includes('자식')).sort((x, y) => (x.age || 0) - (y.age || 0));
   if (!a.go) { a.go = none('stay go wife kin'); a.rich = c.P.wealth >= 10; a.kin = true; a.missed = c.cast.n.sex === 'f'; c.P.sex = 'm'; c.cast.n.sex = 'f'; c.cast.n.rels.push('배우자'); if (kid[0]) kid[0].age = LIFE.SITU.ok(c.P, '자존심/말많음/셈빠름', c.cast.n) ? 1 : 7; Object.assign(c.label, { due: '내년 삼월', busy: '' }); }
   const k = kid.find(b => (b.age || 0) >= 4 && (b.age || 0) <= 12); if (k) { a.k = true; c.cast.k = k; c.label.k = k.name; } // 말할 줄 아는 아이가 있으면 그 아이도 상에 앉는다
@@ -26,7 +26,7 @@ const carry = c => { sp(c); const a = c.a, kid = (c.P.bonds || []).filter(b => b
   Object.assign(c.label, { doc: '의원', vend: '살구 장수', man: '수하', gran: '떡 가게 할머니' }); };
 DO['love_carry/first'] = { prep: carry };
 DO['love_carry/again'] = { prep: carry };
-// 처가의 부탁: 셈(돈, 정, 장인의 고마움)은 부르는 쪽(engine/romance.js)의 go가 한다. 전에 거절한 적이 있으면 nag
+// 처가의 부탁: 셈(돈, 정, 장인의 고마움)은 부르는 쪽(engine/relationships/romance.js)의 go가 한다. 전에 거절한 적이 있으면 nag
 const inlaw = c => { sp(c); const a = c.a; if (!a.go) a.go = none('all part no'); if (!c.cast.ln) { c.cast.ln = { name: '노인', sex: 'm', age: 60 }; c.label.ln = '유백'; c.label.home = c.cast.n.sex === 'm' ? '본가' : '친정'; if (c.P.seed % 2 || c.P.bonds.length % 2) a.nth = 2; } a.nag = (a.nth || 1) >= 2;
   Object.assign(c.label, { old: '늙은 머슴', nb: '옆집 주인', shop: '패물전 주인', doc: '의원', who: '약장수' }); };
 DO['love_inlaw/jar'] = { prep: inlaw };

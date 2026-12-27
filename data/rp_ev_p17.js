@@ -1,7 +1,7 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p17: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p17: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: data/wev_site.js(배치물 둘레의 세계 사건 서른), v2/data/arcs.js, data/act_org.js
-// - v2/data/arcs.js의 물음은 q.sub(갈래 이름)를 달고 나와 대응 층·꼴이 붙지 않는다(engine/repertoire.js·choice.js가 q.sub를 건너뜀). 원본 글만 검수했다
-// - data/act_org.js는 engine/act.js 장면 형식이라 noVar로 닫혀 있다. 원본 글만 검수했다
+// - v2/data/arcs.js의 물음은 q.sub(갈래 이름)를 달고 나와 대응 층·꼴이 붙지 않는다(engine/cultivation/repertoire.js·choice.js가 q.sub를 건너뜀). 원본 글만 검수했다
+// - data/act_org.js는 engine/events/act.js 장면 형식이라 noVar로 닫혀 있다. 원본 글만 검수했다
 // 길(route) 주의: 세계 사건은 선택지마다 값(돈·은원·다침)이 붙어 있고, 맨 끝 선택지도 「샘을 알려 준다」「돈주머니를 챙긴다」처럼 무거운 일이 많다.
 //  공통 수의 'own'은 그 끝 선택지로 조용히 닫히므로 값만 몰래 치러진다. 그래서 모든 사건에서 공통 수를 빼고(only + NOT_MINE) 전용 수만 쓴다.
 //  'own'은 끝 선택지가 값 없는 물러섬인 사건에서만 쓰고, 나머지는 이어질 바탕 길을 글(정규식)로 집어 그 길의 결말로 잇는다

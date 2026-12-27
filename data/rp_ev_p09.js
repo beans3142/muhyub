@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p09: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: data/sagabook.js(숙명 열다섯 갈래의 장) · engine/worldgen.js(선택지를 묻는 자리 없음)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p09: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: data/sagabook.js(숙명 열다섯 갈래의 장) · engine/world/worldgen.js(선택지를 묻는 자리 없음)
 // 숙명의 장은 engine/life.js sagaYear가 묻는다. 대응 층의 수가 바탕 길로 이어질 때 길은 손(handOf)과 낱말로만 정해지는데, 숙명 선택지는 손이 거의 비어 있다.
 //  물러서는 길이 없어 마지막 선택지로 떨어지면(exitOf quiet) 그 결과 글(숙명의 장면)이 걷히고 효과(가족의 죽음·흉터·다음 장)만 남는다.
 //  그래서 숙명의 장에서는 공통 수를 모두 빼고(ALL), 전용 수는 결과 글이 살아남는 길로 잇는 「그 길에 드는 방식」으로 쓴다.
@@ -14,7 +14,7 @@
   const plain = t => String(t || '').replace(/<[^>]+>/g, '').replace(/^.*· /, '').trim();
   const sagaOk = q => !!q && (!!q.story || !SHARED.has(plain(q.ask)));
   const inSaga = () => { const L = ((G.LIFE || {}).RPT || {}).last; return !!(L && sagaOk(L.q)); }; // RP.open이 고르기 전에 RP.last.q를 적는다
-  const ALL = [Object.assign(/^(?!ev_)/, { test: id => inSaga() && !/^ev_/.test(id) })]; // RegExp 꼴이라야 deny가 받는다(engine/repertoire.js denied)
+  const ALL = [Object.assign(/^(?!ev_)/, { test: id => inSaga() && !/^ev_/.test(id) })]; // RegExp 꼴이라야 deny가 받는다(engine/cultivation/repertoire.js denied)
   const sagaQ = c => !c.q || sagaOk(c.q);
   const put = (k, v) => {
     for (const x of v.add || []) { const w = x.when; x.when = w ? c => sagaQ(c) && w(c) : sagaQ; }
@@ -22,7 +22,7 @@
     o.add = (o.add || []).concat(v.add || []); o.deny = (o.deny || []).concat(v.deny || []); o.vary = Object.assign({}, o.vary || {}, v.vary || {}); if (v.kind && !o.kind) o.kind = v.kind;
   };
   const X = (id, fam, label, hint, ok, o) => Object.assign({ id: 'ev_p09_' + id, fam, label, hint, ok, route: 'accept' }, o || {});
-  // 첫 선택지가 싸움(맞선다·벤다·칼을 뽑는다…)이면 'accept'가 이어지지 않으니(engine/repertoire.js routeIdx) 'fight'로 잇는다
+  // 첫 선택지가 싸움(맞선다·벤다·칼을 뽑는다…)이면 'accept'가 이어지지 않으니(engine/cultivation/repertoire.js routeIdx) 'fight'로 잇는다
   const F = (id, fam, label, hint, ok, o) => X(id, fam, label, hint, ok, Object.assign({ route: 'fight' }, o || {}));
   const SH = (id, fam, label, hint, ok, o) => X(id, fam, label, hint, ok, Object.assign({ route: /숨을 죽인다/ }, o || {})); // 숨는 바탕 선택지로 바로 잇는다
   const M = k => c => ((c.me || {})[k] || 0) > 40;
@@ -456,7 +456,7 @@
   });
 
   // ───────── 평생의 맞수 ─────────
-  // 첫 주먹: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
+  // 첫 주먹: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/cultivation/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
   put('첫 주먹', {
     deny: ALL,
     vary: {
@@ -615,7 +615,7 @@
   // 산문 앞의 고아 · 도망친 아이: 선택지가 하나뿐이고 물러서는 길이 아니라 대응 수를 붙이면 결과 글이 걷힌다. 공통 수를 막고 꼴만 둔다
   put('산문 앞의 고아', { deny: ALL, vary: { '충실한 제자인 척한다': [[M('sly'), '천연덕스럽게 충실한 제자 노릇을 한다'], [M('timid'), '(들킬까 떨며) 충실한 제자인 척한다']] } });
   put('도망친 아이', { deny: ALL, vary: { '잊고 산다': [[M('grudge'), '(가끔 꿈에 보여도) 잊고 산다']] } });
-  // 스승의 온기: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
+  // 스승의 온기: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/cultivation/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
   put('스승의 온기', {
     kind: 'sect', deny: ALL,
     vary: {
@@ -686,7 +686,7 @@
       '공을 의형에게 돌린다': [[M('loyal'), '형님을 세워 공을 돌린다']],
     },
   });
-  // 관아의 사슬: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
+  // 관아의 사슬: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/cultivation/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
   put('관아의 사슬', {
     kind: 'official', deny: ALL,
     vary: {
@@ -830,7 +830,7 @@
       '침보다 약을 먼저 익히겠다고 한다': [[M('timid'), '(손이 떨려) 약부터 익히겠다고 한다']],
     },
   });
-  // 역병 마을: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
+  // 역병 마을: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/cultivation/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
   put('역병 마을', {
     deny: ALL,
     vary: {
@@ -840,7 +840,7 @@
   });
   // 같은 독: 두 길 모두 결과 글이 걷히는 자리라 전용 수를 두지 않는다
   put('같은 독', { deny: ALL, vary: { '해독약을 만든다': [[c => c.me && c.me.sharp, '독의 결을 읽어 해독약을 짓는다'], [c => c.hurt >= 1, '(독에 상한 몸으로) 해독약을 만든다']] } });
-  // 약과 독: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
+  // 약과 독: 대응 층이 이을 수 있는 바탕 길이 물러서는 길(exitOf)과 겹쳐 결과 글이 걷힌다(engine/cultivation/repertoire.js tidyAll). 숙명의 결과 글을 지키려고 전용 수 없이 꼴만 둔다
   put('약과 독', {
     kind: 'care', deny: ALL,
     vary: {

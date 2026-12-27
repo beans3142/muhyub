@@ -99,7 +99,7 @@
 - 직업 이름을 가려도 어느 직업의 이야기인지 알 수 있는가
 - 숫자, 시대에 없는 말, 뜻 모를 비유가 없는가
 
-`node tools/check_calling.cjs`가 셀 수 있는 것을 센다. 셀 수 없는 것은 배포 뒤 QA([배포 QA 절차](../../skills/muhyub-deploy-qa/SKILL.md))에서 사람이 읽듯 읽는다.
+`node tools/checks/check_calling.cjs`가 셀 수 있는 것을 센다. 셀 수 없는 것은 배포 뒤 QA([배포 QA 절차](../../skills/muhyub-deploy-qa/SKILL.md))에서 사람이 읽듯 읽는다.
 
 ## 바탕
 

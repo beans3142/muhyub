@@ -1,4 +1,4 @@
-// 이름 없는 마을에서 태어나기(v2/engine/spawn.js). 설계는 docs/life-paths.md 4절.
+// 이름 없는 마을에서 태어나기(v2/engine/world/spawn.js). 설계는 docs/design/story/life-paths.md 4절.
 //  G.SPAWN.REGION   태어날 수 있는 지역과 몫(사람이 많이 사는 땅일수록 크다)
 //  G.SPAWN.HOUSE    마을의 일마다 어떤 집에서 나는가. [출신 id, 몫]. 출신 id 끝에 지역이 붙는 것은 엔진이 붙인다
 //  G.SPAWN.RARE     어느 마을에나 드물게 있는 집

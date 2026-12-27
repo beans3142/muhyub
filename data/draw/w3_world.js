@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 향 세 대 · 방을 묻는 손님 · 국밥집의 훈수 · 고을이 내민 빈 장원 · 무림의 끄나풀 · 한 번만 쥐어 보면 · 날에 붙은 것 · 날마다 드신 차 · 나를 부르는 어른 · 귀 하나의 값 · 하인을 때린 아이
 (function (G) {
 'use strict';
@@ -1702,7 +1702,7 @@ T.push(`
 값 merit+2;align-3;bond-10
 `);
 
-// ═════════ 나를 부르는 어른(engine/scout.js scout_elder) ═════════
+// ═════════ 나를 부르는 어른(engine/events/scout.js scout_elder) ═════════
 // 옮기고 남는 셈은 go.yes·ask·stay가 한다. old 지금 스승이 있다 · allow 보내 준다 · up 배분이 오른다. 이 장면의 어른에게는 칠 년 전에 떠난 제자가 있다
 DO['scout_elder/tea'] = {
   prep: c => { const a = c.a = c.a || {}; if (!a.go) { const t = turn++; a.go = {}; a.old = t % 2 ? c.cast.n : null; a.allow = t % 4 === 1; a.up = t % 3 === 0; Object.assign(c.label, { seat: '장로', gen: '이대제자', old: '스승' }); } Object.assign(c.label, { o: '스승', k: '심부름하는 아이' }); },

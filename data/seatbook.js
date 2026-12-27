@@ -1,7 +1,7 @@
 // 자리별 사건(2026-12-24 사용자: 「세력별 / 직책별 이벤트도 추가 필요」, 「발생 이벤트도 세력이나 경지에 따라 개편」).
-// 소속이 있는 해의 갈림길 가운데 그 자리에 맞춘 사건이 백에 하나에서 셋뿐이었다(tools/audit_standing.cjs, 서른여섯 생).
+// 소속이 있는 해의 갈림길 가운데 그 자리에 맞춘 사건이 백에 하나에서 셋뿐이었다(tools/audits/audit_standing.cjs, 서른여섯 생).
 // 사건마다 그 자리여야 오는 까닭이 있다. 집사는 장부를, 당주는 당의 몫을, 장로는 표를 쥔다.
-// need.post는 자리 칸이다(engine/seatlife.js SEATS.post): novice 갓 든 말단, rank 평단원, core 배분 위의 제자·직계 자제, captain 첫 지휘, unit 한 무리를 맡음,
+// need.post는 자리 칸이다(engine/organizations/seatlife.js SEATS.post): novice 갓 든 말단, rank 평단원, core 배분 위의 제자·직계 자제, captain 첫 지휘, unit 한 무리를 맡음,
 // officer 당주·각주·분타주·총관, elder 장로·호법·군사, retired 원로·태상장로, second 부수장, heir 소가주, head 수장. need.gap은 자리에 견준 내 강함(over·fit·under).
 // 산문 안 사건과 같은 칸(src '문파')으로 뜬다. 같은 칸의 다른 사건보다 무겁게 뽑힌다(w).
 (function (G) {

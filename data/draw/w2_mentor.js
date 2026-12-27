@@ -1,13 +1,13 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 스승과 제자, 가까운 사람의 비밀, 쌍검의 사이 해, 제자로 부르는 어른
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
-// 점검 도구(tools/draw_lib.cjs)는 장면의 인자 없이 연다. 그때만 쓰는 값을 차례로 바꿔 넣는다. 게임에서는 진짜 값이 이긴다
+// 점검 도구(tools/lib/draw_lib.cjs)는 장면의 인자 없이 연다. 그때만 쓰는 값을 차례로 바꿔 넣는다. 게임에서는 진짜 값이 이긴다
 let turn = 0;
 const D = (c, k, o) => { const r = c.a.done && c.a.done(k, o); return r && typeof r.next === 'function' ? r : null; }; // 셈만 하고 옛 글은 덧붙이지 않는다
 
-// ---------- 제자의 하산(v2/engine/teach.js TC.leave) ---------- want 가고 싶어 한다 · ready 혼자 설 만하다
+// ---------- 제자의 하산(v2/engine/activities/teach.js TC.leave) ---------- want 가고 싶어 한다 · ready 혼자 설 만하다
 const send = o => function* (c) { D(c, 'send', o); }, hold = o => function* (c) { D(c, 'stay', o); };
 DO['mt_leave/letter'] = { prep: c => { if (!c.a.kind) { const t = turn++; Object.assign(c.a, { kind: 'letter', want: t % 2 === 1, ready: t % 3 > 0 }); } c.label.gate = c.label.gate || '문을'; c.label.b = '표두'; },
   보냄: send(), 보냄일: send({ real: 10 }), 머묾: hold(), 겨룸: function* (c) { if (c.a.ready) D(c, 'send'); else D(c, 'stay', { taught: true }); }, 한철: function* (c) { D(c, c.a.want ? 'send' : 'stay', { real: 10 }); }, 흥정: function* (c) { D(c, c.ok ? 'send' : 'stay'); } };
@@ -20,7 +20,7 @@ DO['px_secret/sleeve2'] = { prep: sec('병'), 곁에: run('stay'), 의원: run(c
 DO['px_secret/knot'] = { prep: sec('빚'), 갚음: run('pay'), 싸움: run('fight') };
 DO['px_secret/hands'] = { prep: sec('세가 자제'), 숨김: run('keep'), 집으로: run('home') };
 
-// ---------- 사부의 처소(engine/rapport.js master) ---------- 스승의 말은 늘 반말, 내 말은 늘 높임말이라 =로 적는다. sn 숨은 수를 몇 마디 들었나
+// ---------- 사부의 처소(engine/relationships/rapport.js master) ---------- 스승의 말은 늘 반말, 내 말은 늘 높임말이라 =로 적는다. sn 숨은 수를 몇 마디 들었나
 DO['px_master/snow'] = { prep: c => { if (c.a.sn == null) { const t = turn++; Object.assign(c.a, { sn: t % 3, secret: t % 2 === 0, art: t % 3 ? '매화검법' : '' }); c.label.art = '매화검법'; } c.a.첫마디 = !(c.a.sn > 0); c.a.끝마디 = c.a.sn >= 2; c.label.n = '스승'; },
   배움: function* (c) { D(c, 'ask'); }, 배움되면: function* (c) { D(c, c.ok ? 'ask' : 'back'); }, 비전: function* (c) { D(c, c.ok ? 'secret' : 'wait'); }, 옛일: function* (c) { D(c, 'past'); }, 혼자: function* (c) { D(c, 'back'); } };
 
@@ -35,7 +35,7 @@ const sg = (f, jb, mb) => saga('sign', f, jb, mb), sc = (f, jb, mb) => saga('sec
 DO['px_twin_mid/sign'] = { prep: twin('sign', [['hid'], ['burned'], ['told'], []]), 지남: sg(), 맥: either(sg('pulse'), sg()), 알림: sg('warned', -10, 5), 밤수련: either(sg('stayed', 10), sg()), 곁: sg('stayed', 10) };
 DO['px_twin_mid/sect'] = { prep: twin('sect', [['warned', 'pulse'], ['sheltered', 'hid'], ['dragged', 'stayed'], ['hid', 'stayed'], []]), 지남: sc(), 내탓: sc('owned', 0, 10), 다말함: either(sc('told2'), sc()), 말함: sc('told2'), 모름: sc(null, 0, -10) };
 
-// ---------- 나를 부르는 어른(engine/scout.js) ---------- 옮기고 남는 셈은 옛 길 셋(yes·ask·stay)이 한다. old 지금 스승 · allow 보내 주는가 · up 배분이 오르는가
+// ---------- 나를 부르는 어른(engine/events/scout.js) ---------- 옮기고 남는 셈은 옛 길 셋(yes·ask·stay)이 한다. old 지금 스승 · allow 보내 주는가 · up 배분이 오르는가
 const scout = seat => c => { const a = c.a; if (!a.go) { const t = turn++; a.go = {}; a.old = t % 2 ? c.cast.n : null; a.allow = t % 4 === 1; a.up = t % 3 === 0; Object.assign(c.label, { seat, gen: '이대제자', old: '스승' }); } c.label.o = '스승'; c.label.e = '옆자리 어른'; c.label.k = '아이'; };
 const yes = v => function* (c) { if (c.a.go.yes) yield* c.a.go.yes(); if (v && c.a.old) c.a.old.bond = Math.min(100, (c.a.old.bond || 0) + v); };
 DO['scout_hall/line'] = { prep: scout('당주'), 둘다: yes(9) };

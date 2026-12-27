@@ -1,5 +1,5 @@
-// 벗·사형제·스승 사이의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다.
-// 전에는 engine/bondev.js가 한 줄 도입과 한 줄 결과로 치렀다. 부르는 때와 사람 고르기, 값의 크기는 그대로 두고 장면만 여기서 짠다.
+// 벗·사형제·스승 사이의 일(engine/events/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
+// 전에는 engine/relationships/bondev.js가 한 줄 도입과 한 줄 결과로 치렀다. 부르는 때와 사람 고르기, 값의 크기는 그대로 두고 장면만 여기서 짠다.
 // arg = { n, cost, doc, grow, … }. 상대가 나에게 쓰는 말은 U, 내가 상대에게 쓰는 말은 M으로 [하오, 해, 합쇼] 가운데 하나를 고른다.
 (function (G) {
 'use strict';
@@ -8,7 +8,7 @@ const A = G.ACTS = G.ACTS || {};
 const fam = r => r === 'hae' || r === 'haera' ? 1 : r === 'hapsyo' || r === 'haeyo' ? 2 : 0;
 const U = (c, hao, hae, hon, k) => { let r = 0; try { r = fam(L.SP.rel(c.P, c.cast[k || 'n']).reg); } catch (e) { r = 0; } return [hao, hae, hon][r]; };
 const M = (c, hao, hae, hon, k) => { let r = 0; try { r = fam(L.SP.relMe(c.P, c.cast[k || 'n']).reg); } catch (e) { r = 0; } return [hao, hae, hon][r]; };
-// 손으로 짠 장면은 한 생에 한 번만 온다. 사람이 바뀌어도 글은 같기 때문이다. 다 본 뒤에는 그 일이 오지 않는다(engine/bondev.js act가 조용히 건너뛴다)
+// 손으로 짠 장면은 한 생에 한 번만 온다. 사람이 바뀌어도 글은 같기 때문이다. 다 본 뒤에는 그 일이 오지 않는다(engine/relationships/bondev.js act가 조용히 건너뛴다)
 const once = list => { list.forEach(h => { if (h.again) return; /* 다시 올 갈래(명절 말미처럼 해마다 도는 일)는 막지 않는다 */ const w = h.w; h.w = c => (c.lastOf(h.id) ? 0 : w(c)); }); return list; };
 const was = w => w + ((String(w).charCodeAt(String(w).length - 1) - 0xAC00) % 28 ? '이었다' : '였다'); // 지난 일의 「이다」
 G.ACTU = { U, M, once, was };

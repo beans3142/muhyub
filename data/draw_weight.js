@@ -1,5 +1,5 @@
-// 선택지의 뜻(의도)마다 나올 확률을 내 처지와 특성으로 올리고 내리는 표(2026-12-26 사용자). 읽는 곳은 engine/pool.js, 쓰는 법은 docs/choice-pool.md.
-// 막는 것(돈이 없는데 돈으로 푼다)은 여기가 아니라 조건으로 막는다. 여기서는 「나다움」만 다룬다. 조건 이름은 engine/situ.js
+// 선택지의 뜻(의도)마다 나올 확률을 내 처지와 특성으로 올리고 내리는 표(2026-12-26 사용자). 읽는 곳은 engine/events/pool.js, 쓰는 법은 docs/design/systems/choice-pool.md.
+// 막는 것(돈이 없는데 돈으로 푼다)은 여기가 아니라 조건으로 막는다. 여기서는 「나다움」만 다룬다. 조건 이름은 engine/events/situ.js
 (function (G) {
 'use strict';
 const W = (s) => s.trim().split('\n').map(l => { const m = l.trim().match(/^(\S+)\s+([\d.]+)$/); if (!m) throw Error('무게 줄: ' + l); return [m[1], +m[2]]; });

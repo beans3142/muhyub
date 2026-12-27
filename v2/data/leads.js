@@ -1,6 +1,6 @@
 // ver 2 주연·조연·단역 128명의 상세 설계(등급, 성격, 외형, 특성, 고정 사실, 기본 흐름, 갈림 조건, 주인공과의 엮임, 무공, 관계).
-// 사람이 읽는 판은 docs/v2-leads.md. id는 v2/data/people.js의 G.V2_PEOPLE id와 같다.
-// traits의 이름은 v1 data/traits*.js에 있는 특성 이름만 쓴다. 주연의 특성은 v2/engine/leadborn.js가 싸움과 판정에 싣는다(태생 값은 v2/data/lead_born.js).
+// 사람이 읽는 판은 docs/design/world/v2-leads.md. id는 v2/data/people.js의 G.V2_PEOPLE id와 같다.
+// traits의 이름은 v1 data/traits*.js에 있는 특성 이름만 쓴다. 주연의 특성은 v2/engine/activities/leadborn.js가 싸움과 판정에 싣는다(태생 값은 v2/data/lead_born.js).
 // personality{axis 성격 축, want 욕망, line 넘지 않는 선, belief 신념, voice 말버릇}
 // looks{base 공통, young 청년, mid 중년, old 노년: 1490~1639년 안의 단계만, 없으면 null}
 // traits{born 타고난 것, gain[{n 이름, when 언제, how 무엇으로}]} fixed 고정 사실, flow 기본 흐름, branches[{if, then}], withPlayer{first, close, foe}

@@ -1,4 +1,4 @@
-// 위소청 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/wisocheong.md
+// 위소청 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/wisocheong.md
 // 물음: 늦은 것은 틀린 것인가. 「다시」의 뜻이 나이마다 바뀐다.
 // 말버릇: 틀리게 말한 것을 그 자리에서 고쳐 말한다. 세어 본다. 칭찬이 진단처럼 나온다. 절대 하지 않을 말: 어쩔 수 없었다, 다들 그랬다, 전쟁이었다, 용서해 달라.
 // 이어지는 물건: 메밀(꽃대·팔린 밭·베개·늦은 밭), 작은 책(반성문 종이·천산의 빈 줄·매운학에게 가는 책), 왼발(벌을 선 날·스승의 마지막 말)

@@ -1,10 +1,10 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const fx = function* (P, l, n) { if (n) yield* G.LIFE._in.applyFx(P, l, n); };
 const live = b => b && b.alive !== false && !b.captive && !b.missing && !b.jail && !b.far && !b.apart;
-// 점검 도구(tools/draw_lib.cjs)는 사람만 세우고 부르는 쪽(engine/marry.js)이 넘기는 사정과 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 go가 있다
+// 점검 도구(tools/lib/draw_lib.cjs)는 사람만 세우고 부르는 쪽(engine/relationships/marry.js)이 넘기는 사정과 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 go가 있다
 const bare = (c, f) => { if (c.a.go) return; const none = function* () {}; c.a.go = { care: none, money: none, month: none, left: none, die: none, go: none, no: none, lend: none, bit: none }; f(c.cast.n, !!((c.P.seed || 0) & 4)); };
 
 // ═════════ 앓는 부모(data/act_kin.js kin_sick) ═════════

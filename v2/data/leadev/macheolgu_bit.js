@@ -1,4 +1,4 @@
-// 마철구의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/macheolgu.md
+// 마철구의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/macheolgu.md
 // 고함이 먼저 오고 사람이 나중에 온다. 걱정은 「먹었냐」, 베푼 것은 「귀찮아서」. 셈을 틀리는데 틀린 만큼 상대가 더 받는다. 정말로 무너지면 목소리가 작아진다
 // 「미안하다」 「고맙다」 「살려 달라」 「힘들다」와 냄새 이야기는 하지 않는다. 셋째 봉구는 1515년에 죽었을 수도 있으니 그 뒤에는 부르지 않는다
 (function (G) {

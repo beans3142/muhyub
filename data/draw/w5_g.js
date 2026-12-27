@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 고향으로 가는 관 · 두 번 찍힌 도장 · 안에서 열리는 쪽문 · 오지 않는 자객 · 갈림길의 젊은 표두 · 표국 딸의 부탁 · 담을 넘어온 혼담 · 절 뒤의 술독
 (function (G) {
 'use strict';

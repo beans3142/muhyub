@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 함께 가겠다는 사람 · 대신 맞은 칼 · 수상한 수하 · 수하들의 불만 · 돌아간 자리
 (function (G) {
 'use strict';
@@ -436,7 +436,7 @@ T.push(`
 + 서술: 우리는 다음부터 어디 갈 때는 먼저 말하기로 했다. 해가 질 때까지 걸었는데 다리가 하나도 아프지 않았다.
 값 bond+10
 `);
-// 고른 길의 셈은 엔진의 done에 맡긴다. with는 동행이 되고 no는 다음에 다시 온다(engine/depth.js compSlot)
+// 고른 길의 셈은 엔진의 done에 맡긴다. with는 동행이 되고 no는 다음에 다시 온다(engine/events/depth.js compSlot)
 const comp = f => function* (c) { c.a.done(typeof f === 'function' ? f(c) : f); };
 DO['px_comp/stone'] = { with: comp('with'), no: comp('no'), race: comp('with'), seeds: comp('with'), scare: comp(c => (is(c, '겁많음/셈빠름') ? 'no' : 'with')) };
 

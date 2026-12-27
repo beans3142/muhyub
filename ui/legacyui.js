@@ -1,4 +1,4 @@
-// 지난 생이 남기는 것의 화면(engine/legacy.js): 첫 화면의 「지난 생이 남긴 것」 쪽지와 끝 화면의 「이 생이 남기는 것」. 숫자 없이 막대와 말로만 보인다
+// 지난 생이 남기는 것의 화면(engine/world/legacy.js): 첫 화면의 「지난 생이 남긴 것」 쪽지와 끝 화면의 「이 생이 남기는 것」. 숫자 없이 막대와 말로만 보인다
 (function () {
 'use strict';
 const X = window.LIFE && LIFE.PAST; if (!X) return;

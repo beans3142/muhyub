@@ -1,4 +1,4 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p33: 등록 사건 LIFE.TPL 아흔여덟). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p33: 등록 사건 LIFE.TPL 아흔여덟). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: data/murimbook3.js · wfam3 · 생업(j4_) · 숙명(s4_) · 집안(p12_) 등. 대본은 data/scenebook*.js
 // 길(route) 메모: 수마다 맞는 바탕 선택지의 자리(번호)를 적고, ev()가 그 글을 가리키는 정규식으로 바꾼다.
 //   바탕의 결과 글이 뒤따르므로 내 글은 그 앞의 한 박자다(결과를 단정하지 않는다). 물러설 길이 없는 사건의 마지막 길은 엔진이 글을 걷으므로 그리로 잇는 수는 장면을 끝맺는다.

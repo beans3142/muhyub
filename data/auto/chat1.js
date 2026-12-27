@@ -1,4 +1,4 @@
-// 성격대로 지나가는 일의 글(짧은 대화 1). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js
+// 성격대로 지나가는 일의 글(짧은 대화 1). 형식과 쓰는 기준은 docs/design/systems/self-act.md, 고르기는 engine/events/selfact.js
 (function (G) {
 'use strict';
 const A = G.AUTO_EV = G.AUTO_EV || {};

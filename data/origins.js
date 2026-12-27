@@ -1,4 +1,4 @@
-// 출신 데이터 (자동 생성: node tools/gen_origins.js). 총 705종, 가중치 합 2299.7
+// 출신 데이터 (자동 생성: node tools/generators/gen_origins.js). 총 705종, 가중치 합 2299.7
 (function (G) {
 G.ORIGINS = [
 {"id":"farmer_강남","n":"강남 빈농의 집","w":16.25,"wealth":0,"align":0,"status":"양민","career":"farm","region":"강남"},

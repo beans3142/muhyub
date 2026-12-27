@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): 어느 갈래에나 덧붙는 공통 수
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): 어느 갈래에나 덧붙는 공통 수
 //  any: 상대가 있는 모든 장면(needN). anySolo: 상대가 없는 모든 장면({n} 금지)
 // 엉뚱한 데 붙지 않게 c.kind로 거른다. 숫자 글자 금지
 (function (G) {

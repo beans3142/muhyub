@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 벗이 찾아온 자리 셋(come_friend)과 수하가 찾아온 자리 둘(come_man). 옛 장면은 data/act_come.js
 (function (G) {
 'use strict';

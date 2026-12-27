@@ -1,0 +1,25 @@
+name: Repository quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  repository-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python tools/maintenance/check_repository.py
+      - run: python tools/build_knowledge_base.py --check
+      - run: node tools/checks/check_startup.js
+      - run: node tools/checks/check_cast_visuals.cjs
+      - run: node tools/checks/check_event_expansion.cjs
+      - run: node tools/checks/check_rules.cjs
+      - run: node tools/checks/check_random.cjs

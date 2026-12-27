@@ -1,4 +1,4 @@
-// 다정: 먹이고 입히고 걱정한다. 남 챙기다 제 일을 그르친다. 쓰는 법은 docs/npc-voice.md 「말 적는 법」
+// 다정: 먹이고 입히고 걱정한다. 남 챙기다 제 일을 그르친다. 쓰는 법은 docs/design/story/npc-voice.md 「말 적는 법」
 (typeof window !== 'undefined' ? window : globalThis).NPC_SAY = [...((typeof window !== 'undefined' ? window : globalThis).NPC_SAY || []), `
 @ 결:다정
 밥은? 아니, 언제 먹었냐고 묻는 거야. 어제 먹은 건 먹은 게 아니야.

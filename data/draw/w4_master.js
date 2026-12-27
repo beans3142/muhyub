@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -351,7 +351,7 @@ T.push(`
 값 bond+9;merit-1
 `);
 
-// ═════════ 두 제자(data/act_gate.js disc_two, engine/bondev.js rival) ═════════ n·b 둘 다 내 제자. 겨루기는 옛 길 bout이 이긴 쪽({w})과 진 쪽({l})을 정한다
+// ═════════ 두 제자(data/act_gate.js disc_two, engine/relationships/bondev.js rival) ═════════ n·b 둘 다 내 제자. 겨루기는 옛 길 bout이 이긴 쪽({w})과 진 쪽({l})을 정한다
 const two = k => function* (c, P) { const g = c.a.go && c.a.go[k]; if (g) yield* g(c, P); };
 DO['disc_two/broom'] = {
   prep: c => { const a = c.a; if (!a.go) { a.go = {}; const b = c.cast.b = c.cast.b || extra(c.P, '둘째 제자', '제자', 17); c.label.b = b.name; c.cast.n.age = Math.min(c.cast.n.age || 19, 21); a.bout = () => ({ w: c.cast.n, l: c.cast.b }); if (c.P.age < 40) c.P.age = 46; } }, // 점검 도구만 지나는 길
@@ -1132,7 +1132,7 @@ T.push(`
 값 wealth-5;bond+13
 `);
 
-// ═════════ 간직한 영약: 내 몸에 버거운 약(v2/data/act_teach.js mt_pill/strong) ═════════ 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
+// ═════════ 간직한 영약: 내 몸에 버거운 약(v2/data/act_teach.js mt_pill/strong) ═════════ 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/activities/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
 const dropPill = c => { D(c, 'keep'); const l = c.P.pills || [], k = l.findIndex(x => x.n === c.label.pill); if (k >= 0) l.splice(k, 1); };
 DO['mt_pill/strong'] = {
   prep: c => {

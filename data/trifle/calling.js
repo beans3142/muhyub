@@ -1,4 +1,4 @@
-// 삶의 길마다 물음 없이 지나가는 하루(engine/trifle.js). 이름표 tag는 v2/engine/calling.js가 붙인다: '일:길'(지금 기운 길)과 '일:사건'(겪은 일)
+// 삶의 길마다 물음 없이 지나가는 하루(engine/events/trifle.js). 이름표 tag는 v2/engine/activities/calling.js가 붙인다: '일:길'(지금 기운 길)과 '일:사건'(겪은 일)
 (function (G) {
 'use strict';
 const D = G.TRIFLE_DAY = G.TRIFLE_DAY || [], add = (o, l) => l.forEach(([id, t, x]) => D.push(Object.assign({ id, t }, o, x)));

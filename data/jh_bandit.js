@@ -1,4 +1,4 @@
-// 산채를 치는 일과 이웃 문파를 치는 일(2026-12-24). 카드는 docs/events-jianghu-cards.md 4절. engine/planpath.js PP.local이 부른다.
+// 산채를 치는 일과 이웃 문파를 치는 일(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 4절. engine/events/planpath.js PP.local이 부른다.
 // 같은 「산적 소탕」이라도 맡는 일은 내 강함과 자리에 따라 다르다: 솥을 지는 막내, 줄을 잡는 손, 채주와 맞서는 사람, 명을 내리는 사람, 이름만으로 산채를 비우는 사람.
 // 산채에 몸담은 사람에게는 같은 일이 거꾸로 온다(home). 공과 이름의 크기는 a.done(갈래)이 예전 값 그대로 준다.
 (function (G) {

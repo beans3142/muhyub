@@ -1,5 +1,5 @@
 // 대사 뽑기: 「함께 일하자는 제안」(data/act_offer.js의 px_offer). 게임에서 가장 자주 뜨는 장면이다(2026-12-26 사용자: 넷이 다 거절한다는 뜻이다).
-// 쓰는 법은 docs/dialogue-write-guide.md, 본보기는 data/draw/first.js. 셈(돈·싸움·입문·사로잡힘)은 옛 장면과 같은 값이다. 글만 새로 썼다
+// 쓰는 법은 docs/design/story/dialogue-write-guide.md, 본보기는 data/draw/first.js. 셈(돈·싸움·입문·사로잡힘)은 옛 장면과 같은 값이다. 글만 새로 썼다
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -48,7 +48,7 @@ function* run(c, P) {
   if (c.a.뒷배) { reveal(c); foe(c); fin(c); return node(c, '뒷배'); }
   return node(c, '함정', { title: m === 'capture' ? '잠긴 마차' : '닫힌 문' });
 }
-// 싸움 앞의 말은 싸움보다 먼저 보여야 한다(engine/act.js hold와 같은 까닭)
+// 싸움 앞의 말은 싸움보다 먼저 보여야 한다(engine/events/act.js hold와 같은 까닭)
 function* bout(c, P) {
   const n = c.o.n; yield { stake: 2, ask: '함께 일하자는 제안', text: c._tail || '', options: [['자세를 잡는다', '']], month: P.month, npc: { name: n.name, role: n.role }, who: n, keepTalk: true, noVar: true };
   const r = yield* I().fight(P, n, { spar: true, draw: true }); if (!P.alive) return null;

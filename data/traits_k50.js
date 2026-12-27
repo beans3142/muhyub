@@ -1,7 +1,7 @@
 // 무협 클리셰 특성 백 가지(2026-12-15 사용자: 「천살성도 서치하고 무협 클리셰에 따른 특성 추가 50종」 「성장 + 클리셰 신규 동일」).
-// 조사와 출처: docs/traits-k50.md. 두 작품 넘게 겹치는 구조만 썼다.
+// 조사와 출처: docs/design/systems/traits-k50.md. 두 작품 넘게 겹치는 구조만 썼다.
 // TRAITS_K50: 타고나는 특성 쉰 가지. 범품은 소소한 특성(TRAITS_MINOR)에, 그 위는 큰 특성(TRAITS)에 든다.
-// TRAITS_G50: 살면서 붙는 특성. when.rule이 해마다 참이면 p의 확률로 붙는다(engine/growk.js). why가 붙는 까닭 한 줄이다.
+// TRAITS_G50: 살면서 붙는 특성. when.rule이 해마다 참이면 p의 확률로 붙는다(engine/cultivation/growk.js). why가 붙는 까닭 한 줄이다.
 (function (G) {
 const TRAITS_K50 = [
   { id:'b_k01', n:'무학의 눈', c:'재능', tier:'상품', good:2, p:3000,
@@ -184,7 +184,7 @@ const TRAITS_K50 = [
     e:'칠정에 쉽게 휘둘린다.',
     fx:{ bd:{'심마 저항':-8}, mul:{'주화입마 확률':1.2} },
     line:'심마에 약하다, 주화입마 위험이 커진다' },
-  // 2026-12-24: 영약의 효과(engine/traitfx.js pillMul)와 주화입마 배율(TF.devMul)은 엔진이 읽는데 그 값을 가진 특성이 한두 개뿐이었다
+  // 2026-12-24: 영약의 효과(engine/cultivation/traitfx.js pillMul)와 주화입마 배율(TF.devMul)은 엔진이 읽는데 그 값을 가진 특성이 한두 개뿐이었다
   { id:'b_k51', n:'흔들리지 않는 심지', c:'성정', tier:'중품', good:1, p:60000,
     e:'칠정이 일어도 오래 머물지 않는다.',
     fx:{ bd:{'심마 저항':8}, mul:{'주화입마 확률':0.75}, check:{주화입마:8} },
@@ -299,7 +299,7 @@ const TRAITS_G50 = [
     line:'피해자를 달래고 사람을 이끄는 판정이 오른다',
     why:'사람들이 내 이름 뒤에 대협을 붙여 부른다.' },
   { id:'g_k13', n:'무림공적', c:'후천', tier:'후천', good:0, p:0.4,
-    when:{ hook:'P.flags.gongjeok (무림맹 추살령, engine/cult.js·depth.js가 이미 쫓는다)', rule:`!!P.flags.gongjeok`,
+    when:{ hook:'P.flags.gongjeok (무림맹 추살령, engine/cultivation/cult.js·depth.js가 이미 쫓는다)', rule:`!!P.flags.gongjeok`,
       text:'무림맹이 나를 무림공적으로 정했다' },
     e:'정파 전체가 내 목을 노린다. 쫓기는 몸이 도망에 익는다.', fx:{ check:{도주:10, '몸을 피한다':6}, bond:{start:-4} },
     line:'도주·몸 피하기 판정이 오른다, 첫인상이 나쁘다',

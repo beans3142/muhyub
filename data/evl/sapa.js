@@ -1,5 +1,5 @@
 // 사파·마교·전장 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/sapa.tsv
-// 카드는 docs/events-sapa-cards.md. 마교는 광신과 강자존(사람을 소모품으로 쓰고 매수되지 않는다), 사파는 자유와 분열과 수탈(거래와 상납)이다.
+// 카드는 docs/design/story/events-sapa-cards.md. 마교는 광신과 강자존(사람을 소모품으로 쓰고 매수되지 않는다), 사파는 자유와 분열과 수탈(거래와 상납)이다.
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER = G.EV_LEDGER || {}, A = G.ACTS = G.ACTS || {};
@@ -13,7 +13,7 @@ const F = (id, t, pre, beats, key, win, lose, o) => ({ id, t, res: () => ({ pre,
 // 이긴 싸움 끝에 상대를 죽였으면 D의 두 번째 글을 쓴다(산 사람의 뒷말이 죽은 사람 입에서 나오지 않게)
 const D = (r, ...dead) => Object.assign(r, { dead });
 const then = (r, next) => Object.assign({}, r, { next });
-// 사파 낱말({fac} {boss} {rfac} …)은 engine/sapa.js가 처지에 맞춰 채운다. 빈 틀 하나를 채우게 해서 읽는다
+// 사파 낱말({fac} {boss} {rfac} …)은 engine/organizations/sapa.js가 처지에 맞춰 채운다. 빈 틀 하나를 채우게 해서 읽는다
 const TK = ['fac', 'boss', 'top', 'union', 'rfac', 'rival', 'owe', 'gunso', 'over', 'by', 'chae', 'chaeju', 'turf'];
 const tok = (P, o) => { const x = { id: '_evl', src: o.src, spPool: o.spPool, spKeep: o.spKeep, n: '', s: TK.map(k => `{${k}}`).join('|'), ch: [] }; G.LIFE.onTpl(P, x); const v = x.s.split('|'), l = {}; TK.forEach((k, i) => { l[k] = v[i]; }); return l; };
 const WET = [[/산채/g, '수채'], [/목책/g, '물목 말뚝']];
