@@ -37,7 +37,7 @@ const KID = {
   사: '숨이 넘어가려는 찰나, 형님들이 나를 둘러메고 빠져나왔다. 사흘 만에 눈을 떴다.', 마: '쓰러진 나를 같은 조의 교도가 끌어냈다. 교의 의원이 사흘 밤을 붙들고 있었다.', '': '쓰러진 나를 어른들이 둘러업고 뛰었다. 사흘 만에 눈을 떴다.',
 };
 function kid(P, kind, type) {
-  const i = I(), s = P.v2 && G.V2 && G.V2.STARTS && G.V2.STARTS[P.v2.start], side = s && KID[s.side] ? s.side : '';
+  const i = I(), s = P.v2 && G.V2 && G.V2.STARTS && G.V2.startOf(P), side = s && KID[s.side] ? s.side : '';
   if (type === '싸움') { P._rescueNow = true; i.say(P, KID[side], 'big'); i.hurtMe(P, 2, { kind: '외상', why: '칼끝에서 끌려 나오며' }); P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); }
   else { i.say(P, kind === 'hunger' ? '굶주려 숨이 가늘어졌다. 이웃이 나눠 준 미음 한 그릇으로 겨우 고비를 넘겼다.' : LIFE.fresh(P, 'brKid', ['앓다가 숨이 넘어가는 줄 알았다. 이레 만에 열이 내렸다.', '사흘 밤을 헛소리로 지새웠다. 나흘째 아침에 물을 찾았다. 방 안에 있던 어른들이 한꺼번에 숨을 내쉬었다.', '의원이 고개를 저으며 돌아간 밤이었다. 새벽에 식은땀이 나더니 숨이 고르게 돌아왔다.']), 'big'); if (P.age >= 6) i.hurtMe(P, 1, { kind: type === '기혈' ? '내상' : '병' }); }
 }

@@ -21,6 +21,9 @@ N.sum = function (rec) {
 };
 N.relic = id => G.PAST_RELICS.find(x => x.id === id) || null;
 N.opts = function (rec, ids) { const s = N.sum(rec); return { lo: s.lo, hi: s.hi, gift: s.gift, turn: s.turn, relics: (ids || []).filter(i => s.open.includes(i)).slice(0, s.slots) }; };
+// 태어날 때 정할 수 있는 것: 이름은 두 번, 성별은 네 번 살아 보면
+N.WANT = { name: [2, '두 번 살아 보면'], sex: [4, '네 번 살아 보면'] };
+N.can = (rec, k) => (rec && rec.lives || 0) >= N.WANT[k][0];
 N.startOpen = (rec, id) => { const x = G.PAST_START[id]; return !x || !!x[1](N.view(rec)); };
 
 const of = P => P.opts && P.opts.past || null, fixed = P => { const c = P.opts && P.opts.custom || {}; return !!(c.apt || c.traits); }; // 시작 설정에서 손수 정한 생은 건드리지 않는다

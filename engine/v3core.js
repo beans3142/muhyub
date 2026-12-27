@@ -34,7 +34,7 @@
     const fid = x.member ? x.member.fid : x.fid; // 주인공이거나 사람
     const f = fid && (G.FACTIONS || []).find(y => y.id === fid);
     if (f) return SIDE_T[f.t] || '중';
-    if (x.v2 && G.V2 && G.V2.W && G.V2.W.STARTS) { const s = G.V2.W.STARTS[x.v2.start]; if (s && s.side) return s.side; }
+    if (x.v2 && G.V2 && G.V2.W && G.V2.W.STARTS) { const s = G.V2.startOf(x); if (s && s.side) return s.side; }
     return x.t ? SIDE_T[x.t] || null : null;
   };
   // 종류마다 같은 자리의 말. org는 「우리 ○○」의 ○○
@@ -84,7 +84,7 @@
   V.turf = function (P, place) {
     place = place || P.place;
     const w = P.world, FS = G.FACTIONS || [], alive = f => f && f.alive !== false && f.state !== '멸문';
-    const st = P.v2 && G.V2 && G.V2.W && G.V2.W.STARTS ? G.V2.W.STARTS[P.v2.start] : null;
+    const st = P.v2 && G.V2 && G.V2.W && G.V2.W.STARTS ? G.V2.startOf(P) : null;
     const house = st && st.fid && place === st.home ? FS.find(f => f.id === st.fid) : null;
     const memberOf = P.member && P.member.fid;
     // 큰 고을에는 여러 세력이 함께 산다(무창: 신의문·쌍룡문·흑수방). 내 세력이 이 고을에 뿌리를 두었으면 그 세력이 내 쪽 주인이다

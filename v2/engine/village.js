@@ -8,13 +8,14 @@
 const LIFE = G.LIFE, A = LIFE && LIFE.LAND, R = LIFE && LIFE.REACH, LV = LIFE && LIFE.LEV, D = G.VILLAGE; if (!A || !R || !LV || !D) return;
 const V = LIFE.VIL = {}, I = () => LIFE._in, place = id => G.PLACES2[id], J = (a, b) => I().J(a, b), hash = A.hash, has = (n, r) => ((n && n.rels) || []).includes(r);
 const town = v => (A.map().vil[v] || {}).town || null, vname = v => (A.map().vil[v] || {}).n || '';
-const st = V.st = P => P.v2 && P.v2.vil || null;
+let BORN = null; // 지금 보고 있는 생이 난 마을. 이름난 사람이 없는 마을도 난 곳이면 G.VILLAGE_BORN의 이웃이 산다
+const st = V.st = P => { const s = P.v2 && P.v2.vil || null; BORN = s && s.born; return s; };
 const pick = (l, u) => l[Math.floor(u * l.length) % l.length], roll = (P, k) => hash(`${P.seed}|${P.year}|${k}`);
 const SLOT = ['촌장', '일', '말', '또래', '다툼', '곤란'];
 
 // ---------- 난 마을 ----------
 V.setup = function (P) {
-  if (!P.v2 || P.v2.vil !== undefined) return st(P); const h = P.birthHome || P.home, T = h && A.town(h), of = (G.VILLAGE_OF || {})[P.v2.start];
+  if (!P.v2 || P.v2.vil !== undefined) return st(P); const h = P.birthHome || P.home, T = h && A.town(h), of = P.v2.sp ? [P.v2.sp.vil] : (G.VILLAGE_OF || {})[P.v2.start];
   const l = T ? (of ? of.filter(v => T.vil.includes(v)) : T.vil) : []; if (!l.length) { P.v2.vil = { born: null }; return P.v2.vil; }
   const born = l[Math.floor(hash(`${P.seed}|난 마을`) * l.length)], fresh = P.age < 7 && P.place === h;
   return P.v2.vil = { born, at: fresh ? born : null, since: P.year, tie: pick(['밭', '품', '물꼬'], hash(`${P.seed}|이웃`)), left: null, late: !fresh, day: {}, heard: {}, news: -9, back: [] };
@@ -28,7 +29,8 @@ V.text = txt;
 
 // ---------- 여섯 사람 ----------
 const hasFirst = id => Object.keys(G.VILLAGE_LEAD || {}).some(k => k.split(':')[0] === id);
-const rowsOf = v => D[v] ? D[v].folk : SLOT.map(k => Object.assign({ k, any: true }, G.VILLAGE_ANY[k]));
+const OWN = {}, own = v => OWN[v] || (OWN[v] = SLOT.map(k => { const B = (G.VILLAGE_BORN || {})[k]; if (!B) return Object.assign({ k, any: true }, G.VILLAGE_ANY[k]); const l = Array.isArray(B) ? B : [B[(A.map().vil[v] || {}).work] || B.논밭]; return Object.assign({ k, own: true }, l[Math.floor(hash(v + k) * l.length)]); })); // 마을마다 늘 같은 이웃이 산다
+const rowsOf = v => D[v] ? D[v].folk : v === BORN && G.VILLAGE_BORN ? own(v) : SLOT.map(k => Object.assign({ k, any: true }, G.VILLAGE_ANY[k]));
 const bondOf = (P, v, k) => (P.bonds || []).find(b => b.vil === v && b.folk === k) || null;
 V.row = n => n && n.vil ? rowsOf(n.vil).find(r => r.k === n.folk) : null;
 V.folk = (P, v) => (P.bonds || []).filter(b => b.folk && (!v || b.vil === v));

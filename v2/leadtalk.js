@@ -101,7 +101,7 @@ function play(seg, P) {
     const key = e => {
       if (!el || el.classList.contains('down') || document.querySelector('dialog[open]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (asking && /^[1-4]$/.test(e.key)) { const b = el.querySelectorAll('.lt-opts button')[+e.key - 1]; if (b) b.click(); }
+      if (asking && /^[1-6]$/.test(e.key)) { const b = el.querySelectorAll('.lt-opts button')[+e.key - 1]; if (b) b.click(); }
       else if (asking && ['ArrowDown', 'ArrowUp'].includes(e.key)) { const l = [...el.querySelectorAll('.lt-opts button')], k = l.indexOf(document.activeElement); l[(k + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); }
       else if (e.key === 'Tab' || asking && e.key === 'Enter' && document.activeElement.closest('.lt-opts')) return;
       else if ([' ', 'Enter', 'ArrowRight'].includes(e.key) && !e.repeat) { if (q('.lt-log')) q('.lt-log').remove(); else next(); }

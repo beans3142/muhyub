@@ -350,9 +350,10 @@ function test(c, src) {
   if (!src) return true;
   return src.split(',').some(p => p.split('&').every(t => {
     t = t.trim(); let neg = false; if (t[0] === '!') { neg = true; t = t.slice(1).trim(); }
-    let r; const m = t.match(/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정|일|상):(.+)$/);
+    let r; const m = t.match(/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정|일|상):(.+)$/), m2 = !m && LV.TEST && t.match(/^([가-힣]+):(.+)$/);
     if (m && (m[1] === '일' || m[1] === '상')) r = !!c.tags && m[2].split('/').some(x => c.tags.has(m[1] + ':' + x));
     else if (m) { const [x, y] = m[2].split('-').map(Number); r = m[1] === '해' ? c.year >= x && c.year <= (y || x) : m[1] === '나이' ? c.age >= x && c.age <= (y || 200) : m[1] === '경지' ? c.realm >= x && c.realm <= (y || 9) : m[1] === '특성' ? c.has(...m[2].split('/')) : m[1] === '정' ? c.bond >= x && c.bond <= (y || 100) : m[1] === '소속' ? m[2].split('/').includes(c.fid) : m[1] === '지방' ? m[2].split('/').includes(c.reg) : m[1] === '시작' ? m[2].split('/').includes(c.P.v2.start) : m[1] === '사건' ? c.fired(m[2]) : c.aliveP(m[2]); }
+    else if (m2 && LV.TEST[m2[1]]) { const [x, y] = m2[2].split('-').map(Number); r = LV.TEST[m2[1]](c, x, y, m2[2]); } // 삶의 길의 낱말(v2/engine/calling.js)
     else r = COND[t] ? COND[t](c) : c.tags && c.tags.has(t) || c.flag(t);
     return neg ? !r : !!r;
   }));
@@ -401,6 +402,7 @@ function fxOf(s) {
     else if ((m = w.match(/^meet:([가-힣]+)([+-]\d+)$/))) (r.meet = r.meet || []).push([m[1], +m[2]]);
     else if ((m = w.match(/^npc:(win|lose|mend)$/))) r[`npc_${m[1]}`] = 1; else if ((m = w.match(/^npc:hurt:(\d)(?::(.+))?$/))) r.npcHurt = [+m[1], m[2] || '외상'];
     else if (w === 'turn' || w === 'quit' || w === 'shut') r[w] = true;
+    else if ((m = w.match(/^(skill|pay|poison)([+-]\d+)$/))) (r.call = r.call || []).push([m[1], +m[2]]); else if ((m = w.match(/^road:([가-힣]+)\+(\d+)$/))) (r.call = r.call || []).push(['road', [m[1], +m[2]]]); else if ((m = w.match(/^(open|take|item):(.+)$/))) (r.call = r.call || []).push([m[1], m[2]]); else if (w === 'rung+' || w === 'mend') (r.call = r.call || []).push([w.replace('+', ''), 1]); // 삶의 길(v2/engine/calling.js)
     else throw Error(`대본 결과 모양: ${w}`);
   }
   return r;
@@ -438,6 +440,7 @@ function* apply(P, c, o) {
     if (P.force || P.member) { if (q) q.turned = { y: P.year, fid: P.force ? null : P.member.fid, force: !!P.force };
       if (P.force) { n.org = P.force.name; n.fid = null; i.meet(P, n, '수하'); } else { n.org = c.fac; n.fid = P.member.fid; i.meet(P, n, '동료'); }
       n.home = P.place; n.far = false; if (X) X.broken.push({ y: P.year, k: 'turn', pid: c.id }); } }
+  if (o.call && LIFE.CALL) LIFE.CALL.fx(P, c, o.call);
   if (o.quit && P.member) { P.flags.leftSect = P.member.fid; P.flags.ronin = true; P.member = null; }
   if (o.shut && n && LIFE.CN) LIFE.CN.shut(P, n); // 내가 물린 마음: 게임의 다른 길(기우는 마음·찾아온 속마음)로도 다시 오지 않는다. 내가 먼저 마음을 전하면 풀린다
   if (o.court && LIFE.LOVE) LIFE.LOVE.mark(P, n, o.court);
@@ -514,19 +517,19 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null, f
       c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
-      const os = x.opts.filter(o => !o.cond || test(c, o.cond)).slice(0, 4); if (!os.length) continue;
+      const os = x.opts.filter(o => !o.cond || test(c, o.cond)).slice(0, full ? 6 : 4); /* 전체 화면은 여섯까지(docs/rules/README.md C8) */ if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
-      k = jump(o.ck && !i.check(P, o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
+      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
     }
   }
   if (!P.auto) yield seg(null, true);
   return picks;
 }
 // 주연 이야기가 아닌 자리(용봉지회)도 같은 대본으로 돌린다. vars는 글에 넣을 이름({foe}…), tags는 조건으로 쓸 낱말. 대본이 ~ out:낱말 로 남긴 결말을 돌려준다
-LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {}, full = null } = {}) {
-  const c = ctx(P, n && n.v2id && PERSON[n.v2id] ? n.v2id : null, n); Object.assign(c, { e, vars, tags: new Set(tags), ckMod, fightOpt, dBond: 0 });
+LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {}, full = null, call = null } = {}) {
+  const c = ctx(P, n && n.v2id && PERSON[n.v2id] ? n.v2id : null, n); Object.assign(c, { e, vars, tags: new Set(tags), ckMod, fightOpt, dBond: 0, call });
   yield* run(P, c, e, { id: 'scene', ev: e.id, title: fill(c, e.t), bg: e.bg, full: full == null ? !!e.full : full });
   return c.dead ? '죽음' : c.out || null;
 };

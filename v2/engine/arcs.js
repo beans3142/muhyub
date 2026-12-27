@@ -32,7 +32,7 @@ function roleOf(P, cp) {
   if (f && cp.def.includes(f)) return 'def';
   if ((cp.target || []).includes(P.place)) return 'target';
   // 본거지: 그 땅에 있거나, 그 땅에서 나고 아직 그 지방에 있다(천산 교도 마을 태생은 교에 들지 않아도 원정군의 뒷마당에서 산다)
-  const bh = (V2.STARTS[P.v2.start] || {}).home;
+  const bh = V2.startOf(P).home;
   if ((cp.home || []).includes(P.place) || ((cp.home || []).includes(bh) && reg === (G.PLACES2[bh] || {}).r)) return 'home';
   if ((cp.road || []).includes(reg)) return 'road';
   if (cp.trade && ((f && TRADERS.includes(f)) || P.career === 'merchant')) return 'trade';
@@ -96,7 +96,7 @@ function whoOk(P, a, atScene) {
   if (!linkOk(P, w)) return false;
   const hits = [];
   /* 태생으로 걸리는 장면은 고향 땅에 있을 때만 온다(2026-12-16 1배 QA: 사천으로 피난 간 화산 소작농에게 화산 의관총·사문 연무장). 어디서나 받을 소식이면 home: false */
-  if (w.start) hits.push(w.start.includes(P.v2.start) && (w.home === false || reg === (G.PLACES2[(V2.STARTS[P.v2.start] || {}).home] || {}).r));
+  if (w.start) hits.push(w.start.includes(P.v2.start) && (w.home === false || reg === (G.PLACES2[V2.startOf(P).home] || {}).r));
   if (w.fid) hits.push(!!fid && w.fid.includes(fid));
   if (w.side) hits.push(w.side.includes(sideOf(P)));
   if (w.at) hits.push(w.at.includes(reg));

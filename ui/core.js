@@ -96,6 +96,8 @@ Object.assign(ACH_OPENS, { '첫 승': '기본기 (중)', '도장 깨기': '기�
 function buildOpts() {
   const o = { legends: rec.legends.slice(-60), aptBonus: {} };
   for (const u of UNLOCKS) if (rec.on[u.id]) u.apply(o);
+  if (L.PAST) o.past = L.PAST.opts(rec, rec.relics); // 지난 생이 남기는 것(engine/legacy.js)
+  if (L.PAST && rec.want) { const w = rec.want, c = {}; if (w.name && L.PAST.can(rec, 'name')) c.name = w.name; if (/^[mf]$/.test(w.sex || '') && L.PAST.can(rec, 'sex')) c.sex = w.sex; if (c.name || c.sex) o.custom = c; }
   return o;
 }
 // ---------- 초상(10단계 9-11) ----------
@@ -1190,7 +1192,7 @@ function auraOf(x, isPlayer) {
   return `aura a${Math.min(7, r)} a-${side === '정' ? 'j' : side === '마' ? 'm' : side === '사' || side === '암' ? 's' : 'n'}`;
 }
 // ---------- 그림 주소 ----------
-const tangArtRevision=id=>/^V2_(dangsomi|dangseol)(?:_s[0134])?$/.test(artFile(id))?'?v=20261212tang':'';
+const tangArtRevision=id=>/^V2_(dangsomi|dangseol)(?:_s[0134])?$/.test(artFile(id))?'?v=0':'';
 const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp${tangArtRevision(id)}` : '';
 const bodySrc = id => id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` : '';
 const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
@@ -1520,7 +1522,8 @@ function palSwap(img) {
 function recordEnding(P, e) {
   const before = unlockLevels();
   const firstEnd = !rec.endings[e.name];
-  const newA = [...P.ach].filter(a => !rec.achs[a]);
+  const newA = [...P.ach].filter(a => !rec.achs[a]), was = L.PAST ? JSON.parse(JSON.stringify({ lives: rec.lives, achs: rec.achs, endings: rec.endings, reached: rec.reached, causes: rec.causes })) : null;
+  if (P.causeKind) { rec.causes = rec.causes || {}; rec.causes[P.causeKind] = (rec.causes[P.causeKind] || 0) + 1; } // 어떻게 죽었는가도 유품을 연다
   rec.lives++;
   rec.endings[e.name] = { g: e.grade, c: (rec.endings[e.name] || { c: 0 }).c + 1 };
   // 33단계: 대표 엔딩 말고도 이 생이 닿은 결말(시나리오 결말·다른 갈래)을 따로 모은다. 처음 닿은 것은 엔딩 화면 도장에 「처음」을 붙인다
@@ -1534,7 +1537,7 @@ function recordEnding(P, e) {
   // 새로 열린 항목은 켜 둔다(9-59). 단계만 오른 것은 켜고 끈 상태를 그대로 둔다
   const opened = UNLOCKS.filter((u, i) => u.lv() > before[i]); for (const u of opened) if (!before[UNLOCKS.indexOf(u)]) rec.on[u.id] = true;
   save();
-  return { firstEnd, newA, newEnds, opened, summary: L.summary(P) };
+  return { firstEnd, newA, newEnds, opened, past: was ? L.PAST.gain(was, rec) : null, summary: L.summary(P) };
 }
 
 // ---------- 기록 한 줄 목록 ----------

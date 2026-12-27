@@ -18,7 +18,7 @@ CHAP.world = (P, c) => { const side = V2.mySide ? V2.mySide(P) : null; const w =
 const AGE = a => a < 10 ? '어린아이다.' : a < 16 ? '아직 다 자라지 않았다.' : a < 20 ? '스무 살이 채 안 되었다.' : a < 25 ? '스물을 갓 넘겼다.' : a < 30 ? '서른이 멀지 않다.' : a < 40 ? '서른 줄에 들었다.' : a < 50 ? '마흔 줄에 들었다.' : a < 60 ? '쉰 줄에 들었다.' : a < 70 ? '예순을 넘겼다.' : a < 80 ? '일흔을 넘겼다.' : '나보다 늙은 사람을 찾기 어려운 나이다.';
 const KIN = ['배우자', '스승', '의형제', '어머니', '아버지', '자식', '벗'];
 CHAP.me = function (P) {
-  const i = I(), pl = (G.PLACES2 || {})[P.place] || {}, at = pl.r === pl.n ? pl.n : [pl.r, pl.n].filter(Boolean).join(' '), st = (V2.STARTS || {})[P.v2.start] || {};
+  const i = I(), pl = (G.PLACES2 || {})[P.place] || {}, at = pl.r === pl.n ? pl.n : [pl.r, pl.n].filter(Boolean).join(' '), st = V2.startOf(P);
   if (P.age < 1) return `${at}, ${st.kid || '작은 집'}에서 내가 태어났다.`;
   const f = P.member && !P.flags.ronin ? i.facDef(P.member.fid) : null, car = P.career && LIFE.careerDef ? LIFE.careerDef(P.career) : null;
   let where;
