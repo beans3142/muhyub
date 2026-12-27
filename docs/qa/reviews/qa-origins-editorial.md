@@ -55,7 +55,7 @@ HTML은 실제 캡처의 보기용 WebP, 출신별 사건 검색과 원시 대�
 - `tools/checks/check_editorial.cjs`, `tools/checks/check_force_pledge.cjs`: 발견한 문제의 재현 시나리오.
 - `QA_V2=1 node tools/checks/check_speech.js 30`: V2 말씨 진단.
 - `tools/qa/serve_revision.py`: 커밋 파일의 읽기 전용 HTTP 제공. 사후 재현에만 사용한다.
-- `tools/qa/origins_qa_report.py`: 보고서 생성(Python/Pillow). `tools/checks/check_origins_report.cjs`: PC·모바일 기록 전환·검색·이미지·ZIP 다운로드 검사(Node/Playwright/Chromium).
+- `tools/qa/origins_qa_report.py`: 보고서 생성(Python/Pillow). `tools/qa/shot_origins_report.cjs`: PC·모바일 기록 전환·검색·이미지·ZIP 다운로드 검사(Node/Playwright/Chromium).
 
 보고서는 외부 리소스를 차단한 로컬 HTTP에서 검사했다. Cloud Chrome 관리 정책이 file:// 접근을 막아 파일 더블클릭 방식은 직접 검증하지 못했다.
 

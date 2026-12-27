@@ -2,8 +2,8 @@
 // node tools/checks/check_npc_seat.js  — 내가 삼류일 때와 화경일 때 같은 자리 사람 200명씩의 평균 경지
 global.window = global;
 const path = require('path'), ROOT = process.env.NPC_ROOT || path.join(__dirname, '..', '..');
-const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
+const html = require('fs').readFileSync(ROOT + '/v2/index.html', 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const mk = LIFE._in.makeNpc;
 const ROLES = ['동네 왈패', '무관 사범', '무관 관주', '무가의 아들', '떠돌이 칼잡이', '현상금 사냥꾼', '산적', '녹림의 두목', '녹림의 채주', '녹림의 총채주',

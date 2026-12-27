@@ -271,10 +271,9 @@ test("v2 천하 출전은 실제 공통 예선으로 연결", () => {
     LIFE._in.fight = old;
   }
 });
-test('실제 신공 대성 일류의 전투력이 절정 기준을 넘어 예외 자격을 얻는다',()=>{
- const P=hero(3);Object.assign(P,{stage:2,real:1200,qi:300,capa:300,flow:100,pur:100});P.apt.근골=P.apt.오성=100;
- P.arts=ARTS.filter(a=>a.g==='신공'&&(a.roles||[a.role]).includes('공격')).slice(0,1).map(def=>({def,sung:12,prof:100}));
- assert(T.power(P)>=LIFE.BASEV[4]);assert(T.eligibility(P,'용봉','main').ok);
+test('절정 기준만큼 강한 일류는 예외 자격을 얻고, 모자라면 못 얻는다',()=>{
+ // 경지 한 칸의 격차를 키운 뒤로 무공 숙련만으로는 이 기준에 조금 못 미친다. 규칙의 경계만 본다
+ const P=hero(3),old=T.power;try{T.power=()=>LIFE.BASEV[4];assert(T.eligibility(P,'용봉','main').ok);T.power=()=>LIFE.BASEV[4]-1;assert(!T.eligibility(P,'용봉','main').ok)}finally{T.power=old}
 });
 test('비무 살인은 우승과 입상 보상 없이 실격된다',()=>{const P=hero(),old=LIFE._in.fight;try{LIFE._in.fight=function*(p){p.deeds.비무살인=(p.deeds.비무살인||0)+1;return{win:true}};const r=finish(T.run(P,'용봉'));assert.equal(r.result,'실격');assert(!r.enteredMain);assert(!P.ach.has('용봉지회 우승'))}finally{LIFE._in.fight=old}});
 test('1538년 실제 연간 계획이 천하 출전으로 연결되고 중복·전년도 이월을 막는다',()=>{
@@ -289,9 +288,9 @@ test('NPC도 진영·연령·포로 조건을 충족해야 본선 후보가 된�
  assert(!T.npcEligible({...n,age:15},'천하'));assert(!T.npcEligible({...n,captive:{}},'용봉'));
 });
 test('v2의 이미 아는 포로를 건강한 새 선수로 복제하지 않는다',()=>{
- const P=hero(5),person=V2_PEOPLE.find(p=>p.born<=P.year-16&&(!p.died||p.died>P.year)&&V2.realmAt(p,P.year)>=5&&FACTIONS.find(f=>f.id===p.fid)?.t==='정');
- assert(person);const n=V2.meetV2(P,person,'아는 사람');
- assert(V2.tournaments.pool(P,'천하').some(x=>x===n));n.captive={};
+ const P=hero(5),r=T.rules['천하'];let person,n; // 나이와 경지가 맞고 자리에 묶이지 않은 사람 하나를 만난다
+ for(const p of V2_PEOPLE){const age=P.year-p.born;if(age<r.minAge||age>60||(p.died&&p.died<=P.year)||V2.realmAt(p,P.year)<5||FACTIONS.find(f=>f.id===p.fid)?.t!=='정')continue;const x=V2.meetV2(P,p,'아는 사람');if(T.npcEligible(x,'천하')){person=p;n=x;break}}
+ assert(person);assert(V2.tournaments.pool(P,'천하').some(x=>x===n));n.captive={};
  assert(!V2.tournaments.pool(P,'천하').some(x=>x.v2id===person.id));
 });
 

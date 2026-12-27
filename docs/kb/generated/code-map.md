@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `c79756f10a8b3e1ebc3465780bcc1d0a3782bde556ce0cb9c0448b1991f84fe8`
+런타임 지문: `576578b4fa9beccf4fa4387d7c2451c382997a0906cf0a8168868a2c9bd2c774`
 
 ## 도메인별 핵심 경로
 
@@ -55,7 +55,7 @@
 | documents | [docs/design/world/v2-regions.md](../../../docs/design/world/v2-regions.md) |
 | tools | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) |
 | tools | [tools/metrics/v2_mainstream.js](../../../tools/metrics/v2_mainstream.js) |
-| tools | [tools/checks/v2_adjacent.js](../../../tools/checks/v2_adjacent.js) |
+| tools | [tools/metrics/show_v2_adjacent.js](../../../tools/metrics/show_v2_adjacent.js) |
 
 ### 사건·관찰·후속
 
@@ -129,7 +129,7 @@
 | documents | [docs/phases/p27-traits.md](../../../docs/phases/p27-traits.md) |
 | documents | [docs/phases/p29-madness.md](../../../docs/phases/p29-madness.md) |
 | tools | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) |
-| tools | [tools/checks/check_trait_impact.js](../../../tools/checks/check_trait_impact.js) |
+| tools | [tools/metrics/measure_trait_impact.js](../../../tools/metrics/measure_trait_impact.js) |
 | tools | [tools/checks/check_madness.js](../../../tools/checks/check_madness.js) |
 
 ### 관계·가족·대화
@@ -192,7 +192,7 @@
 | documents | [docs/design/systems/status-system.md](../../../docs/design/systems/status-system.md) |
 | documents | [docs/phases/p30-war.md](../../../docs/phases/p30-war.md) |
 | documents | [docs/design/combat/combat-v4-brief.md](../../../docs/design/combat/combat-v4-brief.md) |
-| tools | [tools/checks/check_combat_routes.cjs](../../../tools/checks/check_combat_routes.cjs) |
+| tools | [tools/qa/shot_combat_routes.cjs](../../../tools/qa/shot_combat_routes.cjs) |
 | tools | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) |
 | tools | [tools/checks/check_statuses.cjs](../../../tools/checks/check_statuses.cjs) |
 | tools | [tools/checks/check_war.js](../../../tools/checks/check_war.js) |
@@ -1601,7 +1601,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #604 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 327 | v2/index.html #442 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #587 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 121 | v2/index.html #583 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 118 | v2/index.html #583 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #603 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #512 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 56 | v2/index.html #514 |
@@ -1609,7 +1609,7 @@ base: `(없음)`
 | [v2/engine/activities/hearsay.js](../../../v2/engine/activities/hearsay.js) | 127 | v2/index.html #574 |
 | [v2/engine/activities/leadbit.js](../../../v2/engine/activities/leadbit.js) | 73 | v2/index.html #511 |
 | [v2/engine/activities/leadborn.js](../../../v2/engine/activities/leadborn.js) | 81 | v2/index.html #445 |
-| [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 551 | v2/index.html #509 |
+| [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 552 | v2/index.html #509 |
 | [v2/engine/activities/outing.js](../../../v2/engine/activities/outing.js) | 234 | v2/index.html #520 |
 | [v2/engine/activities/partings.js](../../../v2/engine/activities/partings.js) | 200 | v2/index.html #523 |
 | [v2/engine/activities/pill_envy.js](../../../v2/engine/activities/pill_envy.js) | 44 | v2/index.html #594 |
@@ -2208,42 +2208,42 @@ base: `(없음)`
 | [v2/data/leadev/dangseol.js](../../../v2/data/leadev/dangseol.js) | 4368 | v2/index.html #465 |
 | [v2/data/leadev/dangseol_bit.js](../../../v2/data/leadev/dangseol_bit.js) | 814 | v2/index.html #467 |
 | [v2/data/leadev/dangseol_talk.js](../../../v2/data/leadev/dangseol_talk.js) | 1588 | v2/index.html #466 |
-| [v2/data/leadev/dangsomi.js](../../../v2/data/leadev/dangsomi.js) | 4519 | v2/index.html #462 |
+| [v2/data/leadev/dangsomi.js](../../../v2/data/leadev/dangsomi.js) | 4736 | v2/index.html #462 |
 | [v2/data/leadev/dangsomi_bit.js](../../../v2/data/leadev/dangsomi_bit.js) | 730 | v2/index.html #464 |
 | [v2/data/leadev/dangsomi_talk.js](../../../v2/data/leadev/dangsomi_talk.js) | 2017 | v2/index.html #463 |
-| [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1404 | v2/index.html #468 |
+| [v2/data/leadev/docheongha.js](../../../v2/data/leadev/docheongha.js) | 1423 | v2/index.html #468 |
 | [v2/data/leadev/docheongha_bit.js](../../../v2/data/leadev/docheongha_bit.js) | 803 | v2/index.html #502 |
 | [v2/data/leadev/docheongha_talk.js](../../../v2/data/leadev/docheongha_talk.js) | 1154 | v2/index.html #469 |
 | [v2/data/leadev/docheongha_talk2.js](../../../v2/data/leadev/docheongha_talk2.js) | 568 | v2/index.html #470 |
-| [v2/data/leadev/gangsoeo.js](../../../v2/data/leadev/gangsoeo.js) | 1521 | v2/index.html #497 |
+| [v2/data/leadev/gangsoeo.js](../../../v2/data/leadev/gangsoeo.js) | 1530 | v2/index.html #497 |
 | [v2/data/leadev/gangsoeo_bit.js](../../../v2/data/leadev/gangsoeo_bit.js) | 717 | v2/index.html #499 |
 | [v2/data/leadev/gangsoeo_talk.js](../../../v2/data/leadev/gangsoeo_talk.js) | 1766 | v2/index.html #498 |
-| [v2/data/leadev/gwakeunseol.js](../../../v2/data/leadev/gwakeunseol.js) | 1621 | v2/index.html #494 |
+| [v2/data/leadev/gwakeunseol.js](../../../v2/data/leadev/gwakeunseol.js) | 1649 | v2/index.html #494 |
 | [v2/data/leadev/gwakeunseol_bit.js](../../../v2/data/leadev/gwakeunseol_bit.js) | 805 | v2/index.html #496 |
 | [v2/data/leadev/gwakeunseol_talk.js](../../../v2/data/leadev/gwakeunseol_talk.js) | 1704 | v2/index.html #495 |
-| [v2/data/leadev/macheolgu.js](../../../v2/data/leadev/macheolgu.js) | 1490 | v2/index.html #481 |
+| [v2/data/leadev/macheolgu.js](../../../v2/data/leadev/macheolgu.js) | 1500 | v2/index.html #481 |
 | [v2/data/leadev/macheolgu_bit.js](../../../v2/data/leadev/macheolgu_bit.js) | 757 | v2/index.html #501 |
 | [v2/data/leadev/macheolgu_talk.js](../../../v2/data/leadev/macheolgu_talk.js) | 1029 | v2/index.html #482 |
-| [v2/data/leadev/namgungrin.js](../../../v2/data/leadev/namgungrin.js) | 1222 | v2/index.html #478 |
+| [v2/data/leadev/namgungrin.js](../../../v2/data/leadev/namgungrin.js) | 1242 | v2/index.html #478 |
 | [v2/data/leadev/namgungrin_bit.js](../../../v2/data/leadev/namgungrin_bit.js) | 844 | v2/index.html #480 |
 | [v2/data/leadev/namgungrin_talk.js](../../../v2/data/leadev/namgungrin_talk.js) | 1941 | v2/index.html #479 |
-| [v2/data/leadev/seolharin.js](../../../v2/data/leadev/seolharin.js) | 1422 | v2/index.html #491 |
+| [v2/data/leadev/seolharin.js](../../../v2/data/leadev/seolharin.js) | 1438 | v2/index.html #491 |
 | [v2/data/leadev/seolharin_bit.js](../../../v2/data/leadev/seolharin_bit.js) | 880 | v2/index.html #493 |
 | [v2/data/leadev/seolharin_talk.js](../../../v2/data/leadev/seolharin_talk.js) | 1731 | v2/index.html #492 |
 | [v2/data/leadev/wisocheong.js](../../../v2/data/leadev/wisocheong.js) | 3331 | v2/index.html #458 |
 | [v2/data/leadev/wisocheong_bit.js](../../../v2/data/leadev/wisocheong_bit.js) | 946 | v2/index.html #461 |
 | [v2/data/leadev/wisocheong_talk.js](../../../v2/data/leadev/wisocheong_talk.js) | 860 | v2/index.html #459 |
 | [v2/data/leadev/wisocheong_talk2.js](../../../v2/data/leadev/wisocheong_talk2.js) | 993 | v2/index.html #460 |
-| [v2/data/leadev/wonji.js](../../../v2/data/leadev/wonji.js) | 1554 | v2/index.html #475 |
+| [v2/data/leadev/wonji.js](../../../v2/data/leadev/wonji.js) | 1564 | v2/index.html #475 |
 | [v2/data/leadev/wonji_bit.js](../../../v2/data/leadev/wonji_bit.js) | 805 | v2/index.html #477 |
 | [v2/data/leadev/wonji_talk.js](../../../v2/data/leadev/wonji_talk.js) | 776 | v2/index.html #476 |
-| [v2/data/leadev/yayulcho.js](../../../v2/data/leadev/yayulcho.js) | 1757 | v2/index.html #483 |
+| [v2/data/leadev/yayulcho.js](../../../v2/data/leadev/yayulcho.js) | 1770 | v2/index.html #483 |
 | [v2/data/leadev/yayulcho_bit.js](../../../v2/data/leadev/yayulcho_bit.js) | 978 | v2/index.html #485 |
 | [v2/data/leadev/yayulcho_talk.js](../../../v2/data/leadev/yayulcho_talk.js) | 988 | v2/index.html #484 |
-| [v2/data/leadev/yeomsohwa.js](../../../v2/data/leadev/yeomsohwa.js) | 1398 | v2/index.html #486 |
+| [v2/data/leadev/yeomsohwa.js](../../../v2/data/leadev/yeomsohwa.js) | 1415 | v2/index.html #486 |
 | [v2/data/leadev/yeomsohwa_bit.js](../../../v2/data/leadev/yeomsohwa_bit.js) | 1026 | v2/index.html #488 |
 | [v2/data/leadev/yeomsohwa_talk.js](../../../v2/data/leadev/yeomsohwa_talk.js) | 1722 | v2/index.html #487 |
-| [v2/data/leadev/yeonbihong.js](../../../v2/data/leadev/yeonbihong.js) | 1644 | v2/index.html #471 |
+| [v2/data/leadev/yeonbihong.js](../../../v2/data/leadev/yeonbihong.js) | 1668 | v2/index.html #471 |
 | [v2/data/leadev/yeonbihong_bit.js](../../../v2/data/leadev/yeonbihong_bit.js) | 1139 | v2/index.html #474 |
 | [v2/data/leadev/yeonbihong_talk.js](../../../v2/data/leadev/yeonbihong_talk.js) | 1052 | v2/index.html #472 |
 | [v2/data/leadev/yeonbihong_talk2.js](../../../v2/data/leadev/yeonbihong_talk2.js) | 729 | v2/index.html #473 |
@@ -2347,22 +2347,18 @@ base: `(없음)`
 | [tools/checks/check_account.cjs](../../../tools/checks/check_account.cjs) | 22 | 직접 src 목록 없음 |
 | [tools/checks/check_actdeep.cjs](../../../tools/checks/check_actdeep.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/checks/check_anchors.js](../../../tools/checks/check_anchors.js) | 71 | 직접 src 목록 없음 |
-| [tools/checks/check_art_seats.js](../../../tools/checks/check_art_seats.js) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
-| [tools/checks/check_choice_use.cjs](../../../tools/checks/check_choice_use.cjs) | 14 | 직접 src 목록 없음 |
-| [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 121 | 직접 src 목록 없음 |
+| [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
 | [tools/checks/check_coherence.js](../../../tools/checks/check_coherence.js) | 151 | 직접 src 목록 없음 |
 | [tools/checks/check_combat_moves.cjs](../../../tools/checks/check_combat_moves.cjs) | 68 | 직접 src 목록 없음 |
-| [tools/checks/check_combat_routes.cjs](../../../tools/checks/check_combat_routes.cjs) | 6 | 직접 src 목록 없음 |
 | [tools/checks/check_come.cjs](../../../tools/checks/check_come.cjs) | 18 | 직접 src 목록 없음 |
 | [tools/checks/check_contact.cjs](../../../tools/checks/check_contact.cjs) | 42 | 직접 src 목록 없음 |
 | [tools/checks/check_continuity.cjs](../../../tools/checks/check_continuity.cjs) | 42 | 직접 src 목록 없음 |
-| [tools/checks/check_continuity_report.cjs](../../../tools/checks/check_continuity_report.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/checks/check_contradictions.cjs](../../../tools/checks/check_contradictions.cjs) | 56 | 직접 src 목록 없음 |
 | [tools/checks/check_crossing.cjs](../../../tools/checks/check_crossing.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_depth.js](../../../tools/checks/check_depth.js) | 46 | 직접 src 목록 없음 |
@@ -2373,24 +2369,24 @@ base: `(없음)`
 | [tools/checks/check_event_branches.js](../../../tools/checks/check_event_branches.js) | 165 | 직접 src 목록 없음 |
 | [tools/checks/check_event_expansion.cjs](../../../tools/checks/check_event_expansion.cjs) | 89 | 직접 src 목록 없음 |
 | [tools/checks/check_evledger.cjs](../../../tools/checks/check_evledger.cjs) | 61 | 직접 src 목록 없음 |
-| [tools/checks/check_family_economy.js](../../../tools/checks/check_family_economy.js) | 71 | 직접 src 목록 없음 |
+| [tools/checks/check_family_economy.js](../../../tools/checks/check_family_economy.js) | 72 | 직접 src 목록 없음 |
 | [tools/checks/check_fight_realm.js](../../../tools/checks/check_fight_realm.js) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_fit_events.js](../../../tools/checks/check_fit_events.js) | 76 | 직접 src 목록 없음 |
 | [tools/checks/check_flow.js](../../../tools/checks/check_flow.js) | 83 | 직접 src 목록 없음 |
+| [tools/checks/check_foes.cjs](../../../tools/checks/check_foes.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_force_pledge.cjs](../../../tools/checks/check_force_pledge.cjs) | 15 | 직접 src 목록 없음 |
 | [tools/checks/check_gate.cjs](../../../tools/checks/check_gate.cjs) | 25 | 직접 src 목록 없음 |
 | [tools/checks/check_growth.cjs](../../../tools/checks/check_growth.cjs) | 121 | 직접 src 목록 없음 |
 | [tools/checks/check_house.js](../../../tools/checks/check_house.js) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_initial_realms.js](../../../tools/checks/check_initial_realms.js) | 21 | 직접 src 목록 없음 |
 | [tools/checks/check_item_art.js](../../../tools/checks/check_item_art.js) | 19 | 직접 src 목록 없음 |
-| [tools/checks/check_jianghu_scenes.cjs](../../../tools/checks/check_jianghu_scenes.cjs) | 43 | 직접 src 목록 없음 |
+| [tools/checks/check_jianghu_scenes.cjs](../../../tools/checks/check_jianghu_scenes.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_journey.cjs](../../../tools/checks/check_journey.cjs) | 30 | 직접 src 목록 없음 |
 | [tools/checks/check_land.cjs](../../../tools/checks/check_land.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_lead_born.cjs](../../../tools/checks/check_lead_born.cjs) | 46 | 직접 src 목록 없음 |
-| [tools/checks/check_lead_events.cjs](../../../tools/checks/check_lead_events.cjs) | 94 | 직접 src 목록 없음 |
+| [tools/checks/check_lead_events.cjs](../../../tools/checks/check_lead_events.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/checks/check_legacy.cjs](../../../tools/checks/check_legacy.cjs) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_life_titles.cjs](../../../tools/checks/check_life_titles.cjs) | 525 | 직접 src 목록 없음 |
-| [tools/checks/check_life_titles_report.cjs](../../../tools/checks/check_life_titles_report.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/checks/check_linebook.js](../../../tools/checks/check_linebook.js) | 44 | 직접 src 목록 없음 |
 | [tools/checks/check_madness.js](../../../tools/checks/check_madness.js) | 60 | 직접 src 목록 없음 |
 | [tools/checks/check_main_arcs.cjs](../../../tools/checks/check_main_arcs.cjs) | 62 | 직접 src 목록 없음 |
@@ -2402,7 +2398,6 @@ base: `(없음)`
 | [tools/checks/check_npc_seat.js](../../../tools/checks/check_npc_seat.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_voice.cjs](../../../tools/checks/check_npc_voice.cjs) | 70 | 직접 src 목록 없음 |
 | [tools/checks/check_ordeal.cjs](../../../tools/checks/check_ordeal.cjs) | 49 | 직접 src 목록 없음 |
-| [tools/checks/check_origins_report.cjs](../../../tools/checks/check_origins_report.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/checks/check_partings.cjs](../../../tools/checks/check_partings.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/checks/check_people_traits.cjs](../../../tools/checks/check_people_traits.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_peril.js](../../../tools/checks/check_peril.js) | 57 | 직접 src 목록 없음 |
@@ -2410,7 +2405,6 @@ base: `(없음)`
 | [tools/checks/check_portraits.js](../../../tools/checks/check_portraits.js) | 408 | 직접 src 목록 없음 |
 | [tools/checks/check_qinature.cjs](../../../tools/checks/check_qinature.cjs) | 16 | 직접 src 목록 없음 |
 | [tools/checks/check_random.cjs](../../../tools/checks/check_random.cjs) | 27 | 직접 src 목록 없음 |
-| [tools/checks/check_reach.cjs](../../../tools/checks/check_reach.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/checks/check_realm_progression.js](../../../tools/checks/check_realm_progression.js) | 151 | 직접 src 목록 없음 |
 | [tools/checks/check_rules.cjs](../../../tools/checks/check_rules.cjs) | 67 | 직접 src 목록 없음 |
 | [tools/checks/check_scene.js](../../../tools/checks/check_scene.js) | 19 | 직접 src 목록 없음 |
@@ -2418,24 +2412,16 @@ base: `(없음)`
 | [tools/checks/check_scene_lines.js](../../../tools/checks/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_scenes.js](../../../tools/checks/check_scenes.js) | 47 | 직접 src 목록 없음 |
 | [tools/checks/check_self.cjs](../../../tools/checks/check_self.cjs) | 56 | 직접 src 목록 없음 |
-| [tools/checks/check_short.js](../../../tools/checks/check_short.js) | 35 | 직접 src 목록 없음 |
 | [tools/checks/check_side.cjs](../../../tools/checks/check_side.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_spawn.cjs](../../../tools/checks/check_spawn.cjs) | 19 | 직접 src 목록 없음 |
-| [tools/checks/check_speaker.cjs](../../../tools/checks/check_speaker.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_speech.js](../../../tools/checks/check_speech.js) | 51 | 직접 src 목록 없음 |
 | [tools/checks/check_startup.js](../../../tools/checks/check_startup.js) | 43 | 직접 src 목록 없음 |
-| [tools/checks/check_status_report.cjs](../../../tools/checks/check_status_report.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/checks/check_statuses.cjs](../../../tools/checks/check_statuses.cjs) | 868 | 직접 src 목록 없음 |
-| [tools/checks/check_story.js](../../../tools/checks/check_story.js) | 104 | 직접 src 목록 없음 |
-| [tools/checks/check_talent.js](../../../tools/checks/check_talent.js) | 47 | 직접 src 목록 없음 |
+| [tools/checks/check_story.js](../../../tools/checks/check_story.js) | 105 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 47 | 직접 src 목록 없음 |
-| [tools/checks/check_tang_cuts.cjs](../../../tools/checks/check_tang_cuts.cjs) | 2 | 직접 src 목록 없음 |
-| [tools/checks/check_tang_pair.cjs](../../../tools/checks/check_tang_pair.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
-| [tools/checks/check_tournament_report.cjs](../../../tools/checks/check_tournament_report.cjs) | 3 | 직접 src 목록 없음 |
-| [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 298 | 직접 src 목록 없음 |
-| [tools/checks/check_trait_impact.js](../../../tools/checks/check_trait_impact.js) | 33 | 직접 src 목록 없음 |
+| [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 38 | 직접 src 목록 없음 |
 | [tools/checks/check_trifle.cjs](../../../tools/checks/check_trifle.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_village.cjs](../../../tools/checks/check_village.cjs) | 27 | 직접 src 목록 없음 |
@@ -2446,15 +2432,13 @@ base: `(없음)`
 | [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 91 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/random-baseline.json](../../../tools/checks/random-baseline.json) | 146 | 직접 src 목록 없음 |
-| [tools/checks/regress.js](../../../tools/checks/regress.js) | 39 | 직접 src 목록 없음 |
-| [tools/checks/regress_baseline.json](../../../tools/checks/regress_baseline.json) | 45 | 직접 src 목록 없음 |
-| [tools/checks/regress_times.json](../../../tools/checks/regress_times.json) | 26 | 직접 src 목록 없음 |
+| [tools/checks/regress.js](../../../tools/checks/regress.js) | 44 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 93 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 103 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 669 | 직접 src 목록 없음 |
-| [tools/checks/v2_adjacent.js](../../../tools/checks/v2_adjacent.js) | 43 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 145 | 직접 src 목록 없음 |
-| [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 41 | 직접 src 목록 없음 |
+| [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 43 | 직접 src 목록 없음 |
 | [tools/checks/worldmap_check.js](../../../tools/checks/worldmap_check.js) | 42 | 직접 src 목록 없음 |
 | [tools/generators/gen_arts.js](../../../tools/generators/gen_arts.js) | 503 | 직접 src 목록 없음 |
 | [tools/generators/gen_canon.js](../../../tools/generators/gen_canon.js) | 103 | 직접 src 목록 없음 |
@@ -2493,7 +2477,9 @@ base: `(없음)`
 | [tools/maintenance/stamp.js](../../../tools/maintenance/stamp.js) | 12 | 직접 src 목록 없음 |
 | [tools/metrics/_sitscan.js](../../../tools/metrics/_sitscan.js) | 18 | 직접 src 목록 없음 |
 | [tools/metrics/arc_freq.js](../../../tools/metrics/arc_freq.js) | 36 | 직접 src 목록 없음 |
+| [tools/metrics/count_choice_use.cjs](../../../tools/metrics/count_choice_use.cjs) | 14 | 직접 src 목록 없음 |
 | [tools/metrics/count_draw.cjs](../../../tools/metrics/count_draw.cjs) | 10 | 직접 src 목록 없음 |
+| [tools/metrics/count_short.js](../../../tools/metrics/count_short.js) | 35 | 직접 src 목록 없음 |
 | [tools/metrics/dead_probe.js](../../../tools/metrics/dead_probe.js) | 12 | 직접 src 목록 없음 |
 | [tools/metrics/econ_measure.cjs](../../../tools/metrics/econ_measure.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/metrics/end3_freq.js](../../../tools/metrics/end3_freq.js) | 25 | 직접 src 목록 없음 |
@@ -2507,12 +2493,17 @@ base: `(없음)`
 | [tools/metrics/measure_npc_talk.cjs](../../../tools/metrics/measure_npc_talk.cjs) | 26 | 직접 src 목록 없음 |
 | [tools/metrics/measure_scene_freq.cjs](../../../tools/metrics/measure_scene_freq.cjs) | 13 | 직접 src 목록 없음 |
 | [tools/metrics/measure_state_diff.cjs](../../../tools/metrics/measure_state_diff.cjs) | 86 | 직접 src 목록 없음 |
+| [tools/metrics/measure_talent.js](../../../tools/metrics/measure_talent.js) | 47 | 직접 src 목록 없음 |
+| [tools/metrics/measure_trait_impact.js](../../../tools/metrics/measure_trait_impact.js) | 33 | 직접 src 목록 없음 |
 | [tools/metrics/measure_traits.js](../../../tools/metrics/measure_traits.js) | 43 | 직접 src 목록 없음 |
 | [tools/metrics/overhaul_measure.cjs](../../../tools/metrics/overhaul_measure.cjs) | 47 | 직접 src 목록 없음 |
 | [tools/metrics/p17_measure.js](../../../tools/metrics/p17_measure.js) | 57 | 직접 src 목록 없음 |
 | [tools/metrics/rp_four.js](../../../tools/metrics/rp_four.js) | 15 | 직접 src 목록 없음 |
 | [tools/metrics/rp_probe.js](../../../tools/metrics/rp_probe.js) | 38 | 직접 src 목록 없음 |
 | [tools/metrics/rp_stat.js](../../../tools/metrics/rp_stat.js) | 46 | 직접 src 목록 없음 |
+| [tools/metrics/show_art_seats.js](../../../tools/metrics/show_art_seats.js) | 24 | 직접 src 목록 없음 |
+| [tools/metrics/show_speaker.cjs](../../../tools/metrics/show_speaker.cjs) | 24 | 직접 src 목록 없음 |
+| [tools/metrics/show_v2_adjacent.js](../../../tools/metrics/show_v2_adjacent.js) | 43 | 직접 src 목록 없음 |
 | [tools/metrics/v2_events.js](../../../tools/metrics/v2_events.js) | 36 | 직접 src 목록 없음 |
 | [tools/metrics/v2_mainstream.js](../../../tools/metrics/v2_mainstream.js) | 30 | 직접 src 목록 없음 |
 | [tools/metrics/v2_realm_curve.js](../../../tools/metrics/v2_realm_curve.js) | 78 | 직접 src 목록 없음 |
@@ -2547,6 +2538,7 @@ base: `(없음)`
 | [tools/qa/e2e_v2_combat_connection.cjs](../../../tools/qa/e2e_v2_combat_connection.cjs) | 9 | 직접 src 목록 없음 |
 | [tools/qa/editorial_extract.py](../../../tools/qa/editorial_extract.py) | 20 | 직접 src 목록 없음 |
 | [tools/qa/life_titles_report.py](../../../tools/qa/life_titles_report.py) | 36 | 직접 src 목록 없음 |
+| [tools/qa/measure_reach.cjs](../../../tools/qa/measure_reach.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/qa/origins_qa_report.py](../../../tools/qa/origins_qa_report.py) | 182 | 직접 src 목록 없음 |
 | [tools/qa/origins_review_digest.py](../../../tools/qa/origins_review_digest.py) | 16 | 직접 src 목록 없음 |
 | [tools/qa/overhaul_drive.cjs](../../../tools/qa/overhaul_drive.cjs) | 106 | 직접 src 목록 없음 |
@@ -2576,7 +2568,15 @@ base: `(없음)`
 | [tools/qa/run_tang_checks.py](../../../tools/qa/run_tang_checks.py) | 12 | 직접 src 목록 없음 |
 | [tools/qa/run_tournament_qa.py](../../../tools/qa/run_tournament_qa.py) | 15 | 직접 src 목록 없음 |
 | [tools/qa/serve_revision.py](../../../tools/qa/serve_revision.py) | 17 | 직접 src 목록 없음 |
+| [tools/qa/shot_combat_routes.cjs](../../../tools/qa/shot_combat_routes.cjs) | 6 | 직접 src 목록 없음 |
+| [tools/qa/shot_continuity_report.cjs](../../../tools/qa/shot_continuity_report.cjs) | 2 | 직접 src 목록 없음 |
 | [tools/qa/shot_life.cjs](../../../tools/qa/shot_life.cjs) | 22 | 직접 src 목록 없음 |
+| [tools/qa/shot_life_titles_report.cjs](../../../tools/qa/shot_life_titles_report.cjs) | 3 | 직접 src 목록 없음 |
+| [tools/qa/shot_origins_report.cjs](../../../tools/qa/shot_origins_report.cjs) | 2 | 직접 src 목록 없음 |
+| [tools/qa/shot_status_report.cjs](../../../tools/qa/shot_status_report.cjs) | 3 | 직접 src 목록 없음 |
+| [tools/qa/shot_tang_cuts.cjs](../../../tools/qa/shot_tang_cuts.cjs) | 2 | 직접 src 목록 없음 |
+| [tools/qa/shot_tang_pair.cjs](../../../tools/qa/shot_tang_pair.cjs) | 2 | 직접 src 목록 없음 |
+| [tools/qa/shot_tournament_report.cjs](../../../tools/qa/shot_tournament_report.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/show_base.cjs](../../../tools/qa/show_base.cjs) | 41 | 직접 src 목록 없음 |
 | [tools/qa/show_draw.cjs](../../../tools/qa/show_draw.cjs) | 12 | 직접 src 목록 없음 |
 | [tools/qa/status_report.py](../../../tools/qa/status_report.py) | 56 | 직접 src 목록 없음 |

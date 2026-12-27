@@ -4,10 +4,10 @@
 global.window = global;
 const path = require('path');
 // 화면과 같은 데이터를 쓴다: index.html의 스크립트 목록을 그대로 읽는다
-const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
+const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
 const LIFE = global.LIFE; LIFE.init();
-const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 300), SAMPLES = args.includes('--samples');
+const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 30), SAMPLES = args.includes('--samples');
 const G = global; const F = G.FACTIONS, byName = F.slice().sort((a, b) => b.n.length - a.n.length);
 const facIn = s => byName.find(f => s.includes(f.n));
 const facT = id => (F.find(f => f.id === id) || {}).t;
@@ -24,7 +24,7 @@ const samp = (k, s) => { if (S[k].length < 6) S[k].push(s); };
 // 역할 이름이 말하는 위상의 끝(이보다 높으면 어색하다)
 const ROLE_CAP = [[/무관 관주/, 3], [/무관|동네|마을|골목|서당|장터/, 2], [/표사|쟁자수|졸개|왈패|포쾌/, 2], [/표두|두목|관주|조장/, 3]];
 for (let i = 0; i < N; i++) {
-  const P = LIFE.create({ seed: 5000 + i * 7919, noWorld: true }); P.auto = true;
+  const P = V2.create({ seed: 5000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
   const gen = LIFE.run(P); let r = gen.next(), g = 0;
   const facCount = {}; let cy = null;

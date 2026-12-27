@@ -15,8 +15,18 @@
 - 사건마다 처리(고도화·대사만·자동·합침·제거·사이드·메인)를 정했다. 표는 [events.csv](docs/design/story/remaining-scenes/events.csv), 방법은 [README](docs/design/story/remaining-scenes/README.md)다. 새 글은 `data/draw/e1_*.js`~`e3_*.js`, 자동은 `data/auto/e2_*.js`, 합침과 제거는 `data/evl/z_events.js`와 `z2_*.js`다.
 - 사이드 스토리: `pot` 빈 솥, `drain` 손 잡아 주는 장원, `saint` 가짜 성모, `blame` 내 무공을 쓴 살인자. 메인 장면은 `v2/data/arcs_main.js`와 `arcs_main2.js`다.
 - 발생 이야기는 남의 일이 못 오는 해(수련, 전쟁, 요양)에 열리지 않고 다음 해로 미룬다. 전에는 열리고도 못 본 채 접혔다.
-- 고친 버그: 화면 전체 이야기에서 「건너뛰기」를 빠르게 두 번 누르면 다음 장면이 닫혀 게임이 멈췄다(`v2/leadtalk.js`). 새 글 장면의 결과에 특성 공통 글이 끼어들어 「문맹」이 발재주 장면에 나왔다(`engine/cultivation/bodylog.js`). 삶의 길 대본의 언변·위압·통솔·경공 판정이 능력과 이어지지 않았다(`v2/engine/activities/calling.js`).
+- 고친 버그: 화면 전체 이야기에서 「건너뛰기」를 빠르게 두 번 누르면 다음 장면이 닫혀 게임이 멈췄다(`v2/leadtalk.js`). 새 글 장면의 결과에 특성 공통 글이 끼어들어 「문맹」이 발재주 장면에 나왔다(`engine/cultivation/bodylog.js`). 아이를 거두기만 한 길에도 사문의 무공을 가르쳤다는 경고가 떴다(`engine/events/act.js`).
 - 장면 QA 도구: `node tools/qa/qa_scene.cjs <사건/갈래·메인 id·사이드 id>`. 조건이 맞는 사람이 나올 때까지 생을 빨리 굴리고, 그 자리부터 실제 화면으로 잇는다. 화면과 글, 걸린 것이 `artifacts/qa-scene/index.html`에 모인다.
+
+## 2026-12-28 · 검사가 통과해야 배포된다
+
+- 사용자 요청: 테스트를 전부 점검해 알맞게 고치고, 실패하면 배포가 막히게 한다. 대사는 새로 쓰는 중이라 `check_draw`가 찾은 658건은 고치지 않는다.
+- 배포: `.github/workflows/repository-quality.yml`이 검사를 여덟 몫으로 나눠 돌리고, 모두 통과해야 사이트를 내보낸다. Pages 설정은 GitHub Actions(`build_type: workflow`)다.
+- 목록: `tools/checks/suite.json` 하나다. 여기에 없는 검사 파일이 있으면 실패한다. 「알려진 실패」 목록은 없앴다.
+- 쉬는 검사: `check_draw`, `check_evledger`, `check_speech`. 새 대사가 자리 잡으면 `paused`에서 `checks`로 옮긴다.
+- 닫은 v1을 보던 검사를 v2로 옮겼다. `check_story`는 나이와 경지를 정한 생이 필요해 v1 목록으로 공용 엔진만 본다.
+- 이때 찾은 게임 버그: 의원·약초꾼·상인 길(`v2/data/calling`)이 없는 능력치(언변, 통솔, 위압, 경공)를 써서 판정이 능력과 상관없이 굴렀고 성장이 사라졌다. 있는 능력치로 바꿨다.
+- 급할 때 배포를 앞 판으로 되돌리려면 main에서 해당 커밋을 되돌려 올린다. 검사를 끄지 않는다.
 
 ## 2026-12-27 · 삶의 길 탭과 업적 (배포)
 

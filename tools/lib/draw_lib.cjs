@@ -1,5 +1,5 @@
 // 뽑기 장면을 아무 처지에나 세워 보는 도구들의 바탕. 처지는 조건 이름으로 부른다: set(P, n, '크게다침'), set(P, n, '나말재주')
-// 쓰는 곳: tools/qa/show_draw.cjs(읽어 보기), tools/checks/check_draw.cjs(점검), tools/checks/check_choice_use.cjs(특성이 무엇을 바꾸나)
+// 쓰는 곳: tools/qa/show_draw.cjs(읽어 보기), tools/checks/check_draw.cjs(점검), tools/metrics/count_choice_use.cjs(특성이 무엇을 바꾸나)
 const base = require('../qa/show_base.cjs'), { S, D, I } = base, T = LIFE.SITU, NV = LIFE.NV;
 const LAD = { 정파: ['sect'], 사파: ['bandit', 'gang'], 마교: ['cult'], 관부: ['gov'], 표국: ['merc'], 세가: ['clan'], 절: ['monk'] };
 const trait = (P, nm) => { if (P.traits.some(t => t.n === nm)) return; const d = [G.TRAITS, G.TRAITS_MINOR, G.TRAITS_LIFE, G.TRAITS_AGE, G.TALENT_NEW].flatMap(l => l || []).find(t => t.n === nm); P.traits.push(Object.assign({}, d || { n: nm, c: '성정', fx: {} })); };

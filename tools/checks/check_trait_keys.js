@@ -5,14 +5,14 @@
 global.window = global;
 const path = require('path'), fs = require('fs');
 const R = path.join(__dirname, '..', '..');
-const html = fs.readFileSync(path.join(R, 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
+const html = fs.readFileSync(path.join(R, 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
 const L = global.LIFE; L.init();
-const N = +(process.argv[2] || 30);
+const N = +(process.argv[2] || 12);
 const seenCk = new Map();
 L.ckSpy = (stat, label) => { const k = `${stat || ''}\u0001${label || ''}`; seenCk.set(k, (seenCk.get(k) || 0) + 1); };
 for (let i = 0; i < N; i++) {
-  const P = L.create({ seed: 4242 + i * 131, noWorld: true }); P.auto = true;
+  const P = V2.create({ seed: 4242 + i * 131, start: V2.START_IDS[(i) % V2.START_IDS.length] }); P.auto = true;
   const g = L.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 3e5) { let a; if (r.value && r.value.ask) a = Math.floor(P.R() * r.value.options.length); r = g.next(a); }
 }

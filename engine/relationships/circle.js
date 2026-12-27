@@ -131,18 +131,18 @@ function* festival(P) {
   if (!fam.some(n => has(n, ['아버지', '어머니'])) || P.age < 10) return false;
   const gap = me.key === 'great' ? 3 : 2;
   if (P.year - (P.flags.leaveY ?? P.member.since ?? P.year) < gap || P.R() >= 0.3) return false;
-  P.flags.leaveY = P.year;
   const f = me.f, pa = fam.find(n => has(n, ['어머니', '아버지'])) || fam[0];
   // 장면은 data/act_kin.js의 kin_leave
   const sj = P.bonds.find(b => b.alive !== false && (b.rels || []).some(r => /^사(제|매)$/.test(r)) && (b.bond || 0) >= 10);
   const cost = Math.min(5, Math.round((P.wealth || 0) * 0.1 * 10) / 10), news = fam.filter(n => (n.away || []).length).map(n => awayText(n) + '.').join(' ');
-  yield* LIFE.BE.act(P, 'kin_leave', '명절 말미', pa, { years: sinceSeen(P, pa), cost, news, cast: sj ? { sj } : {}, label: Object.assign({ k: kin(P, pa), sect: f.n }, sj && { sj: sj.name }), go: {
+  const y = P.year, came = yield* LIFE.BE.act(P, 'kin_leave', '명절 말미', pa, { years: sinceSeen(P, pa), cost, news, cast: sj ? { sj } : {}, label: Object.assign({ k: kin(P, pa), sect: f.n }, sj && { sj: sj.name }), go: {
     home: function* () { for (const n of fam) bump(n, 6); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1); },
     stay: function* () { for (const n of fam) bump(n, -2); if (LIFE.ORG) LIFE.ORG.st(P, 2, '말미에도 산을 지킨 일이 어른들 눈에 들었다.'); },
     gift: function* () { P.wealth -= cost; for (const n of fam) bump(n, 3); if (LIFE.ORG) LIFE.ORG.st(P, 1); },
     with: function* () { for (const n of fam) bump(n, 6); bump(sj, 8); tell(P, fam); if (LIFE.ORG) LIFE.ORG.st(P, -1); },
   } });
-  return true;
+  if (!came) return false; // 그해에 자리가 없어 열리지 못했으면 말미를 쓴 것으로 치지 않는다. 다음 해에 다시 온다
+  P.flags.leaveY = y; return true;
 }
 function* oldFriend(P) {
   const l = P.bonds.filter(n => alive(n) && has(n, '벗') && metAge(P, n) < 15 && n.contact === 'lost' && !n.reunited && sinceSeen(P, n) >= 6 && P.age >= 18);

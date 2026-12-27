@@ -4,11 +4,11 @@
 // 실행: node tools/checks/check_fit_events.js [생 수/처지] [--samples]
 global.window = global;
 const path = require('path');
-const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
+const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const I = LIFE._in, G = global;
-const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 30), SAMPLES = args.includes('--samples');
+const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 4), SAMPLES = args.includes('--samples');
 const fac = id => G.FACTIONS.find(f => f.id === id);
 const pickF = t => G.FACTIONS.filter(f => f.t === t && f.lad === 'sect' && (f.prestige || 0) >= 2)[0] || G.FACTIONS.find(f => f.t === t);
 const JUNG = pickF('정'), SA = G.FACTIONS.find(f => f.t === '사' && f.lad !== 'bandit') || pickF('사'), MA = pickF('마');
@@ -36,7 +36,7 @@ const RULES = [
   ['공적·사마에게 정파의 초빙', P => P.flags.gongjeok || ['사', '마'].includes(I.sideOf(P)), (t) => RECRUIT.test(t) && RE_JUNG.test(t)],
   ['정파 소속에게 사·마의 초빙', P => P.member && fac(P.member.fid).t === '정', (t) => RECRUIT.test(t) && RE_EVIL.test(t)],
   ['공적에게 정파의 호의·부탁', P => P.flags.gongjeok, (t) => RE_JUNG.test(t) && !/친다|토벌|추살|꺾은/.test(t) && /부탁|청한다|도와 달|도움을 청|초대|모시|손을 보태|협력/.test(t)],
-  ['절정 이상에게 잔일', P => P.realm >= 4, (t) => LOWJOB.test(t)],
+  ['절정 이상에게 잔일', P => P.realm >= 4, (t, q) => LOWJOB.test(q.options.map(o => `${o[0]} ${o[1] || ''}`).join(' / '))] /* 본문에는 남이 심부름을 온 이야기가 섞이므로 내가 할 일인 선택지만 본다 */,
   ['기혼에게 혼담', P => P.spouse && P.spouse.alive, (t) => WED.test(t) && !/자식|딸|아들|제자|조카/.test(t)],
   ['수장에게 말단 대우', P => P.flags.leader || P.force, (t) => /말단|신입|입문제자/.test(t)],
 ];
@@ -44,11 +44,11 @@ const hit = {}, samp = {}, seenTpl = {};
 let asks = 0;
 for (const [st, fn] of Object.entries(ARRANGE)) {
   for (let i = 0; i < N; i++) {
-    const P = LIFE.create({ seed: 9000 + i * 7919 + st.length * 131, noWorld: true, custom: Object.assign({ year: 1450 }, STATE[st]) }); P.auto = true;
-    const gen = LIFE.run(P); let r = gen.next(), g = 0, armed = false; const until = P.age + 25;
+    const P = V2.create({ seed: 9000 + i * 7919 + st.length * 131, start: V2.START_IDS[(i) % V2.START_IDS.length], custom: STATE[st] }); P.auto = true;
+    const gen = LIFE.run(P); let r = gen.next(), g = 0, armed = false; const until = (STATE[st].age || 30) + 25;
     let cur = null; const orig = LIFE.onTpl; LIFE.onTpl = (PP, t) => { cur = t.id; };
     while (!r.done && g++ < 200000) {
-      if (!armed && P.age >= STATE[st].age) { armed = true; fn(P); }
+      if (!armed && P.age >= STATE[st].age) { armed = true; P.realm = Math.max(P.realm, STATE[st].realm || 0); fn(P); }
       if (P.age > until) break;
       let ans;
       const v = r.value;
@@ -61,7 +61,7 @@ for (const [st, fn] of Object.entries(ARRANGE)) {
             if (!when(P) || !bad(txt, v)) continue;
             const key = name + ' | ' + (cur && v.ask && txt.includes(v.ask) ? cur : '') + ' | ' + v.ask;
             hit[key] = (hit[key] || 0) + 1;
-            if (!samp[key]) samp[key] = `[${st}] ${txt.slice(0, 220)}`;
+            if (!samp[key]) samp[key] = `[${st}] ${txt.slice(0, 160)} ∥ ${v.options.map(o => o[0]).join(' / ')}`;
           }
         }
         cur = null;

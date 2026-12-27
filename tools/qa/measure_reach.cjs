@@ -1,6 +1,6 @@
 // 사건과 갈래가 실제로 뜰 수 있는지 본다. 생을 돌리면서 달마다 「지금 이 사건이 열리는가」를 모든 사건에 묻는다.
 // 뽑기 운을 빼고 조건만 보므로 드문 사건도 적은 생으로 확인된다. 저절로 뜬 것도 함께 센다.
-// node tools/checks/check_reach.cjs 첫생 생수 결과.json [끝나이=60] [초=100] [소속:경지]
+// node tools/qa/measure_reach.cjs 첫생 생수 결과.json [끝나이=60] [초=100] [소속:경지]
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..');
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.join(root, m[1]));

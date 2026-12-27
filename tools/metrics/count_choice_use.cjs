@@ -1,4 +1,4 @@
-// 어떤 특성과 상태가 어떤 선택지를 바꾸는지 센다. node tools/checks/check_choice_use.cjs [자세히]
+// 어떤 특성과 상태가 어떤 선택지를 바꾸는지 센다. node tools/metrics/count_choice_use.cjs [자세히]
 // 길 = 그 조건이 있어야 열리거나 닫히는 선택지, 무게 = 나올 확률, 글 = 말이나 결과가 달라지는 줄. 뜻마다의 표(data/draw_weight.js)는 모든 장면에 듣는다
 const { S, D } = require('../lib/draw_lib.cjs'), all = D.parse(), GR = SITU_TRAITS, use = {}, put = (c, k) => { for (let t of c) for (let q of t.replace(/^!/, '').replace(/^(모름|앎):/, '').split(/^[^:]*$/.test(t) ? '/' : '\n')) { q = q.trim(); if (/^(판|나온말|고른|지난|값):/.test(q)) continue; const o = use[q] = use[q] || { 길: 0, 무게: 0, 글: 0, 표: 0 }; o[k]++; } };
 let ways = 0, scenes = 0, gated = 0; const slots = l => { for (const s of l || []) { put(s.c, '글'); for (const u of s.l) { put(u.c, '글'); for (const b of u.beats) if (b.c) put(b.c, '글'); } } };

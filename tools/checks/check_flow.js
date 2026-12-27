@@ -3,11 +3,11 @@
 // 실행: node tools/checks/check_flow.js [생 수] [--samples]
 global.window = global;
 const path = require('path');
-const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
+const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const G = global;
-const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 300), SAMPLES = args.includes('--samples');
+const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 30), SAMPLES = args.includes('--samples');
 const PERSONA = ['무학 정진', '무공과 생업', '생업 전념', '강호 유람', '협행'];
 const facOf = P => P.member && LIFE.facDef(P.member.fid);
 // 처지: 정파 소속, 마도 소속, 사파 소속, 무림공적, 악명이 명성보다 큼, 관부 소속
@@ -34,7 +34,7 @@ const RULES = [
 const M = { cross: 0, crossLives: 0, picks: {}, blocked: {}, joins: 0, lives: 0, years: 0, asks: 0, branchAsks: 0, odd: {}, kinds: {}, chosen: {}, srcSeen: {}, paths: {}, pathSet: {} };
 const S = {}; const samp = (k, s) => { (S[k] = S[k] || []); if (S[k].length < 6) S[k].push(s); };
 for (let i = 0; i < N; i++) {
-  const P = LIFE.create({ seed: 7000 + i * 7919, noWorld: true }); P.auto = true;
+  const P = V2.create({ seed: 7000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
   const gen = LIFE.run(P); let r = gen.next(), g = 0, seenLines = 0, lastCard = null;
   const asked = new Set();

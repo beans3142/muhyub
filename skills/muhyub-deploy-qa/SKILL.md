@@ -20,7 +20,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 
 1. 작업 브랜치에 커밋하고 올린다.
 2. `git fetch origin main` 뒤 `main`이 앞서 있으면 합치고 1절의 검사를 다시 돈다.
-3. `git push origin HEAD:main`.
+3. `git push origin HEAD:main`. GitHub가 검사를 모두 통과시킨 뒤에만 사이트가 바뀐다. 실패하면 `gh run view --log-failed`로 까닭을 보고 고친다.
 4. 라이브 확인: `https://daehoon.games/muhyub/v2/index.html`에 이번에 새로 넣은 스크립트 이름과 새 `?v=`가 있는지, 그 스크립트를 받아 새 글 한 줄이 들어 있는지 본다. 몇 분 걸린다.
 
 ## 3. QA 서브에이전트에게 줄 것

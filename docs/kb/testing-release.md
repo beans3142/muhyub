@@ -13,7 +13,7 @@
 | 초상·성장 세트 | `node tools/checks/check_cast_visuals.cjs` | 이미지·매핑과 fallback. 화면 렌더링은 별도 |
 | 삶의 맥락·인물 역할 | `tools/checks/check_continuity.cjs`, `check_editorial.cjs` | 각 파일의 실행법과 시나리오를 확인 |
 | 관계·대회·상태 | `tools/checks/check_bonds_view.js`, `check_tournaments.cjs`, `check_statuses.cjs` | 도메인 검사. 보고서 생성기·브라우저 검사는 의존성과 경로를 별도 확인 |
-| 전투 연결·조작 | `tools/checks/check_combat_routes.cjs`, `check_bout_status.cjs`, `e2e_*.cjs` | 과거 시안의 E2E도 함께 있으므로 대상 화면을 먼저 확인 |
+| 전투 연결·조작 | `tools/qa/shot_combat_routes.cjs`, `check_bout_status.cjs`, `e2e_*.cjs` | 과거 시안의 E2E도 함께 있으므로 대상 화면을 먼저 확인 |
 
 전체 도구는 [코드 지도](generated/code-map.md)의 도구 항목에서 찾는다. 이름에 check/audit/e2e가 있다는 이유만으로 현재 진입점에 적용되는 회귀 검사라고 보지 않는다. 절대 임시 경로나 브라우저 라이브러리 의존성이 남은 스크립트가 있을 수 있다.
 
@@ -21,11 +21,11 @@ QA 보고 방식의 정본은 [QA 보고서 작성 규칙](../qa-report-workflow
 
 ## 배포 경로
 
-`beans3142/muhyub`의 main 푸시로 GitHub Pages 배포가 진행되는 것은 2026-12-14 배포 작업에서 확인했다. 저장소 안에 별도 CI 설정이 보이지 않는다고 배포 자동화가 없다고 결론 내리지 않는다. 실제 설정·권한·빌드 상태는 배포 때 다시 읽는다.
+`beans3142/muhyub`의 main 푸시로 GitHub Pages 배포가 진행되는 것은 2026-12-14 배포 작업에서 확인했다. 2026-12-28부터 `.github/workflows/repository-quality.yml`이 배포한다. `tools/checks/suite.json`의 검사가 모두 통과해야 배포 작업이 돌고, 하나라도 실패하면 사이트는 앞 판 그대로 남는다. 문서 목록 검사(documents)는 따로 돌며 배포를 막지 않는다. main에 올리기 전에 시험하려면 `ci/`로 시작하는 가지에 올린다.
 
 푸시 성공 → 해당 커밋의 Pages 작업 성공 → 실서비스가 새 진입 HTML과 변경 파일을 제공함을 각각 확인한다. `https://daehoon.games/muhyub/v2/index.html`은 확인된 명시적 경로다. 2026-12-22부터 루트 `/muhyub/`는 이 v2 화면으로 넘기고, v1 원본은 `v1/index.html`에 보관만 한다. 2026-12-14 검증 당시 도메인의 `/muhyub/v2/` 디렉터리 주소는 404였으므로 같은 경로라고 가정하지 않는다.
 
 과거 인수인계의 “바로 main 푸시” 문구가 새로운 작업의 배포 권한을 자동으로 만들지는 않는다. 현재 사용자 요청과 이 세션에서 확인한 권한을 따른다. 원격이 바뀌면 다른 세션의 변경을 보존해 통합하며 강제로 덮지 않는다.
 
 - 난수 변경: `node tools/checks/check_random.cjs`로 기존 시드·재개 상태·브라우저/Node 구현 일치를 검증한다.
-- 회귀 목록 확인: `node tools/checks/regress.js --all --list`. 실제 실행 시 QA 증거는 남기고, 시간 캐시는 _workspace/에 쓴다.
+- 회귀 목록 확인: `node tools/checks/regress.js --list`. 목록과 한도는 `tools/checks/suite.json`에 있다.

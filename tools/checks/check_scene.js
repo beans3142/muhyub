@@ -2,10 +2,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname,'../../v1/index.html'),'utf8');
+const html = fs.readFileSync(require('node:path').join(__dirname,'../../v2/index.html'),'utf8');
 const match = html.match(/function sceneState\(P, current\) \{[\s\S]*?\n\}/);
 assert(match, '장면에 표시할 공개된 사건 모델 필요');
-const ctx = vm.createContext({portrait: () => 'A14', npcFace: () => 'A23', nameText: () => '주인공', auraOf: () => ''});
+const ctx = vm.createContext({plain: s => String(s), portrait: () => 'A14', npcFace: () => 'A23', nameText: () => '주인공', auraOf: () => ''});
 vm.runInContext(match[0], ctx);
 const state = (p,c) => {ctx.p=p;ctx.c=c;return vm.runInContext('sceneState(p,c)',ctx);};
 const p={log:[{lines:[{t:'지나간 이야기',m:1},{t:'현재 이야기',m:2}]}],month:2,bonds:[]};

@@ -64,7 +64,7 @@
       "tools": [
         "tools/checks/v2_gate.js",
         "tools/metrics/v2_mainstream.js",
-        "tools/checks/v2_adjacent.js"
+        "tools/metrics/show_v2_adjacent.js"
       ]
     },
     {
@@ -153,7 +153,7 @@
       ],
       "tools": [
         "tools/checks/check_trait_keys.js",
-        "tools/checks/check_trait_impact.js",
+        "tools/metrics/measure_trait_impact.js",
         "tools/checks/check_madness.js"
       ]
     },
@@ -231,7 +231,7 @@
         "docs/design/combat/combat-v4-brief.md"
       ],
       "tools": [
-        "tools/checks/check_combat_routes.cjs",
+        "tools/qa/shot_combat_routes.cjs",
         "tools/checks/check_bout_status.cjs",
         "tools/checks/check_statuses.cjs",
         "tools/checks/check_war.js"
