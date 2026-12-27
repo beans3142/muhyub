@@ -5,7 +5,7 @@
 //  - tools/checks에 있는데 suite.json에 없는 검사는 실패로 친다. 만들어 놓고 안 돌리는 검사를 막는다.
 // 「알려진 실패」는 두지 않는다. 고치거나, 까닭을 적고 쉬게 하거나, 지운다.
 // 실행: node tools/checks/regress.js [--shard 1/6] [--only 낱말] [--list]
-const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..', '..'), args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.indexOf(k) + 1] : null;
 const suite = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite.json'), 'utf8')), fileOf = c => c.run.split(' ')[0];
 const bad = [], known = new Set([...suite.checks, ...suite.paused].map(fileOf));
@@ -27,9 +27,7 @@ function judge(c, out) {
   if (c.must && !new RegExp(c.must).test(out)) why.push(`「${c.must}」가 없음`);
   return why.join(', ');
 }
-// 개발 PC에서는 다른 일과 같이 돈다. 둘씩만, 낮은 우선순위로 돌리고, 남은 메모리가 모자라면 다음 검사를 미룬다(2026-12-28: PC가 멈춰 작업이 날아갔다). GitHub에서는 넷까지 돌린다.
-const os = require('node:os'), CI = !!process.env.CI, NEED_GB = 6, freeGB = () => os.freemem() / 2 ** 30;
-if (!CI) try { os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* 못 낮추면 그대로 돈다 */ }
+const os = require('node:os'), CI = !!process.env.CI;
 // 여러 세션이 한 PC를 같이 쓴다. 검사 묶음은 PC에서 한 번에 하나만 돈다. 몫(--shard)을 나란히 띄우는 것도 막는다. 죽은 실행이 남긴 잠금은 넘겨받는다.
 const LOCK = path.join(os.tmpdir(), 'muhyub-regress.lock');
 function lock() {
@@ -44,24 +42,16 @@ function lock() {
   console.log('다른 검사 묶음이 이 PC에서 돌고 있다. 끝난 뒤에 다시 돌린다'); process.exit(2);
 }
 if (!CI) lock();
-async function room() {
-  for (let i = 0; !CI && freeGB() < NEED_GB; i++) {
-    if (i >= 24) { console.log(`남은 메모리 ${freeGB().toFixed(1)}GB, ${NEED_GB}GB가 필요하다. 2분을 기다려도 모자라 멈춘다`); process.exit(2); }
-    await new Promise(r => setTimeout(r, 5000));
-  }
-}
 // 걸린 줄은 출력 어디에 있든 먼저 보인다. 끝 몇 줄만 남기면 까닭이 잘려 나간다
 const tell = out => { const l = out.trim().split('\n').map(x => x.slice(0, 400)), bad = l.slice(0, -40).filter(x => /^\s*(BAD|ERR|CHECK|✗|틀린|걸림)/.test(x)).slice(0, 20); return bad.concat(bad.length ? ['…'] : [], l.slice(-40)).join('\n'); };
-const run = c => new Promise(res => {
-  const [file, ...a] = c.run.split(' '), t0 = Date.now();
-  cp.execFile(process.execPath, [path.join(__dirname, file), ...a], { cwd: root, maxBuffer: 1 << 27, timeout: 900000 }, (err, so, se) => {
-    const out = String(so || '') + String(se || ''), over = err ? '' : judge(c, out);
-    res({ c, ok: !err && !over, sec: Math.round((Date.now() - t0) / 1000), out, why: err && err.killed ? '시간 초과' : err ? '검사 실패' : over });
-  });
-});
+const slots = require('../lib/slots.js'); // 한꺼번에 도는 수는 여기 하나가 정한다. 검사가 안에서 또 띄우는 것까지 센다
+const run = async c => {
+  const [file, ...a] = c.run.split(' '), { err, so, se, sec } = await slots.run(path.join(__dirname, file), a, { cwd: root, timeout: 900000 }), out = so + se, over = err ? '' : judge(c, out);
+  return { c, ok: !err && !over, sec, out, why: err && err.killed ? '시간 초과' : err ? '검사 실패' : over };
+};
 (async () => {
-  const q = list.slice(), done = [], wide = Math.max(1, Math.min(CI ? 4 : 2, os.cpus().length - 1));
-  await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { await room(); const c = q.shift(); if (!c) break; const r = await run(c); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
+  const q = list.slice(), done = [], wide = slots.CAP;
+  await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { const r = await run(q.shift()); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
   const fail = done.filter(r => !r.ok);
   for (const r of fail) console.log(`\n──── ${r.c.run}: ${r.why}\n${tell(r.out)}`);
   for (const p of suite.paused) console.log(`쉬는 검사 ${p.run}: ${p.why}`);

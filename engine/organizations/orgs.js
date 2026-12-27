@@ -467,7 +467,8 @@ ORG.grudgeGate = function (P, npc, list, t) {
   const grave = (list || []).some(x => /^hurt:(중상|위중)|^death|^infamy\+\d{3,}/.test(x)) || (t && (t.saga || t.grave || t.src === '숙명' || t.src === '연계')) || (npc.rels || []).includes('원수');
   if (grave || (npc.grudge || 0) >= 2) return true;
   npc.grudge = (npc.grudge || 0) + 1;
-  say(P, `${J(npc.name, '과와')} 사이에 앙금이 남았다.${npc.grudge >= 2 ? ' 다음에 또 부딪치면 돌이킬 수 없을 것이다.' : ''}`, 'muted');
+  const who = !(npc.rels || []).length && npc.role && npc.role !== '사람' && !npc.role.includes(npc.name) ? npc.role + ' ' : ''; // 처음 얽힌 사람은 누구인지도 말한다
+  say(P, `${who}${J(npc.name, '과와')} 사이에 앙금이 남았다.${npc.grudge >= 2 ? ' 다음에 또 부딪치면 돌이킬 수 없을 것이다.' : ''}`, 'muted');
   return false;
 };
 })();

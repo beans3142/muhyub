@@ -5,7 +5,7 @@
 | 위치 | 역할 |
 |---|---|
 | [제작 규칙](rules/README.md) | 현재 작업 계약 |
-| [사건 개편 인수인계](design/story/remaining-scenes/README.md) | 2026-12-27 개편에서 바꾼 것, 일한 방식과 검수 기준, 남은 2,703장면의 목록과 할 차례 |
+| [사건 개편 인수인계](design/story/remaining-scenes/README.md) | 2026-12-27 개편에서 바꾼 것, 일한 방식과 검수 기준, 사건 1,651개의 처리 표(events.csv) |
 | [대사 개편 이어 가기](design/story/dialogue-status.md) | 새로 쓴 장면의 수와 비율, 한 묶음을 쓰고 읽고 점검하는 차례, 남긴 것 |
 | `docs/design/systems/when.md` | 사건이 오는 때와 곳 | `engine/events/when.js`, `data/when.js`, `data/when_events.js` |
 | `docs/design/systems/self-act.md` | 성격대로 지나가는 사건과 몇 달 기록 | `engine/events/selfact.js`, `engine/events/monthlog.js`, `engine/events/selfback.js`, `data/auto/*.js` |

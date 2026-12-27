@@ -393,7 +393,7 @@ function* defend(P) {
   else { const r = Math.max(t.grand ? 4 : 2, P.realm - (P.R() < 0.5 ? 1 : 0)); n = holderNpc(P, r, P.R() < 0.5 ? '후기지수' : '도전자', pk(P, ['정', '중', '사'])); if (n.role === '후기지수') n.age = 20 + Math.floor(P.R() * 10); }
   i.meet(P, n);
   const deadly = n.t === '사' && P.R() < 0.35;
-  const letter = back ? '' : fillT(pk(P, LETTER_IN), t, n, P) + ' ';
+  const letter = back ? '' : fillT(pk(P, LIFE.indoors && LIFE.indoors(P) ? LETTER_IN.filter(l => !/^객잔|^장터/.test(l)) : LETTER_IN), t, n, P) + ' ';
   const text = back ? `${t.rivalY || t.since}년에 ${t.rivalGave === 0 ? `「${t.t}」를 걸고 내게 졌던` : `내게 「${t.t}」를 내준`} ${J(n.name, '이가')} 다시 찾아왔다. ${pk(P, ['그동안 칼을 갈았다고 했다.', '눈빛이 그때와 달랐다.', '한 팔에 새 흉터가 늘어 있었다.'])} "그 이름, 돌려받으러 왔소."` : `${n.role === '후기지수' ? '이름 없는 후기지수' : (n.org ? n.org + '의 고수' : '먼 데서 온 고수')} ${J(n.name, '이가')} 「${t.t}」의 이름을 걸고 겨루자며 찾아왔다. ${letter}${deadly ? '비무가 아니라 생사결을 청했다.' : ''}`.trim();
   const ch = yield* ask(P, '칭호를 건 도전', text, [['도전을 받는다', deadly ? '생사결. 지면 목숨과 칭호를 함께 잃는다' : '비무. 지면 칭호가 넘어간다'], ['거절한다', t.refused ? '두 번째 거절이면 칭호를 잃는다' : '이름값이 깎인다']], n, [4, 1]);
   cnt(P, 'challenged');

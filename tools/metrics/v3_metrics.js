@@ -11,7 +11,7 @@ const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 3),
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'muhyub-m-'));
 const seeds = Array.from({ length: N }, (_, i) => String(3000 + i * 97));
-const runOne = sd => new Promise(res => cp.execFile(process.execPath, [path.join(__dirname, '../qa/v2_lifelog.js'), path.join(dir, sd), sd].concat(long ? ['--long'] : []), { maxBuffer: 1 << 26, timeout: 1200000 }, err => res(err)));
+const runOne = sd => require('../lib/slots.js').run(path.join(__dirname, '../qa/v2_lifelog.js'), [path.join(dir, sd), sd].concat(long ? ['--long'] : []), { timeout: 1200000 }).then(x => x.err);
 function measure(raw) {
   const b = lintLines(raw), asks = raw.filter(l => /^\[ask\]/.test(l));
   const opts = raw.filter(l => /^\[opts\]/.test(l)).map(l => l.split(' · ').length);

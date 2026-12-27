@@ -450,7 +450,7 @@ add({ id: 'raid_confession', of: 'tianshan_raid', sub: '여파', rank: 3, title:
     { t: '술을 함께 마셔 준다', h: '', fx: { bond: 0, grow: { 풍모: 0.02 } }, out: ['밤새 마셨다. 새벽에 그가 말했다. "말해 줘서 고맙다는 말은 안 하마. 들어 줘서 고맙다." 이듬해 그는 칼을 내려놓고 산문을 떠났다.'] },
     { t: '"전쟁이었습니다." 하고 일어선다', h: '', fx: { align: -2 }, out: ['그가 고개를 끄덕이고 떨리는 손을 소매에 넣었다. 정자를 내려오는데 술병 놓는 소리가 두 번 났다. 한 번에 놓지 못한 것이다.'] },
   ] });
-add({ id: 'pursuit_village', of: 'pursuit', sub: '피난', rank: 3, title: '잔당을 숨긴 마을', y: [1517, 1517], after: 'pursuit', before: 'court_intervenes', age: [14, 90], who: { at: ['감숙', '섬서', '서역'] },
+add({ id: 'pursuit_village', out: true, of: 'pursuit', sub: '피난', rank: 3, title: '잔당을 숨긴 마을', y: [1517, 1517], after: 'pursuit', before: 'court_intervenes', age: [14, 90], who: { at: ['감숙', '섬서', '서역'] },
   npc: { role: '맹 추격대의 조장', d: [0, 1] },
   lead: '맹의 추격대가 교의 잔당을 쫓아 고을마다 뒤졌다. 잔당을 숨겼다는 마을은 통째로 불탔다.',
   text: (P, c) => `머무는 고을의 이웃 노파 손자가 천산 교도 마을 출신이라는 말이 돌았다. 열다섯도 안 된 아이다. 추격대 조장 ${J(c.n.name, '이가')} 마을 어귀에 섰다.\n"한 놈만 내놓으면 마을은 그냥 둔다."`,

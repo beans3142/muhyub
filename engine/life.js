@@ -250,6 +250,8 @@ LIFE.ordained = function (P) {
   if (['속가', '객경', '고용'].includes(m.kind) || m.disc === '속가제자' || (P.flags && P.flags.ronin)) return false;
   const f = facDef(m.fid); return !!f && (f.rel === '불' || (f.rel === '도' && !!P.dharma));
 };
+// 궁에 들어 환관이 된 몸: 그만두고 나와도 혼담·정인·자식이 없다
+LIFE.palaceBody = P => !!P && (P.career === 'eunuch' || !!(P.flags && P.flags.eu_body));
 // 산문 안에 사는 정식 제자(나이 무관). 명을 받아 나가 있는 동안은 아니다
 function settledIn(P) { const m = P.member; if (!m || m.kind !== '정식' || m.disc === '속가제자' || P.flags.ronin || P.captivity || P.flags.roamUntil > P.year) return false; const f = facDef(m.fid); return !!f && f.lad === 'sect'; }
 // 문파마다 서고 이름이 다르다(2026-12-02). 절은 장경각, 도관은 장서각, 그 밖은 저마다의 이름. 조사가 붙지 않게 모두 받침으로 끝난다
@@ -3851,6 +3853,7 @@ function premiseOk(P, t) {
 LIFE.premiseOk = premiseOk; LIFE.premOf = premOf;
 function tplOk(P, t) {
   const evk = LIFE.EVL ? LIFE.EVL.key(t.id) : t.id; if (LIFE.EVL && LIFE.EVL.cut(t.id)) return false; // 사건 정리 대장(engine/events/evledger.js)
+  if (P.flags.dr_side && /^cg_/.test(t.id)) return false; // 「손 잡아 주는 장원」(v2/data/side/drain.js)이 온 생에는 기예인·광대의 옛 단발 줄기를 막는다
   if (!premiseOk(P, t)) return false;
   if (LIFE.WHEN && !LIFE.WHEN.tplOk(P, t)) return false; // 처지와 자리(engine/events/when.js, 표는 data/when.js·when_events.js)
   if (LIFE.SITEV && !LIFE.SITEV.ok(P, t)) return false; // 물 없는 고을의 나루 일처럼 그 땅에서 날 수 없는 일(v2/engine/world/siteev.js)
@@ -3900,7 +3903,7 @@ function tplOk(P, t) {
   if (n.career && (Array.isArray(n.career) ? !n.career.includes(P.career) : P.career !== n.career)) return false;
   if (t.src === '약탈' && !(P.member && facDef(P.member.fid).lad === 'bandit')) return false;
   if (t.src === '세력' && !P.force) return false;
-  if (n.tag && !(P.origin.tag || []).some(x => (Array.isArray(n.tag) ? n.tag : [n.tag]).includes(x))) return false;
+  if (n.tag && !([].concat(n.tag).includes('문파') && P.member && !P.force) && !([].concat(n.tag).includes('절맥') && P.traits.some(x => /절맥/.test(x.n))) && !(n.heir && n.tag === '마교' && (P.origin.join || [])[0] === 'demon') && !(P.origin.tag || []).some(x => (Array.isArray(n.tag) ? n.tag : [n.tag]).includes(x))) return false;
   if (n.align != null && (n.align > 0 ? P.align < n.align : P.align > n.align)) return false;
   if (n.rel && !P.bonds.some(b => b.alive && b.rels.includes(n.rel))) return false;
   if (n.tierUp && !P.flags.tierUp) return false;
@@ -3916,9 +3919,9 @@ function tplOk(P, t) {
   if (n.nofid && P.member && [].concat(n.nofid).includes(P.member.fid)) return false;
   if (n.fcat && !(P.member && [].concat(n.fcat).includes(facDef(P.member.fid).cat))) return false;
   if (n.lad && ladOf(P) !== n.lad) return false;
-  if (n.nomember && P.member) return false;
+  if (n.nomember && P.member && !(P.member.born && P.age < 15 && /home:/.test(n.cond || ''))) return false; // 산채·수채·군호 집에서 난 아이도 집안일을 거든다
   if (n.side && !n.side.includes(sideOf(P)) && !(n.side.includes('새외') && G.V2 && G.V2.mySide && G.V2.mySide(P) === '새외')) return false;
-  if (n.heir && !(LIFE.T && LIFE.T.isHeir(P))) return false;
+  if (n.heir && !(LIFE.T && LIFE.T.houseKid(P, n))) return false;
   if (n.force && !P.force) return false;
   if (n.noarts && P.arts.length) return false;
   // 산문 안에 사는 제자에게 바깥 생업의 일은 오지 않는다. 열아홉까지(산문을 못 나서는 동안)는 저잣거리·객잔 같은 바깥 자리의 일도 오지 않는다(2026-12-02)
@@ -4054,6 +4057,7 @@ const TONE_KEYS = ['처절', '아름', '잔혹', '통쾌'], TONE_W = { 처절: 1
 function tplWeight(P, t) {
   let w = t.w || 10;
   if (t.need && t.need.mon) w *= 12 / monLen(t.need.mon); // 철에만 뜨는 일은 그 철에 몰아서 뜨게 해 한 해 빈도를 맞춘다
+  if (P.age < 15 && t.src === '놀이' && /home:/.test((t.need || {}).cond || '')) w *= 2; // 내 집에서 하는 일은 동네 놀이에 묻히지 않는다
   const tg = t.tag || [];
   if ((P.origin.tag || []).some(x => tg.includes(x) || (t.need && t.need.tag && [].concat(t.need.tag).includes(x)))) w *= 2;
   for (const ev of fxAll(P, 'event')) if ([].concat(ev).some(x => t.n.includes(x) || (EVENT_RE[x] && EVENT_RE[x].test(t.n + ' ' + (t.s || ''))))) w *= 3;
@@ -4099,7 +4103,7 @@ function pastTieOk(P, t) { const d = PAST_TIE[t.id]; if (!d) return true;
   return (P.bonds || []).some(n => pastFit(P, t, n) && (!LIFE.V3 || LIFE.V3.canCast(P, n, { speak: false }))); }
 function pickTpl(P, src) { let l = LIFE.TPL.filter(t => t.src === src && tplOk(P, t)); if (!l.length) return null;
   // 설계 7.2: 어린 날에는 그 출신만의 주머니가 먼저다. 공용 사건(열병·나무칼·이야기꾼…)은 출신 사건이 하나도 맞지 않는 해에만 꺼낸다
-  if (src === '놀이' && P.age < 15) { const own = l.filter(t => t.need && t.need.start); if (own.length) l = own; } const t = wpick(P, l, t => tplWeight(P, t)); if (!t) return null; return t.need && (t.need.tierUp || t.need.bigWin) || P.R() < GRADE_PASS[gradeOf(t)] ? t : null; }
+  if (src === '놀이' && P.age < 15) { const own = l.filter(t => t.need && (t.need.start || /home:/.test(t.need.cond || ''))); if (own.length) l = own; } const t = wpick(P, l, t => tplWeight(P, t)); if (!t) return null; return t.need && (t.need.tierUp || t.need.bigWin) || P.R() < GRADE_PASS[gradeOf(t)] ? t : null; }
 
 const PAIRS = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' };
 // 정보줄: 정보 단체·개방에 몸담았거나, 소식을 물어다 주는 사람(정보꾼·거지 동무·기녀·점소이 벗)이 있거나, 수하가 다섯 넘으면
@@ -4181,6 +4185,7 @@ const FEM_VOC = [[/(?<!(?:저|그|이웃|김|이|약방|주인) )영감(님)?(?=
 function femVoc(s) { return s.replace(/(["“])([^"”]*)(["”])/g, (m, a, x, z) => a + FEM_VOC.reduce((y, [re, to]) => y.replace(re, to), x) + z); }
 function fill(s, who, at) { s = String(s); if (fillP && fillP.sex === 'f') s = femVoc(s); if (who && /눈먼|맹인|장님|소경/.test(String(who))) s = s.replace(/[^.!?]*\{who\}[^.!?]*[.!?]?/g, x => x.replace(/눈빛/g, '낯빛').replace(/([가-힣]+)[을를] (살펴보았|살폈|훑어보았|훑어봤)다/g, (m, w) => `${w === '나' ? '내' : w} 쪽으로 귀를 기울였다`).replace(/(살펴보았|살폈)다/g, '귀를 기울였다')); /* 눈먼 조연이 나오는 문장에 눈빛·살핌을 쓰지 않는다(원장 L-A250) */ s = s.replace(/\{age\}\s?살/g, fillP?.age ? ageWord(fillP.age) : '몇 살').replace(/\{age\}/g, fillP?.age ? nativeN(fillP.age) : '몇'); /* 숫자 금지: 「10살이에요」가 아니라 「열 살이에요」 */ if (who) { const ww = String(who).split(' '); s = s.replace(/((?:[가-힣]+ ){1,3})\{who\}/g, (m0, pre) => { const pw = pre.trim().split(' '); for (let k = Math.min(pw.length, ww.length - 1); k >= 1; k--) for (let j = 0; j + k < ww.length; j++) if (pw.slice(-k).join(' ') === ww.slice(j, j + k).join(' ')) return pw.slice(0, -k).concat('').join(' ') + '{who}'; return m0; }); } /* 처음 만나는 사람은 '이름표 이름'으로 찍힌다. 글이 '이웃 마을 {who}'이고 이름표가 '이웃 마을 노인'이면 앞의 겹친 낱말을 덜어 '이웃 마을 이웃 마을 노인'이 되지 않게 한다 */ s = s.replace(/\{(force|sect|room)\}(?:(이|가|은|는|을|를|과|와)(?![가-힣]))?/g, (_, k, p) => { const n = slotName(fillP, k); return p ? J(n, PAIRS[p]) : n; }).replace(/\{([^{}|]+(?:\|[^{}|]+)+)\}/g, (_, x) => { const l = x.split('|'); return l[Math.floor((LIFE._fillR || Math.random)() * l.length)]; }); return s.replace(/\{who\}(?:였|이었)다/g, () => { const w = String(who), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? '이었다' : '였다'); }) /* '호연담이었였다' 겹침 막음(2026-12-04 QA) */.replace(/\{who\}다(?![가-힣])/g, () => J(who, '이다')).replace(/\{who\}(이|가|은|는|을|를|과|와)(?![가-힣])/g, (_, p) => J(who, PAIRS[p])).replace(/\{who\}/g, who).replace(/\{at\}의(?![가-힣])/g, () => String(at).replace(/의 (?=[^의]*$)/, ' ') + '의') /* 「호북 무창의 도박장의 혈랑회」처럼 의가 겹치지 않게 앞의 의를 뺀다(2026-12-15 정독) */.replace(/\{at\}(을|를|이|가|은|는|과|와)(?![가-힣])/g, (_, p) => J(at, PAIRS[p])).replace(/\{at\}(으로|로)(?![가-힣])/g, () => J(at, '으로')).replace(/\{at\}/g, at); }
 // 장면(9-30): 계절·날씨·지형·시대를 한 구절 덧붙여 같은 사건도 매번 다르게 읽히게 한다
+const FIXED_SEASON = /눈이 (?:오|내리|내려|내렸|쌓)|눈발|함박눈|첫눈|눈길을|고드름|얼음|한겨울|매미|한여름|더운 날|땡볕|장맛비|모내기|단풍|낙엽|복숭아꽃|꽃이 피/; // 철이 드러난 글. 이런 장면은 다음 철로 미루지 않는다
 const SEASON = m => m <= 2 || m === 12 ? '겨울' : m <= 5 ? '봄' : m <= 8 ? '여름' : '가을';
 const SCENE = {
   봄: ['살구꽃이 지는 무렵', '봄비가 그친 아침', '보리가 패기 시작할 때', '황사가 하늘을 덮은 날', '얼음이 풀린 개울 소리가 들리는 날', '복숭아꽃이 흐드러진 날', '아지랑이 피는 한낮'],
@@ -4277,6 +4282,19 @@ function seasonOk(P, txt) {
   return true;
 }
 LIFE.seasonOk = seasonOk;
+// 새 글(data/draw)의 여는 글이 철을 말하는 장면. 사건 전체가 아니라 그 장면만 그 철에 연다(engine/act.js)
+LIFE.SCENE_MON = {
+  'wb_nemesis_war/flag': [6, 9], 'p13_yin_cave/stone': [11, 3], 'd5_last/d5_last': [11, 3], 'hb_g3b/h3_snow': [2, 4], 'ts_t_r0_winter/ts_t_r0_winter': [10, 12], 'ts_a_lo_fire/ts_a_lo_fire': [11, 2],
+  'ts_mu_royal/ts_mu_royal': [6, 8], 'ts_sorc_crane/ts_sorc_crane': [6, 8], 'qy_dying_master/creek': [11, 3], 'c_military_border/thin': [2, 5], 'tr_cr_lo_collapse/flood': [6, 8], 'tr_fa_hi_award/torch': [11, 2], 'tr_fi_fe1/flood': [6, 8],
+  'tr_hu_gu1/snow': [11, 3], 'to_mi_bd1/snow': [10, 12], 'hf2_bird/glean': [9, 11], 'tr_sm_r1_neighbor/half': [7, 9], 'tr_cr_g1a/coffin': [6, 8], 'b_friend_betray_suspect/latch': [11, 3], 'ag_ev_lonely/wall': [11, 3],
+};
+// 첫머리가 거의 같은 장면은 한 생에 하나만 겪는다(2026-12-27 새 글 2,209장면을 서로 견주어 고름)
+LIFE.SCENE_TWIN = [
+  ['a3_first_kill/roof', 'ob_assassin_rival_killer/roof'], ['cl_snakebite_friend/ankle', 'hk_snake/hk_snake'], ['tk_cook/soup', 'cr_secret_recipe/water'], ['p12_oath_wine/third', 'fr_oath/cup'],
+  ['tr_cr_lo_collapse/fire', 'tr_sm_lo_fire/fire', 'tr_ck_l_fire/tr_ck_l_fire'], ['cb_doctor_plague/well', 'xy_plague_help/well'], ['m_doctor_night/torch', 'ts_mu_hide/ts_mu_hide'], ['hb_g1b/hb_g1b', 'ts_geo_lostridge/ts_geo_lostridge'],
+];
+const TWIN = {}; for (const g of LIFE.SCENE_TWIN) for (const k of g) TWIN[k] = g.filter(x => x !== k).map(x => x.split('/'));
+LIFE.monOf = (P, id, h) => { const k = id + '/' + h, m = LIFE.SCENE_MON[k]; return (!m || !P.month || monIn(P.month, m)) && !(TWIN[k] || []).some(([a, b]) => ((P.actMem || {})[a] || []).some(x => x.h === b)); };
 // 결과 글에 시작 글에 없던 사람이 나오지 않게 고른다(2026-12-16 송진 생 QA: 아버지와 나선 장길의 결과에 「이웃 사내」가 하오체로 말했다)
 const CAST = ['사내', '아저씨', '할머니', '노파', '할아버지', '노인', '아버지', '어머니', '짐꾼', '아낙', '점소이', '스님', '도사', '포졸', '관리', '상인', '나그네', '소년', '소녀', '처녀', '과부', '장로', '교두'];
 const castOf = s => new Set(CAST.filter(w => String(s || '').includes(w)));
@@ -4492,7 +4510,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
     const gist = gistOf(gi > 0 ? fill(gRaw.slice(0, gi), whoTxt, at) + fill(gRaw.slice(gi), npc.name, at) : fill(gRaw, npc ? whoTxt || npc.name : '그', at));
     const question = { gist, ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, stake: stakeOf(chs), at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc, _slip: slip, _tp: { t, chs } /* 하찮은 일인지 재는 데 쓴다(engine/events/trifle.js) */ };
     if (veil) { question.who = null; question.npc = null; } // 얼굴을 못 본 사람에게 이름표·초상을 붙이지 않는다(원장 L-A085)
-    if(t.id==='sx_mihon'){question.who=null;question.npc=null;question.gist='문밖에서 들리는 낯선 목소리. 손님을 수레에 실으려 한다.';}
+    if(t.id==='sx_mihon'){question.who=null;question.npc=null;question.gist='객잔에서 손님의 정신을 흐려 돈을 뺏으려는 자들을 만났다.';}
     i = yield question;
     if (t.inspect && i === chs.length) {
       const r = check(P, t.inspect.c, t.inspect.dc || 55, Math.min(10, P.real / 100), `조사 ${t.n}`);
@@ -4876,7 +4894,7 @@ function relHook(P, npc, rel) {
   if (rel === '의형제') addAch(P, '결의형제');
   if (rel === '배우자' && P.spouse && P.spouse !== npc && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { npc.rels = npc.rels.filter(r => r !== '배우자').concat('정인'); rel = '정인'; } // 26단계: 산 배우자가 있으면 둘째 배우자가 되지 않는다
   if (rel === '배우자') { P.spouse = npc; P.married = P.year; if (P.firstWed == null) P.firstWed = P.year; ruleBreak(P, '혼인'); }
-  if (rel === '제자') { npc.martial = true; P.disciples++; addAch(P, '사제의 연'); if (P.member && npc.org !== facDef(P.member.fid).n && npc.fid !== P.member.fid && !(!npc.org && /교도|교단|교의/.test(npc.role || '') && (facDef(P.member.fid) || {}).t === '마') && P.arts.some(a => a.def.f === P.member.fid && !a.def.basic) && P.R() < 0.35) ruleBreak(P, '전수', '사문 밖 사람에게 사문의 무공을 가르쳤다'); } // 같은 교의 고아나 사문 무공이 없는 몸이 가르친 기초는 규율 위반이 아니다(원장 L-A266)
+  if (rel === '제자') { npc.martial = true; P.disciples++; addAch(P, '사제의 연'); if (P.member && !P._noTeach && npc.org !== facDef(P.member.fid).n && npc.fid !== P.member.fid && !(!npc.org && /교도|교단|교의/.test(npc.role || '') && (facDef(P.member.fid) || {}).t === '마') && P.arts.some(a => a.def.f === P.member.fid && !a.def.basic) && P.R() < 0.35) ruleBreak(P, '전수', '사문 밖 사람에게 사문의 무공을 가르쳤다'); } // 같은 교의 고아나 사문 무공이 없는 몸이 가르친 기초는 규율 위반이 아니다(원장 L-A266)
 }
 function giveArt(P, g, npc, how) {
   let gi = g === '다음 등급' ? Math.min(5, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + 1) : g === '견식' ? -1 : gIdx(g);
@@ -7635,7 +7653,7 @@ function proposeGift(P) {
 function loveOf(P) { return P.bonds.find(b => b.alive && b.rels.some(r => ['마음에 둔 사람', '정인', '혼약'].includes(r))); }
 LIFE.loveOf = loveOf;
 function* meetSomeone(P) {
-  if (P.spouse || loveOf(P) || P.age < 16 || P.age > 45 || LIFE.ordained(P)) return; // 출가한 몸에게 새 연모가 오지 않는다(원장 L-A238)
+  if (P.spouse || loveOf(P) || P.age < 16 || P.age > 45 || LIFE.ordained(P) || LIFE.palaceBody(P)) return; // 출가한 몸에게 새 연모가 오지 않는다(원장 L-A238)
   if (LIFE.CN) { if (yield* LIFE.CN.sparkAsk(P)) return; if (!LIFE.CN.open(P)) return; }
   // 2026-12-09 사용자 불만: 연인이 낯선 사람으로 감정선 없이 나타난다. 이미 가까운 사람(벗·사형제·동료·맞수·은인)에게 마음이 기우는 일을 먼저 본다
   const L = LIFE.LOVE, near = L ? L.nearOnes(P) : [], hiS = !!(L && L.high(P));
@@ -7760,6 +7778,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   }
 }
 function* wed(P, n) {
+  if (LIFE.palaceBody(P)) return;
   if (P.spouse && P.spouse !== n && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { say(P, `이미 ${kinWord(P, P.spouse)} ${J(P.spouse.name, '이가')} 있다. 혼례는 올리지 않았다.`, 'muted', P.month); return; } // 26단계: 산 배우자가 있으면 다시 혼인하지 않는다
   if (['자식', '아버지', '어머니', '형제자매', '손주'].some(r => (n.rels || []).includes(r))) return;
   { const mo = LIFE.SOC && LIFE.SOC.mourning(P); if (mo) { say(P, `${J(mo.name, '을를')} 보낸 지 세 해가 지나지 않았다. 혼례는 미루었다.`, 'muted', P.month); return; } } // 사별 뒤 재혼은 3년 뒤부터(p26-bonds 7장)
@@ -7815,7 +7834,10 @@ function* matchmaking(P) {
   say(P, text, 'love'); say(P, `▸ ${ch ? '거절한다' : '선을 본다'}`, 'pick');
   if (ch === 1) return;
   meet(P, n, '마음에 둔 사람'); n.bond = 15 + (rich ? 10 : 0); know(P, n, 2); if (L) L.mark(P, n, '선을 보던 날');
-  say(P, `${J(n.name, '과와')} 마주 앉았다. ${n.temper ? `${J(n.temper, '은는')} 인상이었다. ` : ''}${broker.name} 중매인이 "젊은 사람들끼리 이야기하라"며 자리를 비우자 한동안 찻잔 소리만 났다. ${rich ? '먼저 입을 연 쪽은 그쪽이었다' : n.sex === 'f' ? '먼저 입을 연 쪽은 그 처녀였다' : '먼저 입을 연 쪽은 그 총각이었다'}. "선 자리는 처음이라… 무슨 말을 해야 할지 모르겠네요." 그 말에 둘이 같이 웃었다.`, 'love'); /* 한 줄로 끝나던 선 자리(2026-12-22) */
+  const k = P.flags.matchSeat = (P.flags.matchSeat || 0) + 1, that = rich ? '그쪽' : n.sex === 'f' ? '그 처녀' : '그 총각'; // 선은 여러 번 볼 수 있다. 볼 때마다 다른 자리가 된다
+  if (k % 3 === 1) say(P, `${J(n.name, '과와')} 마주 앉았다. ${n.temper ? `${J(n.temper, '은는')} 인상이었다. ` : ''}${broker.name} 중매인이 "젊은 사람들끼리 이야기하라"며 자리를 비우자 한동안 찻잔 소리만 났다. ${rich ? '먼저 입을 연 쪽은 그쪽이었다' : n.sex === 'f' ? '먼저 입을 연 쪽은 그 처녀였다' : '먼저 입을 연 쪽은 그 총각이었다'}. "선 자리는 처음이라… 무슨 말을 해야 할지 모르겠네요." 그 말에 둘이 같이 웃었다.`, 'love'); /* 한 줄로 끝나던 선 자리(2026-12-22) */
+  else if (k % 3 === 2) say(P, `이번에는 ${J(n.name, '과와')} 선을 보았다. ${broker.name} 중매인은 문밖에서 다 듣고 있었다. ${that}도 그것을 알고 목소리를 낮추었다. "저 문, 아까부터 조금씩 열리고 있어요." 돌아보니 문틈에 눈이 하나 있었다. 둘 다 못 본 척하고 떡을 먹었다.`, 'love');
+  else say(P, `${J(n.name, '이가')} 약속보다 한참 늦게 왔다. 신발 한 짝에 진흙이 묻어 있었다. ${broker.name} 중매인이 대신 빌었다. 정작 늦은 사람은 웃었다. "오다가 개울에 빠졌어요. 그냥 돌아갈까 하다가 떡이 나온다고 해서 왔어요." 떡은 내 몫까지 다 먹고 갔다.`, 'love');
 }
 
 // ---------- 관계와 관계도(10단계 9-15) ----------
@@ -8876,7 +8898,7 @@ function recruitOffers(P) {
   // 표행 일감(9-43): 표국 소속이 아니어도 한 번씩 호위로 따라갈 수 있다
   // 20단계: 사문에 매인 제자는 품을 팔러 다니지 않는다. 가까이 표국이 있고, 표두가 나를 알 까닭이 있어야 한다
   const escNear = nearFactions(P, f => f.lad === 'escort' || f.id === 'escortunion', 200), boundDisc = mem && ['sect', 'clan', 'demon', 'league'].includes(facDef(mem.fid).lad) && mem.kind !== '속가';
-  if (P.realm >= 1 && P.realm <= 3 && age >= 16 && age <= 55 && ladOf(P) !== 'escort' && !boundDisc && !lairBound(P) && !P.flags.gongjeok && !(P.wanted > P.year) && escNear.length && P.R() < (P.deeds.표행 || stageOf(P.fame) >= 1 || P.flags.shownY >= P.year - 1 ? 0.3 : 0.1)) out.push({ n: '표국이 표행 호위를 구한다', hint: (P.deeds.표행 ? `지난 표행을 기억한 ${escNear[0].n} 표두가 찾아왔다. ` : P.flags.shownY >= P.year - 1 ? `내 솜씨를 본 ${escNear[0].n} 표두가 청한다. ` : `${escNear[0].n} 앞에 방이 붙었다. `) + `한 번 따라가는 일. 품삯 ${money(2 + P.realm * 2)}에서 ${money((2 + P.realm * 2) * 2)}`, go: function* () { const t = pickTpl(P, '표행'); P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (LIFE.ACT && LIFE.ACT.def('px_escort_job') && (!t || P.R() < 0.45)) { yield* LIFE.ACT.run(P, { id: 'px_escort_job', n: '표행 호위', arg: { esc: escNear[0] } }, P.month); if (!P.alive) return; } /* 화주가 함께 서고 짐 속 단서를 찾는 표행(원장 L-I146) */ else if (t) yield* runTpl(P, t, P.month); else { const g = foeGroup(P, '녹림 산적 두목', null, 8); const r = yield* squadFight(P, 4, g); if (!P.alive) return; } if (P.alive) { const w = Math.round((2 + P.realm * 2) * (1 + P.R())); P.wealth += w; say(P, `표행을 마치고 품삯 ${money(w)}을 받았다.`, 'ok', P.month); } } });
+  if (P.realm >= 1 && P.realm <= 3 && age >= 16 && age <= 55 && ladOf(P) !== 'escort' && !boundDisc && !lairBound(P) && !P.flags.gongjeok && !(P.wanted > P.year) && escNear.length && P.R() < (P.deeds.표행 || stageOf(P.fame) >= 1 || P.flags.shownY >= P.year - 1 ? 0.3 : 0.1)) out.push({ n: '표국이 표행 호위를 구한다', hint: (P.deeds.표행 ? `지난 표행을 기억한 ${escNear[0].n} 표두가 찾아왔다. ` : P.flags.shownY >= P.year - 1 ? `내 솜씨를 본 ${escNear[0].n} 표두가 청한다. ` : `${escNear[0].n} 앞에 방이 붙었다. `) + `한 번 따라가는 일. 품삯 ${money(2 + P.realm * 2)}에서 ${money((2 + P.realm * 2) * 2)}`, go: function* () { const t = pickTpl(P, '표행'), w0 = P.wealth; let paid = false; P.deeds.표행 = (P.deeds.표행 || 0) + 1; if (LIFE.ACT && LIFE.ACT.def('px_escort_job') && (!t || P.R() < 0.45)) { yield* LIFE.ACT.run(P, { id: 'px_escort_job', n: '표행 호위', arg: { esc: escNear[0] } }, P.month); if (!P.alive) return; paid = P.wealth > w0; /* 장면 안에서 품삯을 받았으면 또 주지 않는다 */ } /* 화주가 함께 서고 짐 속 단서를 찾는 표행(원장 L-I146) */ else if (t) yield* runTpl(P, t, P.month); else { const g = foeGroup(P, '녹림 산적 두목', null, 8); const r = yield* squadFight(P, 4, g); if (!P.alive) return; } if (P.alive && !paid) { const w = Math.round((2 + P.realm * 2) * (1 + P.R())); P.wealth += w; say(P, `표행을 마치고 품삯 ${money(w)}을 받았다.`, 'ok', P.month); } } });
   if (!mem && age >= 16 && age <= 45 && !(P.career && P.rung >= 1) && (P.deeds.표행 || P.R() < 0.2)) {
     const l = nearFactions(P, f => f.lad === 'escort' || f.id === 'escortunion', 200);
     if (l.length) out.push({ n: '표국이 사람을 구한다', hint: (P.deeds.표행 ? '표행을 함께 한 표두가 아예 들어오라 한다. ' : `${l[0].n}에 사람을 구하는 방이 붙었다. `) + (P.realm >= 1 ? '표사 자리' : '쟁자수 자리'), go: function* () { if (l.length) join(P, l[0].id, '', P.realm >= 1 ? 1 : 0, null, '고용'); else setCareer(P, 'military', '표국 쟁자수로 '); P.plan = '의뢰'; } });
@@ -10234,7 +10256,7 @@ function* year(P) {
   if (P.age >= 15 && P.R() < 0.15) put(1 + Math.floor(P.R() * 12), 'state');
   if (P.age >= 16) { put(1 + Math.floor(P.R() * 12), 'meet'); put(1 + Math.floor(P.R() * 12), 'match'); }
   if (LIFE.T && P.age >= 6) put(1 + Math.floor(P.R() * 12), 'talent');
-  if (LIFE.T && P.age >= 7 && LIFE.T.isHeir(P) && P.R() < 0.55) put(1 + Math.floor(P.R() * 12), 'heir');
+  if (LIFE.T && P.age >= 7 && LIFE.T.houseKid(P) && P.R() < (LIFE.T.isHeir(P) ? 0.55 : 0.3)) put(1 + Math.floor(P.R() * 12), 'heir');
   if (LIFE.EG) LIFE.EG.plan(P, put); // 신공의 몰아주기·스승의 전수·장로의 손자(engine/events/edge.js)
   // 14단계 2-6·2-7: 무대가 넓어지는 사건, 생업의 한 해
   if (P.age >= 16 && (P.realm >= 1 || stageOf(Math.max(P.fame, P.infamy)) >= 1) && P.R() < (P.flags.daehyup && !P.flags.unmasked ? 0.55 : 0.35)) put(1 + Math.floor(P.R() * 12), 'scope');
@@ -10305,7 +10327,7 @@ function* year(P) {
     // 아직 아무 말도 꺼내지 않은 채 첫 물음에 닿았는데 감독이 접으라 하면 접는다
     if (!r0) { while (!r.done && !(r.value && r.value.ask) && (P.month || 1) <= loopMo /* 뒤의 달에 여는 대화도 그 달까지 세워 둔다. 예전에는 정월 칸에서 시월의 대화가 먼저 떴다 */) { const v = yield r.value; r = step(g, v); } if (!r.done && P.alive && r.value.options && r.value.options.length > 1 && !r.value.notice && card(P).lines.length === L0 && (P._sayLater || []).length === S0 && !DIR.ok(P, r.value)) { try { g.return(); } finally { LIFE.srcPop(P, base); } P.month = loopMo; return; } }
     while (!r.done) {
-      { const v0 = r.value; if (P.alive && loopMo < 12 && (P.month || 1) <= loopMo && v0 && v0.ask && Array.isArray(v0.options) && v0.options.length > 1 && DIR.monthFull(P) && card(P).lines.length === L0) { hold({ g, q: v0, mo: loopMo + 1, own: [], sit: sit() }); P.month = loopMo; return; } } // 한 달에 갈림길이 셋 찼으면, 아직 말을 꺼내지 않은 해의 일은 다음 달로 넘긴다(v2_gate G5a)
+      { const v0 = r.value; if (P.alive && loopMo < 12 && (P.month || 1) <= loopMo && v0 && v0.ask && Array.isArray(v0.options) && v0.options.length > 1 && DIR.monthFull(P) && card(P).lines.length === L0 && (SEASON(loopMo) === SEASON(loopMo + 1) || !FIXED_SEASON.test(v0.text || ''))) { hold({ g, q: v0, mo: loopMo + 1, own: [], sit: sit() }); P.month = loopMo; return; } } // 한 달에 갈림길이 셋 찼으면, 아직 말을 꺼내지 않은 해의 일은 다음 달로 넘긴다(v2_gate G5a)
       if (P.alive && (P.month || 1) > loopMo) { const mo1 = P.month, q = P._sayLater || [], own = q.filter(x => x.m === mo1); P._sayLater = q.filter(x => x.m !== mo1); hold({ g, q: r.value, mo: mo1, own, sit: sit() }); P.month = loopMo; return; }
       const v = yield r.value; r = step(g, v);
     }

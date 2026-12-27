@@ -30,7 +30,7 @@ def main():
             errors.append(f'Unclassified root file: {name}')
         elif len(parts) > 1 and parts[0] not in ROOT_DIRS:
             errors.append(f'Unclassified root directory: {name}')
-        if parts[0] in {'.agents','.claude'} and not re.fullmatch(r'\.(agents|claude)/skills/[^/]+/SKILL\.md', name):
+        if parts[0] in {'.agents','.claude'} and not re.fullmatch(r'\.(agents|claude)/skills/[^/]+/SKILL\.md|\.claude/settings\.json|\.claude/hooks/[\w-]+\.cjs', name):
             errors.append(f'Provider-specific tracked scratch or duplicate rules: {name}')
         if parts[0] == 'docs' and ((len(parts)==2 and parts[1] not in DOC_FILES) or
                                     (len(parts)>2 and parts[1] not in DOC_DIRS)):

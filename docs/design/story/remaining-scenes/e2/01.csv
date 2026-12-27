@@ -1,0 +1,131 @@
+사건,처리,합칠_곳,등장_조건,선택지_전후,까닭,후보
+sx_sold_daughter,고도화+합침,brother→tally,결:부탁,tally 5→9 · brother 6(닫음),빚에 팔린 아이를 데려오는 일이라 고를 값이 크다. 같은 이야기 brother는 닫았다,
+sx_mihon,합침+고도화,cart→cook full→barefoot,결:고을 밖,cart 3(닫음) · cook 3→8 · barefoot 2→8 · full 3(닫음),객잔에서 약을 타는 이야기와 홀려서 줄 서는 이야기가 둘씩이라 하나씩만 남겼다,
+mc_friend,고도화,,결:벗 밖,needle 3→8,홀린 벗이 칼을 드는 일. 벗의 목숨이 걸렸다,
+sx_recruit,고도화,,결:세력 밖 · dock: 물 가난,dock 3→9,방회에 들어가느냐 마느냐가 갈린다,
+sx_recruit_back,고도화,,결:칼 밖,due 4→9,거절한 뒤 되갚으러 온 무리. 앞 사건이 부른다,
+sx_union_toll,고도화+자동,,결:세력 밖 · flag: 물 · forty: 집,flag 4→10 · forty 3(자동),나루에서 돈을 걷는 사도련. 집에 온 수금은 작은 일이라 자동,사이드 후보: 나루를 되찾는 이야기
+sx_protection,고도화,,결:장사 밖,cup 3→9,가게가 보호비를 처음 만나는 자리. 뒤의 두 사건으로 이어진다,사이드 후보: 보호비 골목(sx_protection · up · fire 셋이 한 줄기)
+sx_protection_up,고도화,,결:장사,ten 3→9,보호비가 오르는 뒷이야기. 이웃과 뭉칠지 떠날지 갈린다,
+sx_protection_fire,고도화,,결:장사,oil 3→9,가게에 불이 나는 큰일. 불을 지른 아이까지 구할 수 있다,
+sx_bang_dojo,고도화,,결:고을 밖 무관 무공,plate 3→9,무관 현판이 걸린 싸움. 끼어들지 말지부터 고른다,
+sx_haomun_info,고도화+합침,girl→price,결:소문 밖,price 4→9 · girl 3(닫음),원수의 소식을 사는 일이 두 갈래라 하나로 모았다,
+sx_info_sold_back,고도화,,결:소문 밖,wait 3→9,내 소식을 산 원수와 마주 앉는다. 목숨이 걸렸다,
+sx_jiangshi,합침+고도화,bell→widow,결:부탁 · widow: 결:고을,bell 3(닫음) · widow 3→9,시체를 걷게 하는 속임수가 둘이라 과부 집 쪽으로 모았다,
+sp_you_are_front,고도화+자동,,결:소속 · bush: 밖 나섬 · rope: 안 · first: 안,bush 4→9 · rope 3(자동) · first 3(자동),첫 약탈의 앞줄은 목숨이 걸려 새로 쓰고 산채 첫날과 짚신은 작은 일이라 자동,특성:살아남은 겁쟁이
+sp_brothers_grudge,고도화,,결:칼 안,name 6→9,앞줄에서 죽은 이의 아우가 칼을 든다. 앞에서 한 일이 돌아온다,
+sp_patron_offer,고도화,,결:소속 안,ledger 3→9,뒷배를 얻느냐가 뒤의 큰 사건으로 이어진다,
+sp_patron_night,고도화,,결:소속 나섬,torch 4→9 · lamps 4→9,윗자리가 바뀌는 밤. 산채와 문파는 일이 아주 달라 둘 다 새로 썼다,사이드 후보: 부채주의 밤
+sp_hostage,고도화,,결:소속 안,sleeve 4→9,잡아 온 정파 제자를 어떻게 할지 고른다,
+sp_hostage_back,고도화,,결:세력 안,white 3→9,그 제자를 찾으러 사숙이 온다. 앞에서 고른 것이 돌아온다,
+sd_ash_child,고도화,,결:칼 밖 산,well 3→9,태운 마을의 아이가 자라서 왔다. 목숨이 걸렸다,사이드 후보: 우물의 아이
+sd_informer,고도화,,결:소속,palm 3→9,첩자를 찾는 밤. 들키면 죽는다,
+sd_greenwood_debt,고도화,,결:칼 밖,noodle 3→9,팔아넘긴 산채 사람이 갚으러 왔다,
+sp_tribute_up,고도화,,결:소속 안,ink 4→10,상납이 두 배가 되어 사람을 쥐어짤지 버틸지 고른다,사이드 후보: 두 배의 상납(tribute_up · village_grudge · envoy_missing)
+sp_village_grudge,고도화,,결:칼 밖,jar 4→9,쥐어짠 마을의 일로 협객이 왔다. 앞 사건의 뒷일,
+sp_envoy_missing,고도화,,결:세력 안,horse 3→9,죽인 사자의 말이 들통나는 자리. 앞 사건의 뒷일,
+sp_sell_boss,고도화,,결:소속 밖,purse 4→10,두령을 관아에 파느냐. 큰돈과 배신이 걸렸다,
+sp_betrayed_back,고도화,,결:칼 밖,lesson 3→9,팔아넘긴 값으로 산 졸개에게 도로 쫓긴다,
+sp_deserter,고도화,,결:소속 밖,mother 4→9,달아난 졸개와 아픈 어머니. 목숨이 걸렸다,
+sp_jeongpa_raid,고도화,,결:세력 안,alone 3→9,정파가 혼자 남은 산채로 온다,
+sp_flee_chance,고도화,,결:소속 안,gate 3→9,산채를 떠날 수 있는 밤. 삶의 갈림길이다,
+sp_turf,고도화+합침,pier→stake,결:소속 밖 물,stake 4→9 · pier 3(닫음),나루 다툼이 두 갈래라 말뚝 쪽으로 모았다. 닫은 pier의 군소 세력을 깎는 셈은 함께 닫혔다,
+sp_turf_i,고도화,,결:소속 밖 도박장,dice 4→9,노름집 다툼. 하오문 사람에게만 온다,
+b3_robin,고도화+자동,,결:소속 밖 나섬 · flood: 물 나섬,tax 4→9 · winter 3→9 · flood 3(자동),두 번 걷은 세금과 겨울 마을은 길이 크게 갈리고 떠내려온 배는 한 번에 끝나 자동,특성:의적의 손
+sp_tribute_short,고도화+합침,body→brush dot→brush,결:소속,brush 4→9 · body 3(닫음) · dot 3(닫음),상납이 모자란 날이 세 벌이라 하나로 모았다. 매로 때우기와 밀린 집 돌기를 길로 옮겼다,특성:장부의 빈칸
+sp_union_council,고도화,,결:소속,table 3→9,사도련 회의에서 땅을 빼앗기느냐가 걸렸다,메인 후보: 사도련 줄기의 곁가지(1515년과 1535년 사이)
+sp_info_double,고도화,,결:소속 밖 · note: 밖 물 · third: 밖 도박장,salt 4→9 · note 3→9 · third 3→9,소식을 두 곳에 파는 일과 빚진 아들과 쪽지는 서로 다른 이야기라 셋 다 새로 썼다,특성:뒷거래의 달인
+sp_info_burned,고도화,,결:소속 밖 나섬,whip 4→9,잡힌 동료를 데려오느냐 버리느냐,
+sd_sold_out,고도화,,결:칼,torch 4→9,동료에게 팔린 밤. 달아나느냐 잡히느냐,
+sd_old_mother,고도화,,결:고을 밖,stone 4→9,죽은 졸개의 어머니와 나를 알아본 아이,
+sd_stolen_merit,고도화,,결:소속 안,toast 3→9,형님이 내 공을 가로챈 술자리. 뒤의 boss_fall로 이어진다,사이드 후보: 형님의 손목(stolen_merit · boss_fall · cripple_return)
+sd_boss_fall,고도화,,결:소속,seven 3→8,형님을 베라는 자리. 목숨이 걸렸다,
+sd_cripple_return,고도화,,결:칼 밖,sleeve 3→8,손목을 잃은 형님이 돌아왔다. 앞에서 고른 것이 돌아온다,
+sd_dice_house,고도화,,결:칼 밖,inlaw 3→9,털린 노름집의 처남이 빚을 받으러 왔다,
+sd_poison_cup,고도화,,결:칼 밖,sleeve 4→9,독이 든 잔. 따른 아이까지 구할 수 있다,
+sd_torn_ledger,고도화,,결:소속,wet 3→9,장부를 찢은 사람이 나다. 남에게 미루느냐가 갈린다,
+sd_child_runners,고도화,,결:소속 안,five 4→9,졸개로 온 아이 다섯을 어떻게 할지 고른다,
+sd_back_knife,고도화,,결:칼 나섬,half 3→8,돈에 팔린 동료가 등 뒤에 있다,
+sd_hostage_mother,고도화,,결:집안 밖,comb 4→9,어머니가 잡혔다. 식구가 걸린 큰일,사이드 후보: 어머니의 빗(hostage_mother · open_door)
+sd_open_door,고도화,,결:소속,oil 3→8,문을 연 사람을 찾는 자리. 앞 사건의 뒷일,
+sd_traitor_kin,고도화,,결:소속 밖 나섬,smoke 3→9,달아난 사람의 식구를 어떻게 할지 고른다,
+sd_kin_seen,고도화,,결:소속 밖 물,net 3→9,살려 보낸 식구를 아우가 보았다. 앞 사건의 뒷일,
+bg_round,고도화,,결:소속 밖,month 3→9,방회의 첫 수금. 국숫집 사정을 보고 고른다,
+bg_young_master,고도화,,결:소속 밖,white 3→9,국숫집 아들이 검을 배워 왔다. 앞 사건의 뒷일,
+bg_challenge,고도화,,결:소속 안 무공,yard 4→9,윗자리에 도전하느냐. 방회에서 올라가는 길이다,
+bg_leave_river,고도화,,결:소속 밖 물,knot 3→9,사람을 강에 버리라는 명. 떠날 수도 있다,
+bg_leave_kin,고도화,,결:집안 집,lamp 3→9,식구 때문에 방회를 떠날지 정한다,
+bg_gunso_late,고도화,,결:소속,tea 4→9,밀린 군소 방파의 상납을 어떻게 받을지 고른다,특성:대조하는 버릇
+bg_succession,고도화,,결:소속 안,yard 3→9,방주가 죽어 가는 마당에서 편을 정한다,사이드 후보: 방주가 바뀌는 밤
+bg_swallowed,고도화,,결:소속 안,chair 3→9,방이 남의 손에 넘어간 날 남을지 떠날지,
+bg_crushed,고도화,,결:세력 안,roll 3→9,방이 꺾인 날 죄인 이름을 부른다. 목숨이 걸렸다,
+bg_scattered,고도화,,결:소속,key 3→9,우두머리가 죽고 남은 곳간을 나누는 일,
+md_qi_frenzy,고도화,,결:배움,voice 4→9,수련 중에 기운이 거꾸로 돈다. 몸과 목숨이 걸렸다,
+md_village_well,고도화,,결:칼 밖,face 2→9,우물을 메운 마을의 사람이 나를 찾는다. 앞 사건의 뒷일,
+md_freedom_found,고도화,,결:소속,three 3→8,몰래 풀어 준 일이 들통난 자리. 남이 대신 벌을 받을 수 있다,
+md_entry_test,고도화+자동,,결:소속 안,red 3→9 · stand 3(자동),아이들 시험은 길이 크게 갈려 새로 쓰고 수련장 시범은 한 번에 끝나 자동,
+ob_demon_poison_trial,고도화,,결:소속 안,cup 3→9,독잔 둘을 두고 옆 사람과 정하는 시험. 몸이 걸렸다,특성:독 내성
+ob_demon_heresy_book,고도화,,결:소속 안,burnt 3→9,금지된 책을 어떻게 할지 고른다. 떠나는 길도 있다,
+ob_demon_captive_hero,고도화,,결:소속 안,cell 1→10,내일 처형될 협객을 지키는 밤. 풀어 주면 마교를 등진다,메인 후보: 1514년 전선에서 잡힌 협객으로 쓸 만하다
+wb_gather,고도화,,결:마디 밖 떠돎,gang 3→9,혼자인 고수가 무리를 얻는 첫 자리. 삶이 바뀐다,
+wb_tablet_feud,고도화,,결:칼,ten 3→8,들인 제자의 옛 원한이 문 앞까지 온다,
+wb_empty_market,고도화+합침,twice→three,결:세력,three 2→9 · twice 2(닫음),장터를 두고 다투는 이야기가 둘이라 편지 쪽으로 모았다,
+wb_nemesis_war,고도화,,결:세력,flag 3→9 · burnt 2→9,원수가 이웃 고을을 차지한 일과 분타가 탄 일은 서로 달라 둘 다 새로 썼다,사이드 후보: 원수의 깃발(flag · burnt · raid_back)
+wb_raid_back,고도화,,결:칼 나섬,empty 2→9,두 해를 기다린 갚음. 빈집과 협곡 가운데 하나를 고른다,
+wb_first_levy,고도화+자동,,결:소속 · mill: 밖 산 · dry: 밖 · fence: 밖 나섬,mill 2→9 · dry 3→8 · raise 3(자동) · fence 2→9 · groom 3→9,방앗간과 담과 혼인과 흉년은 서로 달라 새로 쓰고 장부의 숫자는 자동,
+wb_patron_village,고도화,,결:소속,water 3→9,두 마을의 물 다툼을 어떻게 가를지 고른다,
+wb_village_bandit,고도화,,결:급보 나섬,shrine 3→9,마을 사람이 사당에 묶였다. 목숨이 걸렸다,
+wb_caravan,고도화,,결:소속 나섬,silk 3→9,비단 수레를 털지 보낼지. 뒤의 일로 이어진다,
+wb_caravan_back,고도화,,결:칼,price 2→9,털린 상단이 돌아왔다. 앞 사건의 뒷일,
+wb_crusade,고도화,,결:급보 산,smoke 3→9,토벌대가 산을 에워싼다. 산채가 걸렸다. 옛 조건은 문주에게 오지 못해 고쳤다,메인 후보: 큰 토벌 해에 붙일 만하다
+wb_yamen_cut,고도화,,결:장사,stove 3→9,아전에게 뒷돈을 주느냐,
+wb_old_sect,고도화,,결:칼,gate 3→9,나를 쫓아낸 문파가 현판을 내리라고 왔다,사이드 후보: 쫓겨난 자의 현판
+du_k_spear,자동,,결:집안 집,rust 3(자동),아이가 아버지의 창을 닦는 작은 일이라 자동,
+du_k_horse,자동,,결:장사,foam 2(자동),아이가 지친 말을 돌보는 작은 일이라 자동,
+du_k_muster,고도화,,결:집안,gong 3→8,아버지가 싸움터로 떠나는 날. 가까운 인연이라 새로 썼다,
+du_watch,고도화,,결:장사,reeds 4→9,성벽을 넘는 사람을 볼 때 부를지 눈감을지,
+du_grain,고도화,,결:장사 나섬,logs 3→9,싸움터 군량을 굶은 옛 군졸들이 막는다,특성:길 위의 약속
+du_relay,고도화,,결:장사 나섬,seal 3→9,편지가 닿으면 성문이 닫힌다. 여자의 식구가 안에 있다,
+du_deserter,고도화,,결:장사 밖,barn 3→9,달아난 졸개와 눈먼 어머니,
+du_sect,고도화,,결:장사 나섬,cow 3→9,관리를 때린 제자를 잡으러 문파 앞에 선다,
+du_war,고도화,,결:세상 나섬,fog 2→9,안개 낀 싸움터. 목숨이 걸렸다,메인 후보: 1514년 전선의 한 아침 · 특성:담력
+du_old,자동,,결:벗,grass 3(자동),전우의 무덤을 찾는 조용한 일이라 자동,
+ob_escort_pack_mule,자동,,결:소속 밖,teeth 3(자동),노새를 고르는 작은 일이라 자동,
+ob_escort_route_choice,자동+고도화,,결:소속 밖 나섬 · bridge: 물,fork 3(자동) · bridge 3(자동) · fallen 3→9,길가의 다친 사람은 목숨이 걸려 새로 쓰고 길 고르기와 다리는 자동,
+ob_escort_fake_cargo,고도화,,결:소속 밖,salt 3→9 · box 3→9,상자 속 아이와 소금 자루는 서로 다른 큰일이라 둘 다 새로 썼다. 길 조건은 표사를 막아 고쳤다,사이드 후보: 세 번 긁는 상자
+ob_escort_escort_widow,자동,,결:소속,bowl 2(자동) · eve 3(자동),쌀을 보태고 매듭을 가르치는 작은 일이라 자동,
+ob_escort_chief_offer,고도화+자동,,결:소속 안,two 2→9 · bid 3(자동) · last 2→9,표두 자리와 주인의 마지막 말은 새로 쓰고 값 흥정은 자동,
+ob_guard_court_trial,고도화,,결:소속 관아,hush 3→9,현령이 준 은자를 받느냐. 억울한 죽음이 걸렸다,
+ob_guard_murim_informer,고도화,,결:소속 밖,cheek 3→9,관병과 문파가 마주 선 장터에서 가운데에 선다,
+ob_assassin_training_dark,자동,,결:배움 안,dark 3(자동) · three 3(자동),훈련 이야기라 자동. 독을 마시는 길은 한 번 묻는다,
+a3_first_kill,고도화+자동,,결:소속 밖 · lamp: 나섬 · roof: 나섬,lamp 3→9 · veil 3(자동) · roof 3→9,첫 표적과 같은 지붕의 살수는 목숨이 걸려 새로 쓰고 부인의 청부는 자동으로 두되 죽임을 받는 길은 묻는다,
+ob_assassin_retire_wish,고도화,,결:마디 안,bag 3→9 · own 3→9,선배가 그만두는 밤과 내가 그만두는 밤. 둘 다 목숨이 걸렸다,사이드 후보: 걸어서 나간 살수
+ob_beggar_sign_language,자동,,결:배움 밖,wall 2(자동),거지 표시를 배우는 작은 일이라 자동,
+ob_beggar_elder_scold,자동,,결:소속 밖,wine 3(자동),술값으로 혼나는 작은 일이라 자동,
+ob_shadow_recruit,자동+고도화,,결:소속 · cup: 밖 · oath: 안,cup 3(자동) · oath 2→9,백 년 전 맹세는 고을의 쌀이 걸려 새로 쓰고 사람 모으기는 자동,
+ob_shadow_fund,자동,,결:소속 밖,half 2(자동),전장 주인을 달래는 한 번짜리 일이라 자동,
+ob_shadow_double_agent,고도화,,결:소속,ink 3→9 · baby 2→8,첩자로 보이는 동료와 떠나려는 동료. 둘 다 사람 목숨이 걸렸다,
+ob_shadow_raid_temple,고도화+자동,,결:급보 나섬 · cake: 결:소속 밖,exit 3→9 · cake 3(자동),관병이 에워싼 절은 새로 쓰고 떡 속의 편지는 자동,특성:목숨을 건 신의
+hz_initiation,고도화,,결:소속 안,jar 3→9,신고식. 어떻게 하느냐가 몇 해 뒤의 hz_whistle로 이어진다,
+hz_whistle,고도화,,결:소속 안,rib 4→9,내가 당한 일이 되풀이된다. 끊느냐 두느냐,특성:사제들이 기대는 어깨
+fc_smuggle,고도화+자동,,결:부탁 · boat: 물 · purse: 결:장사,boat 4→9 · purse 4(자동),빼돌린 소금 배는 한 고을의 일이라 새로 쓰고 저울 상납은 자동,
+fc_skim,자동,,결:부탁,hair 3(자동),맡은 상자의 비녀 하나. 자동으로 두되 훔치는 길은 묻는다,
+fc_frame,고도화,,결:소속 문파,tea 3→9,벗 같은 동문의 찻잔에 약을 타느냐,
+fc_credit,고도화,,결:배움,feast 3→9,제자가 세운 공을 내 것으로 하느냐,
+fc_wash,고도화,,밖 부자,pot 3→9,빼앗은 논의 돈으로 죽을 쑨다. 큰돈이 걸렸다,
+qi_resonance,자동,,결:고을 밖 산,path 3(자동),같은 내공을 익힌 사람과 스치는 일이라 자동. 몸이 걸린 길은 묻는다,
+qi_fire_heal,자동,,결:부탁 의원,bed 3(자동),모르는 사람을 내공으로 돕는 일이라 자동. 내 몸이 걸린 길은 묻는다,
+qi_suspect,고도화,,결:고을 밖,cup 6→9,마기를 들킨 찻집. 싸움과 악명이 걸렸다,
+bt_hot_brothers,고도화+자동,,무공 · price: 결:고을 밖 · swing: 결:배움,price 3→9 · swing 2(자동),욱해서 때린 값을 치르는 일은 새로 쓰고 허수아비 수련은 자동,
+bt_timid_test,자동,,결:고을 밖,hide 3(자동) · child 3(자동),겁이 많은 사람의 작은 일이라 자동,
+bt_grudge_cost,고도화,,결:칼 밖 나섬,near 2→9,원수와 아이의 약 가운데 하나를 고른다,특성:원수를 놓아준 손
+bt_sly_trap,고도화+자동,,결:고을 밖,sweet 2→9 · ledger 3(자동),속이는 사람이 속을 뻔한 일은 새로 쓰고 들통난 셈은 자동,
+bt_cold_shun,자동,,결:소속 · seat: 결:소속 안 · debt: 결:부탁,seat 3(자동) · debt 2(자동),찬 성정 때문에 생긴 작은 일이라 자동,
+bt_loyal_choice,고도화+합침,bro→gate,결:벗 안 · gate: 결:벗 안,gate 4→9 · bro 3(닫음),다친 벗을 숨기느냐. 문파와 벗이 걸려 이쪽으로 모았다,
+bt_proud_challenge,고도화+합침,laugh→post,결:고을 밖,post 3→9 · laugh 2(닫음),거만한 탓에 도전장을 받는다. 닮은 객잔 이야기는 닫았다,
+bt_band_sa_kin,고도화,,table: 결:고을 밖,table 3→9,표국 짐을 털자는 제안을 받는다,
+L3_thirty,자동,,결:마디 밖,spoon 3(자동),서른 된 날의 국밥 한 그릇이라 자동,
+L3_fifty,자동+고도화,,중년/늙은이 무공 · wrist: 결:몸 · feast: 늙은이 · hand: 결:배움 늙은이,wrist 3(자동) · feast 3→9 · hand 3(자동),환갑에 옛 적수가 온 일은 새로 쓰고 손목과 받아쓰기는 자동,특성:맞수이자 벗
+s3_new_year,자동,,결:고을 집,yut 3(자동),명절의 가벼운 일이라 자동,
+s3_dragon_boat,자동,,결:고을 밖 · oar: 물 나섬 · moon: 길,oar 2(자동) · moon 3(자동),명절의 가벼운 일이라 자동,
+x3_earthquake,고도화+자동,,결:급보 · locust: 집,quake 3→9 · locust 3(자동),무너진 집에 깔린 사람은 새로 쓰고 메뚜기 흉년은 자동,

@@ -455,7 +455,7 @@ function* apply(P, c, o) {
   if (o.teach && n && LIFE.GROW) LIFE.GROW.teach(P, n, 0.4);
   if (n && LIFE.GROW) { if (o.npcHurt) LIFE.GROW.injure(P, n, o.npcHurt[0], o.npcHurt[1]); if (o.npc_mend) LIFE.GROW.heal(P, n, 1); if (o.npc_win || o.npc_lose) npcFought(P, c, !!o.npc_win); }
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
-  if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1], why: fill(c, c.e.t) });
+  if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1].split('/')[0], part: o.hurt[1].split('/')[1], /* 외상/가슴처럼 다친 데를 적을 수 있다 */ why: fill(c, c.e.t) });
   if (o.flag) for (const k of o.flag) setFlag(P, c.id, k);
   if (n) Object.assign(c, ctxRel(n));
 }
@@ -536,7 +536,8 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
-      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
+      P._drawn = true; // 대본에는 결과마다 제 글이 있다(engine/cultivation/bodylog.js)
+      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to); P._drawn = false;
     }
   }
   if (!P.auto) yield seg(null, true);

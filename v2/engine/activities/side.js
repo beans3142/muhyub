@@ -25,6 +25,7 @@ S.year = function (P, X) {
   if (!P.alive || !X || !LIFE.REACH) return; const T = st(P);
   for (const s of S.list) {
     if (T.done[s.id] != null) continue;
+    if (s.kind === '발생' && LIFE.WHEN && !LIFE.WHEN.due(P, { k: 'side', id: s.id, y: P.year, mo: s.mo })) continue; // 수련하는 해처럼 남의 일이 못 오는 해에 열면 장면을 못 보고 접힌다. 다음 해로 미룬다
     if (s.kind === '발생' ? !s.open(P, X) : S.yearOf(P, s) !== P.year) continue;
     T.done[s.id] = P.year; const mo = Math.max(s.mo, P.month || 1);
     P.v2.queue.push(!busy(P) && roleOf(P, s) ? { k: 'side', id: s.id, y: P.year, mo } : { k: 'side', id: s.id, news: true, y: P.year, mo: Math.min(12, mo + 1) });

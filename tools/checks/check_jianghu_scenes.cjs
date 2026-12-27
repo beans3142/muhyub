@@ -11,6 +11,7 @@ const ids = Object.keys(ACTS).filter(k => (/^(jw_|jd|jx)/.test(k) && k.startsWit
 const mk = (fid, age, seed) => { const P = V2.create({ seed, start: 'jeong' }); P.auto = false; P.age = age; P.year = P.born ? P.born + age : 1512; P.realm = age >= 20 ? 2 : 1; P.wealth = 100; const f = LIFE._in.facDef(fid); P.member = { fid, rank: 1, kind: '제자', y: P.year - 5, inst: null, st: 40 }; P.name = P.name || '한도윤'; if (!(P.arts || []).length) P.arts = [{ n: '시험', def: { n: '시험' } }]; P.actMem = {}; P.month = 3; P.hurt = 0; return P; };
 let runs = 0;
 for (const id of ids) for (const h of ACTS[id].happen) {
+  if (h.off) continue; // 원장에서 일부러 닫은 갈래(data/evl/z2_*.js off)
   let hit = 0;
   for (const fid of FIDS) for (let k = 0; k < 4; k++) {
     const P = mk(fid, k % 2 ? 24 : 16, 77 + k * 131 + fid.length), i = LIFE._in, f = i.facDef(fid); let arg;

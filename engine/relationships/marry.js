@@ -33,7 +33,7 @@ const mother = P => parents(P).find(b => has(b, '어머니') && alive(b));
 const byId = (P, id) => id == null ? null : P.bonds.find(b => b.id === id);
 const monk = P => LIFE.ordained(P); // 출가 여부는 한 곳(life.js LIFE.ordained)에서 본다. 불문 소속만 보던 것(원장 L-A238)
 // 혼인을 금하는 사문(객경은 예외): 새 혼담을 들이지 않는다. 사문에 매인 몸에게 부모가 정혼을 들이밀지 않는다
-const noWed = P => { const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).some(r => r === '혼인 금지' || (/^혼인 금지\(출가/.test(r) && LIFE.ordained(P)))); }; // 「혼인 금지(출가자)」 규칙도 읽는다(원장 L-A238)
+const noWed = P => { if (LIFE.palaceBody(P)) return true; const m = P.member; if (!m || m.kind === '객경') return false; const f = I().facDef(m.fid); return !!(f && (f.rules || []).some(r => r === '혼인 금지' || (/^혼인 금지\(출가/.test(r) && LIFE.ordained(P)))); }; // 「혼인 금지(출가자)」 규칙도 읽는다(원장 L-A238)
 const dot = w => (w && !/[.!?]$/.test(w) ? w + '.' : w);
 const gain = (P, n, w) => I().gainTrait(P, n, dot(w));
 const lose = (P, n, w) => I().loseTrait(P, n, dot(w));

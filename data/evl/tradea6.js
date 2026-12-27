@@ -9,7 +9,7 @@ const STONE = ['비질하는 늙은 내시', { tk: 'eu_stone', as: '늙은 내�
 const EMP = ['황제', { as: '황제', age: [34, 52], sex: 'm' }], PRC = ['어린 황자', { tk: 'eu_prince', as: '황자', age: [8, 10], sex: 'm' }];
 const KID = ['이름 아래 든 아이', { tk: 'eu_kid', dy: [-34, -26], sex: 'm' }];
 
-act('eunuch', 'to_eu_k_cup', { kid: true }, [
+act('eunuch', 'to_eu_k_cup', EU, [
   { id: 'cup', title: '깨진 태감의 찻잔', from: ['to_eu_k_cup'], cast: { who: CUP },
     open: ['와장창 소리가 났다. 태감이 아끼는 푸른 찻잔이었다. 같은 날 궁에 들어온 {who|이가} 빈 쟁반을 들고 굳어 있었다. 복도 끝에서 발소리가 났다.', ['who', '{who|이가} 이를 딱딱 부딪치며 말했다.', '나 이번에 맞으면 죽어. 지난번 데도 아직 안 아물었어.'], '큰 조각 하나가 내 발치까지 미끄러져 와 있었다.'],
     opts: c => [

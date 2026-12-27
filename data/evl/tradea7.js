@@ -773,6 +773,14 @@ act('fangshi', 'tr_fs_last', FS, [
 const JOIN = (job, m) => ['career:' + job, 'rel:사부', 'mark:tr_m_' + m, 'mark:en_offer'], NO = 'mark:en_offer', AN = { any: true };
 const PUPPET = ['놀이패 꼭두쇠', { as: '꼭두쇠', age: [44, 56], sex: 'm' }];
 
+act(null, 'en_eu_recruit', AN, [
+  { id: 'gate', title: '궁에서 사람을 구하는 날', from: ['en_eu_recruit'], cast: { who: ['궁에서 온 늙은 태감', { as: '늙은 태감', age: [56, 68], sex: 'm' }] },
+    open: ['관아 앞에 궁에서 일할 사내를 구한다는 방이 붙었다. 장가는 못 가고 아이도 못 둔다고 적혀 있었다.'],
+    opts: c => [
+      o('go', '궁에 들어가겠다고 한다', [['이튿날 수레를 타고 궁으로 갔다.'], ['career:eunuch', 'mark:eu_body', 'mark:en_offer', 'wealth+20']]),
+      o('no', '들어가지 않겠다고 한다', [['늙은 태감은 고개를 끄덕이고 다음 사람을 보았다.'], ['mark:en_offer']]),
+    ] },
+]);
 act(null, 'en_tr_rope', AN, [
   { id: 'rope', title: '줄에서 떨어진 아이', from: ['en_tr_rope'], if: c => c.from === 'en_tr_rope', cast: { who: PUPPET, bo: ['줄 타던 아이', { as: '줄 타던 아이', age: [11, 14] }] },
     open: ['장터에서 줄 타던 아이가 떨어졌다. 발목이 부어올랐다. 구경꾼들이 흩어지기 시작했다. 돈을 걷기 전이다. 꼭두쇠가 사람들을 붙잡다가 나를 보았다. 내가 떨어진 부채를 주워 들고 있었기 때문이다.', ['bo', '{bo|이가} 발목을 쥐고 울면서 말했다.', '줄 보지 마요. 발 보면 떨어져. 저기 떡집 간판 봐요, 간판.'], '꼭두쇠가 벌써 내 등을 밀고 있었다. 끝만 내 주면 오늘 번 것의 반을 준다고 했다.'],

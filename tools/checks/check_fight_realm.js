@@ -39,11 +39,16 @@ const gap = {}; for (const f of fights) { const k = Math.max(-2, Math.min(3, f.g
 console.log('장면 싸움 경지 차이(상대−나)별 승: ' + Object.keys(gap).sort((a, b) => a - b).map(k => `${k}: ${gap[k][1]}/${gap[k][0]}`).join(' · '));
 const fg = {}; for (const f of forms) { const k = f.g == null ? '?' : Math.max(-1, Math.min(2, f.g)); (fg[k] = fg[k] || [0, 0]); fg[k][0]++; if (f.ok) fg[k][1]++; }
 console.log(`초식 ${forms.length}번 펼쳐 ${forms.filter(f => f.ok).length}번 통함 · 경지 차이별 ` + Object.keys(fg).map(k => `${k}: ${fg[k][1]}/${fg[k][0]}`).join(' · '));
-const S = LIFE.SC.stat; console.log('서술', JSON.stringify(S), `협공 줄 ${lines.filter(t => /협공/.test(t)).length}`);
+const S = LIFE.SC.stat, natural = S.crowd + S.foeGang + S.joint;
+// 졸개를 거느린 우두머리와의 싸움은 드물어 마흔 생에 한 번도 안 올 때가 있다. 운에 맡기지 않고 직접 붙여 본다
+for (let s = 0; s < 6; s++) { const P = V2.create({ seed: 9100 + s, start: V2.START_IDS[s % V2.START_IDS.length] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.age < 24 && k++ < 50000) r = g.next(r.value && r.value.ask ? 0 : undefined); if (!P.alive || P.age < 24) continue;
+  P.auto = false; P.realm = Math.max(P.realm, 2); P.hurt = 0; P.wounds = []; const n = I.makeNpc(P, '산적 두목', [0, 0], { sex: 'm' }); n.realm = P.realm; n.men = 14;
+  const f = (I.fight ? I.fight(P, n, {}) : LIFE.SC.duel(P, n, {}, I.perceive(P, n))); let x = f.next(); k = 0; while (!x.done && k++ < 400) x = f.next(x.value && (x.value.options || []).length ? Math.floor(P.R() * x.value.options.length) : undefined); }
+console.log(`졸개 거느린 싸움: 생에서 ${natural}번, 직접 붙여 ${S.crowd + S.foeGang + S.joint - natural}번`); console.log('서술', JSON.stringify(S), `협공 줄 ${lines.filter(t => /협공/.test(t)).length}`);
 // 세부 능력치가 경지를 따른다: 일류의 화면 완력이 삼류의 1.5배 넘게
 if (row[1] && row[3]) assert(row[3].완력 > row[1].완력 * 1.5, '세부 능력치가 경지를 따르지 않는다');
 // 한 경지 위는 대개 진다(가운데값 35% 아래), 두 경지 위는 거의 진다(10% 아래)
 for (const r of Object.keys(row).filter(r => cnt[r] >= 5)) { if (!isNaN(row[r].up1)) assert(row[r].up1 < 0.35, `${I.REALMS[r]}: 한 경지 위를 너무 자주 이긴다`); if (!isNaN(row[r].up2)) assert(row[r].up2 < 0.1, `${I.REALMS[r]}: 두 경지 위를 이긴다`); }
 assert(forms.length >= 10 && forms.filter(f => f.ok).length >= forms.length * 0.3, '초식이 거의 통하지 않는다');
-assert(S.crowd + S.foeGang + S.joint > 0 && /* 드문 싸움이라 둘을 합쳐 본다 */ S.meleeBeat > 0 && S.terrain > 0, '난전·협공·지형 서술이 없다');
+assert(S.crowd + S.foeGang + S.joint > 0 && /* 직접 붙인 싸움까지 센다 */ S.meleeBeat > 0 && S.terrain > 0, '난전·협공·지형 서술이 없다');
 console.log('check_fight_realm 통과');
