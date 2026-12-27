@@ -33,9 +33,9 @@
 ## 그림의 기준
 
 - 게임에 든 그림의 기준은 최신 `origin/main`의 `art/`다. 뒤처진 로컬 체크아웃이나 옛 worktree의 그림을 근거로 삼지 않는다.
-- 아직 넣지 않은 승인본의 기준은 `_workspace/portrait_inventory/confirmed/`와 그 안의 `picks.json`뿐이다. 다른 곳의 파일은 이름에 「채택」이나 「approved」가 있어도 승인본이 아니다.
+- 위소청·당소미·당설의 승인본은 `_workspace/portrait_inventory/confirmed/`와 그 안의 `picks.json`에 있다. 남궁린·곽은설 전성기의 승인본은 `_workspace/portrait_refresh_main_efa5abbd/approved/`와 그 안의 `registry.json`에 있다. 그 밖의 인물은 게임에 든 그림이 기준이다. 다른 곳의 파일은 이름에 「채택」이나 「approved」가 있어도 승인본이 아니다.
 - 기각본, 보류본, 옛 후보는 `D:/workspace/muhyub-local-archive-20261228/`과 `D:/workspace/muhyub-local-archive-20261227/`에 있다. 새 후보나 참고 그림을 고를 때 이 보관소에서 가져오지 않는다. 사용자가 그림을 짚어 다시 쓰라고 한 경우만 꺼낸다.
-- 사용자가 기각하거나 보류한 그림은 그 작업 안에서 보관소로 옮기고 `manifest.json`에 원래 경로, 까닭, SHA-256을 적는다. `_workspace/`에 기각 폴더를 새로 만들지 않는다.
+- 사용자가 기각하거나 보류한 그림은 그 작업 안에서 보관소로 옮긴다. `python D:/workspace/muhyub-local-archive-20261228/archive.py add <_workspace 아래 경로> <까닭>`이 옮기면서 `manifest.json`에 원래 경로, 까닭, SHA-256을 적는다. `_workspace/`에 기각 폴더를 새로 만들지 않는다.
 
 ## 강제 기준
 
