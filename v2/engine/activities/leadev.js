@@ -59,13 +59,14 @@ function ok(P, id, e, how, n) {
   const s = st(P), p = PERSON[id], la = P.year - p.born;
   if (s.done[id + ':' + e.id] != null) return false;
   if (!!e.yb !== (how === 'yb') || !!e.dead !== (how === 'dead') || !!e.wedding !== (how === 'wedding')) return false;
-  if (e.first ? (how === 'visit' || s.met[id] != null || (n && (n.bond || 0) >= 25)) : !n) return false;
+  if (!!e.ord !== (how === 'ord')) return false; // 인물이 겪는 일의 장면은 v2/engine/world/ordeal.js만 놓는다
+  if (e.first ? (how === 'visit' || s.met[id] != null || (n && (n.bond || 0) >= 25)) : !n && !e.any) return false;
   if (!e.dead && !alive(P, id)) return false;
   if (gone(P, e)) return false;
   if (!inR(P.age, e.age) || !inR(la, e.la) || !inR(P.year, e.y)) return false;
-  if (!e.first && !inR(n.bond || 0, e.bond || (e.foe ? [-100, 0] : e.dead ? [25, 100] : [-15, 100]))) return false;
+  if (!e.first && n && !inR(n.bond || 0, e.bond || (e.foe ? [-100, 0] : e.dead ? [25, 100] : [-15, 100]))) return false;
   if (e.sex && P.sex !== e.sex) return false;
-  if (P.jail || P.captivity || (P.closed && how === 'year')) return false;
+  if (P.jail || P.captivity || (P.closed && (how === 'year' || how === 'ord'))) return false;
   // 자리: home 그 사람의 문파 안(내가 거기 사람일 때) · away 다른 문파이거나 떨어져 있을 때 · front 전선 · road 어디서나 · letter 서신
   const same = sameOf(P, id), at = e.at || 'road', war = atWar(P);
   if (at === 'home' && (!same || war || ((I().facDef(p.fid) || {}).at && P.place !== (I().facDef(p.fid) || {}).at))) return false;
@@ -79,7 +80,7 @@ function ok(P, id, e, how, n) {
   if (e.reg && !e.reg.includes(regionOf(P))) return false;
   if (e.rel && !has(n, e.rel)) return false;
   if (e.no && has(n, e.no)) return false;
-  if (!e.first && !e.foe && !e.dead && !e.rel && has(n, '원수')) return false; // 원수에게는 원수의 장면만
+  if (!e.first && !e.foe && !e.dead && !e.rel && !e.any && has(n, '원수')) return false; // 원수에게는 원수의 장면만
   if (e.realm && !inR(P.realm || 0, e.realm)) return false;
   if (e.gap && !inR((P.realm || 0) - realmOf(P, id, n), e.gap)) return false;
   if (e.after && !fired(P, e.after)) return false;
@@ -135,7 +136,7 @@ LV.scene = function* (P, q, mo) {
   delete st(P).done[k];
   // 그사이 처지가 바뀌었으면 접는다. 다음에 다시 맞으면 온다
   const n0 = bondOf(P, q.id), way = e.dead ? 'near' : modeOf(P, q.id, e, n0);
-  if (!ok(P, q.id, e, e.dead ? 'dead' : 'year', n0) || !way) return;
+  if (!ok(P, q.id, e, e.dead ? 'dead' : e.ord ? 'ord' : 'year', n0) || !way) return;
   if (way !== 'near') LIFE.REACH.noteTrip(P, q.id, way);
   yield* LV.play(P, q.id, e, mo, way !== 'near' ? LIFE.REACH.tripLine(P, q.id, way) : LIFE.VIL && e.first ? LIFE.VIL.leadLine(P, q.id, e) : null);
 };
@@ -235,9 +236,9 @@ const hurtOf = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people
 const snap = P => ({ hurt: P.hurt || 0, realm: P.realm || 0, rank: P.member ? P.member.rank || 0 : -1, fid: P.member ? P.member.fid : null, force: !!P.force, head: !!(P.force || (I().isHead && I().isHead(P))), f: P.fights || 0, w: P.wins || 0, war: atWar(P), roam: P.plan === '강호 유람', kids: (P.bonds || []).filter(b => has(b, '자식')).length,
   dead: (P.bonds || []).filter(b => b.alive === false && deadKind(b)).map(b => b.id), posts: ((P.force || {}).posts || []).map(x => x.id) });
 // 그 사람이 지금 나를 보러 올 수 있는가: 같이 살거나 같은 문중이거나 범위가 닿는다
-LV.nearMe = (P, n) => { const c = ctx(P, n.v2id, n), away = !settled(P); return ((c.spouse && !n.apart) || under(c) || c.same) && !away || !LIFE.REACH || !!LIFE.REACH.touch(P, n.v2id); };
+LV.nearMe = (P, n) => { if (n.v2id === '당설' && LIFE.ORD && LIFE.ORD.held(P)) return false; /* 붙잡혀 있는 사람은 제 발로 찾아오지 않는다 */ const c = ctx(P, n.v2id, n), away = !settled(P); return ((c.spouse && !n.apart) || under(c) || c.same) && !away || !LIFE.REACH || !!LIFE.REACH.touch(P, n.v2id); };
 LV.peer = isPeer;
-LV.month = function (P, mo) { if (LV.come) LV.come(P, mo); return LV.monthSay(P, mo); };
+LV.month = function (P, mo) { if (LIFE.ORD) LIFE.ORD.month(P, mo); if (LV.come) LV.come(P, mo); return LV.monthSay(P, mo); };
 LV.monthSay = function (P, mo) {
   if (P.v2 && P.alive) { const s = st(P); if (!s.at || s.at[0] !== P.place) s.at = [P.place, P.year * 12 + mo]; }
   if (!P.v2 || !P.alive || P.age < 12 || P.captivity || P.jail || P.closed || P.plan === '폐관' || !(P.bonds || []).some(b => b.v2id && (G.LEAD_SAY || {})[b.v2id])) return;
@@ -473,12 +474,12 @@ LV.play = function* (P, id, e, mo, pre0 = null) {
   const i = I(), s = st(P), p = PERSON[id];
   let n = bondOf(P, id);
   const pre = e.cases ? caseOf(P, id, e, n) : null; // 첫 만남이면 인연을 맺기 전의 처지로 자리를 고른다
-  if (e.first || (!n && e.yb)) { const f1 = pre && pre.first || e.first, r = typeof f1 === 'string' ? f1 : '아는 사람'; n = isPeer(id) ? V2.meetPeer(P, p, r) : V2.meetV2(P, p, r); }
+  const anew = !n && !!e.any; if (e.first || (!n && (e.yb || e.any))) { const f1 = pre && pre.first || e.first, r = typeof f1 === 'string' ? f1 : '아는 사람'; n = isPeer(id) ? V2.meetPeer(P, p, r) : V2.meetV2(P, p, r); }
   if (!n) return;
   if (!e.dead) n.age = P.year - p.born;
   const c = ctx(P, id, n); c.dBond = 0; let ver = null;
   if (e.cases) { ver = e.cases.find(k => k === pre) || caseOf(P, id, e, n); if (!ver) return; }
-  c.e = e = ver ? Object.assign({}, e, ver, { id: e.id, base: e }) : e;
+  c.e = e = ver ? Object.assign({}, e, ver, { id: e.id, base: e }, anew ? { first: true } : {}) : e;
   s.done[id + ':' + e.id] = P.year; s.met[id] = s.met[id] || P.year; s.yr[id] = P.year; P.month = mo || P.month || 5;
   const title = fill(c, e.t); (n.log = n.log || []).push(`${P.age}세 · ${title}`);
   const picks = yield* run(P, c, ver || e, { id, ev: e.id, title, bg: e.bg, pre: pre0, full: LV.full(id, e, ver) });

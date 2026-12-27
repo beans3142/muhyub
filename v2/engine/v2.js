@@ -648,6 +648,7 @@ function v2PlayerYear(P, put, closed) {
     if (pl) i.say(P, pl.r === P.region ? '별자리가 어지럽게 기울었다. 이듬해 내가 사는 이 땅에 큰일이 닥칠 것 같다.' : `별자리가 ${pl.r} 쪽으로 어지럽게 기울었다. 이듬해 그쪽에 큰일이 일 것 같다.`, 'world', mo0 || 1);
   }
   peerIntro(P, X);
+  if (LIFE.ORD) LIFE.ORD.year(P); // 인물이 겪는 일(v2/engine/world/ordeal.js). 주연 사건보다 먼저 자리를 잡는다
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/activities/leadev.js)
   if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/activities/side.js)
   if (LIFE.HALL) LIFE.HALL.year(P); // 산문으로 들어온 일(v2/engine/world/hall.js)
@@ -732,7 +733,7 @@ function yongbongOk(P) { return !!(G.YB && G.YB.standing && G.YB.standing(P)); }
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
 // 연계 이야기(전선 등) 도중에도 오는 칸: 그 해 잡힌 큰 서브 스토리(rank 4 이상)만
 // 전쟁 연계 도중에도 오는 장면: 무게 4 이상, 원정 묶음의 장면(그 싸움 자체의 이야기다), 그리고 단천협의 명(orderScene이 그 진을 거두고 동관으로 보낸다)
-const chainOkQ = q => (q.k === 'arc' && V2.arcRank && (V2.arcRank(q.id) >= 4 || !!(V2.arcCamp && V2.arcCamp(q.id)))) || (q.k === 'order' && BIG_ID[q.id] && BIG_ID[q.id].gods);
+const chainOkQ = q => !!q.ord || (q.k === 'arc' && V2.arcRank && (V2.arcRank(q.id) >= 4 || !!(V2.arcCamp && V2.arcCamp(q.id)))) || (q.k === 'order' && BIG_ID[q.id] && BIG_ID[q.id].gods);
 LIFE.V2ORDER = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && q.k === 'order'));
 LIFE.V2ONCHAIN = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && chainOkQ(q)));
 function* v2Slot(P, mo) {
@@ -743,7 +744,7 @@ function* v2Slot(P, mo) {
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
   const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
-  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k)) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/events/when.js) */);
+  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k) && !q.ord) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/events/when.js) */);
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
   // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게).
