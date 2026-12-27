@@ -196,7 +196,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (text) I().say(P, text, '', month);
   if (opts.length > 1) I().say(P, `▸ ${ctx.fix ? ctx.fix(slots(ctx, o.t)) : slots(ctx, o.t)}`, 'pick', month); // 기록의 고른 줄도 화면 선택지와 같은 말로 남긴다(원장 L-A029)
   let st = '성공';
-  if (o.c) { const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); st = r.stage; }
+  if (o.c) { P._drawn = !!ctx._draw; const r = I().check(P, o.c, o.dc || 50, o.mod ? o.mod(ctx) : 0, `${t.n} ${o.t}`); P._drawn = false; st = r.stage; }
   const good = st === '대성공' || st === '성공';
   ctx.picks.push(o.id); if (depth === 0) { ctx.pick = o.id; ctx.ok0 = good; }
   ctx.ok = good;

@@ -535,7 +535,8 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
-      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : LIFE.CALL && LIFE.CALL.STAT[o.ck[0]] ? (a, b, d, l) => i.check(P, LIFE.CALL.STAT[a], b, d, `${l} ${a}`) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
+      P._drawn = true; // 대본에는 결과마다 제 글이 있다(engine/cultivation/bodylog.js)
+      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : LIFE.CALL && LIFE.CALL.STAT[o.ck[0]] ? (a, b, d, l) => i.check(P, LIFE.CALL.STAT[a], b, d, `${l} ${a}`) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to); P._drawn = false;
     }
   }
   if (!P.auto) yield seg(null, true);

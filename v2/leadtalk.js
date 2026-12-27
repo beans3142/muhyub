@@ -55,7 +55,7 @@ function ensure() {
   el.innerHTML = '<div class="lt-bg"></div><div class="lt-shade"></div><div class="lt-fig lt-oth"></div><div class="lt-fig lt-grp" style="opacity:0"></div><div class="lt-fig lt-me away"></div><div class="lt-fig lt-you away"></div><div class="lt-tools"><button type="button" data-log>지난 말</button><button type="button" data-skip title="고를 자리까지 한 번에 넘긴다">건너뛰기</button><button type="button" data-auto title="남은 이야기를 저절로 흘린다">자동</button><button type="button" data-down title="이야기를 잠시 접어 두고 인연이나 지도를 본다">잠시 내리기</button></div><div class="lt-box nar" aria-live="polite"><div class="lt-name"></div><div class="lt-dir"></div><p class="lt-t"></p></div>';
   document.body.append(el); requestAnimationFrame(() => el && el.classList.add('on'));
 }
-function close() { const x = el; el = null; if (tab) { tab.remove(); tab = null; } if (!x) return; x.classList.remove('on'); setTimeout(() => x.remove(), 350); }
+function close() { const x = el; el = null; if (tab) { tab.remove(); tab = null; } if (!x) return; x.style.pointerEvents = 'none'; /* 닫히는 동안 다시 눌리면 새로 열린 장면이 닫혔다(2026-12-27) */ x.classList.remove('on'); setTimeout(() => x.remove(), 350); }
 function setBg(P, k) { const id = k && G.BG_FILES && BG_FILES.has(k) ? k : k && G.BG_FILES && BG_FILES.has(k.replace(/_night$/, '')) ? k.replace(/_night$/, '') : bgOf(P, null); q('.lt-bg').style.backgroundImage = id ? `url(art/bg/${id}.webp)` : ''; }
 function put(sel, id) { const f = q(sel); if (f.dataset.id === String(id)) return; f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
 function stage(who) { // who: 'you' | 'me' | 다른 사람 이름 | null 서술
@@ -82,7 +82,7 @@ function play(seg, P) {
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();
-    const done = v => { document.removeEventListener('keydown', key, true); if (el) { el.onclick = null; el.classList.remove('asking'); const o = q('.lt-opts'); if (o) o.remove(); } stop = runAuto = null; if (seg.end) close(); res(v); };
+    let fin = false; const done = v => { if (fin) return; fin = true; document.removeEventListener('keydown', key, true); if (el) { el.onclick = null; el.classList.remove('asking'); const o = q('.lt-opts'); if (o) o.remove(); } stop = runAuto = null; if (seg.end) close(); res(v); };
     stop = () => { seg.end = true; done(null); };
     runAuto = () => { seg.end = true; done(L0.opts ? LIFE.autoPick(P, L0.opts.map(t => [t, '']), Math.random) : null); }; // 자동을 켜면 남은 갈래는 성향대로 고르고 화면을 거둔다
     const next = () => {
@@ -95,7 +95,7 @@ function play(seg, P) {
     };
     const logBox = () => { const old = q('.lt-log'); if (old) { old.remove(); return; } const d = document.createElement('div'); d.className = 'lt-log'; d.innerHTML = hist.map(b => b.pick ? `<p class="pk">${esc(b.pick)}</p>` : `<p>${b.who ? `<b>${esc(b.who)}</b>` : ''}${esc(b.t)}</p>`).join(''); d.onclick = e => { e.stopPropagation(); d.remove(); }; el.insertBefore(d, q('.lt-tools')); d.scrollTop = d.scrollHeight; };
     q('[data-log]').onclick = e => { e.stopPropagation(); logBox(); };
-    q('[data-skip]').onclick = e => { e.stopPropagation(); let g = 0, over = false; const d0 = res; res = v => { over = true; d0(v); }; while (!asking && !over && el && g++ < 400) next(); };
+    q('[data-skip]').onclick = e => { e.stopPropagation(); if (fin) return; let g = 0, over = false; const d0 = res; res = v => { over = true; d0(v); }; while (!asking && !over && el && g++ < 400) next(); };
     q('[data-auto]').onclick = e => { e.stopPropagation(); autoToggle(); };
     q('[data-down]').onclick = e => { e.stopPropagation(); down(true); };
     const key = e => {

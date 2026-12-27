@@ -10,6 +10,14 @@
 
 > 현재 코드·문서를 찾는 입구는 [프로젝트 KB](docs/kb/index.md)다. 아래는 날짜별 이력이며 당시 미완료 표시와 실행 지시를 현재 백로그·권한으로 자동 적용하지 않는다.
 
+## 2026-12-27 · 사건 1,651개 개편, 사이드 스토리 넷, 메인 장면 열셋 (배포)
+
+- 사건마다 처리(고도화·대사만·자동·합침·제거·사이드·메인)를 정했다. 표는 [events.csv](docs/design/story/remaining-scenes/events.csv), 방법은 [README](docs/design/story/remaining-scenes/README.md)다. 새 글은 `data/draw/e1_*.js`~`e3_*.js`, 자동은 `data/auto/e2_*.js`, 합침과 제거는 `data/evl/z_events.js`와 `z2_*.js`다.
+- 사이드 스토리: `pot` 빈 솥, `drain` 손 잡아 주는 장원, `saint` 가짜 성모, `blame` 내 무공을 쓴 살인자. 메인 장면은 `v2/data/arcs_main.js`와 `arcs_main2.js`다.
+- 발생 이야기는 남의 일이 못 오는 해(수련, 전쟁, 요양)에 열리지 않고 다음 해로 미룬다. 전에는 열리고도 못 본 채 접혔다.
+- 고친 버그: 화면 전체 이야기에서 「건너뛰기」를 빠르게 두 번 누르면 다음 장면이 닫혀 게임이 멈췄다(`v2/leadtalk.js`). 새 글 장면의 결과에 특성 공통 글이 끼어들어 「문맹」이 발재주 장면에 나왔다(`engine/cultivation/bodylog.js`). 삶의 길 대본의 언변·위압·통솔·경공 판정이 능력과 이어지지 않았다(`v2/engine/activities/calling.js`).
+- 장면 QA 도구: `node tools/qa/qa_scene.cjs <사건/갈래·메인 id·사이드 id>`. 조건이 맞는 사람이 나올 때까지 생을 빨리 굴리고, 그 자리부터 실제 화면으로 잇는다. 화면과 글, 걸린 것이 `artifacts/qa-scene/index.html`에 모인다.
+
 ## 2026-12-27 · 삶의 길 탭과 업적 (배포)
 
 - 화면에 「삶의 길」 탭이 생겼다(`v2/index.html` `tWay`). 그 길을 아는 사람에게만 보인다. 지금 하는 일과 불리는 말, 기운 길 셋, 겪은 일과 그 끝, 독을 다루는 솜씨를 한자리에 보인다.

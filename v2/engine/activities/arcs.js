@@ -253,7 +253,7 @@ V2.arcScene = function* (P, q, mo) {
     for (const l of lines(win ? o.wonT : o.lostT, P, c)) i.say(P, l, win ? 'ok' : 'ng', mo);
   }
   if (o.ck) { // 능력 판정(v2/data/arcs_main.js)
-    const r = i.check(P, o.ck[0], o.ck[1], 0, shownT || ''); c.win = !!r.ok;
+    P._drawn = true; const r = i.check(P, o.ck[0], o.ck[1], 0, shownT || ''); P._drawn = false; c.win = !!r.ok;
     applyFx(P, r.ok ? o.ok : o.ng, c);
     for (const l of lines(r.ok ? o.okT : o.ngT, P, c)) i.say(P, l, r.ok ? 'ok' : 'ng', mo);
   }

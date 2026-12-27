@@ -50,6 +50,7 @@
 | design-reference | [docs/design/story/life-paths.md](../../../docs/design/story/life-paths.md) | 삶의 길 대개편: 열 단계 설계 | — |
 | design-reference | [docs/design/story/npc-voice.md](../../../docs/design/story/npc-voice.md) | 사람들의 성격과 말 | — |
 | design-reference | [docs/design/story/remaining-scenes/README.md](../../../docs/design/story/remaining-scenes/README.md) | 사건 개편 인수인계 (2026-12-27) | — |
+| design-reference | [docs/design/story/remaining-scenes/e2/README.md](../../../docs/design/story/remaining-scenes/e2/README.md) | 사건 단위 개편: 묶음을 맡은 사람이 읽는 지침 | — |
 | design-reference | [docs/design/story/remaining-scenes/log.md](../../../docs/design/story/remaining-scenes/log.md) | 남은 장면 작업 기록 | — |
 | design-reference | [docs/design/story/remaining-scenes/method.md](../../../docs/design/story/remaining-scenes/method.md) | 장면을 새로 쓰는 방식과 검수 기준 | — |
 | design-reference | [docs/design/story/scene-craft.md](../../../docs/design/story/scene-craft.md) | 장면 짜임 기준 | — |
