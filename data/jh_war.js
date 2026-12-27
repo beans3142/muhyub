@@ -43,7 +43,7 @@ function ctx(P, t) {
   // 장면마다 처음 한 번만 이름을 붙여 부르고, 그 뒤로는 「사형」「단주」라고만 쓴다
   let named = false; if (v.junior) Object.defineProperty(c.label, 'capt', { enumerable: true, get: () => named ? v.captT : (named = true, `${v.captT} ${n.capt.name}`) });
   if (v.junior) Object.assign(c.label, { mate: n.mate.name, you: sect ? (P.sex === 'f' ? '사매' : '사제') : P.name });
-  else Object.assign(c.label, { sec: n.sec.name, kid: n.kid.name, my: I().isHead(P) ? ((G.LIFE.ED && G.LIFE.ED.headTitle && G.LIFE.ED.headTitle(I().facDef(P.member.fid))) || '대장') + '님' : '단주님' });
+  else Object.assign(c.label, { sec: n.sec.name, kid: n.kid.name, my: I().isHead(P) ? ((P.member && G.LIFE.ED && G.LIFE.ED.headTitle && G.LIFE.ED.headTitle(I().facDef(P.member.fid))) || '대장') + '님' : '단주님' });
   if (b === 'monk') c.staff = t => t.replace(/칼자루/g, '봉 자루').replace(/칼끝/g, '봉 끝').replace(/칼을 뽑/g, '봉을 고쳐 쥐').replace(/칼이/g, '봉이').replace(/칼로/g, '봉으로').replace(/칼은/g, '봉은').replace(/칼(?=[을만 ])/g, '봉');
   return c;
 }
