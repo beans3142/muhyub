@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "b7a86d72db4232bb7efeba10f624742cbbdf38297c947096a502a61cf93f44c6",
+  "runtimeFingerprint": "fdc762469abaf935260370e107dba63239b1b93d8bc88f8e28a31b1545e1ca6a",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
@@ -14,7 +14,7 @@
     "entrypoint": 16,
     "evidence": 791,
     "skill": 4,
-    "tool": 309
+    "tool": 310
   },
   "domains": [
     {
@@ -4966,7 +4966,7 @@
     {
       "path": ".gitignore",
       "category": "configuration",
-      "bytes": 170,
+      "bytes": 190,
       "domains": []
     },
     {
@@ -5009,15 +5009,16 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 355055,
+      "bytes": 356601,
       "domains": [],
-      "sha256": "1ca5b1f9728f9072843162d008724c6e8753df23b949e675f7b918d392a4028d",
-      "lines": 1704,
+      "sha256": "7cd69fb2696a1a0c432a385061d7ee235bd7fe99421d38d6edecd4017312638d",
+      "lines": 1712,
       "title": "정리 작업 (2026-12-27)",
       "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
       "role": "history",
       "headings": [
         "정리 작업 (2026-12-27)",
+        "2026-12-27 · 사건 1,651개 개편, 사이드 스토리 넷, 메인 장면 열셋 (배포)",
         "2026-12-27 · 삶의 길 탭과 업적 (배포)",
         "2026-12-27 · 농부·어부·관인·표사·숙수의 길 (배포)",
         "2026-12-27 · 약초꾼과 상인의 길, 독 장부, 가게 납품 (배포)",
@@ -5055,8 +5056,7 @@
         "2026-12-24 · 말 주고받기, 지켜지는 거절, 뜬 선택지까지 남는 기록",
         "2026-12-24 · 모든 사건의 선택지 재검수, 화면에는 넷만",
         "2026-12-21 · 고정 선택지 사건 일곱 개를 속내·나다운 선택지·이어지는 대목으로(engine/events/act.js 형식)",
-        "2026-12-20 · 사건 틀에 속내·나다운 선택지·이어지는 대목(engine/events/act.js)",
-        "2026-12-20 · 지도가 이야기 사이에 끼어든다(v2 화면, 나+다)"
+        "2026-12-20 · 사건 틀에 속내·나다운 선택지·이어지는 대목(engine/events/act.js)"
       ]
     },
     {
@@ -33346,10 +33346,10 @@
     {
       "path": "docs/design/story/life-paths.md",
       "category": "document",
-      "bytes": 11358,
+      "bytes": 11977,
       "domains": [],
-      "sha256": "14bc67d5ea59cd4fb26d56b4ed51c94fad893de7d4818f2a735a188256b8be68",
-      "lines": 140,
+      "sha256": "bd652b1dfcabab83834c7d1138f0070ee00859cade258a5220a62a62578e4eda",
+      "lines": 147,
       "title": "삶의 길 대개편: 열 단계 설계",
       "summary": "2026-12-27 사용자 요구로 시작했다. 무인이 아니어도 끝까지 이야기가 있는 삶, 지난 생이 다음 생에 쌓이는 시작, 마을에서 태어나는 무작위 시작, 하찮은 일은 저절로 지나가는 흐름을 만든다. 글은 [시나리오 규칙](../../rules/scenario.md)과 [대사 규칙](../../rules/dialogue.md)을 따른다. 배포와 검수는 [배",
       "role": "design-reference",
@@ -37814,10 +37814,10 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 154128,
+      "bytes": 155399,
       "domains": [],
-      "sha256": "d2b97853756ce687822de2328d7141278304174ec2222b73d57b0f1532d7642d",
-      "lines": 452,
+      "sha256": "68e38252637c92914bf2deec0a671e7f723337526367a64da8b41bc99427cc1f",
+      "lines": 460,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
       "role": "requirements",
@@ -37848,7 +37848,8 @@
         "2026-12-25 중간배포에 든 요구",
         "2026-12-25 시스템 대개편에 든 요구",
         "2026-12-25 중간배포 (규칙·사이드 스토리)",
-        "2026-12-27 저장소 정리"
+        "2026-12-27 저장소 정리",
+        "2026-12-27 삶의 길 열 단계 뒤에 남은 것"
       ]
     },
     {
@@ -38132,9 +38133,9 @@
     {
       "path": "engine/cultivation/bodylog.js",
       "category": "code",
-      "bytes": 24900,
+      "bytes": 25087,
       "domains": [],
-      "sha256": "cd934525f30e8245ee91c22917b12d43cb73acea9c35021552f060c270a924f0",
+      "sha256": "31e59ae4ab9a3273a7a9de598b52020449ad9117dd49ba942ac3f07b904becff",
       "lines": 189,
       "summary": "몸 상태 기록과 특성이 글·판정에 닿게(2026-12-22 삶 QA 묶음 K01·K11, 주인공 쪽) 이 파일이 맡는 것: ① 다친 자리: 글이 등·옆구리·배를 찔렸다고 하면 병이 아니라 외상이고 그 자리를 다친다. 손목·손가락도 팔로 읽는다(partKey) ② 영구 흠: 외팔·절름발이·외다리·애꾸눈을 결과 글이 잊지 않",
       "registrations": [
@@ -38509,9 +38510,9 @@
     {
       "path": "engine/events/act.js",
       "category": "code",
-      "bytes": 26669,
+      "bytes": 26711,
       "domains": [],
-      "sha256": "ed9ef8c2e3bb248b304cbe0f7442328ca4353abd0956d4d3a9d262a226bc2870",
+      "sha256": "bc8b4434901dc05d4b75f59e5df808e7f9c132cc8cd6017b9889022437085fdb",
       "lines": 273,
       "summary": "장면 실행기(2026-12-14 사용자: 하나의 사건이 사람·처지·지난 일에 따라 수십 수백 사건 노릇을 해야 한다). 예전 장면 대본은 완성된 글 한 덩어리를 뽑고 그 위에 말씨·이름·경지 문구를 글자 단위로 덧칠했다. 그래서 시작과 끝이 다른 판본에서 나오고(연싸움의 겁 많던 아이가 결과에서 낄낄댄다), 대사 주인이 ",
       "registrations": [],
@@ -40691,10 +40692,10 @@
     {
       "path": "skills/muhyub-deploy-qa/SKILL.md",
       "category": "skill",
-      "bytes": 4039,
+      "bytes": 4353,
       "domains": [],
-      "sha256": "a438c4d265604a7e35041a02210ba9220e166ba3af2f87da9aa97292a7c0de7d",
-      "lines": 61,
+      "sha256": "8ee268048ea61a7b6152bd2c63f433a02206954b91e3090ef01c712b0e1d1a17",
+      "lines": 62,
       "title": "배포하고, 읽히고, 고치기",
       "summary": "2026-12-27 사용자 지시로 만들었다. 한 단계를 끝낼 때마다 한 바퀴 돈다. 만든 사람은 제 글의 어색함을 잘 못 보므로 QA는 반드시 다른 눈(서브에이전트)이 한다. 만드는 일은 서브에이전트에 맡기지 않는다.",
       "role": "procedure",
@@ -43741,6 +43742,19 @@
       "lines": 8,
       "summary": "수정 전 실행 후 제품 수정, 이후 같은 조건으로 수정 후 실행한다.",
       "registrations": []
+    },
+    {
+      "path": "tools/qa/qa_scene.cjs",
+      "category": "tool",
+      "bytes": 17261,
+      "domains": [],
+      "sha256": "9d7adf70756bb974676c0d4cb952e7de31d6b8447c3511b3a3b9ef3e860969c6",
+      "lines": 104,
+      "summary": "보고 싶은 장면을 실제 게임 화면에 바로 띄운다. 생을 처음부터 눌러 가며 기다리지 않아도 된다. node tools/qa/qa_scene.cjs <장면,장면…> [--set 크게다침,부자] [--pick 1,0,2] [--all] [--phone] [--sec 40] [--seed 0] [--out 폴더] [--part",
+      "registrations": [
+        "SCENE_MON",
+        "door"
+      ]
     },
     {
       "path": "tools/qa/qa_tally.cjs",
@@ -47414,11 +47428,11 @@
     {
       "path": "v2/engine/activities/arcs.js",
       "category": "code",
-      "bytes": 25119,
+      "bytes": 25154,
       "domains": [
         "events"
       ],
-      "sha256": "082565fa9c4340aa399d09a02b49c604b7cfce46519fe9e0efea8e30f3abd85d",
+      "sha256": "2fa984cbd911dc015f19f91712cdafa4ed03b023d4f76a5395be5403441448bd",
       "lines": 327,
       "summary": "ver 2 서브 스토리 실행기와 사건 분류. 서브 스토리는 메인 스토리(v2/data/world.js W.BIG의 큰 사건)에서 갈라져 나와 주인공의 고향, 소속, 지금 있는 땅에서 벌어지는 장면이다. 장면 정의는 v2/data/arcs.js(G.V2_ARCS)에 있다. 분류 체계는 docs/v2-event-types.m",
       "registrations": [
@@ -47598,10 +47612,10 @@
     {
       "path": "v2/engine/activities/leadev.js",
       "category": "code",
-      "bytes": 58482,
+      "bytes": 58601,
       "domains": [],
-      "sha256": "887cf514a7363459cb94d8c54bc68787e34b224384eb4796403a538b4293a994",
-      "lines": 550,
+      "sha256": "ac620a734cc357a669f3009ff170ec025a0f1002321c38d8e5ca4266f3d1d06a",
+      "lines": 551,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/desi",
       "registrations": [
         "LEV"
@@ -48213,9 +48227,9 @@
     {
       "path": "v2/leadtalk.js",
       "category": "code",
-      "bytes": 14153,
+      "bytes": 14334,
       "domains": [],
-      "sha256": "6a59b1e7b0bd6317e8b909973ad8bc18219b09485a13fff9f8e802ffa1feb731",
+      "sha256": "1e4ae0f6218addce1075634551647835a93f9f439d9abe22d47ffe9c47b6b9b7",
       "lines": 116,
       "summary": "주연과 마주 앉는 장면(2026-12-24 사용자: 미연시나 RPG처럼). 대본은 v2/data/leadev/*.js, 진행은 v2/engine/activities/leadev.js가 { talk } 조각으로 넘긴다. 왼쪽에 그 사람, 오른쪽에 나. 말하는 쪽이 앞으로 나온다. 한 박자씩 누르면서 읽고, 갈림길에서는 내 ",
       "registrations": [],

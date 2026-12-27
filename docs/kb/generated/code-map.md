@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `b7a86d72db4232bb7efeba10f624742cbbdf38297c947096a502a61cf93f44c6`
+런타임 지문: `fdc762469abaf935260370e107dba63239b1b93d8bc88f8e28a31b1545e1ca6a`
 
 ## 도메인별 핵심 경로
 
@@ -1609,7 +1609,7 @@ base: `(없음)`
 | [v2/engine/activities/hearsay.js](../../../v2/engine/activities/hearsay.js) | 127 | v2/index.html #574 |
 | [v2/engine/activities/leadbit.js](../../../v2/engine/activities/leadbit.js) | 73 | v2/index.html #511 |
 | [v2/engine/activities/leadborn.js](../../../v2/engine/activities/leadborn.js) | 81 | v2/index.html #445 |
-| [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 550 | v2/index.html #509 |
+| [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 551 | v2/index.html #509 |
 | [v2/engine/activities/outing.js](../../../v2/engine/activities/outing.js) | 234 | v2/index.html #520 |
 | [v2/engine/activities/partings.js](../../../v2/engine/activities/partings.js) | 200 | v2/index.html #523 |
 | [v2/engine/activities/pill_envy.js](../../../v2/engine/activities/pill_envy.js) | 44 | v2/index.html #594 |
@@ -2560,6 +2560,7 @@ base: `(없음)`
 | [tools/qa/qa_play.cjs](../../../tools/qa/qa_play.cjs) | 41 | 직접 src 목록 없음 |
 | [tools/qa/qa_play_server.cjs](../../../tools/qa/qa_play_server.cjs) | 118 | 직접 src 목록 없음 |
 | [tools/qa/qa_realms.cjs](../../../tools/qa/qa_realms.cjs) | 8 | 직접 src 목록 없음 |
+| [tools/qa/qa_scene.cjs](../../../tools/qa/qa_scene.cjs) | 104 | 직접 src 목록 없음 |
 | [tools/qa/qa_tally.cjs](../../../tools/qa/qa_tally.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/qa/qa_tang_lives.cjs](../../../tools/qa/qa_tang_lives.cjs) | 7 | 직접 src 목록 없음 |
 | [tools/qa/qa_tiers.cjs](../../../tools/qa/qa_tiers.cjs) | 48 | 직접 src 목록 없음 |
