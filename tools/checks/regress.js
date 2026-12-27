@@ -27,6 +27,15 @@ function judge(c, out) {
   if (c.must && !new RegExp(c.must).test(out)) why.push(`「${c.must}」가 없음`);
   return why.join(', ');
 }
+// 개발 PC에서는 다른 일과 같이 돈다. 둘씩만, 낮은 우선순위로 돌리고, 남은 메모리가 모자라면 다음 검사를 미룬다(2026-12-28: PC가 멈춰 작업이 날아갔다). GitHub에서는 넷까지 돌린다.
+const os = require('node:os'), CI = !!process.env.CI, NEED_GB = 6, freeGB = () => os.freemem() / 2 ** 30;
+if (!CI) try { os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* 못 낮추면 그대로 돈다 */ }
+async function room() {
+  for (let i = 0; !CI && freeGB() < NEED_GB; i++) {
+    if (i >= 24) { console.log(`남은 메모리 ${freeGB().toFixed(1)}GB, ${NEED_GB}GB가 필요하다. 2분을 기다려도 모자라 멈춘다`); process.exit(2); }
+    await new Promise(r => setTimeout(r, 5000));
+  }
+}
 const run = c => new Promise(res => {
   const [file, ...a] = c.run.split(' '), t0 = Date.now();
   cp.execFile(process.execPath, [path.join(__dirname, file), ...a], { cwd: root, maxBuffer: 1 << 27, timeout: 900000 }, (err, so, se) => {
@@ -35,8 +44,8 @@ const run = c => new Promise(res => {
   });
 });
 (async () => {
-  const q = list.slice(), done = [], wide = Math.max(1, Math.min(4, require('node:os').cpus().length - 1));
-  await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { const r = await run(q.shift()); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
+  const q = list.slice(), done = [], wide = Math.max(1, Math.min(CI ? 4 : 2, os.cpus().length - 1));
+  await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { await room(); const c = q.shift(); if (!c) break; const r = await run(c); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
   const fail = done.filter(r => !r.ok);
   for (const r of fail) console.log(`\n──── ${r.c.run}: ${r.why}\n${r.out.trim().split('\n').slice(-40).map(l => l.slice(0, 400)).join('\n')}`);
   for (const p of suite.paused) console.log(`쉬는 검사 ${p.run}: ${p.why}`);
