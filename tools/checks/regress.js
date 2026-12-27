@@ -42,29 +42,13 @@ function lock() {
   console.log('다른 검사 묶음이 이 PC에서 돌고 있다. 끝난 뒤에 다시 돌린다'); process.exit(2);
 }
 if (!CI) lock();
-<<<<<<< /tmp/tmp.ewamF8kSx5/m2
+// 걸린 줄은 출력 어디에 있든 먼저 보인다. 끝 몇 줄만 남기면 까닭이 잘려 나간다
+const tell = out => { const l = out.trim().split('\n').map(x => x.slice(0, 400)), bad = l.slice(0, -40).filter(x => /^\s*(BAD|ERR|CHECK|✗|틀린|걸림)/.test(x)).slice(0, 20); return bad.concat(bad.length ? ['…'] : [], l.slice(-40)).join('\n'); };
 const slots = require('../lib/slots.js'); // 한꺼번에 도는 수는 여기 하나가 정한다. 검사가 안에서 또 띄우는 것까지 센다
 const run = async c => {
   const [file, ...a] = c.run.split(' '), { err, so, se, sec } = await slots.run(path.join(__dirname, file), a, { cwd: root, timeout: 900000 }), out = so + se, over = err ? '' : judge(c, out);
   return { c, ok: !err && !over, sec, out, why: err && err.killed ? '시간 초과' : err ? '검사 실패' : over };
 };
-=======
-async function room() {
-  for (let i = 0; !CI && freeGB() < NEED_GB; i++) {
-    if (i >= 24) { console.log(`남은 메모리 ${freeGB().toFixed(1)}GB, ${NEED_GB}GB가 필요하다. 2분을 기다려도 모자라 멈춘다`); process.exit(2); }
-    await new Promise(r => setTimeout(r, 5000));
-  }
-}
-// 걸린 줄은 출력 어디에 있든 먼저 보인다. 끝 몇 줄만 남기면 까닭이 잘려 나간다
-const tell = out => { const l = out.trim().split('\n').map(x => x.slice(0, 400)), bad = l.slice(0, -40).filter(x => /^\s*(BAD|ERR|CHECK|✗|틀린|걸림)/.test(x)).slice(0, 20); return bad.concat(bad.length ? ['…'] : [], l.slice(-40)).join('\n'); };
-const run = c => new Promise(res => {
-  const [file, ...a] = c.run.split(' '), t0 = Date.now();
-  cp.execFile(process.execPath, [path.join(__dirname, file), ...a], { cwd: root, maxBuffer: 1 << 27, timeout: 900000 }, (err, so, se) => {
-    const out = String(so || '') + String(se || ''), over = err ? '' : judge(c, out);
-    res({ c, ok: !err && !over, sec: Math.round((Date.now() - t0) / 1000), out, why: err && err.killed ? '시간 초과' : err ? '검사 실패' : over });
-  });
-});
->>>>>>> /tmp/tmp.ewamF8kSx5/m3
 (async () => {
   const q = list.slice(), done = [], wide = slots.CAP;
   await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { const r = await run(q.shift()); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
