@@ -10,13 +10,15 @@ const LIFE = G.LIFE; if (!LIFE) return;
 const T = LIFE.TRIFLE = { off: false, ask: false /* 화면 설정 「하찮은 일도 직접 고르기」가 켠다(ui/triset.js) */ }, I = () => LIFE._in;
 const plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/[\u2060\u2063]/g, '').replace(/\s+/g, ' ').trim();
 const hash = s => { let x = 7; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
-T.WHY = { 무공: '상대가 되지 않는 일', 솜씨: '손에 익은 일', 돈: '푼돈이 걸린 일', 자리: '아랫사람에게 맡긴 일', 겪음: '여러 번 겪은 일' };
+T.WHY = { 무공: '상대가 되지 않는 일', 솜씨: '손에 익은 일', 돈: '푼돈이 걸린 일', 자리: '아랫사람에게 맡긴 일', 겪음: '이미 겪어 본 일', 이름: '이름만으로 풀린 일' };
 
 // ---------- 걸린 것 ----------
 const SRC = new Set(['유람', '협행', '의뢰', '생업', '쉼', '벗', '표행', '세력', '강호', '낭인', '문파', '무대', '소문', '빚', '관부', undefined /* 이름표 없는 새 장면. 귀한 것이 걸린 장면은 대장이 뺀다 */]);
 const LOVE = ['배우자', '정인', '혼약', '마음에 둔 사람'], CLOSE = ['원수', '스승', '제자', '의형제', '맞수'];
 // 놓치면 아까운 것이나 다음 이야기로 이어지는 씨앗이 하나라도 있으면 묻는다
 const SEED = /^(next|mark|unmark|thread|hook|rungup|rungdown|art|manual|pill|weapon|trait|enlight|realm|rank|epithet|career|move|found|jail|wanted|biz|men|title|leave|retire|poison|qiNature|treat|land|vassal|expel|debt|plan|chance|seek|time|sp|wealth%|flip|study)/;
+// 되돌릴 수 없는 것. 이것이 걸린 장면은 언제나 묻는다. 나머지 씨앗(next, mark, thread…)은 지금의 나에게 하찮으면 놓아 보낸다
+const HEAVY = /^(rungup|rungdown|art|manual|pill|weapon|trait|enlight|realm|rank|epithet|career|move|jail|wanted|biz|men|title|leave|retire|poison|qiNature|treat|land|vassal|expel|time|sp|wealth%|death|maim)/; T.HEAVY = HEAVY;
 const OKREL = /^rel:(벗|아는 사람|단골|은인|은혜 입은 이|이웃|동료)$/;
 const num = e => { const m = /([+-])(\d+(?:\.\d+)?)/.exec(e); return m ? +m[2] : 0; };
 const fxOf = c => [].concat(c.ok || [], c.bad || [], c.crit || [], c.fum || []).map(String);
@@ -51,20 +53,24 @@ function reason(P, q, t, chs) {
 T.reason = reason; T.weigh = weigh; T.SEED = SEED; T.OKREL = OKREL; T.SRC = SRC;
 // 새 장면 형식(engine/act.js): 길마다 걸린 것은 미리 짚어 둔 대장(data/trifle/ledger.js)에서 읽는다. 대장에 없는 장면은 묻는다
 function actMay(P, q) {
-  const { t, h, opts, ctx, main } = q._ac, led = (G.TRIFLE_LEDGER || {})[`${t.id}/${h.id}`]; if (!led || q.step || !SRC.has(t.src)) return null;
+  const { t, h, opts, ctx, main } = q._ac, U = P.triU || (P.triU = {}), seen = U[t.id] || 0; if (!q.step && !q._tpU) { q._tpU = 1; U[t.id] = seen + 1; } // 같은 사건을 몇 번 겪었는가
+  const led = (G.TRIFLE_LEDGER || {})[`${t.id}/${h.id}`]; if (!led || q.step || !SRC.has(t.src) || GRAVE.test(`${t.id} ${t.n} ${h.title || ''}`)) return null;
   const k = kindOf(t); if (k && !q._tpN) { q._tpN = 1; const m = P.triK || (P.triK = {}); m[k] = (m[k] || 0) + 1; }
-  if (Object.values((ctx && ctx.cast) || {}).some(dear)) return null;
-  const v = opts.map(o => led[o.id]), big = v.some(x => x && (x[1] > Math.max(25, (P.wealth || 0) * 0.15) || x[2] > Math.max(60, (P.fame || 0) * 0.15))); if (big) return null;
+  const cast = Object.values((ctx && ctx.cast) || {}); if (cast.some(blood) || !seen && cast.some(dear)) return null; // 연인·식구·원수·스승과의 일은 언제나 묻고, 가까운 사람과의 일은 이미 겪은 일만 지나간다
+  const v = opts.map(o => led[o.id]); if (v.some(x => x && x[0] === 3)) return null; const near = cast.some(dear), seed = v.some(x => x && x[0] === 2), big = v.some(x => x && (x[1] > Math.max(25, (P.wealth || 0) * 0.15) || x[2] > Math.max(60, (P.fame || 0) * 0.15))); if (big) return null;
   const n = main, need = t.need || {}, foe = v.some(x => !x || x[0]), myC = P.career && [].concat(need.career || []).includes(P.career), money = v.some(x => x && x[1]);
-  const why = /시비|왈패|취객|행패|산적|도적|겨루|칼을/.test(`${t.n} ${h.title || ''} ${plain(q.text)}`) && foe && n && !n.men && (P.realm || 0) >= 3 && (n.realm || 0) <= P.realm - 2 ? '무공'
+  const why = foe && n && !n.men && (P.realm || 0) >= 3 && (n.realm || 0) <= P.realm - 2 ? '무공'
     : myC && (P.rung || 0) >= Math.max(2, (need.rung || 0) + 2) ? '솜씨'
     : boss(P) && LOW.test(`${t.n} ${h.title || ''} ${plain(q.text)}`) ? '자리'
     : money && (P.wealth || 0) >= 200 && Math.max(...v.map(x => x ? x[1] : 0)) <= P.wealth * 0.03 ? '돈'
-    : (P.used && P.used[t.id] || 0) >= 3 || k && ((P.triK || {})[k] || 0) >= 4 ? '겪음' : null;
-  if (!why) return null;
+    : seen >= (seed ? 2 : 1) || k && ((P.triK || {})[k] || 0) >= 4 ? '겪음'
+    : !seed && !near && (P.fame || 0) >= 8000 && !(P.year - P.triNm < 3) && Math.max(...v.map(x => x ? x[2] : 0)) <= P.fame * 0.01 ? '이름' : null;
+  if (!why || seed && why === '돈' || near && why !== '겪음') return null; if (why === '이름') P.triNm = P.year;
   const lab = o => plain(Array.isArray(o) ? o[0] : o && o.t || o), by = new Map((q._oid || []).map(([id, x]) => [plain(x), id])); // 뒤에 온 층이 길을 걸러 차례가 바뀌었을 수 있어 글로 찾는다
   return take(P, q, q.options.map((o, i) => i).filter(i => { const x = led[by.get(lab(q.options[i]))]; return x && x[0] === 0; }), why);
 }
+const GRAVE = /^(jw_|run_|px_|md_|love_|kid_|v_|s4_|self_)|전쟁|전장|청부|명단|죽|유언|무덤|장례|복수|원수|업둥이|아기|시험|피난|혼담|임무|고아/; // 지금의 내가 강해도 하찮다고 할 수 없는 일
+const blood = n => !!n && !!n.name && (!!n.family || (n.rels || []).some(x => LOVE.includes(x) || CLOSE.includes(x)));
 const dear = n => !!n && n.name && ((n.rels || []).some(x => LOVE.includes(x) || CLOSE.includes(x)) || n.family || n.v2id || (n.bond || 0) >= 50);
 const take = (P, q, pool, why) => { if (!pool.length) return null; const b = LIFE.SELF.next(P, { options: pool.map(i => q.options[i]) }), i = b ? pool[b.i] : pool[0]; return { why, i, l: plain(Array.isArray(q.options[i]) ? q.options[i][0] : q.options[i].t || q.options[i]) }; };
 T.may = function (P, q) {
@@ -138,7 +144,8 @@ T.small = function (P, d) {
 };
 T.minor = function* (P) {
   if (T.off || !P.alive || P.age < 15 || P.jail || P.captivity || P.closed || P.plan === '폐관' || (P.hurt || 0) >= 2 || P.chain && !P.chain.paused) return;
-  const mo = P.month || 1, h = hash(`${P.name}|작은일|${P.year}`); if (mo !== 3 + h % 9 || h % 3 === 0) return;
+  const mo = P.month || 1, h = hash(`${P.name}|작은일|${P.year}`); if (mo < 3 + h % 9 || mo > 6 + h % 9 || h % 3 === 0) return;
+  if (P.v2) { const k = P.year + '-' + mo; if (P.v2.sceneMo === k || (P.v2.askMo || {})[k] || (P.v2.queue || []).some(q => q.y <= P.year && q.mo <= mo)) return; } // 큰 장면이나 다른 물음이 있는 달은 비켜 간다
   const M = P.minor || (P.minor = {}); if (M.at === P.year) return;
   const l = G.TRIFLE_MINOR.filter(d => inR(P.age, d.age) && (!M[d.id] || P.year - M[d.id].y >= 7) && (!d.c || P.career && [].concat(d.c).includes(P.career)) && (!d.r || inR(P.rung || 0, d.r)) && (!d.if || d.if(P)) && (T.ask || !(T.small(P, d) || {}).done)); if (!l.length) return;
   const sc = d => (M[d.id] ? 0 : 400) + (d.c ? 500 : 0) + hash(`${P.name}|${P.year}|${d.id}`) % 1000, d = l.reduce((a, b) => sc(b) > sc(a) ? b : a), z = T.ask ? null : T.small(P, d), was = M[d.id]; M.at = P.year;
