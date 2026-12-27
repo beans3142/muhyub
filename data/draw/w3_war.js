@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 전쟁에 나간 동안 뜨는 장면 아홉(옛 장면은 data/jh_war.js)과 난리 통의 마을 하나(옛 장면은 data/jh_road.js).
 // 앞의 장면들은 data/draw/w1_war.js, w2_war.js에 있다. 싸움과 전황(S.v.score)의 셈은 옛 길을 「원래」로 잇거나 같은 크기로 적는다
 (function (G) {

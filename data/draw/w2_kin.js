@@ -1,9 +1,9 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const none = function* () {}, run = (go, ...v) => function* (c) { yield* c.a.go[go](...v); return null; };
-// 점검 도구는 부르는 쪽(engine/marry.js · circle.js · romance.js)이 넘기는 사정과 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 go가 있다
+// 점검 도구는 부르는 쪽(engine/relationships/marry.js · circle.js · romance.js)이 넘기는 사정과 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 go가 있다
 const bare = (c, ks, f) => { c.a = c.a || {}; if (c.a.go) return; c.a.go = Object.fromEntries(ks.split(' ').map(k => [k, none])); if (f) f(c.cast.n, (c.P.seed || 0) % 4); };
 
 // ═════════ 부부 싸움(data/act_love.js home_row) ═════════
@@ -977,7 +977,7 @@ boy: =저도 저녁상을 같이 받았습니다. 겨울이 오기 전에 한번
 `);
 
 // ═════════ 데릴사위 혼담(data/act_kin.js kin_ux) ═════════
-// 혼인과 처가살이의 셈은 engine/marry.js uxAsk가 한다. yes는 첫아들이 처가 성을 따르고, ask는 내 성을 따른다
+// 혼인과 처가살이의 셈은 engine/relationships/marry.js uxAsk가 한다. yes는 첫아들이 처가 성을 따르고, ask는 내 성을 따른다
 const wedDo = (go, ck) => function* (c, P) { if (ck && !c.ok) return { bad: true, open: [] }; const tool = !P.bonds || c.a.tool; yield* c.a.go[go](); return tool || P.spouse === c.cast.n ? { open: [] } : { bad: true, open: [] }; };
 let uxN = 0;
 DO['kin_ux/book'] = {
@@ -1311,7 +1311,7 @@ T.push(`
 `);
 
 // ═════════ 장인의 시험, 경계석(data/act_kin.js kin_trial stone) ═════════
-// 처가에서 내 낯이 서는 셈은 engine/marry.js UX_EV의 go가 한다. fair와 squeeze는 이기고 진 것을, kind는 그대로 받는다
+// 처가에서 내 낯이 서는 셈은 engine/relationships/marry.js UX_EV의 go가 한다. fair와 squeeze는 이기고 진 것을, kind는 그대로 받는다
 const faFx = (d, spd) => function* (c, P) { const f = c.cast.fa, s = c.a.n; if (f) f.bond = Math.max(-100, Math.min(100, (f.bond || 0) + (d || 0))); if (s && spd) s.bond = Math.max(-100, Math.min(100, (s.bond || 0) + spd)); return null; };
 DO['kin_trial/stone'] = {
   judge: function* (c) { yield* c.a.go.fair(!!c.ok); return null; }, good: run('fair', true), bad: run('fair', false), push: function* (c) { yield* c.a.go.squeeze(!!c.ok); return null; }, kind: run('kind'), fa: faFx(5), wife: faFx(0, 5), warm: faFx(3, 3),
@@ -1585,7 +1585,7 @@ T.push(`
 `);
 
 // ═════════ 명절 말미, 작은 신(data/act_kin.js kin_leave shoes) ═════════
-// 한 번 말미를 얻어 본 뒤에 다시 오는 명절이다. 상대(그)는 집에 있는 부모라서, 만나는 것은 집에 간 뒤다. 셈은 engine/circle.js festival의 go가 한다
+// 한 번 말미를 얻어 본 뒤에 다시 오는 명절이다. 상대(그)는 집에 있는 부모라서, 만나는 것은 집에 간 뒤다. 셈은 engine/relationships/circle.js festival의 go가 한다
 let shN = 0;
 DO['kin_leave/shoes'] = {
   home: run('home'), stay: run('stay'), gift: run('gift'), with: run('with'),

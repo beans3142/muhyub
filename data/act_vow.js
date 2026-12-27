@@ -1,5 +1,5 @@
-// 혼사와 집안의 결판(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다.
-// 부르는 때와 값은 engine/marry.js가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
+// 혼사와 집안의 결판(engine/events/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
+// 부르는 때와 값은 engine/relationships/marry.js가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
 (function (G) {
 'use strict';
 const A = G.ACTS = G.ACTS || {}, { U, M } = G.ACTU;

@@ -334,6 +334,7 @@ S.push({
   },
   *play(P, L, A) {
     Y = L.y; const h = A.has, S2 = LIFE.SIDE;
+    if ((P.wealth || 0) >= 60) A.tag('돈있음');
     L.out = yield* A.play(POT, 'odal'); if (L.out === '빠짐') return;
     yield* A.play(CAMP, 'sim'); yield* A.play(PAPER, 'jo');
     const way = yield* A.play(NIGHT, 'bang'); L.out = '감';

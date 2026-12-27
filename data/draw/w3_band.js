@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 쓰러진 동료 · 다른 문파의 후기지수들(둘) · 갈림길의 벗 · 벗의 빚보증 · 함께 가겠다는 수하 · 벗을 의심하다 · 묵은 앙금(둘) · 한 자리 · 젊은 고수의 도전 · 대제자 임명식
 (function (G) {
 'use strict';
@@ -223,7 +223,7 @@ T.push(`
 값 bond+2
 `);
 
-// ═════════ 다른 문파의 후기지수들(data/act_circle.js group_meet) ═════════ 비무와 사귐의 셈은 엔진(engine/circle.js groupAfter)의 것을 그대로 부른다. 우리 쪽 막내(y)와 저쪽 막내(z)는 이름 없이 말만 한다
+// ═════════ 다른 문파의 후기지수들(data/act_circle.js group_meet) ═════════ 비무와 사귐의 셈은 엔진(engine/relationships/circle.js groupAfter)의 것을 그대로 부른다. 우리 쪽 막내(y)와 저쪽 막내(z)는 이름 없이 말만 한다
 const groupWho = c => { c.a = c.a || {}; c.a.go = c.a.go || {}; const l = c.label; l.org = l.org || '청류문'; l.on = l.on || '청류오검'; l.my = l.my || '백운칠검'; Object.assign(l, { y: '우리 막내', z: '저쪽 막내', host: '객잔 주인' }); };
 const groupGo = { bout: function* (c, P) { const w = c.a.go.bout ? yield* c.a.go.bout(c, P) : false; return P.alive ? { bad: !w } : null; }, drink: function* (c, P) { if (c.a.go.drink) yield* c.a.go.drink(c, P); return null; } };
 DO['group_meet/bridge'] = Object.assign({ prep: groupWho }, groupGo);
@@ -806,7 +806,7 @@ T.push(`
 값 bond-14;fame-4
 `);
 
-// ═════════ 함께 가겠다는 수하: 제일 짧은 지푸라기(data/act_deep.js px_comp/lots) ═════════ 고른 길의 셈은 엔진의 done에 맡긴다. with는 동행이 되고 no는 다음에 다시 오고 stay는 남는다(engine/depth.js compSlot)
+// ═════════ 함께 가겠다는 수하: 제일 짧은 지푸라기(data/act_deep.js px_comp/lots) ═════════ 고른 길의 셈은 엔진의 done에 맡긴다. with는 동행이 되고 no는 다음에 다시 오고 stay는 남는다(engine/events/depth.js compSlot)
 const comp = f => function* (c) { if (c.a && c.a.done) c.a.done(typeof f === 'function' ? f(c) : f); };
 DO['px_comp/lots'] = { prep: c => { Object.assign(c.label, { w: '키 큰 수하', y: '막내 수하' }); const n = c.cast.n; if (n && !(n.rels || []).includes('수하')) n.rels = (n.rels || []).concat('수하'); }, // 수하가 아닌 사람이 서는 것은 점검 도구뿐이다
   with: comp('with'), no: comp('no'), stay: comp('stay'), either: comp(c => (c._draw && c._draw.good === false ? 'no' : 'with')) };
@@ -2190,7 +2190,7 @@ T.push(`
 값 bond+3;align+1
 `);
 
-// ═════════ 대제자 임명식: 향로 앞의 영패(data/act_circle.js dae_win/altar) ═════════ 받음과 사양의 셈은 엔진(engine/circle.js daeje)의 것을 그대로 부른다. 자리는 어른들이 정했으므로 비무로 가리는 길은 두지 않는다
+// ═════════ 대제자 임명식: 향로 앞의 영패(data/act_circle.js dae_win/altar) ═════════ 받음과 사양의 셈은 엔진(engine/relationships/circle.js daeje)의 것을 그대로 부른다. 자리는 어른들이 정했으므로 비무로 가리는 길은 두지 않는다
 DO['dae_win/altar'] = {
   prep: c => { c.a = c.a || {}; c.a.go = c.a.go || {}; const l = c.label; l.rel = l.rel || '사형'; l.head = l.head || '장문인'; l.why = l.why || '사제들이 너를 믿고 따른다.'; l.y = '막내 사제'; l.e = '흰 수염의 장로'; },
   take: function* (c, P) { if (c.a.go.take) yield* c.a.go.take(c, P); return null; }, yield: function* (c, P) { if (c.a.go.yield) yield* c.a.go.yield(c, P); return null; },

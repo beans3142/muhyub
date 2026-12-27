@@ -1,10 +1,10 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const live = b => b && b.alive !== false && !b.captive && !b.missing && !b.jail && !b.far && !b.apart;
 const none = function* () {};
-let turn = 0; // 점검 도구(tools/draw_lib.cjs)에서만 돈다
+let turn = 0; // 점검 도구(tools/lib/draw_lib.cjs)에서만 돈다
 
 // ═════════ 자식의 정인(data/act_love.js kid_match) ═════════
 // 셈(허락, 울고 남음, 집을 나감, 한 해 미룸)은 engine/romance.js의 go가 한다. 거절하면 옛 장면과 같이 열에 넷은 집을 나간다: 「이긴」은 남은 때, 「진」은 나간 때의 글이다

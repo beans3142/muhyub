@@ -1,4 +1,4 @@
-// 염소화의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/yeomsohwa.md
+// 염소화의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/yeomsohwa.md
 // 셈을 먼저 말하고 까닭은 나중에 댄다. 물건과 개수로 말하고, 걱정은 신발을 보는 것으로 한다. 「고마워」 「봐줘」 「어쩔 수 없었어」는 하지 않는다. 할아버지의 도가 왜 부러졌는지는 말하지 않는다
 (function (G) {
 'use strict';

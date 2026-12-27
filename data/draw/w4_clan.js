@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 자정이 지난 서문 · 밭을 엎는 멧돼지 · 아무도 못 봤다는 장터 · 공당의 증언 · 아버지들의 바둑 · 차가 식는 집 · 빈자리가 있는 연회 · 솥을 나누는 일 · 흑시에 나온 비급 · 새는 소문 · 소문 한 줄에 망한 집 · 향을 지키던 사람 · 기대는 마을
 (function (G) {
 'use strict';

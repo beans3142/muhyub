@@ -1,4 +1,4 @@
-// 자동 생성: node tools/gen_careers.js (정본 docs/p5-careers.md). 손으로 고치지 않는다.
+// 자동 생성: node tools/generators/gen_careers.js (정본 docs/phases/p5-careers.md). 손으로 고치지 않는다.
 // CAREER_RULE: 숙련 상한 = 주 스탯 바탕값 × 4 + 부 스탯 바탕값 × 2 (최대 1000), 재주 「생업 ×n」은 적성 ×n·상한 +(n−1)×300
 // 승급: 숙련 ≥ th[단] 이고 그해 gate[단] 확률로 관문이 열리면 d100 + (숙련 − th) / margin ≥ dc[단]. 정점은 숙련 apexSkill 이상 + apexWin
 (function (G) {

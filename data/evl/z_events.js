@@ -14,6 +14,7 @@ L.bt_zeal_doubt = ['뺌', '백업: 신앙을 두고 묻고 답하다 끝난다. 
 L.sd_daughter_after = ['뺌', '백업: 딸을 배에 태워 판 뒤의 이야기인데 그 앞 사건을 합치면서 부르는 곳이 없어졌다'];
 // 사이드 스토리로 전환(v2/data/side/pot.js 「빈 솥」)
 if (G.SIDE_STORY && G.SIDE_STORY.some(s => s.id === 'pot')) { L.b3_officer_bribe = ['뺌', '전환: 사이드 스토리 「빈 솥」의 첫머리']; L.b3_amnesty = ['뺌', '전환: 사이드 스토리 「빈 솥」의 가운데']; }
+if (G.SIDE_STORY && G.SIDE_STORY.some(s => s.id === 'blame')) L.sd_p_framed = ['뺌', '전환: 사이드 스토리 「내 무공을 쓴 살인자」의 첫머리'];
 // 메인 줄기로 옮김(v2/data/arcs_main.js)
 if ((G.V2_ARCS || []).some(a => a.id === 'main_flags')) {
   for (const id of ['m_martial_council', 'cl_alliance_demon']) L[id] = ['뺌', '메인: 1516년 총공세 논쟁의 「빈 깃발」'];

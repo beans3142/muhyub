@@ -18,7 +18,7 @@ K.make = (P, role, o = {}) => {
   else if (o.age) { n.age = o.age[0] + Math.floor(P.R() * (o.age[1] - o.age[0] + 1)); n.born = P.year - n.age; }
   n.home = n.home || P.home; return n;
 };
-// 통성명(docs/rules/intro.md I1): 처음 보는 사람은 첫 장면이 끝날 때 이름을 밝힌다(engine/known.js가 가리고 푼다). 끝까지 밝히지 않는 사람도 있다.
+// 통성명(docs/rules/intro.md I1): 처음 보는 사람은 첫 장면이 끝날 때 이름을 밝힌다(engine/relationships/known.js가 가리고 푼다). 끝까지 밝히지 않는 사람도 있다.
 // 여기 없는 사람은 한마을·한 일터의 아는 얼굴이라 처음부터 이름으로 부르되, 글이 누구인지 말해 주지 않으면 하는 일을 앞에 붙인다(K.intro)
 const STRANGER = new Set('sm_escort sm_appr cr_raft cr_bank cr_pupil cr_guild cr_lady craft_master smith_master fa_hand fa_tenant fa_book fa_inn fi_buyer fi_inn fi_cargo fisher_master hu_thief hu_pupil hu_furman hunter_master do_kid do_master me_master me_silk me_road me_escort me_kid me_scholar ar_kid ar_master ar_star fs_kid fs_kiln fs_master mu_drum sc_silk sc_pupil sc_young sc_book sc_dam scholar_master mi_hostage mi_widow military_master'.split(' '));
 const NAMELESS = new Set('cr_thief cr_hidden sm_avenger mi_foe mi_plow fi_smug'.split(' '));

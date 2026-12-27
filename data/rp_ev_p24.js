@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p24: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: data/sagabook2.js(연등·쌍검·볼모) · engine/continuity.js(의형 숙명의 갈음 장, 멀리서 들은 부고) · data/flowbook.js(갈림길·흐름 사건)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p24: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: data/sagabook2.js(연등·쌍검·볼모) · engine/relationships/continuity.js(의형 숙명의 갈음 장, 멀리서 들은 부고) · data/flowbook.js(갈림길·흐름 사건)
 //  · data/chainbook2.js(연쇄 사건의 단계, 「연쇄 이름 · 단계」로 찾는다) · data/homekid.js(출신별 아이 사건) · data/act_income.js(묻지 않는 행동: vary만)
 // 숙명의 장(q.story)은 선택지에 손이 비어 있어 'own'으로 이으면 결과 글(장면)이 걷힌다(rp_ev_p09.js 설명). 그래서 숙명의 장에서는 공통 수를 모두 빼고(ALL),
 //  전용 수는 정규식 길로 「그 바탕 선택지에 드는 방식」을 쓴다. 조용한 길(exitOf quiet)로 잇는 수만 그 장면을 스스로 끝까지 쓴다.
@@ -205,7 +205,7 @@
     ],
   });
 
-  // ───────── 의형(engine/continuity.js가 갈아 끼운 장) ─────────
+  // ───────── 의형(engine/relationships/continuity.js가 갈아 끼운 장) ─────────
   // 좁아지는 길: 두 선택지 모두 판정이 있고 바탕 글이 산다. 처음 보는 사내와 등을 맡기는 방식만 둔다
   const BR1a = /담 쪽으로/, BR1b = /큰길로/;
   put('좁아지는 길', {

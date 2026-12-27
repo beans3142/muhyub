@@ -1,4 +1,4 @@
-// 모른 척한 일의 뒷일. 그때 돌아선 일이 몇 해 뒤 사람의 얼굴로 돌아온다. 작성 규칙: docs/v3-world-events.md
+// 모른 척한 일의 뒷일. 그때 돌아선 일이 몇 해 뒤 사람의 얼굴로 돌아온다. 작성 규칙: docs/design/world/v3-world-events.md
 // 앞일은 wev_core.js(장터의 몫), wev_arc.js(약방의 비상·곪는 상처·국수만 시키는 사내), wev_site.js(몰이꾼·바위틈의 사람), wev_tie.js(마당의 아이)의 돌아서는 선택이 fx.later로 부른다
 (function (G) {
 'use strict';

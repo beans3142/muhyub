@@ -1,4 +1,4 @@
-// ver 2 세계 데이터: 세력, 자리, 큰 사건, 시작점. 규칙: docs/v2-phase1.md, 세계: docs/v2-world-150.md, 세력: docs/v2-forces.md
+// ver 2 세계 데이터: 세력, 자리, 큰 사건, 시작점. 규칙: docs/archive/history/v2-phase1.md, 세계: docs/design/world/v2-world-150.md, 세력: docs/design/world/v2-forces.md
 // 사람은 v2/data/people.js(자동 생성)와 v2/data/peers.js(후기지수·또래)에 있다.
 (function (G) {
 const W = G.V2_WORLD = {};
@@ -43,8 +43,8 @@ W.NEW = [
   { id: 'v2_yeolsa', n: '열사궁', cat: '새외', t: '중', rel: '없음', lad: 'sect', at: 'turfan', from: [1300, 1300], prestige: 2, size: 400, d: '대막의 궁. 하서회랑 서쪽 끝의 오아시스와 기병을 쥔다' },
   { id: 'v2_heukryong', n: '흑룡궁', cat: '새외', t: '중', rel: '없음', lad: 'sect', at: 'heilong', from: [1350, 1350], prestige: 2, size: 400, d: '요동 너머 흑룡강의 궁. 국경 장사로 모용세가와 얽힌다' },
 ];
-// 사람 수(1490): 세력의 규모와 단위. 비율이 아니라 자리를 채운 수다(docs/v2-forces.md)
-// 사도련에 든 방. ver 1의 ALLIANCE_MEMBERS.sado(녹림·수로채·하오문·흑점)를 이것으로 바꾼다. 녹림과 수로채는 련과 거래만 한다(docs/v2-forces.md)
+// 사람 수(1490): 세력의 규모와 단위. 비율이 아니라 자리를 채운 수다(docs/design/world/v2-forces.md)
+// 사도련에 든 방. ver 1의 ALLIANCE_MEMBERS.sado(녹림·수로채·하오문·흑점)를 이것으로 바꾼다. 녹림과 수로채는 련과 거래만 한다(docs/design/world/v2-forces.md)
 W.UNION_MEMBERS = { sado: ['heishui', 'tiexue', 'v2_xuelang'] };
 W.SIZE = { demon: 5000, league: 300, shaolin: 4500, wudang: 3000, huashan: 900, sado: 1200 };
 
@@ -179,6 +179,10 @@ W.STARTS = {
   il: { n: '일반', side: null, title: '낙양 장터 집안', origin: 'v2_luoyang_market', home: 'luoyang', fid: null, kid: '장터 골목', lim: { 오성: [20, 100], 근골: [5, 90] }, entry: [['gaibang', '개방을 따라간다', '소문과 사람을 배운다'], ['v2_tiejian', '철검문에 들어간다', '정파의 검을 배운다'], ['haomun', '하오문 일을 배운다', '낙양의 뒷길을 쥔다']], d: '낙양 장터에서 벌어먹는 집. 칼을 뽑지 않는 중립의 도시다. 무림맹 본전과 하오문과 개방이 한 고을에 있다.' },
   il_s: { n: '일반', side: null, title: '소주 비단 거리', origin: 'v2_suzhou_silk', home: 'suzhou', fid: null, kid: '비단 거리', lim: { 오성: [15, 100], 심성: [10, 100] }, entry: [['v2_qingyun', '청운장의 문객이 된다', '강남 상인과 칼을 함께 배운다'], ['v2_yinjian', '은검곡에 든다', '항주의 숨은 검을 배운다'], ['gaibang', '개방을 따라간다', '소문과 사람을 배운다']], d: '강남 소주 비단 거리의 집. 비단 짜는 소리를 듣고 자란다. 전쟁의 칼끝에서 가장 먼 고을이다. 돈과 소문은 이곳으로 모인다.' },
 };
+// 이름 없는 마을(v2/engine/world/spawn.js). 태어날 때마다 땅과 마을과 집이 달라진다. 열두 곳의 목록(START_IDS)에는 넣지 않는다
+W.STARTS.village = { n: '마을', side: null, title: '이름 없는 마을', origin: null, home: null, fid: null, kid: '마을', d: '천하 오백 마을 가운데 한 곳, 농부나 어부나 약초꾼의 집에서 태어난다. 어느 땅 어느 집인지는 태어나야 안다. 뒤를 봐줄 문파는 없지만 매인 데도 없다. 열네 살 무렵 앞길을 스스로 정한다.' };
+// 시작 자리의 잠금: 지금은 모두 열어 둔다. true로 바꾸면 data/legacy.js의 PAST_START가 지난 생의 기록으로 연다
+W.LOCK_ON = false;
 W.START_IDS = ['jeong', 'sa', 'ma', 'il', 'shaolin', 'namgung', 'tang', 'nokrim', 'river', 'bingung', 'guan', 'il_s'];
 // 시작점마다 새로 넣는 출신(ver 1 출신 형식)
 W.ORIGINS = [

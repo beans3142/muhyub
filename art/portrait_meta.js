@@ -1,4 +1,4 @@
-// tools/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.
+// tools/assets/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.
 window.PORTRAIT_META = {
  "A01": {
   "age": 6,
@@ -10801,7 +10801,7 @@ window.PORTRAIT_META = {
   "line": "V2_wisocheong",
   "cm": 163,
   "build": "normal",
-  "fh": 0.986
+  "fh": 0.972
  },
  "V2_wisocheong_s4": {
   "age": 68,
@@ -10809,7 +10809,7 @@ window.PORTRAIT_META = {
   "line": "V2_wisocheong",
   "cm": 158,
   "build": "normal",
-  "fh": 0.992
+  "fh": 0.973
  },
  "V2_namgunghyeon_s0": {
   "age": 11,
@@ -11460,7 +11460,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 167,
   "build": "normal",
-  "fh": 0.973
+  "fh": 0.969
  },
  "V2_dangsomi_s3": {
   "age": 48,
@@ -11476,7 +11476,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 160,
   "build": "normal",
-  "fh": 0.974
+  "fh": 0.965
  },
  "V2_seolharin_s0": {
   "age": 8,
@@ -12083,6 +12083,174 @@ window.PORTRAIT_META = {
   "cm": 165,
   "build": "normal",
   "fh": 0.978
+ },
+ "V2_wisocheong_s1_daily": {
+  "age": 17,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 160,
+  "build": "slim",
+  "fh": 0.969
+ },
+ "V2_wisocheong_daily": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.976
+ },
+ "V2_wisocheong_farm": {
+  "age": 10,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "V2_wisocheong_tianshan": {
+  "age": 24,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.968
+ },
+ "V2_wisocheong_league2": {
+  "age": 52,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.969
+ },
+ "V2_wisocheong_league": {
+  "age": 42,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.971
+ },
+ "V2_wisocheong_wed1": {
+  "age": 21,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 160,
+  "build": "slim",
+  "fh": 0.969
+ },
+ "V2_wisocheong_wed": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_wisocheong",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.977
+ },
+ "V2_dangsomi_silk": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.968
+ },
+ "V2_dangsomi_red": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.976
+ },
+ "V2_dangsomi_teal": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.975
+ },
+ "V2_dangsomi_ochre": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.977
+ },
+ "V2_dangsomi_navy": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.969
+ },
+ "V2_dangsomi_outing": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.975
+ },
+ "V2_dangsomi_plum": {
+  "age": 20,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.966
+ },
+ "V2_dangsomi_war": {
+  "age": 26,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.971
+ },
+ "V2_dangsomi_wed": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangsomi",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.978
+ },
+ "V2_dangseol_silk": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangseol",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.982
+ },
+ "V2_dangseol_clinic": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangseol",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.98
+ },
+ "V2_dangseol_league": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangseol",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.979
+ },
+ "V2_dangseol_war": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_dangseol",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.981
  },
  "A04_4": {
   "age": 6,

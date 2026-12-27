@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): 사문(sect) · 가르침(teach) · 겨루기(contest)
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): 사문(sect) · 가르침(teach) · 겨루기(contest)
 // 같은 뉘앙스(fam)는 직책·배분·경지·처지로만 갈린다. 마교는 광신·강자존, 사파는 자유·분열·수탈, 정파 명문은 체면·문규, 소림은 불살. 숫자 글자 금지
 (function (G) {
 const R = G.RP_DATA = G.RP_DATA || {};

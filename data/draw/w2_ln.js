@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 여러 해에 걸친 이야기(data/act_lines.js ln_*)와 쫓기는 몸(run_order), 벗과의 술자리(fr_drinking, old_drink)
 (function (G) {
 'use strict';

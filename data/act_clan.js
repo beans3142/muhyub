@@ -1,4 +1,4 @@
-// 명절 잔치(engine/act.js 형식의 첫 사건, 2026-12-14).
+// 명절 잔치(engine/events/act.js 형식의 첫 사건, 2026-12-14).
 // 사용자: 방계와 직계가 늘 다툴 필요는 없다(가문마다 다르다). 뼈다귀 말고도 다른 일이 있어야 한다.
 // 대사는 처음부터 그 사람의 말씨로 쓴다: 같은 항렬 사촌끼리는 반말, 어른은 아이에게 해라·어른에게 하게,
 // 나는 어른에게 합쇼, 어머니에게 해요. 결과는 시작에 나온 사람과 사실만 쓴다.
@@ -41,7 +41,7 @@ function headOf(P) {
   return b ? `가주 ${b.name}` : '가주';
 }
 
-// 명절 잔치 「차별 상」의 이어지는 대목. 앞 대목의 결과가 next로 부른다(engine/act.js stage)
+// 명절 잔치 「차별 상」의 이어지는 대목. 앞 대목의 결과가 next로 부른다(engine/events/act.js stage)
 // c.picks: 지금까지 고른 것, c.ok: 바로 앞 판정, c.iv: 끼어드는 어른(prep에서 정함)
 const S2 = {};
 const fought = c => c.picks.includes('brawl') || c.picks.includes('slip') || c.picks.includes('grab');

@@ -7,5 +7,5 @@
   S.removeItem = function (k) { return r.call(this, MAP[k] || k); };
   let start = 'jeong'; try { start = sessionStorage.getItem('v2_start') || 'jeong'; } catch (e) {}
   window.V2_START = start;
-  LIFE.create = function (opts) { return V2.create(Object.assign({}, opts || {}, { start: window.V2_START || 'jeong' })); };
+  LIFE.create = function (opts) { return V2.create(Object.assign({}, opts || {}, { start: window.V2_START || 'jeong', wish: (function () { try { return (rec.want || {}).land || ''; } catch (e) { return ''; } })() })); };
 })();

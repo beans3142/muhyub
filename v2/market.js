@@ -1,4 +1,4 @@
-// 가게와 선물 화면. 상태는 v2/engine/economy.js가 { market } 조각으로 넘기고, 고른 행동 { a, i, … }을 돌려준다. 값과 되고 안 되고는 엔진이 정하고 여기서는 보이기만 한다.
+// 가게와 선물 화면. 상태는 v2/engine/systems/economy.js가 { market } 조각으로 넘기고, 고른 행동 { a, i, … }을 돌려준다. 값과 되고 안 되고는 엔진이 정하고 여기서는 보이기만 한다.
 // 왼쪽에 주인과 그 사람의 말, 오른쪽에 진열. 가게마다 물건을 놓는 자리가 다르다: 장터 멍석, 약방 약장, 철방 벽걸이, 상회 옻칠 선반, 흑점 검은 천, 창고 궤짝.
 (function (G) {
 'use strict';
@@ -75,7 +75,7 @@ function ensure() {
 function close() { const x = el; el = null; cancel = null; tab = 'buy'; shopKey = ''; picked = null; if (x) { x.classList.remove('on'); setTimeout(() => x.remove(), 320); } }
 function setBg(P, id) { const f = G.BG_FILES && BG_FILES.has(id) ? id : bgOf(P, null); q('.mk-bg').style.backgroundImage = f ? `url(art/bg/${f}.webp)` : ''; }
 function person(P, n, line) {
-  const id = n ? npcFace(n, P) : ''; const f = q('.mk-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
+  const id = n ? npcFace(n, P, { out: true }) : ''; const f = q('.mk-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
   q('.mk-name').innerHTML = n ? V2_CAST_UI.name(n.name, false) : ''; q('.mk-say').style.display = line ? '' : 'none';
   // 따옴표로만 된 말은 이름판이 대신하므로 떼고 보인다
   const m = String(line || '').match(/^"([^"]*)"$/); q('.mk-say p').textContent = m ? m[1] : line || '';

@@ -1,4 +1,4 @@
-// 방소연의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/bangsoyeon.md
+// 방소연의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/bangsoyeon.md
 // 누구에게나 해요체. 딴 상에 소리치다가 말이 갈라진다. 사람은 신과 먹는 버릇으로 기억하고, 속을 들키면 값 이야기를 한다. 화가 나면 조용해진다
 // 「공짜예요」 「힘내요」 「가지 마요」는 하지 않는다. 무공이 없으니 비무와 호법 자리는 쓰지 않는다. 1508년 앞은 반말이던 때라 여기서 다루지 않는다
 (function (G) {

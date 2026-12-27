@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 문파끼리의 전쟁에 나간 동안 뜨는 장면 여섯(옛 장면은 data/jh_war.js). 싸움과 전황(S.v.score)의 셈은 옛 길을 「원래」로 잇는다
 (function (G) {
 'use strict';

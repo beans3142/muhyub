@@ -1,4 +1,4 @@
-// 염소화 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/yeomsohwa.md
+// 염소화 평소 말. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/yeomsohwa.md
 // 셈을 먼저 말하고 까닭은 나중에 댄다. 물건과 개수로 말한다. 신발부터 본다. 「고마워」 「봐줘」 「어쩔 수 없었어」는 하지 않는다.
 // 부러진 도의 까닭은 말하지 않는다. 얼음 바다의 빚(교 몰래 갚은 것)은 깊은 사이에서만, 1518년 뒤에만 말한다.
 (function (G) {

@@ -1,6 +1,6 @@
 # 원지 바탕
 
-1490년생. 소림 원자배 승려. 주인공과 동갑이다. 설정의 원본은 [주요 인물](../v2-leads.md)의 원지와 `v2/data/leads.js`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `v2/data/leadev/wonji.js`, 작법은 [주연 이야기 작법](../lead-events.md)과 [장면 짜임 기준](../scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
+1490년생. 소림 원자배 승려. 주인공과 동갑이다. 설정의 원본은 [주요 인물](../design/world/v2-leads.md)의 원지와 `v2/data/leads.js`이고, 여기서는 비어 있던 곳만 채운다. 대본은 `v2/data/leadev/wonji.js`, 작법은 [주연 이야기 작법](../design/story/lead-events.md)과 [장면 짜임 기준](../design/story/scene-craft.md)을 따른다. ★는 이 문서에서 새로 정한 것이다.
 
 ## 한 줄
 

@@ -1,4 +1,4 @@
-// 천마신교 성화당에서 난 일. 실행은 v2/engine/hall.js. {msg} 곁불 지키는 아이 · {eld} 불씨 할멈 · {dad} 형당 무사 · {sa} {msg}가 나를 부르는 말
+// 천마신교 성화당에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 곁불 지키는 아이 · {eld} 불씨 할멈 · {dad} 형당 무사 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

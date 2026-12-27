@@ -45,7 +45,7 @@ def category(p):
         return 'document'
     if p.startswith('data/') or p.startswith('v2/data/'):
         return 'data'
-    if p.startswith('art/') or p.startswith('generated_images/') or Path(p).suffix in {'.png', '.jpg', '.webp', '.gif'}:
+    if p.startswith('art/') or Path(p).suffix in {'.png', '.jpg', '.webp', '.gif'}:
         return 'asset'
     if p.endswith('.html'):
         return 'entrypoint'
@@ -59,6 +59,12 @@ def doc_role(p, policy):
         return policy[p]
     if p.startswith('docs/kb/'):
         return 'knowledge'
+    if p.startswith('docs/rules/'):
+        return 'contract'
+    if p.startswith('docs/qa/'):
+        return 'evidence'
+    if p.startswith('docs/research/'):
+        return 'research'
     if p.startswith('skills/'):
         return 'procedure'
     if p.startswith('artifacts/'):
@@ -138,10 +144,10 @@ def build():
         file = ROOT / p
         if not file.is_file():
             raise ValueError(f'Git 추적 파일이 작업 디렉터리에 없음: {p}')
-        is_text = file.suffix in TEXT_EXT or file.name in {'.gitignore', '.gitattributes', '.nojekyll'}
+        is_text = file.suffix in TEXT_EXT | {'.log', '.csv', '.tsv'} or file.name in {'.gitignore', '.gitattributes', '.nojekyll'}
         size = len(file.read_bytes().replace(b'\r\n', b'\n')) if is_text else file.stat().st_size
         item = {'path': p, 'category': category(p), 'bytes': size, 'domains': sorted(set(domains[p]))}
-        if file.suffix in TEXT_EXT and not p.startswith(('artifacts/', 'generated_images/')):
+        if file.suffix in TEXT_EXT and not p.startswith(('artifacts/', 'art/source/')):
             text = contents[p] = read(p)
             item['sha256'] = digest(text)
             item['lines'] = len(text.splitlines())
@@ -238,7 +244,7 @@ def build():
 <script id="catalog" type="application/json">__DATA__</script><script>
 const items=JSON.parse(document.getElementById('catalog').textContent),q=document.getElementById('q'),kind=document.getElementById('kind'),role=document.getElementById('role'),list=document.getElementById('list');
 for(const [field,el] of [['category',kind],['role',role]])for(const value of [...new Set(items.map(x=>x[field]).filter(Boolean))].sort()){const o=document.createElement('option');o.value=value;o.textContent=value;el.append(o)}
-function render(){const term=q.value.trim().toLocaleLowerCase(),found=items.filter(x=>(!kind.value||x.category===kind.value)&&(!role.value||x.role===role.value)&&(!term||[x.path,x.title,x.summary,...(x.headings||[]),...(x.domains||[]),...(x.registrations||[])].join(' ').toLocaleLowerCase().includes(term)));document.getElementById('count').textContent=found.length+'개 결과 / '+items.length+'개 탐색 대상';list.replaceChildren();for(const x of found.slice(0,120)){const row=document.createElement('article'),a=document.createElement('a');a.href='../../'+x.path.split('/').map(encodeURIComponent).join('/');a.textContent=x.path;row.append(a);const meta=document.createElement('small');meta.textContent=[x.category,x.role,...x.domains].filter(Boolean).join(' · ');row.append(meta);if(x.title||x.summary){const p=document.createElement('p');p.className='summary';p.textContent=(x.title?x.title+' — ':'')+(x.summary||'');row.append(p)}if(x.loadedBy){const p=document.createElement('small');p.textContent='script src: '+x.loadedBy.map(i=>i.entrypoint+' #'+i.order).join(', ');row.append(p)}list.append(row)}}
+function render(){const term=q.value.trim().toLocaleLowerCase(),found=items.filter(x=>(!kind.value||x.category===kind.value)&&(!role.value||x.role===role.value)&&(!term||[x.path,x.title,x.summary,...(x.headings||[]),...(x.domains||[]),...(x.registrations||[])].join(' ').toLocaleLowerCase().includes(term)));document.getElementById('count').textContent=found.length+'개 결과 / '+items.length+'개 탐색 대상';list.replaceChildren();for(const x of found.slice(0,120)){const row=document.createElement('article'),a=document.createElement('a');a.href='../.././'+x.path.split('/').map(encodeURIComponent).join('/');a.textContent=x.path;row.append(a);const meta=document.createElement('small');meta.textContent=[x.category,x.role,...x.domains].filter(Boolean).join(' · ');row.append(meta);if(x.title||x.summary){const p=document.createElement('p');p.className='summary';p.textContent=(x.title?x.title+' — ':'')+(x.summary||'');row.append(p)}if(x.loadedBy){const p=document.createElement('small');p.textContent='script src: '+x.loadedBy.map(i=>i.entrypoint+' #'+i.order).join(', ');row.append(p)}list.append(row)}}
 q.addEventListener('input',render);kind.addEventListener('change',render);role.addEventListener('change',render);render();</script></html>'''
     outputs['docs/kb/browse.html'] = page.replace('__DATA__', data) + '\n'
     for p in paths:
@@ -256,7 +262,7 @@ q.addEventListener('input',render);kind.addEventListener('change',render);role.a
 
 
 def validate_links(outputs):
-    managed = {'README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/qa-report-workflow.md'}
+    managed = {'README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/qa-report-workflow.md', 'tools/README.md', 'docs/rules/repository.md'}
     managed.update(p.relative_to(ROOT).as_posix() for p in KB.glob('*.md'))
     managed.update(p.relative_to(ROOT).as_posix() for p in (ROOT / 'skills').glob('*/SKILL.md'))
     managed.update(p for p in outputs if p.endswith('.md'))

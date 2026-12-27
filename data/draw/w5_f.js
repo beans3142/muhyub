@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 아이들을 실은 수레 · 광산으로 가는 배 · 훔쳐 온 아이들 · 아무도 안 남은 세가 둘 · 나루의 노승 · 제물의 밤 · 머리 위의 사과 · 때리는 공자와 세는 하인
 (function (G) {
 'use strict';

@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -1928,7 +1928,7 @@ s(보따리를 고쳐 메며 물었다.): =이제 다음 마을로 가야 하거
 `);
 
 // ═════════ 제자의 첫 초식: 느린 제자(v2/data/act_teach.js mt_first) ═════════
-// 가르친 방식의 셈(done)은 v2/engine/teach.js 그대로다. 결과가 그 자리에서 정해지는 전수와 표행은 셈을 먼저 하고 마디에서 그 결과를 쓴다
+// 가르친 방식의 셈(done)은 v2/engine/activities/teach.js 그대로다. 결과가 그 자리에서 정해지는 전수와 표행은 셈을 먼저 하고 마디에서 그 결과를 쓴다
 let tick3 = 0; const WANTS = ['beat', 'home', 'name', 'near', 'safe', 'earn', 'why', 'repay'];
 const slowPrep = c => {
   const a = c.a, tool = a.quick === undefined, tk = tool ? tick3++ : 0;

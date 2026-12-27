@@ -1,4 +1,4 @@
-// 대응 층 자료: 시비(engine/repertoire.js 꼴). 누가 나를 깔보거나 겁박하거나 길을 막을 때
+// 대응 층 자료: 시비(engine/cultivation/repertoire.js 꼴). 누가 나를 깔보거나 겁박하거나 길을 막을 때
 // 같은 뉘앙스(fam)는 경지·직책·처지로만 갈린다. 숫자 글자 금지
 (function (G) {
 const R = G.RP_DATA = G.RP_DATA || {};

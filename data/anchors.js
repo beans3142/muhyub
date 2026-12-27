@@ -1,4 +1,4 @@
-// 닻(anchor) 데이터. 규칙: docs/p8-world.md 4장(분기 처리), docs/p8-lineage.md(계통·흐름 장치).
+// 닻(anchor) 데이터. 규칙: docs/phases/p8-world.md 4장(분기 처리), docs/phases/p8-lineage.md(계통·흐름 장치).
 // 일반 개파는 data/factions.js의 from 범위로 처리한다. 여기 있는 것은 서사가 붙은 사건뿐이다.
 //
 // k  종류: 정사 | 메인 | 계통 | 혈겁 | 연합 | 흑막 | 유산 | 일통 | 통제

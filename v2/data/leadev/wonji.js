@@ -1,11 +1,11 @@
-// 원지 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/wonji.md
+// 원지 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/wonji.md
 // 결핍: 산문 앞에 놓인 아이라 저를 두고 간 까닭을 모른다. 욕망: 아무도 그 문 안에서 죽지 않는 것. 물음: 대신 받은 것은 없어지는가.
 // 되풀이되는 것: 「밥은 먹었느냐」(남에게만 묻는 말 → 저를 두고 간 사람에게 묻고 싶던 말 → 내가 그에게 묻는 말), 물동이(제가 다 지는 것 → 맞드는 것), 산문(지키는 것 → 열어 두는 것), 산문이라는 이름(버려진 아이의 이름 → 물려준 이름).
 // 말버릇: 짧게 끊고, 농담도 사실처럼 말하고, 묻지 않은 데까지 곧이곧대로 답한다. 난처하면 일거리로 돌린다. 아프냐고 물으면 서 있다고 한다. 안 할 말: 「죽여라」, 「괜찮다」, 「네 탓이다」, 「왜 나를 버렸을까」.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_wonji';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 // 벗이 되기 전에는 시주, 그 뒤로는 성까지 붙여 부른다. 의를 맺으면 아우·누이. 팔씨름에서 졌으면 형님·누님
 G.LEAD_CALL = G.LEAD_CALL || {};

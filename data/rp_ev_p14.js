@@ -1,8 +1,8 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p14: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/cult.js(마교의 일), engine/circle.js(식구·벗·사형제), data/wev_bond.js(세상 사람끼리의 인연과 은원)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p14: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/cultivation/cult.js(마교의 일), engine/relationships/circle.js(식구·벗·사형제), data/wev_bond.js(세상 사람끼리의 인연과 은원)
 // 공통 수가 이 장면들에 엉뚱하게 붙어(낯선 무인에게 이름 묻기, 장사 수, 조문 수) 거의 모두 only로 전용 수만 연다.
 // 제목을 다른 사건과 같이 쓰는 「강자존」(data/factionbook.js)과 「장로의 눈」(data/orgbook.js)만 only 대신 deny와 장면 글 조건(when)으로 가른다
-// 'own' 수가 얹히는 물러서는 바탕 길은 원본 쪽 rpOwn 가드(engine/cult.js, engine/circle.js ask, data/wev_bond.js)로 걷지 않는다
+// 'own' 수가 얹히는 물러서는 바탕 길은 원본 쪽 rpOwn 가드(engine/cultivation/cult.js, engine/relationships/circle.js ask, data/wev_bond.js)로 걷지 않는다
 (function (G) {
 const E = G.RP_EV || (G.RP_EV = {});
 const S = (pl, hao, pol) => ({ pl, hao, pol: pol || hao });
@@ -11,9 +11,9 @@ const adult = c => !c.kid;
 // only는 갈래 공통 수만 끈다. 누구에게나 붙는 공통 수(a_: 낯선 무인의 이름·스승·굳은살 묻기, as_: 홀로 하는 수)는 따로 뺀다. 이 장면들은 아는 사람·사문 안의 일이라 맞지 않았다
 const DENY = [/^a_/, /^as_/];
 
-// ===== engine/cult.js(마교의 일) =====
+// ===== engine/cultivation/cult.js(마교의 일) =====
 // 모두 only: 낯선 무인에게 이름·굳은살을 묻는 공통 수, 장사·잔치 수가 단주·혈마전 교도·마도관 동기 앞에 붙었다.
-// 길: 물러서는 바탕 길은 이제 engine/cult.js rpOwn 가드로 걷지 않는다. 그래서 'own' 수의 글은 그 수만의 끝맺음이다.
+// 길: 물러서는 바탕 길은 이제 engine/cultivation/cult.js rpOwn 가드로 걷지 않는다. 그래서 'own' 수의 글은 그 수만의 끝맺음이다.
 //     'accept'·'fight'는 바탕의 그 길로 이어지는 앞 장면이다(뒤에 바탕 결과 글이 붙는다).
 {
 const kw = re => c => c.kw(re);
@@ -674,9 +674,9 @@ E['교가 준 칼'] = { only: true, deny: DENY,
 };
 }
 
-// ===== engine/circle.js(식구·벗·사형제) =====
+// ===== engine/relationships/circle.js(식구·벗·사형제) =====
 // 모두 only: 낯선 무인에게 이름·굳은살을 묻는 수, 장사·뒷조사 수가 어머니·사제 앞에 붙었다.
-// 길: 물러서는 바탕 길은 engine/circle.js ask()의 rpOwn 가드로 걷지 않는다. 그래서 'own' 수의 글이 그 수만의 끝맺음이다
+// 길: 물러서는 바탕 길은 engine/relationships/circle.js ask()의 rpOwn 가드로 걷지 않는다. 그래서 'own' 수의 글이 그 수만의 끝맺음이다
 {
 
 

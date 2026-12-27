@@ -1,11 +1,11 @@
-// 연비홍 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/yeonbihong.md
+// 연비홍 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/yeonbihong.md
 // 결핍: 저를 저로 불러 주는 사람. 어디서나 유 장로의 외손녀다. 욕망: 사숙들보다 먼저 화경을 보고 제 이름으로 불리는 것. 물음: 그 칼을 든 것은 누구인가.
 // 되풀이되는 것: 「죽었어」(막대가 닿으면 하는 아이 말 → 비무의 인사 → 천산 뒤로 못 하는 말 → 늙어서 남이 되돌려주는 말), 「봐줬지」(가장 싫은 것 → 제가 아이에게 하는 것), 붉은 끈(달걀 매듭 → 전선의 이름 → 관에 못 넣은 것).
 // 말버릇: 참말이 먼저 나오고 곧 거둔다(「가지 마. 아니, 됐어. 가.」 한 장면에 한 번). 짧다. 고맙다는 말 대신 「봤어」. 안 할 말: 「고마워」, 「운이 나빴어」, 「우리 할아버지가 누군지 알아?」.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_yeon_bihong';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 (G.LEAD_GEN = G.LEAD_GEN || {})[ID] = 4; // 사대제자. 주인공이 삼대면 사질이다
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);

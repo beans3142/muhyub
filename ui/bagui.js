@@ -1,5 +1,5 @@
 // 소지품(2026-12-26 사용자: 소지품과 상점 화면을 고쳐야 한다). 몸에 지닌 것이 먼저 오고 나머지는 쓰임으로 묶는다.
-// 줄마다 무엇에 쓰는지 한마디를 적고, 누르면 펴져서 견줌, 파는 값, 건넬 사람이 나온다. 지금 못 하는 일은 까닭을 적는다. 규칙은 v2/engine/bag.js·economy.js
+// 줄마다 무엇에 쓰는지 한마디를 적고, 누르면 펴져서 견줌, 파는 값, 건넬 사람이 나온다. 지금 못 하는 일은 까닭을 적는다. 규칙은 v2/engine/systems/bag.js·economy.js
 /* global Game, P_, L, esc, $, pane, tabs, itemTag, itemArt, estateHTML, INV_ICON, WAY, npcFace, imgTag, unkName */
 (function (G) {
 'use strict';

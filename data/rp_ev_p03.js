@@ -1,4 +1,4 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p03: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p03: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: engine/life.js의 큰 판 제안·사기·중재·일 제안·포로·고향 재난·습격·식구 구하기, data/scopebook.js(무대 사건과 생업 사건)
 // 제목이 코드로 조립되는 사건(「○○의 포로」「○○의 습격」「○○의 영입 제안」)은 열쇠를 걸 수 없어 원본만 고쳤다
 (function (G) {

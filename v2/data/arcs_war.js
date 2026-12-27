@@ -1,7 +1,7 @@
 // 내 자리의 전쟁(2026-12-25 대개편 2-2): 사문의 명이 닿지 않는 사람, 생업으로 사는 사람, 사문에 남은 사람, 교도 마을과 얼음 마을에 정마대전이 닿는 장면.
 // 세 묶음이다. 1 풍운 전야(1504~1511)의 낌새, 2 대전(1512~1517), 3 전후(1517~1524)에 돌아오는 장면. 2에서 고른 것이 3에서 돌아온다(need).
 // 칸은 v2/data/arcs.js와 같다. 여기서 더 쓰는 칸: who.out(출정 명을 받지 않는 몸), npc.age(나이), common(두루 열리는 장면. 한 해에 하나, 생마다 섞인다), need에 장면 id만 쓰면 「그 장면을 겪었다」, opts[].mem(장이 끝날 때 「이 시절의 나」에 적는 한 줄).
-// 빈칸 점검: node tools/check_war_seats.cjs
+// 빈칸 점검: node tools/checks/check_war_seats.cjs
 (function (G) {
 const A = G.V2_ARCS = G.V2_ARCS || [];
 const add = a => A.push(Object.assign({ keepTalk: true }, a)); // 이 파일의 대사는 그 사람의 말씨로 써 두었다. 엔진이 어미를 고치지 않는다(고치면 존대와 반말이 섞였다)

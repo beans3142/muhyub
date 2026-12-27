@@ -1,11 +1,11 @@
-// 남궁린 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/namgungrin.md
+// 남궁린 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/namgungrin.md
 // 결핍: 아무도 제 손으로 검을 물려주지 않았다. 욕망: 허락이 아니라 제 몫으로 세가의 검을 잇는 것. 물음: 주어야 받는 것인가, 앞서면 이미 받은 것인가.
 // 되풀이되는 것: 「받다」(막아라 → 비무를 받다 → 공과 검과 마음을 받다 → 아이에게 그 말을 받아치는 법), 빈 검집(남는 것을 주워 온 것 → 종이를 숨긴 데 → 아이를 가르치는 것).
 // 말버릇: 묻는 말에는 곧이곧대로 답한다. 거짓이 안 되니 「묻지 마시오」로 막는다. 진 것은 제 입으로 먼저 말한다. 안 할 말: 「사내였으면」, 「봐주시오」, 「나는 몰랐소」.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_namgung_rin';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 // 한집 방계는 오라버니·언니, 밖의 사람은 그대. 마음을 나누면 당신
 G.LEAD_CALL = G.LEAD_CALL || {};

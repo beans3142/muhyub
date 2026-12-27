@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -7,7 +7,7 @@ const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const I = () => G.LIFE._in;
 // 장면에 세우는 사람(의원, 약장수). 생의 난수(P.R)를 쓰지 않는다
 const extra = (P, key, role, age, name) => { const R = P.R; let n; P.R = G.LIFE.rng(Math.floor(G.LIFE.SITU.hash(`${P.seed || P.name}|${P.year}|${key}`) * 1e9)); try { n = I().makeNpc(P, role, [0, 0], name ? { name } : {}); } finally { P.R = R; } n.age = Math.max(n.age || 0, age); return n; };
-// 점검 도구(tools/draw_lib.cjs)는 장면의 자료(arg) 없이 연다. 그때 볼 값을 차례로 바꿔 넣는다. 게임에서는 쓰이지 않는다
+// 점검 도구(tools/lib/draw_lib.cjs)는 장면의 자료(arg) 없이 연다. 그때 볼 값을 차례로 바꿔 넣는다. 게임에서는 쓰이지 않는다
 let turn = 0;
 
 // ---------- 스승의 내력 ---------- st는 P.flags.mpast다. 앞 장면에서 알게 된 것을 여기에 적어 두고 다음 장면이 읽는다
@@ -34,13 +34,13 @@ DO['px_ill_pill/me'] = {
   prep: c => {
     if (!c.a) { const t = turn++, bare = (c.P.wealth || 0) < 10, kin = !bare && t % 4 >= 2 ? extra(c.P, 'kin', '이웃', 60) : null; c.a = { x: { g: '상품', n: '소환단' }, kind: bare ? 'ill' : ['ill', 'ill', 'ill', 'poison', 'wound'][t % 5], kin }; c.label.pill = '소환단'; c.label.ill = '폐병'; if (kin) { c.cast.kin = kin; c.label.kin = kin.name; if (t % 12 >= 8) kin.age = 8; if (t % 12 >= 4 && t % 12 < 8) kin.rels = ['아내']; } }
     const k = c.a.kin; Object.assign(c.a, { 독: c.a.kind === 'poison', 상처: c.a.kind === 'wound', 식구: !!k, 식구아이: !!k && k.age <= 12, 식구짝: !!k && k.age > 12 && (k.rels || []).some(r => /아내|남편|배우자/.test(r)) }); c.a.식구부모 = !!k && !c.a.식구아이 && !c.a.식구짝;
-    c.cast.g = c.cast.cousin = extra(c.P, '의원', '의원', 45); c.label.g = '의원'; c.label.mom = '아이 어머니'; // cousin은 주인공 자리가 빈 장면의 얼굴 자리다(engine/act.js stage)
+    c.cast.g = c.cast.cousin = extra(c.P, '의원', '의원', 45); c.label.g = '의원'; c.label.mom = '아이 어머니'; // cousin은 주인공 자리가 빈 장면의 얼굴 자리다(engine/events/act.js stage)
   },
   나음: function* (c) { cure(c, 0.45); }, 삼킴: function* (c) { swallow(c); }, 긁기: function* (c) { if (!c.ok) swallow(c); }, 내기: function* (c) { if (c.ok) cure(c, 0.6); },
   반쪽: function* (c) { spend(c); if (c.a.kind !== 'wound') cure(c, 1); }, 다줌: function* (c) { spend(c); },
 };
 
-// ---------- 간직한 영약 ---------- 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
+// ---------- 간직한 영약 ---------- 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/activities/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
 const way = (k, o) => function* (c) { c.a.done(k, o); };
 DO['mt_pill/fit'] = {
   prep: c => {

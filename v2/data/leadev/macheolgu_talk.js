@@ -1,4 +1,4 @@
-// 마철구 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/macheolgu.md
+// 마철구 평소 말. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/macheolgu.md
 // 고함으로 열고 걱정은 밥으로 한다. 소리와 무게와 입의 수로 말한다. 셈은 늘 상대가 더 받게 틀린다. 「미안하다」 「고맙다」 「힘들다」 「괜찮으냐」는 쓰지 않는다.
 // 셋째 봉구는 bonggu 표시가 있으면 살았고, 1516년 뒤에 표시가 없으면 죽었다.
 (function (G) {

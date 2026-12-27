@@ -1,6 +1,6 @@
 // 고향의 큰 사정을 마을 아이의 자리에서 겪는 대본(2026-12-26). 화산·숭산·북해의 사정은 산문에 든 아이의 글뿐이라, 산문에 들지 않은 아이에게도 「사숙을 따라」 내려온 글이 나왔다.
 //  kid    산문에 들지 않은 아이가 겪는 글 · kidEnd 그 뒷일. 갈래 이름은 저마다 따로다
-//  miss   그해에 마을을 떠나 있어 겪지 못한 사람이 뒤늦게 듣는 한 줄(v2/engine/village.js news). 앞에 누구에게 들었는지가 붙는다
+//  miss   그해에 마을을 떠나 있어 겪지 못한 사람이 뒤늦게 듣는 한 줄(v2/engine/world/village.js news). 앞에 누구에게 들었는지가 붙는다
 (function (G) {
 'use strict';
 const S = (id, o) => { const s = (G.HEAR || []).find(x => x.id === id); if (s) Object.assign(s, o); };

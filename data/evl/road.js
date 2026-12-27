@@ -54,7 +54,7 @@ const opts = l => l.map((q, i) => Object.assign({ id: 'abcdefgh'[i], t: q.t, res
 // 내 경지가 r 이상이면 앞의 결과, 아니면 뒤의 결과. 이름난 고수가 왈패의 몽둥이에 쓰러지지 않게 한다
 const up = (r, a, b) => c => (c.P.realm >= r ? a : b);
 // '벗', '자식:4-9'처럼 관계와 나이 폭으로 이미 아는 사람을 고른다
-const pickB = (P, s, a) => { const [rel, ag] = s.split(':'), [lo, hi] = ag ? ag.split('-').map(Number) : [rel === '스승' ? 0 : 12, 200]; const l = P.bonds.filter(b => A().alive(b) && !b.apart && !b.far && (b.rels || []).includes(rel) && (b.age || 0) >= lo && (b.age || 0) <= hi); if (a && a.peer) return l.includes(a.peer) ? a.peer : null; /* 부른 쪽이 정한 사람(engine/society.js 첫 싸움) */ return l.length ? l[(P.year || 0) % l.length] : null; };
+const pickB = (P, s, a) => { const [rel, ag] = s.split(':'), [lo, hi] = ag ? ag.split('-').map(Number) : [rel === '스승' ? 0 : 12, 200]; const l = P.bonds.filter(b => A().alive(b) && !b.apart && !b.far && (b.rels || []).includes(rel) && (b.age || 0) >= lo && (b.age || 0) <= hi); if (a && a.peer) return l.includes(a.peer) ? a.peer : null; /* 부른 쪽이 정한 사람(engine/organizations/society.js 첫 싸움) */ return l.length ? l[(P.year || 0) % l.length] : null; };
 // 절 사람은 속성 대신 법명으로 부른다
 const monk = P => { return G.NAMER.dharma(P.R, '불') + ' 스님'; };
 // 아는 사람은 타고난 성격에 따라 뼈대가 되는 말을 가른다

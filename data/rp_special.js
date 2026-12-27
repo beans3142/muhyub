@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): special — 어느 갈래에나 붙는 특수 수(평균에서 빠짐, 한 사건에 셋까지)
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): special — 어느 갈래에나 붙는 특수 수(평균에서 빠짐, 한 사건에 셋까지)
 // 다섯 갈래: 가진 물건(영약·비급·보물·명병) · 무공의 성질 · 특성 · 글 속 단서 · 막장과 재미(마교·사파는 더 거칠게)
 // kinds: 그 수가 열리는 장면 갈래. {n}을 쓰는 수는 needN. 숫자 글자 금지
 (function (G) {

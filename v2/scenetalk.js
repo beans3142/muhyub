@@ -1,5 +1,5 @@
 // 여느 장면(2026-12-26 사용자: 전체 화면은 주요 인연 사건과 이어지는 이야기만, 나머지는 예전처럼). 엔진이 넘긴 { talk } 조각 가운데 full이 아닌 것을 보통 사건과 같은 대화창에 띄운다.
-// 무엇이 full인지는 엔진의 LV.full 한 곳이 정한다(v2/engine/leadev.js). 빠르기, 자동, 넘기기, 탭이 모두 그대로 살아 있다.
+// 무엇이 full인지는 엔진의 LV.full 한 곳이 정한다(v2/engine/activities/leadev.js). 빠르기, 자동, 넘기기, 탭이 모두 그대로 살아 있다.
 // 쪽 스크립트의 cur, pickResolve, draw, hiText, V2_CAST_UI, talesOf, stretchDigest를 부른 때에 쓴다.
 /* global cur:writable, pickResolve:writable, lastAskQ:writable, askSpk:writable, stick:writable, spkSeq:writable, spkPerson:writable, results, L, $, esc, plain, draw, npcFace, hiText, NARROW, talesOf, talesHTML, stretchDigest, stretchStart, openDigest, newsMark, allLines, Game, knowSnap, askKnow, V2_CAST_UI, LIFE */
 (function (G) {
@@ -50,8 +50,8 @@ T.play = async function (seg, P, o = {}) {
   if (!seg.opts && !beats.some(b => b.t)) { if (beats.length) S.held = beats; if (seg.end) end(); return null; }
   const pages = T.pages(beats, NARROW()), deltas = seg.end ? L.diff(P, S.snap) : [], npc = seg.npc;
   const q = { ask: seg.title, text: beats.filter(b => b.t).map(b => b.who ? `“${b.t}”` : esc(b.t)).join(' '), options: seg.opts ? seg.opts.map(t => [t, '']) : [['계속', '']], who: npc || undefined, month: P.month, step: S.n ? 1 : 0,
-    lead: S.pick ? { pick: S.pick, lines: [{ t: '' }] } : null, _talk: { pages, bg: S.bg, cont: !seg.opts, hid: S.hid, tales: deltas.length ? talesHTML(talesOf({ lines: beats.filter(b => b.t), deltas, notes: [] })) : '' } };
-  const dg = !S.n && !S.nested && !(cur && cur.type === 'res') ? stretchDigest(P, P.month) : null, face = npc ? npcFace(npc, P) : null; S.n++;
+    _evId: seg.id, _ev: seg.ev, lead: S.pick ? { pick: S.pick, lines: [{ t: '' }] } : null, _talk: { pages, bg: S.bg, cont: !seg.opts, hid: S.hid, tales: deltas.length ? talesHTML(talesOf({ lines: beats.filter(b => b.t), deltas, notes: [] })) : '' } };
+  const dg = !S.n && !S.nested && !(cur && cur.type === 'res') ? stretchDigest(P, P.month) : null, face = npc ? npcFace(npc, P, seg) : null; S.n++;
   const v = await new Promise(res => {
     const open = () => { cur = { type: 'ask', q, face, gap: null }; lastAskQ = q; askSpk = null; stick = true; pickResolve = x => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(x); }; draw(); };
     if (digestBig(dg)) openDigest(dg, open); else { if (dg && dg.ml) L.ML.clear(P); if (!S.nested && S.n === 1) stretchStart(P); open(); if (dg) { cur.mini = dg; draw(); } }

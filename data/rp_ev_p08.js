@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p08: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 원본: engine/depth.js(동행·세력·절맥·단전·은거기인·고독·가짜 비급·비무의 물음), data/eventbook.js(사건 틀 백 가지)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p08: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 원본: engine/events/depth.js(동행·세력·절맥·단전·은거기인·고독·가짜 비급·비무의 물음), data/eventbook.js(사건 틀 백 가지)
 // 길(route) 고르는 법: 'own'은 바탕의 물러서는 길(exitOf)을 조용히 돌린다. 그 길에 판정·돈·죽음이 걸린 사건은 'accept'(대개 첫 길)로 잇거나 only로 공통 수를 막았다
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});
@@ -14,7 +14,7 @@
   const MINE = /^(?!ev_p08_)/; // 이 묶음 수만 남긴다(바탕의 물러서는 길이 위험한 사건)
   const W3 = (pl, hao, pol) => ({ pl, hao, pol });
 
-  // ===================== engine/depth.js =====================
+  // ===================== engine/events/depth.js =====================
 
   // 동행이 함께 가겠다고 나선다. 물러서는 길 = 혼자 간다(배우자·제자·수하면 남아서 맡긴다)
   put('함께 가겠다는 사람', {

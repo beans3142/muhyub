@@ -1,0 +1,2652 @@
+[
+  {
+    "original": "_workspace/gen_rejected/A14_s3_too_young.png",
+    "archive": "local-candidates/_workspace/gen_rejected/A14_s3_too_young.png",
+    "sha256": "74af528df35e48b0d39959fb1d2c53bf166ce95b4827de267dba4b9faa7337a8",
+    "bytes": 1884590,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_real_v1_rejected_heights_same_faces_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_real_v1_rejected_heights_same_faces_not_aged.png",
+    "sha256": "9117f881cd6e4ff308cbad666e4f821b4f002c75a938abfdf4eb8889154860cf",
+    "bytes": 1807003,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_v1/docheongha_real_height_sheet.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_v1/docheongha_real_height_sheet.png",
+    "sha256": "9117f881cd6e4ff308cbad666e4f821b4f002c75a938abfdf4eb8889154860cf",
+    "bytes": 1807003,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha.png",
+    "sha256": "1933f68f57b1a996c0c769d69086e68697404a4b2e3626da67e948ca329e571b",
+    "bytes": 439898,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s0.png",
+    "sha256": "3351ecff86c6bad91ac4451116df42cdc38350479876da81799acc811755687b",
+    "bytes": 236294,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s1.png",
+    "sha256": "5b44ba07e30afc8585ff6afbb08852c0c8a09e3bcc159b404659dc64e322aa55",
+    "bytes": 464832,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s3.png",
+    "sha256": "6e8f6102ae4f5f927280af539dd88f7a766e03af89ea88673fe3626dea1a6a3a",
+    "bytes": 530444,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/docheongha_v1/V2_docheongha_s4.png",
+    "sha256": "75a581bcead013ed6b04b1e5b66e96ae8e99297c6101994e41ae0027a62158a4",
+    "bytes": 455513,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/G2_m.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/G2_m.png",
+    "sha256": "2bb5ac2c8918186bbd057a554ff5f794094281866f7f5a706d55a08863c09a7d",
+    "bytes": 2399725,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/G2_p.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/G2_p.png",
+    "sha256": "5297f67fa5c9152d140249beb42d56ad99a2266a9fd27ddf90241c02a5f6132d",
+    "bytes": 2472878,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/G2_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/G2_y.png",
+    "sha256": "8b135ff23ef52e5d3e32e0dee1ff7c2de4118246deddbf7d463f1c56d1cb5be4",
+    "bytes": 1963861,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/GA3_m.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/GA3_m.png",
+    "sha256": "46625e9fa6aff9c540720065f31f1ac579a1630279b871d6088d38052ee04aa1",
+    "bytes": 2967061,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/GA4_m.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/GA4_m.png",
+    "sha256": "95985bbd2b7803d4508b7e12573943cb58fe78cb7207147ac66200bb8a80b1be",
+    "bytes": 2655305,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/GA_m.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/GA_m.png",
+    "sha256": "e27bdb88f50998a35a33ccec172055a1a58b76bfa7446357b826ae91118bf72d",
+    "bytes": 2692451,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/galmunyeong_4_middle_v1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/galmunyeong_4_middle_v1.png",
+    "sha256": "41eff05f49a7183c6377581a07741bf0dd41550434e70cd56cbbc0f122746b0e",
+    "bytes": 1712240,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/galmunyeong_v1/3_prime.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/galmunyeong_v1/3_prime.png",
+    "sha256": "75fe2e75e765fc9e9790ab0e626f845629226c5fb91e7cde1123dfd0170be029",
+    "bytes": 1698039,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/galmunyeong_v1/4_middle.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/galmunyeong_v1/4_middle.png",
+    "sha256": "c71aeb0a4c1e4b556eb15dbef658cd492f8f572300e8fccc730992e5e0f16194",
+    "bytes": 1713770,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/galmunyeong_v1/5_old.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/galmunyeong_v1/5_old.png",
+    "sha256": "ea46b09a58e17c0db23b470bc7e9b569c875e02f47cd407c7ea0de552e4c3734",
+    "bytes": 1749409,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/GC_m.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/GC_m.png",
+    "sha256": "ac7bcd7c2eb6410f8c8e8568d572f3da76f1ca5829b88a5ee2670e0a8aab68ce",
+    "bytes": 3040827,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/hyeokcheongi_4_middle_v1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/hyeokcheongi_4_middle_v1.png",
+    "sha256": "41fee3579fee8c979bb7c25b52c1002d26e4bd2f0474c60b92c8194a7fac8dc4",
+    "bytes": 2635404,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/hyeokcheongi_5_old_v1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/hyeokcheongi_5_old_v1.png",
+    "sha256": "bf2e1bf43dd53ef5eb66eb7a7d9a4a69d72ab9aef12b3a576ddc7dd70227848e",
+    "bytes": 2066386,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangseol_m_no_elder_coat_too_young.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangseol_m_no_elder_coat_too_young.png",
+    "sha256": "b840258e3ecc7f79f09db68b2325be605422877d32f3cc1b7cb1e5cccf9ae382",
+    "bytes": 981072,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangseol_o_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangseol_o_not_aged.png",
+    "sha256": "27f5fb8ee20c287fc38d5b545536620e3de259a65160e9918026e7d6e8f201e7",
+    "bytes": 1178050,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangseol_p_same_raised_hand_as_rising.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangseol_p_same_raised_hand_as_rising.png",
+    "sha256": "7189737661bd46df127ca007ecd81bd9acdbb378fd18eeb9f12e4ed9c49c9905",
+    "bytes": 1248210,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangseol_r_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangseol_r_before_detail.png",
+    "sha256": "a8c94951ed626d93c8358d1a1aacffefea731f87414d267a5cc32fa930926883",
+    "bytes": 1118261,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangsomi_k_bent_forward_not_upright.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangsomi_k_bent_forward_not_upright.png",
+    "sha256": "e0468687009de5456241f2417ef8ddc8e1915236779f162ffe951d94c7674289",
+    "bytes": 1886144,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangsomi_p_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangsomi_p_not_aged.png",
+    "sha256": "b5de608140cdb0a24043248dcca4c3780c5effb38d7b17b6926768dd84ef93cb",
+    "bytes": 1839015,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_dangsomi_r_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_dangsomi_r_before_detail.png",
+    "sha256": "6a6f008f1e532ae1bb255d34507bb9a4a7ea85059e2814c5c7e0516b4e174de7",
+    "bytes": 1246929,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_danmokhwi_r_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_danmokhwi_r_before_detail.png",
+    "sha256": "15f797dc28fe62605294faf1d3ca35f2467823f0abcecb05324e726296780dc9",
+    "bytes": 1142567,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_gongsoncheok_r_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_gongsoncheok_r_before_detail.png",
+    "sha256": "d8828a3757418563208f4690784adb57aa3bf05f5041ea3bda8dca55057082f5",
+    "bytes": 914051,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_guyangcheok_p_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_guyangcheok_p_not_aged.png",
+    "sha256": "f8f36b7278bd218823d9367c2795f8fa9a01683bcb63b5fea3c0409759e46b2a",
+    "bytes": 2309927,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_guyangcheok_r_ear_hidden_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_guyangcheok_r_ear_hidden_before_detail.png",
+    "sha256": "76c759d54595f0199011a393b9ba23d1a183affd31eab4360ec90825fcd4bd06",
+    "bytes": 1304686,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_hwangboyeol_m_no_scar_straight_sword.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_hwangboyeol_m_no_scar_straight_sword.png",
+    "sha256": "62a1d98efa5b5b476b597332f5cd281cbdcb9289f98538443b42c4c718c50e65",
+    "bytes": 2852918,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_hwangboyeol_o2_scar_not_visible.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_hwangboyeol_o2_scar_not_visible.png",
+    "sha256": "b15c4e9df259457cadbb2b8e28698f456571771d5e1d61196b92d46cf07f55f5",
+    "bytes": 2127455,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_hwangboyeol_o_no_scar_same_hold_as_prime.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_hwangboyeol_o_no_scar_same_hold_as_prime.png",
+    "sha256": "75ecc9ff63f504ff3e5adf2956d14215edfa29a89b6000819f5546a184694242",
+    "bytes": 2295119,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_hwangboyeol_p_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_hwangboyeol_p_before_detail.png",
+    "sha256": "fdaf77fe44ea61818a6df09b014cc52ee4eaacd699c82e2803f82adf96c36f38",
+    "bytes": 1302855,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_jegalyong_m1_ui_badges.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_jegalyong_m1_ui_badges.png",
+    "sha256": "53b02411ce5400de3f99fff27e82b497e17ea12716bcbbd850376d2604ee1bda",
+    "bytes": 2566199,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_noecheonbung_o_guandao_upside_down.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_noecheonbung_o_guandao_upside_down.png",
+    "sha256": "377272d0bd7d9783402ce992dc90c777e352c67d9bfd247344466d35e80ff34f",
+    "bytes": 2316054,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_noecheonbung_r_before_detail_eyes_closed.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_noecheonbung_r_before_detail_eyes_closed.png",
+    "sha256": "42a5927f6904fd0acfafe078bb8ae5bcc9a4a8f107091456d41326e8b0769459",
+    "bytes": 1571721,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seokjin_m1_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seokjin_m1_before_detail.png",
+    "sha256": "4d7be1dba5cb67c11ad295eb8c5cba5e0c868d1ac77167cf78943d6b01b1a433",
+    "bytes": 2970897,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seokjin_m1_leftover_draft.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seokjin_m1_leftover_draft.png",
+    "sha256": "2a17d65e72d1f87c7fed1169203e07aa42307cde8ed65faddfab9f237430eaa9",
+    "bytes": 1556917,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seolbinghwa_m2_same_pose_as_prime.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seolbinghwa_m2_same_pose_as_prime.png",
+    "sha256": "b9d4ea213986084d03017f680e11059342420b467ab9efdef3bed7fec0292789",
+    "bytes": 3111959,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seolbinghwa_m3_blade_covers_face_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seolbinghwa_m3_blade_covers_face_not_aged.png",
+    "sha256": "c5639ac070d6189b15d527a282c1eda973beb36f345bab9e4253c8b497827294",
+    "bytes": 2949839,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seolbinghwa_m_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seolbinghwa_m_not_aged.png",
+    "sha256": "2edc6679970cedf1cacb1e78c53f49fc17a5851aa9fc2d65dd57a32cd4bf2d4d",
+    "bytes": 2532070,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seolbinghwa_o_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seolbinghwa_o_not_aged.png",
+    "sha256": "de835bf81d6621c67cd93dca01b1b9f7ed698bbbcd32a8199786400495c55a35",
+    "bytes": 2035200,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seolbinghwa_p1_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seolbinghwa_p1_before_detail.png",
+    "sha256": "4100735483b529995850b74e1566e0fb4dfba95bd5a11ed66d44b453c25a8951",
+    "bytes": 3129449,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seomunho_p2_failed_gate.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seomunho_p2_failed_gate.png",
+    "sha256": "ac61081fde6854a16e9e3741181279e2a4c2b5a258d1fb45551345b0706fefde",
+    "bytes": 2390351,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seomunho_p_self_copy.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seomunho_p_self_copy.png",
+    "sha256": "aae850c8f49d9c38a6180e958f80311c8c67bf49c6e013bc25059ea0b38be4bc",
+    "bytes": 2522889,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_seomunho_r1_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_seomunho_r1_before_detail.png",
+    "sha256": "f4fa801cbc10e97a1b8de2e761c77dbab5b00e79761000caf613d929f0168ece",
+    "bytes": 1716839,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_shindogyeom_m_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_shindogyeom_m_not_aged.png",
+    "sha256": "93d4ea9efc6225035b874a8844fbcd1f832d2459b30328924843682d56bc94db",
+    "bytes": 2703750,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_shindogyeom_o_same_pose_as_middle.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_shindogyeom_o_same_pose_as_middle.png",
+    "sha256": "13162ece867afae9ed94526890a8f3dc3af7fc9314d8786c94c6a6071cd31708",
+    "bytes": 2995288,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_shindogyeom_p_failed_gate.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_shindogyeom_p_failed_gate.png",
+    "sha256": "3433b925f615228cbfbcb2d4e4b5dcc535393c56187b9e245a0942bd7a215e99",
+    "bytes": 2726639,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_shindogyeom_r1_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_shindogyeom_r1_before_detail.png",
+    "sha256": "26e315df449891041fde735a79d40eb94761bc19efc657eb43e1a07b73c86091",
+    "bytes": 2209515,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_takbaljeong_k_saber_on_shoulder_like_rising.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_takbaljeong_k_saber_on_shoulder_like_rising.png",
+    "sha256": "2dd04680bc236b57a76a838d9b02d3c3261ca24307bebbf731a90acd99c342f7",
+    "bytes": 1062581,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_takbaljeong_m_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_takbaljeong_m_not_aged.png",
+    "sha256": "69f5019b14dee649e453cc0befcea048df5c81edbf3b0bf8d9e7bb2aa90817df",
+    "bytes": 1606097,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_takbaljeong_p_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_takbaljeong_p_not_aged.png",
+    "sha256": "f3ef0a9252926bac72297d5f4be306c7a0035ed449ee15703e99e029161bc90c",
+    "bytes": 1532283,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_takbaljeong_r_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_takbaljeong_r_before_detail.png",
+    "sha256": "ec3cc57cd93f60dbfd5203aee529b27173313d48777c3d618a88df45bff97420",
+    "bytes": 1408363,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_widam_k_too_old.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_widam_k_too_old.png",
+    "sha256": "83a550c549272147b54eecd74ee46296129cd948dd427804c5a38d0946692cfe",
+    "bytes": 2534599,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_widam_p3_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_widam_p3_not_aged.png",
+    "sha256": "61d65d16dc6e3f911c6371cf535776f56ce2e8a26f441fd58ed9cb1b7cccf0c6",
+    "bytes": 1837765,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_widam_p_copied_rising_pose.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_widam_p_copied_rising_pose.png",
+    "sha256": "5d6dac4578b794a87ff8407b3cfd2dce0d36c4ad8cacd36229451748b91dd207",
+    "bytes": 2897051,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_widam_r1_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_widam_r1_before_detail.png",
+    "sha256": "cf7fdcf7e7672e79277665b31581bedda3e266419bd415d93b87baf3e27f4de3",
+    "bytes": 2322779,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_wongak_m_mirror_of_rising_pose.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_wongak_m_mirror_of_rising_pose.png",
+    "sha256": "42648528c03afa4e370cf89a30106a23646caf4ebe4f9b89257891b71fcbe1bf",
+    "bytes": 1557243,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_wongak_p_not_aged.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_wongak_p_not_aged.png",
+    "sha256": "a3830926209c070e8ea55c885f5a99e39361e5dd79242f7dcbe73ce993e75f30",
+    "bytes": 1504146,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/L_wongak_r_before_detail.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/L_wongak_r_before_detail.png",
+    "sha256": "239b28af51dfcae79c38df0a713695819e68f71d6512866fb24afd2d5699fa3c",
+    "bytes": 1010212,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/seolbinghwa_4_middle_same_pose_as_prime.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/seolbinghwa_4_middle_same_pose_as_prime.png",
+    "sha256": "ee3f86f5c780dba703e01255a07d0fbcd15443a49b4af1789bb7c5fbc3e4a3ac",
+    "bytes": 2897631,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/seomunho_3_prime_leap_bent_limbs.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/seomunho_3_prime_leap_bent_limbs.png",
+    "sha256": "aac11b9e2247ac0b7f2f3642e35c352e50092c5bd0522728191743ba3dc04e8f",
+    "bytes": 2234656,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/shindogyeom_3_prime_kneeling.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/shindogyeom_3_prime_kneeling.png",
+    "sha256": "fedd79a2466e9981cddca248feef84b8a119e8a7a8364c4bdbc76213f3566196",
+    "bytes": 2501907,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/shindogyeom_5_old_same_pose_as_middle.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/shindogyeom_5_old_same_pose_as_middle.png",
+    "sha256": "d33fae4dec6d9bcb29f9197c2f100d8bf6061aba4939cc9abf19a349accbb3cf",
+    "bytes": 2893247,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol.png",
+    "sha256": "137f92f52cb0f177e326127116ec490bc16960c640a218acd72d77588440b408",
+    "bytes": 368669,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s0.png",
+    "sha256": "2d83f112096693cf1083f259a3a5f293f48b4b78838e2e09f708b07d0027151a",
+    "bytes": 215610,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s1.png",
+    "sha256": "6db12c27790a5ad2264503c5321d5c83000612f1adb50a977faffe0a837e8663",
+    "bytes": 310788,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s3.png",
+    "sha256": "d7b5bb4e742c06a37c3a9a11e21f1364f848b85cc29fb264a78aa3f0971aaf96",
+    "bytes": 373687,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangseol_s4.png",
+    "sha256": "0f93a9515169ec97f0636564b01f1f7fa3face9d42e47de1bb1f30b3d9999d0e",
+    "bytes": 353343,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi.png",
+    "sha256": "a88900e6b46cad77a201d2f827ea3763a1080a7fd4e75a47a8000e04445640c0",
+    "bytes": 488257,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s0.png",
+    "sha256": "ed29a7860b3de1ebdc436b8d5dbb46093056efcd25134f4802e75bfb02ba63d3",
+    "bytes": 271453,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s1.png",
+    "sha256": "fbebfb43b661f0865a16efcc89ca5666ee75747611372e346267e1f8082859a3",
+    "bytes": 385262,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s3.png",
+    "sha256": "611d0b5a429f227b25a108b6266ef13436ad1a8954849daeb72ff533540a6f9e",
+    "bytes": 470006,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v1/V2_dangsomi_s4.png",
+    "sha256": "71c5191c8590b75eb72e0a065c35ae99239f5544827a4e757634dc59ca6a104a",
+    "bytes": 400252,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol.png",
+    "sha256": "10de48684544516127178bf50b50379c276cbdabcb9c72e3ce7698b7760a4b92",
+    "bytes": 997682,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s0.png",
+    "sha256": "a654c3e07667e0d5dd78dd9f5b1a101f406f716da036261e022a3fc0f303df67",
+    "bytes": 727513,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s1.png",
+    "sha256": "bed084ed5778aade337f8f821fe497bf086bb1d2877a153d5dd247ae19baaf65",
+    "bytes": 1088496,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s3.png",
+    "sha256": "180d89dd2db9e11b0b245a760548c79d315cb92e710bd0fe31be1420e18420e1",
+    "bytes": 975130,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangseol_s4.png",
+    "sha256": "eb1f26a7e4c025544f4b49eb977679c15d89bb6b7850a99c7201c6b29b7909d2",
+    "bytes": 1026118,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi.png",
+    "sha256": "282c3b5dd63ac841e193470f5b683b7c75f9680807298675bf460d722bae5542",
+    "bytes": 1751978,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s0.png",
+    "sha256": "f3b705e15b6ec613005cfb9be79f841dc2974c2763fae9372ba343592e8c8e55",
+    "bytes": 924632,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s1.png",
+    "sha256": "372d41a33d5728a64f228da57286fb67f6e2d800bab1cdedc2f0454da98fa5f0",
+    "bytes": 1275739,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s3.png",
+    "sha256": "0978a649f889ae7fac89fe3185047abce0d24e0b5949694ac62ac76c8e3ea729",
+    "bytes": 1141257,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v2/V2_dangsomi_s4.png",
+    "sha256": "263b5f6cc4df30f8a3f278b7b55abfa1305f8f37810284130a4b9e791dd12fcd",
+    "bytes": 1419496,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol.png",
+    "sha256": "bd898de585dcf5de5836371b8c25b013538b9f3af6c77f05b362ca2ac2c45418",
+    "bytes": 468527,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s0.png",
+    "sha256": "a8d9e06373393852d43a8795f23525465eef91e7fbbb96ffa5a2ab361678068f",
+    "bytes": 238094,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s1.png",
+    "sha256": "52ff8a87e2240272ac222025fa8d776101996cba962289ab79819f0826fff5d0",
+    "bytes": 366728,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s3.png",
+    "sha256": "f22cc51cfbf1820bc373d692eb29c4ad739f0d0a9437d7abb3ad58e96792b633",
+    "bytes": 469040,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangseol_s4.png",
+    "sha256": "84253ee14804311ff733e6f1a53e728c92c21833f8ca10487479a48813f16ec1",
+    "bytes": 375923,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi.png",
+    "sha256": "f5e32475b04cb1d6e1fc1f638fd4c94ab82323b7606ccb6b1ac3fc89166fa93b",
+    "bytes": 563991,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s0.png",
+    "sha256": "142680b00760746fd9ea37df02061d13b732555328de813c3d02c6abe73350f1",
+    "bytes": 287829,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s1.png",
+    "sha256": "47936b0ad1b60966a172a68f489641b0bdf1e24b575c14f2729048cba0f3f8d0",
+    "bytes": 485096,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s3.png",
+    "sha256": "c807bc063c8169b917780197b321cd8b060c11e020fc6e89fc090c3f2b0b45ea",
+    "bytes": 607184,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/tang_v3/V2_dangsomi_s4.png",
+    "sha256": "63d2d1bef12f38762ac1adbac0d199d0d2e99c0e6583577de7a6f3571164ce8e",
+    "bytes": 427118,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/widam_3_prime_copied_rising_pose.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/widam_3_prime_copied_rising_pose.png",
+    "sha256": "e280f9d58d367699e10913648a99b8356522a981f4e64b039d06c52d22a88425",
+    "bytes": 2722515,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_real_v1_same_rule.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_real_v1_same_rule.png",
+    "sha256": "0ad9d57707bfe651d824ac04b8b66068527612ee4a56fa5b7d7fe12b85198319",
+    "bytes": 2251038,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji.png",
+    "sha256": "e409948ad702bc305f539b07a22bd11a31dfb2e680a080358718cd9146f2cc42",
+    "bytes": 579535,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s0.png",
+    "sha256": "d7f8644dc553b55212445f9fa1f2c944589fcfe04c739d604ce92f7f191e2f1d",
+    "bytes": 286725,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s1.png",
+    "sha256": "dd94daa5bcf2d96c55104d7c58371f7ff4be4f8cb3700564b7fbf47997f932cb",
+    "bytes": 543342,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s3.png",
+    "sha256": "412e139bb4976ed6dbeab8988924f83b653bd0132d619715489153af02fe4ed2",
+    "bytes": 637865,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_v1/V2_wonji_s4.png",
+    "sha256": "ac5c59e9ca5dcb75a89f348e1745fc55cf18d0d5925ec4ff1be091dad271fd86",
+    "bytes": 711192,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth/wonji_v1/wonji_real_height_sheet.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth/wonji_v1/wonji_real_height_sheet.png",
+    "sha256": "0ad9d57707bfe651d824ac04b8b66068527612ee4a56fa5b7d7fe12b85198319",
+    "bytes": 2251038,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/gangsoeo_height_sheet.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/gangsoeo_height_sheet.png",
+    "sha256": "0d4639c6630efb13c7d3e961dc4c9cde6e4de7bb174cdafd57cfd90a51eab5e8",
+    "bytes": 1469069,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo.png",
+    "sha256": "a7478e5391a1ec12b68c082b46ab796de044954d85726b97873e284397c5594f",
+    "bytes": 644984,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s0.png",
+    "sha256": "e95a472e5ac6261cc55c8d7b474c925c11dffcf23e77779f55f92048eb327096",
+    "bytes": 411322,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s1.png",
+    "sha256": "38d96c95fa08a7ac697e30aba3fd5ff16729aa8ec9b304e505a10722476b4914",
+    "bytes": 608740,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s3.png",
+    "sha256": "751305d1d73da08549c10840ab5c4f37ead15fadfd462ad69800a3491d8306c2",
+    "bytes": 750982,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set1/V2_gangsoeo_s4.png",
+    "sha256": "39e4ab05f1430d11d94b4996c48bb4e82e11b6693246c39965f7c403980dc6eb",
+    "bytes": 597897,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/gangsoeo_faces_by_age.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/gangsoeo_faces_by_age.png",
+    "sha256": "55f0fe920bebc59f862b43bd151d6cb19786b6edd697c60c4d2eae4e5e326506",
+    "bytes": 546741,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/gangsoeo_height_sheet.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/gangsoeo_height_sheet.png",
+    "sha256": "ee13208f98179ff3af04b28dff7a22b95684ad3d004e59f137e955cf44a46a98",
+    "bytes": 1698638,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/gangsoeo_vs_game_style.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/gangsoeo_vs_game_style.png",
+    "sha256": "c1228e2a7e2e730e2e15230bd3b86dad679eda2d9fad0849949717b85ec0c54b",
+    "bytes": 2191818,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/R3_gang_A1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/R3_gang_A1.png",
+    "sha256": "3d69a407ddc11fb5478645f77269de313c6556d4d2b06c4d8487aedd7b5e2eb1",
+    "bytes": 2499838,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/R3_gang_B1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/R3_gang_B1.png",
+    "sha256": "16f3ef84ad55421d16197681bc707b55f2a3217ff379c837ae5f04058460e0ef",
+    "bytes": 2787109,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/R3_gang_C1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/R3_gang_C1.png",
+    "sha256": "ea987502c75ac64965cc2f5e5cbbb1c2f36490f3522b84e7ead62a344ad93690",
+    "bytes": 2214377,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo.png",
+    "sha256": "f2f2301c214c83e0f17a646df0e1ee2e450e4b5cb97fa43a0e69c07a134e6222",
+    "bytes": 838124,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s0.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s0.png",
+    "sha256": "0e484f9328460aed70029834ccf743e0e3e0f62f0879470f15a02be6be11aef3",
+    "bytes": 516637,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s1.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s1.png",
+    "sha256": "8cf8938d3231ae0a8daa19922e6efd8021d3375ff9f03a958dcd254e4ca782d1",
+    "bytes": 725885,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s3.png",
+    "sha256": "ce1499a221fb2110402a58b903b72fb73bcca60df022c30ca791741355953ef0",
+    "bytes": 800556,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/gangsoeo_set3_style/V2_gangsoeo_s4.png",
+    "sha256": "afa21053c4aaa295426118ceac015dd948f49c5156c7ae44b79f65e6d504babd",
+    "bytes": 826290,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/X_bangsoyeon_A2_dup.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/X_bangsoyeon_A2_dup.png",
+    "sha256": "083074771dfd8db5f5674182cc4496ed22b676933f51f01f173a743487eb4fd4",
+    "bytes": 2057619,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/X_bangsoyeon_C1_147cm.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/X_bangsoyeon_C1_147cm.png",
+    "sha256": "88dbab4da9b5966291ca188a8f0b663111ef7f64256cba06fa40ccb5fdb9c448",
+    "bytes": 1873633,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/X_gangsoeo_A3_17_same_as_8.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/X_gangsoeo_A3_17_same_as_8.png",
+    "sha256": "072fc33aadde8d0a09cf52740eb2e584e517b8bd7551bb1f0376e21a9182fdcd",
+    "bytes": 2179708,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/X_gangsoeo_B2_dup_ratelimit.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/X_gangsoeo_B2_dup_ratelimit.png",
+    "sha256": "30d34d7c7b90b110c951f8776f8b636cba244ef63fa539b7eecf00d5ca24204f",
+    "bytes": 2462557,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/cast_growth_v2peers/X_R2_gang_B1_laced_boots.png",
+    "archive": "local-candidates/_workspace/gen_rejected/cast_growth_v2peers/X_R2_gang_B1_laced_boots.png",
+    "sha256": "667376af7f9e2fe12af4d1bffda210368beaae4f76f85bae420411008b57330b",
+    "bytes": 2511560,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/I_harin_17.png",
+    "archive": "local-candidates/_workspace/gen_rejected/I_harin_17.png",
+    "sha256": "6cc7c7fc9655894c5dd0f6ebc79dde8dd3b052439bac6c1c85dc1937c5e8f236",
+    "bytes": 2330610,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/K_sect_g2m_n1_dupe_of_elm.png",
+    "archive": "local-candidates/_workspace/gen_rejected/K_sect_g2m_n1_dupe_of_elm.png",
+    "sha256": "9e93220bc1dc0f55afa5ff3c73d364c98ca3ef72bbd983ee07c70727188e01b7",
+    "bytes": 747676,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/K_seol_28.png",
+    "archive": "local-candidates/_workspace/gen_rejected/K_seol_28.png",
+    "sha256": "9f1105de156de66fe34c485a62a6539711f16e2a8edb0c3681491afb0170dccb",
+    "bytes": 1974027,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10_n10.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10_n10.png",
+    "sha256": "316df48534633af2f66145969995b593ed1b90d541617c23f25e865094369fdb",
+    "bytes": 905663,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10_n2.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10_n2.png",
+    "sha256": "681594af2b9beb6a98b750eaa7eb69ecc6a2b8b0154d15c56383df4dc7404b69",
+    "bytes": 664691,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10_n5.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10_n5.png",
+    "sha256": "ac6d941d7a6f6e4260fb0375a872d1b41fabc7153a7667785f9b6dcdb1d53c4a",
+    "bytes": 664676,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10_n6.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10_n6.png",
+    "sha256": "4ae595aac2ddc73e3d7632499343430860a21eae7ff01878991781de831dbb3e",
+    "bytes": 1130298,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10f_n2.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10f_n2.png",
+    "sha256": "b3f6317c993ad3f263a55ab17e95c9c5d4d8398bf026bd4a64c1527976a21deb",
+    "bytes": 688546,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10f_n4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10f_n4.png",
+    "sha256": "9e52a0e2b3da5df540435ed0e831b14908058c433f017892f9f28b9cf2b8af87",
+    "bytes": 848903,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mild_demon/C10f_n8.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mild_demon/C10f_n8.png",
+    "sha256": "8c1c0124f66a43c8cb1ebd4cdc65d1f3f3eb26955face9dbbd990f35cbe1302c",
+    "bytes": 824187,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/mq3d_harin_70_trial.png",
+    "archive": "local-candidates/_workspace/gen_rejected/mq3d_harin_70_trial.png",
+    "sha256": "ee2ab7a1c6ef1f325618ade9c5db5ae1be0e4ffd5cf2e93b8abb6c76bea617ca",
+    "bytes": 1813739,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/npc_colorswap/NH_guardm.png",
+    "archive": "local-candidates/_workspace/gen_rejected/npc_colorswap/NH_guardm.png",
+    "sha256": "82a9455ded3d915ca7efe86ade316054af198768483252a123be1d93fa867e17",
+    "bytes": 704213,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/npc_colorswap/NK_g1f2.png",
+    "archive": "local-candidates/_workspace/gen_rejected/npc_colorswap/NK_g1f2.png",
+    "sha256": "f93f2f8f1da5131ac6d5468a8b9095e24f04e773c35817d8b5907f40808c9613",
+    "bytes": 814829,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/npc_colorswap/NK_tsf.png",
+    "archive": "local-candidates/_workspace/gen_rejected/npc_colorswap/NK_tsf.png",
+    "sha256": "04ba93175f5425b462272ecf95ab15c21b38d852371566c547cccb202d5b980d",
+    "bytes": 941853,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/npc_colorswap/NK_tsf_first.png",
+    "archive": "local-candidates/_workspace/gen_rejected/npc_colorswap/NK_tsf_first.png",
+    "sha256": "04ba93175f5425b462272ecf95ab15c21b38d852371566c547cccb202d5b980d",
+    "bytes": 941853,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/npc_colorswap/REJECTS.md",
+    "archive": "local-candidates/_workspace/gen_rejected/npc_colorswap/REJECTS.md",
+    "sha256": "0ce8a7dca1c710fa01610c44cf99c686a94b0fb41bf7c9c4d0a6e96e40433ff4",
+    "bytes": 440,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/P_seol_28.png",
+    "archive": "local-candidates/_workspace/gen_rejected/P_seol_28.png",
+    "sha256": "725f8db384c03b2fb4dc9362b505529adee48cb53749b22d814f8f3215fb949b",
+    "bytes": 1867414,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/Q_seol_48_70_chibi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/Q_seol_48_70_chibi.png",
+    "sha256": "a038220cae8aaf51063ab84b9ef2a1843d4b64bc7e40409d8ff60544242beb1b",
+    "bytes": 2178685,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/Q_seol_8c_chibi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/Q_seol_8c_chibi.png",
+    "sha256": "878990cb2f51dd16c72518c2ef1bf4fb822e97133c720a155793e7a60612cc16",
+    "bytes": 2085995,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/somi_sheet4_full.png",
+    "archive": "local-candidates/_workspace/gen_rejected/somi_sheet4_full.png",
+    "sha256": "b548089c58480575e61af5838c606a2224e53979f01afdde79e2354229a6dcd7",
+    "bytes": 2946845,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v4/T_seol_28_chibi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v4/T_seol_28_chibi.png",
+    "sha256": "10a720d5f026671ded44cc052ca4a9c24afc04435d7d163fde4829984647c3eb",
+    "bytes": 2341006,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v4/T_seol_48_chibi.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v4/T_seol_48_chibi.png",
+    "sha256": "c4a03ca3695caaec28a74d9e7dc65514f930b5109cf661edf3ad258c8d215fdd",
+    "bytes": 2370442,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v4/W_seol_2.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v4/W_seol_2.png",
+    "sha256": "67f6a8a09a56429220a3f6b80bed99a3e3969e61709111786fee6f9700c63626",
+    "bytes": 475945,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v4/Y_seol_3.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v4/Y_seol_3.png",
+    "sha256": "f300b605a4fdfa4218625a58577853a62893fb88afa1211d44812246bd44c951",
+    "bytes": 762258,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v4/Y_seol_4.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v4/Y_seol_4.png",
+    "sha256": "46f9dbf13dfbb56665bfdf201eff13e4d7890e991747e9c043310601c60073c5",
+    "bytes": 702023,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v5/Z_seol_28.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v5/Z_seol_28.png",
+    "sha256": "7fb3374159e6967cfb3a97c521de9a0e956b18e28bafbe0790d1d2405fa5ef79",
+    "bytes": 1810852,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v5/Z_seol_28b.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v5/Z_seol_28b.png",
+    "sha256": "965cb91442324fc4deedaef6cc6a7b4ae47ed40eb8e8e4da75eadfa14239cd38",
+    "bytes": 1652843,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v5/Z_seol_28c.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v5/Z_seol_28c.png",
+    "sha256": "7f78287c79a87463ceb803de96cb74db35cd2378bb40e584c8863819b89fd32e",
+    "bytes": 1775669,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v5/Z_seol_28d.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v5/Z_seol_28d.png",
+    "sha256": "5fdb76d77cd83d3623511a4c71e01e67e80662a2f13fda291d66e6efe2b72a1e",
+    "bytes": 1826696,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v5/Z_seol_48.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v5/Z_seol_48.png",
+    "sha256": "0ece5c1fd1ec98181f20ae7d271bd1ae68bb07349e45dcc8c8c62cff46e287fc",
+    "bytes": 1905968,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/tang_v5/Z_seol_70.png",
+    "archive": "local-candidates/_workspace/gen_rejected/tang_v5/Z_seol_70.png",
+    "sha256": "e6de67a3eb21d7983d756ddff475cc2b6330ea93ba9aac85bd979d3db0eb8b3e",
+    "bytes": 1698321,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_danmokhwi_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_danmokhwi_y.png",
+    "sha256": "6151e0d03f8f3b4e544994f2c572f6ab93de7df223c05d69ee2945b3901b7282",
+    "bytes": 1090276,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_galmunyeong_k.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_galmunyeong_k.png",
+    "sha256": "7e8672d1fe8fbeff9b790577c17be87b81683ce06073df4b2b23ada831b6beca",
+    "bytes": 1130150,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_gongsoncheok_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_gongsoncheok_y.png",
+    "sha256": "a17b59570123ff15426ad7bc629dae58c838be1136cf6a5ef9e326c72f931f93",
+    "bytes": 1113540,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_hwangboyeol_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_hwangboyeol_y.png",
+    "sha256": "6d5c593fdab2823c737861db7515774e9c36455f013aeea01cabab9294b12615",
+    "bytes": 764151,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_hyeokcheongi_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_hyeokcheongi_y.png",
+    "sha256": "23f207c4a597fa67570ac5b188756ff3cb8176bedca70e6f95596249b5ca29dd",
+    "bytes": 1094968,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_hyeoksoun_k.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_hyeoksoun_k.png",
+    "sha256": "aa98fdb77c279d5c0925c8ced83aa8e05823b3e70022b769fc1128d1b29ffab0",
+    "bytes": 814759,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_jegalyeon_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_jegalyeon_y.png",
+    "sha256": "4e7bb6a0ce522764b0d914d0fd68d28da5a2be29d5f452c47e72df43a15a33e0",
+    "bytes": 1138641,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_maeunhak_k.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_maeunhak_k.png",
+    "sha256": "16e0bcaf4bf5629c9bc8d9b296c04e375a4eeb07c0b9feb29e17eace0bf4bde2",
+    "bytes": 1079205,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_noecheonbung_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_noecheonbung_y.png",
+    "sha256": "127f085862fd2c0cb1b551b8eb0ca00e13376e8b91af14f8b120467a4ce8da7a",
+    "bytes": 818737,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_seolbinghwa_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_seolbinghwa_y.png",
+    "sha256": "967887dcc32ad2d3441db73311af09a4c5bf529de3e0b890814ae83cb2822402",
+    "bytes": 834310,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_seomunho_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_seomunho_y.png",
+    "sha256": "3a9838c545cfb24008de9c5ac6c68dcd91d1ab5c353a9c9e4e5f919c4d924291",
+    "bytes": 971730,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_unheoja_k.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_unheoja_k.png",
+    "sha256": "6e6e94467d9bb792cb8957776f296974cf023ad9fc5bcad58087a579f8248278",
+    "bytes": 748793,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_wongak_y.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_wongak_y.png",
+    "sha256": "6e934d521501474686c93bc34a61a4391f8d248d148cd362e53131d916f202e4",
+    "bytes": 1044875,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/v2_mislabeled/V2_yeonseojin_k.png",
+    "archive": "local-candidates/_workspace/gen_rejected/v2_mislabeled/V2_yeonseojin_k.png",
+    "sha256": "0e1db488bf600b562893054aa9fd4f4947183abda6152e0b5eb2617d5c745a6b",
+    "bytes": 1198243,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_rejected/W_seol_28.png",
+    "archive": "local-candidates/_workspace/gen_rejected/W_seol_28.png",
+    "sha256": "5b753dc87c950be600f0046c4c4023388f1798d961d210b156c3e241c7420f93",
+    "bytes": 1859289,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/k_sect_first/K_sect_0f.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/k_sect_first/K_sect_0f.png",
+    "sha256": "689a3453fbad82a06dbc20e4bdb0aa6d3d9555794bcb23e0029e4181634f902b",
+    "bytes": 695585,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/k_sect_first/K_sect_0f_2.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/k_sect_first/K_sect_0f_2.png",
+    "sha256": "6290df5e451423a475a77a980ccb6cf25ac81b80cfda367cce77941c0ed26c9e",
+    "bytes": 702371,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/k_sect_first/K_sect_0f_3.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/k_sect_first/K_sect_0f_3.png",
+    "sha256": "2fdbd5daa50a06842e06423797fdf070fc3dc2a712a2aa5528c8f8b41bbabad8",
+    "bytes": 637943,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/k_sect_first/K_sect_0m.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/k_sect_first/K_sect_0m.png",
+    "sha256": "e76f292399ce1c54500147461ec6622b30c5f781bb0aaf46316985cd6fb5a13a",
+    "bytes": 655729,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/k_sect_first/K_sect_0m_2.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/k_sect_first/K_sect_0m_2.png",
+    "sha256": "fe021f686aacf1dd0f6086e557cd12b84dec9e5eee9bff10430f40404bc50b23",
+    "bytes": 785088,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/k_sect_first/K_sect_0m_3.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/k_sect_first/K_sect_0m_3.png",
+    "sha256": "5adf15a0f2f0ea39024c67a413cc861bfb30da87c216a84ee22082eeab9c3549",
+    "bytes": 668838,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/LIST.md",
+    "archive": "local-candidates/_workspace/rejected_beauty/LIST.md",
+    "sha256": "8bf7f4e90815a07dcf04aa870374c9951e89d7ab4327f2a8bab7028dafdf17d2",
+    "bytes": 3504,
+    "literal_references": [
+      "HANDOFF.md"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_A3_ma.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_A3_ma.png",
+    "sha256": "5e5e17f7ac7b6843b884b3944b3da74fa2face3e53a5c0866fdbef0176f1d195",
+    "bytes": 2076083,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_B3_jeong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_B3_jeong.png",
+    "sha256": "18e3536a3d2335bcd5700f5067916fa77ef6600100fcec69711ebd208813e82b",
+    "bytes": 1136396,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_C2_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_C2_sa.png",
+    "sha256": "6676b6726f5d66598f4c7f1b4b32cdf43c4b2672ba243259cc11f6a866e1ee52",
+    "bytes": 1200380,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_D2_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_D2_fangshi.png",
+    "sha256": "bd31e914ba055f3257b0f91a812c24fb28e31891d430d30f2719bc6b6d2e091c",
+    "bytes": 1394971,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_E2_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_E2_civ.png",
+    "sha256": "74bee2ee2ccb6a9d3213cee57609622a3a7d5274cf01c6734d34a0b234bb4f7a",
+    "bytes": 1414110,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_E2_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_E2_rich.png",
+    "sha256": "f86b18e52b544ac493220e06277a5eb0662f3ddd5284c3f31d828d1976f9fc2f",
+    "bytes": 1414661,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_F3_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_F3_gisaeng.png",
+    "sha256": "2d2527d699e0795abfc12d9a5f2d69f98546fd1dc921c9a6fd4c329c5371c680",
+    "bytes": 2427872,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r1_outfit_swap/beauty_G3_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r1_outfit_swap/beauty_G3_gwan.png",
+    "sha256": "51f694e81f7db7ad186f56eaa1a6e5c3f6bb357c173a45c155703b80f97211ab",
+    "bytes": 1315784,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_A3_ma.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_A3_ma.png",
+    "sha256": "5a410bf9b11a9aa2aa88da3df2c901caf9cfcc641bcc1790d9fb9fc54b0975b2",
+    "bytes": 1076380,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_B3_jeong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_B3_jeong.png",
+    "sha256": "14b69755185c37e2f96b41598b453424d90b5c2697555c17fb18a0d446f2acea",
+    "bytes": 862829,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_C3_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_C3_sa.png",
+    "sha256": "fe4edce3141c52d85137fb8ed41c62b08460efc7f4c593545876014830b15fbe",
+    "bytes": 1258435,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_D3_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_D3_fangshi.png",
+    "sha256": "45054a9eccd9662eac720ac80a5ce5ed432177773f10a445686e7e4a420e64e6",
+    "bytes": 982723,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_E3_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_E3_civ.png",
+    "sha256": "34a7b41fb4bfdf1f0d859f39bd109c4c31bff97711c005b709892456d9d8426e",
+    "bytes": 928707,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_E3_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_E3_rich.png",
+    "sha256": "85b19ee9560ac09d9467172d97634aed12e335e9aeb34c5e4aee62cb36754f5b",
+    "bytes": 1090971,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_F3_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_F3_gisaeng.png",
+    "sha256": "d2ad4e23eec8be9aa2be2818b483ca8280ea1f0f7e64507c84d3df994f3d2b80",
+    "bytes": 1306870,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/cropped/beauty_G3_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/cropped/beauty_G3_gwan.png",
+    "sha256": "a128bb619e418e607ec786e05f03f02d5201b0cd30297c28b42b24fa3369723e",
+    "bytes": 854595,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_A3_ma.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_A3_ma.png",
+    "sha256": "c90f7ca6b41b9aa3b7af0a31cc3dcb9e94c19b2032780b70b0c8d40caeb6c3aa",
+    "bytes": 1123434,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_B3_jeong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_B3_jeong.png",
+    "sha256": "25363b5923e918d2852ca4d9425f382eb95b29bce897d00a9b2d445ce018da7c",
+    "bytes": 922347,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_C3_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_C3_sa.png",
+    "sha256": "fd4ff19f23af55cfe4fcb1bd2598a53ac17b995dc1dd51d3ddac30e8118dbc82",
+    "bytes": 1295795,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_D3_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_D3_fangshi.png",
+    "sha256": "c94305fa55e2d42f2a97163dc08008b4b81150bbaa545b67e08552a8f119447e",
+    "bytes": 1039709,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_E3_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_E3_civ.png",
+    "sha256": "92fbeec952bbc829e420d71f81d8a09600d500728d37b27c19119ee2d0e106d0",
+    "bytes": 997278,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_E3_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_E3_rich.png",
+    "sha256": "635d6d29573f4b7aa27408f6c5dd67fb5f019d1b6cd7812f4b5e1fc467f9616c",
+    "bytes": 1128287,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_F3_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_F3_gisaeng.png",
+    "sha256": "18e387d7fddafcb9f172e8ba543c444a5b779d752201570fb127daf320223806",
+    "bytes": 1357065,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r2_fat/old_G3_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r2_fat/old_G3_gwan.png",
+    "sha256": "7349ba59ac68a159c72a46b31ce843754b5a0eac48ed9f024a2c6cbc0629b227",
+    "bytes": 894242,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_A3_ma.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_A3_ma.png",
+    "sha256": "dee4b0338e8e793cce9827384ce54c003ae1e634b35112d9054956f9ca93cafa",
+    "bytes": 1005088,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_C3_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_C3_sa.png",
+    "sha256": "224015dec1266fc4198a6e200595a5e9d30ef024f4ba753a529854d02a998cfb",
+    "bytes": 1094338,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_D3_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_D3_fangshi.png",
+    "sha256": "9c71c59dea1ee1c45504d3c300067459043c6d41f31a9aa61bac2879c55b605f",
+    "bytes": 903953,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_E3_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_E3_civ.png",
+    "sha256": "c56a2a2369e8ad0028a45950e68b0a2d940801786b8452b922703579f63b37e0",
+    "bytes": 853764,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_E3_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_E3_rich.png",
+    "sha256": "7f0e5dbe8ddb4743d2526389684379b2da159081aaaf24a2ecff6e51e3577ffc",
+    "bytes": 1033623,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_F3_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_F3_gisaeng.png",
+    "sha256": "2106fa90292efa533f16efccfc216e2216a37c3f8868f4758513901d155ebab3",
+    "bytes": 1086177,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r3_slim_batch/slim_G3_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r3_slim_batch/slim_G3_gwan.png",
+    "sha256": "69dae8867175a9a0a9ec862e9ab2c966b1149a5513b5105bd8486cfd7d006bb8",
+    "bytes": 822763,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r4_jeong/1_v3_slim_stiff.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r4_jeong/1_v3_slim_stiff.png",
+    "sha256": "c5677b52acad9be3682e171f48afbaa2dc9dcb03bd2028d04bd4e409a24c97c1",
+    "bytes": 782051,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r4_jeong/2_v4_seductive.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r4_jeong/2_v4_seductive.png",
+    "sha256": "d28b4bd2e4d8d7712a2def1fa7ba7e9635167be30d53b87aad954d5ddd35106c",
+    "bytes": 969408,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r4_jeong/3_v6_kind_smile.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r4_jeong/3_v6_kind_smile.png",
+    "sha256": "10393a855fae47c783f740cdb0b3bddd629dfbeb75030ee97fe5629a6052f349",
+    "bytes": 856081,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r4_jeong/4_v7_cold_edit.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r4_jeong/4_v7_cold_edit.png",
+    "sha256": "ca72545ca248efe0cfa2828fcf7be82c601bc4da1b37f0a4f2567733f6d646f0",
+    "bytes": 873803,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r4_jeong/5_v8_bangs_edit.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r4_jeong/5_v8_bangs_edit.png",
+    "sha256": "5913ef4d6ba0ad4402b279c828714c352e03d84cf9586ad7b289c5e61c5d1d7b",
+    "bytes": 773238,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_A3_ma_v1.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_A3_ma_v1.png",
+    "sha256": "ff877f2adfb698aaab0592e1759e115b378e3a2326aae1e833ef2b8edb593a05",
+    "bytes": 1542636,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M1.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M1.png",
+    "sha256": "666e206a6e2a9920daff453ae65e47c7fd27936d05a7a2a73ba0346c90e336fa",
+    "bytes": 1244996,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M2.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M2.png",
+    "sha256": "c64f5e0d3bd0b0d775f0846d0510087622edac8d6cf2ce1d166e1fe16150d733",
+    "bytes": 1379204,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M3.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_A3_ma_v2_M3.png",
+    "sha256": "3227e85e2c5788b0798a71411e4abb557ea9abeaf3a4dd2319e8e38127141e81",
+    "bytes": 2110363,
+    "literal_references": [
+      "art/roster_npcb.json"
+    ],
+    "status": "referenced source, retain shared original"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_B3_jeong_v10_mid.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_B3_jeong_v10_mid.png",
+    "sha256": "7285060a98fe44b6fba7f2045474bc74f657c5daef4d4716f7d286297e90790e",
+    "bytes": 924819,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_B3_jeong_v10_strong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_B3_jeong_v10_strong.png",
+    "sha256": "4e2b4d7f6f8fb7e720f46ec02cfb40bf3801e39539455fd83410648ac7966f24",
+    "bytes": 888877,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/cand_B3_jeong_v9.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/cand_B3_jeong_v9.png",
+    "sha256": "38fd267e93bb4732b1ced0bd4a62ec5c98b6d7bbcc0bbe92749f537a4d3fdb57",
+    "bytes": 899492,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r5_unused/new_E2_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r5_unused/new_E2_civ.png",
+    "sha256": "590334f4ebffcc851766c76fbd606e5daa2774335f4f2673020ab042ee570edb",
+    "bytes": 853502,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/new_C2_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/new_C2_sa.png",
+    "sha256": "951c805de328b1dc1b1fb12d4d2068b189afa594c6e39b6db9920d215bdc73f4",
+    "bytes": 1712383,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/new_D2_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/new_D2_fangshi.png",
+    "sha256": "f3d3da8234604367b4d33474ea4f54e55d016de55370202dbe398d5fd9154dc7",
+    "bytes": 1723706,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/new_E2_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/new_E2_rich.png",
+    "sha256": "303f36133a2fe048edc33c75d892ead8c11685bad99bf18f87de5483b8b0e4ab",
+    "bytes": 1744571,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/new_E3_civ_old.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/new_E3_civ_old.png",
+    "sha256": "c7e1ff86d943f4c08ff346b4a401791d983b87bf05800c029b4f27b6add9c000",
+    "bytes": 776288,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/new_F3_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/new_F3_gisaeng.png",
+    "sha256": "3ddfc1100fcdd038106a67fc31af187efc6b2a0ad5a9d2b91a3e36c2f3d0803b",
+    "bytes": 2619042,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/new_G3_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/new_G3_gwan.png",
+    "sha256": "320cd059ed9607b4f9dd671e4b749100d5e20802d3ddb6399626c8454196a31c",
+    "bytes": 1955682,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/o2_F3_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/o2_F3_gisaeng.png",
+    "sha256": "f2d46a4352bbc13d4a3568eabc2a3a87fb88cfed770b843e7e4fe0ae94ab3d20",
+    "bytes": 2609789,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r6_face_copy/o2_G3_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r6_face_copy/o2_G3_gwan.png",
+    "sha256": "541b00144a4d2b00f9bb0d2a8b4deef42142d3ae2f541c3b20beeba64632f016",
+    "bytes": 1947061,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/A_ma_20.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/A_ma_20.png",
+    "sha256": "4d1965e4c2194d4edea00ac85ab93445fd8ba1e637038309bd8cf2085afd75c5",
+    "bytes": 641451,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_B3_jeong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_B3_jeong.png",
+    "sha256": "79467c6fd21413785a2be3fa66853cadb5282acac7451f44f99c2985fbbc1154",
+    "bytes": 917504,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_B_jeong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_B_jeong.png",
+    "sha256": "79d030c67dc048fd6e1debaf7111e9bd7b3c74b3bd450f909573e41b22d5bec0",
+    "bytes": 1183216,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_D3_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_D3_fangshi.png",
+    "sha256": "bb06c4f9b5d466ae5680fcae6b9c137af249ac09f9c411e013c869fe95b80860",
+    "bytes": 1903670,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_E3_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_E3_rich.png",
+    "sha256": "d50a1c6f4961ddcb4cf6bb029af46e7bba8652ea86ee49f111a1f1da66d8a5d3",
+    "bytes": 2129337,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_E_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_E_civ.png",
+    "sha256": "17c048c9d112cb5bcb20dbd5efa4d9ef3a3788d6055c6d4cdbabcdc11664720d",
+    "bytes": 1462115,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_F_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_F_gisaeng.png",
+    "sha256": "d078d714bc07b5773b577be61fcc1b8fda125b0917e018ee06e11f978b22f81e",
+    "bytes": 2196097,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/orig_G_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/orig_G_gwan.png",
+    "sha256": "6d42f29cd9e3bb2189179794004eee9f91f524959ce16fe25f81573a1b84cecf",
+    "bytes": 1638146,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/y2_C2_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/y2_C2_sa.png",
+    "sha256": "7ccb0d2c1998893e16e4478666d5ac02a63cc438fd5ba1d4dc35b2c871eadc01",
+    "bytes": 1628682,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/y2_D2_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/y2_D2_fangshi.png",
+    "sha256": "38fba86f36ff2c0a9f289b6bea376544f08b890b0921660516071936953f6ce7",
+    "bytes": 1669930,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r7_not16/y2_E2_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r7_not16/y2_E2_rich.png",
+    "sha256": "fc9653f3a66b226eebff517e7aea8656c3f1f944493179469e349d6d45996464",
+    "bytes": 1599662,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_A_ma.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_A_ma.png",
+    "sha256": "9eebbc702b3bf2dc63d5d06c6f8a7da8caa9e6130f5019ae9c4ca002a8c7f34e",
+    "bytes": 1405117,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_B_jeong.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_B_jeong.png",
+    "sha256": "fbc6b34f2b76238b8e3cc07a0b5e5f05d1b62c792037c94a8663ef7211fe8f62",
+    "bytes": 977155,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_C_sa.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_C_sa.png",
+    "sha256": "490ca9b2381dc7b5e77775ed66354d6e02fc7f4129564c9681172da584828c9a",
+    "bytes": 1598303,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_D_fangshi.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_D_fangshi.png",
+    "sha256": "1a7fb40cb924a58e3e2e7a4dde340246dc36a4ca138398d2601a9877c3e0cb33",
+    "bytes": 1557571,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_E_civ.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_E_civ.png",
+    "sha256": "edae5b144a394958ad9b29f7606054de886a7e4ba98cd9928b24ac1f80d5892d",
+    "bytes": 1358096,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_E_rich.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_E_rich.png",
+    "sha256": "a108be4e000c8d9b13fcc8975c20cdae51777301730a57f20f3b12cb12c0c852",
+    "bytes": 1526234,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_F_gisaeng.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_F_gisaeng.png",
+    "sha256": "eaad4e88fc39b34d8586536c38dbb13f3814bd240f886b1d43e7283357d812a0",
+    "bytes": 1687427,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/r8_16_too_young/t16_G_gwan.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/r8_16_too_young/t16_G_gwan.png",
+    "sha256": "971ef26957481617536005ed1449277a8ebf987aa831b717f0efa84f14584052",
+    "bytes": 1377368,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_beauty/rejected_sheet.png",
+    "archive": "local-candidates/_workspace/rejected_beauty/rejected_sheet.png",
+    "sha256": "85ec07d22622957327d5abe4fc4112d47f87b98d0724903b85e37fdabb4a7860",
+    "bytes": 1688357,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_g2m_2.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_g2m_2.png",
+    "sha256": "201dce83bb4929178df1a368247f7f92a57efcc58dc0e0a91b6564f4567b2e45",
+    "bytes": 639759,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_g2m_2_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_g2m_2_download.png",
+    "sha256": "765dc0062b4a13b7495ea16077f31c28c011d4aa9fe613d2a298e5b9b7e268c2",
+    "bytes": 711707,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_g3m_3.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_g3m_3.png",
+    "sha256": "3db012a94d39f9ac3e9a08366d31f4ccd5a771045b126b047b7d3c589b659f34",
+    "bytes": 666273,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_g3m_3_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_g3m_3_download.png",
+    "sha256": "9fada6f9ba9f9665c19d2070b22ddcff5ddf25ad0abe6b57a8a3fc8d07200240",
+    "bytes": 729227,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_tsf.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_tsf.png",
+    "sha256": "64524fe1ff523eacb43be4268818d6e20b624e4024dfda689347604fb6186389",
+    "bytes": 829548,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_tsf_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_tsf_download.png",
+    "sha256": "c99eae58c2e9f1b89b1dba55a7a810442c051207a3d20fd1105a0d5da668617c",
+    "bytes": 917425,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_tsm.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_tsm.png",
+    "sha256": "f1962a4f2075b851e3a1c25d8ef1931bc79a5d8e88089dc7212a5e1f19136683",
+    "bytes": 897313,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/K_sect_tsm_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/K_sect_tsm_download.png",
+    "sha256": "4d44a2f3bd5bcc0391909268d86551c2e16a7d5ea929734c2c8e8b30437b20b0",
+    "bytes": 984196,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/README.md",
+    "archive": "local-candidates/_workspace/rejected_npc/README.md",
+    "sha256": "39353fc244af581b5266d4e6f269f49a264871ca2f3f60fe0038c1c65476ff25",
+    "bytes": 1435,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_elf.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_elf.png",
+    "sha256": "34092ddaa9a901728b8dd08dc01c5c74cc53517c0bde900bd52f8685470dbd46",
+    "bytes": 645712,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_elf_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_elf_download.png",
+    "sha256": "112f5c08774751461d38b030b4b03bbee692fed8867fe35bb8ac441e57c31d87",
+    "bytes": 721623,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_elm.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_elm.png",
+    "sha256": "8badbb8edb33103d6dc1baa545fa5ccd9ed0bb59a30af961e0859802e7703aea",
+    "bytes": 854570,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_elm_2.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_elm_2.png",
+    "sha256": "4b20e416cf8ca323e4d1800319de91c56262a6e1133d6ccfc2c79e0deabe2b8d",
+    "bytes": 688687,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_elm_2_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_elm_2_download.png",
+    "sha256": "e61e9b8b5a420e0f04cf56006e1f1a4c6fd6e55a9c2a28f04b8d532b86c59cd3",
+    "bytes": 760733,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_elm_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_elm_download.png",
+    "sha256": "365277d07172258f8b7690a00f92c63d2541de5849b99f8c104ba551885a105a",
+    "bytes": 944719,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_tsf.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_tsf.png",
+    "sha256": "cc642aceeb3962ff5431986f7186afa1fdbc0cab4bd696c12ddfd009effba96d",
+    "bytes": 760418,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_tsf_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_tsf_download.png",
+    "sha256": "f5af0d9981b055b12eea6c098ef8710891f63c447b633685b76167778b72e16d",
+    "bytes": 850117,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_tsm.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_tsm.png",
+    "sha256": "75ef6d5f34495f57bf8e9f0fcf6242308fd84c8a9c12bde710ab92585ac9fc01",
+    "bytes": 884635,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/rejected_npc/v2/K_sect_tsm_download.png",
+    "archive": "local-candidates/_workspace/rejected_npc/v2/K_sect_tsm_download.png",
+    "sha256": "7619ae2f7f827171d1431d24efc3c68417d5543e18f55596d422aefd8eec1d30",
+    "bytes": 969225,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A01_2-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A01_2-2.png",
+    "sha256": "604ae26a81900bb064538c9b4ac2462d924b39d18a0b9c0d8eae18f89095d6eb",
+    "bytes": 809584,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A01_3-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A01_3-2.png",
+    "sha256": "40bc718a54535342fa5615d0ed9a42a48d9f30db5dba20a038eb192522958832",
+    "bytes": 788701,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A01_3-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A01_3-3.png",
+    "sha256": "490eebdca71597f4826802992006f4bf38131011aaec8301ccaf42394ad36a91",
+    "bytes": 807181,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A01_3-4.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A01_3-4.png",
+    "sha256": "2c6e6adf20fd564058c7ea40ac6d28d6ac69ed41afb526bbb4ff0979163468c2",
+    "bytes": 865529,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A02_2-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A02_2-2.png",
+    "sha256": "babe281278a86b1df59871c1f0ad8c145b907f423e4f49e852e37995131aa01b",
+    "bytes": 813385,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A02_2-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A02_2-3.png",
+    "sha256": "d633b227c855cc6cb407b16fd759baf2bbcd922b5adc9197b14f689a04cf5169",
+    "bytes": 812695,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A02_3-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A02_3-2.png",
+    "sha256": "bae6ebb4f1d4330a25e32ea4981e71c26ec6e79731d7668c3ef72550f7804f7d",
+    "bytes": 625732,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A02_3-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A02_3-3.png",
+    "sha256": "48ed92604628c85e3168eeec4231605dd9240996b94b97828ff4736cbb32b196",
+    "bytes": 692985,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A03_2-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A03_2-2.png",
+    "sha256": "d637cc51bf552218a28b9b387554d4b9d95adb2f5b3df9c113d395b2c5f10429",
+    "bytes": 876754,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A06-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A06-2.png",
+    "sha256": "54831875f1224f40b96fadec3a260c06431cea5413f0187a8802afd860e8f207",
+    "bytes": 1363616,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A10-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A10-2.png",
+    "sha256": "790bb2301f47749ece99913d0cded6e6ead60f4060315ed9c0b6da8ac952d3cc",
+    "bytes": 840158,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A13_2-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A13_2-2.png",
+    "sha256": "4959d263edcf84006b9e718181bf5ef8f1bb7c3466ce236736fdb648a8c194ee",
+    "bytes": 832407,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A13_3-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A13_3-2.png",
+    "sha256": "172b9152197372efb58fd08d5553cec43b826846b292885456a71dfc9043e895",
+    "bytes": 778116,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A13_3-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A13_3-3.png",
+    "sha256": "b8c1f3b1ea9c49e27da0f63165e7e54cad5f29c31876f013a1ad043780d3a94c",
+    "bytes": 753145,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A13_3-4.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A13_3-4.png",
+    "sha256": "1570579bbf01799e8f383d3789623bfcfa26cf8d2ba089434edf10d73cfa6b27",
+    "bytes": 796006,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A14_2-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A14_2-2.png",
+    "sha256": "15c255f9dc829e3ee416d148035c0a3dc783ad9806bf160a128318a51b0860a0",
+    "bytes": 1058283,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A14_2-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A14_2-3.png",
+    "sha256": "fec6082a2bad06d1963c8d0c30596fb1eeee0d014eac1e032f568edc06a36ed1",
+    "bytes": 1075138,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/A14_3-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/A14_3-2.png",
+    "sha256": "14b8545d21b83c817e5ded5ec8f0949d5eb6612e5aba616b23578d8202f05a62",
+    "bytes": 1054396,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C01f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C01f-2.png",
+    "sha256": "25269a5bc052b277504d8cd82b40adb692c86ba351636630000b764b41efb001",
+    "bytes": 615033,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C01f-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C01f-3.png",
+    "sha256": "082ce2dc737f94a60fad1142a1f911cd1171b5a1d603a0a808a36880c37cd8de",
+    "bytes": 666503,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C02f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C02f-2.png",
+    "sha256": "d64dd4c39e2cf74dd3f4faa4ab58e283f01194cdc2653e3d64487d24cff82f24",
+    "bytes": 781799,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C02f-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C02f-3.png",
+    "sha256": "0643efda3ce728fcf12f92b9268678f489eb74e6dc7e2d393d8b98a8aeadd1fc",
+    "bytes": 946767,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C04f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C04f-2.png",
+    "sha256": "9bf1eac715845a8b35d09e26945760e49f2ac4a6bfb6d34a12b242cc15352f8c",
+    "bytes": 997105,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C04f-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C04f-3.png",
+    "sha256": "794530913fc9599180362dd577e296dc4262cbf0d58bdd20b6b9328014ecd3aa",
+    "bytes": 1008962,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C04f-4.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C04f-4.png",
+    "sha256": "af386f7d68d3dae529d224045a690087b46fcfb19011cc4db8e234272a1f1119",
+    "bytes": 940811,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C07f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C07f-2.png",
+    "sha256": "139e8b4a1f4c1fe17e5f0ca93c2e2ee75dba66bd76462c5f02d2071dcaa01e45",
+    "bytes": 656370,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C17m-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C17m-2.png",
+    "sha256": "fe3a0874b4e14ed3bfdbc2e972a984d79eb6589052e6416a07f7ac8f74e25812",
+    "bytes": 674747,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C18f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C18f-2.png",
+    "sha256": "c3c69cf0a4ffc1cfdcdc27f87889fc830b2e699f75eb150581efcea1ccdcbbee",
+    "bytes": 907138,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C19f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C19f-2.png",
+    "sha256": "d3418498fcdaa2da0790cf1565935b8c3d99aa76f9e43603029897d4ddc842be",
+    "bytes": 901950,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C20f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C20f-2.png",
+    "sha256": "02d53612bfcdb98a4900d52b5d1c95c5e2d005eed00aba19138e2842560459b9",
+    "bytes": 874835,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C21f-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C21f-2.png",
+    "sha256": "136e3629a78d47b5330d5d1d1cad6ae8cf1b4b595a2da8afe328666fcf671192",
+    "bytes": 1163070,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/C22m-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/C22m-2.png",
+    "sha256": "5982947e15c4794c2809c63e876cbf1b27ea97c3e6944a86970010c27493edf0",
+    "bytes": 667300,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/F_shaolin_1m-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/F_shaolin_1m-2.png",
+    "sha256": "f9b240e5a7784900082f26a7346243a46caa243bb7099e398a297959a2b82281",
+    "bytes": 906334,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/F_shaolin_1m-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/F_shaolin_1m-3.png",
+    "sha256": "15c9d78d4dee1cdd89ec27753b8cbacc14c58b0d71df142a91eab1ddbef6795e",
+    "bytes": 1003009,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M02-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M02-2.png",
+    "sha256": "51acb3b32cbacb23e33e78f4508ed2ce758b4c66103bb5e53551f4175389a567",
+    "bytes": 1657346,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M05-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M05-2.png",
+    "sha256": "9d4928f9b5d19fc8f74635f3f5c0ec23da82927e9748e72d43f355b7aba83ad5",
+    "bytes": 1342079,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M06-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M06-2.png",
+    "sha256": "b1db3f19ff3f2f1bef0da97637d6f94eb80618b625231fc816a54d193efe5a41",
+    "bytes": 1555280,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M06-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M06-3.png",
+    "sha256": "3464d20456a9d2e3f142b2c5a538b4386d18221dedfdbbd70fac1587347027ba",
+    "bytes": 1599907,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M07-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M07-2.png",
+    "sha256": "1ac6e2d8d8c3dc13337a0f6b39978325f31df7cc6444cb9455131b131d3720b7",
+    "bytes": 1189984,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M07-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M07-3.png",
+    "sha256": "fcfdb072bf7495161dce6078d1e515185a8f3cfb1fc2e1ad534ec02c334f63f1",
+    "bytes": 1272927,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M08-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M08-2.png",
+    "sha256": "3424a9c68dc817523732cbce8a977e3376c2ee4018bc0d1a2e95247692ae1ef9",
+    "bytes": 1413735,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/M08-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/M08-3.png",
+    "sha256": "62d1e5cdf9df569eab954f9e10f87b30527b84d45189d2ace5ad14ac8c524aff",
+    "bytes": 1504088,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N03-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N03-2.png",
+    "sha256": "86d7a85d5e49ef8e7d1d9075a079dd94434e7da4aa1e2fbbc90344ddea12bc0e",
+    "bytes": 795439,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N06-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N06-2.png",
+    "sha256": "5f9eab501ecbf36da338e762da9698705d6a8e6944c24047e6bf5ec2cea036e9",
+    "bytes": 1069647,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N06-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N06-3.png",
+    "sha256": "743731d3b5bc05173874df013807f084a71947b78e555821d14829a9bdc8cb11",
+    "bytes": 1004723,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N08-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N08-2.png",
+    "sha256": "8ce0de6ea91cf9e8dd9fd6cf815c57692f56ab6fcf0b072ecadcb577f0d5f76d",
+    "bytes": 1385392,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N08-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N08-3.png",
+    "sha256": "820b9c53f62b1c5bd63ee2952966b1ed5ff7a3ff5fb585e9710b44e9a717fc5c",
+    "bytes": 1482703,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N08-4.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N08-4.png",
+    "sha256": "ac4eb455780c8533d95a67ca153617d9bd36374d227a2333f1023c37bb90c3f9",
+    "bytes": 1473366,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N08-5.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N08-5.png",
+    "sha256": "e28b2fa229ea1b0de6055e0cd41020bc549f3296d2985c367a5b8a0a22b57ea4",
+    "bytes": 1489768,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N09-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N09-2.png",
+    "sha256": "4d9d1c7a166912c33b94f724ca02b533b2b3cfdf69e9cc877f65542bedeea387",
+    "bytes": 1198641,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N09-3.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N09-3.png",
+    "sha256": "21cf75e46c63102694cdb0f8ee9b047df97028ef266e20e21720e18d2c9324b4",
+    "bytes": 1166224,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N10-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N10-2.png",
+    "sha256": "60d2e3ed74e76d5c0e38c1ae9b1fd3fc14840902585df141c4278124bfea824b",
+    "bytes": 1555379,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N11-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N11-2.png",
+    "sha256": "48d1b5f218294f97e7b97dd30b4900349cea25a3c4b566c9f52723406b0fdf2b",
+    "bytes": 1486582,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N12-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N12-2.png",
+    "sha256": "bc74c7cfca8b50e3be3299f9e5c6d091acecf6fe7fa1fe1c410ee15a96b3adf5",
+    "bytes": 1532561,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  },
+  {
+    "original": "_workspace/gen_in/_dups/N13-2.png",
+    "archive": "local-candidates/_workspace/gen_in/_dups/N13-2.png",
+    "sha256": "710560e49d978d4ec3b49f4a7c51e653635852440542e66cbeac4b5b8ede733e",
+    "bytes": 840967,
+    "literal_references": [],
+    "status": "local rejected-folder copy; original retained pending shared checkout consolidation"
+  }
+]

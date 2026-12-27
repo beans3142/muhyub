@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 벗의 외상값 · 벗과의 밤술 · 밀린 임명식 · 산적이 된 동무 · 간판 셋을 진 사람 · 잔 밑의 붉은 벌레 · 쌓은 은자 · 주먹 속의 천 · 사흘째 저녁의 부름 · 벗의 혼례 · 몫 나누기 · 손바닥의 흙구슬 · 산중의 장기판
 (function (G) {
 'use strict';
@@ -393,7 +393,7 @@ T.push(`
 값 bond+18
 `);
 
-// ═════════ 대제자 임명식에서 밀린 날(data/act_circle.js dae_lose/yard) ═════════ 어느 길이든 대제자는 저쪽이 된다. 그 셈은 엔진(engine/circle.js)의 손 셋을 부른다
+// ═════════ 대제자 임명식에서 밀린 날(data/act_circle.js dae_lose/yard) ═════════ 어느 길이든 대제자는 저쪽이 된다. 그 셈은 엔진(engine/relationships/circle.js)의 손 셋을 부른다
 DO['dae_lose/yard'] = {
   prep: c => { c.a = c.a || {}; c.a.go = c.a.go || {}; const l = c.label; l.rel = l.rel || '사형'; l.h = l.h || '현무'; l.head = l.head || '장문인'; l.lack = l.lack || '맡아서 해낸 일이 적다. 앞으로는 일을 더 맡아라.'; l.y = '막내 사제'; },
   bow: function* (c, P) { if (c.a.go.bow) yield* c.a.go.bow(c, P); return null; }, ask: function* (c, P) { if (c.a.go.ask) yield* c.a.go.ask(c, P); return null; }, leave: function* (c, P) { if (c.a.go.leave) yield* c.a.go.leave(c, P); return null; },
@@ -1168,7 +1168,7 @@ T.push(`
 값 bond-10;thread:음모
 `);
 
-// ═════════ 떼어먹은 몫을 들고 온 사람(data/act_circle.js sorry_come/coin) ═════════ 사파의 사과는 말이 아니라 셈이다. 화해의 셈은 엔진(engine/rapport.js)의 손을 부른다
+// ═════════ 떼어먹은 몫을 들고 온 사람(data/act_circle.js sorry_come/coin) ═════════ 사파의 사과는 말이 아니라 셈이다. 화해의 셈은 엔진(engine/relationships/rapport.js)의 손을 부른다
 const paid = k => function* (c, P) { const g = c.a.go && c.a.go[k]; if (g && !(c._draw && c._draw.good === false)) yield* g(c, P); return null; };
 DO['sorry_come/coin'] = { prep: c => { c.a = c.a || {}; c.a.go = c.a.go || {}; if (c.a.table == null) c.a.table = (c.P.wealth || 0) >= 1; c.label.who = c.label.who || c.label.n; Object.assign(c.label, { b: '두목', y: '막내 졸개' }); }, yes: paid('yes'), table: paid('table'), why: paid('why') };
 T.push(`
@@ -1513,7 +1513,7 @@ T.push(`
 값 align-3;bond-2;grow:의지:0.02
 `);
 
-// ═════════ 사흘째 저녁의 부름(data/act_circle.js dae_win/call) ═════════ 임명식 전날 밤 장문인이 나만 따로 불렀다. 상대는 아직 모른다. 맡고 사양하는 셈은 엔진(engine/circle.js)의 손을 부른다
+// ═════════ 사흘째 저녁의 부름(data/act_circle.js dae_win/call) ═════════ 임명식 전날 밤 장문인이 나만 따로 불렀다. 상대는 아직 모른다. 맡고 사양하는 셈은 엔진(engine/relationships/circle.js)의 손을 부른다
 DO['dae_win/call'] = {
   prep: c => { c.a = c.a || {}; c.a.go = c.a.go || {}; const l = c.label; l.rel = l.rel || '사형'; l.h = l.h || '현무'; l.head = l.head || '장문인'; l.why = l.why || '아랫사람들이 네 말을 믿고 따른다.'; l.y = '막내 사제'; },
   take: function* (c, P) { if (c.a.go.take) yield* c.a.go.take(c, P); return null; }, yield: function* (c, P) { if (c.a.go.yield) yield* c.a.go.yield(c, P); return null; },
@@ -2071,7 +2071,7 @@ T.push(`
 값 bond+6;align-1;wealth+4
 `);
 
-// ═════════ 손바닥의 흙구슬(data/act_circle.js old_friend/debt) ═════════ 어릴 적 동무를 여러 해 만에 만난다. 다시 소식이 닿는 셈(drink)과 그냥 헤어지는 셈(pass)은 엔진(engine/circle.js)의 손을 부른다
+// ═════════ 손바닥의 흙구슬(data/act_circle.js old_friend/debt) ═════════ 어릴 적 동무를 여러 해 만에 만난다. 다시 소식이 닿는 셈(drink)과 그냥 헤어지는 셈(pass)은 엔진(engine/relationships/circle.js)의 손을 부른다
 const meet = k => function* (c, P) { if (c.a.go && c.a.go[k]) yield* c.a.go[k](c, P); return null; };
 DO['old_friend/debt'] = { prep: c => { c.a = c.a || {}; c.a.go = c.a.go || {}; const l = c.label; l.at = l.at || '낙양'; l.yrs = l.yrs || '십여 년'; l.look = l.look || '목소리만은 그대로였다.'; l.k = '구경하던 아이'; }, drink: meet('drink'), pass: meet('pass') };
 T.push(`

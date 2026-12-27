@@ -1,4 +1,4 @@
-// 남궁린 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/namgungrin.md
+// 남궁린 평소 말과 문전박대. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/namgungrin.md
 // 물으면 다 답하고, 진 것부터 말하고, 돌려 말할 줄 모른다. 하오체. 검집과 「받다」는 드물게만 쓴다
 (function (G) {
 'use strict';

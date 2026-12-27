@@ -1,4 +1,4 @@
-// 출신·소속에서 자라나는 여러 해의 줄기(engine/act.js 형식, 2026-12-25 원장 둘째 묶음, 사용자가 줄거리를 보고 승인).
+// 출신·소속에서 자라나는 여러 해의 줄기(engine/events/act.js 형식, 2026-12-25 원장 둘째 묶음, 사용자가 줄거리를 보고 승인).
 // 한 줄기는 세 막이다. 막마다 고르는 길은 넷까지이고, 앞 막에서 고른 것·출신·스탯·성품·인연이 다음 막의 처지와 길을 바꾼다.
 // 줄기마다 끝이 넷에서 여섯이다. 같은 사람이 막을 이어 나온다(P.bonds에 남기고 id로 다시 찾는다).
 //  ln_jail    A. 옥의 무인        관아·금의위 군호 집 아이(원장 L-A139)
@@ -6,7 +6,7 @@
 //  ln_caravan C. 상단과 전쟁       상인·장터 가게 집 출신, 정마대전(원장 L-I090)
 //  ln_ward    D. 방회 조장의 구역   방회 소속(원장 L-I145)
 //  ln_jade    E. 다리 밑의 옥패     거지 출신, 또는 장터·비단 거리 집안에서 주워 온 아이(원장 L-A331·L-I123)
-// 진행: engine/ties.js TI.year가 해마다 G.ACT_LINES.year를 부른다. 한 해에 한 막만 연다. 상태는 P.flags.lines[줄기].
+// 진행: engine/relationships/ties.js TI.year가 해마다 G.ACT_LINES.year를 부른다. 한 해에 한 막만 연다. 상태는 P.flags.lines[줄기].
 (function (G) {
 'use strict';
 const I = () => G.LIFE._in, A = () => G.LIFE.ACT;
@@ -72,7 +72,7 @@ function jailCast(c) {
   who(c, 'wu', '옥에 갇힌 무인', [1, 2], { sex: 'm', age: 38, org: null });
   if (c.cast.wu && !c.cast.wu.qtool) c.cast.wu.qtool = '도'; // 칼 한 자루를 메고 다니는 칼잡이다. 가르치는 무공도 도법
   { const R2 = { freed: '옥에서 풀려난 무인', escaped: '옥을 빠져나간 무인' }[st.r2]; if (R2 && c.cast.wu) c.cast.wu.role = R2; }
-  if (c.cast.wu) c.cast.wu.jail = st.r2 ? 0 : P.year + 1; // 옥에 있는 동안은 장면에 몸을 세우지 않는다(창살 너머 사람이 술잔 들고 거리에 선 그림으로 나왔다, 2026-12-26 QA). engine/v3core.js가 다른 장면에서도 뺀다 // 옥을 나온 뒤에도 머리에 「옥에 갇힌 무인」이 붙던 것
+  if (c.cast.wu) c.cast.wu.jail = st.r2 ? 0 : P.year + 1; // 옥에 있는 동안은 장면에 몸을 세우지 않는다(창살 너머 사람이 술잔 들고 거리에 선 그림으로 나왔다, 2026-12-26 QA). engine/world/v3core.js가 다른 장면에서도 뺀다 // 옥을 나온 뒤에도 머리에 「옥에 갇힌 무인」이 붙던 것
   who(c, 'boss', armyHome(P) ? '위소의 천호' : '고을 현령', [0, 0], { sex: 'm', age: 52, org: null });
   if (st.gi != null || st.giMet) who(c, 'gi', '무인의 딸', [0, 0], { sex: 'f', age: P.age, org: null });
   c.nat = dad && G.LIFE.BOARD ? G.LIFE.BOARD.nature(dad) : '중용';
@@ -493,7 +493,7 @@ function jadeCast(c) {
   c.gb = !!(P.member && P.member.fid === 'gaibang'); c.info = !!(P.member && G.LIFE.facDef(P.member.fid) && G.LIFE.facDef(P.member.fid).lad === 'info');
   who(c, 'nurse', '옛 유모', [-3, -3], { sex: 'f', age: 62, org: null });
   c.label.nurseN = c.cast.nurse.name; if (!st.nurseNamed) c.label.nurse = '노파'; // 이름은 노파가 밝힌 뒤에 쓴다
-  { // 이름표와 인연 목록도 이름을 밝히기 전에는 「??? · 노파」다(engine/known.js의 _kn·_nm, 2026-12-26 QA: 첫 장면 머리에 「호연령 · 옛 유모」가 먼저 떴다)
+  { // 이름표와 인연 목록도 이름을 밝히기 전에는 「??? · 노파」다(engine/relationships/known.js의 _kn·_nm, 2026-12-26 QA: 첫 장면 머리에 「호연령 · 옛 유모」가 먼저 떴다)
     const nn = c.cast.nurse, kn = P._kn || (P._kn = {});
     if (!st.nurseNamed) { nn.role = '장터의 노파'; nn._nm = 2; if (!kn[nn.name]) kn[nn.name] = { a: '노파', o: '', r: nn.role, y: P.year }; }
     else { delete nn._nm; nn.role = '옛 유모'; if (kn[nn.name]) kn[nn.name].ok = 1; }

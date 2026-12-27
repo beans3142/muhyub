@@ -1,4 +1,4 @@
-// 연비홍의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/yeonbihong.md
+// 연비홍의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/yeonbihong.md
 // 바라는 것이 첫마디에 나온다. 걱정하면 목소리가 커지고 시키는 말이 나온다. 참말이 먼저 나왔다가 거두는 것은 몇 편에 한 번만 쓴다
 // 「고마워」 「운이 나빴어」 「발이 미끄러졌어」는 하지 않는다. 천산에서 한 일은 여기서 말하지 않는다
 // HAE는 반말을 하는 사이, YO는 해요체를 쓰는 화산의 아래 배분일 때다. 천산에 다녀온 생에서는 1517년부터 「죽었어」 대신 「닿았어」라고 한다

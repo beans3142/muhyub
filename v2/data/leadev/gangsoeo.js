@@ -1,4 +1,4 @@
-// 강소어 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/gangsoeo.md
+// 강소어 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/gangsoeo.md
 // 결핍: 제 것이 하나도 없다(배는 아버지 것, 물길은 채의 것, 몸은 빚값). 욕망: 제 배로 장강을 다 내려가는 것. 물음: 묶이지 않고도 놓치지 않을 수 있는가.
 // 되풀이되는 것: 줄 신호(한 번 「나 있다」, 두 번 「올려」, 세 번은 나와 둘이 정한 말), 붉은 끈(빚꾼의 표 → 제가 묶은 것 → 남이 묶어 준 것 → 남기는 것).
 // 말버릇: 시키는 말부터 나온다(타, 저어, 숨 쉬어). 때와 거리를 숨으로 잰다(두 숨이면 닿아). 겁이 나거나 거짓말을 하면 말을 멈추고 숨을 참는다.
@@ -7,7 +7,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_gang_soeo';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 // 어촌에서 함께 큰 사람과 가까운 사람은 이름으로, 나머지는 다 「뭍사람」이다. 오빠·언니라고는 부르지 않는다(내기에 이겨야 불러 준다)
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 (G.LEAD_CALL = G.LEAD_CALL || {})[ID] = c => c.spouse && c.age >= 66 ? (c.fem ? '할멈' : '영감') : c.P.v2.start === 'river' || c.same || c.bond >= 25 ? given(c.P) : '뭍사람';

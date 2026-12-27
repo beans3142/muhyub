@@ -1,4 +1,4 @@
-// 방소연 평소 말과 문전박대. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/bangsoyeon.md
+// 방소연 평소 말과 문전박대. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/bangsoyeon.md
 // 누구에게나 해요체. 딴 상에 소리치느라 말이 갈라지고, 사람은 신과 먹는 버릇으로 기억하고, 속을 들키면 값 이야기로 돌린다. 안 할 말은 대본 머리말과 같다
 (function (G) {
 'use strict';

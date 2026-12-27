@@ -1,6 +1,6 @@
-// 33단계 둘째 묶음(docs/p33-endings.md 8장·9장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다.
-// 장면을 띄운 까닭(S.v.cause: world·foe·me)과 그 값(S.v.who 등)은 engine/endarcs.js A.begin이 넘긴다. 첫머리 글은 그 까닭을 말한다.
-// 장면이 끝나면 engine/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk·arcEnd·arcStop·arcFinal을 읽는다. 숫자는 쓰지 않는다. 앞일을 알려 주지 않는다.
+// 33단계 둘째 묶음(docs/phases/p33-endings.md 8장·9장): 천하제일·복수·마두·은거 시나리오의 단계 장면. 형식은 data/arcbook.js와 같다.
+// 장면을 띄운 까닭(S.v.cause: world·foe·me)과 그 값(S.v.who 등)은 engine/world/endarcs.js A.begin이 넘긴다. 첫머리 글은 그 까닭을 말한다.
+// 장면이 끝나면 engine/world/endarcs.js의 LIFE.ARC.stageDone이 S.v.arcOk·arcEnd·arcStop·arcFinal을 읽는다. 숫자는 쓰지 않는다. 앞일을 알려 주지 않는다.
 (function (G) {
 const CH = G.CHAINS = G.CHAINS || {};
 const LIFE = () => G.LIFE;
@@ -13,7 +13,7 @@ const unfoe = n => { if (n) n.rels = (n.rels || []).filter(r => r !== '원수');
 const i0 = () => G.LIFE._in;
 
 // ---------- 천하제일 ----------
-// 상대는 세계의 고정 인물이다(engine/endarcs.js A.greats·A.top). 장면을 띄운 까닭(S.v.who)이 정한 사람을 쓰고, 없으면 당대 천하제일로 꼽히는 사람
+// 상대는 세계의 고정 인물이다(engine/world/endarcs.js A.greats·A.top). 장면을 띄운 까닭(S.v.who)이 정한 사람을 쓰고, 없으면 당대 천하제일로 꼽히는 사람
 // 세계에 그런 사람이 없을 때만(이름난 고수가 모두 세상을 떠난 해) 이름을 지어 세운다
 function champ(P, S, i) {
   const s = P.arcs.peak, A = ARC(); let n = null;
@@ -177,7 +177,7 @@ const FEUD_WHY = {
   master: '{mas} 사부가 돌아오지 못한 싸움을 잊은 적이 없다. 그 싸움을 이끈 이름이 있었다.',
 };
 CH.arc_feud_trail = Object.assign({
-  late: '누워 지낸 사이 원수의 자취가 식었다. 길목에서 그를 보았다던 사람들도 떠나고 없었다.', // 두 해 넘게 앓으면 여기서 접고, 나중에 다시 찾는다(engine/chain.js)
+  late: '누워 지낸 사이 원수의 자취가 식었다. 길목에서 그를 보았다던 사람들도 떠나고 없었다.', // 두 해 넘게 앓으면 여기서 접고, 나중에 다시 찾는다(engine/events/chain.js)
   n: '원수의 행방', first: 'start',
   init(P, S, i) {
     const n = feudInit(P, S, i); S.v.hard = i.hasTrait(P, '복수귀') ? 1 : 0;

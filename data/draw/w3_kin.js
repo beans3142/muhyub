@@ -1,9 +1,9 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const none = function* () {}, run = go => function* (c) { yield* c.a.go[go](); return null; };
-// 점검 도구는 부르는 쪽(engine/romance.js · bondev.js)이 넘기는 사정과 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 넘어온다
+// 점검 도구는 부르는 쪽(engine/relationships/romance.js · bondev.js)이 넘기는 사정과 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 넘어온다
 const rowDo = lb => ({ prep: c => { c.a = c.a || {}; if (!c.a.go) c.a.go = { sorry: none, ask: none, out: none }; Object.assign(c.label, lb); }, sorry: run('sorry'), ask: run('ask'), out: run('out') });
 const act = (id, hid) => (((G.ACTS || {})[id] || {}).happen || []).find(h => h.id === hid);
 // ═════════ 사흘째 문 앞의 아이(data/evl/self.js sc_t_child) ═════════
@@ -708,7 +708,7 @@ ped: =학질이요? 이거 한 알이면 내일 뛰어다닙니다. 귀한 거�
 값 bond+8;fame-2
 `);
 // ═════════ 폐관 호법(data/act_gate.js sib_guard) ═════════
-// 셈은 옛 장면 그대로다. 굴림 하나(a.r)와 경지가 오르는 셈(a.up, engine/bondev.js)을 고른 길에서 딱 한 번 부른다
+// 셈은 옛 장면 그대로다. 굴림 하나(a.r)와 경지가 오르는 셈(a.up, engine/relationships/bondev.js)을 고른 길에서 딱 한 번 부른다
 const grow = p => function (a, c) { if (a._g === undefined) { a._g = a.up ? a.up(p()) : ((c.P.seed || 0) % 2 ? '다음 경지' : ''); c.label.g = a._g || ''; } return !!a._g; };
 DO['sib_guard/door'] = { prep: c => {
   const a = c.a = c.a || {}; if (a.r === undefined) a.r = ((c.P.seed || 0) % 10) / 10; c.label.why = a.why || c.label.n + '이 폐관을 허락받았다'; c.label.el = '어른';
