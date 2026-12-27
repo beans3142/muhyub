@@ -2,7 +2,7 @@
 // node tools/checks/check_calling.cjs [도는 횟수] [길 이름]
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path'), root = path.join(__dirname, '..', '..');
-const html = fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8'); globalThis.window = globalThis;
+const html = fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8'); globalThis.window = globalThis; { let z = 20261228; Math.random = () => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return z / 4294967296; }; } // 돌릴 때마다 결과가 달라지지 않게 한다
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
 const G = globalThis, LV = LIFE.LEV, C = LIFE.CALL, bad = [], say = (id, m) => bad.push(`${id}: ${m}`), N = +process.argv[2] || 12, only = process.argv[3];
@@ -13,7 +13,7 @@ for (const id of C.ids) { if (only && id !== only) continue; const d = G.CALLING
     const used = new Set(); let first = true;
     for (const x of r.out) { const go = [x.to, x.no, x.die].filter(Boolean); for (const g of go) { if (g !== '끝' && r.label[g] == null) say(at, `갈래가 없다: ${g}`); used.add(g); }
       if (x.k === 'ask') { askN++; const n = x.opts.length; optN += n; hist[n] = (hist[n] || 0) + 1; if (n > 6) say(at, `선택지 ${n}개`); for (const o of x.opts) if (o.ck && !o.no) say(at, `판정이 있는데 실패 갈래가 없다: ${String(o.t).slice(0, 24)}`); const free = x.opts.filter(o => !o.cond).length; if (free < 2) say(at, `조건 없는 선택지가 ${free}개`); if (first && n < 4) say(at, `첫 물음의 선택지가 ${n}개`); first = false; const ts = new Set(x.opts.map(o => o.to)); if (ts.size < Math.min(3, n)) few++;
-        for (const o of x.opts) { for (const g of [o.to, o.no].filter(Boolean)) { if (g !== '끝' && r.label[g] == null) say(at, `갈래가 없다: ${g}`); used.add(g); } if (o.ck && !C.SK[o.ck[0]] && !/^(근력|체력|경공|이해|정교|지략|언변|위압|의지|학식|풍모|지속|수읽기|성품|통솔)$/.test(o.ck[0])) say(at, `판정 이름: ${o.ck[0]}`); } }
+        for (const o of x.opts) { for (const g of [o.to, o.no].filter(Boolean)) { if (g !== '끝' && r.label[g] == null) say(at, `갈래가 없다: ${g}`); used.add(g); } if (o.ck && !C.SK[o.ck[0]] && !/^(근력|체력|순발|이해|정교|지략|의지|학식|풍모|지속|수읽기|성품)$/.test(o.ck[0])) say(at, `판정 이름: ${o.ck[0]}`); } }
       if ((x.k === 'nar' || x.k === 'say') && /[0-9~]|^\*|->/.test(x.t)) say(at, `글에 기호나 숫자: ${x.t.slice(0, 40)}`); }
     r.out.forEach((x, i) => { if (x.k === 'label' && !used.has(x.n)) { const p = r.out[i - 1]; if (p && (p.k === 'ask' || p.k === 'go' && !p.cond)) say(at, `닿지 않는 갈래: ${x.n}`); } });
     const conds = []; for (const x of r.out) { if (x.cond) conds.push(x.cond); if (x.k === 'ask') for (const o of x.opts) if (o.cond) conds.push(o.cond); }

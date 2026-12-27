@@ -44,7 +44,7 @@ O.year = function (P) {
 };
 // 소식과 매듭. 달마다 부른다(v2/engine/activities/leadev.js LV.month)
 // 이름난 집 사람을 벴으면 그 집에서 반드시 사람을 보낸다. 직책이 없는 젊은 주연은 보통의 셈(engine/life.js spareSettle)에서 넷에 하나만 뒷일이 있었다
-const PRICE = [[ID, 'galdae_killed', 'tang', '사천당가의 당설을 벤 일'], ['위소청', 'hill_killed', 'huashan', '화산의 위소청을 벤 일']];
+const PRICE = [[ID, 'galdae_killed', 'tang', '사천당가의 당설을 벤 일'], ['위소청', 'hill_killed', 'huashan', '화산의 위소청을 벤 일'], ['pr_dang_somi', 'som_killed', 'tang', '사천당가의 당소미를 벤 일']];
 function price(P) {
   const L = P.v2 && P.v2.lv && P.v2.lv.flag; if (!L) return;
   for (const [id, k, f, why] of PRICE) { const F = L[id]; if (!F || F[k] == null || F.price != null) continue; F.price = P.year; const n = bond(P, id); if (n && !(P.member && P.member.fid === f) && !(P.hooks || []).some(h => h.n === n && ['피값', '복수'].includes(h.k))) I().addHook(P, { k: '피값', n, f, lv: 0, due: P.year + 1, why }); }

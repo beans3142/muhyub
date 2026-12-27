@@ -11,7 +11,7 @@ const EV = {
   pr_dang_somi: {
     plum: set('night meet well spared wine talk_wall spar_young come_idle_young'), green: set('green branch'), war: set('finger'), wed: set('wedday'),
     teal: set('dockwalk talk_step talk_spouse'), silk: set('feast vow head'), red: set('drink_hot drinker spar_bet spar_crowd'),
-    ochre: set('sign rain yeot talk_shoes come_worry_home'), outing: set('nosmell come_idle ask_find come_favor'),
+    ochre: set('taken sign rain yeot talk_shoes come_worry_home'), outing: set('nosmell come_idle ask_find come_favor'),
   },
   당설: {
     war: set('umul yaseup chimsang galdae galdae_ransom'), league: set('uiyak'), silk: set('nadeul drink_1 wine_t'),

@@ -1,7 +1,7 @@
 // data/named.js 검사: 소속 세력·장소·주무공이 있는지, 정본 세계에서 그 세력이 생전에 살아 있는지 확인한다.
 // 실행: node tools/checks/check_named.js
 global.window = global;
-for (const f of ['factions', 'places', 'arts', 'canon', 'named']) require(`../data/${f}.js`);
+for (const f of ['factions', 'places', 'arts', 'canon', 'named']) require(`../../data/${f}.js`);
 const F = new Map(FACTIONS.map(f => [f.id, f])), ARTN = new Set(ARTS.map(a => a.n));
 const err = [], warn = [];
 // 정본 세계의 세력 생존 구간: 역대 수장 기록의 처음과 끝(끝이 null이면 1840년까지 살아 있다)

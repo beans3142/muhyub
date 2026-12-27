@@ -1,7 +1,7 @@
 // 짧은 본문·결과 없는 선택지 세기(원장 L-A205·L-A093). 고칠 자리를 숫자로 먼저 본다.
 // 1) 본문이 짧고(대사 없이 일흔 자 미만) 첫 문장에 까닭이 없는 사건
 // 2) 판정이 있는데 실패 글(r.bad·fum)이 없어 「일이 꼬였다」 같은 공용 한 줄로 끝나는 선택지
-// 쓰는 법: node tools/checks/check_short.js [--list N]   (v2 게임에서 실제로 쓰는 대본만 센다: v2/index.html이 싣는 파일)
+// 쓰는 법: node tools/metrics/count_short.js [--list N]   (v2 게임에서 실제로 쓰는 대본만 센다: v2/index.html이 싣는 파일)
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
