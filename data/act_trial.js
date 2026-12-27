@@ -11,6 +11,7 @@ const I = () => G.LIFE._in;
 
 const pass = (c, how) => ({ go: function* (c) {
   const i = I(), P = c.P, a = c.a;
+  if (P.v2 && !P.auto && G.LIFE.VIL) yield* G.LIFE.VIL.leave(P, '입문', a.f.n); // 집 떠나기 전날(v2/engine/village.js)
   i.say(P, `${how} 이름이 불렸다. 그해 ${i.SEASON(P.month || 3)}, ${a.f.n}의 산문을 넘었다.`, 'big');
   // 산문을 넘기 전 마지막 물음(원장 L-I143). 대답은 P.flags.entryVow에 남아 뒤의 갈림길(총공세 전날 밤 등)이 짚는다
   if (!P.auto) {

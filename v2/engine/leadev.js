@@ -280,6 +280,9 @@ LV.side = function* (P, n, e, t, opt = {}) { // 사건이 아닌 짧은 자리(�
   const c = ctx(P, n.v2id, n); Object.assign(c, { e: Object.assign({ t }, e), vars: opt.vars || {}, tags: new Set(opt.tags || []), vil: opt.vil || null, dBond: 0 });
   yield* run(P, c, e, { id: n.v2id, ev: e.id || t, title: t, bg: e.bg, here: !!opt.here }); return c.out || null;
 };
+// 장면이 그 사람의 집에서 열리지 않으면, 찾아간 걸음이 어떻게 거기 닿았는지를 먼저 적는다(2026-12-26 점검: 찾아갔다는 말 없이 엉뚱한 자리에서 시작했다)
+const CAME = { 집: ['{n:을를} 보러 갔다.', '{n:을를} 찾아 나선 길이었다.', '얼굴이나 보자고 {n}에게 들렀다.'], 밖: ['{n:을를} 찾아갔더니 방금 나갔다고 했다. 간 쪽을 물어 뒤따라 걸었다.', '{n:은는} 집에 없었다. 이웃이 가리킨 쪽으로 가 보았다.', '{n:을를} 찾아 고을을 한 바퀴 돌았다. 사람들이 일러 준 데에 가 보았다.'] };
+const came = (P, n, e) => { const l = CAME[['home', 'front', 'letter'].includes(e.at) ? '집' : '밖'], k = (st(P).cameN = (st(P).cameN || 0) + 1); return l[k % l.length].replace(/\{n(?::(..))?\}/g, (m, j) => j ? I().J(n.name, j) : n.name); };
 LV.visit = function* (P, n) {
   const id = n && n.v2id; if (!id || !P.v2 || !PERSON[id]) return false;
   const s = st(P), d = doorPick(P, n);
@@ -287,7 +290,7 @@ LV.visit = function* (P, n) {
   const t = LV.topic(P, n), l = s.yr[id] === P.year ? [] : LV.list(P, id, 'visit');
   if (t && ((t.w || 1) >= HEAVY || !l.length)) { s.done[`${id}:말감:${t.id}`] = P.year; yield* LV.side(P, n, t, n.name); n._lvY = P.year; return true; }
   if (!l.length) return false;
-  yield* LV.play(P, id, pickOne(P, l, spec), P.month); return true;
+  const e = pickOne(P, l, spec); yield* LV.play(P, id, e, P.month, came(P, n, e)); return true;
 };
 // 선물. 물건은 { n: 이름, tags: [낱말] }(v2/engine/bag.js). 주연의 대본이 없으면 null을 돌려주어 보통 반응이 이어진다
 LV.gift = function* (P, n, item) {

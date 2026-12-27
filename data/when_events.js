@@ -3,6 +3,7 @@
 // 꼬리표: 결:이름 · 안 내 집단의 담 안 · 산문 산문을 세운 문파 사람 · 밖 저잣거리와 길 · 길 멀리 다니는 몸 · 집 내 집과 고향 · 나섬 내 발로 나가 몸을 씀 · 고을에 있어야 하는 것(물 산 기루 관아…) · 그 밖은 사람의 조건
 (function (G) {
 G.WHEN_EVENTS = {
+  'self_back': '결:벗', // 지나간 일의 사람이 돌아온다(engine/selfback.js)
   'L3_fifty': '중년/늙은이 무공', 'L3_fifty/feast': '늙은이', 'L3_fifty/hand': '결:배움 늙은이', 'L3_fifty/wrist': '결:몸',
   'L3_grandchild': '중년/늙은이',
   'L3_seventy': '무공',

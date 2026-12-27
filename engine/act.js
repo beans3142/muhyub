@@ -240,7 +240,7 @@ S.run = function* (P, t, month) {
   ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
   ctx.label = ctx.label || {}; ctx.me = ctx.me || S.me(P); ctx.picks = []; ctx.acc = {};
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
-  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
+  const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && L.WHEN) w *= L.WHEN.own(P, t.id, h.id); /* 이 고을과 내 처지를 짚는 갈래가 앞선다(engine/when.js) */ if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);
   if (P._actForce) { const f = cand.filter(x => x[0].id === P._actForce); if (f.length) cand.splice(0, cand.length, ...f); } // 점검 도구용
   // 같은 갈래(제목)는 여섯 해 안에 다시 열지 않는다. 이미 열린 이야기의 뒤이음은 새 갈래를 먼저 고르되 막지는 않는다
   { const fr = cand.filter(x => L.DIR.fresh(P, x[0].title || t.n)); if (fr.length || !(adm.free || adm.tier >= 4)) cand.splice(0, cand.length, ...fr); }

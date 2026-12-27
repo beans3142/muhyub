@@ -12,10 +12,12 @@ const ML = LIFE.ML = {}, I = () => LIFE._in, J = (w, p) => I().J(w, p);
 const plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '').replace(/[\u2060\u2063]/g, '').replace(/\s+/g, ' ').trim();
 const hash = s => { let x = 7; for (const ch of String(s)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
 const st = P => P.ml || (P.ml = { l: [], from: { y: P.year, m: P.month || 1 }, said: {}, b: null });
+// 친분은 해가 바뀔 때 백 안으로 깎인다(engine/life.js). 여기서도 백까지만 센다: 넘친 만큼 깎인 것을 '사이가 벌어졌다'고 적던 것
+const bond100 = v => Math.round(Math.max(-100, Math.min(100, v || 0)));
 const rels = b => (b.rels || []).filter(r => !/^(아는 사람|제안자|습격자|단골|가족)$/.test(r));
 const GR = { 근력: '몸', 체력: '몸', 강골: '몸', 지속: '몸', 순발: '날램', 반응: '날램', 유연: '날램', 정교: '손', 이해: '머리', 학식: '글', 지략: '눈치', 수읽기: '눈치', 정신력: '마음', 의지: '마음', 회복: '회복', 성품: '성품' };
 const base = P => { const s = {}; for (const k in GR) if (P.st && P.st[k] != null) { const g = GR[k]; s[g] = (s[g] || 0) + I().baseOf(P, k); }
-  return { sung: Object.fromEntries((P.arts || []).map(a => [a.def.n, sungOf(a)])), wpn: Object.assign({}, P.wpn || {}), st: s, qi: I().effQi(P), hurt: P.hurt || 0, tr: (P.traits || []).map(t => t.n), rank: P.member ? P.member.fid + ':' + P.member.rank : '', bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, [Math.round(b.bond || 0), b.alive !== false ? 1 : 0, rels(b).length]])) }; };
+  return { sung: Object.fromEntries((P.arts || []).map(a => [a.def.n, sungOf(a)])), wpn: Object.assign({}, P.wpn || {}), st: s, qi: I().effQi(P), hurt: P.hurt || 0, tr: (P.traits || []).map(t => t.n), rank: P.member ? P.member.fid + ':' + P.member.rank : '', bonds: Object.fromEntries((P.bonds || []).map(b => [b.id, [bond100(b.bond), b.alive !== false ? 1 : 0, rels(b).length]])) }; };
 const mx = a => I().artMax ? I().artMax(a.def) : 12, sungOf = a => Math.min(mx(a), Math.floor((a.sung || 0) + 1e-6));
 const SINO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십', '십일', '십이'], sw = (n, a) => n < 1 ? '입문' : `${SINO[n] || n}${a.def.layers ? '층' : '성'}`;
 // 같은 말이 거듭 나오지 않게 갈래마다 차례로 돌려 쓴다
@@ -69,7 +71,7 @@ ML.tick = function (P, atYear) {
   s.b = b; scan(P, false, y, m);
 };
 // 성격대로 지나간 일로 달라진 친분은 그 줄에서 이미 말했다. 그만큼은 셈에서 뺀다
-ML.skipBond = (P, n, d) => { const s = st(P), o = s.b && s.b.bonds[n.id]; if (o) o[0] += d; };
+ML.skipBond = (P, n, d) => { const s = st(P), o = s.b && s.b.bonds[n.id]; if (o) o[0] = bond100(o[0] + d); };
 // 기록에 적힌 큰 일과 나와 닿은 소식. 이미 화면에서 본 줄(_tt)과 성격대로 지나간 일(self)은 싣지 않는다
 const MAIN = /정마대전|대전이|천마|무림맹|사도련|단천|삼신|혈겁|토벌령|총동원/;
 // 오래된 기록 글 가운데 자주 나오면서 돌려 말한 것은 쉬운 말로 바꾸어 싣는다(기록 자체는 그대로다). null이면 싣지 않는다
