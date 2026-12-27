@@ -1,6 +1,6 @@
 // 하찮은 일 대장(data/trifle/ledger.js)을 만든다: 장면마다 고르는 길에 무엇이 걸렸는지 버리는 생에서 짚어 적는다(engine/trifle.js가 읽는다).
 // 게임 안에서 짚으면 장면이 사람을 세우거나 기억을 남겨 생이 바뀌므로, 여기서만 짚는다. 새 장면을 만들면 다시 돌린다.
-//   node tools/generators/gen_trifle.cjs          일꾼 넷이 두 번 나누어 돌고 합쳐 쓴다(100초쯤)
+//   node tools/generators/gen_trifle.cjs          일꾼 여덟 몫을 둘씩 돌려 합쳐 쓴다(몇 분)
 //   node tools/generators/gen_trifle.cjs --part k 일꾼 하나(안에서 쓴다)
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), cp = require('node:child_process'), root = path.join(__dirname, '..', '..'), N = 4; // 앞의 넷은 사건 목록을 짚고, 뒤의 넷은 생을 굴리며 물어 오는 장면을 그 자리에서 짚는다(부를 때 재료를 받아야 열리는 장면)
 const pi = process.argv.indexOf('--part');

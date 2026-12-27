@@ -3,8 +3,11 @@
 const cp = require('node:child_process'), path = require('node:path'), { CAP } = require(path.join(__dirname, '../../tools/lib/slots.js'));
 const HEAVY = /(?:^|[\s"'(=])(?:[^\s"']*\/)?node\s+(?!--check\b|-c\b)(?:-\S+\s+)*["']?[^\s"';|&]*tools\/(?:checks|qa|metrics|generators)\/([\w-]+)\.c?js/g;
 const FAN = /^(regress|check_story|check_main_arcs|test_v3|v3_metrics|measure_mentor|gen_trifle)$/;
+const list = () => process.platform === 'win32' // 윈도우에는 ps가 없다
+  ? cp.execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)\" }"], { encoding: 'utf8' }).replace(/"([^"]*)"/g, '$1').replace(/\\/g, '/').replace(/C:\/Program Files\//gi, 'C:/').replace(/node\.exe/gi, 'node')
+  : cp.execFileSync('ps', ['-axo', 'pid=,ppid=,args='], { encoding: 'utf8' });
 function running() { // 지금 도는 무거운 검사. 띄우고 기다리기만 하는 부모는 세지 않는다
-  const l = cp.execFileSync('ps', ['-axo', 'pid=,ppid=,args='], { encoding: 'utf8' }).split('\n').map(x => x.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(m => m && /^\S*node\s+(?:-\S+\s+)*\S*tools\/(?:checks|qa|metrics|generators)\/[\w-]+\.c?js/.test(m[3]));
+  const l = list().split('\n').map(x => x.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(m => m && /^\S*node\s+(?:-\S+\s+)*\S*tools\/(?:checks|qa|metrics|generators)\/[\w-]+\.c?js/.test(m[3]));
   const parents = new Set(l.map(m => m[2])); return l.filter(m => !parents.has(m[1])).length;
 }
 function asked(cmd) { // 이 명령이 한꺼번에 띄울 수. 뒤로 보낸 것(&)은 함께 돌고, 이어 쓴 것(; && |)은 차례로 돈다

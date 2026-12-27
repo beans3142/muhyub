@@ -6,6 +6,7 @@ const html = fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8'); globalTh
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
 const G = globalThis, LV = LIFE.LEV, C = LIFE.CALL, bad = [], say = (id, m) => bad.push(`${id}: ${m}`), N = +process.argv[2] || 12, only = process.argv[3];
+const STAT = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품'.split(' ')); // check_side.cjs와 같은 목록
 let evN = 0, askN = 0, optN = 0, few = 0; const hist = {};
 for (const id of C.ids) { if (only && id !== only) continue; const d = G.CALLING[id], ids = new Set(d.ev.map(e => e.id)); if (ids.size !== d.ev.length) say(id, '사건 이름이 겹친다');
   for (const e of d.ev) { evN++; const at = `${id}/${e.id}`; let r; try { r = LV.parse(e); } catch (x) { say(at, x.message); continue; }
@@ -16,6 +17,7 @@ for (const id of C.ids) { if (only && id !== only) continue; const d = G.CALLING
         for (const o of x.opts) { for (const g of [o.to, o.no].filter(Boolean)) { if (g !== '끝' && r.label[g] == null) say(at, `갈래가 없다: ${g}`); used.add(g); } if (o.ck && !C.SK[o.ck[0]] && !/^(근력|체력|순발|이해|정교|지략|의지|학식|풍모|지속|수읽기|성품)$/.test(o.ck[0])) say(at, `판정 이름: ${o.ck[0]}`); } }
       if ((x.k === 'nar' || x.k === 'say') && /[0-9~]|^\*|->/.test(x.t)) say(at, `글에 기호나 숫자: ${x.t.slice(0, 40)}`); }
     r.out.forEach((x, i) => { if (x.k === 'label' && !used.has(x.n)) { const p = r.out[i - 1]; if (p && (p.k === 'ask' || p.k === 'go' && !p.cond)) say(at, `닿지 않는 갈래: ${x.n}`); } });
+    for (const m of e.play.matchAll(/~[^\n]*?grow:([가-힣]+)/g)) if (!STAT.has(m[1])) say(at, `없는 능력치 성장: ${m[1]}`);
     const conds = []; for (const x of r.out) { if (x.cond) conds.push(x.cond); if (x.k === 'ask') for (const o of x.opts) if (o.cond) conds.push(o.cond); }
     for (const c0 of conds) for (const t of c0.split(/[,&]/)) { const w = t.replace('!', '').trim(); if (w.includes(':') ? !(LV.TEST[w.split(':')[0]] || /^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정|일|상)$/.test(w.split(':')[0])) : false) say(at, `조건 낱말: ${w}`); } } }
 // 표시(flag)는 어디선가 켜져야 물을 수 있다

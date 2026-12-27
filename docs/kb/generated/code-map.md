@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `1dc8975883b90febf97208263e312e180dbcbb896be822218cb4c2cf77ed2ff6`
+런타임 지문: `daa84cdfbcab7e47283078f3a65376519c7b2103d803b9cf86ed2777a2d2af70`
 
 ## 도메인별 핵심 경로
 
@@ -2350,7 +2350,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 30 | 직접 src 목록 없음 |
+| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 32 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
@@ -2413,7 +2413,7 @@ base: `(없음)`
 | [tools/checks/check_scene_flow.cjs](../../../tools/checks/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/checks/check_scene_lines.js](../../../tools/checks/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_scenes.js](../../../tools/checks/check_scenes.js) | 47 | 직접 src 목록 없음 |
-| [tools/checks/check_self.cjs](../../../tools/checks/check_self.cjs) | 56 | 직접 src 목록 없음 |
+| [tools/checks/check_self.cjs](../../../tools/checks/check_self.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_side.cjs](../../../tools/checks/check_side.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_spawn.cjs](../../../tools/checks/check_spawn.cjs) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_speech.js](../../../tools/checks/check_speech.js) | 51 | 직접 src 목록 없음 |
@@ -2473,7 +2473,7 @@ base: `(없음)`
 | [tools/legacy/p7_sim.js](../../../tools/legacy/p7_sim.js) | 104 | 직접 src 목록 없음 |
 | [tools/lib/draw_lib.cjs](../../../tools/lib/draw_lib.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/lib/life_lint.js](../../../tools/lib/life_lint.js) | 59 | 직접 src 목록 없음 |
-| [tools/lib/slots.js](../../../tools/lib/slots.js) | 30 | 직접 src 목록 없음 |
+| [tools/lib/slots.js](../../../tools/lib/slots.js) | 35 | 직접 src 목록 없음 |
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/maintenance/link_foresight.py](../../../tools/maintenance/link_foresight.py) | 9 | 직접 src 목록 없음 |
