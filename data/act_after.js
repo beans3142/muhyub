@@ -129,7 +129,7 @@ function lastWords(c) {
 }
 function* feudFight(c, mul) {
   const P = c.P, i = I(), foe = c.a.foe;
-  const r = yield* i.fight(P, foe, { lethal: true, pMul: mul });
+  const r = yield* i.fight(P, foe, { lethal: true, pMul: mul, fated: true });
   if (!P.alive) return null;
   if (r && r.win) { foe.rels = (foe.rels || []).filter(x => x !== '원수'); foe.alive = false; i.addAch(P, '원수를 갚다'); say(c, [['f', '쓰러진 {f|이가} 마지막으로 입을 열었다.', lastWords(c)], ['nar', '나는 그 말에 대꾸하지 않았다. 여러 해 품고 다닌 것이 그 자리에서 다 빠져나갔다.']], 'big'); }
   return null;

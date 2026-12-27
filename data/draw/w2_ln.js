@@ -13,7 +13,7 @@ const good = c => !c._draw || c._draw.good !== false, purse = (c, k) => { c.P.we
 const turn = {}, fake = (c, key, list, cast) => { if (c.st) return; const k = turn[key] = (turn[key] || 0) + 1; c.st = Object.assign({ a: 1, fake: 1 }, list[k % list.length]); for (const q of cast.split(' ')) if (!c.cast[q]) { const n = c.cast[q] = I().makeNpc(c.P, '사람', [0, 1], {}); c.label[q] = c.label[q] || n.name; } };
 const flag = (c, o) => { c.a = Object.assign({}, c.a); for (const [k, v] of Object.entries(o)) if (v) c.a[k] = 1; };
 // 싸움을 부르고 이겼는지만 넘긴다. 글은 새로 쓴 「이긴」 「진」이 맡는다
-const duel = function* (c, foe, name) { const r = yield* I().fightAsk(c.P, foe, name, { lethal: true, forced: true, noAfter: true }); return c.P.alive ? !!(r && r.win) : null; };
+const duel = function* (c, foe, name, fated) { const r = yield* I().fightAsk(c.P, foe, name, { lethal: true, forced: true, noAfter: true, fated }); return c.P.alive ? !!(r && r.win) : null; };
 const officer = c => Object.assign(I().makeNpc(c.P, '토벌대 군관', [0, 1]), { org: null });
 
 // ═════════ 산채의 신참 둘째 토막: 형이 채주를 몰아내자고 한다(ln_lair/a2) ═════════
@@ -268,7 +268,7 @@ const lairEnd = (c, name, ev, ach) => { const P = c.P, m = P.member, f = m && G.
 const fin = (a, b) => function* (c) { const q = good(c) || !b ? a : b; if (q.dong != null) love(c.cast.dong, q.dong); if (q.kill) dead(c.cast.dong, c); if (q.peace) c.cast.dong.rels = (c.cast.dong.rels || []).filter(r => r !== '원수'); if (q.jail) c.cast.dong.jail = c.P.year + 2; if (q.vil) love(c.cast.old, q.vil); if (q.wanted) c.P.wanted = c.P.year + q.wanted; lairEnd(c, ...q.end); };
 const BURNED = ['burned', '산채가 불타고 떠돌이가 되었다'], CHIEF = ['chief', '산채의 두령 자리에 앉았다', '녹림의 두령'];
 // 형과 싸우는 길. 이기면 형은 죽는다(옛 장면과 같은 셈)
-const vsDong = function* (c) { const w = yield* duel(c, c.cast.dong, '토벌전'); if (w == null) return null; if (w) { dead(c.cast.dong, c); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); } else lairEnd(c, ...BURNED); return { bad: !w, cls: w ? 'big' : 'ng' }; };
+const vsDong = function* (c) { const w = yield* duel(c, c.cast.dong, '토벌전', true); if (w == null) return null; if (w) { dead(c.cast.dong, c); lairEnd(c, 'killdong', '산채의 토벌전에서 어릴 적 형을 베었다', '산채의 칼'); } else lairEnd(c, ...BURNED); return { bad: !w, cls: w ? 'big' : 'ng' }; };
 const vsArmy = (win, lose) => function* (c) { const w = yield* duel(c, officer(c), '토벌전'); if (w == null) return null; if (!w && lose && lose.wanted) c.P.wanted = c.P.year + lose.wanted; lairEnd(c, ...(w ? win || CHIEF : BURNED)); return { bad: !w, cls: w ? 'big' : 'ng' }; };
 DO['ln_lair/a3'] = {
   prep: c => { fake(c, 'lair3', [{ side: 'boss' }, { side: 'dong' }, { side: 'army' }, { side: 'village' }, { side: 'none' }], LAIR); if (c.st.fake && G.LIFE.SITU.is(c.P, '의술앎')) c.st.side = 'village'; lair(c); const s = c.st.side; flag(c, { 채주편: s === 'boss', 형편: s === 'dong', 관군편: s === 'army', 외톨: s !== 'boss' && s !== 'dong' && s !== 'army' && s !== 'village', 채주산: s === 'dong' && c.cast.boss && c.cast.boss.alive !== false }); },
