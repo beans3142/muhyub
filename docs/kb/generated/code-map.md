@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `67f1a58b0a5b2eeac88ce08dc3132f089584f6ca833d4a0128a580d76411ea5e`
+런타임 지문: `8c76de7bacd38b582fd527cbc805eff61349feeac005674b1a2192737a11f906`
 
 ## 도메인별 핵심 경로
 
@@ -2343,7 +2343,7 @@ base: `(없음)`
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/maintenance/link_foresight.py](../../../tools/maintenance/link_foresight.py) | 9 | 직접 src 목록 없음 |
-| [tools/maintenance/stamp.js](../../../tools/maintenance/stamp.js) | 11 | 직접 src 목록 없음 |
+| [tools/maintenance/stamp.js](../../../tools/maintenance/stamp.js) | 12 | 직접 src 목록 없음 |
 | [tools/metrics/_sitscan.js](../../../tools/metrics/_sitscan.js) | 18 | 직접 src 목록 없음 |
 | [tools/metrics/arc_freq.js](../../../tools/metrics/arc_freq.js) | 36 | 직접 src 목록 없음 |
 | [tools/metrics/count_draw.cjs](../../../tools/metrics/count_draw.cjs) | 10 | 직접 src 목록 없음 |
