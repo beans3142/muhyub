@@ -243,8 +243,8 @@ function* heirEnd(P, f) {
 
 // ---------- 4. 마도관 ----------
 const GWAN = [
-  ['pair', 11, '마도관의 밥은 둘에 하나다. 짝지은 두 관생이 마당에서 맞붙고, 이긴 쪽만 밥을 먹는다. 오늘 내 짝은 같은 방 동기 {p}다.', [['이긴다', '근력'], ['밤에 그의 밥을 훔친다', '정교. 들키면 매']]],
-  ['poison', 12, '교관이 관생들 입에 검은 환약을 하나씩 넣었다. 독을 조금씩 먹여 몸에 독을 익히는 것이라 했다. 해독 탕약은 방마다 한 사발뿐이다. 밤새 열이 끓었다. 옆자리 {p}도 사발을 노려보고 있다.', [['이를 악물고 버틴다', '지속'], ['{p}보다 먼저 사발을 비운다', '그의 몫까지. 그는 버텨야 한다']]],
+  ['pair', 11, '마도관의 밥은 둘에 하나다. 짝지은 두 관생이 마당에서 맞붙고, 이긴 쪽만 밥을 먹는다. 오늘 내 짝은 같은 방 동기 {p}다.', [['힘으로 맞붙어 이긴다', '근력'], ['밤에 그의 밥을 훔친다', '정교. 들키면 매']]],
+  ['poison', 12, '교관이 관생들 입에 검은 환약을 하나씩 넣었다. 독을 조금씩 먹여 몸에 독을 익히는 것이라 했다. 해독 탕약은 방마다 한 사발뿐이다. 밤새 열이 끓었다. 옆자리 {p}도 사발을 노려보고 있다.', [['이를 악물고 버틴다', '지속'], ['{p}보다 먼저 해독 탕약을 다 마신다', '그의 몫까지. 그는 버텨야 한다']]],
   ['march', 13, '한겨울 설산 행군이다. 사흘 동안 불을 피우지 말고 산 하나를 넘으라 했다. 둘째 날 밤 {p}가 눈 속에 주저앉았다.', [['업고 간다', '근력·지속. 교관은 약한 짓으로 본다'], ['두고 간다', '살아남는다']]],
   ['first', 14, '교관이 사로잡은 정파 무사를 마당에 꿇렸다. 관생들 손에 목검 대신 진검이 쥐여졌다. "교의 칼은 망설이지 않는다. 망설이는 놈은 내일 저 자리에 앉는다."', [['벤다', '첫 살인'], ['칼을 내린다', '벌. 교관의 경멸']]],
 ];
@@ -654,8 +654,8 @@ function* challenged(P, f) {
   { const b = LIFE.seatBand && LIFE.seatBand(P, `${f.n}의 ${SEAT[rk - 1]}`, { fac: f }); if (P.realm >= (b ? b[1] : rk) + 2) return; }
   const n = i.makeNpc(P, `${f.n}의 ${SEAT[rk - 1]}`, [0, 1], { fac: f }); n.org = f.n; n.fid = f.id; n.age = Math.max(16, P.age - 3 - Math.floor(P.R() * 6));
   const text = `${SEAT[rk - 1]} ${J(n.name, '이가')} 연무장 한가운데서 내 이름을 불렀다. 내 ${SEAT[rk]} 띠를 걸고 겨루자는 것이다. 교에서 도전을 받고 물러서는 자는 띠를 내놓는다.`;
-  const c = yield { ask: '강자존: 도전받다', text, who: n, options: [['받는다', '지면 띠를 잃는다'], ['띠를 내놓는다', '자리를 잃고 웃음거리가 된다']] };
-  if (rpOwn(P, ['받는다', '띠를 내놓는다'], c)) return;
+  const c = yield { ask: '강자존: 도전받다', text, who: n, options: [['도전을 받는다', '지면 띠를 잃는다'], ['물러서고 띠를 내놓는다', '자리를 잃고 웃음거리가 된다']] };
+  if (rpOwn(P, ['도전을 받는다', '물러서고 띠를 내놓는다'], c)) return;
   i.say(P, text, 'act', P.month);
   CU.stats.vol.chal = CU.stats.vol.chal || { win: 0, lose: 0, yield: 0 };
   const drop = () => { if (!P.member) return; P.member.rank = Math.max(0, rk - 1); P.member.rankY = P.year; i.meet(P, n, '원수'); n.bond = -30; };
@@ -726,8 +726,8 @@ function* mightTakes(P, f) {
   // 끌려온 사람들: 강한 자가 먼저 고른다. 나는 그 줄에 서지 않는다(고를 수 있는 것은 눈을 돌리느냐, 빼내느냐)
   const pplN = cu.pplN = (cu.pplN || 0) + 1;
   const text = (pplN > 1 ? pk(P, ['또 한 무리가 끌려왔다. 이번엔 강 건너 마을이라 한다. ', '정벌대가 돌아온 날이다. 밧줄에 묶인 줄이 지난번보다 길다. ']) : '') + `정벌에서 끌려온 마을 사람들이 마당에 꿇어앉았다. 대주가 공 세운 순서대로 데려갈 사람을 고르게 했다. 강한 자가 먼저 고르고, 남은 사람은 성화 제단의 노역에 끌려간다. 노역에서 돌아온 사람은 없다.`;
-  const c = yield { ask: '강자존: 끌려온 사람들', text, options: [['눈을 돌린다', ''], ['내 차례에 아이 하나를 데려가 산 아래로 내보낸다', '정교. 들키면 형당']] };
-  if (rpOwn(P, ['눈을 돌린다', '내 차례에 아이 하나를 데려가 산 아래로 내보낸다'], c)) return;
+  const c = yield { ask: '강자존: 끌려온 사람들', text, options: [['못 본 척 고개를 돌린다', ''], ['내 차례에 아이 하나를 데려가 산 아래로 내보낸다', '정교. 들키면 형당']] };
+  if (rpOwn(P, ['못 본 척 고개를 돌린다', '내 차례에 아이 하나를 데려가 산 아래로 내보낸다'], c)) return;
   i.say(P, text, 'act', P.month);
   if (c === 0) i.say(P, '고개를 돌렸다. 마당이 빌 때까지 울음소리가 들렸다.', 'muted', P.month);
   else { const r = i.check(P, '정교', 55); if (r.ok) { P.align = Math.min(100, P.align + 5); i.say(P, '밤에 아이를 산 아래 길목까지 데려가 등을 떠밀었다. 돌아보지 말라고 했다.', 'ok', P.month); } else { P.merit = Math.max(0, P.merit - 15); i.say(P, '길목에서 순찰 교도에게 들켰다. 아이는 그 자리에서 끌려갔다. 나는 형당에서 등가죽이 벗겨지도록 맞았다.', 'ng', P.month); i.hurtMe(P, 2, { kind: '외상', part: '등', why: '형당에서 매를 맞아' }); } }
@@ -739,8 +739,8 @@ function* mentor(P, f, why) {
   const e = i.makeNpc(P, `${f.n}의 장로`, [1, 2], { fac: f, band: [4, 5] }); e.org = f.n; e.fid = f.id; e.age = 55 + Math.floor(P.R() * 20);
   const foe = i.makeNpc(P, `${f.n}의 장로`, [1, 2], { fac: f, band: [4, 5] }); foe.org = f.n; foe.fid = f.id; foe.age = 50 + Math.floor(P.R() * 20);
   const text = `${J(why, '을를')} 지켜본 장로 ${J(e.name, '이가')} 나를 불렀다. "내 밑으로 와라. 내 제자가 되면 내 무공을 받고, 내 그늘에서 산다. 대신 내 적이 네 적이 된다. 장로 ${foe.name} 같은 자들 말이다."`;
-  const c = yield { ask: '장로의 눈', text, who: e, options: [['제자의 예를 받아들인다', '진짜 마공과 비호. 장로의 적이 생긴다'], ['홀로 간다', '']] };
-  if (rpOwn(P, ['제자의 예를 받아들인다', '홀로 간다'], c)) { cu.master = -1; return; } // 대응 층의 수로 물러섰다
+  const c = yield { ask: '장로의 눈', text, who: e, options: [['장로를 사부로 받아들인다', '진짜 마공과 비호. 장로의 적이 생긴다'], ['제자가 되지 않고 홀로 간다', '']] };
+  if (rpOwn(P, ['장로를 사부로 받아들인다', '제자가 되지 않고 홀로 간다'], c)) { cu.master = -1; return; } // 대응 층의 수로 물러섰다
   i.say(P, text, 'act', P.month);
   CU.stats.mentor = CU.stats.mentor || { offer: 0, take: 0, art: {} }; CU.stats.mentor.offer++;
   if (c !== 0) { cu.master = -1; i.say(P, `${J(e.name, '은는')} 대꾸하지 않고 돌아섰다. 두 번 부르는 장로는 없다.`, 'muted', P.month); return; }

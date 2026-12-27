@@ -19,6 +19,8 @@
 | asset-reference | [art/prompts-v2-cast.md](../../../art/prompts-v2-cast.md) | ver 2 주요 인물 그림 문구 | — |
 | historical-design | [design.md](../../../design.md) | 강호 천만 분의 일 — 처음 설계 (2026-11 초) | — |
 | navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
+| navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
+| navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
 | archive | [docs/archive/system-초안.md](../../../docs/archive/system-%EC%B4%88%EC%95%88.md) | 시스템 설계 — 등급·특성·초기 스탯 (초안) | — |
 | design-reference | [docs/choice-pool.md](../../../docs/choice-pool.md) | 선택지 뽑기 (engine/pool.js) | — |
 | historical-feedback | [docs/combat-feedback.md](../../../docs/combat-feedback.md) | 전투 화면 피드백과 목표 (매 화면 검토 기준) | — |
@@ -28,9 +30,13 @@
 | design-reference | [docs/combat-six-qa.md](../../../docs/combat-six-qa.md) | 최초 비교판의 검증 기록 — 디자인 반려됨 | — |
 | historical-design | [docs/combat-v3-design.md](../../../docs/combat-v3-design.md) | 전투 엔진 여섯 — 3차 설계 (2026-12-10) | — |
 | design-reference | [docs/combat-v4-brief.md](../../../docs/combat-v4-brief.md) | 전투 여섯 — 4차 기획서 (요구·준수 규칙·자가복제 기준·컨셉) | combat |
+| design-reference | [docs/dialogue-briefs/label.md](../../../docs/dialogue-briefs/label.md) | label.md | — |
+| design-reference | [docs/dialogue-briefs/read.md](../../../docs/dialogue-briefs/read.md) | read.md | — |
+| design-reference | [docs/dialogue-briefs/write.md](../../../docs/dialogue-briefs/write.md) | write.md | — |
 | design-reference | [docs/dialogue-draw-samples.md](../../../docs/dialogue-draw-samples.md) | 대사 견본, 둘째 묶음 | — |
 | design-reference | [docs/dialogue-draw-standard.md](../../../docs/dialogue-draw-standard.md) | 대사 쓰는 기준, 초안 | — |
 | design-reference | [docs/dialogue-draw.md](../../../docs/dialogue-draw.md) | 대사 뽑기 | — |
+| design-reference | [docs/dialogue-status.md](../../../docs/dialogue-status.md) | 대사 전면 개편: 어디까지 했고 어떻게 이어 가는가 (2026-12-27) | — |
 | design-reference | [docs/dialogue-write-guide.md](../../../docs/dialogue-write-guide.md) | 사건을 대화로 쓰는 법 (대사 뽑기 장면) | — |
 | design-reference | [docs/ev-ledger/README.md](../../../docs/ev-ledger/README.md) | 사건 정리 대장 | — |
 | design-reference | [docs/events-jianghu-cards.md](../../../docs/events-jianghu-cards.md) | 강호 사건 카드: 전쟁, 소속의 일, 의뢰, 다툼, 어린 시절 | — |
@@ -115,6 +121,8 @@
 | design-reference | [docs/qa/2026-12-22-처리.md](../../../docs/qa/2026-12-22-%EC%B2%98%EB%A6%AC.md) | 2026-12-22 삶 QA 처리 현황 | — |
 | design-reference | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | design-reference | [docs/realm-baseline.md](../../../docs/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
+| design-reference | [docs/remaining-scenes/README.md](../../../docs/remaining-scenes/README.md) | 사건 개편 인수인계 (2026-12-27) | — |
+| design-reference | [docs/remaining-scenes/method.md](../../../docs/remaining-scenes/method.md) | 장면을 새로 쓰는 방식과 검수 기준 | — |
 | design-reference | [docs/research-community.md](../../../docs/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
 | design-reference | [docs/rules/README.md](../../../docs/rules/README.md) | 제작 규칙 | — |
 | design-reference | [docs/rules/cast.md](../../../docs/rules/cast.md) | 상대 규칙 | — |
@@ -207,4 +215,4 @@
 
 줄바꿈 정규화 후 SHA-256으로 비교한다. 의미상 중복 여부는 별도 검토한다.
 
-없음.
+- [docs/README.md](../../../docs/README.md), [docs/README.md](../../../docs/README.md), [docs/README.md](../../../docs/README.md)
