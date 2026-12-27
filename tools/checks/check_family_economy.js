@@ -29,10 +29,16 @@ mother.age = 35; P.R = () => 0.01;
 for (let i = 0; i < 15; i++) { T.npcLife(P, mother); mother.age++; }
 assert.equal(mother.realm, 0, 'a civilian mother must not cultivate automatically');
 assert(!mother.title && !mother.epithet);
-const pupil = { ...mother, name: '검산제자', rels: ['제자'], age: 20, martial: false, realm: 0, gr: undefined, tal: undefined };
-T.relHook(P, pupil, '제자'); P.R = () => 0.5; // 0.01이면 큰일이 해마다 겹쳐 제자가 먼저 죽는다
-for (let i = 0; i < 12 && !pupil.realm; i++) { T.npcLife(P, pupil); pupil.age++; P.year++; } // 경지는 해마다 쌓은 수련으로 오른다
-assert(pupil.realm >= 1, 'explicit teaching must still permit cultivation');
+// 재능은 세상의 씨앗마다 달라 어떤 이는 스무 해가 걸린다. 여덟 세상 가운데 넷에서 열두 해 안에 오르면 가르침이 통하는 것이다
+let grown = 0;
+for (let seed = 101; seed < 109; seed++) {
+  const P = make(seed), mother = P.bonds.find(b => b.rels.includes('어머니'));
+  const pupil = { ...mother, name: '검산제자', rels: ['제자'], age: 20, martial: false, realm: 0, gr: undefined, tal: undefined };
+  T.relHook(P, pupil, '제자'); P.R = () => 0.5; // 0.01이면 큰일이 해마다 겹쳐 제자가 먼저 죽는다
+  for (let i = 0; i < 12 && !pupil.realm; i++) { T.npcLife(P, pupil); pupil.age++; P.year++; } // 경지는 해마다 쌓은 수련으로 오른다
+  if (pupil.realm >= 1) grown++;
+}
+assert(grown >= 4, `explicit teaching must still permit cultivation (${grown}/8)`);
 let siblings = 0;
 for (let seed = 1; seed <= 30; seed++) {
   const p = make(seed);

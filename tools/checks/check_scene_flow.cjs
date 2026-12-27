@@ -58,7 +58,7 @@ function look(P, v, prev) {
   if (/쪽을 (골랐|택했)/.test(text) && !/갈림길/.test(text) || /때 「/.test(text) || (old.length && /때|생긴 실마리/.test(text.split(old[0])[1].slice(0, 12)))) put('기록_읊기', text.slice(0, 90));
   if (/만이구려|만이구나|만입니다|오랜만/.test(text)) { const w = v.npc || v.who, home = w && ((w.rels || []).some(r => /^(배우자|아내|남편)$/.test(r)) || w === P.spouse); if (hurt.test(text) || home) put('어긋난_인사', text.slice(0, 110)); }
   const tok = text.match(/"[^"]*"|“[^”]*”|[^"“”]+/g) || [];
-  tok.forEach((t, i) => { if (v.drawn || /^["“]/.test(t) || !/^["“]/.test(tok[i + 1] || '')) return; const x = (t.split(/(?<=[.!?…])\s+/).filter(y => y.trim()).pop() || '').trim(); if (MINE.test(x) && !OTHERS.test(x) && !QUIET.test(x) && !(prev && prev.ask === ask && prev.pick)) put('고르기_전_내_말', `${x} ${tok[i + 1]}`.slice(0, 120)); }); // 같은 사건에서 바로 앞에 고른 말이 결과로 옮겨진 것은 괜찮다
+  tok.forEach((t, i) => { if (v.drawn || /^["“]/.test(t) || !/^["“]/.test(tok[i + 1] || '')) return; const x = (t.split(/(?<=[.!?…])\s+/).filter(y => y.trim()).pop() || '').trim(); if (MINE.test(x) && !OTHERS.test(x) && !QUIET.test(x) && !(prev && prev.pick && (prev.ask === ask || prev.drawn && i === 0 && prev.year === P.year))) put('고르기_전_내_말', `${x} ${tok[i + 1]}`.slice(0, 120)); }); // 같은 사건에서 바로 앞에 고른 말이 결과로 옮겨진 것은 괜찮다. 새 글 장면의 결과는 제목이 다른 다음 물음(겨룸) 맨 앞에 실리기도 한다
   if (/data-by="나"/.test(String(v.text)) && !v._after && !v.drawn) put('고르기_전_내_말', text.slice(0, 110));
   const cue = text.match(/\([가-힣 ]{2,18}\) ?["“]/); if (cue) put('괄호_지문', cue[0]);
   const m = text.replace(/"[^"]*"/g, ' ').match(new RegExp(`(내공이 얕아 보이는|기척이 묘한|가늠이 되지 않는|${REALM}(?:으로|로) 보이는) [가-힣]{2,}`)); if (m) put('이름_사이_경지', m[0]);
@@ -67,7 +67,7 @@ function look(P, v, prev) {
     for (let j = 0; j < i; j++) if ((added(ls[i]) || added(ls[j])) && !/^["“]/.test(ls[i]) && !/^["“]/.test(ls[j]) && same(ls[i], ls[j])) put('같은_뜻의_길', `${ls[j]} / ${ls[i]}`);
     if (added(ls[i])) { const who = (P.bonds || []).find(b => b && b.name && !commons.has(b.name) && b !== v.npc && b !== v.who && new RegExp(`(^|[ "“])${b.name}(이|가|은|는|을|를|의|과|와|도|에게|께|한테|부터|이나|나)?(?=[ ,.]|$)`).test(ls[i]) && !(b.name.length < 3 && !new RegExp(`${b.name}(이|가|은|는|을|를|의|과|와|도|에게|께|한테)`).test(ls[i])) && !text.includes(b.name)); if (who && !(prev && prev.text.includes(who.name))) put('글에_없는_사람', ls[i]); }
   }
-  return { ask, text: prev && prev.ask === ask && prev.year === P.year ? `${prev.text} ${text}` : text, ls, fight, year: P.year };
+  return { ask, text: prev && prev.ask === ask && prev.year === P.year ? `${prev.text} ${text}` : text, ls, fight, drawn: !!v.drawn, year: P.year };
 }
 
 const t0 = Date.now();

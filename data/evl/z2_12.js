@@ -2,7 +2,7 @@
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER, W = G.WHEN_EVENTS, A = G.ACTS, hap = (id, h) => { const l = A[id] && (A[id].happen || A[id]); return Array.isArray(l) ? l.find(x => x.id === h) : null; };
-const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) x.w = () => 0; } }, take = (id, h, w) => { const x = hap(id, h); if (x) x.w = w; };
+const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) { x.w = () => 0; x.off = 1; } } }, take = (id, h, w) => { const x = hap(id, h); if (x) x.w = w; };
 // 옛 선택지가 깃발(c.F)과 겪은 일(c.did)을 읽는 장면. 그 둘이 없는 처지(점검 도구)에서도 멈추지 않게 한다
 const safe = (id, h) => { const x = hap(id, h); if (!x) return; for (const k of ['open', 'opts']) { const f = x[k]; if (typeof f === 'function') x[k] = c => { if (!c.F) c.F = () => false; if (!c.did) c.did = () => false; return f(c); }; } };
 safe('tr_doc_last', 'book'); safe('to_eu_m2_adopt', 'home'); safe('to_eu_m4_shrine', 'old'); safe('to_eu_m5_last', 'burn'); safe('to_eu_vt1', 'count');

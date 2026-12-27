@@ -5,11 +5,10 @@
 // node tools/checks/check_main_arcs.cjs 생 수 [씨앗]  실제 생을 돌려 저절로 뜨는 수를 센다. 뜰 수 있는 사람(그해 살아 있고 조건이 맞는 사람) 가운데 몇이 보았는지
 const PART = /^(\d+)\/(\d+)$/.exec(process.argv[2] || '');
 if (!process.argv[2] || PART) { // 한 번에 다 펴면 몇 분이 걸린다. 장면마다 다른 프로세스로 나눈다
-  const { spawn } = require('node:child_process'), src = require('node:fs').readdirSync(require('node:path').join(__dirname, '../../v2/data')).filter(f => /^arcs_main\d*\.js$/.test(f)).map(f => require('node:fs').readFileSync(require('node:path').join(__dirname, '../../v2/data', f), 'utf8')).join('\n');
-  const ids = [...src.matchAll(/id: '(main_\w+)'/g)].map(m => m[1]).filter((id, i) => !PART || i % PART[2] === PART[1] - 1), left = ids.slice(), t0 = Date.now(); let ng = 0, live = 0;
-  const go = () => { while (live < Math.max(2, require('node:os').cpus().length) && left.length) { const id = left.shift(), c = spawn(process.execPath, [__filename, id]); let o = ''; live++; c.stdout.on('data', d => o += d); c.stderr.on('data', d => o += d);
-    c.on('close', code => { live--; if (code) ng++; console.log(`[${id}] ${o.trim()}`); if (left.length) go(); else if (!live) { console.log(`장면 ${ids.length} · ${Math.round((Date.now() - t0) / 1000)}초 · ${ng ? `실패한 장면 ${ng}` : '모두 통과'}`); process.exit(ng ? 1 : 0); } }); } };
-  go(); return;
+  const slots = require('../lib/slots.js'), src = require('node:fs').readdirSync(require('node:path').join(__dirname, '../../v2/data')).filter(f => /^arcs_main\d*\.js$/.test(f)).map(f => require('node:fs').readFileSync(require('node:path').join(__dirname, '../../v2/data', f), 'utf8')).join('\n');
+  const ids = [...src.matchAll(/id: '(main_\w+)'/g)].map(m => m[1]).filter((id, i) => !PART || i % PART[2] === PART[1] - 1), t0 = Date.now();
+  Promise.all(ids.map(id => slots.run(__filename, [id]).then(({ err, so, se }) => { console.log(`[${id}] ${(so + se).trim()}`); return err ? 1 : 0; }))).then(l => { const ng = l.reduce((a, b) => a + b, 0); console.log(`장면 ${ids.length} · ${Math.round((Date.now() - t0) / 1000)}초 · ${ng ? `실패한 장면 ${ng}` : '모두 통과'}`); process.exitCode = ng || !ids.length ? 1 : 0; });
+  return;
 }
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..');

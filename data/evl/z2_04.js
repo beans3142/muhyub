@@ -2,7 +2,7 @@
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER, W = G.WHEN_EVENTS, A = G.ACTS, hap = (id, h) => { const l = A[id] && (A[id].happen || A[id]); return Array.isArray(l) ? l.find(x => x.id === h) : null; };
-const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) x.w = () => 0; } };
+const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) { x.w = () => 0; x.off = 1; } } };
 
 // ---------- 합침 ----------
 Object.assign(L, {

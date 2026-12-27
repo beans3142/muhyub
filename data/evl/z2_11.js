@@ -2,7 +2,7 @@
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER, W = G.WHEN_EVENTS, A = G.ACTS, hap = (id, h) => { const l = A[id] && (A[id].happen || A[id]); return Array.isArray(l) ? l.find(x => x.id === h) : null; };
-const off = (id, h) => { const x = hap(id, h); if (x) x.w = () => 0; }, from = (id, h, ids) => { const x = hap(id, h); if (x) x.w = c => ids.includes(c.f) ? 1 : 0; };
+const off = (id, h) => { const x = hap(id, h); if (x) { x.w = () => 0; x.off = 1; } }, from = (id, h, ids) => { const x = hap(id, h); if (x) x.w = c => ids.includes(c.f) ? 1 : 0; };
 // 합침: 같은 이야기의 갈래를 끄고, 그 틀로 온 사건은 새로 쓴 갈래가 받는다
 off('ag_ev_dotage', 'twice');                                                                  // market과 같은 이야기(노망기에 사람을 알아보지 못함)
 off('lk_f_abduct', 'vessel'); from('lk_f_abduct', 'sack', ['lk_f_abduct', 'lk_a_y_cult']);     // 얼굴 때문에 붙잡혀 감

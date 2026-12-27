@@ -175,7 +175,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   if (!opts.length) { // 고를 것이 없는 대목: 그대로 흘러간다
     if (text && sp.pre) { yield* hold(P, ctx, t, h, sp, month, text, sp.pre); I().say(P, text, '', month); }
     else if (text) { I().say(P, text, sp.cls || (sp.bad ? 'ng' : 'ok'), month); const Ln = P.log[P.log.length - 1].lines, ln = Ln[Ln.length - 1]; if (ln) ln.full = true; }
-    if (sp.fx && sp.fx.length) yield* I().applyFx(P, sp.fx, ctx.cast[sp.on || h.main || 'cousin'] || null, t);
+    if (sp.fx && sp.fx.length) yield* L.DRAW.fx(P, ctx, sp.fx, ctx.cast[sp.on || h.main || 'cousin'] || null, t);
     if (sp.mark) Object.assign(ctx.acc, sp.mark);
     const gv0 = sp.go ? yield* sp.go(ctx, P) : null; // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
     if (!P.alive) return;
@@ -211,7 +211,7 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   // 새 대화 장면은 길마다 이어질 사이를 글쓴이가 정해 두었다. 거절이 아닌 길이면 그 마음을 내가 고른 것으로 본다(engine/relationships/consent.js CN.rel). 옛 글귀로만 가리면 「등 만드는 법을 가르쳐 달라」로 이어진 마음이 지워졌다
   const love = ctx.drawn && L.CN && o.k !== '거절'; if (love) L.CN.scene = true;
   P._noTeach = !!ctx._draw && !/가르|초식|무공|검법|배우|배웠/.test(`${slots(ctx, o.t)} ${body}`); // 아이를 거두거나 곁에 두기만 한 길은 사문의 무공을 가르친 것이 아니다
-  try { yield* I().applyFx(P, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; P._noTeach = false; }
+  try { yield* L.DRAW.fx(P, ctx, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; P._noTeach = false; }
   P.fxWhy = null;
   if (res.mark) Object.assign(ctx.acc, res.mark);
   let gv = null; if (res.go) { if (love) L.CN.scene = true; try { gv = yield* res.go(ctx, P); } finally { if (love) L.CN.scene = false; } } // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다

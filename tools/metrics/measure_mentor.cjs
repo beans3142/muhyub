@@ -9,7 +9,7 @@ const report = (rows, titles, gifts) => {
   console.log('물음', JSON.stringify(titles)); console.log('선물 갈래', JSON.stringify(gifts)); };
 if (part == null && !process.argv.includes('-v')) { // 나누어 동시에 돌린 뒤 합친다. 생의 씨앗은 나누지 않을 때와 같다
   const N = +opt('--jobs', 8), a = process.argv.slice(2).filter((x, i, l) => x !== '--jobs' && l[i - 1] !== '--jobs');
-  Promise.all(Array.from({ length: N }, (_, i) => new Promise((ok, no) => cp.execFile(process.execPath, [__filename, ...(a.length ? a : ['4']), '--part', `${i}/${N}`], { maxBuffer: 1 << 26 }, (e, out, err) => e ? no(new Error(err || e.message)) : ok(JSON.parse(out.slice(out.lastIndexOf('\n@@') + 3)))))))
+  Promise.all(Array.from({ length: N }, (_, i) => require('../lib/slots.js').run(__filename, [...(a.length ? a : ['4']), '--part', `${i}/${N}`]).then(({ err, so, se }) => { if (err) throw new Error(se || err.message); return JSON.parse(so.slice(so.lastIndexOf('\n@@') + 3)); })))
     .then(l => { const sum = k => l.reduce((o, x) => { for (const [q, v] of Object.entries(x[k])) o[q] = (o[q] || 0) + v; return o; }, {}); report(l.flatMap(x => x.rows).sort((x, y) => x.i - y.i).map(({ i, ...r }) => r), sum('titles'), sum('gifts')); }, e => { console.error(e.message); process.exitCode = 1; });
   return;
 }

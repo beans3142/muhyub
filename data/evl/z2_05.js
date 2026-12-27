@@ -3,7 +3,7 @@
 'use strict';
 const L = G.EV_LEDGER, W = G.WHEN_EVENTS, A = G.ACTS, hap = (id, h) => { const l = A[id] && (A[id].happen || A[id]); return Array.isArray(l) ? l.find(x => x.id === h) : null; };
 // 한 사건 안에서 같은 이야기를 두 번 하던 갈래를 하나로 모은다. 지는 갈래는 뜨지 않고, 그 갈래를 부르던 일은 남은 갈래가 받는다. 글과 코드는 그대로 있다
-const join = (id, keep, gone, take = true) => { const k = hap(id, keep), x = hap(id, gone); if (!k || !x) return; const kw = k.w, xw = x.w; if (take) k.w = c => kw(c) || xw(c); x.w = () => 0; };
+const join = (id, keep, gone, take = true) => { const k = hap(id, keep), x = hap(id, gone); if (!k || !x) return; const kw = k.w, xw = x.w; if (take) k.w = c => kw(c) || xw(c); x.w = () => 0; x.off = 1; };
 join('tk_wine', 'jar', 'last');              // 술 취한 노인이 취권을 보여 준다
 join('tk_music', 'pond', 'bell');            // 소리로 무공을 하는 여인
 join('tk_water_cave', 'light', 'lake');      // 물속 굴

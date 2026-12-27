@@ -638,10 +638,7 @@ function lives() {
   const { lintLines } = require('../lib/life_lint.js');
   const runs = args.includes('--quick') ? [['1215']] : [['1215'], ['2026', '--long']];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'muhyub-v3-'));
-  const kids = runs.map(r => new Promise(res => {
-    const out = path.join(dir, r.join('_'));
-    cp.execFile(process.execPath, [path.join(root, 'tools', 'qa', 'v2_lifelog.js'), out, ...r], { maxBuffer: 1 << 26, timeout: 900000 }, (err, so, se) => res({ r, out, err, se }));
-  }));
+  const kids = runs.map(async r => { const out = path.join(dir, r.join('_')), { err, se } = await require('../lib/slots.js').run(path.join(root, 'tools', 'qa', 'v2_lifelog.js'), [out, ...r], { timeout: 900000 }); return { r, out, err, se }; });
   return Promise.all(kids).then(rs => {
     for (const { r, out, err, se } of rs) {
       ok(`생 기록이 끝까지 돎 (${r.join(' ')})`, !err, err && String(se || err).split('\n').slice(0, 4).join(' | '));

@@ -3,7 +3,7 @@
 'use strict';
 const L = G.EV_LEDGER, W = G.WHEN_EVENTS, A = G.ACTS, hap = (id, h) => { const l = A[id] && (A[id].happen || A[id]); return Array.isArray(l) ? l.find(x => x.id === h) : null; };
 // 갈래를 접는다(글과 코드는 옛 파일에 그대로 있다). 남은 갈래가 받지 못하던 처지는 take로 넘겨받는다
-const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) x.w = () => 0; } }, take = (id, h, w) => { const x = hap(id, h); if (x) x.w = w; };
+const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) { x.w = () => 0; x.off = 1; } } }, take = (id, h, w) => { const x = hap(id, h); if (x) x.w = w; };
 // 각방은 한 장면으로 모았다. 벽 두드리는 사람(knock)만 따로 남는다
 off('vow_cold', 'door line2');
 

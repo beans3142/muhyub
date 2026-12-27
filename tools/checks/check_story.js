@@ -78,8 +78,8 @@ function storyShard(k, n) {
 }
 if (process.env.STORY_SHARD) { const [k, n] = process.env.STORY_SHARD.split('/').map(Number); storyShard(k, n); process.stdout.write('\n@@' + JSON.stringify({ stats, kinds: [...kinds], realms })); process.exit(0); }
 (async () => {
-{ const n = Math.max(1, Math.min(6, require('node:os').cpus().length - 2)), cpx = require('node:child_process');
-  const outs = await Promise.all(Array.from({ length: n }, (_, k) => new Promise((res, rej) => cpx.execFile(process.execPath, [__filename], { env: { ...process.env, STORY_SHARD: `${k}/${n}` }, maxBuffer: 1 << 26 }, (e, so, se) => e ? rej(new Error(String(se || e).slice(0, 400))) : res(JSON.parse(String(so).split('\n@@').pop()))))));
+{ const slots = require('../lib/slots.js'), n = slots.CAP;
+  const outs = await Promise.all(Array.from({ length: n }, (_, k) => slots.run(__filename, [], { env: { STORY_SHARD: `${k}/${n}` } }).then(({ err, so, se }) => { if (err) throw new Error(String(se || err).slice(0, 400)); return JSON.parse(so.split('\n@@').pop()); })));
   for (const o of outs) { for (const key of Object.keys(stats)) if (key !== 'lives') stats[key] += o.stats[key]; for (const x of o.kinds) kinds.add(x); for (const [r, v] of Object.entries(o.realms)) realms[r] = (realms[r] || 0) + v; } }
 const sameOrigin = new Set(); let noSaga = 0; for (let i = 0; i < 100; i++) { const sp = make(i * 977 + 7, { origin: 'st_halfbook' }).P; if (sp.saga) sameOrigin.add(sp.saga.def.id); else noSaga++; }
 assert(sameOrigin.size >= 3, 'same origin needs varied stories');

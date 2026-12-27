@@ -74,6 +74,8 @@
   {"run": "check_when_words.cjs", "sec": 4},
   {"run": "check_side.cjs", "sec": 48},
   {"run": "check_spawn.cjs", "sec": 32},
+  {"run": "check_jobs.cjs", "sec": 5},
+  {"run": "check_new_text.cjs", "sec": 60},
   {"run": "check_startup.js", "sec": 0},
   {"run": "check_statuses.cjs", "sec": 3},
   {"run": "check_story.js", "sec": 188},

@@ -2,7 +2,7 @@
 (function (G) {
 'use strict';
 const L = G.EV_LEDGER, W = G.WHEN_EVENTS, A = G.ACTS, hap = (id, h) => { const l = A[id] && (A[id].happen || A[id]); return Array.isArray(l) ? l.find(x => x.id === h) : null; };
-const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) x.w = () => 0; } }, take = (id, h, w) => { const x = hap(id, h); if (x) x.w = w || (() => 1); };
+const off = (id, l) => { for (const h of l.split(' ')) { const x = hap(id, h); if (x) { x.w = () => 0; x.off = 1; } } }, take = (id, h, w) => { const x = hap(id, h); if (x) x.w = w || (() => 1); };
 // ───────── 도둑: 합침 ─────────
 off('tr_th_r1_poor', 'tr_th_r1_letter'); take('tr_th_r1_poor', 'tr_th_r1_poor');               // 턴 주머니의 주인을 보는 이야기가 둘이라 하나로
 off('tr_th_f_legend', 'tr_th_e_story'); take('tr_th_f_legend', 'tr_th_f_legend');              // 이야기꾼이 내 이야기를 하는 일

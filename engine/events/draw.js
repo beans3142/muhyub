@@ -108,8 +108,25 @@ const topic = t => { const k = t.replace(/^!/, '').replace(/^(모름|앎):/, '')
 const said = P => NV.st(P).said;
 const pickW = (P, l, w) => { const s = l.reduce((a, x) => a + w(x), 0); let r = NV.rnd(P) * s; for (const x of l) if ((r -= w(x)) <= 0) return x; return l[l.length - 1]; };
 
+// 글에 나오는데 사건 틀이 사람을 만들어 두지 않은 자리: 이름표에 맞는 사람을 그 자리에 세운다. 없으면 새 글이 통째로 접히고 옛 글이 떴다.
+// 가족·스승·정인은 지어내지 않는다. 그런 사람이 없는 생에서는 그 장면의 새 글을 열지 않는다
+const KIN = /^(우리 |내 )?(아버지|어머니|엄마|아빠|스승|스승님|사부|사부님|아내|남편|배우자|정인|아들|딸|자식|형|누나|언니|오빠|동생|할머니|할아버지)$/;
+const KINOF = { 엄마: ['어머니'], 아빠: ['아버지'], 스승님: ['스승', '사부'], 사부: ['스승', '사부'], 사부님: ['스승', '사부'], 스승: ['스승', '사부'], 아내: ['배우자'], 남편: ['배우자'], 아들: ['자식'], 딸: ['자식'], 동생: ['동생', '형제', '남동생', '여동생'] };
+const FEM = /할머니|할멈|노파|어머니|엄마|아주머니|아낙|부인|처녀|여인|여자|소녀|낭자|누이|누나|언니|딸|궁녀|비구니|과부|며느리|기생|무녀/, OLD = /노인|영감|할아버지|할머니|할멈|노파|늙은|어른|장로/, KID = /아이|소년|소녀|꼬마|막내|아기|동자/;
+D.stand = function (x, k) {
+  if (!x.cast) x.cast = {}; if (x.cast[k]) return x.cast[k];
+  const lb = (x.label || {})[k] || (/^[가-힣]/.test(k) ? k : ''); /* 이름표에 없는 사람은 「흑도 토호」처럼 말로 적는다 */ const kin = lb.match(KIN); if (kin) { const w = KINOF[kin[2]] || [kin[2]], b = (x.P.bonds || []).find(b => b && b.alive !== false && (b.rels || []).some(r => w.includes(r))); if (b) x.cast[k] = b; return b || null; }
+  if (!lb && k in x.cast && k !== 'none') return null;
+  const o = {}; if (FEM.test(lb)) o.sex = 'f'; if (KID.test(lb)) o.age = 11; else if (OLD.test(lb)) o.age = 66;
+  const n = I().makeNpc(x.P, lb || '사람', [0, 0], o); if (o.sex) n.sex = 'f'; if (o.age) n.age = o.age;
+  if (k !== 'none') { x.cast[k] = n; if (x.label && !x.label[k]) x.label[k] = n.name; } return n;
+};
+// 혼자 겪는 장면: 상대가 말하지도, 이름이 나오지도 않는다. 사람을 세우지 않고 말씨를 잴 자리만 채운다
+const solo = sc => { if (sc.solo == null) { const t = JSON.stringify([sc.open, sc.opts, sc.nodes]); sc.solo = !(t.includes('"who":"그"') || new RegExp(`"who":"${sc.who}"|\\{${sc.who}[|}]`).test(t)); } return sc.solo; };
+// 값 앞의 「@누구:」는 그 사람에게 가는 값이다(@kid:rel:제자). 없으면 장면의 임자에게 간다
+D.fx = function* (P, x, list, on, t) { let run = []; const flush = function* () { if (run.length) { const l = run; run = []; yield* I().applyFx(P, l, on, t); } }; for (const e of list) { const m = typeof e === 'string' && e.match(/^@([^:]+):(.+)$/); if (!m) { run.push(e); continue; } yield* flush(); const n = D.stand(x, m[1]); if (n) yield* I().applyFx(P, [m[2]], n, t); } yield* flush(); };
 D.ctx = function (x, sc) { // x: 장면의 처지(engine/events/act.js ctx)
-  const P = x.P, n = x.cast && x.cast[sc.who]; if (!n) return null;
+  const P = x.P, n = D.stand(x, sc.who) || (!KIN.test((x.label || {})[sc.who] || '') && solo(sc) ? I().makeNpc(P, '사람', [0, 0], {}) : null); if (!n) return null;
   const id = sc.key.split('/')[0], rec = ((P.actMem || {})[id] || []).filter(m => m.peer === n.name && m.h === sc.key.split('/')[1]);
   return { P, n, x, sc, nv: NV.ctx(P, n), rec, tags: new Set(), topics: new Set(), took: new Set(), sure: new Set(sc.sure), pan: null, mate: null };
 };
