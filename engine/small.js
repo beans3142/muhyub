@@ -19,28 +19,19 @@
       [/혼자 지낸다/, P => has(P, SHY) && !has(P, WARM), '사람을 찾아다니는 성격이 아니라 올해도 혼자 지냈다.'],
       [/찾아가/, null, '한동안 못 본 얼굴이 떠올라 찾아갔다.']] },
     { ask: /보낼 서신$/, pick: [
-      [/직접 돕는다/, P => has(P, WARM), '사정을 듣고 가만히 있지 못해, 내가 도울 수 있는 만큼 도왔다.'],
-      [/길게 쓰지/, P => has(P, SHY), '긴 말을 쓰지 못해 짧게 적어 보냈다.'],
-      [/서두르지 않고/, null, '섣불리 판단하지 않고 사정을 더 물었다.']] },
+      [/직접 돕는다/, P => has(P, WARM), '{n}의 편지를 읽고 가만히 있을 수 없어서, 내가 도울 수 있는 만큼 도왔다.'],
+      [/길게 쓰지/, P => has(P, SHY), '{n}에게 짧은 답장을 보냈다. 길게 쓰는 것은 아직 서툴다.'],
+      [/서두르지 않고/, null, '{n}의 고민이 적힌 편지를 받았다. 자세한 사정을 묻는 답장을 보냈다.']] },
     { ask: /^(하급|중급) 영약$/, pick: [
-      [/상처/, P => (P.hurt || 0) >= 1, '다친 데가 있어 약 기운을 상처 쪽으로 돌렸다.'],
-      [/정좌|한밤/, P => has(P, WARY), '서두르지 않고 몸부터 가라앉힌 뒤에 먹었다.'],
-      [/받아들인다/, null, '약을 먹고 기운이 다 퍼질 때까지 운기했다.']] },
+      [/상처/, P => (P.hurt || 0) >= 1, '영약을 먹고, 다친 데가 빨리 낫도록 약 기운을 상처 쪽으로 보냈다.'],
+      [/정좌|한밤/, P => has(P, WARY), '영약을 얻었다. 서두르지 않고 몸과 마음을 가라앉힌 뒤에 먹었다.'],
+      [/받아들인다/, null, '영약을 먹고, 약 기운이 온몸에 퍼질 때까지 앉아서 운기했다.']] },
   ];
   LIFE.smallPick = function (P, q) {
     if (!q || !q.ask || !q.options || q.major || q.input) return null;
     const r = T.find(x => x.ask.test(plain(q.fam || q.ask)) && (!x.if || x.if(P, q))); if (!r) return null;
-    for (const [re, c, why] of r.pick) { const i = q.options.findIndex(o => re.test(lab(o))); if (i >= 0 && (!c || c(P))) return { i, why }; }
+    for (const [re, c, why] of r.pick) { const i = q.options.findIndex(o => re.test(lab(o))); if (i >= 0 && (!c || c(P))) return { i, why: why.replace('{n}', plain(q.ask).split(' · ')[0]) }; }
     return null;
   };
-  const run0 = LIFE.run;
-  LIFE.run = function* (P) {
-    const g = run0.apply(this, arguments); let r = g.next();
-    while (!r.done) {
-      const s = LIFE.smallPick(P, r.value);
-      if (s) { LIFE._in.say(P, s.why, 'muted', P.month); P.smallN = (P.smallN || 0) + 1; r = g.next(s.i); continue; }
-      const a = yield r.value; r = g.next(a);
-    }
-    return r.value;
-  };
+  // 묻지 않고 넘기는 일은 engine/selfact.js가 성격대로 지나가는 일과 함께 맡는다(기록 한 줄, 몇 달 기록까지 한곳에서)
 })(typeof window !== 'undefined' ? window : globalThis);

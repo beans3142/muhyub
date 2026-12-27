@@ -543,6 +543,11 @@ function senseFix(P, t) {
   if (P.sex === 'f') t = t.replace(/형님(이|께서)? (오시|얼굴|들르)/g, '누님$1 $2').replace('"형님이 나서면 다들', '"누님이 나서면 다들').replace('"형님 술판에', '"두목 술판에').replace('동무들은 장가를 들거나', '동무들은 시집을 가거나').replace('"도련님 인정에', '"아가씨 인정에').replace(/형아/g, '누나'); /* 골목 꼬마가 여자아이를 형아라 부르던 것(2026-12-04 플레이 QA) */
   // 여자 주인공을 사제가 「사형!」이라 부르지 않는다(2026-12-15 정독: 소림 삼대제자 여자에게 「사형! 한 수 가르쳐 주십시오」). 상대가 내 사제·사매인 사건에서 따옴표를 여는 부르는 말만 바꾼다(P._junF)
   if (P.sex === 'f' && P._junF) t = t.replace(/"(\u2060?)(대)?사형(님)?([!,.…?]| 저| 제가| 한 수)/g, '"$1$2사저$3$4').replace(/"(\u2060?)사형님/g, '"$1사저님');
+  // 연계 이야기와 대화 판은 P._junF를 세우지 않는다. 글에 내 사제·사매의 이름이 나오면 같은 셈으로 본다(「왔구나, 사형. 사형이 올 줄 알았어.」)
+  if (P.sex === 'f' && /사형|형님|도련님/.test(t)) {
+    if ((P._junF || (P.bonds || []).some(b => b.name && t.includes(b.name) && (b.rels || []).some(r => r === '사제' || r === '사매')))) t = t.replace(/(["“]\u2060?)사형(님)?(?=[!,.…?]| 저| 제가| 한 수|이 올 줄|이 오실 줄)/g, '$1사저$2').replace(/((?:["“]|[,.…!?] )[^"“”.!?…]{0,12}, )사형(?=[.!?…"”])/g, '$1사저').replace(/([.!?…] )사형(이|은|도)(?= )/g, (m, a, j) => a + (j === '이' ? '사저가' : j === '은' ? '사저는' : '사저도'));
+    t = t.replace(/엎을까요, 형님/g, '엎을까요, 누님').replace(/도련님께만 말씀/g, '아가씨께만 말씀');
+  }
   // 늘그막의 여자 주인공을 할아버지·아버님으로 부르지 않는다(2026-12-09 143세 생 QA: 정운을 며느리가 「아버님」, 손주가 「할아버지」라 불렀다)
   if (P.sex === 'f' && P.age >= 40) t = t.replace(/할아버지(처럼|라 불렀다|! )/g, '할머니$1').replace(/"아버님(,| )/g, '"어머님$1').replace('내가 수염을 쓸었다', '내가 턱을 괴었다').replace(/내 수염/g, '내 흰머리');
   // 교도의 집에서 난 아이(2026-12-10 로그 감사: 마교 아이가 동네 골목대장·훈장·사랑방 떠돌이 무인의 대본을 탔다). 교의 마을에는 서당 훈장도 떠돌이 손님도 없다
@@ -2004,7 +2009,7 @@ function addFame(P, base, kind = 'fame') {
   let add;
   if (Math.abs(base) >= 1000) add = base;
   else if (base < 0) add = base * 10;
-  else add = (base * (P.v2 ? 1.4 : 1) /* 이름을 얻을 일이 줄어든 만큼 하나의 무게를 키운다(2026-12-26) */ * FAME_K[lvR] + cur * 0.06) * Math.max(0, 1 - cur / FAME_END[lvR]);
+  else add = (base * (P.v2 ? 2.6 : 1) /* 이름을 얻을 일이 줄어든 만큼 하나의 무게를 키운다(2026-12-26) */ * FAME_K[lvR] + cur * (P.v2 ? 0.2 : 0.06) /* 이름은 쌓인 만큼 더 붙는다. 일이 줄어 이 몫도 함께 키운다(2026-12-27) */) * Math.max(0, 1 - cur / FAME_END[lvR]);
   if (P.flags.hidden) add *= 0.1;
   if (key === 'fame' && add > 0 && LIFE.TF) add *= LIFE.TF.mul(P, '명성 증가'); // 겸손 ×0.8, 은둔 기질 ×0.5
   const before = stageOf(cur), peak = stageOf(P[key + 'Max'] || 0);
@@ -7599,7 +7604,7 @@ function* meetSomeone(P) {
   if (near.length && P.R() < 0.25 + near.length * 0.05) { yield* L.nearScene(P, near.sort((a, b) => (b.bond || 0) - (a.bond || 0))[0]); return; }
   // 첫 만남에서 내게 끌렸던 사람(n.drawn)이 있으면 그 사람과 다시 마주칠 수 있다
   const drawn = P.bonds.concat(P.drawnL || []).find(b => b.drawn && !b.loveShut && !b.shun && b.alive && !b.captive && b.sex && Math.abs((b.age || P.age) - P.age) <= 10 && !(b.rels || []).some(r => ['원수', '배우자', '스승', '제자', '수하'].includes(r)) && !(b.spouseOf));
-  const p = 0.1 * (0.5 + P.apt.풍모 / 100) * (1 + stageOf(P.fame) * 0.2) * (drawn ? 2.5 : 1) * (hiS && !drawn ? 0.5 : 1) * (near.length && !drawn ? 0.5 : 1); // 이름 높은 몸, 곁에 가까운 사람이 있는 몸은 길에서 낯선 사람에게 반하는 일이 드물다(2026-12-09)
+  const p = (P.v2 ? 0.18 : 0.1) * (0.5 + P.apt.풍모 / 100) * (1 + stageOf(P.fame) * 0.2) * (drawn ? 2.5 : 1) * (hiS && !drawn ? 0.5 : 1) * (near.length && !drawn ? 0.5 : 1); // 이름 높은 몸, 곁에 가까운 사람이 있는 몸은 길에서 낯선 사람에게 반하는 일이 드물다(2026-12-09)
   if (P.R() >= p) return;
   if (drawn && P.R() < 0.7) {
     drawn.drawn = false;
@@ -7660,7 +7665,7 @@ function watchDo(P, label) {
 }
 function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해에는 나들이·술자리가 없다
   const n = P._forceDate && P._forceDate.rels ? P._forceDate : loveOf(P); if (!n) return;
-  const want = P._forceDate ? 1 : (sch.cnt.연애 || 0) > 0 ? 0.35 : P.v2 ? 0.2 : 0.08; // 행동판에서 직접 만나러 가면 반드시 만난다
+  const want = P._forceDate ? 1 : (sch.cnt.연애 || 0) > 0 ? 0.35 : P.v2 ? 0.35 : 0.08; // 행동판에서 직접 만나러 가면 반드시 만난다
   if (P.R() >= want || n.dateY === P.year) return; // 한 해에 한 번만
   n.met = P.year; n.dateY = P.year;
   /* 같은 나들이를 같은 사람과 네 번 했다(2026-12-16 정독: 「함께 장을 보며 흥정을 했다」). 이미 한 것은 다 돌고 나서 다시 */
@@ -7745,7 +7750,7 @@ function* wed(P, n) {
 function* matchmaking(P) {
   if (P.spouse || loveOf(P) || P.age < 18 || P.age > 38 || (LIFE.CN && !LIFE.CN.open(P))) return;
   if (P.flags.matchSelf > P.year - 5) return; // "제 짝은 제가 고릅니다" 뒤 다섯 해는 주선이 오지 않는다
-  if (P.R() >= (P.v2 ? 0.1 : 0.06) * (1 + stageOf(P.fame) * 0.3) * (P.flags.matchPush >= P.year - 1 ? 5 : 1)) return;
+  if (P.R() >= (P.v2 ? (P.age < 20 ? 0.08 : 0.2) /* 만날 일이 줄어 혼인하는 사람이 반으로 줄었다. 주선과 만남의 몫을 키워 되돌린다(2026-12-27) */ : 0.06) * (1 + stageOf(P.fame) * 0.3) * (P.flags.matchPush >= P.year - 1 ? 5 : 1)) return;
   const sexW = P.sex === 'm' ? 'f' : 'm', L = LIFE.LOVE;
   // 2026-12-09 사용자 불만: 천하제일인·명문 직계에게 주선이 한참 아래 사람을 잇는다. 처지가 높으면 집안이 동맹·숙적을 따져 이름 있는 집안의 자제를 고른다
   const fit = L && L.high(P) ? L.fitMate(P) : null;
@@ -8345,7 +8350,7 @@ function* npcYear(P) {
   for (const n of P.bonds) {
     if (!n.alive) continue;
     n.age = (n.age ?? P.age) + (n.ageY != null && P.year > n.ageY ? P.year - n.ageY : 1); n.ageY = P.year; /* 폐관·떠돌이로 건너뛴 해도 나이에 넣는다(2026-12-08 QA: 스물에 오빠였던 형제가 서른둘에 남동생) */
-    const q = n.folk && P.age < 15 ? 0 /* 어린 날의 이웃은 그 어린 날이 끝날 때까지 산다 */ : 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
+    const q = n.sideId && P.year - (n.met ?? P.year) < 15 ? 0 /* 뒷이야기가 남은 사이드 스토리의 사람은 말없이 죽지 않는다. 죽은 뒤에 부탁을 하러 오던 일이 있었다 */ : n.folk && P.age < 15 ? 0 /* 어린 날의 이웃은 그 어린 날이 끝날 때까지 산다 */ : 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
     if (P.R() < q) {
       n.alive = false;
       const close = n.bond >= 30 || n.rels.some(r => ['스승', '배우자', '의형제', '제자', '정인'].includes(r));
@@ -10249,11 +10254,11 @@ function* year(P) {
   const flushSay = upto => { const q = P._sayLater; if (!q || !q.length) return; P._sayLater = q.filter(x => x.m > upto); const pm = P._parkMo; P._parkMo = 0; const goneM = parkedGone(P, q.filter(x => x.m <= upto)); for (const x of q.filter(x => x.m <= upto && !goneM.has(x.m)).sort((a, b) => a.m - b.m)) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, x.m); } P._parkMo = pm; };
   const sit = () => sitOf(P); P._sitNow = sit;
   // 달을 넘겨 세워 두는 일은 출처 더미(LIFE.srcOf)에서 제 이름을 걷어 갔다가 다시 굴릴 때 도로 쌓는다. 남겨 두면 그 뒤의 일이 모두 그 일의 안쪽으로 읽힌다
-  const base = (LIFE.srcOf(P) || []).length, hold = pk => { pk.src = LIFE.srcOf(P).slice(base); LIFE.srcPop(P, base); later.push(pk); };
+  const base = (LIFE.srcOf(P) || []).length, goneQ = q => { const n = q && (q.who || q.npc || q.talk && q.talk.npc); return !!(n && n.name && (n.alive === false || (P.bonds || []).some(b => b.alive === false && (b === n || b.id != null && b.id === n.id)))); } /* 마주 앉을 사람이 그새 죽었는가 */, hold = pk => { pk.gone = goneQ(pk.q); pk.src = LIFE.srcOf(P).slice(base); LIFE.srcPop(P, base); later.push(pk); };
   function* park(g, r0) {
     let r = r0 || step(g); const L0 = card(P).lines.length, S0 = (P._sayLater || []).length;
     // 아직 아무 말도 꺼내지 않은 채 첫 물음에 닿았는데 감독이 접으라 하면 접는다
-    if (!r0) { while (!r.done && !(r.value && r.value.ask)) { const v = yield r.value; r = step(g, v); } if (!r.done && P.alive && r.value.options && r.value.options.length > 1 && !r.value.notice && card(P).lines.length === L0 && (P._sayLater || []).length === S0 && !DIR.ok(P, r.value)) { try { g.return(); } finally { LIFE.srcPop(P, base); } P.month = loopMo; return; } }
+    if (!r0) { while (!r.done && !(r.value && r.value.ask) && (P.month || 1) <= loopMo /* 뒤의 달에 여는 대화도 그 달까지 세워 둔다. 예전에는 정월 칸에서 시월의 대화가 먼저 떴다 */) { const v = yield r.value; r = step(g, v); } if (!r.done && P.alive && r.value.options && r.value.options.length > 1 && !r.value.notice && card(P).lines.length === L0 && (P._sayLater || []).length === S0 && !DIR.ok(P, r.value)) { try { g.return(); } finally { LIFE.srcPop(P, base); } P.month = loopMo; return; } }
     while (!r.done) {
       { const v0 = r.value; if (P.alive && loopMo < 12 && (P.month || 1) <= loopMo && v0 && v0.ask && Array.isArray(v0.options) && v0.options.length > 1 && DIR.monthFull(P) && card(P).lines.length === L0) { hold({ g, q: v0, mo: loopMo + 1, own: [], sit: sit() }); P.month = loopMo; return; } } // 한 달에 갈림길이 셋 찼으면, 아직 말을 꺼내지 않은 해의 일은 다음 달로 넘긴다(v2_gate G5a)
       if (P.alive && (P.month || 1) > loopMo) { const mo1 = P.month, q = P._sayLater || [], own = q.filter(x => x.m === mo1); P._sayLater = q.filter(x => x.m !== mo1); hold({ g, q: r.value, mo: mo1, own, sit: sit() }); P.month = loopMo; return; }
@@ -10269,7 +10274,7 @@ function* year(P) {
     if (P.brink && P.brink.open) { yield* LIFE.BR.scene(P); P.month = mo; if (!P.alive) return; } // 쓰러진 다음 달: 사경(engine/brink.js)
     if (LIFE.SEATS) LIFE.SEATS.watch(P); // 소속을 잃었으면 그 소속 사람과의 사제·동문을 정리한다(engine/seatlife.js)
     flushSay(mo);
-    for (const pk0 of later.filter(x => x.mo <= mo)) { later.splice(later.indexOf(pk0), 1); if (!P.alive) break; if (pk0.sit !== sit()) { try { pk0.g.return(); } catch (e) {} /* 받아 둔 일이 처지가 바뀌어(폐관·붙잡힘·떠남) 사라질 때 아무 말 없이 지나가지 않는다(2026-12-16 정독: 함께 일하자는 제안을 받아들이고는 그대로 폐관) */ if (P.road) { /* 길을 나서며 두고 온 일은 말없이 접힌다 */ } else if (pk0.q && / · 나눈 이야기$/.test(pk0.q.ask || '')) say(P, `${J(String(pk0.q.ask).split(' · ')[0], '과와')} 마주 앉으려던 일은 다음으로 넘어갔다.`, 'muted', mo); else if (pk0.q && pk0.q.ask) say(P, `${P.closed ? '문을 걸기 전에 받아 두었던' : P.captivity || P.jail ? '붙잡히기 전에 받아 두었던' : '하려던'} 「${String(pk0.q.ask).split(' · ')[0]}」${/일$/.test(String(pk0.q.ask).split(' · ')[0]) ? '은' : ' 일은'} 끝내 매듭짓지 못했다.`, 'muted', Math.max(loopMo, pk0.mo)); continue; } P.month = pk0.mo; for (const x of pk0.own) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, Math.max(x.m, pk0.mo)); } for (const x of pk0.src || []) LIFE.srcPush(P, x); const v = yield pk0.q; P.month = pk0.mo; yield* park(pk0.g, step(pk0.g, v)); LIFE.srcPop(P, base); P.month = mo; if (!P.alive) return; flushSay(mo); }
+    for (const pk0 of later.filter(x => x.mo <= mo)) { later.splice(later.indexOf(pk0), 1); if (!P.alive) break; if (pk0.sit !== sit() || !pk0.gone && goneQ(pk0.q)) { try { pk0.g.return(); } catch (e) {} P.month = mo; /* 접힌 일이 제가 시작한 달로 되돌려 놓지 않게 */ /* 받아 둔 일이 처지가 바뀌어(폐관·붙잡힘·떠남) 사라질 때 아무 말 없이 지나가지 않는다(2026-12-16 정독: 함께 일하자는 제안을 받아들이고는 그대로 폐관) */ if (P.road) { /* 길을 나서며 두고 온 일은 말없이 접힌다 */ } else if (pk0.q && / · 나눈 이야기$/.test(pk0.q.ask || '')) say(P, `${J(String(pk0.q.ask).split(' · ')[0], '과와')} 마주 앉으려던 일은 다음으로 넘어갔다.`, 'muted', mo); else if (pk0.q && pk0.q.ask) say(P, `${P.closed ? '문을 걸기 전에 받아 두었던' : P.captivity || P.jail ? '붙잡히기 전에 받아 두었던' : '하려던'} 「${String(pk0.q.ask).split(' · ')[0]}」${/일$/.test(String(pk0.q.ask).split(' · ')[0]) ? '은' : ' 일은'} 끝내 매듭짓지 못했다.`, 'muted', Math.max(loopMo, pk0.mo)); continue; } P.month = pk0.mo; for (const x of pk0.own) { if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, Math.max(x.m, pk0.mo)); } for (const x of pk0.src || []) LIFE.srcPush(P, x); const v = yield pk0.q; P.month = pk0.mo; yield* park(pk0.g, step(pk0.g, v)); LIFE.srcPop(P, base); P.month = mo; if (!P.alive) return; flushSay(mo); }
     if (LIFE.V2NEWS) LIFE.V2NEWS(P, mo); // 큰 사건 소식은 그 일이 난 달에 듣는다
     if (mo === prMo && P.alive && !P.road && LIFE.PR) { yield* DIR.gate(P, LIFE.PR.year(P)); P.month = mo; if (!P.alive) return; }
     if (mo === seatMo && P.alive && !P.road) { yield* DIR.gate(P, seatOffer(P)); P.month = mo; if (!P.alive) return; }
