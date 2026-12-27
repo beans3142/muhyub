@@ -69,8 +69,13 @@ const hush = () => $('#tell').classList.toggle('on', false);
 // 첫 싸움에 한 번만 뜨는 안내. 첫 수를 고르면 사라진다
 const GUIDE_KEY = 'muhyub.boutGuide';
 function guideShow() { let seen = false; try { seen = localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { } if (seen || $('.guide')) return;
-  const p = document.createElement('p'); p.className = 'guide'; p.textContent = innerWidth > 760 ? '상대 몸에 맺힌 빛이 내가 둘 수 있는 수다. 빛이나 빛에 이어진 글을 누르면 그 수로 움직인다.' : '아래에 적힌 수 가운데 하나를 누르면 그 수로 움직인다.'; $('#words').insertBefore(p, $('#labels')); }
+  const p = document.createElement('p'); p.className = 'guide'; p.textContent = innerWidth > 760 ? '상대 몸에 맺힌 빛이 내가 둘 수 있는 수다. 빛이나 빛에 이어진 글을 누르면 그 수로 움직인다. 크게 맺힌 빛은 몸이 먼저 기우는 수다.' : '아래에 적힌 수 가운데 하나를 누르면 그 수로 움직인다.'; $('#words').insertBefore(p, $('#labels')); }
 function guideDone() { const p = $('.guide'); if (!p) return; p.remove(); try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { } }
+
+// 설명은 짧으면 한 줄, 길면 앞 문장과 덧붙는 말로 나눈다
+const subLines = s => { const t = String(s || '').trim(), p = t.split(/(?<=\.)\s+/).filter(Boolean); return t.length <= 24 || p.length < 2 ? [t].filter(Boolean) : [p.slice(0, -1).join(' '), p[p.length - 1]]; };
+// 선택지의 결: 치는 수, 받는 수, 몸을 거는 수, 숨을 돌리는 수. 상자 옆 먹선의 빛깔로만 가른다
+const kindOf = L => { const c = L.choice, r = L.react; return (r && (r.guard === '내주기' || r.trap)) || /목숨|내주고/.test(L.name) ? 'risk' : c && c.kind === 'atk' ? 'atk' : r ? 'def' : 'rest'; };
 
 // 찰나: 시간이 멎고 빛이 하나씩 맺힌다
 async function moment() {
@@ -80,10 +85,10 @@ async function moment() {
   document.body.classList.add('frozen');
   const box = $('#glints'), labels = $('#labels'); box.innerHTML = ''; labels.innerHTML = ''; box.classList.remove('aim'); labels.classList.remove('aim'); /* 앞 찰나에서 짚은 채 남은 흐림을 지운다 */
   S.lights.forEach((L, i) => {
-    const b = document.createElement('button'); b.className = 'glint'; b.style.setProperty('--d', i * 160 + 'ms'); place(b, L.at);
+    const b = document.createElement('button'); b.className = 'glint' + (L.feel ? ' ' + L.feel : ''); b.style.setProperty('--d', i * 160 + 'ms'); place(b, L.at);
     b.setAttribute('aria-label', L.name);
-    const lab = document.createElement('div'); lab.className = 'label'; lab.style.setProperty('--d', i * 160 + 120 + 'ms');
-    lab.innerHTML = (L.art ? `<em>${L.art}</em>` : '') + `<b>${L.name}</b><small>${L.sub}</small>`;
+    const lab = document.createElement('div'); lab.className = 'label ' + kindOf(L); lab.style.setProperty('--d', i * 160 + 120 + 'ms');
+    lab.innerHTML = (L.art ? `<em>${L.art}</em>` : '') + `<b>${String(L.name).replace(/\.$/, '')}</b>` + subLines(L.sub).map((t, k) => `<small${k ? ' class="more"' : ''}>${t}</small>`).join('');
     lab.dataset.i = i;
     const hot = on => { if (busy) return; b.classList.toggle('hot', on); lab.classList.toggle('hot', on); box.classList.toggle('aim', on); labels.classList.toggle('aim', on); const ln = document.querySelector(`#leads path[data-i="${i}"]`); if (ln) { ln.classList.toggle('hot', on); $('#leads').classList.toggle('aim', on); } };
     for (const el of [b, lab]) { el.addEventListener('mouseenter', () => hot(true)); el.addEventListener('mouseleave', () => hot(false)); el.addEventListener('click', () => pick(L, b, lab)); }
@@ -97,7 +102,8 @@ async function moment() {
 function layoutBoxes(S) {
   if (innerWidth <= 760) return;
   const W = innerWidth, H = innerHeight, labs = [...$('#labels').children];
-  const colW = Math.min(360, Math.floor(W * .27)), colX = { l: Math.round(W * .03), r: Math.round(W * .97) - colW };
+  // 상대의 몸 바로 곁에 둔다. 멀리 벽에 붙이면 눈이 오가야 한다
+  const colW = Math.min(370, Math.floor(W * .27)), away = Math.max(Math.min(W * .185, 380), 190), colX = { l: Math.max(16, Math.round(W / 2 - away - colW)), r: Math.min(W - colW - 16, Math.round(W / 2 + away)) };
   const roof = 76, floor = $('#words').getBoundingClientRect().top - 14;
   const items = labs.map((lab, k) => { const L = S.lights[k], [x, y] = spot(L.at); return { lab, x, y, side: AT[L.at].x < 50 ? 'l' : 'r' }; });
   // 한쪽에 너무 몰리면 가운데에 가까운 것부터 건너편으로 옮긴다
@@ -108,7 +114,7 @@ function layoutBoxes(S) {
   for (const side of ['l', 'r']) {
     const col = items.filter(t => t.side === side).sort((a, b) => a.y - b.y);
     let bottom = roof - 10;
-    for (const t of col) { t.lab.style.left = colX[side] + 'px'; t.lab.style.width = colW + 'px'; const top = Math.max(t.y - 26, bottom + 10); t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
+    for (const t of col) { t.lab.classList.add(side); t.lab.style.left = colX[side] + 'px'; t.lab.style.width = colW + 'px'; const top = Math.max(t.y - 26, bottom + 10); t.lab.style.top = top + 'px'; bottom = top + t.lab.offsetHeight; }
     // 아래 판에 닿으면 밑에서부터 위로 밀어 올린다
     let lim = floor; for (const t of col.slice().reverse()) { const top = Math.max(roof, Math.min(parseFloat(t.lab.style.top), lim - t.lab.offsetHeight)); t.lab.style.top = top + 'px'; lim = top - 10; }
   }
@@ -168,7 +174,7 @@ if (window.CAST && CAST.cur && CAST.key !== 'duel') { location.replace(location.
 const C = window.CAST && CAST.cur, LIVE = Q.has('live');
 if (C || LIVE) {
   document.body.classList.add('sc');
-  let B = null, foeId = 'f1';
+  let B = null, foeId = 'f1', SAY = null;
   const nmOf = id => id === 'me' ? '나' : B.fighters[id].n;
   const SIDE = { 왼팔: 'l', 오른팔: 'r', 왼다리: 'b', 오른다리: 'b', 몸통: 'b' };
   function breathNow() { const me = B.fighters.me, n = me.hp > .75 && me.qi > .5 ? 0 : me.hp > .5 ? 1 : me.hp > .25 ? 2 : 3; breathSet(n); if (n <= 1 && me.qi <= .5) { $('#breath').textContent = (me.hp <= .75 ? '피 냄새가 난다. ' : '몸은 멀쩡하다. ') + (me.qi > .2 ? '단전이 반쯤 비었다.' : '단전이 바닥이다.'); $('#breath').classList.toggle('bad', me.qi <= .2); } /* 다치지 않았는데 내력만 모자라면 피 냄새가 아니라 단전을 말한다(앞선 싸움에서 이어진 내력, engine/cultivation/qi.js) */ const body=BOUT.statusOf(B,'me'); if(body.length) $('#breath').textContent += ' ' + body.slice(0,2).join(' · '); $('#breath').title=body.join(' · '); }
@@ -199,6 +205,9 @@ if (C || LIVE) {
   const GAT = { 막기: ['blade', 'wrist'], 흘리기: ['wrist', 'flank'], 피하기: ['legs', 'flank'], 되받아치기: ['face', 'torso'] };
   let lastAt = {};
   function defStep(plan) {
+    // 노리는 곳이 있는 공격은 눈높이에 따라 떠오르는 수를 보인다(say.js). 무리의 난도와 물러나 숨을 고르는 상대는 예전 셋
+    const seen = SAY && plan.line && SAY.guards(plan);
+    if (seen && seen.length) return { def: 1, lead: SAY.foeLine(plan), lights: seen };
     const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g);
     const gs = ['막기', '흘리기', '피하기']; if (!c('되받아치기').no) gs.push('되받아치기');
     // 겪어서 고친 받는 법은 같은 갈래의 기본 받는 법 자리를 대신한다(선택지는 넷까지)
@@ -263,6 +272,7 @@ if (C || LIVE) {
     for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
     const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 칼이 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 칼이 거두어지는 사이, 틈이 보인다.`, `칼바람이 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
     const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 칼이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
+    if (SAY) L.forEach(SAY.attack);
     return { lead: thought ? `${thought} ${base}` : base, lights: L };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
@@ -271,7 +281,7 @@ if (C || LIVE) {
   }
   async function showOne(e, at) {
     {
-      const line = (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') return;
+      const line = (SAY && SAY.event(e)) || (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') return;
       beatOf(e);
       const [x, y] = spot(at || 'torso');
       const HITS = ['hit', 'break', 'slip'], spar = B.spec.spar, foeEl = $('#foe'), F = FIGFIT.body(foeEl.querySelector('img'));
@@ -359,7 +369,9 @@ window.BOUT_AUTO_NOW = autoResolve;
         await showEv(evs, L.at);
       } else {
         const plan = BOUT.intent(B);
+        document.body.classList.toggle('sawit', !!plan.seenFake);
         const L = await ask(defStep(plan));
+        document.body.classList.remove('sawit');
         busy = true;
         await showEv(L.auto ? BOUT.step(B) : BOUT.step(B, () => L.react), L.at, !!L.auto);
       }
@@ -367,13 +379,13 @@ window.BOUT_AUTO_NOW = autoResolve;
   }
   async function finish() {
     const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
-    document.body.classList.toggle('defend', false); lead(`싸움이 끝났다. ${word}.`); $('#lead').classList.add('gold');
+    document.body.classList.toggle('defend', false); const why = SAY ? SAY.why(r) : ''; lead(`싸움이 끝났다. ${word}.${why ? ' ' + why : ''}`); $('#lead').classList.add('gold');
     window.DONE = true; window.NEXT = null;
     await wait(LIVE ? 2600 : 3200);
     if (LIVE) parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: window.BOUT_LOG.slice() }) }, '*'); else location.reload();
   }
   function start(spec) {
-    B = BOUT.create(spec); foeId = spec.foes[0].id; MV = MOVES.mem(B, foeId);
+    B = BOUT.create(spec); foeId = spec.foes[0].id; MV = MOVES.mem(B, foeId); SAY = window.DUELSAY ? DUELSAY.make(B, foeId, MV) : null; window.DUEL = { B, SAY };
     const f = B.fighters[foeId], img = $('#foe img');
     img.src = spec.foes[0].src || (window.CAST ? CAST.img(spec.foes[0].img) : img.src); img.alt = f.n;
     // 게임이 보낸 키 비율: 상대가 나보다 작으면 작게, 크면 조금 크게 선다
