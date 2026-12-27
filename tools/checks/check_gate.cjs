@@ -1,6 +1,6 @@
 // 산문 안에 있는 몸에게 바깥 자리의 장면이 오는지 센다(docs/rules/place.md W1·W4).
 //   node tools/checks/check_gate.cjs [부분 0-2] [문파 id]   한 부분에 사십 초쯤. 셋을 같이 돌리고 더해서 본다
-// 명을 받아 나와 있거나(연계·출정), 이야기의 명으로 나간 길은 세지 않는다. 글의 첫머리만 본다: 어디인지는 첫 두 문장에 적기 때문이다(E3)
+// 명을 받아 나와 있거나(연계·출정, 어른이 객잔에 머물게 한 일), 이야기의 명으로 나간 길은 세지 않는다. 글의 첫머리만 본다(남이 하는 옛이야기는 뺀다): 어디인지는 첫 두 문장에 적기 때문이다(E3)
 global.window = global; const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const part = +(process.argv[2] || 0), FAC = process.argv[3] || 'huashan', h = fs.readFileSync('v2/index.html', 'utf8');
 for (const m of h.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
@@ -15,7 +15,7 @@ for (let s = part; Date.now() - t0 < 40000; s += 3) {
       const src = (LIFE.srcOf(P) || []).join('>'), t = String(v.ask ? v.text || '' : v.talk && v.talk.first ? v.talk.beats.slice(0, 2).map(b => b.t || '').join(' ') : '').replace(/<[^>]+>/g, '');
       if (v.ask && o && o.length > 1 || v.talk && v.talk.first) { asks++; if (v.talk && /HALL/.test(src)) news++;
         const own = /SIDE\.|LEV\.|YB\.|yongbong|d:v2>(LEV\.script)|chain|OUT\.|SC\.|RP\.visitNow|HALL\./.test(src);
-        if (!own && PLACE.test(t.slice(0, 90))) { bad++; const key = (v.ask || v.talk.title) + ' ⟦' + src.split('>').slice(-3).join('>') + ' ' + ((LIFE.ACT && P._actNow) || '') + '⟧'; (leak[key] = leak[key] || { n: 0, t: t.slice(0, 90) }).n++; } } }
+        if (!own && !/머물게 하며 일렀다/.test(t) && PLACE.test(t.slice(0, 90).replace(/"[^"]*("|$)/g, ' '))) { bad++; const key = (v.ask || v.talk.title) + ' ⟦' + src.split('>').slice(-3).join('>') + ' ' + ((LIFE.ACT && P._actNow) || '') + '⟧'; (leak[key] = leak[key] || { n: 0, t: t.slice(0, 90) }).n++; } } }
     r = g.next(o && o.length ? LIFE.autoPick(P, o.map(x => Array.isArray(x) ? x : [x && x.t || x, '']), P.R) : undefined);
   }
   if (mine) lives++;

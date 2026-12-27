@@ -114,6 +114,7 @@ function* avengerYear(P) {
   const foe = pk(P, foes);
   if (P.year - (P.flags.avNewsY || -99) >= 4 && P.R() < 0.4) P.flags.avNewsY = P.year, i.say(P, `${foe.name}의 소식이 들렸다. ${pk(P, ['요즘은 ' + (foe.org || '어느 고을') + '에 머문다고 한다', '잔치를 열었다고 한다', '새 수하를 들였다고 한다', '어디서 크게 이겼다고 한다'])}. 그날 밤 칼을 닦았다.`, 'bond', P.month);
   if (P.year - (P.flags.avOutY || -99) < 5 || P.R() >= 0.08) return;
+  if (window.LIFE.indoors && window.LIFE.indoors(P)) return; // 장터와 객잔에서 마주치는 일이다
   P.flags.avOutY = P.year;
   const lookalike = P.R() < 0.4, F = foe.name, Fj = i.J(F, '과와');
   const text = lookalike

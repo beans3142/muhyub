@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `4c54fe8914dd5671beafc4b8736338fe1823da5d41b68091098142cabeddb85d`
+런타임 지문: `2df5bf0b44e696b30ece805414cffb791dbff3340b78dba74e93d0e0c361e153`
 
 ## 도메인별 핵심 경로
 
@@ -1461,7 +1461,7 @@ base: `(없음)`
 | [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) | 844 | v1/index.html #219, v2/index.html #242 |
 | [engine/cultivation/train.js](../../../engine/cultivation/train.js) | 117 | v1/index.html #216, v2/index.html #239 |
 | [engine/cultivation/traitfx.js](../../../engine/cultivation/traitfx.js) | 171 | v1/index.html #221, v2/index.html #244 |
-| [engine/events/act.js](../../../engine/events/act.js) | 274 | v1/index.html #163, v2/index.html #175 |
+| [engine/events/act.js](../../../engine/events/act.js) | 277 | v1/index.html #163, v2/index.html #175 |
 | [engine/events/bent.js](../../../engine/events/bent.js) | 162 | v1/index.html #314, v2/index.html #345 |
 | [engine/events/brink.js](../../../engine/events/brink.js) | 166 | v1/index.html #265, v2/index.html #295 |
 | [engine/events/cause.js](../../../engine/events/cause.js) | 36 | v2/index.html #166 |
@@ -1520,7 +1520,7 @@ base: `(없음)`
 | [engine/relationships/circle.js](../../../engine/relationships/circle.js) | 381 | v1/index.html #251, v2/index.html #280 |
 | [engine/relationships/consent.js](../../../engine/relationships/consent.js) | 145 | v2/index.html #624 |
 | [engine/relationships/continuity.js](../../../engine/relationships/continuity.js) | 110 | v1/index.html #322, v2/index.html #414 |
-| [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) | 178 | v1/index.html #263, v2/index.html #293 |
+| [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) | 179 | v1/index.html #263, v2/index.html #293 |
 | [engine/relationships/known.js](../../../engine/relationships/known.js) | 87 | v2/index.html #685 |
 | [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 118 | v1/index.html #249, v2/index.html #278 |
 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v1/index.html #250, v2/index.html #279 |
@@ -2434,7 +2434,7 @@ base: `(없음)`
 | [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 91 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/random-baseline.json](../../../tools/checks/random-baseline.json) | 146 | 직접 src 목록 없음 |
-| [tools/checks/regress.js](../../../tools/checks/regress.js) | 42 | 직접 src 목록 없음 |
+| [tools/checks/regress.js](../../../tools/checks/regress.js) | 57 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 93 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
 | [tools/checks/suite.json](../../../tools/checks/suite.json) | 105 | 직접 src 목록 없음 |

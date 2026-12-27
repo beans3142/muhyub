@@ -10,7 +10,7 @@
   {"run": "check_calling.cjs", "sec": 40},
   {"run": "check_cast_wear.cjs", "sec": 10},
   {"run": "check_circle.js", "sec": 450},
-  {"run": "check_coherence.js", "sec": 141, "limits": [{"find": "같은 세력 다른 우두머리 (\\d+)", "max": 0}, {"find": "같은 세력 소개 두 번 (\\d+)", "max": 0}, {"find": "죽은 사람이 산 사람처럼 나오는 줄 (\\d+)", "max": 45}]},
+  {"run": "check_coherence.js", "sec": 141, "limits": [{"find": "같은 세력 다른 우두머리 (\\d+)", "max": 0}, {"find": "같은 세력 소개 두 번 (\\d+)", "max": 0}, {"find": "죽은 사람이 산 사람처럼 나오는 줄 (\\d+)", "max": 15}]},
   {"run": "check_combat_moves.cjs", "sec": 1},
   {"run": "check_come.cjs", "sec": 6},
   {"run": "check_contact.cjs", "sec": 47},

@@ -27,6 +27,21 @@ function judge(c, out) {
   if (c.must && !new RegExp(c.must).test(out)) why.push(`「${c.must}」가 없음`);
   return why.join(', ');
 }
+const os = require('node:os'), CI = !!process.env.CI;
+// 여러 세션이 한 PC를 같이 쓴다. 검사 묶음은 PC에서 한 번에 하나만 돈다. 몫(--shard)을 나란히 띄우는 것도 막는다. 죽은 실행이 남긴 잠금은 넘겨받는다.
+const LOCK = path.join(os.tmpdir(), 'muhyub-regress.lock');
+function lock() {
+  for (let i = 0; i < 2; i++) {
+    try { fs.writeFileSync(LOCK, String(process.pid), { flag: 'wx' }); process.on('exit', () => { try { fs.unlinkSync(LOCK); } catch (e) { /* 이미 없다 */ } }); return; }
+    catch (e) { if (e.code !== 'EEXIST') throw e; }
+    const pid = +fs.readFileSync(LOCK, 'utf8'); let alive = false;
+    try { if (pid) { process.kill(pid, 0); alive = true; } } catch (e) { alive = e.code === 'EPERM'; }
+    if (alive) break;
+    fs.unlinkSync(LOCK);
+  }
+  console.log('다른 검사 묶음이 이 PC에서 돌고 있다. 끝난 뒤에 다시 돌린다'); process.exit(2);
+}
+if (!CI) lock();
 const slots = require('../lib/slots.js'); // 한꺼번에 도는 수는 여기 하나가 정한다. 검사가 안에서 또 띄우는 것까지 센다
 const run = async c => {
   const [file, ...a] = c.run.split(' '), { err, so, se, sec } = await slots.run(path.join(__dirname, file), a, { cwd: root, timeout: 900000 }), out = so + se, over = err ? '' : judge(c, out);

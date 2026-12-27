@@ -10,7 +10,7 @@ const ladOf = P => (P.member && (G.LIFE.facDef(P.member.fid) || {}).lad) || '';
 const upright = P => ['sect', 'clan', 'escort', 'gov'].includes(ladOf(P)); // 이름을 대면 통하는 소속
 const shady = P => ['bandit', 'cult', 'hao'].includes(ladOf(P));
 const officer = P => P.career === 'military' || P.career === 'scholar' || ladOf(P) === 'gov'; // 관아에 말이 서는 사람
-const poor = P => (P.wealth || 0) < 15, strong = P => (P.realm || 0) >= 1, tongue = P => !!(P.career && ['merchant', 'cook'].includes(P.career)), healer = P => P.career === 'doctor' || P.career === 'herb', out = P => !P.member || !P.flags.closedGate;
+const poor = P => (P.wealth || 0) < 15, strong = P => (P.realm || 0) >= 1, tongue = P => !!(P.career && ['merchant', 'cook'].includes(P.career)), healer = P => P.career === 'doctor' || P.career === 'herb', out = P => (!P.member || !P.flags.closedGate) && !(G.LIFE.indoors && G.LIFE.indoors(P)); // 장터와 주막의 일은 산문 안에 사는 몸에게 오지 않는다
 M.push(
 { id: 'mn_wine', n: '엎질러진 술', at: '객잔', age: [16, 60], if: out, who: ['취객', 0, 'm'],
   s: '객잔에서 밥을 먹는데 옆자리 취객이 내 상에 술을 엎질렀다. 그러고는 도리어 내가 팔을 쳤다며 술값을 물어내라고 한다. 가게 안의 눈이 모두 이쪽을 본다.',
