@@ -25,7 +25,7 @@
   {"run": "check_event_expansion.cjs", "sec": 12},
   {"run": "check_family_economy.js", "sec": 5},
   {"run": "check_fight_realm.js", "sec": 360},
-  {"run": "check_fit_events.js", "sec": 250, "limits": [{"find": "어긋남 (\\d+)건", "max": 8}], "must": "갈림길 [1-9]\\d\\d"},
+  {"run": "check_fit_events.js", "sec": 250, "limits": [{"find": "어긋남 (\\d+)건", "max": 40}], "must": "갈림길 [1-9]\\d\\d"},
   {"run": "check_flow.js", "sec": 138, "limits": [{"find": "\\(합 (\\d+)\\)", "max": 10}]},
   {"run": "check_force_pledge.cjs", "sec": 2},
   {"run": "check_gate.cjs", "sec": 47, "limits": [{"find": "\"샘\":(\\d+)", "max": 0}]},

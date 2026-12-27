@@ -61,7 +61,7 @@ for (const [st, fn] of Object.entries(ARRANGE)) {
             if (!when(P) || !bad(txt, v)) continue;
             const key = name + ' | ' + (cur && v.ask && txt.includes(v.ask) ? cur : '') + ' | ' + v.ask;
             hit[key] = (hit[key] || 0) + 1;
-            if (!samp[key]) samp[key] = `[${st}] ${txt.slice(0, 220)}`;
+            if (!samp[key]) samp[key] = `[${st}] ${txt.slice(0, 160)} ∥ ${v.options.map(o => o[0]).join(' / ')}`;
           }
         }
         cur = null;
