@@ -44,6 +44,16 @@ T.isHeir = P => {
   const home = (o.join || [])[0] || o.f;
   return !home || (P.member && P.member.fid === home) || P.age < 15;
 };
+// 「명문」 사건을 겪는 사람: 후계에 더해, 난 집안에 그대로 몸담은 세가의 방계 자제와 마교에서 자란 교도(교의 사건만).
+// 지금 게임의 시작에는 가주·교주의 핏줄이 없어서 후계만 받으면 명문 사건이 하나도 뜨지 않았다. 절학·자리 같은 후계의 특전은 isHeir 그대로다
+T.houseKid = (P, n) => {
+  if (T.isHeir(P)) return true;
+  const o = P.origin || {}, m = P.member, home = (o.join || [])[0] || o.f;
+  if (!m || !home || m.fid !== home) return false;
+  const f = I().facDef(home) || {};
+  if (n && n.tag === '마교') return home === 'demon';
+  return n ? f.lad === 'clan' : f.lad === 'clan' || home === 'demon';
+};
 // 진산 절학(신공·절세)을 받을 자리: 장문인, 그 문파 장문 혈통의 후계, 일대제자 가운데 대표(장로의 친전·진산으로 초절정 이상).
 // 삼대제자가 맥락 없이 자하신공 시험을 보던 일(2026-12-09 사용자: 대표 절기는 보통 일인전승급)을 막는다. T.isHeir는 본가 문파가 없는 집안 출신을 어디서나 후계로 쳐서 여기서는 쓰지 않는다
 // 무공마다 받을 자리(2026-12-09 사용자: 화산만이 아니라 모든 문파·세가·마교에). 데이터 등급은 문파마다 들쭉날쭉하니(이십사수매화검법은 「신공」, 자하신공도 「신공」) 등급이 아니라 갈래로 나눈다.

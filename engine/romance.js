@@ -149,7 +149,7 @@ function* kidYear(P) {
 LOVE.year = function* (P) {
   if (!P.alive || P.captivity || P.age < 13) return;
   if (!LIFE.DIR.room(P, 3)) return;
-  if (LIFE.ordained(P)) return; // 출가한 몸(불문·도호 받은 도가·산사). 속가제자는 아니다(원장 L-A238)
+  if (LIFE.ordained(P) || LIFE.palaceBody(P)) return; // 출가한 몸(불문·도호 받은 도가·산사). 속가제자는 아니다(원장 L-A238)
   const sp = spouseOf(P);
   // 바람: 들킬 일부터
   if (P.flags.affair && sp && sp.id === P.flags.affair.mate) { const n = P.bonds.find(b => b.id === P.flags.affair.n); if (!n || !alive(n)) P.flags.affair = null; else if (P.R() < 0.3) { yield* found(P, sp, n); return; } }

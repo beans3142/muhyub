@@ -520,6 +520,13 @@ V2.create = function (o = {}) {
   for (const n of G.NAMED) { const p = BY_ID[n.v2id]; if (p) { n.died = p.died || 1700; n.realm = realmAt(p,1490); n.stage = stageAt(p,1490); } }
   const custom = Object.assign({}, o.custom || {}, { year: 1490, origin: st.origin });
   if (!st.fid) custom.home = st.home;
+  // 집안 생업: 태생에 그 집 일을 얹은 갈래를 만들어 쓴다(v2/data/world.js W.HOME_TRADES). 주사위(P.R)는 쓰지 않는다
+  const tr = W.homeTrade(W.STARTS[o.start] ? o.start : 'jeong', seed), og0 = tr && G.ORIGINS.find(x => x.id === st.origin);
+  if (og0) {
+    const id = `${st.origin}_${tr[0]}`;
+    if (!G.ORIGINS.some(x => x.id === id)) G.ORIGINS.push(Object.assign({}, og0, { id, w: 0, career: tr[0], n: st.fid && !st.sect ? og0.n : st.sect ? og0.n.replace(/\(전답 소작\)/, `(${tr[1]})`) : og0.n.replace(/(잡화점|직조공) 집안$/, tr[1]), tag: og0.tag && tr[0] !== 'merchant' ? og0.tag.filter(x => x !== '상인') : og0.tag }));
+    custom.origin = id;
+  }
   delete custom.age; delete custom.realm;
   const opts = Object.assign({}, o, { seed, custom, legends: [] });
   delete opts.start;

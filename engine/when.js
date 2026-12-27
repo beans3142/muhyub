@@ -48,7 +48,7 @@ W.cond = function (P, name) {
 
 // ---------- 결마다 열림 ----------
 W.open = function (P, k) {
-  const c = cache(P).open; if (c[k] != null) return c[k]; let m = 1, h = false;
+  const c = cache(P).open; if (c[k] != null) return c[k]; if (k === '연분' && LIFE.palaceBody(P)) return c[k] = 0; let m = 1, h = false;
   for (const s of W.state(P)) { const v = (D.STATE[s] || {})[k]; if (v === 0) return c[k] = 0; if (v === 'h') h = true; else if (v != null) m *= v; }
   if (h) return c[k] = 'h'; if (W.state(P)[0] === '평소' && D.PLAN[P.plan]) m *= D.PLAN[P.plan][k] || 1;
   return c[k] = Math.min(3, m);

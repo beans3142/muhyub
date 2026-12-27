@@ -247,6 +247,8 @@ LIFE.ordained = function (P) {
   if (['속가', '객경', '고용'].includes(m.kind) || m.disc === '속가제자' || (P.flags && P.flags.ronin)) return false;
   const f = facDef(m.fid); return !!f && (f.rel === '불' || (f.rel === '도' && !!P.dharma));
 };
+// 궁에 들어 환관이 된 몸: 그만두고 나와도 혼담·정인·자식이 없다
+LIFE.palaceBody = P => !!P && (P.career === 'eunuch' || !!(P.flags && P.flags.eu_body));
 // 산문 안에 사는 정식 제자(나이 무관). 명을 받아 나가 있는 동안은 아니다
 function settledIn(P) { const m = P.member; if (!m || m.kind !== '정식' || m.disc === '속가제자' || P.flags.ronin || P.captivity || P.flags.roamUntil > P.year) return false; const f = facDef(m.fid); return !!f && f.lad === 'sect'; }
 // 문파마다 서고 이름이 다르다(2026-12-02). 절은 장경각, 도관은 장서각, 그 밖은 저마다의 이름. 조사가 붙지 않게 모두 받침으로 끝난다
@@ -3879,7 +3881,7 @@ function tplOk(P, t) {
   if (n.career && (Array.isArray(n.career) ? !n.career.includes(P.career) : P.career !== n.career)) return false;
   if (t.src === '약탈' && !(P.member && facDef(P.member.fid).lad === 'bandit')) return false;
   if (t.src === '세력' && !P.force) return false;
-  if (n.tag && !(P.origin.tag || []).some(x => (Array.isArray(n.tag) ? n.tag : [n.tag]).includes(x))) return false;
+  if (n.tag && !(n.heir && n.tag === '마교' && (P.origin.join || [])[0] === 'demon') && !(P.origin.tag || []).some(x => (Array.isArray(n.tag) ? n.tag : [n.tag]).includes(x))) return false;
   if (n.align != null && (n.align > 0 ? P.align < n.align : P.align > n.align)) return false;
   if (n.rel && !P.bonds.some(b => b.alive && b.rels.includes(n.rel))) return false;
   if (n.tierUp && !P.flags.tierUp) return false;
@@ -3895,9 +3897,9 @@ function tplOk(P, t) {
   if (n.nofid && P.member && [].concat(n.nofid).includes(P.member.fid)) return false;
   if (n.fcat && !(P.member && [].concat(n.fcat).includes(facDef(P.member.fid).cat))) return false;
   if (n.lad && ladOf(P) !== n.lad) return false;
-  if (n.nomember && P.member) return false;
+  if (n.nomember && P.member && !(P.member.born && P.age < 15 && /home:/.test(n.cond || ''))) return false; // 산채·수채·군호 집에서 난 아이도 집안일을 거든다
   if (n.side && !n.side.includes(sideOf(P)) && !(n.side.includes('새외') && G.V2 && G.V2.mySide && G.V2.mySide(P) === '새외')) return false;
-  if (n.heir && !(LIFE.T && LIFE.T.isHeir(P))) return false;
+  if (n.heir && !(LIFE.T && LIFE.T.houseKid(P, n))) return false;
   if (n.force && !P.force) return false;
   if (n.noarts && P.arts.length) return false;
   // 산문 안에 사는 제자에게 바깥 생업의 일은 오지 않는다. 열아홉까지(산문을 못 나서는 동안)는 저잣거리·객잔 같은 바깥 자리의 일도 오지 않는다(2026-12-02)
@@ -4033,6 +4035,7 @@ const TONE_KEYS = ['처절', '아름', '잔혹', '통쾌'], TONE_W = { 처절: 1
 function tplWeight(P, t) {
   let w = t.w || 10;
   if (t.need && t.need.mon) w *= 12 / monLen(t.need.mon); // 철에만 뜨는 일은 그 철에 몰아서 뜨게 해 한 해 빈도를 맞춘다
+  if (P.age < 15 && t.src === '놀이' && /home:/.test((t.need || {}).cond || '')) w *= 2; // 내 집에서 하는 일은 동네 놀이에 묻히지 않는다
   const tg = t.tag || [];
   if ((P.origin.tag || []).some(x => tg.includes(x) || (t.need && t.need.tag && [].concat(t.need.tag).includes(x)))) w *= 2;
   for (const ev of fxAll(P, 'event')) if ([].concat(ev).some(x => t.n.includes(x) || (EVENT_RE[x] && EVENT_RE[x].test(t.n + ' ' + (t.s || ''))))) w *= 3;
@@ -4078,7 +4081,7 @@ function pastTieOk(P, t) { const d = PAST_TIE[t.id]; if (!d) return true;
   return (P.bonds || []).some(n => pastFit(P, t, n) && (!LIFE.V3 || LIFE.V3.canCast(P, n, { speak: false }))); }
 function pickTpl(P, src) { let l = LIFE.TPL.filter(t => t.src === src && tplOk(P, t)); if (!l.length) return null;
   // 설계 7.2: 어린 날에는 그 출신만의 주머니가 먼저다. 공용 사건(열병·나무칼·이야기꾼…)은 출신 사건이 하나도 맞지 않는 해에만 꺼낸다
-  if (src === '놀이' && P.age < 15) { const own = l.filter(t => t.need && t.need.start); if (own.length) l = own; } const t = wpick(P, l, t => tplWeight(P, t)); if (!t) return null; return t.need && (t.need.tierUp || t.need.bigWin) || P.R() < GRADE_PASS[gradeOf(t)] ? t : null; }
+  if (src === '놀이' && P.age < 15) { const own = l.filter(t => t.need && (t.need.start || /home:/.test(t.need.cond || ''))); if (own.length) l = own; } const t = wpick(P, l, t => tplWeight(P, t)); if (!t) return null; return t.need && (t.need.tierUp || t.need.bigWin) || P.R() < GRADE_PASS[gradeOf(t)] ? t : null; }
 
 const PAIRS = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' };
 // 정보줄: 정보 단체·개방에 몸담았거나, 소식을 물어다 주는 사람(정보꾼·거지 동무·기녀·점소이 벗)이 있거나, 수하가 다섯 넘으면
@@ -7610,7 +7613,7 @@ function proposeGift(P) {
 function loveOf(P) { return P.bonds.find(b => b.alive && b.rels.some(r => ['마음에 둔 사람', '정인', '혼약'].includes(r))); }
 LIFE.loveOf = loveOf;
 function* meetSomeone(P) {
-  if (P.spouse || loveOf(P) || P.age < 16 || P.age > 45 || LIFE.ordained(P)) return; // 출가한 몸에게 새 연모가 오지 않는다(원장 L-A238)
+  if (P.spouse || loveOf(P) || P.age < 16 || P.age > 45 || LIFE.ordained(P) || LIFE.palaceBody(P)) return; // 출가한 몸에게 새 연모가 오지 않는다(원장 L-A238)
   if (LIFE.CN) { if (yield* LIFE.CN.sparkAsk(P)) return; if (!LIFE.CN.open(P)) return; }
   // 2026-12-09 사용자 불만: 연인이 낯선 사람으로 감정선 없이 나타난다. 이미 가까운 사람(벗·사형제·동료·맞수·은인)에게 마음이 기우는 일을 먼저 본다
   const L = LIFE.LOVE, near = L ? L.nearOnes(P) : [], hiS = !!(L && L.high(P));
@@ -7735,6 +7738,7 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   }
 }
 function* wed(P, n) {
+  if (LIFE.palaceBody(P)) return;
   if (P.spouse && P.spouse !== n && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { say(P, `이미 ${kinWord(P, P.spouse)} ${J(P.spouse.name, '이가')} 있다. 혼례는 올리지 않았다.`, 'muted', P.month); return; } // 26단계: 산 배우자가 있으면 다시 혼인하지 않는다
   if (['자식', '아버지', '어머니', '형제자매', '손주'].some(r => (n.rels || []).includes(r))) return;
   { const mo = LIFE.SOC && LIFE.SOC.mourning(P); if (mo) { say(P, `${J(mo.name, '을를')} 보낸 지 세 해가 지나지 않았다. 혼례는 미루었다.`, 'muted', P.month); return; } } // 사별 뒤 재혼은 3년 뒤부터(p26-bonds 7장)
@@ -10206,7 +10210,7 @@ function* year(P) {
   if (P.age >= 15 && P.R() < 0.15) put(1 + Math.floor(P.R() * 12), 'state');
   if (P.age >= 16) { put(1 + Math.floor(P.R() * 12), 'meet'); put(1 + Math.floor(P.R() * 12), 'match'); }
   if (LIFE.T && P.age >= 6) put(1 + Math.floor(P.R() * 12), 'talent');
-  if (LIFE.T && P.age >= 7 && LIFE.T.isHeir(P) && P.R() < 0.55) put(1 + Math.floor(P.R() * 12), 'heir');
+  if (LIFE.T && P.age >= 7 && LIFE.T.houseKid(P) && P.R() < (LIFE.T.isHeir(P) ? 0.55 : 0.3)) put(1 + Math.floor(P.R() * 12), 'heir');
   if (LIFE.EG) LIFE.EG.plan(P, put); // 신공의 몰아주기·스승의 전수·장로의 손자(engine/edge.js)
   // 14단계 2-6·2-7: 무대가 넓어지는 사건, 생업의 한 해
   if (P.age >= 16 && (P.realm >= 1 || stageOf(Math.max(P.fame, P.infamy)) >= 1) && P.R() < (P.flags.daehyup && !P.flags.unmasked ? 0.55 : 0.35)) put(1 + Math.floor(P.R() * 12), 'scope');
