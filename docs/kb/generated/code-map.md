@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `4269abb964038c365b5eb416d2a6c0ff055c23d38ceb7e6a0ded76629d991d69`
+런타임 지문: `ae8d75ad63e4705baec45727181939ccd6cfebe88a5ddf45b23064b08c35e017`
 
 ## 도메인별 핵심 경로
 
@@ -1541,7 +1541,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #596 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 319 | v2/index.html #440 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #579 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 103 | v2/index.html #575 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 118 | v2/index.html #575 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #595 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #509 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 56 | v2/index.html #511 |
@@ -2039,6 +2039,7 @@ base: `(없음)`
 | [v2/data/biome.js](../../../v2/data/biome.js) | 145 | v2/index.html #503 |
 | [v2/data/boon.js](../../../v2/data/boon.js) | 891 | v2/index.html #578 |
 | [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1673 | v2/index.html #569 |
+| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 640 | v2/index.html #574 |
 | [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 767 | v2/index.html #572 |
 | [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 946 | v2/index.html #570 |
 | [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 617 | v2/index.html #571 |

@@ -58,6 +58,21 @@ C.who = function (P, id, k) {
 };
 { const S = LIFE.SIDE, b0 = S && S.byName; if (b0) S.byName = (P, nm) => b0(P, nm) || (P && P.v2 && P.v2.call && Object.values(P.v2.call.who).map(x => (P.bonds || []).find(b => b.id === x.id) || x).find(n => n.name === nm)) || null; }
 
+// ---------- 업적 ----------
+// 생업으로 이름을 얻으면 업적으로 남는다. 다음 생의 덕(engine/world/legacy.js)이 이것을 읽는다
+const ACH = { doctor: ['이름난 의원', '신의'], herb: ['이름난 약초꾼', '약산의 주인'], merchant: ['이름난 상인', '거상'], farm: ['이름난 농부', '만석꾼'], fisher: ['이름난 어부', '강의 주인'], office: ['이름난 관원', '고을의 어른'], escort: ['이름난 표사', '천하제일표국'], cook: ['이름난 숙수', '천하제일숙수'] };
+for (const l of Object.values(ACH)) for (const a of l) if (LIFE.ACHS && !LIFE.ACHS.includes(a)) LIFE.ACHS.push(a);
+if (LIFE.ACHS && !LIFE.ACHS.includes('두 가지 삶')) LIFE.ACHS.push('두 가지 삶');
+C.ach = function (P) {
+  const i = I(); if (!i.addAch) return;
+  let n = 0;
+  for (const id of C.ids) { const r = C.now(P, id); if (r < 0) continue; n++;
+    const a = ACH[id]; if (!a) continue;
+    if (r >= 2 || C.skill(P, id) >= 420) i.addAch(P, a[0]);
+    if (r >= 4 || C.skill(P, id) >= 800) i.addAch(P, a[1]); }
+  if (n >= 2) i.addAch(P, '두 가지 삶');
+};
+
 // ---------- 해마다 ----------
 const busy = P => !!(P.jail || P.captivity || P.closed || P.plan === '폐관' || (P.hurt || 0) >= 3 || P.chain && !P.chain.paused || P.flags.madness);
 const ctx0 = (P, id) => Object.assign(LV.ctx(P, null, null), { call: id, tags: new Set() });
@@ -76,7 +91,7 @@ C.year = function (P) {
   if (!P.alive || P.age < 8) return; const T = st(P);
   if (P.relics && LIFE.PAST && P.age === 11) for (const x of P.relics.map(i => LIFE.PAST.relic(i))) if (x && x.call) C.open(P, x.call === 'poison' ? 'herb' : x.call);
   for (const id of C.ids) if (C.now(P, id) >= 0 && !T.open[id]) T.open[id] = P.year; // 한 번 업으로 삼았으면 그만둔 뒤에도 아는 일이다
-  mark(P); if (busy(P)) return; const u = k => hash(`${P.seed}|${P.year}|길 ${k}`), act = C.active(P); let n = 0;
+  mark(P); C.ach(P); if (busy(P)) return; const u = k => hash(`${P.seed}|${P.year}|길 ${k}`), act = C.active(P); let n = 0;
   for (const id of act) { const main = C.now(P, id) >= 0, all = D[id].ev.filter(e => e.k !== '문' && C.ok(P, id, e, true)); if (!all.length) continue;
     const next = all.filter(e => e.after && e.k === '큰일'), p = main ? (T.last === P.year - 1 ? 0.5 : 0.78) : 0.3;
     let e = null; if (next.length && u(id + '이어') < 0.85) e = next[Math.floor(u(id + '차례') * next.length)]; else if (n < 1 && u(id) < p) { const l = all.filter(x => !next.includes(x)), rd = C.road(P, id), w = x => (x.w || 10) * (x.road && x.road === rd ? 2.5 : 1) * (x.k === '배움' ? 1.6 : 1) * (x.start ? 40 : 1); let s = l.reduce((a, x) => a + w(x), 0) * u(id + '무엇'); for (const x of l) if ((s -= w(x)) < 0) { e = x; break; } }
