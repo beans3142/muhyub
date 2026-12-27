@@ -31685,11 +31685,11 @@
     {
       "path": "docs/rules/repository.md",
       "category": "document",
-      "bytes": 6093,
+      "bytes": 6235,
       "domains": [
         "core"
       ],
-      "sha256": "2901074538c79a8dac54f2895132e3f500dc6635f52fd4a02b698470fa54e413",
+      "sha256": "9678776b8cb5f841370e0cc00654d4a0131267cda31f0f253dd5c3a1bc38e5cd",
       "lines": 65,
       "title": "저장소 구조 및 변경 승인 규칙",
       "summary": "모든 변경은 읽기 전용 조사 → 격리 구현 → 영향 검사 → 변경 근거 및 남은 문제 기록 → 안전한 통합의 순서다. 공유 main을 직접 편집하거나 강제로 초기화하지 않는다.",
