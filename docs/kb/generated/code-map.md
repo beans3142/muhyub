@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `cc836c27dbbeeec03dda454c1f8433e0a12052642e488447bf3d2116881b0a8d`
+런타임 지문: `84bef4cde6d38bef4b17807e71fecf3b460e3ef52361063b1205c6da5b04221d`
 
 ## 도메인별 핵심 경로
 
@@ -1493,7 +1493,7 @@ base: `(없음)`
 | [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 324 | v1/index.html #155, v2/index.html #164 |
 | [ui/account.js](../../../ui/account.js) | 124 | v1/index.html #336, v2/index.html #637 |
 | [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #751 |
-| [ui/core.js](../../../ui/core.js) | 1977 | v1/index.html #337, v2/index.html #639 |
+| [ui/core.js](../../../ui/core.js) | 1996 | v1/index.html #337, v2/index.html #639 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v1/index.html #343, v2/index.html #753 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #640 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #644 |
@@ -2184,7 +2184,7 @@ base: `(없음)`
 | [tools/assets/cast_map.py](../../../tools/assets/cast_map.py) | 46 | 직접 src 목록 없음 |
 | [tools/assets/gen_art_index.js](../../../tools/assets/gen_art_index.js) | 46 | 직접 src 목록 없음 |
 | [tools/assets/gen_face_graph.py](../../../tools/assets/gen_face_graph.py) | 124 | 직접 src 목록 없음 |
-| [tools/assets/gen_portrait_meta.js](../../../tools/assets/gen_portrait_meta.js) | 163 | 직접 src 목록 없음 |
+| [tools/assets/gen_portrait_meta.js](../../../tools/assets/gen_portrait_meta.js) | 164 | 직접 src 목록 없음 |
 | [tools/assets/import_art.py](../../../tools/assets/import_art.py) | 146 | 직접 src 목록 없음 |
 | [tools/assets/import_cast_visuals.py](../../../tools/assets/import_cast_visuals.py) | 48 | 직접 src 목록 없음 |
 | [tools/assets/import_lead_outfits.py](../../../tools/assets/import_lead_outfits.py) | 75 | 직접 src 목록 없음 |
@@ -2292,7 +2292,7 @@ base: `(없음)`
 | [tools/checks/check_people_traits.cjs](../../../tools/checks/check_people_traits.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_peril.js](../../../tools/checks/check_peril.js) | 57 | 직접 src 목록 없음 |
 | [tools/checks/check_pill_absorb.js](../../../tools/checks/check_pill_absorb.js) | 42 | 직접 src 목록 없음 |
-| [tools/checks/check_portraits.js](../../../tools/checks/check_portraits.js) | 415 | 직접 src 목록 없음 |
+| [tools/checks/check_portraits.js](../../../tools/checks/check_portraits.js) | 428 | 직접 src 목록 없음 |
 | [tools/checks/check_qinature.cjs](../../../tools/checks/check_qinature.cjs) | 16 | 직접 src 목록 없음 |
 | [tools/checks/check_random.cjs](../../../tools/checks/check_random.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_realm_progression.js](../../../tools/checks/check_realm_progression.js) | 151 | 직접 src 목록 없음 |

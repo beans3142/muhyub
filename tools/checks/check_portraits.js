@@ -413,3 +413,16 @@ console.log('scene word and item picture checks passed');
   assert(runRaw('PORTRAIT_META').G19.pal, 'G19는 키 색 옷이라 칠해야 한다');
 }
 console.log('2026-12-26 audit regressions passed');
+// 그림 육백예순 장을 역할과 하나씩 대조해 찾은 어긋남(2026-12-28): 손에 든 것과 옷이 하는 일과 다르면 안 된다
+{ const pic = (role, sex, age, i) => String(run(`npcFaceOnce(${JSON.stringify({ name: `맞${i}`, role, sex, age, realm: 0 })}, null)`)).split('~')[0], bad = [];
+  const never = [
+    [['화산 도사', '무당의 도인', '산중 도인', '도사', '화산파 도사'], 'm', /^(C01_n2|B21|M26)/], // 부적 든 노란 옷 퇴마 술사
+    [['이름난 선비', '떠돌이 서생', '관아 서리'], 'm', /^B29_n2/], // 투전패 든 노름꾼
+    [['맹인 악사', '맹인 금객', '광대패 꼭두쇠', '장구잡이'], 'f', /^(B18$|B18_n2|G05|G06|G14|G15|G16|G23|G26|G27)/], // 기녀 차림
+    [['세가의 공자', '세가 가주', '방계 자제'], 'm', /^C05_s[23]/], // 주판 찬 총관
+    [['붙잡힌 포달랍궁 의승'], 'f', /^(C25|C26$|C26m$|C26m_n2)/], [['붙잡힌 포달랍궁 의승'], 'm', /^(C25|C26$|C26m$|C26m_n2)/], // 칼 든 서역 무사
+    [['부유한 과부', '귀비'], 'f', /^(A17|A22|A10|A16)/], // 기운 옷과 빨래
+    [['맹의 전령', '교주의 사자'], 'f', /^D14_n1/], [['맹의 전령', '백발의 충복'], 'm', /^D14_n5/], [['고을 수령'], 'm', /^(B07|E02)/] ];
+  for (const [roles, sex, re] of never) for (const role of roles) for (const age of [17, 24, 32, 41, 50, 62]) for (let i = 0; i < 6; i++) { const id = pic(role, sex, age, i); if (re.test(id)) bad.push(`${role} ${sex}${age}: ${id}`); }
+  for (const role of ['화산 도사', '화산의 장로', '무당 장로']) for (const age of [24, 41, 62]) { const id = pic(role, 'm', age, 0); if (!/^K_sect/.test(id)) bad.push(`${role} ${age}: 문파 옷이 아니다 ${id}`); }
+  assert.deepEqual([...new Set(bad)], [], '손에 든 것이 하는 일과 다른 그림'); }
