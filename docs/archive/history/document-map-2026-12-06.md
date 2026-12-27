@@ -30,17 +30,17 @@
 | 문서 | 다루는 것 | 짝 코드 |
 |---|---|---|
 | `docs/qa/reviews/combat-pc-review.md` | 사용자 반려 뒤 PC 임시 수정본·남은 조작 개편·검증 범위 | `v2/combat/`, `tools/e2e_combat_pc.cjs` |
-| `docs/qa/reviews/combat-six-code-audit.md` | 사용자 반려 뒤 기존 코드와 여섯 비교판의 대조·재작업 기준 | `engine/life.js`, `engine/scene.js`, `engine/artfx.js`, `engine/war.js` |
+| `docs/qa/reviews/combat-six-code-audit.md` | 사용자 반려 뒤 기존 코드와 여섯 비교판의 대조·재작업 기준 | `engine/life.js`, `engine/events/scene.js`, `engine/cultivation/artfx.js`, `engine/combat/war.js` |
 | `docs/design/combat/combat-six-design.md` | 독립 전투 여섯 방식의 규칙·참고 원본·생애 연결 범위 | `v2/combat/` |
 | `docs/qa/reviews/combat-six-qa.md` | 브라우저 조작 검증·검토에서 고친 문제·남은 한계 | `tools/e2e_combat_six.cjs`, `tools/audit_combat_six.cjs` |
 | `docs/phases/p1-combat.md` | 전투력(무위 곱셈식, 판정, 싸움) | `engine/life.js` |
 | `docs/phases/p2-traits-realms.md` | 특성과 경지, 돌파 | `data/traits.js`, `engine/life.js`, `tools/gen_traits.js` |
-| `docs/phases/p3-arts.md` | 무공과 영약 | `data/arts.js`, `data/items.js`, `data/signature.js`, `engine/artfx.js` |
-| `docs/phases/p4-factions.md` | 소속과 세력 | `data/factions.js`, `engine/orgs.js` |
-| `docs/design/world/journey.md` | 길과 이동, 찾아가기 | `v2/engine/journey.js`, `ui/wayui.js`, `ui/relationships.js` |
+| `docs/phases/p3-arts.md` | 무공과 영약 | `data/arts.js`, `data/items.js`, `data/signature.js`, `engine/cultivation/artfx.js` |
+| `docs/phases/p4-factions.md` | 소속과 세력 | `data/factions.js`, `engine/organizations/orgs.js` |
+| `docs/design/world/journey.md` | 길과 이동, 찾아가기 | `v2/engine/world/journey.js`, `ui/wayui.js`, `ui/relationships.js` |
 | `docs/phases/p5-careers.md` | 생업과 신분 | `data/careers.js`, `data/origins.js`, `engine/life.js` |
 | `docs/phases/p6-bonds-fame.md` | 인연, 명성, 한 해의 일정 | `engine/life.js`, `data/events.js` |
-| `docs/phases/p7-events.md` | 사건과 운명(사건이 생기는 길, 틀, 판정) | `engine/life.js`, `engine/fortune.js`, `engine/chain.js`, `data/eventbook.js` |
+| `docs/phases/p7-events.md` | 사건과 운명(사건이 생기는 길, 틀, 판정) | `engine/life.js`, `engine/events/fortune.js`, `engine/events/chain.js`, `data/eventbook.js` |
 | `docs/phases/p8-world.md` | 세계 시뮬, 시작점, 메인 서사 | `engine/world.js`, `data/anchors.js`, `data/canon.js`, `data/starts.js` |
 | `docs/phases/p8-lineage.md` | 세력의 계통(춘추전국~1840) | `data/factions.js` |
 | `docs/phases/p8-geography.md` | 지역, 지명, 영역 | `data/regions.js`, `data/places.js` |
@@ -51,23 +51,23 @@
 | `docs/phases/p13-world-links.md` | 생활 세계관과 태생의 연결 | `data/genrebook.js`, `data/genrelinks.json` |
 | `docs/phases/p14-coherence.md` | 삶의 정합성(처지에 맞는 사건) | `engine/life.js`, `data/scopebook.js`, `tools/check_coherence.js` |
 | `docs/phases/p15-depth.md` | 일은 앞선 일에서 생긴다 | `engine/life.js` |
-| `docs/phases/p16-stories.md` | 세력과 사람의 사연, 두 얼굴 | `engine/ties.js`, `data/localbook.js` |
-| `docs/phases/p17-depth2.md` | 특성이 일하게, 사건이 이어지게 | `engine/depth.js`, `data/situations.js`, `data/agebook.js` |
-| `docs/phases/p18-flow.md` | 처지에 맞는 분기, 처지가 바뀌는 갈림목 | `engine/flow.js`, `data/flowbook.js` |
-| `docs/phases/p19-talent.md` | 하늘이 내린 재능, 사문 수련 과정 | `engine/talent.js`, `data/talentbook.js`, `data/heirbook.js` |
-| `docs/phases/p20-fit.md` | 맞춤 사건 | `engine/fit.js` |
+| `docs/phases/p16-stories.md` | 세력과 사람의 사연, 두 얼굴 | `engine/relationships/ties.js`, `data/localbook.js` |
+| `docs/phases/p17-depth2.md` | 특성이 일하게, 사건이 이어지게 | `engine/events/depth.js`, `data/situations.js`, `data/agebook.js` |
+| `docs/phases/p18-flow.md` | 처지에 맞는 분기, 처지가 바뀌는 갈림목 | `engine/events/flow.js`, `data/flowbook.js` |
+| `docs/phases/p19-talent.md` | 하늘이 내린 재능, 사문 수련 과정 | `engine/cultivation/talent.js`, `data/talentbook.js`, `data/heirbook.js` |
+| `docs/phases/p20-fit.md` | 맞춤 사건 | `engine/events/fit.js` |
 | `docs/phases/p21-unify.md` | 겸직, 천하제일인, 천하일통 | `engine/life.js`, `ui/core.js` |
-| `docs/phases/p22-events.md` | 사건 체계 손질, 대화창 결과, 지난 일 회상 | `engine/life.js`, `engine/depth.js` |
-| `docs/phases/p23-foresight.md` | 읽는 눈, 예견 문장, 이어지는 이야기 | `engine/foresee.js`, `engine/reader.js`, `engine/chain.js`, `data/foresight_b*.js` |
-| `docs/phases/p25-arms-trades.md` | 병기술, 기초 무공, 강호와 연을 끊는 삶 | `engine/arms.js` |
-| `docs/phases/p26-bonds.md` | 인연의 얼굴과 깊이(설계 초안) | `engine/orgs.js`, `engine/ties.js` |
-| `docs/phases/p26-orgs.md` | 세력의 체제, 문파 생활, 연애·혼인·집안 | `engine/orgs.js`, `engine/romance.js`, `engine/marry.js`, `data/orgforms.js` |
-| `docs/phases/p27-traits.md` | 특성 약 200종, 사라지는 규칙 | `engine/marks.js`, `data/traits_more.js` |
-| `docs/phases/p28-circle.md` | 주변 인물의 흐름(연락, 동행, 대제자, 무리 이름) | `engine/circle.js` |
-| `docs/phases/p29-madness.md` | 마공·사공의 값, 광증과 이지 상실 | `engine/madness.js` |
-| `docs/phases/p30-war.md` | 세력전 고도화: 사기·기세·고수 대결·전략·장비·보급 | `engine/war.js`, `data/warbook.js` |
-| `docs/phases/p31-epithet.md` | 별호 여러 개, 나이·경지에 따른 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름 | `engine/epithet.js` |
-| `docs/phases/p32-rapport.md` | 이어지는 사이: 사람마다 기억, 되풀이되는 만남, 먼저 찾아오는 사람과 은혜·빚, 찾아가기, 오랜만의 인사 | `engine/rapport.js` |
+| `docs/phases/p22-events.md` | 사건 체계 손질, 대화창 결과, 지난 일 회상 | `engine/life.js`, `engine/events/depth.js` |
+| `docs/phases/p23-foresight.md` | 읽는 눈, 예견 문장, 이어지는 이야기 | `engine/events/foresee.js`, `engine/events/reader.js`, `engine/events/chain.js`, `data/foresight_b*.js` |
+| `docs/phases/p25-arms-trades.md` | 병기술, 기초 무공, 강호와 연을 끊는 삶 | `engine/cultivation/arms.js` |
+| `docs/phases/p26-bonds.md` | 인연의 얼굴과 깊이(설계 초안) | `engine/organizations/orgs.js`, `engine/relationships/ties.js` |
+| `docs/phases/p26-orgs.md` | 세력의 체제, 문파 생활, 연애·혼인·집안 | `engine/organizations/orgs.js`, `engine/relationships/romance.js`, `engine/relationships/marry.js`, `data/orgforms.js` |
+| `docs/phases/p27-traits.md` | 특성 약 200종, 사라지는 규칙 | `engine/cultivation/marks.js`, `data/traits_more.js` |
+| `docs/phases/p28-circle.md` | 주변 인물의 흐름(연락, 동행, 대제자, 무리 이름) | `engine/relationships/circle.js` |
+| `docs/phases/p29-madness.md` | 마공·사공의 값, 광증과 이지 상실 | `engine/cultivation/madness.js` |
+| `docs/phases/p30-war.md` | 세력전 고도화: 사기·기세·고수 대결·전략·장비·보급 | `engine/combat/war.js`, `data/warbook.js` |
+| `docs/phases/p31-epithet.md` | 별호 여러 개, 나이·경지에 따른 이름, 윗줄이 지어 준 이름, 칭호 계승, 진영마다 다른 이름 | `engine/world/epithet.js` |
+| `docs/phases/p32-rapport.md` | 이어지는 사이: 사람마다 기억, 되풀이되는 만남, 먼저 찾아오는 사람과 은혜·빚, 찾아가기, 오랜만의 인사 | `engine/relationships/rapport.js` |
 
 24단계(대사·문파 운영·생업 사건)는 단계 문서가 따로 없다. 아래 두 작업 문서가 대신한다.
 
@@ -76,7 +76,7 @@
 | 문서 | 무엇 | 짝 코드 |
 |---|---|---|
 | `docs/design/story/trade-events.md` | 생업 18종의 사건 설계 지침 | `data/trade_*.js`, `data/tradebook.js` |
-| `docs/archive/history/인연-대사-문파-작업정리.md` | 인연·대사·동료·문파 작업 정리(2026-12-03 세션) | `engine/talk.js`, `engine/bondev.js`, `engine/sect.js`, `engine/voice2.js`, `engine/speech.js` |
+| `docs/archive/history/인연-대사-문파-작업정리.md` | 인연·대사·동료·문파 작업 정리(2026-12-03 세션) | `engine/relationships/talk.js`, `engine/relationships/bondev.js`, `engine/organizations/sect.js`, `engine/relationships/voice2.js`, `engine/relationships/speech.js` |
 | `docs/superpowers/plans/2026-12-03-realm-mastery.md` | 경지 숙련과 생사경 구현 계획(모두 끝남) | `engine/life.js`, `tools/check_realm_progression.js` |
 
 ## 참고 문서

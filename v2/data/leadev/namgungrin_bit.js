@@ -1,4 +1,4 @@
-// 남궁린의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/namgungrin.md
+// 남궁린의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/namgungrin.md
 // 물으면 다 답하고 나서 곤란해진다. 진 것을 먼저 말한다. 비키는 법을 모른다. 하오체. 「봐주시오」 「나는 몰랐소」 「여자라서」는 하지 않는다. 장부에 무엇이 적혔는지는 말하지 않는다
 (function (G) {
 'use strict';

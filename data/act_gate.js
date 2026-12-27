@@ -1,5 +1,5 @@
-// 사형제·제자·수하 사이의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
-// 부르는 때와 값은 engine/bondev.js(SIBS·DISC·MEN·BETWEEN)가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
+// 사형제·제자·수하 사이의 일(engine/events/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
+// 부르는 때와 값은 engine/relationships/bondev.js(SIBS·DISC·MEN·BETWEEN)가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
 (function (G) {
 'use strict';
 const A = G.ACTS = G.ACTS || {}, I = () => G.LIFE._in, { U, M, once } = G.ACTU;

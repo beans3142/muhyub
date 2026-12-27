@@ -3,7 +3,7 @@
 //   who는 길을 쥔 세력. state(c)는 [상태, 까닭]을 낸다. 상태 0 열림, 1 빠듯함, 2 끊김. 까닭은 say의 열쇠다.
 //   say[까닭]은 [산지에서 하는 말, 먼 곳에서 하는 말]이다. 산지에서는 나가지 못해 쌓이고, 먼 곳에서는 들어오지 못해 비싸다.
 // 물건(GOODS): n 이름, g 품, tags(docs/design/story/lead-events.md의 선물 낱말), p 바탕 값(냥), lane 길, art art/items 그림, ch 그림이 없을 때 나무패에 적는 글자,
-//   d 눈에 보이는 모습, at 파는 곳, use 쓰임, likes 사람들이 좋아하는 것과 맞물리는 말(engine/ties.js LIKES)
+//   d 눈에 보이는 모습, at 파는 곳, use 쓰임, likes 사람들이 좋아하는 것과 맞물리는 말(engine/relationships/ties.js LIKES)
 (function (G) {
 'use strict';
 G.ECON_LANES = {

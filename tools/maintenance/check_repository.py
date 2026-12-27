@@ -16,6 +16,8 @@ DOC_FILES = {'README.md','사용자-요구-점검표.md','qa-report-workflow.md'
 DOC_DIRS = {'archive','assets','design','ev-ledger','kb','leads','overhaul',
             'phases','qa','research','rules','superpowers'}
 TOOL_DIRS = {'checks','audits','qa','generators','maintenance','legacy','lib'}
+ENGINE_DIRS = {'events','relationships','cultivation','organizations','combat','world'}
+V2_ENGINE_DIRS = {'activities','systems','world'}
 
 
 def main():
@@ -37,6 +39,10 @@ def main():
         if parts[0]=='tools' and ((len(parts)==2 and name not in old and name!='tools/README.md') or
                                    (len(parts)>2 and parts[1] not in TOOL_DIRS)):
             errors.append(f'Unclassified tool: {name}')
+        if parts[0]=='engine' and ((len(parts)==2 and parts[1] not in {'life.js','world.js'}) or (len(parts)>2 and parts[1] not in ENGINE_DIRS)):
+            errors.append(f'Unclassified common engine module: {name}')
+        if parts[:2]==['v2','engine'] and ((len(parts)==3 and parts[2]!='v2.js') or (len(parts)>3 and parts[2] not in V2_ENGINE_DIRS)):
+            errors.append(f'Unclassified V2 engine module: {name}')
         if not (ROOT/name).is_file():
             errors.append(f'Tracked file missing on disk: {name}')
     # Only live Markdown, archival QA can intentionally describe old paths.

@@ -4,7 +4,7 @@
 // 말버릇: 짧은 반말. 높임말을 쓰면 남이 된 것이다. 안 하는 말: 「괜찮아질 거야」 「꼭 살려 줄게」 「어쩔 수 없었어」
 (function (G) {
 'use strict';
-// 성도가 아닌 곳에서 벌어지는 일. reg를 적으면 엔진이 「성도까지 갔다」는 길 이야기를 앞에 붙이지 않는다(v2/engine/reach.js leadMode)
+// 성도가 아닌 곳에서 벌어지는 일. reg를 적으면 엔진이 「성도까지 갔다」는 길 이야기를 앞에 붙이지 않는다(v2/engine/world/reach.js leadMode)
 const ANYWHERE = { includes: () => true };
 const E = G.LEAD_EV = G.LEAD_EV || {};
 E['당설'] = [

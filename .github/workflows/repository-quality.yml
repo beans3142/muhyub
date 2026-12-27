@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - run: python tools/maintenance/check_repository.py
       - run: python tools/build_knowledge_base.py --check
-      - run: node tools/check_startup.js
-      - run: node tools/check_cast_visuals.cjs
-      - run: node tools/check_event_expansion.cjs
-      - run: node tools/check_rules.cjs
+      - run: node tools/checks/check_startup.js
+      - run: node tools/checks/check_cast_visuals.cjs
+      - run: node tools/checks/check_event_expansion.cjs
+      - run: node tools/checks/check_rules.cjs

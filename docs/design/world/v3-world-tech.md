@@ -16,8 +16,8 @@
 | 파일 | 맡는 일 |
 |---|---|
 | `engine/world.js` | 정본 세계 모의. `WS.layers` 고리(init·step)와 층이 쓰는 내부 함수 묶음 `WS._`를 내놓는다. 층이 도는 세계에서 큰 세력이 전쟁으로 땅을 다 잃으면 멸문 대신 봉문한다 |
-| `engine/worldgen.js` | 시드 배치 층(`G.WORLDGEN`). 배치물·씨앗·목표·쟁탈·흡수·맹약, 판도 기록(다섯 해마다) |
-| `engine/worldlife.js` | 생과의 고리(`LIFE.WGL`). 소식·소문·소집·가로채기·찾아오는 세력, 소속 화면과 연대기용 자료 |
+| `engine/world/worldgen.js` | 시드 배치 층(`G.WORLDGEN`). 배치물·씨앗·목표·쟁탈·흡수·맹약, 판도 기록(다섯 해마다) |
+| `engine/world/worldlife.js` | 생과의 고리(`LIFE.WGL`). 소식·소문·소집·가로채기·찾아오는 세력, 소속 화면과 연대기용 자료 |
 | `data/mapgeo.js` | 지형 자료(`G.MAPGEO`). 해안 다각형, 섬, 강, 호수, 장성, 산맥, 사막, 고원. 좌표는 `PLACES2`와 같은 판(가로 0~650, 세로 0~520) |
 | `ui/worldmap.js` | 지도 그리기(`WMAP`). 바탕(지형), 영역, 깃발, 표지, 글자를 SVG로 만들고, 확대·이동·마우스 올림·연대 막대를 다룬다 |
 | `ui/core.js` `mapView` | 정보 칸 지도. `WMAP`을 불러 가까운 보기를 그린다 |

@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): 세상살이 넷 — 관아(official) · 거래(trade) · 범죄(crime) · 유혹(temptation)
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): 세상살이 넷 — 관아(official) · 거래(trade) · 범죄(crime) · 유혹(temptation)
 // 상대가 있을 수도 없을 수도 있다. {n}을 쓰는 수는 needN. 같은 뉘앙스는 경지·직책·처지로만 갈린다. 숫자 글자 금지
 // 강호와 관의 거리: 정파 명문은 관과 엮이길 꺼리고(체면), 사파는 뇌물·회피, 마교는 관을 적으로 본다
 (function (G) {

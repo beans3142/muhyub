@@ -4,7 +4,7 @@
 
 ## 1. 지금 상태 (고치기 전 측정)
 
-`node tools/audit_traits.js 200`으로 쟀다. 전체 엔진을 싣고 선택지는 무작위로 고른다. 200생 가운데 16세를 넘긴 153생이 대상이다.
+`node tools/audits/audit_traits.js 200`으로 쟀다. 전체 엔진을 싣고 선택지는 무작위로 고른다. 200생 가운데 16세를 넘긴 153생이 대상이다.
 
 한 생에 얻는 후천 특성은 중앙값 10개이고, 사라지는 특성은 평균 2.3개다. 사라지는 까닭은 두 가지로 나뉜다.
 
@@ -26,7 +26,7 @@
 
 ## 3. 새 특성 200종
 
-모두 `engine/marks.js`에 있다(`LIFE.MK`). 조건 표(../RULES)는 해마다 한 번 돈다(`MK.year`, life.js `acqYear` 다음). 이어진 햇수를 세야 해서 모든 조건을 해마다 보고, 붙는 것은 한 해에 하나까지다. 효과 키는 엔진이 읽는 것만 쓴다: check, cap, train, ng, ww, capa, life, resolve, bond, career, deviate, enlight, wpnPlus.
+모두 `engine/cultivation/marks.js`에 있다(`LIFE.MK`). 조건 표(../RULES)는 해마다 한 번 돈다(`MK.year`, life.js `acqYear` 다음). 이어진 햇수를 세야 해서 모든 조건을 해마다 보고, 붙는 것은 한 해에 하나까지다. 효과 키는 엔진이 읽는 것만 쓴다: check, cap, train, ng, ww, capa, life, resolve, bond, career, deviate, enlight, wpnPlus.
 
 | 갈래 | 수 | 조건의 근거 |
 |---|---|---|
@@ -67,6 +67,6 @@
 
 ## 6. 2026-12-06 바뀜 (특성 효과 대조)
 
-- 위 3장의 효과 키 목록에 더해 엔진이 이제 `age[{from,to,키}]`(나이 구간), `artTrain[{k|yy|side|nm|main, mul}]`(종류 한정 수련), `artRisk`, `mul{이름}`의 일부, `fiber`·`fiberShift`, 종류별 `mastery`, `immune`도 읽는다(docs/phases/p2-traits-realms.md 2-5, engine/traitfx.js). marks.js의 `train`은 그대로 모든 무공에 붙는다.
-- 특성 `check` 라벨을 모든 라벨을 단 가짜 특성으로 150생 돌려 셌다. data/traits.js 라벨 가운데 한 번도 맞지 않던 것은 고치거나(배신당하면 정신력 → 배신, 수장 → 통솔, 공포증·심마 → 공포·심마, 음공 판정 → 음공 수련 배율, 인연 ±3 → 인연 호감) 엔진이 그 이름으로 읽게 했다(병·생존·부상·내상·굶주림·점혈). 이제 통솔(engine/sect.js가 따로 읽음)을 빼면 모두 맞는다. 이 단계의 marks.js 라벨은 대조하지 않았다.
+- 위 3장의 효과 키 목록에 더해 엔진이 이제 `age[{from,to,키}]`(나이 구간), `artTrain[{k|yy|side|nm|main, mul}]`(종류 한정 수련), `artRisk`, `mul{이름}`의 일부, `fiber`·`fiberShift`, 종류별 `mastery`, `immune`도 읽는다(docs/phases/p2-traits-realms.md 2-5, engine/cultivation/traitfx.js). marks.js의 `train`은 그대로 모든 무공에 붙는다.
+- 특성 `check` 라벨을 모든 라벨을 단 가짜 특성으로 150생 돌려 셌다. data/traits.js 라벨 가운데 한 번도 맞지 않던 것은 고치거나(배신당하면 정신력 → 배신, 수장 → 통솔, 공포증·심마 → 공포·심마, 음공 판정 → 음공 수련 배율, 인연 ±3 → 인연 호감) 엔진이 그 이름으로 읽게 했다(병·생존·부상·내상·굶주림·점혈). 이제 통솔(engine/organizations/sect.js가 따로 읽음)을 빼면 모두 맞는다. 이 단계의 marks.js 라벨은 대조하지 않았다.
 - 「몸에 새겨진 것」 목록의 늦된 아이는 이제 15세까지만 수련 ×0.5다(나이 구간).

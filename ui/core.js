@@ -870,7 +870,7 @@ function namedStage(id, age) {
   return alts.sort((a, b) => Math.abs(PORTRAIT_META[a].age - age) - Math.abs(PORTRAIT_META[b].age - age))[0];
 }
 function npcFace(n, P) {
-  // 사이드 스토리가 정해 준 얼굴(v2/engine/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
+  // 사이드 스토리가 정해 준 얼굴(v2/engine/activities/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
   if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) { const f = n.fid && L.facDef(n.fid); return f ? facPaint(f, n.face) : n.face; } // 키 색 무복이면 그 세력 색을 입힌다
   if (n && BEAST_ROLE.test(n.role || '')) return null;
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
@@ -1639,7 +1639,7 @@ function dlgInlineQ(s) {
     return `${pre}${a.trim()} ${verb}. "${q2}"`;
   });
 }
-// 장면 대본이 알려 준 화자(engine/act.js L.SAID). 긴 대사를 나눈 앞 장도 첫머리로 찾는다
+// 장면 대본이 알려 준 화자(engine/events/act.js L.SAID). 긴 대사를 나눈 앞 장도 첫머리로 찾는다
 function saidBy(tk) {
   const l = typeof LIFE !== 'undefined' && LIFE.SAID; if (!l || !l.length) return null;
   const t = String(tk).replace(/^["“]|["”]$/g, '').replace(/[\u2060\u2063]/g, '').trim(); if (!t) return null;
@@ -1650,7 +1650,7 @@ function dlg(html, ctx) {
   ctx = ctx || {}; if (html) dlg.text = ctx.text = ((ctx.text || '') + ' ' + String(html).replace(/<[^>]+>/g, '')).slice(-1500);
   // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
   return String(html || '').split(/(<[^>]+>)/).map(s => {
-    if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/choice.js asCue)
+    if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/events/choice.js asCue)
     s = dlgInlineQ(s);
     const toks = s.match(/"[^"<>]{2,}"|“[^”<>]{2,}”|[^"“”]+|["“”]/g) || [];
     let out = '', held = '', prevQ = false;
@@ -1688,7 +1688,7 @@ function dlg(html, ctx) {
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
       dlg.person = ctx.person || null;
       if (who && !told && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
-      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || spkHe(ctx, false) || null; // 남의 말 표식(engine/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
+      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || spkHe(ctx, false) || null; // 남의 말 표식(engine/events/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
       out = out.replace(/\s+$/, '');
@@ -1865,7 +1865,7 @@ const Game = {
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
           const qHead = sameHead(q.text);
-          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
+          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (talked && !lines.length && (talked === 1 || !deltas.length)) /* 바뀐 것은 장면의 끝 장에서 이미 보았다 */ || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다

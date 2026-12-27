@@ -549,7 +549,7 @@ WS.crush = function (ctx, loserId, winnerId, year, mode) {
   for (const id of l.places.filter(x => x !== l.home)) release(ctx, l, id);
   ctx.ev.push({ y: year, k: '봉문', f: l.id, t: `${J(l.n, '이가')} 크게 꺾여 봉문했다.` });
 };
-// 주인공이 이끈 세력전·참전한 전쟁의 결과(engine/war.js). pow면 그 자리에서 두 편의 힘도 조금 옮긴다
+// 주인공이 이끈 세력전·참전한 전쟁의 결과(engine/combat/war.js). pow면 그 자리에서 두 편의 힘도 조금 옮긴다
 WS.hero = function (ctx, h) {
   const mul = Math.max(1, Math.min(1.5, h.mul || 1)); ctx.hero = Object.assign({}, h, { mul, until: (h.until != null ? h.until : ctx.year + 3) });
   if (!h.pow) return;
@@ -558,7 +558,7 @@ WS.hero = function (ctx, h) {
   if (fav) fav.pow *= 1 + (mul - 1) * 0.4; if (opp) opp.pow *= 1 - (mul - 1) * 0.4;
 };
 WS.START = START; WS.END = END;
-// 시드 배치 층(engine/worldgen.js)이 쓰는 내부 함수. 층은 ctx.R을 쓰지 않고 제 난수만 쓴다(정본 세계의 난수 흐름을 흔들지 않게)
+// 시드 배치 층(engine/world/worldgen.js)이 쓰는 내부 함수. 층은 ctx.R을 쓰지 않고 제 난수만 쓴다(정본 세계의 난수 흐름을 흔들지 않게)
 WS.layers = [];
 WS._ = { claim, release, power, rel, setRel, kill, dist, J, P, zoneOf, alive, visible, rng, hfrac };
 G.WORLDSIM = WS;

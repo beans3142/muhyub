@@ -1,5 +1,5 @@
 // 벗·사형제·스승의 일을 성격마다 다르게(2026-12-25). 같은 빚, 같은 상처라도 떠벌이는 사람과 입을 닫는 사람에게는 처음부터 다른 일이 벌어진다.
-// 부르는 때와 사람 고르기, 값의 크기는 engine/bondev.js와 data/act_bond.js의 것 그대로다. 결은 LIFE.EVL.tone이 정한다.
+// 부르는 때와 사람 고르기, 값의 크기는 engine/relationships/bondev.js와 data/act_bond.js의 것 그대로다. 결은 LIFE.EVL.tone이 정한다.
 (function (G) {
 'use strict';
 const A = G.ACTS, I = () => G.LIFE._in, { U, M, once } = G.ACTU;

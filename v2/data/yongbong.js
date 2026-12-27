@@ -1,5 +1,5 @@
 // 용봉지회 대본(2026-12-24 사용자: 혼자 나가 비무만 여섯 번 하는 대회가 아니다. 문파를 대표해 나가고, 말로도 내공으로도 겨루고, 돌에 금을 내고, 후기지수끼리 어울린다).
-// 진행은 v2/engine/yongbong.js, 대본 모양은 docs/design/story/lead-events.md 5장. need는 그해 대회장에 와 있어야 하는 사람들이다.
+// 진행은 v2/engine/activities/yongbong.js, 대본 모양은 docs/design/story/lead-events.md 5장. need는 그해 대회장에 와 있어야 하는 사람들이다.
 // 방·낮·마지막 밤·떠나는 날과 같이 온 사람의 볼일은 v2/data/yongbong_days.js. 「?이름: 말」과 <아는 말|모르는 말>의 뜻도 그 파일 머리에 있다.
 (function (G) {
 'use strict';

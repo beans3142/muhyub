@@ -26,7 +26,7 @@ V2에는 `v2/ui-pre.js`, `v2/ui.js`, `v2/cast-visuals.js`, `v2/cast-visuals.css`
 
 현재 사용자의 프로젝트 지침은 새 이미지 생성 금지다. 기존 실제 자산의 연결·검증과 QA 화면 캡처를 구별한다. 메타데이터 도구에서 `\bshy`를 `shy`로 바꾸면 `bushy`가 잘못 분류되는 사례가 있었다. 생성 도구를 바꾸면 출력의 의미 차이를 검사한다.
 
-자산 선택에는 나이·성별·성장 세트·변장·대역이 얽힌다. 파일 HTTP 200, 매핑 존재, 실제 게임 화면에 올바른 그림이 나온다는 사실은 각각 따로 확인한다. 관련 검사는 `tools/check_cast_visuals.cjs`, `check_portraits.js`, `check_tang_visuals.cjs` 등에서 찾는다.
+자산 선택에는 나이·성별·성장 세트·변장·대역이 얽힌다. 파일 HTTP 200, 매핑 존재, 실제 게임 화면에 올바른 그림이 나온다는 사실은 각각 따로 확인한다. 관련 검사는 `tools/checks/check_cast_visuals.cjs`, `check_portraits.js`, `check_tang_visuals.cjs` 등에서 찾는다.
 
 ## 경로를 유지하는 이유
 

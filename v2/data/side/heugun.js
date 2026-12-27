@@ -1,4 +1,4 @@
-// 고정 사이드 스토리 「흑운채 토벌」(2026-12-25). 실행은 v2/engine/side.js, 설계는 docs/design/story/side-stories.md, 산채의 내력은 docs/design/world/v2-sapa.md 「진령 흑운채」.
+// 고정 사이드 스토리 「흑운채 토벌」(2026-12-25). 실행은 v2/engine/activities/side.js, 설계는 docs/design/story/side-stories.md, 산채의 내력은 docs/design/world/v2-sapa.md 「진령 흑운채」.
 //
 // 속사정: 흑운채의 옛 채주 마숭은 1496년 세를 낸 짐을 털었다가 녹림 총채에 쫓겨났다. 열두 해쯤 뒤 봄에 돌아와 새 채주 노홍을 몰아내고 산채를 도로 차지했다.
 //   흉년이라 산 아래 마을에 쌀을 풀고, 젊은 사람들을 졸개로 데려갔다. 가을에 또 세를 낸 약재 수레를 털고 표사 여덟을 죽였다.

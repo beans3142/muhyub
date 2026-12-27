@@ -1,5 +1,5 @@
 // 전쟁 이야기의 장면 대본(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 1절.
-// data/chainbook3.js의 걸음(gen)이 G.JHWAR.step(갈래)로 부르고, engine/act.js가 돌린다. 이 형식에는 덧붙임 층이 끼지 않는다.
+// data/chainbook3.js의 걸음(gen)이 G.JHWAR.step(갈래)로 부르고, engine/events/act.js가 돌린다. 이 형식에는 덧붙임 층이 끼지 않는다.
 // 뒷줄에 선 젊은 제자(S.v.junior)와 단을 이끄는 사람은 할 수 있는 일이 달라 대본을 따로 쓴다.
 // 한 전쟁 안에서 같은 사람들(사형·동기·수레꾼 / 부단주·막내)이 이어서 나온다. S.n에 두고, 앞 장면에서 한 일은 S.v에 적어 뒤 장면이 읽는다.
 // 얻고 잃는 크기(명성·전황·실전)는 예전 걸음의 값을 그대로 따른다.
@@ -59,7 +59,7 @@ const res = (c, ok) => { c.S._jwOk = ok; };
 const BAND = (P, S) => S.v.junior ? [Math.max(1, P.realm - 2), Math.max(1, P.realm - 1)] : [Math.max(1, P.realm - 1), Math.max(1, P.realm)];
 const men = (c, k) => Math.max(3, Math.round((c.v.unit || 5) * k));
 
-// 무리 싸움. engine/chain.js runStep의 무리 싸움과 같은 값을 물려준다. 이기면 win, 지면 lose, 몸을 뺐으면 back(없으면 lose)
+// 무리 싸움. engine/events/chain.js runStep의 무리 싸움과 같은 값을 물려준다. 이기면 win, 지면 lose, 몸을 뺐으면 back(없으면 lose)
 const squad = o => function* (c, P) {
   const i = I(), S = c.S, v = S.v, D = G.CHAINS.war, role = o.role || `${v.foe} ${v.foeUnit}`;
   const g = i.foeGroup(P, role, BAND(P, S), o.men); g.lootBy = role;

@@ -1,4 +1,4 @@
-// 후진 양성과 도움 주고받기의 장면(engine/act.js 형식). 카드와 까닭은 docs/design/systems/mentor.md, 부르는 때와 셈은 v2/engine/mentor.js
+// 후진 양성과 도움 주고받기의 장면(engine/events/act.js 형식). 카드와 까닭은 docs/design/systems/mentor.md, 부르는 때와 셈은 v2/engine/systems/mentor.js
 //   mt_guide 지도 비무 · mt_again 고치지 못한 버릇 · mt_tale 배운 것이 드러난 싸움 · mt_miss 받지 못한 약 · mt_care 나를 챙기는 사람 · mt_back 돌아온 것
 // 상대가 나에게 하는 말은 U [하오, 해, 합쇼], 내가 하는 말은 V [하오, 해, 합쇼]. 병기는 사람마다 달라 「공격」으로 쓴다.
 (function (G) {

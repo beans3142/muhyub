@@ -18,7 +18,7 @@ G.PILLS = [
   { id: 'jiutian', n: '구천신단', q: '극품', qi: 30, pur: 85, yy: '중화', refine: 1.0, src: '청성' },
   { id: 'jinding', n: '금정단', q: '중품', qi: 12, pur: 85, yy: '음', refine: 1.1, src: '아미' },
   { id: 'xuelian_dan', n: '설련단', q: '극품', qi: 30, pur: 85, yy: '음', wx: '수', refine: 1.0, src: '곤륜' },
-  { id: 'hunyuan', n: '혼원단', q: '극품', qi: 60, pur: 88, yy: '중화', refine: 0.8, big: true, src: '종남' }, // 문파마다 대표 영단은 최상급이고 후계자에게만 내려온다(v2/engine/heir.js)
+  { id: 'hunyuan', n: '혼원단', q: '극품', qi: 60, pur: 88, yy: '중화', refine: 0.8, big: true, src: '종남' }, // 문파마다 대표 영단은 최상급이고 후계자에게만 내려온다(v2/engine/systems/heir.js)
   { id: 'dudan', n: '당가 독단', q: '중품', qi: 15, pur: 60, sp: '독', refine: 1.0, risk: 70, side: { onlyFor: '독공 수련자, 아니면 중독' }, src: '사천당가' },
   { id: 'xuehun', n: '혈혼단', q: '극품', qi: 40, pur: 50, sp: '혈', refine: 1.3, risk: 60, side: { align: -20 }, src: '혈교·마교' },
   { id: 'xisui', n: '세수단', q: '상품', side: { stat: { 근골: 5 } }, src: '세가 비고' },

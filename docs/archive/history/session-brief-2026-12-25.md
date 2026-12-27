@@ -35,12 +35,12 @@
 | ev-road | 영물 쟁탈전(발생 이야기) | `v2/data/side/beast.js`, `data/chainbook.js`의 `CH.beast` |
 | events-jianghu | 무림 흉적 토벌, 정파의 세력 확장 저지(고정 이야기 둘) | `v2/data/side/fiend.js`, `v2/data/side/expand.js` |
 | events-people | 누구의 무덤(고정), 특정 문파와 연을 맺는 일(발생) | `v2/data/side/tomb.js`, `v2/data/side/tie.js` |
-| ev-sect | 용봉지회를 며칠에 걸친 교류의 자리로 넓히기 | `v2/data/yongbong.js`, `v2/engine/yongbong.js` |
-| npc-voice | 멈춘 일 마무리, 사형제와 벗의 일상 대사 | `engine/npcsay.js`와 그 자료 |
+| ev-sect | 용봉지회를 며칠에 걸친 교류의 자리로 넓히기 | `v2/data/yongbong.js`, `v2/engine/activities/yongbong.js` |
+| npc-voice | 멈춘 일 마무리, 사형제와 벗의 일상 대사 | `engine/relationships/npcsay.js`와 그 자료 |
 | lead-dangsomi | 당소미의 평소 말 | `v2/data/leadev/dangsomi_talk.js` |
 | lead-dangseol | 당설의 평소 말 | `v2/data/leadev/dangseol_talk.js` |
 | lead-wisocheong | 도청하와 연비홍의 평소 말 | 두 사람의 `_talk.js` |
-| npc-growth | 지역 체계 둘째 단계: 사람의 이동과 세력의 영향력 | `v2/engine/reach.js`, `v2/engine/contact.js`, `v2/data/contact.js` |
+| npc-growth | 지역 체계 둘째 단계: 사람의 이동과 세력의 영향력 | `v2/engine/world/reach.js`, `v2/engine/world/contact.js`, `v2/data/contact.js` |
 | economy | 최상급·상급 영약이 나오는 길 전부 점검 | 영약을 주는 자리들 |
 | mentor-aid | 후계자와 내가 먼저 주는 체계 잇기 | `docs/design/systems/mentor.md`에 적은 파일들 |
 | scene-flow | 고르기 전에 내 말이 나오는 자리, 이야기 도중 끼어드는 사건 | 검사에 걸리는 장면 |

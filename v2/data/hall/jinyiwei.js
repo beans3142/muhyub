@@ -1,4 +1,4 @@
-// 금의위 위소에서 난 일. 실행은 v2/engine/hall.js. {msg} 막내 교위 · {eld} 고발당한 붓장수 · {dad} 실적에 쫓기는 백호 · {sa} {msg}가 나를 부르는 말
+// 금의위 위소에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 막내 교위 · {eld} 고발당한 붓장수 · {dad} 실적에 쫓기는 백호 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

@@ -1,6 +1,6 @@
 # 세계 사건 작성 규칙
 
-세계 층(`engine/worldgen.js`)에서 생기는 갈등·은원·인연이 플레이어의 생에 닿는 갈림길을 세계 사건이라 부른다. 엔진은 `engine/worldevents.js`이고, 사건 정의는 `data/wev_*.js`가 `G.WORLDEVENTS`에 넣는다. 기준 사건은 `data/wev_core.js`에 있다. 점검은 `node tools/check_worldevents.js`로 한다.
+세계 층(`engine/world/worldgen.js`)에서 생기는 갈등·은원·인연이 플레이어의 생에 닿는 갈림길을 세계 사건이라 부른다. 엔진은 `engine/world/worldevents.js`이고, 사건 정의는 `data/wev_*.js`가 `G.WORLDEVENTS`에 넣는다. 기준 사건은 `data/wev_core.js`에 있다. 점검은 `node tools/checks/check_worldevents.js`로 한다.
 
 세계 층 전체 설계는 [v3-world-story.md](v3-world-story.md)에 있다. 플레이어 글 규칙은 [AGENTS.md](../../../AGENTS.md)를 따른다.
 

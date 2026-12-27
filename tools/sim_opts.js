@@ -1,6 +1,6 @@
 // 소속·성정이 여는 선택지 측정(2026-12-09). 실행: node tools/sim_opts.js [출신당 생 수] [--dump]
 // 사건 틀(runTpl)의 선택 장면마다, 내 소속에 매인 길(소속 길)과 성정 특성이 여는 길(성정 길)이 하나라도 보였는지 센다.
-// 소속 길: engine/stance.js가 붙인 길(_fac), 처지 길 가운데 사문 이름·관패·본보기. 성정 길: _tmp, 또는 성정 특성(traits.js c:'성정')이 연 특성 길.
+// 소속 길: engine/events/stance.js가 붙인 길(_fac), 처지 길 가운데 사문 이름·관패·본보기. 성정 길: _tmp, 또는 성정 특성(traits.js c:'성정')이 연 특성 길.
 const fs = require('node:fs'), path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..');
@@ -22,7 +22,7 @@ LIFE.CHX.pick = function (P, t, chs, baseN, npc) {
   const nd = t.need || {}, own = !!(nd.member || nd.lad || nd.fid || nd.side || /^(sb_|ob_|sp_|fb_|bg_|dm_|x_dm)/.test(t.id || '')) && !/^sb_og_/.test(t.id || '');
   cur = { own, ask: String(t.n || ''), side: i.sideOf(P), mem: f ? f.t + (m.kind ? '/' + m.kind : '') : '-', fac: chs.filter(isFac).map(c => c.t), tmp: chs.filter(isTmp).map(c => c.t), age: P.age, id: t.id, s: String(t.s || '').slice(0, 400).replace(/s+/g, ' '), role: npc ? (npc.role || '') + (npc.org ? '@' + npc.org : '') : '', opts: chs.map(c => (c._src ? '+' : '') + c.t + (c.c === '싸움' ? '⚔' : '')).join(' / ') };
   if (process.env.KDBG && (cur.fac.length || cur.tmp.length)) console.log('KD	' + t.id + '	' + (LIFE.ST ? LIFE.ST.kindsOf(P, t, chs, npc, '').join(',') : '') + '	' + cur.fac.concat(cur.tmp).join(' | ') + '	' + String(t.s || '').replace(/\s+/g, ' ').slice(0, 260));
-  // 짝 덤프: 붙은 길과 그 장면 글 전체(전수 검사용, tools/audit_opts.js)
+  // 짝 덤프: 붙은 길과 그 장면 글 전체(전수 검사용, tools/audits/audit_opts.js)
   if (process.env.PAIRS) for (const c of chs.filter(c => isFac(c) || isTmp(c))) console.log('PR	' + o0 + '	' + t.id + '	' + (c._fac ? 'fac' : c._tmp ? 'tmp' : c._src) + '	' + c.t + '	' + String((t.n || '') + ' ' + (t.s || '')).replace(/\s+/g, ' ') + '	' + chs.filter(b => !b._src).map(b => b.t + (b.c === '싸움' ? '⚔' : '')).join(' / ') + '	' + (npc ? (npc.role || '') : ''));
   if (process.env.EVDUMP) console.log('EV	' + o0 + '	' + cur.mem + (P.age >= 15 ? '' : '/kid') + '	' + t.id + '|' + (t.src||'') + '	' + cur.ask + '	' + cur.role + '	' + cur.s + '	' + cur.opts);
 };

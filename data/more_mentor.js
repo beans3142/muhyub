@@ -1,4 +1,4 @@
-// 내가 가진 것으로 여는 길: 후진 양성·주고받기·후계(engine/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8, 까닭은 docs/design/systems/mentor.md
+// 내가 가진 것으로 여는 길: 후진 양성·주고받기·후계(engine/events/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8, 까닭은 docs/design/systems/mentor.md
 (function (G) {
 'use strict';
 const X = G.ACT_MORE = G.ACT_MORE || {}, nar = t => ['nar', t];

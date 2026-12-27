@@ -1,6 +1,6 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p10: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/bondev.js(스승·연인·동료·수하·제자·사형제·인연끼리·재회·귓속말·동행의 장면), engine/orgs.js(기관의 일·돈벌이·교류·자리 다툼·기관의 사람들)
-// 길(route) 주의: 이 사건들은 바탕의 마지막 길이 싸움(술자리의 비무)·도둑질(반쪽 비급)·가출(다툼)인 것이 많다. 그래서 engine/bondev.js·orgs.js의 rpOwn이
+// 사건 하나하나에 맞춘 수·꼴(묶음 p10: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/relationships/bondev.js(스승·연인·동료·수하·제자·사형제·인연끼리·재회·귓속말·동행의 장면), engine/organizations/orgs.js(기관의 일·돈벌이·교류·자리 다툼·기관의 사람들)
+// 길(route) 주의: 이 사건들은 바탕의 마지막 길이 싸움(술자리의 비무)·도둑질(반쪽 비급)·가출(다툼)인 것이 많다. 그래서 engine/relationships/bondev.js·orgs.js의 rpOwn이
 //  대응 층의 수(route own)를 고른 때는 바탕 길을 걷지 않게 했다. 여기 수는 거의 'own'으로, 결과와 값은 수가 스스로 치른다
 // 이 장면들의 상대는 대개 이미 아는 사람(스승·정인·사형제·동행·수하·제자)이다. 길에서 처음 본 사람 대하는 공통 수는 뺀다
 (function (G) {
@@ -22,39 +22,34 @@
   const men = c => (c.P.men || 0) + (c.P.force ? c.P.force.men || 0 : 0);
   const doc = c => Math.max((c.P.skill && c.P.skill.doctor) || 0, (c.P.skill && c.P.skill.herb) || 0) >= 100;
 
-  // ───────── 스승(engine/bondev.js MASTER) ─────────
+  // ───────── 스승(engine/relationships/bondev.js MASTER) ─────────
 
 
 
-  // ───────── 연인·배우자(engine/bondev.js LOVER) ─────────
+  // ───────── 연인·배우자(engine/relationships/bondev.js LOVER) ─────────
   // 연정 갈래 공통 수 가운데 아직 마음을 못 전한 사이의 수(마음에 둔 사람 묻기·고백 미루기·연서 태우기·연적에게 비무)는 이미 맺은 사이에 어긋난다
   const LOVE_EARLY = ['ro_askheart', 'ro_later', 'ro_u_burn', 'ro_rival', 'ro_u_sick', 'ro_rumor', 'ro_decline', 'ro_elders', 'ro_elope', 'ro_letters', 'ro_teach', 'ro_jealous', /^rox_/, /^rf_/, /^rx_/, /^ru_/, /^ro_u_/];
 
 
 
-  // ───────── 동료(사형제·벗)(engine/bondev.js PEERS) ─────────
+  // ───────── 동료(사형제·벗)(engine/relationships/bondev.js PEERS) ─────────
 
 
 
 
-  // ───────── 수하(engine/bondev.js MEN) ─────────
+  // ───────── 수하(engine/relationships/bondev.js MEN) ─────────
 
 
 
-  // ───────── 제자(engine/bondev.js DISC) ─────────
+  // ───────── 제자(engine/relationships/bondev.js DISC) ─────────
 
 
-  // ───────── 인연끼리(engine/bondev.js BETWEEN) ─────────
-
-
-
-
-  // ───────── 사형제(engine/bondev.js SIBS) ─────────
+  // ───────── 인연끼리(engine/relationships/bondev.js BETWEEN) ─────────
 
 
 
 
-
+  // ───────── 사형제(engine/relationships/bondev.js SIBS) ─────────
 
 
 
@@ -67,7 +62,12 @@
 
 
 
-  // ───────── 기관의 일(engine/orgs.js KIND) ─────────
+
+
+
+
+
+  // ───────── 기관의 일(engine/organizations/orgs.js KIND) ─────────
   // 장면의 상대({n})는 내가 몸담은 기관의 수장이다(사형제 대련은 상대 없음). 처음 본 사람 대하는 수는 뺀다
   const DUTY = STR.concat(IDLE, MEET, [/^mu_/, /^mtr_/, /^h_/]);
 
@@ -88,7 +88,7 @@
     },
   };
 
-  // ───────── 돈벌이(engine/orgs.js incomeEvent) ─────────
+  // ───────── 돈벌이(engine/organizations/orgs.js incomeEvent) ─────────
   // 장면의 상대({n})는 나를 보낸 세력의 윗사람이다. 맞선 사람(가게 주인·빚진 이·길손·표두·행렬·신도)은 글로만 나온다. 같은 제목을 다른 사건도 쓰므로 수는 이 장면의 글로 가린다
   const INC_SH = IDLE.concat(INN, [/^t_/, /^tv_/, /^ts_/]); // 다른 사건과 같이 쓰는 제목: 처음 본 사람을 대하는 수는 그쪽 장면에 맞을 수 있어 남긴다
   const INC = INC_SH.concat(STR, MEET);
@@ -208,7 +208,7 @@
     };
   });
 
-  // ───────── 교류(engine/orgs.js exchangeEvent) ─────────
+  // ───────── 교류(engine/organizations/orgs.js exchangeEvent) ─────────
   // 장면의 상대({n})는 처음 보는 다른 세력 사람이다. 처음 본 사람 대하는 수는 그대로 둔다
   const EXC = IDLE.concat(INN, [/^t_/, /^tv_/, /^ts_/]);
   E['교류 비무'] = {
@@ -326,7 +326,7 @@
     },
   };
 
-  // ───────── 자리 다툼·기관의 사람들(engine/orgs.js) ─────────
+  // ───────── 자리 다툼·기관의 사람들(engine/organizations/orgs.js) ─────────
   E['자리 다툼'] = {
     deny: STR.concat(IDLE, [/^mu_/, /^mt_/]),
     add: [

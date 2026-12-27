@@ -1,5 +1,5 @@
-// 집안·혼인·연정의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
-// 부르는 때와 값(돈·정·체면)은 engine/marry.js·circle.js·romance.js가 정해 arg.go의 함수로 넘기고, 여기서는 장면만 짠다.
+// 집안·혼인·연정의 일(engine/events/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
+// 부르는 때와 값(돈·정·체면)은 engine/relationships/marry.js·circle.js·romance.js가 정해 arg.go의 함수로 넘기고, 여기서는 장면만 짠다.
 (function (G) {
 'use strict';
 const A = G.ACTS = G.ACTS || {}, I = () => G.LIFE._in, { U, M, once } = G.ACTU;

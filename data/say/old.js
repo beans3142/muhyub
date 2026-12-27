@@ -1,4 +1,4 @@
-// 여러 엔진 파일에 한 줄로 박혀 있던 말의 갈래. 누가 말해도 같은 문장이던 자리를 그 사람의 성격에 맞는 말로 바꿔 끼운다(engine/npcsay.js NV.swap).
+// 여러 엔진 파일에 한 줄로 박혀 있던 말의 갈래. 누가 말해도 같은 문장이던 자리를 그 사람의 성격에 맞는 말로 바꿔 끼운다(engine/relationships/npcsay.js NV.swap).
 // 자리 이름은 「옛_」으로 시작한다. [다정]처럼 결 이름을 조건으로 쓰면 그 결의 사람만 말한다. 적는 법은 docs/design/story/npc-voice.md 「말 적는 법」
 (window.NPC_SAY = window.NPC_SAY || []).push(`
 // 문 앞에 서 있다가 고개를 숙이고 지난 잘못을 말한다

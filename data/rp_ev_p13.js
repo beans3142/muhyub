@@ -1,4 +1,4 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p13: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p13: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: data/wev_house.js(소속 안의 사람과 자리) · data/wev_tie.js(은원·빚·피붙이) · data/localbook.js(두 얼굴·내공 성질)
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});
@@ -7,8 +7,8 @@
   {
     // ── data/wev_house.js(내 소속 안의 사람과 자리) 서른 사건. 상대가 같은 소속의 어른·후계라 낯선 무인 대하는 공통 수와
     //    잔치·거래·범죄로 잘못 갈린 공통 수가 붙던 것을 막으려고 모두 kind 'sect' + only로 두고 전용 수만 쓴다.
-    //    길: 'own'은 바탕의 조용한 선택지(engine/repertoire.js exitOf)로 닫힌다. 그 선택지가 싸움·죽음·밀고가 되지 않게 원본 글을 손봤다(보고 참조)
-    const HD = ['장문인', '가주', '방장', '교주', '채주', '방주', '문주', '곡주', '장주', '궁주', '두목']; // engine/worldgen.js words()의 수장
+    //    길: 'own'은 바탕의 조용한 선택지(engine/cultivation/repertoire.js exitOf)로 닫힌다. 그 선택지가 싸움·죽음·밀고가 되지 않게 원본 글을 손봤다(보고 참조)
+    const HD = ['장문인', '가주', '방장', '교주', '채주', '방주', '문주', '곡주', '장주', '궁주', '두목']; // engine/world/worldgen.js words()의 수장
     const EL = ['장로', '원로', '두령', '당주']; // 장로 자리 낱말
     const HEIR = ['수석제자', '소가주', '후개', '소교주', '소채주', '소방주', '소문주', '소곡주', '소장주', '소궁주', '소두목'];
     const GATE = ['산문', '장원', '산채', '총단', '총타'];

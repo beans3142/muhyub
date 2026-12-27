@@ -1,4 +1,4 @@
-// 내가 가진 것으로 여는 길: 벗·동료·사형제의 일, 맺고 진 사이의 일(engine/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8
+// 내가 가진 것으로 여는 길: 벗·동료·사형제의 일, 맺고 진 사이의 일(engine/events/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8
 // 길마다 가진 것이 결과를 바꾼다. 다른 사건에 옮겨 써도 되는 글은 적지 않는다
 (function (G) {
 'use strict';

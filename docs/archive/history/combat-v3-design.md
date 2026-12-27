@@ -11,7 +11,7 @@
 | 자가복제 금지 | 엔진마다 판정 모델, 진행 방식, 화면 구도, 색과 글꼴, 조작 장치가 다르다. 같은 메뉴 틀을 여섯 번 쓰지 않는다. |
 | 코드 공유 | 판정 코어 하나(`core/hab.js`)를 **1·4 두 엔진만** 쓴다. 나머지 넷은 자기 판정기를 가진다. 세계 데이터(`world/world.js`)는 그림처럼 **데이터만** 담고 함수가 없다. |
 | 숫자 절제 | 화면에 %, 랭크, 피해 숫자를 띄우지 않는다. 내공만 「7할」처럼 할 단위로 보인다. 능력 변화는 ▲▼ 표지와 말(「몸이 가벼워졌다」), 기혈은 숫자 없는 막대나 몸 상태 말로 보인다. 계산은 뒤에서 촘촘하게 한다. |
-| 기존 요소 활용 | 경지 9단(`world.js` REALMS)과 배율(`engine/life.js` MULT), 기 발현 단계(`engine/artfx.js` QI_ROWS), 무공 데이터(`data/arts.js`)와 초식 생성기(`engine/forms.js` F.forms·F.describe), 스탯 이름(근력·순발·정교…), 초상(`art/chars`), 배경(`art/bg`), 영약·병기 그림(`art/items`)을 그대로 뽑아 쓴다. |
+| 기존 요소 활용 | 경지 9단(`world.js` REALMS)과 배율(`engine/life.js` MULT), 기 발현 단계(`engine/cultivation/artfx.js` QI_ROWS), 무공 데이터(`data/arts.js`)와 초식 생성기(`engine/cultivation/forms.js` F.forms·F.describe), 스탯 이름(근력·순발·정교…), 초상(`art/chars`), 배경(`art/bg`), 영약·병기 그림(`art/items`)을 그대로 뽑아 쓴다. |
 | 단순한 화면 | 한 화면에서 읽을 것은 인물, 지금 상황, 할 수 있는 행동 셋이다. 설정은 시작 화면(허브)에서 고르고 전투 화면에는 넣지 않는다. |
 | 가벼움 | 프레임워크 없이 순수 JS, 엔진 하나가 JS 한 파일·CSS 한 파일. 전투용 그림은 420px webp로 줄인 사본을 쓴다(원본 PNG 750KB → 수십 KB). |
 

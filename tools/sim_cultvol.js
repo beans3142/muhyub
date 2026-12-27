@@ -1,4 +1,4 @@
-// 바깥에서 마교에 지원하는 생 측정(2026-12-09, engine/cult.js 5장). 실행: node tools/sim_cultvol.js [처지별 판 수]
+// 바깥에서 마교에 지원하는 생 측정(2026-12-09, engine/cultivation/cult.js 5장). 실행: node tools/sim_cultvol.js [처지별 판 수]
 // 처지: hunt(열여덟에 무림공적), grudge(열여덟에 정파 문파에 원수), hunger(감숙에서 굶주림), natural(손대지 않음)
 // 마교 모집책이 오면 따라가고, 그 밖의 선택은 무작위. 모집이 닿는지, 입교 시험에서 얼마나 죽고 망가지는지, 사석대 동료가 몇이나 죽는지, 결투로 오르는지 센다
 const fs = require('node:fs'), path = require('node:path');

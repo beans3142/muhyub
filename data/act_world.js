@@ -1,4 +1,4 @@
-// 세계 사람과 얽힌 일(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
+// 세계 사람과 얽힌 일(engine/events/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
 // 언제 누구에게 오는지와 값은 data/wev_tie.js·wev_bond.js·wev_house.js가 정한다(act·lab·go). 여기에는 글만 둔다.
 // 전에는 한 줄 도입에 한 줄 결과였고, 그 위에 덧댄 층이 이미 고른 일을 다시 물었다. 내 말은 고른 길에서만 나온다.
 // c.nat 상대의 성정 · c.soft 너그러운 사람 · c.hard 제 셈이 앞서는 사람

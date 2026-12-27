@@ -1,4 +1,4 @@
-// 세계 층 2판의 장면 글(docs/design/world/v3-world-story.md). engine/worldgen.js가 고른다.
+// 세계 층 2판의 장면 글(docs/design/world/v3-world-story.md). engine/world/worldgen.js가 고른다.
 // 글은 함수다. c에는 이름과 조사 함수가 들어 있다.
 //  c.A·c.B 세력 이름, c.pa·c.pb 「자리 이름」(장로 송학), c.wi·c.lo 이긴 사람·진 사람, c.WI·c.LO 그 세력,
 //  c.pl 고을 이름, c.th 배치물, c.why 까닭 말, c.take 거둔 말, c.M 중재한 쪽, c.hd 수장, c.HW 수장 낱말,
@@ -187,7 +187,7 @@ S.hurtLead = { 다침: '크게 다쳐 누운', 중독: '독에 당해 누운', �
 S.ep = ['석중검', '잔월검', '단애검', '청상검', '고송검', '낙성검', '현애검', '한광검'];
 
 // ---------- 성정·지난 일로 갈리는 글(2026-12-16) ----------
-// c._p가 그 장면의 주인공이다. c.P는 그 사람의 지난 일, c.Q는 맞은편 사람의 지난 일(engine/worldgen.js facts).
+// c._p가 그 장면의 주인공이다. c.P는 그 사람의 지난 일, c.Q는 맞은편 사람의 지난 일(engine/world/worldgen.js facts).
 //  P.hurt { by, F, why, ago } 누구에게 다쳤나, P.win { over, F, ago } 누구를 꺾었나, P.yielded { to, th, ago } 누구에게 물러섰나
 //  P.walls 벽을 넘은 일, P.old·P.young 나이, ago는 「지난해」「몇 해 전」「여러 해 전」「오래전」
 const by = h => h && h.by && h.F ? `${h.F}의 ${h.by}` : null;
@@ -275,7 +275,7 @@ push(A.경계[0],
 push(S.pact, { when: c => c.again, t: c => `${c.j(c.A, '과와')} ${c.j(c.B, '이가')} ${c.again} 맺은 혼맹을 새 혼사로 다시 다졌다. 윗대의 사돈이 아랫대의 사돈이 되었다. ${c.foe}의 칼끝은 여전했다.` });
 push(S.ally, { when: c => c.again, t: c => `${c.j(c.A, '과와')} ${c.j(c.B, '이가')} ${c.again} 맺은 맹약을 새로 다졌다. 그사이 어른들은 바뀌었지만 ${c.foe}${c.j(c.foe, '은는').slice(c.foe.length)} 그대로였다.` });
 
-// ---------- 속: 앞장선 사람의 욕심이 명분과 다르다(engine/worldgen.js beat) ----------
+// ---------- 속: 앞장선 사람의 욕심이 명분과 다르다(engine/world/worldgen.js beat) ----------
 S.motive = {
   피값: [
     { t: c => `${c.j(c.mv, '이가')} 노린 것은 ${c.why || c.pl}${c.j(c.why || c.pl, '이가').slice((c.why || c.pl).length)} 아니었다. ${c.MAgo} ${c.MT}에게 진 빚이 있었다.` },
@@ -303,7 +303,7 @@ S.motive = {
     { t: c => `${c.j(c.mv, '은는')} 여러 해째 같은 자리에 막혀 있었다. 은자를 모아 영약을 사려 한다는 말이 약방 쪽에서 새어 나왔다.` },
   ],
 };
-// ---------- 피값: 한쪽이 먼저 죽었다(engine/worldgen.js lateBlood) ----------
+// ---------- 피값: 한쪽이 먼저 죽었다(engine/world/worldgen.js lateBlood) ----------
 A.피값.lateOn = [
   { t: c => `${c.B}의 ${c.j(c.pb, '이가')} 세상을 떠났다는 말이 ${c.A}에 들어왔다. ${c.A}의 ${c.j(c.pa, '은는')} 칼을 거두지 않았다. 이제 그 빚은 ${c.heir}의 몫이라 했다.` },
   { nat: ['유아'], t: c => `${c.B}의 ${c.pb}의 부고를 들은 ${c.A}의 ${c.j(c.pa, '은는')} 웃지도 울지도 않았다. 다만 붓을 들어 ${c.B}에 남은 ${c.heir}의 이름을 적어 두었다.` },
@@ -327,7 +327,7 @@ A.피값.willOff = [
   { t: c => `${c.A}의 ${c.pa}의 장례에 ${c.B} 쪽 사람은 오지 않았다. 남은 사람들은 그가 품고 간 원한을 잇지 않기로 했다.` },
 ];
 
-// ---------- 인연(engine/worldgen.js stepBonds·calm) ----------
+// ---------- 인연(engine/world/worldgen.js stepBonds·calm) ----------
 S.sworn = [
   { t: c => `${c.A}의 ${c.j(c.pa, '과와')} ${c.B}의 ${c.j(c.pb, '이가')} 같은 술잔에 피를 떨구었다. 두 집이 맺은 약조가 두 사람의 의형제로 이어졌다.` },
   { t: c => `맹약을 다지러 오간 길에 ${c.A}의 ${c.j(c.pa, '과와')} ${c.B}의 ${c.j(c.pb, '이가')} 밤새 검을 나누었다. 날이 밝자 둘은 형과 아우가 되어 있었다.` },

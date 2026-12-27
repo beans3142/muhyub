@@ -1,4 +1,4 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p28: 5차 등록 사건 검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p28: 5차 등록 사건 검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: data/depthbook.js(요양·강호 소식·피붙이·쫓기는 몸·옥살이·병기·의뢰), data/dutybook.js(군문), data/eventbook.js 일부, data/factionbook.js(문파마다의 일)
 // 길(route) 메모: 'own'은 조용히 물러서는 바탕 길로 닫힌다. 물러서는 길에 값이 붙었거나 길이 하나뿐인 사건은 글(정규식)로 바탕 길에 잇는다
 (function (G) {

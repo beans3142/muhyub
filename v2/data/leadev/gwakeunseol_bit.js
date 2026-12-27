@@ -1,4 +1,4 @@
-// 곽은설의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/gwakeunseol.md
+// 곽은설의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/gwakeunseol.md
 // 본 것과 들은 것을 가른다. 묻고 기다린다. 신발과 손을 본다. 변장한 때에만 말이 많고 잘 웃는다. 「아마」 「그런 걸로 해요」 「멀리 갔다」 「여인이라서」 「잊어버리세요」는 하지 않는다
 // 천산에서 있었던 일은 여기서 말하지 않는다
 (function (G) {

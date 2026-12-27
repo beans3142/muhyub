@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p02: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/life.js 1504~3006줄(사파에서 온 말·산문의 제자 시험), engine/stakes.js(큰 털이·큰 호위·뒤탈. 경매는 대응 층이 건너뛰는 물음이라 원본 글만 봄)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p02: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/life.js 1504~3006줄(사파에서 온 말·산문의 제자 시험), engine/events/stakes.js(큰 털이·큰 호위·뒤탈. 경매는 대응 층이 건너뛰는 물음이라 원본 글만 봄)
 // 큰 털이·큰 호위의 한 단계는 바탕 길이 다음 단계로 바로 이어진다. 그래서 공통 수를 쓰지 않고(only) 이 단계에서 할 법한 일만 쓴다.
 //  route 'accept'는 그 단계의 첫 길(맡는다·길잡이의 길·자물쇠·관도)로 이어지고, 'own'은 손을 떼는 길로 닫힌다. 준비하는 수는 next로 그 일의 판(S.v.plan 등)을 바꾼다
 (function (G) {
@@ -99,7 +99,7 @@
     },
   };
 
-  // ================= engine/stakes.js 큰 털이 =================
+  // ================= engine/events/stakes.js 큰 털이 =================
   E['큰 털이 · 찾아온 사람'] = {
     kind: 'crime', only: true, deny: [NOT_MINE],
     add: [
@@ -316,7 +316,7 @@
     },
   };
 
-  // ================= engine/stakes.js 큰 호위 =================
+  // ================= engine/events/stakes.js 큰 호위 =================
   E['큰 호위 · 찾아온 사람'] = {
     kind: 'offer', only: true, deny: [NOT_MINE],
     add: [
@@ -397,7 +397,7 @@
     },
   };
 
-  // ================= engine/stakes.js K.hook: 뒤탈 =================
+  // ================= engine/events/stakes.js K.hook: 뒤탈 =================
   // 바탕 길: 맞선다(첫 길, 목숨을 건 싸움) · (쥔 장부를 들이민다) · 값을 치른다 · 떠난다(소속에 매인 몸은 담 안에 든다).
   // accept는 싸움 앞의 한 수, own은 맨 끝 길(떠나거나 담 안에 드는 길)로 조용히 닫히므로 글이 그 끝을 맺는다
   const away = c => /떠난다$/.test(lastLab(c)) ? '그날 밤 짐을 꾸렸다. 이 고을에 오래 머물 수는 없었다.' : '그 길로 담 안으로 들어가 한동안 바깥에 나서지 않았다.';

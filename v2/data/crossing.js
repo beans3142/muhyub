@@ -1,4 +1,4 @@
-// 길에서 마주치는 일의 글. 여는 때와 뒷일은 v2/engine/crossing.js, 대본 꼴은 v2/engine/leadev.js 「대본 읽기」, 쓰는 법은 docs/design/story/lead-events.md 「마주침」
+// 길에서 마주치는 일의 글. 여는 때와 뒷일은 v2/engine/activities/crossing.js, 대본 꼴은 v2/engine/activities/leadev.js 「대본 읽기」, 쓰는 법은 docs/design/story/lead-events.md 「마주침」
 // 사람마다 성향대로 움직인다. 위소청은 붙잡힌 사람부터 구하고, 당소미는 말로 풀다가 막히면 담을 넘고, 당설은 살려 놓고 말로 화나게 한다.
 // 조건 낱말: 동행 · 한솥(같은 문파) · 이웃 · 길(다니는 땅이 겹친다) · 의뢰(내가 쫓던 현상금) · 진적(그 사람이 요즘 누구에게 졌다)
 (function (G) {

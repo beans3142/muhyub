@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p18: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/fit.js(영약의 차례·벗의 청·집안의 반대), engine/heart.js(부모·스승·고참·윗사람의 속내), engine/romance.js(마음·정인·혼인·자식)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p18: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/events/fit.js(영약의 차례·벗의 청·집안의 반대), engine/cultivation/heart.js(부모·스승·고참·윗사람의 속내), engine/relationships/romance.js(마음·정인·혼인·자식)
 // 공통 수(route own)는 바탕의 물러서는 길로 이어진다. 그 길이 해로운 사건(못 본 척·연을 끊음·명의 값)은 only로 막고 수마다 바탕 길을 글로 가리켰다(route: /글/)
 // 사람 이름이 들어가는 바탕 선택지(「○○에게 호법을 부탁한다」「○○과 나눈다」)는 꼴을 걸 수 없어 두지 않았다
 (function (G) {
@@ -16,7 +16,7 @@
   const STAY = CHAT.concat(['a_wait', 'a_keepsake', 'a_grudge']); // 공통 수를 막은 사건(only)에서도 따라 들어오는 담소
   const ROAD = ['mt_warn', 'mt_travel', 'mt_trade', 'mt_cup', 'mu_tea', 'mu_later', 'mu_friend'];
 
-  // ═════════ engine/fit.js ═════════
+  // ═════════ engine/events/fit.js ═════════
   // 영약의 차례: 받은 날(상대 없음)과 못 받아 호법을 청받은 날(상대 있음) 두 장면이 한 제목이다
   E['영약의 차례'] = {
     deny: ['rds_split', 'rds_cold', 'as_ask', 'pl_refer', 'pl_no'].concat(CHAT), // 나눠 녹이고 개울에서 녹인 뒤 영약이 그대로 품에 남던 것
@@ -103,7 +103,7 @@
     },
   };
 
-  // ═════════ engine/heart.js: 노름·주벽·편애 부모(아이 시절은 아이다운 수만) ═════════
+  // ═════════ engine/cultivation/heart.js: 노름·주벽·편애 부모(아이 시절은 아이다운 수만) ═════════
   E['밤마다 비는 자리'] = {
     deny: ['k_tomorrow'],
     add: [
@@ -579,7 +579,7 @@
       '호의는 받되 선을 긋는다': [[c => c.me.sly, '얻을 것만 얻고 선을 긋는다'], [c => c.wealth < 1, '(살림이 급해) 호의만 받는다']],
     },
   };
-  // 같은 제목을 engine/act.js 앙갚음(골목 패거리)도 쓴다. deny는 두지 않고, 수는 이 장면 글에서만 연다
+  // 같은 제목을 engine/events/act.js 앙갚음(골목 패거리)도 쓴다. deny는 두지 않고, 수는 이 장면 글에서만 연다
   const AG = c => c.kw(/일감을 끊|몸을 팔아|문책했|외상값/);
   E['앙갚음'] = {
     add: [
@@ -682,7 +682,7 @@
     },
   };
 
-  // ═════════ engine/romance.js: 마음에 둔 사람 ═════════
+  // ═════════ engine/relationships/romance.js: 마음에 둔 사람 ═════════
 
   // ═════════ romance.js: 정인 ═════════
 

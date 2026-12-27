@@ -108,7 +108,7 @@ G.APT_WORD = {
   풍모: ['하늘이 낸 풍모', '경국의 풍모', '한번 보면 잊지 못할 얼굴', '빼어난 풍모', '호감 가는 얼굴', '단정한 얼굴', '말끔한 편', '보통의 얼굴', '수수함', '볼품없음', '험상궂음', '흉한 얼굴', '사람이 눈을 피하는 얼굴'],
 };
 })(typeof window !== 'undefined' ? window : globalThis);
-// 깨진 단전을 두고 몸을 단련하는 길(engine/depth.js mendSlot)
+// 깨진 단전을 두고 몸을 단련하는 길(engine/events/depth.js mendSlot)
 (function (G) { (G.TRAITS_LIFE = G.TRAITS_LIFE || []).push({ id: 'bp_body', n: '외공의 길', e: '내공 없이 몸 하나로 싸운다: 싸우는 힘 ×1.2, 부상 판정 +15', fx: { ww: { mul: 1.2 }, check: { 부상: 15 } }, how: '깨진 단전을 두고 몸을 단련하는 길을 택했다', tier: '후천', c: '후천', good: 1 }); })(typeof window !== 'undefined' ? window : globalThis);
 
 (function (G) { (G.TRAITS_LIFE = G.TRAITS_LIFE || []).push({ id: 'l_maim_leg2', n: '외다리', e: '싸우는 힘 ×0.65, 도주 −40, 순발·경공 판정 −30', fx: { ww: { mul: 0.65 }, check: { 도주: -40, 순발: -30, 경공: -30 } }, how: '다리를 잃음', lose: '-', tier: '후천', c: '후천' }); })(typeof window !== 'undefined' ? window : globalThis);

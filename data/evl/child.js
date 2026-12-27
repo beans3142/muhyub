@@ -171,7 +171,7 @@ const kinAt = X.kinAt = (c, key, r) => { const b = AC().kin(c.P, r); if (b) { c.
 const { base, who, old, rel, role, W, ck, go, F } = X;
 
 // ═════════ 놀이 ═════════
-// 집에 술 취하면 손이 올라가는 부모가 아직 있는가(engine/heart.js ARC.주벽, 원장 L-I110)
+// 집에 술 취하면 손이 올라가는 부모가 아직 있는가(engine/cultivation/heart.js ARC.주벽, 원장 L-I110)
 const drunkKin = P => { const n = (P.bonds || []).find(b => b && b.alive !== false && b.sok && b.sok.k === '주벽' && !b.sok.end && (b.rels || []).some(r => r === '아버지' || r === '어머니')); return n ? { n, k: n.rels.includes('어머니') ? '어머니' : '아버지' } : null; };
 A.k_puppy = { max: 1, ctx: base, happen: [
 { id: 'cloth', title: '쪽빛 헝겊', main: 'o', w: () => 2, prep: c => { who(c, 'o', '약방 노인', { named: false, sex: 'm', age: 71, realm: 0, org: null }); },

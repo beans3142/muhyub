@@ -1,4 +1,4 @@
-// 결말 시나리오(engine/endarcs.js, docs/phases/p33-endings.md 6장): 출신마다 여러 시드를 자동으로 끝까지 돌려
+// 결말 시나리오(engine/world/endarcs.js, docs/phases/p33-endings.md 6장): 출신마다 여러 시드를 자동으로 끝까지 돌려
 // 시나리오가 열린 수, 단계 장면이 뜬 수·넘은 수·넘어진 수, 시나리오 결말과 닿은 결말의 분포를 센다.
 // 쓰기: node tools/arc_freq.js [출신마다 생 수=8] [시작 시드=1] [--lines] (--lines: 시나리오 장면 글을 그대로 찍는다)
 //   --strong: 천무지체에 근골·오성 높은 재목으로만 굴린다(시나리오가 끝 단계까지 가는지 보기 위해)

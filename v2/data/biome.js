@@ -1,5 +1,5 @@
 // 바이옴과 구조물의 자료(2026-12-26 사용자: 마인크래프트의 시딩처럼, 땅은 실제 지도로 고정하고 그 위를 생마다 다시 뿌린다).
-// 겹의 차례: 지형 → 바이옴 → 마을 → 구조물 → 세력 → 잇기 → 거르기. 놓는 셈은 v2/engine/site.js, 설계는 docs/design/world/land.md.
+// 겹의 차례: 지형 → 바이옴 → 마을 → 구조물 → 세력 → 잇기 → 거르기. 놓는 셈은 v2/engine/world/site.js, 설계는 docs/design/world/land.md.
 (function (G) {
 'use strict';
 const L = G.LAND; if (!L) return;

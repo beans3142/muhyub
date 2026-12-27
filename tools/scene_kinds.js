@@ -1,5 +1,5 @@
 // 사건 틀 전부를 장면 종류(v3 설계 6.2, 열두 종류)로 분류해 data/scenekinds.js에 적는다.
-// 엔진은 실행 중에 본문 낱말을 읽지 않고 이 표를 먼저 본다(engine/plight.js PL.kindsOf). 사건 틀에 kind를 직접 적으면 그것이 이긴다.
+// 엔진은 실행 중에 본문 낱말을 읽지 않고 이 표를 먼저 본다(engine/events/plight.js PL.kindsOf). 사건 틀에 kind를 직접 적으면 그것이 이긴다.
 // 실행: node tools/scene_kinds.js [--report]   (--report: 종류별 개수와 종류 없는 사건 수만 보인다)
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');

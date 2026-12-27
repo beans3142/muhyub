@@ -1,4 +1,4 @@
-// 야율초의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/yayulcho.md
+// 야율초의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/yayulcho.md
 // 본 것과 수와 받은 말을 보고한다. 말의 테두리를 글자 그대로 지키고 농담을 곧이듣는다. 제 마음은 보고할 줄 몰라 빠진 채로 끝난다
 // 1504년까지는 반말, 1505년부터 하오체. 「대주가 되고 싶소」 「아버지가 보고 싶소」 「내 잘못이 아니오」 「내 생각에는」은 하지 않는다
 (function (G) {

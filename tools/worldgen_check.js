@@ -1,4 +1,4 @@
-// 시드 배치 층(engine/worldgen.js) 점검. 세계 시드 여럿으로 1440~1639년을 돌려 층이 큰 줄기를 흔들지 않는지와 이야기가 고르게 나는지 잰다.
+// 시드 배치 층(engine/world/worldgen.js) 점검. 세계 시드 여럿으로 1440~1639년을 돌려 층이 큰 줄기를 흔들지 않는지와 이야기가 고르게 나는지 잰다.
 // 실행: node tools/worldgen_check.js [시드 수=200] [--show 시드]
 //  - 큰 세력(위상 2 이상)이 층 없이 돌린 정본과 같은 해에 살아 있는가
 //  - 닻(큰 사건)이 정본과 같은 갈래로 났는가(해는 몇 해 밀릴 수 있다)
@@ -6,7 +6,7 @@
 // 실패하면 종료 코드 1.
 global.window = global;
 const path = require('node:path');
-for (const f of ['data/factions.js', 'data/places.js', 'data/regions.js', 'data/names.js', 'data/anchors.js', 'data/named.js', 'v2/data/people.js', 'data/worldstory.js', 'engine/world.js', 'engine/worldgen.js']) require(path.join(__dirname, '..', f));
+for (const f of ['data/factions.js', 'data/places.js', 'data/regions.js', 'data/names.js', 'data/anchors.js', 'data/named.js', 'v2/data/people.js', 'data/worldstory.js', 'engine/world.js', 'engine/world/worldgen.js']) require(path.join(__dirname, '..', f));
 const WS = window.WORLDSIM, WG = window.WORLDGEN;
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 200), show = args.includes('--show') ? +args[args.indexOf('--show') + 1] : null;
 const CANON = (window.CANON || {}).seed || 20261124;

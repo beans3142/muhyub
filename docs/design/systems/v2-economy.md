@@ -1,6 +1,6 @@
 # 강호의 경제
 
-가게, 가방, 선물, 시세가 어떻게 이어지는지 적는다. 자료는 `v2/data/goods.js`, 엔진은 `v2/engine/economy.js`·`bag.js`·`econtale.js`, 화면은 `v2/market.js`에 있다.
+가게, 가방, 선물, 시세가 어떻게 이어지는지 적는다. 자료는 `v2/data/goods.js`, 엔진은 `v2/engine/systems/economy.js`·`bag.js`·`econtale.js`, 화면은 `v2/market.js`에 있다.
 
 ## 1. 돈의 드나듦
 
@@ -82,4 +82,4 @@
 
 ## 7. 검사
 
-`node tools/check_economy.cjs [생 수]`가 되팔이 차익, 길마다 사건에 따른 값 변화, 사서 담고 먹고 입고 선물하는 길, 네 자리의 대본, 빈손으로 지내는 기간을 본다. 24생에 1분쯤 걸린다.
+`node tools/checks/check_economy.cjs [생 수]`가 되팔이 차익, 길마다 사건에 따른 값 변화, 사서 담고 먹고 입고 선물하는 길, 네 자리의 대본, 빈손으로 지내는 기간을 본다. 24생에 1분쯤 걸린다.

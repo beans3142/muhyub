@@ -1,4 +1,4 @@
-// 가진 것을 내주며 마음을 얻는 장면. 까닭과 셈은 docs/design/systems/mentor.md, v2/engine/giving.js
+// 가진 것을 내주며 마음을 얻는 장면. 까닭과 셈은 docs/design/systems/mentor.md, v2/engine/systems/giving.js
 //   gv_give 주는 자리(무엇을 바라고 주나) · gv_use 준 것이 쓰인 자리 · gv_lure 다른 데서 온 제안
 (function (G) {
 'use strict';

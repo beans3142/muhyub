@@ -36,3 +36,10 @@ python tools/build_knowledge_base.py --check
 ```
 
 CI는 위 구조 검사와 지정된 회귀 검사를 수행한다. 브랜치 보호나 실제 배포 성공은 별도 확인한다.
+
+## 엔진 경계
+
+- 공용 엔진은 `engine/life.js`, `engine/world.js`를 진입점으로, `events/`, `relationships/`, `cultivation/`, `organizations/`, `combat/`, `world/`에 책임별 모듈을 둔다.
+- V2 확장은 `v2/engine/v2.js`를 진입점으로, `activities/`, `systems/`, `world/`로 분리한다. 전투 전용 구현은 기존 `v2/combat/engine/`에 둔다.
+- 로드 순서는 HTML이 정본이다. 모듈 이동은 순서와 등록 부작용을 유지하며 V1·V2의 스크립트 목록, 참조 경로, 시작·성장·사건 검사를 확인한다.
+- 검사·감사·화면 QA는 각각 `tools/checks/`, `tools/audits/`, `tools/qa/`를 사용한다. 루트의 기존 도구 허용 목록은 축소만 허용한다.

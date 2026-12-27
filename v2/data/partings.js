@@ -1,5 +1,5 @@
 // 길이 갈리는 일과 뒷날의 재회(2026-12-24 사용자: 속가를 만들거나 생업으로 빠지는 것처럼 헤어지는 이벤트도 필요하다).
-// 고르는 까닭과 떠난 뒤의 삶은 v2/engine/partings.js, 규칙은 docs/design/systems/v2-growth.md 6절. 대본 쓰는 법은 docs/design/story/lead-events.md 5절, 짜임은 docs/design/story/scene-craft.md.
+// 고르는 까닭과 떠난 뒤의 삶은 v2/engine/activities/partings.js, 규칙은 docs/design/systems/v2-growth.md 6절. 대본 쓰는 법은 docs/design/story/lead-events.md 5절, 짜임은 docs/design/story/scene-craft.md.
 // 한 갈래에 넷: up 손위·또래가 떠난다 / down 손아래·제자가 떠난다 / back.up, back.down 뒷날 다시 만난다. card는 까닭 / 원함과 막힘 / 내 몫 / 뒤집힘 / 맺음
 // 이름 자리: {name} 그 사람 {call} 나를 부르는 말 {at} 떠나 사는 고을 {org} 새 자리 {gate} 산문·대문 {house} 사문·본가 {teacher} 가르친 어른 {job} 생업 {kin} 아버지·어머니 {title} 내가 그 사람을 부르는 말 {main} 본산·본가
 // 조건: 손위 또래 손아래 제자 세가 그남 그여 · 재회에서는 번창 버팀 기욺 · 찾아감 지나감 · 헤어질 때 남긴 낱말(약속 선물 빚 다툼 졌던 배웅 …)

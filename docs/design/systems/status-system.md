@@ -2,7 +2,7 @@
 
 ## 구현 범위
 
-공통 정의는 `v2/combat/engine/conditions.js`, 본편 연결은 `engine/statuses.js`, 본편 화면은 `ui/statuses.js`, 전투 명령 화면은 `v2/combat/draft/status-ui.js`다. 본편과 전투가 같은 독물·상태 정의를 사용한다. `data/items.js`의 독 목록도 공통 정의를 읽는다.
+공통 정의는 `v2/combat/engine/conditions.js`, 본편 연결은 `engine/combat/statuses.js`, 본편 화면은 `ui/statuses.js`, 전투 명령 화면은 `v2/combat/draft/status-ui.js`다. 본편과 전투가 같은 독물·상태 정의를 사용한다. `data/items.js`의 독 목록도 공통 정의를 읽는다.
 
 기본 상태 29종과 독물 16종의 개별 상태를 합쳐 현재 상태 ID는 45개다. 독물 ID를 별도 상태로 보관하므로 산공독과 학정홍이 전투 후 일반 중독 하나로 사라지지 않는다. ID 수를 서로 완전히 다른 45가지 상태 효과로 해석하면 안 된다.
 

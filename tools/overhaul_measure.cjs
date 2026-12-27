@@ -26,7 +26,7 @@ V2.START_IDS.forEach((st, i) => { for (let j = 0; j < per; j++) {
     if (v && v.talk) lead++;
     if (v && v.tick === 'year') band(P.age - 1).years++;
     r = g.next(a); }
-  // 자동 진행에서는 v2/engine/arcs.js가 물음을 내지 않고 스스로 고른다(P.auto). 그래서 위의 출처 세기에 큰 줄기 장면이 하나도 잡히지 않는다. 엔진이 남긴 P.v2.arcLog에서 고를 것이 있던 장면을 더한다
+  // 자동 진행에서는 v2/engine/activities/arcs.js가 물음을 내지 않고 스스로 고른다(P.auto). 그래서 위의 출처 세기에 큰 줄기 장면이 하나도 잡히지 않는다. 엔진이 남긴 P.v2.arcLog에서 고를 것이 있던 장면을 더한다
   const arcs = (P.v2.arcLog || []).filter(x => x.y >= 1512 && x.y <= 1517 && (V2.ARC_BY_ID[x.id].opts || []).length); warMain += arcs.length;
   let rep3 = 0; for (const [t, c] of Object.entries(tc)) { titles[t] = (titles[t] || 0) + c; titleLives[t] = (titleLives[t] || 0) + 1; if (c >= 3 && !SYS.test(t)) rep3++; }
   lives.push({ st, seed, age: P.age, cause: P.cause || '', peak: LIFE.REALMS[P.peak], asks: nAsk, sys, sysRun, rep3, repSc: Object.entries(sc).filter(([t, c]) => c >= 3 && !SYS.test(t)).length, repFam: Object.entries(fc).filter(([t, c]) => c >= 3 && !SYS.test(t)).map(x => x.join(' ')), home: P.member ? P.member.fid : P.career || '-', arcs: arcs.map(x => x.id), warLived: P.age >= 22 + 0 && 1490 + P.age >= 1512, warMain, lead, done: r.done });

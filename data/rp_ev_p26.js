@@ -1,6 +1,6 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p26: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/killstar.js(천살성), engine/looks.js(비무가 끝나고), engine/editorial.js(북해의 아이 사건 둘과 글을 갈아 끼우는 사건 둘),
-//  data/act_grudge.js·data/act_trial.js(장면 형식이라 수는 원본에 직접 더하고 여기엔 꼴만), engine/bent.js·engine/board.js(물음 없음 / 메뉴)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p26: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/combat/killstar.js(천살성), engine/relationships/looks.js(비무가 끝나고), engine/events/editorial.js(북해의 아이 사건 둘과 글을 갈아 끼우는 사건 둘),
+//  data/act_grudge.js·data/act_trial.js(장면 형식이라 수는 원본에 직접 더하고 여기엔 꼴만), engine/events/bent.js·engine/organizations/board.js(물음 없음 / 메뉴)
 // 길(route) 메모
 //  · 천살성의 네 사건은 'own'이면 원본이 바탕 길을 걷지 않는다(killstar.js의 rpOwn). 값과 뒷일은 수의 next가 모두 치른다. 그 밖에는 글(정규식)로 바탕 길에 잇는다
 //  · 북해의 아이 사건은 'own'으로 닫혀도 조용히 얹히는 값이 배움 조금뿐이라 해가 없다
@@ -17,7 +17,7 @@
   const pal = c => near(c, CLOSE, 40), tea = c => near(c, ['스승', '사부'], 0);
   const J = (c, b, p) => c.J(b ? b.name : '그 사람', p);
 
-  // ═════════ 천살성(engine/killstar.js) ═════════
+  // ═════════ 천살성(engine/combat/killstar.js) ═════════
   const ks = c => c.P.flags.ks || { sal: 0, kills: 0, held: 0, fed: 0 };
   // 살기를 덜거나(d < 0) 돋우고(d > 0), 광기도 함께 움직인다
   const sal = (d, mad, more) => c => {
@@ -200,7 +200,7 @@
       SP('tk_face', '속임', '웃음 한 번으로 그의 입에서 윗전의 이름을 끌어낸다', '얼굴을 쓴다', '{n|은는} 영패를 내민 채 말을 더듬었다. 묻지 않은 것까지 말했다. 누가 보냈는지, 몇이 왔는지. 돌아서고 나서야 제 입을 손으로 막았다.', { when: c => c.has('경국지색', '옥면', '도화살') }),
     ],
   };
-  // ═════════ 비무가 끝나고(engine/looks.js) ═════════ 물러서는 길(예를 갖추고 돌아선다)이 곧 'own'의 끝
+  // ═════════ 비무가 끝나고(engine/relationships/looks.js) ═════════ 물러서는 길(예를 갖추고 돌아선다)이 곧 'own'의 끝
   const met = (rel, heart) => c => { I().meet(c.P, c.n, rel || '아는 사람'); if (heart) c.n.heart = Math.max(c.n.heart || 0, heart); };
   const won = c => c.kw(/진 쪽인데도/), lost = c => c.kw(/이긴 쪽인데/);
   E['비무가 끝나고'] = {
@@ -233,7 +233,7 @@
     ],
   };
 
-  // ═════════ 북해의 아이 사건(engine/editorial.js) ═════════
+  // ═════════ 북해의 아이 사건(engine/events/editorial.js) ═════════
   E['얼음 밑의 물길'] = {
     kind: 'kid', only: true, deny: NOANY,
     vary: {
@@ -281,7 +281,7 @@
     ],
   };
 
-  // ═════════ 글을 갈아 끼우는 사건(engine/editorial.js E.template) ═════════
+  // ═════════ 글을 갈아 끼우는 사건(engine/events/editorial.js E.template) ═════════
   // 피 묻은 옷자락(마교 집안의 아이): 끝 선택지(묻는다)는 믿음에 금이 가는 길이라 의심이 이는 수만 'own'으로 닫고, 나머지는 품에 안기는 길로 잇는다
   E['피 묻은 옷자락'] = {
     kind: 'kid', only: true, deny: NOANY,
@@ -331,7 +331,7 @@
     ],
   };
 
-  // ═════════ 장면 형식(engine/act.js, noVar): 수는 원본에 직접 더했고 여기엔 꼴만 ═════════
+  // ═════════ 장면 형식(engine/events/act.js, noVar): 수는 원본에 직접 더했고 여기엔 꼴만 ═════════
   const byC = { // 묵은 앙금·앙갚음·약점의 사람: 내게 앙금이 있는 이
     strong: c => c.diff != null && c.diff >= 2, weak: c => c.diff != null && c.diff <= -1,
   };

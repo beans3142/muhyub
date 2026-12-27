@@ -8,22 +8,22 @@ for (const f of ['factions', 'places', 'regions', 'names', 'anchors', 'traits', 
   require(path.join(__dirname, '..', 'data', f + '.js'));
 require(path.join(__dirname, '..', 'engine', 'world.js'));
 require(path.join(__dirname, '..', 'engine', 'life.js'));
-require(path.join(__dirname, '..', 'engine', 'flow.js'));
-require(path.join(__dirname, '..', 'engine', 'talent.js'));
-require(path.join(__dirname, '..', 'engine', 'traitfx.js'));
-require(path.join(__dirname, '..', 'engine', 'reader.js'));
-require(path.join(__dirname, '..', 'engine', 'foresee.js'));
-require(path.join(__dirname, '..', 'engine', 'scene.js'));
-require(path.join(__dirname, '..', 'engine', 'artfx.js'));
-require(path.join(__dirname, '..', 'engine', 'chain.js'));
-require(path.join(__dirname, '..', 'engine', 'fit.js'));
-require(path.join(__dirname, '..', 'engine', 'depth.js'));
-require(path.join(__dirname, '..', 'engine', 'war.js'));
-require(path.join(__dirname, '..', 'engine', 'warlife.js'));
-require(path.join(__dirname, '..', 'engine', 'society.js'));
-require(path.join(__dirname, '..', 'engine', 'rapport.js')); // 되풀이되는 사이·기억·찾아가기(engine/rapport.js)
-require(path.join(__dirname, '..', 'engine', 'epithet.js')); // 여러 별호·칭호 계승·진영별 이름(engine/epithet.js)
-require(path.join(__dirname, '..', 'engine', 'madness.js')); // 마공·사공·광증(engine/madness.js)
+require(path.join(__dirname, '..', 'engine', 'events', 'flow.js'));
+require(path.join(__dirname, '..', 'engine', 'cultivation', 'talent.js'));
+require(path.join(__dirname, '..', 'engine', 'cultivation', 'traitfx.js'));
+require(path.join(__dirname, '..', 'engine', 'events', 'reader.js'));
+require(path.join(__dirname, '..', 'engine', 'events', 'foresee.js'));
+require(path.join(__dirname, '..', 'engine', 'events', 'scene.js'));
+require(path.join(__dirname, '..', 'engine', 'cultivation', 'artfx.js'));
+require(path.join(__dirname, '..', 'engine', 'events', 'chain.js'));
+require(path.join(__dirname, '..', 'engine', 'events', 'fit.js'));
+require(path.join(__dirname, '..', 'engine', 'events', 'depth.js'));
+require(path.join(__dirname, '..', 'engine', 'combat', 'war.js'));
+require(path.join(__dirname, '..', 'engine', 'combat', 'warlife.js'));
+require(path.join(__dirname, '..', 'engine', 'organizations', 'society.js'));
+require(path.join(__dirname, '..', 'engine', 'relationships', 'rapport.js')); // 되풀이되는 사이·기억·찾아가기(engine/relationships/rapport.js)
+require(path.join(__dirname, '..', 'engine', 'world', 'epithet.js')); // 여러 별호·칭호 계승·진영별 이름(engine/world/epithet.js)
+require(path.join(__dirname, '..', 'engine', 'cultivation', 'madness.js')); // 마공·사공·광증(engine/cultivation/madness.js)
 const LIFE = global.LIFE; LIFE.init();
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 200), WORLD = args.includes('--world'), LOG = args.includes('--log');
 const PERSONA = ['무학 정진', '무공과 생업', '생업 전념', '강호 유람', '협행'];

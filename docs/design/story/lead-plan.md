@@ -51,13 +51,13 @@
 
 | 갈래 | 할 일 | 맡은 파일 |
 |---|---|---|
-| 장면 흐름 | 엔진이 사건 앞뒤와 선택지에 덧붙이는 층을 정리한다 | `engine/choice.js` `labelvar.js` `talkturn.js` `repertoire.js` `scene.js`, `engine/rapport.js`의 `RP.lead`, `engine/life.js`의 `recallLine` |
-| 사건 다시 쓰기: 사람 | 벗·연정·집안·원한 사건 | `engine/bondev.js` `romance.js` `marry.js` `ties.js` `circle.js`, `data/wev_bond.js` `wev_tie.js` `wev_house.js` `act_*.js` |
-| 사건 다시 쓰기: 강호 | 어린 시절·소속·의뢰·전쟁 사건 | `data/events*.js` `chainbook*.js` `kidpocket*.js` `homekid.js` `orgforms.js` `wev_site.js` `wev_arc.js` `wev_core.js`, `engine/orgs.js` `sectyear.js` `worldlife.js`, `v2/data/arcs.js` `camps.js` |
-| NPC 성장 | 싸움·재능·무공으로 자라기, 길이 갈리는 일 | 새 파일 `v2/engine/growth.js` `partings.js`, `engine/life.js`의 `trainRise`·`npcLife` |
-| 경제 | 상회·철방·약방·흑점·잡화, 시세와 물길, 가방, 선물 고르기 | 새 파일 `v2/data/goods.js` `v2/engine/economy.js` `bag.js` `v2/market.js`, `engine/life.js`의 상점 대목 |
+| 장면 흐름 | 엔진이 사건 앞뒤와 선택지에 덧붙이는 층을 정리한다 | `engine/events/choice.js` `labelvar.js` `talkturn.js` `repertoire.js` `scene.js`, `engine/relationships/rapport.js`의 `RP.lead`, `engine/life.js`의 `recallLine` |
+| 사건 다시 쓰기: 사람 | 벗·연정·집안·원한 사건 | `engine/relationships/bondev.js` `romance.js` `marry.js` `ties.js` `circle.js`, `data/wev_bond.js` `wev_tie.js` `wev_house.js` `act_*.js` |
+| 사건 다시 쓰기: 강호 | 어린 시절·소속·의뢰·전쟁 사건 | `data/events*.js` `chainbook*.js` `kidpocket*.js` `homekid.js` `orgforms.js` `wev_site.js` `wev_arc.js` `wev_core.js`, `engine/organizations/orgs.js` `sectyear.js` `worldlife.js`, `v2/data/arcs.js` `camps.js` |
+| NPC 성장 | 싸움·재능·무공으로 자라기, 길이 갈리는 일 | 새 파일 `v2/engine/systems/growth.js` `partings.js`, `engine/life.js`의 `trainRise`·`npcLife` |
+| 경제 | 상회·철방·약방·흑점·잡화, 시세와 물길, 가방, 선물 고르기 | 새 파일 `v2/data/goods.js` `v2/engine/systems/economy.js` `bag.js` `v2/market.js`, `engine/life.js`의 상점 대목 |
 | 위소청 / 당소미 / 당설 | 설정 심화와 스물여덟 편, 문턱·말감·선물 | `docs/leads/<id>.md` `v2/data/leadev/<id>.js` |
-| 틀과 용봉지회(본 갈래) | 대본 실행기, 대화 화면, 검사기, 용봉지회, 합치기 | `v2/engine/leadev.js` `yongbong.js` `v2/leadtalk.js` `v2/index.html` `tools/check_lead_events.cjs` |
+| 틀과 용봉지회(본 갈래) | 대본 실행기, 대화 화면, 검사기, 용봉지회, 합치기 | `v2/engine/activities/leadev.js` `yongbong.js` `v2/leadtalk.js` `v2/index.html` `tools/checks/check_lead_events.cjs` |
 
 맞물리는 자리의 약속:
 

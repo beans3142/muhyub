@@ -125,7 +125,7 @@ const L = LIFE, V = L.V3;
   ok('무재: 상품은 스물하나에 일류 하한', T.paceFloor(Object.assign(mk('상품', 1), { age: 21 })) === 3);
   ok('무재: 중품은 일류를 보장하지 않음', (T.paceFloor(Object.assign(mk('중품', 1), { age: 30 })) || 0) <= 2);
 }
-{ // 성향 층(engine/bent.js)과 천살성(engine/killstar.js)
+{ // 성향 층(engine/events/bent.js)과 천살성(engine/combat/killstar.js)
   const B = L.BENT;
   eq('손: 싸움', B.handOf({ t: '맞선다', c: '싸움' }), '칼');
   eq('손: 물러남', B.handOf({ t: '못 본 척 지나간다', c: '없음' }), '물러남');
@@ -143,7 +143,7 @@ const L = LIFE, V = L.V3;
   const P5 = mk(0); P5.traits.push({ n: '천살성', fx: {} }); P5.flags = P5.flags || {}; const r0 = P5.real || 0; L.KS.onKill(P5, { realm: 0 });
   ok('천살성: 살인이 살기와 실전을 쌓는다', P5.flags.ks.sal >= 1 && P5.real > r0 && P5.trigger >= 2);
 }
-{ // 무협 클리셰 특성 백 가지(data/traits_k50.js, engine/growk.js)
+{ // 무협 클리셰 특성 백 가지(data/traits_k50.js, engine/cultivation/growk.js)
   const GK = globalThis.GROWTH_K50 || [];
   ok('클리셰 후천 특성이 실렸다', GK.length >= 40);
   const P = V2.create({ seed: 21, start: 'il' }); P.age = 40; P.realm = 5; P.alive = true;
@@ -170,7 +170,7 @@ const L = LIFE, V = L.V3;
   const P1 = V2.create({ seed: 3, start: 'guan' }), P2 = V2.create({ seed: 3, start: 'il' }); P1.age = P2.age = 11;
   ok('관 출신 아이 사건은 관 출신에게만', !!t && L._in.tplOk(P1, t) && !L._in.tplOk(P2, t));
 }
-{ // 특성이 정·기·신에 배율로 실려 백(닦은 끝)을 넘는다(engine/edge.js EG.traitAxis)
+{ // 특성이 정·기·신에 배율로 실려 백(닦은 끝)을 넘는다(engine/events/edge.js EG.traitAxis)
   const E = L.EG, T = n => (globalThis.TRAITS || []).find(t => t.n === n);
   eq('천무지체는 정·기·신을 모두 두 배로', JSON.stringify(E.traitAxis(T('천무지체'))), JSON.stringify({ 정: 2, 기: 2, 신: 2 }));
   const P = V2.create({ seed: 5, start: 'il' }); P.realm = 5; P.qi = 9999; P.pur = 100; P.real = 1000;
@@ -179,7 +179,7 @@ const L = LIFE, V = L.V3;
   ok('끝을 넘은 만큼 싸움에 실린다', E.overMul(P) > 1);
   ok('범품 특성에는 배율이 없다', !(globalThis.TRAITS_MINOR || []).concat(globalThis.TRAITS || []).some(t => t.tier === '범품' && E.traitAxis(t)));
 }
-{ // 관계마다 다른 동사(engine/rapport.js REL_ACT)와 「나를 보는 눈」(engine/relationships.js R.attitude)
+{ // 관계마다 다른 동사(engine/relationships/rapport.js REL_ACT)와 「나를 보는 눈」(engine/relationships/relationships.js R.attitude)
   const cases = [['스승', '심부름을 자청한다'], ['스승', '스승의 지난 일을 여쭙는다'], ['벗', '술자리를 연다'], ['의형제', '함께 일거리를 찾아 나선다'],
     ['벗', '진 빚을 갚으러 간다'], ['벗', '내게 진 빚은 잊으라 한다'], ['어머니', '문안을 드린다'], ['아버지', '집에 돈을 보탠다'], ['수하', '넌지시 속을 떠본다']];
   let ran = 0, digits = [];
@@ -286,7 +286,7 @@ const L = LIFE, V = L.V3;
   { const P = L.create({ seed: 75 }); const bad = new Set(); for (let k = 0; k < 4000; k++) { const n = L._in.makeNpc(P, k % 2 ? '젊은 무인' : '사절', [0, 1], { martial: true }); if (/^(여인|사내|노인|부인|주인|하인|소인|대인|무인|도인|은인|연인|미인|장인|상인)$/.test(n.name)) bad.add(n.name); }
     ok('흔한 낱말 이름 없음', !bad.size, [...bad].join(',')); }
 }
-{ // v3 엔딩(engine/endv3.js, 설계 9장)·세력 고유 일(engine/kindacts.js, 8.1)·템플릿 분류(data/tplclass.js, 7.3)·사람 카드(V3.card/edge, 3.1·3.2)
+{ // v3 엔딩(engine/world/endv3.js, 설계 9장)·세력 고유 일(engine/events/kindacts.js, 8.1)·템플릿 분류(data/tplclass.js, 7.3)·사람 카드(V3.card/edge, 3.1·3.2)
   const E3 = L.END3;
   const P = V2.create({ seed: 61, start: 'sa' }); P.age = 40; P.year = 40; L._curP = P; P.causeKind = 'war'; P.cause = '전장에서 쓰러졌다';
   const m = L._in.makeNpc(P, '스승', 3); m.rels = ['스승']; m.name = '정소천'; m.fid = 'heishui'; m.id = 990401; P.bonds.push(m);
@@ -297,7 +297,7 @@ const L = LIFE, V = L.V3;
   ok('죽음 줄은 죽음 방식대로', /전장/.test(v.death), v.death);
   ok('곁: 살아 있는 제자가 있으면 남음', v.axes.side === 0);
   ok('뒷이야기에 스승과 제자', v.people.some(x => x.rel === '스승') && v.people.some(x => x.rel === '제자'));
-  { // 성품은 사람마다 이름으로 뽑고 소속은 기울기만 준다(2026-12-24 engine/persona.js 한 곳). 그래서 한 사람이 아니라 여럿의 분포로 본다
+  { // 성품은 사람마다 이름으로 뽑고 소속은 기울기만 준다(2026-12-24 engine/relationships/persona.js 한 곳). 그래서 한 사람이 아니라 여럿의 분포로 본다
     const dist = fid => { const c = {}; for (let i = 0; i < 300; i++) { const k = L.BOARD.nature({ name: '사람' + i, fid }); c[k] = (c[k] || 0) + 1; } return c; };
     const sh = dist('shaolin'), hs = dist('heishui'), top = c => Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
     ok('소림 사람은 인선이 가장 많다', top(sh) === '인선', JSON.stringify(sh));
@@ -423,7 +423,7 @@ const L = LIFE, V = L.V3;
   ok('스승 카드는 경지를 말로, 숫자 없이', /검기를 다룬다/.test(card) && !/[0-9]/.test(card), card);
   ok('권승의 손에는 주먹', /주먹이다/.test(card), card);
 }
-{ // 처지 선택지(engine/plight.js, v3 설계 6장): 장면 종류 표, 원한·곁·정보·경지 차 묶음, 묶음 우선순위
+{ // 처지 선택지(engine/events/plight.js, v3 설계 6장): 장면 종류 표, 원한·곁·정보·경지 차 묶음, 묶음 우선순위
   const PL = L.PL; ok('처지 규칙이 실렸다', !!PL && !!globalThis.SCENE_KINDS);
   const n0 = Object.keys(globalThis.SCENE_KINDS).length; ok('장면 종류 표가 사건 절반 가까이를 덮는다', n0 >= L.TPL.length * 0.4, n0 + '/' + L.TPL.length);
   ok('표에 있는 사건은 표를 따른다', (() => { const id = Object.keys(globalThis.SCENE_KINDS)[0], t = L.TPL.find(x => x.id === id); return JSON.stringify(PL.kindsOf(t)) === JSON.stringify(globalThis.SCENE_KINDS[id]); })());
@@ -443,7 +443,7 @@ const L = LIFE, V = L.V3;
   // 아이에게는 처지 길이 붙지 않는다
   { const [P, n] = mk('원수'); P.age = 12; ok('열다섯 전엔 처지 묶음 없음', !PL.choices(P, T, T.ch.slice(), n).length); }
 }
-{ // 행동판(engine/board.js, v3 설계 4장·5.1·5.2): 네 칸, 사람 칸, 원수 동사, 첫인사
+{ // 행동판(engine/organizations/board.js, v3 설계 4장·5.1·5.2): 네 칸, 사람 칸, 원수 동사, 첫인사
   const B = L.BOARD; ok('행동판이 실렸다', !!B && !!L.RP.canFace);
   const mk = (rel, bond, temper) => { const P = V2.create({ seed: 31, start: 'il' }); P.age = 26; P.realm = 3; P.wealth = 20; L._curP = P; P.rpWant = null;
     const n = L._in.makeNpc(P, rel, 3); n.rels = [rel]; n.bond = bond; n.realm = 2; n.age = 30; n.know = 3; n.temper = temper; n.id = 990100; P.bonds.push(n); return [P, n]; };
@@ -576,7 +576,7 @@ const L = LIFE, V = L.V3;
   ok('life_lint 숫자 잡음', lintLines(['머리', '은자 30냥을 받았다.']).num.length === 1);
 }
 
-{ // 시드 배치 층(engine/worldgen.js·worldlife.js, 2026-12-16 v3 문명식 세계): 같은 시드는 같은 세계, 큰 세력 보호, 소문·소집·가로채기
+{ // 시드 배치 층(engine/world/worldgen.js·worldlife.js, 2026-12-16 v3 문명식 세계): 같은 시드는 같은 세계, 큰 세력 보호, 소문·소집·가로채기
   const G = window, WS = G.WORLDSIM, WG = G.WORLDGEN, mk = s => { const w = WS.create({ seed: 20261124, canon: true, named: G.NAMED, wseed: s }); WS.runTo(w, 1520); return w; };
   const a = mk(77), b = mk(77), c = mk(78);
   eq('같은 세계 시드는 같은 이야기', a.wg.lore.map(e => e.t).join('|'), b.wg.lore.map(e => e.t).join('|'));

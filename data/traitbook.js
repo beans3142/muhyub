@@ -1,6 +1,6 @@
 // 17단계 2-3 특성이 부르는 사건과 특성 기연(docs/phases/p17-depth2.md).
 // src '특성': 그 특성이 있어야만 나온다(해마다 18%로 칸이 열린다). src '기연' + tk: 특성 기연(탐색 칸의 기연과 특성 칸 양쪽에서 뽑힌다)
-// 형식은 data/clichebook.js와 같다. 새 효과: flip:특성(뒤집기), hook:종류:최소:최대, debt+냥, debt:pay, blade:name 등(engine/depth.js D.fx)
+// 형식은 data/clichebook.js와 같다. 새 효과: flip:특성(뒤집기), hook:종류:최소:최대, debt+냥, debt:pay, blade:name 등(engine/events/depth.js D.fx)
 (function (G) {
 const T = (id, n, tr, w, need, who, at, s, ch, src, grade) => ({ id, n, src: src || '특성', w, need: Object.assign({ cond: 'trait:' + tr, max: 1 }, need || {}), who, at, s, ch, tw: [], grade: grade || '흔함', tk: src === '기연' });
 const C = (t, c, dc, ok, bad, r) => ({ t, c: c || '없음', dc: dc || 0, ok: ok || [], bad: bad || [], crit: [], fum: [], r: r || null });

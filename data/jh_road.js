@@ -1,6 +1,6 @@
 // 어린 날·마을·시비·봄 점검·전란의 마을(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 3절. 한 생에 같은 이야기는 한 번만 온다.
 // k_herb·lf_child_fall·du_drill·sc_v_beast는 같은 id의 사건 자리를 그대로 이어받는다(engine/life.js가 ACTS를 먼저 찾는다).
-// jx_feud는 engine/worldlife.js, jx_exam은 engine/sectyear.js, jx_refugee·jx_loot은 v2/engine/v2.js가 부른다. 세계에 남는 결과는 arg로 받은 손을 쓴다.
+// jx_feud는 engine/world/worldlife.js, jx_exam은 engine/organizations/sectyear.js, jx_refugee·jx_loot은 v2/engine/v2.js가 부른다. 세계에 남는 결과는 arg로 받은 손을 쓴다.
 (function (G) {
 'use strict';
 const I = () => G.LIFE._in, A = () => G.LIFE.ACT, X = G.ACTS = G.ACTS || {};

@@ -1,8 +1,8 @@
-// 내가 가진 것으로 여는 길: 찾아온 부탁(engine/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8, 까닭은 docs/design/systems/mentor.md
+// 내가 가진 것으로 여는 길: 찾아온 부탁(engine/events/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8, 까닭은 docs/design/systems/mentor.md
 (function (G) {
 'use strict';
 const X = G.ACT_MORE = G.ACT_MORE || {}, nar = t => ['nar', t];
-// 도운 일은 은혜 장부(n.owe)와 기억에 남아 몇 해 뒤 갚으러 온다(engine/rapport.js)
+// 도운 일은 은혜 장부(n.owe)와 기억에 남아 몇 해 뒤 갚으러 온다(engine/relationships/rapport.js)
 const did = (k, t, f) => function* (c, P) { if (f) f(P); if (c.a.done) c.a.done(k, t); return null; };
 const fgood = (t, fx, f, ...l) => ({ fx: fx.split(';'), beats: l.map(nar), go: did('helped', t, f) }), fbad = (t, fx, ...l) => ({ cls: 'ng', fx: fx.split(';'), beats: l.map(nar), go: did('tried', t) });
 

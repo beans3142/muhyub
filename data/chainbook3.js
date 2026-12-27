@@ -2,7 +2,7 @@
 // 전쟁이 몇 달 갈지, 몇 번 싸울지는 정해져 있지 않다. 전쟁마다 숨은 시계(S.v.len)가 있고, 사절이 오가면 휴전이 앞당겨진다.
 // 진중에서는 그때그때 명이 내려온다(저쪽의 공세, 야습, 보급 호위, 정찰, 소강, 진 앞의 도전, 옆 단의 전사, 휴전 사절, 적장).
 // 다치면 전선을 떠나는 게 아니라 후방 막사로 옮겨지고, 그사이에도 전쟁은 흐른다(D.camp, D.resume). 고향 기별로 진을 비우는 일은 없다(D.noHome).
-// 무리 싸움은 engine/scene.js의 난전 장면으로 이어진다.
+// 무리 싸움은 engine/events/scene.js의 난전 장면으로 이어진다.
 (function (G) {
 const CH = G.CHAINS = G.CHAINS || {};
 // 직책 없는 젊은 제자(junior)는 단의 뒷줄에 서서 저쪽의 졸개를 맞는다(2026-12-13 사용자: 이대제자도 바로 전선에 서지만 덜 위험하게)
@@ -25,7 +25,7 @@ function mkCmdr(P, S, i) {
   const wl = top && S.v.foeFid && P.world && P.world.F && P.world.F[S.v.foeFid] && P.world.F[S.v.foeFid].leader; if (wl && wl.name && !wl.dies && wl.name !== S.v.slain) n.name = wl.name;
   S.n.cmdr = n; S.v.cmdrT = t;
 }
-G.WAR_MKCMDR = mkCmdr; // 다른 데서 적장이 죽었으면 연계가 새 적장을 세운다(engine/chain.js runStep)
+G.WAR_MKCMDR = mkCmdr; // 다른 데서 적장이 죽었으면 연계가 새 적장을 세운다(engine/events/chain.js runStep)
 // 2026-12-09 사용자: 전쟁에서 적장을 베었는데 논공에서는 그 뒤에 나온 다른 사람(태명도장)을 벤 자로 불렸고, 그 사람이 나중에 가르침을 주었다.
 // 내가 꺾은 적장은 그 자리에서 기록해 두고(S.v.slain), 죽였으면 같은 이름의 인연과 세계의 장문 자리에도 죽음을 남긴다
 function fallen(P, S, c, kill) {
@@ -49,7 +49,7 @@ const canFollow = (P, S) => !S.v.pursued && S.v.score >= 6 && foeAlive(P, S) && 
 // 다음에 무슨 일이 올지: 전쟁의 시계가 다 됐으면 끝, 아니면 진중의 일 하나
 function next(P, S) {
   const el = now(P) - S.v.t0;
-  const sc = S.v.score + (G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainEdge(S) : 0); // 진의 기세·사기가 전쟁의 끝에 얹힌다(engine/war.js)
+  const sc = S.v.score + (G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainEdge(S) : 0); // 진의 기세·사기가 전쟁의 끝에 얹힌다(engine/combat/war.js)
   if (el >= S.v.len) return canPursue(P, S) ? 'pursue' : canFollow(P, S) ? 'pursueOrd' : sc >= 2 ? 'won' : sc <= -2 ? 'lost' : 'truce';
   if (S.v.mor != null && S.v.mor < 25 && !S.v.fellBack) { S.v.fellBack = 1; return 'fallback'; } // 사기가 꺾인 진은 물러선다
   if (el >= 6 && P.R() < (S.v.parley ? 0.2 : 0.04)) return 'truce';
@@ -64,7 +64,7 @@ function next(P, S) {
   if (S.v.tier >= 2 && el >= 2) pool.push(['vanguard', 2]);
   // 직책 없는 젊은 제자는 적장과 마주 서지 않는다. 진 앞의 도전도 드물게 닿고, 보급과 소강이 잦다
   if (S.v.junior) { for (let k = pool.length - 1; k >= 0; k--) { const id = pool[k][0]; if (id === 'cmdr' || id === 'vanguard') pool.splice(k, 1); else if (id === 'challenge') pool[k] = ['challenge', 0.5]; else if (id === 'supply' || id === 'lull') pool[k] = [id, pool[k][1] + 1.5]; } }
-  if (G.LIFE && G.LIFE.WAR && G.LIFE.WAR.L) G.LIFE.WAR.L.chainPool(P, S, pool, el); // 상부의 지시·나를 노리는 칼·진중의 일(engine/warlife.js)
+  if (G.LIFE && G.LIFE.WAR && G.LIFE.WAR.L) G.LIFE.WAR.L.chainPool(P, S, pool, el); // 상부의 지시·나를 노리는 칼·진중의 일(engine/combat/warlife.js)
   // 휴전 이야기가 오가는 동안에는 저쪽도 우리도 큰 공세를 걸지 않는다(2026-12-09 QA: 12월에 사절이 왔는데 이듬해 공세가 이어졌다)
   const opts = pool.filter(p => (p[0] !== S.v.last || p[0] === 'quiet') && !(S.v.parley && ['assault', 'nightraid', 'challenge', 'cmdr', 'vanguard'].includes(p[0])));
   let r = P.R() * opts.reduce((a, p) => a + p[1], 0);
@@ -76,9 +76,9 @@ CH.war = {
   n: '전쟁',
   first: 'order',
   noHome: true,
-  plain: true, // 손으로 짠 장면이라 덧붙임 층(다시 묻기·꼬리말)을 받지 않는다(engine/chain.js)
-  battle: true, // 진중의 칼은 싸움터의 칼이다(engine/chain.js)
-  // 2026-12-06 세력전: 내 활약이 진의 기세·사기를 움직이고, 그것이 무리 싸움 위력과 전쟁의 끝에 얹힌다(engine/war.js)
+  plain: true, // 손으로 짠 장면이라 덧붙임 층(다시 묻기·꼬리말)을 받지 않는다(engine/events/chain.js)
+  battle: true, // 진중의 칼은 싸움터의 칼이다(engine/events/chain.js)
+  // 2026-12-06 세력전: 내 활약이 진의 기세·사기를 움직이고, 그것이 무리 싸움 위력과 전쟁의 끝에 얹힌다(engine/combat/war.js)
   beat: (P, S, i, c, ok) => { if (G.LIFE && G.LIFE.WAR) G.LIFE.WAR.chainBeat(P, S, c, ok); },
   status: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainStatus(S) : '',
   mul: (P, S) => G.LIFE && G.LIFE.WAR ? G.LIFE.WAR.chainMul(S) : 1,
@@ -137,7 +137,7 @@ CH.war = {
     S.v.where = S.v.front;
   },
   steps: {
-    // 진중의 일(engine/warlife.js): 상부의 지시, 주목도가 부른 칼, 투항 권유·밀고·포로·공 다툼·적장과의 은원
+    // 진중의 일(engine/combat/warlife.js): 상부의 지시, 주목도가 부른 칼, 투항 권유·밀고·포로·공 다툼·적장과의 은원
     edict: { gen: (P, S, i, mo) => G.LIFE.WAR.L.edict(P, S, mo), go: next },
     marked: { gen: (P, S, i, mo) => G.LIFE.WAR.L.marked(P, S, mo), go: next },
     turn: { gen: (P, S, i, mo) => G.LIFE.WAR.L.turn(P, S, mo), go: next },

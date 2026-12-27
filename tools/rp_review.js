@@ -1,7 +1,7 @@
 // 사건 하나하나 재현해 보기. 수동 경로로 생을 굴려 사건 물음마다 아래를 적는다.
 //   - 장면 글, 상대, 나이
 //   - 바탕 선택지마다 실제 결과: 같은 생을 그 물음까지 똑같이 다시 굴리고, 그 길을 골라 다음 물음까지 나온 글
-//   - 대응 층(engine/repertoire.js)이 붙인 수마다 내 한마디, 판정, 잘 됐을 때와 안 됐을 때의 글
+//   - 대응 층(engine/cultivation/repertoire.js)이 붙인 수마다 내 한마디, 판정, 잘 됐을 때와 안 됐을 때의 글
 // 실행: node tools/rp_review.js [생 수] [시작 번호] [--no-replay]
 // 나오는 것: tools/.rp_review/<갈래>.txt (사건마다 한 덩이), tools/.rp_review/index.html (눈으로 보기)
 global.window = global; global.addEventListener = () => {}; global.document = undefined;

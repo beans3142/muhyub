@@ -1,4 +1,4 @@
-// 대응 층 자료(engine/repertoire.js 꼴): 삶의 마디 — 아이 시절(kid) · 상(mourning) · 잔치(festival) · 홀로(solo)
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): 삶의 마디 — 아이 시절(kid) · 상(mourning) · 잔치(festival) · 홀로(solo)
 // 같은 뉘앙스(fam)는 경지·직책·처지로만 갈린다. 숫자 글자 금지
 (function (G) {
 const R = G.RP_DATA = G.RP_DATA || {};

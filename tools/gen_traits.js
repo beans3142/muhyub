@@ -79,7 +79,7 @@ function parseProse(text) {
   }
   return fx;
 }
-// 무공 종류를 앞에 단 수련 배율("검 `train ×1.3`", "음 무공 `train ×1.1`")은 그 종류에만 붙는다(엔진 artTrain, engine/talent.js T.artMul)
+// 무공 종류를 앞에 단 수련 배율("검 `train ×1.3`", "음 무공 `train ×1.1`")은 그 종류에만 붙는다(엔진 artTrain, engine/cultivation/talent.js T.artMul)
 const KIND_TRAIN = { 검: { k: '검' }, 도: { k: '도' }, '권·장·각': { k: '권·장·각' }, 음공: { k: '음공' }, 음: { yy: '음' }, 양: { yy: '양' }, 쌍수: { nm: '이도|쌍|양손|좌우' }, 정파: { side: '정' }, 사파: { side: '사' }, 마공: { side: '마' }, '수련 중점 축': { main: true } };
 const KIND_RE = new RegExp('(' + Object.keys(KIND_TRAIN).sort((a, b) => b.length - a.length).join('|') + ')(?: 무공)? `train ×\\s*([\\d.]+)`', 'g');
 function parseEffect(text) {
@@ -181,7 +181,7 @@ for (const [sec, c] of BIG_SECS) for (const r of rows(section(sec))) {
 
 // ---------- 조건부·후천·사건·경지 ----------
 const COND = rows(section('3-11.')).map((r, i) => ({ id: 'c_' + i, n: r['이름'], when: r['켜지는 조건'], e: r['효과'], fx: parseEffect(r['효과']) }));
-// 3-12 표에 있지만 다른 엔진 파일이 따로 정의하는 특성(engine/madness.js, p29). 여기서 만들면 acqTrait가 이쪽을 먼저 집어 효과가 어긋나고 뒤 id가 밀린다
+// 3-12 표에 있지만 다른 엔진 파일이 따로 정의하는 특성(engine/cultivation/madness.js, p29). 여기서 만들면 acqTrait가 이쪽을 먼저 집어 효과가 어긋나고 뒤 id가 밀린다
 const ACQ_ELSEWHERE = new Set(['마두의 낙인', '마기 침식', '살심·광증·이지 상실', '입마 / 탈마']);
 const ACQ = rows(section('3-12.')).filter(r => !ACQ_ELSEWHERE.has(r['이름'])).map((r, i) => ({ id: 'a_' + i, n: r['이름'], counter: r['계수기 문턱'], check: r['판정'], e: r['효과'], fx: parseEffect(r['효과']), lose: r['사라지는 길'] }));
 const EVENT = rows(section('3-13.')).map((r, i) => ({ id: 'e_' + i, n: r['이름'], by: r['생기는 사건'], e: r['효과'], fx: parseEffect(r['효과']) }));

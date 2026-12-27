@@ -1,5 +1,5 @@
 // 다른 사건 묶음(data/evl)에서 돌아선 일의 뒷일. 고른 길에 따라 몇 해 뒤 그 사람이 다시 나타난다
-// 앞일과의 연결은 아래 AFTER_OF: 「사건/장면」: { 고른 길: [뒷일 id, 몇 해 뒤] }. engine/act.js가 장면을 마친 뒤 예약하고, 때가 되면 engine/worldevents.js가 연다
+// 앞일과의 연결은 아래 AFTER_OF: 「사건/장면」: { 고른 길: [뒷일 id, 몇 해 뒤] }. engine/events/act.js가 장면을 마친 뒤 예약하고, 때가 되면 engine/world/worldevents.js가 연다
 (function (G) {
 'use strict';
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];

@@ -1,4 +1,4 @@
-// 내가 가진 것으로 여는 길: 둘밖에 고를 것이 없던 장면을 자주 뜨는 순서로 채운다(engine/means.js가 고른다)
+// 내가 가진 것으로 여는 길: 둘밖에 고를 것이 없던 장면을 자주 뜨는 순서로 채운다(engine/events/means.js가 고른다)
 (function (G) {
 'use strict';
 const X = G.ACT_MORE = G.ACT_MORE || {}, u = (c, a, b, d, k) => G.ACTU.U(c, a, b, d, k);

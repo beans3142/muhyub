@@ -1,4 +1,4 @@
-// 위소청의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/wisocheong.md
+// 위소청의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/wisocheong.md
 // 묻는 말에 한 박자 늦게 대답하고, 틀린 말은 그 자리에서 고친다(한 편에 한두 번). 좋다는 말 대신 본 것을 말한다
 // 「어쩔 수 없었다」 「다들 그랬다」 「전쟁이었다」 「나만 믿어라」와 용서해 달라는 말은 하지 않는다. 왼발의 흠은 스승의 이야기라 여기서 꺼내지 않는다
 (function (G) {

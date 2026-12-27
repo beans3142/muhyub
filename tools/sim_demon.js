@@ -1,4 +1,4 @@
-// 마교에서 태어난 생 측정(2026-12-09, engine/cult.js). 실행: node tools/sim_demon.js [판 수]
+// 마교에서 태어난 생 측정(2026-12-09, engine/cultivation/cult.js). 실행: node tools/sim_demon.js [판 수]
 // 정마 형세별 습격·출정, 교도의 비무 청하기, 마공의 격별 부작용, 교단 수련 사건을 센다.
 const fs = require('node:fs'), path = require('node:path');
 global.window = global;

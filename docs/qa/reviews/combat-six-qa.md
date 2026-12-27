@@ -8,7 +8,7 @@
 
 최종 전체 실행: **259 통과, 0 실패** (`2026-12-10T00:02:57Z`). 초상 수정 후 여섯 작은 화면 재검사 1건, 최신 main 병합 후 V1/V2 진입 경로 재검사 1건도 통과했다. 구문·자산 해시·독립 참조 검사와 기존 startup/scene 검사도 통과했다.
 
-`tools/e2e_combat_six.cjs`는 Chromium에서 화면의 버튼·키보드·설정 양식만 조작한다. 엔진 함수 호출, 비공개 상태 변경, 체력 주입으로 성공 장면을 만들지 않는다. 실행 결과는 `artifacts/combat-six/final-verified.json`과 같은 이름의 로그에 남긴다. 기본 URL은 로컬 HTTP이고, 공개판 검증에는 `COMBAT_BASE`를 배포 경로로 바꾼다.
+`tools/qa/e2e_combat_six.cjs`는 Chromium에서 화면의 버튼·키보드·설정 양식만 조작한다. 엔진 함수 호출, 비공개 상태 변경, 체력 주입으로 성공 장면을 만들지 않는다. 실행 결과는 `artifacts/combat-six/final-verified.json`과 같은 이름의 로그에 남긴다. 기본 URL은 로컬 HTTP이고, 공개판 검증에는 `COMBAT_BASE`를 배포 경로로 바꾼다.
 
 각 엔진의 일곱 상황 × 네 역할(168조합), 동경지 비무 완주, 두 경지 위 정면전 패배, 고수의 다수 제압, 세력전 사기 변화, 추격·도주, 내공 고갈·회복, 중상·절단 이후 지속 제약, 위기 속 경험·깨달음, 난입과 실제 지원, 회광반조의 빠른 승리에도 남는 대가를 확인한다. 기능별로 능력 랭크 상한·대타·항마·상태 효과, 자동 중단/재개, 기술 검색·아이템 수량, 속강 순서·추가 행동·연속 부담, 재사용 대기·실시간 정지를 확인한다.
 
@@ -29,7 +29,7 @@
 
 기존 V1을 성인으로 시작해 실제 비무와 초식 선택까지 진행하고 자동 운용 설정도 열어 확인했다. 원본 전투 화면은 `artifacts/combat-six/v1-spar-reference.png`, 자동 설정과 복귀 화면은 `v1-auto-settings.png`, `v1-auto-return.png`다. 인물·장면·하단 행동·접힌 기록의 위치 관계를 유지하며 기존 초상을 쓴다.
 
-`tools/audit_combat_six.cjs`는 각 후보의 개별 스크립트·스타일, 구문, 배포 자산 해시, 다른 후보를 import하지 않는 것을 검사한다. 해시가 다르다는 사실만으로 코드 재사용 금지를 입증한다고 주장하지 않는다. 여섯 판정기는 랭크 턴제, 공방 생성기, 일행 명령 큐, 행동 시각 우선순위, 재사용 시계, 별도 사건 처리기로 작성했다. 세계의 명칭·기존 초상은 공유한다.
+`tools/audits/audit_combat_six.cjs`는 각 후보의 개별 스크립트·스타일, 구문, 배포 자산 해시, 다른 후보를 import하지 않는 것을 검사한다. 해시가 다르다는 사실만으로 코드 재사용 금지를 입증한다고 주장하지 않는다. 여섯 판정기는 랭크 턴제, 공방 생성기, 일행 명령 큐, 행동 시각 우선순위, 재사용 시계, 별도 사건 처리기로 작성했다. 세계의 명칭·기존 초상은 공유한다.
 
 ## 남아 있는 한계
 
@@ -47,7 +47,7 @@
 
 ```sh
 python3 -m http.server 3000 --bind 0.0.0.0
-node tools/audit_combat_six.cjs
-node tools/e2e_combat_six.cjs
-COMBAT_BASE=https://beans3142.github.io/muhyub/v2/combat/ REPORT_PATH=artifacts/combat-six/public.json node tools/e2e_combat_six.cjs
+node tools/audits/audit_combat_six.cjs
+node tools/qa/e2e_combat_six.cjs
+COMBAT_BASE=https://beans3142.github.io/muhyub/v2/combat/ REPORT_PATH=artifacts/combat-six/public.json node tools/qa/e2e_combat_six.cjs
 ```

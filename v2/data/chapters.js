@@ -1,4 +1,4 @@
-// 메인 스토리의 장(章)(2026-12-25 대개편 2-1). 경계는 W.BIG 연표와 docs/design/world/v2-world-150.md 7절을 따른다. 엔진은 v2/engine/chapters.js, 표지는 v2/chapter.js.
+// 메인 스토리의 장(章)(2026-12-25 대개편 2-1). 경계는 W.BIG 연표와 docs/design/world/v2-world-150.md 7절을 따른다. 엔진은 v2/engine/activities/chapters.js, 표지는 v2/chapter.js.
 // 칸: id · no 장 번호 · n 이름 · y 첫 해 · mo 그해 몇 월부터(대전은 봄에 터진다. 그 전에는 표지를 내지 않는다)
 //     world: 세상이 어디에 와 있는지. 앞에서부터 처음 맞는 것을 쓴다. { side 내 편, if 이미 일어난 큰 사건(모두), t }
 // 글 규칙: 그해 그달에 이미 일어난 일만 쓴다. 앞일을 말하지 않는다. 해와 나이를 숫자로 쓰지 않는다.

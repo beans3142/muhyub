@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p05: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/life.js 6013~7515(수하·산문·후인·대회·사문을 나가는 문·수소문·만남·고백·청혼·혼담·결의), engine/offers.js(뒷약조·집법당·영입·옛 사문·마교 섭외·피의 증명)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p05: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/life.js 6013~7515(수하·산문·후인·대회·사문을 나가는 문·수소문·만남·고백·청혼·혼담·결의), engine/events/offers.js(뒷약조·집법당·영입·옛 사문·마교 섭외·피의 증명)
 // 길(route) 주의: own은 그 사건의 「물러서는 길」로 닫힌다. 사건마다 그 길이 무엇인지 적어 두고 결과 글을 거기에 맞췄다
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});

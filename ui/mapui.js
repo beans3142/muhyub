@@ -52,7 +52,7 @@ function mapLegend(P, V, all, view = 'land') {
   const list = V.facs.filter(f => f.t), grp = SIDES.map(t => [t, list.filter(f => !f.mine && f.t === t).sort((a, b) => (b.pr || 1) - (a.pr || 1) || b.land - a.land)]).filter(x => x[1].length), me = V.facs.find(f => f.mine);
   return `<div class="flg">${sideDots(V)}<span class="fl"><i class="x">✕</i>다툼</span>${rum}</div>${myFacLine(P, V)}${me ? `<div class="flg">${facChip(me)}</div>` : ''}${grp.map(([t, l]) => `<details class="fgrp"${all && l.length < 12 ? ' open' : ''}><summary>${SIDE_NAME[t]} <span class="mut">${esc(l.slice(0, 3).map(f => f.n).join(', '))}${l.length > 3 ? ' 밖에도 여럿' : ''}</span></summary><div class="flg">${l.map(facChip).join('')}</div></details>`).join('')}`;
 }
-// 고을 카드: 어떤 땅이고 무엇이 나고 어떤 자리와 마을이 있나(v2/engine/site.js). 가 본 고을만 주인과 형편까지 안다
+// 고을 카드: 어떤 땅이고 무엇이 나고 어떤 자리와 마을이 있나(v2/engine/world/site.js). 가 본 고을만 주인과 형편까지 안다
 const rangeWhy = P => { const w = L.SPHERE && L.SPHERE.why(P); return w ? `, ${esc(w)}` : ''; };
 function landCard(P, id) {
   const A = L.LAND; if (!A || !A.sitesOf || !window.LAND) return ''; const D = window.LAND, M = A.map(), T = M.at[id]; if (!T) return '';

@@ -1,4 +1,4 @@
-// 소속의 일(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 2절. engine/orgs.js가 해마다 하나 부른다(G.JHDUTY.run).
+// 소속의 일(2026-12-24). 카드는 docs/design/story/events-jianghu-cards.md 2절. engine/organizations/orgs.js가 해마다 하나 부른다(G.JHDUTY.run).
 // 기관의 갈래(kind)마다 이야기가 여럿 있고, 세력이 정해진 이야기는 그 세력에서만 뜬다. 한 생에 같은 이야기는 한 번만 온다.
 // 평판(stand)·공적의 크기는 예전 당번 사건의 값을 따른다.
 (function (G) {

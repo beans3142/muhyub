@@ -20,7 +20,7 @@
 | 둠 | 다 읽었고 이미 `docs/design/story/scene-craft.md`에 맞는다 | `id: ['둠', '까닭']` |
 
 - 합친 장면은 `t.from.id`와 처지(나이, 자리, 소속, 강함, 지난 일)로 `happen`을 갈라 한 사건이 여러 이야기가 되게 한다. 글 하나로 스무 사건을 덮으면 합친 것이 아니라 지운 것이다.
-- 새 장면의 형식은 `engine/act.js`이고, 본보기는 `data/act_clan.js`(뼈다귀)다. 보상의 크기는 원래 사건의 `ok`/`bad` 결과를 기준으로 한다.
+- 새 장면의 형식은 `engine/events/act.js`이고, 본보기는 `data/act_clan.js`(뼈다귀)다. 보상의 크기는 원래 사건의 `ok`/`bad` 결과를 기준으로 한다.
 - 이미 `G.ACTS`에 새 장면이 있는 사건(목록의 「이미 새 장면」)은 읽고 두거나 고친다.
 - 뺀 사건 때문에 그 나이나 처지에 올 일이 없어지면 안 된다. 검사기의 「볼 것」에 뜬 이름은 부르는 쪽을 확인하고, 이어지는 이야기의 앞뒤면 빼지 않는다.
 - 옛 덧글(`scenebook*`, `factpatch*`, `foresight*`, `handtags`, `rp_ev_*`, `outcomes*`)은 건드리지 않는다. 합칠 때 한꺼번에 지운다.
@@ -46,4 +46,4 @@
 
 ## 검사
 
-`node tools/check_evledger.cjs <묶음>` 이 「아직 0」, 「걸린 것 0」, 자리를 못 찾은 장면 0이어야 끝난 것이다. 장면 id를 더하면 그 글을 보인다. 그 뒤 `node tools/read_life.cjs`로 생을 이어 읽는다.
+`node tools/checks/check_evledger.cjs <묶음>` 이 「아직 0」, 「걸린 것 0」, 자리를 못 찾은 장면 0이어야 끝난 것이다. 장면 id를 더하면 그 글을 보인다. 그 뒤 `node tools/read_life.cjs`로 생을 이어 읽는다.

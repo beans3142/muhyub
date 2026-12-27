@@ -1,5 +1,5 @@
 // 용봉지회의 며칠(2026-12-25 사용자: 용봉지회를 더 크고 자연스러운 교류의 장으로, 사문 사람들과의 대화도).
-// 진행은 v2/engine/yongbong.js, 관문과 본선은 v2/data/yongbong.js, 대본 모양은 docs/design/story/lead-events.md 5장.
+// 진행은 v2/engine/activities/yongbong.js, 관문과 본선은 v2/data/yongbong.js, 대본 모양은 docs/design/story/lead-events.md 5장.
 // 이 파일에만 있는 표시: 「?이름: 말」은 통성명하기 전이면 ???로 나온다. <아는 말|모르는 말>은 그 사람을 아느냐로 갈린다(조사까지 적는다).
 // 조건 낱말: 앎·모름(이 자리 사람들을 다 아는가) 문중 세가 홀로 사파 도움(낮에 거들었다) 이겼다·졌다(그 사람의 판)
 //   존A·존B(같이 온 사람이 나를 높인다) 편지(편지를 주고받았다) 돈

@@ -126,11 +126,11 @@
 | phase-design-reference | [docs/phases/p18-flow.md](../../../docs/phases/p18-flow.md) | 18단계 — 삶의 흐름: 처지에 맞는 분기, 처지가 바뀌는 갈림목 (2026-12-01) | life |
 | phase-design-reference | [docs/phases/p19-talent.md](../../../docs/phases/p19-talent.md) | 19단계 — 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성 (2026-12-01) | — |
 | phase-design-reference | [docs/phases/p2-traits-realms.md](../../../docs/phases/p2-traits-realms.md) | 단계 2. 특성과 경지 | cultivation |
-| phase-design-reference | [docs/phases/p20-fit.md](../../../docs/phases/p20-fit.md) | 20단계 맞춤 사건 (engine/fit.js) | — |
+| phase-design-reference | [docs/phases/p20-fit.md](../../../docs/phases/p20-fit.md) | 20단계 맞춤 사건 (engine/events/fit.js) | — |
 | phase-design-reference | [docs/phases/p21-unify.md](../../../docs/phases/p21-unify.md) | 21단계 — 겸직, 천하제일인, 천하일통 (2026-12-01, 2026-12-07 코드에 맞춤) | — |
 | phase-design-reference | [docs/phases/p22-events.md](../../../docs/phases/p22-events.md) | 22단계 — 사건 체계 손질: 처지에 맞는 사건, 대화창에서 끝맺는 결과, 지난 일 회상, 읽는 눈, 보상의 무게 | — |
 | phase-design-reference | [docs/phases/p23-foresight.md](../../../docs/phases/p23-foresight.md) | 23단계 — 읽는 눈과 이어지는 이야기 | events |
-| phase-design-reference | [docs/phases/p25-arms-trades.md](../../../docs/phases/p25-arms-trades.md) | 25단계 병기술·기초 무공·강호와 연을 끊는 삶 (engine/arms.js) | — |
+| phase-design-reference | [docs/phases/p25-arms-trades.md](../../../docs/phases/p25-arms-trades.md) | 25단계 병기술·기초 무공·강호와 연을 끊는 삶 (engine/cultivation/arms.js) | — |
 | phase-design-reference | [docs/phases/p26-bonds.md](../../../docs/phases/p26-bonds.md) | 26단계 인연의 얼굴과 깊이 — 누가 누구인지, 그리고 소속·혼인·제자·내 문파의 사람들 | relationships |
 | phase-design-reference | [docs/phases/p26-orgs.md](../../../docs/phases/p26-orgs.md) | 26단계 — 세력의 체제, 문파 생활, 연애·혼인·집안, 누가 누구인지 | organizations |
 | phase-design-reference | [docs/phases/p27-traits.md](../../../docs/phases/p27-traits.md) | 27단계 — 특성 약 200종 추가, 사라지는 규칙 개편 | traits |

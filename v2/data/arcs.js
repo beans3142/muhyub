@@ -1,5 +1,5 @@
 // ver 2 서브 스토리: 메인 스토리(W.BIG)에서 갈라져 주인공의 고향·소속·지금 있는 땅에 닿는 장면. 1490~1535년(삼신단천 뒤 사도련 분열까지).
-// 실행기는 v2/engine/arcs.js, 분류 체계는 docs/v2-event-types.md.
+// 실행기는 v2/engine/activities/arcs.js, 분류 체계는 docs/v2-event-types.md.
 // 칸: id · of 어느 큰 사건에서 갈라졌나 · sub 세분류 · title 갈림길 이름 · y [첫 해, 끝 해] · after 먼저 일어났어야 할 큰 사건 · gap 그 사건 뒤 몇 해 안 · before 아직 일어나지 않았어야 할 사건
 // age [하한, 상한] · who {start 태생, fid 소속, side 편, at 지금 있는 지방, home 태생이고 고향 땅에 있다, all 모두 맞아야} · need 앞 장면이 남긴 표시('id:선택 번호', '!'는 없어야)
 // p 해마다 올 확률 · mo 달 · npc {v2 이름 | role 역할, d 경지 차, sex} · lead 머리 줄 · text 물음 · opts[{t 길, h 귀띔, if 보일 조건, fx 결과, out 결과 글, fight {lethal}, won/lost, wonT/lostT}]

@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p15: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: data/wev_arc.js(세계 갈등 사건) · engine/council.js(장로회) · data/kidpocket_clan.js(세가 방계 유년). 조각 넷을 이어 붙였다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p15: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: data/wev_arc.js(세계 갈등 사건) · engine/organizations/council.js(장로회) · data/kidpocket_clan.js(세가 방계 유년). 조각 넷을 이어 붙였다
 
 // p15 조각: data/wev_arc.js 앞쪽 세계 사건(경계·수탈·후계: 서신을 든 사람 ~ 새 수장)
 // 세계 사건은 상대(c.n)가 비었거나 장면의 실제 상대가 아닌 세계 인물(pa)로 잡힌다. 그래서 {n}을 부르는 공통 수(a_*)·주연 수(L*)·
@@ -1168,7 +1168,7 @@
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 
-// p15 조각: engine/council.js 장로회 물음 전부(출전 제자 ~ 입문 문턱)
+// p15 조각: engine/organizations/council.js 장로회 물음 전부(출전 제자 ~ 입문 문턱)
 // 장로회는 내가 장로(또는 수장)로서 의견을 내는 자리다. 낯선 사람 대하는 공통 수·홀로 공통 수·전역 특수 수는 끄고(only + deny) 이 자리의 수만 쓴다.
 // 길 잇기: 수마다 at(바탕 선택지 색인, 음수면 끝에서)으로 바탕의 그 길에 잇는다. 그 길이 「조용히 닫히는 물러설 길」(exitOf의 quiet)이면 바탕 글이 걷히므로
 //  hidOk 수(그 길의 숨은 값이 정해져 있고 내 장면이 그 결말을 스스로 맺는 수)만 그 길로 잇고, 나머지는 열지 않는다.
@@ -1184,7 +1184,7 @@
   };
   const ROLE = { sect: ['대장로', '집법장로', '외당장로'], clan: ['큰 원로', '집법 원로', '총관'], demon: ['좌호법', '형당 장로', '외전 장로'] };
   const LAD = c => (c && c.f && TM[c.f.lad]) ? c.f.lad : 'sect';
-  // 장로 셋(engine/council.js roster: 대장로=지키자, 집법=규율, 외당=밀어붙이자). 한 생 동안 같은 사람이다
+  // 장로 셋(engine/organizations/council.js roster: 대장로=지키자, 집법=규율, 외당=밀어붙이자). 한 생 동안 같은 사람이다
   const elB = (c, k) => { const cc = c.P && c.P.cc, id = cc && cc.ids ? cc.ids[k] : null; return id != null ? (c.P.bonds || []).find(b => b.id === id && b.alive) || null : null; };
   const JP = { 이가: 1, 을를: 1, 은는: 1, 과와: 1, 으로: 1, 이라: 1 };
   const T = (c, s) => String(s).replace(/<(\w+)(?:\|([^>]+))?>/g, (m, k, p) => {

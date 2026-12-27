@@ -1,4 +1,4 @@
-// 19단계: 명문의 자제(장로의 손주·가주의 자식·마교 교주의 혈통 등). src '명문', need.heir(engine/talent.js의 isHeir).
+// 19단계: 명문의 자제(장로의 손주·가주의 자식·마교 교주의 혈통 등). src '명문', need.heir(engine/cultivation/talent.js의 isHeir).
 // 집안이 영약을 먹여 키우고, 어른이 직접 가르치고, 후계를 다투고, 귀한 몸이라 노림을 받는다.
 (function (G) {
 const C = (t, c, dc, ok, bad, crit, need) => Object.assign({ t, c: c || '없음', dc: dc || 0, ok: ok || [], bad: bad || [], crit: crit || [], fum: [] }, need ? { need } : {});

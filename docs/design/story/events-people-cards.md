@@ -1,6 +1,6 @@
 # 벗·연정·집안·스승·원한 사건 카드
 
-`docs/design/story/scene-craft.md` 5절에 따라 쓴 카드다. 대본은 `data/act_bond.js`(벗·사형제·스승)와 `data/act_kin.js`(집안·혼인·연정)에 있다. 부르는 때와 돈·정·체면의 값은 `engine/bondev.js` `ties.js` `marry.js` `circle.js` `romance.js`가 정한다.
+`docs/design/story/scene-craft.md` 5절에 따라 쓴 카드다. 대본은 `data/act_bond.js`(벗·사형제·스승)와 `data/act_kin.js`(집안·혼인·연정)에 있다. 부르는 때와 돈·정·체면의 값은 `engine/relationships/bondev.js` `ties.js` `marry.js` `circle.js` `romance.js`가 정한다.
 
 한 갈래는 한 생에 한 번만 온다. 부고, 찾아온 친척, 혼담, 자식의 정인은 사람과 사정이 달라서 다시 올 수 있다. 한 제목에 갈래가 여럿이면 나눠 적는다. 「내 몫」은 내가 고르는 것이 무엇을 바꾸는지다.
 
@@ -67,7 +67,7 @@
 | 자식의 정인(meet, 둘째 아이는 steps) | 혼인하려는 사람을 데려왔다 | 연습한 말을 잊었다 | 허락할지, 막을지, 한 해를 볼지 | 그 사람의 처지가 셋으로 갈린다 | 잔칫날의 새 신, 큰 밥그릇, 빈 방 |
 | 옛사람 · 국숫집(noodle), 외나무다리(bridge) | 자리가 하나뿐이다 / 다리 가운데서 만났다 | 모른 척하고 싶은데 피할 데가 없다 | 말을 걸지, 비켜 줄지 | 옛 버릇이 먼저 나온다 | 멈춘 고기 한 점, 치르고 간 두 그릇 값 |
 
-「등 돌린 사람」은 싸움으로 바로 이어지는 사건이라 갈림길을 두지 않고, 길목에서 만나는 대목을 만난 횟수에 따라 넷으로 썼다(`engine/ties.js`).
+「등 돌린 사람」은 싸움으로 바로 이어지는 사건이라 갈림길을 두지 않고, 길목에서 만나는 대목을 만난 횟수에 따라 넷으로 썼다(`engine/relationships/ties.js`).
 
 ## 한 생 한 번으로 묶으며 더한 갈래
 
@@ -97,21 +97,21 @@
 
 ## 엔진에서 옮긴 사건(2026-12-24, data/act_deep.js)
 
-벗·식구 118개 판정은 `data/evl/bonds.js` 끝의 대장에 있다. 엔진 함수에 글이 박혀 있던 사건은 `data/act_deep.js`로 옮겼고, 고른 뒤의 셈은 엔진의 `done`이 맡는다. 검사는 `node tools/check_actdeep.cjs [장면 id]`.
+벗·식구 118개 판정은 `data/evl/bonds.js` 끝의 대장에 있다. 엔진 함수에 글이 박혀 있던 사건은 `data/act_deep.js`로 옮겼고, 고른 뒤의 셈은 엔진의 `done`이 맡는다. 검사는 `node tools/checks/check_actdeep.cjs [장면 id]`.
 
-- 함께 가겠다는 사람 `px_comp`, 동행의 부탁 `px_compask` (engine/depth.js)
+- 함께 가겠다는 사람 `px_comp`, 동행의 부탁 `px_compask` (engine/events/depth.js)
 - 쓰러진 상대 `px_spare`, 소문 `px_rumor`, 털어놓은 사정 `px_secret` (engine/life.js)
-- 영약의 차례 `px_elixir` (engine/fit.js), 마지막 한 수 `LASTMOVE` (engine/scene.js가 글만 가져간다)
-- 사부의 처소 `px_master`, 찾아온 부탁 `px_favor`, 같은 패의 일 `px_crew`, 뒤늦은 고백 `px_confess`, 찾아간 자리 `px_visit` (engine/rapport.js)
+- 영약의 차례 `px_elixir` (engine/events/fit.js), 마지막 한 수 `LASTMOVE` (engine/events/scene.js가 글만 가져간다)
+- 사부의 처소 `px_master`, 찾아온 부탁 `px_favor`, 같은 패의 일 `px_crew`, 뒤늦은 고백 `px_confess`, 찾아간 자리 `px_visit` (engine/relationships/rapport.js)
 - 짐을 든 사람: 다시 따라가면 `h_follow2`, `h_follow3` (v2/data/yongbong.js)
 
 소문과 쓰러진 상대는 위의 장면을 다 본 뒤에 짧은 갈래가 온다. 소문은 흘려들은 갈래를 여덟 해 동안 다시 묻지 않고 들리기만 한다.
 
-- 내가 세운 세력의 일 `px_force`: 수하들의 다툼(share·blade·book), 고을의 흉년(gate·seed·line), 수하의 경조사(wed·rice), 바깥의 손(half·three·toll) (engine/depth.js forceSlot). 두 팔(a·b)은 성격대로 말한다
+- 내가 세운 세력의 일 `px_force`: 수하들의 다툼(share·blade·book), 고을의 흉년(gate·seed·line), 수하의 경조사(wed·rice), 바깥의 손(half·three·toll) (engine/events/depth.js forceSlot). 두 팔(a·b)은 성격대로 말한다
 
 ## 성격이 일을 가르는 장면(2026-12-25)
 
-같은 사건이라도 상대의 결(`LIFE.EVL.tone`: 밝음·거침·무뚝뚝·차가움·여림·욕심)에 따라 처음부터 다른 일이 벌어진다. 맞는 결의 장면이 먼저 오고, 다 보면 원래 장면으로 돌아간다. 값의 크기와 부르는 때는 그대로다. 검사는 `node tools/check_tone.cjs [장면 id]`(여섯 결, 말씨 셋, 모든 선택지).
+같은 사건이라도 상대의 결(`LIFE.EVL.tone`: 밝음·거침·무뚝뚝·차가움·여림·욕심)에 따라 처음부터 다른 일이 벌어진다. 맞는 결의 장면이 먼저 오고, 다 보면 원래 장면으로 돌아간다. 값의 크기와 부르는 때는 그대로다. 검사는 `node tools/checks/check_tone.cjs [장면 id]`(여섯 결, 말씨 셋, 모든 선택지).
 
 | 사건 | 밝음 | 거침 | 무뚝뚝 | 차가움 | 여림 | 욕심 |
 |---|---|---|---|---|---|---|
@@ -128,4 +128,4 @@
 
 장면을 따로 두지 않은 혼사·집안의 일은 뼈대 말만 성격으로 갈랐다: 앓는 부모, 찾아온 친척, 명절 말미, 감싸 주기, 처가의 부탁(`data/act_kin.js`), 집에 들일 사위, 처가를 나올까, 정혼, 끝내 남남, 눈독 들인 집(`data/act_vow.js`), 같은 길·밀회·정표(`data/act_love.js`), 다툼·노려지는 사람·기우는 마음·들킨 마음·의심(`data/act_heart.js`), 스승의 기침·술상·옛 원수(`data/act_bond.js`), 사부의 처소(`data/act_deep.js`).
 
-이름판은 `node tools/check_speaker.cjs <장면을 돌리는 검사 도구>`로 본다. 앞 서술에 다른 사람이 나오면 말하는 사람을 주어로 한 지문을 넣는다. 비워 두면 화면이 앞사람 이름을 띄운다.
+이름판은 `node tools/checks/check_speaker.cjs <장면을 돌리는 검사 도구>`로 본다. 앞 서술에 다른 사람이 나오면 말하는 사람을 주어로 한 지문을 넣는다. 비워 두면 화면이 앞사람 이름을 띄운다.

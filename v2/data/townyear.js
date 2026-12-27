@@ -1,4 +1,4 @@
-// 고을의 사정(2026-12-26). 고을마다 두세 해씩 이어지는 일이 있고, 그 사정이 그동안 나에게 오는 사건을 고른다. 실행 v2/engine/townyear.js, 설계 docs/design/world/land.md 「고을의 사정」.
+// 고을의 사정(2026-12-26). 고을마다 두세 해씩 이어지는 일이 있고, 그 사정이 그동안 나에게 오는 사건을 고른다. 실행 v2/engine/world/townyear.js, 설계 docs/design/world/land.md 「고을의 사정」.
 //  need(T) 이 고을에서 날 수 있으면 글에 넣을 이름들, 아니면 null. T는 고을의 표 { at, n, vil:[마을 표], small, dwell, guan, seat, wet, trade, ter, war }
 //  tags    이 사정과 이어지는 사건의 낱말(engine의 TAG). 그런 사건이 자주 온다     w 뽑힐 무게     dur 몇 해
 //  open    시작을 듣는 말     auto(T, v, h) 내가 손대지 않았을 때의 결말     end { 결말: [글, { mood, hold, empty }] }     mine 그동안 fight 갈래의 다른 사건에서 내가 나선 때의 결말(있는 사정만)

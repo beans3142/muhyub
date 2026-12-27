@@ -1,4 +1,4 @@
-// 대응 층 자료 점검(data/rp_*.js, engine/repertoire.js 꼴). 실행: node tools/rp_check.js [갈래,갈래...]
+// 대응 층 자료 점검(data/rp_*.js, engine/cultivation/repertoire.js 꼴). 실행: node tools/rp_check.js [갈래,갈래...]
 // 나눠 돌리기: for i in 0 1 2 3; do SHARD=$i/4 node tools/rp_check.js & done; wait
 // 여러 생의 여러 나이에서 실제 사람(P)과 인연(n)을 뽑아, 갈래마다 수를 하나하나 열어 본다.
 // 잡는 것: 함수 오류, 숫자 글자, 채워지지 않은 {자리}, 빈 글, 너무 긴 선택지 글(서른 자 넘음), 같은 갈래 안의 같은 글, 모르는 뉘앙스·길, id 겹침

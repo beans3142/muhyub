@@ -1,4 +1,4 @@
-// 판세 칸 분포 측정(engine/standoff.js). 실행: node tools/sim_standoff.js [생 수] [--dump]
+// 판세 칸 분포 측정(engine/events/standoff.js). 실행: node tools/sim_standoff.js [생 수] [--dump]
 // 열다섯 이후 상대가 있는 물음마다 지표 넷(강함·사이·뒤탈·걸린 것)을 읽어 칸별로 센다. --dump는 지표마다 장면 글 보기를 찍는다(추정이 맞는지 눈으로 본다)
 const fs = require('node:fs'), path = require('node:path');
 global.window = global;

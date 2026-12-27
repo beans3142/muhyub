@@ -1,4 +1,4 @@
-// 같은 선택지가 처지에 따라 몇 가지 꼴로 보이는지 잰다(engine/labelvar.js).
+// 같은 선택지가 처지에 따라 몇 가지 꼴로 보이는지 잰다(engine/events/labelvar.js).
 // 실제 생에서 나온 사건 물음의 선택지마다, 처지 표본(나이 다섯 × 상대 경지 차 아홉 × 사이 셋 × 몸 상태 둘)을 돌며 나올 수 있는 꼴을 모두 모아 센다.
 // 실행: node tools/lv_stat.js [생 수]
 global.window = global; global.addEventListener = () => {}; global.document = undefined;

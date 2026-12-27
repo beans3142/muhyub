@@ -52,7 +52,7 @@ pr_bang_soyeon|밥은 먹었어요? 말은 앉아서 해요.|손님들 다 갔�
 당설|또 무리했어? 앉아. 맥부터 보자.|오늘은 약값 얘기 안 할게. 네 말부터 해.|치료했다고 그 일까지 잊은 건 아니야.|약 이름 외우듯 수만 외우지 마. 손이 왜 멈추는지 봐.|고맙단 말은 됐고… 아니, 오늘은 해야겠네. 고마워.|지금 말하면 네 상처보다 내 말이 더 아프겠어. 다음에 해.
 `;
 for(const row of rows.trim().split('\n')){const[id,distant,trusted,conflict,lesson,thanks,reserved]=row.split('|');G.REL_VOICES[id]={...(G.REL_VOICES[id]||{}),distant,trusted,conflict,lesson,thanks,reserved};}
-// 이름난 사람 말고도 저마다 다른 걱정을 말한다. [걱정거리, 들어 본 속내]. 한 생에서 차례로 돌려 같은 말을 두 사람에게서 듣지 않게 한다(engine/continuity.js personTopic)
+// 이름난 사람 말고도 저마다 다른 걱정을 말한다. [걱정거리, 들어 본 속내]. 한 생에서 차례로 돌려 같은 말을 두 사람에게서 듣지 않게 한다(engine/relationships/continuity.js personTopic)
 G.REL_COMMON={
  practice:[
   ['왼쪽에서 오는 칼만 보면 발이 먼저 얼어붙는다','어릴 때 왼쪽에서 맞은 적이 있다고 했다. 천천히 왼쪽으로 돌아 들어가 보자 정말로 뒤꿈치가 땅에 붙었다. 몇 번이고 다시 돌았다.'],

@@ -1,6 +1,6 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p25: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/chain.js(성치 않은 몸·본가에 든 도적), engine/sectyear.js(가을 심사), engine/kindacts.js(비어 있는 군량·청탁·빚 받기),
-//  engine/tournaments.js(접수·예선 네 단계·본선 다섯 판), data/wev_core.js(열), data/bentevents.js(스물).
+// 사건 하나하나에 맞춘 수·꼴(묶음 p25: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/events/chain.js(성치 않은 몸·본가에 든 도적), engine/organizations/sectyear.js(가을 심사), engine/events/kindacts.js(비어 있는 군량·청탁·빚 받기),
+//  engine/combat/tournaments.js(접수·예선 네 단계·본선 다섯 판), data/wev_core.js(열), data/bentevents.js(스물).
 //  data/act_threat.js(뒷배의 보복·뒷배의 손·무릎 꿇은 대장)는 장면 형식이라 대응 층이 붙지 않아 원본에 선택지를 직접 더했다
 // 길(route) 메모
 //  · 대회의 물러서는 길은 기권이고, 연계 이야기의 물러서는 길은 이야기를 접는 길이다. 'own'을 쓰면 몰래 기권하므로 모든 수를 글(정규식)로 잇는다
@@ -27,7 +27,7 @@
   const adult = c => c.age >= 18;
   const wed = c => c.married, hasPill = c => c.pills.length > 0;
 
-  // ═════════ 연계 이야기 사이에 끼는 일(engine/chain.js) ═════════
+  // ═════════ 연계 이야기 사이에 끼는 일(engine/events/chain.js) ═════════
   { const REST = /^요양한다$/, GO = /이를 악물고 간다/;
   E['성치 않은 몸'] = { kind: 'solo', only: true, deny: [NOT_MINE],
     vary: VS(V('요양한다', 'bad', '더는 버틸 수 없어', 'hot', '분을 삭이며', 'cold', '셈을 해 보고', 'old', '젊을 때와 다르다며', 'wed', '식구 얼굴을 떠올리고'),
@@ -66,7 +66,7 @@
       SP('hm_fly', '몸', '경공을 있는 대로 펼쳐 산을 가로지른다', '길이 아닌 데로 간다', BACK, '관도를 버리고 능선을 탔다. 나무꾼 하나가 지게를 진 채 하늘을 보며 눈을 비볐다. 사흘 길이 하룻밤 거리로 줄었다. 대신 내려앉을 때마다 무릎이 울었다.', { when: c => c.realm >= 4 }),
     ] }; }
 
-  // ═════════ 사문의 한 해(engine/sectyear.js) ═════════
+  // ═════════ 사문의 한 해(engine/organizations/sectyear.js) ═════════
 
   { const UP = /심사에 이름을 올린다/, NO = /올해는 청하지 않는다/;
   E['가을 심사'] = { kind: 'sect', only: true, deny: [NOT_MINE],
@@ -85,7 +85,7 @@
       SP('fa_sleep', '농', '심사장 지붕에 올라 먼저 온 이들의 답을 엿듣는다', '들키면 한 해 설거지', UP, '기왓장에 배를 대고 엎드렸다. 세 사람의 답을 듣고 나니 물음의 결이 보였다. 내려오다 기와 하나를 떨어뜨렸다. 아래에서 고양이라고 해 주는 목소리가 들렸다.', C('은신', 50, '기왓장이 발밑에서 소리를 냈다. 교두의 손에 귀를 잡혀 내려왔다. "그리 듣고 싶으면 맨 앞에서 들어라."', { when: c => c.me.quick || c.me.sly || c.me.small })),
     ] }; }
 
-  // ═════════ 세력마다의 일(engine/kindacts.js) ═════════
+  // ═════════ 세력마다의 일(engine/events/kindacts.js) ═════════
   E['비어 있는 군량'] = { kind: 'official', deny: ['a_name', 'a_master', 'a_hands', 'a_weapon', 'a_rumor', 'a_praise', 'a_mymaster', 'a_home'],
     vary: VS(V('그대로 올린다', 'jeong', '법은 법이라', 'hot', '더 볼 것도 없이', 'proud', '눈 밖에 나도 좋다며', 'timid', '손을 떨면서도', 'loyal', '굶을 군졸들을 생각해'),
       V('조용히 메우게 한다', 'sly', '빚을 지워 두려고', 'cold', '쌀만 돌아오면 된다며', 'old', '세상 이치가 그렇다며', 'bond', '아는 낯이라'),
@@ -130,7 +130,7 @@
       SP('db_dice', '이익', '빚문서를 걸고 주사위 한 판을 청한다', '홀이면 없던 일', PAY, '{n|이가} 떨리는 손으로 사발을 엎었다. 사발을 열기 전에 내가 먼저 일어섰다. 눈은 보지 않았다. "홀이겠지. 그렇다고 칩시다." 문을 나와서야 형님께 채워 넣을 돈을 셌다.', { when: c => c.me.sapa || c.me.sly || c.luck }),
     ] }; }
 
-  // ═════════ 비무대회(engine/tournaments.js) — 모든 수는 출전하는 길로 잇는다('own'은 기권이 된다) ═════════
+  // ═════════ 비무대회(engine/combat/tournaments.js) — 모든 수는 출전하는 길로 잇는다('own'은 기권이 된다) ═════════
   { const IN = /접수한다/;
   E['출전 접수'] = { kind: 'match', only: true, deny: [NOT_MINE],
     vary: VS(V('예선에 접수한다', 'nofame', '이름을 또박또박 불러 주고', 'fame', '알아보는 눈들을 지나', 'hot', '줄을 헤치고', 'timid', '마른침을 삼키고', 'proud', '붓을 받아 직접 쓰고', 'hurt', '싸맨 데를 소매로 가리고'),

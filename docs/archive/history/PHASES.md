@@ -119,7 +119,7 @@
 | `docs/archive/system-초안.md` | 등급어·경지·특성·초기 스탯 초안 | 2026-12-07 p1·p2·p3·p29로 흡수, 보관 |
 | `data/arts.js`, `tools/gen_arts.js` | 무공 10,830종(문파의 결은 `tools/faction_styles.js`가 아니라 `data/factions.js` `style.mr`에 있다. 그 도구 파일은 없다). 3단계 뜻 음절 사전으로 이름과 효과를 함께 생성. `tech`는 무학 등급 위력(1단계 개정 3), 역할·계보·고유 효과·상성 짝 필드(3단계 9장) | 3단계 기준으로 다시 만듦(완료) |
 | `data/signature.js` | 세력 103곳 대표 무공(세력당 15~25) | 4단계에서 세력 확정 후 다시 생성 |
-| `data/traits.js`, `tools/gen_traits.js` | 2단계 문서 3장 표에서 자동 생성. 숫자는 d100·자질 15~90 척도. 2026-12-06 로드 결과(다른 특성 파일 포함): 큰 136·소소 248·조건부 13·후천 30·사건 22·경지 11. 더하는 파일: `data/traits_more.js`, `data/traits_lead.js`, `data/traits_compat.js`, `engine/marks.js` 등 | 2단계 개정 3 기준으로 다시 만듦(완료). 문서를 고치면 다시 생성 |
+| `data/traits.js`, `tools/gen_traits.js` | 2단계 문서 3장 표에서 자동 생성. 숫자는 d100·자질 15~90 척도. 2026-12-06 로드 결과(다른 특성 파일 포함): 큰 136·소소 248·조건부 13·후천 30·사건 22·경지 11. 더하는 파일: `data/traits_more.js`, `data/traits_lead.js`, `data/traits_compat.js`, `engine/cultivation/marks.js` 등 | 2단계 개정 3 기준으로 다시 만듦(완료). 문서를 고치면 다시 생성 |
 | `data/factions.js` | 세력 103곳 정본(스키마·사다리·관계·입문·계율·무공 생성 설정) | 4단계 기준으로 합침(완료) |
 | `data/origins.js`, `tools/gen_origins.js` | 출신 675종(세력 출신은 규모 비례), 생업 키 16종·신분 | 5단계 기준으로 보강(완료) |
 | `data/careers.js`, `tools/gen_careers.js` | 생업 16 + 세력 사다리 생업 6, 사다리 틀·재산·신분. 5단계 문서 표에서 생성 | 5단계(완료) |
@@ -157,7 +157,7 @@
 | 17 | `docs/phases/p17-depth2.md` | 특성이 일하고, 사건이 돌아오고, 나이가 보인다 |
 | 18 | `docs/phases/p18-flow.md` | 삶의 흐름: 처지에 맞는 분기 |
 | 19 | `docs/phases/p19-talent.md` | 하늘이 내린 재능, 사문의 수련 과정 |
-| 20 | `docs/phases/p20-fit.md` | 맞춤 사건(`engine/fit.js`) |
+| 20 | `docs/phases/p20-fit.md` | 맞춤 사건(`engine/events/fit.js`) |
 | 21 | `docs/phases/p21-unify.md` | 겸직, 천하제일인, 천하일통 |
 | 22 | `docs/phases/p22-events.md` | 사건 체계 손질 |
 | 23 | `docs/phases/p23-foresight.md` | 읽는 눈과 이어지는 이야기 |

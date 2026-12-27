@@ -44,12 +44,12 @@ HTML의 `<script src>` 순서와 여러 전역 객체가 모듈 연결 방식이
 
 같은 일을 여러 군데서 덧대던 것을 한곳으로 모았다. 새 기능은 이 자리들을 지나게 한다. 배경과 수치는 [대개편 계획서](../overhaul/plan.md)에 있다.
 
-- 장면을 열지 말지: `engine/director.js`(`LIFE.DIR`). 한 해 물음 예산, 같은 갈래의 간격과 횟수, 삶의 마디. 갈래는 `q.fam || q.ask`로 센다.
-- 죽음: `engine/brink.js`(`LIFE.BR`). `die()`가 가장 먼저 묻는다. 처음 넘어가는 고비는 사경 장면이다.
-- 보이는 제목: 안쪽 엔진은 갈래 이름으로 물음을 알아보고, 맨 바깥 `engine/record.js`의 `DIR.show`가 그 판의 제목(`data/act_heads.js`)으로 바꾼다.
-- 갈림의 기억: `engine/forks.js`(`LIFE.FORK`). `engine/depth.js`가 답을 받은 직후 한 번 적는다.
-- 장: `v2/engine/chapters.js`(`LIFE.CHAP`)가 `LIFE.run`을 바깥에서 감싸 장이 바뀌는 달에 `chapter` 조각을 낸다.
-- 나들이: `v2/engine/outing.js`(`LIFE.OUT`). 화면이 `OUT.want(P)`를 부르면 그달의 고리가 `OUT.go(P)`를 돌린다.
+- 장면을 열지 말지: `engine/events/director.js`(`LIFE.DIR`). 한 해 물음 예산, 같은 갈래의 간격과 횟수, 삶의 마디. 갈래는 `q.fam || q.ask`로 센다.
+- 죽음: `engine/events/brink.js`(`LIFE.BR`). `die()`가 가장 먼저 묻는다. 처음 넘어가는 고비는 사경 장면이다.
+- 보이는 제목: 안쪽 엔진은 갈래 이름으로 물음을 알아보고, 맨 바깥 `engine/events/record.js`의 `DIR.show`가 그 판의 제목(`data/act_heads.js`)으로 바꾼다.
+- 갈림의 기억: `engine/events/forks.js`(`LIFE.FORK`). `engine/events/depth.js`가 답을 받은 직후 한 번 적는다.
+- 장: `v2/engine/activities/chapters.js`(`LIFE.CHAP`)가 `LIFE.run`을 바깥에서 감싸 장이 바뀌는 달에 `chapter` 조각을 낸다.
+- 나들이: `v2/engine/activities/outing.js`(`LIFE.OUT`). 화면이 `OUT.want(P)`를 부르면 그달의 고리가 `OUT.go(P)`를 돌린다.
 - 이름: `data/names.js`의 `G.NAMER`.
 
 ## 상태와 경계

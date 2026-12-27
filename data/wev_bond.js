@@ -3,11 +3,11 @@
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;
 const hard = p => !!p && (p.nat === '유아' || p.nat === '반골');
-// 나 읽기(engine/act.js S.me): 성정·눈·말재주·정사마. 같은 사건에 사람마다 다른 길을 연다(2026-12-21)
+// 나 읽기(engine/events/act.js S.me): 성정·눈·말재주·정사마. 같은 사건에 사람마다 다른 길을 연다(2026-12-21)
 const meOf = x => (G.LIFE && G.LIFE.ACT && G.LIFE.ACT.me) ? G.LIFE.ACT.me(x.P) : {};
 const soft = p => !!p && (p.nat === '인선' || p.nat === '중용');
 const ok = p => !!p && !p.dead && !p.gone;
-// 대응 층의 수가 장면의 결말이면(route own) 그 수는 바탕의 물러서는 길에 얹힌다. 그 길의 결과·값까지 몰래 치르지 않게 한다(engine/bondev.js rpOwn과 같은 뜻, 4차 검수 p14).
+// 대응 층의 수가 장면의 결말이면(route own) 그 수는 바탕의 물러서는 길에 얹힌다. 그 길의 결과·값까지 몰래 치르지 않게 한다(engine/relationships/bondev.js rpOwn과 같은 뜻, 4차 검수 p14).
 // 바탕 길을 골랐으면 P.curPick이 그 길의 글이고, 대응 층의 수를 골랐으면 그 수의 글이다
 const rpOwn = (x, lab) => !!(x.P && !x.P.auto && x.P.curPick && x.P.curPick !== lab && G.LIFE && G.LIFE.RPT);
 // 불문 사람: 술·고기·정분이 걸린 장면에서는 빼거나 다르게 쓴다

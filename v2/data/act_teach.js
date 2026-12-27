@@ -1,4 +1,4 @@
-// 이미 있던 사건을 장면으로 다시 쓴 것(engine/act.js 형식). 카드와 까닭은 docs/design/systems/mentor.md 10절, 부르는 때와 셈은 v2/engine/teach.js
+// 이미 있던 사건을 장면으로 다시 쓴 것(engine/events/act.js 형식). 카드와 까닭은 docs/design/systems/mentor.md 10절, 부르는 때와 셈은 v2/engine/activities/teach.js
 //   mt_pill 간직한 영약 · mt_first 제자의 첫 초식 · mt_leave 제자의 하산 · mt_junior 후배의 막힌 초식
 // 처지로 여는 길은 data/more_teach.js에 따로 있다
 (function (G) {

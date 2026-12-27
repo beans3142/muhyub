@@ -17,5 +17,7 @@
 ```text
 python tools/maintenance/check_repository.py
 python tools/build_knowledge_base.py --check
-node tools/check_startup.js
+node tools/checks/check_startup.js
 ```
+
+검사와 감사, 브라우저 QA는 이제 각각 분류 디렉터리에서 실행한다. 모든 명령의 실행 위치는 저장소 루트다. 이전 도구 경로와 새 경로는 [검사·감사 이동 목록](../artifacts/qa-repository-cleanup/tool-moves.json), [QA 이동 목록](../artifacts/qa-repository-cleanup/qa-tool-moves.json)에서 확인할 수 있다.

@@ -42,7 +42,7 @@
 
 ## 3. 체질과 운명
 
-바뀜: 이 장의 표(천무지체 0.5% 등)는 `docs/phases/p2-traits-realms.md` 3장으로 대체됐다. 특성 데이터는 `data/traits.js`(생성기 `tools/gen_traits.js`)와 `data/traits_more.js`·`traits_lead.js`·`engine/marks.js` 등이 더한다.
+바뀜: 이 장의 표(천무지체 0.5% 등)는 `docs/phases/p2-traits-realms.md` 3장으로 대체됐다. 특성 데이터는 `data/traits.js`(생성기 `tools/gen_traits.js`)와 `data/traits_more.js`·`traits_lead.js`·`engine/cultivation/marks.js` 등이 더한다.
 
 체질은 숨겨져 있다가 계기에 드러난다(`P.hidden`, `data/latent.js`). 해금 「제 몸을 안다」를 켜면 출생 때 보인다(`ui/core.js` `UNLOCKS`).
 
@@ -69,7 +69,7 @@
 
 이벤트에 한 번이라도 등장한 인물은 모두 인연 목록에 남는다. 인원 제한은 없다. NPC도 나이 들고 경지가 오르고 직책이 바뀌고 죽는다. 새 사건이 사람을 필요로 하면 아는 사람을 먼저 부른다.
 
-바뀜: 관계 종류·숨은 호감·태도·사람 카드는 `docs/phases/p6-bonds-fame.md`, `docs/phases/p26-orgs.md`, `docs/phases/p28-circle.md`와 `engine/bondev.js`·`heart.js`·`orgs.js`·`circle.js`가 정한다. 인연 패널은 펼치는 카드, 아는 만큼 산문(`LIFE.npcProse`).
+바뀜: 관계 종류·숨은 호감·태도·사람 카드는 `docs/phases/p6-bonds-fame.md`, `docs/phases/p26-orgs.md`, `docs/phases/p28-circle.md`와 `engine/relationships/bondev.js`·`heart.js`·`orgs.js`·`circle.js`가 정한다. 인연 패널은 펼치는 카드, 아는 만큼 산문(`LIFE.npcProse`).
 
 화면의 인연도(관계망 그림)는 없다. 인연 탭의 카드 목록이 대신한다(2026-12-06 확인: `index.html`·`ui/core.js`의 SVG는 지도뿐). 끝 절 「아직 안 된 것」.
 

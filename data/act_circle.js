@@ -1,5 +1,5 @@
-// 집과 산문과 벗, 그리고 나를 쫓는 사람(engine/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
-// 부르는 때와 값은 engine/circle.js·ties.js·rapport.js가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
+// 집과 산문과 벗, 그리고 나를 쫓는 사람(engine/events/act.js 형식, 2026-12-24). 카드는 docs/design/story/events-people-cards.md에 있다.
+// 부르는 때와 값은 engine/relationships/circle.js·ties.js·rapport.js가 정해 넘긴다. 내 말은 고른 길에서만 나온다.
 (function (G) {
 'use strict';
 const A = G.ACTS = G.ACTS || {}, { U, M, once } = G.ACTU;
@@ -58,7 +58,7 @@ def('old_friend', [
 ]);
 
 // ========== 대제자 ==========
-// 어른들이 고르고 장문인이 임명식에서 세운다(2026-12-26). 고르는 저울은 engine/scout.js weigh
+// 어른들이 고르고 장문인이 임명식에서 세운다(2026-12-26). 고르는 저울은 engine/events/scout.js weigh
 const taken = (yes, no) => c => [
   { id: 'take', t: '절하고 대제자 자리를 받는다', hint: '대제자가 된다. {head|이가} 직접 가르친다', res: c => ({ cls: 'big', go: go(c.a.go.take), beats: yes }) },
   { id: 'yield', t: '{n|이가} 더 어울린다고 말하고 사양한다', hint: '{n|이가} 대제자가 된다', res: c => ({ go: go(c.a.go.yield), beats: no }) },

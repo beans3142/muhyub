@@ -27,7 +27,7 @@ const loadSrc = src => src ? loadTag(`<img src="${src}">`) : Promise.resolve(nul
 const body = id => id ? loadTag(imgTag(id, '', true)) : Promise.resolve(null);
 
 // 그때 나이의 얼굴. 소속 옷은 그 나이에 몸담고 있었을 때만 입힌다(어린 날 장면에 장년의 무복이 나오지 않게)
-// snap: 그때 적어 둔 소속·재산(engine/endarcs.js s.at). 있으면 그 옷으로 그린다
+// snap: 그때 적어 둔 소속·재산(engine/world/endarcs.js s.at). 있으면 그 옷으로 그린다
 function faceAt(P, age, snap) {
   if (snap) { const o = Object.assign(Object.create(P), { age: Math.min(age, P.age), _face: null, _lk: null, wealth: snap.wealth != null ? snap.wealth : P.wealth, member: snap.fid ? Object.assign({}, P.member || {}, { fid: snap.fid, kind: snap.kind || (P.member && P.member.kind) }) : null }); try { return portrait(o); } catch (e) { return portrait(P); } }
   if (age == null || age >= P.age) return portrait(P);
