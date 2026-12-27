@@ -11,7 +11,7 @@ const ally = (P, r, react) => { const m = I.makeNpc(P, '벗', [2, 2], {}); m.age
 const SET = {
   성함: P => { P.hurt = 0; }, 다침: P => { P.hurt = 1; }, 크게다침: P => { P.hurt = 2; }, 무공: P => { P.realm = Math.max(2, P.realm); }, 고수: P => { P.realm = 5; }, 무공없음: P => { P.realm = 0; P.arts = []; },
   무명: P => { P.fame = 0; P.infamy = 0; P.epithet = null; }, 이름남: P => { P.fame = 60000; nick(P); }, 알려짐: P => { P.fame = 600000; nick(P); }, 악명: P => { P.infamy = 60000; P.fame = 100; nick(P); }, 별호: nick,
-  빈털터리: P => { P.wealth = 2; }, 가난: P => { P.wealth = 9; }, 부자: P => { P.wealth = 500; }, 큰부자: P => { P.wealth = 3000; },
+  빈털터리: P => { P.wealth = 2; }, 가난: P => { P.wealth = 12; }, 부자: P => { P.wealth = 500; }, 큰부자: P => { P.wealth = 3000; },
   자리없음: P => { P.member = null; }, 떠돎: P => { P.member = null; P.force = null; }, 문파: P => join(P, ['sect']), 말단: P => { join(P, ['sect']); P.member.rank = 0; }, 가운데자리: P => { join(P, ['sect']); P.member.rank = 3; }, 윗자리: P => { join(P, ['sect']); P.member.rank = 9; }, 우두머리: P => { P.force = { n: '청류문', men: 20, kind: '문파' }; }, 문주: P => { P.force = { n: '청류문', men: 20, kind: '문파' }; }, 수하있음: P => { P.men = 12; },
   내선함: P => { P.align = 50; }, 내악함: P => { P.align = -50; }, 나다혈: P => trait(P, '불같음'), 나냉정: P => trait(P, '냉정'), 나꾀: P => trait(P, '의심'), 나의리: P => trait(P, '의리'), 나오만: P => trait(P, '오만'), 나겁: P => trait(P, '겁'), 나뒤끝: P => trait(P, '집념'),
   아이: P => { P.age = 12; }, 젊은이: P => { P.age = 20; }, 중년: P => { P.age = 42; }, 늙은이: P => { P.age = 62; }, 남: P => { P.sex = 'm'; }, 여: P => { P.sex = 'f'; }, 유부: P => { const m = ally(P, '배우자'); P.spouse = m; }, 홀몸: P => { P.spouse = null; },

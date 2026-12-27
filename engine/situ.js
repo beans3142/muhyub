@@ -49,7 +49,7 @@ const C = T.COND = {
   성함: P => !(P.hurt > 0), 다침: P => (P.hurt || 0) >= 1, 크게다침: P => (P.hurt || 0) >= 2,
   무공: P => (P.realm || 0) >= 1, 고수: P => (P.realm || 0) >= 5, 무공없음: P => !(P.realm > 0),
   무명: P => stage(P.fame) <= 0 && stage(P.infamy) <= 0, 이름남: P => stage(P.fame) >= 2, 알려짐: P => stage(P.fame) >= 3, 악명: P => (P.infamy || 0) > (P.fame || 0) && stage(P.infamy) >= 1, 별호: P => !!P.epithet,
-  빈털터리: P => (P.wealth || 0) < 10, 가난: P => (P.wealth || 0) < 20, 부자: P => (P.wealth || 0) >= 300, 큰부자: P => (P.wealth || 0) >= 1500,
+  빈털터리: P => (P.wealth || 0) < 5, 가난: P => (P.wealth || 0) < 15, 부자: P => (P.wealth || 0) >= 300, 큰부자: P => (P.wealth || 0) >= 1500,
   자리없음: P => T.me(P).자리 === 0, 말단: P => T.me(P).자리 === 1, 가운데자리: P => T.me(P).자리 === 2, 윗자리: P => T.me(P).자리 >= 3, 우두머리: P => T.me(P).자리 === 4, 문파: P => !!P.member, 떠돎: P => !P.member && !P.force, 문주: P => !!P.force, 수하있음: P => T.me(P).수하 >= 3,
   정파: P => ['sect', 'monk', 'clan'].includes(T.me(P).결), 사파: P => ['bandit', 'gang'].includes(T.me(P).결), 마교: P => T.me(P).결 === 'cult', 관부: P => T.me(P).결 === 'gov', 표국: P => T.me(P).결 === 'merc', 세가: P => T.me(P).결 === 'clan', 절: P => T.me(P).결 === 'monk',
   내선함: P => (P.align || 0) >= 25, 내악함: P => (P.align || 0) <= -25, 나다혈: P => !!T.me(P).성정.hot, 나냉정: P => !!T.me(P).성정.cold, 나꾀: P => !!T.me(P).성정.sly, 나의리: P => !!T.me(P).성정.loyal, 나오만: P => !!T.me(P).성정.proud, 나겁: P => !!T.me(P).성정.timid, 나뒤끝: P => !!T.me(P).성정.grudge,

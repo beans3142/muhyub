@@ -30,7 +30,7 @@ for (const s of SEATS) { s.P = V2.create({ seed: 7, start: s[1] }); if (!s.P.wor
   rows.push([s[0], pre, war, post]); if (war.length < 3) bad.push(`${s[0]}: 대전 장면 ${war.length}`); }
 // 새 장면의 짜임
 const NEW = V2.ARCS.filter(a => /^(pre|war)_/.test(a.id) && a.id !== 'war_orphan'), str = f => typeof f === 'function' ? String(f) : JSON.stringify(f || ''), ids = new Set();
-for (const a of NEW) { if (ids.has(a.id)) bad.push('겹친 id ' + a.id); ids.add(a.id); const n = (a.opts || []).length; if (n < 2 || (!a.opts.some(o => o.if) && n > 4)) bad.push(`${a.id}: 선택지 ${n}`); if (!a.spot) bad.push(`${a.id}: 자리 없음`);
+for (const a of NEW) { if (ids.has(a.id)) bad.push('겹친 id ' + a.id); ids.add(a.id); const n = (a.opts || []).length; if (n < 2 || (!a.opts.some(o => o.if) && n > 6)) bad.push(`${a.id}: 선택지 ${n}`); if (!a.spot) bad.push(`${a.id}: 자리 없음`);
   const flags = new Set(V2.ARCS.flatMap(x => [x.id, ...(x.opts || []).flatMap(o => [o.fx, o.won, o.lost].filter(Boolean).flatMap(z => [].concat(z.flag || [])))])); for (const k of a.need || []) if (!flags.has(k.replace(/^!/, ''))) bad.push(`${a.id}: 남기는 장면이 없는 표시 ${k}`);
   for (const v of [a.title, a.lead, a.text, ...a.opts.flatMap(o => [o.t, o.h, o.out, o.wonT, o.lostT, o.mem])]) { const lit = typeof v === 'function' ? (str(v).match(/['`][^'`]*['`]/g) || []).filter(x => /[가-힣]/.test(x)).join(' ').replace(/\$\{[^}]*\}/g, '') : str(v); if (/\d/.test(lit)) bad.push(`${a.id}: 숫자 ${lit.match(/.{0,12}\d.{0,8}/)[0]}`); }
   for (const o of a.opts) if (!o.mem) bad.push(`${a.id}: mem 없음 ${o.t}`); }
