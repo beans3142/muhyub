@@ -37,6 +37,7 @@
 | `docs/p4-factions.md` | 소속과 세력 | `data/factions.js`, `engine/orgs.js` |
 | `docs/journey.md` | 길과 이동, 찾아가기 | `v2/engine/journey.js`, `ui/wayui.js`, `ui/relationships.js` |
 | `docs/when.md` | 사건이 오는 때와 곳 | `engine/when.js`, `data/when.js`, `data/when_events.js` |
+| `docs/self-act.md` | 성격대로 지나가는 사건과 몇 달 기록 | `engine/selfact.js`, `engine/monthlog.js`, `engine/selfback.js`, `data/auto/*.js` |
 | `docs/p5-careers.md` | 생업과 신분 | `data/careers.js`, `data/origins.js`, `engine/life.js` |
 | `docs/p6-bonds-fame.md` | 인연, 명성, 한 해의 일정 | `engine/life.js`, `data/events.js` |
 | `docs/p7-events.md` | 사건과 운명(사건이 생기는 길, 틀, 판정) | `engine/life.js`, `engine/fortune.js`, `engine/chain.js`, `data/eventbook.js` |
