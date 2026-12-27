@@ -1,6 +1,6 @@
 # 실행 구조
 
-근거: [보관 V1 HTML](../../v1/index.html), [V2 진입 HTML](../../v2/index.html), [생애 엔진](../../engine/life.js), [화면 진행기](../../ui/core.js), [V2 덧씌우기](../../v2/engine/v2.js). 실제 순서 전체는 [생성된 코드 지도](generated/code-map.md)에 있다.
+근거: [V2 진입 HTML](../../v2/index.html), [생애 엔진](../../engine/life.js), [화면 진행기](../../ui/core.js), [V2 덧씌우기](../../v2/engine/v2.js). 실제 순서 전체는 [생성된 코드 지도](generated/code-map.md)에 있다.
 
 ## 구성
 
@@ -16,14 +16,14 @@ flowchart TD
   UI --> BOUT[전투 요청: BOUT와 onCombat]
 ```
 
-V1은 V2 덧씌우기와 전용 UI 단계를 건너뛴다. 그러나 `v2/combat/engine/conditions.js`와 `bout.js`는 V1에서도 직접 로드한다. 디렉터리가 V2 아래 있다는 이유만으로 V2 전용이라고 판단하면 안 된다.
+공용 엔진만 싣는 도구 목록은 V2 덧씌우기를 건너뛰지만 `v2/combat/engine/conditions.js`와 `bout.js`는 싣는다. 디렉터리가 V2 아래 있다는 이유만으로 V2 전용이라고 판단하면 안 된다.
 
 ## 진입점
 
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 공개 진입점. 쿼리와 해시를 보존하여 V2로 이동 |
-| `v1/index.html` | 닫힌 V1 보관본. 일부 검사 도구의 로드 목록으로 사용 |
+| `tools/lib/base_scripts.html` | 게임 화면이 아니다. 공용 자료와 엔진만 싣는 순서로, 일부 검사와 측정 도구가 읽는다 |
 | `v2/index.html` | 공용 엔진 위에 V2 데이터·연표·분류·UI를 추가. `<base href="../">` 때문에 자산 경로는 저장소 루트 기준 |
 | `v3.html` | 루트로 이동하는 호환 파일. 독립 V3 게임으로 취급하지 않는다. |
 | `v2/combat/index.html` | 전투 방식 비교 화면으로 가는 목록. 생애 전체의 진입점이 아니다. |

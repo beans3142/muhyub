@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ROOT_FILES = {'.gitattributes','.gitignore','.nojekyll','AGENTS.md','CLAUDE.md',
               'README.md','HANDOFF.md','lore.md','index.html','v3.html'}
 ROOT_DIRS = {'.agents','.claude','.github','art','data','docs','engine',
-             'skills','sources','tools','ui','v1','v2'}
+             'skills','sources','tools','ui','v2'}
 DOC_FILES = {'README.md','사용자-요구-점검표.md','qa-report-workflow.md',
              'v2-event-types.md','v2-gates.md'}
 DOC_DIRS = {'archive','assets','design','ev-ledger','kb','leads','overhaul',

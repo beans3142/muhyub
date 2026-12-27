@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = {'index.html', 'v3.html', '.nojekyll'}
-DIRS = ('art/', 'data/', 'engine/', 'ui/', 'v1/', 'v2/')
+DIRS = ('art/', 'data/', 'engine/', 'ui/', 'v2/')
 
 
 def wanted(p):

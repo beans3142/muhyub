@@ -17,7 +17,7 @@ for (const row of rows) {
   }
 }
 global.window = global;
-const html = fs.readFileSync(path.join(root, 'v1/index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'tools/lib/base_scripts.html'), 'utf8');
 for (const [,src] of html.matchAll(/<script src="([^"?]+)/g)) {
   if (!/^(data|engine)\//.test(src)) continue;
   require(path.join(root, src));

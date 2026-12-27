@@ -178,7 +178,7 @@
 - **남긴 것**: 지도 그림과 세력 지도, 장면 글과 대본, 새 가게와 선물 화면.
 - **길**: `v2/engine/world/journey.js`. 설계는 [길과 이동](docs/design/world/journey.md). `engine/life.js`는 길 위의 달을 이 파일에 맡긴다.
 - **가는 방법**: `v2/engine/world/ways.js`, `v2/data/ways.js`. 걷기, 말, 낙타, 마차, 배, 상단, 경공을 구간마다 섞고 도중에 바꾼다. 검사는 `node tools/checks/check_journey.cjs`. 화면 확인 주소는 `#demo=24&s=인연&st=way`.
-- **화면**: `ui/wayui.js`(찾아가기, 길), `ui/relationships.js`(인연), `ui/bagui.js`(소지품), `ui/mapui.js`, `v2/market.js`. ver 1이 쓰던 인연과 지도 화면은 `v1/ui/`로 갈랐다.
+- **화면**: `ui/wayui.js`(찾아가기, 길), `ui/relationships.js`(인연), `ui/bagui.js`(소지품), `ui/mapui.js`, `v2/market.js`. ver 1 화면은 2026-12-28에 지웠다.
 - `tools/checks/check_economy.cjs`는 병기를 견주는 새 말에 맞췄다.
 - 업적 알림은 화면 맨 아래 계정 줄의 빈자리에 뜬다. 가게나 전체 화면 이야기가 그 줄을 덮으면 닫힐 때까지 기다린다(`achShow`).
 - 알고 둔 것: 혼약이 결말 없이 끝나면 다른 이와 혼인한 뒤에도 정혼자가 인연에 남는다(`engine/relationships/marry.js` `betrothAsk`). 직전 배포본도 같다.
