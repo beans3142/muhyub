@@ -184,7 +184,7 @@ BE.act = act;
 BE.left = (P, id) => { const D = LIFE.ACT && LIFE.ACT.def(id), m = (P.actMem || {})[id] || []; return !!D && D.happen.some(h => !m.some(x => x.h === h.id)); };
 
 // 먼저 찾아오는 자리(data/act_come.js, 2026-12-26). 한 사람에게 여러 번 올 수 있고, 갈래를 다 보면 오지 않는다. 제 글이 있는 주연은 뺀다
-const comes = (act0, title, on) => ({ k: act0, rep: true, come: true, act: act0, title, on: (P, n) => !(n.v2id && (window.LEAD_BIT || {})[n.v2id]) && BE.left(P, act0) && on(P, n), arg: (P, n) => ({ up: p => growTogether(P, n, p) != null ? I().REALMS[n.realm] : '' }) });
+const comes = (act0, title, on) => ({ k: act0, rep: true, come: true, act: act0, title, on: (P, n) => !(n.v2id && (window.LEAD_BIT || {})[n.v2id]) && BE.left(P, act0) && !(LIFE.REACH && LIFE.REACH.shutN(P, n) && !sameGate(P, n)) /* 산문 안의 어린 제자는 혼자 오지 못한다 */ && on(P, n), arg: (P, n) => ({ up: p => growTogether(P, n, p) != null ? I().REALMS[n.realm] : '' }) });
 // ---------- 스승 ----------
 const MASTER = [
   { k: 'ill', act: 'bd_ill', on: (P, n) => (n.age || 0) >= 58, title: '스승의 병' },

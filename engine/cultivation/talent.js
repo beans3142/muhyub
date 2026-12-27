@@ -400,7 +400,7 @@ function* prodRevealYear(P) {
     const lv = P.realm, odd = (lv >= 2 && P.age <= 16) || (lv >= 3 && P.age <= 21) || (lv >= 4 && P.age <= 28);
     if (!odd || P.year - F.lvY > 1 || P.R() >= 0.5) return;
     const tch = X.relPeople(P, ['스승']).filter(n => n.alive !== false && n.realm >= 3).sort((a, b) => b.realm - a.realm)[0];
-    const brag = `${LIFE.ageWord(P.age)}에 ${X.REALMS[lv]}. ${lv <= 2 ? '같이 시작한 아이들이 아직 기초 심법을 붙들고 있을 때였다.' : lv === 3 ? '나보다 열 살 많은 사형들도 아직 오르지 못한 자리였다.' : '사람들이 내 나이를 두 번씩 물었다.'}`;
+    const brag = `${LIFE.ageWord(P.age)}에 ${X.REALMS[lv]}. ${lv <= 2 ? '같이 시작한 아이들이 아직 기초 심법을 붙들고 있을 때였다.' : lv === 3 ? (P.member && ['sect', 'demon'].includes((X.facDef(P.member.fid) || {}).lad) ? '나보다 열 살 많은 사형들도 아직 오르지 못한 자리였다.' : '무관에서 십 년을 구른 어른들도 아직 오르지 못한 자리였다.') : '사람들이 내 나이를 두 번씩 물었다.'}`;
     // 스승이 못 알아보면 이상하다고만 여기고, 볼 줄 아는 사람에게 편지를 쓴다. 그 사람이 다음 해에 온다
     if (tch && !canSee(P, tch) && !F.prodOdd) {
       F.prodOdd = { y: P.year, by: tch.name };

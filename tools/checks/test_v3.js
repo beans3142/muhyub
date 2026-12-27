@@ -598,7 +598,7 @@ ok('public particle API keeps the original implementation', L.josa === L._in.J);
     ok('갈등이 앞선 갈등에서 나온다(뿌리 기록)', d.wg.arcs.filter(x => x.from).length >= 3, d.wg.arcs.filter(x => x.from).length + '건'); }
   { const yr = a.year - 1, live = Object.values(a.wg.people).filter(p => !p.dead && !p.gone);
     ok('무너진 세력의 사람은 명부에서 흩어진다', live.every(p => a.F[p.fid] && a.F[p.fid].alive), live.filter(p => !(a.F[p.fid] && a.F[p.fid].alive)).length + '명');
-    { const bad = live.filter(p => p.seat === '후계' && yr - p.born > 61 && !a.wg.arcs.some(x => !x.done && x.k === '후계' && (x.pa === p.id || x.pb === p.id))); ok('예순 넘은 후계가 다툼 밖에 남지 않는다', bad.length === 0, bad.map(p => p.n + ':' + (yr - p.born) + ':' + p.fixed + ':' + a.F[p.fid].n + ':' + a.F[p.fid].state).join(',')); } }
+    { const bad = live.filter(p => p.seat === '후계' && yr - p.born > 61 && !a.wg.arcs.some(x => (!x.done || x.done >= yr) && x.k === '후계' && (x.pa === p.id || x.pb === p.id))); /* 그해에 막 끝난 다툼은 봐준다. 물러앉는 것은 이듬해 첫머리다(worldgen.js syncCast) */ ok('예순 넘은 후계가 다툼 밖에 남지 않는다', bad.length === 0, bad.map(p => p.n + ':' + (yr - p.born) + ':' + p.fixed + ':' + a.F[p.fid].n + ':' + a.F[p.fid].state).join(',')); } }
   ok('앞장선 사람의 욕심이 속으로 붙는다', a.wg.arcs.some(x => x.motive && x.beats.some(e => e.tr)));
   ok('v2가 굴리는 이름난 세력도 세계 층 갈등에 든다(V2WS가 ctx.list에서 빼도)', a.wg.arcs.some(x => ['shaolin', 'wudang', 'huashan', 'namgung', 'nokrim', 'river', 'emei', 'kongtong'].some(id => x.a === id || x.b === id)));
   { const d = WS.create({ seed: 20261124, canon: true, named: G.NAMED, wseed: 31 }); WS.runTo(d, 1580); const K = new Set(d.wg.ties.map(t => t.k));

@@ -19,6 +19,7 @@ DO['w_second/one'] = {
     if (!a.go) { const t = spin('second', [0, 1, 2, 3]); a.go = none('stop watch table no'); a.go.decide = q => { q.a.win = { nat: t % 2 ? '유아' : '중용', realm: 2 }; q.label.v = '백운'; q.label.l = '도팔'; }; c.soft = t < 2; Object.assign(L, { n: '백운', o: '도팔', nm: '화산파의 백운', om: '흑수방의 도팔', ago: '몇 해 전', whyIl: '술자리에서 다툰 일로', seat: '주막', sp: '백운', k: '도팔' }); }
     if (c.soft || c.osoft) a.너그러움 = 1;
     Object.defineProperty(a, '모진승', { configurable: true, get() { if (!a.win) a.go.decide(c); return HARD(a.win); } });
+    if (!a.win) a.go.decide(c); // 이긴 쪽과 진 쪽의 이름은 글보다 먼저 정한다. 첫 피·내기·함께의 글이 {v}와 {l}을 쓴다(2026-12-28: 빈칸이 글자 그대로 찍혔다)
     Object.assign(L, { y: '젊은 심부름꾼', z: '늙은 심부름꾼', doc: '의원' });
   },
   서기: function* (c, P) { if (!c.a.모진승) yield* c.a.go.stop(c, P); },

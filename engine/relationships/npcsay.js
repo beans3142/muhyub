@@ -164,7 +164,7 @@ NV.greet = (P, n) => NV.line(P, n, '찾아감', { bare: true }); // 앞 문장�
 // ---------- 한 해 ----------
 const W = { 사부: 9, 짝: 9, 윗동문: 8, 아랫동문: 8, 벗: 9, 연인: 8, 부모: 7, 조부모: 4, 형제: 7, 맞수: 7, 자식: 7, 제자: 7, 수하: 5, 동료: 5, 단골: 5, 어른: 3, 은인: 3 };
 const score = n => (W[NV.sai(n)] || 1) + Math.max(-3, Math.min(6, (n.bond || 0) / 20)) + (n.nvN || 0) * 0.5;
-const near = (P, n) => !L.CONT || L.CONT.contact(P, n) === 'visit';
+const near = (P, n) => (!L.CONT || L.CONT.contact(P, n) === 'visit') && !(L.REACH && L.REACH.shutN(P, n) && !(P.member && P.member.fid === n.fid)); // 산문 안에 있는 어린 제자는 나를 찾아오지 못한다
 NV.near = near; NV.ok = (P, n) => ok(P, n);
 const letter = (P, n) => L.CONT && L.CONT.contact(P, n) === 'letter';
 const ok = (P, n) => alive(P, n) && !n.soldMe && !NV.lead(n) && NV.sai(n) && NV.sai(n) !== '원수' && (NV.sai(n) !== '지인' || (n.bond || 0) >= 25) && !(n.cut && n.cut.m === 'hostile') && (n.bond || 0) > -25;

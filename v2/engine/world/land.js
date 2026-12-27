@@ -59,6 +59,17 @@ A.map = function () {
   return MAP = { vil, wild, at, main };
 };
 A.town = id => A.map().at[id] || null;
+// 전쟁이 바꾼 땅(D.SCAR, v2/data/milk.js). 그 일이 있은 이듬해부터 고을의 이름과 험한 자리가 바뀐다. 표는 모든 생이 함께 쓰므로 생을 볼 때마다 그 생의 모습으로 맞춘다
+A.scar = function (P) {
+  const F = (P && P.world && P.world.v2 && P.world.v2.firedSet) || {}, M = A.map(), past = k => F[k] != null && P.year > F[k];
+  for (const id in D.SCAR || {}) {
+    const s = D.SCAR[id], p = place(id), on = past(s.after); s.old = s.old || p.n; p.n = on ? s.n : s.old;
+    s.wild.forEach(([n, kind, why, after], k) => { const key = `${id}:s${k}`, l = M.at[id].wild, i = l.indexOf(key), show = on && (!after || past(after));
+      if (show && i < 0) { M.wild[key] = { id: key, n, kind, town: id, r: p.r, why, bare: !!after, x: p.x + [-2.5, 5, -4][k], y: p.y + [4.5, 5.5, 7.5][k] }; l.push(key); } else if (!show && i >= 0) { l.splice(i, 1); delete M.wild[key]; } });
+    if (on && P.v2 && !(st(P).scar || {})[id]) { (st(P).scar = st(P).scar || {})[id] = P.year; for (const v of M.at[id].vil) A.change(P, v, { mood: s.mood }); }
+  }
+};
+A.scarred = id => { const s = (D.SCAR || {})[id]; return s && place(id).n === s.n ? s : null; };
 A.road = function (a, b) { // 두 고을 사이에 지나는 고을들. a와 b를 넣어 돌려준다
   const at = A.map().at; if (!at[a] || !at[b]) return []; const best = { [a]: 0 }, from = {}, done = new Set();
   for (;;) { let c = null; for (const k in best) if (!done.has(k) && (c == null || best[k] < best[c])) c = k; if (c == null || c === b) break; done.add(c);
@@ -82,7 +93,7 @@ const smallName = (kind, s) => { const K = G.LOCAL_KINDS[kind], sa = K.t === '�
 const CACHE = new WeakMap();
 A.seed = function (P) {
   const key = P.world || P, c = CACHE.get(key); if (c && c.y === P.year && c.P === P) return c;
-  const M = A.map(), S = seedOf(P), H = s => hash(`${S}|땅|${s}`), hold = {}, tie = {}, guan = {}, small = [], names = new Set((G.FACTIONS || []).map(f => f.n));
+  A.scar(P); const M = A.map(), S = seedOf(P), H = s => hash(`${S}|땅|${s}`), hold = {}, tie = {}, guan = {}, small = [], names = new Set((G.FACTIONS || []).map(f => f.n));
   const nm = (kind, k) => { let n; for (let j = 0; j < 30; j++) { n = smallName(kind, `${S}|${k}|${kind}|${j}`); if (!names.has(n)) break; } names.add(n); return n; };
   // 관
   for (const v in M.vil) { const V = M.vil[v], p = place(V.town), b = { 성: 2.6, 관문: 2.4, 진: 1.5, 산: 0.3, 물: 0.7, 섬: 0.8 }[p.t] || 0; guan[v] = clamp(Math.round(b - Math.hypot(V.x - p.x, V.y - p.y) / 7 + H(v + '관') * 0.9), 0, 3); }

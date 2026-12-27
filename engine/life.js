@@ -3225,9 +3225,11 @@ function kinTales(P) {
 function* earlyYear(P) {
   parentTales(P); kinTales(P);
   const sa = P.flags.sectAt;
-  if (sa && P.age >= sa.age && !P.member && !P.captivity && P.alive) {
+  // 시험은 해마다 있다. 다쳐 누웠거나 멀리 가 있어 그해에 못 가면 열네 살까지 다음 해로 미룬다. 고향 고을이 아니어도 산문까지 걸어갈 만하면 간다(2026-12-26)
+  const saF = sa && facDef(sa.fid), saP = saF && G.PLACES2[saF.at], meP = G.PLACES2[P.place], saGo = !sa || (P.hurt || 0) < 2 && !P.flags.quiet && !P.flags.leftHome && (P.place === P.home || !!saP && !!meP && Math.hypot(saP.x - meP.x, saP.y - meP.y) <= 60);
+  if (sa && P.age >= sa.age && !P.member && !P.captivity && P.alive && (saGo || P.age >= 14)) {
     P.flags.sectAt = null; P.flags.sectTried = P.year; /* 시험을 치른 뒤에는 「곧 시험 보지?」 같은 시험 전 사건이 오지 않는다(2026-12-16 1배 QA) */ const f = facDef(sa.fid);
-    if (f && !P.flags.quiet && !P.flags.retired && !P.flags.leftHome && P.place === P.home) {
+    if (f && !P.flags.quiet && !P.flags.retired && !P.flags.leftHome && saGo) {
       if (!sa.sure && LIFE.ACT && LIFE.ACT.def('px_trial')) { yield* LIFE.ACT.run(P, { id: 'px_trial', n: '산문의 제자 시험', arg: { sa, f, mod: aptMod(P.apt.오성, 4) } }, P.month); return; } // 시험장의 속·나다운 길·떨어진 뒤 무릎 꿇기(data/act_trial.js, 2026-12-21)
       const ch = yield { ask: '산문의 제자 시험', text: sa.sure ? `${f.n}에서 입문할 아이들을 받는다는 소식이 왔다. 집안 어른이 벌써 말을 넣어 두어, 산문에 들 아이들 틈에 내 이름도 올라 있었다. 가느냐 마느냐만 남았다.` : `${f.n}에서 입문할 아이들을 받는다는 소식이 왔다. 산문을 넘을지는 내 몫이다.`, options: [['입문을 청한다', '문하에서 무공을 배운다'], ['집에 남는다', '입문하지 않는다']] };
       if (ch !== 0) { say(P, `${f.n}의 입문 길을 사양하고 집에 남았다.`, 'path'); return; }
@@ -5132,11 +5134,11 @@ function* inlawYear(P) {
   const foe = st.step === 2 ? makeNpc(P, `${J(f.n, '과와')} 다투는 문파의 고수`, [0, 0], { band: [Math.max(2, P.realm - 1), Math.min(6, P.realm + 1)] }) : null;
   yield* LIFE.ACT.run(P, { id: 'px_inlaws', n: P.sex === 'f' ? '시댁' : '처가', arg: { st, sp, f, par, foe } }, P.month);
 }
-// 공청석유의 뒤(원장 L-I119): 나눈 갈래는 약초꾼 입에서 굴 이야기가 새고, 다 마신 갈래는 그 기운을 노리는 자가 오고, 간직한 갈래는 호리병을 아는 사람이 생긴다. 두 해에서 여섯 해 뒤 한 번
+// 공청석유의 뒤(원장 L-I119): 나눈 갈래는 굴을 처음 찾은 노인이 시달리고, 다 마신 갈래는 그 기운을 노리는 자가 오고, 간직한 갈래는 호리병을 아는 사람이 생긴다. 두 해에서 여섯 해 뒤 한 번
 function* milkYear(P) {
   const m = P.flags.milk; if (!m || m.done || P.auto || !LIFE.ACT || !LIFE.ACT.def('px_milk_after')) return;
   if (P.year - m.y < 2 || (P.year - m.y < 6 && P.R() >= 0.35)) return;
-  if (m.k === 'keep' && !(P.flags.kongqing > 0)) { m.done = 1; return; }
+  if (m.k === 'keep' && !(P.flags.kongqing > 0) && !(LIFE.MILK && LIFE.MILK.flask(P))) { m.done = 1; return; }
   m.done = 1;
   const role = m.k === 'all' || m.k === 'sip' ? '기운을 빨아들이는 사파의 노괴' : m.k === 'share' ? '굴을 묻는 무리의 우두머리' : '호리병을 알아본 의원';
   const foe = makeNpc(P, role, [0, 0], { band: m.k === 'keep' ? [1, 2] : [Math.max(2, P.realm), Math.min(6, P.realm + 1)] }); foe.sex = 'm'; foe.age = m.k === 'keep' ? 50 : 60;
@@ -10101,6 +10103,7 @@ LIFE.mapSight = function (P) {
   return out;
 };
 LIFE.mapData = function (P) {
+  if (LIFE.LAND && LIFE.LAND.scar && P.v2) LIFE.LAND.scar(P);
   const reach = new Set(P.age < 12 ? [] : placesInRange(P, null, 0).map(([id]) => id)); // 열두 살 전에는 혼자 떠나지 못한다
   const mark = {};
   const add = (id, k, t) => { if (!id || !G.PLACES2[id]) return; (mark[id] = mark[id] || []).push({ k, t }); };

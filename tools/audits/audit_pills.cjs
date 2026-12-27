@@ -23,7 +23,7 @@ for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchA
     s = swap(s, "else if ((m = e.match(/^pill:([^:]+)(?::(.+))?$/))) {", "else if ((m = e.match(/^pill:([^:]+)(?::(.+))?$/))) { G.PILL_SRC = t && (t.n || t.id) || '효과:';");
   }
   if (m[1] === 'v2/engine/systems/bag.js') s = swap(s, 'BAG.add = function (P, g, from, o = {}) {', "BAG.add = function (P, g, from, o = {}) { { const d0 = typeof g === 'string' ? GD()[g] : null; if (d0 && d0.use === 'pill' || o.pillG) G.PILL_HIT(P, o.pillG || d0.g, '삼', o.n || d0 && d0.n); }");
-  if (m[1] === 'engine/events/fortune.js') s = swap(s, "const b = yield ask('공청석유', t2, B);", "G.PILL_HIT(P, '극품', '먹음', '공청석유'); const b = yield ask('공청석유', t2, B);").replace("const b = yield ask('내단', t1, B);", "G.PILL_HIT(P, '내단', '먹음', '기연의 내단'); const b = yield ask('내단', t1, B);");
+  if (m[1] === 'engine/events/fortune.js') s = swap(s, "const b = yield ask('내단', t1, B);", "G.PILL_HIT(P, '내단', '먹음', '기연의 내단'); const b = yield ask('내단', t1, B);");
   vm.runInThisContext(s, { filename: path.join(root, m[1]) });
 }
 LIFE.init();

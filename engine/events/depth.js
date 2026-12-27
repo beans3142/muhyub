@@ -792,9 +792,9 @@ function* mendSlot(P, mo) {
   const hi = P.bonds.filter(b => b.alive && !b.captive && (b.realm || 0) >= 6 && b.bond >= 60)[0];
   if (hi) { hi.bond += 12; mendDan(P, lay(`${J(hi.name, '이가')} 내 단전을 짚고 오래 말이 없었다. "깨진 그릇이라도 붙일 수는 있다. 대신 아플 게다."`, '열흘 밤을 등 뒤에 앉아 깨진 틈을 공력으로 메웠다. 일어선 그의 머리가 하얗게 세어 있었다.'), mo); return; }
   const fee = 200;
-  const text = lay('깨진 단전을 붙인 사람이 있다는 이야기를 들었다.', `${pk(P, ['귀수신의', '만리의선'])}라는 의원이 그런 일을 했다고 했다.`, '공청석유 한 방울이면 된다는 말도 있었다. 어느 동굴 천장에서 떨어진다고.',
+  const text = lay('깨진 단전을 붙인 사람이 있다는 이야기를 들었다.', `${pk(P, ['귀수신의', '만리의선'])}라는 의원이 그런 일을 했다고 했다.`, '눈 속에서 천 년을 묵은 설삼이면 된다는 말도 있었다. 북쪽 어느 봉우리에서 보았다는 사람이 있다고.',
     P.real >= 300 && '그런데 몸은 아직 싸움을 기억했다. 내공이 없어도 주먹은 나갔다.');
-  const opts = [['신의를 찾아간다', `${money(fee)}`, 'fore'], ['공청석유를 쫓는다', '다른 무리와 다툴 수 있다', 'fore'], ['몸을 단련하는 길을 간다', '내공 없이 외공으로 싸운다', 'fore'], ['받아들인다', '', 'fore']];
+  const opts = [['신의를 찾아간다', `${money(fee)}`, 'fore'], ['천년설삼을 쫓는다', '다른 무리와 다툴 수 있다', 'fore'], ['몸을 단련하는 길을 간다', '내공 없이 외공으로 싸운다', 'fore'], ['받아들인다', '', 'fore']];
   const ch = P.auto ? (P.wealth >= fee ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '깨진 단전', month: mo, text, options: opts };
   say(P, text, 'rumor', mo);
   if (ch === 3) { say(P, '이대로 살기로 했다. 칼 대신 붓을 들어 보았다. 손이 어색했다.', 'muted', mo); return; }
@@ -809,11 +809,11 @@ function* mendSlot(P, mo) {
     P.wealth -= fee; if (evil) P.align = Math.min(100, P.align + 15);
     mendDan(P, lay('신의는 말없이 침통을 열었다.', evil && '"피 냄새가 나는 손이군. 고쳐 주마. 대신 앞으로 열 사람을 살려라. 안 지키면 내가 다시 깨러 간다."', '금침이 단전 둘레에 꽂힐 때마다 몸이 활처럼 휘었다.'), mo); return;
   }
-  const n = makeNpc(P, '공청석유를 노리는 무리의 우두머리', [0, 1]);
-  say(P, '동굴을 찾았을 때 먼저 와 있는 자들이 있었다.', 'act', mo);
-  const x = yield* I().fightAsk(P, n, '공청석유', {}); if (!P.alive) return;
-  if (x.win) mendDan(P, '천장에서 떨어지는 젖빛 한 방울을 혀로 받았다. 그 한 방울이 깨진 단전 자리로 스며들었다.', mo);
-  else say(P, '물러날 수밖에 없었다. 동굴 안에서 그들이 환호하는 소리가 들렸다.', 'ng', mo);
+  const n = makeNpc(P, '천년설삼을 노리는 무리의 우두머리', [0, 1]);
+  say(P, '눈 덮인 봉우리에 올랐을 때 먼저 와 있는 자들이 있었다.', 'act', mo);
+  const x = yield* I().fightAsk(P, n, '천년설삼', {}); if (!P.alive) return;
+  if (x.win) mendDan(P, '언 땅을 손으로 파서 설삼을 캤다. 그 자리에서 씹어 삼키자 차고 맑은 기운이 깨진 단전 자리로 스며들었다.', mo);
+  else say(P, '물러날 수밖에 없었다. 등 뒤에서 그들이 환호하는 소리가 들렸다.', 'ng', mo);
 }
 
 // 4) 은거기인: 절벽, 죽어 가는 노인, 동굴. 가르침 끝에 공력을 넘겨줄 수 있다(격체전력)
