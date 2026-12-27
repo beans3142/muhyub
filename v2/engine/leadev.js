@@ -505,7 +505,7 @@ function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null, f
         try { r = yield* i.fight(P, c.vil, Object.assign({ scene: true, noGap: true, noAfter: true } /* 산 채로 잡는 싸움이다 */, x.ally ? { boutAlly: { who: n, k: 'bond' }, ally: true, pMul: 1.3 } : {})); }
         finally { delete P._withId; delete P._soloId; if (!x.ally && comp === n.id && P.comp == null) P.comp = comp; } if (!P.alive) return picks;
         if (x.ally && LIFE.GROW) npcFought(P, c, !!(r && r.win)); if (!P.auto) yield seg(null); c.hurt = P.hurt || 0; k = jump(r && r.win ? x.to : x.no); continue; }
-      const r = yield* i.fight(P, n, Object.assign({ spar: !x.real, lethal: x.real, scene: true, noGap: true }, c.fightOpt)); if (!P.alive) return picks;
+      const r = yield* i.fight(P, n, Object.assign({ spar: !x.real, lethal: x.real, scene: true, noGap: true, noSpare: !x.die /* 대본에 죽은 뒤의 갈래가 없으면 상대는 산다. 따로 묻지 않는다(2026-12-27) */ }, c.fightOpt)); if (!P.alive) return picks;
       if (n.alive === false && !x.die && c.fightOpt) { c.dead = true; return picks; } // 용봉지회는 부른 쪽이 맺는다
       if (!P.auto) yield seg(null); // 싸움 끝(쓰러진 상대를 어떻게 할지)의 결과창에 다음 갈래의 글이 먼저 딸려 나오지 않게 여기서 한 번 끊는다
       c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }

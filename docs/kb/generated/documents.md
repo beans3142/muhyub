@@ -7,6 +7,8 @@
 | guidance | [AGENTS.md](../../../AGENTS.md) | 프로젝트 공통 지침 | — |
 | guidance | [CLAUDE.md](../../../CLAUDE.md) | 프로젝트 안내 | — |
 | history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
+| history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
+| history | [HANDOFF.md](../../../HANDOFF.md) | 인수인계 — 강호 천만 분의 일 | — |
 | plan | [PHASES.md](../../../PHASES.md) | 설계 단계 계획 — 강호 천만 분의 일 | — |
 | navigation | [README.md](../../../README.md) | 강호 천만 분의 일 | — |
 | asset-reference | [art/FACE_GRAPH.md](../../../art/FACE_GRAPH.md) | 얼굴 성장 그래프 | — |
@@ -19,7 +21,10 @@
 | asset-reference | [art/prompts-v2-cast.md](../../../art/prompts-v2-cast.md) | ver 2 주요 인물 그림 문구 | — |
 | historical-design | [design.md](../../../design.md) | 강호 천만 분의 일 — 처음 설계 (2026-11 초) | — |
 | navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
+| navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
+| navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
 | archive | [docs/archive/system-초안.md](../../../docs/archive/system-%EC%B4%88%EC%95%88.md) | 시스템 설계 — 등급·특성·초기 스탯 (초안) | — |
+| design-reference | [docs/choice-pool.md](../../../docs/choice-pool.md) | 선택지 뽑기 (engine/pool.js) | — |
 | historical-feedback | [docs/combat-feedback.md](../../../docs/combat-feedback.md) | 전투 화면 피드백과 목표 (매 화면 검토 기준) | — |
 | design-reference | [docs/combat-pc-review.md](../../../docs/combat-pc-review.md) | PC 전투 임시 수정본 | — |
 | design-reference | [docs/combat-six-code-audit.md](../../../docs/combat-six-code-audit.md) | 여섯 전투 재작업 전 코드 대조 | — |
@@ -27,6 +32,10 @@
 | design-reference | [docs/combat-six-qa.md](../../../docs/combat-six-qa.md) | 최초 비교판의 검증 기록 — 디자인 반려됨 | — |
 | historical-design | [docs/combat-v3-design.md](../../../docs/combat-v3-design.md) | 전투 엔진 여섯 — 3차 설계 (2026-12-10) | — |
 | design-reference | [docs/combat-v4-brief.md](../../../docs/combat-v4-brief.md) | 전투 여섯 — 4차 기획서 (요구·준수 규칙·자가복제 기준·컨셉) | combat |
+| design-reference | [docs/dialogue-draw-samples.md](../../../docs/dialogue-draw-samples.md) | 대사 견본, 둘째 묶음 | — |
+| design-reference | [docs/dialogue-draw-standard.md](../../../docs/dialogue-draw-standard.md) | 대사 쓰는 기준, 초안 | — |
+| design-reference | [docs/dialogue-draw.md](../../../docs/dialogue-draw.md) | 대사 뽑기 | — |
+| design-reference | [docs/dialogue-write-guide.md](../../../docs/dialogue-write-guide.md) | 사건을 대화로 쓰는 법 (대사 뽑기 장면) | — |
 | design-reference | [docs/ev-ledger/README.md](../../../docs/ev-ledger/README.md) | 사건 정리 대장 | — |
 | design-reference | [docs/events-jianghu-cards.md](../../../docs/events-jianghu-cards.md) | 강호 사건 카드: 전쟁, 소속의 일, 의뢰, 다툼, 어린 시절 | — |
 | design-reference | [docs/events-people-cards.md](../../../docs/events-people-cards.md) | 벗·연정·집안·스승·원한 사건 카드 | — |
@@ -123,8 +132,10 @@
 | design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
+| design-reference | [docs/self-act.md](../../../docs/self-act.md) | 성격대로 지나가는 사건과 몇 달 기록 | — |
 | design-reference | [docs/session-brief-2026-12-25.md](../../../docs/session-brief-2026-12-25.md) | 하위 세션 공통 지시 (2026-12-25) | — |
 | design-reference | [docs/side-stories.md](../../../docs/side-stories.md) | 지역, 영향 범위, 사이드 스토리 | — |
+| design-reference | [docs/situ.md](../../../docs/situ.md) | 처지 읽기 (engine/situ.js, LIFE.SITU) | — |
 | design-reference | [docs/stats.md](../../../docs/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/status-system.md](../../../docs/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |
@@ -174,7 +185,10 @@
 | design-reference | [docs/v3-world-story.md](../../../docs/v3-world-story.md) | v3 세계 층 2판: 사람이 일을 만든다 | — |
 | design-reference | [docs/v3-world-tech.md](../../../docs/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
 | design-reference | [docs/village.md](../../../docs/village.md) | 난 마을과 행동 반경, 주인공의 속 | — |
+| design-reference | [docs/when.md](../../../docs/when.md) | 사건이 오는 때와 곳 | — |
 | design-reference | [docs/무협-클리셰-사전.md](../../../docs/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) | 무협 클리셰 사전: 새 사건을 쓸 때 꺼내 보는 장면 재료 | events |
+| requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
+| requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | requirements | [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md) | 사용자 요구 점검표 (정본, 2026-12-06 갱신) | — |
 | design-reference | [docs/서사-작법.md](../../../docs/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) | 서사 작법: 사건과 결과를 이야기로 쓰는 법 | events |
 | historical-audit | [docs/설계-구현-대조-2026-12-06.md](../../../docs/%EC%84%A4%EA%B3%84-%EA%B5%AC%ED%98%84-%EB%8C%80%EC%A1%B0-2026-12-06.md) | 설계 문서와 코드 대조 (2026-12-06) | — |
@@ -199,4 +213,6 @@
 
 줄바꿈 정규화 후 SHA-256으로 비교한다. 의미상 중복 여부는 별도 검토한다.
 
-없음.
+- [HANDOFF.md](../../../HANDOFF.md), [HANDOFF.md](../../../HANDOFF.md), [HANDOFF.md](../../../HANDOFF.md)
+- [docs/README.md](../../../docs/README.md), [docs/README.md](../../../docs/README.md), [docs/README.md](../../../docs/README.md)
+- [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md), [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md), [docs/사용자-요구-점검표.md](../../../docs/%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9A%94%EA%B5%AC-%EC%A0%90%EA%B2%80%ED%91%9C.md)
