@@ -4879,7 +4879,7 @@ function relHook(P, npc, rel) {
   if (rel === '의형제') addAch(P, '결의형제');
   if (rel === '배우자' && P.spouse && P.spouse !== npc && P.spouse.alive !== false && (P.spouse.rels || []).includes('배우자')) { npc.rels = npc.rels.filter(r => r !== '배우자').concat('정인'); rel = '정인'; } // 26단계: 산 배우자가 있으면 둘째 배우자가 되지 않는다
   if (rel === '배우자') { P.spouse = npc; P.married = P.year; if (P.firstWed == null) P.firstWed = P.year; ruleBreak(P, '혼인'); }
-  if (rel === '제자') { npc.martial = true; P.disciples++; addAch(P, '사제의 연'); if (P.member && npc.org !== facDef(P.member.fid).n && npc.fid !== P.member.fid && !(!npc.org && /교도|교단|교의/.test(npc.role || '') && (facDef(P.member.fid) || {}).t === '마') && P.arts.some(a => a.def.f === P.member.fid && !a.def.basic) && P.R() < 0.35) ruleBreak(P, '전수', '사문 밖 사람에게 사문의 무공을 가르쳤다'); } // 같은 교의 고아나 사문 무공이 없는 몸이 가르친 기초는 규율 위반이 아니다(원장 L-A266)
+  if (rel === '제자') { npc.martial = true; P.disciples++; addAch(P, '사제의 연'); if (P.member && !P._noTeach && npc.org !== facDef(P.member.fid).n && npc.fid !== P.member.fid && !(!npc.org && /교도|교단|교의/.test(npc.role || '') && (facDef(P.member.fid) || {}).t === '마') && P.arts.some(a => a.def.f === P.member.fid && !a.def.basic) && P.R() < 0.35) ruleBreak(P, '전수', '사문 밖 사람에게 사문의 무공을 가르쳤다'); } // 같은 교의 고아나 사문 무공이 없는 몸이 가르친 기초는 규율 위반이 아니다(원장 L-A266)
 }
 function giveArt(P, g, npc, how) {
   let gi = g === '다음 등급' ? Math.min(5, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + 1) : g === '견식' ? -1 : gIdx(g);

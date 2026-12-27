@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `fdc762469abaf935260370e107dba63239b1b93d8bc88f8e28a31b1545e1ca6a`
+런타임 지문: `c79756f10a8b3e1ebc3465780bcc1d0a3782bde556ce0cb9c0448b1991f84fe8`
 
 ## 도메인별 핵심 경로
 
@@ -1461,7 +1461,7 @@ base: `(없음)`
 | [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) | 844 | v1/index.html #219, v2/index.html #242 |
 | [engine/cultivation/train.js](../../../engine/cultivation/train.js) | 117 | v1/index.html #216, v2/index.html #239 |
 | [engine/cultivation/traitfx.js](../../../engine/cultivation/traitfx.js) | 171 | v1/index.html #221, v2/index.html #244 |
-| [engine/events/act.js](../../../engine/events/act.js) | 273 | v1/index.html #163, v2/index.html #175 |
+| [engine/events/act.js](../../../engine/events/act.js) | 274 | v1/index.html #163, v2/index.html #175 |
 | [engine/events/bent.js](../../../engine/events/bent.js) | 162 | v1/index.html #314, v2/index.html #345 |
 | [engine/events/brink.js](../../../engine/events/brink.js) | 166 | v1/index.html #265, v2/index.html #295 |
 | [engine/events/cause.js](../../../engine/events/cause.js) | 36 | v2/index.html #166 |
@@ -2560,7 +2560,7 @@ base: `(없음)`
 | [tools/qa/qa_play.cjs](../../../tools/qa/qa_play.cjs) | 41 | 직접 src 목록 없음 |
 | [tools/qa/qa_play_server.cjs](../../../tools/qa/qa_play_server.cjs) | 118 | 직접 src 목록 없음 |
 | [tools/qa/qa_realms.cjs](../../../tools/qa/qa_realms.cjs) | 8 | 직접 src 목록 없음 |
-| [tools/qa/qa_scene.cjs](../../../tools/qa/qa_scene.cjs) | 104 | 직접 src 목록 없음 |
+| [tools/qa/qa_scene.cjs](../../../tools/qa/qa_scene.cjs) | 107 | 직접 src 목록 없음 |
 | [tools/qa/qa_tally.cjs](../../../tools/qa/qa_tally.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/qa/qa_tang_lives.cjs](../../../tools/qa/qa_tang_lives.cjs) | 7 | 직접 src 목록 없음 |
 | [tools/qa/qa_tiers.cjs](../../../tools/qa/qa_tiers.cjs) | 48 | 직접 src 목록 없음 |

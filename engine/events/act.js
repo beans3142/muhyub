@@ -210,7 +210,8 @@ function* stage(P, t, month, ctx, h, sp, depth) {
   P.fxWhy = o.c ? `${o.c} 판정 · ${st}` : `「${slots(ctx, o.t)}」를 택해서`;
   // 새 대화 장면은 길마다 이어질 사이를 글쓴이가 정해 두었다. 거절이 아닌 길이면 그 마음을 내가 고른 것으로 본다(engine/relationships/consent.js CN.rel). 옛 글귀로만 가리면 「등 만드는 법을 가르쳐 달라」로 이어진 마음이 지워졌다
   const love = ctx.drawn && L.CN && o.k !== '거절'; if (love) L.CN.scene = true;
-  try { yield* I().applyFx(P, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; }
+  P._noTeach = !!ctx._draw && !/가르|초식|무공|검법|배우|배웠/.test(`${slots(ctx, o.t)} ${body}`); // 아이를 거두거나 곁에 두기만 한 길은 사문의 무공을 가르친 것이 아니다
+  try { yield* I().applyFx(P, res.fx || [], on, t); } finally { if (love) L.CN.scene = false; P._noTeach = false; }
   P.fxWhy = null;
   if (res.mark) Object.assign(ctx.acc, res.mark);
   let gv = null; if (res.go) { if (love) L.CN.scene = true; try { gv = yield* res.go(ctx, P); } finally { if (love) L.CN.scene = false; } } // 엔진의 일(싸움·입문·사로잡힘)을 그대로 부른다. 다음 대목을 돌려줄 수 있다
