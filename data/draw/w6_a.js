@@ -28,9 +28,10 @@ const BAD = [
 ];
 const FOOD = [['군밤', '군밤 한 봉지'], ['배', '배 한 바구니'], ['곶감', '곶감 한 줄'], ['만두', '만두 한 접시'], ['생선', '구운 생선 두 마리']];
 const sortDeed = (l, food) => c => {
-  const a = c.a = c.a || {}, m = String((a.e && a.e.m) || c.label.deed || '도와준 일'); c.label.deed = m; c.label.mynm = c.P.name;
+  const a = c.a = c.a || {}, m = String((a.e && a.e.m) || c.label.deed || '도와준 일'); c.label.deed = m; c.label.mynm = c.P.name || '나';
   for (const k of [...GOOD, ...BAD]) a[k[0]] = false; for (const f of FOOD) a[f[0]] = false;
   const k = pickKind(l, m); if (k) a[k] = true;
+  a.손재주 = ['나손재주꾼', '직업:대장장이/장인'].some(t => G.LIFE.SITU.is(c.P, t, c.cast.n)); // 직업:에는 다른 조건을 빗금으로 붙일 수 없어 여기서 읽는다
   if (!food) return;
   const monk = G.LIFE.ACT.bucket(c.P) === 'monk' || G.LIFE.PS && G.LIFE.PS.monk && G.LIFE.PS.monk(c.cast.n), fl = monk ? FOOD.slice(0, 3) : FOOD; // 절 사람에게는 고기와 생선을 들고 오지 않는다
   const f = fl[((c.mem || []).length + [...String(c.P.name)].reduce((s, x) => s + x.charCodeAt(0), 0)) % fl.length]; // 올 때마다 다른 것을 들고 온다
@@ -386,7 +387,7 @@ T.push(`
 + 그: 이 이야기를 남한테 한 건 처음이야. || 이 이야기를 남에게 한 건 처음이오. || 이 이야기를 남한테 한 건 처음이에요.
 + 서술: 술값은 {n|이가} 냈다. 헤어질 때 {n|은는} 다음에는 다른 이야기를 하자고 했다.
 값 bond+8;count:술
-길 mend [나손재주꾼/대장장이/장인 !값:무거움] <재주>
+길 mend [값:손재주 !값:무거움] <재주>
 말 {n}의 낡은 허리띠 고리를 고쳐 준다
 칸! 고리
 서술: {n}의 허리띠 고리가 거의 떨어져 있었다. 나는 말하면서 그것을 빼내 고치기 시작했다.

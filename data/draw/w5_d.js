@@ -476,7 +476,7 @@ T.push(`
 `);
 
 // ═════════ 고향의 사당(data/evl/road.js m_life_old_friend/price) ═════════ 촌장이 내 이름으로 돈을 모아 다리와 둑을 고친다. 세 살 때 나를 우물에서 건져 준 사람이다
-DO['m_life_old_friend/price'] = { prep: c => { c.label.e = '촌장'; c.label.k = '아이'; c.label.kn = c.cast.k.name; c.label.hb = c.P.epithet || c.P.name; /* 이름은 났는데 별호가 없는 사람도 온다 */ }, 아이: to('k', ['rel:아는 사람', 'bond+5']) };
+DO['m_life_old_friend/price'] = { prep: c => { c.label.e = '촌장'; c.label.k = '아이'; c.label.kn = c.cast.k.name; c.label.hb = c.P.epithet || c.P.name || '내 이름'; /* 이름은 났는데 별호가 없는 사람도 온다 */ }, 아이: to('k', ['rel:아는 사람', 'bond+5']) };
 T.push(`
 === m_life_old_friend/price | e
 @판 보통
