@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "bbe6005dcd42b8da8c88f6a8bf5486bccd5c76d3c084c8c74070a39598fa9694",
+  "runtimeFingerprint": "28166574d45d7ef28d0ddff6f047068e29ee32d4aecc00c83fb7dc5a349e8dbb",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
@@ -22113,9 +22113,9 @@
     {
       "path": "data/auto/a10.js",
       "category": "data",
-      "bytes": 45536,
+      "bytes": 45563,
       "domains": [],
-      "sha256": "5482a0edd387d357a84e6ac0c8c54ac869633c5ebba184cc2ec220e131bd4f88",
+      "sha256": "2c83db00a11e94df4e09b09647d99e0e9a3636215c7d59c7602632e4d016f40e",
       "lines": 252,
       "summary": "성격대로 지나가는 일의 글(사건 10). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
@@ -22129,9 +22129,9 @@
     {
       "path": "data/auto/a11.js",
       "category": "data",
-      "bytes": 43544,
+      "bytes": 43540,
       "domains": [],
-      "sha256": "492c1119e1d1c04bf2ee9b2b4b4c6e52af3d251e73709da47ce70e16a0e6e8ec",
+      "sha256": "dd4017983ff0389809667cb95afcf8ae0cc4e4117dd236ba6391c16c06b6ec49",
       "lines": 247,
       "summary": "성격대로 지나가는 일의 글(사건 11). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js 뺌: vow_uxin/wood, 혼인을 정하는 일이다",
       "registrations": [],
@@ -22305,9 +22305,9 @@
     {
       "path": "data/auto/chat2.js",
       "category": "data",
-      "bytes": 26166,
+      "bytes": 26174,
       "domains": [],
-      "sha256": "0458b1c1262024daebc9b344162944a909a6e9fa88cfdef7e5aa04824f9ec91f",
+      "sha256": "fb63fa5b6ba9580a7855198c0e769fead05d91a93415479e1786b745df9b52cb",
       "lines": 178,
       "summary": "성격대로 지나가는 일의 글(짧은 대화 2). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
@@ -34136,10 +34136,10 @@
     {
       "path": "engine/monthlog.js",
       "category": "code",
-      "bytes": 18335,
+      "bytes": 19219,
       "domains": [],
-      "sha256": "ce32332e761c44da466f6b55aa2284dd5d98b20c252d2b17f3d76b1ce1a0914d",
-      "lines": 123,
+      "sha256": "f1a18d052c553b86d9545e1dbbe567e479c7a2a87a7ac48ef3c04860d76d4c04",
+      "lines": 127,
       "summary": "몇 달 기록(2026-12-27 사용자: 1492년 1월~4월 아래 수련, 몸, 숙련, 친분, 있었던 일이 한 줄씩. 한 번에 전부가 아니라 몇 번에 나눠서). 달이 바뀔 때마다 지난번과 견주어 실제로 달라진 것만 한 줄로 적어 P.ml에 모아 둔다. 다음 사건 앞에서 화면(v2/index.html stretchDiges",
       "registrations": [
         "ML",

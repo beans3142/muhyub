@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `bbe6005dcd42b8da8c88f6a8bf5486bccd5c76d3c084c8c74070a39598fa9694`
+런타임 지문: `28166574d45d7ef28d0ddff6f047068e29ee32d4aecc00c83fb7dc5a349e8dbb`
 
 ## 도메인별 핵심 경로
 
@@ -1010,7 +1010,7 @@ base: `(없음)`
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #265 |
 | [engine/marry.js](../../../engine/marry.js) | 502 | v2/index.html #278 |
 | [engine/means.js](../../../engine/means.js) | 53 | v2/index.html #176 |
-| [engine/monthlog.js](../../../engine/monthlog.js) | 123 | v2/index.html #610 |
+| [engine/monthlog.js](../../../engine/monthlog.js) | 127 | v2/index.html #610 |
 | [engine/motive.js](../../../engine/motive.js) | 561 | v2/index.html #349 |
 | [engine/newsline.js](../../../engine/newsline.js) | 41 | v2/index.html #269 |
 | [engine/npcchat.js](../../../engine/npcchat.js) | 132 | v2/index.html #660 |
