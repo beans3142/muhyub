@@ -21,4 +21,12 @@ if ((G.V2_ARCS || []).some(a => a.id === 'main_flags')) {
   L.t_war_command = ['뺌', '메인: 1514년 굳은 전선의 「솥 씻은 물」']; const fr = hap('s2_sect_war_front', 'front'); if (fr) fr.w = () => 0; // 다른 갈래 「문파 전쟁의 선봉」은 그대로 뜬다
   L.sp_union_call = ['뺌', '메인: 1515년 사도련 전쟁의 「련의 소집」']; L.sp_union_breaks = ['뺌', '메인: 1535년 사도련 분열의 「련이 흩어진 밤」'];
 }
+if ((G.V2_ARCS || []).some(a => a.id === 'main_tooth')) { // v2/data/arcs_main2.js
+  for (const id of ['ob_demon_captive_hero', 'bt_band_ma_doubt']) L[id] = ['뺌', '메인: 1514년 굳은 전선의 「아픈 이」'];
+  L.sp_union_council = ['뺌', '메인: 1517년 도신이 죽은 뒤의 「땅을 나누는 회의」'];
+  L.w_demon_chase = ['뺌', '메인: 1517년 추격의 「서른 명이 건넌 개울」'];
+  L.to_mi_m5_war = ['뺌', '메인: 1513년 동관 함락의 「닫힌 성문」'];
+}
+// 사이드 스토리 「가짜 성모」를 겪은 생에는 닮은 단발 사건을 띄우지 않는다. ts_sorc_g4는 방사 성장의 관문이라 그대로 둔다
+for (const id of ['ts_mu_saintess', 'ts_sorc_cult']) if (A[id]) { const s0 = A[id].seat; A[id].seat = (P, t) => !(P.flags && P.flags.saint) && (!s0 || s0(P, t)); }
 })(typeof window !== 'undefined' ? window : globalThis);

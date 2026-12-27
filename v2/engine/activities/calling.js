@@ -23,6 +23,9 @@ C.active = P => C.ids.filter(id => C.knows(P, id));
 C.road = (P, id) => { const r = st(P).road[id] || {}, l = Object.entries(r).sort((a, b) => b[1] - a[1]); return l.length && l[0][1] >= 2 ? l[0][0] : null; };
 const INC = [5, 12, 35, 150, 700, 3000], PAY = [0, 0.3, 0.8, 1.8, 4];
 // 솜씨를 얹은 판정
+// 대본에 쓰는 말 가운데 능력치 이름이 아닌 것. 받치는 능력치로 재고 기른다(특성 보정은 원래 말로도 찾는다)
+C.STAT = { 언변: '지략', 위압: '의지', 통솔: '성품', 경공: '유연' };
+C.base = nm => C.STAT[nm] || (C.SK[nm] ? D[C.SK[nm]].sk[1][0] : nm);
 C.check = function (P, nm, dc, extra, label) { const id = C.SK[nm], d = D[id], s = d.sk[1].slice().sort((a, b) => (P.st[b] || 0) - (P.st[a] || 0))[0]; return I().check(P, s, dc, extra + C.skill(P, id) / 22 + (C.now(P, id) >= 0 ? 6 : 0), `${label} ${nm}`); };
 
 // ---------- 대본의 낱말 ----------

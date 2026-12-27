@@ -38,7 +38,7 @@ for (let k = 0; Date.now() - t0 < limit; k++) {
 for (const id in seen) console.log(id, JSON.stringify(seen[id]));
 for (const s of list) if (!seen[s.id] || !seen[s.id].돌림) bad[`${s.id} 한 번도 못 돌렸다(roles를 적어 두었는지 본다)`] = 1;
 // 대본의 능력치 이름. 게임에 없는 이름(언변·경공·담력)을 쓰면 판정이 능력과 상관없이 굴러가고 성장은 조용히 사라진다(2026-12-26)
-{ const fs = require('fs'), path = require('path'), ST = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품'.split(' '));
+{ const fs = require('fs'), path = require('path'), ST = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품'.split(' ').concat(LIFE.CALL ? Object.keys(LIFE.CALL.STAT).concat(Object.keys(LIFE.CALL.SK)) : []));
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
   for (const f of walk(path.resolve(__dirname, '../../v2/data'))) { const t = fs.readFileSync(f, 'utf8'), at = i => `${path.basename(f)}:${t.slice(0, i).split('\n').length}`;
     for (const m of t.matchAll(/\(([가-힣]+) \d+\) *->/g)) if (!ST.has(m[1]) && m[1] !== '풍모') bad[`${at(m.index)} 없는 능력치로 판정: ${m[1]}`] = 1;
