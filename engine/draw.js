@@ -152,7 +152,7 @@ D.fill = function (c, slots) {
   return out;
 };
 // 몸짓만 적으면 누가 했는지 붙인다. 「{n|이가} …」처럼 임자가 있으면 그대로 둔다
-const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who === '곁' ? 'mate' : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && (t.startsWith(c.x.label[k]) || ['이', '가', '은', '는'].some(j => t.includes(c.x.label[k] + j))) || /\{\w+(?:\|(?:이가|은는|이서)|\})/.test(t) || !c.x.label[k] || /^(주인|도박장 주인|두목|낫을 든 장정|낫 든 장정|장정|고개 아래|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
+const lead = (c, b) => { const k = b.who === '그' ? c.sc.who : b.who === '곁' ? 'mate' : b.who, t = F(c, b.lead); return b.who === '나' || c.x.label[k] && (t.startsWith(c.x.label[k]) || ['이', '가', '은', '는'].some(j => t.includes(c.x.label[k] + j))) || /\{\w+(?:\|(?:이가|은는|이서)|\})/.test(t) || !c.x.label[k] || /^(?:[가-힣]+ )?[가-힣]+의 (?:[가-힣]+ )?[가-힣]+(?:이|가|은|는) /.test(t) || /^(주인|도박장 주인|두목|낫을 든 장정|낫 든 장정|장정|고개 아래|맨 뒤)/.test(t) ? t : `{${k}|이가} ${t}`; };
 D.start = function (x, sc) {
   const c = x._draw = D.ctx(x, sc); if (!c) return null;
   { const m = x.cast.mate || (x.label.mate && x.label.mate !== '동행' ? null : L.SITU.mate(c.P, sc.key, { not: Object.values(x.cast).filter(v => v && v.name) })); /* 장면이 짝의 이름을 mate로 쓰고 있으면 덮지 않는다 */ if (m && m !== c.n) { c.mate = x.cast.mate = m; x.label.mate = m.name; c.mnv = NV.ctx(c.P, m); } }

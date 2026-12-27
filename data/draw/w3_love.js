@@ -396,7 +396,7 @@ t: ={kid|이가} 요즘 막대기를 들고 날마다 칼 쓰는 흉내를 내�
 `);
 
 // ═════════ 배를 타고 떠나는 사람 ═════════ 이별 자리라 엉뚱한 길을 두지 않는다
-DO['m_love_letter/war'] = { prep: c => { fresh(c, 'y'); Object.assign(c.label, { k: '사공', sib: c.cast.y && c.cast.y.sex === 'f' ? '오빠' : '누이' }); } };
+DO['m_love_letter/war'] = { prep: c => { fresh(c, 'y'); if (c.cast.y) c.cast.y.known = true; Object.assign(c.label, { k: '사공', sib: c.cast.y && c.cast.y.sex === 'f' ? '오빠' : '누이' }); } };
 T.push(`
 === m_love_letter/war | ad
 @판 나루
@@ -410,7 +410,7 @@ T.push(`
 + 그: 여기는 웬일이야? || 여기는 웬일이시오? || 여기는 웬일이세요?
 + 나: 지나가다가. || 지나가다가 들렀소. || 지나가다가요.
 + 그: 나루를 지나가면 강물인데. || 나루를 지나가면 강물이오만. || 나루를 지나가면 강물인데요.
-[판:다친몸] 서술: 나는 크게 다쳐서 방에 누워 있었다. 문병 온 사람이 {y|이가} 오늘 북쪽으로 떠난다고 했다. 난리통에 소식이 끊긴 {sib|을를} 찾으러 간다고 했다. 내 품에는 며칠째 못 준 편지가 있었다. 좋아한다는 편지였다.
+[판:다친몸] 서술: 나는 크게 다쳐서 방에 누워 있었다. {y|이가} 오늘 북쪽으로 떠난다는 말을 문병 온 사람에게 들었다. 난리통에 소식이 끊긴 {sib|을를} 찾으러 간다고 했다. 내 품에는 며칠째 못 준 편지가 있었다. 좋아한다는 편지였다.
 + 서술: 지팡이를 짚고 나루에 닿으니 {y|은는} 벌써 배에 앉아 있었다.
 + 그: 그 몸으로 여기까지 걸어왔어? || 그 몸으로 여기까지 걸어왔소? || 그 몸으로 여기까지 걸어오셨어요?
 + 나: 바람 쐬러. || 바람 쐬러 나왔소. || 바람 쐬러요.
@@ -709,7 +709,7 @@ T.push(`
 `);
 
 // ═════════ 이름을 안 쓴 편지 ═════════
-DO['m_love_letter/wrong'] = { prep: c => { fresh(c, 'y'); const f = c.cast.y && c.cast.y.sex === 'f'; Object.assign(c.label, { b: '심부름하는 아이', o: f ? '옆집 언니' : '옆집 형', oo: f ? '언니' : '형', k: '구경하던 노인' }); } };
+DO['m_love_letter/wrong'] = { prep: c => { fresh(c, 'y'); if (c.cast.y) c.cast.y.known = true; const f = c.cast.y && c.cast.y.sex === 'f'; Object.assign(c.label, { b: '심부름하는 아이', o: f ? '옆집 언니' : '옆집 형', oo: f ? '언니' : '형', k: '구경하던 노인' }); } };
 T.push(`
 === m_love_letter/wrong | ad
 @판 사흘
@@ -1501,7 +1501,7 @@ T.push(`
 `);
 
 // ═════════ 편지를 대신 써 주는 노인 ═════════
-DO['m_love_letter/scribe'] = { prep: c => { fresh(c, 'y'); c.label.o = '대필쟁이 노인'; } };
+DO['m_love_letter/scribe'] = { prep: c => { fresh(c, 'y'); if (c.cast.y) c.cast.y.known = true; c.label.o = '대필쟁이 노인'; } };
 T.push(`
 === m_love_letter/scribe | ad
 @판 책상
