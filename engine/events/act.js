@@ -235,12 +235,13 @@ S.can = (P, t) => {
   try { return D.happen.some(h => { const w = h.w(ctx) || 0; return w > 0 && (!L.SCENE_MON || L.monOf(P, t.id, h.id)) && (h.again || !mem.some(m => m.h === h.id)) && (['후속', '세계', '큰'].includes(t.src) || L.DIR.fresh(P, h.title || t.n)); }); } catch (e) { return true; }
 };
 S.run = function* (P, t, month) {
+  if (P._parkMo > (month || 1)) { month = P._parkMo; if ((P.month || 1) < month) P.month = month; } // 앞 달에 시작한 일이 뒤로 밀려 이제 열리면, 글도 지금 달에 맞춘다(8월에 눈이 왔다)
   const D = S.def(t.id); if (!D) return;
   if (L.door && !L.door(P, t.id)) return; // 산문 안에 있는 몸에게 바깥 장면은 오지 않는다(engine/events/door.js)
   const adm = L.DIR.enter(P); if (!adm.ok) return; // 이야기 감독(engine/events/director.js): 올해 이 급의 자리가 없으면 장면을 열지 않는다
   const ctx = D.ctx(P, t);
   if (!ctx) return;
-  ctx.P = P; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
+  ctx.P = P; ctx._month = month; ctx.mem = S.mem(P, t.id); ctx.last = ctx.mem[ctx.mem.length - 1] || null;
   ctx.label = ctx.label || {}; ctx.me = ctx.me || S.me(P); ctx.picks = []; ctx.acc = {};
   ctx.lastOf = hid => { for (let k = ctx.mem.length - 1; k >= 0; k--) if (ctx.mem[k].h === hid) return ctx.mem[k]; return null; };
   const cand = D.happen.map(h => { let w = h.w(ctx) || 0; if (w > 0 && L.door && !L.door(P, t.id, h.id)) w = 0; if (w > 0 && L.SCENE_MON && !L.monOf(P, t.id, h.id)) w = 0; /* 글이 철을 못 박은 장면은 그 철에만 */ if (w > 0 && L.WHEN) w *= L.WHEN.own(P, t.id, h.id); /* 이 고을과 내 처지를 짚는 갈래가 앞선다(engine/events/when.js) */ if (w > 0 && !h.again && ctx.mem.some(m => m.h === h.id)) w = 0; return [h, w]; } /* 한 번 겪은 일은 같은 글로 다시 오지 않는다. 다시 올 일은 again 갈래가 잇는다 */).filter(x => x[1] > 0);

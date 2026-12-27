@@ -128,7 +128,7 @@ D.fx = function* (P, x, list, on, t) { let run = []; const flush = function* () 
 D.ctx = function (x, sc) { // x: 장면의 처지(engine/events/act.js ctx)
   const P = x.P, n = D.stand(x, sc.who) || (!KIN.test((x.label || {})[sc.who] || '') && solo(sc) ? I().makeNpc(P, '사람', [0, 0], {}) : null); if (!n) return null;
   const id = sc.key.split('/')[0], rec = ((P.actMem || {})[id] || []).filter(m => m.peer === n.name && m.h === sc.key.split('/')[1]);
-  return { P, n, x, sc, nv: NV.ctx(P, n), rec, tags: new Set(), topics: new Set(), took: new Set(), sure: new Set(sc.sure), pan: null, mate: null };
+  return { P, n, x, sc, nv: NV.ctx(P, n, { month: x._month }) /* 철은 해의 달이 아니라 이 장면이 놓인 달로 본다 */, rec, tags: new Set(), topics: new Set(), took: new Set(), sure: new Set(sc.sure), pan: null, mate: null };
 };
 // ---------- 말씨 ----------
 // {n|이가}는 장면이 채우고({engine/events/act.js slots}), {너}·{부름}·{남|여}는 말씨 자료가 채운다. {남|여}는 나를 부르는 말({형장이|낭자가}), {상대:남|여}는 내가 상대를 부르는 말이다. 둘이 서로를 건드리지 않게 가려 둔다
