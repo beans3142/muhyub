@@ -21,6 +21,15 @@ for (const s of G_HEAR()) {
   for (const t of Object.values(s.sent || {})) names(s.id, t[0]); for (const t of Object.values(s.pass || {})) if (t) names(s.id, t);
 }
 function G_HEAR() { return globalThis.HEAR; }
+{ // 단천협의 공청석유(v2/data/milk.js): 갈래, 이름 자리, 숫자, 처지마다 고를 길, 바뀌는 땅
+  const D = globalThis.MILK, N = 'me town fac up lord man four foe'.split(' '), WAY = ['수장', '명', '련명', '교명', '관명', '소문'], v2 = {}; N.forEach(k => v2[k] = '가');
+  const txt = (id, t) => { if (/[0-9]/.test(t)) bad.push(id + ' 숫자'); try { LV.fill({ P: { name: '가' }, vars: v2 }, t); } catch (e) { bad.push(id + ' ' + e.message); } };
+  for (const k of ['hear', 'gate', 'deep']) { const s = D[k], r = LV.parse({ id: 'milk' + k, play: s.play }), L = r.label, u = new Set(), to = x => { if (x && x !== '끝') { u.add(x); if (L[x] == null) bad.push('공청석유 갈래 없음 ' + x); } }; (typeof s.bg === 'string' ? [s.bg] : Object.values(s.bg)).forEach(b => { if (!bg(b)) bad.push('공청석유 배경 ' + b); });
+    for (const x of r.out) { if (x.t) txt('공청석유 ' + k, x.t); if (x.k === 'go') to(x.to); if (x.k === 'fight') { to(x.to); to(x.no); } if (x.k !== 'ask') continue; x.opts.forEach(o => { txt('공청석유 ' + k, o.t); to(o.to); to(o.no); }); for (const w of WAY) { const tags = new Set([w, ...(/명$/.test(w) ? ['받듦'] : [])]), n = x.opts.filter(o => LV.test({ tags, flag: () => false }, o.cond)).length; if (n < 2 || n > 4) bad.push(`공청석유 ${k} ${w} 선택지 ${n}`); } }
+    for (const l in L) if (!u.has(l)) bad.push('공청석유 닿지 않는 갈래 ' + l); }
+  Object.values(D.end).concat(D.sentOk, D.sentNo, D.doubt).forEach(t => txt('공청석유 맺음', t));
+  const P = V2.create({ seed: 5, start: 'il' }); LIFE.run(P).next(); const F = P.world.v2.firedSet, y0 = P.year; A.scar(P); const n0 = A.map().at.tongguan.wild.length; F.dancheon = 1516; P.year = 1516; A.scar(P); if (PLACES2.tongguan.n !== '동관') bad.push('싸움이 난 해에 벌써 단천협이다'); P.year = 1517; A.scar(P); if (PLACES2.tongguan.n !== '단천협' || A.map().at.tongguan.wild.length !== n0 + 2) bad.push('단천협이 되지 않는다'); F.gongcheong = 1518; P.year = 1519; A.scar(P); if (A.map().at.tongguan.wild.length !== n0 + 3) bad.push('굴이 없다'); delete F.dancheon; P.year = y0; A.scar(P); if (PLACES2.tongguan.n !== '동관' || A.map().at.tongguan.wild.length !== n0) bad.push('새 생이 옛 땅을 물려받는다');
+}
 for (const k in V2_WORLD.STARTS) if (V2_WORLD.STARTS[k].home /* 이름 없는 마을은 태어날 때 자리가 정해져 고을 이야기가 붙지 않는다 */ && homes[V2_WORLD.STARTS[k].home] !== 3) bad.push(`출발지 ${k}의 사정이 셋이 아니다`);
 for (const l of Object.values(globalThis.HEAR_MARCH)) l.forEach(t => names('march', t));
 { // 산에서 나는 약과 짐승(v2/data/boon.js)

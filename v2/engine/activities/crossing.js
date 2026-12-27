@@ -16,6 +16,7 @@ C.why = function (P, n) {
   const id = n.v2id, c = LIFE.D && LIFE.D.compOf ? LIFE.D.compOf(P) : null; if (c === n) return '동행';
   const away = LIFE.REACH.stay(P, id); if (away && ['치료', '전쟁'].includes(away.k)) return null;
   const same = P.member && n.fid === P.member.fid && !n.parted; if (same && !away) return '한솥';
+  if (!same && LIFE.REACH.shut(P, id)) return null; // 산문 안에 있다
   if (LIFE.REACH.dist(P.place, LIFE.REACH.seat(id, P.year, P)) <= NEAR) return '이웃';
   return LIFE.REACH.touch(P, id) ? '길' : null; // 두 사람이 다니는 땅이 겹치면 길에서 만난다
 };

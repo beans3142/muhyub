@@ -206,7 +206,7 @@ function voices(P, kind, want) { // 그 일에 말할 만한 주연. 가까운 �
   const out = [];
   for (const n of P.bonds || []) {
     const id = n.v2id, S = id && PERSON[id] && LV.says(id); if (!S || !(S[kind] || []).length || !alive(P, id) || has(n, '원수') || (n.bond || 0) < 0) continue;
-    const c = ctx(P, id, n), mate = c.spouse && !n.apart, un = under(c), away = !settled(P), near = ((mate || un || c.same) && !away) || !LIFE.REACH || LIFE.REACH.touch(P, id); if (!near) continue;
+    const c = ctx(P, id, n), mate = c.spouse && !n.apart, un = under(c), away = !settled(P), near = ((mate || un || c.same) && !away) || !LIFE.REACH || LIFE.REACH.touch(P, id) && !LIFE.REACH.shut(P, id); if (!near) continue;
     if (want === 'mate' ? !mate : want === 'under' ? !un : want === 'house' ? !(mate || un || c.lover || c.sworn) : !(mate || un || c.lover || (n.bond || 0) >= NEARBY)) continue;
     out.push({ n, v: (mate ? 200 : c.lover ? 120 : un ? 90 : c.sworn ? 80 : 0) + (n.bond || 0) });
   }
@@ -236,7 +236,7 @@ const hurtOf = (P, id) => { const q = P.world && P.world.v2 && P.world.v2.people
 const snap = P => ({ hurt: P.hurt || 0, realm: P.realm || 0, rank: P.member ? P.member.rank || 0 : -1, fid: P.member ? P.member.fid : null, force: !!P.force, head: !!(P.force || (I().isHead && I().isHead(P))), f: P.fights || 0, w: P.wins || 0, war: atWar(P), roam: P.plan === '강호 유람', kids: (P.bonds || []).filter(b => has(b, '자식')).length,
   dead: (P.bonds || []).filter(b => b.alive === false && deadKind(b)).map(b => b.id), posts: ((P.force || {}).posts || []).map(x => x.id) });
 // 그 사람이 지금 나를 보러 올 수 있는가: 같이 살거나 같은 문중이거나 범위가 닿는다
-LV.nearMe = (P, n) => { if (n.v2id === '당설' && LIFE.ORD && LIFE.ORD.held(P)) return false; /* 붙잡혀 있는 사람은 제 발로 찾아오지 않는다 */ const c = ctx(P, n.v2id, n), away = !settled(P); return ((c.spouse && !n.apart) || under(c) || c.same) && !away || !LIFE.REACH || !!LIFE.REACH.touch(P, n.v2id); };
+LV.nearMe = (P, n) => { if (n.v2id === '당설' && LIFE.ORD && LIFE.ORD.held(P)) return false; /* 붙잡혀 있는 사람은 제 발로 찾아오지 않는다 */ const c = ctx(P, n.v2id, n), away = !settled(P); return ((c.spouse && !n.apart) || under(c) || c.same) && !away || !LIFE.REACH || LIFE.REACH.touch(P, n.v2id) && !LIFE.REACH.shut(P, n.v2id) /* 산문 안에 있는 사람은 나를 찾아오지 못한다 */; };
 LV.peer = isPeer;
 LV.month = function (P, mo) { if (LIFE.ORD) LIFE.ORD.month(P, mo); if (LV.come) LV.come(P, mo); return LV.monthSay(P, mo); };
 LV.monthSay = function (P, mo) {

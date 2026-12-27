@@ -134,6 +134,19 @@
     return _road = `<path class="rd2" d="${small}" vector-effect="non-scaling-stroke"/><path class="rd0" d="${big}" vector-effect="non-scaling-stroke"/><path class="rd1" d="${big}" vector-effect="non-scaling-stroke"/>`;
   }
 
+  // 가까이 볼 때 둘레의 땅에 그 지형의 그림을 흩어 놓는다. 큰 산줄기 그림은 이 배율에서 숨으므로 이것이 없으면 빈 종이로 보인다
+  const TUFT = { 산: ['M-11 6L-3 -8L2 0L5 -4L12 6Z', '#b3a585', '#8d7c5c'], 숲: ['M0 -9L6 3H1V7H-1V3H-6Z', '#7fa06f', '#5e7f52'], 들: ['M-7 -2H7M-7 1.5H7M-7 5H7', 'none', '#c2aa68'], '물가 들': ['M-5 5L-6 -4M0 5V-7M5 5L6 -4', 'none', '#7d9c5b'], 누런언덕: ['M-11 5Q-4 -7 3 5M0 1Q6 -5 12 5', '#d3a963', '#a8803f'], 초원: ['M-4 4L-6 -3M0 4V-5M4 4L6 -3', 'none', '#9aa352'], 사막: ['M-11 3Q-4 -4 3 3Q7 -1 12 3', 'none', '#c99f50'], 눈: ['M-10 6L0 -8L10 6Z', '#f4f8f9', '#a9bcc3'] };
+  function tufts(M) {
+    const A = G.LIFE && G.LIFE.LAND, c = M.sight && M.sight[0]; if (!c || c.r > 20 || !A || !A.map) return '';
+    const L = A.map(), pts = [...Object.values(G.PLACES2), ...Object.values(L.vil), ...Object.values(L.wild)].filter(p => Math.hypot(p.x - c.x, p.y - c.y) < c.r + 3), out = [], PL = Object.entries(G.PLACES2);
+    for (let i = 0; i < 150 && out.length < 42; i++) {
+      const a = A.hash(`풀${M.here}|${i}`) * 6.283, r = Math.sqrt(A.hash(`${i}|풀${M.here}`)) * c.r, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r;
+      if (Math.abs(x - c.x) < 2.6 && y > c.y - 1.8 && y < c.y + 6 || pts.some(p => y > p.y - 1.3 && y < p.y + 1.3 && x > p.x - 1.3 && x < p.x + 4) || out.some(q => Math.hypot(q[0] - x, q[1] - y) < 1.9)) continue;
+      let id = null, d = 1e9; for (const [k, p] of PL) { const e = Math.hypot(p.x - x, p.y - y); if (e < d) { d = e; id = k; } } out.push([x, y, WM.landOf(id)]);
+    }
+    return `<g class="wm-tuft">${out.map(([x, y, l]) => { const t = TUFT[l] || TUFT.들; return `<g transform="translate(${f1(x)} ${f1(y)})"><path class="sc" d="${t[0]}" fill="${t[1]}" stroke="${t[2]}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></g>`; }).join('')}</g>`;
+  }
+
   // ---------- 바탕(지형): 한 번 만들어 둔다 ----------
   let _base = null;
   function base() {
@@ -242,16 +255,17 @@
     // 지방 이름, 바다 이름(멀리 볼 때만)
     const regs = {}; for (const p of M.places) if (WM.sees(M, p.x, p.y)) (regs[p.r] = regs[p.r] || []).push(p); // 보이는 고을들의 가운데에 지방 이름을 쓴다
     const mk = (x, y, z, zmax, pr, w, h, inner, cls = '', extra = '') => !WM.sees(M, x, y) ? '' : `<g class="mk ${cls}" transform="translate(${f1(x)} ${f1(y)})" data-z="${z}"${zmax != null ? ` data-zx="${zmax}"` : ''} data-pr="${pr}" data-w="${w}" data-h="${h}"${extra}><g class="sc">${inner}</g></g>`;
-    let marks = '';
+    const LAN = G.LIFE && G.LIFE.LAND; let marks = '';
     for (const [r, l] of Object.entries(regs)) { if (M.sight && l.length < 2) continue; const cx = l.reduce((a, p) => a + p.x, 0) / l.length, cy = l.reduce((a, p) => a + p.y, 0) / l.length; marks += mk(cx, cy, 0, 2, 2.7, 0, 0, `<text class="wm-reg" text-anchor="middle" y="5">${esc(r)}</text>`, 'rg', ` data-n="${r.length}"`); }
     for (const [n, x, y, rot] of G.MAPGEO.seas) marks += mk(x, y, 0, 1, 99, 0, 0, `<text class="wm-sea" text-anchor="middle" transform="rotate(${rot})">${esc(n)}</text>`);
     // 고을: 성은 네모, 나머지는 동그라미. 갈 수 있으면 채우고 못 가면 비운다
+    for (const p of M.places) if (LAN && LAN.scarred && LAN.scarred(p.id)) marks += mk(p.x, p.y, 0, null, 0, 0, 0, `<path d="M-34 -30L-22 -12L-28 -4L-12 10L-18 18L-4 34L-9 18L-3 10L-17 -4L-11 -12Z" fill="#3a2a20" stroke="#fff8e6" stroke-width="1.2" stroke-linejoin="round" transform="translate(-15 -3) scale(.62)"/>`, 'scar'); // 전쟁이 가른 땅(v2/engine/land.js A.scar)
     const markOf = new Set((M.marked || M.places.filter(p => p.mark)).map(p => p.id)), free = M.places.some(p => p.reach), seats = {};
     for (const f of order) { const h = facs[f].home; if (owners[h] === f && (!seats[h] || (facs[f].pr || 1) > (facs[seats[h]].pr || 1) || facs[f].mine)) seats[h] = f; }
     const way = M.via || (M.road ? M.road.ids : []); // 지금 걷는 길. 가는 곳과 거치는 곳의 이름은 가리지 않는다
     for (const p of M.places) {
       if (p.id === 'heidian' && p.id !== M.here) continue; // 흑점은 도시마다 있는 가게다
-      const me = p.id === M.here, isSel = p.id === o.sel, city = p.t === '성', imp = me || isSel || markOf.has(p.id) || p.id === M.pending, big = (G.BIG_CITIES || []).includes(p.id);
+      const me = p.id === M.here, isSel = p.id === o.sel, city = p.t === '성', imp = me || isSel || markOf.has(p.id) || p.id === M.pending || LAN && LAN.scarred && !!LAN.scarred(p.id), big = (G.BIG_CITIES || []).includes(p.id);
       const z = imp ? 0 : big ? 0 : city ? 1 : p.reach ? 1 : 2, pr = me ? 0 : isSel || p.id === (way.length ? way[way.length - 1] : M.pending) ? 1 : way.includes(p.id) ? 1.6 : big ? 2.6 : imp ? 2.8 : city ? 4 : p.reach ? 7 : 8;
       const r = city ? 8 : 6, open = me || !free || p.reach, col = me ? '#c0392b' : markOf.has(p.id) ? '#a8640a' : '#2f261c', fill = open ? col : '#fbf5e4';
       const fs = me ? 16 : big ? 15 : city ? 14 : 13, w = Math.round(p.n.length * fs * 0.98 + r + 8);
@@ -295,7 +309,7 @@
     for (const a of nameView || landView ? [] : M.arcs || []) { const p = G.PLACES2[a.place]; if (!p) continue; const col = a.st >= 2 ? '#8e1f14' : '#b4572a'; marks += mk(p.x, p.y, 1, null, 55, 0, 0, `<g transform="translate(11 9)" opacity="${a.st >= 2 ? 1 : 0.8}"><circle r="7.5" fill="#fff8e6" stroke="${col}" stroke-width="1.4"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/></g><title>${esc(p.n)} — ${esc([a.an, a.bn].filter(Boolean).join('·'))} ${esc(ARK[a.k] || a.k)}(${AST[a.st] || ''})
 ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
     for (const e of view !== 'fac' ? [] : M.recent || []) { const p = G.PLACES2[e.place]; if (!p) continue; marks += mk(p.x, p.y, 1, null, 60, 0, 0, `<g transform="translate(-10 -9)"><path d="M0 -5L4.5 0L0 5L-4.5 0Z" fill="#8e1f14" stroke="#fff8e6" stroke-width="1"/></g><title>${esc(M.year != null && e.y >= M.year ? '올해' : G.LIFE.yearsWord(M.year - e.y) + ' 전')} · ${esc(e.t)}</title>`, 'ev'); }
-    return `<svg class="wm${nameView ? ' names' : ''}${landView ? '' : ' faded'}" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"${M.sight ? ` data-mw="${f1(Math.max(WM.sightBox(M, box.W / box.H).W * 1.1, box.W))}"` : ''}><defs>${defs}</defs>${B.sea}${B.land}${_bioHTML()}<g class="wm-over">${B.over}</g><g class="wm-road">${roads()}</g>${terr}${edges()}${townCell(o.sel || M.here)}${B.coast}${reach}${fog(M)}${route}<g class="wm-mk">${marks}</g></svg>`;
+    return `<svg class="wm${nameView ? ' names' : ''}${landView ? '' : ' faded'}" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"${M.sight ? ` data-mw="${f1(Math.max(WM.sightBox(M, box.W / box.H).W * 1.1, box.W))}"` : ''}><defs>${defs}</defs>${B.sea}${B.land}${_bioHTML()}<g class="wm-over">${B.over}</g><g class="wm-road">${roads()}</g>${terr}${edges()}${townCell(o.sel || M.here)}${B.coast}${reach}${o.deep && landView ? tufts(M) : ''}${fog(M)}${route}<g class="wm-mk">${marks}</g></svg>`;
   };
   // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(v2/engine/world/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
   WM.inflNear = (M, f) => { const me = (M.infl || []).find(x => x.me); return !!me && Math.hypot(me.x - f.x, me.y - f.y) <= Math.max(me.r, f.r); };
@@ -314,7 +328,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
     const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
     const k = Math.max(vb.width / r.width, vb.height / r.height), zl = zoomLevel(k);
     svg.style.setProperty('--k', k.toFixed(4)); svg.dataset.zl = zl;
-    const S = zl >= 3 ? 1.22 : 1; svg.style.setProperty('--s', S); // 가까이 가면 글자와 그림도 조금 커진다
+    const S = zl >= 3 && r.width > 600 ? 1.22 : 1; svg.style.setProperty('--s', S); // 가까이 가면 글자와 그림도 조금 커진다
     const items = [...svg.querySelectorAll('.wm-mk > .mk')], keep = [];
     const parse = g => { if (!g._xy) { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')); g._xy = [+m[1], +m[2]]; } return g._xy; };
     items.sort((a, b) => a.dataset.pr - b.dataset.pr);
@@ -375,7 +389,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
 svg.wm text{paint-order:stroke;stroke-linejoin:round}
 svg.wm .wm-t{fill:#241b12;stroke:#fbf5e4;stroke-width:3.6px;font-weight:700}svg.wm .wm-t.far{fill:#6b5f4d;font-weight:500}svg.wm .wm-t.imp{font-weight:800;fill:#8a4c00}svg.wm .wm-v{font-size:13px;font-weight:700;fill:#4a3a28;stroke:#fbf5e4;stroke-width:3px}svg.wm .wm-v.w{fill:#7a6c52;font-weight:500;font-size:12px}svg.wm .vl{cursor:pointer}
 svg.wm[data-zl="1"] .wv{opacity:.45}svg.wm[data-zl="2"] .wv,svg.wm[data-zl="3"] .wv{opacity:.2}
-svg.wm .wm-edge{pointer-events:none}svg.wm .wm-edge path{fill:none;stroke-linejoin:round}svg.wm .eg0{stroke:#fff6de;stroke-width:4.5;stroke-opacity:.6}svg.wm .eg1{stroke:#7b4a2c;stroke-width:1.9;stroke-dasharray:11 3 2 3;stroke-opacity:.9}svg.wm[data-zl="3"] .mt,svg.wm[data-zl="4"] .mt{display:none}svg.wm.faded .eg0{display:none}svg.wm.faded .eg1{stroke-width:1.1;stroke-opacity:.42}svg.wm[data-zl="4"] .wv{opacity:.1}
+svg.wm .wm-tuft{pointer-events:none;opacity:.75}svg.wm[data-zl="0"] .wm-tuft,svg.wm[data-zl="1"] .wm-tuft,svg.wm[data-zl="2"] .wm-tuft{display:none}svg.wm .wm-edge{pointer-events:none}svg.wm .wm-edge path{fill:none;stroke-linejoin:round}svg.wm .eg0{stroke:#fff6de;stroke-width:4.5;stroke-opacity:.6}svg.wm .eg1{stroke:#7b4a2c;stroke-width:1.9;stroke-dasharray:11 3 2 3;stroke-opacity:.9}svg.wm[data-zl="3"] .mt,svg.wm[data-zl="4"] .mt{display:none}svg.wm.faded .eg0{display:none}svg.wm.faded .eg1{stroke-width:1.1;stroke-opacity:.42}svg.wm[data-zl="4"] .wv{opacity:.1}
 svg.wm .wm-road path{fill:none;stroke-linecap:round;pointer-events:none}svg.wm .rd0{stroke:#fbf2da;stroke-width:4}svg.wm .rd1{stroke:#a5763c;stroke-width:2}svg.wm .rd2{stroke:#a5865a;stroke-width:1.2;opacity:.45}svg.wm[data-zl="0"] .rd2{display:none}svg.wm[data-zl="0"] .rd0{stroke-width:3}svg.wm[data-zl="0"] .rd1{stroke-width:1.3}svg.wm .wm-bio{opacity:.62}svg.wm.faded .wm-bio{opacity:.2}svg.wm.faded .wm-road{opacity:.35}svg.wm .wm-t.me{font-weight:800;fill:#8e1f14}
 svg.wm .nolab .wm-t,svg.wm .wm-fn.sd,svg.wm .side .wm-fn{display:none}svg.wm .side .wm-fn.sd{display:block}
 svg.wm .wm-inf{pointer-events:none;fill:#1f4e66;fill-opacity:.1;stroke:#1f4e66;stroke-width:2;display:none}svg.wm .wm-inf.on{display:block}svg.wm .wm-inf.me{display:block;fill:#c0392b;fill-opacity:.13;stroke:#a52a1c;stroke-width:2.4}svg.wm .wm-over{opacity:.9}svg.wm.faded .wm-over{opacity:.45}svg.wm.names .wm-over{opacity:.4}svg.wm.names .wm-reg{opacity:.22}svg.wm .mk.inf{cursor:pointer}

@@ -93,7 +93,7 @@ const eats = function (P, w, d) { // 먹고살 길이 정말 있는가
 A.dwell = function (P) { // {험한 자리: 임자의 표 또는 null}
   const c = layer(P); if (c.dw) return c.dw; const M = A.map(), out = {}, st = A.st(P), drop = { let: 0, eat: 0 }, used = {}; c.drop = drop;
   for (const id in M.wild) {
-    const w = M.wild[id], key = `${seedOf(P)}|${id}|임자`; out[id] = null; const ch = st.wild && st.wild[id]; if (ch && ch.gone) continue; // 이 생에서 비워진 자리
+    const w = M.wild[id], key = `${seedOf(P)}|${id}|임자`; out[id] = null; const ch = st.wild && st.wild[id]; if (ch && ch.gone || w.bare) continue; // 이 생에서 비워진 자리
     const l = Object.entries(D.DWELL).filter(([, d]) => d.kind.includes(w.kind)); if (!l.length || hash(key + '빈') < 0.34) continue;
     let r = hash(key) * l.reduce((a, e) => a + e[1].w, 0), pick = null; for (const e of l) if ((r -= e[1].w) < 0) { pick = e; break; } const [k, d] = pick || l[0];
     if (!eats(P, w, d)) { drop.eat++; continue; } const why = lets(P, w, d, k); if (!why) { drop.let++; continue; }

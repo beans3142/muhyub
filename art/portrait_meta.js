@@ -8098,8 +8098,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "A08_2",
   "pal": "civ",
-  "cls": "civ",
-  "wb": 1,
+  "cls": "inn",
   "mood": "warm",
   "tag": [
    "smile",
@@ -8269,8 +8268,7 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "A08_2",
   "pal": "civ",
-  "cls": "civ",
-  "wb": 1,
+  "cls": "inn",
   "cm": 164,
   "build": "normal",
   "fh": 0.98

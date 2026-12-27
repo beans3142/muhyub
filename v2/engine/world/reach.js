@@ -151,6 +151,27 @@ R.contest = function (P, at) {
   const b = l.slice(1).find(x => x.pull >= l[0].pull * 0.5 && hostile(P, l[0], x)); return b ? { a: l[0], b } : null;
 };
 
+// ---------- 산문에 매인 몸 ----------
+// 입문한 사람은 산문 안에서 산다. 나에게 걸린 벽(engine/life.js boundWhy)을 상대에게도 똑같이 건다(2026-12-26 사용자: 입문했으면 사문 밖과 교류가 거의 끊기고, 강호 주유를 나서는 때는 사문의 방침에 따른다)
+//  - 스물이 안 된 제자는 사문의 명 없이 나오지 못한다. 어른과 함께 나오는 정해진 자리만 예외다(사건에 pass를 적는다: 화산과 종남의 목검 자리, 용봉지회)
+//  - 스물부터 서른아홉까지는 강호 주유를 나서는 해가 있다. 몇 해에 몇 해 나서는지는 사문마다 다르다. 그 뒤로는 사문의 일로 세 해에 한 해쯤 나온다
+//  - 전선에 나갔거나, 산에 들었거나, 다른 고을에 머무는 해(R.stay)는 산문 밖이다
+const ROAM = { shaolin: [1, 4], emei: [1, 4], bingung: [1, 5], kunlun: [1, 3], wudang: [1, 3], huashan: [2, 4], zhongnan: [2, 4], qingcheng: [2, 4] }, ROAM0 = [2, 4];
+const cloisterOf = fid => { const f = fid && LIFE.facDef(fid); return f && f.lad === 'sect' ? f : null; };
+const outYear = (seed, id, fid, age, y) => { if (age < 20) return false; const [a, b] = age < 40 ? ROAM[fid] || ROAM0 : [1, 3]; return (y + Math.floor(hash(`${seed}|${id}|주유`) * b)) % b < a; };
+R.shut = function (P, id) { // 지금 산문 안에 있어서 밖에서는 만날 수 없는가
+  const p = PERSON[id], X = P && P.world && P.world.v2; if (!p || !X || !cloisterOf(p.fid)) return false;
+  const y = P.year, age = y - p.born, n = (P.bonds || []).find(b => b.v2id === id); if (n && (n.parted || (n.rels || []).includes('배우자') || n.fid && n.fid !== p.fid)) return false;
+  const enter = LIFE.GROW && LIFE.GROW.enterAge ? LIFE.GROW.enterAge(X, id) : 10; if (age < (enter || 10)) return false; // 산에 들기 전에는 제 마을에 산다
+  if (R.stay(P, id)) return false; return !outYear(X.seed || P.seed, id, p.fid, age, y);
+};
+// 이름 없는 인연도 같다. 산문의 어린 제자는 혼자 나를 찾아오지 못한다
+R.shutN = function (P, n) {
+  if (!n) return false; if (n.v2id) return R.shut(P, n.v2id); if (!P.v2 || !cloisterOf(n.fid) || n.parted || n.age == null || n.age < 10) return false;
+  if ((n.rels || []).some(r => ['배우자', '수하', '아버지', '어머니', '자식'].includes(r)) || /속가|객경|고용/.test(n.disc || '')) return false;
+  return n.age < 20;
+};
+
 // ---------- 닿는가 ----------
 R.touch = (P, id) => R.dist(P.place, R.seat(id, P.year, P)) <= R.mine(P) + R.of(id, P.year);
 // 내가(또는 내 문파가) 그 땅의 일에 불려 갈 만한가
@@ -176,7 +197,12 @@ R.leadMode = function (P, id, e, n, kase) { // 'near' | 'trip' | null
   if (['home', 'front', 'letter'].includes(e.at) || e.yb || e.dead || e.reg) return 'near';
   if (P.chain && P.chain.id === 'war') return 'near';
   const same = P.member && PERSON[id] && PERSON[id].fid === P.member.fid, away = R.stay(P, id);
-  if (same && !(away && away.k !== '전쟁' && !R.touch(P, id)) || n && ((n.rels || []).some(r => ['배우자', '수하'].includes(r)) || n.home === P.place)) return 'near';
+  if (same && !(away && away.k !== '전쟁' && !R.touch(P, id)) || n && ((n.rels || []).some(r => ['배우자', '수하'].includes(r)) || n.home === P.place && !(n.fid && R.shut(P, id) && !e.pass))) return 'near';
+  if (!same && !e.pass && P.place !== R.seat(id, P.year, P) && R.shut(P, id)) { // 산문 안에 있는 사람이 내 고을에 나타나지 않는다. 내가 그 산 아래까지 갔을 때만 만난다
+    if (P.age < 15 || e.mine || LIFE.boundWhy && LIFE.boundWhy(P)) return null; const T = P.v2.trip = P.v2.trip || { last: -99, by: {} };
+    if (R.touch(P, id)) return T.road !== P.year || LOOSE(P) ? 'road' : null;
+    return P.year - T.last >= 2 && P.year - (T.by[id] == null ? -99 : T.by[id]) >= 4 && n && (n.bond || 0) >= 25 ? 'trip' : null;
+  }
   // 이름이 닿는 거리와 얼굴을 보는 거리는 다르다(2026-12-26, v2/engine/world/village.js 행동 반경). 이웃 고을까지는 그냥 만나고, 그보다 멀면 길을 나선 까닭이 앞에 붙는다
   const far = LIFE.VIL ? LIFE.VIL.far(P) : 999, touch = R.touch(P, id); if (touch && R.dist(R.seat(id, P.year, P), P.place) <= Math.max(far, 0.5)) return 'near';
   if (P.age < 15) return null;

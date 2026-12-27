@@ -632,6 +632,7 @@ function v2PlayerYear(P, put, closed) {
     const how = reach(P, e); if (!how) continue;
     const mo = W.SEASON_MONTH[f.s || 0];
     P.v2.heard.push({ id: f.id, y: P.year, how });
+    if (e.milk && LIFE.MILK && LIFE.MILK.queue(P, mo)) continue; // 단천협의 공청석유는 장면이 소식을 전한다(v2/engine/activities/milk.js)
     if (how === 'order') { P.v2.orders.push({ id: f.id, y: P.year }); P.v2.queue.push({ k: 'order', id: f.id, y: P.year, mo }); }
     else if (how === 'invite') { (P.v2.invites = P.v2.invites || []).push({ id: f.id, y: P.year }); P.v2.queue.push({ k: 'invite', id: f.id, y: P.year, mo }); }
     else if (how === 'present' && (e.raid || e.gods)) P.v2.queue.push({ k: 'present', id: f.id, y: P.year, mo });
@@ -648,6 +649,8 @@ function v2PlayerYear(P, put, closed) {
     if (pl) i.say(P, pl.r === P.region ? '별자리가 어지럽게 기울었다. 이듬해 내가 사는 이 땅에 큰일이 닥칠 것 같다.' : `별자리가 ${pl.r} 쪽으로 어지럽게 기울었다. 이듬해 그쪽에 큰일이 일 것 같다.`, 'world', mo0 || 1);
   }
   peerIntro(P, X);
+  if (LIFE.LAND) LIFE.LAND.scar(P); // 전쟁이 바꾼 땅(v2/engine/world/land.js)
+  if (LIFE.MILK) LIFE.MILK.year(P); // 단천협의 공청석유(v2/engine/activities/milk.js)
   if (LIFE.ORD) LIFE.ORD.year(P); // 인물이 겪는 일(v2/engine/world/ordeal.js). 주연 사건보다 먼저 자리를 잡는다
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/activities/leadev.js)
   if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/activities/side.js)
@@ -744,7 +747,7 @@ function* v2Slot(P, mo) {
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
   const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
-  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k) && !q.ord) && (!side || q.k === 'order' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/events/when.js) */);
+  const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k) && !q.ord) && (!side || q.k === 'order' || q.k === 'milk' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/events/when.js) */);
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
   // 이번 달에 이미 다른 갈림길이 있었으면 다음 달로 미룬다(큰 사건 장면이 다른 일과 겹치지 않게).
@@ -776,6 +779,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
   else if (q.k === 'boon' && LIFE.BOON) yield* LIFE.BOON.scene(P, q, mo); // 산에서 나는 약과 짐승(v2/engine/activities/boon.js)
   else if (q.k === 'hear' && LIFE.HEAR) yield* LIFE.HEAR.scene(P, q, mo); // 땅에서 난 일(v2/engine/activities/hearsay.js)
+  else if (q.k === 'milk' && LIFE.MILK) yield* LIFE.MILK.scene(P, q, mo); // 단천협의 공청석유(v2/engine/activities/milk.js)
   else if (q.k === 'inner' && LIFE.INNER) yield* LIFE.INNER.scene(P, q, mo);
   else if (q.k === 'vil' && LIFE.VIL) yield* LIFE.VIL.scene(P, q, mo); // 돌아온 고향(v2/engine/world/village.js)
   else if (q.k === 'heir' && LIFE.HEIR) yield* LIFE.HEIR.scene(P, q, mo);
