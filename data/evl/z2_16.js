@@ -13,7 +13,7 @@ off('dae_fault', 'book hurt'); off('dae_teach', 'step'); off('dae_ask', 'boys gu
 off('old_friend', 'name');
 // 쫓기는 몸: 추살령은 객잔·관문·떡집, 추격은 골목·객잔·밤길로 넉넉하다. 수배는 코 그림 하나로 모으고 해마다 다시 올 수 있게 둔다
 off('run_hunt', 'boat'); off('run_order', 'ferry'); off('run_wanted', 'land kid');
-Object.assign(W, { 'run_wanted/nose': '결:칼 고을', 'dae_ask/land': '결:소속 안 산문' });
+Object.assign(W, { 'run_wanted/nose': '결:칼 밖', 'dae_ask/land': '결:소속 안 산문' });
 
 // 동료의 일: 길에서 만난 어려운 일은 아이 하나, 쫓아온 사람은 빚쟁이 하나, 쓰러진 날은 하나로 모은다
 off('trip_fork', 'rope cart'); off('trip_past', 'school fire'); off('trip_saved', 'dart lost');
@@ -44,7 +44,7 @@ take('px_rumor', 'scale', c => c.a.kind === '영물' && !c.lastOf('scale') && (!
 take('px_rumor', 'b1', c => A.px_rumor.happen.some(q => q.id !== 'b1' && q.w(c) > 0) ? 0 : c.lastOf('b1') ? 0.3 : 1);
 // 묵은 앙금: 아픈 사람은 신발 가게, 갚으러 온 사람은 국밥집, 값을 부르는 사람은 찻집, 반쯤 턴 사람은 배 줍는 언덕
 off('px_grudge', 'ferry tofu fumble wait well');
-Object.assign(W, { 'px_grudge/shoe': '결:칼 고을', 'px_grudge/table': '결:칼 고을', 'px_grudge/pears': '결:칼 고을' });
+Object.assign(W, { 'px_grudge/shoe': '결:칼 밖', 'px_grudge/table': '결:칼 밖', 'px_grudge/pears': '결:칼 밖' });
 off('px_visit', 'gate');
 // 산채와 이웃 문파: 밥상(강한 이)·솥(아랫사람)·물·빈 산채, 저쪽 편은 아이들·장부·대문. 줄·북·겨울·차·혼자 남은 도장은 이것들과 겹쳐 닫는다
 off('jx_bandit', 'rope drum winter tea alone');
