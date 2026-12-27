@@ -30,6 +30,20 @@ function judge(c, out) {
 // 개발 PC에서는 다른 일과 같이 돈다. 둘씩만, 낮은 우선순위로 돌리고, 남은 메모리가 모자라면 다음 검사를 미룬다(2026-12-28: PC가 멈춰 작업이 날아갔다). GitHub에서는 넷까지 돌린다.
 const os = require('node:os'), CI = !!process.env.CI, NEED_GB = 6, freeGB = () => os.freemem() / 2 ** 30;
 if (!CI) try { os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* 못 낮추면 그대로 돈다 */ }
+// 여러 세션이 한 PC를 같이 쓴다. 검사 묶음은 PC에서 한 번에 하나만 돈다. 몫(--shard)을 나란히 띄우는 것도 막는다. 죽은 실행이 남긴 잠금은 넘겨받는다.
+const LOCK = path.join(os.tmpdir(), 'muhyub-regress.lock');
+function lock() {
+  for (let i = 0; i < 2; i++) {
+    try { fs.writeFileSync(LOCK, String(process.pid), { flag: 'wx' }); process.on('exit', () => { try { fs.unlinkSync(LOCK); } catch (e) { /* 이미 없다 */ } }); return; }
+    catch (e) { if (e.code !== 'EEXIST') throw e; }
+    const pid = +fs.readFileSync(LOCK, 'utf8'); let alive = false;
+    try { if (pid) { process.kill(pid, 0); alive = true; } } catch (e) { alive = e.code === 'EPERM'; }
+    if (alive) break;
+    fs.unlinkSync(LOCK);
+  }
+  console.log('다른 검사 묶음이 이 PC에서 돌고 있다. 끝난 뒤에 다시 돌린다'); process.exit(2);
+}
+if (!CI) lock();
 async function room() {
   for (let i = 0; !CI && freeGB() < NEED_GB; i++) {
     if (i >= 24) { console.log(`남은 메모리 ${freeGB().toFixed(1)}GB, ${NEED_GB}GB가 필요하다. 2분을 기다려도 모자라 멈춘다`); process.exit(2); }
