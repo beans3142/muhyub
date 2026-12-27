@@ -1,6 +1,6 @@
 // 사건과 갈래가 실제로 뜰 수 있는지 본다. 생을 돌리면서 달마다 「지금 이 사건이 열리는가」를 모든 사건에 묻는다.
 // 뽑기 운을 빼고 조건만 보므로 드문 사건도 적은 생으로 확인된다. 저절로 뜬 것도 함께 센다.
-// node tools/check_reach.cjs 첫생 생수 결과.json [끝나이=60] [초=100]
+// node tools/check_reach.cjs 첫생 생수 결과.json [끝나이=60] [초=100] [소속:경지]
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.join(root, m[1]));
@@ -8,12 +8,14 @@ LIFE.init();
 const [from, N, out, END, SEC] = [+process.argv[2], +process.argv[3], process.argv[4], +process.argv[5] || 60, +process.argv[6] || 100], I = LIFE._in, S = LIFE.ACT, can = {}, can2 = {}, saw = {}, err = {}, T0 = Date.now();
 const put = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const run0 = S.run; S.run = function* (P, t, mo) { const id = LIFE.EVL.key(t.id), last = () => { const l = (P.actMem || {})[id] || []; return l[l.length - 1]; }, a = last(), r = yield* run0.call(S, P, t, mo), b = last(); if (b && b !== a) put(saw, id + '/' + b.h); return r; };
+const SIT = process.argv[7] || '', FROM = SIT ? 18 : 6; // 처지를 준 생: 「guard:4」면 열여덟에 관병에 들고 경지가 넷이 된다
+function sit(P, q) { const [lad, realm] = q.split(':'), l = Object.values(globalThis.FACTIONS || LIFE.FACTIONS || {}).filter(f => f && f.lad === lad); const f = l[Math.floor(P.R() * l.length)] || null; if (f && !(P.member && (LIFE.facDef(P.member.fid) || {}).lad === lad)) { P.member = null; I.join(P, f.id, '', 1); } if (realm) P.realm = Math.max(P.realm, +realm); }
 let lives = 0, months = 0;
 for (let i = from; i < from + N && Date.now() - T0 < SEC * 1000; i++) {
   const P = V2.create({ seed: 9100 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = false; const g = LIFE.run(P); let r = g.next(), k = 0, last = '';
   try { while (!r.done && k++ < 40000 && P.age < END && Date.now() - T0 < SEC * 1000) {
-    const v = r.value, now = P.year + '.' + P.month; let a = null;
-    if (now !== last && (P.month || 0) % 4 === 1) { last = now; months++;
+    const v = r.value, now = P.year + '.' + P.month; let a = null; if (SIT && P.age >= FROM && !P._sit) { P._sit = 1; sit(P, SIT); }
+    if (now !== last && ((P.month || 0) + P.year) % 4 === 0 && P.age >= FROM) { last = now; months++;
       const hold = JSON.stringify([P.usedYear, P.month]), R0 = P.R; P.R = Math.random;
       for (const t of LIFE.TPL) { if (!(G_ACTS()[LIFE.EVL.key(t.id)])) continue; try { if (I.tplOk(P, t)) { for (const h of heads(P, t)) put(can, h); continue; } if (P.age < 15) continue; const l = asIf(P, t); if (l) for (const h of l) put(can2, h); } catch (e) { put(err, t.id + ' ' + e.message.slice(0, 80)); } }
       P.R = R0; const [u, m] = JSON.parse(hold); if (u) P.usedYear = u; P.month = m; }
