@@ -6735,7 +6735,7 @@ function* fightAsk(P, n, title, opts = {}) {
 
 // ---------- 단발 모집(9-19): 생에 한 번씩만 ----------
 // 대모집은 문파에 드는 큰길이라 한 번짜리 일(singleYear)과 자리를 다투지 않는다. 2026-12-25~26에 저절로 오는 일을 줄이면서 함께 막혀 거의 뜨지 않던 것을 제 칸으로 뺐다(engine/events/director.js SLOT.gate)
-const GATE_P = 0.14, gateDue = P => !P.member && P.age >= 7 && P.age <= 15 && !P.flags.bigExam && !P.flags.sectAt /* 제 고을 문파의 시험 날이 잡힌 아이는 그 시험을 본다 */;
+const GATE_P = 0.14, gateRoll = P => rng((P.seed || 1) ^ Math.imul(P.year || 1, 0x9E3779B1))() /* 생의 난수를 쓰지 않아 대모집이 없는 해의 다른 일은 그대로다 */, gateDue = P => !P.member && P.age >= 7 && P.age <= 15 && !P.flags.bigExam && !P.flags.sectAt /* 제 고을 문파의 시험 날이 잡힌 아이는 그 시험을 본다 */;
 function* gateYear(P) {
   // 대문파 제자 대모집: 위상 3 문파가 10~15년에 한 번 산문을 크게 연다
   if (gateDue(P)) {
@@ -10209,7 +10209,7 @@ function* year(P) {
   if (P.force && !closed && P.R() < 0.45) put(1 + Math.floor(P.R() * 12), 'fbiz');
   if (LIFE.PP && LIFE.PP.YEARLY.has(P.plan) && (P.plan === '재정립' || P.R() < 0.8)) put(3 + Math.floor(P.R() * 8), 'planAct'); // 재정립·언저리 활동·뻗어나감은 고른 해마다 한 번 장면이 온다
   if (P.age >= 7) put(1 + Math.floor(P.R() * 12), 'single');
-  if (gateDue(P) && !closed && P.R() < GATE_P) put(1 + Math.floor(P.R() * 12), 'gate'); // 대문파의 대모집
+  if (gateDue(P) && !closed && gateRoll(P) < GATE_P) put(1 + Math.floor(gateRoll(P) / GATE_P * 12), 'gate'); // 대문파의 대모집
   // 20단계: 인연의 첫 후속·다친 몸의 일은 폐관 중엔 쉬고, 사문이 습격당하는 일은 폐관 중에도 온다
   if (LIFE.E) for (let k = LIFE.E.jobRuns(P); k > 0; k--) put(1 + Math.floor(P.R() * 12), 'fitJob');
   if (LIFE.E) { put(1 + Math.floor(P.R() * 12), 'fitBond'); put(1 + Math.floor(P.R() * 12), 'fitWound'); if (!P.captivity && !P.jail) { const a = 1 + Math.floor(P.R() * 12); (plan[a] = plan[a] || []).push('fitFac'); } }
