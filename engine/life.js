@@ -1194,7 +1194,18 @@ function inWorldNews(P, nm) {
   let c = worldNames.get(W); if (!c || c.y !== P.year) worldNames.set(W, c = { y: P.year, s: new Set(Object.values(W).map(p => p.name || p.n).filter(Boolean)) });
   return c.s.has(nm);
 }
-function nameTaken(P, nm) { return inWorldNews(P, nm) || (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
+// 이 생에서 이름이 오르내린 사람의 이름은 다시 쓰지 않는다. 세상(wg)과 ver 2 세상(v2)과 내 인연을 함께 본다
+//  (2026-12-27 점검: 세상을 떠난 방주와 같은 이름의 중매인이 뒤에 나왔다)
+const v2Names = new WeakMap();
+function inV2World(P, nm) {
+  const X = P.world && P.world.v2, W = X && X.people; if (!W) return false;
+  let c = v2Names.get(W);
+  if (!c || c.y !== P.year) { const l = Object.values(W).map(q => q && q.name); for (const s0 of Object.values(X.seat || {})) if (s0 && s0.name) l.push(s0.name); v2Names.set(W, c = { y: P.year, s: new Set(l.filter(Boolean)) }); }
+  return c.s.has(nm);
+}
+// 고을 군소 세력의 우두머리도 이름이 오르내린다(P.locals)
+function inLocals(P, nm) { for (const l of Object.values(P.locals || {})) for (const L of l || []) if (L && L.lead && L.lead.name === nm) return true; return false; }
+function nameTaken(P, nm) { return inWorldNews(P, nm) || inV2World(P, nm) || inLocals(P, nm) || (P.bonds || []).some(b => b.name === nm || (nm.length >= 2 && b.name && (b.name.startsWith(nm) || nm.startsWith(b.name)))); }
 function npcName(P, sex, surname) { return NAMER.person(P.R, { sex, sur: surname, surname: () => plainSur(P), bad: nm => nm === P.name || nameTaken(P, nm) }); }
 // 성만 바꾼다(세가 사촌·세가의 아가씨). 새 성과 붙어 낱말이 되면 이름까지 다시 짓는다
 function resur(P, n, sur) { return n.name = NAMER.resur(P.R, sur, n.name, surnameOf(n.name), { sex: n.sex, bad: nm => nm === P.name || (P.bonds || []).some(b => b !== n && b.name === nm) }); }
