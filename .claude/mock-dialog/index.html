@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대화창 시안 — 가챠 게임식 전개</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;font-family:"Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+.scr{position:fixed;inset:0;overflow:hidden;user-select:none;cursor:pointer}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.85) saturate(.95)}
+.ch{position:absolute;bottom:-16vh;height:112vh;transition:opacity .25s,filter .25s,transform .25s;pointer-events:none}
+.ch img{height:100%;width:auto;display:block}
+.ch.c{left:50%;transform:translateX(-50%)}
+.ch.l{left:30%;transform:translateX(-50%)}
+.ch.r{left:70%;transform:translateX(-50%)}
+.ch.dim{filter:brightness(.5)}
+.ch.off{opacity:0}
+.top{position:absolute;top:18px;right:22px;display:flex;gap:8px;z-index:6}
+.top button{all:unset;cursor:pointer;font:700 13px/1 "Noto Sans KR";color:#fff;background:#0007;border:1px solid #fff5;border-radius:6px;padding:8px 14px;letter-spacing:.06em}
+.top button.on{background:#f2c84b;color:#231a08;border-color:#f2c84b}
+.ttl{position:absolute;top:18px;left:24px;z-index:6;color:#fff;font:700 15px/1.3 "Noto Sans KR";text-shadow:0 1px 4px #000}
+.ttl small{display:block;font-weight:400;font-size:12.5px;color:#e5dccb}
+.band{position:absolute;left:0;right:0;bottom:0;height:30vh;min-height:200px;z-index:4;background:linear-gradient(#0000 0,#000a 26%,#000d 100%)}
+.band .in{position:absolute;left:max(6vw,calc(50% - 560px));right:max(6vw,calc(50% - 560px));top:42%}
+.nm{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #ffffff40}
+.nm b{font:700 26px/1 "Noto Sans KR";color:#fff}
+.nm small{font:500 15px/1 "Noto Sans KR";color:#8ec5ff}
+.nm.none{visibility:hidden}
+.tx{font:500 21px/1.65 "Gowun Batang",serif;color:#fff;text-shadow:0 1px 3px #000}
+.tx.na{color:#e9e1d2}
+.tx.th{color:#c9d6e4}
+.tx.gain{color:#f2c84b;font-family:"Noto Sans KR";font-weight:700;font-size:19px}
+.nx{position:absolute;right:max(6vw,calc(50% - 560px));bottom:22px;color:#fff;opacity:.8;font-size:14px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+.scr.choosing .nx{display:none}
+.rep{position:absolute;left:50%;top:22vh;transform:translateX(-50%);width:min(760px,88vw);display:none;flex-direction:column;gap:12px;z-index:5}
+.scr.choosing .rep{display:flex}
+.rep button{all:unset;cursor:pointer;display:block;text-align:center;padding:15px 24px;background:#fffffff0;border-radius:4px;box-shadow:0 4px 18px #0006;font:700 19px/1.5 "Gowun Batang",serif;color:#1c2633;transition:transform .12s}
+.rep button i{font-style:normal;font-weight:400;font-size:16px;color:#6d7c8e;margin-right:6px}
+.rep button:hover{transform:scale(1.02);background:#fff}
+.toast{position:absolute;left:50%;top:12vh;transform:translateX(-50%);background:#000d;color:#fff;font-size:14px;padding:9px 14px;border-radius:6px;z-index:9;display:none}
+.log{position:absolute;inset:0;background:#0b0f14f2;color:#e9e1d2;z-index:8;display:none;overflow:auto;padding:70px max(8vw,calc(50% - 420px)) 40px;font:400 17px/1.85 "Gowun Batang",serif;cursor:auto}
+.log.on{display:block}
+.log h3{font:700 14px "Noto Sans KR";color:#8ec5ff;margin:18px 0 8px}
+.log .x{position:absolute;top:18px;right:22px;font:700 13px "Noto Sans KR";border:1px solid #fff5;border-radius:6px;padding:8px 14px;cursor:pointer}
+.log p{margin-bottom:10px}.log .cut{color:#7d7568;text-decoration:line-through}
+.memo{position:absolute;left:24px;top:72px;z-index:7;width:300px;background:#000b;color:#ddd;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.65;cursor:auto}
+.memo b{color:#f2c84b}.memo .tabs{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.memo .tabs button{all:unset;cursor:pointer;padding:6px 10px;border-radius:5px;background:#333;color:#ddd;font-size:12.5px}
+.memo .tabs button.on{background:#f2c84b;color:#222;font-weight:700}
+.memo .hide{float:right;cursor:pointer;color:#aaa;font-size:12px}
+.memo.min .body,.memo.min .tabs{display:none}.memo.min{width:auto;padding:6px 10px}.memo.min .hide{float:none}
+</style></head><body>
+<div class="scr" id="scr">
+  <div class="bg" id="bg"></div>
+  <div class="ch off" id="chA"><img alt=""></div>
+  <div class="ch off" id="chB"><img alt=""></div>
+  <div class="ttl" id="ttl"></div>
+  <div class="top"><button id="bLog">기록</button><button id="bAuto">AUTO</button></div>
+  <div class="rep" id="rep"></div>
+  <div class="band"><div class="in"><div class="nm" id="nm"><b></b><small></small></div><div class="tx" id="tx"></div></div><div class="nx">▼</div></div>
+  <div class="toast" id="toast"></div>
+  <div class="log" id="log"></div>
+  <div class="memo" id="memo"><span class="hide" id="mh">접기</span><div class="tabs" id="tabs"></div><div class="body" id="mb"></div></div>
+</div>
+<script>
+const A = id => `art/chars/${id}.png`;
+// 실제 게임 출력(node seed 5 · seed 6)의 문장을 골라 담았다. 문장을 고쳐 쓰지 않았다.
+// 한 칸 = 한 번 누름: 서술 한 덩이, 또는 한 사람의 한 마디, 또는 속마음 한 줄
+const SCENES = {
+  sul: {
+    tab: '가벼운 사건', title: '수련 뒤의 술 한 잔', sub: '30세 · 3월 · 처소', bg: 'art/bg/daoguan_night.webp', now: 9,
+    rule: '얻고 잃는 게 없는 사건: 첫 서술 · 나에게 건네는 마지막 한 마디 · 낌새만. 결과도 첫 서술 · 마지막 서술 · 마지막 한 마디.',
+    cast: { 사휘: ['K_sect_g3m_2', '동료'] },
+    ask: [
+      { na: '고된 수련이 끝난 밤이다. 처소 불을 낮추자 동료 사휘가 이불 밑에서 술병을 꺼냈다.' },
+      { who: '사휘', sy: '그쪽 오늘 사형한테 제일 많이 깨졌잖소. 그쪽부터 마시오.' },
+      { th: '(순찰이 앞당겨졌다. 누가 오늘 밤 술자리를 미리 일렀다.)' },
+    ],
+    choices: [['동료와 가까워진다. 서로 이름을 부르는 사이가 된다', '어울려 마신다.'], ['재미없다는 소리를 듣지만 탈은 없다. 정도 조금은 남는다', '한 잔만 받고 먼저 일어난다.'], ['기운이 거스른다. 옮기면 들키지 않을 것이다', '창을 닫고 술병을 우물가로 옮기자고 한다.']], pick: 1,
+    res: [
+      { na: '잔을 비우고 이불을 폈다. 이튿날 아침 술판에 끼었던 이들이 계율당 마당에 꿇어앉았다. 나는 그 앞을 조용히 지나갔다.' },
+      { who: '사휘', sy: '그래, 그쪽 무릎은 성하겠소.' },
+    ],
+    full: `복숭아꽃이 흐드러진 날. 관아의 북소리가 들린다.|고된 수련이 끝난 밤이다. 처소 불을 낮추자 동료 사휘가 이불 밑에서 술병을 꺼냈다.|그가 씩 웃었다. "고향에서 보내온 거요. 한 모금씩만. 진짜 한 모금씩이오, 욕심내는 놈은 병째 뺏소."|옆자리 동료가 문 쪽을 보며 속삭였다. "계율당 순찰은 자시에 한 번이오. 오늘은 깐깐한 사형 차례고."|내가 물었다. "들키면 어쩌려고? 저번에 걸린 애들은 보름 동안 측간 청소했다던데요."|그가 잔을 돌리며 말했다. "들키면 다 같이 벌 서지 뭐. 혼자 서면 서럽지만 다 같이 서면 소풍이오."|동료가 킥킥 웃었다. "말은 잘하오."|그가 내 쪽으로 몸을 기울였다. "그쪽 오늘 사형한테 제일 많이 깨졌잖소. 그쪽부터 마시오."|잔이 내 앞에서 멈췄다. 술병에 붙은 종이가 고향 마을 양조장 것이다. 오늘 집에서 온 편지가 있었다.|순찰이 앞당겨졌다. 누가 오늘 밤 술자리를 미리 일렀다.`,
+    fullRes: `잔을 비우고 이불을 폈다.|사휘가 불렀다. "벌써 자? 이제 막 데워졌는데요."|내가 돌아누웠다. "내일 새벽 수련이 있잖소. 사형이 첫 번째로 날 부를 거요."|그가 혀를 찼다. "그쪽은 꼭 그렇게 계산을 하더구려." 누군가 재미없는 놈이라며 혀를 찼다.|내가 이불 속에서 말했다. "재미없어도 내일 아침에 무릎은 성할 거요."|이튿날 아침 술판에 끼었던 이들이 계율당 마당에 꿇어앉았다. 나는 그 앞을 조용히 지나갔다.|그가 고개를 숙인 채 중얼거렸다. "그래, 그쪽 무릎은 성하겠소."`,
+    keep: ['고된 수련이 끝난 밤이다', '그쪽 오늘 사형한테', '순찰이 앞당겨졌다'], keepRes: ['잔을 비우고', '이튿날 아침', '그래, 그쪽 무릎은'],
+  },
+  wal: {
+    tab: '무게 있는 사건', title: '장터의 왈패', sub: '27세 · 2월 · 장터', bg: 'art/bg/market.webp', now: 11,
+    rule: '판정·이름이 걸린 사건: 이야기는 살리고, 곁가지 인물(패거리)의 농담 · 날씨 머리말 · 말 앞의 몸짓 서술을 뺀다.',
+    cast: { 아낙: ['B12', '떡장수'], 마겸: ['C13_2', '왈패 우두머리'] },
+    ask: [
+      { na: '떡장수 아낙이 내 소매를 붙잡았다.' },
+      { who: '아낙', sy: '나리, 저 사람들 좀 말려 주세요. 오늘 판 돈을 다 내라잖아요. 지난 장날에도 냈는데.' },
+      { na: '아낙이 가리킨 곳에서 삼류로 보이는 왈패 우두머리가 떡판을 발로 밀고 있었다.' },
+      { who: '마겸', sy: '자릿세는 장사 잘된 날 더 내는 거다. 그게 장터 법이야. 아줌마 떡이 오늘 잘 팔리던데? 내가 다 봤지.' },
+      { na: '내가 다가가자 그가 떡 하나를 내게 던졌다.' },
+      { who: '마겸', sy: '너도 하나 먹고 꺼져라. 내가 사는 거다. 남의 떡으로 인심 쓰는 게 이 바닥 재미거든.' },
+      { who: '나', sy: '주인한테 값을 치르고 먹겠다.' },
+      { who: '마겸', sy: '어디서 굴러온 놈이 장터 법을 가르치려 드냐?' },
+      { th: '(마겸은 자릿세를 걷다 말고 관아 쪽을 한 번씩 돌아본다.)' },
+    ],
+    choices: [['혹시 세 보일지도 모르겠다', '나서서 쫓아낸다.'], ['될지도?', '말로 타일러 본다.'], ['', '지나친다.']], pick: 1,
+    res: [
+      { who: '나', sy: '그 돈 돌려주고 가라. 오늘은 말로 하겠다. 다음 장날에는 말로 안 할 거다.' },
+      { na: '그가 나를 한참 노려보았다. 내 손이 칼자루 위에 얹혀 있는 걸 그가 보았다. 패거리가 돈을 돌려주고 물러났다.' },
+      { who: '마겸', sy: '오늘은 네 얼굴 봐서 넘어간다. 이 바닥 셈은 오늘 진 거로 끝나지 않아.' },
+      { who: '아낙', sy: '말로 돌려받은 건 처음이네.' },
+      { gain: '이름이 알려졌다.' },
+    ],
+    full: `눈이 발목까지 쌓인 날.|떡장수 아낙이 내 소매를 붙잡았다. 여인이 울먹였다. "나리, 저 사람들 좀 말려 주세요. 오늘 판 돈을 다 내라잖아요. 지난 장날에도 냈는데."|아낙이 가리킨 곳에서 삼류로 보이는 왈패 우두머리가 떡판을 발로 밀고 있었다. 그가 히죽 웃었다. "자릿세는 장사 잘된 날 더 내는 거다. 그게 장터 법이야. 아줌마 떡이 오늘 잘 팔리던데? 내가 다 봤지."|패거리 하나가 떡을 집어 먹으며 낄낄댔다. "대장, 이 집 떡 맛은 있다. 자릿세 더 받을 만한다."|내가 그 앞에 섰다. "떡값은 내고 먹는 거냐?"|패거리가 떡을 우물거리며 대꾸했다. "이건 맛보기지. 자릿세 셈하려면 맛을 봐야 할 거 아니다."|내가 다가가자 그가 떡 하나를 내게 던졌다. "너도 하나 먹고 꺼져라. 내가 사는 거다. 남의 떡으로 인심 쓰는 게 이 바닥 재미거든."|내가 떡을 받아 떡판에 도로 놓았다. "주인한테 값을 치르고 먹겠다."|그가 웃음을 거두었다. "어디서 굴러온 놈이 장터 법을 가르치려 드냐?"|마겸은 자릿세를 걷다 말고 관아 쪽을 한 번씩 돌아본다.`,
+    fullRes: `마겸을 향해 다가가 조용히 말했다. "그 돈 돌려주고 가라. 오늘은 말로 하겠다. 다음 장날에는 말로 안 할 거다."|그가 나를 한참 노려보았다. 내 손이 칼자루 위에 얹혀 있는 걸 그가 보았다.|그가 투덜거렸다. "재수 없군. 장날마다 이상한 놈이 하나씩 꼭 나와."|패거리 하나가 귓속말을 했다. "두목, 저 손 본다. 굳은살이 보통이 아닌데." 그가 그 졸개의 뒤통수를 쳤다. "나도 봤어, 이놈아."|그가 엽전 꾸러미를 떡장수 좌판에 던졌다. "옜다, 약값. 애한테 오래 살라고 해라."|패거리가 돈을 돌려주고 물러났다. 물러나며 그가 어깨너머로 말했다. "오늘은 네 얼굴 봐서 넘어간다. 이 바닥 셈은 오늘 진 거로 끝나지 않아."|상인들이 놀라 고개를 끄덕였다.|떡장수 아낙이 엽전을 주워 담으며 중얼거렸다. "말로 돌려받은 건 처음이네."|사람들이 나를 치켜세우는 동안 마겸은 입을 다물고 있었다. 눈이 마주치자 마겸이 먼저 고개를 돌렸다.`,
+    keep: ['떡장수 아낙이 내', '아낙이 가리킨', '내가 다가가자', '내가 떡을 받아', '그가 웃음을', '마겸은 자릿세를'], keepRes: ['마겸을 향해', '그가 나를 한참', '패거리가 돈을', '떡장수 아낙이 엽전'],
+  },
+};
+const $ = id => document.getElementById(id);
+let S, key, phase, k, auto = false, timer = null, onStage = [];
+function load(kk) {
+  key = kk; S = SCENES[kk]; phase = 'ask'; k = 0; onStage = [];
+  $('bg').style.backgroundImage = `url(${S.bg})`;
+  $('ttl').innerHTML = `${S.title}<small>${S.sub}</small>`;
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.k === kk));
+  $('mb').innerHTML = `지금 게임: <b>${S.now}번</b> 누름(폰 기준 장 수)<br>이 시안: <b>${S.ask.length + S.res.length}번</b> 누름, 한 번에 한 마디<br><span style="color:#aaa">${S.rule}</span><br><span style="color:#aaa">빠진 문장은 「기록」에 줄 그어 남김.</span>`;
+  $('log').classList.remove('on'); history.replaceState(null, '', '?s=' + kk);
+  show();
+}
+function stage(who) {
+  if (who && who !== '나' && S.cast[who] && !onStage.includes(who)) { onStage.push(who); if (onStage.length > 2) onStage.shift(); }
+  [$('chA'), $('chB')].forEach((el, i) => {
+    const w = onStage[i];
+    if (!w) { el.className = 'ch off'; return; }
+    const src = A(S.cast[w][0]); if (el.firstElementChild.getAttribute('src') !== src) el.firstElementChild.src = src;
+    const pos = onStage.length === 1 ? 'c' : i === 0 ? 'l' : 'r';
+    el.className = `ch ${pos}${who && who !== w ? ' dim' : ''}`;
+  });
+}
+function show() {
+  const list = phase === 'ask' ? S.ask : S.res, b = list[k], last = phase === 'ask' && k === list.length - 1;
+  stage(b.who);
+  const nm = $('nm');
+  if (b.who) { nm.className = 'nm'; nm.querySelector('b').textContent = b.who; nm.querySelector('small').textContent = b.who === '나' ? '' : S.cast[b.who][1]; }
+  else nm.className = 'nm none';
+  const tx = $('tx');
+  tx.className = 'tx' + (b.na ? ' na' : b.th ? ' th' : b.gain ? ' gain' : '');
+  tx.textContent = b.sy ? `“${b.sy}”` : b.gain ? '◆ ' + b.gain : (b.na || b.th);
+  $('scr').classList.toggle('choosing', last);
+  $('rep').innerHTML = last ? S.choices.map((c, i) => `<button data-i="${i}">${c[0] ? `<i>(${c[0]})</i>` : ''}${c[1]}</button>`).join('') : '';
+  document.querySelector('.nx').textContent = phase === 'res' && k === list.length - 1 ? '다른 사건 ▸' : '▼';
+  clearTimeout(timer); if (auto && !last) timer = setTimeout(next, 2200);
+}
+function next() {
+  const list = phase === 'ask' ? S.ask : S.res;
+  if (phase === 'ask' && k === list.length - 1) return;
+  if (k < list.length - 1) { k++; show(); return; }
+  load(key === 'sul' ? 'wal' : 'sul');
+}
+$('scr').addEventListener('click', e => {
+  if (e.target.closest('.top,.log,.memo')) return;
+  const b = e.target.closest('.rep button');
+  if (b) { const i = +b.dataset.i; if (i !== S.pick) { toast(`시안에는 「${S.choices[S.pick][1].replace(/\.$/, '')}」 결과만 넣었다`); return; } phase = 'res'; k = 0; show(); return; }
+  if (auto) { auto = false; $('bAuto').classList.remove('on'); clearTimeout(timer); }
+  next();
+});
+$('bAuto').onclick = () => { auto = !auto; $('bAuto').classList.toggle('on', auto); clearTimeout(timer); if (auto) timer = setTimeout(next, 1000); };
+$('bLog').onclick = () => {
+  const mark = (txt, kp) => txt.split('|').map(s => `<p class="${kp.some(x => s.includes(x)) ? '' : 'cut'}">${s}</p>`).join('');
+  $('log').innerHTML = `<span class="x" id="lx">닫기</span><h3>${S.title} — 장면 전체</h3>${mark(S.full, S.keep)}<h3>고른 대답: ${S.choices[S.pick][1]}</h3>${mark(S.fullRes, S.keepRes)}`;
+  $('log').classList.add('on'); $('lx').onclick = () => $('log').classList.remove('on');
+};
+$('mh').onclick = () => { $('memo').classList.toggle('min'); $('mh').textContent = $('memo').classList.contains('min') ? '펴기' : '접기'; };
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 1800); }
+$('tabs').innerHTML = Object.entries(SCENES).map(([kk, s]) => `<button data-k="${kk}">${s.tab} — ${s.title}</button>`).join('');
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) load(b.dataset.k); };
+load(new URLSearchParams(location.search).get('s') === 'wal' ? 'wal' : 'sul');
+</script>
+</body></html>

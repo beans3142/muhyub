@@ -1,0 +1,669 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "muhyub-static",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8792",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8792
+    },
+    {
+      "name": "muhyub-static-b",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8795",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8795,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-static-c",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8797",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8797,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-wt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8799",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/142207766428/scratchpad/wt"
+      ],
+      "port": 8799,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-story",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8831",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/.claude/worktrees/story-fix"
+      ],
+      "port": 8831,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-mundane",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8811",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/.claude/worktrees/mundane-lives"
+      ],
+      "port": 8811,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-sect",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8841",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/.claude/worktrees/sect-structure"
+      ],
+      "port": 8841,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-trait",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8851",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/.claude/worktrees/trait-dialog-travel"
+      ],
+      "port": 8851,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-before",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8861",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/411869772014/scratchpad/before"
+      ],
+      "port": 8861,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-after",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8863",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/411869772014/scratchpad/re2"
+      ],
+      "port": 8863,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-qa",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8871",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/719988120531/scratchpad/wt"
+      ],
+      "port": 8871,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-traitpick",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8872",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/719988120531/scratchpad/wt_trait"
+      ],
+      "port": 8872,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-pt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8873",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/719988120531/scratchpad/wt_pt"
+      ],
+      "port": 8873,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-combat",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8881",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/590804839035/scratchpad/wt"
+      ],
+      "port": 8881,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-v4",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8891",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/525460497537/scratchpad/v4"
+      ],
+      "port": 8891,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-combat-base",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8882",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/590804839035/scratchpad/wt_base"
+      ],
+      "port": 8882,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-wt2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8874",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/719988120531/scratchpad/wt2"
+      ],
+      "port": 8874,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-report",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8893",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/artifacts/combat-draft"
+      ],
+      "port": 8893,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-castdoc",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8895",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/_workspace/cast_doc"
+      ],
+      "port": 8895,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-arcs",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8901",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/426944709009/scratchpad/wt"
+      ],
+      "port": 8901,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-arcs-before",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8902",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/426944709009/scratchpad/base"
+      ],
+      "port": 8902,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-peers7",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8911",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/458896514583/scratchpad/wt_cast"
+      ],
+      "port": 8911,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-tangkid",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8921",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/425038977789/scratchpad/wt"
+      ],
+      "port": 8921,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-train",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8931",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/142207766428/scratchpad/wt"
+      ],
+      "port": 8931,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-wt3",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8875",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/719988120531/scratchpad/wt3"
+      ],
+      "port": 8875,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-sheet",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8941",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/993933135603/scratchpad/wt"
+      ],
+      "port": 8941,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-fx",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8951",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/184267370377/scratchpad/wt"
+      ],
+      "port": 8951,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-traitmocks",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8961",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub/artifacts/trait-mocks"
+      ],
+      "port": 8961,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-audit1215",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8971",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/156500419745/scratchpad/wt"
+      ],
+      "port": 8971,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-month",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8981",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/univ/muhyub-wt-month"
+      ],
+      "port": 8981,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-civ",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8991",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/934332618688/scratchpad/wt"
+      ],
+      "port": 8991,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-v2base",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8993",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/934332618688/scratchpad/v2base"
+      ],
+      "port": 8993,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-cards",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9011",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/139662169710/scratchpad/wt"
+      ],
+      "port": 9011,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-mannequin3d",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "D:/univ/muhyub/_workspace/skills/cast-growth/mannequin3d/server.py",
+        "9021"
+      ],
+      "port": 9021,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-digest",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9033",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/135797954806/scratchpad/wt"
+      ],
+      "port": 9033,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-endings",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9041",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/847012933352/scratchpad/wt-end"
+      ],
+      "port": 9041,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-dispo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9051",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/302808180283/scratchpad/wt"
+      ],
+      "port": 9051,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-ship",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9052",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/302808180283/scratchpad/ship"
+      ],
+      "port": 9052,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-wtdep",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8817",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/a8d0e36d401254c7/57bf46d3-59fe-4407-8d73-253687900b7b/scratchpad/wt_dep"
+      ],
+      "port": 8817
+    },
+    {
+      "name": "muhyub-tg",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9061",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/855688706570/scratchpad/wt"
+      ],
+      "port": 9061,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-tg-base",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9062",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/855688706570/scratchpad/base"
+      ],
+      "port": 9062,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-ow",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:/Users/green/AppData/Local/Temp/claude/s/094548146896/scratchpad/tools/nocache.py",
+        "9071",
+        "C:/Users/green/AppData/Local/Temp/claude/s/094548146896/scratchpad/wt"
+      ],
+      "port": 9071,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-leads",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:/Users/green/AppData/Local/Temp/claude/s/417376783494/scratchpad/srv.py",
+        "9081",
+        "C:/Users/green/AppData/Local/Temp/claude/s/417376783494/scratchpad/leads"
+      ],
+      "port": 9081,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-wtart",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8819",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/a8d0e36d401254c7/57bf46d3-59fe-4407-8d73-253687900b7b/scratchpad/wt_art"
+      ],
+      "port": 8819
+    },
+    {
+      "name": "muhyub-seat",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "9093",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/green/AppData/Local/Temp/claude/s/362168324286/scratchpad/wt"
+      ],
+      "port": 9093,
+      "autoPort": false
+    },
+    {
+      "name": "muhyub-grow",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:/Users/green/AppData/Local/Temp/claude/s/301469094577/scratchpad/srv.py",
+        "9101",
+        "C:/Users/green/AppData/Local/Temp/claude/s/301469094577/scratchpad/wt"
+      ],
+      "port": 9101,
+      "autoPort": false
+    }
+  ]
+}
