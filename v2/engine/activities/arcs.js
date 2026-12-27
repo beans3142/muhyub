@@ -171,6 +171,7 @@ function npcFor(P, a, c) {
     if (k) { const n = (P.bonds || []).find(b => b.name === k.name) || k; if (n === k && k.keepY != null) { k.age = (k.age || 0) + P.year - k.keepY; k.keepY = P.year; } /* 인연 목록에 없는 사람도 그사이 나이를 먹는다 */ return n.alive === false && !d.dead ? null : n; }
     if (d.only) return null; // 앞 장면을 거친 사람에게만 오는 장면
     const n = i.makeNpc(P, d.role, d.d || [0, 1], Object.assign({}, d.sex ? { sex: d.sex } : {}, d.age ? { age: d.age } : {}));
+    if (d.face) n.face = d.face;
     if (d.rel) i.meet(P, n, d.rel);
     n.keepY = P.year; K[d.keep] = n; return n;
   }
@@ -245,11 +246,11 @@ V2.arcScene = function* (P, q, mo) {
   let win = null;
   const foe = o.fight ? (o.fight.foe ? i.makeNpc(P, o.fight.foe, o.fight.d || [0, 1]) : c.n) : null;
   if (o.fight && foe && P.age >= 12) {
-    const r = yield* i.fight(P, foe, { lethal: !!o.fight.lethal });
+    const h0 = P.hurt || 0, r = yield* i.fight(P, foe, { lethal: !!o.fight.lethal });
     if (!P.alive) return;
     win = !!(r && r.win);
     c.win = win;
-    applyFx(P, win ? o.won : o.lost, c);
+    { const f = win ? o.won : o.lost; applyFx(P, f && f.hurt && (P.hurt || 0) > h0 ? Object.assign({}, f, { hurt: null }) : f, c); } // 싸움에서 이미 다쳤으면 결과의 상처를 또 주지 않는다
     for (const l of lines(win ? o.wonT : o.lostT, P, c)) i.say(P, l, win ? 'ok' : 'ng', mo);
   }
   if (o.ck) { // 능력 판정(v2/data/arcs_main.js)
