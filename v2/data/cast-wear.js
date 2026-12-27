@@ -14,7 +14,7 @@ const EV = {
     ochre: set('sign rain yeot talk_shoes come_worry_home'), outing: set('nosmell come_idle ask_find come_favor'),
   },
   당설: {
-    war: set('umul yaseup chimsang'), league: set('uiyak'), silk: set('nadeul drink_1 wine_t'),
+    war: set('umul yaseup chimsang galdae galdae_ransom'), league: set('uiyak'), silk: set('nadeul drink_1 wine_t'),
     clinic: set('yeol hurt uiyak_t talk_taste talk_window learn_breath learn_poison ask_med confide_hurt come_sick2 come_idle_food credit_t'),
   },
 };

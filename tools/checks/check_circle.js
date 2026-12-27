@@ -24,7 +24,7 @@ function run(name, P0, prep, fn, check) {
     runs++;
     try {
       const P = P0(); if (!P) { console.log('SKIP', name); return; }
-      prep(P);
+      prep(P); gate(true);
       const L0 = P.log.reduce((a, c) => a + c.lines.length, 0);
       const asked = drive(P, fn(P), pick);
       const after = P.log.flatMap(c => c.lines).slice(L0).map(l => String(l.t)).join(' ');
@@ -32,9 +32,11 @@ function run(name, P0, prep, fn, check) {
       if (BAD.test(bare)) { fail++; console.log('BAD', name, pick, (bare.match(/.{0,60}(undefined|NaN|\[object|을를|(?<![아나])이가|과와|은는|\(으\)).{0,30}/) || [''])[0]); }
       if (pick === 0) texts.push(`[${name}] ${asked[0] ? asked[0].text.slice(0, 200) + ' || ' + asked[0].options.map(o => o[0]).join(' / ') : '(물음 없음)'}\n   -> ${after.replace(/<[^>]+>/g, '').slice(0, 220)}`);
       if (check) { const e = check(P, pick, asked); if (e) { fail++; console.log('CHECK', name, pick, e); } }
-    } catch (e) { fail++; console.log('ERR', name, pick, e.stack.split('\n').slice(0, 3).join(' ')); }
+    } catch (e) { fail++; console.log('ERR', name, pick, e.stack.split('\n').slice(0, 3).join(' ')); } finally { gate(false); }
   }
 }
+// 1부는 갈래 안을 본다. 한 해에 몇 편을 여는지(이야기 감독), 지금 올 수 있는 일인지(문·때)는 다른 검사가 보므로 여기서는 늘 열어 둔다
+const GATE = [LIFE.DIR.enter, LIFE.DIR.fresh, LIFE.door, LIFE.WHEN.own], gate = open => { [LIFE.DIR.enter, LIFE.DIR.fresh, LIFE.door, LIFE.WHEN.own] = open ? [() => ({ ok: true, free: true, tier: 4 }), () => true, () => true, () => 1] : GATE; };
 // 산문에 사는 본산제자 생애를 찾는다
 let sectSeed = null, sectAge = 0;
 // 말미·별호·대제자를 다 볼 수 있는 사람이라야 한다: 출가하지 않는 정파 산문의 제자이고 부모가 살아 있다

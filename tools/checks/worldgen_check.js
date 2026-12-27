@@ -1,6 +1,6 @@
 // 시드 배치 층(engine/world/worldgen.js) 점검. 세계 시드 여럿으로 1440~1639년을 돌려 층이 큰 줄기를 흔들지 않는지와 이야기가 고르게 나는지 잰다.
 // 실행: node tools/checks/worldgen_check.js [시드 수=200] [--show 시드]
-//  - 큰 세력(위상 2 이상)이 층 없이 돌린 정본과 같은 해에 살아 있는가
+//  - 정본에서 살아남은 큰 세력(위상 2 이상)이 그대로 있고, 전쟁으로 멸문한 큰 세력이 없는가
 //  - 닻(큰 사건)이 정본과 같은 갈래로 났는가(해는 몇 해 밀릴 수 있다)
 //  - 세계마다 소문·쟁탈·복수·혼약 따위가 몇 번 났는가(너무 잦거나 드물지 않은가)
 // 실패하면 종료 코드 1.
@@ -25,7 +25,9 @@ const base = run(1, false), baseBig = bigAlive(base), baseAnc = anchors(base);
 const fails = [], tally = {}, per = [];
 for (let i = 0; i < N; i++) {
   const s = 1000 + i * 7919, w = run(s, true);
-  if (bigAlive(w) !== baseBig) fails.push(`시드 ${s}: 1639년 큰 세력 생존이 정본과 다름\n  정본 ${baseBig}\n  층   ${bigAlive(w)}`);
+  const now = bigAlive(w).split(','), gone = baseBig.split(',').filter(id => !now.includes(id)); // 층 없는 정본에서는 큰 세력도 전쟁으로 멸문하지만, 층이 도는 세계(1440년부터)에서는 멸문하지 않고 봉문한다(2026-12-10 사용자)
+  if (gone.length) fails.push(`시드 ${s}: 정본에서 살아남은 큰 세력이 없어짐 ${gone.join(', ')}`);
+  const wiped = w.ev.filter(e => e.y >= 1440 && e.k === '멸문' && /에게 멸문당했다/.test(e.t) && w.list.some(f => f.id === e.f && (f.prestige || 1) >= 2)); if (wiped.length) fails.push(`시드 ${s}: 큰 세력이 전쟁으로 멸문함 ${wiped.map(e => e.t).join(' ')}`);
   if (anchors(w) !== baseAnc) fails.push(`시드 ${s}: 닻이 정본과 다름`);
   const c = {}; for (const e of w.wg.lore) c[e.k] = (c[e.k] || 0) + 1;
   for (const [k, v] of Object.entries(c)) (tally[k] = tally[k] || []).push(v);
@@ -38,4 +40,4 @@ for (let i = 0; i < N; i++) {
 console.log(`\n세계 ${N}개, 1440~1639년 층 사건 수(세계 하나당 평균 / 최소 / 최대):`);
 for (const [k, v] of Object.entries(tally)) { const a = v.concat(Array(N - v.length).fill(0)); console.log(`  ${k.padEnd(4)} ${(a.reduce((x, y) => x + y, 0) / N).toFixed(1)} / ${Math.min(...a)} / ${Math.max(...a)}`); }
 if (fails.length) { console.log(`\n실패 ${fails.length}건`); console.log(fails.slice(0, 8).join('\n')); process.exit(1); }
-console.log('\n큰 세력 생존·닻 모두 정본과 같음');
+console.log('\n큰 세력 생존, 닻 모두 맞음');

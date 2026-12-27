@@ -41,6 +41,6 @@ for (const s of list) if (!seen[s.id] || !seen[s.id].돌림) bad[`${s.id} 한 �
 { const fs = require('fs'), path = require('path'), ST = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품'.split(' '));
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
   for (const f of walk(path.resolve(__dirname, '../../v2/data'))) { const t = fs.readFileSync(f, 'utf8'), at = i => `${path.basename(f)}:${t.slice(0, i).split('\n').length}`;
-    for (const m of t.matchAll(/\(([가-힣]+) \d+\) *->/g)) if (!ST.has(m[1]) && m[1] !== '풍모') bad[`${at(m.index)} 없는 능력치로 판정: ${m[1]}`] = 1;
+    for (const m of t.matchAll(/\(([가-힣]+) \d+\) *->/g)) if (!ST.has(m[1]) && m[1] !== '풍모' && !(/calling/.test(f) && LIFE.CALL.SK[m[1]])) bad[`${at(m.index)} 없는 능력치로 판정: ${m[1]}`] = 1;
     for (const m of t.matchAll(/~[^\n]*?grow:([가-힣]+)/g)) if (!ST.has(m[1])) bad[`${at(m.index)} 없는 능력치 성장: ${m[1]}`] = 1; } }
 const l = Object.keys(bad); console.log(`걸린 것 ${l.length}`); for (const x of l) console.log('  ' + x); process.exit(l.length ? 1 : 0);

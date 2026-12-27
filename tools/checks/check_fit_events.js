@@ -36,7 +36,7 @@ const RULES = [
   ['공적·사마에게 정파의 초빙', P => P.flags.gongjeok || ['사', '마'].includes(I.sideOf(P)), (t) => RECRUIT.test(t) && RE_JUNG.test(t)],
   ['정파 소속에게 사·마의 초빙', P => P.member && fac(P.member.fid).t === '정', (t) => RECRUIT.test(t) && RE_EVIL.test(t)],
   ['공적에게 정파의 호의·부탁', P => P.flags.gongjeok, (t) => RE_JUNG.test(t) && !/친다|토벌|추살|꺾은/.test(t) && /부탁|청한다|도와 달|도움을 청|초대|모시|손을 보태|협력/.test(t)],
-  ['절정 이상에게 잔일', P => P.realm >= 4, (t) => LOWJOB.test(t)],
+  ['절정 이상에게 잔일', P => P.realm >= 4, (t, q) => LOWJOB.test(q.options.map(o => `${o[0]} ${o[1] || ''}`).join(' / '))] /* 본문에는 남이 심부름을 온 이야기가 섞이므로 내가 할 일인 선택지만 본다 */,
   ['기혼에게 혼담', P => P.spouse && P.spouse.alive, (t) => WED.test(t) && !/자식|딸|아들|제자|조카/.test(t)],
   ['수장에게 말단 대우', P => P.flags.leader || P.force, (t) => /말단|신입|입문제자/.test(t)],
 ];

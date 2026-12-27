@@ -1,12 +1,13 @@
 // 주연 대본 검사(docs/design/story/lead-events.md, docs/design/story/scene-craft.md). node tools/checks/check_lead_events.cjs [인물 id] [--draft]
 // 1) 대본 모양: 갈래 이름, 이름 자리, 없는 사람·능력치, 선택지 수  2) 갈래를 모두 걸어 보아 닿지 않는 갈래, 다른 갈래로 새는 갈래, 맺지 않고 도는 갈래
 // 3) 작법: 빈 카드, 갈래별 편수, 숫자, 긴 서술, 똑같은 첫 문장·맺음·되풀이된 줄, 고른 뒤 같은 대꾸, 실패 갈래에 할 말이 없음  4) 실제 엔진으로 돌려 오류를 본다
+// --part 1/3: 글 검사는 모두 하고, 오래 걸리는 엔진 돌리기만 세 몫 가운데 하나를 한다
 // --draft: 편수와 빈 카드는 알리기만 한다
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), root = path.join(__dirname, '..', '..');
 global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
-const args = process.argv.slice(2), draft = args.includes('--draft'), one = args.find(a => a[0] !== '-');
+const args = process.argv.slice(2), draft = args.includes('--draft'), part = args.includes('--part') ? args[args.indexOf('--part') + 1].split('/').map(Number) : [1, 1], one = args.find((a, i) => a[0] !== '-' && args[i - 1] !== '--part');
 const LEV = LIFE.LEV, bad = [], note = [], NAMES = new Set(Object.values(LEV.PERSON).map(p => p.name)), WANT = { 정: 6, 문: 6, 싸움: 6, 일: 10 }, WANT1 = { 정: 3, 싸움: 2, 일: 4 }; // WANT1: 첫 벌 대본(LEAD_SCOPE '첫 벌'). 모두 열여섯 편 넘게. 문파에 든 적 없는 사람도 있어 문 갈래는 따지지 않는다
 // 능력치는 태어난 뒤에 채워지므로 몇 해를 살린 사람으로 본다
 const live = (seed, start, sex) => { for (let t = 0; t < 6; t++) { const P = V2.create({ seed: seed + t * 1009, start, sex }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0; while (!r.done && P.age < 8 && k++ < 3000) { const o = r.value && r.value.options; r = g.next(o ? LIFE.autoPick(P, o, P.R) : null); } if (P.alive && !r.done) return P; } throw Error('살아 있는 사람을 만들지 못했다'); };
@@ -45,7 +46,7 @@ function script(id, src, at) {
 const at0 = (nm, b) => `${nm} 자리 ${b.id}`;
 const FL = {}, flagsOf = id => FL[id] = FL[id] || new Set([...JSON.stringify([(global.LEAD_EV || {})[id], (global.LEAD_MINI || {})[id], (global.LEAD_TOPIC || {})[id], (global.LEAD_DOOR || {})[id], (global.LEAD_GIFT || {})[id], (global.LEAD_CROSS || {})[id]]).matchAll(/flag:([^\s"\\]+)/g)].map(m => m[1])); // 그 사람의 대본이 남기는 표시
 const ids = [...new Set(['LEAD_EV', 'LEAD_MINI', 'LEAD_DOOR', 'LEAD_TOPIC', 'LEAD_GIFT'].flatMap(k => Object.keys(global[k] || {})))].filter(id => !one || id === one || (LEV.PERSON[id] || {}).name === one);
-for (const id of ids) {
+for (const id of ids) { const mine = ids.indexOf(id) % part[1] === part[0] - 1;
   if (!LEV.PERSON[id]) { bad.push(`없는 사람 ${id}`); continue; }
   const nm = LEV.PERSON[id].name, mini = !(global.LEAD_EV || {})[id], evs = (global.LEAD_EV || {})[id] || (global.LEAD_MINI || {})[id] || [], kinds = {}, T = { say: 0, nar: 0, ask: 0 }, dup = new Set();
   for (const e of evs) {
@@ -61,14 +62,14 @@ for (const id of ids) {
       for (const t of (b.if || '').split(/[&,]/).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정):/.test(t) && !flagsOf(id).has(t)) bad.push(`${at}: 없는 조건 「${t}」`);
       if (b.at === '옴:호법섬' && !/~[^\n]*out:맡김/.test(b.play)) bad.push(`${at}: 맡기는 갈래에 ~ out:맡김이 없다`); }
     if (B.length) { console.log(`${nm} 작은 자리 ${B.length}편 ${JSON.stringify(cnt)}`); let n1 = 0; const pool = [0, 1, 2, 3].map(v => live(911 + v * 17, V2.START_IDS[v * 3 % 12], v % 2 ? 'f' : 'm'));
-      for (const b of B) for (let v = 0; v < 8; v++) { const P = pool[v % 4]; Object.assign(P, { auto: false, alive: true, hurt: 0, age: 34, year: 1524, month: 5 }); LIFE._curP = P; P.card = P.card || { lines: [] };
+      for (const b of B) for (let v = 0; mine && v < 8; v++) { const P = pool[v % 4]; Object.assign(P, { auto: false, alive: true, hurt: 0, age: 34, year: 1524, month: 5 }); LIFE._curP = P; P.card = P.card || { lines: [] };
         try { const p = LEV.PERSON[id], n = P.bonds.find(x => x.v2id === id) || (LEV.peer(id) ? V2.meetPeer(P, p, '아는 사람') : V2.meetV2(P, p, '아는 사람')); Object.assign(n, { alive: true, bond: 40, age: P.year - p.born }); const g = LEV.side(P, n, b, b.t, { here: true }); let r = g.next(), k = 0; while (!r.done && k++ < 300) { const q = r.value, os = q && (q.talk ? q.talk.opts : q.options); r = g.next(os && os.length ? (v + k) % os.length : null); } if (!r.done) bad.push(`${at0(nm, b)}: 끝나지 않는다`); n1++; } catch (x) { bad.push(`${at0(nm, b)} 돌리기: ${x.message}`); break; } }
       console.log(`  엔진으로 ${n1}번 돌림`); } }
   // 길에서 마주치는 일(LEAD_CROSS, v2/engine/activities/crossing.js): 카드·모양·결말 낱말, 까닭을 바꿔 가며 실제 엔진으로
   { const X = (global.LEAD_CROSS || {})[id] || [], WHY = ['동행', '한솥', '이웃', '길'], TAG = new Set(WHY.concat(['의뢰', '진적'])); let n2 = 0; const outs = {};
     for (const b of X) { const at = `${nm} 마주침 ${b.id}`; if (!b.card) bad.push(`${at}: 카드가 비었다`); if (!['추적', '재등장', '비무', '구함'].includes(b.k)) bad.push(`${at}: 없는 갈래 「${b.k}」`); script(id, b, at);
       for (const t of [...`[${b.if || ''}]\n${b.play}`.matchAll(/^(?:\* )?\[([^\]]+)\]/gm)].flatMap(m => m[1].split(/[&,]/)).map(t => t.trim().replace(/^!/, '')).filter(Boolean)) if (!TAG.has(t) && !LEV.COND[t] && !/^(해|나이|경지|특성|사건|산사람|소속|지방|시작|정):/.test(t) && !flagsOf(id).has(t)) bad.push(`${at}: 없는 조건 「${t}」`);
-      for (let v = 0; v < 16; v++) { const P = live(1311 + v % 4 * 17, V2.START_IDS[v % 4 * 3], v % 2 ? 'f' : 'm'); Object.assign(P, { auto: false, alive: true, hurt: 0, wounds: [], age: 34, year: 1524, month: 5, realm: 3 }); LIFE._curP = P; P.card = P.card || { lines: [] };
+      for (let v = 0; mine && v < 16; v++) { const P = live(1311 + v % 4 * 17, V2.START_IDS[v % 4 * 3], v % 2 ? 'f' : 'm'); Object.assign(P, { auto: false, alive: true, hurt: 0, wounds: [], age: 34, year: 1524, month: 5, realm: 3 }); LIFE._curP = P; P.card = P.card || { lines: [] };
         try { const p = LEV.PERSON[id], n = LEV.peer(id) ? V2.meetPeer(P, p, '아는 사람') : V2.meetV2(P, p, '아는 사람'); Object.assign(n, { alive: true, bond: 40, age: P.year - p.born }); const vil = LIFE._in.makeNpc(P, '수배된 흉적', [0, 0], { band: [1, 1 + v % 4] }), g = LEV.side(P, n, b, b.t, { vil, vars: { foe: vil.name, last: '석도린', place: '낙양' }, tags: [WHY[v % 4]].concat(v & 4 ? ['의뢰', '진적'] : []) }); let r = g.next(), k = 0; while (!r.done && k++ < 400) { const q = r.value, os = q && (q.talk ? q.talk.opts : q.options); r = g.next(os && os.length ? (v * 7 + k * 3 + (v >> 2)) % os.length : null); }
           if (!r.done) bad.push(`${at}: 끝나지 않는다`); else if (P.alive && ['추적', '재등장'].includes(b.k)) { if (!['잡음', '놓침', '달아남'].includes(r.value)) bad.push(`${at}: 결말 낱말이 없다 「${r.value}」`); outs[r.value] = (outs[r.value] || 0) + 1; } n2++; } catch (x) { bad.push(`${at} 돌리기: ${x.message}`); break; } } }
     if (X.length) console.log(`${nm} 마주침 ${X.length}편, 엔진으로 ${n2}번, 결말 ${JSON.stringify(outs)}`); }
@@ -81,7 +82,7 @@ for (const id of ids) {
   for (const [k, n] of Object.entries(mini ? {} : first1 ? WANT1 : WANT)) if ((kinds[k] || 0) < n) (draft ? note : bad).push(`${nm}: ${k} 갈래 ${kinds[k] || 0}편(기준 ${n})`);
   console.log(`${nm}: ${evs.length}편 ${JSON.stringify(kinds)}, 대사 ${T.say} 서술 ${T.nar} 고르는 자리 ${T.ask}`);
   // 실제 엔진으로 돌린다: 대본마다 여덟 번, 처지를 바꿔 가며
-  let runs = 0; const body = v => live(77 + v * 31 + runs * 7, V2.START_IDS[v % 12], v % 2 ? 'f' : 'm'); for (const e of evs) for (let v = 0; v < 8; v++) {
+  let runs = 0; const body = v => live(77 + v * 31 + runs * 7, V2.START_IDS[v % 12], v % 2 ? 'f' : 'm'); for (const e of evs) for (let v = 0; mine && v < 8; v++) {
     const P = body(v), a = e.age || [20, 40]; P.auto = false; P.age = Math.min(a[1] || 60, (a[0] || 20) + v); P.year = 1490 + P.age; P.month = 5; LIFE._curP = P; P.card = P.card || { lines: [] };
     try { const g = LEV.play(P, id, e, 5); let r = g.next(), k = 0; while (!r.done && k++ < 400) { const q = r.value, os = q && (q.talk ? q.talk.opts : q.options); r = g.next(os && os.length ? (v + k) % os.length : null); } runs++; } catch (x) { bad.push(`${nm} ${e.id} 돌리기: ${x.message}`); break; }
   }

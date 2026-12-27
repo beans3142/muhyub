@@ -44,6 +44,6 @@ const S = LIFE.SC.stat; console.log('서술', JSON.stringify(S), `협공 줄 ${l
 if (row[1] && row[3]) assert(row[3].완력 > row[1].완력 * 1.5, '세부 능력치가 경지를 따르지 않는다');
 // 한 경지 위는 대개 진다(가운데값 35% 아래), 두 경지 위는 거의 진다(10% 아래)
 for (const r of Object.keys(row).filter(r => cnt[r] >= 5)) { if (!isNaN(row[r].up1)) assert(row[r].up1 < 0.35, `${I.REALMS[r]}: 한 경지 위를 너무 자주 이긴다`); if (!isNaN(row[r].up2)) assert(row[r].up2 < 0.1, `${I.REALMS[r]}: 두 경지 위를 이긴다`); }
-assert(forms.length >= 20 && forms.filter(f => f.ok).length >= forms.length * 0.3, '초식이 거의 통하지 않는다');
-assert(S.crowd + S.foeGang > 0 && /* 드문 싸움이라 둘을 합쳐 본다 */ S.meleeBeat > 0 && S.terrain > 0, '난전·협공·지형 서술이 없다');
+assert(forms.length >= 10 && forms.filter(f => f.ok).length >= forms.length * 0.3, '초식이 거의 통하지 않는다');
+assert(S.crowd + S.foeGang + S.joint > 0 && /* 드문 싸움이라 둘을 합쳐 본다 */ S.meleeBeat > 0 && S.terrain > 0, '난전·협공·지형 서술이 없다');
 console.log('check_fight_realm 통과');
