@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `1023877d51463ba3be9608641e2314b2e4581c985ae984bc9462bf272b612014`
+런타임 지문: `fe2851562dba7a9e006b37182e8760ee623ecda96d198732ebb4fea8d91afa9b`
 
 ## 도메인별 핵심 경로
 
@@ -971,7 +971,7 @@ base: `(없음)`
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
 | [engine/abode.js](../../../engine/abode.js) | 152 | v2/index.html #711 |
-| [engine/act.js](../../../engine/act.js) | 271 | v2/index.html #174 |
+| [engine/act.js](../../../engine/act.js) | 273 | v2/index.html #174 |
 | [engine/arms.js](../../../engine/arms.js) | 270 | v2/index.html #256 |
 | [engine/artfx.js](../../../engine/artfx.js) | 415 | v2/index.html #247 |
 | [engine/artgate.js](../../../engine/artgate.js) | 129 | v2/index.html #259 |
@@ -988,7 +988,7 @@ base: `(없음)`
 | [engine/chain.js](../../../engine/chain.js) | 223 | v2/index.html #251 |
 | [engine/choice.js](../../../engine/choice.js) | 897 | v2/index.html #411 |
 | [engine/circle.js](../../../engine/circle.js) | 381 | v2/index.html #279 |
-| [engine/consent.js](../../../engine/consent.js) | 143 | v2/index.html #590 |
+| [engine/consent.js](../../../engine/consent.js) | 145 | v2/index.html #590 |
 | [engine/continuity.js](../../../engine/continuity.js) | 110 | v2/index.html #413 |
 | [engine/council.js](../../../engine/council.js) | 708 | v2/index.html #290 |
 | [engine/cult.js](../../../engine/cult.js) | 858 | v2/index.html #303 |
@@ -1280,7 +1280,7 @@ base: `(없음)`
 | [data/draw/w3_band.js](../../../data/draw/w3_band.js) | 2352 | v2/index.html #692 |
 | [data/draw/w3_book.js](../../../data/draw/w3_book.js) | 1992 | v2/index.html #693 |
 | [data/draw/w3_disciple.js](../../../data/draw/w3_disciple.js) | 2234 | v2/index.html #694 |
-| [data/draw/w3_kin.js](../../../data/draw/w3_kin.js) | 2014 | v2/index.html #695 |
+| [data/draw/w3_kin.js](../../../data/draw/w3_kin.js) | 2015 | v2/index.html #695 |
 | [data/draw/w3_love.js](../../../data/draw/w3_love.js) | 1981 | v2/index.html #696 |
 | [data/draw/w3_master.js](../../../data/draw/w3_master.js) | 2576 | v2/index.html #697 |
 | [data/draw/w3_md.js](../../../data/draw/w3_md.js) | 2463 | v2/index.html #698 |

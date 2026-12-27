@@ -22,6 +22,7 @@
     if (!(LOVE_R.includes(rel) || rel === '배우자') || P.auto || !n) return rel;
     if (n.loveShut) return '아는 사람';
     if (has(n, [rel])) return rel;
+    if (CN.scene) { P.flags.loveNoN = 0; n.spark = null; return rel; } // 새 대화 장면에서 내가 고른 길이 이어 준 사이(engine/act.js)
     const said = P._loveYes === n; if (rel === '배우자') P._loveYes = null;
     const p = P._pickAt, now = p && p.y === P.year && Math.abs((p.m || 0) - (P.month || 0)) <= 1;
     const yes = now && (YES.test(p.l) || (LOVE_ASK.test(p.ask) && (ACCEPT.test(p.l) || YES.test(p.l))));
@@ -70,7 +71,8 @@
   const HOSTILE = /습격|싸움|결투|생사|추격|복수|전장|전선|난전|비무|대련|도전|추살|매복/;
   CN.picked = function (P, q, label) {
     const l = plain(label), ask = plain(q.ask); P._pickAt = { l, ask, y: P.year, m: P.month || 0 };
-    const n = q.who && typeof q.who === 'object' && q.who.name ? q.who : null; if (P.auto || !NO.test(l)) { if (n && !P.auto && n.noN2 && !/^(물러난|피한)/.test(l)) n.noN2 = 0; return; }
+    const n = q.who && typeof q.who === 'object' && q.who.name ? q.who : null; const ki = q._k ? (q.options || []).findIndex(o => plain(Array.isArray(o) ? o[0] : o) === l) : -1, no = ki >= 0 && q._k[ki] ? q._k[ki] === '거절' : NO.test(l); // 새 대화 장면은 글귀가 아니라 길의 뜻으로 가린다
+    if (P.auto || !no) { if (n && !P.auto && n.noN2 && !/^(물러난|피한)/.test(l)) n.noN2 = 0; return; }
     if (LOVE_ASK.test(ask) || (n && has(n, LOVE_R) && /마음|혼인|헤어|접는다/.test(l))) { CN.after = () => CN.refuse(P, n); return; }
     if (n && !has(n, KIN) && !HOSTILE.test(ask) && P.bonds && P.bonds.includes(n) && !(P.member && n.fid === P.member.fid)) {
       n.noN2 = (n.noN2 || 0) + 1;
@@ -82,7 +84,7 @@
   CN.skip = function (P, q) {
     if (P.auto || !q || q.input || q.notice || q._menu) return null;
     const ask = plain(q.ask), n = q.who && typeof q.who === 'object' ? q.who : null;
-    const love = LOVE_ASK.test(ask), i = () => { const k = q.options.map(o => plain(Array.isArray(o) ? o[0] : o)).findIndex(l => NO.test(l)); return k < 0 ? null : k; };
+    const love = LOVE_ASK.test(ask), i = () => { const kd = q._k ? q._k.indexOf('거절') : -1; if (kd >= 0) return kd; const k = q.options.map(o => plain(Array.isArray(o) ? o[0] : o)).findIndex(l => NO.test(l)); return k < 0 ? null : k; };
     if (n && has(n, ['배우자'])) return null;
     if (P._visiting) return null; // 내가 먼저 찾아간 자리
     if (n && CN.shunned(n) && !HOSTILE.test(ask)) return i();
