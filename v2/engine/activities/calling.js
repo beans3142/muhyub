@@ -3,7 +3,7 @@
 //  사건 { id, t 제목, k 갈래(배움·일·길·문·큰일), rung [낮은 단, 높은 단], age, need 조건 낱말, after [앞 사건], gap 사이 해, w 몫, who 마주 앉는 사람, bg, mo, rep 되풀이하는 해, dies 이 일로 그 사람이 세상을 떠난다(까닭), start 첫걸음이라 먼저 오는 일, main 내 가게나 자리가 있어야 하는 일, play 대본, end { 결말: 연표에 남는 말 } }
 //  대본은 v2/engine/activities/leadev.js의 문법 그대로이고 낱말이 몇 개 는다.
 //    조건  단:2-4 · 솜:300(이 일의 솜씨) · 돈:100 · 길:살림 · 유품:needle · 업:doctor · 겪음:사건 · 열림:herb · 독(독을 다룬다)
-//    결과  skill+20 · pay+2(이 단의 벌이에 견준 몫 1~4) · road:살림+2 · open:herb(그 길이 열린다) · take:doctor(생업으로 삼는다) · rung+ · item:열쇠 · poison+1 · mend(내 몸이 낫는다)
+//    결과  die:사람열쇠(그 사람이 세상을 떠난다) · skill+20 · pay+2(이 단의 벌이에 견준 몫 1~4) · road:살림+2 · open:herb(그 길이 열린다) · take:doctor(생업으로 삼는다) · rung+ · item:열쇠 · poison+1 · mend(내 몸이 낫는다)
 //    판정  (의술 55)처럼 솜씨 이름을 쓰면 능력치에 솜씨가 더해진다
 //  P.v2.call = { done { '일:사건': 해 }, road { 일: { 길: 몫 } }, open { 일: 해 }, who { '일:사람': npc }, out { '일:사건': 결말 }, y 마지막 해 }
 (function (G) {
@@ -46,6 +46,7 @@ C.fx = function (P, c, l) {
     else if (k === 'item') { if (LIFE.BAG && LIFE.BAG.gain) LIFE.BAG.gain(P, v); }
     else if (k === 'poison') { if (LIFE.POISON && LIFE.POISON.learn) LIFE.POISON.learn(P, v); else P.v2.poisonPt = (P.v2.poisonPt || 0) + v; }
     else if (k === 'mend') { P.hurt = Math.max(0, (P.hurt || 0) - 1); }
+    else if (k === 'die') { const n = C.who(P, id, v); if (n && n.alive !== false) { n.alive = false; n.died = P.year; } } // 이 길에서 그 사람이 세상을 떠난다
   }
 };
 C.open = function (P, id, quiet) { const T = st(P); if (!D[id] || T.open[id]) return; T.open[id] = P.year; const s = D[id].sk[0]; P.skill[s] = Math.max(P.skill[s] || 0, 60); if (!quiet && C.now(P, id) < 0) I().say(P, `${D[id].n}의 길이 조금 열렸다. 하던 일을 그대로 하면서도 이 일이 가끔 나를 찾는다.`, 'path', P.month); };
@@ -66,10 +67,12 @@ if (LIFE.ACHS && !LIFE.ACHS.includes('두 가지 삶')) LIFE.ACHS.push('두 가�
 C.ach = function (P) {
   const i = I(); if (!i.addAch) return;
   let n = 0;
-  for (const id of C.ids) { const r = C.now(P, id); if (r < 0) continue; n++;
+  for (const id of C.ids) {
+    const r = C.now(P, id), sk = C.skill(P, id);
+    if (r >= 0 || sk >= 260) n++; // 업으로 삼았거나, 그만두고도 솜씨가 남았으면 그 삶을 산 것이다
     const a = ACH[id]; if (!a) continue;
-    if (r >= 2 || C.skill(P, id) >= 420) i.addAch(P, a[0]);
-    if (r >= 4 || C.skill(P, id) >= 800) i.addAch(P, a[1]); }
+    if (r >= 2 || sk >= 420) i.addAch(P, a[0]);
+    if (r >= 4 || sk >= 800) i.addAch(P, a[1]); }
   if (n >= 2) i.addAch(P, '두 가지 삶');
 };
 

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e500325c63367834d06c0e0768dd259c633ca68a275a4a7089fbd761868ebde2`
+런타임 지문: `04fc425a49726ca0a20c556e62f54310ca99e18a4b24be19fcfccb04db7c6b0b`
 
 ## 도메인별 핵심 경로
 
@@ -1542,7 +1542,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 89 | v2/index.html #597 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 319 | v2/index.html #440 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #580 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 118 | v2/index.html #576 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 121 | v2/index.html #576 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 101 | v2/index.html #596 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #510 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 56 | v2/index.html #512 |
@@ -2013,7 +2013,7 @@ base: `(없음)`
 | [data/traits_more.js](../../../data/traits_more.js) | 134 | v1/index.html #14, v2/index.html #16 |
 | [data/traits_story.js](../../../data/traits_story.js) | 55 | v1/index.html #28, v2/index.html #30 |
 | [data/traits_tune.js](../../../data/traits_tune.js) | 218 | v1/index.html #275, v2/index.html #306 |
-| [data/trifle/calling.js](../../../data/trifle/calling.js) | 228 | v2/index.html #626 |
+| [data/trifle/calling.js](../../../data/trifle/calling.js) | 311 | v2/index.html #626 |
 | [data/trifle/common.js](../../../data/trifle/common.js) | 106 | v2/index.html #627 |
 | [data/trifle/ledger.js](../../../data/trifle/ledger.js) | 767 | v2/index.html #624 |
 | [data/trifle/minor.js](../../../data/trifle/minor.js) | 123 | v2/index.html #625 |
@@ -2041,11 +2041,11 @@ base: `(없음)`
 | [v2/data/biome.js](../../../v2/data/biome.js) | 145 | v2/index.html #503 |
 | [v2/data/boon.js](../../../v2/data/boon.js) | 891 | v2/index.html #579 |
 | [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1673 | v2/index.html #570 |
-| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 640 | v2/index.html #575 |
-| [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 767 | v2/index.html #573 |
+| [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 767 | v2/index.html #575 |
+| [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 871 | v2/index.html #573 |
 | [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 946 | v2/index.html #571 |
 | [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 617 | v2/index.html #572 |
-| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 379 | v2/index.html #574 |
+| [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 477 | v2/index.html #574 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 645 | v2/index.html #435 |
 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 906 | v2/index.html #643 |
 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 66 | v2/index.html #644 |
@@ -2233,7 +2233,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 137 | 직접 src 목록 없음 |
-| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 29 | 직접 src 목록 없음 |
+| [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 30 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_choice_use.cjs](../../../tools/checks/check_choice_use.cjs) | 14 | 직접 src 목록 없음 |

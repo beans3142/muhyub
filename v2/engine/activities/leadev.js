@@ -403,7 +403,7 @@ function fxOf(s) {
     else if ((m = w.match(/^meet:([가-힣]+)([+-]\d+)$/))) (r.meet = r.meet || []).push([m[1], +m[2]]);
     else if ((m = w.match(/^npc:(win|lose|mend)$/))) r[`npc_${m[1]}`] = 1; else if ((m = w.match(/^npc:hurt:(\d)(?::(.+))?$/))) r.npcHurt = [+m[1], m[2] || '외상'];
     else if (w === 'turn' || w === 'quit' || w === 'shut') r[w] = true;
-    else if ((m = w.match(/^(skill|pay|poison)([+-]\d+)$/))) (r.call = r.call || []).push([m[1], +m[2]]); else if ((m = w.match(/^road:([가-힣]+)\+(\d+)$/))) (r.call = r.call || []).push(['road', [m[1], +m[2]]]); else if ((m = w.match(/^(open|take|item):(.+)$/))) (r.call = r.call || []).push([m[1], m[2]]); else if (w === 'rung+' || w === 'mend') (r.call = r.call || []).push([w.replace('+', ''), 1]); // 삶의 길(v2/engine/calling.js)
+    else if ((m = w.match(/^(skill|pay|poison)([+-]\d+)$/))) (r.call = r.call || []).push([m[1], +m[2]]); else if ((m = w.match(/^road:([가-힣]+)\+(\d+)$/))) (r.call = r.call || []).push(['road', [m[1], +m[2]]]); else if ((m = w.match(/^(open|take|item|die):(.+)$/))) (r.call = r.call || []).push([m[1], m[2]]); else if (w === 'rung+' || w === 'mend') (r.call = r.call || []).push([w.replace('+', ''), 1]); // 삶의 길(v2/engine/calling.js)
     else throw Error(`대본 결과 모양: ${w}`);
   }
   return r;
