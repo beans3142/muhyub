@@ -1,0 +1,1729 @@
+﻿사건,처리,합칠_곳,장면_수,남은_옛_장면,등장_조건,선택지_수,까닭,확인,첫_제목,파일
+ag_ev_glory,아직,,1,1,,,,,나를 모르는 이야기,data/evl/child4.js
+ag_ev_vigor,아직,,1,1,,,,,단오 모래판,data/evl/child4.js
+ag_village_elder,아직,,1,1,,,,,첫 물,data/evl/child4.js
+al_dano,아직,,2,2,,,,,단오 씨름판,data/evl/child.js
+al_flood,아직,,2,2,,,,,돌아오지 않는 배,data/evl/child.js
+al_friend_base,아직,,1,1,,,,,우리만 아는 자리,data/evl/child.js
+al_friend_dream,아직,,1,1,,,,,커서 뭐 할래,data/evl/child.js
+al_friend_home,아직,,1,1,,,,,동무네 부엌,data/evl/child.js
+al_friend_meet,아직,,1,1,,,,,이사 온 아이,data/evl/child.js
+al_friend_quarrel,아직,,1,1,,,,,쪼개진 팽이,data/evl/child.js
+al_haunted,아직,,1,1,,,,,마을 끝 흉가,data/evl/child.js
+al_herb_lesson,아직,,1,1,,,,,약방의 저녁,data/evl/child.js
+al_herb_meet,아직,,1,1,,,,,흐트러진 약재,data/evl/child.js
+al_inn_meet,아직,,1,1,,,,,간장 심부름,data/evl/child.js
+al_inn_trouble,아직,,1,1,,,,,주막의 행패,data/evl/child.js
+al_smith_knife,앞 묶음에서 끝남,,1,0,,,,,영감의 덴 손,data/evl/child.js
+al_smith_meet,아직,,1,1,,,,,대장간 풀무,data/evl/child.js
+bl_covet,아직,,2,2,,,,,벽에 걸 것,data/evl/sect.js
+bt_band_sa_kin,아직,,2,1,,,,,흑도의 셈,data/evl/sapa.js
+bt_hot_brothers,아직,,2,2,,,,,멱살의 값,data/evl/sapa.js
+bt_proud_challenge,아직,,2,2,,,,,객잔 구석의 웃음,data/evl/sapa.js
+bt_sly_trap,아직,,2,2,,,,,양쪽에서 받은 것,data/evl/sapa.js
+bt_timid_test,아직,,2,2,,,,,두고 온 사람,data/evl/sapa.js
+bt_zeal_doubt,제거(백업),,1,0,뜨지 않음,,신앙을 묻고 답하다 끝난다. 골라도 달라지는 일이 없다,글을 읽고 정함 2026-12-27,흔들리는 믿음,data/evl/sapa.js
+cl_bandit_ambush_any,아직,,3,3,,,,,이름을 묻는 도적,data/evl/road.js
+cl_bandit_raid_child,아직,,1,1,,,,,마을에 든 산적,data/evl/road.js
+cl_cliff_old,아직,,1,1,,,,,절벽 아래의 노인,data/evl/road.js
+cl_court_crackdown,아직,,1,1,,,,,관부의 무림인 단속,data/evl/road.js
+cl_courtesan_info,아직,,2,2,,,,,기루의 정보통,data/evl/road.js
+cl_desert_lost,아직,,1,1,,,,,사막의 조난,data/evl/road.js
+cl_dine_dash,아직,,1,1,,,,,밥값 없는 협객,data/evl/road.js
+cl_drunk_master,아직,,1,1,,,,,술 취한 고수의 내기,data/evl/road.js
+cl_fake_manual,아직,,2,2,,,,,천하제일 간판,data/evl/road.js
+cl_haunted_house,고도화,,1,0,그대로,3 → 8,귀신 객잔을 여기로 합쳤다,글을 읽고 정함 2026-12-27,귀신 나오는 폐가,data/evl/road.js
+cl_inn_hidden,아직,,3,3,,,,,객잔에서 드러난 솜씨,data/evl/road.js
+cl_league_exam,아직,,1,1,,,,,무림맹 신인 시험,data/evl/road.js
+cl_massacre_manor,앞 묶음에서 끝남,,2,0,,,,,피로 물든 장원,data/evl/road.js
+cl_monk_woodcut,앞 묶음에서 끝남,,1,0,,,,,절에서 장작 패기,data/evl/road.js
+cl_poisoned_beauty,앞 묶음에서 끝남,,3,0,,,,,미리 금 간 검,data/evl/road.js
+cl_secret_overhear,아직,,1,1,,,,,엿들은 부모의 말,data/evl/road.js
+cl_snakebite_friend,아직,,1,1,,,,,독사에 물린 동무,data/evl/road.js
+cl_spirit_cub,아직,,2,1,,,,,굴 입구를 막은 것,data/evl/road.js
+dk_father,아직,,1,1,,,,,피 묻은 옷자락,data/evl/tradeb_cult.js
+dk_outside,아직,,1,1,,,,,담 너머 동무,data/evl/tradeb_cult.js
+dk_patrol,아직,,1,1,,,,,정파 순찰,data/evl/tradeb_cult.js
+dk_trial,아직,,1,1,,,,,독충 항아리,data/evl/tradeb_cult.js
+du_k_horse,아직,,1,1,,,,,파발마,data/evl/sapa.js
+du_k_muster,아직,,1,1,,,,,출정 배웅,data/evl/sapa.js
+du_k_spear,아직,,1,1,,,,,아버지의 창,data/evl/sapa.js
+en_ar_voice,아직,,2,2,,,,,빚 대신 기방에서 세 해,data/evl/tradea7.js
+en_hb_oldman,아직,,2,2,,,,,등에 업힌 풀 이름,data/evl/tradea7.js
+fl_heirloom,아직,,1,1,,,,,패의 뒷면,data/evl/sect8.js
+hb_bridge,아직,,2,2,,,,,다리 밑 자리,data/evl/child.js
+hd_enter,아직,,1,1,,,,,무관 문턱,data/evl/child.js
+hd_mabu,아직,,1,1,,,,,마보 석 달,data/evl/child.js
+hd_tourney,아직,,1,1,,,,,읍내 단오 겨루기,data/evl/child.js
+hf_ox,아직,,1,1,,,,,소 꼴 먹이기,data/evl/child.js
+hf_rent,앞 묶음에서 끝남,,1,0,,,,,마름의 되,data/evl/child.js
+hh_trap,아직,,1,1,,,,,눈 위의 덫,data/evl/child.js
+hk_guan_bow,아직,,1,1,,,,,과녁에 꽂힌 화살,data/evl/road.js
+hk_guan_bribe,앞 묶음에서 끝남,,1,0,,,,,엿 한 가락,data/evl/road.js
+hk_ma_apostate,아직,,1,1,,,,,배교자의 날,data/evl/road.js
+hk_ma_tell,앞 묶음에서 끝남,,1,0,,,,,집사의 물음,data/evl/road.js
+hk_sa_cargo,앞 묶음에서 끝남,,1,0,,,,,강에 빠진 비단,data/evl/road.js
+hk_sa_constable,앞 묶음에서 끝남,,1,0,,,,,모자란 상납,data/evl/road.js
+hk_sa_flood,아직,,1,1,,,,,불어난 강,data/evl/road.js
+hk_sa_river,아직,,1,1,,,,,강에 던져진 사람,data/evl/road.js
+hk_sa_tattoo,아직,,1,1,,,,,방의 먹물,data/evl/road.js
+hm_peddle,아직,,1,1,,,,,봇짐 따라 장돌기,data/evl/child.js
+hm_shop,아직,,3,1,,,,,객잔 심부름,data/evl/child.js
+hs_enter,아직,,1,1,,,,,서당에 들다,data/evl/child.js
+hs_exam,아직,,1,1,,,,,고을 동시,data/evl/child.js
+hs_fee,아직,,2,2,,,,,수업료 대신,data/evl/child.js
+hs_rival,아직,,1,1,,,,,같은 상 앞의 아이,data/evl/child.js
+hs_rod,앞 묶음에서 끝남,,1,0,,,,,종아리에 핀 꽃,data/evl/child.js
+hsc_father,아직,,1,1,,,,,아버지의 글방,data/evl/child.js
+hsm_temper,아직,,4,4,,,,,담금질,data/evl/child.js
+k_beast,아직,,1,1,,,,,산짐승,data/evl/child.js
+k_beggar,아직,,1,1,,,,,거지 아이,data/evl/child.js
+k_bully,아직,,4,3,,,,,뒷간 뒤의 울음,data/evl/child.js
+k_corpse,아직,,1,1,,,,,강가의 시체,data/evl/child.js
+k_errand,아직,,4,2,,,,,생선 광주리,data/evl/child.js
+k_escort,아직,,1,1,,,,,표국 구경,data/evl/child.js
+k_go,아직,,1,1,,,,,바둑 두는 노인,data/evl/child.js
+k_herb,앞 묶음에서 끝남,,2,0,,,,,벼랑의 붉은 열매,data/jh_road.js
+k_kite,아직,,1,1,,,,,연날리기,data/evl/child.js
+k_melon,아직,,1,1,,,,,참외 서리,data/evl/child.js
+k_monk,아직,,1,1,,,,,탁발승,data/evl/child.js
+k_puppy,아직,,2,2,,,,,쪽빛 헝겊,data/evl/child.js
+k_rain,아직,,2,2,,,,,기우제,data/evl/child.js
+k_school,아직,,3,3,,,,,무관 엿보기,data/evl/child.js
+k_sick,앞 묶음에서 끝남,,1,0,,,,,동생의 열,data/evl/child.js
+k_stream,아직,,2,1,,,,,개울의 물고기,data/evl/child.js
+k_tale,아직,,1,1,,,,,노인의 옛이야기,data/evl/child.js
+k_thief,아직,,1,1,,,,,소매치기,data/evl/child.js
+k_wine,아직,,1,1,,,,,첫 술,data/evl/child.js
+lk_a_k_shrine,아직,,2,2,,,,,떡판 옆 반나절,data/evl/child.js
+lk_b_a_framed,아직,,3,3,,,,,험상궂은 자,data/evl/child5.js
+lk_b_kid_blind,아직,,1,1,,,,,눈먼 동무,data/evl/child.js
+lk_b_kid_hen,아직,,2,2,,,,,씨암탉,data/evl/child.js
+lk_b_y_overheard,아직,,3,3,,,,,비질하는 줄 알고,data/evl/child5.js
+lk_f_abduct,아직,,4,4,,,,,빈 안주인 자리,data/evl/child5.js
+lk_f_leer,아직,,3,3,,,,,국수 한 그릇,data/evl/child5.js
+lk_jealous,아직,,4,4,,,,,쌓인 선물,data/evl/child5.js
+lk_kid_lure,아직,,3,3,,,,,엿과 수레,data/evl/child.js
+lk_looked_down,아직,,2,2,,,,,밥맛 떨어지는 자리,data/evl/child5.js
+lk_m_widow,아직,,4,4,,,,,기루의 문간,data/evl/child5.js
+lk_mocked,아직,,3,2,,,,,잔칫집 대문,data/evl/child.js
+lk_painter,아직,,1,1,,,,,화공이 찾던 얼굴,data/evl/child5.js
+lw_check,아직,,1,1,,,,,관문의 줄,data/evl/sect.js
+lw_wanted,아직,,2,2,,,,,계단을 오르는 발소리,data/evl/sect.js
+m_kid_martial_peek,아직,,1,1,,,,,담 너머 연무장,data/evl/road.js
+m_kid_story,아직,,1,1,,,,,이야기꾼의 협객전,data/evl/road.js
+m_poisoned_well,아직,,2,2,,,,,마을 우물의 독,data/evl/road.js
+m_rain_temple,아직,,3,3,,,,,외나무다리,data/evl/road.js
+m_retired_master,아직,,2,2,,,,,금분세수 잔치,data/evl/road.js
+m_slave_cart,앞 묶음에서 끝남,,3,0,,,,,광산으로 가는 배,data/evl/road.js
+m_tomb_robbers,아직,,2,2,,,,,도굴꾼의 제안,data/evl/road.js
+mc_friend,아직,,1,1,,,,,낯선 눈빛,data/evl/sapa.js
+nw_guard,아직,,1,1,,,,,객잔 뒷방의 서생,data/evl/sect8.js
+p12_beggar_code,아직,,1,1,,,,,거지들의 암호,data/evl/bonds.js
+p12_blood_altar,아직,,1,1,,,,,폐사의 붉은 제단,data/evl/bonds.js
+p12_cliff,아직,,2,2,,,,,절벽의 덩굴,data/evl/bonds.js
+p12_demon_whisper,아직,,1,1,,,,,달콤한 지름길,data/evl/bonds.js
+p12_escort_flag,아직,,2,2,,,,,찢어진 표기,data/evl/bonds.js
+p12_fake_book,아직,,2,1,,,,,엽전 세 닢의 판돈,data/evl/bonds.js
+p12_flood_orphan,아직,,3,3,,,,,성 안의 큰불,data/evl/bonds.js
+p12_hidden_expert,아직,,2,2,,,,,땔나무꾼의 발자국,data/evl/bonds.js
+p12_inn_poison,아직,,1,1,,,,,밀실의 제안,data/evl/bonds.js
+p12_masked_child,아직,,2,2,,,,,이름을 얻은 아이,data/evl/bonds.js
+p12_salt,아직,,3,1,,,,,나루를 막은 쇠사슬,data/evl/bonds.js
+p13_abandoned_disciple,아직,,1,1,,,,,문밖에 버려진 제자,data/evl/road.js
+p13_blood_doctor,아직,,1,1,,,,,사람을 살리는 독객,data/evl/road.js
+p13_false_heir,아직,,1,1,,,,,명문의 후계자라는 사람,data/evl/road.js
+p13_hollow_sword,아직,,1,1,,,,,칼집 속의 소리,data/evl/road.js
+p13_red_wedding,아직,,1,1,,,,,혼례의 빈 상석,data/evl/road.js
+p13_stolen_form,아직,,1,1,,,,,내 초식을 쓰는 타문 제자,data/evl/road.js
+pm_eclipsed,아직,,1,1,,,,,인물로 치면,data/evl/self3.js
+qi_resonance,아직,,1,1,,,,,같은 결의 내공,data/evl/sapa.js
+qi_suspect,아직,,1,1,,,,,마기를 알아본 눈,data/evl/sapa.js
+r_festival,아직,,1,1,,,,,등불 축제,data/evl/road.js
+rm_bandit_road,아직,,2,2,,,,,소금 한 짐,data/evl/child2.js
+rm_beast_track,아직,,1,1,,,,,약초 냄새 나는 발톱,data/evl/child2.js
+rm_courier,아직,,1,1,,,,,피 묻은 서신,data/evl/child2.js
+rm_ferry,아직,,3,3,,,,,강 한가운데,data/evl/child2.js
+rm_gamble,아직,,1,1,,,,,밑장,data/evl/child2.js
+rm_inn_brawl,아직,,2,2,,,,,빈 칼집,data/evl/child2.js
+rm_lost_child,아직,,1,1,,,,,길에서 우는 아이,data/evl/child2.js
+rm_martial_hall,아직,,2,2,,,,,한쪽만 팬 기둥,data/evl/child2.js
+rm_old_beggar,아직,,1,1,,,,,모퉁이의 거지,data/evl/child2.js
+rm_poisoned_well,아직,,1,1,,,,,두레박 줄,data/evl/child2.js
+rm_scholar_debate,아직,,1,1,,,,,무를 비웃는 선비,data/evl/child2.js
+rm_strange_sword,아직,,1,1,,,,,팔리지 않는 칼,data/evl/child2.js
+rm_temple_night,아직,,1,1,,,,,먼저 온 불,data/evl/child2.js
+rm_wanted,아직,,1,1,,,,,방에 붙은 얼굴,data/evl/child2.js
+road_pay,아직,,1,1,,,,,돌아온 돈 냄새,data/act_road.js
+rv_k_flag,아직,,1,1,,,,,망루의 깃발,data/evl/road.js
+s3_new_year,아직,,1,1,,,,,설날,data/evl/sapa.js
+s4_rain_shelter,아직,,2,2,,,,,몰락한 귀공자,data/evl/bonds.js
+s4_village_hero,아직,,3,3,,,,,내가 죽었다는 소문,data/evl/bonds.js
+s4_wedding_crash,아직,,1,1,,,,,혼례식의 칼,data/evl/bonds.js
+sd_old_mother,아직,,1,1,,,,,창고에 앉혔던 노파,data/evl/sapa.js
+sd_rigged_dice,고도화,,2,0,「빚 대신 사람」에서 온 때도 딸 갈래로 가게 함,4·4 → 9·10,노름빚 사건 둘을 여기로 모았다,글을 읽고 정함 2026-12-27,노름판의 덫,data/evl/sapa.js
+sd_t_festival,아직,,1,1,,,,,그네 옆의 칼,data/evl/self2.js
+sx_bang_dojo,아직,,1,1,,,,,무관 현판 값,data/evl/sapa.js
+sx_jiangshi,아직,,2,2,,,,,묻은 사람이 돌아온 마을,data/evl/sapa.js
+sx_mihon,아직,,4,4,,,,,맨발로 깨다,data/evl/sapa.js
+tk_watcher,아직,,2,2,,,,,이긴 사람은 보지 못한 것,data/evl/self7.js
+tr_albino,아직,,1,1,,,,,제단의 흰 아이,data/evl/self7.js
+tr_beauty,아직,,2,2,,,,,골라 바칠 사람,data/evl/self3.js
+tr_blind,아직,,1,1,,,,,찻집 안의 사람 수,data/evl/self7.js
+tr_busybody,아직,,1,1,,,,,남의 집 쌀독,data/evl/self7.js
+tr_chatter,아직,,1,1,,,,,너무 많이 말한 밤,data/evl/self7.js
+tr_cheerful,아직,,1,1,,,,,칼 가는 소리와 농담,data/evl/self7.js
+tr_collector,아직,,1,1,,,,,짝이 있는 물건,data/evl/self7.js
+tr_coward,아직,,1,1,,,,,떨리는 무릎 넷,data/evl/self7.js
+tr_curious,아직,,1,1,,,,,안에서 잠근 문,data/evl/self7.js
+tr_dandy,아직,,1,1,,,,,빈 상석,data/evl/self7.js
+tr_dream,아직,,1,1,,,,,꿈에서 무너진 다리,data/evl/self7.js
+tr_failed,아직,,1,1,,,,,채점하지 않은 답안,data/evl/self7.js
+tr_glutton,아직,,1,1,,,,,만두 백 개,data/evl/self7.js
+tr_greedy,아직,,1,1,,,,,임자 없는 짐,data/evl/self7.js
+tr_grudge,아직,,1,1,,,,,나를 때리던 사람,data/evl/self7.js
+tr_height_fear,아직,,1,1,,,,,아래를 보지 말라는 말,data/evl/self7.js
+tr_honestface,아직,,1,1,,,,,눈이 자꾸 벽장으로 간다,data/evl/self7.js
+tr_insomnia,아직,,1,1,,,,,잠들지 않는 골목,data/evl/self7.js
+tr_lame,아직,,2,2,,,,,목발의 박자,data/evl/self7.js
+tr_mimic,아직,,1,1,,,,,대답하는 수사슴,data/evl/self7.js
+tr_miser,아직,,1,1,,,,,쌀 한 되 빌려 달라는 이웃,data/evl/self7.js
+tr_proud,아직,,1,1,,,,,흉내만 낸 칼,data/evl/self7.js
+tr_repay,아직,,1,1,,,,,밥 한 그릇의 임자,data/evl/self7.js
+tr_sleeptalk,아직,,1,1,,,,,대답까지 하더라는 말,data/evl/self7.js
+tr_sleepwalk,아직,,1,1,,,,,지붕 위의 나,data/evl/self7.js
+tr_spender,아직,,1,1,,,,,오늘은 내가 낸다,data/evl/self7.js
+tr_story,아직,,1,1,,,,,끝을 바꿔 달라는 손님,data/evl/self7.js
+tr_stutter,아직,,1,1,,,,,노래할 때는 막히지 않는다,data/evl/self7.js
+tr_superstition,아직,,1,1,,,,,동쪽으로 가면 피를 본다,data/evl/self7.js
+tr_swim,아직,,2,2,,,,,물을 보지 않고 건너기,data/evl/self7.js
+tr_trust,아직,,1,1,,,,,친절한 길동무,data/evl/self7.js
+v2o_drunk_page,아직,,1,1,,,,,술값 대신 내민 종이,data/evl/self3.js
+v2o_jade_ring_debt,아직,,2,2,,,,,나만 이기는 판,data/evl/self3.js
+v2o_monk_rosary,아직,,3,3,,,,,무거운 알 하나,data/evl/self3.js
+v2o_wax_pill,아직,,1,1,,,,,밀랍에 싼 사례,data/evl/self3.js
+v2o_widow_sword,아직,,1,1,,,,,자꾸 들여다보는 검,data/evl/self3.js
+v2p_inn_suspect,아직,,1,1,,,,,얼굴 반반한 손님 하나,data/evl/self3.js
+v2p_magistrate_feast,아직,,1,1,,,,,시를 듣고 싶다는 초청장,data/evl/self3.js
+v2p_mistaken_guest,아직,,1,1,,,,,사흘 전부터 기다린 방,data/evl/self3.js
+v2p_overheard_salt,아직,,2,2,,,,,술 한 병 더,data/evl/self3.js
+w_duel_watch,아직,,2,2,,,,,움직이지 않는 발,data/evl/child2.js
+wb_gather,아직,,1,1,,,,,주인 잃은 뒷골목,data/evl/sapa.js
+x3_ghost_inn,합침,cl_haunted_house,1,0,제 조건을 그대로 쓴다. 다만 합친 쪽이 열둘에서 마흔다섯 살까지만 받는다,,숨어 사는 사람이 귀신 흉내를 내는 같은 이야기,글을 읽고 정함 2026-12-27,이 층 끝방,data/evl/sapa.js
+xy_bully,아직,,1,1,,,,,엎어진 순무,data/evl/child2.js
+xy_debt,아직,,1,1,,,,,빚에 팔려 가는 딸,data/evl/child2.js
+xy_plague_help,아직,,2,2,,,,,금줄 안쪽,data/evl/child2.js
+xy_tyrant_son,앞 묶음에서 끝남,,2,0,,,,,활 과녁,data/evl/child2.js
+ag_ev_flame,아직,,1,1,,,,,빌지 마라,data/evl/child4.js
+ag_ev_grand,아직,,1,1,,,,,사탕 껍질,data/evl/child4.js
+ag_ev_retired,아직,,1,1,,,,,마지막으로 온 사람,data/evl/child4.js
+cl_disciple_kidnapped,아직,,1,1,,,,,왼손으로 쓴 서신,data/evl/road.js
+f_child_lost,아직,,2,2,,,,,우는 아이,data/evl/road.js
+lf_parent_death,아직,,2,2,,,,,마당의 신발,data/evl/child3.js
+lk_a_a_magistrate,아직,,1,1,,,,,혼자 오라는 말,data/evl/child5.js
+road_ear,아직,,1,1,,,,,기루의 귓속말,data/act_road.js
+sc_w_court,아직,,1,1,,,,,일곱째 줄의 이름,data/evl/self2.js
+sd_r_hostage,아직,,1,1,,,,,문 앞의 보따리,data/evl/self2.js
+sd_r_hostage_end,아직,,1,1,,,,,셋째 굴,data/evl/self2.js
+vow_lord,아직,,1,1,,,,,토호의 앙갚음,data/act_vow.js
+w_aid,아직,,1,1,,,,,맹우의 구원 요청,data/act_world2.js
+w_boy,아직,,1,1,,,,,광 속의 아이,data/act_world2.js
+w_jade,아직,,1,1,,,,,형이 보낸 경고,data/act_world.js
+wb_village_bandit,아직,,1,1,,,,,사당을 차지한 도적,data/evl/sapa.js
+cl_cave_skeleton,아직,,3,3,,,,,빈 함,data/evl/road.js
+cl_hermit_test,아직,,1,1,,,,,은거 고수의 시험,data/evl/road.js
+cl_lightning_fruit,아직,,1,1,,,,,벼락 맞은 신목,data/evl/road.js
+cl_spirit_beast_guard,아직,,2,2,,,,,늪의 연꽃,data/evl/road.js
+m_qy_falling_star,아직,,2,2,,,,,붉어지지 않는 쇠,data/evl/road.js
+m_sword_tomb_call,아직,,1,1,,,,,검총의 부름,data/evl/road.js
+p13_yin_cave,아직,,2,2,,,,,한굴의 고른 숨결,data/evl/road.js
+q_dying_monk,아직,,1,1,,,,,입적하는 노승,data/evl/road.js
+qy_beast_core,아직,,1,1,,,,,물린 자국 둘,data/evl/child3.js
+qy_cave_art,아직,,1,1,,,,,얕아지는 칼자국,data/evl/child3.js
+qy_cliff,아직,,1,1,,,,,손가락으로 판 글,data/evl/child3.js
+qy_dying_master,아직,,1,1,,,,,바위에 기댄 사람,data/evl/child3.js
+qy_herb,아직,,1,1,,,,,덜 익은 열매,data/evl/child3.js
+qy_hermit,아직,,2,2,,,,,젖지 않는 노,data/evl/child3.js
+qy_misread,아직,,1,1,,,,,접힌 장,data/evl/child3.js
+qy_spring,앞 묶음에서 끝남,,1,0,,,,,얼지 않는 샘,data/evl/child3.js
+sd_p_treasure,아직,,1,1,,,,,설산의 약초꾼,data/evl/self2.js
+tk_cook,아직,,1,1,,,,,맛을 맞히는 사람,data/evl/self7.js
+tk_go,아직,,1,1,,,,,바위에 새긴 바둑판,data/evl/self7.js
+tk_herb,아직,,2,2,,,,,일곱 잎 붉은 풀,data/evl/self7.js
+tk_hero,아직,,1,1,,,,,피투성이 고수,data/evl/self7.js
+tk_lost,아직,,1,1,,,,,같은 바위가 세 번째,data/evl/self7.js
+tk_mechanism,아직,,2,2,,,,,톱니가 하나 많은 문,data/evl/self7.js
+tk_monk,아직,,1,1,,,,,듣는 이가 하나인 설법,data/evl/self7.js
+tk_mural,아직,,2,2,,,,,춤추는 사람들,data/evl/self7.js
+tk_music,아직,,2,2,,,,,산사의 노랫소리,data/evl/self7.js
+tk_spirit_beast,아직,,2,2,,,,,달아나지 않는 여우,data/evl/self7.js
+tk_taoist,아직,,1,1,,,,,표주박 하나,data/evl/self7.js
+tk_water_cave,아직,,2,2,,,,,물빛이 다른 자리,data/evl/self7.js
+tk_wine,아직,,2,2,,,,,술독을 굴려 온 노인,data/evl/self7.js
+trip_cave,아직,,1,1,,,,,동굴 속 비급,data/act_road.js
+L3_fifty,아직,,3,3,,,,,환갑상,data/evl/sapa.js
+L3_thirty,아직,,1,1,,,,,서른,data/evl/sapa.js
+ag_ev_accept,아직,,1,1,,,,,미리 켜 둔 판자,data/evl/child4.js
+ag_ev_edge,아직,,1,1,,,,,맨손인 사람,data/evl/child4.js
+bt_grudge_cost,아직,,1,1,,,,,잊지 못한 얼굴,data/evl/sapa.js
+cl_sect_trial,앞 묶음에서 끝남,,2,0,,,,,쌀 한 섬,data/evl/road.js
+en_fs_furnace,아직,,2,2,,,,,꺼뜨리면 안 되는 불,data/evl/tradea7.js
+en_ge_grave,아직,,2,2,,,,,눈 어두운 노인의 책 상자,data/evl/tradea7.js
+en_th_gang,아직,,1,1,,,,,국밥을 사 준 사람,data/evl/tradea7.js
+en_tr_rope,아직,,2,2,,,,,놀이패와 굶는 겨울,data/evl/tradea7.js
+fc_credit,아직,,1,1,,,,,제자가 세운 공,data/evl/sapa.js
+fc_frame,아직,,1,1,,,,,자리를 두고,data/evl/sapa.js
+fc_skim,아직,,1,1,,,,,맡은 상자,data/evl/sapa.js
+fc_smuggle,아직,,2,2,,,,,나루를 비워 달라는 청,data/evl/sapa.js
+fc_wash,아직,,1,1,,,,,자선의 얼굴,data/evl/sapa.js
+fl_atone,아직,,1,1,,,,,아들을 잃은 노인,data/evl/sect8.js
+h_hide_village,아직,,1,1,,,,,숨어 사는 마을,data/evl/road.js
+hd_exposed,아직,,1,1,,,,,흘리지 않은 국,data/evl/child3.js
+kid_again,아직,,9,9,,,,,값을 받는 칼,data/evl/child6.js
+lf_first_fight,앞 묶음에서 끝남,,1,0,,,,,첫 싸움,data/act_life.js
+lf_midlife,아직,,1,1,,,,,허리띠 구멍,data/evl/child3.js
+lf_old_age,아직,,5,4,,,,,금이 간 독,data/evl/child4.js
+lf_retire,아직,,1,1,,,,,금 대야,data/evl/child3.js
+lf_village_master,앞 묶음에서 끝남,,2,0,,,,,마을에 온 무인,data/act_life.js
+lk_b_y_tavern_job,아직,,6,6,,,,,액이 옮는 관상,data/evl/child5.js
+lk_f_suitors,아직,,4,4,,,,,모르는 사람의 혼사,data/evl/child5.js
+lv_proposal,앞 묶음에서 끝남,,2,0,,,,,이름값,data/evl/child3.js
+lw_pardon,아직,,1,1,,,,,이름이 있는 자리,data/evl/sect.js
+m_hide_recognized,아직,,1,1,,,,,알아본 눈,data/evl/road.js
+m_life_forty,아직,,1,1,,,,,마흔의 거울,data/evl/road.js
+m_life_twenty,아직,,1,1,,,,,스무 살의 밤,data/evl/road.js
+p13_nameless_memory,아직,,1,1,,,,,모르는 노래,data/evl/road.js
+px_feud_end,아직,,1,1,,,,,원수의 거처,data/act_after.js
+px_sin_return,아직,,6,6,,,,,돌아온 일,data/act_after.js
+st_revenge,아직,,2,2,,,,,원수가 보낸 물건,data/evl/child3.js
+tk_bloodline,아직,,1,1,,,,,두 조각이 맞는 옥패,data/evl/self7.js
+tr_demonblood,아직,,1,1,,,,,나를 소주라 부르는 자,data/evl/self7.js
+tr_filial,아직,,2,2,,,,,산에서 만난 노인,data/evl/self7.js
+v2r_local_1,아직,,3,3,,,,,빨리 가는 물시계,data/evl/self5.js
+v2w_soon_7,아직,,5,5,,,,,동쪽만 묻는 손님들,data/evl/self5.js
+ln_jail,아직,,2,2,,,,,쫓기는 몸,data/act_lines.js
+old_friend,아직,,1,1,,,,,옛 동무를 다시 만나다,data/act_circle.js
+sd_daughter_after,제거(백업),,1,0,뜨지 않음,,앞 사건을 합쳐 부르는 곳이 없어졌다,글을 읽고 정함 2026-12-27,손등의 덴 자국,data/evl/sapa.js
+sd_p_deathbed,아직,,2,2,,,,,져 본 적 없는 사람,data/evl/self2.js
+sd_p_promise,아직,,1,1,,,,,보름달 뜬 벼랑,data/evl/self2.js
+trip_again,아직,,5,5,,,,,다시 만난 동료,data/act_road.js
+en_mu_sick,아직,,2,2,,,,,까닭 없이 앓은 석 달,data/evl/tradea7.js
+fl_rehab,아직,,1,1,,,,,벽에 난 칼 모양 자국,data/evl/sect8.js
+m_rest_fishing,아직,,1,1,,,,,미끼 없는 낚싯대,data/evl/road.js
+mt_back,아직,,2,2,,,,,갚으러 온 사람,v2/data/act_mentor.js
+p12_low_pill,아직,,1,1,,,,,백년 내단의 거센 기운,data/evl/bonds.js
+p12_yang_hot,앞 묶음에서 끝남,,1,0,,,,,노승의 경문,data/evl/bonds.js
+rs_doctor,아직,,2,2,,,,,앞사람의 글씨,data/evl/sect8.js
+rs_dream_fight,아직,,2,2,,,,,밤마다 다시 다치는 꿈,data/evl/sect8.js
+rs_first_day,아직,,3,1,,,,,낫고 나서도 누운 사람,data/evl/sect8.js
+rs_money,아직,,1,1,,,,,외상 장부의 내 이름,data/evl/sect8.js
+rs_old_patient,아직,,1,1,,,,,밤마다 달라지는 옛날이야기,data/evl/sect8.js
+rs_teach_kid,아직,,2,2,,,,,벽에 비친 주먹,data/evl/sect8.js
+rs_visit,아직,,2,2,,,,,문병 온 사람의 빈손,data/evl/sect8.js
+rs_visit_master,아직,,1,1,,,,,맥을 짚는 스승,data/evl/sect8.js
+s3_dragon_boat,아직,,2,2,,,,,추석 달,data/evl/sapa.js
+st_bone_setter,아직,,1,1,,,,,다시 부러뜨려야 붙는 뼈,data/evl/sect8.js
+st_deviation,아직,,1,1,,,,,거꾸로 도는 기운,data/evl/child3.js
+st_inner_elixir,아직,,1,1,,,,,숨에 걸린 바늘,data/evl/sect8.js
+st_meridian,아직,,1,1,,,,,이불 속의 서리,data/evl/child3.js
+ag_disciple_leaves,앞 묶음에서 끝남,,3,0,,,,,돌아온 발소리,data/evl/child4.js
+ag_ev_stubborn,아직,,1,1,,,,,새로 박인 굳은살,data/evl/child4.js
+ag_last_lesson,앞 묶음에서 끝남,,2,0,,,,,반 치 짧은 발,data/evl/child4.js
+bd_drink,아직,,1,1,,,,,스승과의 술자리,data/act_tone3.js
+bl_polish,앞 묶음에서 끝남,,1,0,,,,,닳은 자루,data/evl/sect.js
+bl_reforge,아직,,1,1,,,,,먼저 있던 금,data/evl/sect.js
+bl_rust,아직,,1,1,,,,,칼집이 놓지 않는 칼,data/evl/sect.js
+cl_pass_qi,아직,,2,2,,,,,후계자를 정할 때,data/evl/road.js
+fl_heir,아직,,1,1,,,,,끝나지 않는 마지막 초식,data/evl/sect8.js
+fr_spar,아직,,1,1,,,,,빈 연무장,data/evl/child2.js
+hr_demon_blood_pill,아직,,1,1,,,,,연못 바닥의 반지,data/evl/sect4.js
+hr_elder_lesson,아직,,1,1,,,,,나 하나를 위해 나온 사람,data/evl/sect4.js
+jd,아직,,19,19,,,,,여백의 글씨,data/jh_duty.js
+lk_a_y_sect,아직,,1,1,,,,,영빈각의 시동,data/evl/child5.js
+m2_master_secret_art,아직,,2,2,,,,,스승의 필체,data/evl/road.js
+md_qi_frenzy,아직,,1,1,,,,,단전의 목소리,data/evl/sapa.js
+ms_library,아직,,1,1,,,,,먼지 없는 책,data/evl/child3.js
+mt_first,아직,,1,1,,,,,제자의 첫 초식,v2/data/act_teach.js
+mt_heir,아직,,3,3,,,,,다음 수장,v2/data/act_succ.js
+p12_copy,아직,,1,1,,,,,물에 젖은 잔본,data/evl/bonds.js
+p12_heaven_breath,아직,,1,1,,,,,온 산의 숨결,data/evl/bonds.js
+p13_blind_foot,아직,,1,1,,,,,눈 대신 듣는 칼,data/evl/road.js
+p13_ill_master,아직,,1,1,,,,,절맥이 울리는 밤,data/evl/road.js
+p13_illiterate_book,앞 묶음에서 끝남,,1,0,,,,,읽어 주는 사람,data/evl/road.js
+p13_sword_bone,아직,,1,1,,,,,맞지 않는 검,data/evl/road.js
+px_master,아직,,3,3,,,,,사부의 처소,data/act_deep.js
+px_wall_dev,아직,,1,1,,,,,거꾸로 도는 기운,data/act_wall.js
+s4_teacher_secret_child,아직,,1,1,,,,,산문 앞의 손님,data/evl/bonds.js
+sb_wall_face,아직,,1,1,,,,,벽의 그림자,data/evl/sect2.js
+sib_favor,아직,,2,2,,,,,사부의 편애,data/act_gate.js
+sp_half_manual,앞 묶음에서 끝남,,1,0,,,,,반쪽 비급,data/evl/sapa.js
+tk_dream_master,아직,,1,1,,,,,사흘째 같은 꿈,data/evl/self7.js
+tr_diligent,아직,,1,1,,,,,새벽마다 쓸려 있는 마당,data/evl/self7.js
+tr_lazy,앞 묶음에서 끝남,,1,0,,,,,물 백 동이,data/evl/self7.js
+tr_left,아직,,1,1,,,,,칼을 바로 쥐라는 말,data/evl/self7.js
+tr_selftaught,아직,,1,1,,,,,책에 없는 왼발,data/evl/self7.js
+trip_duo,아직,,3,3,,,,,합격술,data/act_road.js
+x_dc_sun,아직,,3,3,,,,,정오의 마지막 식,data/evl/sect3.js
+x_em_golden,아직,,2,2,,,,,구름바다,data/evl/sect3.js
+x_kl_snow,아직,,1,1,,,,,홑옷 한 벌,data/evl/sect3.js
+x_kt_seven,아직,,1,1,,,,,일곱 가지로 상하는 주먹,data/evl/sect3.js
+x_mr_return,아직,,1,1,,,,,되돌려 줄 것이 없는 상대,data/evl/sect4.js
+x_sl_luohan,아직,,3,2,,,,,비어 있는 한 권,data/evl/sect3.js
+x_wd_taiji,아직,,2,2,,,,,물 한 사발,data/evl/sect3.js
+x_wudu_gu,아직,,1,1,,,,,항아리 속의 하나,data/evl/sect3.js
+x_zg_array,아직,,1,1,,,,,뒤뜰의 안개,data/evl/sect4.js
+ag_last_duel,아직,,1,1,,,,,남의 글씨,data/evl/child4.js
+ag_obituary,아직,,2,2,,,,,빌려준 칼 수술,data/evl/child4.js
+b_friend_drunk_brawl,아직,,1,1,,,,,벗의 술주정,data/evl/road.js
+b_friend_rival_love,아직,,2,2,,,,,정인의 다른 구혼자,data/evl/road.js
+bet_three,아직,,1,1,,,,,두 사람 사이,data/act_gate.js
+bt_loyal_choice,아직,,2,2,,,,,사문과 벗 사이,data/evl/sapa.js
+cl_dine_dash_return,아직,,1,1,,,,,갚으러 온 협객,data/evl/road.js
+fl_own_path,아직,,1,1,,,,,따라다니는 사람들,data/evl/sect8.js
+fr_oath,앞 묶음에서 끝남,,2,0,,,,,셋째 잔,data/evl/child2.js
+gv_give,아직,,6,6,,,,,무엇을 바라고 줄까,v2/data/act_giving.js
+gv_use,아직,,7,7,,,,,이가 빠진 병기,v2/data/act_giving.js
+k_go_return,아직,,1,1,,,,,한 해 전의 바둑판,data/evl/sect8.js
+kid_visit,아직,,2,2,,,,,새 종,data/evl/child6.js
+m_life_old_friend,앞 묶음에서 끝남,,1,0,,,,,고향의 사당,data/evl/road.js
+p12_oath_wine,아직,,1,1,,,,,마지막 술잔,data/evl/bonds.js
+p12_return_sword,아직,,2,2,,,,,잃은 칼이 돌아오다,data/evl/bonds.js
+p12_rival_tea,아직,,2,2,,,,,맞수의 찻잔,data/evl/bonds.js
+p13_duel_rain,아직,,2,2,,,,,옛 맞수의 편지,data/evl/road.js
+px_comp,아직,,2,2,,,,,함께 가겠다는 사람,data/act_deep.js
+px_compask,아직,,3,3,,,,,동행의 부탁,data/act_deep.js
+px_confess,아직,,3,3,,,,,뒤늦은 고백,data/act_deep.js
+px_visit,아직,,11,11,,,,,지난 이야기,data/act_deep.js
+s4_childhood_promise,아직,,1,1,,,,,어릴 적 약속,data/evl/bonds.js
+s4_letter_from_dead,아직,,1,1,,,,,죽은 벗의 편지,data/evl/bonds.js
+self_back,앞 묶음에서 끝남,,2,0,,,,,아직 서운한 사람,engine/selfback.js
+sorry_come,고도화,,3,0,그대로,4 → 8,가까운 사람과의 화해라 자동으로 넘기지 않는다. 남은 세 갈래를 썼다,글을 읽고 정함 2026-12-27,사과하러 온 사람,data/act_circle.js
+sp_tribute_short,아직,,7,3,,,,,아래에서 온 모자란 몫,data/evl/sapa.js
+trip_broke,아직,,2,2,,,,,바닥난 노자,data/act_road.js
+trip_epithet,아직,,1,1,,,,,둘의 별호,data/act_road.js
+trip_flaw,아직,,4,4,,,,,동료의 버릇,data/act_road.js
+trip_fork,아직,,3,3,,,,,갈림길의 다툼,data/act_road.js
+trip_name,아직,,2,2,,,,,나뉜 이름,data/act_road.js
+trip_over,아직,,2,2,,,,,먼저 넘은 벽,data/act_road.js
+trip_past,아직,,3,3,,,,,동료의 지난날,data/act_road.js
+trip_saved,아직,,3,3,,,,,쓰러진 나,data/act_road.js
+trip_stay,아직,,6,6,,,,,동행,data/act_road.js
+trip_swap,아직,,1,1,,,,,서로의 무공,data/act_road.js
+v2o_sworn_brothers,아직,,1,1,,,,,이미 꽂힌 향 세 개,data/evl/self3.js
+w_box,아직,,1,1,,,,,문 앞의 함,data/act_world2.js
+w_brew,아직,,1,1,,,,,은인이라서,data/act_world2.js
+a3_first_kill,아직,,3,3,,,,,첫 표적,data/evl/sapa.js
+bt_cold_shun,아직,,2,2,,,,,셈만 하는 일,data/evl/sapa.js
+cl_escort_daughter,앞 묶음에서 끝남,,2,0,,,,,표행을 잇는 딸,data/evl/road.js
+cl_peerless_duel,아직,,3,3,,,,,천하제일 비무 초청,data/evl/road.js
+cl_tournament_invite,아직,,1,1,,,,,무림대회 초청장,data/evl/road.js
+cw_bait,아직,,1,1,,,,,달아난 의뢰인,data/evl/sect6.js
+cw_dying_client,아직,,1,1,,,,,물건은 핑계였소,data/evl/sect6.js
+cw_frame,아직,,3,3,,,,,무릎 꿇은 현상범,data/evl/sect6.js
+cw_ghost,아직,,1,1,,,,,분칠이 번진 귀신,data/evl/sect6.js
+cw_person,아직,,1,1,,,,,숨 쉬는 궤짝,data/evl/sect6.js
+cw_rival_escort,아직,,2,2,,,,,짓밟힌 표기,data/evl/sect6.js
+cw_stolen,아직,,1,1,,,,,짐에서 나온 은괴,data/evl/sect6.js
+e_hidden,아직,,1,1,,,,,열지 말라는 상자,data/evl/child2.js
+e_inside,아직,,1,1,,,,,붉은 진흙,data/evl/child2.js
+fl_settled,아직,,1,1,,,,,마을 어귀까지 내려온 산적,data/evl/sect8.js
+k_school_call,아직,,1,1,,,,,담 밖의 아이를 부르는 훈장,data/evl/sect8.js
+m_collect_debt,앞 묶음에서 끝남,,2,0,,,,,노인의 빚문서,data/evl/road.js
+m_demon_hunt,아직,,1,1,,,,,마두 토벌대,data/evl/road.js
+m_escort_beauty,아직,,1,1,,,,,규수를 호송하라,data/evl/road.js
+m_escort_rival,아직,,2,2,,,,,나루를 차지한 표국,data/evl/road.js
+m_escort_storm,아직,,1,1,,,,,눈보라 속 표행,data/evl/road.js
+m_false_accused,아직,,2,2,,,,,누명 쓴 사내,data/evl/road.js
+m_flood_village,아직,,1,1,,,,,물에 잠긴 마을,data/evl/road.js
+m_inn_bodyguard,아직,,1,1,,,,,문 앞을 지킨 밤,data/evl/road.js
+m_scout_camp,앞 묶음에서 끝남,,3,0,,,,,밥 짓는 정탐,data/evl/road.js
+m_tax_collector,아직,,2,2,,,,,구휼미가 간 데,data/evl/road.js
+m_test_sword,아직,,2,2,,,,,무른 쪽,data/evl/road.js
+p12_elder_letter,아직,,1,1,,,,,장로들이 보낸 서찰,data/evl/bonds.js
+pm_contract,아직,,1,1,,,,,사흘 길에 하루 한 냥,data/evl/self3.js
+pm_mediate,아직,,3,3,,,,,한 고을에 꽂힌 두 깃발,data/evl/self.js
+pm_namelend,아직,,2,2,,,,,현판 옆자리,data/evl/self3.js
+px_escort_job,아직,,1,1,,,,,표행 호위,data/act_after.js
+px_favor,아직,,2,2,,,,,찾아온 부탁,data/act_deep.js
+px_milk_after,아직,,3,3,,,,,공청석유의 뒤,data/act_after.js
+qi_fire_heal,아직,,1,1,,,,,몸속의 독,data/evl/sapa.js
+rq_bounty,앞 묶음에서 끝남,,3,0,,,,,방에 적힌 죄,data/evl/child2.js
+rq_escort,앞 묶음에서 끝남,,2,0,,,,,고향으로 가는 관,data/evl/child2.js
+rq_find_person,고도화,,1,0,산문 밖에서만,3 → 10,맞고 달아난 사람을 어떻게 할지 고르는 일이라 남긴다,글을 읽고 정함 2026-12-27,찾지 말아 달라는 사람,data/evl/child2.js
+rq_guard_lord,앞 묶음에서 끝남,,2,0,,,,,안에서 연 빗장,data/evl/child2.js
+sc_c_heir,아직,,1,1,,,,,탕약 냄새가 나는 비무,data/evl/self2.js
+sc_c_judge,아직,,1,1,,,,,긴장하는 조카,data/evl/self2.js
+sd_p_small_sect,아직,,1,1,,,,,아침마다 올라오던 소리,data/evl/self2.js
+sd_r_famine,아직,,1,1,,,,,시주 장부의 첫 줄,data/evl/self2.js
+sd_t_magistrate,아직,,2,2,,,,,술에 전 포쾌들,data/evl/self2.js
+sx_sold_daughter,아직,,2,2,,,,,도장을 찍은 사람,data/evl/sapa.js
+t_judge_manual,아직,,1,1,,,,,비급 쟁탈의 심판,data/evl/road.js
+tr_nightcat,앞 묶음에서 끝남,,1,0,,,,,밤마다 비는 찬장,data/evl/self7.js
+v2p_ugly_keys,아직,,2,2,,,,,탈이 필요 없는 역,data/evl/self3.js
+w_demon_chase,아직,,1,1,,,,,개울에서 끊긴 발자국,data/evl/child2.js
+w_mediate,아직,,1,1,,,,,물레방아 터,data/evl/child2.js
+w_vouch,아직,,1,1,,,,,보증,data/act_world2.js
+xy_abduction,아직,,2,2,,,,,깨끗한 신발,data/evl/child2.js
+xy_corrupt,아직,,2,2,,,,,두 번 걷는 세금,data/evl/child2.js
+xy_flood,아직,,1,1,,,,,짚으로 메운 둑,data/evl/child2.js
+b3_amnesty,사이드 스토리,,1,0,사이드 스토리가 맡는다,,「빈 솥」(v2/data/side/pot.js)의 가운데가 되었다,글을 읽고 정함 2026-12-27,조정의 초안,data/evl/sapa.js
+bg_crushed,아직,,1,1,,,,,정파가 문을 부순 날,data/evl/sapa.js
+f_court,아직,,1,1,,,,,지현의 마지막 겨울,data/evl/child2.js
+m_martial_council,메인 편입 후보,,1,1,1516년 동관 총공세를 다투는 자리,,아무도 말을 안 시키는 전령이 진실을 안다. 총공세 논쟁(all_out_debate)에 그대로 맞는다,글을 읽고 정함 2026-12-27,무림 회합,data/evl/road.js
+m_sect_dispute,아직,,1,1,,,,,두 문파의 다툼,data/evl/road.js
+nw_demon,아직,,1,1,,,,,길 끝에 있는 사람,data/evl/sect8.js
+px_ink_oath,아직,,1,1,,,,,먹물 맹세,data/act_after.js
+px_twin_mid,앞 묶음에서 끝남,,1,0,,,,,쌍검,data/act_after.js
+sc_c_blackunion,아직,,1,1,,,,,금 간 은잔,data/evl/self2.js
+sc_c_submit,아직,,1,1,,,,,간판을 지고 온 관주,data/evl/self2.js
+sc_t_child,아직,,1,1,,,,,골목대장의 무공,data/evl/self.js
+sc_v_thugs,아직,,1,1,,,,,좌판이 조용해진 까닭,data/evl/self.js
+sc_w_league,아직,,1,1,,,,,젖지 않은 보고,data/evl/self2.js
+sc_w_visit,아직,,1,1,,,,,데운 자국이 있는 손,data/evl/self2.js
+sd_p_demon_letter,아직,,1,1,,,,,검은 비단에 싼 글,data/evl/self2.js
+sd_t_name_hunter,아직,,3,3,,,,,산문 앞의 번호표,data/evl/self.js
+sp_envoy_missing,아직,,1,1,,,,,사자는 어디 갔소,data/evl/sapa.js
+sp_hostage_back,아직,,1,1,,,,,몸값 대신 온 사람들,data/evl/sapa.js
+sp_jeongpa_raid,아직,,1,1,,,,,혼자 올라온 사람,data/evl/sapa.js
+t2_demon_cult_offer,아직,,1,1,,,,,마교의 사자,data/evl/road.js
+v2s_neighbor_banquet,아직,,1,1,,,,,세 순배째의 청,data/evl/self4.js
+w_league,아직,,1,1,,,,,비워 둔 의자,data/evl/child2.js
+w_side,아직,,1,1,,,,,받으러 온 빚,data/act_world2.js
+wb_caravan_back,아직,,1,1,,,,,상단이 산 칼,data/evl/sapa.js
+wb_crusade,아직,,1,1,,,,,토벌대가 온다,data/evl/sapa.js
+wb_empty_market,아직,,2,2,,,,,사흘 안에 비워라,data/evl/sapa.js
+wb_first_levy,아직,,5,5,,,,,흉년의 곳간,data/evl/sapa.js
+wb_nemesis_war,아직,,2,2,,,,,분타가 불탄 밤,data/evl/sapa.js
+wb_old_sect,아직,,1,1,,,,,옛 사문의 사자,data/evl/sapa.js
+wb_patron_village,아직,,1,1,,,,,물꼬 싸움,data/evl/sapa.js
+wb_raid_back,아직,,1,1,,,,,갚을 날,data/evl/sapa.js
+wb_small_vassal,앞 묶음에서 끝남,,1,0,,,,,깃발을 빌리러 온 자,data/evl/sapa.js
+wb_tablet_feud,아직,,1,1,,,,,위패를 노리는 집안,data/evl/sapa.js
+wb_yamen_cut,아직,,1,1,,,,,아전의 몫,data/evl/sapa.js
+rm_refugees,아직,,1,1,,,,,길을 메운 사람들,data/evl/child2.js
+v2w_after_5,아직,,6,6,,,,,남의 집안 칼,data/evl/self5.js
+v2w_on_3,아직,,4,3,,,,,놋주발과 군화 한 짝,data/evl/self5.js
+v2w_on_9,아직,,2,2,,,,,재 묻은 비단,data/evl/self5.js
+v2w_west_4,아직,,3,3,,,,,동쪽으로 가는 함,data/evl/self5.js
+x3_earthquake,아직,,2,2,,,,,메뚜기 떼,data/evl/sapa.js
+m_rumor_of_me,아직,,1,1,,,,,내 소문,data/evl/road.js
+nw_book,아직,,1,1,,,,,저잣거리의 비싼 책,data/evl/sect8.js
+nw_dojo,아직,,2,2,,,,,여덟 번째 무관,data/evl/sect8.js
+nw_expelled,아직,,1,1,,,,,파문당한 사람의 새 현판,data/evl/sect8.js
+nw_gate,아직,,1,1,,,,,구름처럼 모인 산 아래,data/evl/sect8.js
+nw_info,아직,,1,1,,,,,좋은 물건을 파는 꼬마,data/evl/sect8.js
+nw_jiangshi,아직,,1,1,,,,,무덤에서 나온 수레바퀴 자국,data/evl/sect8.js
+nw_masked,아직,,1,1,,,,,지붕 위의 복면,data/evl/sect8.js
+nw_noblade,아직,,1,1,,,,,칼을 맡기는 관문,data/evl/sect8.js
+nw_poison1,아직,,2,2,,,,,약재상이 숨긴 장부,data/evl/sect8.js
+nw_sword1,아직,,2,2,,,,,천오백 냥을 부르는 자리,data/evl/sect8.js
+pm_storyteller_back,아직,,1,1,,,,,입막음 값의 뒷이야기,data/evl/self3.js
+px_rumor,아직,,15,15,,,,,소문,data/act_deep.js
+r_rumor,앞 묶음에서 끝남,,1,0,,,,,물이 두 번 꺾이는 골,data/evl/child2.js
+sx_haomun_info,아직,,2,2,,,,,빨래하는 여자,data/evl/sapa.js
+sx_info_sold_back,아직,,1,1,,,,,한 번 판다고 닳지 않는 소식,data/evl/sapa.js
+ag_split,아직,,1,1,,,,,물려줄 때,data/evl/child4.js
+b3_robin,아직,,3,3,,,,,떠내려온 배,data/evl/sapa.js
+b_army,아직,,1,1,,,,,밥 짓는 연기,data/evl/child2.js
+b_caravan,아직,,1,1,,,,,삯 못 받은 표두,data/evl/child2.js
+b_duel,아직,,1,1,,,,,떨리는 두목,data/evl/child2.js
+b_village,아직,,1,1,,,,,볍씨,data/evl/child2.js
+bg_challenge,아직,,1,1,,,,,윗자리는 이기면 빼앗는다,data/evl/sapa.js
+bg_gunso_late,아직,,1,1,,,,,아래 방회의 몫,data/evl/sapa.js
+bg_leave_river,아직,,1,1,,,,,이번엔 네 손으로,data/evl/sapa.js
+bg_round,아직,,1,1,,,,,보호비 걷는 날,data/evl/sapa.js
+bg_scattered,아직,,1,1,,,,,흩어지는 밤,data/evl/sapa.js
+bg_succession,아직,,1,1,,,,,방주가 죽던 밤,data/evl/sapa.js
+bg_swallowed,아직,,1,1,,,,,간판이 바뀌는 날,data/evl/sapa.js
+bg_young_master,아직,,1,1,,,,,국숫집 아들,data/evl/sapa.js
+dae_ask,아직,,3,3,,,,,대제자의 부탁,data/act_circle.js
+dae_fault,아직,,3,3,,,,,사제의 잘못,data/act_circle.js
+dae_lose,아직,,1,1,,,,,대제자 임명식,data/act_circle.js
+dae_teach,아직,,2,2,,,,,사제들을 가르치다,data/act_circle.js
+fb_escort_quote,아직,,1,1,,,,,건너편 표국의 값,data/evl/sect6.js
+fb_sect_lay_fee,앞 묶음에서 끝남,,1,0,,,,,쓰러진 벼,data/evl/sect2.js
+fl_return,아직,,1,1,,,,,산문 앞의 돌계단,data/evl/sect8.js
+gv_lure,아직,,2,2,,,,,숨긴 편지,v2/data/act_giving.js
+hr_envy,아직,,1,1,,,,,줄어드는 영약 상자,data/evl/sect4.js
+hz_initiation,아직,,1,1,,,,,신고식,data/evl/sapa.js
+hz_whistle,아직,,1,1,,,,,되풀이되는 뒤뜰,data/evl/sapa.js
+j4_bandit_young_recruit,아직,,3,3,,,,,거지 소굴의 귀한 아이,data/evl/bonds.js
+j4_info_double,아직,,1,1,,,,,두 주인,data/evl/bonds.js
+j4_sect_disciple_duel,아직,,2,2,,,,,기침하는 상대,data/evl/bonds.js
+jx_bandit,아직,,14,14,,,,,혼자 남은 도장,data/jh_bandit.js
+jx_fort,아직,,3,3,,,,,산채 하나,data/jh_bandit.js
+m_raid_temple,아직,,1,1,,,,,산사의 시주함,data/evl/road.js
+md_blood_rite,앞 묶음에서 끝남,,1,0,,,,,제물의 밤,data/evl/sapa.js
+md_entry_test,아직,,2,2,,,,,마도관 입교 시험,data/evl/sapa.js
+md_freedom_found,아직,,1,1,,,,,새벽 순찰 줄의 이름,data/evl/sapa.js
+ms_jealous,아직,,1,1,,,,,내 이불 속의 옥패,data/evl/child3.js
+mt_left,아직,,3,3,,,,,겨루게 해 달라는 사람,v2/data/act_succ.js
+mt_miss,아직,,2,2,,,,,받지 못한 약,v2/data/act_mentor.js
+mt_next,아직,,2,2,,,,,쫓겨난 아이,v2/data/act_succ.js
+ob_assassin_code,아직,,2,2,,,,,얼굴을 보인 살수,data/evl/sect7.js
+ob_assassin_first_job,아직,,1,1,,,,,첫 청부의 저녁상,data/evl/sect7.js
+ob_assassin_rest_years,아직,,1,1,,,,,묻지 않는 찻집,data/evl/sect7.js
+ob_assassin_retire_wish,아직,,2,2,,,,,살수를 그만두는 법,data/evl/sapa.js
+ob_assassin_rival_killer,아직,,1,1,,,,,지붕 위의 두 사람,data/evl/sect7.js
+ob_assassin_target_good,아직,,2,2,,,,,문을 잠그지 않는 현령,data/evl/sect7.js
+ob_assassin_training_dark,아직,,2,2,,,,,불 없는 방,data/evl/sapa.js
+ob_bandit_chief_fight,아직,,1,1,,,,,낭떠러지의 신발 한 짝,data/evl/sect6.js
+ob_bandit_deserter_brother,고도화,,1,0,산에 있는 산채 안에서만,3 → 9,친구의 거짓말을 덮어 주느냐가 뚜렷하다,글을 읽고 정함 2026-12-27,두고 가야 하는 손가락,data/evl/sect6.js
+ob_bandit_officials,고도화,,1,0,산에 있는 산채 안에서만(이 갈래),3 → 9,적이 여기서 자란 사람이라는 점이 좋다,글을 읽고 정함 2026-12-27,옛 채주의 자리에 앉은 관원,data/evl/sect6.js
+ob_bandit_toll,아직,,3,2,,,,,세금을 내겠다는 관,data/evl/sect6.js
+ob_beggar_begging,아직,,1,1,,,,,첫 바가지,data/evl/sect3.js
+ob_beggar_elder_scold,아직,,1,1,,,,,장로의 매,data/evl/sapa.js
+ob_beggar_rich_kindness,고도화,,2,0,그대로,3·3 → 8·8,말이 어려워 쉽게 다시 썼다,글을 읽고 정함 2026-12-27,솜옷 반 벌,data/evl/sapa.js
+ob_beggar_sign_language,아직,,1,1,,,,,거지의 표시,data/evl/sapa.js
+ob_clan_direct_heir,앞 묶음에서 끝남,,1,0,,,,,다음 비무는 물러서라,data/evl/sect4.js
+ob_clan_guard_duty,아직,,1,1,,,,,지붕 위의 등불,data/evl/sect4.js
+ob_clan_outing,아직,,1,1,,,,,이름을 대라는 산적,data/evl/sect4.js
+ob_demon_captive_hero,아직,,1,1,,,,,붙잡힌 협객,data/evl/sapa.js
+ob_demon_converts,아직,,2,1,,,,,이름을 두 번 적은 노인,data/evl/sect5.js
+ob_demon_fanatic_friend,아직,,1,1,,,,,흰옷을 받은 벗,data/evl/sect5.js
+ob_demon_heresy_book,아직,,1,1,,,,,그을린 책,data/evl/sapa.js
+ob_demon_pit,아직,,3,3,,,,,나에게 걸린 돈,data/evl/sect5.js
+ob_demon_poison_trial,아직,,1,1,,,,,승단 시험의 독잔,data/evl/sapa.js
+ob_escort_chief_offer,아직,,3,3,,,,,반값을 부른 표국,data/evl/sapa.js
+ob_escort_client_daughter,아직,,1,1,,,,,혼수 짐 속의 신부,data/evl/sect6.js
+ob_escort_client_lies,아직,,1,1,,,,,비단에서 나는 냄새,data/evl/sect6.js
+ob_escort_escort_widow,아직,,2,2,,,,,표사의 과부,data/evl/sapa.js
+ob_escort_fake_cargo,아직,,2,2,,,,,긁는 소리,data/evl/sapa.js
+ob_escort_famine_grain,아직,,1,1,,,,,길가에 앉은 사람들,data/evl/sect6.js
+ob_escort_flag,아직,,1,1,,,,,풀리는 매듭,data/evl/sect6.js
+ob_escort_greenwood_greet,아직,,1,1,,,,,녹림의 인사말,data/evl/sect6.js
+ob_escort_night_camp,아직,,1,1,,,,,불을 피우지 않는 밤,data/evl/sect6.js
+ob_escort_night_thief,앞 묶음에서 끝남,,1,0,,,,,객잔의 손님,data/evl/sapa.js
+ob_escort_pack_mule,아직,,1,1,,,,,노새 고르기,data/evl/sapa.js
+ob_escort_rookie_dies,아직,,1,1,,,,,표국 문 앞의 어머니,data/evl/sect6.js
+ob_escort_route_choice,아직,,3,3,,,,,끊어진 다리,data/evl/sapa.js
+ob_escort_stolen_cargo,아직,,1,1,,,,,가벼워진 궤짝,data/evl/sect6.js
+ob_escort_town_fee,앞 묶음에서 끝남,,1,0,,,,,사흘 걸리는 검사,data/evl/sect6.js
+ob_escort_veteran_retire,아직,,1,1,,,,,서른 해 만에 여는 짐,data/evl/sect6.js
+ob_guard_court_trial,아직,,1,1,,,,,밀어 놓은 은자,data/evl/sapa.js
+ob_guard_murim_informer,아직,,1,1,,,,,관과 문파 사이,data/evl/sapa.js
+ob_guard_superior_order,아직,,1,1,,,,,이름을 비워 둔 칙서,data/evl/sect7.js
+ob_info_errand,아직,,1,1,,,,,이층 셋째 방,data/evl/sect7.js
+ob_info_two_buyers,아직,,1,1,,,,,아는 사람이 다니는 가게,data/evl/sect7.js
+ob_league_patrol,아직,,1,1,,,,,경계 마을의 국수 두 그릇,data/evl/sect7.js
+ob_league_politics,아직,,1,1,,,,,늘 같은 이름의 명단,data/evl/sect7.js
+ob_shadow_betrayal_test,아직,,2,2,,,,,첫 배신자는 제 손으로,data/evl/sect7.js
+ob_shadow_cell_leader,아직,,1,1,,,,,돈을 헤프게 쓰는 연락책,data/evl/sect7.js
+ob_shadow_double_agent,아직,,2,2,,,,,나가겠다는 사람,data/evl/sapa.js
+ob_shadow_fund,아직,,1,1,,,,,조직의 돈줄,data/evl/sapa.js
+ob_shadow_ideal,아직,,1,1,,,,,새 세상의 그림,data/evl/sect7.js
+ob_shadow_mask_life,아직,,2,2,,,,,저잣거리에서 이름을 부른 사람,data/evl/sect7.js
+ob_shadow_raid_temple,아직,,2,2,,,,,떡 속의 전갈,data/evl/sapa.js
+ob_shadow_recruit,아직,,2,2,,,,,사람 모으기,data/evl/sapa.js
+ob_shadow_scripture,아직,,1,1,,,,,우리 골목에 들어온 관병,data/evl/sect7.js
+p13_disband_sect,아직,,1,1,,,,,폐문을 앞둔 사문,data/evl/road.js
+p13_forbidden_room,아직,,1,1,,,,,사문에서 잠근 방,data/evl/road.js
+px_crew,아직,,4,4,,,,,같은 패의 일,data/act_deep.js
+px_cult_line,아직,,2,2,,,,,혈마전의 일,data/act_after.js
+px_force,아직,,10,10,,,,,수하들의 다툼,data/act_deep.js
+s2_sect_war_front,메인 편입 후보,,2,2,1514년 전선이 굳은 뒤,,양쪽이 굶으며 마주 본다. 검신이 내려와 전선이 멈춘 때(sword_god)에 맞는다,글을 읽고 정함 2026-12-27,한쪽 전선,data/evl/road.js
+s_leader_succession,아직,,2,2,,,,,장문인 자리,data/evl/road.js
+s_patrol,아직,,1,1,,,,,산문 밤 순찰,data/evl/road.js
+s_rule_breaker,아직,,1,1,,,,,문규를 어긴 사제,data/evl/road.js
+s_sect_errand,아직,,1,1,,,,,사부의 심부름,data/evl/road.js
+s_sect_exchange,아직,,1,1,,,,,가르치러 간 교류전,data/evl/road.js
+sb_bully,아직,,1,1,,,,,빈 물통 두 개,data/evl/sect2.js
+sb_gate_shout,아직,,1,1,,,,,사흘째 고함,data/evl/sect2.js
+sb_herb_field,앞 묶음에서 끝남,,1,0,,,,,뽑힌 자리,data/evl/sect2.js
+sb_inner_bout,앞 묶음에서 끝남,,1,0,,,,,이름을 적는 붓,data/evl/sect2.js
+sb_og_drink,앞 묶음에서 끝남,,1,0,,,,,곡차 항아리,data/evl/sect2.js
+sc_c_branch,아직,,1,1,,,,,문 닫는 객잔,data/evl/self2.js
+sc_v_tribute,아직,,1,1,,,,,내 이름으로 된 논,data/evl/self.js
+sd_army_sweep,고도화,,2,0,물길·산 조건은 그대로,4·3 → 9·9,여는 글에 결과가 잘못 적혀 무슨 일인지 알 수 없었다,글을 읽고 정함 2026-12-27,물길을 막은 관선,data/evl/sapa.js
+sd_boss_fall,아직,,1,1,,,,,형님이 떨어진 날,data/evl/sapa.js
+sd_child_runners,아직,,1,1,,,,,졸개가 된 아이들,data/evl/sapa.js
+sd_informer,아직,,1,1,,,,,밀고자를 찾는 밤,data/evl/sapa.js
+sd_kin_seen,아직,,1,1,,,,,하류 나루의 아이,data/evl/sapa.js
+sd_open_door,아직,,1,1,,,,,빗장을 푼 손,data/evl/sapa.js
+sd_sell_daughter,합침,sd_rigged_dice,1,0,제 조건을 그대로 쓴다,,빚을 받으러 가서 딸을 넘기느냐를 정하는 같은 이야기,글을 읽고 정함 2026-12-27,빚 대신 사람,data/evl/sapa.js
+sd_stolen_merit,아직,,1,1,,,,,형님의 술잔,data/evl/sapa.js
+sd_torn_ledger,아직,,1,1,,,,,찢긴 장부,data/evl/sapa.js
+sd_traitor_kin,아직,,1,1,,,,,배신자의 식구,data/evl/sapa.js
+sp_bribe,일부 사이드 스토리,,2,1,「피 보기 싫은 장군」 갈래는 「빈 솥」이 맡는다,,생일 뇌물 갈래(five)는 아직 안 정함,글을 읽고 정함 2026-12-27,현령의 생일,data/evl/sapa.js
+sp_deserter,아직,,1,1,,,,,도망친 졸개,data/evl/sapa.js
+sp_flee_chance,아직,,1,1,,,,,목책 밖의 밤,data/evl/sapa.js
+sp_hostage,아직,,1,1,,,,,명문 제자의 몸값,data/evl/sapa.js
+sp_info_burned,아직,,1,1,,,,,들킨 점소이,data/evl/sapa.js
+sp_info_double,아직,,3,3,,,,,연못에 던진 쪽지,data/evl/sapa.js
+sp_patron_night,아직,,2,2,,,,,문주가 바뀌는 밤,data/evl/sapa.js
+sp_patron_offer,아직,,2,1,,,,,술자리의 귓속말,data/evl/sapa.js
+sp_sell_boss,아직,,1,1,,,,,목값,data/evl/sapa.js
+sp_tribute_up,아직,,1,1,,,,,올해부터 곱으로,data/evl/sapa.js
+sp_turf,아직,,2,2,,,,,부두 세 칸,data/evl/sapa.js
+sp_turf_i,아직,,1,1,,,,,노름판 자리,data/evl/sapa.js
+sp_union_breaks,메인 편입 후보,,1,1,1535년 사도련이 갈라진 때,,서로 못 치던 이웃이 곳간으로 달린다. 분열(sado_split)의 밤에 맞는다,글을 읽고 정함 2026-12-27,련이 흩어진 밤,data/evl/sapa.js
+sp_union_call,메인 편입 후보,,1,1,1515년 사도련이 칼을 든 때,,신입으로 머릿수를 채우느냐. 사도련 전쟁(sado_war)의 소집에 맞는다,글을 읽고 정함 2026-12-27,련의 소집,data/evl/sapa.js
+sp_union_council,아직,,1,1,,,,,련의 회합,data/evl/sapa.js
+sp_you_are_front,아직,,3,3,,,,,맨 앞줄,data/evl/sapa.js
+st_clan_feast,아직,,4,4,,,,,젊은 축의 술상,data/act_clan.js
+sx_old_friend,앞 묶음에서 끝남,,1,0,,,,,고개 위의 옛 벗,data/evl/sapa.js
+sx_recruit,아직,,1,1,,,,,부두의 일거리,data/evl/sapa.js
+sx_union_toll,아직,,2,2,,,,,련이 선 뒤의 나루,data/evl/sapa.js
+tr_cruel,아직,,1,1,,,,,무릎 꿇은 자의 신발,data/evl/self7.js
+tr_jealous,아직,,1,1,,,,,먼저 받은 사람,data/evl/self7.js
+v2p_spar_face,아직,,1,1,,,,,눈높이의 목검,data/evl/self3.js
+v2s_birthday_purse,앞 묶음에서 끝남,,1,0,,,,,검 한 자루 값,data/evl/self4.js
+v2s_branch_spar,아직,,1,1,,,,,적당히 하라는 말,data/evl/self4.js
+v2s_cave_duel,아직,,1,1,,,,,횃불이 하나인 동굴,data/evl/self4.js
+v2s_flame_succession,아직,,1,1,,,,,병 밑의 쪽지,data/evl/self4.js
+v2s_horse_feed_ledger,아직,,1,1,,,,,콩을 두 배로 먹는 말,data/evl/self4.js
+v2s_junior_brawl,아직,,1,1,,,,,부러진 쌀집 아들의 팔,data/evl/self4.js
+v2s_rotten_rice,아직,,1,1,,,,,장부 위의 봉지,data/evl/self4.js
+v2s_sacred_flame_witness,아직,,1,1,,,,,덜 숙인 고개,data/evl/self4.js
+v2s_salt_marriage,아직,,1,1,,,,,혼서에 적힌 염전 길,data/evl/self4.js
+v2s_stolen_merit,아직,,1,1,,,,,연기 냄새를 맡은 사람,data/evl/self4.js
+v2s_troops_below,아직,,1,1,,,,,솥 숫자와 군사 숫자,data/evl/self4.js
+v2s_village_levy,아직,,1,1,,,,,문지방에 걸린 자루,data/evl/self4.js
+v2s_war_roster,아직,,1,1,,,,,명단의 열째 줄,data/evl/self4.js
+v2s_woodpile,아직,,1,1,,,,,이달 들어 네 번째,data/evl/self4.js
+v2s_wrong_report,아직,,1,1,,,,,손가락으로 매기는 값,data/evl/self4.js
+wb_caravan,아직,,1,1,,,,,고개를 넘는 상단,data/evl/sapa.js
+x_9_meeting,아직,,1,1,,,,,구파 회합의 뒷줄,data/evl/sect3.js
+x_black_tribute,아직,,5,4,,,,,골목의 한 바퀴,data/evl/sect6.js
+x_dm_rival_faction,아직,,3,3,,,,,옷을 뒤집어 입는 날,data/evl/sect5.js
+x_dm_strong,앞 묶음에서 끝남,,6,0,,,,,서열을 묻는 아침,data/evl/sect5.js
+x_gb_knot,아직,,2,2,,,,,매듭을 묶는 손,data/evl/sect3.js
+x_hs_plum,아직,,2,2,,,,,잔도 위의 비무,data/evl/sect3.js
+x_nr_mountain_king,아직,,2,2,,,,,스무 해째 빈 의자,data/evl/sect6.js
+x_peng_temper,아직,,1,1,,,,,도를 뽑은 형님,data/evl/sect4.js
+x_pt_lama,아직,,1,1,,,,,전생의 물건,data/evl/sect3.js
+x_tang_outsider,아직,,1,1,,,,,바늘을 못 만지는 사위,data/evl/sect4.js
+x_tang_poison_test,아직,,1,1,,,,,세 번째 잔,data/evl/sect4.js
+x_yw_cure,아직,,1,1,,,,,곡 어귀의 핏자국,data/evl/sect3.js
+ag_old_flame,앞 묶음에서 끝남,,3,0,,,,,돌아온 편지,data/evl/child4.js
+cl_bimu_bride,아직,,3,3,,,,,비무초친,data/evl/road.js
+cl_old_love_news,아직,,2,2,,,,,낡은 머리끈,data/evl/road.js
+fl_cross_love,아직,,1,1,,,,,비 오는 날의 한 상,data/evl/sect8.js
+lk_b_a_blind_suitor,아직,,2,2,,,,,발소리,data/evl/child5.js
+lk_match_refused,아직,,4,4,,,,,시댁 부엌,data/evl/child5.js
+love_bar,아직,,5,5,,,,,혼약의 벽,data/act_heart.js
+love_doubt,아직,,2,2,,,,,짝의 낌새,data/act_heart.js
+love_found,아직,,2,2,,,,,들킨 마음,data/act_heart.js
+love_gift,아직,,1,1,,,,,선물,data/act_love.js
+love_match,아직,,1,1,,,,,혼담,data/act_kin.js
+love_moon,아직,,6,5,,,,,밀회,data/act_tone.js
+love_rival,앞 묶음에서 끝남,,1,0,,,,,연적,data/act_love.js
+love_road,아직,,4,4,,,,,같은 길,data/act_tone.js
+love_row,아직,,2,2,,,,,다툼,data/act_heart.js
+love_tempt,아직,,2,2,,,,,흔들리는 마음,data/act_heart.js
+love_token,아직,,4,4,,,,,떠나는 날의 정표,data/act_tone.js
+lv_elope,아직,,1,1,,,,,봇짐 두 개,data/evl/child3.js
+lv_rival,아직,,1,1,,,,,똑같은 비녀,data/evl/child3.js
+ob_clan_marriage_talk,앞 묶음에서 끝남,,1,0,,,,,담을 넘어온 혼담,data/evl/sect4.js
+pm_confess_after,아직,,1,1,,,,,걸어 잠근 방,data/evl/self3.js
+pm_confess_m,아직,,2,2,,,,,서툰 글씨의 편지,data/evl/self3.js
+pm_impostor,아직,,2,2,,,,,나보다 못난 나,data/evl/self.js
+s4_rival_sect_marriage,아직,,1,1,,,,,원수 문파와의 혼사,data/evl/bonds.js
+s_clan_marriage,아직,,2,2,,,,,돌아온 혼약서,data/evl/road.js
+sb_sect_love,아직,,1,1,,,,,책갈피의 쪽지,data/evl/sect2.js
+sd_r_marriage,아직,,1,1,,,,,장원 한 채와 혼담,data/evl/self2.js
+tr_shy,아직,,1,1,,,,,석 달 동안 준비한 한마디,data/evl/self7.js
+v2p_blind_date,아직,,1,1,,,,,찻잔을 내려놓은 소리,data/evl/self3.js
+v2p_broken_troth,아직,,1,1,,,,,대문을 찬 오라비,data/evl/self3.js
+v2p_matchmaker,아직,,1,1,,,,,세 번째 사주단자,data/evl/self3.js
+v_love_enemy_family,아직,,1,1,,,,,원수 집안의 사람,data/evl/road.js
+v_lover_sect_ban,아직,,1,1,,,,,산문이 막는 사람,data/evl/road.js
+v_moon_walk,아직,,1,1,,,,,달밤의 강둑,data/evl/road.js
+vow_cold,아직,,4,4,,,,,각방,data/act_tone3.js
+vow_covet,아직,,1,1,,,,,탐내는 자,data/act_vow.js
+vow_debt,아직,,1,1,,,,,빚 문서,data/act_vow.js
+vow_match,아직,,1,1,,,,,정혼,data/act_vow.js
+vow_uxin,아직,,1,1,,,,,집에 들일 사위,data/act_vow.js
+jl_escape,아직,,1,1,,,,,벽 아래의 구멍,data/evl/sect.js
+jl_guard,아직,,2,2,,,,,밥 속의 모래,data/evl/sect.js
+jl_master,아직,,2,2,,,,,세 걸음,data/evl/sect.js
+jl_reduce,아직,,1,1,,,,,옥의 장부,data/evl/sect.js
+c_cook_contest,아직,,1,1,,,,,코 막힌 심사관,data/evl/child3.js
+c_cook_guest,아직,,1,1,,,,,짜다고 엎은 상,data/evl/child3.js
+c_cook_poison,아직,,1,1,,,,,창가 자리,data/evl/child3.js
+c_eunuch_court,아직,,1,1,,,,,두 잔의 차,data/evl/child3.js
+c_farm_famine,아직,,1,1,,,,,푸른 대숲,data/evl/child3.js
+c_geo_tomb,아직,,1,1,,,,,지관 셋이 다녀간 골짜기,data/evl/child3.js
+c_merchant_deal,아직,,1,1,,,,,가을 비단,data/evl/child3.js
+c_military_border,아직,,1,1,,,,,마른 말,data/evl/child3.js
+c_scholar_poem,아직,,1,1,,,,,미리 갈아 둔 먹,data/evl/child3.js
+c_thief_big,아직,,1,1,,,,,금괴 소문,data/evl/child3.js
+c_thief_chase,아직,,1,1,,,,,십 년 쫓은 포쾌,data/evl/child3.js
+c_troupe_noble,아직,,1,1,,,,,춤을 보지 않는 손님,data/evl/child3.js
+c_troupe_tour,아직,,1,1,,,,,수레 끝자리,data/evl/child3.js
+cb_artist_forge,아직,,1,1,,,,,베껴 달라는 그림,data/evl/self6.js
+cb_artist_patron,아직,,1,1,,,,,칼 찬 손님들의 연회,data/evl/self6.js
+cb_cook_banquet,아직,,1,1,,,,,백 상의 회갑연,data/evl/self6.js
+cb_cook_guest,아직,,1,1,,,,,세 번 물린 접시,data/evl/self6.js
+cb_craft_master,아직,,1,1,,,,,옹이 박힌 토막,data/evl/self6.js
+cb_doctor_plague,아직,,1,1,,,,,새끼줄 너머의 마을,data/evl/self6.js
+cb_doctor_poison,아직,,1,1,,,,,처방전을 들여다보는 사람,data/evl/self6.js
+cb_doctor_rival,아직,,1,1,,,,,엉터리라는 소문,data/evl/self6.js
+cb_eunuch_family,아직,,1,1,,,,,고향에서 온 글씨,data/evl/self6.js
+cb_eunuch_secret,아직,,1,1,,,,,병풍 뒤의 숨소리,data/evl/self6.js
+cb_geo_city,아직,,1,1,,,,,새 관아 터,data/evl/self6.js
+cb_geo_grave,아직,,1,1,,,,,묏자리 탓,data/evl/self6.js
+cb_herb_buyer,아직,,1,1,,,,,똑같이 부르는 값,data/evl/self6.js
+cb_herb_cliff,아직,,2,2,,,,,반나절 볕 드는 비탈,data/evl/self6.js
+cb_merchant_escort,아직,,2,2,,,,,상회의 빈 의자,data/evl/self6.js
+cb_mil_murim,아직,,1,1,,,,,관문에 선 관,data/evl/self6.js
+cb_sch_murim,아직,,1,1,,,,,일곱 해 밀린 세금,data/evl/self6.js
+cb_thief_caught,아직,,1,1,,,,,담 밑에서 본 얼굴,data/evl/self6.js
+cb_thief_target,아직,,1,1,,,,,장물아비의 세 집,data/evl/self6.js
+cb_troupe_lord,아직,,1,1,,,,,빼라는 대목,data/evl/self6.js
+cb_troupe_spy,아직,,1,1,,,,,밤마다 비는 자리,data/evl/self6.js
+cg_d_family,아직,,1,1,,,,,되찾으러 온 식구,data/evl/tradeb_cult.js
+cg_d_hunt,아직,,1,1,,,,,사파라는 이름,data/evl/tradeb_cult.js
+cg_g1_eye,아직,,1,1,,,,,기운을 읽는 눈,data/evl/tradeb_cult.js
+cg_g2_book,아직,,1,1,,,,,술사가 남긴 책,data/evl/tradeb_cult.js
+cg_g3_first,아직,,1,1,,,,,처음 빼앗은 사람,data/evl/tradeb_cult.js
+cg_g3_restore,아직,,1,1,,,,,빼앗긴 기운을 되돌리다,data/evl/tradeb_cult.js
+cg_g4_den,아직,,1,1,,,,,장원의 소굴,data/evl/tradeb_cult.js
+cg_g4_wither,아직,,1,1,,,,,말라 가는 몸,data/evl/tradeb_cult.js
+cg_v_child,아직,,1,1,,,,,판 뒤에 사라진 아이,data/evl/tradeb_cult.js
+cg_v_wither,아직,,2,2,,,,,시드는 동무,data/evl/tradeb_cult.js
+cg_w_refuge,아직,,1,1,,,,,찾아오는 사람들,data/evl/tradeb_cult.js
+cg_w_threat,아직,,1,1,,,,,술사의 경고,data/evl/tradeb_cult.js
+cr_bandit_tax,아직,,1,1,,,,,첫 집,data/evl/child3.js
+cr_big_customer,아직,,1,1,,,,,보름 안에,data/evl/child3.js
+cr_rival_shop,아직,,1,1,,,,,맞은편 가게,data/evl/child3.js
+cr_secret_recipe,아직,,1,1,,,,,마지막 재료,data/evl/child3.js
+cr_sword_order,아직,,3,3,,,,,한 번 불에 든 쇠,data/evl/child3.js
+cr_wuxia_patient,아직,,2,2,,,,,문 두드리는 소리,data/evl/child3.js
+cw_fakesilver,아직,,1,1,,,,,이 자국이 난 은자,data/evl/sect6.js
+cx_fangshi_core,아직,,1,1,,,,,고수의 내단,data/evl/road.js
+cx_military_sect,아직,,2,2,,,,,문파 토벌령,data/evl/road.js
+cx_mudang_cult,아직,,1,1,,,,,사교의 치성,data/evl/road.js
+cx_scholar_plea,아직,,1,1,,,,,문파의 상소,data/evl/road.js
+du_deserter,아직,,1,1,,,,,도망친 부하,data/evl/sapa.js
+du_drill,앞 묶음에서 끝남,,1,0,,,,,신병 조련,data/jh_road.js
+du_grain,아직,,1,1,,,,,군량 호송,data/evl/sapa.js
+du_old,아직,,1,1,,,,,전우의 무덤,data/evl/sapa.js
+du_relay,아직,,1,1,,,,,급보,data/evl/sapa.js
+du_sect,아직,,1,1,,,,,문파와의 대치,data/evl/sapa.js
+du_war,아직,,1,1,,,,,출정,data/evl/sapa.js
+du_watch,아직,,1,1,,,,,야간 보초,data/evl/sapa.js
+en_fi_boat,아직,,1,1,,,,,사람이 빠져 죽은 자리,data/evl/tradea7.js
+f_land,아직,,1,1,,,,,빈 장원의 우물,data/evl/child2.js
+j4_guard_bribe_ring,아직,,1,1,,,,,관아의 뇌물 장부,data/evl/bonds.js
+j_artist_portrait,아직,,2,2,,,,,초상 의뢰,data/evl/road.js
+j_craft_master_piece,아직,,1,1,,,,,평생의 역작,data/evl/road.js
+j_craft_order,아직,,2,2,,,,,혼수 함,data/evl/road.js
+j_eunuch_intrigue,아직,,2,2,,,,,궁중의 줄,data/evl/road.js
+j_farm_drought,아직,,1,1,,,,,가뭄,data/evl/road.js
+j_farm_landlord,아직,,2,2,,,,,오른 소작료,data/evl/road.js
+j_fisher_storm,아직,,2,2,,,,,폭풍 속 출항,data/evl/road.js
+j_geo_dragon_vein,아직,,2,2,,,,,두 세가의 명당,data/evl/road.js
+j_herb_rare,아직,,2,2,,,,,절벽의 약초,data/evl/road.js
+j_hunter_tiger,아직,,2,2,,,,,식인 호랑이,data/evl/road.js
+j_merchant_route,아직,,2,2,,,,,새 교역길,data/evl/road.js
+j_scholar_exam_bribe,아직,,1,1,,,,,시험관의 은밀한 제안,data/evl/road.js
+j_thief_noble,아직,,2,2,,,,,장경각의 일,data/evl/road.js
+j_troupe_noble_feast,아직,,2,2,,,,,대갓집 잔치 공연,data/evl/road.js
+lk_a_a_deal,아직,,5,5,,,,,너무 고운 무당,data/evl/child5.js
+lk_a_a_doctor,아직,,2,2,,,,,귀비전의 금비녀,data/evl/child5.js
+lk_a_y_banquet,아직,,4,4,,,,,군기 드는 얼굴,data/evl/child5.js
+lk_b_a_collect,아직,,2,1,,,,,빚 받아 주는 얼굴,data/evl/child5.js
+lk_b_y_doctor,아직,,2,2,,,,,저승사자 의원,data/evl/child5.js
+m_cook_poison,아직,,3,3,,,,,너무 많은 약재,data/evl/road.js
+m_doctor_night,아직,,3,3,,,,,야밤의 왕진,data/evl/road.js
+m_merchant_fake_silk,아직,,1,1,,,,,가짜 비단,data/evl/road.js
+m_smith_demand,아직,,3,3,,,,,같은 자리의 균열,data/evl/road.js
+p12_interest,아직,,2,1,,,,,아버지의 빚,data/evl/bonds.js
+p12_rice,아직,,3,2,,,,,굶는 아이의 그릇,data/evl/bonds.js
+p_harvest,아직,,1,1,,,,,추수철의 품삯,data/evl/road.js
+pm_contract_back,아직,,1,1,,,,,무거운 약재,data/evl/self3.js
+pm_namelend_bill,아직,,1,1,,,,,얼굴을 보고 맡긴 돈,data/evl/self3.js
+s_army_corrupt,아직,,1,1,,,,,상관의 비리,data/evl/road.js
+s_army_raid,아직,,1,1,,,,,도적 토벌령,data/evl/road.js
+sp_demon,아직,,1,1,,,,,혈부의 청,data/evl/tradeb_mudang.js
+sp_f_daoguan,아직,,1,1,,,,,도관의 도사,data/evl/tradeb_cult.js
+sp_old_village,아직,,1,1,,,,,마을이 찾는 사람,data/evl/tradeb_mudang.js
+sp_rain,아직,,1,1,,,,,기우제,data/evl/tradeb_mudang.js
+sx_protection,아직,,1,1,,,,,보호비,data/evl/sapa.js
+sx_protection_fire,아직,,1,1,,,,,한밤의 불,data/evl/sapa.js
+sx_protection_up,아직,,1,1,,,,,올해부터는 열 냥,data/evl/sapa.js
+ts_mu_saintess,아직,,2,2,,,,,찻값,data/evl/tradeb_mudang.js
+ts_sorc_crane,아직,,2,2,,,,,강 건너로 가는 편지,data/evl/tradeb_sorc.js
+ts_sorc_cult,아직,,1,1,,,,,성모가 원하는 기적,data/evl/tradeb_sorc.js
+ts_sorc_daoguan,아직,,1,1,,,,,도관이 거두려는 책,data/evl/tradeb_sorc.js
+ts_sorc_demon,아직,,1,1,,,,,마교 사자의 청,data/evl/tradeb_sorc.js
+ts_sorc_edict,아직,,2,2,,,,,빨래 마당,data/evl/tradeb_sorc.js
+ts_sorc_g1,아직,,2,2,,,,,서른일곱째 돌,data/evl/tradeb_sorc.js
+ts_sorc_g2,아직,,2,2,,,,,다시 하루째,data/evl/tradeb_sorc.js
+ts_sorc_g3,아직,,2,2,,,,,땅을 다 펴 보다,data/evl/tradeb_sorc.js
+ts_sorc_g4,아직,,2,2,,,,,성모가 찾아온 밤,data/evl/tradeb_sorc.js
+ts_sorc_lost,아직,,1,1,,,,,진 안을 맴돈 도둑,data/evl/tradeb_sorc.js
+ts_sorc_quit,아직,,1,1,,,,,술법을 내려놓는 날,data/evl/tradeb_sorc.js
+ts_sorc_teach,아직,,1,1,,,,,술법을 무엇으로 남길까,data/evl/tradeb_sorc.js
+ag_ev_dotage,아직,,2,2,,,,,집으로 가는 길,data/evl/child4.js
+ag_ev_lonely,앞 묶음에서 끝남,,2,0,,,,,잘못 온 편지,data/evl/child4.js
+ag_ev_regret,아직,,1,1,,,,,장에 나온 원수,data/evl/child4.js
+ag_old_blade,아직,,1,1,,,,,반쯤 갈린 글자,data/evl/child4.js
+ag_teach_grand,아직,,2,2,,,,,울음 터진 손주,data/evl/child4.js
+bg_leave_kin,아직,,1,1,,,,,부두를 떠나자는 말,data/evl/sapa.js
+cl_secret_reveal,아직,,1,1,,,,,출생의 비밀,data/evl/road.js
+fm_kid_trouble,아직,,1,1,,,,,먼저 친 까닭,data/evl/sect.js
+fm_parent_foe,앞 묶음에서 끝남,,3,0,,,,,빚문서,data/evl/sect.js
+fm_parent_sick,아직,,1,1,,,,,약사발 바닥,data/evl/child3.js
+fm_sibling_trouble,아직,,1,1,,,,,뒷문 두드리는 소리,data/evl/child3.js
+fm_spouse_quarrel,앞 묶음에서 끝남,,1,0,,,,,벗은 신,data/evl/child3.js
+fm_widow,아직,,1,1,,,,,빗 하나,data/evl/sect.js
+home_again,아직,,5,5,,,,,귀향,data/act_circle.js
+home_row,아직,,1,1,,,,,부부 싸움,data/act_tone.js
+hr_demon_trial,아직,,2,2,,,,,이름을 거두는 밤,data/evl/sect4.js
+hr_elixir,아직,,2,2,,,,,하나뿐인 탕약,data/evl/sect4.js
+hr_pressure,아직,,1,1,,,,,안에서 잠그는 문,data/evl/sect4.js
+hr_rival_kin,아직,,1,1,,,,,이긴 쪽에 놓이는 의자,data/evl/sect4.js
+kid_grand,아직,,1,1,,,,,손주,data/act_love.js
+kin_trial,아직,,1,1,,,,,장인의 시험,data/act_kin.js
+m_family_child_martial,아직,,1,1,,,,,헛간의 목검,data/evl/road.js
+m_family_inherit,아직,,1,1,,,,,형제의 유산 다툼,data/evl/road.js
+m_life_parent_old,아직,,2,2,,,,,늙은 부모,data/evl/road.js
+p12_father_blade,아직,,1,1,,,,,아버지를 알아본 손님,data/evl/bonds.js
+p12_inherit,아직,,1,1,,,,,집 아래의 방,data/evl/bonds.js
+p12_mother_read,아직,,3,2,,,,,한밤의 편지,data/evl/bonds.js
+p12_sibling_sect,아직,,2,2,,,,,식구의 열병,data/evl/bonds.js
+p13_swapped_baby,아직,,1,1,,,,,두 아이의 옥패,data/evl/road.js
+p_sick_season,아직,,2,1,,,,,역병의 마을,data/evl/road.js
+s4_child_genius,아직,,1,1,,,,,내 아이의 재능,data/evl/bonds.js
+s4_gravesite_visit,아직,,2,1,,,,,먼저 간 이의 제삿날,data/evl/bonds.js
+sd_hostage_mother,아직,,1,1,,,,,보자기 속의 비녀,data/evl/sapa.js
+tr_soft,아직,,1,1,,,,,빈칸이 있는 보증서,data/evl/self7.js
+vow_heir,아직,,1,1,,,,,장인의 임종,data/act_vow.js
+vow_land,아직,,1,1,,,,,할아버지가 남긴 땅,data/act_vow.js
+vow_leave,아직,,1,1,,,,,처가를 나올까,data/act_vow.js
+ag_enemy_son,아직,,1,1,,,,,아버지가 앓던 이름,data/evl/child4.js
+cl_challengers,아직,,2,2,,,,,도전자들의 행렬,data/evl/road.js
+cl_enemy_child,아직,,2,2,,,,,원수의 자식,data/evl/road.js
+fl_challenger,아직,,3,3,,,,,오늘의 도전자,data/evl/sect8.js
+fl_defector,아직,,1,1,,,,,밤길의 옛 동료,data/evl/sect8.js
+fl_eloped,아직,,1,1,,,,,골짜기 집에 찾아온 사람,data/evl/sect8.js
+hr_kidnap,아직,,1,1,,,,,자루 속의 귀한 몸,data/evl/sect4.js
+lw_bounty_hunter,앞 묶음에서 끝남,,4,0,,,,,다시 온 사람,data/evl/sect.js
+m2_master_old_enemy,아직,,1,1,,,,,스승의 원수가 왔다,data/evl/road.js
+m_poison_banquet,아직,,3,3,,,,,독이 든 잔치,data/evl/road.js
+md_village_well,아직,,1,1,,,,,우물 마을의 사람,data/evl/sapa.js
+p12_old_foe,아직,,1,1,,,,,주막의 원수,data/evl/bonds.js
+p12_wrong_revenge,아직,,2,2,,,,,죽인 자의 얼굴,data/evl/bonds.js
+p13_family_name,아직,,1,1,,,,,식구의 이름을 아는 자,data/evl/road.js
+pm_eclipsed_back,아직,,1,1,,,,,구경꾼 없는 데서,data/evl/self3.js
+pm_namehunter_kin,아직,,1,1,,,,,물통을 진 세 사람,data/evl/self.js
+px_bloodprice,아직,,1,1,,,,,피값,data/act_after.js
+px_grudge,아직,,11,11,,,,,묵은 앙금,data/act_grudge.js
+px_spare,아직,,1,1,,,,,쓰러진 상대,data/act_deep.js
+rm_masked,아직,,2,2,,,,,흰 수염,data/evl/child2.js
+run_hunt,아직,,1,1,,,,,나를 쫓는 사람,data/act_circle.js
+run_order,아직,,1,1,,,,,추살령이 닿은 고을,data/act_circle.js
+run_wanted,아직,,3,3,,,,,수배,data/act_circle.js
+s4_duel_at_dawn,아직,,3,3,,,,,다리를 지키는 노인,data/evl/bonds.js
+sd_ash_child,아직,,1,1,,,,,우물 속에 있던 아이,data/evl/sapa.js
+sd_back_knife,아직,,1,1,,,,,등 뒤의 칼,data/evl/sapa.js
+sd_cripple_return,아직,,1,1,,,,,손목 없는 사내,data/evl/sapa.js
+sd_dice_house,아직,,1,1,,,,,물주의 뒷배,data/evl/sapa.js
+sd_greenwood_debt,아직,,1,1,,,,,길을 판 값,data/evl/sapa.js
+sd_p_bloodtrail,아직,,1,1,,,,,피로 쓴 내 이름,data/evl/self2.js
+sd_p_bloodtrail_end,아직,,1,1,,,,,그믐밤의 손님,data/evl/self2.js
+sd_p_framed,아직,,1,1,,,,,나만 아는 상처,data/evl/self2.js
+sd_poison_cup,아직,,1,1,,,,,화해의 술상,data/evl/sapa.js
+sd_sold_out,아직,,1,1,,,,,관아에 판 이름,data/evl/sapa.js
+sp_betrayed_back,아직,,1,1,,,,,셋만 아는 길,data/evl/sapa.js
+sp_brothers_grudge,아직,,1,1,,,,,형의 이름,data/evl/sapa.js
+sp_village_grudge,아직,,1,1,,,,,장독을 깬 사람,data/evl/sapa.js
+st_betrayal,아직,,1,1,,,,,멈춘 발소리,data/evl/child3.js
+st_challenger,앞 묶음에서 끝남,,2,0,,,,,초식을 적는 사람,data/evl/child4.js
+st_pursuit,아직,,1,1,,,,,왼쪽 비탈,data/evl/child3.js
+sx_recruit_back,아직,,1,1,,,,,받은 선금,data/evl/sapa.js
+t_assassin_night,아직,,2,2,,,,,사흘째의 그림자,data/evl/road.js
+tr_hunted,아직,,1,1,,,,,사흘째 되는 밤,data/evl/self7.js
+tr_sweat,아직,,1,1,,,,,땀이 부른 개,data/evl/self7.js
+tr_traitor_pupil,아직,,1,1,,,,,문양을 깎아 낸 칼집,data/evl/self7.js
+x_dm_jianghu_hunt,아직,,1,1,,,,,마두라고 부르는 소리,data/evl/sect5.js
+j4_troupe_tightrope,아직,,1,1,,,,,줄타기,data/evl/bonds.js
+ts_t_ar_knife,아직,,1,1,,,,,칼 던지기를 진짜로,data/evl/tradeb_troupe.js
+ts_t_br_mask1,아직,,3,3,,,,,죽은 이를 닮은 탈,data/evl/tradeb_troupe.js
+ts_t_br_rope1,아직,,4,4,,,,,줄 위의 경공,data/evl/tradeb_troupe.js
+ts_t_br_satire1,아직,,3,3,,,,,원님의 초대,data/evl/tradeb_troupe.js
+ts_t_branch,아직,,1,1,,,,,줄이냐 탈이냐 입이냐,data/evl/tradeb_troupe.js
+ts_t_fm_copy,아직,,1,1,,,,,내 마당을 흉내 내는 패,data/evl/tradeb_troupe.js
+ts_t_fm_invite,아직,,1,1,,,,,먼 성의 초빙,data/evl/tradeb_troupe.js
+ts_t_g1_first,아직,,1,1,,,,,첫 판,data/evl/tradeb_troupe.js
+ts_t_g1_rain,아직,,1,1,,,,,비 오는 장날,data/evl/tradeb_troupe.js
+ts_t_g2_fall,아직,,1,1,,,,,두목이 쓰러지다,data/evl/tradeb_troupe.js
+ts_t_g2_own,아직,,1,1,,,,,제 패를 꾸리다,data/evl/tradeb_troupe.js
+ts_t_g3_capital,아직,,1,1,,,,,도성 큰 놀이,data/evl/tradeb_troupe.js
+ts_t_g3_play,아직,,1,1,,,,,새 탈놀이를 짓다,data/evl/tradeb_troupe.js
+ts_t_heir,아직,,2,2,,,,,사흘째 따라오는 소년,data/evl/tradeb_troupe.js
+ts_t_hi_birthday,아직,,1,1,,,,,귀인 아이의 생일,data/evl/tradeb_troupe.js
+ts_t_hi_festival,아직,,1,1,,,,,고을 축제의 판,data/evl/tradeb_troupe.js
+ts_t_hi_manor,아직,,1,1,,,,,대갓집 장기 초빙,data/evl/tradeb_troupe.js
+ts_t_hi_palace,아직,,1,1,,,,,황궁의 연희,data/evl/tradeb_troupe.js
+ts_t_hi_title,아직,,1,1,,,,,줄 위의 별호,data/evl/tradeb_troupe.js
+ts_t_in_den,아직,,1,1,,,,,도둑 소굴이라는 이름,data/evl/tradeb_troupe.js
+ts_t_in_job,아직,,1,1,,,,,흑도가 맡기는 짐,data/evl/tradeb_troupe.js
+ts_t_last,아직,,1,1,,,,,꼭두쇠의 마지막 판,data/evl/tradeb_troupe.js
+ts_t_lo_burn,아직,,1,1,,,,,불탄 수레,data/evl/tradeb_troupe.js
+ts_t_lo_frame,아직,,1,1,,,,,맞수 패의 모함,data/evl/tradeb_troupe.js
+ts_t_lo_hunger,아직,,1,1,,,,,패를 먹이는 겨울,data/evl/tradeb_troupe.js
+ts_t_lo_plague,아직,,1,1,,,,,역병에 닫힌 장터,data/evl/tradeb_troupe.js
+ts_t_lo_pride,아직,,1,1,,,,,높아진 콧대,data/evl/tradeb_troupe.js
+ts_t_lo_rope,아직,,1,1,,,,,줄에서 떨어지다,data/evl/tradeb_troupe.js
+ts_t_lo_satire,아직,,1,1,,,,,권세가를 건드린 풍자,data/evl/tradeb_troupe.js
+ts_t_lo_thief,아직,,1,1,,,,,패원의 도둑질,data/evl/tradeb_troupe.js
+ts_t_master,아직,,1,1,,,,,늙은 꼭두쇠,data/evl/tradeb_troupe.js
+ts_t_mw_fugitive,아직,,1,1,,,,,패에 섞인 도망자,data/evl/tradeb_troupe.js
+ts_t_mw_sect,아직,,1,1,,,,,문파 축일의 놀이,data/evl/tradeb_troupe.js
+ts_t_mw_toll,아직,,1,1,,,,,장터의 자리세,data/evl/tradeb_troupe.js
+ts_t_pp_maskheir,아직,,1,1,,,,,탈을 물려주다,data/evl/tradeb_troupe.js
+ts_t_pp_parents,아직,,1,1,,,,,늙은 부모,data/evl/tradeb_troupe.js
+ts_t_pp_partner,아직,,1,1,,,,,이웃 패와 합치다,data/evl/tradeb_troupe.js
+ts_t_pp_rival,아직,,1,1,,,,,텃세 부리는 고참,data/evl/tradeb_troupe.js
+ts_t_pp_village,아직,,1,1,,,,,해마다 부르는 마을,data/evl/tradeb_troupe.js
+ts_t_r0_fall,아직,,1,1,,,,,떨어지는 법,data/evl/tradeb_troupe.js
+ts_t_r0_laugh,아직,,1,1,,,,,첫 웃음,data/evl/tradeb_troupe.js
+ts_t_r0_stones,아직,,1,1,,,,,마을 아이들의 돌팔매,data/evl/tradeb_troupe.js
+ts_t_r0_winter,아직,,1,1,,,,,길 위의 겨울,data/evl/tradeb_troupe.js
+ts_t_r1_poach,아직,,1,1,,,,,다른 패의 손짓,data/evl/tradeb_troupe.js
+ts_t_r1_shaman,아직,,1,1,,,,,제단과 겹친 장날,data/evl/tradeb_troupe.js
+ts_t_r1_witness,아직,,1,1,,,,,탈 속에서 본 것,data/evl/tradeb_troupe.js
+ts_t_r4_lasttour,아직,,1,1,,,,,마지막 순회,data/evl/tradeb_troupe.js
+ts_t_r4_script,아직,,1,1,,,,,극본을 남기다,data/evl/tradeb_troupe.js
+ts_t_r4_young,아직,,1,1,,,,,젊은 패의 도전,data/evl/tradeb_troupe.js
+ts_t_r_grave,아직,,1,1,,,,,떠돌이의 묏자리,data/evl/tradeb_troupe.js
+ts_t_r_kids,아직,,1,1,,,,,장터 아이들에게,data/evl/tradeb_troupe.js
+ts_t_r_knees,아직,,1,1,,,,,무릎이 나가다,data/evl/tradeb_troupe.js
+ts_t_r_oldvisit,아직,,1,1,,,,,옛 패원의 방문,data/evl/tradeb_troupe.js
+ts_t_r_settle,아직,,1,1,,,,,정착할까 떠돌까,data/evl/tradeb_troupe.js
+ts_t_up_ground,아직,,3,3,,,,,맨땅에서 다시,data/evl/tradeb_troupe.js
+tr_art_branch,아직,,1,1,,,,,소리와 춤과 거문고,data/evl/tradea7.js
+tr_art_g1,아직,,1,1,,,,,처음 이름이 오른 잔치,data/evl/tradea7.js
+tr_art_g2,아직,,1,1,,,,,밥값까지 적힌 장부,data/evl/tradea7.js
+tr_art_g3,아직,,1,1,,,,,명창과의 소리 겨루기,data/evl/tradea7.js
+tr_art_g4,아직,,1,1,,,,,궁에서 나온 부름,data/evl/tradea7.js
+tr_art_heir,아직,,1,1,,,,,빨래하는 아이의 가락,data/evl/tradea7.js
+tr_art_last,아직,,1,1,,,,,앓는 스승 앞에서 타는 곡,data/evl/tradea7.js
+tr_art_master,아직,,1,1,,,,,한 줄만 튕기게 하는 행수,data/evl/tradea7.js
+tr_art_song,아직,,3,3,,,,,상갓집의 웃음,data/evl/tradea7.js
+ts_a_ar_guest,아직,,1,1,,,,,맨손으로 누른 손님,data/evl/tradeb_artist.js
+ts_a_ar_voice,아직,,1,1,,,,,내공이 실린 소리,data/evl/tradeb_artist.js
+ts_a_br_dance1,아직,,1,1,,,,,궁중 춤을 배우다,data/evl/tradeb_artist.js
+ts_a_br_dance2,아직,,1,1,,,,,접질린 발목,data/evl/tradeb_artist.js
+ts_a_br_qin1,아직,,1,1,,,,,줄 하나로 멈춘 칼,data/evl/tradeb_artist.js
+ts_a_br_qin2,아직,,1,1,,,,,읽을 수 없는 고악보,data/evl/tradeb_artist.js
+ts_a_br_song1,아직,,1,1,,,,,하룻밤 한 바탕,data/evl/tradeb_artist.js
+ts_a_fm_fake,아직,,1,1,,,,,내 이름을 쓰는 가짜,data/evl/tradeb_artist.js
+ts_a_fm_portrait,아직,,1,1,,,,,그림 속의 나,data/evl/tradeb_artist.js
+ts_a_fm_seeker,아직,,1,1,,,,,제자로 받아 달라는 아이,data/evl/tradeb_artist.js
+ts_a_fm_tour,아직,,1,1,,,,,천하를 도는 길,data/evl/tradeb_artist.js
+ts_a_g1_standin,아직,,1,1,,,,,빈 악사 자리,data/evl/tradeb_artist.js
+ts_a_g2_teahouse,아직,,1,1,,,,,찻집 이층 무대,data/evl/tradeb_artist.js
+ts_a_g3_plum,아직,,1,1,,,,,매화 연회의 품평,data/evl/tradeb_artist.js
+ts_a_g4_envoy,아직,,1,1,,,,,사신 연회,data/evl/tradeb_artist.js
+ts_a_hi_favor,아직,,1,1,,,,,권세가의 총애,data/evl/tradeb_artist.js
+ts_a_hi_patron,아직,,1,1,,,,,상단주의 후원,data/evl/tradeb_artist.js
+ts_a_hi_poet,아직,,1,1,,,,,시회의 별호,data/evl/tradeb_artist.js
+ts_a_hi_price,아직,,1,1,,,,,국수의 이름값,data/evl/tradeb_artist.js
+ts_a_hi_song,아직,,1,1,,,,,저잣거리의 내 노래,data/evl/tradeb_artist.js
+ts_a_hi_wedding,아직,,1,1,,,,,대갓집 혼례 연회,data/evl/tradeb_artist.js
+ts_a_in_black,아직,,1,1,,,,,흑도의 부탁,data/evl/tradeb_artist.js
+ts_a_in_shunned,아직,,1,1,,,,,불러 주지 않는 연회,data/evl/tradeb_artist.js
+ts_a_lo_debt,아직,,1,1,,,,,동업자의 노름빚,data/evl/tradeb_artist.js
+ts_a_lo_famine,아직,,1,1,,,,,흉년의 연회,data/evl/tradeb_artist.js
+ts_a_lo_favor,아직,,1,1,,,,,총애가 거두어지다,data/evl/tradeb_artist.js
+ts_a_lo_fire,아직,,1,1,,,,,불난 집,data/evl/tradeb_artist.js
+ts_a_lo_pride,아직,,1,1,,,,,오만의 값,data/evl/tradeb_artist.js
+ts_a_lo_rumor,아직,,1,1,,,,,시샘이 지어낸 추문,data/evl/tradeb_artist.js
+ts_a_lo_spill,아직,,1,1,,,,,연회의 실수,data/evl/tradeb_artist.js
+ts_a_lo_voice,아직,,1,1,,,,,쉬어 버린 목,data/evl/tradeb_artist.js
+ts_a_mw_draft,아직,,1,1,,,,,관아 연회의 칼,data/evl/tradeb_artist.js
+ts_a_mw_poison,아직,,1,1,,,,,술에 탄 것,data/evl/tradeb_artist.js
+ts_a_mw_summon,아직,,1,1,,,,,수령의 억지 초빙,data/evl/tradeb_artist.js
+ts_a_pp_family,아직,,1,1,,,,,물려줄 악기,data/evl/tradeb_artist.js
+ts_a_pp_heirname,아직,,1,1,,,,,이름을 판 도제,data/evl/tradeb_artist.js
+ts_a_pp_master,아직,,1,1,,,,,사부의 다른 제자,data/evl/tradeb_artist.js
+ts_a_pp_oldguest,아직,,1,1,,,,,단골의 부고,data/evl/tradeb_artist.js
+ts_a_pp_partner,아직,,1,1,,,,,악사 패를 꾸리다,data/evl/tradeb_artist.js
+ts_a_pp_regular,아직,,1,1,,,,,단골이 생기다,data/evl/tradeb_artist.js
+ts_a_r0_broken,아직,,1,1,,,,,깨진 가야금,data/evl/tradeb_artist.js
+ts_a_r0_cup,아직,,1,1,,,,,첫 손님의 술잔,data/evl/tradeb_artist.js
+ts_a_r0_firstpay,아직,,1,1,,,,,첫 사례금,data/evl/tradeb_artist.js
+ts_a_r0_senior,아직,,1,1,,,,,선배의 텃세,data/evl/tradeb_artist.js
+ts_a_r0_voice,아직,,1,1,,,,,갈라지는 목,data/evl/tradeb_artist.js
+ts_a_r1_keep,아직,,1,1,,,,,제 집에 들이겠다는 손님,data/evl/tradeb_artist.js
+ts_a_r1_ledger,아직,,1,1,,,,,불어나는 빚 장부,data/evl/tradeb_artist.js
+ts_a_r4_archive,아직,,1,1,,,,,궁의 악보를 바로잡다,data/evl/tradeb_artist.js
+ts_a_r5_book,아직,,1,1,,,,,악보로 남길까,data/evl/tradeb_artist.js
+ts_a_r5_challenger,아직,,1,1,,,,,천하제일을 꺾으러 온 젊은이,data/evl/tradeb_artist.js
+ts_a_r5_deaf,아직,,1,1,,,,,어두워지는 귀,data/evl/tradeb_artist.js
+ts_a_r5_folk,아직,,1,1,,,,,떠도는 소리를 찾아,data/evl/tradeb_artist.js
+ts_a_r5_last,아직,,1,1,,,,,마지막 곡,data/evl/tradeb_artist.js
+ts_a_r_fading,아직,,1,1,,,,,얼굴이 지다,data/evl/tradeb_artist.js
+ts_a_r_oldstage,아직,,1,1,,,,,늙은 손의 무대,data/evl/tradeb_artist.js
+ts_a_up_line,아직,,3,3,,,,,객잔 구석 자리,data/evl/tradeb_artist.js
+j4_farm_boundary,아직,,1,1,,,,,논두렁 싸움,data/evl/bonds.js
+tr_fa_a40_son,아직,,2,2,,,,,모자라는 세곡 세 가마,data/evl/tradea9.js
+tr_fa_a60_last,아직,,2,2,,,,,마지막 모내기 날,data/evl/tradea3.js
+tr_fa_ar_body,아직,,1,1,,,,,소 없이 가는 밭,data/evl/tradea3.js
+tr_fa_branch,아직,,1,1,,,,,논이냐 참외냐 뽕나무냐,data/evl/tradea3.js
+tr_fa_g1a,아직,,2,2,,,,,갈대밭의 주인,data/evl/tradea3.js
+tr_fa_g2a,아직,,2,2,,,,,사립문 앞의 일꾼,data/evl/tradea3.js
+tr_fa_g3a,아직,,2,2,,,,,둑 안의 들판,data/evl/tradea3.js
+tr_fa_ga1,아직,,3,3,,,,,장날 앞의 이른 서리,data/evl/tradea3.js
+tr_fa_heir,아직,,4,4,,,,,물을 먼저 아는 아이,data/evl/tradea3.js
+tr_fa_hi_award,아직,,9,9,,,,,농서에 적을 말,data/evl/tradea3.js
+tr_fa_lo_drought,아직,,7,7,,,,,모내기 한가운데,data/evl/tradea3.js
+tr_fa_master,아직,,1,1,,,,,늙은 농부의 흙 한 술,data/evl/tradea3.js
+tr_fa_mu_hermit,아직,,4,4,,,,,헛간에 숨은 다친 사람,data/evl/tradea3.js
+tr_fa_old_master,아직,,1,1,,,,,사십 년 고른 씨앗,data/evl/tradea3.js
+tr_fa_r0_rent,아직,,4,4,,,,,장리쌀을 갚는 날,data/evl/tradea9.js
+tr_fa_re1,아직,,3,3,,,,,첫 송아지,data/evl/tradea3.js
+tr_fa_ri1,아직,,3,3,,,,,꽉 찬 곳간,data/evl/tradea3.js
+tr_fa_si1,아직,,3,3,,,,,아낙들과 사는 베틀,data/evl/tradea3.js
+j4_smith_famous_blade,아직,,2,2,,,,,이름난 검의 수리,data/evl/bonds.js
+tr_sm_a60_last,아직,,2,2,,,,,갈라지는 쇠를 들고 온 젊은이,data/evl/tradea.js
+tr_sm_ar1,아직,,3,3,,,,,뚫린 갑옷 조각,data/evl/tradea.js
+tr_sm_ar_test,아직,,2,2,,,,,세 번째 초식에서 떨리는 칼,data/evl/tradea.js
+tr_sm_bl1,아직,,3,3,,,,,소리 나지 않는 칼,data/evl/tradea.js
+tr_sm_branch,아직,,1,1,,,,,농부와 검객과 병방,data/evl/tradea.js
+tr_sm_fa1,아직,,3,3,,,,,이름 석 자를 남기는 법,data/evl/tradea.js
+tr_sm_g1a,아직,,2,2,,,,,처음으로 혼자 맡은 화로,data/evl/tradea.js
+tr_sm_g2a,아직,,2,2,,,,,죽은 대장장이의 모루,data/evl/tradea.js
+tr_sm_g3a,아직,,2,2,,,,,단오장 칼 치기 겨루기,data/evl/tradea.js
+tr_sm_g4a,아직,,2,2,,,,,붉어지지 않는 쇠,data/evl/tradea.js
+tr_sm_heir,아직,,3,3,,,,,도제의 첫 칼,data/evl/tradea.js
+tr_sm_hi_general,아직,,3,3,,,,,장군이 바라는 무거운 칼,data/evl/tradea.js
+tr_sm_lo_crack,아직,,3,3,,,,,금 간 칼을 들고 온 무사,data/evl/tradea.js
+tr_sm_lo_fire,아직,,2,2,,,,,숯가마니에 붙은 불,data/evl/tradea.js
+tr_sm_lo_hand,아직,,3,3,,,,,쇳가루 기침,data/evl/tradea8.js
+tr_sm_master,아직,,1,1,,,,,산골 대장간의 외팔이,data/evl/tradea.js
+tr_sm_mu_sect,아직,,4,4,,,,,세가가 지어 놓은 대장간,data/evl/tradea8.js
+tr_sm_mu_wounded,아직,,3,3,,,,,사슬을 끊어 달라는 사내,data/evl/tradea.js
+tr_sm_old_master,아직,,1,1,,,,,사부가 부른 날,data/evl/tradea.js
+tr_sm_r0_senior,아직,,4,4,,,,,물통 앞에 놓고 간 달군 칼,data/evl/tradea.js
+tr_sm_r1_neighbor,아직,,9,9,,,,,모루에 걸터앉은 숯장수,data/evl/tradea8.js
+tr_sm_re1,아직,,3,3,,,,,남의 화로에서 다시 치는 쇠,data/evl/tradea.js
+j4_thief_wrong_house,아직,,2,2,,,,,도둑 길드의 몫,data/evl/bonds.js
+tr_th_branch,아직,,1,1,,,,,밤손님의 갈래,data/evl/tradeb_thief.js
+tr_th_e_teach,아직,,2,2,,,,,떨리는 손,data/evl/tradeb_thief.js
+tr_th_f_challenge,아직,,1,1,,,,,도전하는 젊은 도둑,data/evl/tradeb_thief.js
+tr_th_f_legend,아직,,2,2,,,,,개가 몇 마리였나,data/evl/tradeb_thief.js
+tr_th_fence1,아직,,1,1,,,,,장물 장부,data/evl/tradeb_thief.js
+tr_th_fence2,아직,,2,2,,,,,방회의 몫,data/evl/tradeb_thief.js
+tr_th_fence3,아직,,1,1,,,,,팔 수 없는 물건,data/evl/tradeb_thief.js
+tr_th_g1b,아직,,1,1,,,,,포쾌의 열쇠,data/evl/tradeb_thief.js
+tr_th_g2a,아직,,2,2,,,,,전당포 뒷방,data/evl/tradeb_thief.js
+tr_th_g3a,아직,,2,2,,,,,썩는 곳간,data/evl/tradeb_thief.js
+tr_th_g4a,아직,,2,2,,,,,구멍 없는 상자,data/evl/tradeb_thief.js
+tr_th_l_betray,아직,,1,1,,,,,짝의 배신,data/evl/tradeb_thief.js
+tr_th_l_brand,아직,,1,1,,,,,이마의 낙인,data/evl/tradeb_thief.js
+tr_th_m_dog,아직,,1,1,,,,,사나운 개 세 마리,data/evl/tradeb_thief.js
+tr_th_m_fence,아직,,1,1,,,,,단골 장물아비,data/evl/tradeb_thief.js
+tr_th_m_partner,아직,,1,1,,,,,망보는 짝,data/evl/tradeb_thief.js
+tr_th_m_sick,아직,,1,1,,,,,털러 간 집의 아이,data/evl/tradeb_thief.js
+tr_th_master,아직,,1,1,,,,,장물아비의 시험,data/evl/tradeb_thief.js
+tr_th_o_finger,아직,,1,1,,,,,굳은 손가락,data/evl/tradeb_thief.js
+tr_th_o_quit,아직,,1,1,,,,,손을 씻을까,data/evl/tradeb_thief.js
+tr_th_r0_flog,아직,,1,1,,,,,장터에서 잡힌 손,data/evl/tradeb_thief.js
+tr_th_r0_wall,아직,,1,1,,,,,첫 담,data/evl/tradeb_thief.js
+tr_th_r1_poor,아직,,2,2,,,,,주머니 속 편지,data/evl/tradeb_thief.js
+tr_th_r1_turf,아직,,1,1,,,,,옆 구역 패거리,data/evl/tradeb_thief.js
+tr_th_r3_bounty,아직,,2,2,,,,,닫히는 문,data/evl/tradeb_thief.js
+tr_th_r3_scripture,아직,,1,1,,,,,장경각을 털어 달라는 사람,data/evl/tradeb_thief.js
+tr_th_r3_trap,아직,,1,1,,,,,함정,data/evl/tradeb_thief.js
+tr_th_r3_vault,아직,,1,1,,,,,세가의 비고,data/evl/tradeb_thief.js
+tr_th_r4_court,아직,,1,1,,,,,조정의 밀명,data/evl/tradeb_thief.js
+tr_th_r4_hunter,아직,,2,2,,,,,못 푼 일 셋,data/evl/tradeb_thief.js
+tr_th_r4_palace,아직,,1,1,,,,,내탕고의 소문,data/evl/tradeb_thief.js
+tr_th_r4_return,아직,,1,1,,,,,돌려주는 도둑,data/evl/tradeb_thief.js
+tr_th_r5_last,아직,,1,1,,,,,마지막 털이,data/evl/tradeb_thief.js
+tr_th_r5_name,아직,,1,1,,,,,도왕이라는 이름,data/evl/tradeb_thief.js
+tr_th_rc1,아직,,3,3,,,,,짐꾼 자리와 쉬운 집,data/evl/tradeb_thief.js
+tr_th_robin1,아직,,1,1,,,,,쌀자루의 주인,data/evl/tradeb_thief.js
+tr_th_robin2,아직,,1,1,,,,,의적을 사칭하는 자들,data/evl/tradeb_thief.js
+tr_th_robin3,아직,,1,1,,,,,굶는 고을의 겨울,data/evl/tradeb_thief.js
+tr_th_vault1,아직,,1,1,,,,,기관 금고,data/evl/tradeb_thief.js
+tr_th_vault2,아직,,1,1,,,,,문파 비고의 기관,data/evl/tradeb_thief.js
+tr_th_vault3,아직,,1,1,,,,,열 수 없는 문,data/evl/tradeb_thief.js
+tr_th_w_hao,아직,,1,1,,,,,하오문의 정보 값,data/evl/tradeb_thief.js
+tr_th_y_gang,아직,,1,1,,,,,패거리 두목,data/evl/tradeb_thief.js
+j4_military_deserter,아직,,2,2,,,,,변방 순찰,data/evl/bonds.js
+to_mi_a_drill,아직,,3,3,,,,,금의위 자리를 건 비무,data/evl/tradea10.js
+to_mi_a_son,아직,,2,2,,,,,말에 오르지 못하는 무릎,data/evl/tradea4.js
+to_mi_bd1,아직,,3,3,,,,,이름 없는 무덤들,data/evl/tradea4.js
+to_mi_branch,아직,,1,1,,,,,보루와 도성과 바다,data/evl/tradea4.js
+to_mi_cp1,아직,,3,3,,,,,한밤에 나가는 수레,data/evl/tradea4.js
+to_mi_cs1,아직,,3,3,,,,,두목의 편지,data/evl/tradea4.js
+to_mi_f_tale,아직,,3,3,,,,,내 부하라고 속이는 사람,data/evl/tradea10.js
+to_mi_g1_ten,아직,,2,2,,,,,길을 정해야 하는 매복,data/evl/tradea4.js
+to_mi_g2_bridge,아직,,3,3,,,,,열 사람이 막는 나무다리,data/evl/tradea4.js
+to_mi_g3_fort,아직,,2,2,,,,,무과의 책문 시험,data/evl/tradea4.js
+to_mi_g4_van,아직,,2,2,,,,,강에 먼저 다리를 놓는 일,data/evl/tradea4.js
+to_mi_h_city,아직,,2,2,,,,,칭찬만 하는 술자리,data/evl/tradea4.js
+to_mi_h_head,아직,,3,3,,,,,남에게 넘어간 공,data/evl/tradea4.js
+to_mi_i_bribe,아직,,1,1,,,,,내 장부를 넘기는 감찰 어사,data/evl/tradea4.js
+to_mi_l_capture,아직,,1,1,,,,,적진에 잡힌 밤,data/evl/tradea4.js
+to_mi_m0_pay,아직,,2,2,,,,,처음으로 사람을 찌른 날,data/evl/tradea4.js
+to_mi_m1_widow,아직,,2,2,,,,,마구간 뒤의 노름,data/evl/tradea4.js
+to_mi_m2_mutiny,아직,,2,2,,,,,굶은 병사들의 항의,data/evl/tradea4.js
+to_mi_m3_overseer,아직,,3,3,,,,,뒤집어쓴 패전의 죄,data/evl/tradea4.js
+to_mi_m3_sect,아직,,1,1,,,,,문파에서 장정을 뽑는 일,data/evl/tradea4.js
+to_mi_m4_rebel,아직,,2,2,,,,,굶어서 들고일어난 농민들,data/evl/tradea4.js
+to_mi_m5_heir,아직,,2,2,,,,,진 싸움의 책,data/evl/tradea4.js
+to_mi_m5_retire,아직,,3,3,,,,,옛 전장의 보리밭,data/evl/tradea10.js
+to_mi_m5_suspicion,아직,,3,3,,,,,세 고을을 주겠다는 적의 사신,data/evl/tradea10.js
+to_mi_m5_war,아직,,1,1,,,,,관도를 막아 주시오,data/evl/tradea4.js
+to_mi_m5_widows,아직,,2,2,,,,,남자가 없는 마을,data/evl/tradea4.js
+to_mi_p_master,아직,,1,1,,,,,창끝에 올린 엽전,data/evl/tradea4.js
+to_mi_re1,아직,,3,3,,,,,맨 앞줄의 옛 상관,data/evl/tradea4.js
+sp_m_ban,아직,,2,2,,,,,음사를 금한다,data/evl/tradeb_mudang.js
+sp_m_janggu,아직,,1,1,,,,,큰무당의 장구잡이,data/evl/tradeb_mudang.js
+sp_m_jinogi,아직,,1,1,,,,,천도 치성,data/evl/tradeb_mudang.js
+sp_m_neok,아직,,1,1,,,,,초혼,data/evl/tradeb_mudang.js
+sp_m_sinbyeong,아직,,1,1,,,,,신병,data/evl/tradeb_mudang.js
+tr_mu_branch,아직,,1,1,,,,,넋과 앞날과 마을 싸움,data/evl/tradea7.js
+tr_mu_g1,아직,,1,1,,,,,작두를 타는 강신제,data/evl/tradea7.js
+tr_mu_g2,아직,,1,1,,,,,신당 자리,data/evl/tradea7.js
+tr_mu_g3,아직,,1,1,,,,,사흘 치성과 우물,data/evl/tradea7.js
+tr_mu_heir2,아직,,1,1,,,,,신을 못 받은 장구잡이,data/evl/tradea7.js
+tr_mu_last,아직,,1,1,,,,,제 치성을 제가,data/evl/tradea7.js
+tr_mu_soul,아직,,3,3,,,,,물꼬로 싸우는 두 집안,data/evl/tradea7.js
+ts_mu_battlefield,아직,,2,2,,,,,스무 이름,data/evl/tradeb_mudang.js
+ts_mu_bigjob,아직,,1,1,,,,,대감댁 재수 치성,data/evl/tradeb_mudang.js
+ts_mu_dream,아직,,1,1,,,,,처음 혼자 푼 꿈,data/evl/tradeb_mudang.js
+ts_mu_drummer,아직,,1,1,,,,,장구잡이의 몫,data/evl/tradeb_mudang.js
+ts_mu_escort,아직,,1,1,,,,,표국의 안택 치성,data/evl/tradeb_mudang.js
+ts_mu_exam,아직,,1,1,,,,,과거 점,data/evl/tradeb_mudang.js
+ts_mu_fire,아직,,1,1,,,,,신당에 난 불,data/evl/tradeb_mudang.js
+ts_mu_g1b,아직,,1,1,,,,,쓰러진 큰무당 대신,data/evl/tradeb_mudang.js
+ts_mu_g2b,아직,,1,1,,,,,신당 터의 주인,data/evl/tradeb_mudang.js
+ts_mu_g3b,아직,,1,1,,,,,포구의 마을 큰 치성,data/evl/tradeb_mudang.js
+ts_mu_gang,아직,,1,1,,,,,흑도 회관의 고사,data/evl/tradeb_mudang.js
+ts_mu_heirkin,아직,,3,3,,,,,떨리는 손,data/evl/tradeb_mudang.js
+ts_mu_hide,아직,,1,1,,,,,제상 밑의 사람,data/evl/tradeb_mudang.js
+ts_mu_killer,아직,,1,1,,,,,제단의 살기,data/evl/tradeb_mudang.js
+ts_mu_knees,아직,,2,2,,,,,무릎,data/evl/tradeb_mudang.js
+ts_mu_legend,아직,,1,1,,,,,천 리 밖의 병자,data/evl/tradeb_mudang.js
+ts_mu_lostspirit,아직,,1,1,,,,,신이 떠난 해,data/evl/tradeb_mudang.js
+ts_mu_moneyname,아직,,2,2,,,,,제상 위의 은자,data/evl/tradeb_mudang.js
+ts_mu_oaktree,아직,,2,2,,,,,당산나무,data/evl/tradeb_mudang.js
+ts_mu_omen,아직,,1,1,,,,,권세가가 청한 점괘,data/evl/tradeb_mudang.js
+ts_mu_ownrite,아직,,1,1,,,,,내 초혼제,data/evl/tradeb_mudang.js
+ts_mu_qibell,아직,,1,1,,,,,저절로 우는 방울,data/evl/tradeb_mudang.js
+ts_mu_regular,아직,,2,2,,,,,마지막 단골,data/evl/tradeb_mudang.js
+ts_mu_requiem,아직,,1,1,,,,,문파의 진혼제,data/evl/tradeb_mudang.js
+ts_mu_rice,아직,,1,1,,,,,모래 섞인 치성쌀,data/evl/tradeb_mudang.js
+ts_mu_rival,아직,,2,2,,,,,마주 선 좌판,data/evl/tradeb_mudang.js
+ts_mu_royal,아직,,2,2,,,,,궁의 부름,data/evl/tradeb_mudang.js
+ts_mu_slander,아직,,2,2,,,,,틀린 공수,data/evl/tradeb_mudang.js
+ts_mu_threeplace,아직,,2,2,,,,,내 신제자라는 사람,data/evl/tradeb_mudang.js
+ts_mu_unpaid,아직,,2,2,,,,,치성 옷 빚,data/evl/tradeb_mudang.js
+ts_mu_up1,아직,,1,1,,,,,다시 방울을 들다,data/evl/tradeb_mudang.js
+ts_mu_up2,아직,,1,1,,,,,떠돌이 치성,data/evl/tradeb_mudang.js
+ts_mu_up3,아직,,1,1,,,,,옛 단골의 부름,data/evl/tradeb_mudang.js
+ts_mu_wedding,아직,,1,1,,,,,무당과의 혼삿말,data/evl/tradeb_mudang.js
+ts_mu_winter,아직,,1,1,,,,,치성을 쉬는 겨울,data/evl/tradeb_mudang.js
+sp_f_elixir,아직,,2,2,,,,,뚜껑을 여는 밤,data/evl/tradeb_fangshi.js
+sp_f_exorcise,아직,,3,3,,,,,벽을 긁는 딸,data/evl/tradeb_fangshi.js
+sp_f_firstclient,아직,,1,1,,,,,첫 손님,data/evl/tradeb_fangshi.js
+sp_f_haunt,아직,,2,2,,,,,곡소리 나는 별채,data/evl/tradeb_fangshi.js
+sp_f_market,아직,,1,1,,,,,장터 부적,data/evl/tradeb_fangshi.js
+sp_f_noble,아직,,2,2,,,,,장생단을 바치라,data/evl/tradeb_fangshi.js
+tr_fs_branch,아직,,1,1,,,,,부적과 단약과 집터,data/evl/tradea7.js
+tr_fs_charm,아직,,3,3,,,,,남의 묘 위의 명당,data/evl/tradea7.js
+tr_fs_g1,아직,,1,1,,,,,법명 시험,data/evl/tradea7.js
+tr_fs_g2,아직,,1,1,,,,,터진 단로,data/evl/tradea7.js
+tr_fs_g3,아직,,1,1,,,,,같은 꿈을 꾸는 어른,data/evl/tradea7.js
+tr_fs_heir,아직,,1,1,,,,,부적을 베끼는 사환 아이,data/evl/tradea7.js
+tr_fs_last,아직,,1,1,,,,,스승의 마지막 단약,data/evl/tradea7.js
+tr_fs_master,아직,,1,1,,,,,먹만 갈라는 방사,data/evl/tradea7.js
+ts_fs_banditpass,아직,,2,2,,,,,칼 안 맞는 부적,data/evl/tradeb_fangshi.js
+ts_fs_blast,아직,,1,1,,,,,단로가 터진 밤,data/evl/tradeb_fangshi.js
+ts_fs_boatmen,아직,,1,1,,,,,뱃사람들의 부적,data/evl/tradeb_fangshi.js
+ts_fs_burnlog,아직,,1,1,,,,,일지를 태울까,data/evl/tradeb_fangshi.js
+ts_fs_cinnabar,아직,,1,1,,,,,벽돌가루 주사,data/evl/tradeb_fangshi.js
+ts_fs_contest,아직,,1,1,,,,,산상의 겨루기,data/evl/tradeb_fangshi.js
+ts_fs_copier,아직,,2,2,,,,,베끼는 좌판,data/evl/tradeb_fangshi.js
+ts_fs_drinker,아직,,2,2,,,,,앓게 하는 부적,data/evl/tradeb_fangshi.js
+ts_fs_eyes,아직,,1,1,,,,,흐려진 눈,data/evl/tradeb_fangshi.js
+ts_fs_g1b,아직,,1,1,,,,,도첩 시험,data/evl/tradeb_fangshi.js
+ts_fs_g2b,아직,,1,1,,,,,물주가 대는 단방,data/evl/tradeb_fangshi.js
+ts_fs_g3b,아직,,1,1,,,,,물난리 뒤의 대초,data/evl/tradeb_fangshi.js
+ts_fs_gangpill,아직,,1,1,,,,,흑도 두목의 보신단,data/evl/tradeb_fangshi.js
+ts_fs_granary,아직,,1,1,,,,,부적 붙은 곳간의 불,data/evl/tradeb_fangshi.js
+ts_fs_grandchild,아직,,1,1,,,,,장생을 묻는 아이,data/evl/tradeb_fangshi.js
+ts_fs_guildorder,아직,,2,2,,,,,가짜 인장,data/evl/tradeb_fangshi.js
+ts_fs_heirkin,아직,,1,1,,,,,단방을 물려줄 식구,data/evl/tradeb_fangshi.js
+ts_fs_herbalturn,아직,,2,2,,,,,떨리는 단골,data/evl/tradeb_fangshi.js
+ts_fs_herbpartner,아직,,2,2,,,,,약재상의 셈,data/evl/tradeb_fangshi.js
+ts_fs_immortal,아직,,1,1,,,,,신선이라는 소문,data/evl/tradeb_fangshi.js
+ts_fs_lastfurnace,아직,,1,1,,,,,마지막 단로,data/evl/tradeb_fangshi.js
+ts_fs_newwell,아직,,2,2,,,,,다리 놓을 날,data/evl/tradeb_fangshi.js
+ts_fs_oldwinter,아직,,1,1,,,,,늙은 방사의 겨울,data/evl/tradeb_fangshi.js
+ts_fs_palace,아직,,1,1,,,,,동궁을 위한 초제,data/evl/tradeb_fangshi.js
+ts_fs_poisoned,아직,,1,1,,,,,단약을 먹고 죽은 대감,data/evl/tradeb_fangshi.js
+ts_fs_qicharm,아직,,1,1,,,,,기운을 실은 부적,data/evl/tradeb_fangshi.js
+ts_fs_seeker,아직,,2,2,,,,,거꾸로 쓰는 아이,data/evl/tradeb_fangshi.js
+ts_fs_selfdose,아직,,1,1,,,,,내가 먹기 시작한 단약,data/evl/tradeb_fangshi.js
+ts_fs_settle,아직,,1,1,,,,,떠도느냐 머무느냐,data/evl/tradeb_fangshi.js
+ts_fs_temple,아직,,1,1,,,,,도관의 객원 자리,data/evl/tradeb_fangshi.js
+ts_fs_torn,아직,,1,1,,,,,찢긴 좌판,data/evl/tradeb_fangshi.js
+ts_fs_up1,아직,,1,1,,,,,다시 펴는 좌판,data/evl/tradeb_fangshi.js
+ts_fs_up2,아직,,1,1,,,,,약방의 품팔이,data/evl/tradeb_fangshi.js
+ts_fs_up3,아직,,1,1,,,,,옛 손님의 편지,data/evl/tradeb_fangshi.js
+j4_hunter_poacher,아직,,1,1,,,,,사냥터의 밀렵꾼,data/evl/bonds.js
+tr_hu_a60_last,아직,,2,2,,,,,불 쬐러 온 젊은이,data/evl/tradea4.js
+tr_hu_ar_step,아직,,2,2,,,,,사슴을 따라 뛴 날,data/evl/tradea4.js
+tr_hu_be1,아직,,4,4,,,,,굴 앞의 새끼들,data/evl/tradea4.js
+tr_hu_branch,아직,,1,1,,,,,곰 사냥과 덫과 길잡이,data/evl/tradea4.js
+tr_hu_fu1,아직,,6,6,,,,,석 달째 빈 덫,data/evl/tradea10.js
+tr_hu_g2a,아직,,2,2,,,,,곰 사냥의 창잡이,data/evl/tradea4.js
+tr_hu_g3a,아직,,2,2,,,,,산을 태우겠다는 사또,data/evl/tradea4.js
+tr_hu_gu1,아직,,6,6,,,,,산채로 가는 뒷길,data/evl/tradea4.js
+tr_hu_heir,아직,,3,3,,,,,사냥을 배우겠다는 아이,data/evl/tradea4.js
+tr_hu_hi_ginseng,아직,,2,2,,,,,감춰 둔 산삼과 아픈 아이,data/evl/tradea4.js
+tr_hu_hi_lord,아직,,4,4,,,,,벽에 걸린 뿔의 임자,data/evl/tradea10.js
+tr_hu_lo_maul,아직,,4,4,,,,,나를 노루로 본 젊은이,data/evl/tradea4.js
+tr_hu_master,아직,,1,1,,,,,산에서 자고 오라는 포수,data/evl/tradea4.js
+tr_hu_mu_hide,아직,,1,1,,,,,무인이 찾는 묵은 구렁이,data/evl/tradea4.js
+tr_hu_old_master,아직,,1,1,,,,,늙은 포수가 부른 날,data/evl/tradea4.js
+tr_hu_r0_beat,아직,,3,3,,,,,산에서 길을 잃은 저녁,data/evl/tradea4.js
+tr_hu_r1_rival,아직,,2,2,,,,,사냥꾼과 짐승이 빠진 구덩이,data/evl/tradea4.js
+tr_hu_re1,아직,,4,4,,,,,숲에 불이 난 이듬해,data/evl/tradea10.js
+p12_investment,아직,,1,1,,,,,상단의 큰 투자,data/evl/bonds.js
+tr_mer_branch,아직,,1,1,,,,,비단과 소금과 돈,data/evl/tradea7.js
+tr_mer_g1,아직,,1,1,,,,,반년 만에 망한 가게,data/evl/tradea7.js
+tr_mer_g2,아직,,1,1,,,,,통행세를 올린 산적,data/evl/tradea7.js
+tr_mer_g3,아직,,1,1,,,,,표국이 부른 한 해 값,data/evl/tradea7.js
+tr_mer_g4,아직,,1,1,,,,,열두 곳간의 열쇠,data/evl/tradea7.js
+tr_mer_heir,아직,,1,1,,,,,몰래 고친 장부,data/evl/tradea7.js
+tr_mer_last,아직,,1,1,,,,,행수가 끝내 못 받은 돈,data/evl/tradea7.js
+tr_mer_master,아직,,1,1,,,,,셈부터 시키는 행수,data/evl/tradea7.js
+tr_mer_silk,아직,,4,4,,,,,낙방한 선비의 책 보따리,data/evl/tradea7.js
+tr_mk_a_guard,아직,,1,1,,,,,표사 대신 내 칼,data/evl/tradeb_merchant.js
+tr_mk_b_bank3,아직,,2,2,,,,,전장 앞의 줄,data/evl/tradeb_merchant.js
+tr_mk_b_salt2,아직,,2,2,,,,,염방의 밤손님,data/evl/tradeb_merchant.js
+tr_mk_b_silk2,아직,,1,1,,,,,궁에 들어갈 비단,data/evl/tradeb_merchant.js
+tr_mk_b_silk3,아직,,1,1,,,,,누에가 죽은 해,data/evl/tradeb_merchant.js
+tr_mk_e_ledger,아직,,1,1,,,,,떼인 돈의 장부,data/evl/tradeb_merchant.js
+tr_mk_e_trip,아직,,1,1,,,,,마지막 객상 길,data/evl/tradeb_merchant.js
+tr_mk_f_envy,아직,,1,1,,,,,시샘하는 이웃 상인,data/evl/tradeb_merchant.js
+tr_mk_f_fake,아직,,2,2,,,,,내 이름을 판 사람,data/evl/tradeb_merchant.js
+tr_mk_f_pupil,아직,,1,1,,,,,장사를 배우겠다는 젊은이,data/evl/tradeb_merchant.js
+tr_mk_g1b,아직,,1,1,,,,,외상 장부 한 권,data/evl/tradeb_merchant.js
+tr_mk_g2b,아직,,1,1,,,,,첫 노새 열 마리,data/evl/tradeb_merchant.js
+tr_mk_g3b,아직,,1,1,,,,,행수들의 장부,data/evl/tradeb_merchant.js
+tr_mk_g4b,아직,,1,1,,,,,세 성의 시세,data/evl/tradeb_merchant.js
+tr_mk_i_spit,아직,,2,2,,,,,팔지 않는 마을,data/evl/tradeb_merchant.js
+tr_mk_l_debt,아직,,1,1,,,,,불어난 이자,data/evl/tradeb_merchant.js
+tr_mk_l_fire,아직,,1,1,,,,,창고의 불,data/evl/tradeb_merchant.js
+tr_mk_l_overfall,아직,,1,1,,,,,늘린 가게의 빚,data/evl/tradeb_merchant.js
+tr_mk_l_patron,아직,,1,1,,,,,갈린 지부,data/evl/tradeb_merchant.js
+tr_mk_l_scandal,아직,,1,1,,,,,저울 소문의 끝,data/evl/tradeb_merchant.js
+tr_mk_m_expand,아직,,1,1,,,,,가게를 늘릴 때,data/evl/tradeb_merchant.js
+tr_mk_m_partner,아직,,1,1,,,,,동업 제안,data/evl/tradeb_merchant.js
+tr_mk_m_regular,아직,,1,1,,,,,단골의 부탁,data/evl/tradeb_merchant.js
+tr_mk_o_child,아직,,2,2,,,,,가게 열쇠,data/evl/tradeb_merchant.js
+tr_mk_o_eyes,아직,,1,1,,,,,흐려지는 눈,data/evl/tradeb_merchant.js
+tr_mk_o_guild,아직,,1,1,,,,,상회 회주 자리,data/evl/tradeb_merchant.js
+tr_mk_p_master,아직,,1,1,,,,,사부의 빚,data/evl/tradeb_merchant.js
+tr_mk_r0_salt,아직,,1,1,,,,,산골 마을의 소금,data/evl/tradeb_merchant.js
+tr_mk_r0_toll,아직,,1,1,,,,,고갯길의 통행세,data/evl/tradeb_merchant.js
+tr_mk_r1_rent,아직,,1,1,,,,,세를 올리는 집주인,data/evl/tradeb_merchant.js
+tr_mk_r2_chief,아직,,1,1,,,,,채주와 마신 술,data/evl/tradeb_merchant.js
+tr_mk_r2_escort,아직,,1,1,,,,,늦게 닿은 짐,data/evl/tradeb_merchant.js
+tr_mk_r2_rumor,아직,,1,1,,,,,객잔의 시세 소문,data/evl/tradeb_merchant.js
+tr_mk_r3_forge,아직,,1,1,,,,,위조 어음,data/evl/tradeb_merchant.js
+tr_mk_r3_official,아직,,1,1,,,,,지부의 은근한 말,data/evl/tradeb_merchant.js
+tr_mk_r3_sect,아직,,1,1,,,,,문파의 군수 주문,data/evl/tradeb_merchant.js
+tr_mk_r4_bridge,아직,,1,1,,,,,내 이름의 다리,data/evl/tradeb_merchant.js
+tr_mk_r4_court,아직,,2,2,,,,,조정이 빌리는 은,data/evl/tradeb_merchant.js
+tr_mk_r4_hostage,아직,,1,1,,,,,납치된 행수,data/evl/tradeb_merchant.js
+tr_mk_r4_rival,아직,,1,1,,,,,다른 거상의 송사,data/evl/tradeb_merchant.js
+tr_mk_r4_sea,아직,,1,1,,,,,바닷길,data/evl/tradeb_merchant.js
+tr_mk_rc1,아직,,3,3,,,,,외상 봇짐,data/evl/tradeb_merchant.js
+tr_mk_y_count,아직,,1,1,,,,,틀린 셈,data/evl/tradeb_merchant.js
+tr_mk_y_fair,아직,,1,1,,,,,큰 장의 자리싸움,data/evl/tradeb_merchant.js
+tr_mk_y_note,아직,,2,2,,,,,너무 싼 옥,data/evl/tradeb_merchant.js
+j4_cook_banquet,아직,,2,2,,,,,맞은편 객잔의 손님이 쓰러졌다,data/evl/bonds.js
+tr_ck_a_blade,아직,,1,1,,,,,칼질 속의 검로,data/evl/tradeb_cook.js
+tr_ck_branch,아직,,1,1,,,,,숙수의 갈래,data/evl/tradeb_cook.js
+tr_ck_e_last,아직,,1,1,,,,,마지막으로 차린 상,data/evl/tradeb_cook.js
+tr_ck_e_porridge,아직,,1,1,,,,,뒷문의 죽솥,data/evl/tradeb_cook.js
+tr_ck_f_envy,아직,,1,1,,,,,쥐가 빠진 국,data/evl/tradeb_cook.js
+tr_ck_f_fake,아직,,2,2,,,,,배탈 난 손님,data/evl/tradeb_cook.js
+tr_ck_f_noble,아직,,1,1,,,,,귀인의 주방,data/evl/tradeb_cook.js
+tr_ck_feast1,아직,,1,1,,,,,삼백 상의 잔치,data/evl/tradeb_cook.js
+tr_ck_feast2,아직,,2,2,,,,,두 집안의 접시,data/evl/tradeb_cook.js
+tr_ck_g1a,아직,,1,1,,,,,비어 버린 주방,data/evl/tradeb_cook.js
+tr_ck_g2a,아직,,2,2,,,,,국숫집 솥,data/evl/tradeb_cook.js
+tr_ck_g3a,아직,,1,1,,,,,열 사람의 주방,data/evl/tradeb_cook.js
+tr_ck_g4a,아직,,2,2,,,,,입 짧은 대인,data/evl/tradeb_cook.js
+tr_ck_h_dish,아직,,1,1,,,,,줄 서는 요리,data/evl/tradeb_cook.js
+tr_ck_i_dark,아직,,2,2,,,,,이 층 손님,data/evl/tradeb_cook.js
+tr_ck_l_fire,아직,,1,1,,,,,부엌의 불,data/evl/tradeb_cook.js
+tr_ck_l_noble,아직,,1,1,,,,,세가가 무너진 해,data/evl/tradeb_cook.js
+tr_ck_l_overfall,아직,,1,1,,,,,두 고을의 맛,data/evl/tradeb_cook.js
+tr_ck_l_scandal,아직,,1,1,,,,,쥐 국 소문,data/evl/tradeb_cook.js
+tr_ck_l_sick,아직,,1,1,,,,,식중독,data/evl/tradeb_cook.js
+tr_ck_m_expand,아직,,1,1,,,,,분점의 유혹,data/evl/tradeb_cook.js
+tr_ck_m_partner,아직,,1,1,,,,,술도가와 손잡기,data/evl/tradeb_cook.js
+tr_ck_m_regular,아직,,1,1,,,,,날마다 오는 노인,data/evl/tradeb_cook.js
+tr_ck_master,아직,,1,1,,,,,주방 문턱,data/evl/tradeb_cook.js
+tr_ck_o_child,아직,,1,1,,,,,부엌을 잇겠다는 자식,data/evl/tradeb_cook.js
+tr_ck_o_tongue,아직,,1,1,,,,,무뎌지는 혀,data/evl/tradeb_cook.js
+tr_ck_r0_drunk,아직,,1,1,,,,,칼 찬 손님의 술값,data/evl/tradeb_cook.js
+tr_ck_r0_peek,아직,,1,1,,,,,주방 문틈,data/evl/tradeb_cook.js
+tr_ck_r0_spill,아직,,1,1,,,,,쏟은 국,data/evl/tradeb_cook.js
+tr_ck_r1_credit,아직,,1,1,,,,,빼앗긴 국물,data/evl/tradeb_cook.js
+tr_ck_r1_knife,아직,,1,1,,,,,내 칼,data/evl/tradeb_cook.js
+tr_ck_r3_owner,아직,,1,1,,,,,주인과 재료,data/evl/tradeb_cook.js
+tr_ck_r3_sect,아직,,1,1,,,,,무림대회의 밥,data/evl/tradeb_cook.js
+tr_ck_r3_strike,아직,,1,1,,,,,주방이 비던 날,data/evl/tradeb_cook.js
+tr_ck_r4_book,아직,,1,1,,,,,요리책,data/evl/tradeb_cook.js
+tr_ck_r4_envoy,아직,,1,1,,,,,사신의 상,data/evl/tradeb_cook.js
+tr_ck_r4_palace,아직,,1,1,,,,,어선방의 부름,data/evl/tradeb_cook.js
+tr_ck_r4_plot,아직,,1,1,,,,,사신 접대상의 독,data/evl/tradeb_cook.js
+tr_ck_r4_pupils,아직,,1,1,,,,,문 앞의 제자 지망생들,data/evl/tradeb_cook.js
+tr_ck_r4_rival,아직,,1,1,,,,,천하 명숙수의 도전,data/evl/tradeb_cook.js
+tr_ck_r5_bowl,아직,,1,1,,,,,천하제일의 한 그릇,data/evl/tradeb_cook.js
+tr_ck_rc1,아직,,3,3,,,,,국수 수레,data/evl/tradeb_cook.js
+tr_ck_street1,아직,,1,1,,,,,장터 아이들의 국수,data/evl/tradeb_cook.js
+tr_ck_street3,아직,,2,2,,,,,탁자에 올린 발,data/evl/tradeb_cook.js
+tr_ck_w_hao,아직,,1,1,,,,,하오문의 귓속말,data/evl/tradeb_cook.js
+tr_ck_y_burn,아직,,1,1,,,,,데인 손,data/evl/tradeb_cook.js
+tr_ck_yak1,아직,,2,2,,,,,뱉는 아이,data/evl/tradeb_cook.js
+tr_ck_yak3,아직,,1,1,,,,,약선의 독,data/evl/tradeb_cook.js
+h0_fog,아직,,1,1,,,,,처음 혼자 오른 골,data/evl/tradeb_herb.js
+h0_greens,아직,,1,1,,,,,봄나물 장터,data/evl/tradeb_herb.js
+h0_rain,아직,,1,1,,,,,장마철 품팔이,data/evl/tradeb_herb.js
+h0_wrong,아직,,1,1,,,,,섞여 들어간 풀,data/evl/tradeb_herb.js
+h1_bear,아직,,1,1,,,,,곰이 지나간 골,data/evl/tradeb_herb.js
+h1_fall,아직,,1,1,,,,,벼랑에서 미끄러진 발,data/evl/tradeb_herb.js
+h1_kids,아직,,1,1,,,,,독버섯 먹은 아이들,data/evl/tradeb_herb.js
+h1_lodge,아직,,1,1,,,,,산막의 나그네,data/evl/tradeb_herb.js
+h1_poach,아직,,1,1,,,,,남의 골짜기,data/evl/tradeb_herb.js
+h1_regular,아직,,1,1,,,,,약방의 단골 주문,data/evl/tradeb_herb.js
+h2_drought,아직,,1,1,,,,,가문 해의 산,data/evl/tradeb_herb.js
+h2_fake,아직,,1,1,,,,,가짜 산삼 누명,data/evl/tradeb_herb.js
+h2_order,아직,,1,1,,,,,약방의 큰 주문,data/evl/tradeb_herb.js
+h2_sect,아직,,1,1,,,,,문파가 막은 산,data/evl/tradeb_herb.js
+h2_slide,아직,,1,1,,,,,무너진 산자락,data/evl/tradeb_herb.js
+h2_toll,아직,,1,1,,,,,산채의 통행세,data/evl/tradeb_herb.js
+h3_betray,아직,,1,1,,,,,동무의 배신,data/evl/tradeb_herb.js
+h3_noble,아직,,2,2,,,,,생신 선물,data/evl/tradeb_herb.js
+h3_six,아직,,1,1,,,,,여섯 잎 산삼,data/evl/tradeb_herb.js
+h4_heir,아직,,1,1,,,,,산을 물려줄 사람,data/evl/tradeb_herb.js
+h4_last,아직,,1,1,,,,,마지막 산행,data/evl/tradeb_herb.js
+h4_logging,아직,,1,1,,,,,벌목꾼과 산,data/evl/tradeb_herb.js
+h4_master,아직,,1,1,,,,,산의 주인이라는 말,data/evl/tradeb_herb.js
+h4_sect,아직,,1,1,,,,,장문인의 영약 재료,data/evl/tradeb_herb.js
+h_master_old,아직,,1,1,,,,,사부의 무릎,data/evl/tradeb_herb.js
+h_old_knee,아직,,2,2,,,,,약초차,data/evl/tradeb_herb.js
+ha_cliff,아직,,1,1,,,,,경공으로 오른 벼랑,data/evl/tradeb_herb.js
+hb_branch,아직,,1,1,,,,,약초꾼의 갈래,data/evl/tradeb_herb.js
+hb_g1b,아직,,2,2,,,,,첫 망태,data/evl/tradeb_herb.js
+hb_g2a,아직,,2,2,,,,,산 중턱의 움막,data/evl/tradeb_herb.js
+hb_g3a,아직,,2,2,,,,,제를 맡은 해,data/evl/tradeb_herb.js
+hb_g3b,아직,,2,2,,,,,돌아오지 않은 사람,data/evl/tradeb_herb.js
+hb_master,아직,,1,1,,,,,골짜기의 늙은 약초꾼,data/evl/tradeb_herb.js
+hf_blight,아직,,1,1,,,,,병든 밭,data/evl/tradeb_herb.js
+hf_seed,아직,,1,1,,,,,첫 약초밭,data/evl/tradeb_herb.js
+hf_village,아직,,1,1,,,,,마을이 함께 심는 밭,data/evl/tradeb_herb.js
+hfm_student,아직,,2,2,,,,,흰 손,data/evl/tradeb_herb.js
+hh_after,아직,,1,1,,,,,큰돈 뒤의 산,data/evl/tradeb_herb.js
+hh_owner,아직,,1,1,,,,,땔감 하러 온 마을 사람,data/evl/tradeb_herb.js
+hh_target,아직,,1,1,,,,,표적이 된 이름,data/evl/tradeb_herb.js
+hh_title,아직,,1,1,,,,,고을이 부르는 이름,data/evl/tradeb_herb.js
+hp_book,아직,,1,1,,,,,독초 장부,data/evl/tradeb_herb.js
+hp_buyer,아직,,1,1,,,,,독초를 사러 온 사람,data/evl/tradeb_herb.js
+hp_well,아직,,1,1,,,,,독이 든 우물,data/evl/tradeb_herb.js
+hrc_cave,아직,,1,1,,,,,다시 오르는 산,data/evl/tradeb_herb.js
+hrc_help,아직,,1,1,,,,,마을의 손,data/evl/tradeb_herb.js
+hrc_new,아직,,1,1,,,,,새 움막,data/evl/tradeb_herb.js
+hs_beast,아직,,1,1,,,,,영초를 지키는 짐승,data/evl/tradeb_herb.js
+hs_glow,아직,,1,1,,,,,밤에 빛나는 풀,data/evl/tradeb_herb.js
+j4_herb_ginseng,아직,,1,1,,,,,백 년 묵은 산삼,data/evl/bonds.js
+tm_herb_rival,아직,,1,1,,,,,영초를 노리는 무인,data/evl/tradeb_herb.js
+j4_fisher_pearl,아직,,1,1,,,,,진주,data/evl/bonds.js
+tr_fi_a40_body,아직,,1,1,,,,,그물을 못 던지는 팔,data/evl/tradea3.js
+tr_fi_a60_last,아직,,2,2,,,,,마지막으로 나가는 고기잡이,data/evl/tradea3.js
+tr_fi_ar_breath,아직,,2,2,,,,,깊은 물에 사는 큰 잉어,data/evl/tradea3.js
+tr_fi_branch,아직,,1,1,,,,,먼 바다와 덕장과 나룻배,data/evl/tradea3.js
+tr_fi_de1,아직,,5,5,,,,,배보다 긴 것,data/evl/tradea3.js
+tr_fi_fe1,아직,,6,6,,,,,강 건너로 갈 수상한 궤,data/evl/tradea3.js
+tr_fi_g1a,아직,,2,2,,,,,남편을 잃은 사람의 배,data/evl/tradea3.js
+tr_fi_g2a,아직,,2,2,,,,,조기가 지나는 목,data/evl/tradea3.js
+tr_fi_g3a,아직,,2,2,,,,,열흘 길의 숭어,data/evl/tradea3.js
+tr_fi_heir,아직,,3,3,,,,,배 문서,data/evl/tradea3.js
+tr_fi_hi_title,아직,,4,4,,,,,물빛 읽는 법,data/evl/tradea3.js
+tr_fi_lo_empty,아직,,2,2,,,,,문 닫은 객주,data/evl/tradea3.js
+tr_fi_lo_envy,아직,,4,4,,,,,"큰 배 하나, 작은 배 둘",data/evl/tradea9.js
+tr_fi_lo_pirate,아직,,1,1,,,,,물 위의 통행세,data/evl/tradea3.js
+tr_fi_master,아직,,1,1,,,,,섬까지 노를 저어 보라는 사공,data/evl/tradea3.js
+tr_fi_mu_drowned,아직,,4,4,,,,,그물에 걸린 쇠궤의 임자,data/evl/tradea3.js
+tr_fi_old_master,아직,,1,1,,,,,사부의 노,data/evl/tradea3.js
+tr_fi_r0_share,아직,,4,4,,,,,꺼진 얼음,data/evl/tradea9.js
+tr_fi_r1_rival,아직,,2,2,,,,,내 옆에 그물을 치는 이웃,data/evl/tradea3.js
+tr_fi_re1,아직,,2,2,,,,,배 없이 본 고기 떼,data/evl/tradea3.js
+tr_fi_sa1,아직,,3,3,,,,,쉰 젓갈 한 독,data/evl/tradea3.js
+d0_beggar,아직,,1,1,,,,,문 앞의 행려병자,data/evl/tradeb_doctor.js
+d0_blood,아직,,1,1,,,,,처음 꿰맨 살,data/evl/tradeb_doctor.js
+d0_burn,아직,,1,1,,,,,졸다 태운 탕약,data/evl/tradeb_doctor.js
+d0_dose,아직,,1,1,,,,,약방 어른의 붓끝,data/evl/tradeb_doctor.js
+d0_follow,아직,,1,1,,,,,왕진 가방,data/evl/tradeb_doctor.js
+d0_market,아직,,1,1,,,,,장날의 당귀,data/evl/tradeb_doctor.js
+d1_birth,아직,,1,1,,,,,거꾸로 선 아이,data/evl/tradeb_doctor.js
+d1_blade,아직,,1,1,,,,,술 취한 칼잡이,data/evl/tradeb_doctor.js
+d1_hand,아직,,1,1,,,,,데인 손,data/evl/tradeb_doctor.js
+d1_month,아직,,1,1,,,,,한 달의 약방,data/evl/tradeb_doctor.js
+d1_regular,아직,,1,1,,,,,오지 않은 단골,data/evl/tradeb_doctor.js
+d1_rival,아직,,1,1,,,,,같은 약방의 조수,data/evl/tradeb_doctor.js
+d2_corpse,아직,,1,1,,,,,물에 빠진 사람,data/evl/tradeb_doctor.js
+d2_credit,아직,,1,1,,,,,첫 겨울의 외상,data/evl/tradeb_doctor.js
+d2_dead,아직,,1,1,,,,,잘못 쓴 약이라는 말,data/evl/tradeb_doctor.js
+d2_fire,아직,,1,1,,,,,약재 창고의 불,data/evl/tradeb_doctor.js
+d2_sect,아직,,1,1,,,,,문파 외당의 약값,data/evl/tradeb_doctor.js
+d2_shaman,아직,,1,1,,,,,제단과 약방,data/evl/tradeb_doctor.js
+d3_branch,아직,,1,1,,,,,두 번째 약방,data/evl/tradeb_doctor.js
+d3_elder,아직,,1,1,,,,,장로의 내상,data/evl/tradeb_doctor.js
+d3_fake,아직,,1,1,,,,,내 이름을 판 환약,data/evl/tradeb_doctor.js
+d3_over,아직,,1,1,,,,,갈라진 약방,data/evl/tradeb_doctor.js
+d3_patron,아직,,1,1,,,,,대감 댁 전속,data/evl/tradeb_doctor.js
+d3_patron_cost,아직,,1,1,,,,,대감 댁의 밤,data/evl/tradeb_doctor.js
+d3_seekers,아직,,1,1,,,,,문 앞의 지망생들,data/evl/tradeb_doctor.js
+d3_suit,아직,,1,1,,,,,시샘의 송사,data/evl/tradeb_doctor.js
+d4_assembly,아직,,2,2,,,,,시골 처방,data/evl/tradeb_doctor.js
+d4_book,아직,,2,2,,,,,듣지 않은 처방들,data/evl/tradeb_doctor.js
+d4_court_cost,아직,,1,1,,,,,궁의 독,data/evl/tradeb_doctor.js
+d4_cult,아직,,1,1,,,,,검은 가마,data/evl/tradeb_doctor.js
+d4_palace,아직,,1,1,,,,,태의원의 부름,data/evl/tradeb_doctor.js
+d4_test,아직,,1,1,,,,,독을 먹고 온 사내,data/evl/tradeb_doctor.js
+d5_emperor,아직,,1,1,,,,,황제의 맥,data/evl/tradeb_doctor.js
+d5_heir,아직,,1,1,,,,,약방을 누구에게,data/evl/tradeb_doctor.js
+d5_last,아직,,1,1,,,,,마지막 왕진,data/evl/tradeb_doctor.js
+d5_name,아직,,2,2,,,,,다 고쳐요?,data/evl/tradeb_doctor.js
+d5_rival,아직,,1,1,,,,,늙은 맞수의 병,data/evl/tradeb_doctor.js
+d5_sold,아직,,1,1,,,,,처방을 판 도제,data/evl/tradeb_doctor.js
+d5_tremble,아직,,1,1,,,,,떨리는 손,data/evl/tradeb_doctor.js
+d60_child,아직,,1,1,,,,,약연을 잡은 자식,data/evl/tradeb_doctor.js
+d60_grand,아직,,1,1,,,,,옛 병자의 손주,data/evl/tradeb_doctor.js
+df_far,아직,,1,1,,,,,먼 데서 온 병자,data/evl/tradeb_doctor.js
+dh_cure,아직,,1,1,,,,,아무도 못 고친 병,data/evl/tradeb_doctor.js
+dh_plaque,아직,,1,1,,,,,고을이 건 편액,data/evl/tradeb_doctor.js
+dh_proud,아직,,1,1,,,,,빨라진 붓,data/evl/tradeb_doctor.js
+dhb_field,아직,,1,1,,,,,산지의 약재밭,data/evl/tradeb_doctor.js
+di_quack,아직,,1,1,,,,,돌팔이라는 말,data/evl/tradeb_doctor.js
+dn_blind,아직,,1,1,,,,,눈먼 침술사,data/evl/tradeb_doctor.js
+dp_partner,아직,,1,1,,,,,약재상과 손을 잡다,data/evl/tradeb_doctor.js
+dpz_tang,아직,,1,1,,,,,당가에서 온 손님,data/evl/tradeb_doctor.js
+dpz_wife,아직,,1,1,,,,,독을 사러 온 아낙,data/evl/tradeb_doctor.js
+drc_old,아직,,1,1,,,,,옛 병자들의 보답,data/evl/tradeb_doctor.js
+drc_sign,아직,,1,1,,,,,다시 내건 간판,data/evl/tradeb_doctor.js
+drc_stall,아직,,1,1,,,,,장터 노점,data/evl/tradeb_doctor.js
+j4_doctor_noble,아직,,2,2,,,,,귀인의 맥,data/evl/bonds.js
+pz_arts,아직,,1,1,,,,,기에 독을 싣다,data/evl/tradeb_poison.js
+pz_blood,아직,,1,1,,,,,독인의 피,data/evl/tradeb_poison.js
+pz_body,아직,,1,1,,,,,독에 상한 몸,data/evl/tradeb_poison.js
+pz_child,아직,,1,1,,,,,독으로 기른 아이,data/evl/tradeb_poison.js
+pz_detox,아직,,1,1,,,,,잠든 표국 행렬,data/evl/tradeb_poison.js
+pz_duel,아직,,1,1,,,,,독 겨루기,data/evl/tradeb_poison.js
+pz_frame,아직,,1,1,,,,,독살 누명,data/evl/tradeb_poison.js
+pz_g1,아직,,2,2,,,,,빈 장부,data/evl/tradeb_poison.js
+pz_g2,아직,,2,2,,,,,놓친 눈금,data/evl/tradeb_poison.js
+pz_g3,아직,,2,2,,,,,여덟째 병,data/evl/tradeb_poison.js
+pz_g4,아직,,2,2,,,,,마개 달린 병,data/evl/tradeb_poison.js
+pz_hunt,아직,,2,2,,,,,남방에서 온 사람,data/evl/tradeb_poison.js
+pz_old,아직,,1,1,,,,,독왕의 늘그막,data/evl/tradeb_poison.js
+pz_quit,아직,,1,1,,,,,손을 씻을까,data/evl/tradeb_poison.js
+pz_request,아직,,1,1,,,,,복수를 위한 독,data/evl/tradeb_poison.js
+pz_steal,아직,,1,1,,,,,피를 노리는 밤,data/evl/tradeb_poison.js
+tr_doc_branch,아직,,1,1,,,,,침과 약과 독,data/evl/tradea7.js
+tr_doc_g1,아직,,1,1,,,,,어른 없는 밤,data/evl/tradea7.js
+tr_doc_g1b,아직,,1,1,,,,,대신 나간 왕진,data/evl/tradeb_doctor.js
+tr_doc_g2,아직,,1,1,,,,,뒤집어 건 간판,data/evl/tradea7.js
+tr_doc_g2b,아직,,1,1,,,,,주인 잃은 약방,data/evl/tradeb_doctor.js
+tr_doc_g3,아직,,1,1,,,,,향이 너무 많은 방,data/evl/tradea7.js
+tr_doc_g3b,아직,,1,1,,,,,혜민국의 시험,data/evl/tradeb_doctor.js
+tr_doc_g4,아직,,1,1,,,,,틀리면 목,data/evl/tradea7.js
+tr_doc_g4b,아직,,1,1,,,,,왕부에서 온 가마,data/evl/tradeb_doctor.js
+tr_doc_heir,아직,,1,1,,,,,버린 처방,data/evl/tradea7.js
+tr_doc_last,아직,,1,1,,,,,듣지 않은 처방,data/evl/tradea7.js
+tr_doc_master,아직,,1,1,,,,,감초 한 근,data/evl/tradea7.js
+tr_doc_needle,아직,,3,3,,,,,하루 서른 첩,data/evl/tradea7.js
+j4_craft_puzzle_box,아직,,2,2,,,,,기관 상자,data/evl/bonds.js
+tr_cr_a60_last,아직,,3,3,,,,,들보 위의 글씨,data/evl/tradea2.js
+tr_cr_ar_trap,아직,,1,1,,,,,피하는 쪽을 노리는 기관,data/evl/tradea2.js
+tr_cr_branch,아직,,1,1,,,,,집과 가구와 자물쇠,data/evl/tradea2.js
+tr_cr_bu1,아직,,3,3,,,,,기둥 넷과 여덟,data/evl/tradea2.js
+tr_cr_fu1,아직,,3,3,,,,,돌아온 장롱,data/evl/tradea2.js
+tr_cr_g1a,아직,,2,2,,,,,아껴 둔 들보감,data/evl/tradea2.js
+tr_cr_g2a,아직,,2,2,,,,,뿌리 쪽이 위로 간 기둥,data/evl/tradea2.js
+tr_cr_g3a,아직,,2,2,,,,,구멍 셋 난 궤,data/evl/tradea2.js
+tr_cr_g4a,아직,,2,2,,,,,무거운 성문을 여는 장치,data/evl/tradea2.js
+tr_cr_heir,아직,,3,3,,,,,나무 새를 들고 온 아이,data/evl/tradea2.js
+tr_cr_hi_temple,아직,,4,4,,,,,혼자 당기는 쇠뇌,data/evl/tradea2.js
+tr_cr_lo_collapse,아직,,7,7,,,,,덜 마른 들보,data/evl/tradea2.js
+tr_cr_master,아직,,1,1,,,,,늙은 대목의 끌 시험,data/evl/tradea2.js
+tr_cr_me1,아직,,5,5,,,,,멈춘 관아 물시계,data/evl/tradea8.js
+tr_cr_mu_hidden,아직,,5,5,,,,,산채에 끌려간 목수,data/evl/tradea2.js
+tr_cr_old_master,아직,,1,1,,,,,늙은 스승의 먹통,data/evl/tradea2.js
+tr_cr_r0_saw,아직,,4,4,,,,,반값 목재 귀띔,data/evl/tradea8.js
+tr_cr_r1_door,아직,,5,5,,,,,작업대에 걸터앉은 목재상,data/evl/tradea2.js
+tr_cr_re1,아직,,3,3,,,,,저녁마다 끌 소리를 내 달라는 노인,data/evl/tradea2.js
+j4_geo_cursed_grave,아직,,1,1,,,,,흉지의 무덤,data/evl/bonds.js
+ts_geo_academy,아직,,1,1,,,,,서원 터,data/evl/tradeb_geomancer.js
+ts_geo_branch,아직,,1,1,,,,,풍수가의 갈래,data/evl/tradeb_geomancer.js
+ts_geo_conman,아직,,2,2,,,,,논을 판 과부,data/evl/tradeb_geomancer.js
+ts_geo_date1,아직,,1,1,,,,,혼례 날을 미뤄 달라는 신부,data/evl/tradeb_geomancer.js
+ts_geo_date2,아직,,2,2,,,,,출정 날,data/evl/tradeb_geomancer.js
+ts_geo_eclipse,아직,,1,1,,,,,흠천감의 물음,data/evl/tradeb_geomancer.js
+ts_geo_fraud,아직,,2,2,,,,,젖은 장롱,data/evl/tradeb_geomancer.js
+ts_geo_g1a,아직,,1,1,,,,,처음 혼자 본 집터,data/evl/tradeb_geomancer.js
+ts_geo_g1b,아직,,1,1,,,,,마을 혼사 택일,data/evl/tradeb_geomancer.js
+ts_geo_g2a,아직,,1,1,,,,,지관 간판,data/evl/tradeb_geomancer.js
+ts_geo_g2b,아직,,1,1,,,,,양전 장부의 땅,data/evl/tradeb_geomancer.js
+ts_geo_g3a,아직,,1,1,,,,,새 성문의 방위,data/evl/tradeb_geomancer.js
+ts_geo_g3b,아직,,1,1,,,,,능 자리 답사,data/evl/tradeb_geomancer.js
+ts_geo_grave2,아직,,1,1,,,,,합장을 원하는 노부인,data/evl/tradeb_geomancer.js
+ts_geo_grave3,아직,,1,1,,,,,이름 없는 고수의 비석,data/evl/tradeb_geomancer.js
+ts_geo_heir,아직,,2,2,,,,,몰래 따라오는 아이,data/evl/tradeb_geomancer.js
+ts_geo_heirkin,아직,,1,1,,,,,패철을 물려줄 식구,data/evl/tradeb_geomancer.js
+ts_geo_house1,아직,,1,1,,,,,식구가 자꾸 앓는 집,data/evl/tradeb_geomancer.js
+ts_geo_house2,아직,,1,1,,,,,객잔 문의 방향,data/evl/tradeb_geomancer.js
+ts_geo_house3,아직,,1,1,,,,,장터를 옮기는 일,data/evl/tradeb_geomancer.js
+ts_geo_knees,아직,,2,2,,,,,못 오르는 산,data/evl/tradeb_geomancer.js
+ts_geo_last,아직,,1,1,,,,,사부의 산도,data/evl/tradeb_geomancer.js
+ts_geo_lastclient,아직,,1,1,,,,,마지막 의뢰,data/evl/tradeb_geomancer.js
+ts_geo_legend,아직,,2,2,,,,,내 묏자리 옆자리,data/evl/tradeb_geomancer.js
+ts_geo_longsurvey,아직,,1,1,,,,,산을 도는 한 해,data/evl/tradeb_geomancer.js
+ts_geo_lostridge,아직,,2,2,,,,,마지막 답산,data/evl/tradeb_geomancer.js
+ts_geo_mason,아직,,1,1,,,,,석수장이와의 동업,data/evl/tradeb_geomancer.js
+ts_geo_master,아직,,1,1,,,,,패철을 든 노인,data/evl/tradeb_geomancer.js
+ts_geo_mountainsuit,아직,,2,2,,,,,남의 집안을 끊는 자리,data/evl/tradeb_geomancer.js
+ts_geo_movingday,아직,,2,2,,,,,재상가의 선산,data/evl/tradeb_geomancer.js
+ts_geo_palace,아직,,1,1,,,,,궁궐 중건의 터,data/evl/tradeb_geomancer.js
+ts_geo_palm,아직,,1,1,,,,,손금 좌판,data/evl/tradeb_geomancer.js
+ts_geo_qispot,아직,,1,1,,,,,혈 자리의 기운,data/evl/tradeb_geomancer.js
+ts_geo_reburial,아직,,2,2,,,,,무너진 집안의 막내,data/evl/tradeb_geomancer.js
+ts_geo_rival,아직,,1,1,,,,,건너편 점쟁이,data/evl/tradeb_geomancer.js
+ts_geo_saltman,아직,,1,1,,,,,해마다 날 받는 소금 장수,data/evl/tradeb_geomancer.js
+ts_geo_sectground,아직,,3,3,,,,,진을 펼 땅,data/evl/tradeb_geomancer.js
+ts_geo_tombguide,아직,,3,3,,,,,손톱 밑의 흙,data/evl/tradeb_geomancer.js
+ts_geo_up1,아직,,1,1,,,,,다시 산에 오르다,data/evl/tradeb_geomancer.js
+ts_geo_up2,아직,,1,1,,,,,훈장 노릇,data/evl/tradeb_geomancer.js
+ts_geo_up3,아직,,1,1,,,,,옛 손님의 아들,data/evl/tradeb_geomancer.js
+ts_geo_youngrefute,아직,,1,1,,,,,젊은 지관의 반론,data/evl/tradeb_geomancer.js
+j4_artist_forgery,아직,,2,2,,,,,상소,data/evl/bonds.js
+to_sc_a_manual,아직,,2,2,,,,,읽을 수 없는 구절,data/evl/tradea5.js
+to_sc_branch,아직,,1,1,,,,,간관과 대감 댁과 먼 고을,data/evl/tradea5.js
+to_sc_cl1,아직,,3,3,,,,,바른말은 해서 무엇 하느냐,data/evl/tradea5.js
+to_sc_f_poem,아직,,4,4,,,,,책방 주인이 빼자는 글 셋,data/evl/tradea5.js
+to_sc_fa1,아직,,3,3,,,,,대감이 무너진 날,data/evl/tradea5.js
+to_sc_g4_memorial,아직,,2,2,,,,,새 궁궐을 짓겠다는 황제,data/evl/tradea5.js
+to_sc_g5_border,아직,,2,2,,,,,화친의 양 떼,data/evl/tradea5.js
+to_sc_h_return,아직,,1,1,,,,,진사가 되어 돌아온 고향,data/evl/tradea5.js
+to_sc_l_eyes,아직,,1,1,,,,,어두워지는 눈과 송사 스무 건,data/evl/tradea5.js
+to_sc_lo1,아직,,3,3,,,,,염소가 다니는 둑,data/evl/tradea5.js
+to_sc_m0_poor,아직,,2,2,,,,,빚 독촉장,data/evl/tradea5.js
+to_sc_m0_rival,아직,,3,3,,,,,맞수가 고쳐 온 내 글,data/evl/tradea5.js
+to_sc_m1_cheat,아직,,2,2,,,,,시험장에서 굴러온 답안,data/evl/tradea5.js
+to_sc_m1_tutor,아직,,2,2,,,,,이름 없는 차용증,data/evl/tradea5.js
+to_sc_m2_land,아직,,2,2,,,,,맡기러 온 땅,data/evl/tradea5.js
+to_sc_m2_road,아직,,2,2,,,,,왈패를 쫓은 협객의 권유,data/evl/tradea10.js
+to_sc_m3_county,아직,,3,3,,,,,아전이 줄여 준 송사 문서,data/evl/tradea5.js
+to_sc_m3_flood,아직,,1,1,,,,,허락 없이 여는 관아 곳간,data/evl/tradea5.js
+to_sc_m4_envoy,아직,,2,2,,,,,이웃 나라의 시,data/evl/tradea5.js
+to_sc_m4_exile,아직,,1,1,,,,,남쪽으로 가는 귀양길,data/evl/tradea5.js
+to_sc_m4_faction,아직,,3,3,,,,,어디선가 멈춘 상소,data/evl/tradea5.js
+to_sc_m4_pupil,아직,,3,3,,,,,빈손으로 온 서생,data/evl/tradea5.js
+to_sc_m5_exam,아직,,3,3,,,,,답안에 찍힌 약속 표시,data/evl/tradea5.js
+to_sc_m5_treasury,아직,,2,2,,,,,바닥이 보이는 국고,data/evl/tradea5.js
+to_sc_m6_famine,아직,,2,2,,,,,황하를 좁히는 사람,data/evl/tradea5.js
+to_sc_m6_remonstrate,아직,,2,2,,,,,활 쏘는 황태자,data/evl/tradea5.js
+to_sc_m6_retire,아직,,2,2,,,,,다음 사람을 대라는 황제,data/evl/tradea5.js
+to_sc_m6_rivals,아직,,2,2,,,,,곳간 장부를 보러 온 암행어사,data/evl/tradea10.js
+to_sc_o_academy,아직,,3,3,,,,,글방 원장을 맡아 달라는 청,data/evl/tradea5.js
+to_sc_p_master,아직,,1,1,,,,,스승의 물음,data/evl/tradea5.js
+to_sc_re1,아직,,3,3,,,,,희끗한 응시생,data/evl/tradea5.js
+j4_eunuch_poison,아직,,1,1,,,,,탕약 시중,data/evl/bonds.js
+to_eu_branch,아직,,1,1,,,,,동창과 내탕고와 황자,data/evl/tradea6.js
+to_eu_dp1,아직,,3,3,,,,,노래로 조정을 놀린 협객,data/evl/tradea6.js
+to_eu_f_fake,아직,,1,1,,,,,나를 흉내 내는 사람,data/evl/tradea6.js
+to_eu_g1_hall,아직,,2,2,,,,,정전 심부름꾼을 뽑는 날,data/evl/tradea6.js
+to_eu_g2_favor,아직,,2,2,,,,,불난 서쪽 전각,data/evl/tradea6.js
+to_eu_g3_prince,아직,,2,2,,,,,약을 올리는 손,data/evl/tradea6.js
+to_eu_g4_brush,아직,,2,2,,,,,황제가 혼자 앉은 밤,data/evl/tradea6.js
+to_eu_h_robe,아직,,3,3,,,,,황제가 약속한 부귀,data/evl/tradea6.js
+to_eu_i_assassin,아직,,1,1,,,,,스승의 원수를 갚으러 온 아이,data/evl/tradea6.js
+to_eu_l_ill,아직,,1,1,,,,,붓을 놓으라는 의원,data/evl/tradea6.js
+to_eu_m0_maid,아직,,3,3,,,,,냉궁의 빈 그릇,data/evl/tradea6.js
+to_eu_m0_taste,아직,,3,3,,,,,졸다가 꺼뜨린 등롱,data/evl/tradea6.js
+to_eu_m1_consort,아직,,2,2,,,,,병막으로 가는 수레,data/evl/tradea6.js
+to_eu_m1_ledger,아직,,1,1,,,,,해마다 모자라는 비단,data/evl/tradea6.js
+to_eu_m1_town,아직,,2,2,,,,,사형이 갇힌 옥을 묻는 무인,data/evl/tradea6.js
+to_eu_m2_adopt,아직,,2,2,,,,,제사 지낼 아이,data/evl/tradea6.js
+to_eu_m2_guard,아직,,2,2,,,,,침전 지붕의 발소리,data/evl/tradea6.js
+to_eu_m2_rival,아직,,2,2,,,,,명단 속의 두 이름,data/evl/tradea6.js
+to_eu_m2_shop,아직,,2,2,,,,,내 이름을 파는 친척,data/evl/tradea6.js
+to_eu_m3_sect,아직,,2,2,,,,,무거운 상자,data/evl/tradea6.js
+to_eu_m3_tax,아직,,3,3,,,,,돌이 섞인 군영의 밥,data/evl/tradea6.js
+to_eu_m4_depot,아직,,2,2,,,,,동창까지 맡으라는 제독,data/evl/tradea6.js
+to_eu_m4_heir,아직,,3,3,,,,,새로 들어온 아이들,data/evl/tradea6.js
+to_eu_m4_memorial,아직,,3,3,,,,,죽이러 오셨소,data/evl/tradea6.js
+to_eu_m4_shrine,아직,,2,2,,,,,길을 막은 노파,data/evl/tradea6.js
+to_eu_m5_last,아직,,2,2,,,,,서랍 속의 장부,data/evl/tradea6.js
+to_eu_m5_regent,아직,,3,3,,,,,새 황제의 사흘째,data/evl/tradea6.js
+to_eu_m5_will,아직,,1,1,,,,,황제가 부르는 마지막 글,data/evl/tradea6.js
+to_eu_p_master,아직,,1,1,,,,,태감 밑에 드는 일,data/evl/tradea6.js
+to_eu_pr1,아직,,3,3,,,,,황자를 버리고 오라는 태감,data/evl/tradea6.js
+to_eu_re1,아직,,3,3,,,,,비질로 돌아온 날,data/evl/tradea6.js
+to_eu_vt1,아직,,3,3,,,,,열쇠를 내려놓는 날,data/evl/tradea6.js
+ts_t_k_bowl,아직,,1,1,,,,,동냥 그릇,data/evl/tradeb_troupe.js
+ts_t_k_cart,아직,,1,1,,,,,수레를 지키는 밤,data/evl/tradeb_troupe.js
+ts_t_k_mask,아직,,1,1,,,,,탈에 칠하기,data/evl/tradeb_troupe.js
+ts_t_k_rope,아직,,1,1,,,,,낮은 줄,data/evl/tradeb_troupe.js
+ts_a_k_market,아직,,1,1,,,,,장터의 엽전,data/evl/tradeb_artist.js
+ts_a_k_score,아직,,1,1,,,,,등잔 밑 악보,data/evl/tradeb_artist.js
+ts_a_k_tray,아직,,1,1,,,,,술상 심부름,data/evl/tradeb_artist.js
+ts_a_k_tune,아직,,1,1,,,,,연회 전날의 줄,data/evl/tradeb_artist.js
+hf2_bird,아직,,3,3,,,,,새 쫓는 막대,data/evl/tradea3.js
+hsm2_sickle,아직,,2,2,,,,,왼손잡이의 낫,data/evl/tradea.js
+tr_th_k_bun,아직,,1,1,,,,,찐빵 한 개,data/evl/tradeb_thief.js
+tr_th_k_lock,아직,,1,1,,,,,아버지의 자물쇠들,data/evl/tradeb_thief.js
+tr_th_k_raid,아직,,1,1,,,,,포쾌가 온 밤,data/evl/tradeb_thief.js
+tr_th_k_watch,아직,,1,1,,,,,망보기,data/evl/tradeb_thief.js
+to_mi_k_bow,아직,,3,3,,,,,화살 줍는 아이,data/evl/tradea4.js
+sp_k_gutpan,아직,,1,1,,,,,제단 심부름,data/evl/tradeb_mudang.js
+sp_k_tease,아직,,2,2,,,,,개울가,data/evl/tradeb_mudang.js
+ts_k_mu_bell,아직,,1,1,,,,,방울 닦는 밤,data/evl/tradeb_mudang.js
+ts_k_mu_pole,아직,,1,1,,,,,넋대를 잡은 손,data/evl/tradeb_mudang.js
+ts_k_mu_school,아직,,1,1,,,,,서당 문 앞,data/evl/tradeb_mudang.js
+sp_k_cinnabar,아직,,2,2,,,,,붉은 벼루,data/evl/tradeb_fangshi.js
+sp_k_fakecharm,아직,,1,1,,,,,가짜라는 말,data/evl/tradeb_fangshi.js
+sp_k_furnace,아직,,1,1,,,,,단로의 불,data/evl/tradeb_fangshi.js
+ts_k_fs_night,아직,,1,1,,,,,밤에 온 손님,data/evl/tradeb_fangshi.js
+ts_k_fs_paper,아직,,1,1,,,,,부적 종이 뜨기,data/evl/tradeb_fangshi.js
+ts_k_fs_road,아직,,1,1,,,,,떠돌이 길,data/evl/tradeb_fangshi.js
+hh2_bow,아직,,3,3,,,,,덤불 두드리는 아이들,data/evl/tradea4.js
+tr_mk_k_haggle,아직,,1,1,,,,,혼자 본 장,data/evl/tradeb_merchant.js
+tr_mk_k_ledger,아직,,1,1,,,,,외상 받으러 간 집,data/evl/tradeb_merchant.js
+tr_mk_k_road,앞 묶음에서 끝남,,1,0,,,,,나귀와 빗길,data/evl/tradeb_merchant.js
+tr_mk_k_scale,앞 묶음에서 끝남,,1,0,,,,,이웃 가게의 저울,data/evl/tradeb_merchant.js
+tr_ck_k_ear,아직,,1,1,,,,,술상 옆에서 들은 말,data/evl/tradeb_cook.js
+tr_ck_k_fire,아직,,1,1,,,,,아궁이 불,data/evl/tradeb_cook.js
+tr_ck_k_fish,아직,,1,1,,,,,새벽 생선 장,data/evl/tradeb_cook.js
+tr_ck_k_taste,아직,,1,1,,,,,남의 집 국물,data/evl/tradeb_cook.js
+hk_mush,아직,,1,1,,,,,버섯 바구니,data/evl/tradeb_herb.js
+hk_rain,아직,,2,2,,,,,닮은 풀,data/evl/tradeb_herb.js
+hk_snake,아직,,1,1,,,,,뱀이 나온 골짜기,data/evl/tradeb_herb.js
+hfi2_mend,아직,,3,3,,,,,밀물이 드는 갯벌,data/evl/tradea3.js
+dk_fake,아직,,1,1,,,,,가짜 인삼,data/evl/tradeb_doctor.js
+dk_ledger,아직,,1,1,,,,,외상 장부,data/evl/tradeb_doctor.js
+dk_night,아직,,1,1,,,,,한밤의 문소리,data/evl/tradeb_doctor.js
+dk_pulse,아직,,1,1,,,,,할머니의 맥,data/evl/tradeb_doctor.js
+hcr2_glue,아직,,3,3,,,,,아교 냄새,data/evl/tradea2.js
+ts_k_geo_follow,아직,,1,1,,,,,산소 따라가기,data/evl/tradeb_geomancer.js
+ts_k_geo_needle,아직,,2,2,,,,,책력 베끼기,data/evl/tradeb_geomancer.js
+ts_k_geo_water,아직,,1,1,,,,,물 찾기 놀이,data/evl/tradeb_geomancer.js
+to_sc_k_copy,아직,,4,4,,,,,먹으로 지운 이름,data/evl/tradea5.js
+to_eu_k_cup,아직,,3,3,,,,,깨진 태감의 찻잔,data/evl/tradea6.js

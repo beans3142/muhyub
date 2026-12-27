@@ -27,6 +27,12 @@
 - 크게 다치면 선택지가 셋뿐인 장면이 몇 있다: `m_scout_camp/smoke`, `bl_polish/old`, `lw_bounty_hunter/friend`, `r_rumor/bend`. 고치지 않았다.
 - 화면을 눌러 보는 점검은 못 했다. 짧은 동안 여러 번 열어 앞단(Vercel)이 자동 접속을 막았다(403).
 
+### 사건 단위 개편 첫 묶음 (2026-12-27)
+- 새로 쓴 사건 8(장면 13), 합침 2, 제거(백업) 2, 사이드 스토리로 옮긴 것 2(「조정의 초안」과 「피 보기 싫은 장군」 갈래), 메인 편입 후보 4.
+- `check_draw`: 열세 장면. 남은 것은 `cl_haunted_house/ghost`의 판정 `눈치` 하나로, 엔진은 알고 도구 목록에만 없는 이름이다. `check_side pot`: 162번 돌려 걸린 것 0. 장군이 죽는 갈래(`숨짐`)는 그 사이에 한 번도 안 지나가 확인하지 못했다. `check_rules`: 통과.
+- `check_when`이 잡는 셋(`lv_meet`, `m_love_letter`, `s4_teacher_secret_child`)은 이번에 손대지 않은 줄이다.
+- `sd_army_sweep/three`의 옛 여는 글은 결과 글이 잘못 들어가 있었다.
+
 ## 표와 남긴 것
 
 ### 표(`scenes.csv`)를 채운 방법

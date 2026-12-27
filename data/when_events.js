@@ -806,6 +806,7 @@ G.WHEN_EVENTS = {
   'sc_w_visit': '이름남',
   'scout_elder': '결:배움 산문 안',
   'scout_hall': '결:배움 안',
+  'ob_bandit_deserter_brother/finger': '안 산', 'ob_bandit_officials/old': '안 산', 'rq_find_person/hidden': '밖',
   'sd_army_sweep/ships': '물', 'sd_army_sweep/three': '안 산',
   'sd_ash_child': '결:칼 밖 산',
   'sd_back_knife': '결:칼 나섬',
