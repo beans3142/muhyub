@@ -451,7 +451,8 @@ reg('faction', 0.3, P => { if (!sectLife(P) || P.age < 15) return []; const l = 
   ]);
 });
 // 인연끼리: 벗과 정인
-reg('pair', 0.3, P => { const f = P.bonds.find(b => alive(b) && has(b, ['벗', '의형제'])), l = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자'])); return f && l && cool(P, f, 'pair', 6) && !(f.links || {})[l.id] ? [f] : []; }, function* (P, f) {
+const pairOf = P => { const l = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자'])); return [P.bonds.find(b => b !== l && alive(b) && has(b, ['벗', '의형제']) && !has(b, ['정인', '배우자'])), l]; }; // 벗이었다가 배우자가 된 사람을 저 자신과 만나게 하지 않는다
+reg('pair', 0.3, P => { const [f, l] = pairOf(P); return f && l && cool(P, f, 'pair', 6) && !(f.links || {})[l.id] ? [f] : []; }, function* (P, f) {
   const l = P.bonds.find(b => alive(b) && has(b, ['정인', '배우자']));
   // 어릴 적을 모르는 벗이 어릴 적 얘기를 꺼내지 않는다(원장 L-A043)
   const text = `${J(f.name, '과와')} ${J(l.name, '이가')} 처음으로 한자리에 앉았다. ${J(f.name, '이가')} ${f.since != null && f.since - (P.year - P.age) < 15 ? '내 어릴 적' : '나와 처음 만났을 적'} 실수담을 꺼내자 ${J(l.name, '이가')} ${P.R() < 0.5 ? '웃음을 참지 못했다' : '나를 흘깃 보았다'}.`;
@@ -870,7 +871,7 @@ function* visitAsk(P) {
   // 누구를 찾아갈지 차림표로 묻지 않는다(2026-12-25 대개편 1-3). 마음에 걸리는 사람에게 발이 간다. 다른 사람은 인연 탭에서 골라 찾아간다
   const n = LIFE._in.wpick(P, top, w); if (!n) return false;
   let k = natural(P, n); if (['talk', 'confide'].includes(k) && !LIFE.DIR.fresh(P, `${n.name} · 나눈 이야기`)) k = 'greet';
-  say(P, `${pk(P, ['봄이 오자', '농한기가 되자', '한 해의 일이 대강 끝나자'])} ${n.far ? '오래 연락이 뜸했던 얼굴이 떠올랐다.' : pk(P, ['오래 미뤄 둔 걸음이 떠올랐다.', '한동안 못 본 얼굴이 생각났다.', '안부를 물어야 할 사람이 있었다.'])}`, 'bond');
+  say(P, `${(mo => mo >= 3 && mo <= 5 ? '봄이 오자' : mo >= 11 || mo <= 2 ? pk(P, ['농한기가 되자', '한 해의 일이 대강 끝나자']) : '바쁜 일이 잠깐 끊기자')(P.month || 1)} ${n.far ? '오래 연락이 뜸했던 얼굴이 떠올랐다.' : pk(P, ['오래 미뤄 둔 걸음이 떠올랐다.', '한동안 못 본 얼굴이 생각났다.', '안부를 물어야 할 사람이 있었다.'])}`, 'bond');
   S(P).nVisit++; (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${ACT_T[k].slice(0, 12)}`);
   if (LIFE.LEV && !(LIFE.LEV.hasAct && LIFE.LEV.hasAct(P, n, k))) yield* LIFE.LEV.hello(P, n);
   yield* doAct(P, n, k);

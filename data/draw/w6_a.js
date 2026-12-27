@@ -33,7 +33,8 @@ const sortDeed = (l, food) => c => {
   const k = pickKind(l, m); if (k) a[k] = true;
   a.손재주 = ['나손재주꾼', '직업:대장장이/장인'].some(t => G.LIFE.SITU.is(c.P, t, c.cast.n)); // 직업:에는 다른 조건을 빗금으로 붙일 수 없어 여기서 읽는다
   if (!food) return;
-  const monk = G.LIFE.ACT.bucket(c.P) === 'monk' || G.LIFE.PS && G.LIFE.PS.monk && G.LIFE.PS.monk(c.cast.n), fl = monk ? FOOD.slice(0, 3) : FOOD; // 절 사람에게는 고기와 생선을 들고 오지 않는다
+  const monk = G.LIFE.ACT.bucket(c.P) === 'monk' || G.LIFE.PS && G.LIFE.PS.monk && G.LIFE.PS.monk(c.cast.n), mo = c._month || c.P.month || 1, fl = FOOD.filter(f => (!monk || f[0] !== '생선' && f[0] !== '만두') && (f[0] === '생선' || f[0] === '만두' || (f[0] === '배' ? mo >= 9 || mo <= 2 : mo >= 9 || mo <= 4))); // 절 사람에게는 고기와 생선을 들고 오지 않는다
+  if (!fl.length) fl.push(['떡', '떡 한 접시']); // 여름 절에는 밤도 배도 없다
   const f = fl[((c.mem || []).length + [...String(c.P.name)].reduce((s, x) => s + x.charCodeAt(0), 0)) % fl.length]; // 올 때마다 다른 것을 들고 온다
   a[f[0]] = true; c.label.food = f[0]; c.label.gift = f[1];
 };
