@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `daa84cdfbcab7e47283078f3a65376519c7b2103d803b9cf86ed2777a2d2af70`
+런타임 지문: `4c54fe8914dd5671beafc4b8736338fe1823da5d41b68091098142cabeddb85d`
 
 ## 도메인별 핵심 경로
 
@@ -1642,7 +1642,7 @@ base: `(없음)`
 | [v2/engine/world/townyear.js](../../../v2/engine/world/townyear.js) | 103 | v2/index.html #590 |
 | [v2/engine/world/village.js](../../../v2/engine/world/village.js) | 208 | v2/index.html #575 |
 | [v2/engine/world/ways.js](../../../v2/engine/world/ways.js) | 124 | v2/index.html #601 |
-| [v2/leadtalk.js](../../../v2/leadtalk.js) | 116 | v2/index.html #702 |
+| [v2/leadtalk.js](../../../v2/leadtalk.js) | 118 | v2/index.html #702 |
 | [v2/market.js](../../../v2/market.js) | 133 | v2/index.html #704 |
 | [v2/outing.js](../../../v2/outing.js) | 273 | v2/index.html #705 |
 | [v2/recap.js](../../../v2/recap.js) | 380 | v2/index.html #812 |

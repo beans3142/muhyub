@@ -716,7 +716,7 @@ function roleFor(P) {
 // 기예인·광대의 옛 단발 줄기(cg_*)를 이미 겪은 생에는 오지 않는다. 이 이야기가 오는 생에는 dr_side를 남겨 옛 줄기를 막는다
 const old = P => ['cg_seen', 'charm_1', 'charm_2', 'charm_3', 'charm_4'].some(k => P.flags[k]) || ['cg_v_wither', 'cg_v_yin', 'cg_v_yang', 'cg_v_child', 'cg_g1_eye'].some(k => LIFE.cond(P, 'did:' + k));
 let Y = 1500, OLD = false; // OLD: 장주의 나이가 드러난 뒤. 그 전에는 겉으로 보이는 나이로 나온다
-const man = (role, name, sex, age, realm) => ({ role, name, sex, realm, get born() { return Y - (typeof age === 'function' ? age() : age); } });
+const man = (role, name, sex, age, realm, face) => ({ role, name, sex, realm, face, get born() { return Y - (typeof age === 'function' ? age() : age); } });
 const seat = (L, later) => { Y = L.y; OLD = later || L.tags.includes('dr_wife'); };
 const FREED = ['dr_freed', 'dr_half', 'dr_deal'];
 
@@ -734,7 +734,7 @@ S.push({
   },
   cast: {
     dong: man('짐꾼', '구동이', 'm', 24, 0), hal: man('콩 까는 할멈', '방 할멈', 'f', 69, 0), yu: man('버들장원의 장주', '유만춘', 'm', () => OLD ? 74 : 45, 3),
-    tak: man('문지기', '탁 서방', 'm', 42, 1), yeo: man('장원의 총관', '여삼보', 'm', 39, 1), eomi: man('은실의 어머니', '은실 어머니', 'f', 36, 0), sil: man('떡을 좋아하는 아이', '은실', 'f', 14, 0),
+    tak: man('문지기', '탁 서방', 'm', 42, 1, 'C05_o1'), yeo: man('장원의 총관', '여삼보', 'm', 39, 1), eomi: man('은실의 어머니', '은실 어머니', 'f', 36, 0, 'A22'), sil: man('떡을 좋아하는 아이', '은실', 'f', 14, 0),
   },
   *play(P, L, A) {
     seat(L); const h = A.has, i = LIFE._in, S2 = LIFE.SIDE; P.flags.dr_side = P.flags.dr_side || P.year;
