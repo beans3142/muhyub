@@ -83,7 +83,7 @@ run('대제자', sectP, P => { P.member.rank = Math.max(2, P.member.rank || 0); 
   const d = P.flags.daeje; if (!d) return '결과가 남지 않음';
   if (d.me && P.member.disc !== '대제자') return '이겼는데 대제자가 아니다';
   if (!d.me && !P.bonds.some(b => b.id === d.id && /대제자/.test(b.title || ''))) return '맞수가 대제자 칭호를 받지 않음';
-  if (pick !== 0 && d.me) return '사양했거나 뽑히지 않았는데 내가 대제자';
+  const o = asked[0].options[Math.min(pick, asked[0].options.length - 1)]; if (d.me && /사양|양보|물러/.test(o[0])) return '사양했거나 뽑히지 않았는데 내가 대제자';
 });
 run('대제자 뒤', sectP, P => { P.flags.daeje = { me: true, y: P.year - 3 }; P.member.disc = '대제자'; lowR(P); }, function* (P) { yield* T.daejeAfter(P); }, (P, pick, asked) => { if (!asked.length) return '대사형 사건이 안 나옴'; });
 // 별호 묶음
