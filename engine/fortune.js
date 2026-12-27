@@ -1,6 +1,6 @@
 // 큰 기연(2026-12-03 사용자: "빠르게 기연 등으로 강해지는게 거의 불가능 같음").
 // 평범한 기연(data의 src '기연' 사건)은 내공 10~30, 이류 무공 하나 정도다. 큰 기연은 여러 단계를 거치고 목숨이 걸리며, 넘기면 경지 하나 몫이 한꺼번에 온다.
-// 재료는 여러 무협 작품에 공통으로 나오는 구조만 쓴다: 벼랑 아래 동굴의 유골과 비급, 쫓기는 노고수의 내공 전수, 영물의 내단, 공청석유.
+// 재료는 여러 무협 작품에 공통으로 나오는 구조만 쓴다: 벼랑 아래 동굴의 유골과 비급, 쫓기는 노고수의 내공 전수, 영물의 내단.
 // 기연 자질이 높을수록 평범한 기연 대신 큰 기연이 온다. 한 생에 둘까지.
 (function (G) {
 const LIFE = G.LIFE; if (!LIFE) return;
@@ -20,7 +20,7 @@ KY.want = function (P) {
 
 KY.run = function* (P, mo) {
   const f = P.flags, done = f.bigKiyonDone || (f.bigKiyonDone = []);
-  const ks = LIFE.SIDE ? ['cave', 'master', 'milk'] : ['cave', 'master', 'beast', 'milk'], all = ks.filter(k => !done.includes(k)); // ver 2의 영물은 「영물 쟁탈전」 하나로 모은다
+  const ks = LIFE.SIDE ? ['cave', 'master'] : ['cave', 'master', 'beast'], all = ks.filter(k => !done.includes(k)); // ver 2의 영물은 「영물 쟁탈전」 하나로 모은다
   const k = I().pk(P, all.length ? all : ks);
   done.push(k);
   f.bigKiyonY = P.year;
@@ -180,44 +180,4 @@ STORY.beast = function* (P) {
   return { got: true, title: '골짜기의 짐승', ev: `골짜기의 ${jo(kind[0], '을', '를')} 베고 그 내단을 한 해에 걸쳐 녹였다`, close: `아이를 마을에 돌려주었다. 내단은 한 해에 걸쳐 조금씩 몸에 녹아들었다. 서두르지 않은 만큼 탈은 없었다.` };
 };
 
-// ---------- 4. 공청석유: 약초꾼의 은혜 → 절벽 → 석유 ----------
-STORY.milk = function* (P) {
-  const i = I(), man = i.makeNpc(P, '약초꾼', [0, 0], { band: [0, 0], martial: false });
-  const t0 = `산자락을 지나다 절벽 밑에서 사람을 발견했다. 약초꾼 ${jo(man.name, '이', '가')} 다리가 부러진 채 쓰러져 있었다. 망태기에 든 약초가 사방에 흩어져 있었다. 부목을 대고 업어서 그의 오두막까지 데려다주었다.`;
-  i.say(P, t0, 'act');
-  const t1 = `${jo(man.name, '이', '가')} 끙끙대다 나를 불렀다. "은혜를 갚을 것이 이것밖에 없소. 내가 떨어진 그 절벽 중턱에 굴이 하나 있소. 들여다만 보았는데, 천장에서 젖빛 물방울이 떨어져 돌확에 고여 있었소. 할아버지가 하던 말이 떠오르더이다. 수천 년에 한 방울씩 맺히는 돌 젖이 있는데, 그걸 마시면 사람이 바뀐다고. 나는 손이 닿지 않았소. 당신이라면 오를 수 있을지도."`;
-  const A = [['절벽에 오른다', '중턱까지 손 디딜 곳이 드물 것 같다'], ['약초꾼의 다리가 나을 때까지 돌보고 떠난다', '']];
-  const a = yield ask('약초꾼의 오두막', t1, A, man); const pa = pickOf(A, a);
-  i.say(P, t1, 'bond'); i.say(P, `▸ ${pa}`, 'pick');
-  if (/돌보고/.test(pa)) { P.align = Math.min(100, P.align + 2); i.say(P, `보름을 머물며 장작을 패고 약을 달였다. 떠나는 날 ${jo(man.name, '이', '가')} 말린 영지 한 덩이를 쥐여 주었다. 절벽은 끝내 오르지 않았다.`, 'muted'); return { got: false }; }
-  const c = i.check(P, '순발', 58, P.realm * 5);
-  if (!c.ok) {
-    i.hurtMe(P, 1, { kind: '외상', why: '절벽을 오르다 떨어져' });
-    i.say(P, '중턱을 앞두고 디딘 돌이 빠졌다. 몇 길을 미끄러져 내려왔다. 다시 올려다보니 굴 입구가 아득했다.', 'ng');
-    const B = [['상처를 싸매고 다시 오른다', '이번에 떨어지면 크게 다칠 것 같다'], ['물러선다', '']];
-    const b = yield ask('절벽', '팔에서 피가 흘렀다. 해는 아직 남아 있다.', B); const pb = pickOf(B, b); i.say(P, `▸ ${pb}`, 'pick');
-    if (/물러선다/.test(pb) || !i.check(P, '의지', 50, P.realm * 5).ok) { i.say(P, '손이 떨려 더 오를 수 없었다. 굴은 다음을 기약해야 했다. 그 다음은 오지 않았다.', 'muted'); return { got: false }; }
-    i.say(P, '이를 악물고 다시 붙었다. 손톱이 두 개 빠졌다. 해가 질 무렵 굴 입구에 손이 걸렸다.', 'act');
-  } else i.say(P, '바위틈마다 손가락을 박으며 올랐다. 해가 기울 무렵 굴 입구에 손이 걸렸다.', 'act');
-  const t2 = '굴 안은 서늘하고 고요했다. 천장의 종유석 끝에 젖빛 물방울 하나가 맺혀 있었다. 그 아래 돌확에 손바닥 하나를 겨우 적실 만큼 고여 있었다. 비릿하지도 달지도 않은, 처음 맡는 냄새였다. 공청석유(空靑石乳)였다.';
-  const B = [['남김없이 마신다', '한꺼번에 들이면 크게 바뀌겠지만 몸이 견딜지 모르겠다'], ['반은 마시고 반은 약초꾼에게 가져간다', '그의 부러진 다리가 붙을 것 같다'], ['호리병에 담아 간직한다', '죽을 고비에 쓸 수 있을 것 같다']];
-  const b = yield ask('공청석유', t2, B); const pb = pickOf(B, b);
-  i.say(P, t2, 'big'); i.say(P, `▸ ${pb}`, 'pick');
-  P.flags.milk = { k: /호리병/.test(pb) ? 'keep' : /반은/.test(pb) ? 'share' : 'all', y: P.year, man: man.name, place: P.place }; // 뒤에 회수(원장 L-I119, engine/life.js milkYear)
-  if (/호리병/.test(pb)) { P.flags.kongqing = (P.flags.kongqing || 0) + 1; i.surge(P, { prog: 20 }); i.say(P, '조심스레 호리병에 담아 품 깊이 넣었다. 굴을 나서는데 손끝에 묻은 한 방울을 핥았다. 그 한 방울에도 온몸의 혈맥이 시원해졌다.', 'ok'); return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 얻어 간직했다', close: '공청석유를 담은 호리병을 품에 넣고 내려왔다. 언젠가 목숨이 걸린 날, 이 한 병이 나를 붙들 것이다.' }; }
-  if (/반은/.test(pb)) {
-    i.say(P, '반을 마셨다. 차가운 것이 목을 넘어가더니 단전에서 따뜻하게 퍼졌다. 남은 반을 호리병에 담아 내려가 약초꾼의 다리에 바르고 먹였다. 이레 만에 그가 지팡이 없이 섰다.', 'ok');
-    i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); P.align = Math.min(100, P.align + 4); i.addFame(P, 100); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유');
-    return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 얻어 약초꾼과 나누었다', close: `${jo(man.name, '이', '가')} 성한 다리로 마을까지 배웅을 나왔다. "내 평생 그런 걸 본 사람은 당신뿐이오." 반만 마셨어도 몸 안의 기운이 전과 달랐다.` };
-  }
-  // 마지막 한 모금(원장 L-I119): 다 마시면 크게 바뀌지만 몸이 못 받을 수 있다. 한 모금을 남기면 덜 위험하고 약초꾼 몫이 된다
-  const Cq = [['마지막 한 모금까지 마신다', '몸이 견딜지 모른다'], ['한 모금은 남겨 약초꾼에게 가져간다', '덜 받지만 덜 위험하다']];
-  const cq = yield ask('마지막 한 모금', '반 넘게 마시자 손끝이 얼어붙기 시작했다. 돌확 바닥에 한 모금이 남았다. 혈맥이 벌써 아우성이다.', Cq); const pq = pickOf(Cq, cq); i.say(P, `▸ ${pq}`, 'pick');
-  if (/남겨/.test(pq)) { P.flags.milk.k = 'sip'; P.align = Math.min(100, P.align + 2); i.say(P, '남은 한 모금을 호리병에 따랐다. 가부좌를 틀자 들어간 만큼의 기운이 천천히 돌았다. 내려가 약초꾼의 다리에 그 한 모금을 발랐다. 열흘 만에 그가 섰다.', 'ok'); i.surge(P, { prog: 75, qiTo: 1.0, qiAdd: q4(P) }); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유');
-    return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 공청석유를 마시고 마지막 한 모금을 약초꾼에게 남겼다', close: `${jo(man.name, '이', '가')} 성한 다리로 문 앞까지 나왔다. "한 모금이 이렇게 크구려." 몸 안의 기운이 전과 달랐다.` }; }
-  const ok = i.check(P, '정신력', 60, LIFE.aptMod(P.apt.근골, 3) + 5).ok;
-  if (ok) { i.say(P, '돌확을 두 손으로 들어 남김없이 마셨다. 얼음 같은 기운이 정수리에서 발끝까지 내리꽂혔다. 그 자리에 가부좌를 틀었다. 밤새 몸 안에서 막혀 있던 곳들이 하나씩 뚫렸다. 새벽에 눈을 뜨자 굴 밖 산새 날갯짓까지 들렸다.', 'big'); i.surge(P, { prog: 100, enl: 1, qiTo: 1.2, qiAdd: q4(P) }); if (LIFE.AF) LIFE.AF.pillSide(P, '공청석유'); }
-  else { i.say(P, '남김없이 마셨다. 얼음 같은 기운이 혈맥을 휩쓸었다. 몸이 그 기운을 다 받지 못했다. 사흘을 굴 바닥에서 떨었다. 그래도 정신을 차렸을 때 단전이 전보다 훨씬 깊었다.', 'ng'); i.hurtMe(P, 2, { kind: '내상', why: '공청석유의 기운을 다 받지 못해' }); i.surge(P, { prog: 60, qiTo: 0.9, qiAdd: q4(P) }); }
-  return { got: true, title: '공청석유', ev: '절벽 중턱의 굴에서 수천 년 맺힌 공청석유를 마셨다', close: `굴을 내려와 약초꾼에게 고맙다는 말을 전했다. 그는 내 얼굴을 한참 보더니 "사람이 바뀐다더니 정말이구려" 했다. ${ok ? realmWord(P) + '.' : ''}` };
-};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -23,7 +23,6 @@ const KINDS = [
   { k: '외뿔 산양', c: '영물', rumor: '영물', t: ['산'], reg: ['서장', '감숙', '섬서', '사천', '서역', '운남'], take: '잡아 뿔을 거두었다', for: ['목숨'] },
   { k: '만년설삼', c: '영초', rumor: '천년 영초', t: ['산'], reg: ['요동', '북해', '서장', '감숙', '섬서', '산서', '하북'], take: '캐 갔다', for: ['목숨', '마지막 벽'] },
   { k: '만년하수오', c: '영초', rumor: '천년 영초', t: ['산'], reg: null, take: '캐 갔다', for: ['목숨'] },
-  { k: '공청석유', c: '영초', rumor: '천년 영초', t: ['산', '특수'], reg: null, take: '받아 갔다', for: ['마지막 벽'] },
   { k: '주과', c: '영초', rumor: '천년 영초', t: ['산'], reg: ['사천', '운남', '호남', '광동', '복건', '남만', '강남'], take: '따 갔다', for: ['목숨'] },
   { k: '바위에 꽂힌 옛 칼', c: '병기', rumor: '신병이기', t: ['산'], reg: null, take: '뽑아 갔다', for: ['이름'] },
   { k: '옛 고수의 무덤', c: '기연', rumor: '전설 고수의 무덤', t: ['산', '특수'], reg: null, take: '열고 유품을 거두었다', for: ['이름', '마지막 벽'] },
@@ -291,7 +290,7 @@ function fillSites(ctx, all) {
   const W = ctx.wg;
   for (const [c, n] of Object.entries(WANT)) {
     const have = W.sites.filter(s => s.c === c && (s.state === 'hidden' || s.state === 'rumor')).length;
-    for (let i = have; i < n; i++) { if (!all && W.R() > 0.15) continue; spawnSite(ctx, pick(W.R, KINDS.filter(k => k.c === c && !(k.k === '공청석유' && W.sites.some(s => s.k === k.k))))); /* 공청석유는 한 세계에 단 한 번 난다 */ }
+    for (let i = have; i < n; i++) { if (!all && W.R() > 0.15) continue; spawnSite(ctx, pick(W.R, KINDS.filter(k => k.c === c))); /* 공청석유는 여기서 나지 않는다. 단천협에서 한 번뿐이다(v2/engine/milk.js) */ }
   }
 }
 // 사람이 오가는 고을 둘레일수록 눈에 띈다

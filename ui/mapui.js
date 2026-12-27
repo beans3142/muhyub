@@ -21,9 +21,9 @@ function mapView(P, o = {}) {
   const dist = p => here ? Math.hypot(p.x - here.x, p.y - here.y) : 0;
   const marked = M.places.filter(p => p.mark && p.id !== M.here).sort((a, b) => dist(a) - dist(b));
   M.marked = marked;
-  const box = o.box || WMAP.fitBox(M, !!o.all, o.aspect || 1.45);
+  M.P = P; const box = o.box || (o.all ? WMAP.fitBox(M, true, o.aspect || 1.45) : stageBox(M, o.aspect || 1.45, 1.5)); // 범위는 큰 지도의 「나」와 같은 넓이로 연다. 어릴 때는 마을과 뒷산이 보일 만큼 가깝다
   const facs = mapFacList(M).map(f => Object.assign({ color: WMAP.color(f, o.view || 'land') }, f));
-  return { M, here, sel, facs, marked, svg: WMAP.render(M, { box, view: o.view || 'land', sel: o.sel, face: mapFace(P) }) };
+  return { M, here, sel, facs, marked, svg: WMAP.render(M, { box, view: o.view || 'land', sel: o.sel, deep: true, face: mapFace(P) }) };
 }
 // 나와 얽힌 일 한 줄: 내 소속이 지금 하려는 일, 맹약, 원한
 function myFacLine(P, V) {
@@ -57,7 +57,8 @@ const rangeWhy = P => { const w = L.SPHERE && L.SPHERE.why(P); return w ? `, ${e
 function landCard(P, id) {
   const A = L.LAND; if (!A || !A.sitesOf || !window.LAND) return ''; const D = window.LAND, M = A.map(), T = M.at[id]; if (!T) return '';
   const B = D.BIOME[A.biome(id)], known = A.known(P, id), sites = A.sitesOf(P, id), w = A.landWord(id), now = L.TOWN ? L.TOWN.now(P, id) : '';
-  const head = `<p class="lc-look">${esc(B.look)}.${w ? ` ${esc(Jx(w, '으로'))} 이름났다.` : ''} ${esc(B.grow.join(', '))} 같은 것이 난다.</p>${now ? `<p class="lc-look"><b>요즘</b> ${esc(now)}.</p>` : ''}`;
+  const scar = A.scarred ? A.scarred(id) : null;
+  const head = `<p class="lc-look">${scar ? `${esc(scar.look)}. ` : ''}${esc(B.look)}.${w ? ` ${esc(Jx(w, '으로'))} 이름났다.` : ''} ${esc(B.grow.join(', '))} 같은 것이 난다.</p>${now ? `<p class="lc-look"><b>요즘</b> ${esc(now)}.</p>` : ''}`;
   const st = s => `<div class="lc-s"><b>${esc(s.name)}</b>${s.name.includes(s.n) ? '' : `<span class="mut"> ${esc(s.n)}</span>`}${known && s.by ? `<span class="mut"> · 뒷배 ${esc(s.by.n)}</span>` : ''}<small>${esc(s.only)}</small></div>`;
   const vs = T.vil.map(v => { const V = A.vil(P, v); return `<div class="lc-s"><b>${esc(V.n)}</b>${known ? `<span class="mut"> ${esc(V.hold ? Jx(V.hold.n, '이가') + ' 힘을 쓴다' : '아무도 힘을 쓰지 않는다')}</span><small>${esc(D.LIVE[V.work])}. ${esc(V.old)}.</small>` : ''}</div>`; }).join('');
   const ws = T.wild.map(x => `<div class="lc-s"><b>${esc(M.wild[x].n)}</b>${known && M.wild[x].why ? `<small>${esc(M.wild[x].why)}.</small>` : ''}</div>`).join('');
@@ -88,9 +89,11 @@ function mapSites(V) {
   return `${fights ? `<div class="h5">다툼이 있는 곳</div>${fights}` : ''}${rows ? `<div class="h5">소문 난 곳</div>${rows}` : ''}${ch.length ? `<details class="h5d"><summary class="h5">이 천하에서 있었던 일${name ? ` · 「${esc(name)}」` : ''}</summary><div class="kv">${ch.map(e => `<span>${esc(L.whenWord(P, e.y))}</span><b>${esc(e.t)}${e.tr ? `<small class="mut"> 속: ${esc(e.tr)}</small>` : ''}</b>`).join('')}</div></details>` : ''}`;
 }
 let tabView = 'land';
+// 옆 판의 지도 칸은 거의 네모다. 칸의 실제 꼴에 맞춰야 땅이 칸을 채운다
+const mapAspect = () => { const w = $('pane') ? $('pane').clientWidth : 0; return w > 80 ? Math.max(0.8, Math.min(2, (w - 36) / (window.innerWidth <= 900 ? 260 : 320))) : 1.05; };
 function tMap() {
   if (tabView === 'name' && !(L.mapData(P_()).infl || []).length) tabView = 'land';
-  const P = P_(), V = mapView(P, { all: mapAll, sel: mapSel, aspect: 1.6, view: tabView }), M = V.M, sel = V.sel;
+  const P = P_(), V = mapView(P, { all: mapAll, sel: mapSel, aspect: mapAspect(), view: tabView }), M = V.M, sel = V.sel;
   const bw = L.boundWhy && L.boundWhy(P);
   const goBtn = p => p.reach && !bw ? `<button class="mini" data-go="${p.id}">떠난다 · ${L.money(L.travelCost(P, p.id))}</button>` : `<span class="mut" style="font-size:12px;flex:none">${P.age < 12 ? '열두 살부터' : bw && p.reach ? bw : '범위 밖'}</span>`;
   const own = sel && sel.own && M.facs[sel.own];
@@ -130,8 +133,8 @@ function openBigMap() {
   bigTab = (L.mapData(P).people || []).length ? 'who' : 'at'; bigDraw('me'); bigTime(); bigSide(); // 내 활동 무대부터 연다. 천하는 「전체」
 }
 // 내가 오가는 땅이 화면에 차게. 아주 넓어지면 나를 가운데 두고 읽을 만한 크기까지만 멀어진다
-function stageBox(M, as) {
-  const at = M.places.find(p => p.id === M.here), r = M.sight ? M.sight[0].r : 999, W = Math.min(as < 1 ? 170 : 290, Math.max(r * 2.05 * Math.max(1, as), 24)), H = W / as;
+function stageBox(M, as, near = 2.05) { // near: 보이는 땅의 반지름에 곱해 폭으로 삼는다. 작은 칸은 더 가까이 본다
+  const at = M.places.find(p => p.id === M.here), r = M.sight ? M.sight[0].r : 999, W = Math.min(as < 1 ? 170 : 290, Math.max(r * near * Math.max(1, as), near * 11.7)), H = W / as;
   return { x0: at.x - W / 2, y0: at.y - H / 2, W, H };
 }
 // fit: 'all' 천하 전체, 'me' 내 활동 무대, 없으면 지금 보는 범위를 그대로 둔다
