@@ -344,7 +344,6 @@
   },
   "entrypoints": [
     "index.html",
-    "v1/index.html",
     "v2/index.html",
     "v3.html",
     "v2/combat/index.html"

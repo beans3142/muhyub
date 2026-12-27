@@ -2,7 +2,7 @@
 
 ## 화면의 위치
 
-[공용 UI](../../ui/core.js)는 `Game` 진행기, 기록·해금, 초상 선택 등의 공용 함수를 제공한다. 실제 화면 렌더링과 hooks의 상당 부분은 [보관 V1 HTML](../../v1/index.html), [V2 HTML](../../v2/index.html) 안에 남아 있다. `ui/`만 찾아서는 화면 전체가 나오지 않는다.
+[공용 UI](../../ui/core.js)는 `Game` 진행기, 기록·해금, 초상 선택 등의 공용 함수를 제공한다. 실제 화면 렌더링과 hooks의 상당 부분은 [V2 HTML](../../v2/index.html) 안에 남아 있다. `ui/`만 찾아서는 화면 전체가 나오지 않는다.
 
 V2에는 `v2/ui-pre.js`, `v2/ui.js`, `v2/cast-visuals.js`, `v2/cast-visuals.css`가 더해진다. 관계·상태·장면 전환은 `ui/relationships.js`, `ui/statuses.js`, `ui/cutscenes.js`도 확인한다. 생애에서 전투 화면을 여는 코드는 HTML의 `openBout`·`hooks.onCombat`과 `v2/combat/engine/bout.js`에 걸쳐 있다.
 

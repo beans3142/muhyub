@@ -8,7 +8,6 @@
 |---|---|
 | data/, engine/, ui/ | 공용 런타임 자료·엔진·화면 |
 | v2/ | 현행 공개 게임 및 직접 사용되는 전투 |
-| v1/ | 닫힌 호환·검사 입력. 신규 게임 기능 금지 |
 | art/ | 실제 게임 자산과 채택 원본(art/source/) |
 | docs/design/ | 영역별 상세 설계(world, systems, story, combat) |
 | docs/rules/ | 세부 제작 계약. 과거 설계보다 우선 |
