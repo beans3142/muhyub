@@ -320,7 +320,7 @@ function* serve(P, V, sh, id, deal) {
   if (k === 'detox') { P.poison = 0; deal(s.cost); say(P, `${sh.n} 뒷방에서 탕약을 마시고 밤새 토했다. 새벽에야 손끝이 따뜻해졌다.`, 'ok'); return '"다 토했으니 산 거요. 죽 끓여 놨소."'; }
   if (k === 'hone') { P.flags.sharp = P.year; deal(s.cost); say(P, '맡긴 것을 해 질 녘에 찾았다. 날이 새로 서서 손에 착 붙었다.'); return '"엄지로 확인하지 마. 그러다 꿰맨 놈이 셋이야."'; }
   if (k === 'fix') { const it = B.get(P, ref); it.broken = 0; it.mended = (it.mended || 0) + 1; deal(s.cost); B.wear(P, it); if (it.lv != null) P.flags.sharp = P.year; say(P, B.def(it).use === 'mail' ? `${J(it.n, '을를')} 기워 다시 받쳐 입었다.` : `부러졌던 ${J(it.n, '을를')} 이어 받았다. 이은 자리에 머리카락 같은 금이 남았다.`, 'ok'); return it.lv != null ? '"또 부러지면 그 자리는 아닐 거야. 거기는 이제 제일 단단하니까."' : '"꿰맨 데를 또 찔리지는 마. 그건 솜씨가 아니라 운이니까."'; }
-  if (k === 'forge') { const it = B.take(P, ref), o = GD[it.g].ore; e.work.push({ lv: o, ore: it.n, key: sh.key, sn: sh.n, smith: w.name, y: P.year + 1, at: V.at, w: B.arm(P) }); deal(s.cost); say(P, `${sh.n}에 ${J(it.n, '을를')} 맡겼다. ${J(w.name, '은는')} 내 손을 잡아 뒤집어 보고 굳은살 자리를 실로 쟀다.`, 'ok'); return '"이듬해 이맘때 와. 재촉하면 늦어져."'; }
+  if (k === 'forge') { const it = B.take(P, ref), o = GD[it.g].ore; e.work.push({ lv: o, ore: it.n, key: sh.key, sn: sh.n, smith: w.name, y: P.year + 1, at: V.at, w: B.arm(P) }); deal(s.cost); say(P, `${sh.n}에 ${J(it.n, '을를')} 맡겼다. ${J(w.name, '은는')} 내 손을 잡아 뒤집어 보고 굳은살 자리를 실로 쟀다.`, 'ok'); return '"이듬해 봄에 보내 주지. 재촉하면 늦어져."'; }
   if (k === 'supply') { e.supY = P.year; P.wealth += s.v; w.trust = Math.min(5, w.trust + 1); const C = LIFE.CALL;
     { const key = ((G.CALLING || {})[s.cid] || {}).sk, sk = key ? key[0] : s.cid; if (sk) P.skill[sk] = Math.min(1000, (P.skill[sk] || 0) + 6); }
     say(P, `${sh.n}에 내 것을 넘기고 셈을 받았다. 다음에도 받아 주겠다고 했다.`, 'ok'); return '"물건은 늘 같은 데서 받는 게 편하지. 다음 철에도 들고 오시오."'; }
@@ -342,18 +342,22 @@ function* auto(P, V, l) {
 
 // 거래 장부: 맡기고 기다리는 것, 갚을 것, 낯이 익은 집. 소지품 화면(ui/bagui.js)이 읽는다. 여기서 새 사람을 만들거나 난수를 쓰지 않는다
 ECON.book = function (P) {
-  const e = st(P), when = (y, s) => (y <= P.year ? '올해 ' : y === P.year + 1 ? '이듬해 ' : '몇 해 뒤 ') + s, town = key => (G.PLACES2[String(key).split(':')[0]] || {}).n || '', out = [];
+  const e = st(P), late = (P.month || 1) > 3, spring = y => y <= P.year && late ? '이듬해 봄' : when(y, '봄'), when = (y, s) => (y <= P.year ? '올해 ' : y === P.year + 1 ? '이듬해 ' : '몇 해 뒤 ') + s, town = key => (G.PLACES2[String(key).split(':')[0]] || {}).n || '', out = [];
   for (const d of e.due) out.push({ k: 'due', n: `${d.hn}에 달아 둔 외상`, d: `${d.g} 값이다. ${when(d.y, '가을')}에 점원이 받으러 온다. 그 전에 가게에서 갚을 수 있다`, tag: money(d.v), hot: d.y <= P.year });
-  for (const o of e.order) out.push({ k: 'order', n: `${J(B.name(P, o.g), '을를')} 구해 달라고 했다`, d: `${o.hn}에서 ${when(o.y, '봄')}에 들고 온다. 그때 남은 값을 치른다`, tag: money(o.rest) });
-  for (const w of e.work) out.push({ k: 'work', n: `${J(w.ore, '으로')} ${J(w.w, '을를')} 맞췄다`, d: `${w.sn}에 맡겼다. ${when(w.y, '봄')}에 다 된다`, tag: '값은 치렀다' });
-  const ban = Object.entries(e.ban || {}).filter(([, y]) => y > P.year).map(([h]) => (G.ECON_HOUSES.find(x => x.id === h) || {}).n).filter(Boolean);
+  for (const o of e.order) out.push({ k: 'order', n: `${J(B.name(P, o.g), '을를')} 구해 달라고 했다`, d: `${o.hn}에서 ${spring(o.y)}에 들고 온다. 그때 남은 값을 못 치르면 먼저 낸 돈도 돌려받지 못한다`, tag: money(o.rest) });
+  for (const w of e.work) out.push({ k: 'work', n: `${J(w.ore, '으로')} ${J(w.w, '을를')} 맞췄다`, d: `${w.sn}에 맡겼다. ${spring(w.y)}에 다 된다`, tag: '값은 치렀다' });
+  const ban = Object.entries(e.ban || {}).filter(([, y]) => y >= P.year).map(([h]) => (G.ECON_HOUSES.find(x => x.id === h) || {}).n).filter(Boolean);
   for (const n of ban) out.push({ k: 'ban', n: `${n}의 문은 닫혔다`, d: '떼어먹은 외상을 아직 기억한다' });
   const kp = Object.entries(e.keep).filter(([, x]) => x && x.trust >= 2 && !(x.died && x.died <= P.year)).sort((a, b) => b[1].trust - a[1].trust).slice(0, 4);
-  for (const [key, x] of kp) { const k = key.split(':')[1]; if (k === '창고') continue; out.push({ k: 'keep', n: `${town(key)} ${k}의 ${x.name}`, d: [k === '상회' ? '안채까지 들여보내 준다' : '', x.trust >= 3 ? '나에게는 값을 조금 덜 부른다' : k === '상회' ? '' : '흥정이 전보다 잘 통한다'].filter(Boolean).join('. '), tag: k === '상회' && !e.due.length && x.trust >= 1 ? '외상이 된다' : '' }); }
+  for (const [key, x] of kp) { const k = key.split(':').pop(); if (k === '창고') continue; out.push({ k: 'keep', n: `${town(key)} ${k}의 ${x.name}`, d: [k === '상회' ? '안채까지 들여보내 준다' : '', x.trust >= 3 ? '나에게는 값을 조금 덜 부른다' : k === '상회' ? '' : '흥정이 전보다 잘 통한다'].filter(Boolean).join('. '), tag: k === '상회' && creditMax(P, { who: x }) > 0 ? '외상이 된다' : '' }); }
   return out;
 };
 // 생업이 닿는 가게와 올해 댔는지. { shop: ['약방'], done }
-ECON.supplyAt = P => { const C = LIFE.CALL, mine = x => C && C.ids.includes(x) ? C.now(P, x) >= 0 || C.skill(P, x) >= 150 : P.career === x, l = Object.keys(SUPPLY).filter(k => SUPPLY[k].some(mine)); return l.length && P.age >= 13 ? { shop: l, done: st(P).supY === P.year } : null; };
+ECON.supplyAt = P => {
+  const C = LIFE.CALL, mine = x => C && C.ids.includes(x) ? C.now(P, x) >= 0 || C.skill(P, x) >= 150 : P.career === x, l = Object.keys(SUPPLY).filter(k => SUPPLY[k].some(mine)); if (!l.length || P.age < 13) return null;
+  const e = st(P), keep = Object.assign({}, e.keep), at = shops(P).list.filter(x => x.open).map(x => x.k); e.keep = keep; // 어느 가게가 있는지만 본다. 이때 생긴 주인은 남기지 않는다
+  return { shop: l.filter(k => at.includes(k)), far: l, done: e.supY === P.year };
+};
 
 // ---------- 들를 까닭 ----------
 // 기회 추첨(engine/life.js opportunity)이 묻는다: 지금 가게에 갈 까닭이 있는가
@@ -394,7 +398,7 @@ function* arrive(P) {
 // 외상 갚을 날
 function* due(P) {
   const e = st(P), i = I(), d = e.due.find(x => x.y <= P.year); if (!d) return; const kp = e.keep[d.key], can = P.wealth >= d.v, h = d.h;
-  const o = [can ? [`${J(money(d.v), '을를')} 세어 상 위에 놓는다`, '', 'pay'] : [`가진 것을 다 내놓고 나머지는 봄까지 달라고 한다`, '', 'part'], d.late ? null : ['「올해는 작황이 나빴소. 한 해만 미룹시다.」', '이자가 붙는다', 'late'], ['「그런 돈을 쓴 기억이 없소.」', '이 상회와는 끝이다', 'deny']].filter(Boolean);
+  const o = [can ? [`${J(money(d.v), '을를')} 세어 상 위에 놓는다`, '', 'pay'] : [`가진 것을 다 내놓고 나머지는 이듬해 가을까지 달라고 한다`, '', 'part'], d.late ? null : ['「올해는 작황이 나빴소. 한 해만 미룹시다.」', '이자가 붙는다', 'late'], ['「그런 돈을 쓴 기억이 없소.」', '이 상회와는 끝이다', 'deny']].filter(Boolean);
   const text = `해 질 녘에 ${d.hn}의 점원이 문 앞에 섰다. 옆구리에 낀 장부를 펴서 손도장이 찍힌 자리를 보여 주었다. ${d.g} 값이었다. "${d.late ? '작년에도 저였습니다. 올해는 받아 오라 하십니다.' : '약속하신 가을입니다.'}"`;
   let c = 0; if (!P.auto) c = yield { ask: '외상 갚을 날', text, month: P.month, options: o.map(x => [x[0], x[1]]) }; const k = (o[c] || o[0])[2]; say(P, text); say(P, `▸ ${(o[c] || o[0])[0]}`, 'pick'); e.due.splice(e.due.indexOf(d), 1);
   if (k === 'pay') { P.wealth -= d.v; if (kp) kp.trust = Math.min(5, kp.trust + 1); say(P, '점원은 두 번 세고 나서 붓에 붉은 먹을 찍었다. "행수께서 안부 전하라 하셨습니다. 갚으신 분께만 전하라고요."', 'ok'); }

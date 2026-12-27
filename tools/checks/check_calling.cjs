@@ -21,6 +21,10 @@ for (const id of C.ids) { if (only && id !== only) continue; const d = G.CALLING
     for (const m of e.play.matchAll(/~[^\n]*?item:(\S+)/g)) if (!G.GOODS[m[1]]) say(at, `없는 물건: ${m[1]}`);
     // 문을 두드리는 일은 그 일을 하겠다고 답할 수 있어야 한다. 물어 놓고 끝내지 않는다
     if (e.k === '문' && !/문파/.test(e.need || '') && !/take:/.test(e.play)) say(at, '이 일을 하겠다고 고를 길이 없다');
+    // 문의 물음은 처지가 어떻든(일 없음, 직업 있음, 매인 몸, 글 모름) 넷 이상이 떠야 하고, 답하기 전에 길을 열면 안 된다
+    if (e.k === '문') {
+      for (const st of [['업없음', '글앎'], ['직업', '글앎'], ['글앎'], ['업없음'], []]) { let n = 0; for (const l of (e.play + '\n#').split('\n').map(x => x.trim())) { if (l[0] === '*') { const c = (l.match(/^\*\s*\[([^\]]+)\]/) || [])[1]; if (!c || c.split(',').some(p => p.split('&').every(w => w[0] === '!' ? !st.includes(w.slice(1)) : st.includes(w)))) n++; if (!n) n = 0.1; } else if (n) { if (n < 4) say(at, `${st.join('+') || '매인 몸, 글 모름'}이면 선택지가 ${Math.floor(n)}개`); n = 0; } } }
+      if (/^take:|\btake:/.test(e.play)) { const b = e.play.slice(0, e.play.search(/# (뒤|노인|고을)\n/)); if (/\bopen:/.test(b)) say(at, '답하기 전에 길이 열린다'); } }
     // 대본의 마지막 말이 물음이면 대답할 자리가 있어야 한다
     { const body = e.play.trim().split('\n').filter(l => l.trim() && !/^[~#*]|^->/.test(l.trim())), z = body[body.length - 1] || ''; if (/\?\s*$/.test(z) && e.play.trim().endsWith(z.trim())) say(at, `물어 놓고 끝난다: ${z.trim().slice(0, 40)}`); }
     const conds = []; for (const x of r.out) { if (x.cond) conds.push(x.cond); if (x.k === 'ask') for (const o of x.opts) if (o.cond) conds.push(o.cond); }
