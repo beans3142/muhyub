@@ -13,7 +13,7 @@
 | 초상·성장 세트 | `node tools/checks/check_cast_visuals.cjs` | 이미지·매핑과 fallback. 화면 렌더링은 별도 |
 | 삶의 맥락·인물 역할 | `tools/checks/check_continuity.cjs`, `check_editorial.cjs` | 각 파일의 실행법과 시나리오를 확인 |
 | 관계·대회·상태 | `tools/checks/check_bonds_view.js`, `check_tournaments.cjs`, `check_statuses.cjs` | 도메인 검사. 보고서 생성기·브라우저 검사는 의존성과 경로를 별도 확인 |
-| 전투 연결·조작 | `tools/checks/check_combat_routes.cjs`, `check_bout_status.cjs`, `e2e_*.cjs` | 과거 시안의 E2E도 함께 있으므로 대상 화면을 먼저 확인 |
+| 전투 연결·조작 | `tools/qa/shot_combat_routes.cjs`, `check_bout_status.cjs`, `e2e_*.cjs` | 과거 시안의 E2E도 함께 있으므로 대상 화면을 먼저 확인 |
 
 전체 도구는 [코드 지도](generated/code-map.md)의 도구 항목에서 찾는다. 이름에 check/audit/e2e가 있다는 이유만으로 현재 진입점에 적용되는 회귀 검사라고 보지 않는다. 절대 임시 경로나 브라우저 라이브러리 의존성이 남은 스크립트가 있을 수 있다.
 

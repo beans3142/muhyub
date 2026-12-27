@@ -3,8 +3,8 @@ require('../../v2/combat/engine/conditions.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 global.window = global;
-const root = path.join(__dirname, '..', '..'), html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
-for (const [, file] of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) {
+const root = path.join(__dirname, '..', '..'), html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
+for (const [, file] of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) {
   if (file === 'engine/life.js') {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     vm.runInThisContext(source.replace('G.LIFE = LIFE;', 'LIFE.testGrowth = { trainYear, birth, breakYear }; G.LIFE = LIFE;'), { filename: file });

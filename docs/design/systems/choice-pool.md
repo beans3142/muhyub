@@ -16,4 +16,4 @@
 
 자동 진행은 선택지의 뜻과 내 성격 무게를 함께 보고 고른다. 엉뚱한 길은 별난 사람만 이따금 고른다.
 
-확인: `node tools/checks/check_choice_use.cjs`가 어떤 특성이 어떤 길을 얼마나 바꾸는지, 아무 데도 안 쓰이는 특성이 무엇인지 센다.
+확인: `node tools/metrics/count_choice_use.cjs`가 어떤 특성이 어떤 길을 얼마나 바꾸는지, 아무 데도 안 쓰이는 특성이 무엇인지 센다.

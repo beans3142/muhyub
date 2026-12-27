@@ -3,8 +3,8 @@
 global.window = global;
 const path = require('path'), fs = require('fs');
 const R = path.join(__dirname, '..', '..');
-const html = fs.readFileSync(path.join(R, 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
+const html = fs.readFileSync(path.join(R, 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
 const S = global.LIFE.SCENES || {};
 const q = t => (String(t).match(/"[^"]{2,}"/g) || []).length;
 const arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);

@@ -1,5 +1,5 @@
 // 좋은 출신·큰 재능이 삶에 얼마나 드러나는가: 같은 seed로 시작 조건만 바꿔 도달 경지·사문의 몫·고수의 관심을 센다.
-// 실행: node tools/checks/check_talent.js [생 수]
+// 실행: node tools/metrics/measure_talent.js [생 수]
 global.window = global;
 const path = require('path'), fs = require('fs');
 const html = fs.readFileSync(path.join(__dirname, '..', '..', 'v1', 'index.html'), 'utf8');

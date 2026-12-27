@@ -5,9 +5,9 @@ const vm = require('node:vm');
 const path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..', '..');
-const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
 for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) {
-  if (/^(v1\/)?ui\//.test(file)) continue;
+  if (!/^(data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\//.test(file)) continue;
   if (file === 'engine/life.js') {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     vm.runInThisContext(source.replace(/\}\)\(typeof window/, 'LIFE._testFamily = { npcLife, leadOffers, doAction, relHook, matchmaking, runTpl };\n})(typeof window'), { filename: file });
@@ -18,7 +18,7 @@ const T = LIFE._testFamily;
 const origin = ORIGINS.find(o => o.career === 'farm' && !o.martial && !o.join && !(o.tag || []).includes('고아'));
 assert(origin);
 function make(seed = 101, name) {
-  const P = LIFE.create({ seed, noWorld: true, custom: { origin: origin.id, year: 1450, traits: [], ...(name ? { name } : {}) } });
+  const P = V2.create({ seed, start: 'il', custom: { traits: [], ...(name ? { name } : {}) } });
   LIFE.run(P).next();
   P.age = 20;
   return P;
@@ -29,9 +29,10 @@ mother.age = 35; P.R = () => 0.01;
 for (let i = 0; i < 15; i++) { T.npcLife(P, mother); mother.age++; }
 assert.equal(mother.realm, 0, 'a civilian mother must not cultivate automatically');
 assert(!mother.title && !mother.epithet);
-const pupil = { ...mother, name: '검산제자', rels: ['제자'], age: 20, martial: false, realm: 0 };
-T.relHook(P, pupil, '제자'); T.npcLife(P, pupil);
-assert.equal(pupil.realm, 1, 'explicit teaching must still permit cultivation');
+const pupil = { ...mother, name: '검산제자', rels: ['제자'], age: 20, martial: false, realm: 0, gr: undefined, tal: undefined };
+T.relHook(P, pupil, '제자'); P.R = () => 0.5; // 0.01이면 큰일이 해마다 겹쳐 제자가 먼저 죽는다
+for (let i = 0; i < 12 && !pupil.realm; i++) { T.npcLife(P, pupil); pupil.age++; P.year++; } // 경지는 해마다 쌓은 수련으로 오른다
+assert(pupil.realm >= 1, 'explicit teaching must still permit cultivation');
 let siblings = 0;
 for (let seed = 1; seed <= 30; seed++) {
   const p = make(seed);

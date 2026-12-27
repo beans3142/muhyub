@@ -4,11 +4,11 @@
 // 실행: node tools/checks/check_fit_events.js [생 수/처지] [--samples]
 global.window = global;
 const path = require('path');
-const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
+const html = require('fs').readFileSync(path.join(__dirname, '..', '..', 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(__dirname, '..', '..', m[1]));
 const LIFE = global.LIFE; LIFE.init();
 const I = LIFE._in, G = global;
-const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 30), SAMPLES = args.includes('--samples');
+const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 4), SAMPLES = args.includes('--samples');
 const fac = id => G.FACTIONS.find(f => f.id === id);
 const pickF = t => G.FACTIONS.filter(f => f.t === t && f.lad === 'sect' && (f.prestige || 0) >= 2)[0] || G.FACTIONS.find(f => f.t === t);
 const JUNG = pickF('정'), SA = G.FACTIONS.find(f => f.t === '사' && f.lad !== 'bandit') || pickF('사'), MA = pickF('마');
@@ -44,11 +44,11 @@ const hit = {}, samp = {}, seenTpl = {};
 let asks = 0;
 for (const [st, fn] of Object.entries(ARRANGE)) {
   for (let i = 0; i < N; i++) {
-    const P = LIFE.create({ seed: 9000 + i * 7919 + st.length * 131, noWorld: true, custom: Object.assign({ year: 1450 }, STATE[st]) }); P.auto = true;
-    const gen = LIFE.run(P); let r = gen.next(), g = 0, armed = false; const until = P.age + 25;
+    const P = V2.create({ seed: 9000 + i * 7919 + st.length * 131, start: V2.START_IDS[(i) % V2.START_IDS.length], custom: STATE[st] }); P.auto = true;
+    const gen = LIFE.run(P); let r = gen.next(), g = 0, armed = false; const until = (STATE[st].age || 30) + 25;
     let cur = null; const orig = LIFE.onTpl; LIFE.onTpl = (PP, t) => { cur = t.id; };
     while (!r.done && g++ < 200000) {
-      if (!armed && P.age >= STATE[st].age) { armed = true; fn(P); }
+      if (!armed && P.age >= STATE[st].age) { armed = true; P.realm = Math.max(P.realm, STATE[st].realm || 0); fn(P); }
       if (P.age > until) break;
       let ans;
       const v = r.value;

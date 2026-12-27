@@ -898,7 +898,7 @@
 - **화면**: 시작 화면 「강호 연대기」(지난 생 전설 최근 12명, `#chron`), 요약 「태생」에 지금 신분·시작점 제목·「천만 분의 N번째 삶」(seed % 10,000,000 + 1), 엔딩 화면 「세계의 흐름」(마지막 route 또는 정본의 강호, 생애 중 닻 사건 다섯).
 - **lore.md**: 데이터 기준으로 고침(구파일방 11·해남파, 세가 26, 제갈 남양, 무림맹 1150~1250, 천지회 1680~1720, 명교 ~1368, 광명성교 추가, 천마신교 1490~1510·1차 정마대전은 광명성교 시기). 루트 world.js는 게임이 안 불러온다고 적음. data/factions.js의 천마신교 설명 「십만대산」이 근거지(천산)와 어긋나는 것은 남겨 둠.
 - **측정**(index.html 엔진 전부, 무작위 선택 150생): 오류 0. 인연 4,743명 모두 howMet, 그 가운데 사건 이름 있는 것 2,709. 결과 붙은 로그 3,611줄. 제자 있는 생 64, 단계 장면 813, 직전제자 35생, 청출어람(제자) 28, 배신당하다 14생. 평판 번짐 2,845번, 관부 판정 보정 40번, 탄핵 4, 속량·매관 각 1. 20세에 강제로 공적을 만든 120생: 속죄 제안 48, 사면 14생(자수 13·큰 공 1, 큰 공 싸움 승 4). sim_lives 300: society 없는 기준선과 같은 분포(향년 중앙 23, 비명횡사 38~40%). check_fit_events 어긋남 189(기준선 184, 같은 수준), check_bonds_view 두 배우자 0.
-- 검사: `node tools/sim_lives.js 300`, `node tools/checks/check_startup.js`, `node tools/checks/check_bonds_view.js`, `node tools/checks/check_fit_events.js`, `node tools/checks/check_peril.js`, `node tools/checks/check_talent.js`, `node tools/checks/check_flow.js`.
+- 검사: `node tools/sim_lives.js 300`, `node tools/checks/check_startup.js`, `node tools/checks/check_bonds_view.js`, `node tools/checks/check_fit_events.js`, `node tools/checks/check_peril.js`, `node tools/metrics/measure_talent.js`, `node tools/checks/check_flow.js`.
 - 남은 것: 평판 −50 이하 추살 사건, 천민 사파 입문 DC −10, 생업 사건 가중치의 지역 배율, 병기 아이템과 병기술 연동, 인물 줄 클릭 카드, 누명 경로는 자동 진행에서 사면까지 간 적이 아직 없다(단서 두 번 + 진범 승리가 필요).
 
 ## 2026-12-06 특성 효과 대조: 나이 구간, 종류 한정 수련, 조건부 특성, 성향·실전·성품
@@ -918,7 +918,7 @@
 - 문서: docs/phases/p2-traits-realms.md(2-3·2-5·2-7, 1-1~1-5의 경지 수치, 3-11·3-12 문턱, 3-15 미구현 목록, 4장 출신), docs/design/systems/stats.md(성품·실전·조건부), docs/phases/p27-traits.md 6장. 마공·입마·탈마 줄은 건드리지 않았다.
 - 못 한 것: 천무지체 유일, 위기에 강함 결단배율, 꾸준함, 흉터·주독 문턱, 이중 단전 등 special 대부분, 정체의 벽(한 경지만)은 문서에 「미구현/바뀜」으로 적었다(p2 3-15).
 - 측정: sim_lives 300 오류 0(최고 경지·사인 분포는 traitfx를 끈 같은 seed 300생과 거의 같다: 일류 이상 22% 대 22%, 향년 중앙 25 대 25, 서른 넘긴 생 실전 평균 908 대 943). check_trait_impact: 천무지체 +4.8, 지체 대부분 +2.1~2.5, 정정지체 +0.8, 패왕·마왕지체 +0.2·0.0(사·마 무공을 만날 일이 적어 수련 배율이 잘 안 쓰인다), 구양절맥 +1.3(구음절맥 +1.6과 비슷해짐).
-- 검사: `node tools/sim_lives.js 300`, `node tools/audits/audit_traits.js 200`, `node tools/checks/check_talent.js`, `node tools/checks/check_trait_impact.js`.
+- 검사: `node tools/sim_lives.js 300`, `node tools/audits/audit_traits.js 200`, `node tools/metrics/measure_talent.js`, `node tools/metrics/measure_trait_impact.js`.
 
 ## 2026-12-06 이지를 잃는 것: 마공·사공의 값, 광증·입마·탈마, 가전·독문·비전
 
@@ -1355,7 +1355,7 @@ Codex가 남긴 미커밋 작업(장면형 이야기 화면 `#stage`, `art/portr
 ### 5-16. 하늘이 내린 재능·사문의 대와 지원·명문의 자제·[???] 특성 (2026-12-01, `docs/phases/p19-talent.md`)
 
 - 구조: 본 로직 `engine/cultivation/talent.js`(`LIFE.T`), 데이터 `data/talentbook.js`(새 재능 3종 대종사의 자질·싸움의 천재·교육의 천재, 기존 체질 효과를 런타임에 보강 — `data/traits.js`는 생성기가 덮으므로 거기 고치지 않는다), `data/heirbook.js`(src `명문` 11, 결과 이야기 포함). `engine/life.js` 연결 지점: `trainYear`(무공 성취·숨내공·운용·깨달음·관문·돌파), `nextAxes`(주무공을 위력으로, 내공 요구 배율), `sungCap`, `learn`(noLock), `die`(죽음의 문턱), `combatInsight`·`fight`(역전), `npcLife`(제자 성장), `relHook`(스승의 눈), `join`(체질 검사·입문 심사·스승의 격), `runTpl`(기연의 드러남), `tplOk`(`need.heir`), `year()`(`talent`·`heir` 칸, 연말 `LIFE.T.year`+`paceUp`). 시작 설정 자질 상한 300.
-- 핵심 규칙과 수치는 p19 2-1~2-6, 결과는 3장. 측정: `node tools/checks/check_talent.js 200`(시작 조건별), `node tools/checks/check_trait_impact.js 80 [이름]`(상품 이상 특성 하나씩).
+- 핵심 규칙과 수치는 p19 2-1~2-6, 결과는 3장. 측정: `node tools/metrics/measure_talent.js 200`(시작 조건별), `node tools/metrics/measure_trait_impact.js 80 [이름]`(상품 이상 특성 하나씩).
 - 화면: 숨은 특성은 `[???]`, 드러나는 길(때·스승의 눈·체질 검사·기연)을 적는다.
 - 남은 것·판단 필요: 무작위 생의 절정 이상이 7.9%로 p9 희소 목표보다 높다(후기지수 기준을 따른 결과). 현경 천무지체의 수명 200~300세는 그대로 둔다(사용자 결정 2026-12-01). 상품 특성(천재·오성 천재 등)은 배율만 있고 바닥 경지가 없다. 인물 화면에 사문의 과정(`LIFE.T.curriculum(P)`)과 반·대(`P.member.cls`, `disc`)를 보여 주는 칸은 아직 없다.
 

@@ -1,4 +1,5 @@
 require('../../v2/combat/engine/conditions.js');
+// 공용 엔진(engine/, data/)만 본다. 나이와 경지를 정해 태어나는 생은 v2 시작에 없어 v1 목록으로 돈다. 서비스하는 화면의 생은 test_v3.js와 v2_gate.js가 본다.
 // 데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

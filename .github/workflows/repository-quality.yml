@@ -1,25 +1,54 @@
 name: Repository quality
+# main에 올리면 검사를 돌리고, 검사가 모두 통과한 뒤에만 사이트를 내보낸다.
+# 검사 목록은 tools/checks/suite.json에 있다.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'ci/**']
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  repository-quality:
+  documents: # 문서 목록과 파일 배치. 게임과 상관없어 배포는 막지 않는다
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - run: python tools/maintenance/check_repository.py
       - run: python tools/build_knowledge_base.py --check
-      - run: node tools/checks/check_startup.js
-      - run: node tools/checks/check_cast_visuals.cjs
-      - run: node tools/checks/check_event_expansion.cjs
-      - run: node tools/checks/check_rules.cjs
-      - run: node tools/checks/check_random.cjs
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tools/checks/regress.js --shard ${{ matrix.shard }}/8
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: pages
+        uses: actions/deploy-pages@v4

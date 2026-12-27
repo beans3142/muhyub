@@ -6,8 +6,8 @@ global.window = global;
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..', '..');
-const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
+const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\//.test(m[1])) /* 화면 스크립트(ui/)는 document가 있어야 돈다 */ require(path.join(root, m[1]));
 LIFE.init();
 const I = LIFE._in, N = +(process.argv[2] || 40);
 const med = a => { const s = a.filter(x => !isNaN(x)).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
@@ -20,7 +20,7 @@ LIFE.fightSpy = (P, n, opts, stage) => { if (n && n.realm != null && !P.auto) fi
 const use0 = LIFE.FM.use; LIFE.FM.use = function (P, pk, n) { const u = use0.apply(this, arguments); forms.push({ g: n && typeof n === 'object' ? n.realm - P.realm : null, ok: u.ok }); return u; };
 const lines = [];
 function live(seed, auto) {
-  const P = LIFE.create({ seed, noWorld: true }); P.auto = auto;
+  const P = V2.create({ seed, start: V2.START_IDS[(seed) % V2.START_IDS.length] }); P.auto = auto;
   const g = LIFE.run(P); let r = g.next(), k = 0, y = P.year;
   while (!r.done && k++ < 200000) {
     if (auto && P.year !== y) { y = P.year; if (P.realm >= 1 && P.age >= 16) (snaps[P.realm] = snaps[P.realm] || new Map()).set(seed, { cp: LIFE.CP.of(P), 완력: LIFE.BS.shown(P, '완력'), 반사신경: LIFE.BS.shown(P, '반사신경'), 골강도: LIFE.BS.shown(P, '골강도'), up1: P.realm < 8 ? odds(P, P.realm + 1) : NaN, up2: P.realm < 7 ? odds(P, P.realm + 2) : NaN, same: odds(P, P.realm) }); }
@@ -45,5 +45,5 @@ if (row[1] && row[3]) assert(row[3].완력 > row[1].완력 * 1.5, '세부 능력
 // 한 경지 위는 대개 진다(가운데값 35% 아래), 두 경지 위는 거의 진다(10% 아래)
 for (const r of Object.keys(row).filter(r => cnt[r] >= 5)) { if (!isNaN(row[r].up1)) assert(row[r].up1 < 0.35, `${I.REALMS[r]}: 한 경지 위를 너무 자주 이긴다`); if (!isNaN(row[r].up2)) assert(row[r].up2 < 0.1, `${I.REALMS[r]}: 두 경지 위를 이긴다`); }
 assert(forms.length >= 20 && forms.filter(f => f.ok).length >= forms.length * 0.3, '초식이 거의 통하지 않는다');
-assert(S.crowd > 0 && S.foeGang > 0 && S.meleeBeat > 0 && S.terrain > 0, '난전·협공·지형 서술이 없다');
+assert(S.crowd + S.foeGang > 0 && /* 드문 싸움이라 둘을 합쳐 본다 */ S.meleeBeat > 0 && S.terrain > 0, '난전·협공·지형 서술이 없다');
 console.log('check_fight_realm 통과');

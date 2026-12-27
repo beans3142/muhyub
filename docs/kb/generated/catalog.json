@@ -14,7 +14,7 @@
     "entrypoint": 16,
     "evidence": 791,
     "skill": 4,
-    "tool": 301
+    "tool": 300
   },
   "domains": [
     {
@@ -80,7 +80,7 @@
       "tools": [
         "tools/checks/v2_gate.js",
         "tools/metrics/v2_mainstream.js",
-        "tools/checks/v2_adjacent.js"
+        "tools/metrics/show_v2_adjacent.js"
       ]
     },
     {
@@ -169,7 +169,7 @@
       ],
       "tools": [
         "tools/checks/check_trait_keys.js",
-        "tools/checks/check_trait_impact.js",
+        "tools/metrics/measure_trait_impact.js",
         "tools/checks/check_madness.js"
       ]
     },
@@ -247,7 +247,7 @@
         "docs/design/combat/combat-v4-brief.md"
       ],
       "tools": [
-        "tools/checks/check_combat_routes.cjs",
+        "tools/qa/shot_combat_routes.cjs",
         "tools/checks/check_bout_status.cjs",
         "tools/checks/check_statuses.cjs",
         "tools/checks/check_war.js"
@@ -4678,10 +4678,10 @@
     {
       "path": ".github/workflows/repository-quality.yml",
       "category": "configuration",
-      "bytes": 738,
+      "bytes": 1575,
       "domains": [],
-      "sha256": "f219039089927c34a5ecfcc4e626abd6104e8da25a24691de8fc5e6dbb61ac74",
-      "lines": 25
+      "sha256": "90567fd4445b55247287d57349eb222da9b1fc11cf466d0c5ea5750bc7840913",
+      "lines": 54
     },
     {
       "path": ".gitignore",
@@ -4729,9 +4729,9 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 350074,
+      "bytes": 350089,
       "domains": [],
-      "sha256": "e082955e4a3a2ffd24539065b222dc878a1eaa0bfe027520d7b16499309b0cac",
+      "sha256": "44bcfca084738c0aea22df0e3567a0f95d96ae6f08e0df7a0026aaf31eec0f80",
       "lines": 1672,
       "title": "정리 작업 (2026-12-27)",
       "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
@@ -31779,9 +31779,9 @@
     {
       "path": "docs/design/story/dialogue-status.md",
       "category": "document",
-      "bytes": 5212,
+      "bytes": 5213,
       "domains": [],
-      "sha256": "141516359822338d7e7f5eb8e6312e9e997b4723adc69f07776d8e73d865ee8c",
+      "sha256": "561eb675c206ed695e0aaad95d4052b442b69158eae53a77af111c62e6f08b3d",
       "lines": 46,
       "title": "대사 전면 개편: 어디까지 했고 어떻게 이어 가는가 (2026-12-27)",
       "summary": "- 새로 쓴 장면 413개(`grep -h \"^=== \" data/draw/*.js`), 길 6,200여 개. 모두 쓴 사람이 아닌 다른 눈이 읽고 고쳤다. 다만 읽은 사람마다 처지 다섯을 끝까지 펴 읽지는 못하고 한둘에서 셋을 폈다. 싸움 뒤의 글(이긴·진)은 자료 글로 읽었다.",
@@ -31848,7 +31848,7 @@
       "category": "document",
       "bytes": 18738,
       "domains": [],
-      "sha256": "d87b114dcd68dded6ddf6ebfebf6e647180a13de84210654f8255fa8205b8c7f",
+      "sha256": "08a37328906a69946d6502f35f35491366a0c6ba47f89d15e0dc0cb47cb7e36d",
       "lines": 131,
       "title": "벗·연정·집안·스승·원한 사건 카드",
       "summary": "`docs/design/story/scene-craft.md` 5절에 따라 쓴 카드다. 대본은 `data/act_bond.js`(벗·사형제·스승)와 `data/act_kin.js`(집안·혼인·연정)에 있다. 부르는 때와 돈·정·체면의 값은 `engine/relationships/bondev.js` `ties.js` `marry.js` `circle.js` ",
@@ -32052,9 +32052,9 @@
     {
       "path": "docs/design/story/remaining-scenes/method.md",
       "category": "document",
-      "bytes": 23074,
+      "bytes": 23075,
       "domains": [],
-      "sha256": "feafc823f9f52e11e1d2df87afe1896b6442064dafa545f22edb3e8d4b191836",
+      "sha256": "d03bc58d6e24baa00b84e7d5a4a18a5a139497edfb26d630be0f00c30fc55d69",
       "lines": 336,
       "title": "장면을 새로 쓰는 방식과 검수 기준",
       "summary": "[인수인계](README.md)의 1장과 2장을 실제로 하는 법이다. 이 문서 하나로 한 장면을 고르고, 쓰고, 검수하고, 다음으로 넘어갈 수 있게 적었다. 문법의 세세한 것은 [쓰는 법](../dialogue-write-guide.md), 조건 이름은 [처지 이름](../../systems/situ.md)이 정본이다.",
@@ -32223,9 +32223,9 @@
     {
       "path": "docs/design/systems/choice-pool.md",
       "category": "document",
-      "bytes": 1918,
+      "bytes": 1919,
       "domains": [],
-      "sha256": "8b9cb855588d4d9ff728e9caa2c2072759d92cdc3c550b8b68b8dd11205a60d7",
+      "sha256": "15ee359a5fd0aefad77ef2ef695e55410ddee6a2c8bda91619ec8265b0d49b3d",
       "lines": 19,
       "title": "선택지 뽑기 (engine/events/pool.js)",
       "summary": "사건마다 선택지를 넉넉히 써 두고, 지금 내 처지에 맞는 것 가운데 여섯까지 뽑아 보인다. 2026-12-26에 「넷까지」 규칙을 없앴다.",
@@ -33900,9 +33900,9 @@
     {
       "path": "docs/kb/map.json",
       "category": "configuration",
-      "bytes": 11631,
+      "bytes": 11635,
       "domains": [],
-      "sha256": "d042619ab814f9ceda09abc0b3dbc07dfdf3147b399583ed358a002c2ff7bdb3",
+      "sha256": "4afc041e401945d4130c80a9bbafa15605a8761973555a2150aababc9e4e5ab7",
       "lines": 352
     },
     {
@@ -33938,9 +33938,9 @@
     {
       "path": "docs/kb/testing-release.md",
       "category": "document",
-      "bytes": 4198,
+      "bytes": 4193,
       "domains": [],
-      "sha256": "8b4c3a7ef930962d41e33cb0b4ca37b42d670a6b86bccd26f19c09cd22cb3d8e",
+      "sha256": "bdc1b437066a95f9e9cdca8cb7b971eab359a407606e862f7d3677ee194aca80",
       "lines": 31,
       "title": "검증과 배포",
       "summary": "검사 파일의 존재, 실행 성공, 측정한 현상, 전체 제품 품질을 구별한다. 아래는 변경 범위에 맞는 검사를 고르는 안내이며 매번 모든 도구를 실행하라는 목록이 아니다.",
@@ -34688,16 +34688,16 @@
     {
       "path": "docs/phases/p19-talent.md",
       "category": "document",
-      "bytes": 12406,
+      "bytes": 12418,
       "domains": [],
-      "sha256": "7bd2563c273fe53da22385ebdf25b2dfe58463fce8aa249e865e6f0a695ab5bd",
+      "sha256": "eb87c88692bf64abc19c92d8635733d18196ccb0b26cb4ff90cf7b64daff45bb",
       "lines": 117,
       "title": "19단계 — 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성 (2026-12-01)",
       "summary": "- 좋은 출신(사문)에서 시작해도 사문의 영향을 거의 못 받는다. 직전제자·진산제자면 사문의 수련 과정을 따라가는 것이 정석인데 그렇지 않다.",
       "role": "phase-design-reference",
       "headings": [
         "19단계 — 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성 (2026-12-01)",
-        "1. 진단 (`tools/checks/check_talent.js`, `tools/checks/check_trait_impact.js`)",
+        "1. 진단 (`tools/metrics/measure_talent.js`, `tools/metrics/measure_trait_impact.js`)",
         "2. 규칙",
         "2-1. 재능의 그릇: 자질이 속도를 정한다",
         "2-2. 비범한 체질",
@@ -34874,11 +34874,11 @@
     {
       "path": "docs/phases/p26-bonds.md",
       "category": "document",
-      "bytes": 20781,
+      "bytes": 20784,
       "domains": [
         "relationships"
       ],
-      "sha256": "a2e71bf9a89f06019f358c840fce3e001c5891d4d281170cd4bd5cfdee167333",
+      "sha256": "d357fb76139dc8eea91defd4d2c4c422371c387981948418f1880fe3edbcff1d",
       "lines": 221,
       "title": "26단계 인연의 얼굴과 깊이 — 누가 누구인지, 그리고 소속·혼인·제자·내 문파의 사람들",
       "summary": "두 가지를 다룬다. 먼저 \"누가 누구인지 모르겠다\"를 고친다(A). 이 문제는 다른 모든 확장의 바닥이다. 사람을 더 늘려도 알아볼 수 없으면 깊이가 생기지 않는다. 그다음 소속·혼인·제자·내 문파마다 **이름 있는 고정 인물 명부**를 두고, 사건이 그 명부에서 사람을 꺼내 쓰게 한다(B~G).",
@@ -35568,9 +35568,9 @@
     {
       "path": "docs/qa/2026-12-22-처리.md",
       "category": "document",
-      "bytes": 44810,
+      "bytes": 44812,
       "domains": [],
-      "sha256": "ce7be3898bb82baafcbcd377b7db1620c4da740fb8471a8b409e342eb527035f",
+      "sha256": "99bc78ed2d112278fdfc0b3807b057b9a7792f50184ec9ecedf0a3c08cdc940c",
       "lines": 270,
       "title": "2026-12-22 삶 QA 처리 현황",
       "summary": "회차와 같은 시드(20261222)로 60생을 다시 돌렸다(`node tools/qa/qa_auto_lives.cjs <폴더> 20261222`). 기록 글로 잡히는 문제는 `node tools/audits/audit_qa1222.cjs <회차 기록> <다시 돌린 기록>`이 센다. 셋을 비교했다.",
@@ -35737,9 +35737,9 @@
     {
       "path": "docs/qa/reviews/qa-origins-editorial.md",
       "category": "document",
-      "bytes": 10094,
+      "bytes": 10089,
       "domains": [],
-      "sha256": "cb39abb89e4a1e8c2a5be68098b538a351db20a71d5476f80921c608ba30c6c5",
+      "sha256": "d1f163599647c85dcac69b6d05ef4e9bd89af8efc7efd8c4ec2983b8768eb868",
       "lines": 64,
       "title": "V2 모든 출신 QA — 2026-12-13",
       "summary": "당가를 포함한 12개 출신의 대표 삶을 종료까지 실행하고, 인물의 나이·초상·접촉 가능성·대사·선택 결과·관계 연속성을 보완했다. 보고서는 실제 캡처, 사건별 원문/선택/결과, 실행 소스 해시와 원시 자료를 담는다. 이미지 생성 도구는 사용하지 않았다. 상류의 초상 갱신은 보존했다.",
@@ -39141,9 +39141,9 @@
     {
       "path": "skills/muhyub-deploy-qa/SKILL.md",
       "category": "skill",
-      "bytes": 4039,
+      "bytes": 4184,
       "domains": [],
-      "sha256": "a438c4d265604a7e35041a02210ba9220e166ba3af2f87da9aa97292a7c0de7d",
+      "sha256": "b21e6a5408140b091c06c98aa9b8180456383bf6fd4d53104df911bc68808dc9",
       "lines": 61,
       "title": "배포하고, 읽히고, 고치기",
       "summary": "2026-12-27 사용자 지시로 만들었다. 한 단계를 끝낼 때마다 한 바퀴 돈다. 만든 사람은 제 글의 어색함을 잘 못 보므로 QA는 반드시 다른 눈(서브에이전트)이 한다. 만드는 일은 서브에이전트에 맡기지 않는다.",
@@ -39276,9 +39276,9 @@
     {
       "path": "tools/README.md",
       "category": "tool",
-      "bytes": 2317,
+      "bytes": 2636,
       "domains": [],
-      "sha256": "cfee26658c617ab6b8a6bc1b17d72b2029d09f8b6dfa2ca1db9ac653168f38d1",
+      "sha256": "a250583e5a183aea69f470779345225afa5de0061c3f43be80cb5dff464f8d36",
       "lines": 32,
       "title": "도구 실행 지도",
       "summary": "루트의 실행 파일은 이전 호출 경로와 기존 검사 의존을 유지하기 위한 호환 경로다. 새 도구는 기능별 하위 폴더에 만든다. 기존 파일 이동은 상대 require, __dirname, HTML 로드, 결과 경로 및 문서 호출을 검증한 단위로 진행한다.",
@@ -39924,16 +39924,6 @@
       "registrations": []
     },
     {
-      "path": "tools/checks/check_art_seats.js",
-      "category": "tool",
-      "bytes": 2354,
-      "domains": [],
-      "sha256": "4c7290f8f02402d0ec06ff9517c20953032d4b4b87b3e40b97e6573586964cb6",
-      "lines": 24,
-      "summary": "세력마다 자리별로 절세·신공을 받을 수 있는지 표로 본다(2026-12-09). node tools/checks/check_art_seats.js 세력마다 가상의 자리를 만들어 절세·신공을 받을 수 있는지 표로 본다",
-      "registrations": []
-    },
-    {
       "path": "tools/checks/check_body_realm.cjs",
       "category": "tool",
       "bytes": 5971,
@@ -39946,11 +39936,11 @@
     {
       "path": "tools/checks/check_bonds_view.js",
       "category": "tool",
-      "bytes": 3446,
+      "bytes": 3513,
       "domains": [
         "relationships"
       ],
-      "sha256": "b588130d18eaa260c11302683a984955773173dc8ad1a0b370e838357199ae99",
+      "sha256": "a91f4a3458e4231dede091f0fcdefd85ca39a8fa20d30fdbcb868c04bb00b0d1",
       "lines": 46,
       "summary": "26단계 진단: 인연 인물이 나오는 갈림길에서 이름표가 나와의 관계를 말하는가, 처음 보는 인물인가, 같은 사건이 되풀이되는가, 배우자가 둘인가, 제자·배우자·자식 사건 수. 실행: node tools/checks/check_bonds_view.js [생 수]",
       "registrations": []
@@ -39980,31 +39970,21 @@
       "registrations": []
     },
     {
-      "path": "tools/checks/check_choice_use.cjs",
-      "category": "tool",
-      "bytes": 3203,
-      "domains": [],
-      "sha256": "c04f41b2579388e88bcc842eebb4e963412c9ae9c4d9cc364f51ddc9930d6221",
-      "lines": 14,
-      "summary": "어떤 특성과 상태가 어떤 선택지를 바꾸는지 센다. node tools/checks/check_choice_use.cjs [자세히] 길 = 그 조건이 있어야 열리거나 닫히는 선택지, 무게 = 나올 확률, 글 = 말이나 결과가 달라지는 줄. 뜻마다의 표(data/draw_weight.js)는 모든 장면에 듣는다",
-      "registrations": []
-    },
-    {
       "path": "tools/checks/check_circle.js",
       "category": "tool",
-      "bytes": 10351,
+      "bytes": 11351,
       "domains": [],
-      "sha256": "6ae74083456b193b2d8d12f74a377ba4c6ac359708fe80bd8e242674eeb509a6",
-      "lines": 121,
+      "sha256": "c0ba57a463b2c3d223f6733f4589cf5f5dfc1b252b09ed8e3ae5957c5b28eb40",
+      "lines": 123,
       "summary": "주변 인물의 흐름(engine/relationships/circle.js)을 검사한다. node tools/checks/check_circle.js 1부: 갈래마다 직접 돌려 끝까지 가는지, 상태가 맞게 남는지, 글에 날것 조사·undefined가 없는지 본다. 2부: 자동 생애를 여럿 돌려 연락 상태·귀향·대제자·별호가",
       "registrations": []
     },
     {
       "path": "tools/checks/check_coherence.js",
       "category": "tool",
-      "bytes": 16438,
+      "bytes": 16505,
       "domains": [],
-      "sha256": "1c3071580efe45ea07fc88a807811ef01e46a4a0d741363e8fcc1f11673432d9",
+      "sha256": "caabd26d9d32c48e23896a224d70d496508c18e0d411832d52f60ebaa6e72afe",
       "lines": 151,
       "summary": "삶의 정합성 검사: 소속과 맞지 않는 초빙, 나이와 맞지 않는 스승 찾기, 까닭 없는 이동, 같은 세력만 반복 등장, 역할보다 높은 경지, 직업 특색, 활동 무대 확장을 N생으로 센다. 실행: node tools/checks/check_coherence.js [생 수] [--samples] 화면과 같은 데이터를 쓴다: i",
       "registrations": []
@@ -40017,18 +39997,6 @@
       "sha256": "2c895e180b37fa7a197be3f2c37856d471e737637c808697c048e55211d634ba",
       "lines": 68,
       "summary": "싸움 선택지 문구와 합 사이 기억 검사(2026-12-14): 판정 예고 문구가 없고, 막힌 길은 빠졌다가 몇 수 뒤 다시 열린다. node tools/checks/check_combat_moves.cjs",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_combat_routes.cjs",
-      "category": "tool",
-      "bytes": 1945,
-      "domains": [
-        "combat"
-      ],
-      "sha256": "8fadd5c48c7aaad9850757beaba7edb7f9bdeea00ffdf27e64092f7b71da7bf0",
-      "lines": 6,
-      "summary": "디렉터리 index를 자동 제공하지 않는 정적 호스트를 재현한다. 관측한 운영 404의 원인을 확정하는 검사는 아니다.",
       "registrations": []
     },
     {
@@ -40063,16 +40031,6 @@
       "sha256": "2a8a8146f776465a701f231e4763f05d037210f684a658f478870eb0b8d4c9a9",
       "lines": 42,
       "summary": "Fixed-state unit scenarios, not natural play. Full-life UI evidence is recorded separately.",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_continuity_report.cjs",
-      "category": "tool",
-      "bytes": 2029,
-      "domains": [],
-      "sha256": "c820ef8b6f819043be9e62e669ec3e1b8ce1ef6fc95c2f9a4a02a5354d3e4d37",
-      "lines": 2,
-      "summary": "",
       "registrations": []
     },
     {
@@ -40195,12 +40153,12 @@
     {
       "path": "tools/checks/check_family_economy.js",
       "category": "tool",
-      "bytes": 4023,
+      "bytes": 4269,
       "domains": [
         "organizations"
       ],
-      "sha256": "7c9dd9dd66f018cfeb92e1e50887755b69dfda59f09fb4a031d6282e914da6a7",
-      "lines": 71,
+      "sha256": "e26ff29edc9715a11d316d3e6ba504263f56394403c60463bd436dc07a936c4a",
+      "lines": 72,
       "summary": "평민 가족의 무공·성씨와 잔액 부족 의뢰를 직접 재현한다.",
       "registrations": [
         "_testFamily"
@@ -40209,9 +40167,9 @@
     {
       "path": "tools/checks/check_fight_realm.js",
       "category": "tool",
-      "bytes": 5410,
+      "bytes": 5505,
       "domains": [],
-      "sha256": "345cc0dde1053d85485ea58cb2de6580e21546f8465758c415a94a0158149976",
+      "sha256": "d2a39169138780e94e8e9e9d5ae579ceb97e8594b3065e92421b3fb395237ee7",
       "lines": 49,
       "summary": "경지의 벽·초식·난전·협공의 회귀 검사(2026-12-09). 실행: node tools/checks/check_fight_realm.js [생 수] ① 자동으로 산 생에서 경지마다 가운데값: 세부 능력치(화면 값), 전투력, 한 경지 위·아래 상대와의 이길 몫(LIFE.duelOdds) ② 장면으로 산 생(아무렇게나 고",
       "registrations": [
@@ -40221,9 +40179,9 @@
     {
       "path": "tools/checks/check_fit_events.js",
       "category": "tool",
-      "bytes": 5912,
+      "bytes": 6017,
       "domains": [],
-      "sha256": "ec1c153667c85528e674ad4d9c5bbaa51ab2455c95d7446cdb32108318b848be",
+      "sha256": "0560b3aa7a886233cc007dc41b6cd33b75e3bfc0554d539b672e758bb5e5d086",
       "lines": 76,
       "summary": "처지와 맞지 않는 사건 전수 조사(22단계, docs/phases/p22-events.md). 처지(문주·내 세력 수장·무림공적·사파/마교 소속·정파 소속·기혼·노년·현경)를 만들어 놓고 몇십 년을 자동으로 돌리며 뜨는 모든 갈림길(제목·본문·선택지)을 규칙으로 거른다. 실행: node tools/checks/check_",
       "registrations": [
@@ -40233,9 +40191,9 @@
     {
       "path": "tools/checks/check_flow.js",
       "category": "tool",
-      "bytes": 8245,
+      "bytes": 8312,
       "domains": [],
-      "sha256": "bfd41303e4cf57b856879f9f89feccb7aaea76f23c03830a7d5db58caf89c8b0",
+      "sha256": "d6288f160a214bda1ee5d5bf66098456e6693538856d8bf1df0aac30cabf2cc9",
       "lines": 83,
       "summary": "삶의 흐름 검사(17단계, docs/p17-flow.md): 내 처지와 동떨어진 분기, 한 생의 갈림 수. 기록이 쌓이는 순간의 처지(편·소속·명성·악명·공적·처지)와 그 줄·갈림길을 맞대어 어긋남을 센다. 실행: node tools/checks/check_flow.js [생 수] [--samples]",
       "registrations": []
@@ -40243,11 +40201,11 @@
     {
       "path": "tools/checks/check_force_pledge.cjs",
       "category": "tool",
-      "bytes": 3629,
+      "bytes": 3684,
       "domains": [
         "organizations"
       ],
-      "sha256": "40af67a3d33d2561daefd0311e50752bfc4431e13e8a660d50e87ba30473d1c6",
+      "sha256": "a3aa653bc23eb86d265f0b83b825461b4b9fafbe50a05bc089ec4e02208b92b9",
       "lines": 15,
       "summary": "",
       "registrations": []
@@ -40278,11 +40236,11 @@
     {
       "path": "tools/checks/check_house.js",
       "category": "tool",
-      "bytes": 6010,
+      "bytes": 6191,
       "domains": [
         "relationships"
       ],
-      "sha256": "c65ba229103f6724f4684dca260d8c2658bc169ab7ed5140fac6b3fd75e7315a",
+      "sha256": "72fc88b97ee9610ae2ca318174f9f92486cc492dbbd68966aa09d9da91f14b3e",
       "lines": 58,
       "summary": "집안 일(engine/relationships/marry.js)의 갈래를 하나씩 직접 돌려 본다. 선택지마다 끝까지 가는지, 상태가 맞게 남는지 본다. node tools/checks/check_house.js",
       "registrations": []
@@ -40312,10 +40270,10 @@
     {
       "path": "tools/checks/check_jianghu_scenes.cjs",
       "category": "tool",
-      "bytes": 6166,
+      "bytes": 6731,
       "domains": [],
-      "sha256": "5057131298eb6304ac8acaffca04ebe45860664d9f2de4d3f6a5d220c8edb6f2",
-      "lines": 43,
+      "sha256": "86977e30b1b49bde0638821b6a2f49e116e00a5fd2bb4ce276dda6db20671b0e",
+      "lines": 45,
       "summary": "강호 사건 대본(data/jh_*.js)을 모두 억지로 띄워 갈래마다 끝까지 가 본다: 멈춤, 채워지지 않은 자리, 숫자, 선택지 수, 괄호, 겹친 조사를 잡는다. node tools/checks/check_jianghu_scenes.cjs [대본 이름 앞머리] [글을 볼 이야기 id]",
       "registrations": []
     },
@@ -40386,21 +40344,11 @@
       "registrations": []
     },
     {
-      "path": "tools/checks/check_life_titles_report.cjs",
-      "category": "tool",
-      "bytes": 1644,
-      "domains": [],
-      "sha256": "c63011443847c4182a2653bb81719982b6af5d3219ee2ae9fcd815c9f0494e2f",
-      "lines": 3,
-      "summary": "",
-      "registrations": []
-    },
-    {
       "path": "tools/checks/check_linebook.js",
       "category": "tool",
-      "bytes": 2916,
+      "bytes": 2955,
       "domains": [],
-      "sha256": "27f7f50af605ee08ccd4f3996c19c8be6bebe852f6f93e09b90e20b22f1a8cca",
+      "sha256": "ab3be210f4701f7afadf7abef364cb0b5841e8d549dc850544eb3c87ded4603b",
       "lines": 44,
       "summary": "대사 갈래 묶음(data/linebook*.js) 점검: 갈래마다 따옴표·중괄호가 없는지, 말단계 6가지로 바꿨을 때 문장 끝을 읽을 수 있는지, 원래 대사와 똑같은 갈래나 겹치는 갈래가 없는지 본다. 쓰는 법: node tools/checks/check_linebook.js [파일...]",
       "registrations": [
@@ -40410,11 +40358,11 @@
     {
       "path": "tools/checks/check_madness.js",
       "category": "tool",
-      "bytes": 5504,
+      "bytes": 5523,
       "domains": [
         "traits"
       ],
-      "sha256": "00bde3d202cded10dd82d6809b73ae174868f3c966e3193cad6d687036f2a675",
+      "sha256": "f4ac2fa527774ba2c3b63d5343a63035a296a15759d65ee1ad1824e4538d2ee8",
       "lines": 60,
       "summary": "마공·사공·광증(engine/cultivation/madness.js, docs/phases/p29-madness.md) 회귀 검사. 실행: node tools/checks/check_madness.js",
       "registrations": []
@@ -40458,9 +40406,9 @@
     {
       "path": "tools/checks/check_named.js",
       "category": "tool",
-      "bytes": 2007,
+      "bytes": 2010,
       "domains": [],
-      "sha256": "db373054382fd9909469c540b3b8e2ee290b4645745f93e4e9b653add9e20be1",
+      "sha256": "433d7e6328c8b886dc3208c54bb301332baa49a62aa48d4357b06ee91238eeac",
       "lines": 28,
       "summary": "data/named.js 검사: 소속 세력·장소·주무공이 있는지, 정본 세계에서 그 세력이 생전에 살아 있는지 확인한다. 실행: node tools/checks/check_named.js 정본 세계의 세력 생존 구간: 역대 수장 기록의 처음과 끝(끝이 null이면 1840년까지 살아 있다)",
       "registrations": []
@@ -40478,9 +40426,9 @@
     {
       "path": "tools/checks/check_npc_seat.js",
       "category": "tool",
-      "bytes": 2579,
+      "bytes": 2618,
       "domains": [],
-      "sha256": "9803a6a491eb2f34f30d7fbdf1bb3081d42083739ea58042b3e311dd586ee578",
+      "sha256": "90d3baef1c07660719a44228be9fd032a49802fd9b364bf4457b2ca86576e4a2",
       "lines": 19,
       "summary": "같은 자리의 사람이 내 경지에 따라 달라지지 않는지, 세력 위상·자리별로 경지가 맞는지 본다(2026-12-09). node tools/checks/check_npc_seat.js  — 내가 삼류일 때와 화경일 때 같은 자리 사람 200명씩의 평균 경지",
       "registrations": []
@@ -40493,16 +40441,6 @@
       "sha256": "0f47eb87fe936c694aa8729008753faf2f5b32ba666df20c59f397feb9254317",
       "lines": 70,
       "summary": "주연이 아닌 사람들의 말을 실제 생에서 검사한다(docs/design/story/npc-voice.md) node tools/checks/check_npc_voice.cjs [시작 번호=0] [몇 생=6] [show] [life=번호: 그 생에서 가장 많이 말한 다섯 사람의 말을 순서대로 뽑는다] 하나라도 나오면 1로 끝",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_origins_report.cjs",
-      "category": "tool",
-      "bytes": 2923,
-      "domains": [],
-      "sha256": "0f9721b44bb74305c162845f515efc0311c165dc8c4e5ac9538210a48825b82b",
-      "lines": 2,
-      "summary": "",
       "registrations": []
     },
     {
@@ -40532,9 +40470,9 @@
     {
       "path": "tools/checks/check_peril.js",
       "category": "tool",
-      "bytes": 7999,
+      "bytes": 8018,
       "domains": [],
-      "sha256": "2acb09f06f9952e37adcf23d6ea97995b9d5067a1a9cecdb8232dcdd7a287c24",
+      "sha256": "4028561bc25d7f49d6316f7968d392f88455e99ec8bb9f3a232a4f1273cd6e6c",
       "lines": 57,
       "summary": "피할 수 없는 화(engine/events/peril.js)와 죽음 경로 보강(2026-12-04)의 회귀 검사. 실행: node tools/checks/check_peril.js",
       "registrations": []
@@ -40586,11 +40524,11 @@
     {
       "path": "tools/checks/check_realm_progression.js",
       "category": "tool",
-      "bytes": 10256,
+      "bytes": 10295,
       "domains": [
         "cultivation"
       ],
-      "sha256": "f053bc770b00e8ec9961b97a7fafed6eb67ba59d7a2e99069c1a3f033370db96",
+      "sha256": "c8f76e180fb4481efb3a193eac726f45c86fc0de39a9672242769536f0d99a0e",
       "lines": 151,
       "summary": "실행: node tools/checks/check_realm_progression.js — 실제 성장 결산을 통한 경지 순서 회귀 검사.",
       "registrations": [
@@ -40610,9 +40548,9 @@
     {
       "path": "tools/checks/check_scene.js",
       "category": "tool",
-      "bytes": 1542,
+      "bytes": 1565,
       "domains": [],
-      "sha256": "9f57035e5e39322107b9e17a49baccf489f016060dd372d7b470cf94833aba82",
+      "sha256": "aab6781820198782b13160959cd49aa505b956ee9ac7a103db0903ab070fb37c",
       "lines": 19,
       "summary": "장면은 현재 공개된 기록과 선택지만 보여 주고 인물의 숨은 의도는 읽지 않는다.",
       "registrations": []
@@ -40620,9 +40558,9 @@
     {
       "path": "tools/checks/check_scene_flow.cjs",
       "category": "tool",
-      "bytes": 11853,
+      "bytes": 11858,
       "domains": [],
-      "sha256": "57c3c3062a6b0e205460b3643458131df6b23d8b7a71d464bd1338c076a55fb2",
+      "sha256": "d0a74083f039f397d796adea12b6bce4e7c83f983e747093d89c0d23cd072734",
       "lines": 95,
       "summary": "사건 앞뒤와 선택지에 엔진이 덧붙이는 층이 장면을 깨지 않는지 실제 생에서 센다(docs/design/story/scene-craft.md 1절의 증상) node tools/checks/check_scene_flow.cjs [시작 번호=0] [몇 생=6] [show] 한 증상이라도 기준(물음 1,000개에 몇 번)을 넘으",
       "registrations": []
@@ -40630,9 +40568,9 @@
     {
       "path": "tools/checks/check_scene_lines.js",
       "category": "tool",
-      "bytes": 1525,
+      "bytes": 1564,
       "domains": [],
-      "sha256": "850f04c8d5c0447c0d785e8c4958682faf64dac487ef727afd69910b56cfe271",
+      "sha256": "5cfe2b44dc386a41ec369cd4343951df1d9ba992fb1449b388cc249615f4b7da",
       "lines": 19,
       "summary": "장면 대본 조각의 대사 줄 수(C15, 2026-12-08). 지침: 본문 4줄 이상·결과 2줄 이상(docs/archive/history/인연-대사-문파-작업정리.md 2-8). 실행: node tools/checks/check_scene_lines.js [목록 개수=0]",
       "registrations": []
@@ -40640,9 +40578,9 @@
     {
       "path": "tools/checks/check_scenes.js",
       "category": "tool",
-      "bytes": 3942,
+      "bytes": 3981,
       "domains": [],
-      "sha256": "f439e0ecb360f6dfc04cd9c3377a20d3b36a29b6a19e6402d8bf154b7929d081",
+      "sha256": "6625c39daa961c201883fc3e97ea8f80f431863c134fa2c1b9c7d6390e9d0bdb",
       "lines": 47,
       "summary": "장면 대본(data/scenebook*.js) 점검: 사건 id가 있는지, 본문·결과에 대사가 오가는지, 따옴표 짝, 자리표({who}·{at}) 보존, 대사마다 누가 한 말인지 앞 문장에서 가려지는지 본다. 쓰는 법: node tools/checks/check_scenes.js [파일...]",
       "registrations": [
@@ -40657,16 +40595,6 @@
       "sha256": "b76a0198b998e651c3620326576070266f61c500cfdcdc178f1426e0ba38eb23",
       "lines": 56,
       "summary": "성격대로 지나가는 일(data/auto/*.js, engine/events/selfact.js, engine/events/selfback.js)과 몇 달 기록(engine/events/monthlog.js)을 검사한다. 설명은 docs/design/systems/self-act.md node tools/checks/che",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_short.js",
-      "category": "tool",
-      "bytes": 3117,
-      "domains": [],
-      "sha256": "7cf6bacd7d5422dcfb2ab5054acb5389492e56b18d6e91479fa44872175b51d1",
-      "lines": 35,
-      "summary": "짧은 본문·결과 없는 선택지 세기(원장 L-A205·L-A093). 고칠 자리를 숫자로 먼저 본다. 1) 본문이 짧고(대사 없이 일흔 자 미만) 첫 문장에 까닭이 없는 사건 2) 판정이 있는데 실패 글(r.bad·fum)이 없어 「일이 꼬였다」 같은 공용 한 줄로 끝나는 선택지 쓰는 법: node tools/checks/",
       "registrations": []
     },
     {
@@ -40690,21 +40618,11 @@
       "registrations": []
     },
     {
-      "path": "tools/checks/check_speaker.cjs",
-      "category": "tool",
-      "bytes": 3190,
-      "domains": [],
-      "sha256": "8c109bc2620f127d7b2781b8976133320ae0e710caf473095c274680ae9cf4e2",
-      "lines": 24,
-      "summary": "이름판 검사: 장면이 말하게 한 사람과 화면(ui/core.js dlg)이 이름판에 띄울 사람이 같은지 견준다. 쓰는 법: node tools/checks/check_speaker.cjs tools/checks/check_tone.cjs   (장면을 돌리는 검사 도구를 넘기면 그 도구가 그리는 장면을 다 본다) node ",
-      "registrations": []
-    },
-    {
       "path": "tools/checks/check_speech.js",
       "category": "tool",
-      "bytes": 3887,
+      "bytes": 3909,
       "domains": [],
-      "sha256": "93814e64597aa68de924725bab93294f74a47526397db8ee860db94a6076ddd5",
+      "sha256": "74adf7dc1097e7d9955471ec2c09aff2650980f5a339704b1717f396af74efe1",
       "lines": 51,
       "summary": "말씨 점검: 사람이 나오는 갈림길에서 그 사람의 대사가 둘 사이의 말단계(나이·직책·소속·친분)와 맞는지 센다. 쓰는 법: node tools/checks/check_speech.js [생 수=30] [보기 수=12]",
       "registrations": [
@@ -40721,16 +40639,6 @@
       "sha256": "202b3fc269243b35b15ad3f01bed820a73918b9a1125d70d7407133038d92b54",
       "lines": 43,
       "summary": "하위 경로에서 끝 슬래시가 없어도 데이터 경로가 유지되어야 한다.",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_status_report.cjs",
-      "category": "tool",
-      "bytes": 1629,
-      "domains": [],
-      "sha256": "30ce763f31c2d3828e490332ec529def8845c638e5e3155e6003d210771731f2",
-      "lines": 3,
-      "summary": "",
       "registrations": []
     },
     {
@@ -40751,59 +40659,29 @@
     {
       "path": "tools/checks/check_story.js",
       "category": "tool",
-      "bytes": 8808,
+      "bytes": 9012,
       "domains": [],
-      "sha256": "1cc94e20f1042e9cac074d3e2142e002316dbabe6ae9c3c20df6d90c83977e5b",
-      "lines": 104,
-      "summary": "데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_talent.js",
-      "category": "tool",
-      "bytes": 3564,
-      "domains": [],
-      "sha256": "aa8939bbde8e49b2ab54ee7d46d7cc1da46a7c62731c4e501a3f09f08dfb8643",
-      "lines": 47,
-      "summary": "좋은 출신·큰 재능이 삶에 얼마나 드러나는가: 같은 seed로 시작 조건만 바꿔 도달 경지·사문의 몫·고수의 관심을 센다. 실행: node tools/checks/check_talent.js [생 수]",
+      "sha256": "615b0f2439d5cb94adee29f9f867c68c005d5a3ada3d12af6cdc3ad5e5c4aeb2",
+      "lines": 105,
+      "summary": "공용 엔진(engine/, data/)만 본다. 나이와 경지를 정해 태어나는 생은 v2 시작에 없어 v1 목록으로 돈다. 서비스하는 화면의 생은 test_v3.js와 v2_gate.js가 본다. 데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.",
       "registrations": []
     },
     {
       "path": "tools/checks/check_talk.js",
       "category": "tool",
-      "bytes": 2615,
+      "bytes": 2683,
       "domains": [],
-      "sha256": "ca624fe342c8bbaa8f5d2c1094dd878a37fa5809fab247dd5afc0ab93393bad0",
+      "sha256": "0c98a3c3c060866eff12d6950bc0846c26c8d7d4b967e0e26a0f6b91e61a63d2",
       "lines": 47,
       "summary": "대사 회귀 점검: 사람이 나오는 갈림길 가운데 대사가 붙은 비율, 대사 줄의 다양성, 너무 자주 되풀이되는 줄, 장면과 어긋날 의심이 있는 조합(빚쟁이가 반기는 말, 임종 장면의 인사 같은 것)을 센다. 쓰는 법: node tools/checks/check_talk.js [생 수=30]",
       "registrations": []
     },
     {
-      "path": "tools/checks/check_tang_cuts.cjs",
-      "category": "tool",
-      "bytes": 2135,
-      "domains": [],
-      "sha256": "3689c8c086e7df0b59bd49e30eadc63b19fc8a71ea9c2cd77da3e032501830ed",
-      "lines": 2,
-      "summary": "",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_tang_pair.cjs",
-      "category": "tool",
-      "bytes": 2387,
-      "domains": [],
-      "sha256": "1208bbfa7558ece75125abda76b7cb009f103412325f2d938295d5b9a1887c40",
-      "lines": 2,
-      "summary": "",
-      "registrations": []
-    },
-    {
       "path": "tools/checks/check_tang_visuals.cjs",
       "category": "tool",
-      "bytes": 1996,
+      "bytes": 1970,
       "domains": [],
-      "sha256": "adbf0ba0951b7bdfc5c3ccab38801cd94407b1ad953892d87a7db69480433e07",
+      "sha256": "43ef851bae258f88a53072911d7008a2c64808f4a6d8fed9b2109d667ac05870",
       "lines": 6,
       "summary": "",
       "registrations": []
@@ -40821,47 +40699,25 @@
       ]
     },
     {
-      "path": "tools/checks/check_tournament_report.cjs",
-      "category": "tool",
-      "bytes": 1644,
-      "domains": [],
-      "sha256": "a6c8804531a61917f0a6f5ead54bf673e3b8726da0d4b58b179aa6d02e6306c2",
-      "lines": 3,
-      "summary": "",
-      "registrations": []
-    },
-    {
       "path": "tools/checks/check_tournaments.cjs",
       "category": "tool",
-      "bytes": 10615,
+      "bytes": 10817,
       "domains": [
         "reputation"
       ],
-      "sha256": "6383b3f9a807415bd0ca417ab04a6cf3391e2132e164214c2a4cd0f3885f94c3",
-      "lines": 298,
+      "sha256": "22d5a273921b2fcd21b5ab3197d9b7eff5c9d07a8ce04c8572818d3ff78d68f4",
+      "lines": 297,
       "summary": "",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/check_trait_impact.js",
-      "category": "tool",
-      "bytes": 2459,
-      "domains": [
-        "traits"
-      ],
-      "sha256": "8617f9b5d017f330f5ff3cd5512e28fee3ef39584416d3661c72f8fc658e9cfd",
-      "lines": 33,
-      "summary": "상품 이상 특성이 삶을 실제로 바꾸는가: 같은 seed에서 특성 하나만 붙인 생과 특성 없는 생을 비교한다. 실행: node tools/checks/check_trait_impact.js [생 수] [이름 거르기]",
       "registrations": []
     },
     {
       "path": "tools/checks/check_trait_keys.js",
       "category": "tool",
-      "bytes": 3141,
+      "bytes": 3214,
       "domains": [
         "traits"
       ],
-      "sha256": "e3394c5d585a9e6101cb9808188b0c13f5e26c49b190f9371366e4b6c625b7dd",
+      "sha256": "e25bca551356f4e10b7b04df24dce7142395859edb395a29b69ff2e270f40c27",
       "lines": 38,
       "summary": "특성 효과의 열쇠가 엔진에 닿는가(T60, 2026-12-08). 몇 분이면 끝난다. 1) check{라벨}: N생을 돌려 실제로 열린 판정(스탯·라벨)을 모으고, 같은 규칙(life.js check)으로 걸리는지 본다. 2) mul{이름}·special·ban: 엔진 코드가 그 이름을 읽는지 본다. 실행: node to",
       "registrations": []
@@ -40889,11 +40745,11 @@
     {
       "path": "tools/checks/check_war.js",
       "category": "tool",
-      "bytes": 8379,
+      "bytes": 8398,
       "domains": [
         "combat"
       ],
-      "sha256": "4155d8f6a101e75a08304ddd03e7f189bf4b9a0545776ade6377f7e581fb9c05",
+      "sha256": "44ab07ff0cec63861861f8dcd505401f0af2fb2c043ea5b2829e4eefbb1cd561",
       "lines": 70,
       "summary": "세력전(engine/combat/war.js, docs/phases/p30-war.md) 회귀 검사. 실행: node tools/checks/check_war.js [판 수]",
       "registrations": []
@@ -40951,28 +40807,12 @@
     {
       "path": "tools/checks/regress.js",
       "category": "tool",
-      "bytes": 3985,
+      "bytes": 4087,
       "domains": [],
-      "sha256": "4cbe464b54fffbefa8ea327ea886db52b0e4f015d29293e99eae2663ccf82736",
-      "lines": 39,
-      "summary": "회귀 묶음 실행기. push 전에 돌린다(AGENTS.md). tools/checks/test_v3.js와 핵심 검사들을 여덟까지 나란히(오래 걸리는 것부터) 돌리고, 결과를 tools/checks/regress_baseline.json과 비교한다. - 기준표에 「통과」로 적힌 검사가 실패하면 회귀다. 종료 코드 1로 끝",
+      "sha256": "b58a84485619ba7c4f049af7e98889540358aa6752cb8658e877869fcb5859f0",
+      "lines": 44,
+      "summary": "검사 묶음 실행기. 배포 전에 GitHub가 이것을 돌리고, 하나라도 실패하면 배포하지 않는다(.github/workflows/repository-quality.yml). 무엇을 돌리는지는 tools/checks/suite.json 하나가 정한다. - run    돌릴 명령. limits는 출력에서 센 수의 한도, mus",
       "registrations": []
-    },
-    {
-      "path": "tools/checks/regress_baseline.json",
-      "category": "tool",
-      "bytes": 1729,
-      "domains": [],
-      "sha256": "0fdfedce4f08b7c2e33b6118595fd53bc331046f26402d6c9817582d3ba2508a",
-      "lines": 45
-    },
-    {
-      "path": "tools/checks/regress_times.json",
-      "category": "tool",
-      "bytes": 942,
-      "domains": [],
-      "sha256": "3e23c2eefcc9408051ac16d7d94b092c0a7c18a17377cad8cc0d48e3c516ac29",
-      "lines": 26
     },
     {
       "path": "tools/checks/rp_check.js",
@@ -40993,6 +40833,14 @@
       "lines": 194
     },
     {
+      "path": "tools/checks/suite.json",
+      "category": "tool",
+      "bytes": 4807,
+      "domains": [],
+      "sha256": "dd97dab936a83b0ce291e1fe2551b333006c475db427471a3d9e319496d3b3b0",
+      "lines": 92
+    },
+    {
       "path": "tools/checks/test_v3.js",
       "category": "tool",
       "bytes": 75267,
@@ -41000,18 +40848,6 @@
       "sha256": "2efd97adeb122a74258fb5ec1c7acbbe8bf1f92d64ddd59080f5bc24f34f4d85",
       "lines": 669,
       "summary": "v3 회귀 시험. 한 번 고친 것이 다시 깨지지 않게 묶어 둔다(2026-12-15 사용자: 회귀는 시험으로 고정). 두 층으로 본다. 1. 단위: 숫자를 말로 바꾸기, 조건 블록, 세력 낱말 사전처럼 글을 만드는 함수의 입력과 출력. 2. 생: 열두 출신을 정해진 시드로 끝까지 돌린 기록 전체에 불변식을 건다. - 숫자",
-      "registrations": []
-    },
-    {
-      "path": "tools/checks/v2_adjacent.js",
-      "category": "tool",
-      "bytes": 5486,
-      "domains": [
-        "world"
-      ],
-      "sha256": "ab11d6f41ec4d16bef17aca786fc4e2c220034a61b110b92618432457ccbcbde",
-      "lines": 43,
-      "summary": "ver 2 「주연 곁의 삶」 검사(2026-12-10 사용자): 메인스토리 주연들 곁에서 산 삶이 실제로 나오는가. 한 생마다 전쟁에 몇 번 나갔는지(명·초빙·보조), 용봉지회에서 어디까지 갔는지, 삼신단천을 보았는지·거기서 죽었는지·막았는지, 주연(인물 문서 lives·cast에 오른 사람)을 몇 명 만났는지, 이름이 ",
       "registrations": []
     },
     {
@@ -41343,11 +41179,11 @@
     {
       "path": "tools/lib/draw_lib.cjs",
       "category": "tool",
-      "bytes": 11871,
+      "bytes": 11872,
       "domains": [],
-      "sha256": "9ada1e12956b99b454ce63fefe466d00242d1adae9b7fe29cea5d1de87b44926",
+      "sha256": "bf71e7e9c546c93ecd154a07f056baad09ee810de38d9d69f61f8a58d47f80c3",
       "lines": 58,
-      "summary": "뽑기 장면을 아무 처지에나 세워 보는 도구들의 바탕. 처지는 조건 이름으로 부른다: set(P, n, '크게다침'), set(P, n, '나말재주') 쓰는 곳: tools/qa/show_draw.cjs(읽어 보기), tools/checks/check_draw.cjs(점검), tools/checks/check_choice_",
+      "summary": "뽑기 장면을 아무 처지에나 세워 보는 도구들의 바탕. 처지는 조건 이름으로 부른다: set(P, n, '크게다침'), set(P, n, '나말재주') 쓰는 곳: tools/qa/show_draw.cjs(읽어 보기), tools/checks/check_draw.cjs(점검), tools/metrics/count_choice",
       "registrations": []
     },
     {
@@ -41423,6 +41259,16 @@
       "registrations": []
     },
     {
+      "path": "tools/metrics/count_choice_use.cjs",
+      "category": "tool",
+      "bytes": 3204,
+      "domains": [],
+      "sha256": "bffd640f87b838187bd838590852428d793772f6abf9dfa664de9bdccb41e4b4",
+      "lines": 14,
+      "summary": "어떤 특성과 상태가 어떤 선택지를 바꾸는지 센다. node tools/metrics/count_choice_use.cjs [자세히] 길 = 그 조건이 있어야 열리거나 닫히는 선택지, 무게 = 나올 확률, 글 = 말이나 결과가 달라지는 줄. 뜻마다의 표(data/draw_weight.js)는 모든 장면에 듣는다",
+      "registrations": []
+    },
+    {
       "path": "tools/metrics/count_draw.cjs",
       "category": "tool",
       "bytes": 2157,
@@ -41430,6 +41276,16 @@
       "sha256": "8109f6fc43b6890cb3cfabe735b17da9323cc791e5c4a6ab4dba156508b0aff6",
       "lines": 10,
       "summary": "새로 쓴 장면(data/draw)이 몇 개이고, 실제 플레이에서 얼마나 새 글로 나오는지 센다. node tools/metrics/count_draw.cjs [등장 횟수.json] [자동 처리 목록.md, 없으면 data/auto] 등장 횟수.json: [[「ACT 사건/갈래」, 횟수], …]. 여러 생을 굴려 센 것",
+      "registrations": []
+    },
+    {
+      "path": "tools/metrics/count_short.js",
+      "category": "tool",
+      "bytes": 3118,
+      "domains": [],
+      "sha256": "42ec8be0264b8f2d30eb962e76da79650753d395bceed1005c1d4ce57973855e",
+      "lines": 35,
+      "summary": "짧은 본문·결과 없는 선택지 세기(원장 L-A205·L-A093). 고칠 자리를 숫자로 먼저 본다. 1) 본문이 짧고(대사 없이 일흔 자 미만) 첫 문장에 까닭이 없는 사건 2) 판정이 있는데 실패 글(r.bad·fum)이 없어 「일이 꼬였다」 같은 공용 한 줄로 끝나는 선택지 쓰는 법: node tools/metrics",
       "registrations": []
     },
     {
@@ -41567,6 +41423,28 @@
       ]
     },
     {
+      "path": "tools/metrics/measure_talent.js",
+      "category": "tool",
+      "bytes": 3567,
+      "domains": [],
+      "sha256": "71bd796cf5f393f8461f3b582959fdd95ca35e1a6ee99c6e37e267e16b78cd96",
+      "lines": 47,
+      "summary": "좋은 출신·큰 재능이 삶에 얼마나 드러나는가: 같은 seed로 시작 조건만 바꿔 도달 경지·사문의 몫·고수의 관심을 센다. 실행: node tools/metrics/measure_talent.js [생 수]",
+      "registrations": []
+    },
+    {
+      "path": "tools/metrics/measure_trait_impact.js",
+      "category": "tool",
+      "bytes": 2462,
+      "domains": [
+        "traits"
+      ],
+      "sha256": "f0f9156e8f68c45e358f8af00770125b61d60d2411e3c6e8ad644ed6cb6cfb76",
+      "lines": 33,
+      "summary": "상품 이상 특성이 삶을 실제로 바꾸는가: 같은 seed에서 특성 하나만 붙인 생과 특성 없는 생을 비교한다. 실행: node tools/metrics/measure_trait_impact.js [생 수] [이름 거르기]",
+      "registrations": []
+    },
+    {
       "path": "tools/metrics/measure_traits.js",
       "category": "tool",
       "bytes": 3662,
@@ -41626,6 +41504,38 @@
       "sha256": "116e1a384fd7d15d4f835a0cd692c9849706dc6824214ca7dec97609add7f400",
       "lines": 46,
       "summary": "대응 층 측정(engine/cultivation/repertoire.js). 수동 경로(P.auto=false)로 생을 굴려 사건 물음마다 선택지 수를 센다. 실행: node tools/metrics/rp_stat.js [생 수] [--ex] 센다: 일반 선택지 평균·최소·최대(특수 수는 빼고), 특수 수가 하나 이상 붙",
+      "registrations": []
+    },
+    {
+      "path": "tools/metrics/show_art_seats.js",
+      "category": "tool",
+      "bytes": 2354,
+      "domains": [],
+      "sha256": "0f174f993c97cf36c0ab70da8a79ce7c8c4a0a5efd94e45a1e96202e9489b91a",
+      "lines": 24,
+      "summary": "세력마다 자리별로 절세·신공을 받을 수 있는지 표로 본다(2026-12-09). node tools/metrics/show_art_seats.js 세력마다 가상의 자리를 만들어 절세·신공을 받을 수 있는지 표로 본다",
+      "registrations": []
+    },
+    {
+      "path": "tools/metrics/show_speaker.cjs",
+      "category": "tool",
+      "bytes": 3190,
+      "domains": [],
+      "sha256": "70b195e8db29f0360452cfebd93a5247e35ded711832dfe2dbbf44e2d9db9e10",
+      "lines": 24,
+      "summary": "이름판 검사: 장면이 말하게 한 사람과 화면(ui/core.js dlg)이 이름판에 띄울 사람이 같은지 견준다. 쓰는 법: node tools/metrics/show_speaker.cjs tools/checks/check_tone.cjs   (장면을 돌리는 검사 도구를 넘기면 그 도구가 그리는 장면을 다 본다) node ",
+      "registrations": []
+    },
+    {
+      "path": "tools/metrics/show_v2_adjacent.js",
+      "category": "tool",
+      "bytes": 5492,
+      "domains": [
+        "world"
+      ],
+      "sha256": "317c6908b9d8af8735e75b8a2fb9a5c490d4aed9e943b7ac83f82db857a2c46d",
+      "lines": 43,
+      "summary": "ver 2 「주연 곁의 삶」 검사(2026-12-10 사용자): 메인스토리 주연들 곁에서 산 삶이 실제로 나오는가. 한 생마다 전쟁에 몇 번 나갔는지(명·초빙·보조), 용봉지회에서 어디까지 갔는지, 삼신단천을 보았는지·거기서 죽었는지·막았는지, 주연(인물 문서 lives·cast에 오른 사람)을 몇 명 만났는지, 이름이 ",
       "registrations": []
     },
     {
@@ -42235,9 +42145,9 @@
     {
       "path": "tools/qa/run_tang_checks.py",
       "category": "tool",
-      "bytes": 1870,
+      "bytes": 1860,
       "domains": [],
-      "sha256": "f66a669fde0f839872fb07f24467f4fa1fdb27f1c0d7ff0368342b5ba91e8276",
+      "sha256": "30a28d92ec48b686cfedcd1d2ee43557517e602702d190c92ce35cb164220669",
       "lines": 12,
       "summary": "",
       "registrations": []
@@ -42263,6 +42173,28 @@
       "registrations": []
     },
     {
+      "path": "tools/qa/shot_combat_routes.cjs",
+      "category": "tool",
+      "bytes": 1945,
+      "domains": [
+        "combat"
+      ],
+      "sha256": "8fadd5c48c7aaad9850757beaba7edb7f9bdeea00ffdf27e64092f7b71da7bf0",
+      "lines": 6,
+      "summary": "디렉터리 index를 자동 제공하지 않는 정적 호스트를 재현한다. 관측한 운영 404의 원인을 확정하는 검사는 아니다.",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_continuity_report.cjs",
+      "category": "tool",
+      "bytes": 2029,
+      "domains": [],
+      "sha256": "c820ef8b6f819043be9e62e669ec3e1b8ce1ef6fc95c2f9a4a02a5354d3e4d37",
+      "lines": 2,
+      "summary": "",
+      "registrations": []
+    },
+    {
       "path": "tools/qa/shot_life.cjs",
       "category": "tool",
       "bytes": 3560,
@@ -42270,6 +42202,66 @@
       "sha256": "ef4e79ab254d4e3742f4ed66cae386b4f9d183064d9185b57e6ef5b32c9cd3e7",
       "lines": 22,
       "summary": "실제 화면에서 한 생을 저절로 눌러 가며 살다가, 보고 싶은 것이 뜨면 찍는다. 배포 QA(skills/muhyub-deploy-qa)가 쓴다. node tools/qa/shot_life.cjs --sel \".tri-k\" --out 폴더 [--start jeong] [--seed 11] [--w 1440] [--h 900",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_life_titles_report.cjs",
+      "category": "tool",
+      "bytes": 1644,
+      "domains": [],
+      "sha256": "c63011443847c4182a2653bb81719982b6af5d3219ee2ae9fcd815c9f0494e2f",
+      "lines": 3,
+      "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_origins_report.cjs",
+      "category": "tool",
+      "bytes": 2923,
+      "domains": [],
+      "sha256": "0f9721b44bb74305c162845f515efc0311c165dc8c4e5ac9538210a48825b82b",
+      "lines": 2,
+      "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_status_report.cjs",
+      "category": "tool",
+      "bytes": 1629,
+      "domains": [],
+      "sha256": "30ce763f31c2d3828e490332ec529def8845c638e5e3155e6003d210771731f2",
+      "lines": 3,
+      "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_tang_cuts.cjs",
+      "category": "tool",
+      "bytes": 2135,
+      "domains": [],
+      "sha256": "3689c8c086e7df0b59bd49e30eadc63b19fc8a71ea9c2cd77da3e032501830ed",
+      "lines": 2,
+      "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_tang_pair.cjs",
+      "category": "tool",
+      "bytes": 2387,
+      "domains": [],
+      "sha256": "1208bbfa7558ece75125abda76b7cb009f103412325f2d938295d5b9a1887c40",
+      "lines": 2,
+      "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/shot_tournament_report.cjs",
+      "category": "tool",
+      "bytes": 1644,
+      "domains": [],
+      "sha256": "a6c8804531a61917f0a6f5ead54bf673e3b8726da0d4b58b179aa6d02e6306c2",
+      "lines": 3,
+      "summary": "",
       "registrations": []
     },
     {
@@ -46531,12 +46523,6 @@
       "exists": true
     },
     {
-      "source": "tools/checks/check_choice_use.cjs",
-      "target": "tools/lib/draw_lib.cjs",
-      "kind": "literal-require",
-      "exists": true
-    },
-    {
       "source": "tools/checks/check_continuity.cjs",
       "target": "v2/combat/engine/conditions.js",
       "kind": "literal-require",
@@ -46657,12 +46643,6 @@
       "exists": true
     },
     {
-      "source": "tools/checks/v2_adjacent.js",
-      "target": "v2/combat/engine/conditions.js",
-      "kind": "literal-require",
-      "exists": true
-    },
-    {
       "source": "tools/checks/v2_gate.js",
       "target": "v2/combat/engine/conditions.js",
       "kind": "literal-require",
@@ -46711,6 +46691,12 @@
       "exists": true
     },
     {
+      "source": "tools/metrics/count_choice_use.cjs",
+      "target": "tools/lib/draw_lib.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
       "source": "tools/metrics/count_draw.cjs",
       "target": "tools/lib/draw_lib.cjs",
       "kind": "literal-require",
@@ -46724,6 +46710,12 @@
     },
     {
       "source": "tools/metrics/measure_foundation.cjs",
+      "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/metrics/show_v2_adjacent.js",
       "target": "v2/combat/engine/conditions.js",
       "kind": "literal-require",
       "exists": true

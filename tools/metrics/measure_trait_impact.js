@@ -1,5 +1,5 @@
 // 상품 이상 특성이 삶을 실제로 바꾸는가: 같은 seed에서 특성 하나만 붙인 생과 특성 없는 생을 비교한다.
-// 실행: node tools/checks/check_trait_impact.js [생 수] [이름 거르기]
+// 실행: node tools/metrics/measure_trait_impact.js [생 수] [이름 거르기]
 global.window = global;
 const path = require('path'), fs = require('fs');
 const html = fs.readFileSync(path.join(__dirname, '..', '..', 'v1', 'index.html'), 'utf8');

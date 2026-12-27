@@ -1,6 +1,6 @@
 // 이름판 검사: 장면이 말하게 한 사람과 화면(ui/core.js dlg)이 이름판에 띄울 사람이 같은지 견준다.
-// 쓰는 법: node tools/checks/check_speaker.cjs tools/checks/check_tone.cjs   (장면을 돌리는 검사 도구를 넘기면 그 도구가 그리는 장면을 다 본다)
-//          node tools/checks/check_speaker.cjs tools/checks/check_evledger.cjs bonds --seconds 40
+// 쓰는 법: node tools/metrics/show_speaker.cjs tools/checks/check_tone.cjs   (장면을 돌리는 검사 도구를 넘기면 그 도구가 그리는 장면을 다 본다)
+//          node tools/metrics/show_speaker.cjs tools/checks/check_evledger.cjs bonds --seconds 40
 // 앞 서술에 다른 사람이 나오고 지문이 비어 있으면 화면은 그 사람 말로 읽는다. 지문에 말하는 사람을 주어로 한 몸짓을 넣어 고친다.
 // 어림이다: 역할로 부르는 사람(떠돌이, 교두님)은 이름과 달라 잘못 걸릴 수 있다.
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), Mod = require('node:module');

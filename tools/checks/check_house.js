@@ -1,12 +1,12 @@
 // 집안 일(engine/relationships/marry.js)의 갈래를 하나씩 직접 돌려 본다. 선택지마다 끝까지 가는지, 상태가 맞게 남는지 본다.
 // node tools/checks/check_house.js
 global.window = global; const ROOT = require('path').join(__dirname, '..', '..');
-const html = require('fs').readFileSync(ROOT + '/v1/index.html', 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
+const html = require('fs').readFileSync(ROOT + '/v2/index.html', 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const T = LIFE.HOUSE._t; let fail = 0, runs = 0; const texts = [];
 function grow(seed, age, sex) {
-  const P = LIFE.create({ seed, noWorld: true }); P.auto = true;
+  const P = V2.create({ seed, start: V2.START_IDS[(seed) % V2.START_IDS.length] }); P.auto = true;
   const gen = LIFE.run(P); let r = gen.next(), g = 0;
   while (!r.done && g++ < 60000 && P.age < age) { const v = r.value; r = gen.next(v && v.ask ? 0 : undefined); }
   P.auto = false; if (sex) P.sex = sex; return P;
@@ -27,10 +27,10 @@ function run(name, setup, fn, maxPick = 3, check) {
         const after = P.log.flatMap(c => c.lines).slice(L0).map(l => String(l.t)).join(' ')
         // 이름이 「~이」로 끝나면 「초아이가」처럼 조사와 붙어 날것 쌍으로 보인다. 이름을 지우고 본다
         const bare = P.bonds.concat(P.spouse ? [P.spouse] : [], P.hh && P.hh.ux && P.hh.ux.wife ? [P.hh.ux.wife] : []).map(b => b.name).filter(Boolean).sort((x, y) => y.length - x.length).reduce((t, nm) => t.split(nm).join('＠'), after);
-        if (/undefined|NaN|\[object|을를|이가|과와|은는/.test(bare)) { fail++; console.log('BAD LOG', name, pick, (bare.match(/.{0,60}(undefined|NaN|\[object|을를|이가|과와|은는).{0,30}/)||[''])[0]); }
+        if (/undefined|NaN|\[object|을를|(?<=[가-힣])(?<![아나])이가|과와|은는/.test(bare)) { fail++; console.log('BAD LOG', name, pick, (bare.match(/.{0,60}(undefined|NaN|\[object|을를|(?<=[가-힣])(?<![아나])이가|과와|은는).{0,30}/)||[''])[0]); }
         if (pick === 0 && after) texts.push(`   -> ${after.replace(/<[^>]+>/g, '').slice(0, 260)}`);
         if (asked[0]) texts.push(`[${name}/${pick}] ${asked[0].text.slice(0, 160)} || ${asked[0].options.map(o => o[0]).join(' / ')}`);
-        if (/undefined|NaN|\[object/.test(asked.map(a => a.text + a.options.join()).join(''))) { fail++; console.log('BAD TEXT', name, pick, asked.map(a => a.text).join(' | ').slice(0, 300)); }
+        if (/undefined|NaN|\[object/.test(asked.map(a => a.text + a.options.map(o => o.filter(x => typeof x === 'string').join()).join()).join(''))) { fail++; console.log('BAD TEXT', name, pick, asked.map(a => a.text).join(' | ').slice(0, 300)); }
         if (check) { const e = check(P, pick); if (e) { fail++; console.log('CHECK', name, pick, e); } }
       } catch (e) { fail++; console.log('ERR', name, pick, e.stack.split('\n').slice(0, 3).join(' ')); }
     }
