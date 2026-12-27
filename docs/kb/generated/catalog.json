@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "c0bb4206d870560f24157c392a52c958b554328d10e535ad3588be49714d0439",
+  "runtimeFingerprint": "0c0db265b6e8a5f31218109c41d85f06ddf7e97353a6f0aad3d86fcd8ad1e3ed",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 31,
     "asset": 2284,
-    "code": 206,
+    "code": 210,
     "configuration": 12,
-    "data": 490,
-    "document": 177,
+    "data": 508,
+    "document": 184,
     "entrypoint": 16,
     "evidence": 772,
     "skill": 3,
-    "tool": 288
+    "tool": 293
   },
   "domains": [
     {
@@ -290,11 +290,11 @@
       "base": "../",
       "scripts": [
         {
-          "src": "v2/combat/draft/wakefx.js?v=my4pg0fr",
+          "src": "v2/combat/draft/wakefx.js?v=my4u8bw4",
           "target": "v2/combat/draft/wakefx.js"
         },
         {
-          "src": "v2/skillfx.js?v=my4pg0fr",
+          "src": "v2/skillfx.js?v=my4u8bw4",
           "target": "v2/skillfx.js"
         },
         {
@@ -302,2655 +302,2743 @@
           "target": null
         },
         {
-          "src": "v2/combat/engine/conditions.js?v=my4pg0fr",
+          "src": "v2/combat/engine/conditions.js?v=my4u8bw4",
           "target": "v2/combat/engine/conditions.js"
         },
         {
-          "src": "data/factions.js?v=my4pg0fr",
+          "src": "data/factions.js?v=my4u8bw4",
           "target": "data/factions.js"
         },
         {
-          "src": "data/seat_realms.js?v=my4pg0fr",
+          "src": "data/seat_realms.js?v=my4u8bw4",
           "target": "data/seat_realms.js"
         },
         {
-          "src": "data/places.js?v=my4pg0fr",
+          "src": "data/places.js?v=my4u8bw4",
           "target": "data/places.js"
         },
         {
-          "src": "data/regions.js?v=my4pg0fr",
+          "src": "data/regions.js?v=my4u8bw4",
           "target": "data/regions.js"
         },
         {
-          "src": "data/names.js?v=my4pg0fr",
+          "src": "data/names.js?v=my4u8bw4",
           "target": "data/names.js"
         },
         {
-          "src": "data/anchors.js?v=my4pg0fr",
+          "src": "data/anchors.js?v=my4u8bw4",
           "target": "data/anchors.js"
         },
         {
-          "src": "data/traits.js?v=my4pg0fr",
+          "src": "data/traits.js?v=my4u8bw4",
           "target": "data/traits.js"
         },
         {
-          "src": "data/traitline.js?v=my4pg0fr",
+          "src": "data/traitline.js?v=my4u8bw4",
           "target": "data/traitline.js"
         },
         {
-          "src": "data/traits_k50.js?v=my4pg0fr",
+          "src": "data/traits_k50.js?v=my4u8bw4",
           "target": "data/traits_k50.js"
         },
         {
-          "src": "data/traits_life.js?v=my4pg0fr",
+          "src": "data/traits_life.js?v=my4u8bw4",
           "target": "data/traits_life.js"
         },
         {
-          "src": "data/traits_compat.js?v=my4pg0fr",
+          "src": "data/traits_compat.js?v=my4u8bw4",
           "target": "data/traits_compat.js"
         },
         {
-          "src": "data/traits_more.js?v=my4pg0fr",
+          "src": "data/traits_more.js?v=my4u8bw4",
           "target": "data/traits_more.js"
         },
         {
-          "src": "data/traits_lead.js?v=my4pg0fr",
+          "src": "data/traits_lead.js?v=my4u8bw4",
           "target": "data/traits_lead.js"
         },
         {
-          "src": "data/arts.js?v=my4pg0fr",
+          "src": "data/arts.js?v=my4u8bw4",
           "target": "data/arts.js"
         },
         {
-          "src": "data/arts_basic.js?v=my4pg0fr",
+          "src": "data/arts_basic.js?v=my4u8bw4",
           "target": "data/arts_basic.js"
         },
         {
-          "src": "data/arts_named.js?v=my4pg0fr",
+          "src": "data/arts_named.js?v=my4u8bw4",
           "target": "data/arts_named.js"
         },
         {
-          "src": "data/arts_heir.js?v=my4pg0fr",
+          "src": "data/arts_heir.js?v=my4u8bw4",
           "target": "data/arts_heir.js"
         },
         {
-          "src": "data/sglines.js?v=my4pg0fr",
+          "src": "data/sglines.js?v=my4u8bw4",
           "target": "data/sglines.js"
         },
         {
-          "src": "data/signature.js?v=my4pg0fr",
+          "src": "data/signature.js?v=my4u8bw4",
           "target": "data/signature.js"
         },
         {
-          "src": "data/careers.js?v=my4pg0fr",
+          "src": "data/careers.js?v=my4u8bw4",
           "target": "data/careers.js"
         },
         {
-          "src": "data/origins.js?v=my4pg0fr",
+          "src": "data/origins.js?v=my4u8bw4",
           "target": "data/origins.js"
         },
         {
-          "src": "data/birthbook.js?v=my4pg0fr",
+          "src": "data/birthbook.js?v=my4u8bw4",
           "target": "data/birthbook.js"
         },
         {
-          "src": "data/origins_more.js?v=my4pg0fr",
+          "src": "data/origins_more.js?v=my4u8bw4",
           "target": "data/origins_more.js"
         },
         {
-          "src": "data/sagabook.js?v=my4pg0fr",
+          "src": "data/sagabook.js?v=my4u8bw4",
           "target": "data/sagabook.js"
         },
         {
-          "src": "data/sagabook2.js?v=my4pg0fr",
+          "src": "data/sagabook2.js?v=my4u8bw4",
           "target": "data/sagabook2.js"
         },
         {
-          "src": "data/traits_story.js?v=my4pg0fr",
+          "src": "data/traits_story.js?v=my4u8bw4",
           "target": "data/traits_story.js"
         },
         {
-          "src": "data/talentbook.js?v=my4pg0fr",
+          "src": "data/talentbook.js?v=my4u8bw4",
           "target": "data/talentbook.js"
         },
         {
-          "src": "data/heirbook.js?v=my4pg0fr",
+          "src": "data/heirbook.js?v=my4u8bw4",
           "target": "data/heirbook.js"
         },
         {
-          "src": "data/items.js?v=my4pg0fr",
+          "src": "data/items.js?v=my4u8bw4",
           "target": "data/items.js"
         },
         {
-          "src": "data/eventbook.js?v=my4pg0fr",
+          "src": "data/eventbook.js?v=my4u8bw4",
           "target": "data/eventbook.js"
         },
         {
-          "src": "data/lifebook.js?v=my4pg0fr",
+          "src": "data/lifebook.js?v=my4u8bw4",
           "target": "data/lifebook.js"
         },
         {
-          "src": "data/alleybook.js?v=my4pg0fr",
+          "src": "data/alleybook.js?v=my4u8bw4",
           "target": "data/alleybook.js"
         },
         {
-          "src": "data/homebook.js?v=my4pg0fr",
+          "src": "data/homebook.js?v=my4u8bw4",
           "target": "data/homebook.js"
         },
         {
-          "src": "data/spiritbook.js?v=my4pg0fr",
+          "src": "data/spiritbook.js?v=my4u8bw4",
           "target": "data/spiritbook.js"
         },
         {
-          "src": "data/dutybook.js?v=my4pg0fr",
+          "src": "data/dutybook.js?v=my4u8bw4",
           "target": "data/dutybook.js"
         },
         {
-          "src": "data/murimbook.js?v=my4pg0fr",
+          "src": "data/murimbook.js?v=my4u8bw4",
           "target": "data/murimbook.js"
         },
         {
-          "src": "data/murimbook2.js?v=my4pg0fr",
+          "src": "data/murimbook2.js?v=my4u8bw4",
           "target": "data/murimbook2.js"
         },
         {
-          "src": "data/factionbook.js?v=my4pg0fr",
+          "src": "data/factionbook.js?v=my4u8bw4",
           "target": "data/factionbook.js"
         },
         {
-          "src": "data/murimbook3.js?v=my4pg0fr",
+          "src": "data/murimbook3.js?v=my4u8bw4",
           "target": "data/murimbook3.js"
         },
         {
-          "src": "data/murimbook4.js?v=my4pg0fr",
+          "src": "data/murimbook4.js?v=my4u8bw4",
           "target": "data/murimbook4.js"
         },
         {
-          "src": "data/murimbook5.js?v=my4pg0fr",
+          "src": "data/murimbook5.js?v=my4u8bw4",
           "target": "data/murimbook5.js"
         },
         {
-          "src": "data/murimbook6.js?v=my4pg0fr",
+          "src": "data/murimbook6.js?v=my4u8bw4",
           "target": "data/murimbook6.js"
         },
         {
-          "src": "data/sectbook.js?v=my4pg0fr",
+          "src": "data/sectbook.js?v=my4u8bw4",
           "target": "data/sectbook.js"
         },
         {
-          "src": "data/orgbook.js?v=my4pg0fr",
+          "src": "data/orgbook.js?v=my4u8bw4",
           "target": "data/orgbook.js"
         },
         {
-          "src": "data/act_clan.js?v=my4pg0fr",
+          "src": "data/act_clan.js?v=my4u8bw4",
           "target": "data/act_clan.js"
         },
         {
-          "src": "data/act_offer.js?v=my4pg0fr",
+          "src": "data/act_offer.js?v=my4u8bw4",
           "target": "data/act_offer.js"
         },
         {
-          "src": "data/act_bond.js?v=my4pg0fr",
+          "src": "data/act_bond.js?v=my4u8bw4",
           "target": "data/act_bond.js"
         },
         {
-          "src": "data/act_kin.js?v=my4pg0fr",
+          "src": "data/act_kin.js?v=my4u8bw4",
           "target": "data/act_kin.js"
         },
         {
-          "src": "data/act_love.js?v=my4pg0fr",
+          "src": "data/act_love.js?v=my4u8bw4",
           "target": "data/act_love.js"
         },
         {
-          "src": "data/act_heart.js?v=my4pg0fr",
+          "src": "data/act_heart.js?v=my4u8bw4",
           "target": "data/act_heart.js"
         },
         {
-          "src": "data/act_gate.js?v=my4pg0fr",
+          "src": "data/act_gate.js?v=my4u8bw4",
           "target": "data/act_gate.js"
         },
         {
-          "src": "data/act_come.js?v=my4pg0fr",
+          "src": "data/act_come.js?v=my4u8bw4",
           "target": "data/act_come.js"
         },
         {
-          "src": "data/act_vow.js?v=my4pg0fr",
+          "src": "data/act_vow.js?v=my4u8bw4",
           "target": "data/act_vow.js"
         },
         {
-          "src": "data/act_road.js?v=my4pg0fr",
+          "src": "data/act_road.js?v=my4u8bw4",
           "target": "data/act_road.js"
         },
         {
-          "src": "data/act_circle.js?v=my4pg0fr",
+          "src": "data/act_circle.js?v=my4u8bw4",
           "target": "data/act_circle.js"
         },
         {
-          "src": "data/act_scout.js?v=my4pg0fr",
+          "src": "data/act_scout.js?v=my4u8bw4",
           "target": "data/act_scout.js"
         },
         {
-          "src": "data/act_world.js?v=my4pg0fr",
+          "src": "data/act_world.js?v=my4u8bw4",
           "target": "data/act_world.js"
         },
         {
-          "src": "data/act_world2.js?v=my4pg0fr",
+          "src": "data/act_world2.js?v=my4u8bw4",
           "target": "data/act_world2.js"
         },
         {
-          "src": "data/act_wall.js?v=my4pg0fr",
+          "src": "data/act_wall.js?v=my4u8bw4",
           "target": "data/act_wall.js"
         },
         {
-          "src": "data/act_threat.js?v=my4pg0fr",
+          "src": "data/act_threat.js?v=my4u8bw4",
           "target": "data/act_threat.js"
         },
         {
-          "src": "data/act_after.js?v=my4pg0fr",
+          "src": "data/act_after.js?v=my4u8bw4",
           "target": "data/act_after.js"
         },
         {
-          "src": "data/act_lines.js?v=my4pg0fr",
+          "src": "data/act_lines.js?v=my4u8bw4",
           "target": "data/act_lines.js"
         },
         {
-          "src": "data/act_grudge.js?v=my4pg0fr",
+          "src": "data/act_grudge.js?v=my4u8bw4",
           "target": "data/act_grudge.js"
         },
         {
-          "src": "data/act_income.js?v=my4pg0fr",
+          "src": "data/act_income.js?v=my4u8bw4",
           "target": "data/act_income.js"
         },
         {
-          "src": "data/act_repay.js?v=my4pg0fr",
+          "src": "data/act_repay.js?v=my4u8bw4",
           "target": "data/act_repay.js"
         },
         {
-          "src": "data/act_trial.js?v=my4pg0fr",
+          "src": "data/act_trial.js?v=my4u8bw4",
           "target": "data/act_trial.js"
         },
         {
-          "src": "data/act_life.js?v=my4pg0fr",
+          "src": "data/act_life.js?v=my4u8bw4",
           "target": "data/act_life.js"
         },
         {
-          "src": "data/act_org.js?v=my4pg0fr",
+          "src": "data/act_org.js?v=my4u8bw4",
           "target": "data/act_org.js"
         },
         {
-          "src": "data/orgbook2.js?v=my4pg0fr",
+          "src": "data/orgbook2.js?v=my4u8bw4",
           "target": "data/orgbook2.js"
         },
         {
-          "src": "data/forcebook.js?v=my4pg0fr",
+          "src": "data/forcebook.js?v=my4u8bw4",
           "target": "data/forcebook.js"
         },
         {
-          "src": "data/warbook.js?v=my4pg0fr",
+          "src": "data/warbook.js?v=my4u8bw4",
           "target": "data/warbook.js"
         },
         {
-          "src": "data/tradebook.js?v=my4pg0fr",
+          "src": "data/tradebook.js?v=my4u8bw4",
           "target": "data/tradebook.js"
         },
         {
-          "src": "data/trade_med.js?v=my4pg0fr",
+          "src": "data/trade_med.js?v=my4u8bw4",
           "target": "data/trade_med.js"
         },
         {
-          "src": "data/trade_market.js?v=my4pg0fr",
+          "src": "data/trade_market.js?v=my4u8bw4",
           "target": "data/trade_market.js"
         },
         {
-          "src": "data/trade_stage.js?v=my4pg0fr",
+          "src": "data/trade_stage.js?v=my4u8bw4",
           "target": "data/trade_stage.js"
         },
         {
-          "src": "data/trade_spirit.js?v=my4pg0fr",
+          "src": "data/trade_spirit.js?v=my4u8bw4",
           "target": "data/trade_spirit.js"
         },
         {
-          "src": "data/trade_hand.js?v=my4pg0fr",
+          "src": "data/trade_hand.js?v=my4u8bw4",
           "target": "data/trade_hand.js"
         },
         {
-          "src": "data/trade_office.js?v=my4pg0fr",
+          "src": "data/trade_office.js?v=my4u8bw4",
           "target": "data/trade_office.js"
         },
         {
-          "src": "data/hazebook.js?v=my4pg0fr",
+          "src": "data/hazebook.js?v=my4u8bw4",
           "target": "data/hazebook.js"
         },
         {
-          "src": "data/factpatch.js?v=my4pg0fr",
+          "src": "data/factpatch.js?v=my4u8bw4",
           "target": "data/factpatch.js"
         },
         {
-          "src": "data/factpatch2.js?v=my4pg0fr",
+          "src": "data/factpatch2.js?v=my4u8bw4",
           "target": "data/factpatch2.js"
         },
         {
-          "src": "data/factpatch3.js?v=my4pg0fr",
+          "src": "data/factpatch3.js?v=my4u8bw4",
           "target": "data/factpatch3.js"
         },
         {
-          "src": "data/factpatch4a.js?v=my4pg0fr",
+          "src": "data/factpatch4a.js?v=my4u8bw4",
           "target": "data/factpatch4a.js"
         },
         {
-          "src": "data/factpatch4b.js?v=my4pg0fr",
+          "src": "data/factpatch4b.js?v=my4u8bw4",
           "target": "data/factpatch4b.js"
         },
         {
-          "src": "data/factpatch4c.js?v=my4pg0fr",
+          "src": "data/factpatch4c.js?v=my4u8bw4",
           "target": "data/factpatch4c.js"
         },
         {
-          "src": "data/factpatch4d.js?v=my4pg0fr",
+          "src": "data/factpatch4d.js?v=my4u8bw4",
           "target": "data/factpatch4d.js"
         },
         {
-          "src": "data/sectoutcomes.js?v=my4pg0fr",
+          "src": "data/sectoutcomes.js?v=my4u8bw4",
           "target": "data/sectoutcomes.js"
         },
         {
-          "src": "data/genrebook.js?v=my4pg0fr",
+          "src": "data/genrebook.js?v=my4u8bw4",
           "target": "data/genrebook.js"
         },
         {
-          "src": "data/scopebook.js?v=my4pg0fr",
+          "src": "data/scopebook.js?v=my4u8bw4",
           "target": "data/scopebook.js"
         },
         {
-          "src": "data/localbook.js?v=my4pg0fr",
+          "src": "data/localbook.js?v=my4u8bw4",
           "target": "data/localbook.js"
         },
         {
-          "src": "data/outcomes.js?v=my4pg0fr",
+          "src": "data/outcomes.js?v=my4u8bw4",
           "target": "data/outcomes.js"
         },
         {
-          "src": "data/outcomes_b1.js?v=my4pg0fr",
+          "src": "data/outcomes_b1.js?v=my4u8bw4",
           "target": "data/outcomes_b1.js"
         },
         {
-          "src": "data/outcomes_b2.js?v=my4pg0fr",
+          "src": "data/outcomes_b2.js?v=my4u8bw4",
           "target": "data/outcomes_b2.js"
         },
         {
-          "src": "data/outcomes_b3.js?v=my4pg0fr",
+          "src": "data/outcomes_b3.js?v=my4u8bw4",
           "target": "data/outcomes_b3.js"
         },
         {
-          "src": "data/outcomes_b4.js?v=my4pg0fr",
+          "src": "data/outcomes_b4.js?v=my4u8bw4",
           "target": "data/outcomes_b4.js"
         },
         {
-          "src": "data/outcomes_b5.js?v=my4pg0fr",
+          "src": "data/outcomes_b5.js?v=my4u8bw4",
           "target": "data/outcomes_b5.js"
         },
         {
-          "src": "data/outcomes_b6.js?v=my4pg0fr",
+          "src": "data/outcomes_b6.js?v=my4u8bw4",
           "target": "data/outcomes_b6.js"
         },
         {
-          "src": "data/outcomes_b7.js?v=my4pg0fr",
+          "src": "data/outcomes_b7.js?v=my4u8bw4",
           "target": "data/outcomes_b7.js"
         },
         {
-          "src": "data/outcomes_b8.js?v=my4pg0fr",
+          "src": "data/outcomes_b8.js?v=my4u8bw4",
           "target": "data/outcomes_b8.js"
         },
         {
-          "src": "data/outcomes_b9.js?v=my4pg0fr",
+          "src": "data/outcomes_b9.js?v=my4u8bw4",
           "target": "data/outcomes_b9.js"
         },
         {
-          "src": "data/outcomes_b10.js?v=my4pg0fr",
+          "src": "data/outcomes_b10.js?v=my4u8bw4",
           "target": "data/outcomes_b10.js"
         },
         {
-          "src": "data/outcomes_b11.js?v=my4pg0fr",
+          "src": "data/outcomes_b11.js?v=my4u8bw4",
           "target": "data/outcomes_b11.js"
         },
         {
-          "src": "data/outcomes_b12.js?v=my4pg0fr",
+          "src": "data/outcomes_b12.js?v=my4u8bw4",
           "target": "data/outcomes_b12.js"
         },
         {
-          "src": "data/clichebook.js?v=my4pg0fr",
+          "src": "data/clichebook.js?v=my4u8bw4",
           "target": "data/clichebook.js"
         },
         {
-          "src": "data/looksbook.js?v=my4pg0fr",
+          "src": "data/looksbook.js?v=my4u8bw4",
           "target": "data/looksbook.js"
         },
         {
-          "src": "data/looksbook2.js?v=my4pg0fr",
+          "src": "data/looksbook2.js?v=my4u8bw4",
           "target": "data/looksbook2.js"
         },
         {
-          "src": "data/looksbook3.js?v=my4pg0fr",
+          "src": "data/looksbook3.js?v=my4u8bw4",
           "target": "data/looksbook3.js"
         },
         {
-          "src": "data/bearingbook.js?v=my4pg0fr",
+          "src": "data/bearingbook.js?v=my4u8bw4",
           "target": "data/bearingbook.js"
         },
         {
-          "src": "data/sapabook.js?v=my4pg0fr",
+          "src": "data/sapabook.js?v=my4u8bw4",
           "target": "data/sapabook.js"
         },
         {
-          "src": "data/sapabook_dark.js?v=my4pg0fr",
+          "src": "data/sapabook_dark.js?v=my4u8bw4",
           "target": "data/sapabook_dark.js"
         },
         {
-          "src": "data/bangbook.js?v=my4pg0fr",
+          "src": "data/bangbook.js?v=my4u8bw4",
           "target": "data/bangbook.js"
         },
         {
-          "src": "data/situations.js?v=my4pg0fr",
+          "src": "data/situations.js?v=my4u8bw4",
           "target": "data/situations.js"
         },
         {
-          "src": "data/agebook.js?v=my4pg0fr",
+          "src": "data/agebook.js?v=my4u8bw4",
           "target": "data/agebook.js"
         },
         {
-          "src": "data/traitbook.js?v=my4pg0fr",
+          "src": "data/traitbook.js?v=my4u8bw4",
           "target": "data/traitbook.js"
         },
         {
-          "src": "data/depthbook.js?v=my4pg0fr",
+          "src": "data/depthbook.js?v=my4u8bw4",
           "target": "data/depthbook.js"
         },
         {
-          "src": "data/flowbook.js?v=my4pg0fr",
+          "src": "data/flowbook.js?v=my4u8bw4",
           "target": "data/flowbook.js"
         },
         {
-          "src": "data/scenekinds.js?v=my4pg0fr",
+          "src": "data/scenekinds.js?v=my4u8bw4",
           "target": "data/scenekinds.js"
         },
         {
-          "src": "data/tplclass.js?v=my4pg0fr",
+          "src": "data/tplclass.js?v=my4u8bw4",
           "target": "data/tplclass.js"
         },
         {
-          "src": "data/standbook.js?v=my4pg0fr",
+          "src": "data/standbook.js?v=my4u8bw4",
           "target": "data/standbook.js"
         },
         {
-          "src": "data/crossbook.js?v=my4pg0fr",
+          "src": "data/crossbook.js?v=my4u8bw4",
           "target": "data/crossbook.js"
         },
         {
-          "src": "data/v2book_a.js?v=my4pg0fr",
+          "src": "data/v2book_a.js?v=my4u8bw4",
           "target": "data/v2book_a.js"
         },
         {
-          "src": "data/v2book_b.js?v=my4pg0fr",
+          "src": "data/v2book_b.js?v=my4u8bw4",
           "target": "data/v2book_b.js"
         },
         {
-          "src": "data/tonebook.js?v=my4pg0fr",
+          "src": "data/tonebook.js?v=my4u8bw4",
           "target": "data/tonebook.js"
         },
         {
-          "src": "data/latent.js?v=my4pg0fr",
+          "src": "data/latent.js?v=my4u8bw4",
           "target": "data/latent.js"
         },
         {
-          "src": "data/chainbook.js?v=my4pg0fr",
+          "src": "data/chainbook.js?v=my4u8bw4",
           "target": "data/chainbook.js"
         },
         {
-          "src": "data/chainbook2.js?v=my4pg0fr",
+          "src": "data/chainbook2.js?v=my4u8bw4",
           "target": "data/chainbook2.js"
         },
         {
-          "src": "data/jh_war.js?v=my4pg0fr",
+          "src": "data/jh_war.js?v=my4u8bw4",
           "target": "data/jh_war.js"
         },
         {
-          "src": "data/jh_duty.js?v=my4pg0fr",
+          "src": "data/jh_duty.js?v=my4u8bw4",
           "target": "data/jh_duty.js"
         },
         {
-          "src": "data/jh_road.js?v=my4pg0fr",
+          "src": "data/jh_road.js?v=my4u8bw4",
           "target": "data/jh_road.js"
         },
         {
-          "src": "data/jh_bandit.js?v=my4pg0fr",
+          "src": "data/jh_bandit.js?v=my4u8bw4",
           "target": "data/jh_bandit.js"
         },
         {
-          "src": "data/chainbook3.js?v=my4pg0fr",
+          "src": "data/chainbook3.js?v=my4u8bw4",
           "target": "data/chainbook3.js"
         },
         {
-          "src": "data/chainbook4.js?v=my4pg0fr",
+          "src": "data/chainbook4.js?v=my4u8bw4",
           "target": "data/chainbook4.js"
         },
         {
-          "src": "data/arcbook.js?v=my4pg0fr",
+          "src": "data/arcbook.js?v=my4u8bw4",
           "target": "data/arcbook.js"
         },
         {
-          "src": "data/arcbook2.js?v=my4pg0fr",
+          "src": "data/arcbook2.js?v=my4u8bw4",
           "target": "data/arcbook2.js"
         },
         {
-          "src": "data/foresight_b1.js?v=my4pg0fr",
+          "src": "data/foresight_b1.js?v=my4u8bw4",
           "target": "data/foresight_b1.js"
         },
         {
-          "src": "data/foresight_b2.js?v=my4pg0fr",
+          "src": "data/foresight_b2.js?v=my4u8bw4",
           "target": "data/foresight_b2.js"
         },
         {
-          "src": "data/foresight_b3.js?v=my4pg0fr",
+          "src": "data/foresight_b3.js?v=my4u8bw4",
           "target": "data/foresight_b3.js"
         },
         {
-          "src": "data/foresight_b4.js?v=my4pg0fr",
+          "src": "data/foresight_b4.js?v=my4u8bw4",
           "target": "data/foresight_b4.js"
         },
         {
-          "src": "data/foresight_b5.js?v=my4pg0fr",
+          "src": "data/foresight_b5.js?v=my4u8bw4",
           "target": "data/foresight_b5.js"
         },
         {
-          "src": "data/foresight_b6.js?v=my4pg0fr",
+          "src": "data/foresight_b6.js?v=my4u8bw4",
           "target": "data/foresight_b6.js"
         },
         {
-          "src": "data/foresight_b7.js?v=my4pg0fr",
+          "src": "data/foresight_b7.js?v=my4u8bw4",
           "target": "data/foresight_b7.js"
         },
         {
-          "src": "data/foresight_b8.js?v=my4pg0fr",
+          "src": "data/foresight_b8.js?v=my4u8bw4",
           "target": "data/foresight_b8.js"
         },
         {
-          "src": "data/foresight_b9.js?v=my4pg0fr",
+          "src": "data/foresight_b9.js?v=my4u8bw4",
           "target": "data/foresight_b9.js"
         },
         {
-          "src": "data/foresight_b10.js?v=my4pg0fr",
+          "src": "data/foresight_b10.js?v=my4u8bw4",
           "target": "data/foresight_b10.js"
         },
         {
-          "src": "data/foresight_b11.js?v=my4pg0fr",
+          "src": "data/foresight_b11.js?v=my4u8bw4",
           "target": "data/foresight_b11.js"
         },
         {
-          "src": "data/foresight_b12.js?v=my4pg0fr",
+          "src": "data/foresight_b12.js?v=my4u8bw4",
           "target": "data/foresight_b12.js"
         },
         {
-          "src": "data/events.js?v=my4pg0fr",
+          "src": "data/events.js?v=my4u8bw4",
           "target": "data/events.js"
         },
         {
-          "src": "data/starts.js?v=my4pg0fr",
+          "src": "data/starts.js?v=my4u8bw4",
           "target": "data/starts.js"
         },
         {
-          "src": "data/canon.js?v=my4pg0fr",
+          "src": "data/canon.js?v=my4u8bw4",
           "target": "data/canon.js"
         },
         {
-          "src": "data/named.js?v=my4pg0fr",
+          "src": "data/named.js?v=my4u8bw4",
           "target": "data/named.js"
         },
         {
-          "src": "art/fac_art.js?v=my4pg0fr",
+          "src": "art/fac_art.js?v=my4u8bw4",
           "target": "art/fac_art.js"
         },
         {
-          "src": "art/portrait_meta.js?v=my4pg0fr",
+          "src": "art/portrait_meta.js?v=my4u8bw4",
           "target": "art/portrait_meta.js"
         },
         {
-          "src": "art/face_graph.js?v=my4pg0fr",
+          "src": "art/face_graph.js?v=my4u8bw4",
           "target": "art/face_graph.js"
         },
         {
-          "src": "engine/world.js?v=my4pg0fr",
+          "src": "engine/world.js?v=my4u8bw4",
           "target": "engine/world.js"
         },
         {
-          "src": "data/worldstory.js?v=my4pg0fr",
+          "src": "data/worldstory.js?v=my4u8bw4",
           "target": "data/worldstory.js"
         },
         {
-          "src": "engine/worldgen.js?v=my4pg0fr",
+          "src": "engine/worldgen.js?v=my4u8bw4",
           "target": "engine/worldgen.js"
         },
         {
-          "src": "engine/life.js?v=my4pg0fr",
+          "src": "engine/life.js?v=my4u8bw4",
           "target": "engine/life.js"
         },
         {
-          "src": "engine/persona.js?v=my4pg0fr",
+          "src": "engine/persona.js?v=my4u8bw4",
           "target": "engine/persona.js"
         },
         {
-          "src": "engine/worldlife.js?v=my4pg0fr",
+          "src": "engine/worldlife.js?v=my4u8bw4",
           "target": "engine/worldlife.js"
         },
         {
-          "src": "engine/worldevents.js?v=my4pg0fr",
+          "src": "engine/worldevents.js?v=my4u8bw4",
           "target": "engine/worldevents.js"
         },
         {
-          "src": "engine/cause.js?v=my4pg0fr",
+          "src": "engine/cause.js?v=my4u8bw4",
           "target": "engine/cause.js"
         },
         {
-          "src": "data/wev_core.js?v=my4pg0fr",
+          "src": "data/wev_core.js?v=my4u8bw4",
           "target": "data/wev_core.js"
         },
         {
-          "src": "data/wev_arc.js?v=my4pg0fr",
+          "src": "data/wev_arc.js?v=my4u8bw4",
           "target": "data/wev_arc.js"
         },
         {
-          "src": "data/wev_tie.js?v=my4pg0fr",
+          "src": "data/wev_tie.js?v=my4u8bw4",
           "target": "data/wev_tie.js"
         },
         {
-          "src": "data/wev_shut.js?v=my4pg0fr",
+          "src": "data/wev_shut.js?v=my4u8bw4",
           "target": "data/wev_shut.js"
         },
         {
-          "src": "data/wev_past.js?v=my4pg0fr",
+          "src": "data/wev_past.js?v=my4u8bw4",
           "target": "data/wev_past.js"
         },
         {
-          "src": "data/wev_bond.js?v=my4pg0fr",
+          "src": "data/wev_bond.js?v=my4u8bw4",
           "target": "data/wev_bond.js"
         },
         {
-          "src": "data/wev_house.js?v=my4pg0fr",
+          "src": "data/wev_house.js?v=my4u8bw4",
           "target": "data/wev_house.js"
         },
         {
-          "src": "data/wev_site.js?v=my4pg0fr",
+          "src": "data/wev_site.js?v=my4u8bw4",
           "target": "data/wev_site.js"
         },
         {
-          "src": "engine/act.js?v=my4pg0fr",
+          "src": "engine/act.js?v=my4u8bw4",
           "target": "engine/act.js"
         },
         {
-          "src": "engine/door.js?v=my4pg0fr",
+          "src": "engine/door.js?v=my4u8bw4",
           "target": "engine/door.js"
         },
         {
-          "src": "engine/means.js?v=my4pg0fr",
+          "src": "engine/means.js?v=my4u8bw4",
           "target": "engine/means.js"
         },
         {
-          "src": "data/more_bond.js?v=my4pg0fr",
+          "src": "data/more_bond.js?v=my4u8bw4",
           "target": "data/more_bond.js"
         },
         {
-          "src": "data/more_home.js?v=my4pg0fr",
+          "src": "data/more_home.js?v=my4u8bw4",
           "target": "data/more_home.js"
         },
         {
-          "src": "data/more_road.js?v=my4pg0fr",
+          "src": "data/more_road.js?v=my4u8bw4",
           "target": "data/more_road.js"
         },
         {
-          "src": "data/more_trade.js?v=my4pg0fr",
+          "src": "data/more_trade.js?v=my4u8bw4",
           "target": "data/more_trade.js"
         },
         {
-          "src": "data/more_teach.js?v=my4pg0fr",
+          "src": "data/more_teach.js?v=my4u8bw4",
           "target": "data/more_teach.js"
         },
         {
-          "src": "data/more_mentor.js?v=my4pg0fr",
+          "src": "data/more_mentor.js?v=my4u8bw4",
           "target": "data/more_mentor.js"
         },
         {
-          "src": "data/more_more.js?v=my4pg0fr",
+          "src": "data/more_more.js?v=my4u8bw4",
           "target": "data/more_more.js"
         },
         {
-          "src": "engine/evledger.js?v=my4pg0fr",
+          "src": "engine/evledger.js?v=my4u8bw4",
           "target": "engine/evledger.js"
         },
         {
-          "src": "data/evl/child.js?v=my4pg0fr",
+          "src": "data/evl/child.js?v=my4u8bw4",
           "target": "data/evl/child.js"
         },
         {
-          "src": "data/evl/child2.js?v=my4pg0fr",
+          "src": "data/evl/child2.js?v=my4u8bw4",
           "target": "data/evl/child2.js"
         },
         {
-          "src": "data/evl/child3.js?v=my4pg0fr",
+          "src": "data/evl/child3.js?v=my4u8bw4",
           "target": "data/evl/child3.js"
         },
         {
-          "src": "data/evl/child4.js?v=my4pg0fr",
+          "src": "data/evl/child4.js?v=my4u8bw4",
           "target": "data/evl/child4.js"
         },
         {
-          "src": "data/evl/child5.js?v=my4pg0fr",
+          "src": "data/evl/child5.js?v=my4u8bw4",
           "target": "data/evl/child5.js"
         },
         {
-          "src": "data/evl/child6.js?v=my4pg0fr",
+          "src": "data/evl/child6.js?v=my4u8bw4",
           "target": "data/evl/child6.js"
         },
         {
-          "src": "data/evl/road.js?v=my4pg0fr",
+          "src": "data/evl/road.js?v=my4u8bw4",
           "target": "data/evl/road.js"
         },
         {
-          "src": "data/evl/sect.js?v=my4pg0fr",
+          "src": "data/evl/sect.js?v=my4u8bw4",
           "target": "data/evl/sect.js"
         },
         {
-          "src": "data/evl/sect2.js?v=my4pg0fr",
+          "src": "data/evl/sect2.js?v=my4u8bw4",
           "target": "data/evl/sect2.js"
         },
         {
-          "src": "data/evl/sect3.js?v=my4pg0fr",
+          "src": "data/evl/sect3.js?v=my4u8bw4",
           "target": "data/evl/sect3.js"
         },
         {
-          "src": "data/evl/sect4.js?v=my4pg0fr",
+          "src": "data/evl/sect4.js?v=my4u8bw4",
           "target": "data/evl/sect4.js"
         },
         {
-          "src": "data/evl/sect5.js?v=my4pg0fr",
+          "src": "data/evl/sect5.js?v=my4u8bw4",
           "target": "data/evl/sect5.js"
         },
         {
-          "src": "data/evl/sect6.js?v=my4pg0fr",
+          "src": "data/evl/sect6.js?v=my4u8bw4",
           "target": "data/evl/sect6.js"
         },
         {
-          "src": "data/evl/sect7.js?v=my4pg0fr",
+          "src": "data/evl/sect7.js?v=my4u8bw4",
           "target": "data/evl/sect7.js"
         },
         {
-          "src": "data/evl/sect8.js?v=my4pg0fr",
+          "src": "data/evl/sect8.js?v=my4u8bw4",
           "target": "data/evl/sect8.js"
         },
         {
-          "src": "data/evl/sapa.js?v=my4pg0fr",
+          "src": "data/evl/sapa.js?v=my4u8bw4",
           "target": "data/evl/sapa.js"
         },
         {
-          "src": "data/evl/self.js?v=my4pg0fr",
+          "src": "data/evl/self.js?v=my4u8bw4",
           "target": "data/evl/self.js"
         },
         {
-          "src": "data/evl/self2.js?v=my4pg0fr",
+          "src": "data/evl/self2.js?v=my4u8bw4",
           "target": "data/evl/self2.js"
         },
         {
-          "src": "data/evl/self3.js?v=my4pg0fr",
+          "src": "data/evl/self3.js?v=my4u8bw4",
           "target": "data/evl/self3.js"
         },
         {
-          "src": "data/evl/self4.js?v=my4pg0fr",
+          "src": "data/evl/self4.js?v=my4u8bw4",
           "target": "data/evl/self4.js"
         },
         {
-          "src": "data/evl/self5.js?v=my4pg0fr",
+          "src": "data/evl/self5.js?v=my4u8bw4",
           "target": "data/evl/self5.js"
         },
         {
-          "src": "data/evl/self6.js?v=my4pg0fr",
+          "src": "data/evl/self6.js?v=my4u8bw4",
           "target": "data/evl/self6.js"
         },
         {
-          "src": "data/evl/self7.js?v=my4pg0fr",
+          "src": "data/evl/self7.js?v=my4u8bw4",
           "target": "data/evl/self7.js"
         },
         {
-          "src": "data/evl/bonds.js?v=my4pg0fr",
+          "src": "data/evl/bonds.js?v=my4u8bw4",
           "target": "data/evl/bonds.js"
         },
         {
-          "src": "data/act_deep.js?v=my4pg0fr",
+          "src": "data/act_deep.js?v=my4u8bw4",
           "target": "data/act_deep.js"
         },
         {
-          "src": "data/act_tone.js?v=my4pg0fr",
+          "src": "data/act_tone.js?v=my4u8bw4",
           "target": "data/act_tone.js"
         },
         {
-          "src": "data/act_tone2.js?v=my4pg0fr",
+          "src": "data/act_tone2.js?v=my4u8bw4",
           "target": "data/act_tone2.js"
         },
         {
-          "src": "data/act_tone3.js?v=my4pg0fr",
+          "src": "data/act_tone3.js?v=my4u8bw4",
           "target": "data/act_tone3.js"
         },
         {
-          "src": "data/act_heads.js?v=my4pg0fr",
+          "src": "data/act_heads.js?v=my4u8bw4",
           "target": "data/act_heads.js"
         },
         {
-          "src": "data/evl/tradea.js?v=my4pg0fr",
+          "src": "data/evl/tradea.js?v=my4u8bw4",
           "target": "data/evl/tradea.js"
         },
         {
-          "src": "data/evl/tradea2.js?v=my4pg0fr",
+          "src": "data/evl/tradea2.js?v=my4u8bw4",
           "target": "data/evl/tradea2.js"
         },
         {
-          "src": "data/evl/tradea3.js?v=my4pg0fr",
+          "src": "data/evl/tradea3.js?v=my4u8bw4",
           "target": "data/evl/tradea3.js"
         },
         {
-          "src": "data/evl/tradea4.js?v=my4pg0fr",
+          "src": "data/evl/tradea4.js?v=my4u8bw4",
           "target": "data/evl/tradea4.js"
         },
         {
-          "src": "data/evl/tradea5.js?v=my4pg0fr",
+          "src": "data/evl/tradea5.js?v=my4u8bw4",
           "target": "data/evl/tradea5.js"
         },
         {
-          "src": "data/evl/tradea6.js?v=my4pg0fr",
+          "src": "data/evl/tradea6.js?v=my4u8bw4",
           "target": "data/evl/tradea6.js"
         },
         {
-          "src": "data/evl/tradea7.js?v=my4pg0fr",
+          "src": "data/evl/tradea7.js?v=my4u8bw4",
           "target": "data/evl/tradea7.js"
         },
         {
-          "src": "data/evl/tradea8.js?v=my4pg0fr",
+          "src": "data/evl/tradea8.js?v=my4u8bw4",
           "target": "data/evl/tradea8.js"
         },
         {
-          "src": "data/evl/tradea9.js?v=my4pg0fr",
+          "src": "data/evl/tradea9.js?v=my4u8bw4",
           "target": "data/evl/tradea9.js"
         },
         {
-          "src": "data/evl/tradea10.js?v=my4pg0fr",
+          "src": "data/evl/tradea10.js?v=my4u8bw4",
           "target": "data/evl/tradea10.js"
         },
         {
-          "src": "data/evl/tradeb.js?v=my4pg0fr",
+          "src": "data/evl/tradeb.js?v=my4u8bw4",
           "target": "data/evl/tradeb.js"
         },
         {
-          "src": "data/evl/tradeb_merchant.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_merchant.js?v=my4u8bw4",
           "target": "data/evl/tradeb_merchant.js"
         },
         {
-          "src": "data/evl/tradeb_cook.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_cook.js?v=my4u8bw4",
           "target": "data/evl/tradeb_cook.js"
         },
         {
-          "src": "data/evl/tradeb_thief.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_thief.js?v=my4u8bw4",
           "target": "data/evl/tradeb_thief.js"
         },
         {
-          "src": "data/evl/tradeb_doctor.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_doctor.js?v=my4u8bw4",
           "target": "data/evl/tradeb_doctor.js"
         },
         {
-          "src": "data/evl/tradeb_herb.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_herb.js?v=my4u8bw4",
           "target": "data/evl/tradeb_herb.js"
         },
         {
-          "src": "data/evl/tradeb_poison.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_poison.js?v=my4u8bw4",
           "target": "data/evl/tradeb_poison.js"
         },
         {
-          "src": "data/evl/tradeb_mudang.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_mudang.js?v=my4u8bw4",
           "target": "data/evl/tradeb_mudang.js"
         },
         {
-          "src": "data/evl/tradeb_fangshi.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_fangshi.js?v=my4u8bw4",
           "target": "data/evl/tradeb_fangshi.js"
         },
         {
-          "src": "data/evl/tradeb_geomancer.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_geomancer.js?v=my4u8bw4",
           "target": "data/evl/tradeb_geomancer.js"
         },
         {
-          "src": "data/evl/tradeb_sorc.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_sorc.js?v=my4u8bw4",
           "target": "data/evl/tradeb_sorc.js"
         },
         {
-          "src": "data/evl/tradeb_artist.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_artist.js?v=my4u8bw4",
           "target": "data/evl/tradeb_artist.js"
         },
         {
-          "src": "data/evl/tradeb_troupe.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_troupe.js?v=my4u8bw4",
           "target": "data/evl/tradeb_troupe.js"
         },
         {
-          "src": "data/evl/tradeb_cult.js?v=my4pg0fr",
+          "src": "data/evl/tradeb_cult.js?v=my4u8bw4",
           "target": "data/evl/tradeb_cult.js"
         },
         {
-          "src": "engine/train.js?v=my4pg0fr",
+          "src": "engine/train.js?v=my4u8bw4",
           "target": "engine/train.js"
         },
         {
-          "src": "engine/talk.js?v=my4pg0fr",
+          "src": "engine/talk.js?v=my4u8bw4",
           "target": "engine/talk.js"
         },
         {
-          "src": "engine/flow.js?v=my4pg0fr",
+          "src": "engine/flow.js?v=my4u8bw4",
           "target": "engine/flow.js"
         },
         {
-          "src": "engine/talent.js?v=my4pg0fr",
+          "src": "engine/talent.js?v=my4u8bw4",
           "target": "engine/talent.js"
         },
         {
-          "src": "engine/killstar.js?v=my4pg0fr",
+          "src": "engine/killstar.js?v=my4u8bw4",
           "target": "engine/killstar.js"
         },
         {
-          "src": "engine/traitfx.js?v=my4pg0fr",
+          "src": "engine/traitfx.js?v=my4u8bw4",
           "target": "engine/traitfx.js"
         },
         {
-          "src": "engine/reader.js?v=my4pg0fr",
+          "src": "engine/reader.js?v=my4u8bw4",
           "target": "engine/reader.js"
         },
         {
-          "src": "engine/foresee.js?v=my4pg0fr",
+          "src": "engine/foresee.js?v=my4u8bw4",
           "target": "engine/foresee.js"
         },
         {
-          "src": "engine/scene.js?v=my4pg0fr",
+          "src": "engine/scene.js?v=my4u8bw4",
           "target": "engine/scene.js"
         },
         {
-          "src": "engine/artfx.js?v=my4pg0fr",
+          "src": "engine/artfx.js?v=my4u8bw4",
           "target": "engine/artfx.js"
         },
         {
-          "src": "engine/fortune.js?v=my4pg0fr",
+          "src": "engine/fortune.js?v=my4u8bw4",
           "target": "engine/fortune.js"
         },
         {
-          "src": "engine/edge.js?v=my4pg0fr",
+          "src": "engine/edge.js?v=my4u8bw4",
           "target": "engine/edge.js"
         },
         {
-          "src": "engine/qinature.js?v=my4pg0fr",
+          "src": "engine/qinature.js?v=my4u8bw4",
           "target": "engine/qinature.js"
         },
         {
-          "src": "engine/chain.js?v=my4pg0fr",
+          "src": "engine/chain.js?v=my4u8bw4",
           "target": "engine/chain.js"
         },
         {
-          "src": "engine/stakes.js?v=my4pg0fr",
+          "src": "engine/stakes.js?v=my4u8bw4",
           "target": "engine/stakes.js"
         },
         {
-          "src": "engine/fit.js?v=my4pg0fr",
+          "src": "engine/fit.js?v=my4u8bw4",
           "target": "engine/fit.js"
         },
         {
-          "src": "engine/sectyear.js?v=my4pg0fr",
+          "src": "engine/sectyear.js?v=my4u8bw4",
           "target": "engine/sectyear.js"
         },
         {
-          "src": "engine/depth.js?v=my4pg0fr",
+          "src": "engine/depth.js?v=my4u8bw4",
           "target": "engine/depth.js"
         },
         {
-          "src": "engine/arms.js?v=my4pg0fr",
+          "src": "engine/arms.js?v=my4u8bw4",
           "target": "engine/arms.js"
         },
         {
-          "src": "engine/forms.js?v=my4pg0fr",
+          "src": "engine/forms.js?v=my4u8bw4",
           "target": "engine/forms.js"
         },
         {
-          "src": "engine/qi.js?v=my4pg0fr",
+          "src": "engine/qi.js?v=my4u8bw4",
           "target": "engine/qi.js"
         },
         {
-          "src": "engine/artgate.js?v=my4pg0fr",
+          "src": "engine/artgate.js?v=my4u8bw4",
           "target": "engine/artgate.js"
         },
         {
-          "src": "engine/body.js?v=my4pg0fr",
+          "src": "engine/body.js?v=my4u8bw4",
           "target": "engine/body.js"
         },
         {
-          "src": "engine/bodylog.js?v=my4pg0fr",
+          "src": "engine/bodylog.js?v=my4u8bw4",
           "target": "engine/bodylog.js"
         },
         {
-          "src": "engine/bodylore.js?v=my4pg0fr",
+          "src": "engine/bodylore.js?v=my4u8bw4",
           "target": "engine/bodylore.js"
         },
         {
-          "src": "engine/gauge.js?v=my4pg0fr",
+          "src": "engine/gauge.js?v=my4u8bw4",
           "target": "engine/gauge.js"
         },
         {
-          "src": "engine/power.js?v=my4pg0fr",
+          "src": "engine/power.js?v=my4u8bw4",
           "target": "engine/power.js"
         },
         {
-          "src": "engine/marks.js?v=my4pg0fr",
+          "src": "engine/marks.js?v=my4u8bw4",
           "target": "engine/marks.js"
         },
         {
-          "src": "engine/heart.js?v=my4pg0fr",
+          "src": "engine/heart.js?v=my4u8bw4",
           "target": "engine/heart.js"
         },
         {
-          "src": "engine/ties.js?v=my4pg0fr",
+          "src": "engine/ties.js?v=my4u8bw4",
           "target": "engine/ties.js"
         },
         {
-          "src": "engine/seatlife.js?v=my4pg0fr",
+          "src": "engine/seatlife.js?v=my4u8bw4",
           "target": "engine/seatlife.js"
         },
         {
-          "src": "engine/newsline.js?v=my4pg0fr",
+          "src": "engine/newsline.js?v=my4u8bw4",
           "target": "engine/newsline.js"
         },
         {
-          "src": "data/seatbook.js?v=my4pg0fr",
+          "src": "data/seatbook.js?v=my4u8bw4",
           "target": "data/seatbook.js"
         },
         {
-          "src": "engine/society.js?v=my4pg0fr",
+          "src": "engine/society.js?v=my4u8bw4",
           "target": "engine/society.js"
         },
         {
-          "src": "engine/bondev.js?v=my4pg0fr",
+          "src": "engine/bondev.js?v=my4u8bw4",
           "target": "engine/bondev.js"
         },
         {
-          "src": "engine/sect.js?v=my4pg0fr",
+          "src": "engine/sect.js?v=my4u8bw4",
           "target": "engine/sect.js"
         },
         {
-          "src": "data/orgforms.js?v=my4pg0fr",
+          "src": "data/orgforms.js?v=my4u8bw4",
           "target": "data/orgforms.js"
         },
         {
-          "src": "engine/orgs.js?v=my4pg0fr",
+          "src": "engine/orgs.js?v=my4u8bw4",
           "target": "engine/orgs.js"
         },
         {
-          "src": "engine/romance.js?v=my4pg0fr",
+          "src": "engine/romance.js?v=my4u8bw4",
           "target": "engine/romance.js"
         },
         {
-          "src": "engine/looks.js?v=my4pg0fr",
+          "src": "engine/looks.js?v=my4u8bw4",
           "target": "engine/looks.js"
         },
         {
-          "src": "engine/marry.js?v=my4pg0fr",
+          "src": "engine/marry.js?v=my4u8bw4",
           "target": "engine/marry.js"
         },
         {
-          "src": "engine/circle.js?v=my4pg0fr",
+          "src": "engine/circle.js?v=my4u8bw4",
           "target": "engine/circle.js"
         },
         {
-          "src": "engine/scout.js?v=my4pg0fr",
+          "src": "engine/scout.js?v=my4u8bw4",
           "target": "engine/scout.js"
         },
         {
-          "src": "engine/rapport.js?v=my4pg0fr",
+          "src": "engine/rapport.js?v=my4u8bw4",
           "target": "engine/rapport.js"
         },
         {
-          "src": "engine/board.js?v=my4pg0fr",
+          "src": "engine/board.js?v=my4u8bw4",
           "target": "engine/board.js"
         },
         {
-          "src": "engine/kindacts.js?v=my4pg0fr",
+          "src": "engine/kindacts.js?v=my4u8bw4",
           "target": "engine/kindacts.js"
         },
         {
-          "src": "engine/endv3.js?v=my4pg0fr",
+          "src": "engine/endv3.js?v=my4u8bw4",
           "target": "engine/endv3.js"
         },
         {
-          "src": "engine/endarcs.js?v=my4pg0fr",
+          "src": "engine/endarcs.js?v=my4u8bw4",
           "target": "engine/endarcs.js"
         },
         {
-          "src": "engine/epithet.js?v=my4pg0fr",
+          "src": "engine/epithet.js?v=my4u8bw4",
           "target": "engine/epithet.js"
         },
         {
-          "src": "engine/bearing.js?v=my4pg0fr",
+          "src": "engine/bearing.js?v=my4u8bw4",
           "target": "engine/bearing.js"
         },
         {
-          "src": "engine/sapa.js?v=my4pg0fr",
+          "src": "engine/sapa.js?v=my4u8bw4",
           "target": "engine/sapa.js"
         },
         {
-          "src": "engine/heirart.js?v=my4pg0fr",
+          "src": "engine/heirart.js?v=my4u8bw4",
           "target": "engine/heirart.js"
         },
         {
-          "src": "engine/council.js?v=my4pg0fr",
+          "src": "engine/council.js?v=my4u8bw4",
           "target": "engine/council.js"
         },
         {
-          "src": "engine/offers.js?v=my4pg0fr",
+          "src": "engine/offers.js?v=my4u8bw4",
           "target": "engine/offers.js"
         },
         {
-          "src": "engine/grudge.js?v=my4pg0fr",
+          "src": "engine/grudge.js?v=my4u8bw4",
           "target": "engine/grudge.js"
         },
         {
-          "src": "engine/peril.js?v=my4pg0fr",
+          "src": "engine/peril.js?v=my4u8bw4",
           "target": "engine/peril.js"
         },
         {
-          "src": "engine/brink.js?v=my4pg0fr",
+          "src": "engine/brink.js?v=my4u8bw4",
           "target": "engine/brink.js"
         },
         {
-          "src": "engine/director.js?v=my4pg0fr",
+          "src": "engine/director.js?v=my4u8bw4",
           "target": "engine/director.js"
         },
         {
-          "src": "engine/forks.js?v=my4pg0fr",
+          "src": "engine/forks.js?v=my4u8bw4",
           "target": "engine/forks.js"
         },
         {
-          "src": "engine/estate.js?v=my4pg0fr",
+          "src": "engine/estate.js?v=my4u8bw4",
           "target": "engine/estate.js"
         },
         {
-          "src": "engine/bound.js?v=my4pg0fr",
+          "src": "engine/bound.js?v=my4u8bw4",
           "target": "engine/bound.js"
         },
         {
-          "src": "engine/forcerun.js?v=my4pg0fr",
+          "src": "engine/forcerun.js?v=my4u8bw4",
           "target": "engine/forcerun.js"
         },
         {
-          "src": "engine/war.js?v=my4pg0fr",
+          "src": "engine/war.js?v=my4u8bw4",
           "target": "engine/war.js"
         },
         {
-          "src": "engine/warlife.js?v=my4pg0fr",
+          "src": "engine/warlife.js?v=my4u8bw4",
           "target": "engine/warlife.js"
         },
         {
-          "src": "engine/madness.js?v=my4pg0fr",
+          "src": "engine/madness.js?v=my4u8bw4",
           "target": "engine/madness.js"
         },
         {
-          "src": "engine/cult.js?v=my4pg0fr",
+          "src": "engine/cult.js?v=my4u8bw4",
           "target": "engine/cult.js"
         },
         {
-          "src": "engine/voice2.js?v=my4pg0fr",
+          "src": "engine/voice2.js?v=my4u8bw4",
           "target": "engine/voice2.js"
         },
         {
-          "src": "data/traits_tune.js?v=my4pg0fr",
+          "src": "data/traits_tune.js?v=my4u8bw4",
           "target": "data/traits_tune.js"
         },
         {
-          "src": "data/traits_bout.js?v=my4pg0fr",
+          "src": "data/traits_bout.js?v=my4u8bw4",
           "target": "data/traits_bout.js"
         },
         {
-          "src": "data/traits_grade.js?v=my4pg0fr",
+          "src": "data/traits_grade.js?v=my4u8bw4",
           "target": "data/traits_grade.js"
         },
         {
-          "src": "data/traits_audit.js?v=my4pg0fr",
+          "src": "data/traits_audit.js?v=my4u8bw4",
           "target": "data/traits_audit.js"
         },
         {
-          "src": "engine/grade.js?v=my4pg0fr",
+          "src": "engine/grade.js?v=my4u8bw4",
           "target": "engine/grade.js"
         },
         {
-          "src": "data/linebook1.js?v=my4pg0fr",
+          "src": "data/linebook1.js?v=my4u8bw4",
           "target": "data/linebook1.js"
         },
         {
-          "src": "data/linebook2.js?v=my4pg0fr",
+          "src": "data/linebook2.js?v=my4u8bw4",
           "target": "data/linebook2.js"
         },
         {
-          "src": "data/linebook3.js?v=my4pg0fr",
+          "src": "data/linebook3.js?v=my4u8bw4",
           "target": "data/linebook3.js"
         },
         {
-          "src": "data/linebook4.js?v=my4pg0fr",
+          "src": "data/linebook4.js?v=my4u8bw4",
           "target": "data/linebook4.js"
         },
         {
-          "src": "data/linebook5.js?v=my4pg0fr",
+          "src": "data/linebook5.js?v=my4u8bw4",
           "target": "data/linebook5.js"
         },
         {
-          "src": "data/linebook6.js?v=my4pg0fr",
+          "src": "data/linebook6.js?v=my4u8bw4",
           "target": "data/linebook6.js"
         },
         {
-          "src": "data/scenebook2.js?v=my4pg0fr",
+          "src": "data/scenebook2.js?v=my4u8bw4",
           "target": "data/scenebook2.js"
         },
         {
-          "src": "data/scenebook8.js?v=my4pg0fr",
+          "src": "data/scenebook8.js?v=my4u8bw4",
           "target": "data/scenebook8.js"
         },
         {
-          "src": "data/scenebook6.js?v=my4pg0fr",
+          "src": "data/scenebook6.js?v=my4u8bw4",
           "target": "data/scenebook6.js"
         },
         {
-          "src": "data/scenebook3.js?v=my4pg0fr",
+          "src": "data/scenebook3.js?v=my4u8bw4",
           "target": "data/scenebook3.js"
         },
         {
-          "src": "data/scenebook7.js?v=my4pg0fr",
+          "src": "data/scenebook7.js?v=my4u8bw4",
           "target": "data/scenebook7.js"
         },
         {
-          "src": "data/scenebook10.js?v=my4pg0fr",
+          "src": "data/scenebook10.js?v=my4u8bw4",
           "target": "data/scenebook10.js"
         },
         {
-          "src": "data/scenebook11.js?v=my4pg0fr",
+          "src": "data/scenebook11.js?v=my4u8bw4",
           "target": "data/scenebook11.js"
         },
         {
-          "src": "data/scenebook4.js?v=my4pg0fr",
+          "src": "data/scenebook4.js?v=my4u8bw4",
           "target": "data/scenebook4.js"
         },
         {
-          "src": "data/scenebook2x.js?v=my4pg0fr",
+          "src": "data/scenebook2x.js?v=my4u8bw4",
           "target": "data/scenebook2x.js"
         },
         {
-          "src": "data/scenebook1.js?v=my4pg0fr",
+          "src": "data/scenebook1.js?v=my4u8bw4",
           "target": "data/scenebook1.js"
         },
         {
-          "src": "data/scenebook3x.js?v=my4pg0fr",
+          "src": "data/scenebook3x.js?v=my4u8bw4",
           "target": "data/scenebook3x.js"
         },
         {
-          "src": "data/scenebook5.js?v=my4pg0fr",
+          "src": "data/scenebook5.js?v=my4u8bw4",
           "target": "data/scenebook5.js"
         },
         {
-          "src": "data/scenebook6x.js?v=my4pg0fr",
+          "src": "data/scenebook6x.js?v=my4u8bw4",
           "target": "data/scenebook6x.js"
         },
         {
-          "src": "data/scenebook8x.js?v=my4pg0fr",
+          "src": "data/scenebook8x.js?v=my4u8bw4",
           "target": "data/scenebook8x.js"
         },
         {
-          "src": "data/scenebook7x.js?v=my4pg0fr",
+          "src": "data/scenebook7x.js?v=my4u8bw4",
           "target": "data/scenebook7x.js"
         },
         {
-          "src": "data/scenebook10x.js?v=my4pg0fr",
+          "src": "data/scenebook10x.js?v=my4u8bw4",
           "target": "data/scenebook10x.js"
         },
         {
-          "src": "data/scenebook9.js?v=my4pg0fr",
+          "src": "data/scenebook9.js?v=my4u8bw4",
           "target": "data/scenebook9.js"
         },
         {
-          "src": "data/scenebook_lk1.js?v=my4pg0fr",
+          "src": "data/scenebook_lk1.js?v=my4u8bw4",
           "target": "data/scenebook_lk1.js"
         },
         {
-          "src": "data/scenebook_lk2.js?v=my4pg0fr",
+          "src": "data/scenebook_lk2.js?v=my4u8bw4",
           "target": "data/scenebook_lk2.js"
         },
         {
-          "src": "data/scenebook_lk3.js?v=my4pg0fr",
+          "src": "data/scenebook_lk3.js?v=my4u8bw4",
           "target": "data/scenebook_lk3.js"
         },
         {
-          "src": "data/scenebad1.js?v=my4pg0fr",
+          "src": "data/scenebad1.js?v=my4u8bw4",
           "target": "data/scenebad1.js"
         },
         {
-          "src": "data/scenebad2.js?v=my4pg0fr",
+          "src": "data/scenebad2.js?v=my4u8bw4",
           "target": "data/scenebad2.js"
         },
         {
-          "src": "data/scenebad3.js?v=my4pg0fr",
+          "src": "data/scenebad3.js?v=my4u8bw4",
           "target": "data/scenebad3.js"
         },
         {
-          "src": "engine/speech.js?v=my4pg0fr",
+          "src": "engine/speech.js?v=my4u8bw4",
           "target": "engine/speech.js"
         },
         {
-          "src": "engine/stance.js?v=my4pg0fr",
+          "src": "engine/stance.js?v=my4u8bw4",
           "target": "engine/stance.js"
         },
         {
-          "src": "engine/plight.js?v=my4pg0fr",
+          "src": "engine/plight.js?v=my4u8bw4",
           "target": "engine/plight.js"
         },
         {
-          "src": "data/bentbook.js?v=my4pg0fr",
+          "src": "data/bentbook.js?v=my4u8bw4",
           "target": "data/bentbook.js"
         },
         {
-          "src": "data/bentevents.js?v=my4pg0fr",
+          "src": "data/bentevents.js?v=my4u8bw4",
           "target": "data/bentevents.js"
         },
         {
-          "src": "engine/bent.js?v=my4pg0fr",
+          "src": "engine/bent.js?v=my4u8bw4",
           "target": "engine/bent.js"
         },
         {
-          "src": "engine/growk.js?v=my4pg0fr",
+          "src": "engine/growk.js?v=my4u8bw4",
           "target": "engine/growk.js"
         },
         {
-          "src": "data/handtags.js?v=my4pg0fr",
+          "src": "data/handtags.js?v=my4u8bw4",
           "target": "data/handtags.js"
         },
         {
-          "src": "engine/planpath.js?v=my4pg0fr",
+          "src": "engine/planpath.js?v=my4u8bw4",
           "target": "engine/planpath.js"
         },
         {
-          "src": "engine/standoff.js?v=my4pg0fr",
+          "src": "engine/standoff.js?v=my4u8bw4",
           "target": "engine/standoff.js"
         },
         {
-          "src": "engine/motive.js?v=my4pg0fr",
+          "src": "engine/motive.js?v=my4u8bw4",
           "target": "engine/motive.js"
         },
         {
-          "src": "data/rp_hostile.js?v=my4pg0fr",
+          "src": "data/rp_hostile.js?v=my4u8bw4",
           "target": "data/rp_hostile.js"
         },
         {
-          "src": "data/rp_social.js?v=my4pg0fr",
+          "src": "data/rp_social.js?v=my4u8bw4",
           "target": "data/rp_social.js"
         },
         {
-          "src": "data/rp_bond.js?v=my4pg0fr",
+          "src": "data/rp_bond.js?v=my4u8bw4",
           "target": "data/rp_bond.js"
         },
         {
-          "src": "data/rp_sect.js?v=my4pg0fr",
+          "src": "data/rp_sect.js?v=my4u8bw4",
           "target": "data/rp_sect.js"
         },
         {
-          "src": "data/rp_world.js?v=my4pg0fr",
+          "src": "data/rp_world.js?v=my4u8bw4",
           "target": "data/rp_world.js"
         },
         {
-          "src": "data/rp_road.js?v=my4pg0fr",
+          "src": "data/rp_road.js?v=my4u8bw4",
           "target": "data/rp_road.js"
         },
         {
-          "src": "data/rp_life.js?v=my4pg0fr",
+          "src": "data/rp_life.js?v=my4u8bw4",
           "target": "data/rp_life.js"
         },
         {
-          "src": "data/rp_any.js?v=my4pg0fr",
+          "src": "data/rp_any.js?v=my4u8bw4",
           "target": "data/rp_any.js"
         },
         {
-          "src": "data/rp_special.js?v=my4pg0fr",
+          "src": "data/rp_special.js?v=my4u8bw4",
           "target": "data/rp_special.js"
         },
         {
-          "src": "data/rp_leads.js?v=my4pg0fr",
+          "src": "data/rp_leads.js?v=my4u8bw4",
           "target": "data/rp_leads.js"
         },
         {
-          "src": "data/rp_ev_base.js?v=my4pg0fr",
+          "src": "data/rp_ev_base.js?v=my4u8bw4",
           "target": "data/rp_ev_base.js"
         },
         {
-          "src": "data/rp_ev_p01.js?v=my4pg0fr",
+          "src": "data/rp_ev_p01.js?v=my4u8bw4",
           "target": "data/rp_ev_p01.js"
         },
         {
-          "src": "data/rp_ev_p02.js?v=my4pg0fr",
+          "src": "data/rp_ev_p02.js?v=my4u8bw4",
           "target": "data/rp_ev_p02.js"
         },
         {
-          "src": "data/rp_ev_p03.js?v=my4pg0fr",
+          "src": "data/rp_ev_p03.js?v=my4u8bw4",
           "target": "data/rp_ev_p03.js"
         },
         {
-          "src": "data/rp_ev_p04.js?v=my4pg0fr",
+          "src": "data/rp_ev_p04.js?v=my4u8bw4",
           "target": "data/rp_ev_p04.js"
         },
         {
-          "src": "data/rp_ev_p05.js?v=my4pg0fr",
+          "src": "data/rp_ev_p05.js?v=my4u8bw4",
           "target": "data/rp_ev_p05.js"
         },
         {
-          "src": "data/rp_ev_p06.js?v=my4pg0fr",
+          "src": "data/rp_ev_p06.js?v=my4u8bw4",
           "target": "data/rp_ev_p06.js"
         },
         {
-          "src": "data/rp_ev_p07.js?v=my4pg0fr",
+          "src": "data/rp_ev_p07.js?v=my4u8bw4",
           "target": "data/rp_ev_p07.js"
         },
         {
-          "src": "data/rp_ev_p08.js?v=my4pg0fr",
+          "src": "data/rp_ev_p08.js?v=my4u8bw4",
           "target": "data/rp_ev_p08.js"
         },
         {
-          "src": "data/rp_ev_p09.js?v=my4pg0fr",
+          "src": "data/rp_ev_p09.js?v=my4u8bw4",
           "target": "data/rp_ev_p09.js"
         },
         {
-          "src": "data/rp_ev_p10.js?v=my4pg0fr",
+          "src": "data/rp_ev_p10.js?v=my4u8bw4",
           "target": "data/rp_ev_p10.js"
         },
         {
-          "src": "data/rp_ev_p11.js?v=my4pg0fr",
+          "src": "data/rp_ev_p11.js?v=my4u8bw4",
           "target": "data/rp_ev_p11.js"
         },
         {
-          "src": "data/rp_ev_p12.js?v=my4pg0fr",
+          "src": "data/rp_ev_p12.js?v=my4u8bw4",
           "target": "data/rp_ev_p12.js"
         },
         {
-          "src": "data/rp_ev_p13.js?v=my4pg0fr",
+          "src": "data/rp_ev_p13.js?v=my4u8bw4",
           "target": "data/rp_ev_p13.js"
         },
         {
-          "src": "data/rp_ev_p14.js?v=my4pg0fr",
+          "src": "data/rp_ev_p14.js?v=my4u8bw4",
           "target": "data/rp_ev_p14.js"
         },
         {
-          "src": "data/rp_ev_p15.js?v=my4pg0fr",
+          "src": "data/rp_ev_p15.js?v=my4u8bw4",
           "target": "data/rp_ev_p15.js"
         },
         {
-          "src": "data/rp_ev_p16.js?v=my4pg0fr",
+          "src": "data/rp_ev_p16.js?v=my4u8bw4",
           "target": "data/rp_ev_p16.js"
         },
         {
-          "src": "data/rp_ev_p17.js?v=my4pg0fr",
+          "src": "data/rp_ev_p17.js?v=my4u8bw4",
           "target": "data/rp_ev_p17.js"
         },
         {
-          "src": "data/rp_ev_p18.js?v=my4pg0fr",
+          "src": "data/rp_ev_p18.js?v=my4u8bw4",
           "target": "data/rp_ev_p18.js"
         },
         {
-          "src": "data/rp_ev_p19.js?v=my4pg0fr",
+          "src": "data/rp_ev_p19.js?v=my4u8bw4",
           "target": "data/rp_ev_p19.js"
         },
         {
-          "src": "data/rp_ev_p20.js?v=my4pg0fr",
+          "src": "data/rp_ev_p20.js?v=my4u8bw4",
           "target": "data/rp_ev_p20.js"
         },
         {
-          "src": "data/rp_ev_p21.js?v=my4pg0fr",
+          "src": "data/rp_ev_p21.js?v=my4u8bw4",
           "target": "data/rp_ev_p21.js"
         },
         {
-          "src": "data/rp_ev_p22.js?v=my4pg0fr",
+          "src": "data/rp_ev_p22.js?v=my4u8bw4",
           "target": "data/rp_ev_p22.js"
         },
         {
-          "src": "data/rp_ev_p23.js?v=my4pg0fr",
+          "src": "data/rp_ev_p23.js?v=my4u8bw4",
           "target": "data/rp_ev_p23.js"
         },
         {
-          "src": "data/rp_ev_p24.js?v=my4pg0fr",
+          "src": "data/rp_ev_p24.js?v=my4u8bw4",
           "target": "data/rp_ev_p24.js"
         },
         {
-          "src": "data/rp_ev_p25.js?v=my4pg0fr",
+          "src": "data/rp_ev_p25.js?v=my4u8bw4",
           "target": "data/rp_ev_p25.js"
         },
         {
-          "src": "data/rp_ev_p26.js?v=my4pg0fr",
+          "src": "data/rp_ev_p26.js?v=my4u8bw4",
           "target": "data/rp_ev_p26.js"
         },
         {
-          "src": "data/rp_ev_p27.js?v=my4pg0fr",
+          "src": "data/rp_ev_p27.js?v=my4u8bw4",
           "target": "data/rp_ev_p27.js"
         },
         {
-          "src": "data/rp_ev_p28.js?v=my4pg0fr",
+          "src": "data/rp_ev_p28.js?v=my4u8bw4",
           "target": "data/rp_ev_p28.js"
         },
         {
-          "src": "data/rp_ev_p29.js?v=my4pg0fr",
+          "src": "data/rp_ev_p29.js?v=my4u8bw4",
           "target": "data/rp_ev_p29.js"
         },
         {
-          "src": "data/rp_ev_p30.js?v=my4pg0fr",
+          "src": "data/rp_ev_p30.js?v=my4u8bw4",
           "target": "data/rp_ev_p30.js"
         },
         {
-          "src": "data/rp_ev_p31.js?v=my4pg0fr",
+          "src": "data/rp_ev_p31.js?v=my4u8bw4",
           "target": "data/rp_ev_p31.js"
         },
         {
-          "src": "data/rp_ev_p32.js?v=my4pg0fr",
+          "src": "data/rp_ev_p32.js?v=my4u8bw4",
           "target": "data/rp_ev_p32.js"
         },
         {
-          "src": "data/rp_ev_p33.js?v=my4pg0fr",
+          "src": "data/rp_ev_p33.js?v=my4u8bw4",
           "target": "data/rp_ev_p33.js"
         },
         {
-          "src": "data/rp_ev_p34.js?v=my4pg0fr",
+          "src": "data/rp_ev_p34.js?v=my4u8bw4",
           "target": "data/rp_ev_p34.js"
         },
         {
-          "src": "data/rp_ev_p35.js?v=my4pg0fr",
+          "src": "data/rp_ev_p35.js?v=my4u8bw4",
           "target": "data/rp_ev_p35.js"
         },
         {
-          "src": "data/rp_ev_p36.js?v=my4pg0fr",
+          "src": "data/rp_ev_p36.js?v=my4u8bw4",
           "target": "data/rp_ev_p36.js"
         },
         {
-          "src": "data/rp_ev_p37.js?v=my4pg0fr",
+          "src": "data/rp_ev_p37.js?v=my4u8bw4",
           "target": "data/rp_ev_p37.js"
         },
         {
-          "src": "data/rp_ev_p38.js?v=my4pg0fr",
+          "src": "data/rp_ev_p38.js?v=my4u8bw4",
           "target": "data/rp_ev_p38.js"
         },
         {
-          "src": "data/rp_ev_p39.js?v=my4pg0fr",
+          "src": "data/rp_ev_p39.js?v=my4u8bw4",
           "target": "data/rp_ev_p39.js"
         },
         {
-          "src": "data/rp_ev_p40.js?v=my4pg0fr",
+          "src": "data/rp_ev_p40.js?v=my4u8bw4",
           "target": "data/rp_ev_p40.js"
         },
         {
-          "src": "data/rp_ev_p41.js?v=my4pg0fr",
+          "src": "data/rp_ev_p41.js?v=my4u8bw4",
           "target": "data/rp_ev_p41.js"
         },
         {
-          "src": "data/rp_ev_p42.js?v=my4pg0fr",
+          "src": "data/rp_ev_p42.js?v=my4u8bw4",
           "target": "data/rp_ev_p42.js"
         },
         {
-          "src": "data/rp_ev_p43.js?v=my4pg0fr",
+          "src": "data/rp_ev_p43.js?v=my4u8bw4",
           "target": "data/rp_ev_p43.js"
         },
         {
-          "src": "data/rp_ev_p44.js?v=my4pg0fr",
+          "src": "data/rp_ev_p44.js?v=my4u8bw4",
           "target": "data/rp_ev_p44.js"
         },
         {
-          "src": "data/rp_ev_p45.js?v=my4pg0fr",
+          "src": "data/rp_ev_p45.js?v=my4u8bw4",
           "target": "data/rp_ev_p45.js"
         },
         {
-          "src": "data/rp_ev_p46.js?v=my4pg0fr",
+          "src": "data/rp_ev_p46.js?v=my4u8bw4",
           "target": "data/rp_ev_p46.js"
         },
         {
-          "src": "data/rp_ev_f1.js?v=my4pg0fr",
+          "src": "data/rp_ev_f1.js?v=my4u8bw4",
           "target": "data/rp_ev_f1.js"
         },
         {
-          "src": "data/rp_ev_f2.js?v=my4pg0fr",
+          "src": "data/rp_ev_f2.js?v=my4u8bw4",
           "target": "data/rp_ev_f2.js"
         },
         {
-          "src": "engine/repertoire.js?v=my4pg0fr",
+          "src": "engine/repertoire.js?v=my4u8bw4",
           "target": "engine/repertoire.js"
         },
         {
-          "src": "engine/labelvar.js?v=my4pg0fr",
+          "src": "engine/labelvar.js?v=my4u8bw4",
           "target": "engine/labelvar.js"
         },
         {
-          "src": "engine/choice.js?v=my4pg0fr",
+          "src": "engine/choice.js?v=my4u8bw4",
           "target": "engine/choice.js"
         },
         {
-          "src": "v2/combat/engine/bout.js?v=my4pg0fr",
+          "src": "v2/combat/engine/bout.js?v=my4u8bw4",
           "target": "v2/combat/engine/bout.js"
         },
         {
-          "src": "engine/continuity.js?v=my4pg0fr",
+          "src": "engine/continuity.js?v=my4u8bw4",
           "target": "engine/continuity.js"
         },
         {
-          "src": "engine/editorial.js?v=my4pg0fr",
+          "src": "engine/editorial.js?v=my4u8bw4",
           "target": "engine/editorial.js"
         },
         {
-          "src": "data/homekid.js?v=my4pg0fr",
+          "src": "data/homekid.js?v=my4u8bw4",
           "target": "data/homekid.js"
         },
         {
-          "src": "data/kidpocket_sect.js?v=my4pg0fr",
+          "src": "data/kidpocket_sect.js?v=my4u8bw4",
           "target": "data/kidpocket_sect.js"
         },
         {
-          "src": "data/kidpocket_clan.js?v=my4pg0fr",
+          "src": "data/kidpocket_clan.js?v=my4u8bw4",
           "target": "data/kidpocket_clan.js"
         },
         {
-          "src": "data/kidpocket_town.js?v=my4pg0fr",
+          "src": "data/kidpocket_town.js?v=my4u8bw4",
           "target": "data/kidpocket_town.js"
         },
         {
-          "src": "data/kidpocket_more.js?v=my4pg0fr",
+          "src": "data/kidpocket_more.js?v=my4u8bw4",
           "target": "data/kidpocket_more.js"
         },
         {
-          "src": "data/kidpocket_edge.js?v=my4pg0fr",
+          "src": "data/kidpocket_edge.js?v=my4u8bw4",
           "target": "data/kidpocket_edge.js"
         },
         {
-          "src": "engine/v3core.js?v=my4pg0fr",
+          "src": "engine/v3core.js?v=my4u8bw4",
           "target": "engine/v3core.js"
         },
         {
-          "src": "engine/relationships.js?v=my4pg0fr",
+          "src": "engine/relationships.js?v=my4u8bw4",
           "target": "engine/relationships.js"
         },
         {
-          "src": "engine/foundation.js?v=my4pg0fr",
+          "src": "engine/foundation.js?v=my4u8bw4",
           "target": "engine/foundation.js"
         },
         {
-          "src": "engine/epithet-provenance.js?v=my4pg0fr",
+          "src": "engine/epithet-provenance.js?v=my4u8bw4",
           "target": "engine/epithet-provenance.js"
         },
         {
-          "src": "engine/tournaments.js?v=my4pg0fr",
+          "src": "engine/tournaments.js?v=my4u8bw4",
           "target": "engine/tournaments.js"
         },
         {
-          "src": "v2/data/people.js?v=my4pg0fr",
+          "src": "v2/data/people.js?v=my4u8bw4",
           "target": "v2/data/people.js"
         },
         {
-          "src": "v2/data/leads.js?v=my4pg0fr",
+          "src": "v2/data/leads.js?v=my4u8bw4",
           "target": "v2/data/leads.js"
         },
         {
-          "src": "v2/data/peers.js?v=my4pg0fr",
+          "src": "v2/data/peers.js?v=my4u8bw4",
           "target": "v2/data/peers.js"
         },
         {
-          "src": "v2/data/world.js?v=my4pg0fr",
+          "src": "v2/data/world.js?v=my4u8bw4",
           "target": "v2/data/world.js"
         },
         {
-          "src": "v2/data/relations.js?v=my4pg0fr",
+          "src": "v2/data/relations.js?v=my4u8bw4",
           "target": "v2/data/relations.js"
         },
         {
-          "src": "v2/data/evfix.js?v=my4pg0fr",
+          "src": "v2/data/evfix.js?v=my4u8bw4",
           "target": "v2/data/evfix.js"
         },
         {
-          "src": "v2/data/kidfit.js?v=my4pg0fr",
+          "src": "v2/data/kidfit.js?v=my4u8bw4",
           "target": "v2/data/kidfit.js"
         },
         {
-          "src": "v2/data/arcs.js?v=my4pg0fr",
+          "src": "v2/data/arcs.js?v=my4u8bw4",
           "target": "v2/data/arcs.js"
         },
         {
-          "src": "v2/data/camps.js?v=my4pg0fr",
+          "src": "v2/data/camps.js?v=my4u8bw4",
           "target": "v2/data/camps.js"
         },
         {
-          "src": "v2/data/arcs_war.js?v=my4pg0fr",
+          "src": "v2/data/arcs_war.js?v=my4u8bw4",
           "target": "v2/data/arcs_war.js"
         },
         {
-          "src": "v2/data/chapters.js?v=my4pg0fr",
+          "src": "v2/data/chapters.js?v=my4u8bw4",
           "target": "v2/data/chapters.js"
         },
         {
-          "src": "v2/data/evtax.js?v=my4pg0fr",
+          "src": "v2/data/evtax.js?v=my4u8bw4",
           "target": "v2/data/evtax.js"
         },
         {
-          "src": "v2/engine/v2.js?v=my4pg0fr",
+          "src": "v2/engine/v2.js?v=my4u8bw4",
           "target": "v2/engine/v2.js"
         },
         {
-          "src": "v2/engine/arcs.js?v=my4pg0fr",
+          "src": "v2/engine/arcs.js?v=my4u8bw4",
           "target": "v2/engine/arcs.js"
         },
         {
-          "src": "v2/data/lead_born.js?v=my4pg0fr",
+          "src": "v2/data/lead_born.js?v=my4u8bw4",
           "target": "v2/data/lead_born.js"
         },
         {
-          "src": "v2/data/hwa_stages.js?v=my4pg0fr",
+          "src": "v2/data/hwa_stages.js?v=my4u8bw4",
           "target": "v2/data/hwa_stages.js"
         },
         {
-          "src": "v2/engine/leadborn.js?v=my4pg0fr",
+          "src": "v2/engine/leadborn.js?v=my4u8bw4",
           "target": "v2/engine/leadborn.js"
         },
         {
-          "src": "v2/engine/afterwar.js?v=my4pg0fr",
+          "src": "v2/engine/afterwar.js?v=my4u8bw4",
           "target": "v2/engine/afterwar.js"
         },
         {
-          "src": "v2/engine/growth.js?v=my4pg0fr",
+          "src": "v2/engine/growth.js?v=my4u8bw4",
           "target": "v2/engine/growth.js"
         },
         {
-          "src": "v2/data/act_want.js?v=my4pg0fr",
+          "src": "v2/data/act_want.js?v=my4u8bw4",
           "target": "v2/data/act_want.js"
         },
         {
-          "src": "v2/data/act_mentor.js?v=my4pg0fr",
+          "src": "v2/data/act_mentor.js?v=my4u8bw4",
           "target": "v2/data/act_mentor.js"
         },
         {
-          "src": "v2/engine/mentor.js?v=my4pg0fr",
+          "src": "v2/engine/mentor.js?v=my4u8bw4",
           "target": "v2/engine/mentor.js"
         },
         {
-          "src": "v2/data/act_giving.js?v=my4pg0fr",
+          "src": "v2/data/act_giving.js?v=my4u8bw4",
           "target": "v2/data/act_giving.js"
         },
         {
-          "src": "v2/engine/giving.js?v=my4pg0fr",
+          "src": "v2/engine/giving.js?v=my4u8bw4",
           "target": "v2/engine/giving.js"
         },
         {
-          "src": "v2/data/act_teach.js?v=my4pg0fr",
+          "src": "v2/data/act_teach.js?v=my4u8bw4",
           "target": "v2/data/act_teach.js"
         },
         {
-          "src": "v2/engine/teach.js?v=my4pg0fr",
+          "src": "v2/engine/teach.js?v=my4u8bw4",
           "target": "v2/engine/teach.js"
         },
         {
-          "src": "v2/data/leadmini.js?v=my4pg0fr",
+          "src": "v2/data/leadmini.js?v=my4u8bw4",
           "target": "v2/data/leadmini.js"
         },
         {
-          "src": "v2/data/leadmini2.js?v=my4pg0fr",
+          "src": "v2/data/leadmini2.js?v=my4u8bw4",
           "target": "v2/data/leadmini2.js"
         },
         {
-          "src": "v2/data/leadmini3.js?v=my4pg0fr",
+          "src": "v2/data/leadmini3.js?v=my4u8bw4",
           "target": "v2/data/leadmini3.js"
         },
         {
-          "src": "v2/data/leadev/wisocheong.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wisocheong.js?v=my4u8bw4",
           "target": "v2/data/leadev/wisocheong.js"
         },
         {
-          "src": "v2/data/leadev/wisocheong_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wisocheong_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/wisocheong_talk.js"
         },
         {
-          "src": "v2/data/leadev/wisocheong_talk2.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wisocheong_talk2.js?v=my4u8bw4",
           "target": "v2/data/leadev/wisocheong_talk2.js"
         },
         {
-          "src": "v2/data/leadev/wisocheong_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wisocheong_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/wisocheong_bit.js"
         },
         {
-          "src": "v2/data/leadev/dangsomi.js?v=my4pg0fr",
+          "src": "v2/data/leadev/dangsomi.js?v=my4u8bw4",
           "target": "v2/data/leadev/dangsomi.js"
         },
         {
-          "src": "v2/data/leadev/dangsomi_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/dangsomi_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/dangsomi_talk.js"
         },
         {
-          "src": "v2/data/leadev/dangsomi_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/dangsomi_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/dangsomi_bit.js"
         },
         {
-          "src": "v2/data/leadev/dangseol.js?v=my4pg0fr",
+          "src": "v2/data/leadev/dangseol.js?v=my4u8bw4",
           "target": "v2/data/leadev/dangseol.js"
         },
         {
-          "src": "v2/data/leadev/dangseol_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/dangseol_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/dangseol_talk.js"
         },
         {
-          "src": "v2/data/leadev/dangseol_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/dangseol_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/dangseol_bit.js"
         },
         {
-          "src": "v2/data/leadev/docheongha.js?v=my4pg0fr",
+          "src": "v2/data/leadev/docheongha.js?v=my4u8bw4",
           "target": "v2/data/leadev/docheongha.js"
         },
         {
-          "src": "v2/data/leadev/docheongha_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/docheongha_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/docheongha_talk.js"
         },
         {
-          "src": "v2/data/leadev/docheongha_talk2.js?v=my4pg0fr",
+          "src": "v2/data/leadev/docheongha_talk2.js?v=my4u8bw4",
           "target": "v2/data/leadev/docheongha_talk2.js"
         },
         {
-          "src": "v2/data/leadev/yeonbihong.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeonbihong.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeonbihong.js"
         },
         {
-          "src": "v2/data/leadev/yeonbihong_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeonbihong_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeonbihong_talk.js"
         },
         {
-          "src": "v2/data/leadev/yeonbihong_talk2.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeonbihong_talk2.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeonbihong_talk2.js"
         },
         {
-          "src": "v2/data/leadev/yeonbihong_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeonbihong_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeonbihong_bit.js"
         },
         {
-          "src": "v2/data/leadev/wonji.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wonji.js?v=my4u8bw4",
           "target": "v2/data/leadev/wonji.js"
         },
         {
-          "src": "v2/data/leadev/wonji_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wonji_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/wonji_talk.js"
         },
         {
-          "src": "v2/data/leadev/wonji_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/wonji_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/wonji_bit.js"
         },
         {
-          "src": "v2/data/leadev/namgungrin.js?v=my4pg0fr",
+          "src": "v2/data/leadev/namgungrin.js?v=my4u8bw4",
           "target": "v2/data/leadev/namgungrin.js"
         },
         {
-          "src": "v2/data/leadev/namgungrin_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/namgungrin_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/namgungrin_talk.js"
         },
         {
-          "src": "v2/data/leadev/namgungrin_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/namgungrin_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/namgungrin_bit.js"
         },
         {
-          "src": "v2/data/leadev/macheolgu.js?v=my4pg0fr",
+          "src": "v2/data/leadev/macheolgu.js?v=my4u8bw4",
           "target": "v2/data/leadev/macheolgu.js"
         },
         {
-          "src": "v2/data/leadev/macheolgu_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/macheolgu_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/macheolgu_talk.js"
         },
         {
-          "src": "v2/data/leadev/yayulcho.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yayulcho.js?v=my4u8bw4",
           "target": "v2/data/leadev/yayulcho.js"
         },
         {
-          "src": "v2/data/leadev/yayulcho_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yayulcho_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/yayulcho_talk.js"
         },
         {
-          "src": "v2/data/leadev/yayulcho_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yayulcho_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/yayulcho_bit.js"
         },
         {
-          "src": "v2/data/leadev/yeomsohwa.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeomsohwa.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeomsohwa.js"
         },
         {
-          "src": "v2/data/leadev/yeomsohwa_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeomsohwa_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeomsohwa_talk.js"
         },
         {
-          "src": "v2/data/leadev/yeomsohwa_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/yeomsohwa_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/yeomsohwa_bit.js"
         },
         {
-          "src": "v2/data/leadev/bangsoyeon.js?v=my4pg0fr",
+          "src": "v2/data/leadev/bangsoyeon.js?v=my4u8bw4",
           "target": "v2/data/leadev/bangsoyeon.js"
         },
         {
-          "src": "v2/data/leadev/bangsoyeon_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/bangsoyeon_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/bangsoyeon_talk.js"
         },
         {
-          "src": "v2/data/leadev/seolharin.js?v=my4pg0fr",
+          "src": "v2/data/leadev/seolharin.js?v=my4u8bw4",
           "target": "v2/data/leadev/seolharin.js"
         },
         {
-          "src": "v2/data/leadev/seolharin_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/seolharin_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/seolharin_talk.js"
         },
         {
-          "src": "v2/data/leadev/seolharin_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/seolharin_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/seolharin_bit.js"
         },
         {
-          "src": "v2/data/leadev/gwakeunseol.js?v=my4pg0fr",
+          "src": "v2/data/leadev/gwakeunseol.js?v=my4u8bw4",
           "target": "v2/data/leadev/gwakeunseol.js"
         },
         {
-          "src": "v2/data/leadev/gwakeunseol_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/gwakeunseol_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/gwakeunseol_talk.js"
         },
         {
-          "src": "v2/data/leadev/gwakeunseol_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/gwakeunseol_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/gwakeunseol_bit.js"
         },
         {
-          "src": "v2/data/leadev/gangsoeo.js?v=my4pg0fr",
+          "src": "v2/data/leadev/gangsoeo.js?v=my4u8bw4",
           "target": "v2/data/leadev/gangsoeo.js"
         },
         {
-          "src": "v2/data/leadev/gangsoeo_talk.js?v=my4pg0fr",
+          "src": "v2/data/leadev/gangsoeo_talk.js?v=my4u8bw4",
           "target": "v2/data/leadev/gangsoeo_talk.js"
         },
         {
-          "src": "v2/data/leadev/gangsoeo_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/gangsoeo_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/gangsoeo_bit.js"
         },
         {
-          "src": "v2/data/leadev/bangsoyeon_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/bangsoyeon_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/bangsoyeon_bit.js"
         },
         {
-          "src": "v2/data/leadev/macheolgu_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/macheolgu_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/macheolgu_bit.js"
         },
         {
-          "src": "v2/data/leadev/docheongha_bit.js?v=my4pg0fr",
+          "src": "v2/data/leadev/docheongha_bit.js?v=my4u8bw4",
           "target": "v2/data/leadev/docheongha_bit.js"
         },
         {
-          "src": "v2/data/land.js?v=my4pg0fr",
+          "src": "v2/data/land.js?v=my4u8bw4",
           "target": "v2/data/land.js"
         },
         {
-          "src": "v2/data/ways.js?v=my4pg0fr",
+          "src": "v2/data/ways.js?v=my4u8bw4",
           "target": "v2/data/ways.js"
         },
         {
-          "src": "v2/data/biome.js?v=my4pg0fr",
+          "src": "v2/data/biome.js?v=my4u8bw4",
           "target": "v2/data/biome.js"
         },
         {
-          "src": "v2/engine/reach.js?v=my4pg0fr",
+          "src": "v2/engine/reach.js?v=my4u8bw4",
           "target": "v2/engine/reach.js"
         },
         {
-          "src": "v2/engine/land.js?v=my4pg0fr",
+          "src": "v2/engine/land.js?v=my4u8bw4",
           "target": "v2/engine/land.js"
         },
         {
-          "src": "v2/engine/site.js?v=my4pg0fr",
+          "src": "v2/engine/site.js?v=my4u8bw4",
           "target": "v2/engine/site.js"
         },
         {
-          "src": "v2/engine/leadev.js?v=my4pg0fr",
+          "src": "v2/engine/leadev.js?v=my4u8bw4",
           "target": "v2/engine/leadev.js"
         },
         {
-          "src": "v2/engine/leadbit.js?v=my4pg0fr",
+          "src": "v2/engine/leadbit.js?v=my4u8bw4",
           "target": "v2/engine/leadbit.js"
         },
         {
-          "src": "v2/engine/compfx.js?v=my4pg0fr",
+          "src": "v2/engine/compfx.js?v=my4u8bw4",
           "target": "v2/engine/compfx.js"
         },
         {
-          "src": "v2/data/crossing.js?v=my4pg0fr",
+          "src": "v2/data/crossing.js?v=my4u8bw4",
           "target": "v2/data/crossing.js"
         },
         {
-          "src": "v2/engine/crossing.js?v=my4pg0fr",
+          "src": "v2/engine/crossing.js?v=my4u8bw4",
           "target": "v2/engine/crossing.js"
         },
         {
-          "src": "v2/data/goods.js?v=my4pg0fr",
+          "src": "v2/data/goods.js?v=my4u8bw4",
           "target": "v2/data/goods.js"
         },
         {
-          "src": "v2/data/econ_story.js?v=my4pg0fr",
+          "src": "v2/data/econ_story.js?v=my4u8bw4",
           "target": "v2/data/econ_story.js"
         },
         {
-          "src": "v2/engine/bag.js?v=my4pg0fr",
+          "src": "v2/engine/bag.js?v=my4u8bw4",
           "target": "v2/engine/bag.js"
         },
         {
-          "src": "v2/engine/economy.js?v=my4pg0fr",
+          "src": "v2/engine/economy.js?v=my4u8bw4",
           "target": "v2/engine/economy.js"
         },
         {
-          "src": "v2/data/outing.js?v=my4pg0fr",
+          "src": "v2/data/outing.js?v=my4u8bw4",
           "target": "v2/data/outing.js"
         },
         {
-          "src": "v2/engine/outing.js?v=my4pg0fr",
+          "src": "v2/engine/outing.js?v=my4u8bw4",
           "target": "v2/engine/outing.js"
         },
         {
-          "src": "v2/engine/econtale.js?v=my4pg0fr",
+          "src": "v2/engine/econtale.js?v=my4u8bw4",
           "target": "v2/engine/econtale.js"
         },
         {
-          "src": "v2/data/partings.js?v=my4pg0fr",
+          "src": "v2/data/partings.js?v=my4u8bw4",
           "target": "v2/data/partings.js"
         },
         {
-          "src": "v2/engine/partings.js?v=my4pg0fr",
+          "src": "v2/engine/partings.js?v=my4u8bw4",
           "target": "v2/engine/partings.js"
         },
         {
-          "src": "v2/data/side/heugun.js?v=my4pg0fr",
+          "src": "v2/data/side/heugun.js?v=my4u8bw4",
           "target": "v2/data/side/heugun.js"
         },
         {
-          "src": "v2/data/side/herb.js?v=my4pg0fr",
+          "src": "v2/data/side/herb.js?v=my4u8bw4",
           "target": "v2/data/side/herb.js"
         },
         {
-          "src": "v2/data/side/tomb.js?v=my4pg0fr",
+          "src": "v2/data/side/tomb.js?v=my4u8bw4",
           "target": "v2/data/side/tomb.js"
         },
         {
-          "src": "v2/data/side/tie.js?v=my4pg0fr",
+          "src": "v2/data/side/tie.js?v=my4u8bw4",
           "target": "v2/data/side/tie.js"
         },
         {
-          "src": "v2/data/side/fiend.js?v=my4pg0fr",
+          "src": "v2/data/side/fiend.js?v=my4u8bw4",
           "target": "v2/data/side/fiend.js"
         },
         {
-          "src": "v2/data/side/expand.js?v=my4pg0fr",
+          "src": "v2/data/side/expand.js?v=my4u8bw4",
           "target": "v2/data/side/expand.js"
         },
         {
-          "src": "v2/data/side/beast.js?v=my4pg0fr",
+          "src": "v2/data/side/beast.js?v=my4u8bw4",
           "target": "v2/data/side/beast.js"
         },
         {
-          "src": "v2/data/hall/huashan.js?v=my4pg0fr",
+          "src": "v2/data/hall/huashan.js?v=my4u8bw4",
           "target": "v2/data/hall/huashan.js"
         },
         {
-          "src": "v2/data/hall/shaolin.js?v=my4pg0fr",
+          "src": "v2/data/hall/shaolin.js?v=my4u8bw4",
           "target": "v2/data/hall/shaolin.js"
         },
         {
-          "src": "v2/data/hall/namgung.js?v=my4pg0fr",
+          "src": "v2/data/hall/namgung.js?v=my4u8bw4",
           "target": "v2/data/hall/namgung.js"
         },
         {
-          "src": "v2/data/hall/tang.js?v=my4pg0fr",
+          "src": "v2/data/hall/tang.js?v=my4u8bw4",
           "target": "v2/data/hall/tang.js"
         },
         {
-          "src": "v2/data/hall/demon.js?v=my4pg0fr",
+          "src": "v2/data/hall/demon.js?v=my4u8bw4",
           "target": "v2/data/hall/demon.js"
         },
         {
-          "src": "v2/data/hall/nokrim.js?v=my4pg0fr",
+          "src": "v2/data/hall/nokrim.js?v=my4u8bw4",
           "target": "v2/data/hall/nokrim.js"
         },
         {
-          "src": "v2/data/hall/heishui.js?v=my4pg0fr",
+          "src": "v2/data/hall/heishui.js?v=my4u8bw4",
           "target": "v2/data/hall/heishui.js"
         },
         {
-          "src": "v2/data/hall/river.js?v=my4pg0fr",
+          "src": "v2/data/hall/river.js?v=my4u8bw4",
           "target": "v2/data/hall/river.js"
         },
         {
-          "src": "v2/data/hall/bingung.js?v=my4pg0fr",
+          "src": "v2/data/hall/bingung.js?v=my4u8bw4",
           "target": "v2/data/hall/bingung.js"
         },
         {
-          "src": "v2/data/hall/jinyiwei.js?v=my4pg0fr",
+          "src": "v2/data/hall/jinyiwei.js?v=my4u8bw4",
           "target": "v2/data/hall/jinyiwei.js"
         },
         {
-          "src": "v2/data/hall/haomun.js?v=my4pg0fr",
+          "src": "v2/data/hall/haomun.js?v=my4u8bw4",
           "target": "v2/data/hall/haomun.js"
         },
         {
-          "src": "v2/data/hall/gaibang.js?v=my4pg0fr",
+          "src": "v2/data/hall/gaibang.js?v=my4u8bw4",
           "target": "v2/data/hall/gaibang.js"
         },
         {
-          "src": "v2/data/hall/tiejian.js?v=my4pg0fr",
+          "src": "v2/data/hall/tiejian.js?v=my4u8bw4",
           "target": "v2/data/hall/tiejian.js"
         },
         {
-          "src": "v2/data/hall/common.js?v=my4pg0fr",
+          "src": "v2/data/hall/common.js?v=my4u8bw4",
           "target": "v2/data/hall/common.js"
         },
         {
-          "src": "v2/data/season.js?v=my4pg0fr",
+          "src": "v2/data/season.js?v=my4u8bw4",
           "target": "v2/data/season.js"
         },
         {
-          "src": "v2/engine/side.js?v=my4pg0fr",
+          "src": "v2/engine/side.js?v=my4u8bw4",
           "target": "v2/engine/side.js"
         },
         {
-          "src": "v2/engine/hall.js?v=my4pg0fr",
+          "src": "v2/engine/hall.js?v=my4u8bw4",
           "target": "v2/engine/hall.js"
         },
         {
-          "src": "v2/engine/season.js?v=my4pg0fr",
+          "src": "v2/engine/season.js?v=my4u8bw4",
           "target": "v2/engine/season.js"
         },
         {
-          "src": "v2/data/contact.js?v=my4pg0fr",
+          "src": "v2/data/contact.js?v=my4u8bw4",
           "target": "v2/data/contact.js"
         },
         {
-          "src": "v2/engine/contact.js?v=my4pg0fr",
+          "src": "v2/engine/contact.js?v=my4u8bw4",
           "target": "v2/engine/contact.js"
         },
         {
-          "src": "v2/data/hearsay.js?v=my4pg0fr",
+          "src": "v2/data/hearsay.js?v=my4u8bw4",
           "target": "v2/data/hearsay.js"
         },
         {
-          "src": "v2/data/hear/home_a.js?v=my4pg0fr",
+          "src": "v2/data/hear/home_a.js?v=my4u8bw4",
           "target": "v2/data/hear/home_a.js"
         },
         {
-          "src": "v2/data/hear/home_b.js?v=my4pg0fr",
+          "src": "v2/data/hear/home_b.js?v=my4u8bw4",
           "target": "v2/data/hear/home_b.js"
         },
         {
-          "src": "v2/data/hear/home_c.js?v=my4pg0fr",
+          "src": "v2/data/hear/home_c.js?v=my4u8bw4",
           "target": "v2/data/hear/home_c.js"
         },
         {
-          "src": "v2/data/hear/kid_a.js?v=my4pg0fr",
+          "src": "v2/data/hear/kid_a.js?v=my4u8bw4",
           "target": "v2/data/hear/kid_a.js"
         },
         {
-          "src": "v2/data/hear/kid_b.js?v=my4pg0fr",
+          "src": "v2/data/hear/kid_b.js?v=my4u8bw4",
           "target": "v2/data/hear/kid_b.js"
         },
         {
-          "src": "v2/data/hear/kid_c.js?v=my4pg0fr",
+          "src": "v2/data/hear/kid_c.js?v=my4u8bw4",
           "target": "v2/data/hear/kid_c.js"
         },
         {
-          "src": "v2/data/hear/kid_d.js?v=my4pg0fr",
+          "src": "v2/data/hear/kid_d.js?v=my4u8bw4",
           "target": "v2/data/hear/kid_d.js"
         },
         {
-          "src": "v2/data/hear/march.js?v=my4pg0fr",
+          "src": "v2/data/hear/march.js?v=my4u8bw4",
           "target": "v2/data/hear/march.js"
         },
         {
-          "src": "v2/data/hear/rumor_b.js?v=my4pg0fr",
+          "src": "v2/data/hear/rumor_b.js?v=my4u8bw4",
           "target": "v2/data/hear/rumor_b.js"
         },
         {
-          "src": "v2/data/hear/rumor_c.js?v=my4pg0fr",
+          "src": "v2/data/hear/rumor_c.js?v=my4u8bw4",
           "target": "v2/data/hear/rumor_c.js"
         },
         {
-          "src": "v2/data/hear/rumor_d.js?v=my4pg0fr",
+          "src": "v2/data/hear/rumor_d.js?v=my4u8bw4",
           "target": "v2/data/hear/rumor_d.js"
         },
         {
-          "src": "v2/data/townyear.js?v=my4pg0fr",
+          "src": "v2/data/townyear.js?v=my4u8bw4",
           "target": "v2/data/townyear.js"
         },
         {
-          "src": "v2/data/village.js?v=my4pg0fr",
+          "src": "v2/data/village.js?v=my4u8bw4",
           "target": "v2/data/village.js"
         },
         {
-          "src": "v2/data/village/a.js?v=my4pg0fr",
+          "src": "v2/data/village/a.js?v=my4u8bw4",
           "target": "v2/data/village/a.js"
         },
         {
-          "src": "v2/data/village/b.js?v=my4pg0fr",
+          "src": "v2/data/village/b.js?v=my4u8bw4",
           "target": "v2/data/village/b.js"
         },
         {
-          "src": "v2/data/village/c.js?v=my4pg0fr",
+          "src": "v2/data/village/c.js?v=my4u8bw4",
           "target": "v2/data/village/c.js"
         },
         {
-          "src": "v2/engine/hearsay.js?v=my4pg0fr",
+          "src": "v2/engine/hearsay.js?v=my4u8bw4",
           "target": "v2/engine/hearsay.js"
         },
         {
-          "src": "v2/engine/village.js?v=my4pg0fr",
+          "src": "v2/engine/village.js?v=my4u8bw4",
           "target": "v2/engine/village.js"
         },
         {
-          "src": "v2/data/inner.js?v=my4pg0fr",
+          "src": "v2/data/inner.js?v=my4u8bw4",
           "target": "v2/data/inner.js"
         },
         {
-          "src": "v2/engine/inner.js?v=my4pg0fr",
+          "src": "v2/engine/inner.js?v=my4u8bw4",
           "target": "v2/engine/inner.js"
         },
         {
-          "src": "v2/data/boon.js?v=my4pg0fr",
+          "src": "v2/data/boon.js?v=my4u8bw4",
           "target": "v2/data/boon.js"
         },
         {
-          "src": "v2/engine/boon.js?v=my4pg0fr",
+          "src": "v2/engine/boon.js?v=my4u8bw4",
           "target": "v2/engine/boon.js"
         },
         {
-          "src": "v2/engine/siteev.js?v=my4pg0fr",
+          "src": "v2/engine/siteev.js?v=my4u8bw4",
           "target": "v2/engine/siteev.js"
         },
         {
-          "src": "v2/engine/sphere.js?v=my4pg0fr",
+          "src": "v2/engine/sphere.js?v=my4u8bw4",
           "target": "v2/engine/sphere.js"
         },
         {
-          "src": "v2/engine/townyear.js?v=my4pg0fr",
+          "src": "v2/engine/townyear.js?v=my4u8bw4",
           "target": "v2/engine/townyear.js"
         },
         {
-          "src": "v2/data/heir.js?v=my4pg0fr",
+          "src": "v2/data/heir.js?v=my4u8bw4",
           "target": "v2/data/heir.js"
         },
         {
-          "src": "v2/engine/heir.js?v=my4pg0fr",
+          "src": "v2/engine/heir.js?v=my4u8bw4",
           "target": "v2/engine/heir.js"
         },
         {
-          "src": "v2/data/pill_envy.js?v=my4pg0fr",
+          "src": "v2/data/pill_envy.js?v=my4u8bw4",
           "target": "v2/data/pill_envy.js"
         },
         {
-          "src": "v2/engine/pill_envy.js?v=my4pg0fr",
+          "src": "v2/engine/pill_envy.js?v=my4u8bw4",
           "target": "v2/engine/pill_envy.js"
         },
         {
-          "src": "v2/data/act_succ.js?v=my4pg0fr",
+          "src": "v2/data/act_succ.js?v=my4u8bw4",
           "target": "v2/data/act_succ.js"
         },
         {
-          "src": "v2/engine/succ.js?v=my4pg0fr",
+          "src": "v2/engine/succ.js?v=my4u8bw4",
           "target": "v2/engine/succ.js"
         },
         {
-          "src": "v2/data/yongbong.js?v=my4pg0fr",
+          "src": "v2/data/yongbong.js?v=my4u8bw4",
           "target": "v2/data/yongbong.js"
         },
         {
-          "src": "v2/data/yongbong_days.js?v=my4pg0fr",
+          "src": "v2/data/yongbong_days.js?v=my4u8bw4",
           "target": "v2/data/yongbong_days.js"
         },
         {
-          "src": "v2/engine/yongbong.js?v=my4pg0fr",
+          "src": "v2/engine/yongbong.js?v=my4u8bw4",
           "target": "v2/engine/yongbong.js"
         },
         {
-          "src": "v2/engine/evtax.js?v=my4pg0fr",
+          "src": "v2/engine/evtax.js?v=my4u8bw4",
           "target": "v2/engine/evtax.js"
         },
         {
-          "src": "v2/engine/ways.js?v=my4pg0fr",
+          "src": "v2/engine/ways.js?v=my4u8bw4",
           "target": "v2/engine/ways.js"
         },
         {
-          "src": "v2/engine/journey.js?v=my4pg0fr",
+          "src": "v2/engine/journey.js?v=my4u8bw4",
           "target": "v2/engine/journey.js"
         },
         {
-          "src": "v2/engine/chapters.js?v=my4pg0fr",
+          "src": "v2/engine/chapters.js?v=my4u8bw4",
           "target": "v2/engine/chapters.js"
         },
         {
-          "src": "v2/engine/aim.js?v=my4pg0fr",
+          "src": "v2/engine/aim.js?v=my4u8bw4",
           "target": "v2/engine/aim.js"
         },
         {
-          "src": "engine/consent.js?v=my4pg0fr",
+          "src": "data/when.js?v=my4u8bw4",
+          "target": "data/when.js"
+        },
+        {
+          "src": "data/when_events.js?v=my4u8bw4",
+          "target": "data/when_events.js"
+        },
+        {
+          "src": "engine/when.js?v=my4u8bw4",
+          "target": "engine/when.js"
+        },
+        {
+          "src": "engine/consent.js?v=my4u8bw4",
           "target": "engine/consent.js"
         },
         {
-          "src": "engine/talkturn.js?v=my4pg0fr",
+          "src": "engine/talkturn.js?v=my4u8bw4",
           "target": "engine/talkturn.js"
         },
         {
-          "src": "engine/record.js?v=my4pg0fr",
+          "src": "engine/record.js?v=my4u8bw4",
           "target": "engine/record.js"
         },
         {
-          "src": "engine/small.js?v=my4pg0fr",
+          "src": "engine/small.js?v=my4u8bw4",
           "target": "engine/small.js"
         },
         {
-          "src": "data/auto/a1.js?v=my4pg0fr",
+          "src": "data/auto/a1.js?v=my4u8bw4",
           "target": "data/auto/a1.js"
         },
         {
-          "src": "data/auto/a2.js?v=my4pg0fr",
+          "src": "data/auto/a2.js?v=my4u8bw4",
           "target": "data/auto/a2.js"
         },
         {
-          "src": "data/auto/a3.js?v=my4pg0fr",
+          "src": "data/auto/a3.js?v=my4u8bw4",
           "target": "data/auto/a3.js"
         },
         {
-          "src": "data/auto/a4.js?v=my4pg0fr",
+          "src": "data/auto/a4.js?v=my4u8bw4",
           "target": "data/auto/a4.js"
         },
         {
-          "src": "data/auto/a5.js?v=my4pg0fr",
+          "src": "data/auto/a5.js?v=my4u8bw4",
           "target": "data/auto/a5.js"
         },
         {
-          "src": "data/auto/a6.js?v=my4pg0fr",
+          "src": "data/auto/a6.js?v=my4u8bw4",
           "target": "data/auto/a6.js"
         },
         {
-          "src": "data/auto/a7.js?v=my4pg0fr",
+          "src": "data/auto/a7.js?v=my4u8bw4",
           "target": "data/auto/a7.js"
         },
         {
-          "src": "data/auto/a8.js?v=my4pg0fr",
+          "src": "data/auto/a8.js?v=my4u8bw4",
           "target": "data/auto/a8.js"
         },
         {
-          "src": "data/auto/a9.js?v=my4pg0fr",
+          "src": "data/auto/a9.js?v=my4u8bw4",
           "target": "data/auto/a9.js"
         },
         {
-          "src": "data/auto/a10.js?v=my4pg0fr",
+          "src": "data/auto/a10.js?v=my4u8bw4",
           "target": "data/auto/a10.js"
         },
         {
-          "src": "data/auto/a11.js?v=my4pg0fr",
+          "src": "data/auto/a11.js?v=my4u8bw4",
           "target": "data/auto/a11.js"
         },
         {
-          "src": "data/auto/a12.js?v=my4pg0fr",
+          "src": "data/auto/a12.js?v=my4u8bw4",
           "target": "data/auto/a12.js"
         },
         {
-          "src": "data/auto/chat1.js?v=my4pg0fr",
+          "src": "data/auto/chat1.js?v=my4u8bw4",
           "target": "data/auto/chat1.js"
         },
         {
-          "src": "data/auto/chat2.js?v=my4pg0fr",
+          "src": "data/auto/chat2.js?v=my4u8bw4",
           "target": "data/auto/chat2.js"
         },
         {
-          "src": "engine/selfact.js?v=my4pg0fr",
+          "src": "engine/selfact.js?v=my4u8bw4",
           "target": "engine/selfact.js"
         },
         {
-          "src": "engine/known.js?v=my4pg0fr",
+          "src": "engine/known.js?v=my4u8bw4",
           "target": "engine/known.js"
         },
         {
-          "src": "engine/monthlog.js?v=my4pg0fr",
+          "src": "engine/monthlog.js?v=my4u8bw4",
           "target": "engine/monthlog.js"
         },
         {
-          "src": "engine/selfback.js?v=my4pg0fr",
+          "src": "engine/selfback.js?v=my4u8bw4",
           "target": "engine/selfback.js"
         },
         {
-          "src": "v2/ui-pre.js?v=my4pg0fr",
+          "src": "v2/ui-pre.js?v=my4u8bw4",
           "target": "v2/ui-pre.js"
         },
         {
-          "src": "engine/statuses.js?v=my4pg0fr",
+          "src": "engine/statuses.js?v=my4u8bw4",
           "target": "engine/statuses.js"
         },
         {
-          "src": "ui/account.js?v=my4pg0fr",
+          "src": "ui/account.js?v=my4u8bw4",
           "target": "ui/account.js"
         },
         {
-          "src": "ui/core.js?v=my4pg0fr",
+          "src": "ui/core.js?v=my4u8bw4",
           "target": "ui/core.js"
         },
         {
-          "src": "data/mapgeo.js?v=my4pg0fr",
+          "src": "data/mapgeo.js?v=my4u8bw4",
           "target": "data/mapgeo.js"
         },
         {
-          "src": "ui/worldmap.js?v=my4pg0fr",
+          "src": "ui/worldmap.js?v=my4u8bw4",
           "target": "ui/worldmap.js"
         },
         {
-          "src": "ui/mapui.js?v=my4pg0fr",
+          "src": "ui/mapui.js?v=my4u8bw4",
           "target": "ui/mapui.js"
         },
         {
-          "src": "ui/mapmoment.js?v=my4pg0fr",
+          "src": "ui/mapmoment.js?v=my4u8bw4",
           "target": "ui/mapmoment.js"
         },
         {
-          "src": "v2/data/cast-portraits.js?v=my4pg0fr",
+          "src": "v2/data/cast-portraits.js?v=my4u8bw4",
           "target": "v2/data/cast-portraits.js"
         },
         {
-          "src": "v2/cast-visuals.js?v=my4pg0fr",
+          "src": "v2/cast-visuals.js?v=my4u8bw4",
           "target": "v2/cast-visuals.js"
         },
         {
-          "src": "v2/leadtalk.js?v=my4pg0fr",
+          "src": "v2/leadtalk.js?v=my4u8bw4",
           "target": "v2/leadtalk.js"
         },
         {
-          "src": "v2/scenetalk.js?v=my4pg0fr",
+          "src": "v2/scenetalk.js?v=my4u8bw4",
           "target": "v2/scenetalk.js"
         },
         {
-          "src": "v2/market.js?v=my4pg0fr",
+          "src": "v2/market.js?v=my4u8bw4",
           "target": "v2/market.js"
         },
         {
-          "src": "v2/outing.js?v=my4pg0fr",
+          "src": "v2/outing.js?v=my4u8bw4",
           "target": "v2/outing.js"
         },
         {
-          "src": "v2/chapter.js?v=my4pg0fr",
+          "src": "v2/chapter.js?v=my4u8bw4",
           "target": "v2/chapter.js"
         },
         {
-          "src": "v2/annals.js?v=my4pg0fr",
+          "src": "v2/annals.js?v=my4u8bw4",
           "target": "v2/annals.js"
         },
         {
-          "src": "data/say/dajeong.js?v=my4pg0fr",
+          "src": "data/say/dajeong.js?v=my4u8bw4",
           "target": "data/say/dajeong.js"
         },
         {
-          "src": "data/say/dangcha.js?v=my4pg0fr",
+          "src": "data/say/dangcha.js?v=my4u8bw4",
           "target": "data/say/dangcha.js"
         },
         {
-          "src": "data/say/gojip.js?v=my4pg0fr",
+          "src": "data/say/gojip.js?v=my4u8bw4",
           "target": "data/say/gojip.js"
         },
         {
-          "src": "data/say/habit_eye.js?v=my4pg0fr",
+          "src": "data/say/habit_eye.js?v=my4u8bw4",
           "target": "data/say/habit_eye.js"
         },
         {
-          "src": "data/say/heoyeong.js?v=my4pg0fr",
+          "src": "data/say/heoyeong.js?v=my4u8bw4",
           "target": "data/say/heoyeong.js"
         },
         {
-          "src": "data/say/jitgut.js?v=my4pg0fr",
+          "src": "data/say/jitgut.js?v=my4u8bw4",
           "target": "data/say/jitgut.js"
         },
         {
-          "src": "data/say/naeng.js?v=my4pg0fr",
+          "src": "data/say/naeng.js?v=my4u8bw4",
           "target": "data/say/naeng.js"
         },
         {
-          "src": "data/say/neugeut.js?v=my4pg0fr",
+          "src": "data/say/neugeut.js?v=my4u8bw4",
           "target": "data/say/neugeut.js"
         },
         {
-          "src": "data/say/old.js?v=my4pg0fr",
+          "src": "data/say/old.js?v=my4u8bw4",
           "target": "data/say/old.js"
         },
         {
-          "src": "data/say/old2.js?v=my4pg0fr",
+          "src": "data/say/old2.js?v=my4u8bw4",
           "target": "data/say/old2.js"
         },
         {
-          "src": "data/say/old3.js?v=my4pg0fr",
+          "src": "data/say/old3.js?v=my4u8bw4",
           "target": "data/say/old3.js"
         },
         {
-          "src": "data/say/old4.js?v=my4pg0fr",
+          "src": "data/say/old4.js?v=my4u8bw4",
           "target": "data/say/old4.js"
         },
         {
-          "src": "data/say/old5.js?v=my4pg0fr",
+          "src": "data/say/old5.js?v=my4u8bw4",
           "target": "data/say/old5.js"
         },
         {
-          "src": "data/say/old6.js?v=my4pg0fr",
+          "src": "data/say/old6.js?v=my4u8bw4",
           "target": "data/say/old6.js"
         },
         {
-          "src": "data/say/plain.js?v=my4pg0fr",
+          "src": "data/say/plain.js?v=my4u8bw4",
           "target": "data/say/plain.js"
         },
         {
-          "src": "data/say/now.js?v=my4pg0fr",
+          "src": "data/say/now.js?v=my4u8bw4",
           "target": "data/say/now.js"
         },
         {
-          "src": "data/say/deep.js?v=my4pg0fr",
+          "src": "data/say/deep.js?v=my4u8bw4",
           "target": "data/say/deep.js"
         },
         {
-          "src": "data/say/old7.js?v=my4pg0fr",
+          "src": "data/say/old7.js?v=my4u8bw4",
           "target": "data/say/old7.js"
         },
         {
-          "src": "data/say/sem.js?v=my4pg0fr",
+          "src": "data/say/sem.js?v=my4u8bw4",
           "target": "data/say/sem.js"
         },
         {
-          "src": "data/say/spar_foe.js?v=my4pg0fr",
+          "src": "data/say/spar_foe.js?v=my4u8bw4",
           "target": "data/say/spar_foe.js"
         },
         {
-          "src": "data/say/suda.js?v=my4pg0fr",
+          "src": "data/say/suda.js?v=my4u8bw4",
           "target": "data/say/suda.js"
         },
         {
-          "src": "data/say/ttukttuk.js?v=my4pg0fr",
+          "src": "data/say/ttukttuk.js?v=my4u8bw4",
           "target": "data/say/ttukttuk.js"
         },
         {
-          "src": "data/say/uiri.js?v=my4pg0fr",
+          "src": "data/say/uiri.js?v=my4u8bw4",
           "target": "data/say/uiri.js"
         },
         {
-          "src": "data/say/work.js?v=my4pg0fr",
+          "src": "data/say/work.js?v=my4u8bw4",
           "target": "data/say/work.js"
         },
         {
-          "src": "data/say/yeorim.js?v=my4pg0fr",
+          "src": "data/say/yeorim.js?v=my4u8bw4",
           "target": "data/say/yeorim.js"
         },
         {
-          "src": "engine/npcreg.js?v=my4pg0fr",
+          "src": "engine/npcreg.js?v=my4u8bw4",
           "target": "engine/npcreg.js"
         },
         {
-          "src": "engine/npcsay.js?v=my4pg0fr",
+          "src": "engine/npcsay.js?v=my4u8bw4",
           "target": "engine/npcsay.js"
         },
         {
-          "src": "data/say/chat_warm.js?v=my4pg0fr",
+          "src": "data/say/chat_warm.js?v=my4u8bw4",
           "target": "data/say/chat_warm.js"
         },
         {
-          "src": "data/say/chat_loud.js?v=my4pg0fr",
+          "src": "data/say/chat_loud.js?v=my4u8bw4",
           "target": "data/say/chat_loud.js"
         },
         {
-          "src": "data/say/chat_quiet.js?v=my4pg0fr",
+          "src": "data/say/chat_quiet.js?v=my4u8bw4",
           "target": "data/say/chat_quiet.js"
         },
         {
-          "src": "data/say/chat_master.js?v=my4pg0fr",
+          "src": "data/say/chat_master.js?v=my4u8bw4",
           "target": "data/say/chat_master.js"
         },
         {
-          "src": "data/say/chat_event.js?v=my4pg0fr",
+          "src": "data/say/chat_event.js?v=my4u8bw4",
           "target": "data/say/chat_event.js"
         },
         {
-          "src": "engine/npcchat.js?v=my4pg0fr",
+          "src": "engine/npcchat.js?v=my4u8bw4",
           "target": "engine/npcchat.js"
         },
         {
-          "src": "engine/abode.js?v=my4pg0fr",
+          "src": "data/situ_traits.js?v=my4u8bw4",
+          "target": "data/situ_traits.js"
+        },
+        {
+          "src": "engine/situ.js?v=my4u8bw4",
+          "target": "engine/situ.js"
+        },
+        {
+          "src": "data/draw_weight.js?v=my4u8bw4",
+          "target": "data/draw_weight.js"
+        },
+        {
+          "src": "engine/pool.js?v=my4u8bw4",
+          "target": "engine/pool.js"
+        },
+        {
+          "src": "engine/draw.js?v=my4u8bw4",
+          "target": "engine/draw.js"
+        },
+        {
+          "src": "data/draw/first.js?v=my4u8bw4",
+          "target": "data/draw/first.js"
+        },
+        {
+          "src": "data/draw/w1_offer.js?v=my4u8bw4",
+          "target": "data/draw/w1_offer.js"
+        },
+        {
+          "src": "data/draw/w1_wall.js?v=my4u8bw4",
+          "target": "data/draw/w1_wall.js"
+        },
+        {
+          "src": "data/draw/w1_friend.js?v=my4u8bw4",
+          "target": "data/draw/w1_friend.js"
+        },
+        {
+          "src": "data/draw/w1_master.js?v=my4u8bw4",
+          "target": "data/draw/w1_master.js"
+        },
+        {
+          "src": "data/draw/w1_road.js?v=my4u8bw4",
+          "target": "data/draw/w1_road.js"
+        },
+        {
+          "src": "data/draw/w1_band.js?v=my4u8bw4",
+          "target": "data/draw/w1_band.js"
+        },
+        {
+          "src": "data/draw/w1_kin.js?v=my4u8bw4",
+          "target": "data/draw/w1_kin.js"
+        },
+        {
+          "src": "data/draw/w1_war.js?v=my4u8bw4",
+          "target": "data/draw/w1_war.js"
+        },
+        {
+          "src": "data/draw/w1_hurt.js?v=my4u8bw4",
+          "target": "data/draw/w1_hurt.js"
+        },
+        {
+          "src": "data/draw/w1_spare.js?v=my4u8bw4",
+          "target": "data/draw/w1_spare.js"
+        },
+        {
+          "src": "data/draw/w1_men.js?v=my4u8bw4",
+          "target": "data/draw/w1_men.js"
+        },
+        {
+          "src": "data/draw/w1_past.js?v=my4u8bw4",
+          "target": "data/draw/w1_past.js"
+        },
+        {
+          "src": "data/draw/zz_ready.js?v=my4u8bw4",
+          "target": "data/draw/zz_ready.js"
+        },
+        {
+          "src": "engine/abode.js?v=my4u8bw4",
           "target": "engine/abode.js"
         },
         {
-          "src": "ui/wayui.js?v=my4pg0fr",
+          "src": "ui/wayui.js?v=my4u8bw4",
           "target": "ui/wayui.js"
         },
         {
-          "src": "ui/relationships.js?v=my4pg0fr",
+          "src": "ui/relationships.js?v=my4u8bw4",
           "target": "ui/relationships.js"
         },
         {
-          "src": "ui/bagui.js?v=my4pg0fr",
+          "src": "ui/bagui.js?v=my4u8bw4",
           "target": "ui/bagui.js"
         },
         {
-          "src": "ui/statuses.js?v=my4pg0fr",
+          "src": "ui/statuses.js?v=my4u8bw4",
           "target": "ui/statuses.js"
         },
         {
-          "src": "ui/cutscenes.js?v=my4pg0fr",
+          "src": "ui/cutscenes.js?v=my4u8bw4",
           "target": "ui/cutscenes.js"
         },
         {
-          "src": "ui/resume.js?v=my4pg0fr",
+          "src": "ui/resume.js?v=my4u8bw4",
           "target": "ui/resume.js"
         },
         {
-          "src": "v2/recap.js?v=my4pg0fr",
+          "src": "v2/recap.js?v=my4u8bw4",
           "target": "v2/recap.js"
         },
         {
-          "src": "v2/ui.js?v=my4pg0fr",
+          "src": "v2/ui.js?v=my4u8bw4",
           "target": "v2/ui.js"
         }
       ]
@@ -3012,15 +3100,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 336768,
+      "bytes": 336992,
       "domains": [],
-      "sha256": "c50b7f1318d1ed9274a62fd95bd7abeb0269900efbd32b54ce9a815dd2bd5cd5",
-      "lines": 1601,
+      "sha256": "ff33fff773971f52c33ebe7eda7be997764c2200df8b14a845a6d8c7d2da93d5",
+      "lines": 1602,
       "title": "인수인계 — 강호 천만 분의 일",
-      "summary": "- `engine/small.js`의 저절로 넘기기는 이 구조로 옮겼다.",
+      "summary": "- 크게 다치거나 스승, 제자, 원수, 특성이 생기거나 큰돈이 나가는 길은 `r: 1`을 달아 묻는다. `tools/check_self.cjs`가 저절로 지나간 일 뒤에 큰일이 났는지 센다.",
       "role": "history",
       "headings": [
-        "2026-12-27 · 짧은 사건은 성격대로 지나가고 몇 달 기록이 뜬다 (합치기 전)",
+        "2026-12-27 · 짧은 사건은 성격대로 지나가고 몇 달 기록이 뜬다 (claude/overhaul로 합친다)",
         "2026-12-26 · 사건 화면을 되돌리고 인연, 소지품, 길을 새로 짰다 (배포)",
         "2026-12-26 · 난 마을과 행동 반경, 주인공의 속, 저절로 오는 사건 절반 (배포)",
         "2026-12-26 · 고을이 사건을 고르고 세상이 넓어진다 (배포)",
@@ -21359,7 +21447,7 @@
       "category": "data",
       "bytes": 85166,
       "domains": [],
-      "sha256": "2f257fb6a7eb553b4ed3b61f0c568889773d0a4921f82c5404d27f40de78b876",
+      "sha256": "120fee62aca32dae3ac14018bd34dbe88c6f472181f03beaf562397d7dd24628",
       "lines": 441,
       "summary": "벗·사형제·스승 사이의 일(engine/act.js 형식, 2026-12-24). 카드는 docs/events-people-cards.md에 있다. 전에는 engine/bondev.js가 한 줄 도입과 한 줄 결과로 치렀다. 부르는 때와 사람 고르기, 값의 크기는 그대로 두고 장면만 여기서 짠다. arg = { n, co",
       "registrations": [],
@@ -21471,7 +21559,7 @@
       "category": "data",
       "bytes": 24414,
       "domains": [],
-      "sha256": "f4654d3c92661f6c9b0615154b29f66b138354d61212dd9df894572b9b6a294f",
+      "sha256": "7f57de00eaee67cff544270b34cebfcc0357a8b00d6a0b44a64679e61ff11393",
       "lines": 153,
       "summary": "화면에 보이는 제목(2026-12-25 대개편 3-1). 갈래 이름(「동료의 빚」「소문」)은 엔진이 되풀이를 세고 자료를 찾는 열쇠로 그대로 두고, 화면과 기록에는 판마다 그 판의 본문에서 온 제목을 보인다. 바꿔 다는 곳은 engine/director.js DIR.show 한 곳이다. ACT_HEADS[사건 id][판 ",
       "registrations": [],
@@ -21957,112 +22045,112 @@
     {
       "path": "data/auto/a1.js",
       "category": "data",
-      "bytes": 41158,
+      "bytes": 41176,
       "domains": [],
-      "sha256": "7ba096887a9280fb28cf3beed3f98eb4eec32127959a3dd0a27f2233da6360f0",
+      "sha256": "e731baedb14d2dec7b219bea4c648fb84ad143904652b7c5997e925be92d13ab",
       "lines": 243,
       "summary": "성격대로 지나가는 일의 글(1/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 591
+          "order": 594
         }
       ]
     },
     {
       "path": "data/auto/a10.js",
       "category": "data",
-      "bytes": 45530,
+      "bytes": 45536,
       "domains": [],
-      "sha256": "e43b16b8b91c12b47211ed9f71cc1b37b55fef42cbfdb8b4c16c811ca3a4ef5b",
+      "sha256": "5482a0edd387d357a84e6ac0c8c54ac869633c5ebba184cc2ec220e131bd4f88",
       "lines": 252,
       "summary": "성격대로 지나가는 일의 글(사건 10). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 600
+          "order": 603
         }
       ]
     },
     {
       "path": "data/auto/a11.js",
       "category": "data",
-      "bytes": 44482,
+      "bytes": 43544,
       "domains": [],
-      "sha256": "f7fcbad2209dbca58033c90de9ddb184f342fa05d8bf868e8a8d0db0422721c2",
-      "lines": 252,
+      "sha256": "492c1119e1d1c04bf2ee9b2b4b4c6e52af3d251e73709da47ce70e16a0e6e8ec",
+      "lines": 247,
       "summary": "성격대로 지나가는 일의 글(사건 11). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js 뺌: vow_uxin/wood, 혼인을 정하는 일이다",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 601
+          "order": 604
         }
       ]
     },
     {
       "path": "data/auto/a12.js",
       "category": "data",
-      "bytes": 44655,
+      "bytes": 43832,
       "domains": [],
-      "sha256": "1fc4929c1395e7c8bf77082af1ce6c7fca8d3f824ece674306465d95d30876ad",
-      "lines": 245,
+      "sha256": "b4955ca8d77f873d948a3ac1d528aefa221482d00e4ed95a39dbad2a65ada3ad",
+      "lines": 240,
       "summary": "성격대로 지나가는 일의 글(사건 12). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 602
+          "order": 605
         }
       ]
     },
     {
       "path": "data/auto/a2.js",
       "category": "data",
-      "bytes": 40385,
+      "bytes": 39358,
       "domains": [],
-      "sha256": "23072f43a91be408e773f78f14d0bf94db48a76b8ae4fbb4d25274375e94ff82",
-      "lines": 249,
+      "sha256": "f96622a20767c206efccce970c9137dd455de13458764e50df4f57a83119aff7",
+      "lines": 244,
       "summary": "성격대로 지나가는 일의 글(2/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 592
+          "order": 595
         }
       ]
     },
     {
       "path": "data/auto/a3.js",
       "category": "data",
-      "bytes": 36969,
+      "bytes": 36981,
       "domains": [],
-      "sha256": "44313680f3837b2ae14b1876188d08417461fa973777f9a93ed0d38b072946bf",
+      "sha256": "509293592382b3c09f88e7edcab4e4cb148f5f5af63e91000d58c8e42e380e3a",
       "lines": 219,
       "summary": "성격대로 지나가는 일의 글(3/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 593
+          "order": 596
         }
       ]
     },
     {
       "path": "data/auto/a4.js",
       "category": "data",
-      "bytes": 41634,
+      "bytes": 41658,
       "domains": [],
-      "sha256": "7dbb964a890c6eb95a4f0b65d8a730139f55afde96b81acc0d17c805e66e40a4",
+      "sha256": "27046a0336737bd361428cf41f6bb6242572ea3d3baf2fb90d52653a382dac3c",
       "lines": 248,
       "summary": "성격대로 지나가는 일의 글(4/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 594
+          "order": 597
         }
       ]
     },
@@ -22078,71 +22166,71 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 595
+          "order": 598
         }
       ]
     },
     {
       "path": "data/auto/a6.js",
       "category": "data",
-      "bytes": 41129,
+      "bytes": 39961,
       "domains": [],
-      "sha256": "331e65c38e7346d59e654102c90ca274bcc6c636a6487d4ae1dba842dc49915e",
-      "lines": 242,
+      "sha256": "c23b83e0bf81e4bff41ffa6d2816e1111a17c7d5c60c9605a8cca086d2e606db",
+      "lines": 236,
       "summary": "성격대로 지나가는 일의 글(6/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 596
+          "order": 599
         }
       ]
     },
     {
       "path": "data/auto/a7.js",
       "category": "data",
-      "bytes": 34601,
+      "bytes": 34619,
       "domains": [],
-      "sha256": "a9f47fa5ad5256f2c042c4c81b45a2ee72e4a5934382fa75f7cb6641a477d2ff",
+      "sha256": "b57e7deea25e3527b414d1b0060ac0f1c1085ce731d4b88263a6f9b3bf85464b",
       "lines": 208,
       "summary": "성격대로 지나가는 일의 글(7/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 597
+          "order": 600
         }
       ]
     },
     {
       "path": "data/auto/a8.js",
       "category": "data",
-      "bytes": 39913,
+      "bytes": 38874,
       "domains": [],
-      "sha256": "4c3291f6c5f51718c400713cabac33c0c7bcce42c1c11c971f0e4282bb573b0a",
-      "lines": 221,
+      "sha256": "05b1b69a77c920a63689c9dbdf974df127f1710e15cae1e3ef13042deb08428b",
+      "lines": 214,
       "summary": "성격대로 지나가는 일의 글(8/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 598
+          "order": 601
         }
       ]
     },
     {
       "path": "data/auto/a9.js",
       "category": "data",
-      "bytes": 40582,
+      "bytes": 39807,
       "domains": [],
-      "sha256": "9a3e9464f17aa8ba2f36962ecb22cb0452b771fd8ea8785884a8ffa274509425",
-      "lines": 220,
+      "sha256": "4f9ce55f1c31eebe03b4104e0077694a9fe1538fdcbec3cc60c80ff297a959b9",
+      "lines": 216,
       "summary": "성격대로 지나가는 일의 글(9/9). 형식과 쓰는 기준은 docs/self-act.md, 고르기는 engine/selfact.js",
       "registrations": [],
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 599
+          "order": 602
         }
       ]
     },
@@ -22158,7 +22246,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 603
+          "order": 606
         }
       ]
     },
@@ -22174,7 +22262,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 604
+          "order": 607
         }
       ]
     },
@@ -22401,6 +22489,246 @@
         {
           "entrypoint": "v2/index.html",
           "order": 119
+        }
+      ]
+    },
+    {
+      "path": "data/draw/first.js",
+      "category": "data",
+      "bytes": 106361,
+      "domains": [],
+      "sha256": "b5d5a10dc7f3d0fb90a9ae9e864683b79580f2603c1b52529dd6ff955157a8f7",
+      "lines": 935,
+      "summary": "대사 뽑기 첫 묶음(본보기 넷). 읽는 법은 engine/draw.js, 설계와 쓰는 법은 docs/dialogue-draw.md. 네 장면 모두 원래 있던 사건이다. 앞의 셋은 쉬운 말로 처음부터 새로 썼다(2026-12-26 사용자: 무협 소설처럼, 사람이 알기 쉽게). 마지막 하나는 아직 옛 문체다. ════════",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 666
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_band.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 672
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_friend.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 669
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_hurt.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 675
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_kin.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 673
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_master.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 670
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_men.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 677
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_offer.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 667
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_past.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 678
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_road.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 671
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_spare.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 676
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_wall.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 668
+        }
+      ]
+    },
+    {
+      "path": "data/draw/w1_war.js",
+      "category": "data",
+      "bytes": 282,
+      "domains": [],
+      "sha256": "b7ac0966bf9664e15426cbd0b4114394cf156fad5dc766e92fe2608353908641",
+      "lines": 6,
+      "summary": "대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 674
+        }
+      ]
+    },
+    {
+      "path": "data/draw/zz_ready.js",
+      "category": "data",
+      "bytes": 163,
+      "domains": [],
+      "sha256": "bdf01d6a726de232deefcb96a69d6693edd0aa085b795a426950dadfd241767e",
+      "lines": 2,
+      "summary": "뽑기 장면을 모두 읽은 뒤 사건에 끼운다. data/draw의 다른 파일보다 늘 뒤에 둔다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 679
+        }
+      ]
+    },
+    {
+      "path": "data/draw_weight.js",
+      "category": "data",
+      "bytes": 5841,
+      "domains": [],
+      "sha256": "207be10d1d19972ba36a6b2d23fe80c4afd5a3981dacb071e1802a679d5acec4",
+      "lines": 293,
+      "summary": "선택지의 뜻(의도)마다 나올 확률을 내 처지와 특성으로 올리고 내리는 표(2026-12-26 사용자). 읽는 곳은 engine/pool.js, 쓰는 법은 docs/choice-pool.md. 막는 것(돈이 없는데 돈으로 푼다)은 여기가 아니라 조건으로 막는다. 여기서는 「나다움」만 다룬다. 조건 이름은 engine/sit",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 663
         }
       ]
     },
@@ -24086,7 +24414,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 613
+          "order": 616
         }
       ]
     },
@@ -24095,7 +24423,7 @@
       "category": "data",
       "bytes": 26838,
       "domains": [],
-      "sha256": "a63130dcfdfeed432179cd3d7f8f20661a689c19009cf8f9b7e4c5d99330c5b5",
+      "sha256": "9f183cc04e4ab30cb008442db305cff6601ee3c6f72de6418586710e74a65a6a",
       "lines": 132,
       "summary": "내가 가진 것으로 여는 길: 벗·동료·사형제의 일, 맺고 진 사이의 일(engine/means.js가 고른다). 규칙은 docs/rules/choices.md O6~O8 길마다 가진 것이 결과를 바꾼다. 다른 사건에 옮겨 써도 되는 글은 적지 않는다 ── 동료의 빚",
       "registrations": [],
@@ -25672,7 +26000,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 656
+          "order": 659
         }
       ]
     },
@@ -25688,7 +26016,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 653
+          "order": 656
         }
       ]
     },
@@ -25704,7 +26032,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 655
+          "order": 658
         }
       ]
     },
@@ -25720,7 +26048,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 654
+          "order": 657
         }
       ]
     },
@@ -25736,7 +26064,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 652
+          "order": 655
         }
       ]
     },
@@ -25752,7 +26080,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 625
+          "order": 628
         }
       ]
     },
@@ -25768,7 +26096,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 626
+          "order": 629
         }
       ]
     },
@@ -25784,7 +26112,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 641
+          "order": 644
         }
       ]
     },
@@ -25800,7 +26128,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 627
+          "order": 630
         }
       ]
     },
@@ -25816,7 +26144,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 628
+          "order": 631
         }
       ]
     },
@@ -25832,7 +26160,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 629
+          "order": 632
         }
       ]
     },
@@ -25848,7 +26176,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 630
+          "order": 633
         }
       ]
     },
@@ -25864,7 +26192,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 631
+          "order": 634
         }
       ]
     },
@@ -25880,7 +26208,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 632
+          "order": 635
         }
       ]
     },
@@ -25896,7 +26224,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 640
+          "order": 643
         }
       ]
     },
@@ -25912,7 +26240,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 633
+          "order": 636
         }
       ]
     },
@@ -25928,7 +26256,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 634
+          "order": 637
         }
       ]
     },
@@ -25944,7 +26272,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 635
+          "order": 638
         }
       ]
     },
@@ -25960,7 +26288,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 636
+          "order": 639
         }
       ]
     },
@@ -25976,7 +26304,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 637
+          "order": 640
         }
       ]
     },
@@ -25992,7 +26320,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 638
+          "order": 641
         }
       ]
     },
@@ -26008,7 +26336,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 642
+          "order": 645
         }
       ]
     },
@@ -26024,7 +26352,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 639
+          "order": 642
         }
       ]
     },
@@ -26040,7 +26368,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 643
+          "order": 646
         }
       ]
     },
@@ -26056,7 +26384,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 644
+          "order": 647
         }
       ]
     },
@@ -26072,7 +26400,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 645
+          "order": 648
         }
       ]
     },
@@ -26088,7 +26416,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 646
+          "order": 649
         }
       ]
     },
@@ -26104,7 +26432,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 647
+          "order": 650
         }
       ]
     },
@@ -26120,7 +26448,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 648
+          "order": 651
         }
       ]
     },
@@ -26136,7 +26464,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 649
+          "order": 652
         }
       ]
     },
@@ -26661,6 +26989,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 23
+        }
+      ]
+    },
+    {
+      "path": "data/situ_traits.js",
+      "category": "data",
+      "bytes": 18773,
+      "domains": [],
+      "sha256": "b9748a237453da66d95d96a0afd5ace378872e9a720d27b8fba17be1d9ba2ea4",
+      "lines": 96,
+      "summary": "특성 천 가지를 선택지가 읽는 묶음으로 모은 표(2026-12-26 사용자: 특성·상태 같은 기존 요소를 최대한 활용해 선택지별 등장 확률을 조정하거나 조건을 단다). 이름은 모두 게임에 이미 있는 특성이다. 새 수치를 만들지 않는다. 한 특성이 여러 묶음에 들 수 있다. 읽는 곳은 engine/situ.js(조건 이름 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 661
         }
       ]
     },
@@ -27279,6 +27623,38 @@
       ]
     },
     {
+      "path": "data/when.js",
+      "category": "data",
+      "bytes": 16341,
+      "domains": [],
+      "sha256": "59377beda80b097d3520def3e311d83883defa25217719f6157bfc4fa9a76cd9",
+      "lines": 95,
+      "summary": "사건이 언제, 어디서, 누구에게 오는가의 표(2026-12-27 사용자: 내 활동 범위 안에서 내 처지에 맞는 일이 지역·지형·세력에서 나고, 내가 고른 일에는 그에 맞는 일이 붙게). 셈은 engine/when.js, 설계는 docs/when.md. 조건은 이 파일과 data/when_events.js 두 곳에만 적는다",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 587
+        }
+      ]
+    },
+    {
+      "path": "data/when_events.js",
+      "category": "data",
+      "bytes": 50129,
+      "domains": [],
+      "sha256": "2eb2870deca79454e1173a06d4edf7266947088310c5496ca4d4f7b1448ffa56",
+      "lines": 1228,
+      "summary": "사건마다의 자리와 사람(2026-12-27). 첫머리 글을 하나씩 읽고 적었다. 낱말을 훑어 짐작한 것이 아니다. 뜻은 engine/when.js W.fits, 결은 data/when.js. '사건' 줄은 모든 갈래에, '사건/갈래' 줄은 그 갈래에 더해진다(결은 갈래 것이 이긴다). 적지 않은 사건은 그 갈래(src)의",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 588
+        }
+      ]
+    },
+    {
       "path": "data/worldstory.js",
       "category": "data",
       "bytes": 47970,
@@ -27372,6 +27748,20 @@
         "5-1. 자질 (3d6 다섯 개, 플레이어 배정)",
         "5-2. 출생 시 정해지는 값",
         "6. 정하지 않은 것"
+      ]
+    },
+    {
+      "path": "docs/choice-pool.md",
+      "category": "document",
+      "bytes": 1897,
+      "domains": [],
+      "sha256": "2302dd83633de900e2d1d9ed946945f2ffb21f404c60e85382eb2522981ff3f3",
+      "lines": 19,
+      "title": "선택지 뽑기 (engine/pool.js)",
+      "summary": "사건마다 선택지를 넉넉히 써 두고, 지금 내 처지에 맞는 것 가운데 여섯까지 뽑아 보인다. 2026-12-26에 「넷까지」 규칙을 없앴다.",
+      "role": "design-reference",
+      "headings": [
+        "선택지 뽑기 (engine/pool.js)"
       ]
     },
     {
@@ -27530,6 +27920,112 @@
         "5-5. 간(間) — 호흡 사이 `cooldown/`",
         "5-6. 전국(戰局) — 강호 통합 `hybrid/`",
         "6. 시안 산출물과 검토"
+      ]
+    },
+    {
+      "path": "docs/dialogue-draw-samples.md",
+      "category": "document",
+      "bytes": 48896,
+      "domains": [],
+      "sha256": "5f6f3235ceece6e280be31d8094843a2d9db11a873178a4dcb9d4b43806637cb",
+      "lines": 943,
+      "title": "대사 견본, 둘째 묶음",
+      "summary": "첫 묶음을 고치지 않고 처음부터 새로 썼어요. 무협 소설의 무료 회차와 비평을 읽고, 말하는 법만 배워 왔어요.",
+      "role": "design-reference",
+      "headings": [
+        "대사 견본, 둘째 묶음",
+        "무엇이 달라졌나",
+        "이렇게 봐 주세요",
+        "1. 길에서 만난 산적",
+        "1-가. 내가 훨씬 강한데, 산적은 그걸 모른다",
+        "1-나. 내 이름이 널리 알려졌다",
+        "1-다. 크게 다친 몸이다",
+        "1-라. 가진 것이 하나도 없다",
+        "2. 노름빚을 진 사람",
+        "2-가. 서먹한 사이다",
+        "2-나. 가까운 벗이고, 나도 가난하다",
+        "2-다. 가까운 벗이고, 내가 아주 강하다",
+        "2-라. 가까운 벗이고, 지난번에 내가 빚을 갚아 줬다",
+        "3. 쓰러진 상대",
+        "3-가. 내가 훨씬 강하다",
+        "3-나. 내가 더 약한데 겨우 이겼다",
+        "3-다. 전에 한 번 살려 보낸 사람이다",
+        "3-라. 원수다. 전에 내 식구를 죽인 사람이다",
+        "나머지 선택의 결과",
+        "1. 길에서 만난 산적",
+        "1-가. 내가 훨씬 강한데, 산적은 그걸 모른다",
+        "1-나. 내 이름이 널리 알려졌다",
+        "1-다. 크게 다친 몸이다",
+        "1-라. 가진 것이 하나도 없다",
+        "2. 노름빚을 진 사람",
+        "2-가. 서먹한 사이다",
+        "2-나. 가까운 벗이고, 나도 가난하다",
+        "2-다. 가까운 벗이고, 내가 아주 강하다",
+        "2-라. 가까운 벗이고, 지난번에 내가 빚을 갚아 줬다",
+        "3. 쓰러진 상대",
+        "3-가. 내가 훨씬 강하다",
+        "3-나. 내가 더 약한데 겨우 이겼다",
+        "3-다. 전에 한 번 살려 보낸 사람이다",
+        "3-라. 원수다. 전에 내 식구를 죽인 사람이다"
+      ]
+    },
+    {
+      "path": "docs/dialogue-draw-standard.md",
+      "category": "document",
+      "bytes": 3872,
+      "domains": [],
+      "sha256": "7d66124524202f56ce79631b17e76f72db4f50f786cf18b631b3a1e531307458",
+      "lines": 46,
+      "title": "대사 쓰는 기준, 초안",
+      "summary": "사건을 나눠 쓸 모든 작업자가 지킬 기준이에요. 견본을 봐 주시면 고쳐 주신 대로 바꿔서 확정해요.",
+      "role": "design-reference",
+      "headings": [
+        "대사 쓰는 기준, 초안",
+        "열 가지",
+        "말투",
+        "첫 묶음이 안 읽힌 까닭",
+        "검수 순서",
+        "무엇을 읽었나"
+      ]
+    },
+    {
+      "path": "docs/dialogue-draw.md",
+      "category": "document",
+      "bytes": 3699,
+      "domains": [],
+      "sha256": "27a70c4e4b948ef89bb9d70cd6d2c0007926fed28453cd786a9b7881bd38cb26",
+      "lines": 46,
+      "title": "대사 뽑기",
+      "summary": "같은 사건이 내 처지(경지·재물·이름·몸·사이·지난 일)에 따라 다른 전개, 다른 선택지, 다른 말로 흐르게 하는 장치와 쓰는 법. 규칙은 docs/rules/dialogue.md가 먼저다.",
+      "role": "design-reference",
+      "headings": [
+        "대사 뽑기",
+        "뽑는 차례",
+        "쓰는 꼴",
+        "점검",
+        "2026-12-26 덧붙임"
+      ]
+    },
+    {
+      "path": "docs/dialogue-write-guide.md",
+      "category": "document",
+      "bytes": 13260,
+      "domains": [],
+      "sha256": "cc8fe6b9d9d111afcebbf11f3bd74cc21607d8776f5802233e9a6ee4c2a84034",
+      "lines": 126,
+      "title": "사건을 대화로 쓰는 법 (대사 뽑기 장면)",
+      "summary": "사용자가 정한 것(2026-12-26). 이 문서가 기준이고, 다른 문서와 다르면 이 문서를 따른다.",
+      "role": "design-reference",
+      "headings": [
+        "사건을 대화로 쓰는 법 (대사 뽑기 장면)",
+        "1. 말투",
+        "2. 파일 모양",
+        "3. 조건",
+        "4. 뜻",
+        "5. 선택지 글",
+        "6. 한 장면에 갖출 것",
+        "7. 값",
+        "8. 쓰는 차례"
       ]
     },
     {
@@ -29895,12 +30391,12 @@
     {
       "path": "docs/rules/choices.md",
       "category": "document",
-      "bytes": 2364,
+      "bytes": 2919,
       "domains": [],
-      "sha256": "eba46bc07f56d2c1aed46b9c2cc3981f4c8a1d559375f8150a0bff4c131069f9",
-      "lines": 17,
+      "sha256": "53956741ff797aa69e51936fa6be91c85ba58520975b0449af39347aabf15618",
+      "lines": 19,
       "title": "선택지 규칙",
-      "summary": "**O1. 선택지.** 할 행동을 쓰고, 누가 손해 보는지가 드러나게 한다. 「받아들인다」, 「그냥 둔다」만 쓰지 않는다. 둘이면 충분한 자리에 넷을 채우지 않는다. 고른 것이 문장 그대로 일어난다.",
+      "summary": "**O1. 선택지.** 할 행동을 쓰고, 누가 손해 보는지가 드러나게 한다. 「받아들인다」, 「그냥 둔다」만 쓰지 않는다. 읽자마자 무엇을 하는지 알게 쓴다. 고른 것이 문장 그대로 일어난다.",
       "role": "design-reference",
       "headings": [
         "선택지 규칙"
@@ -30060,6 +30556,27 @@
       ]
     },
     {
+      "path": "docs/self-act.md",
+      "category": "document",
+      "bytes": 7821,
+      "domains": [],
+      "sha256": "ee52ddc39f6fb70cd623b90b0d7232fbd88005d9aaa904ac9e4207f0ec3651fc",
+      "lines": 105,
+      "title": "성격대로 지나가는 사건과 몇 달 기록",
+      "summary": "규칙은 [작은 일 규칙](rules/small.md) S1에서 S3이다. 이 문서는 그 규칙을 어떻게 만들었는지, 사건을 더하거나 고칠 때 어디를 건드리는지 적는다.",
+      "role": "design-reference",
+      "headings": [
+        "성격대로 지나가는 사건과 몇 달 기록",
+        "무엇의 30%인가",
+        "고른 기준",
+        "어떻게 고르나",
+        "사건 하나를 적는 법",
+        "몇 달 기록",
+        "뒤에 남는 것",
+        "파일"
+      ]
+    },
+    {
       "path": "docs/session-brief-2026-12-25.md",
       "category": "document",
       "bytes": 8022,
@@ -30105,6 +30622,22 @@
         "5. 남은 순서",
         "산문으로 들어온 일",
         "산문의 여름과 겨울"
+      ]
+    },
+    {
+      "path": "docs/situ.md",
+      "category": "document",
+      "bytes": 2874,
+      "domains": [],
+      "sha256": "a1e04210640b9e0ccfe1b19f413f69db1c173d3f71f2c1dac66983cdb49aaa5e",
+      "lines": 29,
+      "title": "처지 읽기 (engine/situ.js, LIFE.SITU)",
+      "summary": "사건이 뜰지 정하는 쪽과, 사건 안의 말과 선택지를 고르는 쪽이 함께 쓰는 파일이다. 읽기만 한다. P를 바꾸지 않고 생의 난수(P.R)도 쓰지 않으므로 어디서 불러도 같은 씨앗의 생이 달라지지 않는다.",
+      "role": "design-reference",
+      "headings": [
+        "처지 읽기 (engine/situ.js, LIFE.SITU)",
+        "조건 이름",
+        "나눠 맡은 곳"
       ]
     },
     {
@@ -31943,17 +32476,17 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 658
+          "order": 680
         }
       ]
     },
     {
       "path": "engine/act.js",
       "category": "code",
-      "bytes": 24919,
+      "bytes": 25357,
       "domains": [],
-      "sha256": "aaf691c8ef8a72617b56296c27da4ef215b2f13ac172bdb52e8c6f47e09c2f84",
-      "lines": 269,
+      "sha256": "e43df9578fceb79dbf1ec6c4ffa1c3f5bc9286474f71664c8d63d2d46ac089ec",
+      "lines": 271,
       "summary": "장면 실행기(2026-12-14 사용자: 하나의 사건이 사람·처지·지난 일에 따라 수십 수백 사건 노릇을 해야 한다). 예전 장면 대본은 완성된 글 한 덩어리를 뽑고 그 위에 말씨·이름·경지 문구를 글자 단위로 덧칠했다. 그래서 시작과 끝이 다른 판본에서 나오고(연싸움의 겁 많던 아이가 결과에서 낄낄댄다), 대사 주인이 ",
       "registrations": [],
       "loadedBy": [
@@ -32231,10 +32764,10 @@
     {
       "path": "engine/choice.js",
       "category": "code",
-      "bytes": 94226,
+      "bytes": 94349,
       "domains": [],
-      "sha256": "102a239df049bdcb4fa482f1d7af3be33a410674447fa9d426921449ab756dbf",
-      "lines": 896,
+      "sha256": "8f2483f1036b313756c604a7184db903898dca91af22e1333ed4e0e1ff756fbd",
+      "lines": 897,
       "summary": "선택지 점검(2026-12-09 사용자 요청) 1. 한 화면의 선택지는 넷까지. 사건은 처지에 맞는 넷만 보이고 더 보기가 없다(2026-12-23, repertoire.js RP.four). 여러 해 계획·이번 달 할 일·상점·고르는 목록만 아래처럼 나눠 보인다: 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른",
       "registrations": [
         "CHX",
@@ -32253,12 +32786,12 @@
     {
       "path": "engine/circle.js",
       "category": "code",
-      "bytes": 26832,
+      "bytes": 26883,
       "domains": [
         "relationships"
       ],
-      "sha256": "212ca35b2791a6bcbcdcaf067fa688056ed8eb044ab21a633e8c5a7b83abccf7",
-      "lines": 380,
+      "sha256": "e094b332f918655c5115bdf900b3cdf7883e6d82a9588764980603ec9e896fa8",
+      "lines": 381,
       "summary": "28단계 주변 인물의 흐름(docs/p28-circle.md). LIFE.CIRCLE 내가 어디에 매였는지에 따라 곁의 사람이 바뀐다. 1. 연락 상태(n.contact): near(곁) / visit(오간다) / letter(서신만) / lost(소식 끊김). 출가·마교·사파 입문은 집과 끊기고, 대문파·중소 문파 본산",
       "registrations": [
         "CIRCLE"
@@ -32284,7 +32817,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 587
+          "order": 590
         }
       ]
     },
@@ -32349,12 +32882,12 @@
     {
       "path": "engine/depth.js",
       "category": "code",
-      "bytes": 161981,
+      "bytes": 162160,
       "domains": [
         "life"
       ],
-      "sha256": "1fe7342a2ee828396d65f6ad04d6489daec74b1a38d4038c7d39ee862d0c2d5a",
-      "lines": 1507,
+      "sha256": "12af3642f571987ea8debddb2afd3c1f1453536ac0ad694e91398cc93f367507",
+      "lines": 1508,
       "summary": "17단계 깊이 2(docs/p17-depth2.md). life.js가 LIFE.D의 함수를 연결 지점에서 부른다. 데이터: data/situations.js(표), data/traitbook.js(특성 사건), data/agebook.js(나이 특성·사건), data/depthbook.js(요양·소문·가족·관부·병기·의",
       "registrations": [
         "D",
@@ -32370,10 +32903,10 @@
     {
       "path": "engine/director.js",
       "category": "code",
-      "bytes": 19057,
+      "bytes": 20190,
       "domains": [],
-      "sha256": "58a929371795269203a2f10febb2a76e4a8fa895abda1940c8b28b783f627579",
-      "lines": 188,
+      "sha256": "4051399c26b5d2e8a6ac62c0caff7cfa9ccee2c44a373853d335e70a00d8b71e",
+      "lines": 197,
       "summary": "이야기 감독(2026-12-25 대개편 1-1). 장면을 열지 말지는 여기 한 곳이 정한다. 화면에 내는 글은 없다. 예전에는 한 해 상한(life.js YEAR_ASK_CAP), 곁가지 문턱(evtax.js slotSkip), 배우는 해 솎기(sectyear.js SY.prune·train.js TR.cap), 저마다의",
       "registrations": [
         "DIR"
@@ -32402,6 +32935,22 @@
         {
           "entrypoint": "v2/index.html",
           "order": 175
+        }
+      ]
+    },
+    {
+      "path": "engine/draw.js",
+      "category": "code",
+      "bytes": 22757,
+      "domains": [],
+      "sha256": "4e41e4f8df67d3582fccfe9302928377a34a26266684360e005b378ab3c1a997",
+      "lines": 202,
+      "summary": "대사 뽑기(2026-12-26 사용자: 대사 전면 개편. 사건마다 내 강함·경지·인연에 따라 전개와 대사가 갈리게 한다). 설계는 docs/dialogue-draw.md. 글은 data/draw/*.js(G.DRAW_TEXT)에 미리 써 둔다. 여기서는 지금 처지에 맞는 것을 골라 장면 하나로 엮는다. 플레이 중에 AI를",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 665
         }
       ]
     },
@@ -32872,7 +33421,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 606
+          "order": 609
         }
       ]
     },
@@ -32897,12 +33446,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1455433,
+      "bytes": 1458047,
       "domains": [
         "life"
       ],
-      "sha256": "5e5929cb1895f879d613974d63a7d8952381aa3d1b2cd3447598f16998094945",
-      "lines": 11178,
+      "sha256": "9446c539f85a58ef1c68142bbe65748a8917b8fbf2df7a56b516bd066d761075",
+      "lines": 11184,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, LADDERS",
       "registrations": [
         "ACHS",
@@ -33268,12 +33817,12 @@
     {
       "path": "engine/marry.js",
       "category": "code",
-      "bytes": 43934,
+      "bytes": 45310,
       "domains": [
         "relationships"
       ],
-      "sha256": "023876fb22ad94868708259fa16d64ccd7a17625218953fa16d9f48343d2d046",
-      "lines": 491,
+      "sha256": "337d1d0fa1b65e33913146e80ba1ee21d3762faaa6e14840c3e982c1876fda54",
+      "lines": 502,
       "summary": "26단계 집안 일(docs/p26-orgs.md 7장). LIFE.HOUSE 혼인이 한 번의 혼례로 끝나지 않게 한다. 어떻게 맺어졌는지(데릴사위·정혼·빚·사문의 명·권세가의 압박)가 그 뒤 여러 해의 일을 정하고, 식구가 생기면 \"지킬 것\"이 생겨 몸가짐이 달라진다. 1. 관계가 남기는 특성: 지킬 것이 있는 몸 / 데",
       "registrations": [
         "HOUSE"
@@ -33318,7 +33867,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 607
+          "order": 610
         }
       ]
     },
@@ -33370,7 +33919,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 657
+          "order": 660
         }
       ]
     },
@@ -33386,7 +33935,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 650
+          "order": 653
         }
       ]
     },
@@ -33402,7 +33951,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 651
+          "order": 654
         }
       ]
     },
@@ -33513,6 +34062,22 @@
       ]
     },
     {
+      "path": "engine/pool.js",
+      "category": "code",
+      "bytes": 9982,
+      "domains": [],
+      "sha256": "8bbdaa1aacd2fa900ac7ca5bc2f2839c37a6cf793f702575a50541d6f64c182c",
+      "lines": 75,
+      "summary": "선택지 고르기(2026-12-26 사용자: 선택지는 많을수록 좋다. 상황에 맞고, 같은 사건이라도 매번 같은 선택지가 나오지 않고, 같은 뜻의 선택지가 겹치지 않게. 특성·상태 같은 이미 있는 요소로 등장 확률을 조정하거나 조건을 단다). 설계는 docs/choice-pool.md, 무게 표는 data/draw_weigh",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 664
+        }
+      ]
+    },
+    {
       "path": "engine/power.js",
       "category": "code",
       "bytes": 9663,
@@ -33612,10 +34177,10 @@
     {
       "path": "engine/record.js",
       "category": "code",
-      "bytes": 6610,
+      "bytes": 6970,
       "domains": [],
-      "sha256": "4fc74f3a8cc33bac592634a58bfcc845ec5e64a8076ad01faf1ec29218dee063",
-      "lines": 66,
+      "sha256": "d7da3f41d389d751d306c047f72f8abd7efd7bb2d0b2778cba0b7efd8b5fea18",
+      "lines": 68,
       "summary": "기록(2026-12-24 사용자: 내려받은 글에 그때 뜬 선택지와 대화가 다 있어야 한다) 맨 바깥에서 물음을 지켜본다. 안쪽 층(engine/depth.js)이 적는 「고를 수 있던 길」은 넷으로 추리고 꼴을 입히기 전의 목록이라, 화면에 없던 길이 적히고 새로 열린 길은 빠졌다. 여기서 실제로 뜬 목록과 고른 글로 바",
       "registrations": [
         "run"
@@ -33623,7 +34188,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 589
+          "order": 592
         }
       ]
     },
@@ -33725,9 +34290,9 @@
     {
       "path": "engine/scout.js",
       "category": "code",
-      "bytes": 13141,
+      "bytes": 13190,
       "domains": [],
-      "sha256": "4593d67b82844b654f9384dcead3f917954f5ba1e6d4d8227ef3d4644c3bc8a0",
+      "sha256": "0e95298f14fdd4fc42c8028889fb80cf4bc9ed77ec0759f34c0f6f89017275cf",
       "lines": 133,
       "summary": "문파 사람의 경지와 스승(LIFE.SCOUT). 2026-12-26 사용자: 화산파 도장이 스승인데 삼류였다. floor(P, n)  자리와 배분이 말하는 가장 낮은 경지까지 끌어올린다. 값은 자리표(data/seat_realms.js)의 맨 아래 칸이다 year(P)      실력과 재능이 앞선 제자를 더 높은 사람이 ",
       "registrations": [
@@ -33799,10 +34364,10 @@
     {
       "path": "engine/selfact.js",
       "category": "code",
-      "bytes": 20669,
+      "bytes": 20994,
       "domains": [],
-      "sha256": "7c81b9caec26d9189b4988f58fd6c6618196e696f8e8d25e44d401f8a2f55185",
-      "lines": 167,
+      "sha256": "7ce6f05dfd1465f13cda453c50a6176fc4cb1e2a7fbbc5364edde2e303c5dbd9",
+      "lines": 168,
       "summary": "성격대로 지나가는 일(2026-12-27 사용자: 짧거나 의미 없는 사건 30%쯤은 내 성정, 성격, 특성에 따라 자동으로 고르고 결과만 얻는다). 설계와 목록 고른 기준은 docs/self-act.md, 글은 data/auto/*.js(G.AUTO_EV), 보여 주는 곳은 engine/monthlog.js. - 표에 적",
       "registrations": [
         "SELF",
@@ -33811,7 +34376,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 605
+          "order": 608
         }
       ]
     },
@@ -33827,7 +34392,23 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 608
+          "order": 611
+        }
+      ]
+    },
+    {
+      "path": "engine/situ.js",
+      "category": "code",
+      "bytes": 15394,
+      "domains": [],
+      "sha256": "b4cdc4787528bd9030d5c4950207d98d4215cbb53823609f69e6aee4e8071925",
+      "lines": 101,
+      "summary": "처지 읽기(2026-12-26 사용자: 사건도 대사도 선택지도 지금 내 처지에 맞아야 한다). 쓰는 법은 docs/situ.md. 사건이 뜰지 정하는 쪽(engine/director.js)과 사건 안의 말과 선택지를 고르는 쪽(engine/draw.js)이 같은 눈으로 나를 보게 한 곳에 모았다. SITU.me(P) 나 ",
+      "registrations": [],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 662
         }
       ]
     },
@@ -33846,7 +34427,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 590
+          "order": 593
         }
       ]
     },
@@ -33959,7 +34540,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 610
+          "order": 613
         }
       ]
     },
@@ -34027,7 +34608,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 588
+          "order": 591
         }
       ]
     },
@@ -34183,6 +34764,25 @@
         {
           "entrypoint": "v2/index.html",
           "order": 301
+        }
+      ]
+    },
+    {
+      "path": "engine/when.js",
+      "category": "code",
+      "bytes": 18105,
+      "domains": [],
+      "sha256": "b86b90e383a2a99d5ff54a8eb0d3db7dbd7a9a00a0e1e9652ce68d73bda18f9f",
+      "lines": 168,
+      "summary": "사건이 언제, 어디서, 누구에게 오는가(2026-12-27). 표는 data/when.js와 data/when_events.js, 설계는 docs/when.md. 화면에 내는 글은 없다. 찾아오는 일(옴)   내 활동 반경 안에서 지역·지형·세력의 일을 모으고, 지금 내 처지에 맞는 것만 남겨 그 가운데서 뽑는다. 한 해",
+      "registrations": [
+        "WHEN",
+        "door"
+      ],
+      "loadedBy": [
+        {
+          "entrypoint": "v2/index.html",
+          "order": 589
         }
       ]
     },
@@ -35683,6 +36283,16 @@
       ]
     },
     {
+      "path": "tools/check_draw.cjs",
+      "category": "tool",
+      "bytes": 11982,
+      "domains": [],
+      "sha256": "b28781e6844914f57e7186cad35039bf5473d56627ff8ee52f8c1e3509f7800c",
+      "lines": 47,
+      "summary": "뽑기 자료(data/draw/*.js) 점검. node tools/check_draw.cjs [사건/갈래,…|파일.js] [자세히] 보는 것: 모르는 조건과 뜻 · 돈·목숨의 조건 · 같은 뜻과 같은 글의 겹침 · 물러설 길 · 어느 처지에서든 남는 길의 수 · 닿지 않는 마디 · 빈칸과 숫자 · 말씨가 안 바뀌는 줄 ·",
+      "registrations": []
+    },
+    {
       "path": "tools/check_economy.cjs",
       "category": "tool",
       "bytes": 21225,
@@ -35997,9 +36607,9 @@
     {
       "path": "tools/check_mentor.cjs",
       "category": "tool",
-      "bytes": 7347,
+      "bytes": 7377,
       "domains": [],
-      "sha256": "d83435e06376ffb01f268ffc73a693ea413ff90d9647155ead0c0e7a1a5f5af0",
+      "sha256": "26e8c9dd98a6388a4981a79dfbae87773396a6a9a7cfe53d69fb35d522ecc1be",
       "lines": 48,
       "summary": "후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/check_mentor.cjs [장면 id: 그 글을 모두 보인다] [--part 조각/전체: 처지를 나누어 여럿을 함께 돌릴 때] 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전의 내 말·되",
       "registrations": [
@@ -36193,10 +36803,10 @@
     {
       "path": "tools/check_self.cjs",
       "category": "tool",
-      "bytes": 7112,
+      "bytes": 9118,
       "domains": [],
-      "sha256": "69eb4e23cbb2bbacb4a62bd06bc2dc09e1761f645570939d3b387de9646acbb8",
-      "lines": 48,
+      "sha256": "e750c507e9f38dbc1a3c9b837088a21212ba79f0333245d94c4ff75e33a9189e",
+      "lines": 56,
       "summary": "성격대로 지나가는 일(data/auto/*.js, engine/selfact.js, engine/selfback.js)과 몇 달 기록(engine/monthlog.js)을 검사한다. 설명은 docs/self-act.md node tools/check_self.cjs [시작=0] [몇 생=2] [show: 기록을 글로 찍는",
       "registrations": []
     },
@@ -36342,9 +36952,9 @@
     {
       "path": "tools/check_tone.cjs",
       "category": "tool",
-      "bytes": 5144,
+      "bytes": 5174,
       "domains": [],
-      "sha256": "4fa76442e0a8a786daaeeedef0602ffeb15098c15daa7bd6ef9b130f59af019a",
+      "sha256": "7d0312c33ddd6fa31913496e9b6309b8fa06f5692effdfcc23584ce58a44794e",
       "lines": 29,
       "summary": "성격마다 다른 장면(data/act_tone.js) 검사. node tools/check_tone.cjs [장면 id] 여섯 결 × 말씨 셋 × 모든 선택지(됨·안 됨)를 돌려 빈칸·숫자·선택지 수를 보고, 결마다 어느 갈래가 가장 잘 오는지 적는다",
       "registrations": [
@@ -36489,6 +37099,16 @@
       "sha256": "8c349fd65e8914f705b4cc7dec2a171c98cfe0af06d013c3f5645f07dfc24d01",
       "lines": 12,
       "summary": "죽은 인연이 죽은 해 뒤 글에 산 사람으로 나오는지 센다(2026-12-21). 추모·지난 일 문맥은 뺀다. 실행: node tools/dead_probe.js . [생 수]   (--long처럼 예순 전엔 죽지 않게 돌린다)",
+      "registrations": []
+    },
+    {
+      "path": "tools/draw_lib.cjs",
+      "category": "tool",
+      "bytes": 11849,
+      "domains": [],
+      "sha256": "5fc59c671c7755f93e2e1c7ff8d03bc0478628e580e888943ac4904257467e34",
+      "lines": 58,
+      "summary": "뽑기 장면을 아무 처지에나 세워 보는 도구들의 바탕. 처지는 조건 이름으로 부른다: set(P, n, '크게다침'), set(P, n, '나말재주') 쓰는 곳: tools/show_draw.cjs(읽어 보기), tools/check_draw.cjs(점검), tools/check_choice_use.cjs(특성이 무엇을 바",
       "registrations": []
     },
     {
@@ -37156,6 +37776,20 @@
       "registrations": []
     },
     {
+      "path": "tools/measure_state_diff.cjs",
+      "category": "tool",
+      "bytes": 11932,
+      "domains": [],
+      "sha256": "dd035239a133f87de32e9a139876b6b2b030bd30bd8d8e2cd5f90bdf59c301b2",
+      "lines": 86,
+      "summary": "같은 사건, 다른 처지: 실제 생에서 뜬 장면을 그 자리에서 처지 하나만 바꿔 다시 펴 보고, 글·선택지·결과가 달라지는지 센다. node tools/measure_state_diff.cjs [시작 생=0] [몇 생=12] [결과 json] 장면 형식(engine/act.js)만 본다. 갈래(happen)는 묶어 두고 여",
+      "registrations": [
+        "_curP",
+        "live",
+        "onTpl"
+      ]
+    },
+    {
       "path": "tools/measure_traits.js",
       "category": "tool",
       "bytes": 3648,
@@ -37670,6 +38304,26 @@
       "registrations": []
     },
     {
+      "path": "tools/show_base.cjs",
+      "category": "tool",
+      "bytes": 4391,
+      "domains": [],
+      "sha256": "3e254f64670737c7f2290c4d7185882fcfd184954ebed8d8f3e2d41b8282a623",
+      "lines": 41,
+      "summary": "게임 자료를 모두 불러 놓고 한 사람을 세우는 바탕. tools/draw_lib.cjs가 쓴다 처지: [나를 바꾸기(P), 상대를 바꾸기(P, n), 지난 일]",
+      "registrations": []
+    },
+    {
+      "path": "tools/show_draw.cjs",
+      "category": "tool",
+      "bytes": 1997,
+      "domains": [],
+      "sha256": "fbf7b649fc901779a7078fdff183bcc46bacc86976db1ae3af04e4ff031c382b",
+      "lines": 12,
+      "summary": "뽑기 장면(data/draw/*.js)을 처지를 바꿔 가며 끝까지 편다. 플레이어가 보는 글 그대로다. node tools/show_draw.cjs 사건/갈래 [처지,처지;처지…] [씨앗]   처지는 조건 이름(크게다침,동행,곁:정많음,나말재주 …). ;로 여러 벌. 비우면 보통 처지",
+      "registrations": []
+    },
+    {
       "path": "tools/sim_cultvol.js",
       "category": "tool",
       "bytes": 4885,
@@ -37991,7 +38645,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 611
+          "order": 614
         }
       ]
     },
@@ -38007,7 +38661,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 661
+          "order": 683
         }
       ]
     },
@@ -38025,7 +38679,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 612
+          "order": 615
         }
       ]
     },
@@ -38045,7 +38699,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 663
+          "order": 685
         }
       ]
     },
@@ -38061,7 +38715,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 616
+          "order": 619
         }
       ]
     },
@@ -38077,7 +38731,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 615
+          "order": 618
         }
       ]
     },
@@ -38095,7 +38749,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 660
+          "order": 682
         }
       ]
     },
@@ -38111,7 +38765,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 664
+          "order": 686
         }
       ]
     },
@@ -38129,7 +38783,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 662
+          "order": 684
         }
       ]
     },
@@ -38145,7 +38799,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 659
+          "order": 681
         }
       ]
     },
@@ -38161,7 +38815,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 614
+          "order": 617
         }
       ]
     },
@@ -38205,7 +38859,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 624
+          "order": 627
         }
       ]
     },
@@ -38231,7 +38885,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 618
+          "order": 621
         }
       ]
     },
@@ -38247,7 +38901,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 623
+          "order": 626
         }
       ]
     },
@@ -38336,7 +38990,7 @@
       "category": "entrypoint",
       "bytes": 4303,
       "domains": [],
-      "sha256": "52e8a73f5d7386f5b808ddcc9f2cb8ab1afa26b404bbcdb5a979421a30b00cf4",
+      "sha256": "610319ab68b8f406e8c303104b766c73c896070f8589902fddae17d644ac81cf",
       "lines": 81
     },
     {
@@ -38344,7 +38998,7 @@
       "category": "entrypoint",
       "bytes": 1162,
       "domains": [],
-      "sha256": "75ff2083ea773918cf1467c752bc70f6e6fa9d1041d462625a4a8e2a0c55ef37",
+      "sha256": "a9c9aa2d926d004e1b559b0166fbda42f0079e245ec239a737d49480f528a376",
       "lines": 26
     },
     {
@@ -38360,7 +39014,7 @@
       "category": "entrypoint",
       "bytes": 1174,
       "domains": [],
-      "sha256": "9b155fabfae9bf7858a2ce00c371c56eb15f0fa42892de6ebc9b4d6236bbd109",
+      "sha256": "6b1d09515458948c5ca1ba61a5647a22d531690d3c7df70684ba0e3cfa4336e3",
       "lines": 26
     },
     {
@@ -38368,7 +39022,7 @@
       "category": "entrypoint",
       "bytes": 1165,
       "domains": [],
-      "sha256": "54453455471c3309e378bcea831cf89ef0eba35dc9e6d4a187442ce1472bdedf",
+      "sha256": "764cb0b1377aab742a9c78c9f4d2205e6310174e419f53f37fe369789bda1b86",
       "lines": 26
     },
     {
@@ -38394,7 +39048,7 @@
       "category": "entrypoint",
       "bytes": 1771,
       "domains": [],
-      "sha256": "f713d84875e7d3739984af1465f3d03e055b797302769dc17ca86ba16e5c4720",
+      "sha256": "b9c08d8c510e75754537db37ec19d0dcb895b0d4d1b2380f45027eecd31d1dec",
       "lines": 47
     },
     {
@@ -39030,9 +39684,9 @@
     {
       "path": "v2/data/act_mentor.js",
       "category": "data",
-      "bytes": 59361,
+      "bytes": 59140,
       "domains": [],
-      "sha256": "a488375134e863aec2450731a460f09b26f12fa2c3a00ad187a00cfcbff67661",
+      "sha256": "1fe24a7b67e61ce815ecd439a43a4a382d2ffab403d9b2567568fc24d134bc9d",
       "lines": 258,
       "summary": "후진 양성과 도움 주고받기의 장면(engine/act.js 형식). 카드와 까닭은 docs/mentor.md, 부르는 때와 셈은 v2/engine/mentor.js mt_guide 지도 비무 · mt_again 고치지 못한 버릇 · mt_tale 배운 것이 드러난 싸움 · mt_miss 받지 못한 약 · mt_care 나",
       "registrations": [],
@@ -39189,7 +39843,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 617
+          "order": 620
         }
       ]
     },
@@ -40274,10 +40928,10 @@
     {
       "path": "v2/data/leadev/wisocheong.js",
       "category": "data",
-      "bytes": 207175,
+      "bytes": 208369,
       "domains": [],
-      "sha256": "d6eae61959581ec8fd6b18143acfecfee3d4d8a80d4cc9426fc6e86335f09545",
-      "lines": 3193,
+      "sha256": "2c8f9d8b250121ce8276f63fb332e19fa7fb844168ad615a89254c0e7d39dff1",
+      "lines": 3202,
       "summary": "위소청 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/wisocheong.md 물음: 늦은 것은 틀린 것인가. 「다시」의 뜻이 나이마다 바뀐다. 말버릇: 틀리게 말한 것을 그 자리에서 고쳐 말한다. 세어 본다. 칭찬이 진단처럼 나온",
       "registrations": [],
       "loadedBy": [
@@ -40874,9 +41528,9 @@
     {
       "path": "v2/data/village/a.js",
       "category": "data",
-      "bytes": 76569,
+      "bytes": 76585,
       "domains": [],
-      "sha256": "6c9ca8e0f4302f15545359f73c5305997bf35cab88ba82cb323f4013f6c0cbd3",
+      "sha256": "5d1cd9bb8ba418c651d1cef1fcc957641f3c91e269a7a081ee7b6b53e269e5f3",
       "lines": 322,
       "summary": "난 마을: 숭산·합비·성도·낙양 (2026-12-26). 자료의 꼴은 v2/data/village.js 고향 이야기에 나온 사람은 그 마을의 이웃으로 다시 쓴다: 두칠 마씨 노인 전소오 강노대 죽아 방 노인 완씨 부인 백 아저씨(v2/data/hear/home_a.js, home_c.js) 남궁린과 당소미는 세가 안에 살",
       "registrations": [],
@@ -41006,9 +41660,9 @@
     {
       "path": "v2/engine/aim.js",
       "category": "code",
-      "bytes": 12931,
+      "bytes": 13058,
       "domains": [],
-      "sha256": "a0fb1486cdb394c7321133fb4d375a0119fdccbe4d5558488dd82350b6cfd0bf",
+      "sha256": "0cd5095f33f27f18ba3dc15c14f2a1cd1ed2744585606492d403ce6ed612ca6e",
       "lines": 89,
       "summary": "시절의 뜻(2026-12-26). 장(v2/engine/chapters.js)이 바뀔 때 이 시절에 무엇을 이룰지 하나를 고른다. 정마대전이든 태평이든 내가 무엇을 하러 사는지가 화면에 없었다. 고른 뜻은 인물첩 「뜻」 줄에 남고, 앞날(방침)도 그쪽으로 놓인다. 이루면 그 자리에서 알리고, 해가 많이 남았으면 다음 뜻을",
       "registrations": [
@@ -41063,9 +41717,9 @@
     {
       "path": "v2/engine/boon.js",
       "category": "code",
-      "bytes": 27224,
+      "bytes": 27320,
       "domains": [],
-      "sha256": "251dd6205d5a8db1c83346cb8f911c35c0a2e39554a49652154ecc3fe974d5e8",
+      "sha256": "8edcf12cedd4bb142c2882a5fdafce238b18e02b236a6be3bfd5d2eeaeb24bc3",
       "lines": 188,
       "summary": "산에서 나는 약과 짐승이 소문이 되고, 사람이 모이고, 임자가 정해지기까지(2026-12-26). 자료 v2/data/boon.js, 설계 docs/land.md 「영약과 영물」. 난다      험한 자리마다 등급에 따라 드물게 난다. 그 땅에서 나는 것만 난다. 캐 간 자리는 여러 해 빈다 퍼진다    본 사람, 약방과",
       "registrations": [
@@ -41081,10 +41735,10 @@
     {
       "path": "v2/engine/chapters.js",
       "category": "code",
-      "bytes": 11131,
+      "bytes": 11331,
       "domains": [],
-      "sha256": "644eb70ab032974741c5828851a9deecfc8ee66a452ba56df18e8a43eb215e45",
-      "lines": 100,
+      "sha256": "7e6030ea4ad566c723224d35326a28cd1951140e6bb3b79cd52e89afc4a872f1",
+      "lines": 101,
       "summary": "메인 스토리의 장(章): 지금이 이야기의 어디인지 알린다. 자료는 v2/data/chapters.js, 화면은 v2/chapter.js. 장이 바뀌는 달(해)에 { chapter } 조각을 하나 낸다. 물음이 아니다(답을 읽지 않는다). 자동 진행·엔진만 돌리는 도구는 null을 돌려주고 지나가면 된다. 조각: { cha",
       "registrations": [
         "CHAP",
@@ -41172,9 +41826,9 @@
     {
       "path": "v2/engine/econtale.js",
       "category": "code",
-      "bytes": 4845,
+      "bytes": 4889,
       "domains": [],
-      "sha256": "31a04ad78325453bc6e739cc9f7aed95e7d36cfe9a035cbc8c16be1e6d4b3c16",
+      "sha256": "bb17829b150326d869371ce22cc45c13c8456f03c4d0c2e16fcba491b4598464",
       "lines": 50,
       "summary": "붉은 실 자루(v2/data/econ_story.js)를 생에 넣는다. 한 생에 한 번, 봄·여름·겨울 세 마디와 몇 해 뒤 한 마디. 자리(buy·carry·rob·hold)는 첫 마디를 여는 때의 처지로 정하고, 끝(풀림·굳음·나눔·빼앗김)은 LIFE.ECON의 시세(mods)와 세력의 눈(rep)에 남는다.",
       "registrations": [],
@@ -41188,11 +41842,11 @@
     {
       "path": "v2/engine/evtax.js",
       "category": "code",
-      "bytes": 14612,
+      "bytes": 14613,
       "domains": [
         "events"
       ],
-      "sha256": "e9e513a6f6d43fe9ad94b3f101d40a100afe784f439cf56c6a034264bc218ff8",
+      "sha256": "42dbcdc1d568646b3f5b9dc9418088cce7126f14962ad978f83ed79d7dc63073",
       "lines": 157,
       "summary": "사건 체계(2026-12-13 사용자: 메인·서브·공통·직업·필수 같은 갈래와 연계형·암시형 같은 꼴을 체계적으로, 지역·특성·명성·경지·직책·풍모와의 연관으로). 모든 갈림길에 다섯 축을 붙인다. 갈래(cls)·꼴(form)·단계(sub)·연관(who)·무게(rank). 분류는 엔진 안에서만 쓰고 화면에 내지 않는다. ",
       "registrations": [
@@ -41264,9 +41918,9 @@
     {
       "path": "v2/engine/hearsay.js",
       "category": "code",
-      "bytes": 18470,
+      "bytes": 18856,
       "domains": [],
-      "sha256": "e071903e9502fc9b4f93bcf7dd434ab75f3ad13d3b20047993ef34c12e1a1493",
+      "sha256": "8617ec4bfaf7dba88ba67325c37f78e4b6b084e16a7b39a818404ddb801c09de",
       "lines": 127,
       "summary": "땅에서 난 일이 나에게 닿는 길(2026-12-26). 자료 G.HEAR(v2/data/hearsay.js와 v2/data/hear/*.js), 땅은 v2/engine/land.js와 site.js, 설계 docs/land.md. - 소문의 속은 그 자리에 정말 누가 사는지가 정한다. 불 켜진 빈터에 유민이 살면 유민 이",
       "registrations": [
@@ -41300,9 +41954,9 @@
     {
       "path": "v2/engine/inner.js",
       "category": "code",
-      "bytes": 16613,
+      "bytes": 16741,
       "domains": [],
-      "sha256": "709ee7d9b2917d2e02967fd9749003c4cfe762155b346f0e5e5e43811eebb113",
+      "sha256": "ee8c2b7d563ed6eec2c3c9a2aef171dff24e07e58539e953a21d36e67a113717",
       "lines": 125,
       "summary": "속(2026-12-26). 주인공이 지난 일을 떠올리고, 갈림길마다 까닭을 말하고, 떠난 사람과 끝을 맺고, 스승을 얻으면 어떤 제자인지 정한다. 자료 v2/data/inner.js, 설계 docs/village.md 「속」. - 떠올리는 줄은 지난달 장면의 글에 닿는 낱말이 있을 때만 온다. 두 해에 하나를 넘지 않고,",
       "registrations": [
@@ -41337,10 +41991,10 @@
     {
       "path": "v2/engine/land.js",
       "category": "code",
-      "bytes": 20002,
+      "bytes": 20413,
       "domains": [],
-      "sha256": "9dead9633b7ebf15f1298f7e5fca25a1f410b2442614b3bef08767fb25aeea78",
-      "lines": 163,
+      "sha256": "257a4f05be716ca64bc50e92c565293ccc46c902a378ee3b14e4b9bb4a1888e9",
+      "lines": 165,
       "summary": "땅의 겹(2026-12-26 사용자: 마을을 쫙 깔고 그 위에 상회나 소문파 같은 세력을 하나씩 심는다). 자료 v2/data/land.js, 설계 docs/land.md. 붙박이 땅(마을·험한 자리·구역·길)은 어느 생에서나 같다. 누가 힘을 쓰는지는 생의 씨앗으로 셈하므로 저장하지 않는다. 살면서 바뀐 것만 P.v2.",
       "registrations": [
         "LAND",
@@ -41390,10 +42044,10 @@
     {
       "path": "v2/engine/leadev.js",
       "category": "code",
-      "bytes": 53803,
+      "bytes": 55012,
       "domains": [],
-      "sha256": "b7f92c1be469dd2edd99651cfac7e92a5389f56c30e4c48c9d099f99c7db9781",
-      "lines": 523,
+      "sha256": "a5b4d8d0c1fd4f882fecc471b2759069a2fe0ca43eb61c76ad516480f9bfb635",
+      "lines": 530,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/lead",
       "registrations": [
         "LEV"
@@ -41408,9 +42062,9 @@
     {
       "path": "v2/engine/mentor.js",
       "category": "code",
-      "bytes": 27227,
+      "bytes": 27347,
       "domains": [],
-      "sha256": "577d3c8ecc8690c09549521bf7abdad0d0004d6e2726cfed700fe45ca3e59912",
+      "sha256": "945f7699251045f03b055a7bbff9d825801eb99980322bd908cd0f0d6bb8e5cc",
       "lines": 239,
       "summary": "후진 양성과 도움 주고받기(LIFE.MT). 설계: docs/mentor.md. 글: v2/data/act_mentor.js. 검사: tools/check_mentor.cjs 사람마다 장부(n.mt)를 두고 지도 비무·나눔·보살핌·돌아옴이 모두 그것을 읽고 쓴다. 장부에 없는 일은 돌아오지 않는다. n.mt  { ok 고",
       "registrations": [
@@ -41640,12 +42294,12 @@
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 121822,
+      "bytes": 122236,
       "domains": [
         "world"
       ],
-      "sha256": "d72705ad58a40075a5f889cb13cd2d6273e7139fb5a48211acc243504e992d13",
-      "lines": 1309,
+      "sha256": "e0e0cbf3ffc30a1411d1c7e301cf0fbb797241356a9ae60f81c3269c908a1003",
+      "lines": 1311,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIFE.D.plan/slot)에 ",
       "registrations": [
         "V2INC",
@@ -41668,9 +42322,9 @@
     {
       "path": "v2/engine/village.js",
       "category": "code",
-      "bytes": 31710,
+      "bytes": 31904,
       "domains": [],
-      "sha256": "7c664f2dce7fdad890928a783e1859417beee490db2345eda1525bcf011d561a",
+      "sha256": "9394eff3815e110eb9d75f839db5656e8f38d06316dab48d9a253da861e07b7f",
       "lines": 206,
       "summary": "난 마을과 행동 반경(2026-12-26 사용자: 출신 마을을 정하고, 초기는 마을 근처로 묶고, 행동 반경을 만든다). 자료 v2/data/village.js와 v2/data/village/*.js, 설계 docs/village.md. - 난 마을은 생의 씨앗이 정하고 P.v2.vil에 남는다. 마을마다 이름 있는 여섯",
       "registrations": [
@@ -41720,12 +42374,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 420120,
+      "bytes": 421312,
       "domains": [
         "presentation"
       ],
-      "sha256": "621e862195785a047258f72bc86d7b1f63659ca010cce2ac588b027554758976",
-      "lines": 3380
+      "sha256": "6ba0211d99738d7bc1eef27cae7f2e2545e2ea5e90ee67125449452a1ec77a6d",
+      "lines": 3402
     },
     {
       "path": "v2/leadtalk.js",
@@ -41739,7 +42393,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 619
+          "order": 622
         }
       ]
     },
@@ -41755,7 +42409,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 621
+          "order": 624
         }
       ]
     },
@@ -41771,7 +42425,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 622
+          "order": 625
         }
       ]
     },
@@ -41787,7 +42441,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 665
+          "order": 687
         }
       ]
     },
@@ -41803,7 +42457,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 620
+          "order": 623
         }
       ]
     },
@@ -41839,7 +42493,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 609
+          "order": 612
         }
       ]
     },
@@ -41857,7 +42511,7 @@
       "loadedBy": [
         {
           "entrypoint": "v2/index.html",
-          "order": 666
+          "order": 688
         }
       ]
     },
@@ -41936,6 +42590,12 @@
       "exists": true
     },
     {
+      "source": "tools/check_draw.cjs",
+      "target": "tools/draw_lib.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
       "source": "tools/check_economy.cjs",
       "target": "v2/combat/engine/conditions.js",
       "kind": "literal-require",
@@ -42004,6 +42664,12 @@
     {
       "source": "tools/check_tournaments.cjs",
       "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/draw_lib.cjs",
+      "target": "tools/show_base.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -42094,6 +42760,12 @@
     {
       "source": "tools/qa_tang_lives.cjs",
       "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/show_draw.cjs",
+      "target": "tools/draw_lib.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -48099,6 +48771,24 @@
     },
     {
       "source": "v2/index.html",
+      "target": "data/when.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/when_events.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/when.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
       "target": "engine/consent.js",
       "kind": "script-src",
       "exists": true
@@ -48520,6 +49210,120 @@
     {
       "source": "v2/index.html",
       "target": "engine/npcchat.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/situ_traits.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/situ.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw_weight.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/pool.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "engine/draw.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/first.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_offer.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_wall.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_friend.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_master.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_road.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_band.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_kin.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_war.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_hurt.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_spare.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_men.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/w1_past.js",
+      "kind": "script-src",
+      "exists": true
+    },
+    {
+      "source": "v2/index.html",
+      "target": "data/draw/zz_ready.js",
       "kind": "script-src",
       "exists": true
     },
