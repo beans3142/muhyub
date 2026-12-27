@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
 const root = path.join(__dirname, '..', '..');
-const html = fs.readFileSync(path.join(root, 'v1', 'index.html'), 'utf8');
-for (const m of html.matchAll(/<script src="((?:data|engine)\/[^"?]+)/g)) require(path.join(root, m[1]));
+const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
+for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(root, m[1]));
 LIFE.init();
 const N = +process.argv[2] || 30;
 let withNpc = 0, quoted = 0;
@@ -16,7 +16,7 @@ const ODD = [
   [/숨을 거두|임종|위독|시신/, /오랜만|반갑|얼굴이 좋아/],
 ];
 for (let i = 0; i < N; i++) {
-  const P = LIFE.create({ seed: 31000 + i * 7919, noWorld: true }); P.auto = true;
+  const P = V2.create({ seed: 31000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 100000) {
     const v = r.value; let a;

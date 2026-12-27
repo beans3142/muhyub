@@ -31,7 +31,7 @@ for (const u of units) {
   } }
 
 // ---------- 생 ----------
-const srcOther = fs.readdirSync(path.join(root, 'data')).filter(f => /^act_/.test(f)).map(f => 'data/' + f).concat(fs.readdirSync(path.join(root, 'v2/data')).filter(f => /\.js$/.test(f)).map(f => 'v2/data/' + f)).concat(fs.readdirSync(path.join(root, 'data/evl')).map(f => 'data/evl/' + f)).map(f => fs.statSync(path.join(root, f)).isFile() ? fs.readFileSync(path.join(root, f), 'utf8') : '').join('\n');
+const srcOther = fs.readdirSync(path.join(root, 'data')).filter(f => /^act_/.test(f)).map(f => 'data/' + f).concat(fs.readdirSync(path.join(root, 'v2/data')).filter(f => /\.js$/.test(f)).map(f => 'v2/data/' + f)).concat(['data/evl', 'data/draw', 'data/auto', 'v2/data/calling'].flatMap(d => fs.readdirSync(path.join(root, d)).map(f => d + '/' + f))).map(f => fs.statSync(path.join(root, f)).isFile() ? fs.readFileSync(path.join(root, f), 'utf8') : '').join('\n');
 let outside = 0, passers = 0; const outs = {}, pass = {};
 let said = [], cur = null; const pick0 = NV.pick;
 NV.pick = function (P, n, slot, o) {

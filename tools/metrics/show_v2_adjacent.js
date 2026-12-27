@@ -2,7 +2,7 @@ require('../../v2/combat/engine/conditions.js');
 // ver 2 「주연 곁의 삶」 검사(2026-12-10 사용자): 메인스토리 주연들 곁에서 산 삶이 실제로 나오는가.
 // 한 생마다 전쟁에 몇 번 나갔는지(명·초빙·보조), 용봉지회에서 어디까지 갔는지, 삼신단천을 보았는지·거기서 죽었는지·막았는지,
 // 주연(인물 문서 lives·cast에 오른 사람)을 몇 명 만났는지, 이름이 기록에 몇 번 오르는지를 센다. 가장 메인스트림에 가까운 생 몇을 요약해 보인다.
-// 실행: node tools/checks/v2_adjacent.js [생 수] [--long] [--show N] [--gifted]
+// 실행: node tools/metrics/show_v2_adjacent.js [생 수] [--long] [--show N] [--gifted]
 // --gifted: 큰 문파(화산·소림·남궁·당가) 출신에 근골·오성 85, 특성 천무지체로 태어난 주인공만 굴린다(2026-12-10 사용자: 「특성이나 수치로 자라난 세계로 테스트」)
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..');

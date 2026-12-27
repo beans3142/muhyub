@@ -360,8 +360,6 @@ function test(c, src) {
   }));
 }
 LV.test = test; LV.COND = COND;
-// 대본에서 쓰는 솜씨 이름과 그 밑에 놓인 능력치(2026-12-28). 이름은 판정의 꼬리표로 남겨 특성(말재주·말더듬)이 그대로 걸린다. 전에는 능력치가 없어 누가 해도 같은 판정이었고, 자란 것도 사라졌다
-const ALIAS = LV.ALIAS = { 언변: '성품', 위압: '의지', 통솔: '성품', 경공: '순발' };
 const CACHE = new WeakMap();
 function parse(e) {
   if (CACHE.has(e)) return CACHE.get(e);
@@ -399,7 +397,7 @@ function fxOf(s) {
     else if (w === 'teach') r.teach = 1; // 내가 가르친 것이 그 사람의 몸에 남는다
     else if ((m = w.match(/^flag:(.+)$/))) (r.flag = r.flag || []).push(m[1]);
     else if ((m = w.match(/^rel:(.+)$/))) r.rel = m[1].replace(/_/g, ' '); else if ((m = w.match(/^unrel:(.+)$/))) (r.unrel = r.unrel || []).push(m[1].replace(/_/g, ' '));
-    else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[ALIAS[m[1]] || m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
+    else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
     else if ((m = w.match(/^mem:(.+)$/))) r.court = m[1].replace(/_/g, ' ');
     else if ((m = w.match(/^out:(.+)$/))) r.out = m[1];
     else if ((m = w.match(/^meet:([가-힣]+)([+-]\d+)$/))) (r.meet = r.meet || []).push([m[1], +m[2]]);
@@ -538,7 +536,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
-      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => ALIAS[a] ? i.check(P, ALIAS[a], b, d, `${l} ${a}`) : i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
+      k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to);
     }
   }
   if (!P.auto) yield seg(null, true);
