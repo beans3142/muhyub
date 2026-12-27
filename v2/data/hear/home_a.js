@@ -1,4 +1,4 @@
-// 출발 고을의 큰 사정(2026-12-26). 한 고을에 셋을 두고 한 생에 하나만 겪는다. 실행은 v2/engine/hearsay.js의 childhood.
+// 출발 고을의 큰 사정(2026-12-26). 한 고을에 셋을 두고 한 생에 하나만 겪는다. 실행은 v2/engine/activities/hearsay.js의 childhood.
 //  home 고을   vil 딸린 마을 차례   inn 산문에 사는 아이(심부름으로 내려간다)   name·man·sex·old 마주 서는 사람
 //  end { 결말: [몇 해 뒤, 마을 형편, 그때 들리는 소식, { gold, fame, align }] }
 (function (G) {

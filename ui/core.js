@@ -96,7 +96,7 @@ Object.assign(ACH_OPENS, { '첫 승': '기본기 (중)', '도장 깨기': '기�
 function buildOpts() {
   const o = { legends: rec.legends.slice(-60), aptBonus: {} };
   for (const u of UNLOCKS) if (rec.on[u.id]) u.apply(o);
-  if (L.PAST) o.past = L.PAST.opts(rec, rec.relics); // 지난 생이 남기는 것(engine/legacy.js)
+  if (L.PAST) o.past = L.PAST.opts(rec, rec.relics); // 지난 생이 남기는 것(engine/world/legacy.js)
   if (L.PAST && rec.want) { const w = rec.want, c = {}; if (w.name && L.PAST.can(rec, 'name')) c.name = w.name; if (/^[mf]$/.test(w.sex || '') && L.PAST.can(rec, 'sex')) c.sex = w.sex; if (c.name || c.sex) o.custom = c; }
   return o;
 }
@@ -104,7 +104,7 @@ function buildOpts() {
 const CAREER_B = { farm: 1, fisher: 3, hunter: 5, herb: 7, smith: 9, merchant: 11, cook: 13, craft: 15, artist: 17, troupe: 19, geomancer: 21, scholar: 22, military: 24, eunuch: 26, doctor: 27, thief: 29 };
 const CAT_C = ['구파일방', '세가', '연합', '사교', '흑도', '암중', '관부', '오악도불', '새외', '생업'];
 const pad = n => String(n).padStart(2, '0');
-// 세력 초상(docs/p11-cast.md 3장): 직위를 네 단(0 삼대제자, 1 일대·이대제자, 2 장로, 3 수장)으로 묶는다
+// 세력 초상(docs/phases/p11-cast.md 3장): 직위를 네 단(0 삼대제자, 1 일대·이대제자, 2 장로, 3 수장)으로 묶는다
 // 직위 이름으로 네 단을 정한다(사다리 길이가 바뀌어도 맞게): 맨 위는 수장, 장로·원로·호법·부수장 급은 장로, 맨 아래 견습 급은 삼대제자
 const TIER_ELDER = /장로|원로|태상|호법|부교주|부맹주|군사|총관|부채주|부막주|부수뇌|칠결|팔결|지휘첨사|부국주|소가주|각주|^당주|^채주/;
 const TIER_LOW = /입문|평제자|방계|맹원|조원|교도|하급|졸개|행동대원|^1결|^2결|심부름|정보원|견습|말단|소기|쟁자수/;
@@ -115,7 +115,7 @@ const C_FEMALE = new Set([6, 11, 14, 17, 22, 24, 26, 30]);
 const artFile = id => String(id).split('~')[0];
 const hasArt = id => !!(window.FAC_ART && FAC_ART.has(artFile(id)));
 // 그림 속 사람의 화면 키(어른 남자 170cm = 1). 2026-12-14 사용자: 그림마다 cm를 정하고 화면은 그 키대로 그린다.
-// cm·fh·pose는 tools/gen_portrait_meta.js가 정한다: cm ÷ 170 × pose(앉음·웅크림) ÷ fh(캔버스에서 발끝~머리끝이 차지하는 비율).
+// cm·fh·pose는 tools/assets/gen_portrait_meta.js가 정한다: cm ÷ 170 × pose(앉음·웅크림) ÷ fh(캔버스에서 발끝~머리끝이 차지하는 비율).
 // 그 사람의 실제 나이가 그림 나이와 다르면 성장·노화 곡선 비율만큼 고친다(같은 나이 단계 그림을 여러 나이에 쓰므로)
 const ART_GROW = { m: [[4, .60], [6, .67], [8, .73], [10, .78], [12, .84], [14, .90], [16, .94], [20, .97], [26, 1]], f: [[4, .64], [6, .72], [8, .79], [10, .85], [12, .91], [14, .94], [17, .97], [20, .97], [26, 1]] };
 function artHcurve(age, sx) {
@@ -504,7 +504,7 @@ const keyPal = (v, salt, wb) => {
 };
 // ---------- 그림 맞추기(2026-12-04): 나이·성별·부류가 맞는 그림만 쓴다 ----------
 // 그림마다 부류(PORTRAIT_META.cls: civ 평민, farm·smith·inn… 생업, sect 정파 문파, monk 승려, tao 도가, black 흑도, demon 마교, gov 관부 …)와
-// 형편(wb)·우두머리(lead)·원로(elder)·표정(mood)이 있다(tools/gen_portrait_meta.js). 사람은 역할 이름·소속·경지·직업·성정으로 어느 부류가
+// 형편(wb)·우두머리(lead)·원로(elder)·표정(mood)이 있다(tools/assets/gen_portrait_meta.js). 사람은 역할 이름·소속·경지·직업·성정으로 어느 부류가
 // 얼마나 맞는지 점수를 받는다. 역할 규칙(npcFace0)이 고른 그림은 맞기만 하면 덤을 받아 거의 그대로 남고, 안 맞으면 점수가 가장 높은 그림으로
 // 바꾼다. 맞는 그림이 하나도 없으면 그림을 붙이지 않는다(나이·옷이 틀린 그림보다 없는 편이 낫다)
 const FAC_CLS = f => !f ? null : KID_SECT(f) ? (f.rel === '불' ? 'monk' : 'sect') : f.id === 'merchants' ? 'merchant' : f.id === 'smithunion' ? 'smith' : f.lad === 'info' ? 'shady' : f.lad === 'clan' ? 'clan' : f.lad === 'demon' || f.cat === '사교' ? 'demon'
@@ -709,7 +709,7 @@ let FIT_PREV = null;
 const graphScore = (prev, k, age) => { const g = window.FACE_GRAPH && FACE_GRAPH[prev], m = PORTRAIT_META[k], l = g && m && g[faceStage(age)] && g[faceStage(age)][m.cls]; if (!l) return 0; for (let i = 0; i < l.length; i += 2) if (l[i] === k) return l[i + 1]; return 0; };
 // 손에 먹을 것·쟁반·주전자를 든 그림(2026-12-16 사용자: 만두 든 놈이 싸움 상대로 계속 나온다). 무공을 하는 사람·싸움 상대에게는 쓰지 않는다. 같은 줄기(meta.line)의 성장판도 같은 물건을 든다
 const PROP_LINE = new Set(['A08_2', 'A01', 'A03_3', 'K_sect_km_2', 'B13_n7', 'B13_n5', 'D14_n1', 'B30_n1', 'E05_n3', 'A29_n1', 'A23', 'A07_n1']);
-// 옛 전설 인물 그림(N·M) 가운데 부류가 없는 것은 그 사람만의 얼굴이다. 부류를 붙인 것(tools/gen_portrait_meta.js LEGEND_NPC)은 여느 그림처럼 고른다
+// 옛 전설 인물 그림(N·M) 가운데 부류가 없는 것은 그 사람만의 얼굴이다. 부류를 붙인 것(tools/assets/gen_portrait_meta.js LEGEND_NPC)은 여느 그림처럼 고른다
 const legendArt = id => /^[NM]\d/.test(id || '') && !((window.PORTRAIT_META || {})[artFile(id)] || {}).cls;
 const propArt = k => { const m = window.PORTRAIT_META && PORTRAIT_META[artFile(k || '')]; return !!m && (PROP_LINE.has(m.line || '') || PROP_LINE.has(artFile(k).replace(/_s\d$/, ''))); };
 let BOUT_PICK = false;
@@ -872,7 +872,7 @@ function namedStage(id, age) {
   return alts.sort((a, b) => Math.abs(PORTRAIT_META[a].age - age) - Math.abs(PORTRAIT_META[b].age - age))[0];
 }
 function npcFace(n, P) {
-  // 사이드 스토리가 정해 준 얼굴(v2/engine/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
+  // 사이드 스토리가 정해 준 얼굴(v2/engine/activities/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
   if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) { const f = n.fid && L.facDef(n.fid); return f ? facPaint(f, n.face) : n.face; } // 키 색 무복이면 그 세력 색을 입힌다
   if (n && BEAST_ROLE.test(n.role || '')) return null;
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
@@ -899,7 +899,7 @@ function npcFace(n, P) {
   }
   // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
   const old = m && m.dis === dis && m.id && !isSil(m.id) && !legendArt(m.id) && artFile(m.id).replace(/_s\d$/, '');
-  // 성장 줄기(meta.line, tools/gen_portrait_meta.js): 이름이 달라도 같은 사람으로 그린 그림을 함께 본다
+  // 성장 줄기(meta.line, tools/assets/gen_portrait_meta.js): 이름이 달라도 같은 사람으로 그린 그림을 함께 본다
   const line = old && window.PORTRAIT_META && (PORTRAIT_META[artFile(m.id)] || {}).line, lineIds = line ? Object.keys(PORTRAIT_META).filter(k => PORTRAIT_META[k].line === line) : [];
   // 같은 사람의 여러 갈래(평민·문파 제자·왈패 …) 중 지금 직책·처지에 맞는 부류(npcClasses 무게가 큰 것)를 고른다. 맞는 갈래가 없으면 나이만 맞는 마디
   // 지금 처지에 안 맞는 부류의 성장판은 쓰지 않는다(평민 소년이 마교에 들었는데 평민 청년 그림으로 자라던 문제). 그때는 성장 그래프로 닮은 그림을 고른다
@@ -942,7 +942,7 @@ function nearJob(n, P, id) {
   return near[hashStr((n.name || n.role) + '|job') % near.length];
 }
 // ---------- 맞는 그림이 없는 사람 ----------
-// 남의 옷을 입혀 억지로 세우지 않고 검은 실루엣으로 둔다(2026-12-26 사용자). 어떤 그림이 모자라는지는 tools/face_audit/need.js가 이 판정으로 센다
+// 남의 옷을 입혀 억지로 세우지 않고 검은 실루엣으로 둔다(2026-12-26 사용자). 어떤 그림이 모자라는지는 tools/audits/face_audit/need.js가 이 판정으로 센다
 const isSil = id => /^SIL_/.test(id || '');
 const silOf = (age, sex) => `SIL_${sex === 'f' ? 'f' : 'm'}${age < 16 ? 0 : age < 55 ? 1 : 2}`;
 // 서로 바꿔 입어도 그 사람으로 보이는 차림
@@ -1198,7 +1198,7 @@ const bodySrc = id => id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` 
 const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
 // 색을 바꾼 그림이 이미 만들어져 있으면 처음부터 그 그림을 쓴다. 다시 그릴 때마다 원본이 잠깐 비쳐 피부·옷색이 깜빡이지 않게
 const imgTag = (id, cls = '', big = false) => { if (!id) return ''; const pal = String(id).split('~')[1], src = big ? bodySrc(id) : faceSrc(id), done = palKnown(pal) && palCache.get(new URL(src, location.href).href + '|' + pal); return `<img class="${cls}" src="${done || src}"${palKnown(pal) && !done ? ` data-pal="${pal}" onload="palSwap(this)"` : ''} onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">`; };
-// 키 색 옷을 세력 색으로 칠한다(tools/palette_swap.py와 같은 방식). 상의 키는 파랑(색상 0.53~0.70), 하의 키는 초록(0.26~0.42).
+// 키 색 옷을 세력 색으로 칠한다(tools/assets/palette_swap.py와 같은 방식). 상의 키는 파랑(색상 0.53~0.70), 하의 키는 초록(0.26~0.42).
 // 팔레트는 [상의, 하의], 각각 [색상, 채도 배율, 명도 배율]. 채도를 낮추면 흰·회색·검은 옷이 된다. 한 키(파랑만)로 그린 그림은 상의 색만 쓴다
 const PAL = {
   tang: [[.39,.58,.72],[.39,.44,.38]],
@@ -1309,7 +1309,7 @@ const VAR = { v1: { dye: 0.61, sk: 0.75 }, v2: { dye: 0.27, sk: 0.5 }, v3: { dye
 const A_BAND = { riyue: 'a_purple', bailian: 'a_navy', mijiao: 'a_navy', baijiao: 'a_teal', mingjiao: 'a_gold', persia: 'a_gold' };
 // 기녀·부잣집 색은 사람마다(seed) 정해진다. 0번은 원래 색
 const seedBand = (P, list) => { const i = (P.seed || 0) % (list.length + 1); return i ? '~' + list[i - 1] : ''; };
-// ---------- 물건 그림(art/items/<id>.webp, tools/item_sheet.py) ----------
+// ---------- 물건 그림(art/items/<id>.webp, tools/assets/item_sheet.py) ----------
 // 이름으로 그림을 고른다. 위에서부터 먼저 맞는 것: 기보 → 병기 → 영약(품) → 천재지보 → 영물
 // 영물·약재는 홑낱말일 때만(앞이 한글이 아니고 뒤가 조사). 「교룡창술」「혈망독대법」 같은 무공, 「영호성」「초백원」「금설련」 같은 사람,
 // 군관 백호(百戶)에 이무기·원숭이·흰 호랑이 그림이 붙던 것을 막는다(2026-12-24)
@@ -1330,7 +1330,7 @@ const itemArt = t => { if (!t || !window.ITEM_FILES) return null; for (const [re
 const GAIN_RE = /손에 넣|얻었|얻어|먹었|삼켰|샀다|받았|캐냈|캤다|건졌|주웠|챙겼|물려받|벼려 냈/;
 const logItemArt = t => { const id = itemArt(t); return id && (ITEM_BEAST.has(id) || GAIN_RE.test(t)) ? id : null; };
 const itemTag = (id, cls = 'itm') => id ? `<img class="${cls}" src="art/items/${id}.webp" alt="">` : '';
-// ---------- 장면 배경(art/bg/<장소>[_night|_war].webp, tools/bg_clean.py) ----------
+// ---------- 장면 배경(art/bg/<장소>[_night|_war].webp, tools/assets/bg_clean.py) ----------
 // 지금 있는 곳의 종류(data/places.js t)와 지역으로 배경을 고른다. 강남·호남·호북·복건·광동의 마을은 물가 마을(village_s).
 // 새외는 땅마다: 대막·서역 사막, 몽고 초원, 북해 눈벌판, 남만·천축 밀림, 서장 고원, 해동·동영 바닷가.
 // 밤: 지금 사건 글에 밤·달빛·야음 같은 말이 있으면. 전쟁: 전장 줄기(chain war)에 있거나 사건 글이 전쟁·습격·불탄 마을을 말하면.
@@ -1642,7 +1642,7 @@ function dlgInlineQ(s) {
     return `${pre}${a.trim()} ${verb}. "${q2}"`;
   });
 }
-// 장면 대본이 알려 준 화자(engine/act.js L.SAID). 긴 대사를 나눈 앞 장도 첫머리로 찾는다
+// 장면 대본이 알려 준 화자(engine/events/act.js L.SAID). 긴 대사를 나눈 앞 장도 첫머리로 찾는다
 function saidBy(tk) {
   const l = typeof LIFE !== 'undefined' && LIFE.SAID; if (!l || !l.length) return null;
   const t = String(tk).replace(/^["“]|["”]$/g, '').replace(/[\u2060\u2063]/g, '').trim(); if (!t) return null;
@@ -1653,7 +1653,7 @@ function dlg(html, ctx) {
   ctx = ctx || {}; if (html) dlg.text = ctx.text = ((ctx.text || '') + ' ' + String(html).replace(/<[^>]+>/g, '')).slice(-1500);
   // 말만 전하는 꼬리표(「노인이 말했다.」「내가 물었다.」)는 따로 한 줄을 차지하지 않고 대사 위 이름표가 된다
   return String(html || '').split(/(<[^>]+>)/).map(s => {
-    if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/choice.js asCue)
+    if (s[0] === '<') { const by = /class="say-by" data-by="([^"]+)"/.exec(s); if (by) ctx.by = by[1]; return s; } // 덧붙는 한마디의 화자(engine/events/choice.js asCue)
     s = dlgInlineQ(s);
     const toks = s.match(/"[^"<>]{2,}"|“[^”<>]{2,}”|[^"“”]+|["“”]/g) || [];
     let out = '', held = '', prevQ = false;
@@ -1691,7 +1691,7 @@ function dlg(html, ctx) {
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
       dlg.person = ctx.person || null;
       if (who && !told && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
-      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || spkHe(ctx, false) || null; // 남의 말 표식(engine/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
+      if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || spkHe(ctx, false) || null; // 남의 말 표식(engine/events/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
       (ctx.seq = ctx.seq || []).push(who);
       if (held) { out += held; held = ''; } // 「노인이 말했다.」 같은 꼬리표도 글로 남긴다(소설체)
       out = out.replace(/\s+$/, '');
@@ -1868,7 +1868,7 @@ const Game = {
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
           const qHead = sameHead(q.text);
-          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
+          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (talked && !lines.length && (talked === 1 || !deltas.length)) /* 바뀐 것은 장면의 끝 장에서 이미 보았다 */ || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다

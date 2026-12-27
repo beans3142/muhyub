@@ -1,4 +1,4 @@
-// 영약·영물·내단·독·기보 데이터. 규칙: docs/p1-combat.md 4-4(복용과 연화), docs/p3-arts.md 8장(목록).
+// 영약·영물·내단·독·기보 데이터. 규칙: docs/phases/p1-combat.md 4-4(복용과 연화), docs/phases/p3-arts.md 8장(목록).
 // qi 약기(년), pur 정순도(%), yy 음양(음·양·중화), wx 오행, sp 특수(독·혈), refine 연화량 배율, risk 복용 즉시 판정 DC(d100, 없으면 0)
 // side 부효과(엔진 키), q 품(하품·중품·상품·극품), src 얻는 곳(7단계 사건이 장소를 고를 때 씀)
 (function (G) {
@@ -18,7 +18,7 @@ G.PILLS = [
   { id: 'jiutian', n: '구천신단', q: '극품', qi: 30, pur: 85, yy: '중화', refine: 1.0, src: '청성' },
   { id: 'jinding', n: '금정단', q: '중품', qi: 12, pur: 85, yy: '음', refine: 1.1, src: '아미' },
   { id: 'xuelian_dan', n: '설련단', q: '극품', qi: 30, pur: 85, yy: '음', wx: '수', refine: 1.0, src: '곤륜' },
-  { id: 'hunyuan', n: '혼원단', q: '극품', qi: 60, pur: 88, yy: '중화', refine: 0.8, big: true, src: '종남' }, // 문파마다 대표 영단은 최상급이고 후계자에게만 내려온다(v2/engine/heir.js)
+  { id: 'hunyuan', n: '혼원단', q: '극품', qi: 60, pur: 88, yy: '중화', refine: 0.8, big: true, src: '종남' }, // 문파마다 대표 영단은 최상급이고 후계자에게만 내려온다(v2/engine/systems/heir.js)
   { id: 'dudan', n: '당가 독단', q: '중품', qi: 15, pur: 60, sp: '독', refine: 1.0, risk: 70, side: { onlyFor: '독공 수련자, 아니면 중독' }, src: '사천당가' },
   { id: 'xuehun', n: '혈혼단', q: '극품', qi: 40, pur: 50, sp: '혈', refine: 1.3, risk: 60, side: { align: -20 }, src: '혈교·마교' },
   { id: 'xisui', n: '세수단', q: '상품', side: { stat: { 근골: 5 } }, src: '세가 비고' },

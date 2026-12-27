@@ -1,5 +1,5 @@
 // 인연(2026-12-26 사용자: 찾아가거나 뭐가 너무 힘들다. 사람이 많아졌을 때도 생각한다). 한 줄에 한 사람. 얼굴, 사이, 지금 형편, 할 수 있는 일이 줄에 다 있다.
-// 줄을 누르면 자세한 내용이 아래로 펴지고, 줄 끝의 단추로 바로 찾아간다. 못 가면 까닭이 그 자리에 적힌다. 단추와 길 고르기는 ui/wayui.js(WAY), 규칙은 v2/engine/journey.js(LIFE.GO)
+// 줄을 누르면 자세한 내용이 아래로 펴지고, 줄 끝의 단추로 바로 찾아간다. 못 가면 까닭이 그 자리에 적힌다. 단추와 길 고르기는 ui/wayui.js(WAY), 규칙은 v2/engine/world/journey.js(LIFE.GO)
 /* global LIFE, Game, npcFace, imgTag, PLACES2, WAY */
 (function () {
 const R=LIFE.REL;if(!R)return;

@@ -1,0 +1,12 @@
+{
+  "tracked_art_files_checked": 2205,
+  "exact_duplicate_tracked_groups": 0,
+  "archived_candidates_checked": 327,
+  "distinct_candidate_content": 324,
+  "local_rejected_image_review": {
+    "moved-to-verified-local-archive": 135,
+    "keep-referenced": 134
+  },
+  "retained_generation_input_files": 55,
+  "retained_non_image_rejection_records": 3
+}

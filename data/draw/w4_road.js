@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 결투장의 증인 · 밤길에 따라오는 사람 · 관문에 붙은 내 얼굴 · 여우 가죽 열 장 · 전쟁이 끝난 뒤의 장부 · 막힌 산 · 주운 돈주머니 · 고갯길 객잔의 술 · 우물에 빠지는 두레박 · 아이가 판 책 · 부모께 드리는 돈 · 무거운 비단 · 저를 죽여 달라는 사람 · 늙은 사공
 (function (G) {
 'use strict';
@@ -2156,7 +2156,7 @@ T.push(`
 `);
 
 // ═════════ 살림 밑천: 부모께 드리는 돈(data/act_deep.js px_visit/jar) ═════════
-// n은 내 어머니나 아버지(조부모일 때도 있다)다. 드림 = 돈을 드린 셈과 기억(engine/rapport.js VISIT.support). 돈이 나가지 않는 길에는 달지 않는다
+// n은 내 어머니나 아버지(조부모일 때도 있다)다. 드림 = 돈을 드린 셈과 기억(engine/relationships/rapport.js VISIT.support). 돈이 나가지 않는 길에는 달지 않는다
 DO['px_visit/jar'] = { prep: c => { c.label.a = '옆집 아주머니'; }, 드림: function* (c) { if (c.a && c.a.done) c.a.done('note'); return null; } };
 T.push(`
 === px_visit/jar | n

@@ -1,11 +1,11 @@
-// 가진 것을 내주며 마음을 얻는 장면. 까닭과 셈은 docs/mentor.md, v2/engine/giving.js
+// 가진 것을 내주며 마음을 얻는 장면. 까닭과 셈은 docs/design/systems/mentor.md, v2/engine/systems/giving.js
 //   gv_give 주는 자리(무엇을 바라고 주나) · gv_use 준 것이 쓰인 자리 · gv_lure 다른 데서 온 제안
 (function (G) {
 'use strict';
 const A = G.ACTS, { U, M: V } = G.ACTU, LIFE = G.LIFE;
 const E = (id, happen) => { A[id] = { gap: 0, max: null, happen: happen.map(h => Object.assign({ main: 'n' }, h)), ctx: (P, t) => { const a = t.arg; if (!a || !a.cast) return null; return { a, cast: Object.assign({}, a.cast), tone: LIFE.PS.tone6(a.cast.n), label: Object.assign({ n: a.cast.n.name }, a.label || {}) }; } }; };
 const u = l => c => U(c, ...l), v = l => c => V(c, ...l), by = (c, o) => o[c.tone] == null ? o.기본 : o[c.tone];
-const J = (w, p) => LIFE._in.J(w, p);
+const J = (w, p) => LIFE.josa(w, p);
 
 // 무엇이 아쉬운 사람인지 드러나는 모습. 고르기 전에 보인다
 const NEED = {

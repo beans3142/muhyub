@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p01: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/life.js 앞쪽(「앞으로 몇 해」는 길 고르기 메뉴라 대응 층이 붙지 않는다 · 「결단」) · engine/statuses.js(약당의 새벽 · 힘이 풀린 사람 · 봉한 독을 찾는 손님. 독학과 처치의 세 메뉴는 _menu)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p01: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/life.js 앞쪽(「앞으로 몇 해」는 길 고르기 메뉴라 대응 층이 붙지 않는다 · 「결단」) · engine/combat/statuses.js(약당의 새벽 · 힘이 풀린 사람 · 봉한 독을 찾는 손님. 독학과 처치의 세 메뉴는 _menu)
 (function (G) {
   const E = G.RP_EV || (G.RP_EV = {});
   const L = () => G.LIFE || {};
@@ -322,7 +322,7 @@
     },
   };
 
-  // ---------- 봉한 독을 찾는 손님: 행상이 봉한 독을 사겠다고 한다(어른만, engine/statuses.js) ----------
+  // ---------- 봉한 독을 찾는 손님: 행상이 봉한 독을 사겠다고 한다(어른만, engine/combat/statuses.js) ----------
   // 내가 파는 쪽이다. 사고파는 공통 수(값을 깎는다·외상·동업)는 사는 쪽 수라 쓰지 않는다
   E['봉한 독을 찾는 손님'] = {
     kind: 'trade', only: true, deny: [MINE],

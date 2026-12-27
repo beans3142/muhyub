@@ -1,9 +1,9 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p23: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: engine/worldlife.js(아는 것), data/chainbook4.js(사문의 임무·천 리 표행·누명), data/chainbook.js(신투의 무덤),
-//  engine/heirart.js(일인전승), data/act_life.js·data/act_offer.js(장면 형식이라 대응 층이 붙지 않아 원본에 선택지를 직접 더했다), data/birthbook.js(선택지 없음), data/outcomes_b2.js·outcomes_b3.js(결과 글)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p23: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: engine/world/worldlife.js(아는 것), data/chainbook4.js(사문의 임무·천 리 표행·누명), data/chainbook.js(신투의 무덤),
+//  engine/cultivation/heirart.js(일인전승), data/act_life.js·data/act_offer.js(장면 형식이라 대응 층이 붙지 않아 원본에 선택지를 직접 더했다), data/birthbook.js(선택지 없음), data/outcomes_b2.js·outcomes_b3.js(결과 글)
 // 길(route) 메모
-//  · 연계 이야기(engine/chain.js)의 걸음에는 「손을 떼고 돌아선다」가 붙는다. 'own'은 그리로 닫혀 이야기를 통째로 접으므로 쓰지 않는다. 모든 수를 글(정규식)로 이어 가는 바탕 길에 잇는다
-//  · 일인전승(engine/heirart.js)도 물러서는 길이 곧 전승이 끊기는 길(사양·떠남)이라 모든 수를 글로 잇는다
+//  · 연계 이야기(engine/events/chain.js)의 걸음에는 「손을 떼고 돌아선다」가 붙는다. 'own'은 그리로 닫혀 이야기를 통째로 접으므로 쓰지 않는다. 모든 수를 글(정규식)로 이어 가는 바탕 길에 잇는다
+//  · 일인전승(engine/cultivation/heirart.js)도 물러서는 길이 곧 전승이 끊기는 길(사양·떠남)이라 모든 수를 글로 잇는다
 //  · 세계 갈등(시비·피·아는 것)은 「나서지 않는다」「묻어 둔다」가 해가 없어 'own'을 쓴다
 //  · 공통 수는 이 대목들에서 장면과 어긋났다(세력 시비를 내게 건 시비로, 신투의 무덤을 장례로 읽음). 모두 only로 두고 전용 수만 쓴다
 (function (G) {
@@ -16,7 +16,7 @@
   const PER = (o, i) => Object.assign({}, o, { add: o.add.map(m => Object.assign({}, m, { id: m.id + '_' + i })) }); // 같은 틀을 여러 제목에 걸 때 id를 나눈다
   const pkT = (c, l) => l[(c.P.year + (c.P.month || 0)) % l.length];
 
-  // ═════════ 세계 갈등에 손을 보탬(engine/worldlife.js hands·truth) ═════════
+  // ═════════ 세계 갈등에 손을 보탬(engine/world/worldlife.js hands·truth) ═════════
   // 아는 것: 사고로 알려진 죽음의 속을 내가 안다
   E['아는 것'] = {
     kind: 'rumor', only: true,
@@ -332,7 +332,7 @@
       SP('tv_swap', '선물', '내 칼을 벽에 걸고 신투의 칼을 든다', '가진 병기', '내 칼을 풀어 빈 자리에 걸었다. 신투가 남긴 칼을 허리에 찼다. 무덤에 빈 벽 하나 남기지 않았다.', { when: c => c.weapon >= 1, route: /칼을/ }),
     ],
   };
-  // ═════════ 일인전승(engine/heirart.js). 물러서는 길이 곧 전승이 끊기는 길이라 모든 수를 글로 잇는다 ═════════
+  // ═════════ 일인전승(engine/cultivation/heirart.js). 물러서는 길이 곧 전승이 끊기는 길이라 모든 수를 글로 잇는다 ═════════
   E['숨어 사는 늙은이'] = {
     kind: 'teach', only: true,
     vary: {
@@ -558,7 +558,7 @@
       SP('sd_path', '깨달음', '둘째의 몸에 맞는 무공 갈래를 짚어 준다', '보는 눈', '"네 손목은 검보다 장에 맞는다." 제자가 제 손목을 내려다보았다. 처음 듣는 말이었다.', { when: c => c.realm >= 4, route: /이치를 말하고/ }),
     ],
   };
-  // 어느 사건에나 붙는 수(engine/repertoire.js any·solo) 가운데 이 대목들의 처지와 어긋나는 것을 뺀다
+  // 어느 사건에나 붙는 수(engine/cultivation/repertoire.js any·solo) 가운데 이 대목들의 처지와 어긋나는 것을 뺀다
   const DENY = (keys, d) => keys.forEach(k => { if (E[k]) E[k].deny = (E[k].deny || []).concat(d); });
   // 칼을 들고 마주 선 적에게 차·떡·고향 이야기·치켜세우기는 어긋난다
   DENY(['사문의 임무 · 같은 것을 찾는 자', '천 리 표행 · 먼저 온 표국', '신투의 무덤 · 먼저 온 자들', '술병을 든 손님', '쓰러진 후보', '옛 원수', '누명 · 포두'],

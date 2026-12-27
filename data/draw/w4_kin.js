@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -6,7 +6,7 @@ const none = function* () {}, run = go => function* (c) { yield* c.a.go[go](); r
 const act = (id, hid) => (((G.ACTS || {})[id] || {}).happen || []).find(h => h.id === hid);
 // 이 자리에 올 수 없는 사람을 문에서 막는다. ok가 거짓이면 이 갈래는 오지 않는다
 const gate = (id, hid, ok) => { const h = act(id, hid); if (!h) return; const w = h.w; h.w = c => (!ok(c) ? 0 : typeof w === 'function' ? w(c) : w == null ? 1 : w); };
-// 점검 도구는 부르는 쪽(engine/romance.js · marry.js)이 넘기는 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 넘어온다
+// 점검 도구는 부르는 쪽(engine/relationships/romance.js · marry.js)이 넘기는 셈을 주지 않는다. 그때만 빈자리를 채운다. 게임에서는 늘 넘어온다
 const pass = (keys, more) => Object.assign({ prep: c => { c.a = c.a || {}; if (!c.a.go) c.a.go = Object.fromEntries(keys.map(k => [k, none])); if (more) more(c); } }, Object.fromEntries(keys.map(k => [k, run(k)])));
 const sick = c => { c.label.doc = '의원'; c.label.m = '수하'; c.label.gm = '할머니 의원'; c.label.pa = c.P.sex === 'f' ? '어머니' : '아버지'; c.label.sp = (c.P.spouse || {}).name || '짝'; };
 // ═════════ 사흘째 내리지 않는 열(data/act_love.js kid_fever) ═════════

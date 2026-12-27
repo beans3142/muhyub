@@ -1,4 +1,4 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p07: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p07: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: engine/life.js 뒷배의 보복 · 동맹의 부름 · 진전 제자 · 가르침을 청하는 젊은이 · 숨은 사정 · 털어놓은 사정 · 협박
 // 길(route) 주의: 이 사건들은 바탕의 「물러서는 길」이 결말을 바꾼다(뒷배의 보복은 고을을 떠나고, 숨은 사정은 약점을 쥐고,
 //  털어놓은 사정은 벗을 넘기고, 협박은 내 죄가 드러난다). 그래서 갈래 공통 수(대개 'own')를 쓰지 않고(only) 전용 수의 길을 하나하나 맞췄다

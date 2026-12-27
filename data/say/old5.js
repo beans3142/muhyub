@@ -1,4 +1,4 @@
-// 여러 엔진 파일에 한 줄로 박혀 있던 말의 갈래, 다섯째 묶음(data/say/old.js와 같은 방식): 지난 일을 기억하고 꺼내는 첫마디(engine/rapport.js), 항복, 분가, 아이의 부탁
+// 여러 엔진 파일에 한 줄로 박혀 있던 말의 갈래, 다섯째 묶음(data/say/old.js와 같은 방식): 지난 일을 기억하고 꺼내는 첫마디(engine/relationships/rapport.js), 항복, 분가, 아이의 부탁
 (window.NPC_SAY = window.NPC_SAY || []).push(`
 // 내가 일러 준 초식을 써 본 뒤 만났다
 @ 자리:옛_배운것

@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 병기 이야기 여섯(이름, 밤, 아버지, 반 토막, 물려줌, 열쇠)과 산, 어린 날, 누명
 (function (G) {
 'use strict';

@@ -2,7 +2,7 @@
 // 장르 공통 구조(둘 이상 작품): 고을 하나를 쥔 군소 방회(수십 명, 방주는 이류~일류)와 고을 여럿·강줄기 하나를 쥔 강소 방(수백 명, 방주는 절정~초절정, 부방주·당주·향주).
 //  부두·거리를 놓고 칼부림, 가게마다 보호비, 기루·도박장·표국을 낀 돈줄, 아래 방회는 위의 방에, 위의 방은 련에 몫을 바친다.
 //  방주가 죽으면 부방주와 당주가 칼을 섞고, 더 큰 방이 작은 방을 삼키고, 명문 정파의 젊은 협객이 고을을 「청소」하러 온다. 강자존: 윗자리는 이기면 빼앗는다.
-// 강소 방은 data/factions.js cat '방'(흥망은 engine/world.js stepBangs), 군소 방회는 data/localbook.js 방회. 고르는 칸과 상납은 engine/sapa.js.
+// 강소 방은 data/factions.js cat '방'(흥망은 engine/world.js stepBangs), 군소 방회는 data/localbook.js 방회. 고르는 칸과 상납은 engine/organizations/sapa.js.
 // {gunso} 이 고을의 군소 방회 {over} 그 위의 강소 방(없으면 련) {by} 우리 방을 삼킨 방. 나머지 {fac}{boss}{top}{rfac}{union}은 sapabook과 같다.
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, grade) => ({ id, n, src, w, need: Object.assign({ max: 1 }, need || {}), who, at, s, ch, tw: [], grade: grade || '흔함' });
@@ -76,7 +76,7 @@ G.CLICHEBOOK = (G.CLICHEBOOK || []).concat([
      C('관아와 이웃 무관들을 모아 함께 버틴다', '풍모', 60, ['fame+30', 'rel:원수'], ['wealth-15'], { ok: '무관 셋과 관아의 포두가 한자리에 앉았다. 한 곳을 치면 셋이 나선다는 약조였다. {rfac}은 그해 이 고을에서 현판 값을 걷지 않았다.', bad: '모이기로 한 날 이웃 무관 둘이 나오지 않았다. 그쪽은 이미 현판 값을 낸 뒤였다.' })]),
   // ═════ 방을 떠나는 길(v3 설계 B: 흑수방 이탈과 추살) ═════
   // 떠날 까닭이 있어야 떠날 마음이 생긴다: 집안이 생겼거나(married), 방이 사람을 죽이는 일을 시킨다. 정식으로 나가려면 방규대로 칼을 받고,
-  // 몰래 나가면 방이 쫓는다(sp:flee, 추격은 engine/ties.js heatYear). 남으면 그만큼 방의 사람이 된다.
+  // 몰래 나가면 방이 쫓는다(sp:flee, 추격은 engine/relationships/ties.js heatYear). 남으면 그만큼 방의 사람이 된다.
   T('bg_leave_kin', '부두를 떠나자는 말', '사파', 7, { age: [19, 45], cond: 'spg&married&!rank>=4' }, NEW('{fac}의 {boss}', [0, 1]), '집',
     '밤늦게 들어오니 등잔이 아직 켜져 있었다. 기다리던 사람이 바느질감을 무릎에 내려놓고 말했다. "아이가 크면 이 부두에서 짐을 지고 어깨에 물결을 새기겠지요. 그 전에 떠나요. 강 건너 고을에 먼 친척이 있어요." 방을 나가는 길은 둘이다. 방규대로 방주 앞에서 칼 세 번을 받고 나가거나, 밤에 몰래 나가 평생 쫓기거나.',
     [C('방주 앞에서 칼 세 번을 받는다', '의지', 50, ['hurt:중상', 'leave', 'align+3'], ['hurt:위중', 'leave'], { ok: '마당 한가운데 무릎을 꿇었다. 형님이 허벅지에 칼을 세 번 꽂았다. 소리를 내지 않았다. 방주가 고개를 끄덕였다. "나가라. 이제 너는 우리 사람이 아니다. 그러니 우리 칼도 너를 찾지 않는다." 업혀서 부두를 나왔다.', bad: '세 번째 칼에서 정신을 잃었다. 깨어 보니 부두 밖 수레 위였다. 다리는 예전 같지 않을 것이다. 그래도 방은 약속을 지켰다. 아무도 쫓아오지 않았다.' }),
@@ -88,6 +88,6 @@ G.CLICHEBOOK = (G.CLICHEBOOK || []).concat([
      C('던지는 척 결박을 느슨하게 해 둔다', '정교', 60, ['align+6', 'bent:sly+2', 'mark:sparedRat'], ['merit-20', 'hurt:중상', 'align+4'], { ok: '매듭을 하나 풀어 둔 채 던졌다. 물살 아래로 사라진 뒤 갈대숲 쪽에서 작은 물소리가 났다. 아무도 듣지 못했다.', bad: '형님이 풀린 매듭을 보았다. 짐꾼은 형님 손에 다시 던져졌고, 나는 그 자리에서 매를 맞았다. 형님은 그 뒤로 나를 믿지 않았다.' }),
      C('그 밤으로 방을 등지고 달아난다', '순발', 55, ['sp:flee', 'far', 'align+5'], ['hurt:중상', 'sp:flee', 'far'], { ok: '형님이 등을 돌린 틈에 부두 창고 뒤로 뛰었다. 그대로 강둑을 따라 밤새 달렸다. 이제 방이 쫓는 것은 짐꾼이 아니라 나다.', bad: '뛰다가 칼을 한 번 받았다. 피를 흘리며 강둑을 따라 달렸다. 뒤에서 횃불이 오래 따라왔다.' })]),
 ]);
-// 이웃 지역의 강소 방만 바깥 사람을 부른다(engine/sapa.js spPool 'bang')
+// 이웃 지역의 강소 방만 바깥 사람을 부른다(engine/organizations/sapa.js spPool 'bang')
 for (const t of G.CLICHEBOOK) if (/^sx_bang_/.test(t.id)) t.spPool = 'bang';
 })(typeof window !== 'undefined' ? window : globalThis);

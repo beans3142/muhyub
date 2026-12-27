@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건 다섯째 묶음(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -6,7 +6,7 @@ const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 // 나는 제자에게 반말, 제자는 나에게 높임말이라 =로 적는다
 
 // ═════════ 가벼운 짐(data/evl/child4.js ag_disciple_leaves/pack) ═════════
-// 길 이름이 stay가 아니면 엔진은 그 제자가 떠난 것으로 본다(child4.js gone, engine/society.js). 그래서 stay 말고는 어느 길이든 제자가 떠난다
+// 길 이름이 stay가 아니면 엔진은 그 제자가 떠난 것으로 본다(child4.js gone, engine/organizations/society.js). 그래서 stay 말고는 어느 길이든 제자가 떠난다
 T.push(`
 === ag_disciple_leaves/pack | s
 @판 보통

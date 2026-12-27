@@ -1,6 +1,6 @@
 // 지도 지형(v3 세력 지도). 좌표는 PLACES2와 같은 판(가로 0~650, 세로 0~520)이다.
 // 고을 좌표에 맞춰 손으로 잡은 대강의 꼴이다. 실제 지리와 비율이 다르다(고을 배치가 동쪽으로 몰려 있다).
-// ui/worldmap.js가 이 자료로 바탕을 그린다. 설계: docs/v3-world-map-design.md, docs/v3-world-tech.md
+// ui/worldmap.js가 이 자료로 바탕을 그린다. 설계: docs/design/world/v3-world-map-design.md, docs/design/world/v3-world-tech.md
 (function (G) {
   G.MAPGEO = {
     W: 650, H: 520,

@@ -1,5 +1,5 @@
 // 14단계 사건 묶음: 무대가 넓어지는 사건(SCOPEBOOK, src 무대)과 생업마다의 사건(CAREERBOOK, src 생업).
-// 규칙: docs/p14-coherence.md 2-6, 2-7. 형식은 다른 사건 책과 같다(engine/life.js runTpl).
+// 규칙: docs/phases/p14-coherence.md 2-6, 2-7. 형식은 다른 사건 책과 같다(engine/life.js runTpl).
 // need.side: 내 편(LIFE.sideOf)이 이 가운데 하나일 때만. need.force: 내 세력이 있을 때만.
 (function (G) {
 const C = (t, c, dc, ok, bad, crit) => ({ t, c: c || '없음', dc: dc || 0, ok: ok || [], bad: bad || [], crit: crit || [], fum: [] });

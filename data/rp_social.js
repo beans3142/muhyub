@@ -1,5 +1,5 @@
-// 대응 층 자료(engine/repertoire.js 꼴): 부탁(plea) · 제안(offer) · 윗사람의 일(order)
-// 같은 뉘앙스(fam)는 직책·경지·처지로만 갈린다. 나다운 길(engine/motive.js ACT)과 겹치는 행동은 넣지 않는다. 숫자 글자 금지
+// 대응 층 자료(engine/cultivation/repertoire.js 꼴): 부탁(plea) · 제안(offer) · 윗사람의 일(order)
+// 같은 뉘앙스(fam)는 직책·경지·처지로만 갈린다. 나다운 길(engine/events/motive.js ACT)과 겹치는 행동은 넣지 않는다. 숫자 글자 금지
 (function (G) {
 const R = G.RP_DATA = G.RP_DATA || {};
 const RICH = c => c.wealth >= 1;

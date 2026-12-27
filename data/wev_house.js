@@ -1,4 +1,4 @@
-// 세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/v3-world-events.md
+// 세계 사건 — 내 소속 안의 사람과 자리(house). 장로의 벽, 후계의 이름, 피값, 다친 몸, 후계 다툼. 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 const WG = () => G.WORLDGEN;
@@ -30,7 +30,7 @@ const F = (x, p) => x.facts(p || x.p) || {};
 const alive = p => !!p && !p.dead && !p.gone;
 const hard = p => p.nat === '강직' || p.nat === '유아' || p.nat === '반골';
 const proud = p => p.nat === '유아' || p.nat === '반골';
-// 나 읽기(engine/act.js S.me): 같은 자리에서도 성정·눈·말재주로 길이 갈린다(2026-12-21: 「밤의 연무장」「폐관의 문」「가로챈 공」「돌아간 자리」가 누구에게나 같은 세 갈래였다)
+// 나 읽기(engine/events/act.js S.me): 같은 자리에서도 성정·눈·말재주로 길이 갈린다(2026-12-21: 「밤의 연무장」「폐관의 문」「가로챈 공」「돌아간 자리」가 누구에게나 같은 세 갈래였다)
 const meOf = x => (G.LIFE && G.LIFE.ACT && G.LIFE.ACT.me) ? G.LIFE.ACT.me(x.P) : {};
 // 내 소속이 바깥과 벌이는 살아 있는 다툼(후계 다툼은 뺀다)
 const outArc = x => x.myF ? WG().liveArcs(x.w, x.myF.id).find(a => !a.blind && a.b && a.k !== '후계') || null : null;

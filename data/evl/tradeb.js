@@ -1,5 +1,5 @@
 // 생업: 장사·신령·약·예인 묶음의 사건 정리 대장과 새 장면. 규칙은 docs/ev-ledger/README.md, 원래 사건 목록은 docs/ev-ledger/tradeb.tsv
-// 이 파일에는 장면을 적는 틀만 둔다. 글은 직업마다 나눈 tradeb_*.js에 있다. 결과는 engine/act.js의 형식 그대로다.
+// 이 파일에는 장면을 적는 틀만 둔다. 글은 직업마다 나눈 tradeb_*.js에 있다. 결과는 engine/events/act.js의 형식 그대로다.
 //
 // S(id, { from: [합치는 사건], sc: [장면…] })  장면이 하나면 sc 없이 바로 적는다
 //   장면 { src: [이 장면으로 오는 사건], t: 제목, call: 상대를 부르는 말(없으면 이름), who: '역할', kn: '관계'(이미 아는 사람),

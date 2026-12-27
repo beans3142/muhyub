@@ -1,4 +1,4 @@
-// tools/gen_genre_prompts.js가 data/genrelinks.json에서 생성한다.
+// tools/generators/gen_genre_prompts.js가 data/genrelinks.json에서 생성한다.
 (function (G) {
 G.GENRE_LINKS = [
   {

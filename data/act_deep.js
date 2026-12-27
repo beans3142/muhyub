@@ -1,7 +1,7 @@
 // 엔진 함수 안에 글이 박혀 있던 사건을 옮긴 장면(2026-12-24). 부르는 때와 사람 고르기, 값은 엔진에 그대로 있고 글과 고르기는 여기서 짠다.
-//   px_comp 함께 가겠다는 사람 · px_compask 동행의 부탁 (engine/depth.js)
+//   px_comp 함께 가겠다는 사람 · px_compask 동행의 부탁 (engine/events/depth.js)
 //   px_spare 쓰러진 상대 · px_rumor 소문 · px_secret 털어놓은 사정 (engine/life.js)
-//   px_elixir 영약의 차례 (engine/fit.js) · px_master 사부의 처소 · px_favor 찾아온 부탁 · px_crew 같은 패의 일 · px_confess 뒤늦은 고백 (engine/rapport.js)
+//   px_elixir 영약의 차례 (engine/events/fit.js) · px_master 사부의 처소 · px_favor 찾아온 부탁 · px_crew 같은 패의 일 · px_confess 뒤늦은 고백 (engine/relationships/rapport.js)
 // arg = { cast, label, done(k) … }. done(k)는 고른 길의 셈을 엔진에 맡긴다. 짧게 적는 틀은 data/evl/bonds.js의 EVB
 (function (G) {
 'use strict';
@@ -182,7 +182,7 @@ sp('quiet', 1.2, ['싸움이 끝나자 새소리가 들렸다. 싸우는 동안�
 const go = (t, ...l) => o(t, '', R('', ...l).run(done('go')), null, { hint: c => c.a.hint }), pass = (t, ...l) => o(t, '', M('', ...l).run(done('pass')));
 const site = c => c.a.site ? '말로는 {site|이라}고 했다.' : null;
 const ru = (id, kind, open, os, fit) => h(id, '소문', c => c.a.kind === kind && !c.lastOf(id) && (!fit || fit(c.a.site || '')) ? 1 : 0, open, os, { kind, fit });
-// 그 종류의 장면을 다 본 뒤에 또 들리는 소문: 짧게 지나가고, 고른 뒤의 글도 없다. 같은 글은 원장(engine/v3core.js)이 지우므로 다시 쓰지 않는다
+// 그 종류의 장면을 다 본 뒤에 또 들리는 소문: 짧게 지나가고, 고른 뒤의 글도 없다. 같은 글은 원장(engine/world/v3core.js)이 지우므로 다시 쓰지 않는다
 const THING = { 영물: '영물', '신투의 무덤': '신투의 무덤', '전설 고수의 무덤': '옛 고수의 무덤', '비급 출세': '멸문한 문파의 비급', 신병이기: '이름난 신병', '천년 영초': '천년 영초', '흉적 현상금': '상금 걸린 흉적' };
 const brief = (id, open, y, n) => h(id, '소문', c => { const l = A.px_rumor.happen.filter(q => q.kind === c.a.kind && (!q.fit || q.fit(c.a.site || ''))); return l.every(q => c.lastOf(q.id)) ? (c.lastOf(id) ? 0.05 : 1) : 0; }, open, [o(y, '', R('').run(done('go')), null, { hint: c => c.a.hint }), o(n, '', M('').run(done('pass')))], { again: true, prep: c => { c.label.thing = c.a.kind === '전설 고수의 무덤' ? c.label.leg + '의 무덤' : c.a.site || THING[c.a.kind]; } });
 E('px_rumor', [
@@ -453,7 +453,7 @@ vi('iou', 'repay', ['예전에 신세를 진 것을 갚으러 왔다고 했다. 
    o('돈은 넣고 하루 일을 해 드린다', '', W('bond+6;align+1', '해가 질 때까지 장작을 패고 광을 치웠다. {n|은는} 옆에서 이건 저기, 저건 여기 하고 가리켰다. 저녁에 밥을 고봉으로 퍼 주면서 이제 갚은 것으로 치자고 했다.'))]),
 ]);
 
-// ═════════ 내가 세운 세력의 일. arg.k: row(두 수하의 다툼) famine(흉년) rite(수하의 경조사) foe(바깥의 손). 부르는 때와 사람 수·돈·이름의 셈은 engine/depth.js forceSlot ═════════
+// ═════════ 내가 세운 세력의 일. arg.k: row(두 수하의 다툼) famine(흉년) rite(수하의 경조사) foe(바깥의 손). 부르는 때와 사람 수·돈·이름의 셈은 engine/events/depth.js forceSlot ═════════
 // a, b는 내 두 팔이다. 같은 다툼이라도 떠벌리는 사람과 입을 닫는 사람이 받는 말은 다르다
 const sy = (k, l, lead) => c => `@${k}${lead ? `({${k}|이가} ${lead})` : ''} ${G.LIFE.EVL.say(c.cast[k], l)}`; // lead: 앞 서술에 다른 사람이 나오면 넣는다. 없으면 이름판이 그 사람으로 뜬다
 const fk = (k, w) => c => c.a.k === k ? w || 1 : 0, FA = { again: true, main: 'a' };
@@ -515,7 +515,7 @@ function foeOpts(c, fight, give) { return [
   o(give, '', M('', '@foe 말이 통하는 분이네! 진작 올 걸 그랬소!', '그날 저녁 술자리가 유난히 조용했다.', sy('a', { 밝음: '…노래나 할까? 아무도 안 듣고 싶소? 그래.', 거침: '술맛이 왜 이래! 이거 누가 샀소! 쳇.', 여림: '안 싸워서, 나는 솔직히 다행이오. 이런 말 하면 안 되오?', 욕심: '그 돈이면 말이 두 필이오. 두 필!', 기본: '다음에 또 오면 그때도 주오?' })).run(done('pay')), null, { hint: '돈이 나가고 수하들 기가 꺾인다' }),
   o('문서도 도장도 없이 온 사람하고는 말할 것이 없다며 그 앞에서 밥을 먹는다', '의지 55', R('', '상을 내오게 해서 천천히 먹었다. {foe|은는} 처음에는 소리를 질렀고, 그다음에는 앉았고, 해가 기울 무렵에는 상을 흘끔거렸다.', '@foe …그 국, 무슨 국이오?', '한 그릇을 먹이고 돌려보냈다. 다시 왔을 때는 술을 들고 왔다. 볼일은 국이라고 했다.').run(done('eat')), N('', '셋째 숟가락에 {foe|이가} 상을 엎었다. 국이 {a}에게 쏟아졌다.', '@a 뜨거워! 이제 쳐도 되오? 쳐도 되지요!').run(done('fight')), { hint: '의지. 안 통하면 싸움이 된다' })]; }
 
-// ═════════ 마지막 한 수(engine/scene.js가 글만 가져간다). 지금 기운 쪽(up·even·dn)과 고른 수의 됨·안 됨. {n}은 상대 ═════════
+// ═════════ 마지막 한 수(engine/events/scene.js가 글만 가져간다). 지금 기운 쪽(up·even·dn)과 고른 수의 됨·안 됨. {n}은 상대 ═════════
 G.LASTMOVE = {
   up: ['{n|이가} 숨을 몰아쉬며 자세를 다시 잡았다. 앞발이 조금 떨렸다. 떨리는 것을 저도 아는지, 이번에는 먼저 오려고 했다.', '{n}의 소매가 젖어 무거워 보였다. 그래도 팔을 내리지 않았다. 다음 한 번에 남은 것을 다 쓸 모양이었다.', '{n|이가} 뒤로 한 걸음 물러나다가 벽에 등이 닿았다. 물러설 데가 없어진 사람의 눈이 되었다.'],
   even: ['둘 다 피를 흘리며 마주 섰다. 누구 피인지 모를 것이 바닥에 한 줄로 이어져 있었다. {n|이가} 숨을 들이쉬었다. 나도 들이쉬었다.', '서로 한 걸음이면 닿는 데서 둘 다 멈춰 있었다. 땀이 눈에 들어갔는데 눈을 감을 수 없었다. {n} 역시 눈을 깜박이지 않았다.', '{n}의 숨소리와 내 숨소리가 어느새 같아져 있었다. 먼저 어긋나는 쪽이 진다.'],

@@ -1,4 +1,4 @@
-// 사건 묶음 6(docs/p10-engine.md 9-46). 직업 사건 30, 이야기를 두텁게 하는 사건 30.
+// 사건 묶음 6(docs/phases/p10-engine.md 9-46). 직업 사건 30, 이야기를 두텁게 하는 사건 30.
 // 이야기 사건은 이미 아는 인물을 다시 불러내거나(k: 'known'), 사슬(thread)·반전으로 다음 일을 남긴다.
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, tw, grade) => ({ id, n, src, w, need: need || {}, who, at, s, ch, tw: tw || [], grade });

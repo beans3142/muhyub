@@ -1,4 +1,4 @@
-// 설하린 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/seolharin.md
+// 설하린 평소 말. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/seolharin.md
 // 한 낱말을 먼저 놓고 짧은 해요체로 잇는다. 까닭은 한 문장이다. 농담도 같은 얼굴로 한다. 제 말을 고치지 않고 세지 않고 사과하지 않는다.
 // 「괜찮아요」 「살려 줬잖아요」 「기다릴게요」는 하지 않는다. 핏줄 자랑도, 「추위가 사람을 고른다」도 입 밖에 내지 않는다.
 (function (G) {

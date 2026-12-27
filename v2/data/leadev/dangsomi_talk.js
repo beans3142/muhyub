@@ -1,4 +1,4 @@
-// 당소미 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/dangsomi.md
+// 당소미 평소 말. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/dangsomi.md
 // 셋으로 갈린다. 1517년까지 성도의 당가, 1518년부터 무창 약방, 1560년부터는 냄새를 잃은 늙은 주인(본인은 숨긴다).
 // 당소미가 나에게 하는 말은 거의 다 부탁이거나 물음이거나 장난이다. 묻고 제가 먼저 답한다. 미안하다는 말은 하지 않고 배고픔이나 냄새로 돌린다.
 (function (G) {

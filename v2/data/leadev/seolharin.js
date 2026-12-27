@@ -1,11 +1,11 @@
-// 설하린 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/seolharin.md
+// 설하린 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/seolharin.md
 // 결핍: 목소리. 부르는 소리가 사람을 죽였다고 믿는다. 욕망: 얼음벽 안쪽에 드는 것, 그리고 아무도 놓치지 않는 것. 물음: 손이 닿지 않는 사람은 어떻게 건지는가.
 // 되풀이되는 것: 손(내미는 것 → 감추는 것 → 받는 것), 이름(얼음 위에서는 부르지 않는다 → 딱 한 번 부른다 → 아이들에게 부르는 법을 가르친다), 뼈 구슬(시신을 알아보는 표식 → 알아볼 사람에게 맡기는 것), 신 밑창, 그물.
 // 말버릇: 한 낱말을 먼저 놓고 짧게 잇는다(「손.」 「숨.」 「어깨.」). 까닭은 물어야 말한다. 농담도 같은 얼굴로 한다. 안 할 말: 「괜찮아요」, 「살려 줬잖아요」, 「기다릴게요」, 제 핏줄 자랑.
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_seol_harin';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 // 좀처럼 부르지 않는다. 부를 때는 사는 자리로 부르고(이웃집), 이름은 그 이름을 얼음 위에서 한 번 불러 본 뒤에야 쓴다
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);

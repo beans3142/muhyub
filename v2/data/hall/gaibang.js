@@ -1,4 +1,4 @@
-// 개방 낙양 다리 밑에서 난 일. 실행은 v2/engine/hall.js. {msg} 어린 거지 · {eld} 죽솥을 맡은 늙은 거지 · {dad} 쌀가게 주인 · {sa} {msg}가 나를 부르는 말
+// 개방 낙양 다리 밑에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 어린 거지 · {eld} 죽솥을 맡은 늙은 거지 · {dad} 쌀가게 주인 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

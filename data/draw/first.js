@@ -1,4 +1,4 @@
-// 대사 뽑기 첫 묶음(본보기 넷). 읽는 법은 engine/draw.js, 설계와 쓰는 법은 docs/dialogue-draw.md.
+// 대사 뽑기 첫 묶음(본보기 넷). 읽는 법은 engine/events/draw.js, 설계와 쓰는 법은 docs/design/story/dialogue-draw.md.
 // 네 장면 모두 원래 있던 사건이다. 앞의 셋은 쉬운 말로 처음부터 새로 썼다(2026-12-26 사용자: 무협 소설처럼, 사람이 알기 쉽게). 마지막 하나는 아직 옛 문체다.
 (function (G) {
 'use strict';

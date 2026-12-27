@@ -1,4 +1,4 @@
-// 사건 묶음 5(docs/p10-engine.md 9-35). 소속별 삶(산채·수채·살막·정보 조직·사교·관부·개방·표국), 나이의 고비, 명절, 괴담, 재난.
+// 사건 묶음 5(docs/phases/p10-engine.md 9-35). 소속별 삶(산채·수채·살막·정보 조직·사교·관부·개방·표국), 나이의 고비, 명절, 괴담, 재난.
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, tw, grade) => ({ id, n, src, w, need: need || {}, who, at, s, ch, tw: tw || [], grade });
 const C = (t, c, dc, ok, bad, crit, fum) => ({ t, c, dc: dc || 0, ok: ok || [], bad: bad || [], crit: crit || [], fum: fum || [] });

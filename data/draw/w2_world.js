@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 밤의 연무장 · 비무대 · 어른의 물음 · 복수를 돕는 값 · 갚으러 온 사람 · 떠돌이에게 붙은 사람들 · 이어받는 문하 · 이름 없는 청부 · 몫을 들고 달아난 낭인 · 갈라진 회의
 (function (G) {
 'use strict';
@@ -15,7 +15,7 @@ const base = (c, l, lab) => {
 // 장로를 부르는 말은 세력마다 다르다(원로·당주·두령). {seat}는 그 말, {n}은 이름만
 const seatOf = (c, mine) => { const L = c.label, x = c.x || (c.a && c.a.x); if (!mine && L.ns && L.nb && L.ns !== L.nb && L.ns.endsWith(L.nb)) return L.ns.slice(0, -L.nb.length).trim(); try { return G.LIFE.WG.words(x.myF)[1] || '장로'; } catch (e) { return '장로'; } };
 const elder = c => { c.label.seat = seatOf(c); if (c.a.seat && c.label.nb) c.label.n = c.label.nb; };
-const known = (c, ...k) => { for (const q of k) if (c.cast[q]) c.cast[q].known = true; }; // 이미 아는 사이라 이름을 가리지 않는다(engine/known.js)
+const known = (c, ...k) => { for (const q of k) if (c.cast[q]) c.cast[q].known = true; }; // 이미 아는 사이라 이름을 가리지 않는다(engine/relationships/known.js)
 const run = (k, ...x) => function* (c, P) { yield* c.a.go[k](c, P, ...x); };
 const bout = function* (c, P) { const w = yield* c.a.go.fight(c, P); if (!P.alive) return null; if (c.a.go[w ? 'won' : 'lost']) yield* c.a.go[w ? 'won' : 'lost'](c, P); return { bad: !w, open: [] }; };
 

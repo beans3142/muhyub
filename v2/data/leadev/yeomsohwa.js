@@ -1,4 +1,4 @@
-// 염소화 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/yeomsohwa.md
+// 염소화 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/yeomsohwa.md
 // 결핍: 할아버지가 한 수도 가르치지 않고 부러진 도 하나만 남겼다. 받은 것인지 못 받은 것인지 모른다. 욕망: 핏줄이 아니라 손으로 만마궁주가 되는 것.
 // 물음: 갚을 수 없는 빚은 어느 칸에 적는가.
 // 되풀이되는 것: 숯 금과 장부(받을 것을 안 잊는 법 → 죽은 이름을 지키는 책 → 적히지 않는 사람 → 태우는 것), 부러진 도와 쇠비녀(버리려던 것 → 머리에 꽂은 것 → 부러뜨려 남기는 것), 「졌어. 그럼 따르지」(하루 놀이 → 새 교주 앞의 법).
@@ -6,7 +6,7 @@
 (function (G) {
 'use strict';
 const E = G.LEAD_EV = G.LEAD_EV || {}, ID = 'pr_yeom_sohwa';
-(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/check_lead_events.cjs)
+(G.LEAD_SCOPE = G.LEAD_SCOPE || {})[ID] = '첫 벌'; // 첫 벌 대본: 편수 기준이 낮다(tools/checks/check_lead_events.cjs)
 
 const given = P => P.dharma || (P.surname && P.name.startsWith(P.surname) && P.name.length > P.surname.length ? P.name.slice(P.surname.length) : P.name);
 G.LEAD_CALL = G.LEAD_CALL || {};

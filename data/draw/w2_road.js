@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 표국 지분 · 전답 소작 · 피난민 행렬 · 마을에 든 칼 · 함께 가겠다는 사람(셋) · 같은 패의 일(둘) · 받은 것의 값 · 사문이 정한 혼인
 (function (G) {
 'use strict';
@@ -1213,7 +1213,7 @@ boss: =야! 왜 이렇게 오래 걸려? 내가 들어갈까?
 값 bond+0
 `);
 
-// ═════════ 함께 가겠다는 사람(data/act_deep.js px_comp) ═════════ 고른 길의 셈은 엔진의 done에 맡긴다. with는 동행이 되고 no는 다음에 다시 오고 stay는 남아서 자리를 지킨다(engine/depth.js compSlot)
+// ═════════ 함께 가겠다는 사람(data/act_deep.js px_comp) ═════════ 고른 길의 셈은 엔진의 done에 맡긴다. with는 동행이 되고 no는 다음에 다시 오고 stay는 남아서 자리를 지킨다(engine/events/depth.js compSlot)
 const is = (c, t) => G.LIFE.SITU.is(c.P, t, c.cast.n), comp = f => function* (c) { if (c.a.done) c.a.done(typeof f === 'function' ? f(c) : f); };
 const either = comp(c => (good(c) ? 'with' : 'no')), COMP = { with: comp('with'), no: comp('no'), stay: comp('stay'), either };
 const stayable = c => { c.a = c.a || {}; if (!c.a.kind && turn++ % 2) c.a.canStay = 1; }; // 점검 도구는 사이를 세우지 않는다
@@ -1806,7 +1806,7 @@ T.push(`
 값 bond+7
 `);
 
-// ═════════ 같은 패의 일(data/act_deep.js px_crew) ═════════ 함께 했으면 go, 따로 갔으면 no로 남는다(engine/rapport.js crew_job)
+// ═════════ 같은 패의 일(data/act_deep.js px_crew) ═════════ 함께 했으면 go, 따로 갔으면 no로 남는다(engine/relationships/rapport.js crew_job)
 const CREW = { go: function* (c) { if (c.a.done) c.a.done('go'); }, off: function* (c) { if (c.a.done) c.a.done('no'); } };
 DO['px_crew/hill'] = Object.assign({ prep: c => { Object.assign(c.label, { o: '노인', d: '노인의 딸', k: '수레꾼' }); } }, CREW);
 T.push(`
@@ -2340,7 +2340,7 @@ T.push(`
 값 bond+6;infamy+10
 `);
 
-// ═════════ 사문이 정한 혼인(data/act_vow.js vow_sect) ═════════ 혼례와 사문의 셈은 부르는 쪽(engine/marry.js sectMatch)의 손 넷(yes·lover·pact·no)을 그대로 쓴다. 정인(lv)과 이름난 몸(high)은 「값:」으로 읽는다
+// ═════════ 사문이 정한 혼인(data/act_vow.js vow_sect) ═════════ 혼례와 사문의 셈은 부르는 쪽(engine/relationships/marry.js sectMatch)의 손 넷(yes·lover·pact·no)을 그대로 쓴다. 정인(lv)과 이름난 몸(high)은 「값:」으로 읽는다
 const vow = (k, w) => function* (c, P) { const g = c.a.go, ok = typeof w === 'function' ? w(c) : w; if (g && g[k]) yield* g[k](c, P, ok); return null; };
 DO['vow_sect/cup'] = {
   prep: c => { c.a = c.a || {}; if (!c.a.go) { turn++; const f = function* () { return true; }; c.a.go = { yes: f, lover: f, pact: f, no: f }; if (turn % 2) c.a.lv = 1; if (turn % 3 === 0) c.a.high = 1; Object.assign(c.label, { sect: '청류문', org: '백화장', lv: '도현' }); } /* 점검 도구는 부르는 쪽이 없다 */

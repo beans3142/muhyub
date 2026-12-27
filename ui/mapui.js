@@ -1,6 +1,6 @@
 // 지도 탭과 큰 지도 창(v3 세력 지도). 그림은 ui/worldmap.js(WMAP), 자료는 LIFE.mapData가 맡는다.
 // v2/index.html과 index.html이 같이 쓴다. 이 파일의 함수는 쪽 스크립트의 P_·L·esc·$·mapSel·mapAll·pane·tabs·PLACE_T를 부를 때 쓴다.
-// 설계: docs/v3-world-map-design.md 7~10장
+// 설계: docs/design/world/v3-world-map-design.md 7~10장
 /* global WAY, imgTag, portrait, npcFace, P_, L, esc, $, mapSel, mapAll, pane, tabs, PLACE_T, WMAP */
 const SIDE_NAME = { 정: '정파', 사: '사파', 마: '마도', 관: '관부', 중: '중립', 암: '암중' };
 const VIEW_NAME = { land: '땅', fac: '세력', rel: '내 편과 적', name: '이름 닿는 곳' };
@@ -52,7 +52,7 @@ function mapLegend(P, V, all, view = 'land') {
   const list = V.facs.filter(f => f.t), grp = SIDES.map(t => [t, list.filter(f => !f.mine && f.t === t).sort((a, b) => (b.pr || 1) - (a.pr || 1) || b.land - a.land)]).filter(x => x[1].length), me = V.facs.find(f => f.mine);
   return `<div class="flg">${sideDots(V)}<span class="fl"><i class="x">✕</i>다툼</span>${rum}</div>${myFacLine(P, V)}${me ? `<div class="flg">${facChip(me)}</div>` : ''}${grp.map(([t, l]) => `<details class="fgrp"${all && l.length < 12 ? ' open' : ''}><summary>${SIDE_NAME[t]} <span class="mut">${esc(l.slice(0, 3).map(f => f.n).join(', '))}${l.length > 3 ? ' 밖에도 여럿' : ''}</span></summary><div class="flg">${l.map(facChip).join('')}</div></details>`).join('')}`;
 }
-// 고을 카드: 어떤 땅이고 무엇이 나고 어떤 자리와 마을이 있나(v2/engine/site.js). 가 본 고을만 주인과 형편까지 안다
+// 고을 카드: 어떤 땅이고 무엇이 나고 어떤 자리와 마을이 있나(v2/engine/world/site.js). 가 본 고을만 주인과 형편까지 안다
 const rangeWhy = P => { const w = L.SPHERE && L.SPHERE.why(P); return w ? `, ${esc(w)}` : ''; };
 function landCard(P, id) {
   const A = L.LAND; if (!A || !A.sitesOf || !window.LAND) return ''; const D = window.LAND, M = A.map(), T = M.at[id]; if (!T) return '';

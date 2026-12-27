@@ -1,5 +1,5 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p21: 4차 전수 재검수). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
-// 맡은 곳: data/kidpocket_more.js·data/kidpocket_town.js(출신별 어린 날 서른넷), engine/forcerun.js(세력의 한 해), engine/edge.js(신공·실전 무공), engine/relationships.js(나눈 이야기)
+// 사건 하나하나에 맞춘 수·꼴(묶음 p21: 4차 전수 재검수). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
+// 맡은 곳: data/kidpocket_more.js·data/kidpocket_town.js(출신별 어린 날 서른넷), engine/organizations/forcerun.js(세력의 한 해), engine/events/edge.js(신공·실전 무공), engine/relationships/relationships.js(나눈 이야기)
 // - 아이 사건: 공통 아이 수 가운데 장면에 맞는 것만 남기고(KEEP) 나머지는 그 장면에서만 할 법한 아이다운 수로 채운다. 칼부림·돈 거래·죽임은 넣지 않는다
 // - 세력 사건: 공통 수가 낯선 사람 대하는 수(이름 묻기·스승 안부)로 채워져 수장의 자리와 어긋났다. 전용 수만 쓰고(ONLY) 바탕 길로 직접 잇는다
 // - 물러설 길이 없는 사건(난 재목·편애·두 제자 …)에서는 'own'이 해가 있는 마지막 바탕 길을 몰래 치르므로, 모든 수를 글(정규식)로 바탕 길에 잇는다
@@ -1108,7 +1108,7 @@
     },
   };
 
-  // ═════════ engine/forcerun.js: 세력의 한 해 ═════════
+  // ═════════ engine/organizations/forcerun.js: 세력의 한 해 ═════════
   // 무리를 거둘 때(투항·합병·비호). 바탕 길: 하위 세력으로 거둔다(마교는 향주 자리) · 직속으로 받는다 · (은자로 산다) · 돌려보낸다
   const VAS = /하위 세력|향주 자리/, DIR = /직속/, BACK = /돌려보낸다/;
   const ABS_CORE = () => [
@@ -1490,7 +1490,7 @@
     },
   };
 
-  // ═════════ engine/edge.js: 실전·신공 ═════════
+  // ═════════ engine/events/edge.js: 실전·신공 ═════════
   E['실전이 고친 무공'] = {
     deny: KEEP('s_tr_repeat', 's_tr_pair', 's_g_sweat', 's_show_form', 's_tr_journal', 'as_breath', 's_g_confess', 'as_sleepon'),
     add: [
@@ -1622,7 +1622,7 @@
     },
   };
 
-  // ═════════ engine/relationships.js: 나눈 이야기·서신·내 이야기 ═════════
+  // ═════════ engine/relationships/relationships.js: 나눈 이야기·서신·내 이야기 ═════════
   E['나눈 이야기'] = {
     kind: 'confide', deny: [/^a_(?!tea$)/],
     add: [

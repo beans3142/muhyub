@@ -1,4 +1,4 @@
-// 살아온 길이 남기는 특성(docs/p10-engine.md 9-26). 붙는 조건과 지워지는 조건은 엔진 acqYear()가 본다.
+// 살아온 길이 남기는 특성(docs/phases/p10-engine.md 9-26). 붙는 조건과 지워지는 조건은 엔진 acqYear()가 본다.
 // fx 키는 엔진이 실제로 읽는 것만 쓴다: train·enlight·inner·deviate(mul), resolve, check{이름:값}, bond{rate,start}, life, eventRate{mul}, real{mul}
 (function (G) {
 const A = (id, n, e, fx, how, lose) => ({ id, n, e, fx, how, lose, tier: '후천', c: '후천' });

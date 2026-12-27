@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 전쟁에 나간 동안 뜨는 장면 일곱(옛 장면은 data/jh_war.js)과 두 집 다툼의 장면 둘(옛 장면은 data/jh_road.js).
 // 앞의 여섯 장면은 data/draw/w1_war.js에 있다. 싸움과 전황(S.v.score)의 셈은 옛 길을 「원래」로 잇거나 같은 크기로 적는다
 (function (G) {
@@ -1583,7 +1583,7 @@ T.push(`
 `);
 
 // ═════════ 두 집의 다툼 ═════════
-// 세계에 남는 결과는 c.a의 손(nudge 다툼이 커지고 가라앉음 · help 우리 쪽 힘 · save 다친 사람과의 정 · fight 결판)이 한다(engine/worldlife.js)
+// 세계에 남는 결과는 c.a의 손(nudge 다툼이 커지고 가라앉음 · help 우리 쪽 힘 · save 다친 사람과의 정 · fight 결판)이 한다(engine/world/worldlife.js)
 // 어른(my)은 이름 글자로만 넘어온다. 이미 아는 얼굴이면 그 사람을, 아니면 그 이름의 사람을 세운다. 저쪽 어른은 얼굴을 모르므로 서술로만 말한다
 function feud(c, role) {
   const a = c.a, P = c.P, f = P.member && I().facDef(P.member.fid), no = () => {};

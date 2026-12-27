@@ -1,4 +1,4 @@
-// 세계 사건(engine/worldevents.js) — 기준 사건. 다른 wev_*.js가 이 꼴을 따른다. 작성 규칙: docs/v3-world-events.md
+// 세계 사건(engine/world/worldevents.js) — 기준 사건. 다른 wev_*.js가 이 꼴을 따른다. 작성 규칙: docs/design/world/v3-world-events.md
 (function (G) {
 const E = G.WORLDEVENTS = G.WORLDEVENTS || [];
 // 자리 낱말: [수장, 장로, 맏 후계, 둘째 후계]. 세력마다 장문인·가주·채주·교주…로 다르다

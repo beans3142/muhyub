@@ -1,4 +1,4 @@
-// 지난 생이 남기는 것(engine/legacy.js). 설계는 docs/life-paths.md 3절.
+// 지난 생이 남기는 것(engine/world/legacy.js). 설계는 docs/design/story/life-paths.md 3절.
 // 세 갈래다. 쌓인 자취(업적마다 자질의 바닥과 천장이 조금), 끝의 무게(엔딩의 가짓수와 품이 재능의 몫), 유품(어떤 끝을 보았는가가 시작하는 모양).
 (function (G) {
 'use strict';

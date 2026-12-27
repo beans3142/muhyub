@@ -1,4 +1,4 @@
-// 내가 가진 것으로 여는 길: 소문, 쓰러진 상대, 길에서 만난 일(engine/means.js가 고른다)
+// 내가 가진 것으로 여는 길: 소문, 쓰러진 상대, 길에서 만난 일(engine/events/means.js가 고른다)
 (function (G) {
 'use strict';
 const X = G.ACT_MORE = G.ACT_MORE || {}, u = (c, a, b, d, k) => G.ACTU.U(c, a, b, d, k);

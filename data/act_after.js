@@ -1,10 +1,10 @@
-// 앞 일의 뒤탈이 실제로 찾아오는 장면(engine/act.js 형식, 2026-12-25 원장 첫 묶음, 사용자가 줄거리를 보고 승인).
+// 앞 일의 뒤탈이 실제로 찾아오는 장면(engine/events/act.js 형식, 2026-12-25 원장 첫 묶음, 사용자가 줄거리를 보고 승인).
 //  px_bloodprice   이름난 세력의 자리 있는 사람을 죽인 뒤 그 세력이 사람을 보낸다(원장 L-A134). engine/life.js hookEvent '피값'
-//  px_master_hunt  사문을 등진 나를 옛 스승이 직접 찾아와 가르친 것을 거두려 한다(원장 L-A326). engine/ties.js huntScene
+//  px_master_hunt  사문을 등진 나를 옛 스승이 직접 찾아와 가르친 것을 거두려 한다(원장 L-A326). engine/relationships/ties.js huntScene
 //  px_feud_end     여러 해 쫓은 원수와의 결판. 모은 단서가 길을 연다(원장 L-I089). engine/life.js 원수를 쫓는 길 done
 //  px_bribe_due    받은 은자 상자의 값을 치를 때가 온다(원장 L-I081). engine/life.js hookEvent '뒷값'
-//  px_ink_oath     흑수방 먹물을 새긴 몸이 다른 세력에 들었다(원장 L-I131). engine/ties.js inkYear
-//  px_cult_line    교 안의 줄을 고른 뒤 그 줄의 대주가 일을 맡긴다(원장 L-I134). engine/cult.js
+//  px_ink_oath     흑수방 먹물을 새긴 몸이 다른 세력에 들었다(원장 L-I131). engine/relationships/ties.js inkYear
+//  px_cult_line    교 안의 줄을 고른 뒤 그 줄의 대주가 일을 맡긴다(원장 L-I134). engine/cultivation/cult.js
 //  px_pill_rumor   간직한 영약 소문이 퍼져 누가 노리고 온다(원장 L-I107). engine/life.js pillStashYear
 // 선택지는 넷까지. 결과 글은 시작 글에 나온 사람과 사실만 쓴다.
 (function (G) {

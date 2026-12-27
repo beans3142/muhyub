@@ -1,4 +1,4 @@
-// 전용 이야기가 없는 문파에서 난 일. 실행은 v2/engine/hall.js
+// 전용 이야기가 없는 문파에서 난 일. 실행은 v2/engine/world/hall.js
 // fid가 「@갈래」인 이야기는 그 갈래(data의 lad: sect 문파 · clan 세가 · gang 방파 · escort 표국)에 들고 전용 이야기가 없는 곳이면 어디서나 난다. 「@etc」는 나머지 전부
 // 문파 이름과 땅 이름을 글에 적지 않는다. bg를 비우면 머무는 고을의 그림이 나온다
 (function (G) {

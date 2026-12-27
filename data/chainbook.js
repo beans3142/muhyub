@@ -1,4 +1,4 @@
-// 23단계: 연계 이야기(engine/chain.js). 한 걸음이 한 달쯤이고, 걸음마다 갈림길과 판정·싸움이 있다.
+// 23단계: 연계 이야기(engine/events/chain.js). 한 걸음이 한 달쯤이고, 걸음마다 갈림길과 판정·싸움이 있다.
 // 걸음: { title, s(문장, 배열이면 변주), read[짐작·눈치·확신], ch: [{ t, c, dc, fight{role,d,men,lethal}, squad{role,men,band}, h[짐작,확신], need, ok{t,fx,set,go,end}, bad{...} }] }
 // 문장 속 {이름}은 이야기 값(S.v). 효과는 엔진 효과 + unit±N(임시로 따르는 사람), rank:직책, oath(충성 맹세).
 (function (G) {

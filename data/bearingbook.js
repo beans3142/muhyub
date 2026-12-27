@@ -1,9 +1,9 @@
 // 풍모(풍채)가 이름과 만나 여는 일(2026-12-09 사용자: 「풍모 높으면 칭호, 흥정, 고백, 시기하는 맞수, 이름을 노리는 습격 같은 이야기가 열려야 하는데 너무 작다」).
 // 생김새만 보는 일(추파·납치·놀림)은 data/looksbook*.js에 있다. 여기는 풍채가 이름(명성)과 겹칠 때 남이 먼저 다가오는 일이다.
 // 까닭: 이름이 나면 얼굴이 알려진다(설서인의 이야기, 장터에 팔리는 용모파기, 연회 자리의 입방아). 풍채가 빼어나면 그 이름이 더 빨리, 더 크게 붙는다.
-// 고르는 칸은 engine/bearing.js의 「풍모」 칸이다(풍모가 높을수록, 이름이 클수록 자주 온다). 이 사건들의 src '풍모'는 다른 칸이 뽑지 않는다.
+// 고르는 칸은 engine/organizations/bearing.js의 「풍모」 칸이다(풍모가 높을수록, 이름이 클수록 자주 온다). 이 사건들의 src '풍모'는 다른 칸이 뽑지 않는다.
 // 이어지는 일(src '후속')은 next:로만 열린다. 같은 사람이 다시 나오는 일은 그 사람의 역할 이름(who.r)으로 찾는다(k: 'known').
-// 조건 pm>=N 은 타고난 풍모 수치다(engine/bearing.js가 cond에 더한다). 풍모:상 은 72 이상.
+// 조건 pm>=N 은 타고난 풍모 수치다(engine/organizations/bearing.js가 cond에 더한다). 풍모:상 은 72 이상.
 (function (G) {
 const T = (id, n, src, w, need, who, at, s, ch, grade) => ({ id, n, src, w, need: Object.assign({ max: 1 }, need || {}), who, at, s, ch, tw: [], grade: grade || '흔함', noRegard: true });
 const C = (t, c, dc, ok, bad, r, x) => Object.assign({ t, c: c || '없음', dc: dc || 0, ok: ok || [], bad: bad || [], crit: [], fum: [], r: r || null }, x || {});

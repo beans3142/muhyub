@@ -1,7 +1,7 @@
 // 세력 지도 그리기(v3). 지형(data/mapgeo.js) 위에 세력 땅을 매끈한 국경으로 칠하고 깃발·고을·소문을 얹는다.
 // 그림은 세계 좌표(PLACES2와 같은 판)로 한 번 만들고, 확대·이동은 viewBox만 바꾼다. 글자·깃발·점은 화면 크기로 고정한다(--k).
-// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/land.md)
-// 설계: docs/v3-world-map-design.md(무엇을 어떻게 보이나), docs/v3-world-tech.md(그리는 방법과 대안)
+// 2026-12-26: 처음 보이는 것은 「땅」(지형의 색, 길, 고을)이다. 세력은 편의 색 다섯 가지로만 나누고, 가까이 가면 마을과 험한 자리가 나온다(docs/design/world/land.md)
+// 설계: docs/design/world/v3-world-map-design.md(무엇을 어떻게 보이나), docs/design/world/v3-world-tech.md(그리는 방법과 대안)
 (function (G) {
   'use strict';
   const WM = G.WMAP = {};
@@ -229,7 +229,7 @@
     const terr = `<g clip-path="url(#wmLand)" class="wm-terr">${fills}${bands}${lines}</g>`;
     // 내 활동 범위
     let reach = ''; // 갈 수 있는 고을은 점을 채우고 못 가는 고을은 비운다. 둘레 선은 긋지 않는다
-    // 사람의 영향 범위(v2/engine/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
+    // 사람의 영향 범위(v2/engine/world/contact.js): 내 이름이 닿는 곳과, 이름을 아는 이들의 범위. 겹치면 서로 만날 수 있다
     // 세력 색 위에 겹치면 읽히지 않으므로 「이름 닿는 곳」 보기에서만 그린다. 남의 둘레는 그 사람을 가리킬 때만 보인다
     if (nameView) (M.infl || []).forEach((f, i) => { reach += `<circle class="wm-inf${f.me ? ' me' : ''}" data-i="${i}" cx="${f.x}" cy="${f.y}" r="${f.r}" vector-effect="non-scaling-stroke"/>`; });
     // 지나온 길, 고른 곳까지 선, 떠날 곳
@@ -265,7 +265,7 @@
       const c = WM.color(F, view === 'rel' ? 'rel' : 'side'), big = F.pr >= 3, z = F.mine || F.pr >= 2 ? 0 : 1, pr = F.mine ? 2 : big ? 2.4 : z === 1 ? 5 : 7.5, R0 = big || F.mine ? 11 : 9, fs = big || F.mine ? 13.5 : 12.5, nm = esc(F.n), pw = Math.round(F.n.length * fs + 8);
       marks += mk(q.x, q.y, z, null, pr, Math.max(pw, R0 * 2), R0 * 2 + 24, `<path d="M0 -3V-9" stroke="${c.edge}" stroke-width="2"/><circle cy="${-9 - R0}" r="${R0}" fill="${c.edge}" stroke="#fffaf0" stroke-width="2"/><text y="${-9 - R0 + R0 * 0.42}" font-size="${R0 * 1.15}" text-anchor="middle" class="wm-fg">${esc(F.n[0])}</text><text class="wm-fn" y="${-13 - R0 * 2}" text-anchor="middle" font-size="${fs}" fill="${c.edge}">${nm}</text><text class="wm-fn sd" x="${R0 + 4}" y="${-5 - R0}" font-size="${fs}" fill="${c.edge}">${nm}</text><title>${nm}${F.goal ? ' — ' + esc(F.goal) : ''}</title>`, 'flag', ` data-f="${esc(f)}" data-r0="${R0}"`);
     }
-    // 가까이 가면 마을과 험한 자리(v2/engine/land.js). 큰 지도에서만 그린다
+    // 가까이 가면 마을과 험한 자리(v2/engine/world/land.js). 큰 지도에서만 그린다
     const LA = G.LIFE && G.LIFE.LAND;
     if (o.deep && landView && LA && LA.map) {
       const LM = LA.map();
@@ -297,7 +297,7 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
     for (const e of view !== 'fac' ? [] : M.recent || []) { const p = G.PLACES2[e.place]; if (!p) continue; marks += mk(p.x, p.y, 1, null, 60, 0, 0, `<g transform="translate(-10 -9)"><path d="M0 -5L4.5 0L0 5L-4.5 0Z" fill="#8e1f14" stroke="#fff8e6" stroke-width="1"/></g><title>${esc(M.year != null && e.y >= M.year ? '올해' : G.LIFE.yearsWord(M.year - e.y) + ' 전')} · ${esc(e.t)}</title>`, 'ev'); }
     return `<svg class="wm${nameView ? ' names' : ''}${landView ? '' : ' faded'}" viewBox="${f1(box.x0)} ${f1(box.y0)} ${f1(box.W)} ${f1(box.H)}" preserveAspectRatio="xMidYMid meet" style="--k:1"${M.sight ? ` data-mw="${f1(Math.max(WM.sightBox(M, box.W / box.H).W * 1.1, box.W))}"` : ''}><defs>${defs}</defs>${B.sea}${B.land}${_bioHTML()}<g class="wm-over">${B.over}</g><g class="wm-road">${roads()}</g>${terr}${edges()}${townCell(o.sel || M.here)}${B.coast}${reach}${fog(M)}${route}<g class="wm-mk">${marks}</g></svg>`;
   };
-  // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(v2/engine/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
+  // 그 사람과 마주칠 수 있나: 한쪽이 다른 쪽 둘레 안에 있다(v2/engine/world/reach.js touch와 같은 셈). 둘레가 닿기만 했으면 소문만 듣는다
   WM.inflNear = (M, f) => { const me = (M.infl || []).find(x => x.me); return !!me && Math.hypot(me.x - f.x, me.y - f.y) <= Math.max(me.r, f.r); };
   WM.showInfl = function (host, i) { const s = host && host.querySelector('svg.wm'); if (s) s.querySelectorAll('.wm-inf:not(.me)').forEach(c => c.classList.toggle('on', c.dataset.i === String(i))); };
   function hullOf(pts) {

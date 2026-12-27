@@ -1,5 +1,5 @@
 // 짧은 인연: 자주 만나지만 온 대본(v2/data/leadev/)이 없는 사람들의 이야기. 한 사람에 네 편, 처음 만남에서 늙은 날까지 이어진다
-// 쓰는 법과 칸은 docs/lead-events.md와 같다. LEAD_EV에 넣지 않는 까닭: 거기 든 사람은 보통 말(engine/npcsay.js)이 꺼지고 용봉지회 자리가 따로 잡힌다
+// 쓰는 법과 칸은 docs/design/story/lead-events.md와 같다. LEAD_EV에 넣지 않는 까닭: 거기 든 사람은 보통 말(engine/relationships/npcsay.js)이 꺼지고 용봉지회 자리가 따로 잡힌다
 (function (G) {
 'use strict';
 const E = G.LEAD_MINI = G.LEAD_MINI || {};

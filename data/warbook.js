@@ -143,6 +143,6 @@ G.WARBOOK = [
     [C('먼저 쳐서 끝을 본다', '싸움', 0, ['fame+150', 'men+10', 'count:정복', 'count:전쟁', 'align-3', 'land:원수에게서 빼앗은 고을들|고을|점령|120'], ['men-15', 'hurt:중상', 'count:전쟁'], { ok: '{who}의 본거지 문루가 무너졌다. 칼끝을 목에 대고 오래 서 있었다. 수십 해 묵은 일이 오늘 끝났다. 고을 셋은 {force}의 것이 되었다.', bad: '끝을 보지 못했다. {who}는 살아서 달아났고, 양쪽 모두 사람을 잃었다.' }),
      C('이웃 세력과 손을 잡아 포위한다', '지략', 60, ['fame+80', 'count:정복', 'wealth-100', 'land:원수에게서 빼앗은 고을|고을|점령|60'], ['wealth-100', 'men-5'], { ok: '이웃 셋과 맹약을 맺었다. 사방이 막히자 {who}의 수하들이 하나둘 투항했다. 마지막에 남은 것은 {who}와 늙은 수하 몇이었다.', bad: '맹약을 맺은 쪽 하나가 {who}에게 길을 열어 주었다.' })]),
 ];
-// 2026-12-08에 넣은 사건의 결(tools/tag_tone.js가 매기기 전까지 여기서 붙인다)
+// 2026-12-08에 넣은 사건의 결(tools/generators/tag_tone.js가 매기기 전까지 여기서 붙인다)
 for (const [id, tone] of [['tablet_feud', '처절'], ['small_vassal', '일상'], ['small_school', '일상'], ['caravan', '잔혹'], ['caravan_back', '통쾌'], ['squeeze_up', '잔혹'], ['empty_market', '일상']]) { const e = G.WARBOOK.find(x => x.id === 'wb_' + id); if (e && !e.tone) e.tone = tone; }
 })(typeof window !== 'undefined' ? window : globalThis);

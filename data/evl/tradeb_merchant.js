@@ -1,4 +1,4 @@
-// 상인: 가게 아이 → 행상 → 점포·객상 → 상단 → 거상. 적는 틀은 tradeb.js, 산지와 길은 docs/v2-economy.md를 따른다(비단은 강남 물길, 소금은 관염, 차는 남쪽)
+// 상인: 가게 아이 → 행상 → 점포·객상 → 상단 → 거상. 적는 틀은 tradeb.js, 산지와 길은 docs/design/systems/v2-economy.md를 따른다(비단은 강남 물길, 소금은 관염, 차는 남쪽)
 (function (G) {
 'use strict';
 const { S, CUT } = G.TRB; G.TRB.job = 'merchant';

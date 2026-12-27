@@ -1,5 +1,5 @@
 // 선후수 — 아르세우스식 행동 시각표. 같은 초식도 가볍게(속) 치면 다음 차례가 빨리 오고, 무겁게(강) 치면 깊이 들어가는 대신 늦다.
-// 설계 docs/combat-v3-design.md 5-4. 피해·상성·부상은 ../core/hab.js(무공 대결과 공유), 시간과 차례·화면은 여기서만.
+// 설계 docs/archive/history/combat-v3-design.md 5-4. 피해·상성·부상은 ../core/hab.js(무공 대결과 공유), 시간과 차례·화면은 여기서만.
 (function () {
 const K = window.KH, H = window.HAB, J = H.J, R = H.R;
 const $ = s => document.querySelector(s);

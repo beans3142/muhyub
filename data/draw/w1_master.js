@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -6,7 +6,7 @@ const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 // 스승이 나오는 다섯 장면. 스승은 나에게 반말, 나는 스승에게 높임말이라 늘 =로 적는다
 const MASTER = c => { c.label.n = '스승'; };
 for (const k of ['come_master/step', 'come_master/gone', 'come_master/write']) DO[k] = { prep: MASTER };
-DO['bd_ill/cough'] = { prep: c => { c.label.n = '스승'; c.label.boy = '약방 아이'; }, send: function* (c, P) { P.wealth -= Math.min(P.wealth, c.a.cost2 || 2); } }; // 의원 값은 부르는 쪽(engine/bondev.js)이 내 형편에 맞춰 정해 준다
+DO['bd_ill/cough'] = { prep: c => { c.label.n = '스승'; c.label.boy = '약방 아이'; }, send: function* (c, P) { P.wealth -= Math.min(P.wealth, c.a.cost2 || 2); } }; // 의원 값은 부르는 쪽(engine/relationships/bondev.js)이 내 형편에 맞춰 정해 준다
 // 문밖의 스승: 그 일이 있었다는 셈(engine의 done)은 글과 따로 남긴다. take 신세를 졌다 · rest 그냥 지나갔다
 DO['mt_care/door'] = { prep: c => { c.label.e = c.label.el = '스승'; c.label.boy = '아이'; }, take: function* (c) { c.a.done('take'); }, rest: function* (c) { c.a.done('rest'); } };
 

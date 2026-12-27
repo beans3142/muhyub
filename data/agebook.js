@@ -1,5 +1,5 @@
-// 17단계 2-6 나이 특성 25종과 나이 사건(docs/p17-depth2.md).
-// TRAITS_AGE: 후천 특성(age: true는 나이 특성). 붙는 조건은 engine/depth.js AGE_RULES. fx 키는 엔진이 읽는 것만:
+// 17단계 2-6 나이 특성 25종과 나이 사건(docs/phases/p17-depth2.md).
+// TRAITS_AGE: 후천 특성(age: true는 나이 특성). 붙는 조건은 engine/events/depth.js AGE_RULES. fx 키는 엔진이 읽는 것만:
 //   cap{스탯}(상한), check{판정 이름}, inner/ng/enlight/deviate/train{mul}, resolve, aging(늙음을 늦춤, 년), life, mastery{모두}, bond{rate,start}, eventRate{mul}, outer[{mul}]
 // AGE_SCENES: 특성이 붙는 해의 한 줄
 // AGEBOOK: src '나이' 사건(50세 이상, 해마다 35%로 칸이 열린다). need.cond에 trait:이름이면 그 특성의 짝 사건

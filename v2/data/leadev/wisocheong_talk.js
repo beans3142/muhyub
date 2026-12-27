@@ -1,4 +1,4 @@
-// 위소청 평소 말. 쓰는 법은 docs/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/wisocheong.md
+// 위소청 평소 말. 쓰는 법은 docs/design/story/lead-events.md 「평소 말」, 인물 바탕은 docs/leads/wisocheong.md
 // === 자리, == 조건, ? 그 토막만의 조건. 빈 줄로 한 토막을 나눈다. 한 생에 한 번 나온 토막은 남은 것이 다 나올 때까지 다시 나오지 않는다.
 (function (G) {
 'use strict';

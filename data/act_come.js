@@ -1,5 +1,5 @@
 // 인연이 먼저 찾아오는 자리(2026-12-26 사용자: 인연 사람들이 먼저 찾아오는 것도 필요하다. 호법이나 지도, 고민 상담 등).
-// 스승·사형제·벗·수하·제자·짝이 저마다 까닭이 있어 나를 찾아온다. 부르는 때는 engine/bondev.js가 정한다. 주연은 v2/data/leadev/*_bit.js에 제 글이 따로 있다
+// 스승·사형제·벗·수하·제자·짝이 저마다 까닭이 있어 나를 찾아온다. 부르는 때는 engine/relationships/bondev.js가 정한다. 주연은 v2/data/leadev/*_bit.js에 제 글이 따로 있다
 (function (G) {
 'use strict';
 const A = G.ACTS = G.ACTS || {}, { U, once } = G.ACTU;

@@ -1,4 +1,4 @@
-// 하오문 낙양 본거에서 난 일. 실행은 v2/engine/hall.js. {msg} 심부름하는 아이 · {eld} 오라비를 찾는 여인 · {dad} 거짓 소식을 판 정보원 · {sa} {msg}가 나를 부르는 말
+// 하오문 낙양 본거에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 심부름하는 아이 · {eld} 오라비를 찾는 여인 · {dad} 거짓 소식을 판 정보원 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

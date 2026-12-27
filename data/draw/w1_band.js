@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -1248,7 +1248,7 @@ elder: 그날 다리에 있던 사람은 손을 들어라.
 값 bond+7;merit+2
 `);
 
-// ═════════ 나보다 약해진 윗사람의 지적(data/act_bond.js bd_senior, 셈은 engine/ties.js seniorAsk) ═════════
+// ═════════ 나보다 약해진 윗사람의 지적(data/act_bond.js bd_senior, 셈은 engine/relationships/ties.js seniorAsk) ═════════
 // 무엇을 짚었는지(fault 다섯)를 조건으로 읽게 적는다. 점검 도구는 셈을 넘기지 않으므로 빈 것을 채운다
 const FAULT = ['손목이 뜬다', '왼발이 반 박자 늦다', '허리가 높다', '초식 중간에 숨이 끊긴다', '눈이 칼끝만 쫓는다'], FK = ['손목', '왼발', '허리', '숨', '눈'];
 let turn = 0;

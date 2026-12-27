@@ -12,9 +12,9 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 ## 1. 올리기 전
 
 1. 새 글을 [시나리오 규칙](../../docs/rules/scenario.md) 4절의 물음으로 한 번 읽는다.
-2. 검사: `node tools/check_rules.cjs`, `node tools/check_self.cjs`, 이번에 만든 검사, `node tools/regress.js`. 새로 실패한 것이 있으면 올리지 않는다.
+2. 검사: `node tools/checks/check_rules.cjs`, `node tools/checks/check_self.cjs`, 이번에 만든 검사, `node tools/checks/regress.js`. 새로 실패한 것이 있으면 올리지 않는다.
 3. 바뀐 화면을 넓은 화면과 폰 너비로 띄워 본다. 콘솔 오류가 없어야 한다.
-4. `python tools/build_knowledge_base.py`와 `--check`, 그다음 `node tools/stamp.js`.
+4. `python tools/build_knowledge_base.py`와 `--check`, 그다음 `node tools/maintenance/stamp.js`.
 
 ## 2. 올리기
 
@@ -54,7 +54,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 2. 보고를 그대로 믿지 않는다. 원문을 열어 확인한 뒤 고친다. 틀린 지적은 틀렸다고 적는다.
 3. 같은 갈래의 지적이 셋 넘게 나오면 글이 아니라 규칙이나 검사를 고친다.
 4. 다시 1절부터 돌고 올린다. 두 번째 바퀴는 고친 것만 본다.
-5. `docs/life-paths.md` 9절에 커밋, 나온 것, 고친 것, 남긴 것을 적는다.
+5. `docs/design/story/life-paths.md` 9절에 커밋, 나온 것, 고친 것, 남긴 것을 적는다.
 
 ## 5. 끝났다고 말할 때
 

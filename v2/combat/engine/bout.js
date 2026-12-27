@@ -3028,7 +3028,7 @@
   // NPC의 몸: 처음 싸울 때 만들어 그 사람에게 남긴다(다시 만나면 같은 몸). 축은 판을 짤 때 경지·단계를 곱해 낸다
   function npcBody(L, P, n) {
     const b = rollBody(L, P, n);
-    return L.BORN ? L.BORN.body(P, n, b, FIGHT_TR) : b; // 주연은 태생 값과 설정의 특성을 입는다(v2/engine/leadborn.js)
+    return L.BORN ? L.BORN.body(P, n, b, FIGHT_TR) : b; // 주연은 태생 값과 설정의 특성을 입는다(v2/engine/activities/leadborn.js)
   }
   function rollBody(L, P, n) {
     if (n.body && n.body.v === 1) return n.body;
@@ -3238,7 +3238,7 @@
         Math.max(10, avg(S.정교, S.유연, S.수읽기)) *
         sub("관절 가동", "동체시력"),
     };
-    // 외공의 극한은 내공 없이도 위 경지의 몸으로 싸운다(engine/edge.js EG.hardP). 힘과 맷집이 앞서고 기술은 조금 처진다
+    // 외공의 극한은 내공 없이도 위 경지의 몸으로 싸운다(engine/events/edge.js EG.hardP). 힘과 맷집이 앞서고 기술은 조금 처진다
     const hardOf = (r, h) => { const k = h > 0 && L.EG && L.EG.hardAx ? L.EG.hardAx(r, h, MULT) : 1; return [k, k * (h > 0 ? 0.9 : 1), k * (h > 0 ? 1.05 : 1), k * (h > 0 ? 0.88 : 1)]; },
       hardQi = (qi, r, h) => (h > 0 ? Math.max(qi, realmQi(Math.min(8, Math.floor(r + h + 0.01))) - 1) : qi), // 굳은 살갗은 검기를 받아 낸다. 뿜지는 못한다
       hP = L.EG && L.EG.hardP ? L.EG.hardP(P) : 0,
@@ -3331,7 +3331,7 @@
       readLv: my.독 || 0,
       endur: L.BS && L.BS.endMul ? L.BS.endMul(P) : 1,
       hp: clamp(1 - (P.hurt || 0) * 0.15, 0.4, 1),
-      // 앞선 싸움에 쓰고 남은 내력으로 들어선다(engine/qi.js QC.qiStart, 2026-12-17)
+      // 앞선 싸움에 쓰고 남은 내력으로 들어선다(engine/cultivation/qi.js QC.qiStart, 2026-12-17)
       qi: opts.qiStart != null ? clamp(opts.qiStart, 0.05, 1) : 1,
       exp: clamp((P.real || 0) / 600, 0, 1),
     };

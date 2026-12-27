@@ -1,4 +1,4 @@
-// 사건 하나하나에 맞춘 수·꼴(묶음 p30: 5차 검수, 등록 사건 LIFE.TPL). 꼴은 engine/repertoire.js(RP_EV)와 engine/labelvar.js(vary) 설명을 따른다
+// 사건 하나하나에 맞춘 수·꼴(묶음 p30: 5차 검수, 등록 사건 LIFE.TPL). 꼴은 engine/cultivation/repertoire.js(RP_EV)와 engine/events/labelvar.js(vary) 설명을 따른다
 // 맡은 곳: data/lifebook.js(아이 시절 k_, 생업 c_, 표국 e_, 산채 b_, 세력 f_, 강호 w_·r_), data/looksbook.js·looksbook2.js(생김새로 겪는 일 lk_)
 // 길(route) 메모: 물러설 바탕 길이 없는 사건은 'own'이 엉뚱한 길을 몰래 치르므로 바탕 선택지를 정규식으로 가리킨다. 그때 결과 글은 그 길로 들어가는 앞머리로 쓴다
 // X·SP는 나이를 가리지 않고, A·SA는 열다섯부터 열린다(생업 사건은 여덟 살부터 뜰 수 있어서)

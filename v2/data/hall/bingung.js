@@ -1,4 +1,4 @@
-// 북해빙궁 얼음 바다에서 난 일. 실행은 v2/engine/hall.js. {msg} 얼음 캐는 집 손녀 · {eld} 그 할머니 · {dad} 옛날에 함께 갔던 집사 · {sa} {msg}가 나를 부르는 말
+// 북해빙궁 얼음 바다에서 난 일. 실행은 v2/engine/world/hall.js. {msg} 얼음 캐는 집 손녀 · {eld} 그 할머니 · {dad} 옛날에 함께 갔던 집사 · {sa} {msg}가 나를 부르는 말
 (function (G) {
 'use strict';
 const C = G.HALL_CAST = G.HALL_CAST || {}, L = G.HALL_STORY = G.HALL_STORY || [];

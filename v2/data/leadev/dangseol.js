@@ -1,10 +1,10 @@
-// 당설 사건. 쓰는 법은 docs/lead-events.md, 장면 짜임은 docs/scene-craft.md, 인물 바탕은 docs/leads/dangseol.md
+// 당설 사건. 쓰는 법은 docs/design/story/lead-events.md, 장면 짜임은 docs/design/story/scene-craft.md, 인물 바탕은 docs/leads/dangseol.md
 // 결핍: 제 몸이 아프다고 말해 본 적이 없다. 욕망: 내보낸 사람이 제 발로 다시 찾아오는 것. 물음: 「어디가, 어떻게 아파?」
 // 물건: 외상 장부(받을 생각 없는 약값), 색실 침통(검은 실 독침, 붉은 실 해독침), 장갑(맨손에 오래 닿으면 저리다)
 // 말버릇: 짧은 반말. 높임말을 쓰면 남이 된 것이다. 안 하는 말: 「괜찮아질 거야」 「꼭 살려 줄게」 「어쩔 수 없었어」
 (function (G) {
 'use strict';
-// 성도가 아닌 곳에서 벌어지는 일. reg를 적으면 엔진이 「성도까지 갔다」는 길 이야기를 앞에 붙이지 않는다(v2/engine/reach.js leadMode)
+// 성도가 아닌 곳에서 벌어지는 일. reg를 적으면 엔진이 「성도까지 갔다」는 길 이야기를 앞에 붙이지 않는다(v2/engine/world/reach.js leadMode)
 const ANYWHERE = { includes: () => true };
 const E = G.LEAD_EV = G.LEAD_EV || {};
 E['당설'] = [

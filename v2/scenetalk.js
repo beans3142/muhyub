@@ -1,5 +1,5 @@
 // 여느 장면(2026-12-26 사용자: 전체 화면은 주요 인연 사건과 이어지는 이야기만, 나머지는 예전처럼). 엔진이 넘긴 { talk } 조각 가운데 full이 아닌 것을 보통 사건과 같은 대화창에 띄운다.
-// 무엇이 full인지는 엔진의 LV.full 한 곳이 정한다(v2/engine/leadev.js). 빠르기, 자동, 넘기기, 탭이 모두 그대로 살아 있다.
+// 무엇이 full인지는 엔진의 LV.full 한 곳이 정한다(v2/engine/activities/leadev.js). 빠르기, 자동, 넘기기, 탭이 모두 그대로 살아 있다.
 // 쪽 스크립트의 cur, pickResolve, draw, hiText, V2_CAST_UI, talesOf, stretchDigest를 부른 때에 쓴다.
 /* global cur:writable, pickResolve:writable, lastAskQ:writable, askSpk:writable, stick:writable, spkSeq:writable, spkPerson:writable, results, L, $, esc, plain, draw, npcFace, hiText, NARROW, talesOf, talesHTML, stretchDigest, stretchStart, openDigest, newsMark, allLines, Game, knowSnap, askKnow, V2_CAST_UI, LIFE */
 (function (G) {

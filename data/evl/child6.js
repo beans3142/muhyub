@@ -122,7 +122,7 @@ A.kid_visit = { max: 3, gap: 4, ctx: base, happen: [
     go('no', '옛일이니 다른 사람을 시키라고 한다', ['{k|은는} 알겠다고 하고 허리를 숙였다. 가면서 한 번 돌아보았다.', ['k', '', '그래도 저는 그날 종소리 듣고 울음을 그쳤어요. 누가 온다는 소리잖아요.'], '그 말을 듣고도 대답하지 않았다. 문을 닫고 나서야 갈 걸 그랬다는 생각이 들었다.', { cls: 'ng', fx: ['bond-3'] }]),
   ] },
 ] };
-// 검사 도구(tools/check_evledger.cjs)는 장면마다 지난 기억을 비우고 돌린다. 이 장면들은 어린 날의 기억이 있어야 뜨므로 시험용 과거를 만들어 준다. 돌려주는 함수가 그것을 치운다
+// 검사 도구(tools/checks/check_evledger.cjs)는 장면마다 지난 기억을 비우고 돌린다. 이 장면들은 어린 날의 기억이 있어야 뜨므로 시험용 과거를 만들어 준다. 돌려주는 함수가 그것을 치운다
 const PAST = { cake: ['k_beggar', 'tally', 'ask', 'work'], pass: ['k_beggar', 'tally', 'go'], purse: ['k_thief', 'boss', 'hush', 'shout'], shop: ['al_friend_dream', 'rock', 'sword', 'guard', 'dunno', 'pay'], anvil: ['al_smith_knife', 'burn', 'hammer', 'water', 'letter'], brother: ['k_bully', 'taffy', 'talk'], voice: ['lk_b_kid_blind', 'hand', 'let', 'catch'], rod: ['hs_rival', 'brush', 'write', 'mine', 'dye'], rope: ['lk_kid_lure', 'troupe', 'swap'], spear: ['k_escort', 'ankle', 'hide', 'salve', 'tell'], bell: ['k_fire', 'window', 'window', 'front', 'line'] };
 for (const h of A.kid_again.happen.concat(A.kid_visit.happen)) h.trial = P => {
   const [ev, id, ...pk] = PAST[h.id], [role, gap] = { spear: ['표사', 18], anvil: ['대장간 영감', 40], bell: ['이웃 아이', -3] }[h.id] || ['어릴 적 동무', 0], pick = pk[Math.floor(P.R() * pk.length)], n = G.LIFE._in.makeNpc(P, role, [0, 0], ['spear', 'brother', 'rod', 'anvil'].includes(h.id) ? { org: null, sex: 'm' } : { org: null });

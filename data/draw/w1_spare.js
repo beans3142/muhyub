@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-26). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 (function (G) {
 'use strict';
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
@@ -42,7 +42,7 @@ const D0 = DO['px_threat/come'] = { battle: fight, duel: battle('duel'), close: 
   k_kill: function* (c, P) { const ld = c.cast.ld; ld.alive = false; ld.died = P.year; I().addFame(P, 80, 'infamy'); P.align = Math.max(-100, P.align - 6); I().repAdd(P, c.f.id, -20); back(c, 0.6, 2, c.label.ld); } };
 for (const k of ['why', 'sorry', 'glare', 'gov', 'crowd', 'wine']) D0[k] = say(k);
 D0.prep = c => {
-  if (!c.f) { // 점검 도구(tools/draw_lib.cjs)는 보복할 세력을 모른다. 까닭 넷을 돌아가며 세워 본다
+  if (!c.f) { // 점검 도구(tools/lib/draw_lib.cjs)는 보복할 세력을 모른다. 까닭 넷을 돌아가며 세워 본다
     const f = { id: 'heukdo', n: '흑사방', t: '사', prestige: 1, lad: 'gang' }, ld = Object.values(c.cast)[0] || I().makeNpc(c.P, `${f.n}의 보복대장`, [0, 0], {}), g = { men: 12, leader: ld }; c.mo = (c.P.hurt || 0) >= 2 && turn % 2 ? 'face' : ['face', 'blood', 'money', 'test', 'blood'][turn % 5];
     Object.assign(c, { f, g, a: { f, g, t: { who: '장칠' }, [['alive', 'dead', 'x'][turn++ % 3]]: 1 }, cost: 100, costW: I().money(100), cost2W: I().money(300), gap: 1, myFac: c.P.member ? I().facDef(c.P.member.fid) : null }); c.cast.ld = ld; Object.assign(c.label, { ld: ld.name, fac: f.n, who: '장칠', men: I().menWord(12) }); delete c.fake;
   }

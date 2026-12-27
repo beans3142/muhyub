@@ -1,4 +1,4 @@
-// 나들이의 글(2026-12-25 대개편 4단계). 엔진은 v2/engine/outing.js, 화면은 v2/outing.js.
+// 나들이의 글(2026-12-25 대개편 4단계). 엔진은 v2/engine/activities/outing.js, 화면은 v2/outing.js.
 // 글 규칙: 숫자를 쓰지 않는다. 돈·판돈·남은 횟수는 말로 한다. 한 줄은 그 자리에서 눈에 보이는 것 하나를 쥔다.
 (function (G) {
 G.V2_OUTING = {

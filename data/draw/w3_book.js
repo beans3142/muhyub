@@ -1,4 +1,4 @@
-// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/dialogue-write-guide.md, 읽는 법은 engine/draw.js
+// 대화로 새로 쓴 사건(2026-12-27). 쓰는 법은 docs/design/story/dialogue-write-guide.md, 읽는 법은 engine/events/draw.js
 // 비급과 무공 이야기: 마공의 뒷장(p13_demon_book_price) · 베낀 책(p12_copy) · 늦은 종(sb_wall_face) · 남이 남긴 자국(p12_qi_track) · 은인의 청(p13_savior_cost) · 셋째 잔(p12_oath_wine) · 물 도둑(cl_well_meeting) · 간직한 영약(mt_pill/old)
 (function (G) {
 'use strict';
@@ -1841,7 +1841,7 @@ T.push(`
 값 grow:성품:0.01
 `);
 
-// ═════════ 간직한 영약: 아끼기만 한 약(v2/data/act_teach.js mt_pill/old) ═════════ 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
+// ═════════ 간직한 영약: 아끼기만 한 약(v2/data/act_teach.js mt_pill/old) ═════════ 고른 길은 c.a.done(길, 어떻게)로 알린다(v2/engine/activities/teach.js TC.pill). 어느 길이든 한 번은 불러야 한다
 let turn = 0;
 const way = (k, o) => function* (c) { c.a.done(k, o); };
 DO['mt_pill/old'] = {

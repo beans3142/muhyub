@@ -1,4 +1,4 @@
-// 작은 사건(engine/trifle.js T.minor). 설계는 docs/life-paths.md 2절.
+// 작은 사건(engine/events/trifle.js T.minor). 설계는 docs/design/story/life-paths.md 2절.
 // 처음에는 직접 고른다. 경지, 살림, 자리가 올라 하찮아졌거나 이미 잘 넘겨 본 일이면 같은 일이 한 줄로 지나간다.
 //  who 상대(역할, 경지, 성별) · if 뜰 수 있는 처지 · s 온 일 · o 길 { t 고르는 말, if, c [능력, 난이도], ok/bad { t, fx }, again 다음에 또 겪었을 때 한 줄 }
 //  tri 하찮은 까닭마다의 한 줄. 무공 [경지], 돈 [재산], 자리 [거느리는 자리]

@@ -1,4 +1,4 @@
-// 도청하의 작은 자리. 엔진은 v2/engine/leadbit.js, 쓰는 법은 docs/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/docheongha.md
+// 도청하의 작은 자리. 엔진은 v2/engine/activities/leadbit.js, 쓰는 법은 docs/design/story/lead-events.md 「작은 자리」, 인물 바탕은 docs/leads/docheongha.md
 // 말이 아주 짧다. 사람을 보면 손목과 발과 어깨부터 말한다. 묻는 말에 글자 그대로 답해서 저는 모르게 웃긴다. 칭찬은 「한 번 더」, 위로는 할 줄 몰라 대추를 내민다
 // 「봐줬다」 「위소청 탓이다」 「운이 나빴다」 「미안하다」는 하지 않는다. 술기운과 부끄러움은 귀로 드러난다. 1516년 뒤로는 오른쪽 어깨로 짐을 지고 몸이 조금 기운다
 (function (G) {
