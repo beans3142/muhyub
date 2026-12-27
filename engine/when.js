@@ -77,14 +77,14 @@ W.card = P => { const r = W.cur(P); return r && { key: r.key, lane: r.lane === '
 // null이면 이 층이 할 말이 없다(감독의 셈대로). { ok:false } 처지가 닫혔다. { p } 뽑는 확률, { free } 내가 벌인 일이라 뽑지 않는다
 W.gate = function (P, tier, what) {
   if (!on(P)) return null; let r = null;
-  if (what) { const s = D.SLOT[what], k = s ? s[1] : D.TPL_SRC[what]; if (k) r = { lane: s ? s[0] : '옴', kind: k, tier }; } r = r || W.cur(P); if (!r) return null;
+  if (what) { const s = D.SLOT[what], k = s ? s[1] : D.TPL_SRC[what]; if (k) r = { lane: s ? s[0] : '옴', kind: k, tier, w: s && s[2] }; } r = r || W.cur(P); if (!r) return null;
   const B = what && !D.SLOT[what] ? D.MONTH : D.ROOM; if (r.urgent) return { free: true }; const v = W.open(P, r.kind), M = mem(P).miss;
   if (r.lane === '벌' || B === D.MONTH && W.mine(P, r.kind) && v !== 0 && v !== 'h') { // 그달에 하던 일이 스스로 고른 일이면 거기서 나는 사건도 내가 벌인 일이다
     W.stats.mine++; return { free: true }; }
   if (v === 0) { count(W.stats.drop, r.kind); return { ok: false }; }
   if (v === 'h') { count(W.stats.hold, r.kind); M[r.kind] = Math.min(3, (M[r.kind] || 0) + 0.34); return { ok: false }; }
   if (r.lane === '뒤') return { p: Math.min(1, B[tier] * 1.6 * (1 + D.MISS * (M[r.kind] || 0))), kind: r.kind };
-  return { p: Math.min(1, B[tier] * v * (D.KIND[r.kind] || 1) * W.fit(P, r.kind) * (W.mine(P, r.kind) ? D.SELF : 1) * (P.age < 15 ? D.KID : 1) * (1 + D.MISS * (M[r.kind] || 0))), kind: r.kind };
+  return { p: Math.min(1, B[tier] * (r.w || 1) * v * (D.KIND[r.kind] || 1) * W.fit(P, r.kind) * (W.mine(P, r.kind) ? D.SELF : 1) * (P.age < 15 ? D.KID : 1) * (1 + D.MISS * (M[r.kind] || 0))), kind: r.kind };
 };
 W.took = (P, k) => { if (k && P.wh && P.wh.miss[k]) delete P.wh.miss[k]; if (k) count(W.stats.open, k); };
 

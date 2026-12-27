@@ -56,7 +56,7 @@ N.year = function (P) {
   const fid = m ? m.fid : null, t = P.teacher && P.teacher.alive !== false ? P.teacher : null, sp = P.spouse && P.spouse.alive !== false ? P.spouse : null;
   // 새로 닿은 갈림길
   if (fid && fid !== e.fid && P.age >= 9 && !s.why.문) Q(P, { s: 'why', w: '문' });
-  if (t && t.id !== e.tid && P.age >= 8) { if (!t._disc && t.fid && !m && P.age >= 8) Q(P, { s: 'disc', id: t.id }); if (!s.why.스승) Q(P, { s: 'why', w: '스승', id: t.id }); }
+  if (t && t.id !== e.tid && P.age >= 8) { if (!t._disc && !m && P.age >= 8 /* 문파 없는 스승도 묻는다: 따라갈지, 남을지 */) Q(P, { s: 'disc', id: t.id }); if (!s.why.스승) Q(P, { s: 'why', w: '스승', id: t.id }); }
   if (sp && sp.id !== e.sp && !s.why.혼인 && P.age >= 16) P.v2.queue.push({ k: 'inner', s: 'why', w: '혼인', id: sp.id, y: P.year, mo: 12 });
   if ((P.kills || 0) > 0 && !e.kills && !s.why.첫칼 && P.age >= 13) Q(P, { s: 'why', w: '첫칼' });
   const c = fid !== e.fid && crossOf(P); if (c) { c.n._cross = P.year; Q(P, { s: 'cross', id: c.n.id }); }

@@ -3200,7 +3200,7 @@ function* earlyYear(P) {
       const ch = yield { ask: '산문의 제자 시험', text: sa.sure ? `${f.n}에서 입문할 아이들을 받는다는 소식이 왔다. 집안 어른이 벌써 말을 넣어 두어, 산문에 들 아이들 틈에 내 이름도 올라 있었다. 가느냐 마느냐만 남았다.` : `${f.n}에서 입문할 아이들을 받는다는 소식이 왔다. 산문을 넘을지는 내 몫이다.`, options: [['입문을 청한다', '문하에서 무공을 배운다'], ['집에 남는다', '입문하지 않는다']] };
       if (ch !== 0) { say(P, `${f.n}의 입문 길을 사양하고 집에 남았다.`, 'path'); return; }
       const pass = sa.sure || check(P, '자질:근골', 45, aptMod(P.apt.오성, 4)).ok;
-      if (pass) { say(P, sa.sure ? `${P.age}살 되던 ${SEASON(P.month || 3)}, 집안 어른 손에 이끌려 ${f.n}의 산문을 넘었다.` : `${P.age}살 되던 ${SEASON(P.month || 3)}, ${f.n}에서 산 아래 아이들을 불러 입문 시험을 보였다. 사흘을 물지게를 지고 버틴 끝에 이름이 불렸다.`, 'big'); join(P, sa.fid, '', sa.rank, null, '정식'); }
+      if (pass) { if (P.v2 && !P.auto && LIFE.VIL) yield* LIFE.VIL.leave(P, '입문', f.n); say(P, sa.sure ? `${P.age}살 되던 ${SEASON(P.month || 3)}, 집안 어른 손에 이끌려 ${f.n}의 산문을 넘었다.` : `${P.age}살 되던 ${SEASON(P.month || 3)}, ${f.n}에서 산 아래 아이들을 불러 입문 시험을 보였다. 사흘을 물지게를 지고 버틴 끝에 이름이 불렸다.`, 'big'); join(P, sa.fid, '', sa.rank, null, '정식'); }
       else say(P, `${P.age}살 되던 해, ${f.n}의 입문 시험에 나갔다. 사흘째 물지게를 놓쳤다. 그날은 산문을 넘지 못했다.`, 'ng');
     }
   }

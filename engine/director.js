@@ -119,8 +119,8 @@ DIR.show = (P, q0) => { const q = LIFE.LAND && q0 && q0.ask && q0.who ? LIFE.LAN
 
 // ---------- 급 ----------
 // 출처 더미(LIFE.srcOf)에서 가장 바깥의 부른 곳으로 급을 읽는다
-const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|T\.|LOVE\.|loveStep|matchmaking|captivityYear|rescueYear|sagaYear|pathEvents|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear|LOVE\.pregMonth)/, 4],
-  [/^(BE|RP|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H|MT|GV|TC)\./, 3], [/^(earlyYear|threatYear|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|d:(comp|force|kin|family|heart|debt|jail))/, 3],
+const TIER = [[/^(worldYear|dreadYear|OUT\.|WAR\.|LEV\.|PART\.|V2\.|ARC\.|YB\.|CH\.|BR\.|MAD\.|PR\.|SY\.|T\.|LOVE\.|loveStep|matchmaking|captivityYear|rescueYear|sagaYear|pathEvents|earlyYear|E\.elixirDay|commitYear|breakYear|hookEvent|TR\.|KY\.|RP\.visitNow|H\.soldYear|LOVE\.pregMonth)/, 4],
+  [/^(BE|RP|HOUSE|CIRCLE|SOC|TI|SECT|ORG|CULT|GR|ES|EP|COUNCIL|BD|F|FR|E|PP|EG|T|H|MT|GV|TC)\./, 3], [/^(threatYear|bondStep|npcYear|storyYear|allyYear|careerYear|pillStashYear|seatOffer|tourneyYear|forceBizYear|d:(comp|force|kin|family|heart|debt|jail))/, 3],
   [/^(WGL|WEV)\./, 2], [/^(rumorHear|rumorYear|proposalYear|incident|singleYear|meetSomeone|localCrisis|rumorStep|leadStep|OFFER\.)/, 1]];
 const tierOf = id => { for (const [re, t] of TIER) if (re.test(id)) return t; return null; };
 // 이 이름이 더미에 있으면 이미 열린 장면 안이다: 내가 고른 일의 뒤이음, 연계 이야기, 연표
