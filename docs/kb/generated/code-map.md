@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `a2dbb0f616f34c6557f6e8d9f611f9f1c2f17bb451b49a830a7c182078e7ae57`
+런타임 지문: `bbe6005dcd42b8da8c88f6a8bf5486bccd5c76d3c084c8c74070a39598fa9694`
 
 ## 도메인별 핵심 경로
 
@@ -1004,7 +1004,7 @@ base: `(없음)`
 | [engine/kindacts.js](../../../engine/kindacts.js) | 173 | v2/index.html #283 |
 | [engine/known.js](../../../engine/known.js) | 87 | v2/index.html #609 |
 | [engine/labelvar.js](../../../engine/labelvar.js) | 80 | v2/index.html #410 |
-| [engine/life.js](../../../engine/life.js) | 11184 | v2/index.html #161 |
+| [engine/life.js](../../../engine/life.js) | 11197 | v2/index.html #161 |
 | [engine/looks.js](../../../engine/looks.js) | 117 | v2/index.html #277 |
 | [engine/madness.js](../../../engine/madness.js) | 449 | v2/index.html #302 |
 | [engine/marks.js](../../../engine/marks.js) | 408 | v2/index.html #265 |
@@ -1564,7 +1564,7 @@ base: `(없음)`
 | [data/wev_site.js](../../../data/wev_site.js) | 817 | v2/index.html #173 |
 | [data/wev_tie.js](../../../data/wev_tie.js) | 747 | v2/index.html #168 |
 | [data/when.js](../../../data/when.js) | 95 | v2/index.html #587 |
-| [data/when_events.js](../../../data/when_events.js) | 1228 | v2/index.html #588 |
+| [data/when_events.js](../../../data/when_events.js) | 1229 | v2/index.html #588 |
 | [data/worldstory.js](../../../data/worldstory.js) | 360 | v2/index.html #159 |
 | [v2/data/act_giving.js](../../../v2/data/act_giving.js) | 126 | v2/index.html #448 |
 | [v2/data/act_mentor.js](../../../v2/data/act_mentor.js) | 258 | v2/index.html #446 |
