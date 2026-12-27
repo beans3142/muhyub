@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..', '..');
 const ctx = { window: null, npcFace: () => 'ordinary', esc: s => String(s).replace(/[&<>"']/g, '') };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ['v2/data/cast-portraits.js', 'v2/cast-visuals.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+for (const f of ['v2/data/cast-portraits.js', 'v2/data/cast-wear.js', 'v2/cast-visuals.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
 const ui = ctx.V2_CAST_UI;
 assert.equal(Object.keys(ctx.V2_CAST_PORTRAITS).length, 37);
 assert.equal(Object.keys(ui.themes).length, 37);
