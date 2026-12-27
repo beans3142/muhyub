@@ -19,8 +19,6 @@
 | asset-reference | [art/prompts-v2-cast.md](../../../art/prompts-v2-cast.md) | ver 2 주요 인물 그림 문구 | — |
 | historical-design | [design.md](../../../design.md) | 강호 천만 분의 일 — 처음 설계 (2026-11 초) | — |
 | navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
-| navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
-| navigation | [docs/README.md](../../../docs/README.md) | 문서 지도 (2026-12-06) | — |
 | archive | [docs/archive/system-초안.md](../../../docs/archive/system-%EC%B4%88%EC%95%88.md) | 시스템 설계 — 등급·특성·초기 스탯 (초안) | — |
 | design-reference | [docs/choice-pool.md](../../../docs/choice-pool.md) | 선택지 뽑기 (engine/pool.js) | — |
 | historical-feedback | [docs/combat-feedback.md](../../../docs/combat-feedback.md) | 전투 화면 피드백과 목표 (매 화면 검토 기준) | — |
@@ -73,6 +71,7 @@
 | design-reference | [docs/leads/yeomsohwa.md](../../../docs/leads/yeomsohwa.md) | 염소화 바탕 | — |
 | design-reference | [docs/leads/yeonbihong.md](../../../docs/leads/yeonbihong.md) | 연비홍 바탕 | — |
 | design-reference | [docs/left-2026-12-17.md](../../../docs/left-2026-12-17.md) | 남은 일 (2026-12-17, 생 정독 루프) | — |
+| design-reference | [docs/life-paths.md](../../../docs/life-paths.md) | 삶의 길 대개편: 열 단계 설계 | — |
 | design-reference | [docs/life-titles-system.md](../../../docs/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/mentor.md](../../../docs/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/npc-voice.md](../../../docs/npc-voice.md) | 사람들의 성격과 말 | — |
@@ -133,6 +132,7 @@
 | design-reference | [docs/rules/intro.md](../../../docs/rules/intro.md) | 소개 규칙 | — |
 | design-reference | [docs/rules/place.md](../../../docs/rules/place.md) | 장소 규칙 | — |
 | design-reference | [docs/rules/results.md](../../../docs/rules/results.md) | 결과 규칙 | — |
+| design-reference | [docs/rules/scenario.md](../../../docs/rules/scenario.md) | 시나리오 규칙 | — |
 | design-reference | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
 | design-reference | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
 | design-reference | [docs/scene-craft.md](../../../docs/scene-craft.md) | 장면 짜임 기준 | — |
@@ -198,6 +198,7 @@
 | design-reference | [docs/전투-수치-정리.md](../../../docs/%EC%A0%84%ED%88%AC-%EC%88%98%EC%B9%98-%EC%A0%95%EB%A6%AC.md) | 싸움 수치·세부 스탯·특성·무공·깨달음 정리 (2026-12-07 기준 코드) | — |
 | design-reference | [docs/처지별-사건표.md](../../../docs/%EC%B2%98%EC%A7%80%EB%B3%84-%EC%82%AC%EA%B1%B4%ED%91%9C.md) | 처지별로 생기는 일 (점검표 T12·T61) | — |
 | design-reference | [lore.md](../../../lore.md) | 세계관 설정집 — 강호 천만 분의 일 | — |
+| procedure | [skills/muhyub-deploy-qa/SKILL.md](../../../skills/muhyub-deploy-qa/SKILL.md) | 배포하고, 읽히고, 고치기 | — |
 | procedure | [skills/muhyub-event-release/SKILL.md](../../../skills/muhyub-event-release/SKILL.md) | Muhyub 사건 작성과 배포 | — |
 | procedure | [skills/muhyub-knowledge/SKILL.md](../../../skills/muhyub-knowledge/SKILL.md) | Muhyub 지식 베이스 유지 | — |
 | procedure | [skills/muhyub-life-qa/SKILL.md](../../../skills/muhyub-life-qa/SKILL.md) | Muhyub 삶 QA: 자동 QA와 직접 QA | — |
@@ -215,4 +216,4 @@
 
 줄바꿈 정규화 후 SHA-256으로 비교한다. 의미상 중복 여부는 별도 검토한다.
 
-- [docs/README.md](../../../docs/README.md), [docs/README.md](../../../docs/README.md), [docs/README.md](../../../docs/README.md)
+없음.

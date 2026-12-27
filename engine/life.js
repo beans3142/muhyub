@@ -704,6 +704,7 @@ LIFE.ckMatch = (P, k, stat, label) => ckMatch(P, k, stat, label || '', `${stat |
 function check(P, stat, dc, extra = 0, label = '') {
   let mod = extra + (LIFE.CONT?LIFE.CONT.practiceBonus(P,stat,label):0);
   if (LIFE.ckSpy) LIFE.ckSpy(stat, label); // 점검 도구(tools/check_trait_keys.js)가 어떤 판정이 실제로 열리는지 센다
+  if (P._triv) mod += 45; // 하찮은 일은 판정이 넉넉하다(engine/trifle.js)
   if (P._govCk) mod += P._govCk; // 관부와 얽힌 사건: 사(士) +10, 관원 +25(engine/society.js)
   if (stat && stat.startsWith('자질:')) mod += aptMod(P.apt[stat.slice(3)], 2);
   else if (stat === '풍모') mod += aptMod(P.apt.풍모, 2);
@@ -4469,7 +4470,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
     // 대본이 원문을 갈아 끼웠으면 줄거리도 대본에서 뽑는다. 원문과 대본은 서로 다른 이야기일 수 있다(2026-12-15 정독: 장면은 「구경꾼은 몇 없었다」, 선택지 칸은 「사람들이 둥글게 모인 한가운데서」)
     const gRaw = nameSlots(reveal(P, (t.s && t.s !== gistS ? t.s : gistS) || '', npc)), gi = npc && !veil && whoTxt !== npc.name ? gRaw.indexOf('{who}', gRaw.indexOf('{who}') + 5) : -1;
     const gist = gistOf(gi > 0 ? fill(gRaw.slice(0, gi), whoTxt, at) + fill(gRaw.slice(gi), npc.name, at) : fill(gRaw, npc ? whoTxt || npc.name : '그', at));
-    const question = { gist, ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, stake: stakeOf(chs), at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc, _slip: slip };
+    const question = { gist, ask: String(t.n || '').replace('아내·남편', ((P.spouse && P.spouse.sex) || (P.sex === 'm' ? 'f' : 'm')) === 'f' ? '아내' : '남편'), text: textQ, stake: stakeOf(chs), at: t.at, month, major: ['희귀', '전설'].includes(gradeOf(t)) || t.src === '큰', options: t.inspect ? opts.concat([['상황을 더 살핀다', '단서를 조사한 뒤 결정한다']]) : opts, npc: npc && { name: npc.name, role: npc.role, per: per && per.txt }, who: npc, _slip: slip, _tp: { t, chs } /* 하찮은 일인지 재는 데 쓴다(engine/trifle.js) */ };
     if (veil) { question.who = null; question.npc = null; } // 얼굴을 못 본 사람에게 이름표·초상을 붙이지 않는다(원장 L-A085)
     if(t.id==='sx_mihon'){question.who=null;question.npc=null;question.gist='문밖에서 들리는 낯선 목소리. 손님을 수레에 실으려 한다.';}
     i = yield question;

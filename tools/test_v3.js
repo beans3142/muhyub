@@ -221,7 +221,7 @@ const L = LIFE, V = L.V3;
   P._brk = { comp: null, cnt: {}, trig: 0 }; const guide0 = L.T.guide; L.T.guide = () => 2; // 길잡이가 있는 아이
   let q = {}; try { q = L._in.breakYear(P).next().value || {}; } finally { L.T.guide = guide0; }
   ok('몸의 벽: 소주천 대신 몸과 초식', q.text && !/소주천|기운/.test(q.text) && /초식|몸|힘/.test(q.text), q.text);
-  ok('몸의 벽 선택지', (q.options || []).some(o => /몸을 고르게/.test(o[0])), JSON.stringify(q.options));
+  ok('몸의 벽 선택지', (q.options || []).some(o => /몸을 고르게|천천히 되풀이/.test(o[0])), JSON.stringify(q.options));
 }
 { // 이야기의 사람이 죽으면 그 사람이 산 사람으로 나오는 장은 열리지 않는다(2026-12-15 정독: 죽은 표국 국주가 「6년 만에 보는 스승」으로 표행에)
   const P = V2.create({ seed: 83020, start: 'sa' }); L._curP = P; P.auto = true;

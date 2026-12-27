@@ -93,14 +93,14 @@ S.done = function (P, key, ctx) { const r = P._self; if (!r || r.done || r.key !
 function settle(P, r, ctx) {
   r.done = true; if (!P.alive) return;
   // 기록에는 온 글이 그대로 남는다. 묻지 않고 지나간 일이라는 표시만 단다(화면의 요약이 같은 일을 두 번 싣지 않는다)
-  const mark = (c, from) => { if (c) for (const l of c.lines.slice(from)) { l.self = 1; if (l.cls === 'pick' && !/성격대로/.test(l.t)) l.t = `${l.t} <span class="selfmk">(성격대로)</span>`; } };
+  const mark = (c, from) => { if (c) for (const l of c.lines.slice(from)) { l.self = 1; if (l.cls === 'pick' && !/성격대로|하찮은 일/.test(l.t)) l.t = `${l.t} <span class="selfmk">(${r.tri ? '하찮은 일' : '성격대로'})</span>`; } };
   const c1 = P.log && P.log[P.log.length - 1]; if (r.card === c1) mark(c1, r.ln); else { mark(r.card, r.ln); mark(c1, 0); }
   if (r.ok == null) { const ls = r.card === c1 ? (c1 ? c1.lines.slice(r.ln) : []) : [...(r.card ? r.card.lines.slice(r.ln) : []), ...(c1 ? c1.lines : [])], x = ls.find(l => l.cls === 'ok' || l.cls === 'ng'); if (x) r.ok = x.cls === 'ok'; } // 새 형식이 아닌 물음은 기록의 빛깔로 됐는지를 안다
-  const t = S.line(P, r, ctx); r.ctx = !!ctx; const b = snap(P), A0 = r.at, tl = S.tails(P, A0, b, r, t || '');
+  const t = r.tri ? LIFE.TRIFLE.line(P, r, r.card === c1 ? (c1 ? c1.lines.slice(r.ln) : []) : [...(r.card ? r.card.lines.slice(r.ln) : []), ...(c1 ? c1.lines : [])]) : S.line(P, r, ctx); r.ctx = !!ctx || !!r.tri; const b = snap(P), A0 = r.at, tl = S.tails(P, A0, b, r, t || '');
   const who = r.q.who && (P.bonds || []).includes(r.q.who) ? r.q.who : tl.who || null;
   if (who && who.name) { who.self = (who.self || []).concat({ y: P.year, k: r.key, o: r.best.id || r.best.l, d: tl.dv || 0, ok: r.ok !== false, m: r.best.o.m || '' }).slice(-6); } // 이 사람은 이 일을 기억한다. SELF.past로 읽는다
   (P.selfN = P.selfN || { n: 0, k: {} }).n++; P.selfN.k[r.key] = P.year;
-  if (LIFE.ML) LIFE.ML.add(P, { y: r.y, m: r.m, k: r.e.k || '일', t: [t || plain(r.best.l).replace(/^["“].*/, '') , ...tl.l].filter(Boolean).join(' '), self: 1, ev: r.key });
+  if (LIFE.ML) LIFE.ML.add(P, { y: r.y, m: r.m, k: r.e.k || '일', t: [t || plain(r.best.l).replace(/^["“].*/, '') , ...tl.l].filter(Boolean).join(' '), self: 1, ev: r.key, tri: r.tri || undefined });
 }
 // 바뀐 것을 말로. 실제로 바뀐 것만 적는다
 S.tails = function (P, a, b, r, t) {
@@ -141,7 +141,7 @@ S.talkPick = function (P, t, e, key) {
 const run0 = LIFE.run;
 LIFE.run = function* (P) {
   const g = run0.apply(this, arguments); let r = g.next(), cur = null;
-  const end = () => { if (!cur) return; if (!cur.done) settle(P, cur, null); P._self = null; cur = null; };
+  const end = () => { if (!cur) return; P._triv = null; if (!cur.done) settle(P, cur, null); P._self = null; cur = null; };
   while (!r.done) {
     const q = r.value;
     if (cur) {
@@ -154,6 +154,9 @@ LIFE.run = function* (P) {
     if (old) { P.smallN = (P.smallN || 0) + 1; if (LIFE.ML) LIFE.ML.add(P, { y: P.year, m: P.month || 1, k: '일', t: old.why, self: 1, ev: S.keyOf(q) }); I().say(P, old.why, 'muted', P.month); r = g.next(old.i); continue; }
     const e = S.off ? null : S.may(P, q), own = e ? S.pick(P, q, e) : null, best = own && own.o.r ? null : own; // r: 크게 다치거나 원수, 스승, 특성, 큰돈이 걸린 길. 그 길이 나다우면 저절로 가지 않고 묻는다
     if (best) { cur = P._self = start(P, q, e, best); r = g.next(best.i); continue; }
+    // 지금의 나에게 하찮은 일(engine/trifle.js): 싸우지 않고 가볍게 끝나는 길을 성격대로 고르고, 까닭을 달아 기록에 남긴다
+    const tri = !e && !S.off && LIFE.TRIFLE && q && (q._tp || q._ac) ? LIFE.TRIFLE.may(P, q) : null;
+    if (tri) { cur = P._self = start(P, q, { k: '일', o: {} }, { i: tri.i, l: tri.l, o: {}, id: null, top: null }); cur.tri = P._triv = tri.why; if (!q._ac) cur.key = 'tri:' + q._tp.t.id; r = g.next(tri.i); continue; }
     // 가깝지 않은 사람과의 짧은 대화(engine/npcchat.js): 처음부터 끝까지 성격대로 주고받고 한 줄만 남긴다. 가까운 사람과의 대화와 뒷이야기는 그대로 화면에서 나눈다
     const c = !S.off && q && q.talk && q.talk.first && S.chat(P, q.talk);
     if (c) {
@@ -161,7 +164,8 @@ LIFE.run = function* (P) {
       while (!r.done && v && v.talk && v.talk.ev === q.talk.ev) { let a = null; if (v.talk.opts) { const b = S.talkPick(P, v.talk, c, run.key); if (b.o) run.best = b; a = b.i; } const last = v.talk.end; r = g.next(a); v = r.value; if (last) break; }
       run.done = true; run.only = q.talk.npc; if (run.best) settle(P, run, { label: {}, ok0: true }); P._self = null; continue;
     }
-    const a = yield q; r = g.next(a);
+    const a = yield q; if (q && q.tick === 'month' && !S.off && LIFE.TRIFLE) yield* LIFE.TRIFLE.minor(P); // 작은 사건(data/trifle/minor.js)
+    r = g.next(a);
   }
   end(); return r.value;
 };

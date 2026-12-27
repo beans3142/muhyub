@@ -120,6 +120,7 @@ LIFE.run = function* (P) {
   const g = run0.apply(this, arguments); let r = g.next();
   while (!r.done) {
     const v = r.value, tick = v && v.tick, mine = v && !tick && !v.chapter;
+    try { if (tick === 'month' && LIFE.TRIFLE) LIFE.TRIFLE.tick(P); } catch (e) { if (ML.strict) throw e; } // 소일(engine/trifle.js)
     try { if (v && P.st && P.age >= 5) ML.tick(P, tick === 'year'); } catch (e) { if (ML.strict) throw e; }
     const a = yield v; r = g.next(a);
     if (mine && !P._self) { try { ML.rebase(P); } catch (e) { if (ML.strict) throw e; } } // 내가 직접 겪은 일은 결과 창에서 보았다
