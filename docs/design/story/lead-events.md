@@ -4,6 +4,8 @@
 
 - 실행기 `v2/engine/activities/leadev.js`, 화면 `v2/leadtalk.js`, 대본 `v2/data/leadev/*.js`, 본보기 `v2/data/leadev/wisocheong.js`, 검사 `tools/checks/check_lead_events.cjs`.
 
+위소청·당소미·당설은 장면마다 입는 옷이 다르다. 새 장면을 쓰면 `v2/data/cast-wear.js`의 표에 옷을 정해 적고 `node tools/checks/check_cast_wear.cjs`로 확인한다. 글에 옷을 적을 때는 그 그림과 맞춘다.
+
 장면의 도입과 맺음, 선택지는 [장면 짜임 기준](scene-craft.md)을 함께 따른다.
 
 편수 기준은 둘이다. 다 쓴 대본(위소청·당소미·당설)은 정·문·싸움 여섯 편씩과 일 열 편, 첫 벌 대본(2026-12-25 대개편에서 쓴 또래 열한 명. 대본 파일에 `LEAD_SCOPE`가 `첫 벌`로 적혀 있다)은 모두 열여섯 편 넘게, 정 셋·싸움 둘·일 넷부터다(문파에 든 적 없는 사람도 있어 문 갈래는 따지지 않는다). 검사는 `node tools/checks/check_lead_events.cjs`가 한다. 첫 벌 대본을 다 쓴 대본으로 키우면 `LEAD_SCOPE` 줄을 지운다.
@@ -54,6 +56,7 @@ G.LEAD_CALL['인물 id'] = c => …;   // 그 사람이 나를 부르는 말
 | `after` `before` | 세계의 큰 사건 id(`v2/data/world.js`) |
 | `war: true` | 전쟁 중에도 열린다(보통은 전쟁 중에 닫힌다) |
 | `ok` | 그 밖의 조건 함수 |
+| `wedding: true` | 혼인이 맺어진 바로 뒤에만 열린다(`LIFE.LEV.wedding`). 다른 대본 안에서 혼인하면 그 대본이 끝난 뒤 이어진다 |
 
 ## 5. 대본
 

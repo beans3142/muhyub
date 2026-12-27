@@ -125,7 +125,7 @@ function setBg(P, m) {
   const f = id && G.BG_FILES && BG_FILES.has(id) ? id : bgOf(P, null); q('.ot-bg').style.backgroundImage = f ? `url(art/bg/${f}.webp)` : '';
 }
 function person(P, n, line) {
-  const id = n ? npcFace(n, P) : '', f = q('.ot-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
+  const id = n ? npcFace(n, P, { out: true }) : '', f = q('.ot-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
   q('.ot-name').innerHTML = n ? V2_CAST_UI.name(n.name, false) : ''; q('.ot-say').style.display = n && line ? '' : 'none';
   const m = String(line || '').match(/^"([^"]*)"$/); q('.ot-say p').textContent = m ? m[1] : line || ''; // 말은 이름판이 대신하므로 따옴표를 뗀다
 }

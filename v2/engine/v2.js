@@ -661,7 +661,7 @@ function v2PlayerYear(P, put, closed) {
   if (LIFE.HEAR) LIFE.HEAR.year(P); // 땅에서 난 일과 소문(v2/engine/activities/hearsay.js)
   if (LIFE.HEIR) LIFE.HEIR.year(P); // 후계자와 대표 영단(v2/engine/systems/heir.js)
   if (LIFE.PART) LIFE.PART.year(P); // 길이 갈리는 일(v2/engine/activities/partings.js)
-  if (LIFE.CALL) LIFE.CALL.year(P); // 삶의 길(v2/engine/calling.js)
+  if (LIFE.CALL) LIFE.CALL.year(P); // 삶의 길(v2/engine/activities/calling.js)
   if (LIFE.SPAWN) LIFE.SPAWN.year(P); // 마을 아이가 앞길을 정하는 날(v2/engine/world/spawn.js)
   if (V2.arcYear) V2.arcYear(P, X); // 서브 스토리(v2/engine/activities/arcs.js): 큰 사건에서 갈라져 내 땅·내 소속에 닿는 장면
   // 시작점의 흐름: 일반 출신이 무림에 들어서는 일, 용봉지회
@@ -750,6 +750,8 @@ function* v2Slot(P, mo) {
   // 전쟁 연계 도중에는 달마다 전선의 갈림길이 있어 미루면 해를 넘긴다. 그때 원정 장면은 같은 달에 온다(2026-12-13 시뮬: 화염산 장면이 7번 해를 넘겨 버려짐)
   const k = P.year + '-' + mo;
   if ((P.v2.askMo || {})[k] && mo < 12 && !(onChain && chainOkQ(due[0]))) return;
+  // 섣달에는 미룰 달이 없다. 때를 가리지 않는 일은 이듬해 정월로 넘긴다
+  if ((P.v2.askMo || {})[k] && mo === 12 && !onChain && due.every(q => ['inner', 'call'].includes(q.k))) { for (const q of due) { q.y = P.year + 1; q.mo = 1; } return; }
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
   P.month = mo; if (onChain && q.k === 'arc') { P.chain.with = q.id; P.chain.withY = P.year; } if (tale === 'year' && THREAD.includes(q.k)) P.v2.withY = P.year;
   P.v2.sceneMo = k; if (THREAD.includes(q.k) && LIFE.DIR && LIFE.DIR.threadIn) LIFE.DIR.threadIn(P);

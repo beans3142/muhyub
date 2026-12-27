@@ -133,7 +133,7 @@ function cmOf(id, age, sx, line) {
 // 그림에 그려진 것 꼬리표(원장 L-A448·L-A449·L-A459). 그림을 만든 글(prompt)에서 읽는다. ui/core.js가 사람의 역할·장면과 견준다
 //  gat: 조선 갓(중원 사람에게 안 맞는다) / shaved: 깎은 머리 / baby: 아기를 안거나 업었다(한 장에 두 사람) / sick: 앓는 얼굴 / bound: 묶였다 / mask: 가렸다 / scar: 흉터 / smile: 웃는 얼굴 / tool: 일감을 들었다
 const TAGS = [['gat', /horsehair|\bgat\b/i], ['shaved', /shaved head|bald head|\bbald\b|tonsure|shaven head|clean-shaven head/i], ['baby', /\bbaby\b|\binfant\b|sibling on (?:her|his) back/i], ['sick', /\bsick|feverish|coughing|sickly|frail and pale/i], ['bound', /\bbound\b|shackle|chained|manacle/i], ['mask', /\bmask\b|\bveil\b|face cover/i], ['scar', /\bscar/i], ['smile', /smil|grin|laugh|cheerful/i], ['tool', /\b(?:hoe|sickle|basket|ladle|tray|abacus|broom|fishing (?:rod|reed)|bucket|wine jar|teapot|cleaver|smith hammer|tongs|rice sheaves|sack of|carrying pole|firewood|tally board)\b/i]];
-const metaAge = {};
+const metaAge = {}, variant = {}; // variant: 옷만 바꾼 판 → 바탕 그림. 키·체형·줄기는 바탕 그림을 따르고 여백과 자세는 제 그림을 잰다
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
     if (RETIRED.has(row.id)) continue;
@@ -143,11 +143,13 @@ for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).s
     const tag = TAGS.filter(([, re]) => re.test(((row.prompt || '').split('Character')[1] || row.prompt || '').split('IMPORTANT')[0])).map(([k]) => k);
     meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}), ...(tag.length ? { tag } : {}) };
     metaAge[row.id] = age;
+    if (row.variantOf) variant[row.id] = row.variantOf;
   }
 }
 // 키·체형·그림 속 사람 높이·자세. 화면 키 = cm ÷ 170 × pose ÷ fh (index.html heightScale). 그림 파일이 없는 항목은 fh가 없다
 for (const [id, m] of Object.entries(meta)) {
-  m.cm = cmOf(id, m.age, m.sex, m.line); m.build = buildOf(id);
+  const as = variant[id] || id; if (variant[id]) m.line = meta[as].line;
+  m.cm = cmOf(as, meta[as].age, m.sex, m.line); m.build = buildOf(as);
   const fh = figOf(id); if (fh) m.fh = fh;
   if (POSE_EYE[id]) m.pose = POSE_EYE[id];
   if (HEAD_X[id]) m.hx = HEAD_X[id];

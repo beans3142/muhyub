@@ -44,7 +44,7 @@ const css = `
 @media(max-width:760px){#leadTalk .lt-tools{right:10px;left:10px;top:calc(10px + env(safe-area-inset-top));justify-content:flex-end;flex-wrap:wrap}#leadTalk .lt-tools button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){#leadTalk *,#leadTalk{animation-duration:.01s!important;transition:none!important}}`;
 const PEOPLE = {}; for (const p of (G.V2_PEOPLE || []).concat(G.V2_PEERS || [])) PEOPLE[p.name] = PEOPLE[p.name] || p;
-let el = null, hist = [], stop = null, runAuto = null, tab = null;
+let seg0 = null, el = null, hist = [], stop = null, runAuto = null, tab = null;
 // 잠시 내리기: 장면은 그대로 두고 화면만 비킨다. 아래의 단추를 누르면 읽던 데서 이어진다
 function down(on) { if (!el) return; el.classList.toggle('down', on); if (tab) { tab.remove(); tab = null; } if (!on) return; tab = document.createElement('button'); tab.type = 'button'; tab.id = 'leadTab'; tab.textContent = '이야기로 돌아간다'; tab.onclick = () => down(false); document.body.append(tab); tab.focus({ preventScroll: true }); }
 const q = s => el.querySelector(s);
@@ -62,7 +62,7 @@ function stage(who) { // who: 'you' | 'me' | 다른 사람 이름 | null 서술
   const you = q('.lt-you'), me = q('.lt-me'), oth = q('.lt-oth');
   // 사이드 스토리에 나오는 사람(v2/engine/activities/side.js)도 말할 때 얼굴이 보인다
   const sn = who && who !== 'you' && who !== 'me' && !PEOPLE[who] && LIFE.SIDE && LIFE.SIDE.byName(Game.P, who), known = sn || who && who !== 'you' && who !== 'me' && PEOPLE[who];
-  if (known) { const P = Game.P, id = sn ? npcFace(sn, P) : npcFace({ name: who, sex: known.sex, age: P.year - known.born, v2id: known.id, fid: known.fid, role: known.seat || '' }, P); put(q('.lt-you').dataset.id ? '.lt-oth' : '.lt-grp', id || ''); }
+  if (known) { const P = Game.P, id = sn ? npcFace(sn, P) : npcFace({ name: who, sex: known.sex, age: P.year - known.born, v2id: known.id, fid: known.fid, role: known.seat || '' }, P, seg0); put(q('.lt-you').dataset.id ? '.lt-oth' : '.lt-grp', id || ''); }
   const solo = !q('.lt-you').dataset.id; q('.lt-grp').style.opacity = solo && q('.lt-grp').dataset.id ? 1 : 0; q('.lt-grp').classList.toggle('dim', solo && !known);
   oth.style.opacity = known && !solo ? 1 : 0; me.classList.toggle('away', !!known && !solo || !me.dataset.seen && who !== 'me'); if (who === 'me') { me.dataset.seen = 1; me.classList.remove('away'); }
   you.classList.toggle('dim', !!who && who !== 'you'); me.classList.toggle('dim', who !== 'me');
@@ -77,8 +77,8 @@ function show(P, b) {
 function you0() { q('.lt-you').classList.add('away'); }
 // 한 조각을 보이고, 고를 것이 있으면 고른 번호를, 없으면 null을 돌려준다
 function play(seg, P) {
-  ensure(); const L0 = seg;
-  if (seg.first) { if (seg.npc) { put('.lt-you', npcFace(seg.npc, P)); if (seg.here) q('.lt-you').classList.remove('away'); } else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
+  ensure(); const L0 = seg0 = seg;
+  if (seg.first) { if (seg.npc) { put('.lt-you', npcFace(seg.npc, P, seg)); if (seg.here) q('.lt-you').classList.remove('away'); } else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();

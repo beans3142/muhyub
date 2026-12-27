@@ -54,11 +54,11 @@ function ctx(P, id, n) {
 LV.ctx = ctx;
 
 // ---------- 조건 ----------
-// how: 'year' 해마다 · 'visit' 찾아감 · 'yb' 용봉지회 · 'dead' 그 사람이 죽은 해
+// how: 'year' 해마다 · 'visit' 찾아감 · 'yb' 용봉지회 · 'dead' 그 사람이 죽은 해 · 'wedding' 나와 혼례를 올린 날
 function ok(P, id, e, how, n) {
   const s = st(P), p = PERSON[id], la = P.year - p.born;
   if (s.done[id + ':' + e.id] != null) return false;
-  if (!!e.yb !== (how === 'yb') || !!e.dead !== (how === 'dead')) return false;
+  if (!!e.yb !== (how === 'yb') || !!e.dead !== (how === 'dead') || !!e.wedding !== (how === 'wedding')) return false;
   if (e.first ? (how === 'visit' || s.met[id] != null || (n && (n.bond || 0) >= 25)) : !n) return false;
   if (!e.dead && !alive(P, id)) return false;
   if (gone(P, e)) return false;
@@ -485,7 +485,20 @@ LV.play = function* (P, id, e, mo, pre0 = null) {
   s.log.push({ id, ev: e.id, y: P.year, picks });
 };
 // 대본 한 편을 돌린다. c.n은 마주 선 사람(없으면 여럿이 있는 자리). 고른 번호들을 돌려준다
-function* run(P, c, src, { id, ev, title, bg = null, here = false, pre = null, full = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
+const DEPTH = new WeakMap(), WED = new WeakMap();
+function* run(P, c, src, o) {
+  DEPTH.set(P, (DEPTH.get(P) || 0) + 1); let r;
+  try { r = yield* run0(P, c, src, o); } finally { DEPTH.set(P, DEPTH.get(P) - 1); }
+  if (!DEPTH.get(P) && WED.has(P)) { const n = WED.get(P); WED.delete(P); yield* LV.wedding(P, n); }
+  return r;
+}
+// 혼례 날의 장면(wedding: true). engine/life.js의 wed가 부른다. 다른 대본 안에서 혼인했으면 그 대본이 끝난 뒤에 잇는다
+LV.wedding = function* (P, n) {
+  const id = n && n.v2id, e = P.v2 && id && (EV[id] || []).find(e => e.wedding); if (!e || !P.alive) return;
+  if (DEPTH.get(P)) { WED.set(P, n); return; }
+  if (ok(P, id, e, 'wedding', n)) yield* LV.play(P, id, e, P.month);
+};
+function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, full = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
   const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); if (P.auto || P.quietSkip && !full) return; const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];

@@ -72,7 +72,7 @@
 
 ### 엔진
 
-`v2/engine/calling.js`(`LIFE.CALL`), 자료는 `v2/data/calling/*.js`(`G.CALLING`). 대본은 사이드 스토리와 같은 글틀(`LV.script`)을 쓴다.
+`v2/engine/activities/calling.js`(`LIFE.CALL`), 자료는 `v2/data/calling/*.js`(`G.CALLING`). 대본은 사이드 스토리와 같은 글틀(`LV.script`)을 쓴다.
 
 ```js
 G.CALLING.push({
@@ -135,4 +135,6 @@ G.CALLING.push({
 
 | 단계 | 상태 | 배포 | QA에서 고친 것 |
 |---|---|---|---|
-| 하나 | 진행 중 | | |
+| 하나 | 끝 | `462a872` | 저절로 풀린 일의 줄에 고른 길을 넣음, 사람·목숨·혼사가 걸린 일은 묻게 함, 모진 길 제외, 소일 한 생 한 번·글 열둘 추가 |
+| 둘 | 끝 | `0b3853a` | 회귀 스물다섯 모두 통과 |
+| 셋 | 끝 | `0b3853a` | 위와 같은 배포 |

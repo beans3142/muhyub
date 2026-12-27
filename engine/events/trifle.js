@@ -46,8 +46,9 @@ function reason(P, q, t, chs) {
   if (myC && (P.rung || 0) >= Math.max(2, (need.rung || 0) + 2)) return '솜씨';
   if (!fight && boss(P) && LOW.test(`${t.n} ${plain(t.s)}`)) return '자리';
   const all = chs.flatMap(fxOf), money = all.some(e => /^wealth/.test(e)) && all.every(e => /^(wealth|bond|align|skill|infamy|fame|rel:(아는 사람|벗|단골))/.test(e));
-  if (!fight && money && (P.wealth || 0) >= 200 && Math.max(...all.filter(e => /^wealth/.test(e)).map(num)) <= P.wealth * 0.03) return '돈';
-  const k = kindOf(t); if ((P.used && P.used[t.id] || 0) >= 3 || k && ((P.triK || {})[k] || 0) >= 4) return '겪음';
+  const person = PERSON.test(plain(`${t.n} ${t.s || ''} ${q.text || ''}`));
+  if (!fight && money && !person && (P.wealth || 0) >= 200 && Math.max(...all.filter(e => /^wealth/.test(e)).map(num)) <= P.wealth * 0.03) return '돈';
+  const k = kindOf(t); if (!person && ((P.used && P.used[t.id] || 0) >= 3 || k && ((P.triK || {})[k] || 0) >= 4)) return '겪음';
   return null;
 }
 T.reason = reason; T.weigh = weigh; T.SEED = SEED; T.OKREL = OKREL; T.SRC = SRC;
@@ -55,29 +56,39 @@ T.reason = reason; T.weigh = weigh; T.SEED = SEED; T.OKREL = OKREL; T.SRC = SRC;
 function actMay(P, q) {
   const { t, h, opts, ctx, main } = q._ac, U = P.triU || (P.triU = {}), seen = U[t.id] || 0; if (!q.step && !q._tpU) { q._tpU = 1; U[t.id] = seen + 1; } // 같은 사건을 몇 번 겪었는가
   const led = (G.TRIFLE_LEDGER || {})[`${t.id}/${h.id}`]; if (!led || q.step || !SRC.has(t.src) || GRAVE.test(`${t.id} ${t.n} ${h.title || ''}`)) return null;
+  const body = plain(`${t.n} ${h.title || ''} ${q.text || ''} ${(q.options || []).map(o => plain(Array.isArray(o) ? o[0] : o && o.t || o)).join(' ')}`);
+  if (GRAVE_BODY.test(body)) return null; // 사람의 앞날이 걸린 일은 내가 아무리 높아도 내 손으로 고른다
   const k = kindOf(t); if (k && !q._tpN) { q._tpN = 1; const m = P.triK || (P.triK = {}); m[k] = (m[k] || 0) + 1; }
   const cast = Object.values((ctx && ctx.cast) || {}); if (cast.some(blood) || !seen && cast.some(dear)) return null; // 연인·식구·원수·스승과의 일은 언제나 묻고, 가까운 사람과의 일은 이미 겪은 일만 지나간다
   const v = opts.map(o => led[o.id]); if (v.some(x => x && x[0] === 3)) return null; const near = cast.some(dear), seed = v.some(x => x && x[0] === 2), big = v.some(x => x && (x[1] > Math.max(25, (P.wealth || 0) * 0.15) || x[2] > Math.max(60, (P.fame || 0) * 0.15))); if (big) return null;
-  const n = main, need = t.need || {}, foe = v.some(x => !x || x[0]), myC = P.career && [].concat(need.career || []).includes(P.career), money = v.some(x => x && x[1]);
+  const n = main, need = t.need || {}, myC = P.career && [].concat(need.career || []).includes(P.career), money = v.some(x => x && x[1]);
+  const foe = /싸운다|벤다|친다|맞선다|때린다|칼을 뽑|주먹|겨룬다|붙잡는다|제압/.test(body); // 싸울 길이 있는 일에만 경지를 잰다
+  const person = PERSON.test(body), loud = /맹|교주|회합|천하|서찰|무림/.test(body) || need.fame || need.rank || need.men;
   const why = foe && n && !n.men && (P.realm || 0) >= 3 && (n.realm || 0) <= P.realm - 2 ? '무공'
     : myC && (P.rung || 0) >= Math.max(2, (need.rung || 0) + 2) ? '솜씨'
     : boss(P) && LOW.test(`${t.n} ${h.title || ''} ${plain(q.text)}`) ? '자리'
-    : money && (P.wealth || 0) >= 200 && Math.max(...v.map(x => x ? x[1] : 0)) <= P.wealth * 0.03 ? '돈'
-    : seen >= (seed ? 2 : 1) || k && ((P.triK || {})[k] || 0) >= 4 ? '겪음'
-    : !seed && !near && (P.fame || 0) >= 8000 && !(P.year - P.triNm < 3) && Math.max(...v.map(x => x ? x[2] : 0)) <= P.fame * 0.01 ? '이름' : null;
+    : money && !person && (P.wealth || 0) >= 200 && Math.max(...v.map(x => x ? x[1] : 0)) <= P.wealth * 0.03 ? '돈'
+    : !person && (seen >= (seed ? 2 : 1) || k && ((P.triK || {})[k] || 0) >= 4) ? '겪음'
+    : !seed && !near && !loud && (P.fame || 0) >= 8000 && !(P.year - P.triNm < 3) && Math.max(...v.map(x => x ? x[2] : 0)) <= P.fame * 0.01 ? '이름' : null;
   if (!why || seed && why === '돈' || near && why !== '겪음') return null; if (why === '이름') P.triNm = P.year;
   const lab = o => plain(Array.isArray(o) ? o[0] : o && o.t || o), by = new Map((q._oid || []).map(([id, x]) => [plain(x), id])); // 뒤에 온 층이 길을 걸러 차례가 바뀌었을 수 있어 글로 찾는다
   return take(P, q, q.options.map((o, i) => i).filter(i => { const x = led[by.get(lab(q.options[i]))]; return x && x[0] === 0; }), why);
 }
 const GRAVE = /^(jw_|run_|px_|md_|love_|kid_|v_|s4_|self_)|전쟁|전장|청부|명단|죽|유언|무덤|장례|복수|원수|업둥이|아기|시험|피난|혼담|임무|고아/; // 지금의 내가 강해도 하찮다고 할 수 없는 일
+// 본문에 이런 것이 걸려 있으면 아무리 내가 높아도 묻는다(2026-12-27 점검: 목이 잘릴 사람, 혼사, 산채의 앞날이 저절로 풀렸다)
+const GRAVE_BODY = /목이 잘|처형|사형|자객|관군|토벌|산채|수채|채주|달아난|갇힌|끌려|팔려|혼사|혼인|시집|장가|목숨|앓아|역병|옥에|고발|증언|재판|관아에 넘/;
+// 사람이 걸린 일. 돈으로 재지 않고, 이미 겪었다고 넘기지도 않는다
+const PERSON = /목숨|혼사|혼인|아내|남편|딸|아들|아이|어미|어버이|병|앓|달아난|갇힌|팔려|넘긴|벗|의형제|식구/;
 const blood = n => !!n && !!n.name && (!!n.family || (n.rels || []).some(x => LOVE.includes(x) || CLOSE.includes(x)));
 const dear = n => !!n && n.name && ((n.rels || []).some(x => LOVE.includes(x) || CLOSE.includes(x)) || n.family || n.v2id || (n.bond || 0) >= 50);
-const take = (P, q, pool, why) => { if (!pool.length) return null; const b = LIFE.SELF.next(P, { options: pool.map(i => q.options[i]) }), i = b ? pool[b.i] : pool[0]; return { why, i, l: plain(Array.isArray(q.options[i]) ? q.options[i][0] : q.options[i].t || q.options[i]) }; };
+const HARSH = /때린다|끌어낸다|쫓아낸다|빼앗|관아에 넘긴|고발|협박|겁을 준|솥을 받|멱살|베어|죽인다|내쫓/; // 모진 길은 내 손으로 고른다
+const take = (P, q, pool, why) => { pool = (l => l.length ? l : [])(pool.filter(i => !HARSH.test(plain(Array.isArray(q.options[i]) ? q.options[i][0] : q.options[i] && q.options[i].t || q.options[i])))); if (!pool.length) return null; const b = LIFE.SELF.next(P, { options: pool.map(i => q.options[i]) }), i = b ? pool[b.i] : pool[0]; return { why, i, l: plain(Array.isArray(q.options[i]) ? q.options[i][0] : q.options[i].t || q.options[i]) }; };
 T.may = function (P, q) {
   if (T.ask) return null;
   if (q && q._ac && !T.off && !q.major && P.alive && P.age >= 16 && !P.jail && !P.captivity) return actMay(P, q);
   if (T.off || !q || !q._tp || q.major || q.sub || q.input || q.notice || !P.alive || P.age < 16 || P.jail || P.captivity) return null;
   const { t, chs } = q._tp; if (!t || !SRC.has(t.src) || (t.tone && /비장|공포/.test(t.tone))) return null;
+  if (GRAVE_BODY.test(plain(`${t.n} ${t.s || ''} ${q.text || ''}`))) return null;
   const k = kindOf(t); if (k && q._tpN == null) { q._tpN = 1; const m = P.triK || (P.triK = {}); m[k] = (m[k] || 0) + 1; }
   if (dear(q.who)) return null;
   const ws = chs.map(c => weigh(P, c)); if (ws.some(w => w === 2)) return null;
@@ -93,11 +104,36 @@ const sents = s => plain(s).replace(/["“][^"”]*["”]\s*(?:하고|라고|라
 const PAST = [[/하고 있다\.$/, '하고 있었다.'], [/고 있다\.$/, '고 있었다.'], [/ 있다\.$/, ' 있었다.'], [/ 없다\.$/, ' 없었다.'], [/한다\.$/, '했다.'], [/된다\.$/, '되었다.'], [/온다\.$/, '왔다.'], [/간다\.$/, '갔다.'], [/본다\.$/, '보았다.'], [/준다\.$/, '주었다.'], [/인다\.$/, '였다.'], [/친다\.$/, '쳤다.'], [/진다\.$/, '졌다.'], [/킨다\.$/, '켰다.'], [/는다\.$/, null]];
 const past = s => { for (const [re, to] of PAST) if (re.test(s)) return to == null ? '' : s.replace(re, to); return /[았었였했됐갔왔섰났렸졌켰쳤겼혔]다\.$/.test(s) ? s : ''; };
 const short = (l, max) => { let o = ''; for (const s of l) { if (o && (o + ' ' + s).length > max) break; if (!o && s.length > max) return ''; o = o ? o + ' ' + s : s; } return o; };
+// 고른 길을 「내가 한 일」로 바꾼다(2026-12-27 점검: 무엇을 골랐는지가 줄에 없어 무슨 일인지 알 수 없었다)
+const V = 0xAC00, JONG = 28;
+const harmony = w => { const c = w.charCodeAt(w.length - 1) - V; if (c < 0 || c >= 11172) return '었다'; const jung = Math.floor(c / JONG) % 21; return [0, 8, 18].includes(jung) ? '았다' : '었다'; }; // ㅏ ㅗ 뒤에는 았다
+// ㄹ이 떨어진 채로 맺은 말은 되돌릴 수 없으니 자주 쓰는 것만 적어 둔다
+const PAST_DICT = { 연다: '열었다', 만든다: '만들었다', 든다: '들었다', 판다: '팔았다', 논다: '놀았다', 흔든다: '흔들었다', 떠든다: '떠들었다', 건다: '걸었다', 산다: '샀다', 잔다: '잤다', 안다: '안았다', 신다: '신었다', 눕는다: '누웠다', 듣는다: '들었다', 굽는다: '구웠다', 돕는다: '도왔다', 걷는다: '걸었다', 싣는다: '실었다', 짓는다: '지었다', 낫는다: '나았다', 긷는다: '길었다' };
+function toPast(lab) {
+  let s = plain(lab).replace(/\s*\([^)]*\)\s*$/, '').trim(); if (!s) return '';
+  if (/^["“]/.test(s)) return s.replace(/[.\s]*$/, '') + (/[?？]["”]?$/.test(s) ? ' 하고 물었다.' : ' 하고 말했다.'); // 말로 한 것은 말한 대로
+  s = s.replace(/[.!?]$/, '');
+  const p2 = past(s + '.'); if (p2) return p2;
+  if (/한다$/.test(s)) return s.replace(/한다$/, '했다.');
+  { const m = /[가-힣]{1,3}다$/.exec(s), k = m && Object.keys(PAST_DICT).find(w => s.endsWith(w)); if (k) return s.slice(0, -k.length) + PAST_DICT[k] + '.'; }
+  if (/는다$/.test(s)) { const stem = s.slice(0, -2); return stem + harmony(stem) + '.'; } // 받는다 → 받았다
+  if (/[가-힣]다$/.test(s) && (s.charCodeAt(s.length - 2) - V) % JONG === 4) { // 린다·운다·든다처럼 ㄴ으로 맺은 것
+    const c = s.charCodeAt(s.length - 2) - V, cho = Math.floor(c / (21 * JONG)), jung = Math.floor(c / JONG) % 21, head = s.slice(0, -2);
+    if (cho === 5 && jung === 18 && head) { const h = head.charCodeAt(head.length - 1) - V; // 르 불규칙: 누른다 → 눌렀다
+      if (h >= 0 && h < 11172 && h % JONG === 0) { const hj = Math.floor(h / JONG) % 21; return head.slice(0, -1) + String.fromCharCode(V + h + 8) + ([0, 8, 18].includes(hj) ? '랐다.' : '렀다.'); } }
+    const CONTRACT = { 20: 6, 8: 9, 13: 14, 18: 4 }, to = CONTRACT[jung]; // ㅣ→ㅕ, ㅗ→ㅘ, ㅜ→ㅝ, ㅡ→ㅓ
+    const base = V + cho * 21 * JONG + (to == null ? jung : to) * JONG;
+    return head + String.fromCharCode(base + 20) + '다.'; // ㅆ 받침
+  }
+  if (/[가-힣]다$/.test(s)) return s.replace(/다$/, '다.');
+  return s + '. ';
+}
 T.line = function (P, r, ls) {
   const out = (ls || []).filter(l => /^(ok|ng)$/.test(l.cls || '')).map(l => l.t), body = sents(r.q.gist && !/…/.test(r.q.gist) ? r.q.gist : r.q.text), all = body.length ? body : sents(r.q.text);
   const s = all.map(past).find(x => x && x.length >= 12 && x.length <= 70) || '', z = short(sents(out[0] || ''), 90);
-  if (!s && !z) return '';
-  return [s, z].filter(Boolean).join(' ');
+  const act = toPast(r.best && (Array.isArray(r.best.l) ? r.best.l[0] : r.best.l)).trim();
+  if (!s && !z && !act) return '';
+  return [s, act, z].filter(Boolean).join(' ');
 };
 
 // ---------- 소일 ----------
@@ -115,12 +151,15 @@ function fits(P, d) {
   if (d.boss && !boss(P) || d.own && !(P.biz > 0)) return false;
   if (d.free && (P.member || P.force)) return false;
   if (d.lad && !(P.member && (I().facDef(P.member.fid) || {}).lad === d.lad)) return false;
+  if (d.nolad && P.member && [].concat(d.nolad).includes((I().facDef(P.member.fid) || {}).lad)) return false;
+  if (d.poor && !((P.wLow == null ? P.wealth || 0 : P.wLow) < 30)) return false; // 가난을 겪어 본 사람만
   return !d.if || !!d.if(P);
 }
 T.fits = fits;
 T.day = function (P) {
   if (T.off || !P.alive || P.age < 15 || P.jail || P.captivity || P.closed || P.plan === '폐관' || (P.hurt || 0) >= 2 || P.chain && !P.chain.paused) return null;
-  const m = P.triD || (P.triD = {}), l = G.TRIFLE_DAY.filter(d => (m[d.id] == null || P.year - m[d.id] >= 24) && fits(P, d)); if (!l.length) return null;
+  P.wLow = Math.min(P.wLow == null ? 1e9 : P.wLow, P.wealth || 0); // 가난했던 적이 있는가
+  const m = P.triD || (P.triD = {}), l = G.TRIFLE_DAY.filter(d => m[d.id] == null && fits(P, d)); if (!l.length) return null; // 같은 하루는 한 생에 한 번만
   const sc = d => (d.c ? 3 : 0) + (d.tag ? 4 : 0) + (d.boss || d.realm || d.w || d.lad ? 1.5 : 0) + (hash(`${P.name}|${P.year}|${d.id}`) % 1000) / 250; // 내 처지에 꼭 맞는 것이 먼저다
   const d = l.reduce((a, b) => sc(b) > sc(a) ? b : a); m[d.id] = P.year;
   const t = typeof d.t === 'function' ? d.t(P) : d.t; if (!t) return null; const f = d.fx || {};
@@ -139,6 +178,7 @@ T.small = function (P, d) {
   if (x.자리 && boss(P)) l.push({ why: '자리', t: x.자리[1] });
   if (x.무공 && (P.realm || 0) >= x.무공[0]) l.push({ why: '무공', t: x.무공[1] });
   if (x.돈 && (P.wealth || 0) >= x.돈[0]) l.push({ why: '돈', t: x.돈[1] });
+  if (x.이름 && (P.fame || 0) >= x.이름[0]) l.push({ why: '이름', t: x.이름[1] });
   if (was && was.ok && d.o[was.o] && d.o[was.o].again && (!d.o[was.o].if || d.o[was.o].if(P))) l.push({ why: '겪음', t: d.o[was.o].again, fx: (d.o[was.o].ok.fx || []).filter(e => !/^(hurt|wealth\+)/.test(e)) });
   return l.length ? l.find(z => !no.includes(z.why)) || { done: 1 } : null; // done: 이 일은 더 보일 것이 없다
 };
@@ -147,7 +187,7 @@ T.minor = function* (P) {
   const mo = P.month || 1, h = hash(`${P.name}|작은일|${P.year}`); if (mo < 3 + h % 9 || mo > 6 + h % 9 || h % 3 === 0) return;
   if (P.v2) { const k = P.year + '-' + mo; if (P.v2.sceneMo === k || (P.v2.askMo || {})[k] || (P.v2.queue || []).some(q => q.y <= P.year && q.mo <= mo)) return; } // 큰 장면이나 다른 물음이 있는 달은 비켜 간다
   const M = P.minor || (P.minor = {}); if (M.at === P.year) return;
-  const l = G.TRIFLE_MINOR.filter(d => inR(P.age, d.age) && (!M[d.id] || P.year - M[d.id].y >= 7) && (!d.c || P.career && [].concat(d.c).includes(P.career)) && (!d.r || inR(P.rung || 0, d.r)) && (!d.if || d.if(P)) && (T.ask || !(T.small(P, d) || {}).done)); if (!l.length) return;
+  const l = G.TRIFLE_MINOR.filter(d => inR(P.age, d.age) && (!d.mo || d.mo.includes(mo)) && (!M[d.id] || P.year - M[d.id].y >= 7) && (!d.c || P.career && [].concat(d.c).includes(P.career)) && (!d.r || inR(P.rung || 0, d.r)) && (!d.if || d.if(P)) && (T.ask || !(T.small(P, d) || {}).done)); if (!l.length) return;
   const sc = d => (M[d.id] ? 0 : 400) + (d.c ? 500 : 0) + hash(`${P.name}|${P.year}|${d.id}`) % 1000, d = l.reduce((a, b) => sc(b) > sc(a) ? b : a), z = T.ask ? null : T.small(P, d), was = M[d.id]; M.at = P.year;
   if (z) { M[d.id] = { y: P.year, o: was && was.o, ok: was ? was.ok : 0, no: ((was && was.no) || []).concat(z.why) }; if (z.fx) yield* I().applyFx(P, z.fx, null, null); if (LIFE.ML) LIFE.ML.add(P, { k: '일', t: z.t, w: 6, tri: z.why, self: 1 }); return; }
   if (M.ask != null && P.year - M.ask < 3) return; M.ask = P.year; // 직접 고르는 작은 사건은 세 해에 한 번을 넘지 않는다

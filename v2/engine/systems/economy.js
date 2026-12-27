@@ -210,10 +210,19 @@ function services(P, V, sh) {
     if (P.weapon >= 1 && P.flags.sharp !== P.year) add('hone', '차고 있는 것을 맡겨 날을 세운다', '반나절 기다린다', 2.5 * k);
     for (const it of B.list(P, x => x.broken)) { const mail = B.def(it).use === 'mail', lv = it.lv || 0; if (!mail && lv > sh.smith.lv - (sh.smith.lv >= 3 ? 0 : 1)) { out.push({ id: 'none:' + it.id, n: `부러진 ${it.n}`, d: '이 집 화로로는 잇지 못한다고 한다', cost: 0, tag: '', can: false }); continue; } add('fix:' + it.id, mail ? `해진 ${J(it.n, '을를')} 깁는다` : `부러진 ${J(it.n, '을를')} 다시 잇는다`, mail ? '사흘 뒤에 찾는다' : '이은 자리에는 표가 남는다', (mail ? (it.g === 'gajuk' ? 3 : 22) : [1, 6, 320, 3000][lv]) * k); }
     if (sh.smith.lv >= 2 && !e.work.length) for (const it of B.list(P, x => GD[x.g] && GD[x.g].ore && !x.hot)) { const o = GD[it.g].ore; if (o === 2 && sh.smith.lv < 3) out.push({ id: 'none:' + it.id, n: `${J(it.n, '으로')} 맞춘다`, d: '이런 쇠는 불을 못 먹인다며 손을 내젓는다', cost: 0, tag: '', can: false }); else if (!out.some(x => x.ore === it.g)) add('forge:' + it.id, `${J(it.n, '으로')} ${J(B.arm(P), '을를')} 맞춘다`, '이듬해에 찾는다', (o === 2 ? 420 : 26) * k, { ore: it.g }); } }
+  // 내 생업이 이 가게와 닿으면 대어 준다(2026-12-27 사용자: 생업과 가게가 이어지게). 한 해에 한 번, 단과 솜씨만큼 값을 받는다
+  if (SUPPLY[sh.k] && e.supY !== P.year && P.age >= 13) {
+    const C = LIFE.CALL, has = x => C && C.ids.includes(x), id = SUPPLY[sh.k].find(x => has(x) ? C.now(P, x) >= 0 || C.skill(P, x) >= 150 : P.career === x);
+    if (id) { const mine = has(id), rung = Math.max(0, mine ? C.rung(P, id) : (P.career === id ? P.rung || 0 : 0)), sk = mine ? C.skill(P, id) : (P.skill || {})[id] || 0;
+      add('supply', SUPPLY_N[id] || '내가 다룬 것을 이 집에 댄다', '한 해에 한 번, 쌓아 둔 것을 넘긴다', 0, { v: Math.round((1.2 + rung * 2.2) * k * (0.6 + Math.min(1.4, sk / 400)) * 10) / 10, cid: id });
+      out[out.length - 1].tag = money(out[out.length - 1].v); } }
   if (sh.k === '상회') { const d = e.due.find(x => x.h === sh.house.id); if (d) add('pay', '달아 둔 외상을 갚는다', '장부의 줄을 지운다', d.v, {}); const job = B.list(P).find(x => x.job && x.job.r === V.r && x.job.h === sh.house.id); if (job) add('hand:' + job.id, `${job.job.fromN}에서 맡은 짐을 내놓는다`, '봉인을 보여 준다', 0);
     else if (!B.list(P).some(x => x.job) && e.jobY !== P.year && P.age >= 15 && sh.who.trust >= 0 && rngOf(P.seed + sh.key + P.year + 'job')() < 0.5) { const to = jobTo(P, V, sh); if (to) add('job', `${G.PLACES2[to.at].n}까지 짐 하나를 맡는다`, '삯은 거기서 받는다', 0, { to }); } }
   return out;
 }
+// 가게 갈래마다 받아 주는 생업
+const SUPPLY = { 약방: ['herb', 'doctor'], 상회: ['merchant', 'herb'], 장터: ['farm', 'fisher', 'herb', 'cook'], 철방: ['smith'] };
+const SUPPLY_N = { herb: '캐 온 약재를 넘긴다', doctor: '지어 둔 약을 넘긴다', merchant: '들여온 물건을 넘긴다', farm: '거둔 것을 넘긴다', fisher: '잡아 온 것을 넘긴다', cook: '담근 것과 말린 것을 넘긴다', smith: '벼린 것을 넘긴다' };
 function jobTo(P, V, sh) { const r = rngOf(P.seed + sh.key + P.year + 'to'), l = Object.entries(G.PLACES2).filter(([id, p]) => p.t === '성' && p.r !== V.r && ECON.house(p.r) && (LN[sh.house.lanes[0]].run.slice(0, 3).some(x => x.includes(p.r)))); if (!l.length) return null; const [at, p] = pick(r, l); return { at, r: p.r, h: ECON.house(p.r).id, hn: ECON.house(p.r).n }; }
 
 function pulse(P) {
@@ -312,6 +321,9 @@ function* serve(P, V, sh, id, deal) {
   if (k === 'hone') { P.flags.sharp = P.year; deal(s.cost); say(P, '맡긴 것을 해 질 녘에 찾았다. 날이 새로 서서 손에 착 붙었다.'); return '"엄지로 확인하지 마. 그러다 꿰맨 놈이 셋이야."'; }
   if (k === 'fix') { const it = B.get(P, ref); it.broken = 0; it.mended = (it.mended || 0) + 1; deal(s.cost); B.wear(P, it); if (it.lv != null) P.flags.sharp = P.year; say(P, B.def(it).use === 'mail' ? `${J(it.n, '을를')} 기워 다시 받쳐 입었다.` : `부러졌던 ${J(it.n, '을를')} 이어 받았다. 이은 자리에 머리카락 같은 금이 남았다.`, 'ok'); return it.lv != null ? '"또 부러지면 그 자리는 아닐 거야. 거기는 이제 제일 단단하니까."' : '"꿰맨 데를 또 찔리지는 마. 그건 솜씨가 아니라 운이니까."'; }
   if (k === 'forge') { const it = B.take(P, ref), o = GD[it.g].ore; e.work.push({ lv: o, ore: it.n, key: sh.key, sn: sh.n, smith: w.name, y: P.year + 1, at: V.at, w: B.arm(P) }); deal(s.cost); say(P, `${sh.n}에 ${J(it.n, '을를')} 맡겼다. ${J(w.name, '은는')} 내 손을 잡아 뒤집어 보고 굳은살 자리를 실로 쟀다.`, 'ok'); return '"이듬해 이맘때 와. 재촉하면 늦어져."'; }
+  if (k === 'supply') { e.supY = P.year; P.wealth += s.v; w.trust = Math.min(5, w.trust + 1); const C = LIFE.CALL;
+    { const key = ((G.CALLING || {})[s.cid] || {}).sk, sk = key ? key[0] : s.cid; if (sk) P.skill[sk] = Math.min(1000, (P.skill[sk] || 0) + 6); }
+    say(P, `${sh.n}에 내 것을 넘기고 셈을 받았다. 다음에도 받아 주겠다고 했다.`, 'ok'); return '"물건은 늘 같은 데서 받는 게 편하지. 다음 철에도 들고 오시오."'; }
   if (k === 'pay') { const d = e.due.find(x => x.h === sh.house.id); if (d.v > P.wealth) return talk(P, sh, 'poor'); P.wealth -= d.v; e.due.splice(e.due.indexOf(d), 1); w.trust = Math.min(5, w.trust + 1); say(P, `${sh.n}의 외상을 갚았다. 행수가 장부의 내 이름 위에 붉은 줄을 그었다.`, 'ok'); return '"날짜보다 먼저 오셨군요. 적어 두겠습니다."'; }
   if (k === 'job') { const to = s.to, it = B.add(P, { g: 'job', n: '봉인한 궤짝', tags: [], q: '하품' }, sh.n, { job: { at: to.at, toN: G.PLACES2[to.at].n, r: to.r, h: to.h, shop: to.hn, fromN: sh.n, key: sh.key, by: P.year + 3, pay: 6 + rngOf(P.seed + sh.key + P.year)() * 10 } }); e.jobY = P.year; say(P, `${sh.n}에서 ${G.PLACES2[to.at].n} ${to.hn}에 전할 궤짝 하나를 맡았다. 붉은 밀랍에 배 모양 도장이 찍혀 있었다.`); return '"흔들면 소리가 날 겁니다. 무슨 소리인지는 궁금해하지 마시고요. 세 해 안에만 닿으면 됩니다."'; }
   if (k === 'hand') { const it = B.take(P, ref), j = it.job; P.wealth += j.pay; w.trust = Math.min(5, w.trust + 1); const kp = e.keep[j.key]; if (kp) kp.trust = Math.min(5, kp.trust + 2); say(P, `${j.fromN}에서 맡은 궤짝을 ${sh.n}에 내놓았다. 행수가 봉인을 등불에 비추어 보고 삯으로 ${J(money(j.pay), '을를')} 내주었다.`, 'ok'); return '"봉인이 그대로군요. 열어 보고 싶으셨을 텐데요."'; }
