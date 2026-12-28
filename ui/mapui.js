@@ -165,8 +165,8 @@ function tMap() {
 function mapTabMounted() {
   const host = $('pane').querySelector('.mp'); if (!host || !window.WMAP) return;
   const V = mapTabMounted.V, P = P_(), M = V.M, step = k => { if (!stageOpen(P, M)[k]) return false; tabStage = k; tabBox = null; pane(); }, view = b => { tabBox = b; tabStage = stageAt(M, b.W, V.D); $('pane').querySelectorAll('.mp-stg [data-st]').forEach(x => x.classList.toggle('on', x.dataset.st === tabStage)); };
-  if (V.D) window.HMAP.mount(host, { D: V.D, wheel: false, touch: false, onView: view, onOut: () => step('town'), onSpot: id => { mapSel = null; if (P.age >= 6) WAY.pickSpot(id); if (/^[vw]:/.test(id)) zoneSel = id.slice(2); pane(); } });
-  else { WMAP.mount(host, { M, zoom: true, wheel: false, touch: false, onView: view, inner: homeAt(P), onIn: () => step('vil') }); bindInfl($('pane'), host); } zoneBind($('pane'));
+  if (V.D) window.HMAP.mount(host, { D: V.D, wheel: 'side', touch: false, onView: view, onOut: () => step('town'), onSpot: id => { mapSel = null; if (P.age >= 6) WAY.pickSpot(id); if (/^[vw]:/.test(id)) zoneSel = id.slice(2); pane(); } });
+  else { WMAP.mount(host, { M, zoom: true, wheel: 'side', touch: false, onView: view, inner: homeAt(P), onIn: () => step('vil') }); bindInfl($('pane'), host); } zoneBind($('pane'));
   $('pane').querySelectorAll('[data-mz]').forEach(b => b.onclick = () => { const z = host.querySelector('svg')._pz; if (z) z.zoom(b.dataset.mz === 'in' ? 1 / 1.5 : 1.5); });
   $('pane').querySelectorAll('.mp-stg [data-st]').forEach(b => b.onclick = () => step(b.dataset.st));
   $('pane').querySelectorAll('.wrow[data-who]').forEach(b => b.onclick = () => { mapSel = b.dataset.who; pane(); $('pane').scrollTop = 0; });
