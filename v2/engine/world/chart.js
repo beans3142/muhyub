@@ -4,6 +4,8 @@
 //  CHART.trod(P)       환히 아는 땅 [{ x, y, r }]. 사는 고을(오래 살수록 넓다), 가 본 고을, 걸은 길의 양옆, 산 지도
 //  CHART.walk(P)       환히 아는 길 [[점, 점, …]]. 안개를 길 모양으로 걷는 데 쓴다
 //  CHART.live(P, id)   그 고을에 산 햇수 · CHART.town(P, id) 그 고을 안을 아는 깊이(0 겉만, 1 들렀다, 2 이상 산 햇수대로)
+//  CHART.near(P)       사는 마을에서 눈에 익은 몫(0~1). 갓 옮겨 오면 집 둘레뿐이고 열 해쯤이면 다 안다
+//  CHART.wards(P, id)  성 안에서 가 본 동네의 이름표 · CHART.years(id) 그 성을 다 아는 데 걸리는 햇수
 //  CHART.depth(P, f)   그 문파 안을 아는 깊이. 0 밖에서 본 모습, 1 손님, 2 갓 든 제자나 가까운 사람, 3·4 오른 제자, 5 장로와 수장
 //  CHART.secret(P)     아직 자리를 모르는 숨은 세력(암시장, 밀림의 독문, 도적의 본채, 살수와 비밀 결사). 그 사람이 되거나, 그쪽 사람을 알거나, 그 땅에 두 해 넘게 살거나, 하오문에서 사야 안다
 //  CHART.asks(P)       하오문에 물을 수 있는 것 [{ fid, cost }] · CHART.ask(P, fid)
@@ -29,6 +31,9 @@ const wide = (id, k = 1) => { const p = place(id); return ({ 산: 20, 섬: 17, �
 // 산 햇수는 고을을 옮길 때 셈한다. 옛 저장에는 이사한 해가 없으면 태어난 해부터 센다
 C.live = function (P, id) { const L = st(P), y0 = L.liveY != null ? L.liveY : P.place === P.home ? P.year - P.age : P.movedY || P.year; return ((L.live || {})[id] || 0) + (P.place === id ? Math.max(0, P.year - y0) : 0); };
 C.town = function (P, id) { if (!(id === P.place || id === P.home || (st(P).been || []).includes(id))) return 0; return 1 + Math.min(6, Math.floor(Math.max(C.live(P, id), id === P.home ? Math.min(P.age, 6) : 0))); };
+C.near = P => !P || !P.v2 ? 1 : Math.min(1, .2 + .075 * C.live(P, P.place) + .03 * Object.keys(P.loc && P.loc.seen || {}).length);
+C.wards = (P, id) => id === P.place || id === P.home ? Object.keys(P.loc && P.loc.seen || {}).filter(k => k.startsWith('w:')).map(k => k.slice(2)) : [];
+C.years = id => ({ '큰 도시': 16, 도시: 12 }[LIFE.SETTLE && LIFE.SETTLE.size(id)] || 8);
 const near = (P, id) => ({ 산: HIDE.includes(id) ? 30 : 14, 섬: 11, 성: 7.5, 관문: 7 }[place(id).t] || 6) + Math.min(6, C.live(P, id) * .5);
 const MEMO = {}, line = (a, b) => { if (a > b) [a, b] = [b, a]; const k = a + '|' + b; if (MEMO[k]) return MEMO[k]; const p = place(a), q = place(b), o = (A.hash(a + b) - .5) * .22, cx = (p.x + q.x) / 2 + (q.y - p.y) * o, cy = (p.y + q.y) / 2 - (q.x - p.x) * o, n = Math.max(2, Math.ceil(Math.hypot(p.x - q.x, p.y - q.y) / 2.4)), l = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; l.push([u * u * p.x + 2 * u * t * cx + t * t * q.x, u * u * p.y + 2 * u * t * cy + t * t * q.y]); } return MEMO[k] = l; }; // 지도에 그은 길과 같은 굽이(ui/worldmap.js roads)
 const edges = function (P) {

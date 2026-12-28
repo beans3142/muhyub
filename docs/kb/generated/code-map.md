@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8910d1e8af0951e352645512c8a62584f6f9bb68325b5537905d077f31f143cd`
+런타임 지문: `7c2878a2b56987fed0b6253cab43dad5d7893d0d9013e34029d1bfc7e9074683`
 
 ## 도메인별 핵심 경로
 
@@ -1251,13 +1251,13 @@ base: `(없음)`
 | [ui/buildart.js](../../../ui/buildart.js) | 306 | v2/index.html #727 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #730 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #731 |
-| [ui/cityplan.js](../../../ui/cityplan.js) | 69 | v2/index.html #739 |
+| [ui/cityplan.js](../../../ui/cityplan.js) | 78 | v2/index.html #739 |
 | [ui/compound.js](../../../ui/compound.js) | 81 | v2/index.html #738 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #723 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #854 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #733 |
 | [ui/hallart.js](../../../ui/hallart.js) | 69 | v2/index.html #728 |
-| [ui/homemap.js](../../../ui/homemap.js) | 285 | v2/index.html #734 |
+| [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #734 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #724 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #742 |
 | [ui/mapscene.js](../../../ui/mapscene.js) | 96 | v2/index.html #735 |
@@ -1349,7 +1349,7 @@ base: `(없음)`
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #720 |
 | [v2/engine/v2.js](../../../v2/engine/v2.js) | 1341 | v2/index.html #451 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #456 |
-| [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 86 | v2/index.html #630 |
+| [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 91 | v2/index.html #630 |
 | [v2/engine/world/contact.js](../../../v2/engine/world/contact.js) | 136 | v2/index.html #577 |
 | [v2/engine/world/estate.js](../../../v2/engine/world/estate.js) | 75 | v2/index.html #628 |
 | [v2/engine/world/ground.js](../../../v2/engine/world/ground.js) | 61 | v2/index.html #526 |
@@ -2098,7 +2098,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 149 | 직접 src 목록 없음 |
-| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 78 | 직접 src 목록 없음 |
+| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 79 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
