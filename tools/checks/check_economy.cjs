@@ -19,6 +19,8 @@ const R = s => () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7
 const plain = rr => v => v && v.ask ? Math.floor(rr() * v.options.length) : v && v.talk && v.talk.options ? Math.floor(rr() * v.talk.options.length) : null;
 const drive = (g, f) => { let r = g.next(), n = 0; while (!r.done && n++ < 400) r = g.next(f(r.value)); if (n >= 400) fails.push('끝나지 않는 물음'); return r.value; };
 
+const split = require('../lib/split.cjs'); if (split.child) lives(); // 6의 생을 나눠 돌리고 합쳐서 판정한다. 나눠 도는 몫은 1~5를 건너뛴다
+
 // ---------- 1 자료 ----------
 for (const g of Object.values(GD)) {
   ok(!DIGIT.test(g.n + g.d), `${g.id}: 글에 숫자`); ok(g.d, `${g.id}: 묘사 없음`); ok(global.ECON_LANES[g.lane], `${g.id}: 물길 없음 ${g.lane}`); ok(g.art || g.ch, `${g.id}: 그림도 글자패도 없음`);
@@ -99,8 +101,9 @@ function mkSect() { for (let sd = 1; sd < 25; sd++) { const P = V2.create({ seed
   for (const [k, v] of Object.entries(outs)) ok(v.size >= 3, `${k}: 끝이 ${[...v]}뿐`); near(`대본 ${runs}번: ${Object.entries(outs).map(([k, v]) => k + ' ' + [...v].join('·')).join(' / ')}`); }
 
 // ---------- 6 여러 신분의 생 ----------
-{ const starts = V2.START_IDS, by = {}, tale = {}; let visits = 0, buys = 0, bad = 0, digit = new Set(), dry = 0, decades = 0;
-  for (let k = 0; k < N; k++) { const start = starts[k % starts.length], rr = R(900 + k * 37), pl = plain(rr); let n = 0, cntV = 0; const dec = {};
+lives();
+function lives() { const starts = V2.START_IDS, by = {}, tale = {}; let visits = 0, buys = 0, bad = 0, digit = new Set(), dry = 0, decades = 0;
+  for (let k = 0; k < N; k++) { if (!split.turn()) continue; const start = starts[k % starts.length], rr = R(900 + k * 37), pl = plain(rr); let n = 0, cntV = 0; const dec = {};
     const P = V2.create({ seed: 4000 + k * 13, start }); P.auto = false; const g = LIFE.run(P); let r = g.next(), i = 0, last = null;
     while (!r.done && i++ < 90000) { const v = r.value; let a; if (P.age !== last) { last = P.age; if (P.age >= 20) { const d = Math.floor(P.age / 10) * 10; (dec[d] = dec[d] || []).push(P.wealth); } if (!isFinite(P.wealth) || P.wealth < -1) bad++; if (P.age >= 14 && P.age % 2 === 0 && !P.pending) P.pending = 'shop'; }
       if (v && v.market) { const m = v.market; const txt = JSON.stringify([m.line, m.list && m.list.map(x => x.n + x.sign), m.items && m.items.map(x => x.n + x.d + x.tag + x.note + x.use), m.svc && m.svc.map(x => x.n + x.d + x.tag), m.purse]); if (DIGIT.test(txt)) digit.add(txt.match(/.{0,20}[0-9].{0,20}/)[0]);
@@ -108,6 +111,7 @@ function mkSect() { for (let sd = 1; sd < 25; sd++) { const P = V2.create({ seed
       else a = pl(v); r = g.next(a); }
     ok(r.done, `${start}: 끝나지 않는 생`); visits += cntV; for (const [d, l] of Object.entries(dec)) { const md = l.sort((a, b) => a - b)[l.length >> 1]; (by[d] = by[d] || []).push(md); decades++; if (md < 0.3) dry++; }
     if (P.econ && P.econ.tale) tale[P.econ.tale.role + ':' + (P.econ.tale.out || '도중')] = (tale[P.econ.tale.role + ':' + (P.econ.tale.out || '도중')] || 0) + 1; for (const c of P.log || []) for (const l of c.lines || []) if (/undefined|NaN|\[object/.test(l.t || '')) fails.push(`${start}: 깨진 글 ${l.t.slice(0, 80)}`); }
+  ({ visits, buys, bad, dry, decades, seen } = split.join({ visits, buys, bad, dry, decades, seen, by, tale, digit, fails }));
   ok(!bad, '재산이 음수이거나 숫자가 아니다'); ok(!digit.size, `가게 화면에 숫자: ${[...digit].slice(0, 4).join(' | ')}`); ok(visits > N, `가게에 간 일이 ${visits}번`); ok(dry <= decades * 0.35, `빈털터리 십 년이 ${dry}/${decades}`);
   const md = l => l.sort((a, b) => a - b)[l.length >> 1]; ok(!by[60] || md(by[60]) < 20000, `예순대 재산 중앙값 ${by[60] && md(by[60])}`); near(`생 ${N}: 들른 일 ${visits}, 산 물건 ${buys}, 빈손 십 년 ${dry}/${decades}, 재산 중앙값 ${Object.entries(by).map(([d, l]) => `${d}대 ${Math.round(md(l))}(${l.length})`).join(' · ')}, 약재 길 ${JSON.stringify(tale)}`); }
 function pickAct(rr) { const z = rr(); return z < 0.55 ? 'buy' : z < 0.75 ? 'haggle' : z < 0.9 ? 'look' : 'eye'; }

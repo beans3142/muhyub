@@ -19,6 +19,7 @@ function drive(P, it, pick) {
   return asked;
 }
 const bareOf = (P, t) => P.bonds.concat(P.spouse ? [P.spouse] : []).map(b => b.name).filter(Boolean).sort((x, y) => y.length - x.length).reduce((s, nm) => s.split(nm).join('＠'), t);
+const split = require('../lib/split.cjs'); if (split.child) autoLives();
 function run(name, P0, prep, fn, check) {
   for (let pick = 0; pick <= 2; pick++) {
     runs++;
@@ -98,9 +99,11 @@ run('별호 줄어듦', sectP, P => { P.flags.group = null; P.age = Math.max(16,
 
 for (const t of texts) console.log(t);
 
-// 2부: 자동 생애
+// 2부: 자동 생애. 생을 나눠 돌리고 합친다. 나눠 도는 몫은 1부를 건너뛴다
+function autoLives() {
 const st = { lives: 0, err: 0, bad: 0, fam: {}, home: 0, fest: 0, friend: 0, daeje: 0, daejeMe: 0, group: 0, groups: [], comp: 0, sect: 0 };
 for (let s = 1000; s < 1024; s++) {
+  if (!split.turn()) continue;
   st.lives++;
   try {
     const P = V2.create({ seed: s, start: V2.START_IDS[(s) % V2.START_IDS.length] }); P.auto = true; const gen = LIFE.run(P); let r = gen.next(), g = 0;
@@ -119,6 +122,9 @@ for (let s = 1000; s < 1024; s++) {
     st.comp += (sl.match(/함께 내려보냈다|짐을 메고 따라나섰다/g) || []).length;
   } catch (e) { st.err++; if (st.err <= 3) console.log('LIFE ERR', s, e.stack.split('\n').slice(0, 3).join(' ')); }
 }
+split.join({ st }); st.groups.length = Math.min(st.groups.length, 8); return st;
+}
+const st = autoLives();
 console.log('자동 생애', JSON.stringify(st));
 fail += st.err + st.bad;
 console.log(`check_circle: ${runs} runs, ${fail} failures`);
