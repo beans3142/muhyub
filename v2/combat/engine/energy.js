@@ -5,7 +5,8 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
     lg = (x) => Math.log2(Math.max(1e-6, x));
   const PUR = 88; // 세상 무인의 보통 정순도. 여기서 벗어난 만큼만 셈한다
-  const pur = (f) => (f.pur == null ? PUR : f.pur),
+  // 극마: 화경에 든 마공은 마기를 다스려 탁함이 흠이 되지 않는다
+  const pur = (f) => (f.pur == null ? PUR : f.way === "마공" && (f.realm | 0) >= 6 ? Math.max(PUR, f.pur) : f.pur),
     deep = (f) => f.deep || 1;
 
   // ---------- 정순도와 깊이 ----------
@@ -17,11 +18,21 @@
   const purMul = (f) => 1 + clamp((pur(f) - PUR) / 100, -0.35, 0.12) * (f.qiLv >= 3 ? 0.45 : f.qiLv >= 1 ? 0.2 : 0);
 
   // ---------- 갈래의 흐름 ----------
+  // 경지마다 다른 갈래의 힘(p38 3-3). 마공은 일류까지 사납고, 절정부터 마성이 발목을 잡고, 화경에서 비슷해진다. 사공은 낮은 데서 실전과 눈속임으로 앞선다
+  const CURVE = {
+    마공: [1, 1.3, 1.33, 1.42, 1.07, 1.08, 1.04, 1.02, 1.02],
+    사공: [1, 1.1, 1.14, 1.18, 1.02, 1.05, 1.07, 1.04, 1.04],
+  };
+  const curve = (f) => (CURVE[f.way] ? CURVE[f.way][clamp(f.realm | 0, 0, 8)] : 1);
+  // 마성: 절정과 초절정의 마공은 싸움이 길어지거나 크게 다치면 이지가 흐려진다. 그 한 수는 사납지만 제 몸을 비운다
+  const raving = (B, a) =>
+    a.way === "마공" && !B.spec.spar && (a.realm === 4 || a.realm === 5) && (a.acts || 0) >= 3 && B.R() < 0.08 + 0.14 * (1 - a.hp);
   // n: 이 판에서 그 사람이 낸 수
   function flow(f, d) {
     const n = f.acts || 0;
     let v = 1;
-    if (f.way === "마공") v *= 1 + clamp(0.07 - 0.035 * n, -0.1, 0.07);
+    v *= curve(f);
+    if (f.way === "마공") v *= (f.realm | 0) >= 6 ? 1 : 1 + clamp(0.07 - 0.035 * n, -0.1, 0.07);
     else if (f.way === "정종") v *= 1 + clamp(-0.02 + 0.015 * n, -0.02, 0.05);
     else if (f.way === "사공") v *= n === 0 ? 1.15 : d && (d.staggered || d.blur > 0 || d.open) ? 1.1 : 0.985;
     if (f.late) v *= 1 + clamp(-0.06 + 0.045 * n, -0.06, 0.06 + 0.1 * f.late);
@@ -207,7 +218,7 @@
     };
   }
 
-  const api = { PUR, cost, refill, power, flow, emitOf, EMIT, EMIT_BY, emitPick, tierOf, guardLoss, breaks, shield, canClash, clashOdds, openClash, clashRound, clashAuto, edge, BEATS, ofP, ofN, lateOf };
+  const api = { PUR, cost, refill, power, flow, emitOf, EMIT, EMIT_BY, emitPick, tierOf, guardLoss, breaks, shield, canClash, clashOdds, openClash, clashRound, clashAuto, edge, raving, BEATS, ofP, ofN, lateOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.BOUT_ENERGY = api;
 })(typeof window !== "undefined" ? window : globalThis);

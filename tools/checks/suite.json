@@ -14,6 +14,7 @@
   {"run": "check_combat_moves.cjs", "sec": 1},
   {"run": "check_duel_affinity.cjs", "sec": 8},
   {"run": "check_energy.cjs", "sec": 12},
+  {"run": "check_artworth.cjs", "sec": 25},
   {"run": "check_come.cjs", "sec": 6},
   {"run": "check_contact.cjs", "sec": 47},
   {"run": "check_continuity.cjs", "sec": 4},

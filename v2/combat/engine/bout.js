@@ -913,13 +913,16 @@
   }
   // 무공(등급과 성)과 병기의 몫. 화경부터는 병기가 덜 중요하고, 일류 아래는 좋은 병기를 다 쓰지 못한다
   const BLADE = [0, 0.05, 0.1, 0.16];
-  function craftOf(a, form) {
+  // 좋은 무공도 경지의 벽 앞에서는 절반만 통한다
+  function craftOf(a, form, d) {
     if (a.mob) return 1;
     const r = a.realm | 0;
     let b = BARE.test(kOf(a, form)) ? 0 : BLADE[clamp(a.blade | 0, 0, 3)];
     if (r < 3) b = Math.min(b, BLADE[1]);
     if (r >= 6) b *= 0.5;
-    return 1 + ((form && form.q) != null ? form.q : a.q || 0) + b;
+    let q = (form && form.q) != null ? form.q : a.q || 0;
+    if (d && q > 0 && (d.realm | 0) > r) q *= d.realm >= 6 ? 0.25 : 0.5;
+    return 1 + q + b;
   }
   const mindOf = (f, k) => (f.mind && f.mind[k]) || 0;
   // 거리를 바꾸는 데 성공할 몫: 빠르기, 보법, 꾀, 손
@@ -1038,7 +1041,7 @@
     if (surrounded > 1) p -= PIN[2]; // 에워싸인 사람은 다 막지 못한다
     else if (surrounded < 1) p += PIN[2]; // 저쪽은 나만 볼 수 없다
     p += leanOf(B, a, d, form, mk).g + armsGuard(a, d, form, guard);
-    p -= 0.25 * (craftOf(a, form) - 1 - (d.q || 0));
+    p -= 0.25 * (craftOf(a, form, d) - 1 - (d.q || 0));
     if (d.hp < DOOM_HP) p += 0.08 * mindOf(d, "will"); // 몰렸을 때 버티는 힘
     return clamp(
       (p * CON.mod(d, "guard")) / Math.max(0.65, CON.mod(a, "accuracy")) +
@@ -1128,7 +1131,7 @@
         : a.side === "foe"
           ? B.spec.context?.foePower || 1
           : 1);
-    dmg *= leanOf(B, a, d, form, mk).x * craftOf(a, form);
+    dmg *= leanOf(B, a, d, form, mk).x * craftOf(a, form, d);
     if (a.mind && (HEFT.test(kOf(a, form)) || mk === "강" || mk === "중")) dmg *= 1 + 0.12 * mindOf(a, "brawn");
     dmg *= pincer(B, a, d);
     if (!a.mob) dmg *= EN.power(a, d);
@@ -1273,6 +1276,11 @@
       if (sp.dmg) dmg *= sp.dmg > 1 ? 1 + (sp.dmg - 1) * sp.k : sp.dmg;
       if (sp.expose) a.exposed = sp.expose * sp.k;
       if (sp.blur && !hasTr(d, "맹인")) d.blur = clamp(sp.blur * sp.k, 0.05, 0.6);
+    }
+    if (!sp && EN.raving(B, a)) {
+      dmg *= 1.2;
+      a.exposed = Math.max(a.exposed || 0, 0.18);
+      ev.push({ k: "rave", who: a.id });
     }
     const veil = EN.shield(d, sp);
     dmg *= veil;
@@ -3523,6 +3531,7 @@
     const how = MYO_SAY[e.myo] || "",
       art = "「" + e.art + "」";
     if (e.k === "clash") return clashSay(B, e);
+    if (e.k === "rave") return e.who === "me" ? "눈앞이 붉게 흐려졌다. 마기가 손을 먼저 움직였다. 힘은 사나웠지만 몸을 지킬 생각을 잊었다." : `${nm(e.who)}의 눈에서 초점이 사라졌다. 마기에 휩쓸려 제 몸을 지키지 않는다.`;
     if (e.k === "snap") return e.who === "me" ? `맞받은 자리가 끊어졌다. 내 ${WPN_WORD[wKey((B.fighters.me.forms || [])[0])] || "병기"} 끝이 땅에 떨어졌다. 쇠로 막을 수 있는 기운이 아니었다.` : `${nm(e.who)}의 ${WPN_WORD[wKey((B.fighters[e.who].forms || [])[0])] || "병기"} 끝이 잘려 나갔다. 쇠로 막을 수 있는 기운이 아니었다.`;
     if (e.emit && /^(hit|break|slip|block|parry|evade)$/.test(e.k)) return emitSay(B, e) + wsay(e);
     switch (e.k) {
@@ -3819,10 +3828,12 @@
     ).toFixed(2);
   }
   // 무공의 등급과 성이 한 수에 얹는 몫. 강호의 보통 무인(이류와 일류 무공 사이, 여덟 성 남짓)을 0으로 본다
-  function artQ(L, def, sung, g) {
-    const gi = def && L._in && L._in.gIdx ? L._in.gIdx(def.g) : g;
+  function artQ(L, def, sung, g, own) {
+    const W = L.WORTH,
+      gi = own && own.def && W ? W.grade(own) : def && L._in && L._in.gIdx ? L._in.gIdx(def.g) : g,
+      t = W ? W.TIER_G[def ? W.tier(def) : own && own.npc ? W.npcTier(own.npc) : 1] : 0;
     if (!Number.isFinite(gi) || !Number.isFinite(sung)) return 0;
-    return +clamp(0.045 * (gi - 1.4) + 0.018 * (sung - 8.5), -0.16, 0.24).toFixed(3);
+    return +clamp(0.13 * (gi + t - 1.4) + 0.018 * (sung - 8.5) + (W && def ? W.edge(def, sung) : 0), -0.24, 0.55).toFixed(3);
   }
   function npcHand(L, n) {
     if (!L.W || !L.W.npc || !(n.realm > 0)) return undefined;
@@ -3892,7 +3903,7 @@
           (["암기", "독공"].includes(x.def.k) ? 1 : 0),
       )
       .slice(0, 2);
-    const mastery = (a) => artQ(L, a.def, I.s12 ? I.s12(a) : a.sung);
+    const mastery = (a) => artQ(L, a.def, I.s12 ? I.s12(a) : a.sung, null, a);
     forms.forEach((f) => { if (main && f.art === main.def.n) f.q = mastery(main); });
     for (const second of L.FM ? others : []) {
       const f2 = (
@@ -4202,7 +4213,7 @@
       ),
       forms: foeForms.length ? foeForms : undefined,
       // 무공 없는 아이(부두 아이들 우두머리, 골목대장)는 칼이 아니라 주먹으로 덤빈다(2026-12-15 정독: 열네 살 아이의 「추혼」이 어깨를 깊이 베었다)
-      q: artQ(L, null, n.sung, n.g),
+      q: artQ(L, null, n.sung, n.g, { npc: n }),
       blade: n.blade | 0,
       hand0: npcHand(L, n),
       weapon: !foeForms.length && ((n.age ?? 30) < 16 || /아이|꼬마|동무|골목대장/.test(n.role || "")) ? "권" : !foeForms.length && r > 0 ? (L.QC && L.QC.foeKind && I.pk ? L.QC.foeKind(P, n) : L.W && L.W.npc ? L.W.npc(n).g : undefined) : undefined, // 들어가는 장면의 글과 같은 병기

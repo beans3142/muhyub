@@ -856,6 +856,7 @@ function learn(P, def, how) {
   for (const b of P.arts) if (b.def.nx && b.def.nx.includes(def.n) && s12(b) >= 10) a.sung = artMax(def) * (s12(b) * 0.4 / Math.max(1, gIdx(def.g) - gIdx(b.def.g))) / 12;
   P.arts.push(a); if (LIFE.AF) LIFE.AF.onLearn(P, a);
   say(P, `「${def.n}」(${def.g} ${def.k})${J(def.n, '을를').slice(-1)} ${how || '익히기 시작했다'}.`, 'art');
+  if (LIFE.WORTH && P.age >= 7) { const w = LIFE.WORTH.learnLine(def); if (w) say(P, w, 'muted'); }
   if (a.cmo) say(P, `${/비급각/.test(how || '') ? (relPeople(P, ['스승']).some(b => b.alive) ? '다만 책으로 받은 구결이라 아직 뜻이 다 들어오지 않는다.' /* 곁에 사부가 있으면 「풀어 줄 사람은 없다」고 하지 않는다(원장 L-A375) */ : '다만 책만 받았을 뿐 구결을 풀어 줄 사람은 없다.') : '다만 혼자 붙든 구결이라 아직 뜻이 들어오지 않는다.'} 한 ${def.layers ? '층' : '성'}씩 깨쳐 가야 하고, 깨친 데까지만 익힐 수 있다.`, 'muted'); /* 전각에서 받은 책을 「혼자 붙든」이라 하면 받았다는 말과 부딪친다(2026-12-16 1배 QA) */
   if (a.lock) say(P, `다만 몸이 이 무공을 밀어낸다(${a.lock.join(', ')}).`, 'muted');
   else if (soft) say(P, `「${def.n}」${J(def.n, '은는').slice(-1)} 그릇이 아직 모자라 익히는 데 오래 걸리고, 반성(半成)에서 더 오르지 못할 것이다(${soft.join(', ')}).`, 'muted');
@@ -888,7 +889,7 @@ function byRole(P, role) {
   if (role === '심법' && P.flags.maHeart) { const h = l.find(a => a.def.n === P.flags.maHeart); if (h) return h; }
   return l.sort((x, y) => gIdx(y.def.g) - gIdx(x.def.g) || y.sung - x.sung)[0] || null;
 }
-function artPow(a) { const s = s12(a); return (a.dim || 1) * TECH[gIdx(a.def.g)] * Math.pow(Math.max(0.01, s) / 12, 1.4) * (s >= 12 ? (a.def.peak || 1.15) : 1); } // peak: 초식 수가 많은 무공은 대성 도약이 크다(p3 4-1)
+function artPow(a) { const s = s12(a); const W = LIFE.WORTH; return (a.dim || 1) * TECH[W ? W.grade(a) : gIdx(a.def.g)] * Math.pow(Math.max(0.01, s) / 12, 1.4) * (W ? W.powK(a.def, s) * W.tierK(a.def) : s >= 12 ? (a.def.peak || 1.15) : 1); } // 등급 안의 칸, 피는 때, 한 우물(engine/cultivation/artworth.js)
 const mainArt = P => P.useArt || byRole(P, '공격');
 // 무공의 결(쾌·강·유·변)과 상성: 유는 강을, 강은 변을, 변은 쾌를, 쾌는 유를 이긴다(유능제강, 힘으로 변화를 부수고, 변화가 빠른 칼을 헛치게 하고, 빠른 칼은 흘리기 전에 꽂힌다)
 const STYLE_N = { 쾌: '빠른', 강: '무거운', 유: '부드러운', 변: '변화가 많은' };
@@ -1498,7 +1499,7 @@ function kidPow(g, age, real) { return Math.pow(Math.max(10, g) / 50, 2.2) * Mat
 const NPC_CAL = [1, 0.32, 0.64, 1.6, 1.17, 0.38, 1, 1, 1]; // 화경 위는 나를 그 경지까지 올린 표본이 없어 그대로 둔다
 function npcWuwei(n, state = 1) {
   if (n.realm === 0) return 6 + n.qiK * 4;
-  const mu = TECH[n.g] * Math.pow(n.sung / 12, 1.4) * (n.sung >= 12 ? 1.15 : 1);
+  const mu = TECH[n.g] * Math.pow(n.sung / 12, 1.4) * (n.sung >= 12 ? 1.15 : 1) * (LIFE.WORTH ? LIFE.WORTH.npcK(n) : 1);
   return NPC_CAL[Math.min(8, n.realm)] * BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) * LIFE.EG.hardMul(n.realm, LIFE.EG.hardN(n)) : 1) * (LIFE.BORN ? LIFE.BORN.pow(LIFE._curP, n) : 1) * npcSeason(n) * (LIFE.GROW && LIFE.GROW.hurtMul ? LIFE.GROW.hurtMul(LIFE._curP, n) * (LIFE.GROW.gotMul ? LIFE.GROW.gotMul(LIFE._curP, n) : 1) : 1) /* 다친 몸과 살면서 얻은 특성(v2/engine/systems/growth.js) */ * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/cultivation/arms.js)
 }
 // 절정 위의 NPC가 쌓은 묘리(2026-12-15 감사: 같은 경지 싸움에서 절정 100%·초절정 97%를 이겼다. 나는 묘리·경지 밖의 힘으로 두 배 반을 더 받는데
@@ -5566,7 +5567,7 @@ function trainYear(P, cnt) {
     const hy = P.flags.heartY && P.flags.heartY.n === h.def.n ? P.flags.heartY : (P.flags.heartY = { n: h.def.n, k: 0 }); if (slotted) hy.k++;
     const steady = isDemonArt(h.def) ? Math.max(0.88, 1.12 - 0.016 * hy.k) : h.def.f && facDef(h.def.f) && facDef(h.def.f).t === '정' ? Math.min(1.14, 0.94 + 0.01 * hy.k) : 1;
     P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'));
-    P.qi = Math.min(P.capa, P.qi + rate * late * steady * (P.flags.jadeSeat ? 2 : 1));
+    P.qi = Math.min(P.capa, P.qi + rate * late * steady * (LIFE.WORTH ? LIFE.WORTH.breath(h, s12(h)) : 1) * (P.flags.jadeSeat ? 2 : 1));
     const target = h.def.pur || (/마|혈/.test(h.def.yy || '') ? 70 : 95);
     P.pur += (target - P.pur) * 0.1;
     const fl = fxAll(P, 'flow'), flCap = 100 + fl.reduce((x, f) => x + (f.cap || 0), 0), flMul = fl.reduce((x, f) => x * ((f.grow && f.grow.mul) || 1), 1);
