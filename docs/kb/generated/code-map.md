@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `34e3f81a6040b01995966c76973a1ffcd3cfee85129f4dd356902141a824ae35`
+런타임 지문: `74ca3980da068c0c0c40d282b346597420ebf3b8291c8289fd22d95abaf4ca0d`
 
 ## 도메인별 핵심 경로
 
@@ -1361,7 +1361,7 @@ base: `(없음)`
 | [v2/engine/activities/pill_envy.js](../../../v2/engine/activities/pill_envy.js) | 44 | v2/index.html #625 |
 | [v2/engine/activities/side.js](../../../v2/engine/activities/side.js) | 79 | v2/index.html #579 |
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #465 |
-| [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 348 | v2/index.html #631 |
+| [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 349 | v2/index.html #631 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #542 |
 | [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 498 | v2/index.html #543 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #549 |

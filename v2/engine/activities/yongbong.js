@@ -25,6 +25,7 @@ const FIT = [[/지체$|^선골$/, 5], [/검재|도재|창재|권재|천재|재�
 const fit = g => (((G.V2_LEADS || {})[g.p.id] || {}).traits || {}).born ? G.V2_LEADS[g.p.id].traits.born.reduce((a, t) => a + ((FIT.find(f => f[0].test(t)) || [0, 0])[1]), 0) : 0;
 const star = g => ((G.V2_LEADS || {})[g.p.id] || {}).tier === '주연' && facT(g.p) !== '관'; // 관부의 곽은설은 대회장을 지켜보러 온다
 const luck = (P, id) => { let h = P.seed | 0; for (const c of id + P.year) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+const worth = (P, g) => g.cell + ((g.p.talent || 88) - 80) / 6 + fit(g) + (star(g) ? 99 : 0) + luck(P, g.p.id);
 Y.reps = function (P) {
   const X = P.world.v2, all = X.ybReps = X.ybReps || {}; if (all[P.year]) return all[P.year];
   const by = {}, r = all[P.year] = { rep: {}, aide: [] };
@@ -32,7 +33,7 @@ Y.reps = function (P) {
   const my = Y.standing(P) === '문중' ? P.member.fid : null; // 내가 나가면 우리 문파의 한 자리는 내 것이다
   for (const fid in by) {
     const f = I().facDef(fid); if (!f) continue;
-    const w = g => g.cell + ((g.p.talent || 88) - 80) / 6 + fit(g) + (star(g) ? 99 : 0) + luck(P, g.p.id), l = by[fid].filter(g => g.p.name !== P.name).sort((a, b) => w(b) - w(a)), n = Math.max(SEATS(f) - (my === fid ? 1 : 0), l.filter(star).length);
+    const w = g => worth(P, g), l = by[fid].filter(g => g.p.name !== P.name).sort((a, b) => w(b) - w(a)), n = Math.max(SEATS(f) - (my === fid ? 1 : 0), l.filter(star).length);
     r.rep[fid] = l.slice(0, n).map(g => g.p.id); r.aide.push(...l.slice(n, f.t === '관' ? 99 : n + 1).map(g => g.p.id));
   }
   return r;
@@ -156,7 +157,7 @@ function* stay(V, log) {
   // 4. 낮의 자리와 본선
   yield* day(V, !pass); if (!P.alive) return s; settle(V);
   const field = lineup(P, all); s.field = field.map(g => ({ id: g.p.id, name: g.p.name, realm: g.realm, age: g.age }));
-  const big = field.filter(g => g.p.fid && i.facDef(g.p.fid)); if (big.length > 1) log(`명부에는 ${big.slice(0, 7).map(g => `${i.facDef(g.p.fid).n}의 ${g.p.name}`).join(', ')} 같은 이름이 올라 있었다.`, 'world');
+  const big = field.filter(g => g.p.fid && i.facDef(g.p.fid)).sort((a, b) => star(b) - star(a)); if (big.length > 1) log(`명부에는 ${big.slice(0, 7).map(g => `${i.facDef(g.p.fid).n}의 ${g.p.name}`).join(', ')} 같은 이름이 올라 있었다.`, 'world');
   if (pass) { yield* bouts(V, field, log); if (!P.alive || s.result === '실격') return s; }
   if (!V.second) { yield* day(V, true); if (!P.alive) return s; }
   s.phase = '종료';
@@ -337,7 +338,7 @@ Y.slot = function* (P, q, mo) {
   tie.visit = P.year; yield* scr(P, Object.assign({}, Y.call_on, { bg: Y.at_bg[q.who] || 'town' }), { n, vars: { n: n.name, go, at: t.at[0], hi: t.at[1] }, tags: P.member ? ['문중'] : [] });
 };
 // 이립 전 정파 최고 후기지수가 모이는 자리다. 본선은 일류 극부터, 우승을 다투는 사람은 절정 극에서 초절정 초입이다(2026-12-26 사용자). 전쟁 뒤처럼 사람이 모자란 해에만 그 아래가 메운다
-function lineup(P, all) { const l = all.filter(g => g.p.name !== P.name && !g.aide); return l.filter(g => g.cell >= 11).concat(l.filter(g => g.cell < 11)).slice(0, 15); }
+function lineup(P, all) { const l = all.filter(g => g.p.name !== P.name && !g.aide); const by = l.slice().sort((a, b) => worth(P, b) - worth(P, a)), in15 = new Set(by.filter(g => g.cell >= 11).concat(by.filter(g => g.cell < 11)).slice(0, 15)); return l.filter(g => in15.has(g)); } // 누가 오르는가는 대표를 뽑는 눈과 같고, 서는 차례는 실력 순이다
 function foeFor(P, field, round, met) {
   const free = field.filter(g => !met.has(g.p.name)), other = free.filter(g => !(P.member && g.p.fid === P.member.fid)), l = round >= 8 && other.length ? other : free;
   const [a, b] = { 16: [0.5, 1], 8: [0.25, 0.7], 4: [0.05, 0.4], 2: [0, 0.18] }[round];
