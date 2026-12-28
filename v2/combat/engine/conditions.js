@@ -365,7 +365,7 @@
   // 같은 제어를 반복하면 저항이 쌓인다. 경지 차이는 침투량과 지속 시간을 바꾼다.
   // 내력이 깊고 맑으면 독공의 독을 밀어낸다. 화경부터는 거의 듣지 않는다. 이름난 독은 따로 센다
   const ward = (f) =>
-    (f.qiLv >= 6 ? 0.1 : f.qiLv >= 5 ? 0.18 : f.qiLv >= 3 ? 0.42 : 1) * (f.qiLv >= 3 ? clamp(1 - ((f.pur ?? 88) - 88) / 40, 0.7, 1.4) : 1);
+    (f.qiLv >= 6 ? 0.05 : f.qiLv >= 5 ? 0.18 : f.qiLv >= 3 ? 0.42 : 0.9) * (f.qiLv >= 3 ? clamp(1 - ((f.pur ?? 88) - 88) / 40, 0.7, 1.4) : 1);
   function add(B, f, k, power, duration, part, ev = [], meta = {}) {
     if (
       !catalog[k] ||

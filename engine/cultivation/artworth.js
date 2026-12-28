@@ -94,7 +94,7 @@ AW.year = function (P) {
   if (!m || m.lock || P.flags.retired || GRADES.indexOf(m.def.g) > 1 || i.s12(m) < 12) return;
   const w = m.well || (m.well = { y: 0, up: 0 }); w.y++;
   if (w.up >= 2 || w.y < 20 + 12 * w.up) return;
-  if (P.R() >= 0.05 * clamp(((P.apt && P.apt.오성) || 50) / 50, 0.5, 1.8)) return;
+  if (P.R() >= 0.01 * clamp(((P.apt && P.apt.오성) || 50) / 50, 0.5, 1.8)) return;
   w.up++;
   i.say(P, w.up === 1
     ? `「${m.def.n}」만 붙들고 산 세월이 길었다. 오늘 새벽, 늘 하던 첫 동작에서 군더더기가 사라졌다. 남들이 기초라고 부르는 수로 이름난 무공을 받아 낼 수 있게 되었다.`

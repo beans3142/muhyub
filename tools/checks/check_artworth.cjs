@@ -35,12 +35,13 @@ const F = (r, o = {}) => Object.assign({ n: '무인', realm: r, stage: 1, sty: '
 let seed = 0;
 const run = (a, b) => { const g = B.create({ lethal: true, me: { ...a }, foes: [{ id: 'f1', ...b }], seed: 7919 * ++seed }); let k = 0; while (!g.over && k++ < 400) { if (B.waiting(g) === 'me') B.act(g, B.autoChoice(g)); else B.step(g); } for (const e of g.log) if (e.k === 'rave') { raves++; assert(!/\d|undefined/.test(B.say(g, e))); } return /승$/.test((g.over && g.over.stage) || ''); };
 let raves = 0;
-const band = (name, a, b, lo, hi, n = 300) => { let w = 0; for (let i = 0; i < n; i++) { const f = i % 2; if (run(f ? b : a, f ? a : b) !== !!f) w++; } const r = (100 * w) / n; console.log(name, r.toFixed(0)); assert(r >= lo && r <= hi, `${name} ${r}`); };
+// 300판은 오차가 위아래 여섯 판이라 멀쩡한 값도 걸렸다. 800판이면 세 판 반쯤이다
+const band = (name, a, b, lo, hi, n = 800) => { let w = 0; for (let i = 0; i < n; i++) { const f = i % 2; if (run(f ? b : a, f ? a : b) !== !!f) w++; } const r = (100 * w) / n; console.log(name, r.toFixed(0)); assert(r >= lo && r <= hi, `${name} ${r}`); };
 const ma = { way: '마공', pur: 70, forms: [{ n: '마검', pow: 0.5, t: '공', weapon: '검', demonic: true }] }, jeong = { way: '정종', pur: 95 },
   po = { weapon: '독공', forms: [{ n: '독장', pow: 0.5, t: '공', weapon: '독공', effects: ['중독'] }] }, palm = { weapon: '장', forms: [{ n: '장법', pow: 0.5, t: '공', weapon: '장' }] };
-band('일류 마공 대 보통', F(3, ma), F(3), 55, 74);
-band('초절정 마공 대 정종', F(5, ma), F(5, jeong), 33, 50); assert(raves > 0, '마성이 한 번도 치밀지 않는다');
-band('화경 마공 대 정종', F(6, ma), F(6, jeong), 40, 58);
-band('이류 독공 대 보통', F(2, po), F(2, palm), 60, 80);
-band('화경 독공 대 보통', F(6, po), F(6, palm), 42, 61);
+band('일류 마공 대 보통', F(3, ma), F(3), 55, 70);
+band('초절정 마공 대 정종', F(5, ma), F(5, jeong), 33, 47); assert(raves > 0, '마성이 한 번도 치밀지 않는다');
+band('화경 마공 대 정종', F(6, ma), F(6, jeong), 40, 55);
+band('이류 독공 대 보통', F(2, po), F(2, palm), 60, 75);
+band('화경 독공 대 보통', F(6, po), F(6, palm), 45, 61);
 console.log('무공의 값 검사 통과');
