@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `45fa72f77be9f53eb2da4940a0de59df606fe1b160e18b7aff6b54f095b6493a`
+런타임 지문: `4ad9db98bcdb2f301cfffec13ef5999fd17292a1c21eff5727b4ef26f9a2871a`
 
 ## 도메인별 핵심 경로
 
@@ -1287,6 +1287,7 @@ base: `(없음)`
 | [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 497 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 403 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
+| [v2/combat/draft/blade.js](../../../v2/combat/draft/blade.js) | 248 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
 | [v2/combat/draft/figfit.js](../../../v2/combat/draft/figfit.js) | 45 | 직접 src 목록 없음 |

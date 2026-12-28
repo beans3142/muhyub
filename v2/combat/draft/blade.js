@@ -87,7 +87,7 @@ gl_FragColor=kind==4?vec4(o.rgb,0.):o*(kind==0||kind==1||kind==3?al:1.);}`;
     acts = acts.filter(a => { a.t += dt; const t = a.t - a.wait; if (t > a.ms) return false; if (t >= 0) a.draw(t, dt); return true; });
     let move = false;
     for (const m of marks) { m.t += dt; const g = calm ? 1 : out((m.t - m.wait) / 320, 2), k = 1 - Math.pow(.985, dt), to = m.hot ? 1 : marks.some(x => x.hot) ? -.55 : 0; m.h += (to - m.h) * k; if (Math.abs(to - m.h) < .02) m.h = to; if (g < 1 || m.h !== to) move = true; if (m.t > m.wait) m.draw(Math.max(.02, g), m.h); }
-    cv.style.zIndex = acts.length ? 14 : 8; // 고르는 동안의 궤적은 글 뒤에 놓인다
+    cv.style.zIndex = document.getElementById('words') ? (acts.length ? 10 : 8) : 14; // 1:1 화면에서는 획이 아래 글판을 덮지 않는다
     if ((acts.length || move) && !bad) raf(loop); else { on = false; if (!marks.length) cv.style.display = 'none'; }
   }
   function wake() { if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; } if (!on) { on = true; cv.style.display = ''; last = performance.now(); raf(loop); } }
