@@ -10458,7 +10458,8 @@ function* year(P) {
     if (P.outWant && !P.road && LIFE.OUT) { yield* LIFE.OUT.go(P); P.month = mo; if (!P.alive) return; } // 화면에서 고른 나들이(v2/engine/activities/outing.js)
     // 달의 칸 사건
     const spilt = (() => { const Ls = card(P).lines; for (let q = Ls.length - 1; q >= 0 && q >= Ls.length - 40; q--) if (Ls[q].m && Ls[q].cls !== 'world' && Ls[q].m > mo) return true; return false; })(); // 이 달의 일이 다음 달까지 이어졌으면 이 달 몫의 일은 더 고르지 않는다
-    if (P.age >= 6 && got < 5 && !busy && !spilt) {
+    const bigMo = !!(P.v2 && P.v2.sceneMo === P.year + '-' + mo); // 큰 장면이 온 달에는 달의 칸 사건도 비켜 간다(v2_gate G5b)
+    if (P.age >= 6 && got < 5 && !busy && !spilt && !bigMo) {
       const act = months[Math.floor((mo - 1) * n12) % months.length];
       // 아이 일정의 가족 칸(9~12월)은 거의 비어 가을·겨울 놀이(추수 장, 겨울 땔감)가 한 번도 안 떴다. 아이에게 가족 칸은 동네·집안 일 칸이다
       let [p, src] = P.age < 15 && act === '가족' ? [0.3, '놀이'] : ACT_EV[act] || [0, null]; if (!src && LIFE.WHEN && P.v2 && ['수련', '운기'].includes(act) && P.age >= 8) [p, src] = [G.WHEN.TRAIN * 3 / Math.max(1, mulF), '배움'];

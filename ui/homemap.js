@@ -284,5 +284,5 @@ svg.hm .hm-face{width:100%;height:100%;border-radius:50%;overflow:hidden;backgro
 .hm-rim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(246,240,225,0) 82%,rgba(246,240,225,.34) 96%,rgba(246,240,225,.5) 100%)}`;
   document.head.append(s);
 }
-H._ = { LOOK, WORK, MARK, A, lvOf };
+H._ = { LOOK, WORK, MARK, A, lvOf, well };
 })(typeof window !== 'undefined' ? window : globalThis);
