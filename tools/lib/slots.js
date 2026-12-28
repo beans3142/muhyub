@@ -9,7 +9,8 @@ const CAP = want >= 1 ? Math.min(TOP, want) : TOP; // 환경 변수로는 줄일
 const DIR = process.env.MUHYUB_SLOTS || path.join(os.tmpdir(), 'muhyub-slots'), LOCK = path.join(DIR, 'lock');
 const sleep = ms => new Promise(r => setTimeout(r, ms)), alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } }, drop = f => { try { fs.unlinkSync(f); } catch { /* 이미 없다 */ } };
-let seq = 0;
+let seq = 0, spent = 0; // spent: 이 검사가 띄운 것들이 돈 시간의 합. regress.js가 몫을 고르게 나누는 데 쓴다
+if (process.env.MUHYUB_SLOT) process.on('exit', () => { if (spent > 0) try { fs.writeSync(2, `\n[함께 돈 시간 합 ${Math.round(spent)}초]\n`); } catch { /* 닫힌 출력 */ } });
 function tryTake() { // 자리표 하나를 집는다. 없으면 null. 여럿이 한꺼번에 보지 않게 잠근다
   fs.mkdirSync(DIR, { recursive: true });
   try { fs.mkdirSync(LOCK); } catch { try { if (Date.now() - fs.statSync(LOCK).mtimeMs > 10000) fs.rmdirSync(LOCK); } catch { /* 그새 풀렸다 */ } return null; }
@@ -30,6 +31,6 @@ function giveMine() { const m = process.env.MUHYUB_SLOT; if (!m) return; delete 
 async function run(file, args = [], opt = {}) {
   if (!CI) try { os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* 못 낮추면 그대로 돈다 */ }
   giveMine(); const s = await take(), t0 = Date.now();
-  return new Promise(res => cp.execFile(process.execPath, [file, ...args], { maxBuffer: 1 << 27, ...opt, env: { ...process.env, ...opt.env, MUHYUB_SLOT: `${s.f}|${s.tok}` } }, (err, so, se) => { give(s); res({ err, so: String(so || ''), se: String(se || ''), sec: Math.round((Date.now() - t0) / 1000) }); }));
+  return new Promise(res => cp.execFile(process.execPath, [file, ...args], { maxBuffer: 1 << 27, ...opt, env: { ...process.env, ...opt.env, MUHYUB_SLOT: `${s.f}|${s.tok}` } }, (err, so, se) => { give(s); spent += (Date.now() - t0) / 1000; res({ err, so: String(so || ''), se: String(se || ''), sec: Math.round((Date.now() - t0) / 1000) }); }));
 }
 module.exports = { CAP, DIR, run };

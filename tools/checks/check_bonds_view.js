@@ -9,7 +9,9 @@ const N = +process.argv[2] || 24;
 const REL_WORD = /아버지|어머니|형제|자식|배우자|정인|정혼|사형|사제|사저|사매|사부|스승|제자|벗|의형|맞수|원수|은인|수하|고참|윗사람/;
 const s = { bondAsk: 0, firstSeen: 0, roleNotRel: 0, repeat: 0, twoSpouse: 0, lives: 0, disc: 0, discAsks: 0, discLives: 0, forceLives: 0, forceNamed: 0, marriedLives: 0, spouseAsks: 0, kidAsks: 0, clanLives: 0, clanNamedKin: 0, sectLives: 0, sectNamed: 0 };
 const ex = { roleNotRel: [], repeat: [], twoSpouse: [] };
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 31 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true; s.lives++;
   const gen = LIFE.run(P); let r = gen.next(), g = 0; const seenAsk = {};
   const shownBefore = new Set();
@@ -43,4 +45,5 @@ for (let i = 0; i < N; i++) {
   if (f && f.lad === 'clan') { s.clanLives++; s.clanNamedKin += P.bonds.filter(b => b.org === f.n || b.fid === f.id).length; }
   if (f && f.lad === 'sect') { s.sectLives++; s.sectNamed += P.bonds.filter(b => b.org === f.n || b.fid === f.id).length; }
 }
+split.join({ s, ex });
 console.log(JSON.stringify(s, null, 1)); console.log(JSON.stringify(ex, null, 1));

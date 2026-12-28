@@ -5,6 +5,8 @@
 //  - tools/checks에 있는데 suite.json에 없는 검사는 실패로 친다. 만들어 놓고 안 돌리는 검사를 막는다.
 // 「알려진 실패」는 두지 않는다. 고치거나, 까닭을 적고 쉬게 하거나, 지운다.
 // 실행: node tools/checks/regress.js [--shard 1/6] [--only 낱말] [--list]
+// 어림 시간 맞추기: 「통과 …(N초)」 줄이 든 GitHub 기록을 넣으면 suite.json의 sec을 잰 값으로 고친다. node tools/checks/regress.js --retime 기록파일…
+//   스스로 여럿을 띄우는 검사는 띄운 것들이 돈 시간의 합으로 적는다
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..', '..'), args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.indexOf(k) + 1] : null;
 const suite = JSON.parse(fs.readFileSync(path.join(__dirname, 'suite.json'), 'utf8')), fileOf = c => c.run.split(' ')[0];
@@ -13,6 +15,12 @@ for (const f of fs.readdirSync(__dirname)) if (/\.c?js$/.test(f) && f !== 'regre
 for (const f of known) if (!fs.existsSync(path.join(__dirname, f))) bad.push(`파일이 없는 검사 ${f}`);
 for (const p of suite.paused) if (!p.why || p.why.length < 10) bad.push(`쉬는 까닭이 없는 검사 ${p.run}`);
 if (bad.length) { console.log(bad.join('\n')); process.exit(1); }
+if (args[0] === '--retime') {
+  const got = {}; for (const f of args.slice(1)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/통과 (\S+\.c?js.*?) \((\d+)초(?:, 합 (\d+)초)?\)/g)) got[m[1]] = Math.max(1, +(m[3] || m[2]));
+  const at = path.join(__dirname, 'suite.json'); let n = 0, s = fs.readFileSync(at, 'utf8');
+  for (const k in got) s = s.replace(`{"run": ${JSON.stringify(k)}, "sec": `, m => { n++; return m + '@' + got[k] + '@'; }).replace(/@(\d+)@\d+/, '$1');
+  fs.writeFileSync(at, s); JSON.parse(s); console.log(`어림 시간 ${n}개를 고쳤다`); process.exit(0);
+}
 let list = suite.checks.slice().sort((a, b) => (b.sec || 5) - (a.sec || 5));
 if (opt('--shard')) { // 긴 것부터 가장 한가한 몫에 넣는다
   const [k, n] = opt('--shard').split('/').map(Number); if (!(n >= 1 && k >= 1 && k <= n)) throw Error('--shard는 1/6 꼴이다');
@@ -47,11 +55,12 @@ const tell = out => { const l = out.trim().split('\n').map(x => x.slice(0, 400))
 const slots = require('../lib/slots.js'); // 한꺼번에 도는 수는 여기 하나가 정한다. 검사가 안에서 또 띄우는 것까지 센다
 const run = async c => {
   const [file, ...a] = c.run.split(' '), { err, so, se, sec } = await slots.run(path.join(__dirname, file), a, { cwd: root, timeout: 900000 }), out = so + se, over = err ? '' : judge(c, out);
-  return { c, ok: !err && !over, sec, out, why: err && err.killed ? '시간 초과' : err ? '검사 실패' : over };
+  const fan = [...se.matchAll(/\[함께 돈 시간 합 (\d+)초\]/g)].reduce((a, m) => a + +m[1], 0);
+  return { c, ok: !err && !over, sec, fan, out, why: err && err.killed ? '시간 초과' : err ? '검사 실패' : over };
 };
 (async () => {
   const q = list.slice(), done = [], wide = slots.CAP;
-  await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { const r = await run(q.shift()); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초)${r.ok ? '' : ' ' + r.why}`); } }));
+  await Promise.all(Array.from({ length: wide }, async () => { while (q.length) { const r = await run(q.shift()); done.push(r); console.log(`${r.ok ? '통과' : '실패'} ${r.c.run} (${r.sec}초${r.fan ? `, 합 ${r.fan}초` : ''})${r.ok ? '' : ' ' + r.why}`); } }));
   const fail = done.filter(r => !r.ok);
   for (const r of fail) console.log(`\n──── ${r.c.run}: ${r.why}\n${tell(r.out)}`);
   for (const p of suite.paused) console.log(`쉬는 검사 ${p.run}: ${p.why}`);

@@ -13,7 +13,7 @@
     "document": 194,
     "entrypoint": 15,
     "skill": 4,
-    "tool": 335
+    "tool": 336
   },
   "domains": [
     {
@@ -3791,9 +3791,9 @@
     {
       "path": ".claude/hooks/check_jobs.cjs",
       "category": "configuration",
-      "bytes": 3406,
+      "bytes": 3527,
       "domains": [],
-      "sha256": "5c891b9551b72bd020ab4db19e1376885d722a6b920ddd10d996ebb4eed36447",
+      "sha256": "f612cc4f7041c3ad28b7a61f9df118df0d588ef9412958f8d4ce179e00f1ff44",
       "lines": 32,
       "summary": "셸 명령을 돌리기 전에 본다: 무거운 검사가 이 기계의 한도(tools/lib/slots.js CAP)를 넘게 되면 막는다(끝값 2). regress.js와 스스로 여럿을 띄우는 검사는 한도를 다 쓸 수 있으므로, 다른 검사가 돌고 있으면 새로 띄우지 못한다.",
       "registrations": []
@@ -3823,9 +3823,9 @@
     {
       "path": ".github/workflows/repository-quality.yml",
       "category": "configuration",
-      "bytes": 2120,
+      "bytes": 2192,
       "domains": [],
-      "sha256": "4ef52029d2ef9dd0b1d3c3d9c971f23f9c75703fe983fe39627bdb1494d4db30",
+      "sha256": "e8602aa1618e0257fd08ce36449e39a94ff86a6dc50fb7133719e26140f076fa",
       "lines": 62
     },
     {
@@ -3874,10 +3874,10 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 367685,
+      "bytes": 368077,
       "domains": [],
-      "sha256": "97eb897264e17f9324f806ea81e631679cf744eef7eba28c7582c09cbce867b3",
-      "lines": 1789,
+      "sha256": "05ced53d5192ebb6a2d0d2ee944d5104184a3978f05462ce13ed261d16687ba4",
+      "lines": 1790,
       "title": "정리 작업 (2026-12-27)",
       "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
       "role": "history",
@@ -34707,12 +34707,12 @@
     {
       "path": "tools/checks/check_bonds_view.js",
       "category": "tool",
-      "bytes": 3513,
+      "bytes": 3660,
       "domains": [
         "relationships"
       ],
-      "sha256": "a91f4a3458e4231dede091f0fcdefd85ca39a8fa20d30fdbcb868c04bb00b0d1",
-      "lines": 46,
+      "sha256": "fbbd8fed729504c18c7d0e6b4eb5650610837fe353c452c7497e4a65df485325",
+      "lines": 49,
       "summary": "26단계 진단: 인연 인물이 나오는 갈림길에서 이름표가 나와의 관계를 말하는가, 처음 보는 인물인가, 같은 사건이 되풀이되는가, 배우자가 둘인가, 제자·배우자·자식 사건 수. 실행: node tools/checks/check_bonds_view.js [생 수]",
       "registrations": []
     },
@@ -34785,10 +34785,10 @@
     {
       "path": "tools/checks/check_coherence.js",
       "category": "tool",
-      "bytes": 16787,
+      "bytes": 16933,
       "domains": [],
-      "sha256": "0f97ac7584b64a4ed0ae35af93878eea411b4362df241bd6a1320b876172733e",
-      "lines": 151,
+      "sha256": "7f151662125a3ebf31faadded74d71b31df473783f0b63f017e0feccd4ec13f3",
+      "lines": 154,
       "summary": "삶의 정합성 검사: 소속과 맞지 않는 초빙, 나이와 맞지 않는 스승 찾기, 까닭 없는 이동, 같은 세력만 반복 등장, 역할보다 높은 경지, 직업 특색, 활동 무대 확장을 N생으로 센다. 실행: node tools/checks/check_coherence.js [생 수] [--samples] 화면과 같은 데이터를 쓴다: i",
       "registrations": []
     },
@@ -34917,10 +34917,10 @@
     {
       "path": "tools/checks/check_endarcs.js",
       "category": "tool",
-      "bytes": 8429,
+      "bytes": 8643,
       "domains": [],
-      "sha256": "d5bbc32c05221e27fb04221a5d2568d0c80fca5c0aa471ca3b48996390d81203",
-      "lines": 93,
+      "sha256": "886ac958eebbd7e7295761d47702a9164b79693a67e728e98c5e7574e4d193e9",
+      "lines": 96,
       "summary": "결말 시나리오(engine/world/endarcs.js, data/arcbook.js, docs/phases/p33-endings.md) 검사. 1) 시나리오 장면 글과 결말 글에 숫자·받침 없는 자리표시가 없다. 2) 자동으로 끝까지 돈 생에서: 시나리오가 맡은 꼭대기 자리(문파·세가·사파 무리)는 계승 장면을 넘은 ",
       "registrations": []
     },
@@ -35000,11 +35000,11 @@
     {
       "path": "tools/checks/check_fight_realm.js",
       "category": "tool",
-      "bytes": 6887,
+      "bytes": 6784,
       "domains": [],
-      "sha256": "c6d0b74230cbf8a27c23c2a18c987836bb4aaa3b73f29e78d8641f8d7ffd3135",
-      "lines": 55,
-      "summary": "경지의 벽·초식·난전·협공의 회귀 검사(2026-12-09). 실행: node tools/checks/check_fight_realm.js [생 수] [--part 1/2]  (1/2는 ①, 2/2는 ②만 본다) ① 자동으로 산 생에서 경지마다 가운데값: 세부 능력치(화면 값), 전투력, 한 경지 위·아래 상대와의 이길 ",
+      "sha256": "77c18e7f57333b541e4efde17644efc47ea06dbe35a3a40e354fc34b11626c64",
+      "lines": 56,
+      "summary": "경지의 벽·초식·난전·협공의 회귀 검사(2026-12-09). 실행: node tools/checks/check_fight_realm.js [생 수] ① 자동으로 산 생에서 경지마다 가운데값: 세부 능력치(화면 값), 전투력, 한 경지 위·아래 상대와의 이길 몫(LIFE.duelOdds) ② 장면으로 산 생(아무렇게나 고",
       "registrations": [
         "fightSpy"
       ]
@@ -35012,10 +35012,10 @@
     {
       "path": "tools/checks/check_fit_events.js",
       "category": "tool",
-      "bytes": 6225,
+      "bytes": 6406,
       "domains": [],
-      "sha256": "0d0092035333fe2f2fb1aa94283e9186789e7e95bd67c5d33e1d4c1991a5995c",
-      "lines": 76,
+      "sha256": "abc3da24db8cb16ed5067a82dc2c78cb38975f4ae4da9872594c9088857efa8a",
+      "lines": 79,
       "summary": "처지와 맞지 않는 사건 전수 조사(22단계, docs/phases/p22-events.md). 처지(문주·내 세력 수장·무림공적·사파/마교 소속·정파 소속·기혼·노년·현경)를 만들어 놓고 몇십 년을 자동으로 돌리며 뜨는 모든 갈림길(제목·본문·선택지)을 규칙으로 거른다. 실행: node tools/checks/check_",
       "registrations": [
         "onTpl"
@@ -35024,10 +35024,10 @@
     {
       "path": "tools/checks/check_flow.js",
       "category": "tool",
-      "bytes": 8442,
+      "bytes": 8588,
       "domains": [],
-      "sha256": "6673c6062d60acc9e42f7a7c47fc9a4b3ef6cd9c267820a97d0059472d229a00",
-      "lines": 84,
+      "sha256": "d44a712f4d1ea8fddd6c4a5532714025639b57c9576b511bbdd8a3cccadce62b",
+      "lines": 87,
       "summary": "삶의 흐름 검사(17단계, docs/p17-flow.md): 내 처지와 동떨어진 분기, 한 생의 갈림 수. 기록이 쌓이는 순간의 처지(편·소속·명성·악명·공적·처지)와 그 줄·갈림길을 맞대어 어긋남을 센다. 실행: node tools/checks/check_flow.js [생 수] [--samples]",
       "registrations": []
     },
@@ -35584,10 +35584,10 @@
     {
       "path": "tools/checks/check_talk.js",
       "category": "tool",
-      "bytes": 2683,
+      "bytes": 2882,
       "domains": [],
-      "sha256": "0c98a3c3c060866eff12d6950bc0846c26c8d7d4b967e0e26a0f6b91e61a63d2",
-      "lines": 47,
+      "sha256": "142737aa66f6448d509ad61d8e82a8e7db84f3926917fd3209f97e3ecb5dcee4",
+      "lines": 50,
       "summary": "대사 회귀 점검: 사람이 나오는 갈림길 가운데 대사가 붙은 비율, 대사 줄의 다양성, 너무 자주 되풀이되는 줄, 장면과 어긋날 의심이 있는 조합(빚쟁이가 반기는 말, 임종 장면의 인사 같은 것)을 센다. 쓰는 법: node tools/checks/check_talk.js [생 수=30]",
       "registrations": []
     },
@@ -35628,12 +35628,12 @@
     {
       "path": "tools/checks/check_trait_keys.js",
       "category": "tool",
-      "bytes": 3353,
+      "bytes": 3501,
       "domains": [
         "traits"
       ],
-      "sha256": "7fcd6a9f7ec9200eab3ea0947986154371a84eedbfd8070c18ca0d8912c63b1f",
-      "lines": 38,
+      "sha256": "32e82def0b9279f2f276941e8890870eb2a571c0d654d14b5d16fd8297e28b67",
+      "lines": 41,
       "summary": "특성 효과의 열쇠가 엔진에 닿는가(T60, 2026-12-08). 몇 분이면 끝난다. 1) check{라벨}: N생을 돌려 실제로 열린 판정(스탯·라벨)을 모으고, 같은 규칙(life.js check)으로 걸리는지 본다. 2) mul{이름}·special·ban: 엔진 코드가 그 이름을 읽는지 본다. 실행: node to",
       "registrations": []
     },
@@ -35742,10 +35742,10 @@
     {
       "path": "tools/checks/regress.js",
       "category": "tool",
-      "bytes": 5257,
+      "bytes": 6274,
       "domains": [],
-      "sha256": "2682fb241bec54b54b1be39e051eddac1c21d613445b09ceb2e16d41142e852f",
-      "lines": 59,
+      "sha256": "eba488017828572c980073db6e5559e066e327608a18794fe81e0aafd134f1fd",
+      "lines": 68,
       "summary": "검사 묶음 실행기. 배포 전에 GitHub가 이것을 돌리고, 하나라도 실패하면 배포하지 않는다(.github/workflows/repository-quality.yml). 무엇을 돌리는지는 tools/checks/suite.json 하나가 정한다. - run    돌릴 명령. limits는 출력에서 센 수의 한도, mus",
       "registrations": []
     },
@@ -35770,17 +35770,17 @@
     {
       "path": "tools/checks/suite.json",
       "category": "tool",
-      "bytes": 6060,
+      "bytes": 6002,
       "domains": [],
-      "sha256": "8c095d6437945cb9cb616a099b2020bd49ae419c21f880b9be14557425038061",
-      "lines": 118
+      "sha256": "44bb49e553c84218a0889369ed13e96e90300d14367311909cfd7d2088545fce",
+      "lines": 117
     },
     {
       "path": "tools/checks/test_v3.js",
       "category": "tool",
-      "bytes": 75830,
+      "bytes": 75915,
       "domains": [],
-      "sha256": "31f3880d1c5c0bde9854bec2f7a39fbf97fdcadfa2ac9e2761d16e37b0858b34",
+      "sha256": "6a424050e5a45a25088cfe46a1932efcddcb64b4274713f3bd5ec13de1f2878b",
       "lines": 668,
       "summary": "v3 회귀 시험. 한 번 고친 것이 다시 깨지지 않게 묶어 둔다(2026-12-15 사용자: 회귀는 시험으로 고정). 두 층으로 본다. 1. 단위: 숫자를 말로 바꾸기, 조건 블록, 세력 낱말 사전처럼 글을 만드는 함수의 입력과 출력. 2. 생: 열두 출신을 정해진 시드로 끝까지 돌린 기록 전체에 불변식을 건다. - 숫자",
       "registrations": []
@@ -36184,11 +36184,21 @@
     {
       "path": "tools/lib/slots.js",
       "category": "tool",
-      "bytes": 4043,
+      "bytes": 4386,
       "domains": [],
-      "sha256": "e1d5be45ff4bfe4518e714776291910981b3036e634831eee9ab245923130848",
-      "lines": 35,
+      "sha256": "a3d148b2d9e9bbe8e2922e2aeb0744163fcac52f95f49a139f764b96b2784f3c",
+      "lines": 36,
       "summary": "무거운 검사를 이 기계에서 한꺼번에 몇 개까지 돌릴지 한곳에서 정한다. 검사가 다른 검사를 띄울 때는 cp.execFile/spawn 대신 이것을 쓴다. 자리표는 임시 폴더의 파일이라 따로 띄운 검사끼리도 서로 센다. 자리가 없으면 기다린다(기다린 시간은 시간 제한에 넣지 않는다). 자리를 받은 검사가 다시 여럿을 띄우면",
+      "registrations": []
+    },
+    {
+      "path": "tools/lib/split.cjs",
+      "category": "tool",
+      "bytes": 3705,
+      "domains": [],
+      "sha256": "6ad1ae0c029b550a1a7f0ecd3f65a76241b7ec50b1ef61922cc6206da8c0d423",
+      "lines": 36,
+      "summary": "생을 여럿 도는 검사를 몫으로 나눠 함께 돌리고, 잰 것을 모두 합친 뒤에 판정한다(2026-12-28). 비율과 합계의 한도를 몫마다 따로 보지 않으려는 것이다. for (let i = 0; i < N; i++) { if (!split.turn()) continue; ... }   한 바퀴가 일 하나다. 겹친 되풀이여도",
       "registrations": []
     },
     {
@@ -37375,10 +37385,10 @@
     {
       "path": "tools/qa/v2_lifelog.js",
       "category": "tool",
-      "bytes": 3977,
+      "bytes": 4166,
       "domains": [],
-      "sha256": "aea8ec5bd74e650196e977a15cba23410a02c04fbe3268843f10b70d8122913c",
-      "lines": 34,
+      "sha256": "cc01f292b53430028055e2352c5f6252e5fe49d5ae614a80be37a3774a1d9d45",
+      "lines": 35,
       "summary": "출신마다 한 생을 끝까지 돌려 사람이 읽을 기록(.txt)을 남긴다(2026-12-15 사용자: 플레이 가능한 모든 삶을 QA). 기록은 게임의 「기록 내보내기」와 같은 꼴이고, 갈림길마다 [ask] 본문·[opts] 고를 수 있던 길·[trace] 사건 출처와 그때의 상태를 붙인다. 고르기는 자동 진행 규칙(LIFE.a",
       "registrations": []
     },
@@ -42661,6 +42671,12 @@
       "exists": true
     },
     {
+      "source": "tools/checks/check_bonds_view.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
       "source": "tools/checks/check_bout_status.cjs",
       "target": "v2/combat/engine/bout.js",
       "kind": "literal-require",
@@ -42669,6 +42685,12 @@
     {
       "source": "tools/checks/check_circle.js",
       "target": "tools/lib/life_copy.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_coherence.js",
+      "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -42709,8 +42731,32 @@
       "exists": true
     },
     {
+      "source": "tools/checks/check_endarcs.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
       "source": "tools/checks/check_event_expansion.cjs",
       "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_fight_realm.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_fit_events.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_flow.js",
+      "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -42823,6 +42869,12 @@
       "exists": true
     },
     {
+      "source": "tools/checks/check_talk.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
       "source": "tools/checks/check_tang_visuals.cjs",
       "target": "v2/combat/engine/conditions.js",
       "kind": "literal-require",
@@ -42831,6 +42883,12 @@
     {
       "source": "tools/checks/check_tournaments.cjs",
       "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_trait_keys.js",
+      "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -45015,6 +45073,12 @@
     {
       "source": "tools/lib/draw_lib.cjs",
       "target": "tools/qa/show_base.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/lib/split.cjs",
+      "target": "tools/lib/slots.js",
       "kind": "literal-require",
       "exists": true
     },
