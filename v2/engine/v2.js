@@ -559,7 +559,7 @@ V2.create = function (o = {}) {
   const tr = W.homeTrade(W.STARTS[o.start] ? o.start : 'jeong', seed), og0 = tr && G.ORIGINS.find(x => x.id === st.origin);
   if (og0) {
     const id = `${st.origin}_${tr[0]}`;
-    if (!G.ORIGINS.some(x => x.id === id)) G.ORIGINS.push(Object.assign({}, og0, { id, w: 0, career: tr[0], n: st.fid && !st.sect ? og0.n : st.sect ? og0.n.replace(/\(전답 소작\)/, `(${tr[1]})`) : og0.n.replace(/(잡화점|직조공) 집안$/, tr[1]), tag: og0.tag && tr[0] !== 'merchant' ? og0.tag.filter(x => x !== '상인') : og0.tag }));
+    if (!G.ORIGINS.some(x => x.id === id)) G.ORIGINS.push(Object.assign({}, og0, { id, made: 1 /* 이 생을 위해 덧붙인 출신. 생이 끝나도 목록에 남으므로 남의 집안을 뽑을 때는 뺀다(engine/life.js fleshOut) */, w: 0, career: tr[0], n: st.fid && !st.sect ? og0.n : st.sect ? og0.n.replace(/\(전답 소작\)/, `(${tr[1]})`) : og0.n.replace(/(잡화점|직조공) 집안$/, tr[1]), tag: og0.tag && tr[0] !== 'merchant' ? og0.tag.filter(x => x !== '상인') : og0.tag }));
     custom.origin = id;
   }
   delete custom.age; delete custom.realm;
