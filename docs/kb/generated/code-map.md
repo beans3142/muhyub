@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e168ace0d879e1e618e9183458b0d2c845ed2701028e0e1615d182d34931bac6`
+런타임 지문: `991306d02712c2787104fda53333dc70aefd6a1a9be1a6b7863a11f75b54cdce`
 
 ## 도메인별 핵심 경로
 
@@ -1268,9 +1268,9 @@ base: `(없음)`
 | [ui/castleart.js](../../../ui/castleart.js) | 89 | v2/index.html #751 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #737 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #738 |
-| [ui/cityplan.js](../../../ui/cityplan.js) | 115 | v2/index.html #752 |
+| [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #752 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #749 |
-| [ui/compound.js](../../../ui/compound.js) | 82 | v2/index.html #747 |
+| [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #747 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #729 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #868 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #740 |
@@ -2131,7 +2131,7 @@ base: `(없음)`
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
-| [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
+| [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 131 | 직접 src 목록 없음 |
 | [tools/checks/check_coherence.js](../../../tools/checks/check_coherence.js) | 154 | 직접 src 목록 없음 |
 | [tools/checks/check_combat_moves.cjs](../../../tools/checks/check_combat_moves.cjs) | 68 | 직접 src 목록 없음 |
 | [tools/checks/check_come.cjs](../../../tools/checks/check_come.cjs) | 26 | 직접 src 목록 없음 |
@@ -2142,7 +2142,7 @@ base: `(없음)`
 | [tools/checks/check_depth.js](../../../tools/checks/check_depth.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_draw.cjs](../../../tools/checks/check_draw.cjs) | 47 | 직접 src 목록 없음 |
 | [tools/checks/check_duel_affinity.cjs](../../../tools/checks/check_duel_affinity.cjs) | 72 | 직접 src 목록 없음 |
-| [tools/checks/check_economy.cjs](../../../tools/checks/check_economy.cjs) | 116 | 직접 src 목록 없음 |
+| [tools/checks/check_economy.cjs](../../../tools/checks/check_economy.cjs) | 120 | 직접 src 목록 없음 |
 | [tools/checks/check_editorial.cjs](../../../tools/checks/check_editorial.cjs) | 59 | 직접 src 목록 없음 |
 | [tools/checks/check_endarcs.js](../../../tools/checks/check_endarcs.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/check_energy.cjs](../../../tools/checks/check_energy.cjs) | 62 | 직접 src 목록 없음 |
@@ -2157,7 +2157,7 @@ base: `(없음)`
 | [tools/checks/check_foes.cjs](../../../tools/checks/check_foes.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_force_pledge.cjs](../../../tools/checks/check_force_pledge.cjs) | 15 | 직접 src 목록 없음 |
 | [tools/checks/check_gate.cjs](../../../tools/checks/check_gate.cjs) | 27 | 직접 src 목록 없음 |
-| [tools/checks/check_growth.cjs](../../../tools/checks/check_growth.cjs) | 121 | 직접 src 목록 없음 |
+| [tools/checks/check_growth.cjs](../../../tools/checks/check_growth.cjs) | 125 | 직접 src 목록 없음 |
 | [tools/checks/check_homemap.cjs](../../../tools/checks/check_homemap.cjs) | 30 | 직접 src 목록 없음 |
 | [tools/checks/check_house.js](../../../tools/checks/check_house.js) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_initial_realms.js](../../../tools/checks/check_initial_realms.js) | 21 | 직접 src 목록 없음 |
@@ -2176,7 +2176,7 @@ base: `(없음)`
 | [tools/checks/check_main_arcs.cjs](../../../tools/checks/check_main_arcs.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_masters.cjs](../../../tools/checks/check_masters.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_means.cjs](../../../tools/checks/check_means.cjs) | 38 | 직접 src 목록 없음 |
-| [tools/checks/check_mentor.cjs](../../../tools/checks/check_mentor.cjs) | 48 | 직접 src 목록 없음 |
+| [tools/checks/check_mentor.cjs](../../../tools/checks/check_mentor.cjs) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_named.js](../../../tools/checks/check_named.js) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_nature.cjs](../../../tools/checks/check_nature.cjs) | 52 | 직접 src 목록 없음 |
 | [tools/checks/check_new_text.cjs](../../../tools/checks/check_new_text.cjs) | 19 | 직접 src 목록 없음 |
@@ -2216,14 +2216,14 @@ base: `(없음)`
 | [tools/checks/check_war_seats.cjs](../../../tools/checks/check_war_seats.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/checks/check_when.cjs](../../../tools/checks/check_when.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_when_words.cjs](../../../tools/checks/check_when_words.cjs) | 9 | 직접 src 목록 없음 |
-| [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 92 | 직접 src 목록 없음 |
+| [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 94 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/check_zone.cjs](../../../tools/checks/check_zone.cjs) | 34 | 직접 src 목록 없음 |
 | [tools/checks/random-baseline.json](../../../tools/checks/random-baseline.json) | 146 | 직접 src 목록 없음 |
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 68 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 118 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 117 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 668 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 156 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
@@ -2265,7 +2265,7 @@ base: `(없음)`
 | [tools/lib/life_copy.cjs](../../../tools/lib/life_copy.cjs) | 20 | 직접 src 목록 없음 |
 | [tools/lib/life_lint.js](../../../tools/lib/life_lint.js) | 59 | 직접 src 목록 없음 |
 | [tools/lib/slots.js](../../../tools/lib/slots.js) | 36 | 직접 src 목록 없음 |
-| [tools/lib/split.cjs](../../../tools/lib/split.cjs) | 36 | 직접 src 목록 없음 |
+| [tools/lib/split.cjs](../../../tools/lib/split.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/maintenance/build_site.py](../../../tools/maintenance/build_site.py) | 65 | 직접 src 목록 없음 |
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |

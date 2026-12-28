@@ -32,7 +32,7 @@ jobs:
     steps:
       - id: checkout # 저장소를 받다가 멈춘 채 시간을 다 쓴 적이 있다(2026-12-28). 오래 걸리면 끊고 한 번 더 받는다
         uses: actions/checkout@v4
-        timeout-minutes: 5
+        timeout-minutes: 2 # 여느 때는 스무 초쯤 걸린다
         continue-on-error: true
       - if: steps.checkout.outcome != 'success'
         uses: actions/checkout@v4

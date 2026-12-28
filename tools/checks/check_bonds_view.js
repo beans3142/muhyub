@@ -45,5 +45,5 @@ for (let i = 0; i < N; i++) {
   if (f && f.lad === 'clan') { s.clanLives++; s.clanNamedKin += P.bonds.filter(b => b.org === f.n || b.fid === f.id).length; }
   if (f && f.lad === 'sect') { s.sectLives++; s.sectNamed += P.bonds.filter(b => b.org === f.n || b.fid === f.id).length; }
 }
-split.join({ s, ex });
+split.join({ s, ex }); for (const l of Object.values(ex)) l.length = Math.min(l.length, 12); // 보기는 몫마다 모이므로 다시 줄인다
 console.log(JSON.stringify(s, null, 1)); console.log(JSON.stringify(ex, null, 1));
