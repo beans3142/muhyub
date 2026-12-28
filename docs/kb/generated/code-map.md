@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3f8be0660267a8d0f37782bc6d54b2c365b821c4bdd79127e66b98f91f09e219`
+런타임 지문: `b91cdb1b1ee74c230d1ebea4ce53c561e9572ff9487ee893cb8f1b78731c6490`
 
 ## 도메인별 핵심 경로
 
@@ -2065,7 +2065,7 @@ base: `(없음)`
 | [tools/build_knowledge_base.py](../../../tools/build_knowledge_base.py) | 316 | 직접 src 목록 없음 |
 | [tools/checks/check_account.cjs](../../../tools/checks/check_account.cjs) | 22 | 직접 src 목록 없음 |
 | [tools/checks/check_actdeep.cjs](../../../tools/checks/check_actdeep.cjs) | 55 | 직접 src 목록 없음 |
-| [tools/checks/check_adept.cjs](../../../tools/checks/check_adept.cjs) | 35 | 직접 src 목록 없음 |
+| [tools/checks/check_adept.cjs](../../../tools/checks/check_adept.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/check_anchors.js](../../../tools/checks/check_anchors.js) | 71 | 직접 src 목록 없음 |
 | [tools/checks/check_art_identity.cjs](../../../tools/checks/check_art_identity.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/check_artworth.cjs](../../../tools/checks/check_artworth.cjs) | 47 | 직접 src 목록 없음 |

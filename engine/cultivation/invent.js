@@ -21,7 +21,7 @@ N.lived = function (P, src, mate) {
   const h = i.heartArt && i.heartArt(P); if (h) add(/빙|한/.test(h.def.sp || '') ? ['frost', '단전의 찬 기운'] : /뇌/.test(h.def.sp || '') ? ['bolt', '저릿하게 도는 기운'] : QI[h.def.wx]);
   if (P.career === 'hunter') add(['wolf', '산에서 보던 늑대의 사냥']);
   const top = Object.entries(P.myori || {}).sort((a, b) => b[1] - a[1])[0]; if (top) add({ 쾌: ['dash', '빠르게 거두는 손'], 강: ['hard', '힘으로 뚫던 손맛'], 중: ['heavy', '무게를 싣던 손맛'], 유: ['soft', '흘려 내던 손맛'], 변: ['startle', '뜻밖의 수를 내던 버릇'], 환: ['phantom', '그림자를 섞던 손'], 독: ['eye', '틈을 찾던 눈'] }[top[0]]);
-  if (out.length < 2) add(['calmly', '서두르지 않는 마음']);
+  for (const x of [['calmly', '서두르지 않는 마음'], ['reach', '한 걸음 밖에서 닿고 싶던 마음'], ['adamant', '물러서지 않겠다는 고집']]) if (out.length < 2) add(x); // 겪은 것이 적어도 고를 것은 둘이 남는다
   return out;
 };
 // 무엇을 버리는가. 버린 것은 그 무공이 못하는 일로 남는다

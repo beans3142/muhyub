@@ -30,6 +30,7 @@ for (const k of ['shell', 'crack', 'unity', 'recoil', 'aff', 'leave', 'erupt']) 
 { const src = ARTS.filter(a => a.role === '공격' && ['일류', '상승', '절세', '신공'].includes(a.g)), seen = new Set(); let n = 0;
   for (let s = 0; s < 60; s++) { const P = V2.create({ seed: 500 + s, start: V2.START_IDS[s % V2.START_IDS.length] }); P.epithet = null; P.tried = [{ 독: 5 }, { 속임: 9 }, { 여럿: 4 }, { 고비: 5 }][s % 4]; const m = src[(s * 97) % src.length], d = LIFE.INVENT.make(P, m, { gi: 5, way: ['base', 'zero'][s % 2] });
     assert(d.g !== '신공' && d.n !== m.n && !d._forms && d.inv.acts.length && PC.ACT[d.inv.flaw].flaw && !PC.of(d).own, d.n); assert(PC.of(d).acts.includes(d.inv.flaw)); assert(PC.letters(d.n).length, d.n); assert(!/\d|undefined/.test(LIFE.INVENT.tell(d))); seen.add(d.inv.acts.join() + d.inv.flaw); n++; }
-  assert(seen.size > n * 0.7, '지은 무공이 서로 같다 ' + seen.size); }
+  assert(seen.size > n * 0.7, '지은 무공이 서로 같다 ' + seen.size);
+  const P0 = V2.create({ seed: 77, start: V2.START_IDS[0] }); for (const m of src) assert(LIFE.INVENT.lived(P0, m).length >= 2, m.n + ': 담을 것이 하나뿐이다'); }
 for (const f of ['v2/index.html', 'tools/lib/base_scripts.html', ...fs.readdirSync('v2/combat/draft').map(d => `v2/combat/draft/${d}/index.html`).filter(f => fs.existsSync(f) && /engine\/bout\.js/.test(fs.readFileSync(f, 'utf8')))]) { const t = fs.readFileSync(f, 'utf8'); assert(t.indexOf('engine/adept.js') > t.indexOf('engine/pieces.js') && t.indexOf('engine/affinity.js') > 0 && t.indexOf('engine/adept.js') < t.indexOf('engine/bout.js'), f); }
 console.log('상성·숙련·호신강기·창안 검사 통과', JSON.stringify(T));
