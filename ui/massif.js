@@ -107,8 +107,9 @@ function draw(M, id, p, busy) {
 }
 WM.massif = function (svg, M) {
   const g = svg.querySelector('.wm-ms'); if (!g || !M || !M.P || !G.BLD || !G.LIFE.LAND.map) return; const zl = +svg.dataset.zl, v = svg.viewBox.baseVal, D = g._d || (g._d = new Set()); if (!g._b) g._b = [...svg.querySelectorAll('.wm-mk > .mk.vl:not(.rp), .wm-mk > .mk.gt')].map(e => /translate\(([-\d.]+) ([-\d.]+)\)/.exec(e.getAttribute('transform')).slice(1).map(Number)); let n = 0;
-  const l = Object.entries(G.PLACES2).filter(([id, p]) => isM(id, p)).sort((a, b) => a[1].y - b[1].y);
+  if (WM.bakeGroups) WM.bakeGroups(svg, g); const l = Object.entries(G.PLACES2).filter(([id, p]) => isM(id, p)).sort((a, b) => a[1].y - b[1].y);
   for (const [id, p] of l) { const s = size(id), big = X().REALM[id] || s[0] > 7.4; if (D.has(id) || !big && zl < 3 || p.x + s[0] + 3 < v.x || p.x - s[0] - 3 > v.x + v.width || p.y + s[1] < v.y || p.y - s[1] - s[2] > v.y + v.height) continue; if (n++ >= 4) { requestAnimationFrame(() => svg.isConnected && WM.massif(svg, M)); return; } D.add(id); const h = draw(M, id, p, g._b); if (h) g.insertAdjacentHTML('beforeend', `<g class="${big ? '' : 'sm'}">${h}</g>`); const CP = !X().REALM[id] && WM.compound && WM.compound(M, id), names = CP && WM.addMarks && !svg.classList.contains('names') ? CP.parts.filter(q => !q.on || !veiled(WM.openHills(M, q.f, q.sc), q)).map((q, i) => ({ n: q.n, x: p.x + q.x, y: p.y + q.y - (q.up > .3 ? q.up - .1 : 0) + .08, kx: q.crown ? .05 : q.hill || q.own || q.k === '본전' ? .042 : .034, pr: q.crown ? 4.8 : q.k === '본전' ? 5 : q.own ? 6 + i * .02 : 7 + i * .02 })) : []; if (names.length) WM.addMarks(svg, names.filter(q => WM.sees(M, q.x, q.y))); }
+  if (n && WM.bakeGroups) WM.bakeGroups(svg, g);
 };
 WM._massif = { draw, size, isM, KIND };
 })(typeof window !== 'undefined' ? window : globalThis);
