@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `eefa836cd8466d995dda45b0061de7055f3b7a04fa3e4727d237f7d84f5f2092`
+런타임 지문: `2885a2e6131a77ed102fc14e46f373e401ad7dfee6368a4c430c944bdff5a400`
 
 ## 도메인별 핵심 경로
 
@@ -1151,7 +1151,7 @@ base: `(없음)`
 | [engine/events/pool.js](../../../engine/events/pool.js) | 75 | v2/index.html #753 |
 | [engine/events/reader.js](../../../engine/events/reader.js) | 379 | v2/index.html #245 |
 | [engine/events/record.js](../../../engine/events/record.js) | 68 | v2/index.html #634 |
-| [engine/events/scene.js](../../../engine/events/scene.js) | 646 | v2/index.html #247 |
+| [engine/events/scene.js](../../../engine/events/scene.js) | 730 | v2/index.html #247 |
 | [engine/events/scout.js](../../../engine/events/scout.js) | 133 | v2/index.html #281 |
 | [engine/events/selfact.js](../../../engine/events/selfact.js) | 172 | v2/index.html #693 |
 | [engine/events/selfback.js](../../../engine/events/selfback.js) | 61 | v2/index.html #696 |
@@ -1162,7 +1162,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #349 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #687 |
 | [engine/events/when.js](../../../engine/events/when.js) | 174 | v2/index.html #631 |
-| [engine/life.js](../../../engine/life.js) | 11260 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11261 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #288 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #283 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #299 |
@@ -1250,7 +1250,7 @@ base: `(없음)`
 | [v2/combat/draft/yeon-core.js](../../../v2/combat/draft/yeon-core.js) | 116 | 직접 src 목록 없음 |
 | [v2/combat/draft/yeon-play.js](../../../v2/combat/draft/yeon-play.js) | 175 | 직접 src 목록 없음 |
 | [v2/combat/draft/yeon.css](../../../v2/combat/draft/yeon.css) | 106 | 직접 src 목록 없음 |
-| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4364 | v2/index.html #413 |
+| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4365 | v2/index.html #413 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 905 | v2/index.html #4 |
 | [v2/combat/hybrid/hybrid.css](../../../v2/combat/hybrid/hybrid.css) | 655 | 직접 src 목록 없음 |
 | [v2/combat/hybrid/hybrid.js](../../../v2/combat/hybrid/hybrid.js) | 1133 | 직접 src 목록 없음 |
