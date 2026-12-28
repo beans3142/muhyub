@@ -21,7 +21,7 @@
   // 경지마다 다른 갈래의 힘(p38 3-3). 마공은 일류까지 사납고, 절정부터 마성이 발목을 잡고, 화경에서 비슷해진다. 사공은 낮은 데서 실전과 눈속임으로 앞선다
   const CURVE = {
     마공: [1, 1.37, 1.33, 1.42, 1.09, 1.08, 1.06, 1.03, 1.03],
-    사공: [1, 1.1, 1.14, 1.18, 1.02, 1.05, 1.07, 1.04, 1.04],
+    사공: [1, 1.06, 1.08, 1.1, 1.02, 1.03, 1.04, 1.02, 1.02], // 나머지는 겪은 싸움이 채운다(adept.js)
   };
   const curve = (f) => (CURVE[f.way] ? CURVE[f.way][clamp(f.realm | 0, 0, 8)] : 1);
   // 마성: 절정과 초절정의 마공은 싸움이 길어지거나 크게 다치면 이지가 흐려진다. 그 한 수는 사납지만 제 몸을 비운다
@@ -80,11 +80,20 @@
   // 막은 병기가 버티는가
   const breaks = (B, sp, d, bare) =>
     !!(sp && sp.emit && sp.tier >= 2 && !B.spec.spar && !bare && !d.broken && (d.blade | 0) < 3 && sp.tier > tierOf(d)) && B.R() < 0.6;
-  // 호신강기: 내력이 남은 동안 강기가 아닌 수를 덜어 낸다
+  // 두르지 않아도 몸에 도는 기운: 내력이 남은 동안 강기가 아닌 수를 조금 덜어 낸다
   function shield(d, sp) {
     if (!((d.emit || 0) >= 6) || d.qi < 0.25 || (sp && sp.tier >= 2)) return 1;
-    d.qi = clamp(d.qi - 0.03 * cost(d), 0, 1);
-    return 0.8;
+    d.qi = clamp(d.qi - 0.015 * cost(d), 0, 1);
+    return 0.9;
+  }
+  // 호신강기: 고르는 받는 수(p38 7장). 강기가 아닌 수는 거의 막고, 강기에는 금이 간다. 강기를 몸에 두르는 일이라 화경부터다. 한 번 두르면 세 수 동안 다시 두르지 못한다
+  const canShell = (d) => (d.realm || 0) >= 6 && (d.emit || 0) >= 6 && d.qi >= 0.22 && !(d.shellAt != null && (d.acts || 0) - d.shellAt < 3);
+  const shellP = (d, sp) => (sp && sp.tier >= 3 ? 0.08 : sp && sp.tier >= 2 ? clamp(0.3 + 0.05 * ((d.emit || 0) - 8), 0.15, 0.6) : sp && sp.emit ? 0.82 : 0.93);
+  function shell(d, sp) {
+    const v = { p: shellP(d, sp), hold: d.way === "정종" ? 0.04 : 0.08, crack: 0.6 };
+    d.qi = clamp(d.qi - (sp && sp.tier >= 2 ? 0.2 : 0.12) * clamp(cost(d), 0.6, 1.5), 0, 1);
+    d.shellAt = d.acts || 0;
+    return v;
   }
 
   // ---------- 공력대결 ----------
@@ -174,6 +183,8 @@
         ev.push({ k: "fall", who: lose.id, by: lose === me ? foe.id : "me", art: "내력" });
       }
     }
+    // 맞댄 손으로 상대의 기운이 넘어온다. 이긴 쪽도 찬 기운과 뜨거운 기운, 독과 마기에서는 온전하지 못하다
+    if (!spar && how !== "slip" && hurt.leave) for (const [f, o] of [[me, foe], [foe, me]]) hurt.leave(f, o, lose === f ? 0.7 : 0.3, ev);
     // 이긴 쪽이 먼저 움직인다
     me.t = B.clock + (lose === me ? 6 : 2);
     foe.t = B.clock + (lose === foe ? 6 : how === "slip" ? 2.5 : 3);
@@ -218,7 +229,7 @@
     };
   }
 
-  const api = { PUR, cost, refill, power, flow, emitOf, EMIT, EMIT_BY, emitPick, tierOf, guardLoss, breaks, shield, canClash, clashOdds, openClash, clashRound, clashAuto, edge, raving, BEATS, ofP, ofN, lateOf };
+  const api = { PUR, cost, refill, power, flow, emitOf, EMIT, EMIT_BY, emitPick, tierOf, guardLoss, breaks, shield, canShell, shellP, shell, canClash, clashOdds, openClash, clashRound, clashAuto, edge, raving, BEATS, ofP, ofN, lateOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.BOUT_ENERGY = api;
 })(typeof window !== "undefined" ? window : globalThis);

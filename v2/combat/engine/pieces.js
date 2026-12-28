@@ -123,7 +123,58 @@
     hunt: { pair: 1, w: ["피 냄새를 따라가고", "피 냄새를 따라 끝까지 쫓는다"], t: ["피 냄새를 좇아 한 번 더 뛰어들었다.", "피 냄새를 좇아 한 번 더 뛰어들어 왔다."], post: (c) => { if (landed(c.out) && c.lv(c.d, "bleed") > 0.2 && c.r(0.4)) { c.hurtD(0.045 * c.s); return true; } } },
     storm: { pair: 1, w: ["벼락을 몰고 다니고", "구름처럼 흘리다 벼락을 떨어뜨린다"], t: ["흘러가던 획 끝에서 벼락이 떨어졌다.", "흘러가던 획 끝에서 벼락이 떨어졌다."], pre: (c) => { if (c.as.run >= 1 || c.as.lent) { c.x *= 1 + 0.2 * c.s; return true; } } },
     mirage: { pair: 1, w: ["그림자마다 칼을 숨기고", "그림자마다 칼을 숨긴다"], t: ["그림자 가운데 하나가 진짜로 베었다.", "그림자인 줄 알고 버려둔 것이 베고 지나갔다."], post: (c) => { if (c.out === "evade" && c.r(0.5)) { c.hurtD(0.04 * c.s); return true; } } },
+    // ---------- 하품의 흠 ----------
+    // 등급 안에서 처지는 무공은 수치가 낮은 것이 아니라 못하는 일이 하나 있다. 한 우물로 벽을 넘은 사람은 이 흠을 메운다
+    loud: { flaw: 1, w: ["", "시작이 커서 어디로 올지 먼저 보인다"], t: ["치켜든 손이 너무 컸다. 상대가 먼저 비켜 섰다.", "치켜든 손이 크다. 어디로 올지 먼저 보였다."],
+      pre: (c) => { if (c.guard === "피하기" || c.guard === "되받아치기") { c.p += 0.11; return c.r(0.4); } } },
+    winded: { flaw: 1, w: ["", "몇 합이 지나면 숨이 달린다"], t: ["숨이 차 수의 끝이 무뎌졌다.", "상대의 수 끝이 무뎌졌다. 숨이 찬 것이다."],
+      pre: (c) => { if ((c.a.acts || 0) >= 4) { c.a.sta = clamp(c.a.sta - 0.04, 0, 1); c.x *= 0.92; return c.r(0.3); } } },
+    planted: { flaw: 1, w: ["", "발이 묶여 있어 거리가 벌어지면 힘을 잃는다"], t: ["거리가 벌어지자 힘이 끝까지 실리지 않았다.", "한 걸음 물러서니 상대의 수가 힘을 잃었다."],
+      pre: (c) => { if (c.gap === 2) { c.x *= 0.72; return true; } if (c.gap === 1) c.x *= 0.95; } },
+    shallow: { flaw: 1, w: ["", "제대로 막는 상대에게는 힘이 남지 않는다"], t: ["막은 자리에서 수가 그대로 멈췄다.", "막으니 그것으로 끝이었다. 뒤따르는 힘이 없다."],
+      pre: (c) => { if (c.guard === "막기") { c.x *= 0.72; c.p += 0.04; return c.r(0.3); } } },
+    hollow: { flaw: 1, w: ["", "헛치고 나면 옆구리가 빈다"], t: ["헛친 뒤로 옆구리가 비었다.", "헛친 상대의 옆구리가 훤히 비었다."],
+      post: (c) => { if (c.out === "evade" || c.out === "miss" || c.out === "parry") { c.a.exposed = Math.max(c.a.exposed || 0, 0.16); return c.r(0.6); } } },
+    rote: { flaw: 1, w: ["", "정해진 순서대로만 이어져 거듭 보면 읽힌다"], t: ["다음에 무엇이 나올지 상대가 이미 알고 있었다.", "앞서 본 순서 그대로였다. 다음 수가 보인다."],
+      pre: (c) => { const n = (c.as.rote = (c.as.rote || 0) + 1); if (n >= 4) { c.p += Math.min(0.14, 0.05 * (n - 3)); return c.r(0.3); } } },
+    meek: { flaw: 1, w: ["", "제가 먼저 칠 때는 힘이 없다"], t: ["먼저 내지른 수에는 힘이 실리지 않았다.", "먼저 들어온 수는 가벼웠다."],
+      dpost: (c) => { c.ds.met = 1; }, pre: (c) => { if (!c.as.met) { c.x *= 0.82; return c.r(0.5); } c.as.met = 0; } },
+    thirst: { flaw: 1, w: ["", "내력을 물 쓰듯 쓴다"], t: ["한 수마다 단전이 푹푹 꺼졌다.", "상대의 숨이 벌써 거칠다. 내력을 너무 쓴다."],
+      pre: (c) => { c.a.qi = clamp((c.a.qi || 0) - 0.045, 0, 1); if (c.a.qi < 0.2) { c.x *= 0.85; return true; } } },
+    // ---------- 상품의 비장의 수 ----------
+    // 손꼽히는 무공은 몰렸을 때 꺼낼 것이 하나 더 있다. 한 판에 한 번이고, 그 뒤 몇 수는 무공이 제 모습을 다 드러낸다
+    lastblow: { clutch: 1, w: ["", "몰리면 남은 힘을 한 수에 모은다"], t: ["물러설 데가 없었다. 남은 힘을 한 수에 모두 모았다.", "다 몰아붙였다고 여긴 순간 가장 무거운 수가 왔다."],
+      pre: (c) => c.spent(c.a, () => { c.x *= 1.45; c.p -= 0.12; }) },
+    laststep: { clutch: 1, w: ["", "몰리면 눈앞에서 사라졌다가 옆에서 나타난다"], t: ["베였다고 여긴 순간 내 발이 먼저 움직여 있었다.", "분명히 벨 자리였는데 사람이 없었다."],
+      dpre: (c) => c.spent(c.d, () => { c.x *= 0.3; c.d.calm = 0.15; }) },
+    lastmask: { clutch: 1, w: ["", "몰리면 끝까지 감춰 둔 수를 꺼낸다"], t: ["여태 한 번도 보이지 않은 수를 꺼냈다.", "한 번도 보지 못한 수가 나왔다. 여태 감추고 있었다."],
+      pre: (c) => c.spent(c.a, () => { c.p *= 0.35; c.x *= 1.15; }) },
+    lastturn: { clutch: 1, w: ["", "몰리면 받은 힘을 남김없이 돌려보낸다"], t: ["맞은 힘을 몸 안에서 한 바퀴 돌려 그대로 내보냈다.", "때린 힘이 고스란히 내 가슴으로 돌아왔다."],
+      dpost: (c) => { if (c.dmg > 0.04) return c.spent(c.d, () => c.hurtA(Math.min(0.15, c.dmg * 0.8))); } },
+    lastburn: { clutch: 1, w: ["", "몰리면 단전에 남은 것을 한꺼번에 태운다"], t: ["단전에 남은 것을 한꺼번에 태웠다. 손끝이 밝아졌다.", "꺼져 가던 기운이 갑자기 치솟았다."],
+      pre: (c) => { if ((c.a.qi || 0) > 0.15) return c.spent(c.a, () => { const q = Math.min(0.4, c.a.qi - 0.05); c.a.qi -= q; c.x *= 1.15 + 1.1 * q; }); } },
+    // ---------- 피는 때 ----------
+    // 일찍 피는 무공은 몇 성 만에 다 열리지만 밑천이 드러난다. 늦게 피는 무공은 대성에서 남이 못 하는 일을 하나 얻는다
+    stale: { flaw: 1, w: ["", "사나움이 오래가지 않아 여러 합을 버틴 사람에게는 밑천이 보인다"], t: ["몰아치던 수가 바닥을 보였다. 상대가 침착해졌다.", "사납던 수가 같은 데를 맴돈다. 밑천이 보인다."],
+      pre: (c) => { if ((c.a.acts || 0) >= 5) { c.p += 0.07; return c.r(0.3); } } },
+    ripeflow: { ripe: 1, w: ["", "대성하면 초식의 순서가 사라져 수마다 새롭다"], t: ["앞 수와 뒤 수 사이에 이음매가 없었다.", "어디까지가 한 수인지 알 수 없다."],
+      pre: (c) => { if (c.as.lastForm && c.as.lastForm !== c.form.n) { c.p -= 0.09; c.x *= 1.1; c.as.lastForm = c.form.n; return c.r(0.4); } c.as.lastForm = c.form.n; } },
+    ripestill: { ripe: 1, w: ["", "대성하면 받아 낸 자리가 그대로 치는 자리가 된다"], t: ["받는 것과 치는 것이 한 동작이었다.", "막은 손이 그대로 치는 손이 되었다."],
+      dpost: (c) => { if (held(c.out) || c.out === "evade") c.ds.still = 1; }, pre: (c) => { if (c.as.still) { c.as.still = 0; c.x *= 1.22; c.p -= 0.06; return true; } } },
+    riperoot: { ripe: 1, w: ["", "대성하면 아무리 흔들어도 뿌리가 남는다"], t: ["흔들렸다가도 발바닥부터 다시 이어졌다.", "아무리 흔들어도 뿌리는 그 자리에 있었다."],
+      dpre: (c) => { if (c.d.hp < 0.6) { c.x *= 0.84; c.d.sta = clamp(c.d.sta + 0.03, 0, 1); return c.r(0.4); } } },
+    ripeone: { ripe: 1, w: ["", "대성하면 한 동작에 모든 초식이 담긴다"], t: ["단순한 한 동작이었다. 그 안에 모든 초식이 들어 있었다.", "단순한 한 동작인데 막을 데가 떠오르지 않았다."],
+      pre: (c) => { if ((c.a.acts || 0) % 3 === 2) { c.p *= 0.62; c.x *= 1.18; return true; } } },
   };
+  // 조각의 결. 흠과 비장의 수, 대성의 선물은 이 결 안에서 이름에 따라 갈린다
+  const GRAIN = { heavy: "heavy hard tyrant quake bear mount sunder iron stone tiger wave shatter bite", quick: "swift wind dash gale chain flash star reach eagle wolf hunt needle", trick: "phantom cloud startle soul mirage dark glare void eye python seize", soft: "soft taiji adamant rebound pine calmly crane phoenix divine crown dragon", fire: "frost flame bolt venom blood drain demon ruin wildfire storm" };
+  const GRAINOF = {}; for (const k in GRAIN) for (const a of GRAIN[k].split(" ")) GRAINOF[a] = k;
+  const FLAWS = { heavy: ["loud", "winded", "planted"], quick: ["shallow", "hollow", "winded"], trick: ["rote", "shallow", "hollow"], soft: ["meek", "rote", "planted"], fire: ["thirst", "hollow", "rote"] },
+    CLUTCH = { heavy: "lastblow", quick: "laststep", trick: "lastmask", soft: "lastturn", fire: "lastburn" },
+    RIPE = ["ripeflow", "ripestill", "riperoot", "ripeone"];
+  const hash = (s) => { let h = 2166136261; for (const x of String(s)) { h ^= x.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // 몇 성에 무엇이 열리는가. 일찍 피면 세 성 만에 다 열리고, 늦게 피면 반을 넘겨서야 열린다
+  const OPEN = { "": [1, 4, 6, 8, 10, 11, 12], early: [1, 1, 2, 3, 3, 4, 4], late: [1, 6, 8, 9, 10, 11, 12] };
   // 저만의 규칙을 가진 무공. 이름의 글자보다 앞선다
   const OWN = {
     이십사수매화검법: { w: ["", "꽃잎이 쌓일수록 어느 것이 칼인지 알 수 없다. 마지막 한 송이만 진짜다"], t: ["흩날리던 꽃잎 가운데 하나가 칼이었다.", "꽃잎 하나가 뺨을 스쳤다. 그것이 칼이었다."], pre: (c) => { const n = (c.as.petal = (c.as.petal || 0) + 1); c.p -= 0.035 * c.s * Math.min(5, n); if (n >= 5) { c.as.petal = 0; c.x *= 1.7; return true; } } },
@@ -131,21 +182,54 @@
     태극혜검: { w: ["", "먼저 치면 평범하다. 상대가 힘을 실을수록 크게 돌려보낸다"], t: ["받은 힘을 원으로 닫아 그대로 돌려보냈다.", "내 힘이 원에 갇혀 고스란히 되돌아왔다."], pre: (c) => { if (c.as.circle) { c.x *= 1 + Math.min(1, c.as.circle) ; c.p -= 0.12; c.as.circle = 0; return true; } c.x *= 0.88; }, dpost: (c) => { c.ds.circle = Math.min(1.2, (c.ds.circle || 0) + (held(c.out) ? 0.5 : 0.25) * (c.mk === "강" || c.mk === "중" ? 1.6 : 1)); } },
     태극검: { w: ["", "상대의 힘이 끝난 자리에서 시작한다"], t: ["상대의 힘이 다한 자리에서 칼이 나갔다.", "내 힘이 다한 자리에서 상대의 칼이 시작되었다."], dpost: (c) => { if (c.out !== "hit") c.ds.lent = 1; }, pre: (c) => { if (c.as.lent) { c.as.lent = 0; c.x *= 1.3; return true; } } },
     창궁무애검법: { w: ["", "첫수를 받으면 물러설 자리가 사라진다"], t: ["하늘을 가른 듯한 한 획에 상대가 물러설 자리를 잃었다.", "하늘이 통째로 내려오는 것 같았다. 물러설 자리가 없다."], pre: (c) => { if (c.as.sky && c.guard === "피하기") { c.p -= 0.28; return true; } }, post: (c) => { if (!c.as.sky && c.out !== "evade" && c.out !== "miss") { c.as.sky = 1; c.tire(0.12); return true; } } },
-    제왕검형: { w: ["", "물러서지 않고 한 걸음씩 다가가 누른다"], t: ["한 걸음 다가설 때마다 상대의 칼끝이 내려갔다.", "한 걸음 다가올 때마다 칼끝이 무거워진다."], post: (c) => { c.as.step = Math.min(5, (c.as.step || 0) + 1); c.near(); c.tire(0.025 * c.as.step); return c.as.step >= 3 && c.r(0.5); } },
+    제왕검형: { w: ["", "물러서지 않고 한 걸음씩 다가가 누른다"], t: ["한 걸음 다가설 때마다 상대의 칼끝이 내려갔다.", "한 걸음 다가올 때마다 칼끝이 무거워진다."], post: (c) => { c.as.step = Math.min(5, (c.as.step || 0) + 1); c.near(); c.tire(0.04 * c.as.step); c.late(0.03 * c.as.step); return c.as.step >= 3 && c.r(0.5); } },
     사일검법: { w: ["", "저보다 높은 상대에게 첫수가 산다"], t: ["해를 등진 첫수가 높은 상대의 눈을 찔렀다.", "해를 등진 한 점이 눈으로 날아들었다."], pre: (c) => { if (!c.as.sun) { c.as.sun = 1; const up = (c.d.realm || 0) >= (c.a.realm || 0); c.p -= up ? 0.4 : 0.15; c.x *= up ? 1.5 : 1.1; return true; } } },
-    오호단문도: { w: ["", "다섯 번 몰아쳐 병기부터 부순다. 끊기면 처음부터다"], t: ["다섯 번째 도가 떨어졌다. 받아 낸 병기가 버티지 못했다.", "다섯 번째 도까지는 받아 낼 수 없었다."], post: (c) => { c.as.five = c.out === "evade" || c.out === "miss" || c.out === "parry" ? 0 : (c.as.five || 0) + 1; c.tire(0.05 * c.as.five); if (c.as.five >= 4) { c.as.five = 0; if (!c.d.broken && !c.bareD) { c.d.broken = 1; return "snap"; } c.hurtD(0.12); return true; } }, pre: (c) => { c.x *= 1 + 0.16 * (c.as.five || 0); c.p -= 0.04 * (c.as.five || 0); } },
+    오호단문도: { w: ["", "다섯 번 몰아쳐 병기부터 부순다. 끊기면 처음부터다"], t: ["다섯 번째 도가 떨어졌다. 받아 낸 병기가 버티지 못했다.", "다섯 번째 도까지는 받아 낼 수 없었다."], post: (c) => { c.as.five = c.out === "evade" || c.out === "miss" || c.out === "parry" ? 0 : (c.as.five || 0) + 1; c.tire(0.05 * c.as.five); if (c.as.five >= 4) { c.as.five = 0; if (!c.d.broken && !c.bareD) { c.d.broken = 1; return "snap"; } c.hurtD(0.12); return true; } }, pre: (c) => { c.x *= 1 + 0.2 * (c.as.five || 0); c.p -= 0.04 * (c.as.five || 0); } },
     타구봉법: { w: ["", "제 힘이 모자라도 상대의 기세를 빌린다"], t: ["사납게 덤비던 기세가 제 다리에 걸렸다.", "기세 좋게 나갔다가 봉에 걸려 휘청였다."], pre: (c) => { const m = Math.max(0, c.d.mom || 0) + (c.d.recentMyo === "강" || c.d.recentMyo === "중" ? 0.35 : 0); if (m > 0.2) { c.x *= 1 + 0.6 * Math.min(1, m); c.p -= 0.15 * Math.min(1, m); return true; } } },
     백보신권: { w: ["", "백 걸음 밖에서도 주먹이 닿는다"], t: ["주먹은 여기 있는데 상대의 가슴이 먼저 패였다.", "닿지도 않은 주먹에 가슴이 패였다."], pre: (c) => { if (c.gap === 2) { c.x *= 1.6; c.p -= 0.22; return true; } if (c.gap === 0) c.x *= 0.92; }, post: (c) => { if (landed(c.out)) c.away(); } },
-    칠상권: { w: ["", "겉보다 속을 먼저 상하게 한다. 치는 사람도 상한다"], t: ["겉은 멀쩡한데 상대가 피를 토했다. 내 속도 뒤집혔다.", "겉은 멀쩡한데 속이 뒤집혔다. 치는 쪽도 입가를 닦는다."], post: (c) => { if (c.out === "block" || landed(c.out)) { c.add("internal", 0.7, 60); if (c.out === "block") c.hurtD(0.08); c.cost(0.016); return true; } } },
+    칠상권: { w: ["", "겉보다 속을 먼저 상하게 한다. 치는 사람도 상한다"], t: ["겉은 멀쩡한데 상대가 피를 토했다. 내 속도 뒤집혔다.", "겉은 멀쩡한데 속이 뒤집혔다. 치는 쪽도 입가를 닦는다."], post: (c) => { if (c.out === "block" || landed(c.out)) { c.add("internal", 0.7, 60); if (c.out === "block") c.hurtD(0.1); c.cost(0.012); return true; } } },
     만천화우: { w: ["", "하늘을 덮어 피할 자리가 없다. 쏟고 나면 빈손이다"], t: ["하늘이 어두워졌다. 어디로 피해도 침이 있었다.", "하늘이 어두워졌다. 피할 데가 없었다."], pre: (c) => { if (!c.as.rain) { c.as.rain = 1; c.p *= c.guard === "피하기" ? 0.15 : 0.55; c.x *= 1.8; return true; } c.x *= 0.85; } },
     밀종대수인: { w: ["", "손바닥이 닿고 나서 두 번째 힘이 온다"], t: ["늦게 온 힘이 상대의 등으로 빠져나갔다.", "막았다고 여긴 다음에 두 번째 힘이 왔다."], post: (c) => { if (c.out === "block" || landed(c.out)) { c.hurtD(c.out === "block" ? 0.09 : 0.05); return true; } } },
     천마신공: { w: ["", "다른 마공을 굴복시키고 마성에 먹히지 않는다"], t: ["검은 기운 앞에서 상대의 기세가 꺾였다.", "검은 기운이 내 기운을 먹어 들어온다."], pre: (c) => { if (c.d.way === "마공") { c.p -= 0.2; c.x *= 1.25; } c.a.exposed = 0; const q = Math.min(c.d.qi || 0, 0.07); c.d.qi -= q; c.a.qi = clamp(c.a.qi + q, 0, 1); c.x *= 1.15; c.tire(0.03); return c.r(0.4); } },
     천마군림보: { w: ["", "걸음마다 상대의 무릎을 굳힌다"], t: ["한 걸음에 상대의 무릎이 굳었다.", "한 걸음 다가왔을 뿐인데 무릎이 굳었다."], post: (c) => { c.late(0.2); c.tire(0.04); return c.r(0.6); } },
     빙백신공: { w: ["", "느리게 하는 데서 그치지 않고 얼린다. 언 자리는 깨진다"], t: ["얼어붙은 자리가 깨졌다.", "얼어붙은 자리가 깨졌다."], pre: (c) => { if (c.ds.iced) { c.ds.iced = 0; c.x *= 1.8; return true; } }, post: (c) => { if (c.out !== "evade" && c.out !== "miss") { c.ds.rime = (c.ds.rime || 0) + 0.55; c.late(0.1); if (c.ds.rime >= 1) { c.ds.rime = 0; c.ds.iced = 1; c.add("freeze", 0.8, 14); } } } },
-    자하신공: { w: ["", "싸움이 길어져도 내력이 마르지 않는다"], t: ["숨이 가쁠 때가 되었는데 단전이 도로 차올랐다.", "지칠 때가 되었는데 자줏빛이 도로 짙어졌다."], pre: (c) => { c.a.qi = clamp((c.a.qi || 0) + 0.05, 0, 1); c.a.sta = clamp(c.a.sta + 0.04, 0, 1); const n = Math.min(8, c.a.acts || 0); c.x *= 1 + 0.055 * n; return n >= 6; } },
-    혈영대법: { w: ["", "상대가 흘린 피를 제 힘으로 쓴다"], t: ["바닥의 피가 내 쪽으로 끌려왔다. 상처가 아문다.", "바닥의 내 피가 상대에게 끌려간다."], post: (c) => { const v = c.lv(c.d, "bleed"); if (landed(c.out)) c.add("bleed", 0.3, 50); if (v > 0.15) { c.a.hp = clamp(c.a.hp + 0.03 * Math.min(1.5, v), 0, 1); return true; } } },
+    자하신공: { w: ["", "싸움이 길어져도 내력이 마르지 않는다"], t: ["숨이 가쁠 때가 되었는데 단전이 도로 차올랐다.", "지칠 때가 되었는데 자줏빛이 도로 짙어졌다."], pre: (c) => { c.a.qi = clamp((c.a.qi || 0) + 0.05, 0, 1); c.a.sta = clamp(c.a.sta + 0.04, 0, 1); const n = Math.min(8, c.a.acts || 0); c.x *= 1 + 0.075 * n; return n >= 5 && c.r(0.6); } },
+    혈영대법: { w: ["", "상대가 흘린 피를 제 힘으로 쓴다"], t: ["바닥의 피가 내 쪽으로 끌려왔다. 상처가 아문다.", "바닥의 내 피가 상대에게 끌려간다."], post: (c) => { const v = c.lv(c.d, "bleed"); if (landed(c.out)) c.add("bleed", 0.42, 50); if (v > 0.15) { c.a.hp = clamp(c.a.hp + 0.05 * Math.min(1.5, v), 0, 1); return true; } } },
     항룡십팔장: { w: ["", "한 장에 다 쓰지 않는다. 남긴 힘이 다음 장을 키운다"], t: ["남겨 둔 힘이 다음 장에 겹쳤다. 용이 울었다.", "앞 장보다 무거운 장이 왔다. 용이 우는 소리가 났다."], pre: (c) => { const n = (c.as.held = Math.min(4, (c.as.held || 0) + 1)); c.x *= 0.92 + 0.2 * n; return n >= 4; }, post: (c) => { if (c.out === "evade" || c.out === "miss") c.as.held = Math.max(1, (c.as.held || 1) - 1); else c.tire(0.05); } },
     철랑도법: { w: ["", "쇠 늑대처럼 낮게 파고들어 문다. 문 병기도 상처도 놓지 않는다"], t: ["쇠 늑대가 문 듯 상처가 벌어졌다. 한 번 문 자리는 놓지 않는다.", "쇠 이빨에 물린 것 같다. 떨치려 하자 상처가 더 벌어졌다."], post: (c) => { if (landed(c.out)) { c.ds.jaw = (c.ds.jaw || 0) + 1; c.near(); if (c.ds.jaw >= 2) { c.add("bleed", 0.35, 45); return true; } } else if (c.out === "block") { c.ds.wear = (c.ds.wear || 0) + 0.2; } }, pre: (c) => { if (c.ds.jaw) c.x *= 1 + 0.07 * Math.min(3, c.ds.jaw); } },
+    구수북두정염검법: { w: ["", "일곱 별을 하나씩 찍어 두었다가 다 이어지면 한꺼번에 타오른다"], t: ["찍어 둔 자리들이 이어지며 한꺼번에 타올랐다.", "스쳤던 자리들이 별자리처럼 이어지며 타올랐다."], post: (c) => { if (c.out === "evade" || c.out === "miss") return; c.as.dipper = (c.as.dipper || 0) + (landed(c.out) ? 2 : 1); if (c.as.dipper >= 7) { c.as.dipper = 0; c.hurtD(0.13); c.add("burn", 0.7, 60); c.late(0.1); return true; } } },
+    파천반랑검: { w: ["", "방금 받은 수를 그 결 그대로 돌려준다"], t: ["조금 전에 받은 수가 내 칼끝에서 그대로 나갔다.", "조금 전에 내가 쓴 수였다. 그것이 내게 돌아왔다."], dpost: (c) => { c.ds.echo = c.mk; c.ds.echoX = landed(c.out) ? 1.2 : 1.42; }, pre: (c) => { if (c.as.echo) { c.x *= c.as.echoX; if (c.as.echo === "쾌" || c.as.echo === "변" || c.as.echo === "환") c.p -= 0.12; c.as.echo = null; return true; } } },
+    파사철음공: { w: ["", "소리라서 손으로는 막지 못한다. 어두운 기운일수록 크게 흔들린다"], t: ["쇳소리가 막은 손을 지나 몸속을 울렸다.", "막았는데 소리가 손을 지나 몸속을 울렸다."], pre: (c) => { const dark = c.d.way === "마공" || c.d.way === "사공"; if (dark) c.x *= 1.3; if (c.guard === "막기" || c.guard === "흘리기") { c.p *= 0.6; return true; } return dark && c.r(0.4); } },
+    진무양운검술: { w: ["", "해가 구름에 들고 나듯 가벼운 수와 무거운 수를 번갈아 낸다"], t: ["구름에 들었던 해가 나오듯 칼이 밝아졌다.", "구름 같던 칼이 갑자기 해처럼 밝아졌다."], pre: (c) => { c.as.sunny = !c.as.sunny; if (c.as.sunny) { c.x *= 0.8; c.p -= 0.06; return; } c.x *= 1.5; c.p -= 0.08; return true; }, post: (c) => { if (!c.as.sunny && landed(c.out)) c.add("burn", 0.4, 45); } },
+    설삼신검결: { w: ["", "눈 속의 삼처럼 싸우는 동안 제 몸을 기른다"], t: ["찬 기운이 한 바퀴 돌자 상처의 피가 멎었다.", "상대의 상처에서 피가 멎는다. 찬 기운이 몸을 돌고 있다."], pre: (c) => { if (c.a.conditions && c.a.conditions.bleed) c.a.conditions.bleed.power *= 0.5; }, post: (c) => { if (c.out === "evade" || c.out === "miss") return; c.add("cold", 0.3, 40); c.a.hp = clamp(c.a.hp + (landed(c.out) ? 0.022 : 0.01), 0, 1); return landed(c.out) && c.a.hp < 0.85; } },
+    파천명창술: { w: ["", "막힌 자리를 거듭 찔러 끝내 구멍을 낸다"], t: ["거듭 두드린 자리가 끝내 뚫렸다.", "같은 데를 거듭 찔렸다. 막던 자리가 끝내 뚫렸다."], pre: (c) => { const n = c.as.bore || 0; if (n && c.guard) { c.p -= 0.11 * n; c.x *= 1 + 0.16 * n; return n >= 2; } }, post: (c) => { c.as.bore = held(c.out) ? Math.min(4, (c.as.bore || 0) + 1) : landed(c.out) ? 0 : c.as.bore || 0; } },
+    창천왕진법: { w: ["", "수를 거듭할수록 상대가 설 땅이 좁아진다"], t: ["마지막 자리를 디뎠다. 상대가 설 땅이 남지 않았다.", "어느새 사방이 막혔다. 설 땅이 없다."], post: (c) => { c.as.ring = Math.min(5, (c.as.ring || 0) + 1); c.late(0.035 * c.as.ring); c.tire(0.015 * c.as.ring); if (c.as.ring >= 4) c.d.exposed = Math.max(c.d.exposed || 0, 0.14); return c.as.ring === 4; } },
+    경천신도: { w: ["", "첫 도가 하늘을 놀랜다. 상대가 반쯤 무너질 때 한 번 더 온다"], t: ["하늘이 놀란 듯 소리가 먼저 끊겼다. 도가 그 뒤에 떨어졌다.", "소리가 먼저 끊겼다. 도가 떨어진 것은 그다음이었다."], pre: (c) => { if (!c.as.sky1 || (!c.as.sky2 && c.d.hp < 0.5)) { if (c.as.sky1) c.as.sky2 = 1; c.as.sky1 = 1; c.x *= 1.6; c.p -= 0.2; c.tire(0.08); return true; } } },
+    파검식: { w: ["", "상대의 병기를 본 만큼 그것을 깨는 길이 보인다. 검을 쥔 상대에게 가장 매섭다"], t: ["저 병기가 가지 못하는 길이 보였다. 그리로 찔렀다.", "내 병기가 닿지 못하는 길로만 들어온다."], pre: (c) => { const same = /검/.test(String(((c.d.forms || [])[0] || {}).weapon || "")), n = (c.as.know = (c.as.know || 0) + 1); if (same || n >= 3) { c.p -= same ? 0.2 : 0.13; c.x *= same ? 1.22 : 1.1; return true; } } },
+    파천환검: { w: ["", "그림자마다 실제로 베인다. 피할수록 그림자가 는다"], t: ["피한 자리에 서 있던 그림자가 베었다.", "피한 자리에 다른 칼이 서 있었다."], post: (c) => { if (!landed(c.out)) { c.as.shade = Math.min(3, (c.as.shade || 0) + 1); c.hurtD(0.032 * c.as.shade); return true; } c.as.shade = 0; } },
+    칠식천뢰멸쾌지공: { w: ["", "일곱 손가락질이 갈수록 빨라지고 일곱째에 벼락이 친다"], t: ["일곱째 손끝에서 벼락이 떨어졌다.", "일곱째 손가락이 멈춘 자리에서 벼락이 떨어졌다."], pre: (c) => { const n = (c.as.seven = (c.as.seven || 0) + 1); if (n >= 7) { c.x *= 1.9; c.p -= 0.2; return true; } c.x *= 1 + 0.05 * n; }, post: (c) => { c.late(-0.05 * Math.min(6, c.as.seven), c.a); if (c.as.seven >= 7) { c.as.seven = 0; if (c.out !== "evade" && c.out !== "miss") c.add("shock", 0.8, 12); } } },
+    복호명신장: { w: ["", "사납게 덤비는 상대일수록 얌전해진다"], t: ["사납던 기세가 손바닥 아래에서 가라앉았다.", "머리를 눌린 짐승처럼 사납던 기세가 가라앉았다."], pre: (c) => { const m = Math.max(0, c.d.mom || 0) + (c.d.recentMyo === "강" || c.d.recentMyo === "중" ? 0.25 : 0) + (c.d.way === "마공" ? 0.25 : 0); if (m > 0.15) { c.x *= 1 + 0.55 * Math.min(1, m); c.p -= 0.1; c.d.mom = Math.min(0, c.d.mom || 0); return true; } } },
+    목계운검결: { w: ["", "나무로 깎은 닭처럼 꿈쩍하지 않는다. 덤비던 쪽이 먼저 지친다"], t: ["나는 가만히 서 있었다. 덤비던 상대가 제풀에 흔들렸다.", "상대는 가만히 서 있을 뿐인데 내 쪽이 먼저 흔들린다."], dpost: (c) => { c.ds.wood = Math.min(3, (c.ds.wood || 0) + 1); c.a.sta = clamp(c.a.sta - 0.05, 0, 1); c.d.calm = Math.max(c.d.calm || 0, 0.08); }, pre: (c) => { const n = c.as.wood || 0; c.as.wood = 0; if (!n) { c.x *= 0.9; return; } c.x *= 1 + 0.18 * n; c.p -= 0.05 * n; return n >= 1 && c.r(0.6); } },
+    // 심법: 손이 아니라 몸이 싸운다. 어떤 병기를 쥐어도 함께 돈다
+    금강불괴신공: { w: ["", "칼이 살을 밀고 들어가지 못한다"], t: ["칼이 살갗에서 멈췄다. 쇠를 친 소리가 났다.", "제대로 들어갔는데 쇠를 친 소리가 났다."], dpre: (c) => { c.x *= 0.78; return c.r(0.4); } },
+    역근경: { w: ["", "상한 몸이 싸우는 동안 스스로 고쳐진다"], t: ["저리던 팔에 힘이 돌아왔다. 근골이 제자리를 찾았다.", "다쳤던 데를 상대가 아무렇지 않게 쓴다."], pre: (c) => { let v = 0; for (const k of ["internal", "numb", "acupoint", "cold", "burn", "bind"]) { const q = c.a.conditions && c.a.conditions[k]; if (q) { q.power = Math.max(0, q.power - 0.3); if (!q.power) delete c.a.conditions[k]; v = 1; } } if (c.a.hp < 0.9) { c.a.hp += 0.034; if (c.a.hp < 0.7 && c.r(0.25)) v = 1; } c.a.lag = (c.a.lag || 0) * 0.5; return v; } },
+    태극신공: { w: ["", "주고받는 힘이 단전에서 도로 하나가 된다"], t: ["받은 힘이 단전을 한 바퀴 돌아 내 것이 되었다.", "내가 쓴 힘을 상대가 제 것으로 삼는다."], dpost: (c) => { if (held(c.out)) { c.d.qi = clamp((c.d.qi || 0) + 0.06, 0, 1); c.d.sta = clamp(c.d.sta + 0.04, 0, 1); c.ds.whole = 1; } }, pre: (c) => { if (c.as.whole) { c.as.whole = 0; c.x *= 1.34; c.p -= 0.05; return true; } } },
+    일월신공: { w: ["", "뜨거운 기운과 찬 기운을 번갈아 보내 몸이 적응하지 못하게 한다"], t: ["덥힌 자리를 식히고 식힌 자리를 덥혔다. 상대의 기혈이 엉켰다.", "뜨겁던 자리가 갑자기 얼었다. 기혈이 엉킨다."], post: (c) => { if (c.out === "evade" || c.out === "miss") return; c.as.moon = !c.as.moon; c.add(c.as.moon ? "cold" : "burn", 0.45, 45); const q = Math.min(c.d.qi || 0, 0.035); c.d.qi -= q; c.a.qi = clamp((c.a.qi || 0) + q, 0, 1); if (c.lv(c.d, "cold") > 0.2 && c.lv(c.d, "burn") > 0.2) { c.late(0.16); return c.r(0.6); } } },
+    태양신공: { w: ["", "가까이 서 있는 것만으로 상대의 숨이 마른다. 찬 기운이 스미지 않는다"], t: ["마주 선 상대의 입술이 갈라졌다. 숨이 마르고 있다.", "가까이 서 있을 뿐인데 입술이 갈라지고 숨이 마른다."], pre: (c) => { for (const k of ["cold", "freeze", "wet"]) if (c.a.conditions) delete c.a.conditions[k]; if (c.gap <= 1) { c.d.sta = clamp(c.d.sta - 0.05, 0, 1); c.x *= 1.08; return c.d.sta < 0.6 && c.r(0.5); } } },
+    범천신공: { w: ["", "어떤 기세에도 눌리지 않는다"], t: ["몰아치던 기세가 내 앞에서 갈라져 지나갔다.", "기세로 눌러도 상대는 눌리지 않는다."], pre: (c) => { const low = (c.a.mom || 0) < -0.05; c.a.mom = Math.max(0.05, c.a.mom || 0); c.a.lag = (c.a.lag || 0) * 0.4; c.p -= 0.04; return low; }, dpre: (c) => { if ((c.a.mom || 0) > 0) c.a.mom *= 0.5; } },
+    조의선인공: { w: ["", "밤새 싸워도 숨이 흐트러지지 않는다"], t: ["상대는 어깨로 숨을 쉬는데 내 숨은 처음 그대로였다.", "내 숨은 가쁜데 상대의 숨은 처음 그대로다."], pre: (c) => { c.a.sta = clamp(c.a.sta + 0.05, 0, 1); c.a.qi = clamp((c.a.qi || 0) + 0.025, 0, 1); if (c.a.sta > c.d.sta + 0.15) { c.x *= 1.24; return c.r(0.4); } } },
+    우불괴반심결: { w: ["", "맞을 때마다 때린 쪽의 속을 흔든다"], t: ["맞은 힘이 상대의 팔을 타고 올라가 속을 흔들었다.", "때린 순간 그 힘이 팔을 타고 내 속으로 올라왔다."], dpost: (c) => { if (c.dmg > 0.03 && c.gap < 2) { c.hurtA(Math.min(0.06, c.dmg * 0.25)); c.a.qi = clamp((c.a.qi || 0) - 0.03, 0, 1); return c.r(0.6); } } },
+    // 걸음
+    운룡대팔식: { w: ["", "허공에서 여덟 번 방향을 바꾼다. 비킨 자리에서 바로 내리친다"], t: ["허공에서 몸을 틀어 비킨 그대로 내리꽂았다.", "허공에 뜬 상대가 방향을 바꾸어 내리꽂혔다."], dpre: (c) => { if (c.guard === "피하기") c.p += 0.13; }, dpost: (c) => { if (c.out === "evade") c.ds.sky8 = 1; }, pre: (c) => { if (c.as.sky8) { c.as.sky8 = 0; c.x *= 1.25; c.p -= 0.06; return true; } } },
+    현천유경공: { w: ["", "그늘처럼 따라붙어 숨 돌릴 틈을 주지 않는다"], t: ["상대가 물러선 자리에 내가 먼저 서 있었다.", "물러서도 그늘처럼 따라붙는다. 숨 돌릴 틈이 없다."], pre: (c) => { if (c.gap === 2) c.near(); c.d.sta = clamp(c.d.sta - 0.03, 0, 1); return c.gap > 0 && c.r(0.4); }, dpre: (c) => { if (c.guard === "피하기") c.p += 0.07; } },
+    잔도정신행: { w: ["", "벼랑길을 걷던 발이라 흔들려도 헛디디지 않는다"], t: ["휘청일 자리에서 발이 저절로 바로 섰다.", "휘청일 자리였는데 상대의 발은 헛디디지 않았다."], pre: (c) => { const v = (c.a.lag || 0) > 0; c.a.lag = 0; if (v) c.x *= 1.08; return v && c.r(0.6); }, dpre: (c) => { if ((c.d.exposed || 0) > 0) { c.p += 0.1; return true; } } },
+    강시단비행: { w: ["", "무릎을 굽히지 않고 한 번에 뛰어 덮친다"], t: ["무릎도 굽히지 않고 한 번에 거리를 뛰어넘었다.", "무릎도 굽히지 않은 채 한 번에 뛰어 덮쳐 왔다."], pre: (c) => { if (c.gap > 0) { c.near(); c.x *= 1.1 + 0.08 * c.gap; c.p -= 0.05; return true; } } },
+    조의석신법: { w: ["", "바위에 부서지는 물결처럼 비켰다가 되밀려 온다"], t: ["비킨 몸이 물결처럼 되밀려 갔다.", "비킨 상대가 물결처럼 되밀려 왔다."], dpre: (c) => { if (c.guard === "피하기") c.p += 0.08; }, dpost: (c) => { if (c.out === "evade") { c.d.sta = clamp(c.d.sta + 0.06, 0, 1); c.late(0.12, c.a); return c.r(0.7); } } },
+    허공답보: { w: ["", "디딜 데가 없어도 걷는다. 아래를 노린 수는 닿지 않는다"], t: ["발밑으로 지나가는 수를 허공을 딛고 넘었다.", "발밑을 쓸었는데 상대는 허공을 딛고 서 있었다."], dpre: (c) => { if (c.guard === "피하기") { c.p += 0.12; return c.r(0.4); } if (!c.guard) c.p += 0.08; } },
+    // 숨은 재주
+    경천탄술: { w: ["", "싸움이 붙기 전에 한 번 터뜨려 놀라게 한다"], t: ["터지는 소리에 상대가 눈을 감았다.", "눈앞에서 무언가 터졌다. 귀가 먹먹하다."], pre: (c) => { if (!c.as.boom) { c.as.boom = 1; c.p -= 0.2; c.hurtD(0.05); c.d.blur = Math.max(c.d.blur || 0, 0.3); return true; } } },
+    귀혼염망비술: { w: ["", "도깨비불이 상대의 눈을 따라다닌다"], t: ["푸른 불이 상대의 눈앞을 떠돌았다.", "푸른 불이 눈앞을 떠나지 않는다."], post: (c) => { if (!c.as.wisp || (c.a.acts || 0) - c.as.wisp >= 3) { c.as.wisp = (c.a.acts || 0) + 1; c.d.blur = Math.max(c.d.blur || 0, 0.28); c.add("burn", 0.25, 40); return true; } } },
+    금잠고: { w: ["", "닿은 살에 금빛 벌레를 심어 싸움이 길수록 속을 갉는다"], t: ["심어 둔 벌레가 깨어났다. 상대가 배를 움켜쥐었다.", "살 속에서 무언가 움직였다. 속이 갉아 먹힌다."], post: (c) => { if (c.d.poisonImmune) return; if (landed(c.out)) c.as.gu = 1; if (c.as.gu) { c.as.gu++; c.hurtD(0.008 * Math.min(5, c.as.gu)); return c.as.gu === 4; } } },
   };
   for (const n in OWN) { OWN[n].own = 1; ACT["own:" + n] = OWN[n]; }
 
@@ -176,6 +260,8 @@
     for (let i = 0; i < s.length;) { const k = KEYS.find((g) => s.startsWith(g, i)); if (k) { out.push(k); i += k.length; } else i++; }
     return out;
   }
+  const MYACT = { 쾌: "swift", 절: "sunder", 첨: "star", 섬: "flash", 강: "hard", 패: "tyrant", 중: "heavy", 둔: "mount", 유: "soft", 원: "taiji", 변: "startle", 환: "phantom" },
+    KINDACT = { 검: "eye", 도: "sunder", 창: "reach", 권: "chain", 장: "heavy", 지: "star", 조: "seize", 각: "quake", 봉: "quake", 편: "python", 암기: "startle", 음공: "soul", 독공: "venom", 진법: "seize" };
   // 두 글자가 만나 생기는 일
   const PAIR = [["frost", "sunder", "shatter"], ["iron", "wolf", "bite"], ["flame", "wind", "wildfire"], ["venom", "swift", "needle"], ["venom", "wind", "needle"], ["blood", "wolf", "hunt"], ["soft", "bolt", "storm"], ["phantom", "sunder", "mirage"], ["phantom", "flash", "mirage"], ["frost", "hard", "shatter"], ["cloud", "bolt", "storm"], ["venom", "dash", "needle"], ["flame", "gale", "wildfire"]];
   // 세력의 손버릇. 이름에 드러나지 않는 결이다
@@ -184,9 +270,9 @@
   };
   const BYSCHOOL = {}; for (const k in SCHOOL) for (const f of SCHOOL[k].split(" ")) BYSCHOOL[f] = k;
   // 무공 하나를 푼다. def: 무공 자료(없으면 이름만), sung: 열두 성으로 고른 값
-  function of(def, sung) {
+  function of(def, sung, up) {
     const n = typeof def === "string" ? def : def && def.n; if (!n) return null;
-    const d = typeof def === "string" ? {} : def, g = Math.max(0, GRADES.indexOf(d.g)), key = n + "/" + g + "/" + (d.f || "") + "/" + (d.inv ? (d.inv.acts || []).join() : "");
+    const d = typeof def === "string" ? {} : def, g = Math.max(0, GRADES.indexOf(d.g)), key = n + "/" + g + "/" + (d.f || "") + "/" + (d.inv ? (d.inv.acts || []).join() + "/" + (d.inv.flaw || "") : "");
     let p = memo.get(key);
     if (!p) {
       const L = letters(n), acts = [], mats = []; let beast = "";
@@ -197,22 +283,31 @@
       for (const k of (d.inv && d.inv.acts) || []) if (ACT[k] && !acts.includes(k)) acts.push(k); // 창안한 무공이 고른 조각
       const cap = MANY[g] + (OWN[n] ? 1 : 0);
       for (const k of order) { const x = GLYPH[k].act; if (x && !acts.includes(x) && acts.length < cap) acts.push(x); }
+      if (!acts.length && g >= 1) for (const x of [MYACT[(d.my || [])[0]], KINDACT[d.k]]) if (x && !acts.includes(x) && acts.length < cap) acts.push(x); // 이름이 뜻을 드러내지 않으면 묘리와 병기가 말한다
       const sc = BYSCHOOL[d.f]; if (sc && !acts.includes(sc) && (g >= 2 || !acts.length)) acts.push(sc);
       if (g >= 2) for (const [a, b, c] of PAIR) if (acts.includes(a) && acts.includes(b)) { acts.push(c); break; }
       const BYEL = { 화: "fire", 수: "water", 목: "wood", 토: "earth", 금: "gold" };
       if (!mats.length && d.sp) mats.push({ 뇌: "bolt", 독: "venom", 혈: "blood" }[d.sp] || ""); if (!mats.filter(Boolean).length && d.wx) mats.push(BYEL[d.wx] || "");
-      p = { n, g, letters: L, acts, mat: mats.filter(Boolean)[0] || "", mat2: mats.filter(Boolean)[1] || "", beast, own: !!OWN[n], el: /빙|한|설/.test(L.join("")) ? "cold" : /뇌|뢰|벽력|전/.test(L.join("")) ? "lightning" : null };
+      // 하·중·상과 피는 때(artworth.js)는 배율이 아니라 못하는 일과 더 하는 일로 드러난다
+      const W = d.g && root.LIFE && root.LIFE.WORTH, tier = W ? W.tier(d) : 1, bloom = W ? W.bloom(d) : "", h = hash(n), gr = GRAINOF[acts.find((k) => GRAINOF[k])] || "heavy";
+      const flaw = (d.inv && ACT[d.inv.flaw] && d.inv.flaw) || (tier === 0 ? FLAWS[gr][h % 3] : ""), clutch = tier === 2 && g >= 1 ? CLUTCH[gr] : "", ripe = bloom === "late" ? RIPE[h % 4] : "", stale = bloom === "early";
+      p = { n, g, tier, bloom, flaw, clutch, ripe, stale, letters: L, acts, mat: mats.filter(Boolean)[0] || "", mat2: mats.filter(Boolean)[1] || "", beast, own: !!OWN[n], el: /빙|한|설/.test(L.join("")) ? "cold" : /뇌|뢰|벽력|전/.test(L.join("")) ? "lightning" : null };
       memo.set(key, p);
     }
-    return { ...p, s: DEEP[g] * (0.62 + 0.38 * clamp((sung == null ? 9 : sung) / 12, 0, 1)) };
+    // 성이 오르면 세지는 것보다 할 수 있는 일이 는다. 성을 모르고 물으면 다 익힌 모습을 말한다. up: 한 우물로 넘은 벽의 수
+    const lv = sung == null ? 12 : sung, base = p.acts.filter((k, i) => lv >= OPEN[p.bloom][Math.min(6, i)]), all = p.acts.concat(p.clutch || [], p.ripe || [], up ? [] : p.flaw || [], p.stale ? "stale" : []);
+    const acts = base.concat(p.clutch && lv >= 7 ? p.clutch : [], p.ripe && lv >= 12 ? p.ripe : [], p.flaw && !up ? p.flaw : [], p.stale ? "stale" : []);
+    return { ...p, acts, all, s: DEEP[g] * (0.62 + 0.38 * clamp((sung == null ? 9 : sung) / 12, 0, 1)) };
   }
+  const extra = (k) => !!(ACT[k].flaw || ACT[k].clutch || ACT[k].ripe);
   // 설명 한 줄: 이 무공은 어떻게 싸우는가
   function word(def) {
     const p = of(def); if (!p || !p.acts.length) return "";
-    if (p.own) return ACT[p.acts[0]].w[1] + ".";
-    const l = p.acts.filter((k) => !ACT[k].pair).slice(0, 3).map((k) => ACT[k]), out = [];
+    const more = [p.clutch, p.ripe, p.flaw, p.stale ? "stale" : ""].filter(Boolean).slice(0, 2).map((k) => " " + ACT[k].w[1] + ".").join("");
+    if (p.own) return ACT[p.acts[0]].w[1] + "." + more;
+    const l = p.acts.filter((k) => !ACT[k].pair && !extra(k)).slice(0, 3).map((k) => ACT[k]), out = [];
     for (let i = 0; i < l.length; i++) out.push(i < l.length - 1 ? l[i].w[0].replace(/늘어진다$/, "늘어지고") : l[i].w[1]);
-    return out.join(", ") + ".";
+    return out.join(", ") + "." + more;
   }
 
   // ---------- 판정기에서 ----------
@@ -229,14 +324,36 @@
     c.cost = (v) => { a.hp = Math.max(0.01, a.hp - v * Math.min(1, c.s)); };
     c.hurtA = (v) => { if (!B.guide) a.hp = Math.max(0.01, a.hp - v); };
     c.hurtD = (v) => { if (!B.guide) d.hp = Math.max(0.01, d.hp - v * (B.teach ? 0.35 : 1)); };
+    // 비장의 수: 몰렸을 때 한 판에 한 번. 그 뒤 두 수는 무공이 제 모습을 다 드러낸다
+    c.spent = (f, go) => { if ((f.ps = f.ps || {}).spent || f.hp > 0.45 || f.hp >= (f === a ? d : a).hp) return; f.ps.spent = 1; f.ps.surge = 2; go(); return true; };
     return c;
   }
-  function run(c, piece, owner, stage) {
+  function run(c, piece, owner, stage, side) {
     if (!piece) return;
+    const own = owner === c.a.id ? c.as : c.ds, surge = own.surge > 0 ? 1.4 : 1;
+    if (!side && stage === "post" && own.surge > 0) own.surge--;
     for (const k of piece.acts) {
       const f = ACT[k] && ACT[k][stage]; if (!f) continue;
-      c.s = piece.s * (owner === c.a.id ? c.wall : (c.a.realm || 0) > (c.d.realm || 0) ? 0.55 : 1);
+      c.s = piece.s * (extra(k) ? 1 : surge) * (owner === c.a.id ? c.wall : (c.a.realm || 0) > (c.d.realm || 0) ? 0.55 : 1);
       const r = f(c); if (r) c.hap.push([owner, k, r]);
+    }
+  }
+  // 병기를 쥔 손 말고도 싸우는 것: 심법, 걸음, 숨은 재주. 저만의 규칙이 있으면 그것이, 없으면 이름의 첫 글자가 옅게 든다
+  const INNER = { heart: 0.4, step: 0.32, hidden: 0.32 };
+  function inner(def, sung, role) {
+    const p = of(def, sung); if (!p || !p.acts.length) return null;
+    const own = p.own && p.acts.includes("own:" + p.n);
+    return { n: p.n, acts: [p.acts[0]], s: own ? p.s : p.s * (INNER[role] || 0.3), own, role };
+  }
+  function all(c, stage, piece, dpiece) {
+    const both = [[c.a, piece, stage], [c.d, dpiece, "d" + stage]];
+    for (const [f, p, st] of both) {
+      run(c, p, f.id, st);
+      for (const x of f.inner || []) {
+        if (p && p.acts.includes(x.acts[0])) continue;
+        if (x.kinds && f === c.a && c.form.weapon && !x.kinds.includes(c.form.weapon)) continue; // 손에 익은 병기로 칠 때만
+        run(c, x, f.id, st, 1);
+      }
     }
   }
   // 한 수에 알릴 일은 하나다. 같은 일은 한 판에 두 번까지만 말한다
@@ -247,7 +364,7 @@
     if (l && !c.hap.some((x) => x[2] === "snap")) { seen[l[0] + l[1]] = (seen[l[0] + l[1]] || 0) + 1; ev.push({ k: "piece", who: l[0], to: l[0] === c.a.id ? c.d.id : c.a.id, act: l[1], art: c.form.n }); }
   }
   const say = (e) => (ACT[e.act] ? (e.snap && !ACT[e.act].own ? ["거듭 부딪친 끝에 상대의 병기가 부러졌다.", "거듭 부딪친 끝에 내 병기가 부러졌다."] : ACT[e.act].t)[e.who === "me" ? 0 : 1] : "");
-  const api = { of, word, letters, ctx, run, tell, say, ACT, GLYPH, OWN, SCHOOL: BYSCHOOL };
+  const api = { of, word, letters, inner, all, ctx, run, tell, say, ACT, GLYPH, OWN, SCHOOL: BYSCHOOL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.ART_PIECE = api;
 })(typeof window !== "undefined" ? window : globalThis);

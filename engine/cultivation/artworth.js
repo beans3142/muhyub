@@ -7,7 +7,7 @@ const I = () => LIFE._in;
 const AW = LIFE.WORTH = {};
 const GRADES = ['삼류', '이류', '일류', '상승', '절세', '신공'];
 const TIER_K = [0.85, 1, 1.2];     // 위력. 윗등급의 하에 닿을 듯 말 듯하다
-AW.TIER_G = [-0.36, 0, 0.36];      // 싸움에서 등급 한 칸을 1로 볼 때의 자리
+AW.TIER_G = [-0.24, 0, 0.24];      // 싸움에서 등급 한 칸을 1로 볼 때의 자리
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const seed = s => { let h = 7; for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
 
@@ -64,11 +64,11 @@ AW.powK = function (d, s) {
   if (b === 'late') return top ? 1.4 : 1 - 0.15 * clamp((11 - s) / 7, 0, 1);
   return top ? 1.15 : 1;
 };
-// 싸움에서 한 수에 얹는 몫
+// 싸움에서 한 수에 얹는 몫. 하는 일이 늘고 주는 것은 v2/combat/engine/pieces.js가 맡으므로 작게 둔다
 AW.edge = function (d, s) {
   const b = AW.bloom(d);
-  if (b === 'early') return 0.07 - 0.1 * clamp((s - 5) / 7, 0, 1);
-  if (b === 'late') return s >= 12 ? 0.09 : -0.09 * clamp((10 - s) / 4, 0, 1);
+  if (b === 'early') return 0.04 - 0.06 * clamp((s - 5) / 7, 0, 1);
+  if (b === 'late') return s >= 12 ? 0.05 : -0.05 * clamp((10 - s) / 4, 0, 1);
   return 0;
 };
 // 익히는 빠르기. 사람도 늦게 피는데 무공까지 더디면 젊은 날이 너무 비므로 겹치지 않는다

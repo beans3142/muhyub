@@ -301,8 +301,7 @@
         ? "pierce"
         : "blunt";
   }
-  const GEN = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" },
-    KILL = { 목: "토", 토: "수", 수: "화", 화: "금", 금: "목" };
+  const GEN = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" };
   function element(f) {
     const n = f.n || "",
       sp = f.sp || "";
@@ -330,17 +329,7 @@
     let v =
       (1 - shield * (fx.includes("파갑") ? 0.4 : 1)) *
       (k === "internal" ? clamp(1 + (a.qiLv - d.qiLv) * 0.06, 0.7, 1.2) : 1);
-    const dw = d.qiNature?.wx,
-      aw = f.wx || a.qiNature?.wx;
-    if (f.wx && GEN[a.qiNature?.wx] === f.wx) v *= 1.05;
-    // 오기조원에 이른 쪽은 밑지는 상성이 없다
-    if (aw && dw) {
-      if (KILL[aw] === dw) v *= d.qiNature?.five ? 1 : 1.1;
-      else if (KILL[dw] === aw) v *= a.qiNature?.five ? 1 : 0.9;
-    }
-    // 도기·불기와 마기, 자연지기, 음양의 부딪침(engine/cultivation/qinature.js). 절정부터 온전히 드러난다
-    if (a.qiNature && d.qiNature && root.LIFE?.QN && Math.min(a.realm || 0, d.realm || 0) >= 3)
-      v *= root.LIFE.QN.clash(a.qiNature, d.qiNature);
+    if (f.wx && GEN[a.qiNature?.wx] === f.wx) v *= 1.05; // 제 기운이 낳는 기운은 잘 실린다. 상대와의 이김과 짐은 affinity.js가 센다
     if (f.yy && a.qiNature?.yy != null) {
       const sign = f.yy === "음" ? -1 : f.yy === "양" ? 1 : 0;
       if (sign)
@@ -660,6 +649,14 @@
         delete d.conditions.freeze;
     }
   }
+  // 맞댄 손을 타고 넘어온 기운. 이긴 쪽에도 남는다. 돌려주는 값은 화면에 적을 기운의 이름
+  function leave(B, f, o, k, ev) {
+    const form = (o.forms || [])[0] || {}, el = element(form), dark = form.demonic || o.way === "마공",
+      c = { fire: "burn", cold: "cold", lightning: "shock", water: "wet", toxin: "poison" }[el], wards = { burn: "fire", cold: "cold", shock: "lightning", poison: "poison" };
+    if (!f.alive || (!c && !dark) || (c === "poison" && f.poisonImmune)) return null;
+    const key = c || "demonic", m = { sourceRealm: o.realm, source: o.id, known: true };
+    return add(B, f, key, k * (wards[c] ? resistance(f, wards[c]) : resistance(f, "demon")), key === "shock" ? 8 : 70, key === "burn" || key === "shock" ? "오른팔" : null, ev, m) ? c ? el : "demonic" : null;
+  }
   function stagger(f, amount) {
     const remain = Math.max(0, 6 - (f.staggered || 0)),
       actual = Math.min(remain, Math.max(0, amount) * resistance(f, "balance"));
@@ -889,6 +886,7 @@
     add,
     toxin,
     impact,
+    leave,
     stagger,
     advance,
     status,
@@ -901,7 +899,6 @@
     controlScore,
     restricted,
     GEN,
-    KILL,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.BOUT_CONDITIONS = api;

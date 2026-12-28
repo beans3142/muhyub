@@ -1,5 +1,5 @@
 // 무공 조각이 싸움에서 얼마나 힘을 쓰는지, 상대에 따라 얼마나 갈리는지 잰다(docs/phases/p38-art-worth.md 9장).
-// node tools/metrics/measure_pieces.cjs act|grade|matrix|wall 판수
+// node tools/metrics/measure_pieces.cjs act|grade|matrix|wall 판수 (ONLY='^own'처럼 주면 act에서 그 이름만)
 const path = require('path'), fs = require('fs'), slots = require('../lib/slots.js'); process.chdir(path.join(__dirname, '../..')); global.window = global;
 const [mode = 'act', n = '100', part] = process.argv.slice(2), N = +n;
 if (part == null) {
@@ -15,7 +15,7 @@ if (part == null) {
   const out = {}; let key = 0;
   const art = (r, d, sung = 10) => { const st = LIFE.styleOf ? LIFE.styleOf(d) : '강', p = PC.of(d, sung); return F(r, { sty: st, weapon: d.k, way: WAY(d), q: B.artQ ? B.artQ(LIFE, d, sung) : 0, forms: LIFE.FM.forms(d).filter(f => f.t !== '수').slice(-3).map(f => ({ n: f.n, pow: .5, t: f.t, fx: f.fx, weapon: d.k, wx: d.wx, yy: d.yy, sp: d.sp, effects: d.fx || [], piece: p, element: p && p.el || undefined, demonic: !!WAY(d), art: d.n })) }); };
   const A = ARTS.filter(d => (d.roles || [d.role]).includes('공격') && /^(검|도|권|장|창|조|봉|각|편)$/.test(d.k)); let sd = 99; const R = () => (sd = (sd * 48271) % 2147483647) / 2147483647, pick = l => l[Math.floor(R() * l.length)];
-  if (mode === 'act') for (const k of Object.keys(PC.ACT)) out[k] = duel(F(4, { forms: [form({ piece: { acts: [k], s: 1 } })] }), F(4, { forms: [form()] }), N, ++key);
+  if (mode === 'act') for (const k of Object.keys(PC.ACT).filter(k => new RegExp(process.env.ONLY || '.').test(k))) out[k] = duel(F(4, { forms: [form({ piece: { acts: [k], s: 1 } })] }), F(4, { forms: [form()] }), N, ++key);
   if (mode === 'grade') { const G = ['삼류', '이류', '일류', '상승', '절세', '신공']; for (const r of [3, 5]) for (let i = 0; i < 4; i++) { const t = [0, 0, 0]; for (let j = 0; j < N; j++) duel(art(r, pick(A.filter(d => d.g === G[i + 1]))), art(r, pick(A.filter(d => d.g === G[i]))), 2, ++key).forEach((v, x) => t[x] += v); out[`경지${r} ${G[i + 1]} 대 ${G[i]}`] = t; } const t = [0, 0, 0]; for (let j = 0; j < N; j++) duel(art(4, pick(A.filter(d => d.g === '절세'))), art(4, pick(A.filter(d => d.g === '이류'))), 2, ++key).forEach((v, x) => t[x] += v); out['절세 대 이류'] = t; }
   if (mode === 'wall') for (const [r, g] of [[3, '상승'], [4, '절세'], [5, '절세']]) { const t = [0, 0, 0]; for (let j = 0; j < N; j++) duel(art(r, pick(A.filter(d => d.g === g)), 12), { ...art(r + 1, pick(A.filter(d => d.g === '일류')), 8), stage: 0, emit: EN.emitOf(r + 1, 0) }, 2, ++key).forEach((v, x) => t[x] += v); out[`경지${r} ${g} 대성 대 한 경지 위 초입 일류`] = t; }
   if (mode === 'matrix') { const S = ['wolf', 'iron', 'soft', 'frost', 'phantom', 'mount', 'tiger', 'taiji', 'venom', 'flash', 'python', 'chain']; for (const a of S) for (const b of S) if (a < b) out[a + '>' + b] = duel(F(4, { forms: [form({ piece: { acts: [a], s: 1.25 } })] }), F(4, { forms: [form({ piece: { acts: [b], s: 1.25 } })] }), N, ++key); }
