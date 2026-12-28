@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e8228568492a45859235a35e48000529ca336dc51c28e0108ed2a9e8388db14b`
+런타임 지문: `7fa5af3b89ee16011145bfc230c416ab85ebfed326af8b6aaef2f34035687593`
 
 ## 도메인별 핵심 경로
 
@@ -1224,12 +1224,12 @@ base: `(없음)`
 | [v2/combat/cooldown/breath.css](../../../v2/combat/cooldown/breath.css) | 101 | 직접 src 목록 없음 |
 | [v2/combat/cooldown/breath.js](../../../v2/combat/cooldown/breath.js) | 440 | 직접 src 목록 없음 |
 | [v2/combat/core/hab.js](../../../v2/combat/core/hab.js) | 422 | 직접 src 목록 없음 |
-| [v2/combat/draft/1-ilhap/ilhap.css](../../../v2/combat/draft/1-ilhap/ilhap.css) | 417 | 직접 src 목록 없음 |
-| [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 498 | 직접 src 목록 없음 |
+| [v2/combat/draft/1-ilhap/ilhap.css](../../../v2/combat/draft/1-ilhap/ilhap.css) | 434 | 직접 src 목록 없음 |
+| [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 526 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 417 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 263 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 265 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
@@ -1402,12 +1402,12 @@ base: `(없음)`
 | [data/draw/e2_02.js](../../../data/draw/e2_02.js) | 11166 | v2/index.html #645 |
 | [data/draw/e2_03.js](../../../data/draw/e2_03.js) | 5515 | v2/index.html #646 |
 | [data/draw/e2_04.js](../../../data/draw/e2_04.js) | 6016 | v2/index.html #647 |
-| [data/draw/e2_05.js](../../../data/draw/e2_05.js) | 6802 | v2/index.html #648 |
+| [data/draw/e2_05.js](../../../data/draw/e2_05.js) | 6815 | v2/index.html #648 |
 | [data/draw/e2_06.js](../../../data/draw/e2_06.js) | 5573 | v2/index.html #649 |
 | [data/draw/e2_07.js](../../../data/draw/e2_07.js) | 8364 | v2/index.html #650 |
 | [data/draw/e2_08.js](../../../data/draw/e2_08.js) | 5873 | v2/index.html #651 |
 | [data/draw/e2_09.js](../../../data/draw/e2_09.js) | 7588 | v2/index.html #652 |
-| [data/draw/e2_10.js](../../../data/draw/e2_10.js) | 5477 | v2/index.html #653 |
+| [data/draw/e2_10.js](../../../data/draw/e2_10.js) | 5478 | v2/index.html #653 |
 | [data/draw/e2_11.js](../../../data/draw/e2_11.js) | 5257 | v2/index.html #654 |
 | [data/draw/e2_12.js](../../../data/draw/e2_12.js) | 8756 | v2/index.html #655 |
 | [data/draw/e2_13.js](../../../data/draw/e2_13.js) | 6109 | v2/index.html #656 |
@@ -2207,8 +2207,10 @@ base: `(없음)`
 | [tools/qa/play_origins_qa.cjs](../../../tools/qa/play_origins_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/play_tang_qa.cjs](../../../tools/qa/play_tang_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/preview_cast_visuals.cjs](../../../tools/qa/preview_cast_visuals.cjs) | 16 | 직접 src 목록 없음 |
+| [tools/qa/qa.cjs](../../../tools/qa/qa.cjs) | 76 | 직접 src 목록 없음 |
 | [tools/qa/qa_auto_lives.cjs](../../../tools/qa/qa_auto_lives.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/qa/qa_blind_audit.cjs](../../../tools/qa/qa_blind_audit.cjs) | 27 | 직접 src 목록 없음 |
+| [tools/qa/qa_dump.cjs](../../../tools/qa/qa_dump.cjs) | 44 | 직접 src 목록 없음 |
 | [tools/qa/qa_life_faces.js](../../../tools/qa/qa_life_faces.js) | 20 | 직접 src 목록 없음 |
 | [tools/qa/qa_life_sheet.py](../../../tools/qa/qa_life_sheet.py) | 17 | 직접 src 목록 없음 |
 | [tools/qa/qa_play.cjs](../../../tools/qa/qa_play.cjs) | 41 | 직접 src 목록 없음 |
