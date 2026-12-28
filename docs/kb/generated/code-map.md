@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8d91c14e43dbcbcbe041a72e2a9cdeb69909d3932685a757728b27a440619538`
+런타임 지문: `e2b5a83463807d2c5e3ea148c533183d4578e28eaba135d351879c5a6a32ef78`
 
 ## 도메인별 핵심 경로
 
@@ -1268,9 +1268,9 @@ base: `(없음)`
 | [ui/castleart.js](../../../ui/castleart.js) | 89 | v2/index.html #751 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #737 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #738 |
-| [ui/cityplan.js](../../../ui/cityplan.js) | 115 | v2/index.html #752 |
+| [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #752 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #749 |
-| [ui/compound.js](../../../ui/compound.js) | 82 | v2/index.html #747 |
+| [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #747 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #729 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #868 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #740 |
