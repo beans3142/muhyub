@@ -175,7 +175,7 @@ function* absorbEvent(P) {
 // ---------- 5. 저절로 지나가는 일: 자리의 사람이 맡는다 ----------
 const AUTO = [
   { k: 'dispute', w: P => 1 + P.force.men / 150, go: P => { const h = postHolder(P, /총관|장로|군사|오른팔|향주/), a = pk(P, ['외당과 내당이 연무장 쓰는 날을 두고', '두 조가 나루의 몫을 두고', '고참과 새로 든 이들이 숙소를 두고', '약방 셈을 두고 두 장부 담당이']), r = P.R(); mood(P, r < 0.6 ? 1 : -2); return `${a} 다퉜다. ${J(holderText(h), '이가')} ${r < 0.6 ? '양쪽을 불러 셈을 갈라 주었다' : '판결을 냈지만 한쪽이 끝내 불만이다'}.`; } },
-  { k: 'raid', w: P => 1 + lands(P) * 0.4, go: P => { const f = P.force, h = postHolder(P, /호위|두목|당주|조장|교두|호법/), foe = pk(P, ['떠돌이 산적 몇', '이웃 고을 왈패들', '굶주린 패잔병 무리', '흑도 졸개 열댓']); const lost = f.men >= 60 ? (P.R() < 0.3 ? 1 : 0) : (P.R() < 0.5 ? 1 + Math.floor(P.R() * 2) : 0); subMen(P, lost, '싸우다 죽음'); I().addFame(P, 20 + (f.tier || 0) * 20); return `${foe}${J(foe, '이가').slice(-1)} 영역 끝 마을을 넘봤다. ${J(holderText(h), '이가')} 문도들을 이끌고 나가 쫓아 보냈다${lost ? `(우리 쪽 ${LIFE.menWord(lost)}이 죽었다)` : ''}.`; } },
+  { k: 'raid', w: P => 1 + lands(P) * 0.4, go: P => { const f = P.force, h = postHolder(P, /호위|두목|당주|조장|교두|호법/), foe = pk(P, ['떠돌이 산적 몇', '이웃 고을 왈패들', '굶주린 패잔병 무리', '흑도 졸개 열댓']); const lost = LIFE.EST && LIFE.EST.guard(P) >= 2 ? 0 : f.men >= 60 ? (P.R() < 0.3 ? 1 : 0) : (P.R() < 0.5 ? 1 + Math.floor(P.R() * 2) : 0); subMen(P, lost, '싸우다 죽음'); I().addFame(P, 20 + (f.tier || 0) * 20); return `${foe}${J(foe, '이가').slice(-1)} 영역 끝 마을을 넘봤다. ${J(holderText(h), '이가')} 문도들을 이끌고 나가 쫓아 보냈다${lost ? `(우리 쪽 ${LIFE.menWord(lost)}이 죽었다)` : ''}.`; } },
   { k: 'trade', w: P => P.force.kind === '상단' ? 3 : 1 + ((P.force.biz || []).length) * 0.3, go: P => { const f = P.force, g = Math.round((10 + f.men * 0.6) * (0.6 + P.R() * 0.8)); f.treasury = (f.treasury || 0) + g; const h = postHolder(P, /총관|행수|분점장|장부|대행수/); return `${J(holderText(h), '이가')} ${pk(P, ['소금 몇 수레를', '약재를', '비단을', '철을'])} 이웃 성에 넘겨 곳간에 ${money(g)}을 더했다.`; } },
   { k: 'death', w: P => P.force.men >= 40 ? 0.8 : 0.2, go: P => { subMen(P, 1, '늙고 병들어 죽음'); mood(P, -1); return `개파 때부터 함께한 ${pk(P, ['늙은 문도', '부엌을 맡던 노인', '첫해에 들어온 고참', '대장간을 맡던 이'])} 하나가 숨을 거두었다. 문도들이 사흘 상을 치렀다.`; } },
   { k: 'defect', w: P => ((P.force.mood ?? 60) < 45 ? 3 : 0.4), go: P => { const f = P.force, n = subMen(P, Math.max(1, Math.round(f.men * (0.02 + P.R() * 0.04))), '다른 세력으로 옮김'); mood(P, -2); const to = pk(P, I().nearFactions(P, x => (x.prestige || 0) >= 1 && x.t !== '관', 400).concat([{ n: '이웃 세력' }])); return `${LIFE.menWord(n)}이 ${J(to.n, '으로')} 옮겨 갔다. ${(f.mood ?? 60) < 45 ? '사기가 꺾인 탓이다.' : '더 높은 녹봉을 쳐준다는 말에 넘어갔다.'}`; } },
@@ -413,6 +413,7 @@ function* cultHunt(P) {
 FR.year = function* (P) {
   const f = P.force; if (!f || !P.alive || P.captivity || P.jail) return;
   yr(P); if (f.mood == null) f.mood = 60;
+  if (LIFE.EST) { const m = P.month; P.month = 6; yield* LIFE.EST.year(P); P.month = m; if (!P.alive) return; } // 터를 정하는 일
   const mo0 = P.month; P.month = 6;
   try {
     autoYear(P); maYear(P);

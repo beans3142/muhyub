@@ -29,9 +29,11 @@ const mapped = town => !!(town && place(town) && A.map().at[town]);
 const gateAt = (f, p) => { const a = hash(f.id + '각') * 6.283, big = (f.prestige || 1) >= 2 && f.lad !== 'gang' && f.lad !== 'beggar', r = p.t === '산' ? 0.4 + hash(f.id + '멀') : big ? 1 + hash(f.id + '멀') * 1.5 : 0.35; return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }; };
 function gates(P, town, c) {
   const p = place(town), i = I(); return facs().filter(f => f.at === town && !HIDE.includes(f.lad) && i.factionAlive(P, f.id) && !(P.force && P.force.fid === f.id)).sort((a, b) => (b.prestige || 1) - (a.prestige || 1)).slice(0, 8)
-    .map(f => mk(Object.assign({ id: 'f:' + f.id, k: '문파', n: f.n, sub: ({ sect: '문파', clan: '세가', gang: '방회', escort: '표국', beggar: '거지들의 방회' }[f.lad] || '세력'), town, v: f }, gateAt(f, p)), c || p));
+    .map(f => mk(Object.assign({ id: 'f:' + f.id, k: '문파', n: f.n, sub: LIFE.EST.word(f), town, v: f }, gateAt(f, p)), c || p));
 }
-LOC.gates = (P, town) => mapped(town) && P && P.v2 ? gates(P, town) : [];
+LOC.gates = (P, town) => mapped(town) && P && P.v2 ? own(P, town).concat(gates(P, town)) : [];
+// 내가 세운 세력도 제 터에 선다. 산 중턱이면 멀리, 큰길가면 가까이
+function own(P, town) { const f = P.force; if (!f || f.home !== town || !LIFE.EST) return []; const p = place(town), k = LIFE.EST.look(P), a = hash((f.name || '') + '터') * 6.283, r = k.site === '산' ? 1.9 : k.site === '성' ? .5 : 1.1; return [mk({ id: 'f:mine', k: '문파', n: f.name, sub: LIFE.forceTierName(f), town, own: true, v: { id: f.wid || 'mine', n: f.name, prestige: k.tier >= 3 ? 3 : k.tier >= 1 ? 2 : 1, look: k }, x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }, p)]; }
 LOC.spots = function (P, town = P && P.place) {
   if (!P || !mapped(town) || !P.v2) return []; const p = place(town), T0 = SE.town(P, town), here = town === P.place && !P.road, me = here ? Z.me(P) : null;
   const mine = me && (me.ward ? wardAt(p, T0.ward.find(w => w.id === me.id) || { x: 0, y: 0 }) : me.stay ? T0.by[me.id] || p : p), c = mine || p, wards = (T0.ward || []).map(w => mk(Object.assign({ id: 'w:' + w.id, k: '동네', n: w.n, sub: w.k === w.n ? '성 안의 동네' : w.k, town, v: w }, wardAt(p, w)), c));

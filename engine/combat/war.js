@@ -278,7 +278,7 @@ W.campaign = function* (P, o) {
   const myCh = [P].concat(myChamps(P));
   const cw = (arr, f) => { const v = arr.filter(x => x && (x === P ? P.alive : x.alive !== false)).map(f).sort((a, b) => b - a); return v.length ? v[0] + v.slice(1).reduce((a, b) => a + b * 0.3, 0) : 1; };
   const myW = x => x === P ? i.wuwei(P) : i.npcWuwei(x), foeW = x => i.npcWuwei(x);
-  const B = { o, me, foe, sup: s, mom: clamp((h.mom || 0) + Math.min(12, (h.streak || 0) * 4), -30, 30), read: 0, known: null, ter: o.attack ? terOf(o.home) : terOf(P.force && P.force.home || P.place), se: seasonOf(P.month), sky: '맑음', zhi: i.baseOf ? i.baseOf(P, '지략') : 50, asks: 0, last: null, leaderDown: false };
+  const B = { o, me, foe, sup: s, mom: clamp((h.mom || 0) + Math.min(12, (h.streak || 0) * 4) + (!o.attack && P.force && P.place === P.force.home && LIFE.EST ? LIFE.EST.guard(P) * 3 : 0), -30, 30), read: 0, known: null, ter: o.attack ? terOf(o.home) : terOf(P.force && P.force.home || P.place), se: seasonOf(P.month), sky: '맑음', zhi: i.baseOf ? i.baseOf(P, '지략') : 50, asks: 0, last: null, leaderDown: false };
   B.sky = skyRoll(P, B.se);
   const T = TER[B.ter];
   const insight = LIFE.V ? LIFE.V.insight(P, '수읽기') : 50;
