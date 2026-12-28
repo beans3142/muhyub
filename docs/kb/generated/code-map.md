@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `df21a62c7979ae98ccf3f353282520b904c8a5c08f51d494df0796c8938e5978`
+런타임 지문: `8d91c14e43dbcbcbe041a72e2a9cdeb69909d3932685a757728b27a440619538`
 
 ## 도메인별 핵심 경로
 
@@ -1268,7 +1268,7 @@ base: `(없음)`
 | [ui/castleart.js](../../../ui/castleart.js) | 89 | v2/index.html #751 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #737 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #738 |
-| [ui/cityplan.js](../../../ui/cityplan.js) | 111 | v2/index.html #752 |
+| [ui/cityplan.js](../../../ui/cityplan.js) | 115 | v2/index.html #752 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #749 |
 | [ui/compound.js](../../../ui/compound.js) | 82 | v2/index.html #747 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #729 |
@@ -1277,11 +1277,11 @@ base: `(없음)`
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #748 |
 | [ui/hallart.js](../../../ui/hallart.js) | 69 | v2/index.html #735 |
 | [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #741 |
-| [ui/landart.js](../../../ui/landart.js) | 74 | v2/index.html #744 |
+| [ui/landart.js](../../../ui/landart.js) | 123 | v2/index.html #744 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #730 |
-| [ui/manorart.js](../../../ui/manorart.js) | 149 | v2/index.html #750 |
+| [ui/manorart.js](../../../ui/manorart.js) | 150 | v2/index.html #750 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #756 |
-| [ui/mapscene.js](../../../ui/mapscene.js) | 111 | v2/index.html #742 |
+| [ui/mapscene.js](../../../ui/mapscene.js) | 117 | v2/index.html #742 |
 | [ui/mapui.js](../../../ui/mapui.js) | 275 | v2/index.html #755 |
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #745 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #739 |
@@ -1290,9 +1290,9 @@ base: `(없음)`
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #869 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #736 |
 | [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #867 |
-| [ui/suburb.js](../../../ui/suburb.js) | 55 | v2/index.html #753 |
+| [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #753 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #728 |
-| [ui/villageart.js](../../../ui/villageart.js) | 73 | v2/index.html #754 |
+| [ui/villageart.js](../../../ui/villageart.js) | 76 | v2/index.html #754 |
 | [ui/wayui.js](../../../ui/wayui.js) | 174 | v2/index.html #864 |
 | [ui/worldmap.js](../../../ui/worldmap.js) | 579 | v2/index.html #732 |
 | [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #765 |
