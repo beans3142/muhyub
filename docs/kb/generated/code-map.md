@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `522cb587e88dfd23a3d24b8e31103b837d9a495de61fa124a9222ccd01e387f0`
+런타임 지문: `20efa13bd35302a784f4d918b655f5279a111d6272ed3f2b778a7ccdd89ffecf`
 
 ## 도메인별 핵심 경로
 
@@ -1272,11 +1272,11 @@ base: `(없음)`
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #743 |
 | [ui/hallart.js](../../../ui/hallart.js) | 69 | v2/index.html #730 |
 | [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #736 |
-| [ui/landart.js](../../../ui/landart.js) | 121 | v2/index.html #739 |
+| [ui/landart.js](../../../ui/landart.js) | 123 | v2/index.html #739 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #725 |
 | [ui/manorart.js](../../../ui/manorart.js) | 150 | v2/index.html #745 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #751 |
-| [ui/mapscene.js](../../../ui/mapscene.js) | 116 | v2/index.html #737 |
+| [ui/mapscene.js](../../../ui/mapscene.js) | 117 | v2/index.html #737 |
 | [ui/mapui.js](../../../ui/mapui.js) | 275 | v2/index.html #750 |
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #740 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #734 |
@@ -1285,7 +1285,7 @@ base: `(없음)`
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #864 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #731 |
 | [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #862 |
-| [ui/suburb.js](../../../ui/suburb.js) | 56 | v2/index.html #748 |
+| [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #748 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #723 |
 | [ui/villageart.js](../../../ui/villageart.js) | 76 | v2/index.html #749 |
 | [ui/wayui.js](../../../ui/wayui.js) | 174 | v2/index.html #859 |
