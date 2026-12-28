@@ -378,11 +378,11 @@
   function tell(c, ev) {
     const seen = (c.B.pieceSaid = c.B.pieceSaid || {});
     for (const [who, k, r] of c.hap) if (r === "snap") ev.push({ k: "piece", who, to: who === c.a.id ? c.d.id : c.a.id, act: k, art: c.form.n, snap: 1 });
-    const l = c.hap.filter((x) => x[2] !== "snap" && (seen[x[0] + x[1]] || 0) < 2).sort((x, y) => (seen[x[0] + x[1]] || 0) - (seen[y[0] + y[1]] || 0) || rare(y[1]) - rare(x[1]))[0];
-    if (l && !c.hap.some((x) => x[2] === "snap")) { seen[l[0] + l[1]] = (seen[l[0] + l[1]] || 0) + 1; ev.push({ k: "piece", who: l[0], to: l[0] === c.a.id ? c.d.id : c.a.id, act: l[1], art: c.form.n }); }
+    const l = c.hap.filter((x) => x[2] !== "snap" && (!ACT[x[1]].on || ACT[x[1]].on(c)) && (seen[x[0] + x[1]] || 0) < 2).sort((x, y) => (seen[x[0] + x[1]] || 0) - (seen[y[0] + y[1]] || 0) || rare(y[1]) - rare(x[1]))[0];
+    if (l && !c.hap.some((x) => x[2] === "snap")) { seen[l[0] + l[1]] = (seen[l[0] + l[1]] || 0) + 1; ev.push({ k: "piece", who: l[0], to: l[0] === c.a.id ? c.d.id : c.a.id, act: l[1], art: c.form.n, alt: l[2] === "alt" ? 1 : undefined }); }
   }
   const rare = (k) => (ACT[k].own ? 2 : ACT[k].nat || ACT[k].way ? 1 : 0); // 같은 만큼 말했으면 그 사람만의 것부터 말한다
-  const say = (e) => (ACT[e.act] ? (e.snap && !ACT[e.act].own ? ["거듭 부딪친 끝에 상대의 병기가 부러졌다.", "거듭 부딪친 끝에 내 병기가 부러졌다."] : ACT[e.act].t)[e.who === "me" ? 0 : 1] : "");
+  const say = (e) => (ACT[e.act] ? (e.snap && !ACT[e.act].own ? ["거듭 부딪친 끝에 상대의 병기가 부러졌다.", "거듭 부딪친 끝에 내 병기가 부러졌다."] : (e.alt && ACT[e.act].alt) || ACT[e.act].t)[e.who === "me" ? 0 : 1] : "");
   const api = { of, word, letters, inner, all, ctx, run, tell, say, ACT, GLYPH, OWN, SCHOOL: BYSCHOOL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.ART_PIECE = api;

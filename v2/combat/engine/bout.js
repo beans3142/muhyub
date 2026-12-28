@@ -169,7 +169,7 @@
     { id: "settle", every: 1, way: "정종", once: 1, stance: 1, when: (me) => me.hp < 0.55, tip: "흩어진 숨과 내력을 단전으로 되돌린다. 다음 수를 받기도 쉬워진다. 그동안 치지는 못한다." },
     { id: "feign", every: 1, way: "사공", once: 1, when: (me) => me.hp < 0.55, myo: "평", foeGuard: 0.36, dmg: 1.4, tip: "다 이긴 줄 알고 다가온 상대의 빈 몸을 친다. 한 번밖에 통하지 않는다." },
     // 세가와 검문은 남에게 보인 적 없는 초식을 하나씩 아껴 둔다
-    { id: "heir", every: 1, way: "정공", once: 1, when: (me) => me.hp < 0.55, myo: "평", foeGuard: 0.24, dmg: 1.55, sta: 0.05, tip: "밖에서 쓰지 말라던 수다. 처음 보는 상대는 받는 법을 모른다. 한 번 보이면 그만이다." },
+    { id: "heir", every: 1, way: "정공", once: 1, when: (me) => me.hp < 0.55, myo: "평", foeGuard: 0.24, dmg: 1.55, sta: 0.05, tip: "아껴 두던 수다. 처음 보는 상대는 받는 법을 모른다. 한 번 보이면 그만이다." },
     // 동귀어진: 누구에게나 있으나 목숨을 건 싸움에서 몰렸을 때 한 번뿐이다(specialMoves가 덧붙이고 strike 대신 doom이 푼다)
     { id: "doom", every: 1, myo: "강", tip: "막지 않고 들어간다. 쓰러지면 죽는다." },
   ];
@@ -1262,7 +1262,7 @@
       gform: gform ? gform.n : null,
     };
     if (sp && sp.once) { (a.used = a.used || {})[sp.id] = 1; base.unity = sp.unity; }
-    if (sp && /^(feign|heir)$/.test(sp.id)) ev.push({ k: sp.id, who: a.id });
+    if (sp && /^(feign|heir)$/.test(sp.id)) ev.push({ k: sp.id, who: a.id, to: d.id });
     if (sp && sp.erupt) { a.erupt = sp.erupt + 1; ev.push({ k: "erupt", who: a.id, on: 1 }); }
     if (sp && sp.emit) { base.emit = sp.id; if (!EN.tierOf(d)) base.thin = 1; }
     // 잔상에 홀린 눈: 내 수가 빗나간다(맹인은 홀리지 않는다)
@@ -1334,7 +1334,7 @@
     d.calm = 0;
     d.open = d.exposed || 0;
     d.exposed = 0;
-    if (a.erupt > 0) { dmg *= 1.3; if (--a.erupt === 0) { a.sta = clamp(a.sta - 0.3, 0, 1); a.exposed = 0.16; a.hp = Math.max(0.01, a.hp - 0.04); ev.push({ k: "erupt", who: a.id }); } }
+    if (a.erupt > 0) { dmg *= 1.3; if (--a.erupt === 0) { a.sta = clamp(a.sta - 0.3, 0, 1); a.exposed = 0.16; a.hp = Math.max(0.01, a.hp - 0.04); base.spent = 1; } }
     if (sp) {
       if (guard) p = clamp(p - (sp.foeGuard || 0) * sp.k, 0.02, 0.95);
       if (sp.emit && guard) p = clamp(p - EN.guardLoss(sp, d, guard), 0.02, 0.95);
@@ -1516,6 +1516,7 @@
       PC.all(pc, "post", form.piece, mainForm && mainForm.piece);
       PC.tell(pc, ev);
     }
+    if (base.spent) ev.push({ k: "erupt", who: a.id }); // 마지막 사나운 수가 끝난 뒤에 무너진다
     if (d.hp <= 0) {
       d.alive = false;
       ev.push({ k: "fall", who: to, by: who, art: form.n });
@@ -2930,7 +2931,7 @@
     // 정종은 비무에서 숨이 끊어진 사람을 치지 않고 한 번 기다려 준다(전투 규칙 F1 비무 상대)
     if (/^정/.test(f.road || f.way || "") && B.spec.spar && !B.guide && !B.teach && !f.graced && tg.id === "me" && tg.sta < 0.2) {
       f.graced = true;
-      return (B.pending = { who: f.id, to: tg.id, stance: true, grace: true, tell: "병기를 내리고 기다린다" });
+      return (B.pending = { who: f.id, to: tg.id, stance: true, grace: true, tell: "손을 내리고 기다린다" });
     }
     if (!B.guide && !f.mob) {
       const x = wayMove(f);
@@ -3693,10 +3694,10 @@
     if (e.k === "piece") return PC.say(e);
     if (e.k === "aff") return AF.say(e);
     if (e.k === "erupt") { const n = nm(e.who), me = e.who === "me"; return e.on ? (me ? "눌러 둔 마기를 풀었다. 눈앞이 붉어지고 팔이 가벼워졌다." : `${n}의 눈자위가 검게 물들었다. 다른 사람처럼 사나워졌다.`) : me ? "마기가 가라앉자 다리에 힘이 풀렸다. 몸이 텅 비었다." : `${n}의 검은 기운이 꺼졌다. 숨을 헐떡이며 비틀거린다.`; }
-    if (e.k === "settle") { const n = nm(e.who); return e.who === "me" ? "흩어진 기운을 단전으로 거두었다. 귀가 다시 트이고 숨이 돌아왔다." : `${J(n, "이가")} 눈을 반쯤 감았다. 거칠던 숨이 가라앉고 흐트러진 자세가 처음처럼 바로 섰다.`; }
-    if (e.k === "feign") { const n = nm(e.who); return e.who === "me" ? `무릎이 꺾이는 척 주저앉았다. ${J(nm(B.main), "이가")} 병기를 거두는 것이 보였다.` : `${J(n, "이가")} 무릎을 꿇었다. 끝났다고 여긴 순간 그 손이 움직였다.`; }
-    if (e.k === "heir") return e.who === "me" ? "밖에서 쓰지 말라던 초식을 꺼냈다. 상대의 눈이 커졌다." : `${J(nm(e.who), "이가")} 이제껏 감추던 자세를 잡았다. 처음 보는 초식이다.`;
-    if (e.k === "grace") return `${J(nm(e.who), "이가")} 병기를 내리고 기다렸다. 숨이 찬 사람을 치지 않겠다는 것이다.`;
+    if (e.k === "settle") { const n = nm(e.who); return e.who === "me" ? "흩어진 기운을 단전으로 거두었다. 귀가 다시 트이고 숨이 돌아왔다." : `${J(n, "이가")} 눈을 반쯤 감았다. 어깨가 가라앉고 흐트러진 자세가 처음처럼 바로 섰다.`; }
+    if (e.k === "feign") { const n = nm(e.who); return e.who === "me" ? `무릎이 꺾이는 척 주저앉았다. ${nm(e.to || B.main)}의 손이 느슨해지는 것이 보였다.` : `${J(n, "이가")} 무릎을 꿇었다. 끝났다고 여긴 순간 그 손이 움직였다.`; }
+    if (e.k === "heir") return e.who === "me" ? "아껴 두던 초식을 꺼냈다. 상대의 눈이 커졌다." : `${J(nm(e.who), "이가")} 이제껏 감추던 수를 꺼냈다. 이런 수가 있는 줄 몰랐다.`;
+    if (e.k === "grace") return `${J(nm(e.who), "이가")} 손을 내리고 기다렸다. 숨이 찬 사람을 치지 않겠다는 것이다.`;
     if (e.k === "leave") return e.to === "me" ? (e.won ? "이겼는데도 " : "") + LEAVE[e.el] : "";
     if (e.shell) return shellSay(B, e);
     if (e.unity && /^(hit|break|slip|block|parry|evade)$/.test(e.k)) return unitySay(B, e) + wsay(e);

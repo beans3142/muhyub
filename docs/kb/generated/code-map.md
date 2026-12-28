@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `99ba8106e515063201c9bbbd60cd819c787928f78257a45f42e8b8366978e453`
+런타임 지문: `f76ed443cae3a65194cb88fb559f2269ed04f2bd31e188c32df8f531221aa7ea`
 
 ## 도메인별 핵심 경로
 
@@ -1274,7 +1274,7 @@ base: `(없음)`
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 455 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 401 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 403 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
@@ -1290,10 +1290,10 @@ base: `(없음)`
 | [v2/combat/draft/yeon.css](../../../v2/combat/draft/yeon.css) | 106 | 직접 src 목록 없음 |
 | [v2/combat/engine/adept.js](../../../v2/combat/engine/adept.js) | 105 | v2/index.html #420 |
 | [v2/combat/engine/affinity.js](../../../v2/combat/engine/affinity.js) | 75 | v2/index.html #419 |
-| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4944 | v2/index.html #422 |
+| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4945 | v2/index.html #422 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 906 | v2/index.html #4 |
 | [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) | 237 | v2/index.html #417 |
-| [v2/combat/engine/nature.js](../../../v2/combat/engine/nature.js) | 158 | v2/index.html #421 |
+| [v2/combat/engine/nature.js](../../../v2/combat/engine/nature.js) | 164 | v2/index.html #421 |
 | [v2/combat/engine/pieces.js](../../../v2/combat/engine/pieces.js) | 389 | v2/index.html #418 |
 | [v2/combat/hybrid/hybrid.css](../../../v2/combat/hybrid/hybrid.css) | 655 | 직접 src 목록 없음 |
 | [v2/combat/hybrid/hybrid.js](../../../v2/combat/hybrid/hybrid.js) | 1133 | 직접 src 목록 없음 |
@@ -2129,7 +2129,7 @@ base: `(없음)`
 | [tools/checks/check_means.cjs](../../../tools/checks/check_means.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/checks/check_mentor.cjs](../../../tools/checks/check_mentor.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/checks/check_named.js](../../../tools/checks/check_named.js) | 28 | 직접 src 목록 없음 |
-| [tools/checks/check_nature.cjs](../../../tools/checks/check_nature.cjs) | 49 | 직접 src 목록 없음 |
+| [tools/checks/check_nature.cjs](../../../tools/checks/check_nature.cjs) | 52 | 직접 src 목록 없음 |
 | [tools/checks/check_new_text.cjs](../../../tools/checks/check_new_text.cjs) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_chat.cjs](../../../tools/checks/check_npc_chat.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_seat.js](../../../tools/checks/check_npc_seat.js) | 19 | 직접 src 목록 없음 |

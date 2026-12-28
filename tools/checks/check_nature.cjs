@@ -6,7 +6,7 @@ LIFE.init(); const B = BOUT, EN = B.energy, NT = B.nature, PC = ART_PIECE;
 const seen = new Set();
 for (const [k, x] of [...Object.entries(NT.NAT), ...Object.entries(NT.WAY)]) {
   assert(x.t.length === 2 && x.w[1], k); assert(x.pre || x.post || x.dpre || x.dpost, k + ': 하는 일이 없다');
-  for (const s of [...x.t, x.w[1]]) { assert(!/\d|undefined/.test(s), s); assert(!seen.has(s), '같은 글 ' + s); seen.add(s); if (/지체|재능|맥$|재$/.test(k)) assert(!s.includes(k), `${k}: 글이 이름을 댄다`); }
+  for (const s of [...x.t, ...(x.alt || []), x.w[1]]) { assert(!/\d|undefined/.test(s), s); assert(!seen.has(s), '같은 글 ' + s); seen.add(s); if (/지체|재능|맥$|재$/.test(k)) assert(!s.includes(k), `${k}: 글이 이름을 댄다`); }
   assert(PC.ACT[(NT.NAT[k] === x ? 'nat:' : 'way:') + k] === x);
 }
 for (const l of Object.values(NT.GIFT)) for (const n of l) assert(NT.NAT[n], n);
@@ -15,6 +15,9 @@ const F = (r, o = {}) => ({ n: '무인', realm: r, stage: 1, sty: '강', exp: .5
 const T = {}, up = k => { T[k] = (T[k] || 0) + 1; }, ROAD = { 마공: { way: '마공', road: '마공', pur: 70 }, 정종: { way: '정종', road: '정종', pur: 95 }, 사공: { way: '사공', road: '사공', pur: 78 }, 정공: { road: '정공' } }, names = Object.keys(NT.NAT); let seed = 0;
 const SAY = (() => { const src = f => fs.readFileSync('v2/combat/draft/' + f, 'utf8'); try { (0, eval)(src('moves.js')); (0, eval)(src('5-gan/say.js')); return global.DUELSAY; } catch (e) { return null; } })();
 assert(SAY, '1:1 화면의 글을 읽지 못했다'); const told = new Set();
+// 글은 그 수의 결과와 어긋나지 않는다. 맞은 글은 맞았을 때, 비킨 글은 비켰을 때만 나온다(2026-12-28 읽기 QA에서 나온 것)
+const LAND = ['금강지체', '외가의 재능', '귀머거리', '순진함', '오만', '질긴 명줄'], SAFE = ['싸움 감각', '연골', '왜소한 체구'];
+const truth = (e, l) => { const n = e.act.replace('nat:', ''); if (!l) return; if (LAND.includes(n)) assert(/^(hit|break|slip)$/.test(l.k), `${n}: ${l.k}인데 맞았다고 한다`); if (SAFE.includes(n)) assert(/^(block|parry|evade)$/.test(l.k), `${n}: ${l.k}인데 받아 냈다고 한다`); };
 for (let i = 0; i < 700; i++) {
   const ks = Object.keys(ROAD), a = ks[i % 4], b = ks[(i >> 2) % 4], r = 2 + (i % 6), spar = i % 3 === 0;
   const g = B.create({ lethal: !spar, spar, me: F(r, { ...ROAD[a], nat: [[names[i % names.length], 1 + i % 4]] }), foes: [{ id: 'f1', ...F(r, { ...ROAD[b], n: '진무강', nat: [[names[(i * 7 + 3) % names.length], 2]], unity: r >= 5 ? '검' : null, weapon: '검' }) }], seed: 7919 * ++seed });
@@ -24,7 +27,7 @@ for (let i = 0; i < 700; i++) {
     else { const p = B.intent(g); if (p && !g.clash && !p.stance) { const l = say.foeLine(p); assert(l && !/undefined|\d/.test(l), l); if (p.sp) told.add(p.sp.id); const gs = say.guards(p); assert(!gs || gs.length <= 4); } B.step(g); }
   }
   assert(g.over); const per = {};
-  for (const e of g.log) { if (e.k === 'piece') { up(e.act); assert(B.say(g, e)); } if (/^(settle|feign|heir|grace)$/.test(e.k) || (e.k === 'erupt' && e.on)) { up(e.k); per[e.who + e.k] = (per[e.who + e.k] || 0) + 1; const t = B.say(g, e); assert(t && !/\d|undefined/.test(t), t); } }
+  let last = null; for (const e of g.log) { if (/^(hit|break|slip|block|parry|evade)$/.test(e.k)) last = e; if (e.k === 'piece') { up(e.act); truth(e, last); assert(B.say(g, e)); } if (/^(settle|feign|heir|grace)$/.test(e.k) || (e.k === 'erupt' && e.on)) { up(e.k); per[e.who + e.k] = (per[e.who + e.k] || 0) + 1; const t = B.say(g, e); assert(t && !/\d|undefined/.test(t), t); } }
   assert(Object.values(per).every(v => v === 1), '한 판에 두 번 ' + JSON.stringify(per)); assert(spar || !g.log.some(e => e.k === 'grace'), '목숨 건 싸움에서 기다려 주었다');
 }
 for (const k of ['settle', 'feign', 'heir', 'erupt', 'grace', ...Object.keys(NT.WAY).map(x => 'way:' + x)]) assert(T[k] > 0, '한 번도 나오지 않는다: ' + k);

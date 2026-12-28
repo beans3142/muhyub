@@ -47,6 +47,7 @@
   }
 
   // 조각이 하는 일을 한 문장으로(판 끝의 까닭에 쓴다)
+  const actOf = k => k.slice(k.indexOf(' ') + 1), body = k => /^(nat|way|hand|scar):/.test(k); // 「누가 무엇을」 열쇠에서 무엇만. 특성 이름에는 빈칸이 있다
   const WORDOF = k => { const a = ART_PIECE.ACT[k], w = a && a.w && (a.w[1] || a.w[0]); return w ? w.replace(/[.]$/, '') + '.' : ''; };
   // ---------- 받는 수의 이름 ----------
   const NAME = {
@@ -138,7 +139,8 @@
       const step = (plan.pre || []).filter(e => e.k === 'gap' && !e.told).map(e => { const t = BOUT.say(B, e); e.told = true; return t; }).filter(Boolean).join(' ');
       const away = plan.sp && sight() > 0 && /^(fly|mind)$/.test(plan.sp.id) && (plan.shownLine || plan.line); // 손이 움직이지 않는 수는 몸짓 대신 기운을 적는다
       if (away) MV.foePlan = plan;
-      return [step, away ? '' : foeLine0(plan), plan.sp ? emitLine(plan) : ''].filter(Boolean).join(' ');
+      const id = plan.sp && plan.sp.id, body = id === 'heir' ? foeLine0({ ...plan, art: null }) : id === 'feign' || away ? '' : foeLine0(plan); MV.foePlan = plan; // 거짓 패배는 치는 몸짓이 보이지 않고, 감추던 초식은 이름을 모른다
+      return [step, body, plan.sp ? emitLine(plan) : ''].filter(Boolean).join(' ');
     }
     // 상대가 기를 밖으로 내려 한다(docs/phases/p37-energy.md 5절). 눈높이가 낮으면 이상한 빛만 보인다
     const EMITSAY = {
@@ -153,15 +155,15 @@
     // 기를 내는 수가 아닌 한 판에 한 번의 수: 마기 폭주, 거짓 패배, 합일의 수
     const WAYSAY = {
       erupt: n => `${n}의 어깨 위로 검은 기운이 솟는다.`,
-      feign: n => `${n}의 무릎이 꺾이는 듯하다.`,
-      heir: n => `${n}의 자세가 바뀐다. 처음 보는 자세다.`,
-      unity: n => `${n}에게서 치겠다는 뜻이 보이지 않는다. 병기가 먼저 와 있다.`,
+      feign: (n, bare) => `${n}의 무릎이 꺾인다. ${bare ? '주먹은 아직 풀지 않았다.' : '손은 아직 병기를 놓지 않았다.'}`,
+      heir: n => `${n}의 자세가 바뀐다. 이제껏 보이지 않던 자세다.`,
+      unity: (n, bare) => `${n}에게서 치겠다는 뜻이 보이지 않는다. ${bare ? '주먹이' : '병기가'} 먼저 와 있다.`,
     };
     const STEEL = { 검: '칼끝', 도: '도날', 창: '창끝', 봉: '봉 끝', 부: '도끼날', 편: '채찍 끝' };
     function emitLine(plan) {
       const lv = sight(), w = BOUT.wKey(plan.form);
+      if (WAYSAY[plan.sp.id] || plan.sp.unity) return (WAYSAY[plan.sp.id] || WAYSAY.unity)(B.fighters[plan.who].n, MV.bare(B.fighters[plan.who]));
       if (lv === 0) return turn('em0', ['그런데 눈이 부시다. 저게 뭔지 모르겠다.', '닿지도 않았는데 살갗이 따갑다.']);
-      if (WAYSAY[plan.sp.id] || plan.sp.unity) return (WAYSAY[plan.sp.id] || WAYSAY.unity)(B.fighters[plan.who].n);
       return EMITSAY[plan.sp.id](w, STEEL[w], B.fighters[plan.who].n, spotName(plan.shownLine || plan.line));
     }
     // 막는 병기가 그 기운을 견디는가. 판정기의 급 차이 그대로 말한다
@@ -366,9 +368,9 @@
       if (lost && log.crack === 'me') return '몸을 감싼 기운이 깨진 자리로 수가 들어왔다. 그 뒤로 버티지 못했다.';
       if (win && log.aff > 0) return '타고난 기운이 맞섰을 때부터 내 쪽이 위였다.'.replace('타고난 기운이', '기운과 기운이');
       if (lost && log.aff < 0) return '기운에서 이미 눌렸다. 같은 사람을 다시 만난다면 다른 수로 맞서야 한다.';
-      const oft = Object.entries(log.act || {}).filter(([k, v]) => v >= 2 && k.startsWith((win ? 'me' : f.id) + ' ')).sort((x, y) => y[1] - x[1])[0], flaw = lost && Object.keys(log.act || {}).map(k => k.split(' ')).find(([w, k]) => w === 'me' && ART_PIECE.ACT[k] && ART_PIECE.ACT[k].flaw);
-      if (flaw && guardN % 2) return `내 무공의 허술한 데가 드러났다. ${WORDOF(flaw[1])}`;
-      if (oft && guardN % 2) return win ? `상대는 끝내 내 무공에 익숙해지지 못했다. ${WORDOF(oft[0].split(' ')[1])}` : `${n}의 무공을 끝내 풀지 못했다. ${WORDOF(oft[0].split(' ')[1])}`;
+      const oft = Object.entries(log.act || {}).filter(([k, v]) => v >= 2 && k.startsWith((win ? 'me' : f.id) + ' ')).map(([k, v]) => [actOf(k), v]).filter(([k]) => !(ART_PIECE.ACT[k] && ART_PIECE.ACT[k].flaw)).sort((x, y) => y[1] - x[1])[0], flaw = lost && Object.keys(log.act || {}).map(k => [k.split(' ')[0], actOf(k)]).find(([w, k]) => w === 'me' && ART_PIECE.ACT[k] && ART_PIECE.ACT[k].flaw);
+      if (flaw && guardN % 2) return `${body(flaw[1]) ? '내 몸의 약한 데가' : '내 무공의 허술한 데가'} 드러났다. ${WORDOF(flaw[1])}`;
+      if (oft && guardN % 2) { const o = oft[0], h = body(o); return win ? `상대는 끝내 내 ${h ? '손에' : '무공에'} 익숙해지지 못했다. ${WORDOF(o)}` : `${n}의 ${h ? '손을' : '무공을'} 끝내 풀지 못했다. ${WORDOF(o)}`; }
       if (win) return log.took ? `살을 내준 한 수가 ${n}의 숨통을 틀어쥐었다.` : log.enter > 1 ? '흘리고 파고든 걸음이 판을 가져왔다.' : f.info && f.info.habitK ? `${n}의 버릇을 알아본 뒤로 판이 기울었다.` : gf ? `「${gf}」${bat(gf) && bat(gf) !== 8 ? '으로' : '로'} 받아 낸 뒤부터 흐름이 바뀌었다.` : log.last && log.last.crit ? `「${log.last.art}」${bat(log.last.art) ? '이' : '가'} 급소에 닿은 것이 컸다.` : f.sta < .3 ? `${n}의 숨이 먼저 바닥났다.` : '';
       if (lost) return log.fooled > 1 ? `${n}의 눈속임에 거듭 넘어갔다.` : log.gave && !log.took ? '내준 만큼 돌려받지 못했다.' : (f.realm || 0) > (me().realm || 0) ? '끝까지 손이 보이지 않았다. 아직 넘볼 사람이 아니다.' : me().sta < .25 ? '숨이 먼저 바닥났다.' : f.readMe && f.readMe.habitK ? `${J(n, '이', '가')} 내 버릇을 읽고 있었다.` : '';
       return '';
