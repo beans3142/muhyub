@@ -34,7 +34,7 @@ function ask(P, v) {
   if (/찾아온 날/.test(a) && w && w.apart === false && w.home === P.place) put('함께_사는데_찾아옴', P, `${a}: ${t}`);
   const mo = v.month || P.month;
   if (mo >= 6 && mo <= 8 && /눈이 (내리|내려|내렸|쌓|발목)|눈발|함박눈|한겨울(?!에도)|얼음이 얼/.test(n) || (mo === 12 || mo <= 2) && /매미|한여름|장맛비|땡볕|모내기/.test(n)) put('철이_어긋남', P, `${mo}월 ${a}: ${t}`);
-  if (!P.member && !P.force && P.age >= 15 && !/파문|무공을 거두러|스승의 병|남의 장경각/.test(a)) for (const l of ls) if (/(내|우리) (사문|문파)|사문(을|에|의)|장문(께|인께)|사형제(에게|들에게|를)/.test(l) && !/떠난|나온|옛|버린|망한|(?:네|그|그대|당신) 사문|사문에서|{/.test(l)) put('사문_없는데_사문', P, `${a}: ${l}`);
+  if (!P.member && !P.force && P.age >= 15 && !/파문|무공을 거두러|스승의 병|남의 장경각/.test(a)) for (const l of ls) if (/(내|우리) (사문|문파)|사문(을|에|의)|장문(께|인께)|사형제(에게|들에게|를)/.test(l) && !/떠난|나온|나왔|옛|버린|망한|(?:네|그|그대|당신) 사문|사문에서|{/.test(l)) put('사문_없는데_사문', P, `${a}: ${l}`);
   for (const r of ['아버지', '어머니']) { const l = (P.bonds || []).filter(b => has(b, r)); if (l.length && l.every(b => b.alive === false && b.died < P.year) && new RegExp(`(^|[.] )${r}(가|는) [^.]{0,24}${SAY}`).test(n)) put('없는_부모가_말함', P, `${a}: ${t}`); }
 }
 

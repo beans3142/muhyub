@@ -43,8 +43,8 @@ let sectSeed = null, sectAge = 0;
 const plainSect = P => { const f = I.facDef(P.member.fid); return f.t === '정' && f.rel !== '불' && ['great', 'mid'].includes(LIFE.ORG.formKey(f)) && P.bonds.some(b => b.alive !== false && b.home !== P.place && (b.rels || []).includes('가족') && b.rels.some(r => ['아버지', '어머니'].includes(r))); };
 for (let s = 1; s < 400 && sectSeed == null; s++) { const P = grow(s, 22, P => P.age >= 18 && I.settledIn(P) && P.realm >= 2); if (P && I.settledIn(P) && P.realm >= 2 && plainSect(P)) { sectSeed = s; sectAge = P.age; } }
 console.log('본산제자 씨앗', sectSeed, '나이', sectAge);
-const sectP = () => sectSeed == null ? null : grow(sectSeed, sectAge + 1, P => P.age >= sectAge && I.settledIn(P));
-const anyP = () => { for (let s = 7; s < 90; s++) { const P = grow(s, 24); if (P && P.age >= 20 && fam(P).length && !P.hurt && !P.chain && LIFE.WHEN.doing(P) === '평소') return P; } return null; };
+const { once } = require('../lib/life_copy.cjs'), sectP = once(() => sectSeed == null ? null : grow(sectSeed, sectAge + 1, P => P.age >= sectAge && I.settledIn(P)));
+const anyP = once(() => { for (let s = 7; s < 90; s++) { const P = grow(s, 24); if (P && P.age >= 20 && fam(P).length && !P.hurt && !P.chain && LIFE.WHEN.doing(P) === '평소') return P; } return null; });
 const fam = P => P.bonds.filter(b => b.alive !== false && (b.rels || []).some(r => ['아버지', '어머니', '형제자매'].includes(r)) && b.rels.includes('가족'));
 const lowR = P => { const R = P.R; let n = 0; P.R = () => (n++ < 3 ? 0.001 : R()); };
 

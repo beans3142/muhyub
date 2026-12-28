@@ -155,7 +155,7 @@ function addPerson(ctx, f, seat, o = {}) {
   const age = o.age != null ? o.age : seat === '장로' ? 50 + Math.floor(R() * 18) : seat === '후계' ? 24 + Math.floor(R() * 14) : 40 + Math.floor(R() * 20);
   const nat0 = natOf(f), nat = o.nat || (R() < 0.6 ? nat0 : pick(R, NAT));
   // 지어낸 이름은 살아 있는 사람과 겹치지 않게 다시 뽑는다(정해진 인물의 이름은 그대로)
-  let nm = o.n; if (!nm) { const live = new Set(Object.values(W.people).filter(q => !q.dead && !q.gone).map(q => q.n)); nm = makeName(R, f, f.cat === '세가' ? f.sur : null, x => live.has(x)); }
+  let nm = o.n; if (!nm) { nm = makeName(R, f, f.cat === '세가' ? f.sur : null, x => { for (const k in W.people) { const q = W.people[k]; if (q.n === x && !q.dead && !q.gone) return true; } return false; }); }
   const p = { id: 'p' + (W.next++), n: nm, fid: f.id, seat, born: o.born != null ? o.born : y - age,
     realm: o.realm != null ? o.realm : b[0] + (R() < (seat === '장로' && greatOf(f) || 0.35) ? b[1] - b[0] : 0), nat, body: '멀쩡', debt: null, want: null, dead: null, gone: null, fixed: !!o.fixed, stuck: 0, ep: null, since: y };
   W.people[p.id] = p; (W.cast[f.id] = W.cast[f.id] || []).push(p.id);

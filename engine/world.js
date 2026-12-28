@@ -31,11 +31,8 @@ const GEN_SYL2 = '영 월 마 화 련 심 해 극 령 운 사 명'.split(' ');
 const GEN_SUF = { 마: ['교', '마교', '신교'], 암: ['회', '문', '교'], 사: ['방', '채', '련'], 정: ['문', '파', '검문'], 중: ['궁', '문'], 관: ['위'] };
 
 // ---------- 세력 상태 ----------
-function baseRel(a, b) {
-  const t = [a.t, b.t].sort().join('');
-  const tbl = { 정정: 20, 사사: 10, 마마: 0, 암암: -10, 관관: 10, 중중: 10, 마정: -65, 암정: -70, 사정: -30, 마사: -20, 마암: -40, 사암: -20, 관정: -5, 관사: -30, 관마: -40, 관암: -30 };
-  return t in tbl ? tbl[t] : 0;
-}
+const REL = { 정정: 20, 사사: 10, 마마: 0, 암암: -10, 관관: 10, 중중: 10, 마정: -65, 암정: -70, 사정: -30, 마사: -20, 마암: -40, 사암: -20, 관정: -5, 관사: -30, 관마: -40, 관암: -30 };
+const baseRel = (a, b) => REL[a.t < b.t ? a.t + b.t : b.t + a.t] || 0;
 function newFaction(ctx, def, year) {
   const pr = def.prestige || 1, size = def.size || 100;
   const f = {
@@ -95,7 +92,7 @@ function landMode(def) {
   if (def.cat === '연합' || def.t === '암') return 'home';
   return 'full';
 }
-const P = id => G.PLACES2[id];
+let PL = null; const P = id => (PL || (PL = G.PLACES2))[id];
 const zoneOf = id => G.REGIONS[P(id).r].zone;
 const dist = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p.x - q.x, p.y - q.y); };
 // 근거지를 같이 쓰는 세력(개봉의 무림맹·하오문·세가들처럼)이 그곳을 장악했으면, 나머지도 근거지 값을 영역으로 친다

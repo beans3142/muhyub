@@ -1,0 +1,27 @@
+name: Deploy now
+# 검사를 기다리지 않고 바로 내보낸다. 손으로 눌러야만 돈다(2026-12-28 사용자 요청).
+# 검사는 repository-quality.yml이 그대로 돌리므로 걸린 것은 그쪽 결과를 보고 고친다.
+#   gh workflow run deploy-now.yml --ref main
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: deploy-now
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/maintenance/build_site.py _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

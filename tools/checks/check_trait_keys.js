@@ -1,14 +1,14 @@
 // 특성 효과의 열쇠가 엔진에 닿는가(T60, 2026-12-08). 몇 분이면 끝난다.
 // 1) check{라벨}: N생을 돌려 실제로 열린 판정(스탯·라벨)을 모으고, 같은 규칙(life.js check)으로 걸리는지 본다.
 // 2) mul{이름}·special·ban: 엔진 코드가 그 이름을 읽는지 본다.
-// 실행: node tools/checks/check_trait_keys.js [생 수=30]
+// 실행: node tools/checks/check_trait_keys.js [생 수=22]
 global.window = global;
 const path = require('path'), fs = require('fs');
 const R = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(R, 'v2', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
 const L = global.LIFE; L.init();
-const N = +(process.argv[2] || 30);
+const N = +(process.argv[2] || 30); // 열두 생은 은신이나 비밀 같은 드문 판정이 한 번도 안 열리는 때가 있어 수가 열씩 출렁였다(2026-12-28)
 const seenCk = new Map();
 L.ckSpy = (stat, label) => { const k = `${stat || ''}\u0001${label || ''}`; seenCk.set(k, (seenCk.get(k) || 0) + 1); };
 for (let i = 0; i < N; i++) {

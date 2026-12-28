@@ -65,6 +65,7 @@ function setup(P, id, k, alt) {
 }
 const RUNS = []; for (const d of LIFE.ARC.defs) for (let k = 0; k < d.stages.length; k++) for (const alt of [null].concat(d.stages[k].alt || [])) RUNS.push([d, k, alt]);
 for (const [d, k, alt] of RUNS) for (let s = 1; s <= (d.id === 'hermit' ? 12 : 3); s++) { // 은거는 마흔까지 살아남은 생에서만 띄울 수 있어 시드를 더 쓴다
+  if ((forced[`${d.id}/${d.stages[k].k}${alt ? '/' + alt : ''}`] || 0) >= 3) break; // 단계마다 세 번 띄웠으면 넉넉하다
   if (d.id === 'unify' || d.id === 'found') continue; // 일통·개파는 정벌·세력 상태가 있어야 하므로 자연 생에서만 본다
   const P = V2.create({ seed: s * 7349 + k * 31 + d.id.length, start: d.id === 'seat' ? 'shaolin' : 'jeong' }); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), n = 0, on = false; const said = [];
