@@ -15,7 +15,7 @@
 - 사용자 요청: 검사가 너무 오래 걸린다. 쓸데없이 긴 것은 없애거나 나란히 돌린다. 지금까지 된 것만 먼저 배포하고 나머지는 할 일로 남긴다.
 - 엔진: 땅의 겹(`v2/engine/world/land.js`)·범위·성장·세계 모의에서 해마다 되풀이하던 셈을 줄였다. 고치기 전과 열두 생을 견주어 결과가 같고, 생을 돌리는 시간이 21%쯤 줄었다.
 - 같은 씨앗의 생을 다시 키우던 검사는 `tools/lib/life_copy.cjs`로 한 번만 키우고 베껴 쓴다. `check_lead_events`는 네 조각에 조각마다 7분 넘게 걸리던 것이 통째로 50초다. 대본마다 새로 키우던 사람은 스물네 명을 돌려 쓴다.
-- `check_story`는 천 명에서 삼백 명으로 줄였다. `check_endarcs`는 단계마다 세 번 띄우면 멈춘다. `check_fight_realm`·`v2_gate`·`check_worldevents`·`worldgen_check`·`check_growth`는 조각으로 나눴다.
+- `check_story`는 천 명에서 삼백 명으로 줄였다. `check_endarcs`는 단계마다 세 번 띄우면 멈춘다. `check_fight_realm`·`check_worldevents`·`worldgen_check`는 조각으로 나눴고, `v2_gate`는 스스로 나눠 돌린 뒤 합쳐서 판정한다. `v2_gate`와 `check_growth`의 비율 기준은 조각마다 따로 보면 표본이 적어 걸리므로 나눌 때 반드시 합쳐서 본다.
 - 한꺼번에 도는 수(`tools/lib/slots.js`): GitHub와 클라우드 세션은 넷, 개발 PC는 그대로 둘이다.
 
 할 일
