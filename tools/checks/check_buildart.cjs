@@ -4,7 +4,7 @@
 // ⑥ 난리의 자국과 안개: 걷지 않은 길은 덮이고, 문파 안은 아는 만큼만 열리고, 숨은 세력은 알아야 선다
 // ③ 성 안의 자리(LAND.sitesOf)에 그림 없는 갈래가 없다 ④ 그림이 정해 둔 너비를 크게 벗어나지 않고 무겁지 않다 ⑤ 그림에 글자를 넣지 않는다
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..'); global.window = global;
-for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || /^ui\/(birdview|worldmap|buildart|homemap|mapscene|massif|hallart|cityart|cityart2|natureart|peaks|compound|grandart|citywall|cityplan|suburb|ruinart|bake|villageart|manorart|castleart)\.js$/.test(m[1])) require(path.join(root, m[1]));
+for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || /^ui\/(birdview|worldmap|buildart|homemap|mapscene|massif|hallart|cityart|cityart2|natureart|peaks|compound|grandart|citywall|cityplan|suburb|ruinart|landart|bake|villageart|manorart|castleart)\.js$/.test(m[1])) require(path.join(root, m[1]));
 LIFE.init(); let ok = 0, bad = 0; const yes = (c, m) => { if (c) ok++; else if (++bad < 30) console.log('  ✗ ' + m); };
 const good = (b, w, max) => { yes(b && b.art, `${w}: 그림이 없다`); if (!b) return; yes(!/NaN|undefined|Infinity|\[object/.test(b.art), `${w}: 깨진 값`); yes(!/<text/.test(b.art), `${w}: 그림 안에 글자`); yes(b.art.length < max, `${w}: 너무 무겁다 ${b.art.length}`); yes([b.w, b.h, b.low].every(x => Number.isFinite(x) && x > 0), `${w}: 크기가 깨졌다`); yes(BLD.fit(b, 60).includes('scale(') && BLD.svg(b).startsWith('<svg'), `${w}: 틀이 깨졌다`); };
 const facs = Object.values(FACTIONS), seen = {}, small = new Set();

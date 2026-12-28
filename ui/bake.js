@@ -23,5 +23,5 @@ WM.townBody = (g, t, v, dens) => {
   if (g._im) g._im.style.display = near ? 'none' : ''; if (!near && u) { if (g._b) g._b.style.display = 'none'; return; }
   // 가까이서, 또는 굳히지 못하는 기기에서
   if (!g._b) { g.insertAdjacentHTML('beforeend', `<g>${t.bands.map(() => '<g></g>').join('')}</g>`); g._b = g.lastElementChild; } g._b.style.display = '';
-  t.bands.forEach((b, i) => { const e = g._b.children[i], on = y0 + b[1] > v.y - .2 && y0 + b[0] < v.y + v.height + .2; const lv = dens > WM.fineLimit && t.fine ? 2 : 1; if (on && e._f !== lv) { e._f = lv; if (lv === 2 && WM.fineDefs) WM.fineDefs(g.ownerSVGElement); e.innerHTML = lv === 2 ? t.fine(b) : b[2]; } /* 더 당기면 집마다 창과 문이 보이는 그림으로 갈아 끼운다 */ e.style.display = on ? '' : 'none'; }); };
+  t.bands.forEach((b, i) => { const e = g._b.children[i], on = y0 + b[1] > v.y - .2 && y0 + b[0] < v.y + v.height + .2; const lv = dens > WM.fineLimit && t.fine ? dens > (WM.YARDK || 1e9) ? 3 : 2 : 1; if (on && e._f !== lv) { e._f = lv; if (lv > 1 && WM.fineDefs) WM.fineDefs(g.ownerSVGElement); e.innerHTML = lv > 1 ? t.fine(b, lv > 2) : b[2]; } /* 더 당기면 집마다 창과 문이 보이는 그림으로 갈아 끼운다 */ e.style.display = on ? '' : 'none'; }); };
 })(typeof window !== 'undefined' ? window : globalThis);
