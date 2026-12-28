@@ -34645,9 +34645,9 @@
     {
       "path": "tools/audits/trait.cjs",
       "category": "tool",
-      "bytes": 4465,
+      "bytes": 4574,
       "domains": [],
-      "sha256": "a0eed9a7adf0e234775b7a11a5213267dec92aedcaf55dc5654aae06202222f2",
+      "sha256": "396df2445c8a855e5bf826e3b8c5a4ae36e33e526570b041a59aeb6c26e9eea6",
       "lines": 34,
       "summary": "특성 찾기와 색인. 꼬리표는 engine/cultivation/traittag.js가 효과 칸에서 읽는다(한 특성이 여럿에 속한다). node tools/audits/trait.cjs                     꼬리표마다 몇 가지인지 node tools/audits/trait.cjs BATTLE TRAINING ",
       "registrations": []
