@@ -295,7 +295,7 @@ B.mine = (q, full) => {
   return cache[K] = { art, w: full ? Math.round(half * 2) : 430, h: (full ? 70 : 40) + layer * 82 + (q.site === '산' ? full ? 60 : 30 : 0), low: full ? low + (q.site === '물' ? 30 : 0) : q.site === '물' ? 96 : 64 };
 };
 B.kinds = () => Object.keys(SHOP); B.sig = () => Object.keys(SIG);
-B.of = key => { const [k, v, x, y, z, u] = [key[0], ...key.slice(2).split('|')]; return k === 't' ? B.town(v) : k === 'g' ? (cache['g' + v] || (cache['g' + v] = (q => q && { art: make(false, () => at(0, 0, 1, wall(170, 48, 70, '돌'))) + `<g transform="scale(1.16)">${q.gate}</g>`, w: 380, h: 230, low: 30 })(B.rampart(v)))) : k === 's' ? B.shop(v, x) : k === 'c' ? B.camp(v, x, y) : k === 'v' ? B.vil(v, x, y, z, u) : k === 'm' ? B.mine({ kind: v, tier: +x, site: y, has: z ? z.split(',') : [] }) : k === 'f' ? B.fac(facOf(v)) : null; };
+B.of = key => { const [k, v, x, y, z, u] = [key[0], ...key.slice(2).split('|')]; return k === 't' ? B.town(v) : k === 'g' ? (cache['g' + v] || (cache['g' + v] = (q => q && { art: make(false, () => at(0, 0, 1, wall(170, 48, 70, '돌'))) + `<g transform="scale(1.16)">${q.gate}</g>`, w: 380, h: 230, low: 30 })(B.rampart(v)))) : k === 's' ? B.shop(v, x) : k === 'c' ? B.camp(v, x, y) : k === 'v' ? B.vil(v, x, y, z, u) : k === 'w' ? B.nature && B.nature(B.wild(v), x) : k === 'm' ? B.mine({ kind: v, tier: +x, site: y, has: z ? z.split(',') : [] }) : k === 'f' ? B.fac(facOf(v)) : null; };
 B.key = q => `m:${q.kind}|${q.tier}|${q.site}|${(q.has || []).join()}`;
 const facOf = B.facOf = v => { const L = G.LIFE, f = L && L.facDef && L.facDef(v); return f && f.id ? f : { id: v, lad: 'sect', style: {} }; };
 // 다른 그림 파일(ui/hallart.js, ui/cityart.js)이 같은 부품을 쓴다

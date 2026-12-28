@@ -62,6 +62,7 @@ const H = {
   선창: (o, v) => at(0, 24, 1, water(210, 52)) + p('M-60 26L-46 0H70L84 26Z', '#b98a55', 2.2) + at(-130, -6, .7, hall({ w: 170, r: o.r, c: '나무' })) + at(120, 40, 1, B._.ship(v > .5 ? '#e8d3a0' : '#f2e6c6')),
 };
 const HH = { 본전: 230, 서각: 210, 탑: 240, 절벽집: 240, 폭포: 210, 산문: 150, 돌산문: 170, 금전: 190, 망루: 190 };
+Object.assign(B._, { HALL: H, HALLH: HH, slab, stele, dorm, burner, target, dummy, store, one }); // 더 보태는 갈래는 ui/cityart2.js
 B.hallKinds = () => Object.keys(H);
 B.hallOf = n => { for (const [re, k] of (G.COMPOUND || {}).KIND || []) if (re.test(n)) return k; return '대전'; };
 B.hallArt = (k, o, q = 0) => { if (!H[k]) return null; const v = [.2, .55, .9][Math.floor(q * 3) % 3], K = ['H', k, v, o.r, o.c, o.w, o.z, o.arm, o.f].join(); return cache[K] || (cache[K] = { art: make(false, () => shade(190, 15, 0, 22) + H[k](o, v), 1.35), w: 420, h: HH[k] || 160, low: HN }); };
