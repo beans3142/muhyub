@@ -2,7 +2,7 @@
 // 1) 정의: 수, id 겹침, 계기·선택지 꼴, 뒷일(fx.later) 대상이 있는지
 // 2) 생: 출신마다 여러 생을 자동으로 굴리며 아직 안 나온 사건을 먼저 부른다(WEV.prefer). 나온 사건·고른 길을 세고,
 //    사건이 남긴 글의 숫자·원시 토큰·이름 뒤 조사를 본다
-// 실행: node tools/checks/check_worldevents.js [생 수, 기본 48] [--show N] [--min 150] [--only id 머리]
+// 실행: node tools/checks/check_worldevents.js [생 수, 기본 48] [--show N] [--min 150] [--only id 머리] [--part 1/2]
 global.window = global; const G0 = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
@@ -50,7 +50,8 @@ if (COVER) WEV.choose = (P, d, idx) => { const s = picks[d.id] || new Set(); let
 const fired = {}, picks = {}, bad = { num: [], tok: [], josa: [] }, err2 = [];
 WEV.spy = (P, d, x, o) => { if (ONLY && !d.id.startsWith(ONLY)) return; fired[d.id] = (fired[d.id] || 0) + 1; (picks[d.id] = picks[d.id] || new Set()).add(o); if (COVER && WEV.prefer && picks[d.id].size >= (d.opts || []).length) WEV.prefer.add(d.id); };
 const starts = V2.START_IDS;
-for (let k = 0; k < N; k++) {
+const [PART, OF] = (args.includes('--part') ? args[args.indexOf('--part') + 1] : '1/1').split('/').map(Number);
+for (let k = PART - 1; k < N; k += OF) {
   eligLife = k; const st = starts[k % starts.length], P = V2.create({ seed: 4242 + k * 7919, start: st }); P.auto = true;
   const g = LIFE.run(P); let r, n = 0, li = 0;
   try { r = g.next(); while (!r.done && n++ < 200000) { const v = r.value; r = g.next(v && v.ask ? (v.input ? null : LIFE.autoPick(P, v.options || [], P.R)) : null); } }

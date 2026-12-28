@@ -5,7 +5,7 @@
 'use strict';
 const D = G.LAND, LIFE = G.LIFE, V2 = G.V2, R = LIFE && LIFE.REACH; if (!D || !R) return;
 const A = LIFE.LAND = {}, I = () => LIFE._in, place = id => G.PLACES2[id];
-const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+const hash = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { const c = s.codePointAt(i); if (c > 65535) i++; h = Math.imul(h ^ c, 16777619); } h >>>= 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 const of = (l, s) => l[Math.floor(hash(s) * l.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 A.hash = hash;
 const wof = (o, s) => { const e = Object.entries(o), t = e.reduce((a, x) => a + x[1], 0); let r = hash(s) * t; for (const [k, v] of e) if ((r -= v) < 0) return k; return e[0][0]; };
@@ -97,11 +97,13 @@ const alive = (P, f) => { const w = P.world && P.world.F && P.world.F[f.id]; ret
 const SMALL_T = { 무관: '정', 표국: '중', 산채: '사', 방회: '사', 상회: '중', 전장: '중', 의방: '정', 소문파: '정' };
 const smallName = (kind, s, suf) => { const K = G.LOCAL_KINDS[kind], sa = K.t === '사'; return ((['상회', '의방', '전장'].includes(kind) && hash(s + '성씨') < 0.5) ? of(D.SUR, s) + '씨 ' : of(sa ? G.LOCAL_WORDS_SA.concat(D.DARK) : G.LOCAL_WORDS.filter(w => !/흑|혈/.test(w)).concat(D.HEAD), s)) + of(suf || K.suf, s + '끝'); };
 const CACHE = new WeakMap();
+// 씨앗만으로 정해지는 값은 해마다 다시 셈하지 않는다. 다른 씨앗이 오면 비운다
+let MEMO = null; const memo = S => MEMO && MEMO.S === S ? MEMO : MEMO = { S, h: new Map(), nm: new Map(), far: new Map() };
 A.seed = function (P) {
   const key = P.world || P, c = CACHE.get(key); if (c && c.y === P.year && c.P === P) return c;
-  A.scar(P); const M = A.map(), S = seedOf(P), H = s => hash(`${S}|땅|${s}`), hold = {}, tie = {}, guan = {}, small = [], names = new Set((G.FACTIONS || []).map(f => f.n));
+  A.scar(P); const M = A.map(), S = seedOf(P), ME = memo(S), H = s => { let v = ME.h.get(s); if (v === undefined) ME.h.set(s, v = hash(`${S}|땅|${s}`)); return v; }, hold = {}, tie = {}, guan = {}, small = [], names = new Set((G.FACTIONS || []).map(f => f.n));
   const lair = P.v2 && P.v2.zone && P.v2.zone.v && LIFE.GROUND ? LIFE.GROUND.lairs(S) : null; // 무리가 웅크리는 칸(v2/engine/world/ground.js). 2026-12-27 앞에 시작한 생에는 없다
-  const nm = (kind, k, suf) => { let n; for (let j = 0; j < 30; j++) { n = smallName(kind, `${S}|${k}|${kind}|${j}`, suf); if (!names.has(n)) break; } names.add(n); return n; };
+  const nm = (kind, k, suf) => { let n; for (let j = 0; j < 30; j++) { const q = `${k}|${kind}|${j}|${suf ? suf.join() : ''}`; n = ME.nm.get(q); if (n === undefined) ME.nm.set(q, n = smallName(kind, `${S}|${k}|${kind}|${j}`, suf)); if (!names.has(n)) break; } names.add(n); return n; };
   // 관
   for (const v in M.vil) { const V = M.vil[v], p = place(V.town), b = { 성: 2.6, 관문: 2.4, 진: 1.5, 산: 0.3, 물: 0.7, 섬: 0.8 }[p.t] || 0; guan[v] = clamp(Math.round(b - Math.hypot(V.x - p.x, V.y - p.y) / 7 + H(v + '관') * 0.9), 0, 3); }
   // 큰 세력: 산문 바로 아래 마을만 제 땅이다
@@ -122,10 +124,11 @@ A.seed = function (P) {
   // 고을에 앉은 작은 곳: 의방·표국·전장은 마을보다 고을에 있다
   for (const id in M.at) { if (!TOWN.has(place(id).t)) continue; for (const [k, p] of [['의방', 0.5], ['표국', 0.4], ['전장', D.BANK.includes(id) ? 0.9 : 0.15], ['무관', 0.4], ['방회', 0.35], ['상회', D.TRADE.includes(id) ? 0.8 : 0.25]]) if (G.LOCAL_KINDS[k].seats.includes(place(id).t) && H(id + k) < p) small.push({ kind: k, n: nm(k, id), vil: null, at: id, r: place(id).r }); }
   // 연줄: 땅을 가리지 않고 점처럼 흩어진다. 속가 제자의 집, 지부, 창고
-  const vl = Object.keys(M.vil);
+  const vl = Object.keys(M.vil), pull = f => { const q = f.id + '|' + f.at; let l = ME.far.get(q); if (!l) ME.far.set(q, l = vl.map(v => [R.dist(f.at, M.vil[v].town), H(f.id + v) * 1.6])); return l; }; // 세력마다 마을까지의 거리와 굴림
   for (const f of G.FACTIONS || []) { if (!f.at || !place(f.at) || f.t === '관' || !alive(P, f) || f.town || (f.prestige || 0) < 2 && !['gaibang', 'haomun'].includes(f.id)) continue;
     const many = ['gaibang', 'haomun'].includes(f.id), far = R.fac(f, P) * 1.3, n = many ? 60 : f.t === '마' ? lair ? 14 : 4 : (f.prestige || 1) * 4;
-    const l = vl.filter(v => !(hold[v] && hold[v].fid) && (tie[v] || []).length < 3 && (many ? guan[v] >= 1 : true)).map(v => [R.dist(f.at, M.vil[v].town) / (many ? 900 : far) + H(f.id + v) * 1.6, v]).sort((a, b) => a[0] - b[0]).slice(0, n);
+    const pl = pull(f), div = many ? 900 : far, l = []; // 가까운 n곳만 차례대로 들고 간다(값이 같으면 앞선 마을)
+    for (let i = 0; i < vl.length; i++) { const v = vl[i], x = pl[i][0] / div + pl[i][1]; if (l.length >= n && !(x < l[l.length - 1][0])) continue; if (hold[v] && hold[v].fid || tie[v] && tie[v].length >= 3 || many && !(guan[v] >= 1)) continue; let j = l.length; while (j > 0 && l[j - 1][0] > x) j--; l.splice(j, 0, [x, v]); if (l.length > n) l.pop(); }
     for (const [, v] of l) (tie[v] = tie[v] || []).push({ fid: f.id, n: f.n, t: f.t, k: many ? (f.id === 'gaibang' ? '분타' : '하오문의 귀') : f.t === '마' ? '숨은 눈' : f.lad === 'clan' ? '사돈집' : f.rel === '불' || f.lad === 'sect' ? '속가 제자의 집' : '지부' }); }
   const r = { y: P.year, P, hold, tie, guan, small, seats }; CACHE.set(key, r); return r;
 };

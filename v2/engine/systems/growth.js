@@ -422,9 +422,11 @@ const noArt = p => /^없음/.test(p.art || '');
 // 상대에게도 같은 싸움이 남고, 상대는 그해 제 몫의 싸움을 이것으로 치른 셈이다
 const sideOfP = p => p.side || ((I().facDef(p.fid) || {}).t) || null;
 const RIV = (() => { let M = null; return () => { if (!M) { M = {}; for (const k in G.V2_LEADS || {}) for (const t of G.V2_LEADS[k].ties || []) if (/맞수|원수/.test(t.k)) { (M[k] = M[k] || {})[t.id] = t.k; (M[t.id] = M[t.id] || {})[k] = t.k; } } return M; }; })();
+let ROWS = null; // 이름 있는 사람들을 차례대로: [id, 사람, 무공을 익히는가]
 function foeFor(X, y, id, q, side, u, real) {
+  if (!ROWS) ROWS = Object.keys(BY).map(o => [o, BY[o], !noArt(BY[o])]);
   const p = BY[id], R0 = RIV()[id] || {}, l = [];
-  for (const o in BY) { if (o === id) continue; const r = X.people[o], g = r && r.gr; if (!g || g.c == null || r.diedY != null || g.hurt > 0 || g.fy === y || g.c < 3) continue; const b = BY[o], age = y - b.born; if (age < 15 || age > 70 || noArt(b) || Math.abs(g.c - q.c) > 4) continue;
+  for (const [o, b, art] of ROWS) { if (!art || o === id) continue; const r = X.people[o], g = r && r.gr; if (!g || g.c == null || r.diedY != null || g.hurt > 0 || g.fy === y || g.c < 3 || Math.abs(g.c - q.c) > 4) continue; const age = y - b.born; if (age < 15 || age > 70) continue;
     const t = R0[o], s = sideOfP(b), foe = s && side && s !== side && ['정', '사', '마'].includes(s) && ['정', '사', '마'].includes(side);
     const w = real ? (t === '원수' ? 6 : foe ? 1 : 0) : t === '맞수' ? 6 : b.fid && b.fid === p.fid ? 1.5 : s === side && Math.abs(b.born - p.born) <= 8 ? 0.4 : 0; if (w) l.push([o, w, g]); }
   if (!l.length || u('이름') > 0.7) return null; return l.find((() => { let t = u('누구') * l.reduce((a, x) => a + x[1], 0); return x => (t -= x[1]) <= 0; })()) || l[0];

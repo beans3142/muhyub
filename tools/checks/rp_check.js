@@ -15,14 +15,17 @@ const KIND_ASK = { hostile: '시비', plea: '부탁', offer: '제안', order: '�
 // 처지 표본: 여러 출신을 몇 살까지 굴린다
 const states = [];
 const starts = V2.START_IDS;
-for (let s = 0; s < 6; s++) for (const age of [9, 18, 27, 40, 62]) {
+const { copy } = require('../lib/life_copy.cjs');
+for (let s = 0; s < 6; s++) { // 한 생을 이어 키우며 나이마다 베껴 둔다
   const P = V2.create({ seed: 4200 + s * 977, start: starts[(s * 5) % starts.length] }); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), k = 0;
-  while (!r.done && k++ < 80000 && P.alive && P.age < age) r = g.next(0);
-  if (!P.alive) continue;
-  P.auto = false;
-  const ns = (P.bonds || []).filter(b => b.alive && b.name).slice(0, 6);
-  states.push({ P, ns: ns.length ? ns : [null] });
+  for (const age of [9, 18, 27, 40, 62]) {
+    while (!r.done && k++ < 80000 && P.alive && P.age < age) r = g.next(0);
+    if (!P.alive) break;
+    const Q = copy(P); Q.auto = false;
+    const ns = (Q.bonds || []).filter(b => b.alive && b.name).slice(0, 6);
+    states.push({ P: Q, ns: ns.length ? ns : [null] });
+  }
 }
 const errs = [], warn = [], per = {}, ids = new Map();
 const S = x => typeof x === 'string';

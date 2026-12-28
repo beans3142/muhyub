@@ -64,8 +64,8 @@ exact.realm = 4; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc)
 exact.realm = 5; exact.real = 500; assert.match(LIFE.senseScene(exact, senseNpc), /서른 명 남짓이 나를 둘러싸고/); // 2026-12-24 장면 층 정리: 앞·옆·뒤 머릿수 나열을 한 문장으로
 exact.realm = 4;
 assert.notEqual(LIFE.itemSense(exact, { k: 'pill', q: '상품', qi: 30 }), LIFE.itemSense({ ...exact, realm: 0 }, { k: 'pill', q: '상품', qi: 30 }));
-// 천 명의 생은 프로세스 여럿으로 나눠 돈다(2026-12-16: 혼자 335초라 회귀 전체의 꼬리였다). STORY_SHARD=k/n이면 그 몫만 돌고 결과를 JSON으로 내고 끝낸다
-const t0 = Date.now(), stats = { lives: 1000, sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
+// 삼백 명의 생은(2026-12-28: 천 명이면 GitHub에서 13분이라 줄였다. 비율로 보는 기준이라 표본이 줄어도 같은 것을 잰다) 프로세스 여럿으로 나눠 돈다(2026-12-16: 혼자 335초라 회귀 전체의 꼬리였다). STORY_SHARD=k/n이면 그 몫만 돌고 결과를 JSON으로 내고 끝낸다
+const t0 = Date.now(), stats = { lives: 300, sagaLives: 0, sagaAdults: 0, adults: 0, completed: 0, crises: 0, captives: 0, rich: 0 }, kinds = new Set(), realms = {};
 function storyShard(k, n) {
   for (let i = k; i < stats.lives; i += n) {
     const P = finish(make(1000 + i * 7919)); if (P.saga) { kinds.add(P.saga.def.id); stats.sagaLives++; }
@@ -83,7 +83,7 @@ if (process.env.STORY_SHARD) { const [k, n] = process.env.STORY_SHARD.split('/')
   for (const o of outs) { for (const key of Object.keys(stats)) if (key !== 'lives') stats[key] += o.stats[key]; for (const x of o.kinds) kinds.add(x); for (const [r, v] of Object.entries(o.realms)) realms[r] = (realms[r] || 0) + v; } }
 const sameOrigin = new Set(); let noSaga = 0; for (let i = 0; i < 100; i++) { const sp = make(i * 977 + 7, { origin: 'st_halfbook' }).P; if (sp.saga) sameOrigin.add(sp.saga.def.id); else noSaga++; }
 assert(sameOrigin.size >= 3, 'same origin needs varied stories');
-assert(noSaga > 0 && stats.sagaLives > 100 && stats.sagaLives < 700, 'sagas must be optional but present');
+assert(noSaga > 0 && stats.sagaLives > stats.lives * 0.1 && stats.sagaLives < stats.lives * 0.7, 'sagas must be optional but present');
 assert(kinds.size >= 12, 'most saga kinds should appear');
 const motives = new Set(); for (let i = 0; i < 200; i++) { const p = make(i * 51 + 3, { age: 20 }).P; const offer = LIFE.proposalBuild(p); if (offer) motives.add(offer.motive); }
 assert(motives.size >= 8, 'offers must contain distinct hidden motives');

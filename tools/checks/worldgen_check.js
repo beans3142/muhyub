@@ -1,5 +1,5 @@
 // 시드 배치 층(engine/world/worldgen.js) 점검. 세계 시드 여럿으로 1440~1639년을 돌려 층이 큰 줄기를 흔들지 않는지와 이야기가 고르게 나는지 잰다.
-// 실행: node tools/checks/worldgen_check.js [시드 수=200] [--show 시드]
+// 실행: node tools/checks/worldgen_check.js [시드 수=200] [--show 시드] [--part 1/2]
 //  - 정본에서 살아남은 큰 세력(위상 2 이상)이 그대로 있고, 전쟁으로 멸문한 큰 세력이 없는가
 //  - 닻(큰 사건)이 정본과 같은 갈래로 났는가(해는 몇 해 밀릴 수 있다)
 //  - 세계마다 소문·쟁탈·복수·혼약 따위가 몇 번 났는가(너무 잦거나 드물지 않은가)
@@ -22,8 +22,9 @@ const bigAlive = (w) => w.list.filter(f => (f.prestige || 1) >= 2 && !f.bang && 
 const FIXED = new Set(window.ANCHORS.filter(a => a.y !== 'any').map(a => a.id)); // 해마다 확률로 되풀이되는 작은 닻(y: 'any')은 세계마다 다르다
 const anchors = w => [...new Set(w.ev.filter(e => e.k === '닻' && e.y >= 1440 && FIXED.has(e.a)).map(e => `${e.a}:${e.out || ''}`))].sort().join('|');
 const base = run(1, false), baseBig = bigAlive(base), baseAnc = anchors(base);
+const [PART, OF] = (args.includes('--part') ? args[args.indexOf('--part') + 1] : '1/1').split('/').map(Number);
 const fails = [], tally = {}, per = [];
-for (let i = 0; i < N; i++) {
+for (let i = PART - 1; i < N; i += OF) {
   const s = 1000 + i * 7919, w = run(s, true);
   const now = bigAlive(w).split(','), gone = baseBig.split(',').filter(id => !now.includes(id)); // 층 없는 정본에서는 큰 세력도 전쟁으로 멸문하지만, 층이 도는 세계(1440년부터)에서는 멸문하지 않고 봉문한다(2026-12-10 사용자)
   if (gone.length) fails.push(`시드 ${s}: 정본에서 살아남은 큰 세력이 없어짐 ${gone.join(', ')}`);
@@ -37,7 +38,8 @@ for (let i = 0; i < N; i++) {
     for (const e of w.wg.lore.filter(e => e.y >= 1490 && e.y <= 1520)) console.log(`  ${e.y} [${e.k}] ${e.t}`);
   }
 }
-console.log(`\n세계 ${N}개, 1440~1639년 층 사건 수(세계 하나당 평균 / 최소 / 최대):`);
-for (const [k, v] of Object.entries(tally)) { const a = v.concat(Array(N - v.length).fill(0)); console.log(`  ${k.padEnd(4)} ${(a.reduce((x, y) => x + y, 0) / N).toFixed(1)} / ${Math.min(...a)} / ${Math.max(...a)}`); }
+const n = per.length;
+console.log(`\n세계 ${n}개, 1440~1639년 층 사건 수(세계 하나당 평균 / 최소 / 최대):`);
+for (const [k, v] of Object.entries(tally)) { const a = v.concat(Array(n - v.length).fill(0)); console.log(`  ${k.padEnd(4)} ${(a.reduce((x, y) => x + y, 0) / n).toFixed(1)} / ${Math.min(...a)} / ${Math.max(...a)}`); }
 if (fails.length) { console.log(`\n실패 ${fails.length}건`); console.log(fails.slice(0, 8).join('\n')); process.exit(1); }
 console.log('\n큰 세력 생존, 닻 모두 맞음');
