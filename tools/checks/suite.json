@@ -36,6 +36,7 @@
   {"run": "check_item_art.js", "sec": 0},
   {"run": "check_jianghu_scenes.cjs", "sec": 4},
   {"run": "check_buildart.cjs", "sec": 3},
+  {"run": "check_estate.cjs", "sec": 6},
   {"run": "check_homemap.cjs --part=0/2", "sec": 22},
   {"run": "check_homemap.cjs --part=1/2", "sec": 23},
   {"run": "check_journey.cjs", "sec": 5},
