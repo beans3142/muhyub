@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `2ef0628a78868d19502e2d3689f443e4ec3316d14eb4e3eec3729a24c46fcc61`
+런타임 지문: `aa3f40ab720eab36a12acc1aba5c1c8c4cd3fcbc8694a54c8dcfe68f2b5f176b`
 
 ## 도메인별 핵심 경로
 
@@ -1298,7 +1298,7 @@ base: `(없음)`
 | [v2/engine/world/hall.js](../../../v2/engine/world/hall.js) | 70 | v2/index.html #558 |
 | [v2/engine/world/journey.js](../../../v2/engine/world/journey.js) | 216 | v2/index.html #611 |
 | [v2/engine/world/land.js](../../../v2/engine/world/land.js) | 186 | v2/index.html #510 |
-| [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 186 | v2/index.html #612 |
+| [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 203 | v2/index.html #612 |
 | [v2/engine/world/ordeal.js](../../../v2/engine/world/ordeal.js) | 75 | v2/index.html #515 |
 | [v2/engine/world/reach.js](../../../v2/engine/world/reach.js) | 231 | v2/index.html #509 |
 | [v2/engine/world/season.js](../../../v2/engine/world/season.js) | 46 | v2/index.html #559 |
@@ -1921,7 +1921,7 @@ base: `(없음)`
 | [v2/data/leadmini2.js](../../../v2/data/leadmini2.js) | 581 | v2/index.html #457 |
 | [v2/data/leadmini3.js](../../../v2/data/leadmini3.js) | 464 | v2/index.html #458 |
 | [v2/data/leads.js](../../../v2/data/leads.js) | 9630 | v2/index.html #428 |
-| [v2/data/local.js](../../../v2/data/local.js) | 133 | v2/index.html #525 |
+| [v2/data/local.js](../../../v2/data/local.js) | 149 | v2/index.html #525 |
 | [v2/data/milk.js](../../../v2/data/milk.js) | 156 | v2/index.html #593 |
 | [v2/data/outing.js](../../../v2/data/outing.js) | 137 | v2/index.html #524 |
 | [v2/data/partings.js](../../../v2/data/partings.js) | 1978 | v2/index.html #528 |
@@ -2065,7 +2065,7 @@ base: `(없음)`
 | [tools/checks/check_legacy.cjs](../../../tools/checks/check_legacy.cjs) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_life_titles.cjs](../../../tools/checks/check_life_titles.cjs) | 525 | 직접 src 목록 없음 |
 | [tools/checks/check_linebook.js](../../../tools/checks/check_linebook.js) | 44 | 직접 src 목록 없음 |
-| [tools/checks/check_local.cjs](../../../tools/checks/check_local.cjs) | 40 | 직접 src 목록 없음 |
+| [tools/checks/check_local.cjs](../../../tools/checks/check_local.cjs) | 42 | 직접 src 목록 없음 |
 | [tools/checks/check_madness.js](../../../tools/checks/check_madness.js) | 60 | 직접 src 목록 없음 |
 | [tools/checks/check_main_arcs.cjs](../../../tools/checks/check_main_arcs.cjs) | 61 | 직접 src 목록 없음 |
 | [tools/checks/check_masters.cjs](../../../tools/checks/check_masters.cjs) | 43 | 직접 src 목록 없음 |
