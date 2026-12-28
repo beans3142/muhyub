@@ -183,6 +183,7 @@
         if (e.k === 'block') return `${J(n, '이', '가')} ${g}${bat(g) ? '을' : '를'} 세워 ${where}${J(nn, '을', '를')} 쳐 냈다. 손끝이 저릿하다.`;
         if (e.k === 'parry') return `${n}의 ${g}${bat(g) ? '이' : '가'} ${J(nn, '을', '를')} 옆으로 흘렸다. 내 몸이 앞으로 쏠린다.`;
         if (e.k === 'evade') return e.note === '저절로' ? `${J(nn, '이', '가')} ${spot ? J(spot, '을', '를') + ' 비껴' : ''} 빗나갔다.`.replace(/\s+/g, ' ') : `${J(n, '이', '가')} 반 보 비켜섰다. ${J(nn, '이', '가')} 허공을 가른다.`;
+        if (e.k === 'miss' && e.fumble) return rot('fum', [`「${e.art}」의 마지막 걸음이 꼬였다. ${J(nn, '이', '가')} 엉뚱한 데로 흘렀다.`, `손이 순서를 놓쳤다. 「${e.art}」${bat(e.art) ? '이' : '가'} 중간에 풀렸다.`, `「${e.art}」${bat(e.art) ? '을' : '를'} 펼치다 발이 엉켰다. 자세를 되찾느라 때를 놓쳤다.`]);
         if (e.k === 'miss') return `잔상을 쳤다. ${J(nn, '이', '가')} 빈 곳을 꿰뚫는다.`;
         const pre = e.k === 'slip' ? (e.guard === '되받아치기' ? `${J(n, '이', '가')} 맞받아치려다 한 박자 늦었다. ` : `${J(n, '이', '가')} 받으려다 놓쳤다. `) : e.k === 'break' ? `${n}의 막는 손을 밀어내고 ` : '';
         const verb = ['스치고 지나갔다', '파고들었다', '깊이 박혔다'][deep];
@@ -197,8 +198,9 @@
       if (e.k === 'miss') return `${J(n, '이', '가')} 내 잔상을 쳤다. ${J(art, '이', '가')} 허공을 갈랐다.`;
       const pre = e.k === 'slip' ? (e.guard === '되받아치기' ? '맞받아치려다 늦었다. ' : '받으려다 놓쳤다. ') : e.k === 'break' ? rot('brk', [`막은 ${mg}째 밀려났다. `, `${mg}${bat(mg) && bat(mg) !== 8 ? '으로' : '로'} 받았지만 힘에 밀렸다. `, `막아 선 ${J(mg, '이', '가')} 튕겨 나갔다. `]) : '';
       const fa = M.foePlan && M.foePlan.who === e.who && M.foePlan.art === e.art ? M.foePlan.aim : null;
-      const where = e.maim ? `${e.maim}${bat(e.maim) ? '을' : '를'}` : (fa ? fa + (bat(fa) ? '을' : '를') : rot('body', BODY));
-      return `${pre}${J(art, '이', '가')} ${where} ${rot('v' + deep, (/^(권|장|지|조|각|퇴|봉)$/.test(wpnOf(other)) ? [['스쳤다', '스치고 지나갔다'], ['꽂혔다', '틀어박혔다'], ['묵직하게 꽂혔다', '뼈에 울리도록 박혔다']] : [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']])[deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
+      const blunt = /^(권|장|지|조|각|퇴|봉)$/.test(wpnOf(other)), into = s => blunt && deep ? s.replace(/[을를]$/, '에') : s;
+      const where0 = e.maim ? `${e.maim}${bat(e.maim) ? '을' : '를'}` : (e.at ? e.at + (bat(e.at) ? '을' : '를') : fa ? fa + (bat(fa) ? '을' : '를') : rot('body', BODY));
+      return `${pre}${J(art, '이', '가')} ${into(where0)} ${rot('v' + deep, (blunt ? [['스쳤다', '스치고 지나갔다'], ['꽂혔다', '틀어박혔다'], ['묵직하게 꽂혔다', '뼈까지 울리도록 박혔다']] : [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']])[deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
     }
     return Object.assign(M, { guardNoun: f => GUARD[wpnOf(f)] || '칼', bare: f => /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)), line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
   }

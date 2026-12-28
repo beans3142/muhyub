@@ -3,7 +3,7 @@ import subprocess,concurrent.futures,json,hashlib,time,datetime
 R=Path(__file__).resolve().parent.parent.parent;O=R/'artifacts/qa-tournaments'
 def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def source():
- names=set(subprocess.check_output(['git','ls-files','engine','v2','index.html','v1/index.html'],cwd=R,text=True).splitlines());names.add('engine/combat/tournaments.js')
+ names=set(subprocess.check_output(['git','ls-files','engine','v2','index.html'],cwd=R,text=True).splitlines());names.add('engine/combat/tournaments.js')
  files={p:hashlib.sha256((R/p).read_bytes()).hexdigest()for p in sorted(names)if p.endswith(('.js','.html'))}
  return {'sha256':hashlib.sha256(json.dumps(files,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'files':files}
 jobs=[('unit',['node','tools/checks/check_tournaments.cjs']),('cohorts',['node','tools/simulations/simulate_tournaments.cjs']),('status-regression',['node','tools/checks/check_statuses.cjs']),('realms',['node','tools/checks/check_initial_realms.js']),('branches',['node','tools/checks/check_event_branches.js']),('gate',['node','tools/checks/v2_gate.js','32']),('after-captures',['node','tools/qa/capture_tournaments.cjs','after']),('browser',['node','tools/qa/e2e_tournaments.cjs']),('stages',['node','tools/qa/capture_tournament_stages.cjs'])]

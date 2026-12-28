@@ -161,6 +161,7 @@
 | phase-design-reference | [docs/phases/p32-rapport.md](../../../docs/phases/p32-rapport.md) | 32단계 이어지는 사이 — 기억, 되풀이되는 만남, 먼저 찾아오는 사람, 찾아가기 | relationships |
 | phase-design-reference | [docs/phases/p33-endings.md](../../../docs/phases/p33-endings.md) | 33단계 — 결말 시나리오와 회상 웹툰 | — |
 | phase-design-reference | [docs/phases/p34-trait-grades.md](../../../docs/phases/p34-trait-grades.md) | 34단계: 특성 등급(하·중·상·극), 더함과 곱함, 상한 없는 눈금 | — |
+| design-reference | [docs/phases/p35-duel-sight.md](../../../docs/phases/p35-duel-sight.md) | 35단계: 일대일 싸움의 눈 — 노리는 곳, 받는 수, 초식과 숙련, 허초 | — |
 | phase-design-reference | [docs/phases/p4-factions.md](../../../docs/phases/p4-factions.md) | 단계 4. 소속과 세력 | — |
 | phase-design-reference | [docs/phases/p5-careers.md](../../../docs/phases/p5-careers.md) | 단계 5. 생업과 신분 | organizations |
 | phase-design-reference | [docs/phases/p6-bonds-fame.md](../../../docs/phases/p6-bonds-fame.md) | 단계 6. 인연, 명성, 한 해의 일정 | — |
