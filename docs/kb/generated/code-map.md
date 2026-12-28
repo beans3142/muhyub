@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `aa975a1ad7b1c8cfafecabf3a6bb58b2e8ac1193f99651a19ff71f290f374ad5`
+런타임 지문: `a367854853b5a91aeefc7bbfffcf8639e9627316238b6b204efcd65dcfc3ac5b`
 
 ## 도메인별 핵심 경로
 
@@ -1268,7 +1268,7 @@ base: `(없음)`
 | [ui/castleart.js](../../../ui/castleart.js) | 89 | v2/index.html #751 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #737 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #738 |
-| [ui/cityplan.js](../../../ui/cityplan.js) | 111 | v2/index.html #752 |
+| [ui/cityplan.js](../../../ui/cityplan.js) | 115 | v2/index.html #752 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #749 |
 | [ui/compound.js](../../../ui/compound.js) | 82 | v2/index.html #747 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #729 |
@@ -1277,11 +1277,11 @@ base: `(없음)`
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #748 |
 | [ui/hallart.js](../../../ui/hallart.js) | 69 | v2/index.html #735 |
 | [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #741 |
-| [ui/landart.js](../../../ui/landart.js) | 74 | v2/index.html #744 |
+| [ui/landart.js](../../../ui/landart.js) | 123 | v2/index.html #744 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #730 |
-| [ui/manorart.js](../../../ui/manorart.js) | 149 | v2/index.html #750 |
+| [ui/manorart.js](../../../ui/manorart.js) | 150 | v2/index.html #750 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #756 |
-| [ui/mapscene.js](../../../ui/mapscene.js) | 111 | v2/index.html #742 |
+| [ui/mapscene.js](../../../ui/mapscene.js) | 117 | v2/index.html #742 |
 | [ui/mapui.js](../../../ui/mapui.js) | 275 | v2/index.html #755 |
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #745 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #739 |
@@ -1290,9 +1290,9 @@ base: `(없음)`
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #869 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #736 |
 | [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #867 |
-| [ui/suburb.js](../../../ui/suburb.js) | 55 | v2/index.html #753 |
+| [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #753 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #728 |
-| [ui/villageart.js](../../../ui/villageart.js) | 73 | v2/index.html #754 |
+| [ui/villageart.js](../../../ui/villageart.js) | 76 | v2/index.html #754 |
 | [ui/wayui.js](../../../ui/wayui.js) | 174 | v2/index.html #864 |
 | [ui/worldmap.js](../../../ui/worldmap.js) | 579 | v2/index.html #732 |
 | [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #765 |
@@ -1962,9 +1962,9 @@ base: `(없음)`
 | [v2/data/leadev/bangsoyeon.js](../../../v2/data/leadev/bangsoyeon.js) | 2463 | v2/index.html #503 |
 | [v2/data/leadev/bangsoyeon_bit.js](../../../v2/data/leadev/bangsoyeon_bit.js) | 1269 | v2/index.html #514 |
 | [v2/data/leadev/bangsoyeon_talk.js](../../../v2/data/leadev/bangsoyeon_talk.js) | 1778 | v2/index.html #504 |
-| [v2/data/leadev/dangseol.js](../../../v2/data/leadev/dangseol.js) | 4597 | v2/index.html #479 |
+| [v2/data/leadev/dangseol.js](../../../v2/data/leadev/dangseol.js) | 4578 | v2/index.html #479 |
 | [v2/data/leadev/dangseol_bit.js](../../../v2/data/leadev/dangseol_bit.js) | 1567 | v2/index.html #481 |
-| [v2/data/leadev/dangseol_talk.js](../../../v2/data/leadev/dangseol_talk.js) | 1588 | v2/index.html #480 |
+| [v2/data/leadev/dangseol_talk.js](../../../v2/data/leadev/dangseol_talk.js) | 1586 | v2/index.html #480 |
 | [v2/data/leadev/dangsomi.js](../../../v2/data/leadev/dangsomi.js) | 5244 | v2/index.html #476 |
 | [v2/data/leadev/dangsomi_bit.js](../../../v2/data/leadev/dangsomi_bit.js) | 1327 | v2/index.html #478 |
 | [v2/data/leadev/dangsomi_talk.js](../../../v2/data/leadev/dangsomi_talk.js) | 2017 | v2/index.html #477 |
@@ -2009,9 +2009,9 @@ base: `(없음)`
 | [v2/data/leadmini2.js](../../../v2/data/leadmini2.js) | 581 | v2/index.html #467 |
 | [v2/data/leadmini3.js](../../../v2/data/leadmini3.js) | 464 | v2/index.html #468 |
 | [v2/data/leadmini4.js](../../../v2/data/leadmini4.js) | 640 | v2/index.html #469 |
-| [v2/data/leadmini5.js](../../../v2/data/leadmini5.js) | 617 | v2/index.html #470 |
+| [v2/data/leadmini5.js](../../../v2/data/leadmini5.js) | 620 | v2/index.html #470 |
 | [v2/data/leadmini6.js](../../../v2/data/leadmini6.js) | 992 | v2/index.html #471 |
-| [v2/data/leads.js](../../../v2/data/leads.js) | 10424 | v2/index.html #437 |
+| [v2/data/leads.js](../../../v2/data/leads.js) | 10430 | v2/index.html #437 |
 | [v2/data/local.js](../../../v2/data/local.js) | 182 | v2/index.html #545 |
 | [v2/data/massif.js](../../../v2/data/massif.js) | 20 | v2/index.html #521 |
 | [v2/data/milk.js](../../../v2/data/milk.js) | 156 | v2/index.html #615 |
@@ -2040,7 +2040,7 @@ base: `(없음)`
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #554 |
 | [v2/data/spawn.js](../../../v2/data/spawn.js) | 122 | v2/index.html #602 |
 | [v2/data/townyear.js](../../../v2/data/townyear.js) | 500 | v2/index.html #597 |
-| [v2/data/turning.js](../../../v2/data/turning.js) | 255 | v2/index.html #441 |
+| [v2/data/turning.js](../../../v2/data/turning.js) | 260 | v2/index.html #441 |
 | [v2/data/village.js](../../../v2/data/village.js) | 148 | v2/index.html #598 |
 | [v2/data/village/a.js](../../../v2/data/village/a.js) | 322 | v2/index.html #599 |
 | [v2/data/village/b.js](../../../v2/data/village/b.js) | 315 | v2/index.html #600 |
