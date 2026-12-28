@@ -20,6 +20,7 @@
   {"run": "check_adept.cjs", "sec": 25},
   {"run": "check_art_identity.cjs", "sec": 6},
   {"run": "check_come.cjs", "sec": 6},
+  {"run": "check_turning.cjs", "sec": 23},
   {"run": "check_contact.cjs", "sec": 47},
   {"run": "check_continuity.cjs", "sec": 4},
   {"run": "check_contradictions.cjs", "sec": 33},

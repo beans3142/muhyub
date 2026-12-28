@@ -91,10 +91,13 @@ function checkLife(P, asks) {
     for (const [pid, l] of Object.entries(byName)) if (l.length > 1 && !V2.SEAT_SHARE_OK(pid, l)) fail('G2b', seed, `${y} ${pid}가 ${l.join(', ')}의 수장`);
   }
   const passive = !X.broken.length;
+  // 또래가 앉는 자리와 또래가 하는 일은 그 사람이 살아 있어야 난다(v2/data/turning.js). 조건이 안 맞아 빠진 것은 실패가 아니다. 조건이 맞는데 빠지면 실패다
+  const peerDead = (id, y) => { const q = X.people[id]; return !q || (q.diedY != null && q.diedY <= y) || !!q.turned; }, peerGone = (name, y) => { const q = V2.PEERS.find(p => p.name === name); return !!q && peerDead(q.id, y); };
+  const excused = b => { const n = b.need || {}; return (n.peer || []).some(id => peerDead(id, b.y)) || (n.mark || []).some(k => !X.mark || X.mark[k] == null) || (n.nomark || []).some(k => X.mark && X.mark[k] != null) || (n.unless || []).some(id => X.firedSet[id] != null) || (n.after || []).some(id => { const a = V2.BIG.find(x => x.id === id); return X.firedSet[id] == null && a && excused(a); }); };
   if (passive) {
     for (const [y, want] of Object.entries(V2.SEAT_CHECK)) {
       const got = (X.seatLog || {})[y]; if (!got) continue;
-      for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if (!s || s.name !== name) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
+      for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if ((!s || s.name !== name) && !peerGone(name, +y)) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
     }
     for (const p of PEOPLE) { const q = X.people[p.id]; if (!q || p.died == null) continue; if (q.diedY != null && q.diedY !== p.died && q.diedY <= P.year) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}`); if (q.diedY == null && p.died < P.year) fail('G2d', seed, `${p.name}: ${p.died}년에 죽지 않았다`); }
   }
@@ -105,7 +108,7 @@ function checkLife(P, asks) {
     const byId = {}; for (const f of fired) byId[f.id] = f.y;
     for (const b of V2.BIG) {
       if (b.y > P.year || b.y < 1490) continue;
-      if (byId[b.id] == null) fail('G3a', seed, `빠짐: ${b.y} ${b.id}`);
+      if (byId[b.id] == null) { if (!excused(b)) fail('G3a', seed, `빠짐: ${b.y} ${b.id}`); }
       else if (byId[b.id] !== b.y) fail('G3a', seed, `해 다름: ${b.id} 문서 ${b.y}, 실제 ${byId[b.id]}`);
     }
     for (let i = 1; i < fired.length; i++) if (fired[i].y < fired[i - 1].y) fail('G3a', seed, `순서: ${fired[i - 1].id} 뒤에 ${fired[i].id}`);

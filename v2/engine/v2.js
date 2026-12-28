@@ -335,16 +335,20 @@ const WAR_RISK = [ // [사건 id, 편, 나이 하한, 확률]
   ['tianshan_raid', '마', 10, 0.3], ['tianshan_raid', '정', 20, 0.06], ['pursuit', '마', 20, 0.1], ['court_intervenes', '마', 20, 0.05],
   ['war2', '정', 20, 0.06], ['war2', '마', 20, 0.06],
 ];
+// 이름난 사람은 제 역할을 할 때까지 산다(2026-12-29 사용자: 영향력이 있고 만날 수 있어야 한다). 전에는 야율초·염소화가 서른 생 가운데 스물넷 넘게 1517년 전에 죽어 그 뒤 이야기가 없었다. 죽을 수는 있다
+const LEAD_LIFE = { 주연: { war: 0.2, sick: 0.3, late: 9 }, 조연: { war: 0.5, sick: 0.4, late: 7 } };
 function peerYear(ctx, y) {
   const X = ctx.v2, now = new Set(X.fired.filter(f => f.y === y).map(f => f.id));
   for (const q of PEERS) {
     const r = X.people[q.id]; if (!r || r.diedY != null || q.born > y) continue;
     const age = y - q.born, side = q.side === '일반' ? (q.fid && (FDEF[q.fid] || {}).t === '정' ? '정' : null) : q.side;
     // 경지가 높으면 늦게 늙는다. 화경에 든 도청하가 예순여섯에 늙어 죽으면 문서의 장문 자리가 빈다
-    const cell = LIFE.GROW ? LIFE.GROW.cellAt(X, q.id, y) : 0, late = cell >= 18 ? 16 : cell >= 15 ? 8 : 0;
-    let risk = age >= 60 + late ? (age - late - 55) * 0.012 : age >= 45 ? 0.006 : 0.003;
+    const cell = LIFE.GROW ? LIFE.GROW.cellAt(X, q.id, y) : 0, led = LEAD_LIFE[((G.V2_LEADS || {})[q.id] || {}).tier], late = Math.max(cell >= 18 ? 16 : cell >= 15 ? 8 : 0, led ? led.late : 0);
+    let risk = age >= 60 + late ? (age - late - 55) * 0.012 : (age >= 45 ? 0.006 : 0.003) * (led ? led.sick : 1);
     // 열다섯이 넘으면 이대제자도 전선에 선다(2026-12-13 사용자). 직책 없는 젊은 축은 뒷줄에 서서 덜 죽는다
-    for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && (side === '마' ? age >= 15 : age >= (a0 === 20 ? 15 : a0))) risk += p * (side !== '마' && age < 30 ? 0.5 : 1);
+    for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && (side === '마' ? age >= 15 : age >= (a0 === 20 ? 15 : a0))) risk += p * (side !== '마' && age < 30 ? 0.5 : 1) * (led ? led.war : 1);
+    if (X.safe && X.safe[q.id] === y) continue; // 그해 누가 물러날 길을 열어 주었다
+    const tie = (W.PEER_TIE || {})[q.id]; if (tie && tie.y === y && now.has(tie.on) && !peerAlive(X, tie.by, y)) { r.diedY = y; r.cause = 'alone'; continue; } // 건져 줄 사람이 없었다
     if (hfrac(X.seed, y, strHash(q.id)) < risk) { r.diedY = y; r.cause = [...now].find(id => WAR_RISK.some(w => w[0] === id && w[1] === side)) || (age >= 60 ? 'old' : 'sick'); }
   }
 }
@@ -361,9 +365,24 @@ function initManaged(ctx) {
 
 // ---------- 한 해 ----------
 function alive(X, name) { const p = BY_NAME[name]; if (!p) return false; const q = X.people[p.id]; return !!q && q.diedY == null && !q.turned && p.born <= X.year; } // turned: 주인공 쪽으로 넘어간 사람은 옛 자리의 일을 하지 않는다(v2/engine/activities/leadev.js)
+// 또래(peers.js)도 큰 사건의 조건이 된다. 내 쪽으로 넘어온 사람은 옛 자리의 일을 하지 않는다
+function peerAlive(X, id, y) { const p = PEER_ID[id], q = X.people[id]; return !!p && !!q && q.diedY == null && !q.turned && p.born <= y; }
+// 주연 장면에서 고른 일이 세계에 남기는 표시(대본의 ~ world:이름). 이름과 뜻은 v2/data/turning.js의 W.MARK. 표시는 이듬해부터의 큰 사건이 읽는다
+V2.mark = function (P, k) { if (!W.MARK[k]) throw Error('세계 표시 이름: ' + k); const X = P.world && P.world.v2; if (!X) return; (X.mark = X.mark || {})[k] = P.year; };
+// 큰 사건에 그 해의 사람들이 보탠 몫(e.plus). 조건이 맞는 것을 모두 잇는다. swap이면 글을 통째로 바꾼다
+function plusOf(ctx, e) { return (e.plus || []).map((x, k) => condFail(ctx, x) ? -1 : k).filter(k => k >= 0); }
+function shaped(e, ks) {
+  if (!ks || !ks.length) return e;
+  const r = Object.assign({}, e);
+  for (const k of ks) { const x = e.plus[k]; if (!x) continue; for (const f of ['t', 'hear']) if (x[f]) r[f] = x.swap ? x[f] : `${r[f]} ${x[f]}`; if (x.spare) r.spare = (r.spare || []).concat(x.spare); if (x.safe) r.safe = (r.safe || []).concat(x.safe); }
+  return r;
+}
 function condFail(ctx, e) {
   const X = ctx.v2, n = e.need || {};
   for (const nm of n.alive || []) if (!alive(X, nm)) return `${nm} 없음`;
+  for (const id of n.peer || []) if (!peerAlive(X, id, X.year)) return `${id} 없음`;
+  for (const k of n.mark || []) if (!X.mark || X.mark[k] == null) return `${k} 고르지 않음`;
+  for (const k of n.nomark || []) if (X.mark && X.mark[k] != null) return `${k} 고름`;
   for (const id of n.fac || []) { const f = ctx.F[id]; if (!f || !f.alive || X.state[id] === '멸문') return `${id} 없음`; }
   for (const id of n.after || []) if (X.firedSet[id] == null) return `${id} 먼저 없음`;
   for (const id of n.unless || []) if (X.firedSet[id] != null) return `${id} 이미 있음`;
@@ -391,12 +410,15 @@ function landSync(ctx) {
     else { const y0 = T.base.v2_yeolsa.includes(p) ? 'v2_yeolsa' : was[p], back = y0 && ctx.F[y0] && ctx.F[y0].alive ? y0 : null; /* 오아시스 도시는 교가 물러나면 열사궁에 돌아간다 */ if (now && now !== back && ctx.F[now]) ctx.F[now].places = ctx.F[now].places.filter(x => x !== p); if (back) setOwner(ctx, p, back); else delete ctx.owner[p]; delete was[p]; } }
 }
 const V1STATE = { 정상: '정상', 굴복: '정상', 준멸문: '몰락', 봉문: '봉문', 멸문: '멸문' };
-function fire(ctx, e, y) {
-  const X = ctx.v2;
+function fire(ctx, e0, y) {
+  const X = ctx.v2, ks = plusOf(ctx, e0), e = shaped(e0, ks);
+  // 살아 돌아온 사람: 문서의 끝 대신 제 명을 산다
+  for (const nm of e.spare || []) { const p = BY_NAME[nm], q = p && X.people[p.id]; if (q && q.diedY == null) q.alt = Math.max(y + 5, p.born + 76 + Math.floor(hfrac(X.seed, p.born, strHash(p.id)) * 12)); }
+  for (const id of e.safe || []) (X.safe = X.safe || {})[id] = y;
   for (const nm of e.kill || []) { const p = BY_NAME[nm]; if (p) killP(ctx, p.id, y, e.id); }
   if (e.gods) {
     for (const nm of ['진무량', '독고무', '혁무진']) killP(ctx, BY_NAME[nm].id, y, 'mutual');
-    for (const p of PEOPLE) if (p.died === y && p.tie === 'dancheon' && X.people[p.id].diedY == null) killP(ctx, p.id, y, 'dancheon');
+    for (const p of PEOPLE) if (p.died === y && p.tie === 'dancheon' && X.people[p.id].diedY == null && !(e.spare || []).includes(p.name)) killP(ctx, p.id, y, 'dancheon');
   }
   if (e.war) {
     const [a, b, k] = e.war, A = ctx.F[a], B = ctx.F[b];
@@ -407,7 +429,7 @@ function fire(ctx, e, y) {
   for (const [pl, fid] of Object.entries(e.owner || {})) setOwner(ctx, pl, fid);
   for (const [fid, n] of Object.entries(e.rename || {})) { const f = ctx.F[fid]; if (f) f.n = n; if (FDEF[fid]) FDEF[fid].n = n; }
   if (e.tourney && y === 1538) for (const [t, nm] of W.TITLES_1538) if (alive(X, nm)) X.titles[BY_NAME[nm].id] = t;
-  X.fired.push({ id: e.id, y, s: e.s }); X.firedSet[e.id] = y;
+  X.fired.push(ks.length ? { id: e.id, y, s: e.s, plus: ks } : { id: e.id, y, s: e.s }); X.firedSet[e.id] = y;
   ctx.ev.push({ y, k: 'v2', id: e.id, t: e.t });
 }
 // 규칙으로 생기는 사건: 문서의 흐름이 끊겼을 때 사람과 세력이 스스로 움직인다
@@ -465,7 +487,7 @@ function seatFor(ctx, fid, y, taken) {
     // 인물표가 아니라 또래표(peers.js)에 있는 사람도 문서가 정한 해에 앉는다
     const pr = e && !BY_NAME[e[0]] && PEER_NAME[e[0]];
     if (pr && cur && cur.peer === pr.id && cur.until > y) return cur;
-    if (pr && X.people[pr.id] && X.people[pr.id].diedY == null && able(pr) && !(cur && cur.pid && alive(X, cur.name))) return { name: pr.name, pid: null, peer: pr.id, age: y - pr.born, until: e[2] };
+    if (pr && X.people[pr.id] && X.people[pr.id].diedY == null && able(pr) && !(cur && cur.pid && alive(X, cur.name) && !list.some(x => x[0] === cur.name && x[2] <= y))) return { name: pr.name, pid: null, peer: pr.id, age: y - pr.born, until: e[2] };
     // 문서의 앞사람이 아직 살아 있으면 죽을 때까지 지킨다(교주는 강자존이라 다음 사람이 빼앗는다)
     if (cur && cur.pid && alive(X, cur.name) && fid !== 'demon' && !taken.has(cur.pid)) return cur;
     for (let i = Math.max(0, idx); i < list.length; i++) if (BY_NAME[list[i][0]] && list[i][1] <= y + 25 && (list[i][2] > y || !great) && ok(list[i][0], 22)) return { name: list[i][0], pid: BY_NAME[list[i][0]].id, byDoc: true };
@@ -645,7 +667,7 @@ function v2PlayerYear(P, put, closed) {
   P.v2.newsQ = (P.v2.newsQ || []).filter(q => q.y === P.year);
   for (const f of now) {
     if (P.v2.heard.some(h => h.id === f.id)) continue;
-    const e = BIG_ID[f.id] || { id: f.id, t: (w.ev.find(x => x.id === f.id) || {}).t || '', to: ['all'] };
+    const e = BIG_ID[f.id] ? shaped(BIG_ID[f.id], f.plus) : { id: f.id, t: (w.ev.find(x => x.id === f.id) || {}).t || '', to: ['all'] };
     const how = reach(P, e); if (!how) continue;
     const mo = W.SEASON_MONTH[f.s || 0];
     P.v2.heard.push({ id: f.id, y: P.year, how });
@@ -1074,6 +1096,7 @@ function epAt(p, y) {
 }
 function seatAt(p, y, dflt) {
   // 해는 첫 마디에서만 읽는다. 뒤에 적힌 맹주나 장문인의 해를 읽어 어른이 된 위소청이 「화산파 사람」으로 남았다(2026-12-26). 첫 마디에 해가 없으면 열다섯부터 그 자리다
+  const ps = (W.PEER_SEAT || {})[p.id]; if (ps) { const X = LIFE._curP && LIFE._curP.world && LIFE._curP.world.v2; let v = null; for (const [y0, t, on] of ps) if (y >= y0 && (!on || X && X.firedSet && X.firedSet[on] != null)) v = t; if (v) return v; } // 또래가 자라서 맡는 자리(v2/data/turning.js)
   const all = String(p.seat || ''), m = all.split('.')[0].match(/\((\d{4})~/) || (y - p.born < 15 && all.match(/\((\d{4})~/));
   if (m && y < +m[1]) { const f = FDEF[p.fid]; return f ? `${f.n} ${y - p.born < 15 ? '아이' : '사람'}` : dflt; }
   const h = (W.SEATS[p.fid] || []).find(x => x[0] === p.name); if (h && y < h[1] && /(가주|장문인|방장|방주|문주|맹주|도지휘사)/.test(roleOf(p.seat, ''))) return `${FDEF[p.fid].n} 사람`; // 글에 해가 없는 수장(팽무열)은 계승표의 해로 본다(2026-12-25: 스물여덟의 팽무열이 가주로 나왔다)
@@ -1133,7 +1156,7 @@ function* tianxia(P, mo) { P.month=mo;return yield*LIFE.TOURNAMENT.run(P,'천하
 V2.tournaments={yongbong,tianxia,pool:tournamentPool};
 // 또래의 경지: 열셋 전에는 범인, 그 뒤 재능과 나이로 오른다(초절정까지. 화경은 세계가 따로 정한다)
 // 표가 없는 또래는 규칙으로 자란다(v2/engine/systems/growth.js GR.world). 아래 어림셈은 지금 생의 올해가 아닌 해를 물을 때만 쓴다
-function peerDesign(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if (lb) return lb.realm * 3 + lb.stage; const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(17, Math.round(((q.talent || 60) - 40) / 8 + (age - 14) / 2.6))); }
+function peerDesign(q, y) { const lb = LIFE.BORN && LIFE.BORN.realm(q.id, y); if (lb) return lb.realm * 3 + lb.stage; const up = (W.PEER_REALM || {})[q.id]; if (up) { let c = 0; for (const [a, v] of up) if (y >= a) c = v; return c; } const age = y - q.born; return age < 13 ? 0 : Math.max(0, Math.min(17, Math.round(((q.talent || 60) - 40) / 8 + (age - 14) / 2.6))); }
 function peerRealm(q, y) { const c = liveCell(q, y); return Math.floor((c == null ? peerDesign(q, y) : c) / 3); }
 // 또래를 생에 들인다: 어릴 적 동네(시작점)와, 사문에 든 뒤 같은 문하
 const CHILD_PEERS = {
@@ -1179,7 +1202,7 @@ function meetPeer(P, q, rel) {
   let b = (P.bonds || []).find(x => x.v2id === q.id);
   if (!b) {
     const y = P.year, r = peerRealm(q, y);
-    b = i.makeNpc(P, roleOf(q.seat, '후기지수'), [0, 0], { name: q.name, sex: q.sex, band: [r, r] });
+    b = i.makeNpc(P, seatAt(q, y, '후기지수'), [0, 0], { name: q.name, sex: q.sex, band: [r, r] });
     b.v2id = q.id; b.v2peer = true; b.age = y - q.born; b.fid = q.fid; b.org = (FDEF[q.fid] || {}).n; b.peer = true;
     if (q.want) b.want = q.want; if (q.personality) { b.persona=q.personality; b.temper=q.personality; } if (q.looks) b.lookTxt = q.looks; /* 생김새 글은 따로 둔다. 예전에는 숫자 생김새(engine/relationships/looks.js)를 글로 덮어 고백 판정 문턱이 NaN이 됐다(2026-12-24) */
   }
