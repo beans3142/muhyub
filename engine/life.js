@@ -615,7 +615,7 @@ const newsLine = l => l.length === 1 ? `강호 소문: ${l[0]}` : `그 철에 �
 function staleSay(P) { const s = P._sitNow(), st = P._sayLater.filter(x => x.sit && x.sit !== s); if (!st.length) return; P._sayLater = P._sayLater.filter(x => !st.includes(x)); const mo = P.month || 1; for (const x of st) { x.sit = null; if (x.o) P._optsRec = x.o; say(P, x.t, x.cls, mo); } }
 // 세계 소식에 내가 아는 죽은 사람이 산 사람으로 나오면 그 소식은 들리지 않은 것으로 한다(2026-12-20 정독: 죽은 두령이 이태 뒤 크게 다쳐 쓰러졌다).
 // 세계 층은 생의 죽음을 해마다 받아 적지만(WGL.syncDead) 이미 짜인 소식 글에는 이름이 박혀 있다. 지난 일을 말하는 소식(몇 해 전·뒤를 이어·잊지 않았다)은 둔다
-const NEWS_PAST = /몇 해 전|오래전|여러 해 전|뒤를 이어|잊지 않았|손자|아들|딸|자식|제자|피값|원수를 갚|죽은|입적|세상을 떠/;
+const NEWS_PAST = /몇 해 전|오래전|여러 해 전|뒤를 이어|잊지 않았|손자|아들|딸|자식|(?<!수석 ?)제자|피값|원수를 갚|죽은|입적|세상을 떠/;
 function deadInNews(P, t) {
   const x = t.replace(/<[^>]+>/g, '');
   for (const n of P.bonds || []) { if (n.alive !== false || !n.name || n.name.length < 2 || !x.includes(n.name)) continue; const k = x.indexOf(n.name), nx = x.charAt(k + n.name.length); if (/[가-힣]/.test(nx) && !/[이가은는을를과와의도]/.test(nx)) continue; const seg = x.split(/(?<=[.!?])\s/).filter(z => z.includes(n.name)).join(' '); if (!NEWS_PAST.test(seg)) return true; }

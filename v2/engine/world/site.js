@@ -58,11 +58,12 @@ const backer = function (P, id, s, key) {
   }
   const none = s.by && s.by.length ? 1.2 : 1; let r = hash(key + '뒷배') * (l.reduce((a, x) => a + x.w, 0) + none); for (const x of l) if ((r -= x.w) < 0) return x; return null;
 };
+const runner = (P, id, key) => { const n = of(D.SUR, key + '성'), gone = A.goneSur(P, id); if (!gone.has(n)) return n; const l = D.SUR.filter(x => !gone.has(x)); return l.length ? of(l, key + '다음 성') : n; }; // 죽은 이웃과 같은 이름의 주인이 서지 않게
 A.site = function (P, id, n) { // 구조물 하나의 표
   const s = D.SITE[n]; if (!s || !A.here(P, id).includes(n)) return null; const key = `${seedOf(P)}|${id}|${n}`, V = A.map().vil[id], town = V ? V.town : id;
   const x = s.small && smallAt(P, id).find(y => y.kind === s.small && !y.vil), name = x ? x.n : s.in === '고을' && ['객잔', '주루', '찻집', '기루', '약방', '전장'].includes(n) ? nameOf(id, n) : V ? `${V.n} ${n}` : n;
   const by = backer(P, id, s, key), mood = V ? A.vil(P, id).mood : null, state = !TRADE.has(n) ? null : STATE[Math.min(2, Math.floor(hash(key + '형편') * 3))];
-  return { n, name, at: id, town, q: s.q || null, run: s.run ? { n: of(D.SUR, key + '성') + '씨', k: s.run } : null, by, state, mood, only: s.only, hear: s.hear, door: s.door || null, bg: s.bg, to: links(P, id, s) };
+  return { n, name, at: id, town, q: s.q || null, run: s.run ? { n: runner(P, id, key) + '씨', k: s.run } : null, by, state, mood, only: s.only, hear: s.hear, door: s.door || null, bg: s.bg, to: links(P, id, s) };
 };
 const WORDS = { 객잔: ['객잔', '점'], 주루: ['루', '각'], 찻집: ['차방', '다루'], 기루: ['루', '원'], 약방: ['당', '약방'], 전장: ['전장'] }, GI = ['취월', '홍향', '연화', '만춘', '추풍', '벽옥', '은하', '도홍', '청앵', '월하'];
 const nameOf = (id, n) => of(n === '기루' ? GI : D.HEAD, id + n + '간판') + of(WORDS[n], id + n + '끝');

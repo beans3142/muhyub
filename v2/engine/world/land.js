@@ -132,11 +132,13 @@ A.seed = function (P) {
     for (const [, v] of l) (tie[v] = tie[v] || []).push({ fid: f.id, n: f.n, t: f.t, k: many ? (f.id === 'gaibang' ? '분타' : '하오문의 귀') : f.t === '마' ? '숨은 눈' : f.lad === 'clan' ? '사돈집' : f.rel === '불' || f.lad === 'sect' ? '속가 제자의 집' : '지부' }); }
   const r = { y: P.year, P, hold, tie, guan, small, seats }; CACHE.set(key, r); return r;
 };
+// 알던 이웃이 죽은 성씨. 다른 마을 사람이라도 같은 이름으로 나서면 죽은 이가 말을 거는 것처럼 읽힌다. 그 자리에 살아 있는 이웃이 있으면 그 성씨는 둔다
+A.goneSur = (P, id) => { const l = (P.bonds || []).filter(b => /^[가-힣]{1,2}씨$/.test(b.name || '')), here = new Set(l.filter(b => b.alive !== false && b.vil === id).map(b => b.name)); return new Set(l.filter(b => b.alive === false && !here.has(b.name)).map(b => b.name.slice(0, -1))); };
 A.vil = function (P, id) { // 마을 한 곳의 표
   const V = A.map().vil[id] || LIFE.SETTLE && LIFE.SETTLE.get(P, id); if (!V) return null; const S = A.seed(P), ch = st(P).vil[id] || {}, h = ch.hold !== undefined ? ch.hold : S.hold[id] || (V.old === undefined && V.zone && LIFE.SETTLE ? LIFE.SETTLE.hold(P, V) : null), s = `${seedOf(P)}|${id}`, W = D.WORK[V.work];
   const base = Math.floor(hash(s + '형편') * 3.1) + (['누에', '소금', '차밭'].includes(V.work) ? 0.6 : 0) + (h && h.k === '방회' ? -0.5 : h && h.k === '산채' ? -0.6 : 0) - (A.war(P, V.town) ? 1 : 0) + (ch.mood || 0);
   // 알던 촌장이나 일꾼이 죽었으면 그 자리는 다른 성씨가 잇는다. 죽은 사람이 부탁을 하러 오지 않게
-  const seat = (k, w) => { const n = of(D.SUR, s + w), dead = (P.bonds || []).some(b => b.folk && b.vil === id && b.alive === false && b.name === n + '씨'); if (!dead) return n; const l = D.SUR.filter(x => x !== n); return l[Math.floor(hash(s + w + '뒤') * l.length)]; };
+  const seat = (k, w) => { const n = of(D.SUR, s + w), gone = A.goneSur(P, id); if (!gone.has(n)) return n; const l = D.SUR.filter(x => !gone.has(x) && x !== n); if (!l.length) return n; return l[Math.floor(hash(s + w + '뒤') * l.length)]; };
   const old = of(D.OLD[!h ? '없음' : h.camp && D.OLD[h.camp] ? h.camp : h.fid === 'demon' ? '교' : h.k === '방회' || h.k === '문파' && h.t !== '정' ? '흑도' : D.OLD[h.k] ? h.k : h.k === '소문파' ? '문파' : '없음'], s + '묵은').replace(/\{hold\}(이|가)?/g, (m, j) => h ? j ? I().J(h.n, '이가') : h.n : '').replace(/\{good\}/g, W.good).replace(/\{lease\}/g, D.LEASE[V.work]);
   return Object.assign({}, V, { hold: h, tie: (S.tie[id] || []).filter(t => { const f = LIFE.facDef(t.fid); return f && alive(P, f); }), guan: S.guan[id] != null ? S.guan[id] : V.guan || 0, mood: clamp(Math.round(base), 0, 3), old, good: W.good, feud: W.feud, bg: A.war(P, V.town) ? 'village_war' : W.bg, head: { n: seat('촌장', '촌장') + '씨', k: '촌장' }, man: { n: seat('일', '사람') + '씨', k: W.man }, wild: A.town(V.town).wild.map(w => A.map().wild[w]) });
 };

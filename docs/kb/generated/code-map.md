@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `a186c6bae7933439d2fd6f19372401067e07e7551af805c682c37d6fa6d7e3f5`
+런타임 지문: `9c1d96ca03f99206df9001d4b1751083548cbe8ef7bc50f11356079b31792c4a`
 
 ## 도메인별 핵심 경로
 
@@ -1367,14 +1367,14 @@ base: `(없음)`
 | [v2/engine/world/ground.js](../../../v2/engine/world/ground.js) | 61 | v2/index.html #527 |
 | [v2/engine/world/hall.js](../../../v2/engine/world/hall.js) | 70 | v2/index.html #575 |
 | [v2/engine/world/journey.js](../../../v2/engine/world/journey.js) | 216 | v2/index.html #628 |
-| [v2/engine/world/land.js](../../../v2/engine/world/land.js) | 189 | v2/index.html #525 |
+| [v2/engine/world/land.js](../../../v2/engine/world/land.js) | 191 | v2/index.html #525 |
 | [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 245 | v2/index.html #630 |
 | [v2/engine/world/ordeal.js](../../../v2/engine/world/ordeal.js) | 75 | v2/index.html #530 |
 | [v2/engine/world/reach.js](../../../v2/engine/world/reach.js) | 232 | v2/index.html #524 |
 | [v2/engine/world/ruin.js](../../../v2/engine/world/ruin.js) | 27 | v2/index.html #632 |
 | [v2/engine/world/season.js](../../../v2/engine/world/season.js) | 46 | v2/index.html #576 |
 | [v2/engine/world/settle.js](../../../v2/engine/world/settle.js) | 150 | v2/index.html #528 |
-| [v2/engine/world/site.js](../../../v2/engine/world/site.js) | 120 | v2/index.html #526 |
+| [v2/engine/world/site.js](../../../v2/engine/world/site.js) | 121 | v2/index.html #526 |
 | [v2/engine/world/siteev.js](../../../v2/engine/world/siteev.js) | 61 | v2/index.html #614 |
 | [v2/engine/world/spawn.js](../../../v2/engine/world/spawn.js) | 47 | v2/index.html #600 |
 | [v2/engine/world/sphere.js](../../../v2/engine/world/sphere.js) | 61 | v2/index.html #615 |
