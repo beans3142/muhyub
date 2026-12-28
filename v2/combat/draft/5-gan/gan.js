@@ -243,7 +243,7 @@ if (C || LIVE) {
     const free = (want, g) => want && !taken.has(want) ? want : MV.pickAt(g, taken);
     const aid = BOUT.aidFor(B), aidOpt = aid && { at: 'wrist', name: MOVES.J(aid, '을', '를') + ' 쓴다', sub: `${({ 해독단: '독을 누른다.', 금창약: '상처를 싸맨다.', 호심단: '내상을 가라앉힌다.' })[aid] || '몸을 추스른다.'} 그사이 상대가 움직인다.`, choice: { kind: 'item', item: aid } };
     // 나만의 수(특성·경지, bout.js SPECIAL): 다급할 때 여는 수(상처·분노·도주)는 앞자리, 늘 쓰는 수는 한 수 걸러 한 번
-    const sps = BOUT.specialMoves ? BOUT.specialMoves(B, foeId) : [], urgent = sps.filter(x => x.when && x.id !== 'qiblade' && x.id !== 'aura'), usual = sps.filter(x => !urgent.includes(x) && x.id !== 'calm');
+    const sps = BOUT.specialMoves ? BOUT.specialMoves(B, foeId) : [], urgent = sps.filter(x => x.when && x.id !== 'qiblade' && x.id !== 'aura'), doomSp = sps.find(x => x.id === 'doom'), usual = sps.filter(x => !urgent.includes(x) && x.id !== 'calm' && x !== doomSp);
     const spOpt = sp => {
       if (sp.flee) return { at: 'legs', name: SPNAME.flee() + '.', sub: sp.tip, choice: { kind: 'flee' } };
       const heavyMy = ['강', '중'].includes(sp.myo), form = heavyMy ? deep : light; const nm = (SPNAME[sp.id] || (() => sp.id))(form) + '.';
@@ -264,14 +264,16 @@ if (C || LIVE) {
     }
     if (!third && aidOpt) third = aidOpt;
     if (third) L.push(third);
+    if (doomSp) { const d = spOpt(doomSp); d.at = L[1].at; delete L[1].meta; L[1] = d; } // 몰렸을 때 한 번뿐인 수는 무거운 수의 자리를 대신한다
     const calm = sps.find(x => x.id === 'calm');
     if (calm) L.push({ at: 'legs', name: SPNAME.calm() + '.', sub: calm.tip, choice: { kind: 'stance', special: 'calm' } });
     else L.push({ at: 'legs', name: low ? '숨부터 고른다' : rnd(['반 걸음 물러선다', '거리를 벌려 숨을 고른다', '자세를 낮추고 숨을 고른다']), sub: `치지 않고 숨을 고른다. 다음 수를 받기가 쉬워진다.${low ? ' 숨이 턱에 찼다.' : ''}`, choice: { kind: 'stance' } });
     // 같은 자리에 빛이 겹치지 않게(장면으로 적은 수는 제자리, 나머지가 비킨다)
     const seen = new Set(L.filter(l => l.meta).map(l => l.at)), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
     for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
-    const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 칼이 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 칼이 거두어지는 사이, 틈이 보인다.`, `칼바람이 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
-    const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 칼이 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 칼이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
+    const hisArm = MV.bare(foe) ? '공격' : MV.tipNoun(foe); // 상대가 내지른 것(창이면 창끝). 권법을 익힌 두목이 그림에서는 도끼를 들기도 해, 맨손 무공은 손이라 못 박지 않는다
+    const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 ${hisArm}${josa(hisArm, '이', '가')} 거두어지는 사이, 틈이 보인다.`, `${hisArm}${josa(hisArm, '이', '가')} 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
+    const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 앞이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
     if (SAY) L.forEach(SAY.attack);
     return { lead: thought ? `${thought} ${base}` : base, lights: L };
   }
@@ -378,7 +380,7 @@ window.BOUT_AUTO_NOW = autoResolve;
     }
   }
   async function finish() {
-    const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
+    const r = BOUT.result(B), word = r.mutual ? '함께 쓰러졌다' : r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
     document.body.classList.toggle('defend', false); const why = SAY ? SAY.why(r) : ''; lead(`싸움이 끝났다. ${word}.${why ? ' ' + why : ''}`); $('#lead').classList.add('gold');
     window.DONE = true; window.NEXT = null;
     await wait(LIVE ? 2600 : 3200);
@@ -393,7 +395,7 @@ window.BOUT_AUTO_NOW = autoResolve;
     FIT = FIGFIT.of(spec.foes[0]); FIGFIT.ready(img).then(stand);
     if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
     breathNow(); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
-    setTimeout(loop, 2200 / (window.BOUT_SPEED || 1));
+    setTimeout(loop, Math.max(2200, 1000 + $('#lead').textContent.length * 65) / (window.BOUT_SPEED || 1));
   }
   if (LIVE) {
     addEventListener('message', e => { const d = e.data || {}; if (d.type === 'bout-spec' && !B) start(d.spec); });

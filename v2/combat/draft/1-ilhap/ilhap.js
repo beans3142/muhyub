@@ -486,11 +486,11 @@ async function enter(j) {
   say(j.s || BOUT.say(B, { k: side === 'foe' ? 'cut' : 'join', who: m.id })); sync(); ctShow(null); await sleep(1900);
 }
 async function finale() {
-  const r = BOUT.result(B), word = r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '';
+  const r = BOUT.result(B), word = r.mutual ? '함께 쓰러졌다' : r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage] || '';
   say(`싸움이 끝났다 — <em>${word}</em>`); $('#tablets').classList.add('gone'); $('#myos').classList.add('gone'); $('#order').hidden = true;
   const card = document.createElement('div'); card.className = 'endcard';
   const gain = (r.insights || []).map(x => x.myo === 'read' ? '수읽기가 깊어졌다' : `${({ 평: '고르게 치는 법', 쾌: '빠르게 치는 법', 강: '힘으로 치는 법', 중: '무게를 싣는 법', 유: '흘리며 치는 법', 변: '허초를 쓰는 법', 환: '잔상을 남기는 법' })[x.myo] || '싸우는 법'}을 ${x.unlock ? '깨쳤다' : '더 깊이 알았다'}`).concat(r.dono ? ['돈오'] : []);
-  card.innerHTML = `<b>${word}</b><small>${r.dead ? '상대의 칼이 숨통을 끊었다' : r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
+  card.innerHTML = `<b>${word}</b><small>${r.mutual ? '서로의 마지막 수가 함께 닿았다' : r.dead ? '상대의 칼이 숨통을 끊었다' : r.hurt.length ? r.hurt.join('·') + '을 다쳤다' : r.conditions.poison?'독이 몸에 남아 있다':r.conditions.internal?'내상이 남아 있다':r.hp > .7 ? '몸은 멀쩡하다' : '숨이 가쁘다'}</small>${gain.length ? `<small class="gain">${gain.join(' · ')}</small>` : ''}<button id="endGo">${LIVE ? '돌아간다' : '처음부터 다시'}</button>`;
   document.body.appendChild(card); requestAnimationFrame(() => card.classList.add('in'));
   window.DONE = true; window.NEXT = null;
   // 자동 전투 중이면 끝 카드를 잠시 보여 주고 본편으로 돌아간다(간 화면과 같게). 단추를 기다리면 자동 전투가 멈춘 것처럼 보였다(2026-12-23 배포본 시험)
