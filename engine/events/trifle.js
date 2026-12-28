@@ -160,7 +160,7 @@ T.day = function (P) {
   if (T.off || !P.alive || P.age < 15 || P.jail || P.captivity || P.closed || P.plan === '폐관' || (P.hurt || 0) >= 2 || P.chain && !P.chain.paused) return null;
   P.wLow = Math.min(P.wLow == null ? 1e9 : P.wLow, P.wealth || 0); // 가난했던 적이 있는가
   const m = P.triD || (P.triD = {}), l = G.TRIFLE_DAY.filter(d => m[d.id] == null && fits(P, d)); if (!l.length) return null; // 같은 하루는 한 생에 한 번만
-  const sc = d => (d.c ? 3 : 0) + (d.tag ? 4 : 0) + (d.boss || d.realm || d.w || d.lad ? 1.5 : 0) + (hash(`${P.name}|${P.year}|${d.id}`) % 1000) / 250; // 내 처지에 꼭 맞는 것이 먼저다
+  const sc = d => (d.c ? 3 : 0) + (d.tag ? 4 : 0) + (d.z ? 1.5 : 0) + (d.boss || d.realm || d.w || d.lad ? 1.5 : 0) + (hash(`${P.name}|${P.year}|${d.id}`) % 1000) / 250; // 내 처지에 꼭 맞는 것이 먼저다
   const d = l.reduce((a, b) => sc(b) > sc(a) ? b : a); m[d.id] = P.year;
   const t = typeof d.t === 'function' ? d.t(P) : d.t; if (!t) return null; const f = d.fx || {};
   if (f.skill && P.career) P.skill[P.career] = Math.min(1000, (P.skill[P.career] || 0) + f.skill);

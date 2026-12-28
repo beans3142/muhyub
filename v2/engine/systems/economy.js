@@ -27,11 +27,13 @@ const DIST = [0.7, 1, 1.25, 1.5, 1.8], TIGHT = { home: [1, 0.95, 0.8], away: [1,
 const stepOf = (l, r) => { if (l === 'local') return 1; const k = LN[l].run.findIndex(x => x.includes(r)); return k < 0 ? 4 : k; };
 ECON.lane = function (P, l, r) { r = r || P.region; const [s, k] = LN[l].state(lctx(P, r)), step = stepOf(l, r); return { s, k, step, home: step === 0, text: (LN[l].say[k] || LN[l].say[''])[step === 0 ? 0 : 1] }; };
 // 시세(가게 이문과 사이를 넣기 전)
+// 고장: 비단은 비단 고장에서 싸고, 사다 쓰는 고장에서 비싸다(자료 v2/data/where.js, v2/data/settle.js L.BELT)
+const belt = (P, g) => { const F = G.LAND_FIT, S = LIFE.SETTLE, k = F && S && P.place && G.PLACES2[P.place] && S.belt(P.place), b = k && G.LAND.BELT[k]; if (!b) return 1; const is = n => F.GOODS[n] && F.GOODS[n].test(g.n); return is(b.good) ? F.PRICE.home : b.buy.some(x => is(x[0])) ? F.PRICE.buy : 1; };
 ECON.market = function (P, id, r) {
   const g = GD[id]; r = r || P.region; const la = ECON.lane(P, g.lane, r), m = st(P).mods.find(x => x.l === g.lane && x.until >= P.year);
   let v = g.p * ((G.REGIONS[r] || {}).price || 1.1) * DIST[la.step];
   if (m && m.mul) v *= m.k === 'shared' ? (g.tags.includes('영약') ? m.mul : m.heal) : m.mul; else v *= (la.home ? TIGHT.home : TIGHT.away)[la.s];
-  return v;
+  if (r === P.region) v *= belt(P, g); return v;
 };
 const holds = (P, l) => !!(P.member && (LN[l].who || []).includes(P.member.fid));
 // 상인 일과 점포의 한 해 벌이(engine/life.js economyYear, engine/organizations/estate.js): 가까운 물길 둘이 막히면 줄고, 순하면 조금 는다
