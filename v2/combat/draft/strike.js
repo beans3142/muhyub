@@ -128,6 +128,34 @@ window.STRIKE = (() => {
     if (o.bare) puff(x, y, back, 9, S * .22, { spread: 1.5 }); else spray(x, y, back, 26, S * .0016, { col: ['#fff6d8', '#ffd27a', '#ff9a3c'], spread: 1.5, ms: 440, size: [1, 3] });
   }
 
+  // ---------- 기를 밖으로 내는 수(docs/phases/p37-energy.md 5절). 급마다 꼴이 다르다 ----------
+  // o: { x, y 맞는 자리, S 몸 키, from [x, y] 나온 자리, tint 기운의 빛깔 }
+  function emit(id, o) {
+    const { x, y, S, tint } = o, [fx, fy] = o.from, d = Math.atan2(y - fy, x - fx), n = [-Math.sin(d), Math.cos(d)];
+    const at = (u, k = 0) => [fx + (x - fx) * u + n[0] * k * S, fy + (y - fy) * u + n[1] * k * S], pale = { core: '#fbfffd', tint, dry: .2 };
+    if (id === 'qiblade') for (let i = 0; i < 3; i++) brush(line(...at(.45 + i * .27), d + Math.PI / 2, S * (.34 + i * .1), .16), S * (.03 + i * .008), { ...pale, wait: i * 70, ms: 340 }); // 날의 꼴 그대로 밀려오는 기
+    else if (id === 'silk') for (let i = 0; i < 11; i++) { const a = R(-.28, .28), b = R(-.2, .2), w = R(0, 6); brush(u => at(u, a * Math.sin(u * Math.PI) + b * u * u * .5 + Math.sin(u * 9 + w) * .018), S * .007, { ...pale, wait: i * 26, ms: 640, dry: 0 }); } // 가는 실이 저마다 휘어 모인다
+    else if (id === 'gang') { glow(...at(.5), S * .3, '235,248,255', 0, 380); brush(u => at(u), S * .15, { ...pale, ms: 520, dry: .05 }); press(x, y, S * .3, d, 150, 520); } // 두껍고 매끈한 한 줄기
+    else if (id === 'shot') for (let i = 0; i < 3; i++) { const k = (i - 1) * .09; brush(u => at(.25 + u * .75, k * (1 - u)), S * .05, { ...pale, wait: i * 85, ms: 260, dry: 0 }); glow(...at(1, k * .3), S * .12, '235,248,255', 90 + i * 85); }
+    else if (id === 'ring') for (let i = 0; i < 4; i++) { const r = S * (.16 + i * .12); brush(u => { const a = u * 6.6 + i; return [x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * .62]; }, S * .028, { ...pale, wait: i * 90, ms: 620, dry: .1 }); }
+    else if (id === 'fly') { brush(u => at(u, .34 * Math.sin(u * Math.PI) * (1 - u * .3)), S * .03, { ...pale, ms: 620, dry: 0 }); brush(line(x, y, d + .7, S * .7), S * .03, { ...pale, wait: 300, ms: 300 }); } // 크게 돌아 들어와 스치고 지나간다
+    else if (id === 'mind') { add(640, 0, p => { g.globalAlpha = .5 * Math.sin(Math.PI * p); g.fillStyle = '#0d0a08'; g.fillRect(0, 0, cv.width, cv.height); }); brush(line(x, y, Math.PI / 2 + .06, S * 1.5), S * .006, { tint: '#fff', core: '#fff', wait: 380, ms: 420, dry: 0 }); } // 빛이 죽고 금 하나만 남는다
+  }
+  // 공력대결: 위의 기운과 아래의 기운이 맞닿은 자리가 press(-1~1, 클수록 내가 민다)만큼 밀려간다
+  function clash(o) {
+    const { x, top, bottom, S } = o, mid = (top + bottom) / 2 - o.press * (bottom - top) * .3;
+    for (const [y0, col, sg] of [[bottom, o.mine, 1], [top, o.his, -1]]) for (let i = 0; i < 8; i++) { const k = (i - 3.5) * .085, w = R(0, 6); brush(u => [x + (k * Math.pow(1 - u, 1.4) + Math.sin(u * 7 + w) * .016) * S, y0 + (mid - y0) * u], S * .055, { tint: col, core: '#fff8ea', dry: .25, wait: i * 40, ms: 900 }); }
+    for (let i = 0; i < 3; i++) glow(x, mid, S * (.1 + i * .04), '255,246,220', 180 + i * 190, 340);
+    press(x, mid, S * .2, 0, 220, 520); press(x, mid, S * .2, Math.PI, 220, 520);
+    spray(x, mid, o.press >= 0 ? -Math.PI / 2 : Math.PI / 2, 18, S * .0009, { col: ['#fff6d8', o.mine, o.his], spread: 1.5, wait: 220, fall: .0002 });
+    if (o.burst) puff(x, mid, o.press >= 0 ? -Math.PI / 2 : Math.PI / 2, 16, S * .6, { spread: 1.5, al: .45, wait: 160 });
+  }
+  // 부러진 병기: 짧은 섬광과 돌며 떨어지는 쇳조각
+  function snap({ x, y, S }) {
+    glow(x, y, S * .2, '235,248,255', 0, 300); spray(x, y, -Math.PI / 2, 22, S * .0014, { col: ['#f2f4f5', '#aeb6bb', '#4b5358'], spread: 1.4, ms: 900, size: [1.5, 4] });
+    add(1100, 0, p => { g.globalAlpha = Math.min(1, (1 - p) * 2); g.translate(x + p * S * .22, y - S * .3 * p + S * .75 * p * p); g.rotate(p * 9); g.fillStyle = '#cfd6da'; g.strokeStyle = '#1a120c'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-S * .07, -S * .008); g.lineTo(S * .06, -S * .008); g.lineTo(S * .08, 0); g.lineTo(S * .06, S * .008); g.lineTo(-S * .06, S * .008); g.closePath(); g.fill(); g.stroke(); });
+  }
+
   // ---------- 몸놀림. translate·scale·rotate만 움직여 화면이 준 자리(transform)를 건드리지 않는다 ----------
   const anim = (el, fr, ms, easing = 'ease-out') => { if (!el || calm) return Promise.resolve(); const a = el.animate(fr, { duration: ms, easing }); a.playbackRate = spd(); return a.finished.catch(() => {}); };
   const shake = (el, amp, dir = 0) => anim(el, [1, -.7, .5, -.32, .18, 0].map((k, i) => ({ translate: `${(Math.cos(dir) * amp * k + (i % 2 ? .15 : -.15) * amp * Math.abs(k)).toFixed(1)}px ${(Math.sin(dir) * amp * k + (i % 2 ? .2 : -.2) * amp * Math.abs(k)).toFixed(1)}px` })), 300 + amp * 5);
@@ -146,5 +174,5 @@ window.STRIKE = (() => {
   }
   // 비켜 서는 몸
   const dodge = (el, dx) => { ghost(el, 2, 420); return anim(el, [{ translate: '0 0', rotate: '0deg' }, { translate: `${dx}px 6px`, rotate: `${dx < 0 ? -3 : 3}deg`, offset: .3 }, { translate: `${dx}px 6px`, rotate: `${dx < 0 ? -2 : 2}deg`, offset: .55 }, { translate: '0 0', rotate: '0deg' }], 640, 'cubic-bezier(.2,.8,.2,1)'); };
-  return { read, paint, guard, shake, recoil, dash, dodge, ghost };
+  return { read, paint, guard, emit, clash, snap, shake, recoil, dash, dodge, ghost };
 })();

@@ -133,6 +133,7 @@ function donoRoll(P, n, opts, res, p) {
   if (!(opts.lethal || opts.saga || n.saga) || p < 0.06 || p > 0.62 || (n.realm || 0) < P.realm) return false;
   const f = P.flags, n0 = f.donoN || 0;
   if (n0 >= 3 || f.donoY === P.year) return false;
+  if (opts._donoOpen) opts._donoOpen.ok = true; // 자격은 된다
   const ch = 0.6 * (res === '사생결단' ? 2.5 : res === '동귀어진' ? 3 : 1) * (p < 0.4 ? 1.6 : 1) * ((n.realm || 0) > P.realm ? 1.3 : 1) * Math.pow(0.3, n0);
   if (P.R() >= ch) return false;
   // 벽이 깨지려면 마음이 버텨야 한다. 오성이 높으면 보인 것을 붙잡는다
@@ -145,7 +146,8 @@ function donoMem(P) {
   return t ? `${t.alive ? '스승' : '세상을 떠난 스승'} ${jo(t.name, '의', '의')} 목소리가 귓가에 울렸다. ${i.pk(P, DONO_WORD.스승)}` : par && P.R() < 0.6 ? `${par.rels.includes('아버지') ? '아버지' : '어머니'}가 하던 말이 떠올랐다. ${i.pk(P, DONO_WORD.부모)}` : i.pk(P, DONO_WORD.나);
 }
 // 손으로 겨루는 판: 싸움이 열리기 전에 피 흘리는 장면을 세우지 않는다(2026-12-28 사용자: 싸움 진입이 이상하다). 올 만한 싸움인지만 정해 두고, 판에서 정말로 몰렸을 때 터진다
-SC.donoReady = (P, n, opts, res, p) => donoRoll(P, n, opts, res, p) === 'yes' ? { line: donoMem(P) } : false;
+// 굴림이 빗나가도 자격이 되면 판 안에서 버틴 만큼 드물게 온다(slow, docs/phases/p36-duel-affinity.md 9절)
+SC.donoReady = (P, n, opts, res, p) => { const open = {}, r = donoRoll(P, n, Object.assign({}, opts, { _donoOpen: open }), res, p); return r === 'yes' ? { line: donoMem(P) } : open.ok ? { line: donoMem(P), slow: true } : false; };
 SC.donoAfter = function (P, n) {
   if (!P.alive) return;
   const i = I(), m = i.mainArt(P), f = P.flags; f.donoN = (f.donoN || 0) + 1; f.donoY = P.year;
@@ -358,7 +360,8 @@ function stakeLine(P, n, opts, lethal) {
   return rot(P, 'stakeN' + k, { feud: ['당장 숨통을 끊을 기세는 아니어도 봐줄 마음은 없어 보였다.', '죽이러 온 걸음은 아니다. 그래도 손을 아끼지는 않을 것이다.'], light: ['목숨까지 노리는 기색은 아니다.', '죽일 듯한 살기는 없다. 그래도 맞으면 다친다.'], death: ['둘 중 하나가 쓰러져야 끝날 싸움이다.', '한번 붙으면 물릴 수 없다. 목숨을 건 싸움이 된다.'], cruel: ['지면 살려 보내 줄 상대가 아니다.', '봐주고 말고 할 상대가 아니다. 지면 죽는다.'] }[k]);
 }
 // 말로 푸는 길(2026-12-28 사용자: 전투 시작을 다양하게). 상대의 업에 따라 할 말도 받는 답도 다르다(docs/rules/combat.md F1).
-// 말 없는 살수, 꼭 붙어야 하는 자리(강제·결투·시험·추격)에는 열지 않는다. 거절하면 그 말을 듣고 싸움이 열린다
+// 부른 쪽이 opts.parley를 켠 싸움에만 뜬다: 말로 끝나도(r.talked, r.retreat) 뒷이야기가 어긋나지 않는 사건이라는 뜻이다. 비급을 되찾거나 볼모를 구하러 간 싸움은 켜지 않는다.
+// 말 없는 살수, 꼭 붙어야 하는 자리(강제·결투·시험·추격)에는 켜도 열지 않는다. 거절하면 그 말을 듣고 싸움이 열린다
 const KIN = /벗|동문|사형|사제|사매|사저|의형제|스승|제자|연인/; // 이런 사이는 숨어서 덮치지 않는다. 마주 서서 말부터 한다
 const NO_PARLEY = /결투|생사결|결판|시험|토벌|추격|추살|보복|대회|비무/;
 const PARLEY = {
@@ -383,7 +386,7 @@ const PARLEY = {
 };
 function parleyOf(P, n, opts, x) {
   const r = n.role || '', rel = n.rels || [];
-  if (opts.spar || opts.forced || opts.saga || n.saga || opts.battle || opts.indoor || n.beast || n.legend || x.unaware || P.age < 12 || (LIFE.mute && LIFE.mute(n)) || /살수|자객|복면|추살|광인/.test(r) || NO_PARLEY.test(x.title)) return null;
+  if (!opts.parley || opts.spar || opts.forced || opts.saga || n.saga || opts.battle || opts.indoor || n.beast || n.legend || x.unaware || P.age < 12 || (LIFE.mute && LIFE.mute(n)) || /살수|자객|복면|추살|광인/.test(r) || NO_PARLEY.test(x.title)) return null;
   if (rel.includes('원수')) return 'foe';
   if (rel.some(k => KIN.test(k))) return 'kin';
   if (/산적|수적|마적|녹림|채주|왈패|도적|강도/.test(r)) return P.wealth >= 1 ? 'bandit' : 'any';

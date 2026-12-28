@@ -81,7 +81,7 @@
     // 예전에는 부위+수법+노리는 효과를 이어 붙여 길고 딱딱했고, 아랫줄이 초식 풀이·첫 사용 같은 기록 정보였다
     function line(form, myo, at, o = {}) {
       const sp = spotOf(at, o.part), grp = GRP[myo] || 'plain', w = wpnKey(form), vb = (VERB[w] || VERB.권)[grp === 'heavy' ? 1 : 0];
-      const adv = ADV[myo] || '', hit = THROW.has(w) ? `${sp.name} 쪽으로 ${vb}` : `${J(sp.name, '을', '를')} ${vb}`;
+      const adv = ADV[myo] || '', hit = THROW.has(w) ? `${sp.name} 쪽으로 ${vb}` : w === '권' ? `${sp.name}에 주먹을 ${vb}` : w === '장' && grp === 'heavy' ? `${sp.name}에 손바닥을 ${vb}` : `${J(sp.name, '을', '를')} ${vb}`; // 「얼굴을 꽂는다」가 되지 않게
       const name = o.intent === '상처를 다시 벌린다' ? `벌어진 ${sp.name} 상처를 다시 노린다` : o.reopen ? `${o.reopen}${hit}` : `${adv}${hit}`;
       const first = !M.used.has(form.n);
       const sub = [TRADE[myo] || TRADE.평, SPOTFX[at] && !o.reopen && !o.part ? SPOTFX[at] : '', o.note || ''].filter(Boolean).join(' ');
@@ -195,6 +195,7 @@
       if (e.k === 'block') return `${mg}${bat(mg) ? '을' : '를'} 세워 ${J(art, '을', '를')} 받았다.${e.myo === '강' || e.myo === '중' ? ' 팔이 울린다.' : ''}`;
       if (e.k === 'parry') return `${J(art, '을', '를')} 흘려 냈다. ${J(n, '이', '가')} 앞으로 쏠렸다.`;
       if (e.k === 'evade') return e.note === '저절로' ? `${J(art, '이', '가')} 옷자락을 스치고 빗나갔다.` : `몸을 비켜 ${J(art, '을', '를')} 흘려보냈다.`;
+      if (e.k === 'miss' && e.fumble) return rot('fumF', [`${J(n, '이', '가')} ${J(art, '을', '를')} 펼치다 손이 꼬였다. 앞이 훤히 빈다.`, `${n}의 발이 엉켰다. ${J(art, '이', '가')} 중간에 풀렸다.`]);
       if (e.k === 'miss') return `${J(n, '이', '가')} 내 잔상을 쳤다. ${J(art, '이', '가')} 허공을 갈랐다.`;
       const pre = e.k === 'slip' ? (e.guard === '되받아치기' ? '맞받아치려다 늦었다. ' : '받으려다 놓쳤다. ') : e.k === 'break' ? rot('brk', [`막은 ${mg}째 밀려났다. `, `${mg}${bat(mg) && bat(mg) !== 8 ? '으로' : '로'} 받았지만 힘에 밀렸다. `, `막아 선 ${J(mg, '이', '가')} 튕겨 나갔다. `]) : '';
       const fa = M.foePlan && M.foePlan.who === e.who && M.foePlan.art === e.art ? M.foePlan.aim : null;

@@ -63,6 +63,8 @@ function foeTool(P, n) {
   return n.qtool = /권|소림|승|개방|거지/.test(r) ? '권' : /장|무당|아미/.test(r) ? '장' : /창|군|장수/.test(r) ? '창' : /도|산적|녹림|수적|흑도/.test(r) ? '도' : I().pk(P, ['검', '검', '도', '장', '권']);
 }
 
+QC.foeKind = foeTool; // 손으로 겨루는 판도 같은 병기를 쓴다(v2/combat/engine/bout.js)
+
 // ---------- 발출 초식 ----------
 // forms.js의 초식 목록에 덧붙인다: 상승 이상 무공의 뒤쪽 절반(절초 포함)은 기를 내보내는 초식
 QC.markForms = function (def, list) {
