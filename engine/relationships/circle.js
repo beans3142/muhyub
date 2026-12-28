@@ -85,13 +85,15 @@ function contactYear(P) {
 }
 
 // ---------- 2. 곁에 없는 사람의 삶 ----------
+// 형제가 사는 고향의 사돈 마을(v2/engine/world/settle.js). 줄이 없으면 이름 없이 말한다
+function kinVil(P, n) { const Z = LIFE.ZONE, v = Z && P.v2 && P.v2.vil && P.v2.vil.born; if (!v || Z.town(v) !== n.home) return '이웃 마을'; const z = Z.of(P, v), e = z && Z.links(z, v).find(e => e.k === 'kin'); return e ? `사돈 마을 ${Z.at(z, e.to).n}` : '이웃 마을'; }
 function awayYear(P) {
   const me = myPlace(P), i = I();
   for (const n of P.bonds) {
     if (!alive(n) || !n.contact || n.contact === 'near' || n.contact === 'visit') continue;
     const a = n.age || 0; let t = null;
     if (has(n, '형제자매') && isFam(n)) {
-      if (!n.wed && a >= 18 && a <= 28 && P.R() < 0.15) { n.wed = P.year; t = `${who(P, n)}${J(n.name, '이가').slice(-1)} 혼인했다. ${pk(P, ['이웃 마을 사람과 맺어졌다고 한다', '중매로 만난 사람이라고 했다', '어릴 적부터 알던 사람이라고 했다'])}`; }
+      if (!n.wed && a >= 18 && a <= 28 && P.R() < 0.15) { n.wed = P.year; t = `${who(P, n)}${J(n.name, '이가').slice(-1)} 혼인했다. ${pk(P, [`${kinVil(P, n)} 사람과 맺어졌다고 한다`, '중매로 만난 사람이라고 했다', '어릴 적부터 알던 사람이라고 했다'])}`; }
       else if (a >= 20 && P.R() < 0.05) { const to = i.nearPlace(P, 160); if (to && to !== n.home) { n.home = to; t = `${who(P, n)}${J(n.name, '이가').slice(-1)} ${J(i.placeName(to), '으로')} 살림을 옮겼다`; } }
     } else if (has(n, ['아버지', '어머니']) && isFam(n)) {
       if (!n.aged && a >= 60 && P.R() < 0.3) { n.aged = P.year; t = `${kin(P, n)}의 ${pk(P, ['허리가 굽고 머리가 하얗게 셌다', '눈이 어두워져 서신을 남이 대신 읽어 준다', '걸음이 느려져 장에도 잘 못 나간다'])}`; }

@@ -76,6 +76,12 @@ A.road = function (a, b) { // 두 고을 사이에 지나는 고을들. a와 b�
     for (const n of at[c].road) { const d = best[c] + R.dist(c, n) * (A.map().main.has(c + '|' + n) ? 0.6 : 1); if (best[n] == null || d < best[n]) { best[n] = d; from[n] = c; } } }
   if (best[b] == null) return []; const out = [b]; while (out[0] !== a) out.unshift(from[out[0]]); return out;
 };
+// 이 고을은 어느 편의 땅인가. k 정 사 마 중 관, 쥔 쪽이 없으면 null · n 쥔 세력 · vs 마을을 나눠 쥔 맞은편(다투는 땅). 싸움터면 war
+A.side = function (P, id) {
+  const w = P.world, T = A.town(id); if (!T || !w || !w.F) return null; const o = w.owner && w.owner[id], f = o && w.F[o], S = A.seed(P); const cnt = {}; for (const v of T.vil) { const ch = (st(P).vil[v] || {}).hold, h = ch !== undefined ? ch : S.hold[v]; if (h && ['정', '사', '마'].includes(h.t)) cnt[h.t] = (cnt[h.t] || 0) + 1; }
+  const own = f && f.alive && !f.bang ? f : null, top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], k = own ? own.t : top && top[1] * 2 > T.vil.length ? top[0] : null, vs = Object.keys(cnt).filter(x => x !== k && cnt[x] * 2 >= T.vil.length)[0] || null;
+  return { k, n: own ? own.n : null, fid: own ? own.id : null, vs, war: A.war(P, id) };
+};
 const GREATLAND = id => D.SPIRIT.includes(id) || !!D.HOLY[id];
 A.landWord = id => { const t = A.town(id); return !t ? '' : t.holy ? '성지' : t.spirit ? '영산' : t.dire ? '험지' : ''; };
 
@@ -89,49 +95,53 @@ const seedOf = P => (P.world && P.world.v2 && P.world.v2.seed) || P.seed || 1;
 const NOSEAT = new Set(['league', 'sado', 'haomun', 'heidian', 'gaibang', 'escortunion', 'merchants', 'smithunion', 'yaowang']);
 const alive = (P, f) => { const w = P.world && P.world.F && P.world.F[f.id]; return w ? w.alive && w.state !== '잠적' && w.state !== '멸문' : I().factionAlive(P, f.id); };
 const SMALL_T = { 무관: '정', 표국: '중', 산채: '사', 방회: '사', 상회: '중', 전장: '중', 의방: '정', 소문파: '정' };
-const smallName = (kind, s) => { const K = G.LOCAL_KINDS[kind], sa = K.t === '사'; return ((['상회', '의방', '전장'].includes(kind) && hash(s + '성씨') < 0.5) ? of(D.SUR, s) + '씨 ' : of(sa ? G.LOCAL_WORDS_SA.concat(D.DARK) : G.LOCAL_WORDS.filter(w => !/흑|혈/.test(w)).concat(D.HEAD), s)) + of(K.suf, s + '끝'); };
+const smallName = (kind, s, suf) => { const K = G.LOCAL_KINDS[kind], sa = K.t === '사'; return ((['상회', '의방', '전장'].includes(kind) && hash(s + '성씨') < 0.5) ? of(D.SUR, s) + '씨 ' : of(sa ? G.LOCAL_WORDS_SA.concat(D.DARK) : G.LOCAL_WORDS.filter(w => !/흑|혈/.test(w)).concat(D.HEAD), s)) + of(suf || K.suf, s + '끝'); };
 const CACHE = new WeakMap();
 A.seed = function (P) {
   const key = P.world || P, c = CACHE.get(key); if (c && c.y === P.year && c.P === P) return c;
   A.scar(P); const M = A.map(), S = seedOf(P), H = s => hash(`${S}|땅|${s}`), hold = {}, tie = {}, guan = {}, small = [], names = new Set((G.FACTIONS || []).map(f => f.n));
-  const nm = (kind, k) => { let n; for (let j = 0; j < 30; j++) { n = smallName(kind, `${S}|${k}|${kind}|${j}`); if (!names.has(n)) break; } names.add(n); return n; };
+  const lair = P.v2 && P.v2.zone && P.v2.zone.v && LIFE.GROUND ? LIFE.GROUND.lairs(S) : null; // 무리가 웅크리는 칸(v2/engine/world/ground.js). 2026-12-27 앞에 시작한 생에는 없다
+  const nm = (kind, k, suf) => { let n; for (let j = 0; j < 30; j++) { n = smallName(kind, `${S}|${k}|${kind}|${j}`, suf); if (!names.has(n)) break; } names.add(n); return n; };
   // 관
   for (const v in M.vil) { const V = M.vil[v], p = place(V.town), b = { 성: 2.6, 관문: 2.4, 진: 1.5, 산: 0.3, 물: 0.7, 섬: 0.8 }[p.t] || 0; guan[v] = clamp(Math.round(b - Math.hypot(V.x - p.x, V.y - p.y) / 7 + H(v + '관') * 0.9), 0, 3); }
   // 큰 세력: 산문 바로 아래 마을만 제 땅이다
   const seats = {}; for (const f of G.FACTIONS || []) { if (!f.at || !place(f.at) || NOSEAT.has(f.id) || f.t === '관' || f.town || !alive(P, f)) continue; const w = P.world && P.world.F && P.world.F[f.id], h = w && w.home && place(w.home) ? w.home : f.at; (seats[h] = seats[h] || []).push(f); }
   for (const id in seats) { const l = seats[id].sort((a, b) => (b.prestige || 0) - (a.prestige || 0) || (a.id < b.id ? -1 : 1)); let free = M.at[id].vil.slice(); l.forEach((f, i) => { let n = i ? 1 : clamp(f.prestige || 0, 0, 3); if ((D.NAMED[id] || []).length && !i) n = Math.max(n, 2); while (n-- > 0 && free.length > (id in D.NAMED ? 0 : 1)) hold[free.shift()] = { k: '문파', n: f.n, t: f.t, fid: f.id }; }); }
+  // 고을을 쥔 편(v2/data/side.js): 그 편의 큰 세력이 마을 몇을 직접 쥐고, 나머지 마을에 서는 작은 무리의 갈래도 그 편을 따른다
+  const W2 = G.V2_WORLD || {}, sideAt = {}, share = lair && W2.SIDE_OWN || {}; if (lair) for (const id in M.at) { const o = P.world.owner && P.world.owner[id], f = o && P.world.F[o]; if (!f || !f.alive || f.bang || !LIFE.facDef(f.id)) continue; sideAt[id] = f.t; const n = share[f.t] || 0; for (const v of M.at[id].vil) if (!hold[v] && H(v + '편') < n) hold[v] = { k: '문파', n: f.n, t: f.t, fid: f.id }; }
   // 돈: 값나가는 물건이 나고 길이 닿는 곳. 어둠: 돈이 지나는데 지키는 손이 없는 곳. 무력: 지킬 것이 있고 관이 먼 곳
   const RICH = { 소금: 1, 누에: 0.9, 차밭: 0.7, 광산: 0.8, 약초: 0.5, 갯마을: 0.4, 나무: 0.4, 목장: 0.4 };
   const rows = []; for (const v in M.vil) { if (hold[v]) continue; const V = M.vil[v], T = M.at[V.town], p = place(V.town), g = guan[v], pass = V.work === '길목' ? 1 : T.road.length / 8, wildish = p.t === '산' || p.t === '관문' || T.dire || T.wild.length > 1, near = (seats[V.town] || []).some(f => f.t === '정' && (f.prestige || 0) >= 2);
     const wealth = (RICH[V.work] || 0.15) + pass * 0.5, port = T.q.includes('강나루') || T.q.includes('바다항구') || p.t === '물';
     const sc = { 상회: wealth * 0.72 + (D.TRADE.includes(V.town) ? 0.3 : 0), 무관: 0.36 + (TOWN.has(p.t) ? 0.16 : 0) + (g <= 1 ? 0.1 : 0), 소문파: (p.t === '산' ? 0.66 : 0.4) + (near ? -0.3 : 0.05),
-      방회: (TOWN.has(p.t) || port ? 0.36 : 0.05) + wealth * 0.35 - g * 0.08 - (near ? 0.25 : 0) + (V.temper === '겁많음' ? 0.15 : 0), 산채: wildish ? 0.62 + pass * 0.3 - g * 0.14 - (near ? 0.4 : 0) : -1 };
+      방회: (TOWN.has(p.t) || port ? 0.36 : 0.05) + wealth * 0.35 - g * 0.08 - (near ? 0.25 : 0) + (V.temper === '겁많음' ? 0.15 : 0), 산채: wildish && (!lair || lair[v]) ? 0.62 + pass * 0.3 - g * 0.14 - (near ? 0.4 : 0) : -1 };
+    const tilt = sideAt[V.town] && W2.SIDE_HOLD[sideAt[V.town]]; if (tilt) for (const k in tilt) if (sc[k] > -1) sc[k] += tilt[k];
     const best = Object.entries(sc).map(([k, x]) => [x + H(v + k) * 0.55, k]).sort((a, b) => b[0] - a[0])[0]; rows.push([best[0], v, best[1]]); }
   rows.sort((a, b) => b[0] - a[0]); const cut = Math.round(rows.length * 0.66); // 나머지 셋에 하나는 힘쓰는 곳이 없다
-  rows.slice(0, cut).forEach(([, v, k]) => { const V = M.vil[v], h = hold[v] = { k, n: nm(k, v), t: SMALL_T[k], small: true }; small.push({ kind: k, n: h.n, vil: v, at: V.town, r: V.r }); });
+  rows.slice(0, cut).forEach(([, v, k]) => { const V = M.vil[v], w = k === '산채' && lair && lair[v], h = hold[v] = { k, n: nm(k, v, w ? D.LAIR[w.k].suf : null), t: SMALL_T[k], small: true }; if (w) h.camp = w.k; small.push({ kind: k, n: h.n, vil: v, at: V.town, r: V.r, camp: w ? w.k : null, x: w ? w.c.x : null, y: w ? w.c.y : null }); });
   // 고을에 앉은 작은 곳: 의방·표국·전장은 마을보다 고을에 있다
   for (const id in M.at) { if (!TOWN.has(place(id).t)) continue; for (const [k, p] of [['의방', 0.5], ['표국', 0.4], ['전장', D.BANK.includes(id) ? 0.9 : 0.15], ['무관', 0.4], ['방회', 0.35], ['상회', D.TRADE.includes(id) ? 0.8 : 0.25]]) if (G.LOCAL_KINDS[k].seats.includes(place(id).t) && H(id + k) < p) small.push({ kind: k, n: nm(k, id), vil: null, at: id, r: place(id).r }); }
   // 연줄: 땅을 가리지 않고 점처럼 흩어진다. 속가 제자의 집, 지부, 창고
   const vl = Object.keys(M.vil);
   for (const f of G.FACTIONS || []) { if (!f.at || !place(f.at) || f.t === '관' || !alive(P, f) || f.town || (f.prestige || 0) < 2 && !['gaibang', 'haomun'].includes(f.id)) continue;
-    const many = ['gaibang', 'haomun'].includes(f.id), far = R.fac(f, P) * 1.3, n = many ? 60 : f.t === '마' ? 4 : (f.prestige || 1) * 4;
+    const many = ['gaibang', 'haomun'].includes(f.id), far = R.fac(f, P) * 1.3, n = many ? 60 : f.t === '마' ? lair ? 14 : 4 : (f.prestige || 1) * 4;
     const l = vl.filter(v => !(hold[v] && hold[v].fid) && (tie[v] || []).length < 3 && (many ? guan[v] >= 1 : true)).map(v => [R.dist(f.at, M.vil[v].town) / (many ? 900 : far) + H(f.id + v) * 1.6, v]).sort((a, b) => a[0] - b[0]).slice(0, n);
     for (const [, v] of l) (tie[v] = tie[v] || []).push({ fid: f.id, n: f.n, t: f.t, k: many ? (f.id === 'gaibang' ? '분타' : '하오문의 귀') : f.t === '마' ? '숨은 눈' : f.lad === 'clan' ? '사돈집' : f.rel === '불' || f.lad === 'sect' ? '속가 제자의 집' : '지부' }); }
   const r = { y: P.year, P, hold, tie, guan, small, seats }; CACHE.set(key, r); return r;
 };
 A.vil = function (P, id) { // 마을 한 곳의 표
-  const V = A.map().vil[id]; if (!V) return null; const S = A.seed(P), ch = st(P).vil[id] || {}, h = ch.hold !== undefined ? ch.hold : S.hold[id] || null, s = `${seedOf(P)}|${id}`, W = D.WORK[V.work];
+  const V = A.map().vil[id] || LIFE.SETTLE && LIFE.SETTLE.get(P, id); if (!V) return null; const S = A.seed(P), ch = st(P).vil[id] || {}, h = ch.hold !== undefined ? ch.hold : S.hold[id] || (V.old === undefined && V.zone && LIFE.SETTLE ? LIFE.SETTLE.hold(P, V) : null), s = `${seedOf(P)}|${id}`, W = D.WORK[V.work];
   const base = Math.floor(hash(s + '형편') * 3.1) + (['누에', '소금', '차밭'].includes(V.work) ? 0.6 : 0) + (h && h.k === '방회' ? -0.5 : h && h.k === '산채' ? -0.6 : 0) - (A.war(P, V.town) ? 1 : 0) + (ch.mood || 0);
   // 알던 촌장이나 일꾼이 죽었으면 그 자리는 다른 성씨가 잇는다. 죽은 사람이 부탁을 하러 오지 않게
   const seat = (k, w) => { const n = of(D.SUR, s + w), dead = (P.bonds || []).some(b => b.folk && b.vil === id && b.alive === false && b.name === n + '씨'); if (!dead) return n; const l = D.SUR.filter(x => x !== n); return l[Math.floor(hash(s + w + '뒤') * l.length)]; };
-  const old = of(D.OLD[!h ? '없음' : h.fid === 'demon' ? '교' : h.k === '방회' || h.k === '문파' && h.t !== '정' ? '흑도' : D.OLD[h.k] ? h.k : h.k === '소문파' ? '문파' : '없음'], s + '묵은').replace(/\{hold\}(이|가)?/g, (m, j) => h ? j ? I().J(h.n, '이가') : h.n : '').replace(/\{good\}/g, W.good).replace(/\{lease\}/g, D.LEASE[V.work]);
-  return Object.assign({}, V, { hold: h, tie: (S.tie[id] || []).filter(t => { const f = LIFE.facDef(t.fid); return f && alive(P, f); }), guan: S.guan[id], mood: clamp(Math.round(base), 0, 3), old, good: W.good, feud: W.feud, bg: A.war(P, V.town) ? 'village_war' : W.bg, head: { n: seat('촌장', '촌장') + '씨', k: '촌장' }, man: { n: seat('일', '사람') + '씨', k: W.man }, wild: A.town(V.town).wild.map(w => A.map().wild[w]) });
+  const old = of(D.OLD[!h ? '없음' : h.camp && D.OLD[h.camp] ? h.camp : h.fid === 'demon' ? '교' : h.k === '방회' || h.k === '문파' && h.t !== '정' ? '흑도' : D.OLD[h.k] ? h.k : h.k === '소문파' ? '문파' : '없음'], s + '묵은').replace(/\{hold\}(이|가)?/g, (m, j) => h ? j ? I().J(h.n, '이가') : h.n : '').replace(/\{good\}/g, W.good).replace(/\{lease\}/g, D.LEASE[V.work]);
+  return Object.assign({}, V, { hold: h, tie: (S.tie[id] || []).filter(t => { const f = LIFE.facDef(t.fid); return f && alive(P, f); }), guan: S.guan[id] != null ? S.guan[id] : V.guan || 0, mood: clamp(Math.round(base), 0, 3), old, good: W.good, feud: W.feud, bg: A.war(P, V.town) ? 'village_war' : W.bg, head: { n: seat('촌장', '촌장') + '씨', k: '촌장' }, man: { n: seat('일', '사람') + '씨', k: W.man }, wild: A.town(V.town).wild.map(w => A.map().wild[w]) });
 };
 A.around = (P, at = P.place, d = 0) => { const M = A.map(); return Object.keys(M.at).filter(k => k === at || d && R.dist(k, at) <= d).flatMap(k => M.at[k].vil); };
 A.smalls = (P, region) => A.seed(P).small.filter(x => x.r === region);
 A.war = (P, at) => { const X = P.world && P.world.v2; if (!X) return false; for (const f of ['demon', 'huashan', 'heishui', 'wudang']) { const q = R.front(P, f); if (q && R.dist(q, at) <= 22) return true; } return false; };
 A.change = (P, id, o) => { const c = st(P).vil[id] = st(P).vil[id] || {}; for (const k in o) c[k] = k === 'mood' ? clamp((c.mood || 0) + o.mood, -2, 2) : o[k]; };
-A.placeOf = (P, id) => { const V = A.map().vil[id] || A.map().wild[id], p = place(V ? V.town : id); return V ? `${p.n} ${V.n}` : p.n; };
+A.placeOf = (P, id) => { const V = A.map().vil[id] || A.map().wild[id] || LIFE.SETTLE && LIFE.SETTLE.get(P, id), p = place(V ? V.town : id); return V ? `${p.n} ${V.n}` : p.n; };
 
 // ---------- 문 ----------
 // 저쪽 사람이 지금 내 앞에 설 까닭이 있는가. 까닭의 낱말을 돌려준다. 없으면 null

@@ -19,11 +19,13 @@ T.me = P => {
     자리: safe(() => I().isHead(P), false) ? 4 : !m ? 0 : r >= 0.55 ? 3 : r >= 0.25 ? 2 : 1, 자리말: m && L.rankName ? safe(() => L.rankName(P), '') : '', 소속: f || null, 결: L.ACT ? L.ACT.bucket(P) : null, 수하: L.myMen ? safe(() => L.myMen(P), 0) : 0,
     성향: P.align || 0, 성정: L.ACT ? L.ACT.temper(P) : {}, 짝: well(P.spouse) ? P.spouse : null };
 };
+// ---------- 땅 ---------- 쥔 편, 고장, 크기, 내 마을의 속성, 내 동네(v2/engine/world/settle.js). 땅이 없는 판이면 모두 비어 있다
+const land = P => safe(() => { const S = L.SETTLE, Z = L.ZONE, A = L.LAND; if (!S || !P.v2 || !P.world) return {}; const s = A.side(P, P.place) || {}, z = Z.home(P), v = z && z.stay && Z.at(z, z.me); return { 편: s.k || '없음', 다투는땅: !!s.vs, 마교이웃: !!Z.nearMa(P), 고장: S.belt(P.place) || '', 크기: S.size(P.place) || (v && v.size) || '', 속성: v && v.attr || [], 동네: v && z.k === '동네' ? v.k : '' }; }, {});
 // ---------- 있는 곳 ----------
 T.where = P => {
   const p = (G.PLACES2 || {})[P.place] || {}, A = L.LAND, gate = !!(L.gateIn && safe(() => L.gateIn(P), false));
-  return { 고을: P.place, 이름: p.n || '', 갈래: p.t || '', 지방: p.r || '', 바이옴: A && A.biome ? safe(() => A.biome(P.place), '') : '', 산문안: L.indoors ? safe(() => L.indoors(P), gate) : gate, 길위: !!P.road, 고향: P.place === (P.birthHome || P.home),
-    철: ['겨울', '봄', '여름', '가을'][Math.floor(((P.month || 1) % 12) / 3)] }; // 12·1·2월 겨울
+  return { 고을: P.place, 이름: p.n || '', 갈래: p.t || '', 지방: p.r || '', 바이옴: A && A.biome ? safe(() => A.biome(P.place), '') : '', 바이옴밑: A && A.biome && G.LAND ? safe(() => (G.LAND.BIOME[A.biome(P.place)] || {}).up || '', '') : '', 산문안: L.indoors ? safe(() => L.indoors(P), gate) : gate, 길위: !!P.road, 고향: P.place === (P.birthHome || P.home),
+    ...land(P), 철: ['겨울', '봄', '여름', '가을'][Math.floor(((P.month || 1) % 12) / 3)] }; // 12·1·2월 겨울
 };
 // ---------- 하고 있는 일 ---------- 앞의 것이 이긴다
 T.doing = P => P.jail ? '옥살이' : P.captivity ? '붙잡힘' : P.chain && !P.chain.paused ? (P.chain.id === 'war' ? '전쟁' : '이야기') : P.closed || P.plan === '폐관' ? '폐관' : P.road ? '여정' : (P.hurt || 0) >= 2 || P.plan === '요양' ? '요양' : /수련|무공/.test(P.plan || '') ? '수련' : '평소';
@@ -55,6 +57,7 @@ const C = T.COND = {
   내선함: P => (P.align || 0) >= 25, 내악함: P => (P.align || 0) <= -25, 나다혈: P => !!T.me(P).성정.hot, 나냉정: P => !!T.me(P).성정.cold, 나꾀: P => !!T.me(P).성정.sly, 나의리: P => !!T.me(P).성정.loyal, 나오만: P => !!T.me(P).성정.proud, 나겁: P => !!T.me(P).성정.timid, 나뒤끝: P => !!T.me(P).성정.grudge,
   아이: P => P.age < 15, 젊은이: P => P.age >= 15 && P.age < 30, 중년: P => P.age >= 35 && P.age < 55, 늙은이: P => P.age >= 55, 남: P => P.sex !== 'f', 여: P => P.sex === 'f', 유부: P => well(P.spouse), 홀몸: P => !well(P.spouse),
   산문안: P => T.where(P).산문안, 길위: P => !!P.road, 고향: P => T.where(P).고향, 전쟁: P => T.doing(P) === '전쟁', 폐관: P => T.doing(P) === '폐관', 수련중: P => T.doing(P) === '수련', 요양중: P => T.doing(P) === '요양', 이야기중: P => T.doing(P) === '이야기', 매인몸: P => !!(P.jail || P.captivity),
+  다투는땅: P => !!T.where(P).다투는땅, 마교이웃: P => !!T.where(P).마교이웃, 도시: P => ['큰 도시', '도시', '작은 도시'].includes(T.where(P).크기),
   봄: P => T.where(P).철 === '봄', 여름: P => T.where(P).철 === '여름', 가을: P => T.where(P).철 === '가을', 겨울: P => T.where(P).철 === '겨울',
   // 상대
   한참위: (P, n) => you(n, n => (P.realm || 0) - (n.realm || 0) >= 2), 한참아래: (P, n) => you(n, n => (P.realm || 0) - (n.realm || 0) <= -2), 강함: (P, n) => you(n, n => (P.realm || 0) > (n.realm || 0)), 약함: (P, n) => you(n, n => (P.realm || 0) < (n.realm || 0)), 비등: (P, n) => you(n, n => (P.realm || 0) === (n.realm || 0)),
@@ -82,16 +85,17 @@ Object.assign(C, {
   이겨본몸: P => (P.wins || 0) >= 5 && (P.wins || 0) >= (P.fights || 0) * 0.7, 져본몸: P => (P.fights || 0) - (P.wins || 0) >= 4, 옛상처: P => (P.wounds || []).length > 0, 영약있음: P => (P.pills || []).length > 0, 비급있음: P => (P.books || []).length > 0, 좋은병기: P => (P.weapon || 0) >= 2 || !!(P.blade && P.blade.name),
   의술앎: P => Math.max((P.skill && P.skill.doctor) || 0, (P.skill && P.skill.herb) || 0) >= 100 || C.나의술(P), 글앎: P => !C.나까막눈(P) && (C.나글눈(P) || safe(() => I().baseOf(P, '학식'), 0) >= 55), 경공앎: P => (P.arts || []).some(a => !a.lock && a.def && /^(경공|신법|보법)$/.test(a.def.k)),
 });
-// 조건 하나. !는 아닐 때, A/B는 어느 하나, 돈:30은 그만큼 가졌을 때, 나이:15-30, 경지:3-, 지방:강남/하남, 바이옴:사막/초원, 하는일:수련/평소
-T.known = t => { t = t.replace(/^!/, ''); return /^(돈|나이|경지|지방|바이옴|하는일|결|특|병기|직업|지님|다친곳):./.test(t) || !t.includes(':') && t.split('/').every(k => !!C[k]); };
+// 조건 하나. !는 아닐 때, A/B는 어느 하나, 돈:30은 그만큼 가졌을 때, 나이:15-30, 경지:3-, 지방:강남/하남, 바이옴:사막/초원, 편:정/사/마/없음, 고장:쇠_고장, 크기:큰_도시/도시, 속성:나루/장터, 동네:빈촌/부촌, 하는일:수련/평소
+T.known = t => { t = t.replace(/^!/, ''); return /^(돈|나이|경지|지방|바이옴|편|고장|크기|속성|동네|하는일|결|특|병기|직업|지님|다친곳):./.test(t) || !t.includes(':') && t.split('/').every(k => !!C[k]); };
 T.is = (P, t, n) => {
   if (t[0] === '!') return !T.is(P, t.slice(1), n);
-  const m = t.match(/^(돈|나이|경지|지방|바이옴|하는일|결|특|병기|직업|지님|다친곳):(.+)$/);
+  const m = t.match(/^(돈|나이|경지|지방|바이옴|편|고장|크기|속성|동네|하는일|결|특|병기|직업|지님|다친곳):(.+)$/);
   if (m) { if (/^(돈|나이|경지)$/.test(m[1])) { const v = m[1] === '돈' ? P.wealth || 0 : m[1] === '나이' ? P.age : P.realm || 0, [a, b] = m[2].split('-'); return v >= +a && (b === undefined ? m[1] === '돈' || v === +a : b === '' || v <= +b); }
     if (m[1] === '특') { const s = names(P); return m[2].split('/').some(x => s.has(x.replace(/_/g, ' '))); }
     if (m[1] === '병기') return m[2].split('/').includes(T.arm(P)); if (m[1] === '직업') return m[2].split('/').some(x => JOB[x] && P.career === JOB[x]);
     if (m[1] === '지님') return m[2].split('/').some(x => ((P.bag && P.bag.items) || []).some(b => (b.tags || []).includes(x) || (b.n || '').includes(x))); if (m[1] === '다친곳') return (P.wounds || []).some(x => m[2].split('/').some(y => (x.part || '').includes(y)));
-    const w = T.where(P), v = m[1] === '지방' ? w.지방 : m[1] === '바이옴' ? w.바이옴 : m[1] === '하는일' ? T.doing(P) : n && L.PS ? L.PS.base(n) : ''; return m[2].split('/').includes(v); }
+    if (/^(편|고장|크기|속성|동네)$/.test(m[1])) { const w = [].concat(T.where(P)[m[1]] || []); return m[2].split('/').some(x => w.includes(x.replace(/_/g, ' '))); }
+    const w = T.where(P), v = m[1] === '지방' ? w.지방 : m[1] === '바이옴' ? w.바이옴 : m[1] === '하는일' ? T.doing(P) : n && L.PS ? L.PS.base(n) : ''; return m[2].split('/').includes(v) || m[1] === '바이옴' && m[2].split('/').includes(w.바이옴밑); }
   if (t.includes('/')) return t.split('/').some(k => T.is(P, k, n));
   if (!C[t]) throw Error('모르는 처지: ' + t);
   return !!C[t](P, n);

@@ -37,7 +37,7 @@ function set(P, n, t) {
   if ((m = t.match(/^특:([^/]+)/))) { trait(P, m[1].replace(/_/g, ' ')); return true; } if ((m = t.match(/^직업:([^/]+)/))) { P.career = T.JOB[m[1]]; return true; }
   if ((m = t.match(/^지님:([^/]+)/))) { (P.bag = P.bag || { no: 0, items: [] }).items.push({ id: 'x', n: m[1], tags: [m[1]] }); return true; } if ((m = t.match(/^다친곳:([^/]+)/))) { P.wounds = [{ k: '외상', lv: 2, part: m[1] }]; P.hurt = 1; return true; }
   if ((m = t.match(/^병기:([^/]+)/))) { P.arts = []; P.wpnFocus = m[1]; return true; } if ((m = t.match(/^결:([^/]+)/))) { const f = LIFE.PS.base; n._base = m[1]; if (!f._w) { LIFE.PS.base = x => (x && x._base) || f(x); LIFE.PS.base._w = 1; } return true; }
-  if ((m = t.match(/^(지방|바이옴):([^/]+)/))) { const id = Object.keys(G.PLACES2).find(k => (m[1] === '지방' ? G.PLACES2[k].r : LIFE.LAND.biome(k)) === m[2]); if (!id) return false; P.place = id; return true; }
+  if ((m = t.match(/^(지방|바이옴):([^/]+)/))) { const id = Object.keys(G.PLACES2).find(k => (m[1] === '지방' ? G.PLACES2[k].r : LIFE.LAND.biome(k)) === m[2] || m[1] === '바이옴' && (G.LAND.BIOME[LIFE.LAND.biome(k)] || {}).up === m[2]); if (!id) return false; P.place = id; return true; }
   if (['다정', '느긋', '여림', '수다', '짓궂', '당차', '고집', '의리', '뚝뚝', '냉', '셈', '허영'].includes(t)) return set(P, n, '결:' + t); return false;
 }
 // 장면 하나를 세운다. o: { state: ['크게다침', …], seed, sex, past }
