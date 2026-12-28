@@ -7,8 +7,9 @@
 const WM = G.WMAP; if (!WM) return; const n2 = n => (+n).toFixed(2), H = s => G.LIFE.LAND.hash(s), E = 3.2, SH = {};
 const dSeg = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y); };
 const inPoly = (l, x, y) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
-const edge = (l, x, y) => { let d = 99; for (let i = 0, j = l.length - 1; i < l.length; j = i++) d = Math.min(d, dSeg(x, y, l[j], l[i])); return d; };
-const inside = (l, x, y, m = 0) => { const i = inPoly(l, x, y); return m >= 0 ? i && (!m || edge(l, x, y) > m) : i || edge(l, x, y) < -m; };
+// 둘레에서 m보다 가까운가. 집 하나를 놓을 때마다 수십 번 묻기에, 닿을 수 없는 변은 재지 않고 건너뛴다
+const close = (l, x, y, m) => { for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const a = l[j], b = l[i]; if (a[0] < x - m && b[0] < x - m || a[0] > x + m && b[0] > x + m || a[1] < y - m && b[1] < y - m || a[1] > y + m && b[1] > y + m) continue; if (dSeg(x, y, a, b) <= m) return true; } return false; };
+const inside = (l, x, y, m = 0) => { const i = inPoly(l, x, y); return m >= 0 ? i && (!m || !close(l, x, y, m)) : i || close(l, x, y, -m); };
 // 모서리를 둥글린다. 둥글기는 이웃한 변의 절반을 넘지 않는다
 const round = (l, k) => { const o = []; l.forEach((p, i) => { const a = l[(i + l.length - 1) % l.length], b = l[(i + 1) % l.length], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), r = Math.min((p[2] == null ? .02 : p[2]) * k, la * .48, lb * .48), A = [p[0] + (a[0] - p[0]) * r / la, p[1] + (a[1] - p[1]) * r / la], C = [p[0] + (b[0] - p[0]) * r / lb, p[1] + (b[1] - p[1]) * r / lb], n = r < .15 ? 1 : 5; for (let t = 0; t <= n; t++) { const u = t / n, v = 1 - u; o.push([v * v * A[0] + 2 * u * v * p[0] + u * u * C[0], v * v * A[1] + 2 * u * v * p[1] + u * u * C[1]]); } }); return o; };
 const cw = l => { let s = 0; for (let i = 0, j = l.length - 1; i < l.length; j = i++) s += (l[j][0] - l[i][0]) * (l[j][1] + l[i][1]); return s > 0 ? l : l.slice().reverse(); }; // 화면에서 시계 방향으로 맞춘다
