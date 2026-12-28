@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `df33416ab76eb8f4b459c36e6c2d75cb2c4bb69232aa42f9a4de6f57743f2f11`
+런타임 지문: `91bbe759ac90fbf540c15ed489726dbfe5f658e87fa9e80740b290e3d58cd26b`
 
 ## 도메인별 핵심 경로
 
@@ -1219,7 +1219,7 @@ base: `(없음)`
 | [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #818 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #701 |
 | [ui/wayui.js](../../../ui/wayui.js) | 143 | v2/index.html #815 |
-| [ui/worldmap.js](../../../ui/worldmap.js) | 439 | v2/index.html #705 |
+| [ui/worldmap.js](../../../ui/worldmap.js) | 440 | v2/index.html #705 |
 | [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #716 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #710 |
