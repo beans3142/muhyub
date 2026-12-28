@@ -311,7 +311,7 @@
     if (/뇌|전/.test(sp) || /뇌공|뇌정|벽력|섬전/.test(n)) return "lightning";
     if (sp === "독" || f.weapon === "독공") return "toxin";
     return (
-      f.element ||
+      f.element || // 이름의 조각이 정한 기운. 빙공은 수행이어도 물이 아니라 얼음이다
       { 화: "fire", 수: "water", 목: "wood", 토: "earth", 금: "metal" }[f.wx] ||
       null
     );

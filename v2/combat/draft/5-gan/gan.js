@@ -288,6 +288,7 @@ if (C || LIVE) {
   }
   // 기운의 빛깔: 갈래마다 다르다
   const auraOf = f => ({ 마공: '#8c0f16', 정종: '#c9a24a', 사공: '#5c6f3a' })[f.way] || '#5f93ad';
+  const qiOf = (e, f) => ({ mat: STRIKE.read(e, f).mat, way: { 마공: 'demon', 정종: 'gold', 사공: 'shade' }[f.way] || 'blue' }); // 기의 빛깔은 무공이, 없으면 갈래가 정한다
   // 공력대결과 부러지는 병기. 두 빛이 맞닿은 자리가 이기는 쪽에서 지는 쪽으로 밀려간다
   async function powerFx(e) {
     const foeEl = $('#foe'), me = B.fighters.me, f = B.fighters[foeId], x = innerWidth / 2;
@@ -313,7 +314,7 @@ if (C || LIVE) {
       if (e.k === 'clash' || e.k === 'snap') await powerFx(e);
       if (e.emit && window.STRIKE.emit && ['hit', 'break', 'slip', 'block', 'parry', 'evade'].includes(e.k)) {
         const mine = e.who === 'me', f = B.fighters[e.who], X = innerWidth / 2, Y = innerHeight * .5;
-        STRIKE.emit(e.emit, mine ? { x, y, S: FIGFIT.body($('#foe').querySelector('img')).h * .8, from: [X, innerHeight * .98], tint: auraOf(f) } : { x: X, y: Y, S: innerHeight * .95, from: spot('torso'), tint: auraOf(f) });
+        STRIKE.emit(e.emit, mine ? { x, y, S: FIGFIT.body($('#foe').querySelector('img')).h * .8, from: [X, innerHeight * .98], tint: auraOf(f), ...qiOf(e, f) } : { x: X, y: Y, S: innerHeight * .95, from: spot('torso'), tint: auraOf(f), ...qiOf(e, f) });
         await wait(e.emit === 'mind' ? 520 : 260);
       }
       const HITS = ['hit', 'break', 'slip'], spar = B.spec.spar, foeEl = $('#foe'), F = FIGFIT.body(foeEl.querySelector('img'));

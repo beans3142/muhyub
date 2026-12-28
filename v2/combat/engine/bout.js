@@ -27,6 +27,12 @@
       ? require("./energy.js")
       : root.BOUT_ENERGY;
   if (!EN) throw new Error("기운 모듈을 먼저 불러와야 합니다.");
+  // 무공 이름의 조각이 싸움에서 하는 일(docs/phases/p38-art-worth.md 4장)
+  const PC =
+    typeof module !== "undefined" && module.exports
+      ? require("./pieces.js")
+      : root.ART_PIECE;
+  if (!PC) throw new Error("무공 조각 모듈을 먼저 불러와야 합니다.");
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const lg = (x) => Math.log2(Math.max(1e-6, x));
   // ---------- 결·묘리 ----------
@@ -1285,6 +1291,22 @@
     const veil = EN.shield(d, sp);
     dmg *= veil;
     if (veil < 1) base.veil = 1;
+    const mainForm = (d.forms || [])[0],
+      pc = a.mob || d.mob || !(form.piece || (mainForm && mainForm.piece)) ? null
+        : PC.ctx(B, a, d, form, mk, guard, gapOf(B, a, d), {
+            bare: BARE.test(kOf(d)),
+            lv: CON.level,
+            wait: (f) => baseWait(B, f),
+            gapTo: (to) => setGap(B, a, d, to),
+            add: (f, k, pw, t) => CON.add(B, f, k, pw, t, null, ev, { sourceRealm: a.realm, source: a.id }),
+          });
+    if (pc) {
+      pc.p = p;
+      PC.run(pc, form.piece, a.id, "pre");
+      PC.run(pc, mainForm && mainForm.piece, d.id, "dpre");
+      p = clamp(pc.p, 0.02, 0.95);
+      dmg *= pc.x;
+    }
     const ok = B.R() < p;
     if (form.hand != null) (B.handUp = B.handUp || {})[form.n] = (B.handUp[form.n] || 0) + (ok ? 0.5 : 1); // 한 판 안에서도 조금씩 손에 붙는다
     if (mode && MODES[mode].late) d.t += MODES[mode].late;
@@ -1413,6 +1435,13 @@
       ev.push({ k: "snap", who: to, by: who, emit: sp.id, art: form.n });
     }
     if (d.hp > 0) CON.impact(B, a, d, form, e, ev);
+    if (pc && d.hp > 0) {
+      pc.out = out;
+      pc.dmg = dmg;
+      PC.run(pc, form.piece, a.id, "post");
+      PC.run(pc, mainForm && mainForm.piece, d.id, "dpost");
+      PC.tell(pc, ev);
+    }
     if (d.hp <= 0) {
       d.alive = false;
       ev.push({ k: "fall", who: to, by: who, art: form.n });
@@ -3531,6 +3560,7 @@
     const how = MYO_SAY[e.myo] || "",
       art = "「" + e.art + "」";
     if (e.k === "clash") return clashSay(B, e);
+    if (e.k === "piece") return PC.say(e);
     if (e.k === "rave") return e.who === "me" ? "눈앞이 붉게 흐려졌다. 마기가 손을 먼저 움직였다. 힘은 사나웠지만 몸을 지킬 생각을 잊었다." : `${nm(e.who)}의 눈에서 초점이 사라졌다. 마기에 휩쓸려 제 몸을 지키지 않는다.`;
     if (e.k === "snap") return e.who === "me" ? `맞받은 자리가 끊어졌다. 내 ${WPN_WORD[wKey((B.fighters.me.forms || [])[0])] || "병기"} 끝이 땅에 떨어졌다. 쇠로 막을 수 있는 기운이 아니었다.` : `${nm(e.who)}의 ${WPN_WORD[wKey((B.fighters[e.who].forms || [])[0])] || "병기"} 끝이 잘려 나갔다. 쇠로 막을 수 있는 기운이 아니었다.`;
     if (e.emit && /^(hit|break|slip|block|parry|evade)$/.test(e.k)) return emitSay(B, e) + wsay(e);
@@ -3843,6 +3873,7 @@
     opts = opts || {};
     const I = L._in || {};
     const st = (def) => (L.styleOf ? L.styleOf(def) : "강");
+    const mastered = (a) => (I.s12 ? I.s12(a) : a.sung);
     const mainF = L.mainArt || I.mainArt,
       main = mainF ? mainF(P) : null;
     const forms = [];
@@ -3880,6 +3911,8 @@
           yy: main.def.yy,
           sp: main.def.sp,
           demonic: (main.def.tg || []).includes("마공"),
+          piece: PC.of(main.def, mastered(main)),
+          element: (PC.of(main.def) || {}).el || undefined,
         }),
       );
     }
@@ -3934,6 +3967,8 @@
           yy: second.def.yy,
           sp: second.def.sp,
           demonic: (second.def.tg || []).includes("마공"),
+          piece: PC.of(second.def, mastered(second)),
+          element: (PC.of(second.def) || {}).el || undefined,
         });
     }
     // 수비 초식은 받는 수로 쓴다. 이름이 버티는 말이면 막기, 아니면 흘리기
@@ -4157,6 +4192,9 @@
               yy: def.yy,
               sp: def.sp,
               demonic: (def.tg || []).includes("마공"),
+              art: def.n,
+              piece: PC.of(def, n.sung || n.skill || r + 4),
+              element: (PC.of(def) || {}).el || undefined,
               effects: [
                 ...(def.fx || []),
                 ...(def.uq?.k?.foeInner &&
@@ -4628,6 +4666,7 @@
   };
   const BOUT = {
     energy: EN,
+    artQ,
     qiWord,
     wKey,
     specialChoices,
