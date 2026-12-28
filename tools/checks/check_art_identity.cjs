@@ -26,6 +26,11 @@ assert(cnt(early, 4) >= cnt(early, 12) - 1); assert(!PC.of(late, 11).acts.some(k
 // 하는 못하는 일이 있고 상은 몰렸을 때 꺼낼 것이 있다. 한 우물로 벽을 넘으면 흠이 사라진다
 const bad = A.find(d => W.tier(d) === 0 && d.g === '이류'), good = A.find(d => W.tier(d) === 2 && d.g === '이류');
 assert(PC.of(bad).flaw && PC.of(bad, 12).acts.includes(PC.of(bad).flaw) && !PC.of(bad, 12, 1).acts.includes(PC.of(bad).flaw)); assert(PC.of(good).clutch && !PC.of(good, 5).acts.includes(PC.of(good).clutch));
+// 이름을 한 글자씩 떼어 읽다 뜻이 어긋나지 않는다. 항마는 마기가 아니고 사자는 뱀이 아니며 발도의 도는 길이 아니다
+for (const d of ARTS) for (const k of PC.of(d).all) assert(PC.ACT[k], `${d.n}: 없는 조각 ${k}`);
+const has = (n, k) => { const d = ARTS.find(x => x.n === n); assert(d && PC.of(d).all.includes(k), `${n}에 ${k}가 없다`); }, not = (n, k) => { const d = ARTS.find(x => x.n === n); assert(d && !PC.of(d).all.includes(k), `${n}에 ${k}가 있다`); };
+has('항마권', 'quell'); has('복마검법', 'quell'); has('사일검법', 'flash'); has('회마창', 'startle'); for (const n of ['달마검법', '항마권', '사마검법', '라마권공', '회마창', '마상창법']) not(n, 'demon'); for (const n of ['사자후', '사일검법']) not(n, 'venom');
+const BUDDHA = /^(shaolin|emei|putuo|wutaip|jiuhua|potala|tianzhu)$/, evil = ARTS.filter(d => BUDDHA.test(d.f) && PC.of(d).all.includes('demon')); assert(!evil.length, `불가의 무공에 마기: ${evil.map(d => d.n).join(' ')}`);
 // 말에는 숫자가 없다
 for (const [k, a] of Object.entries(PC.ACT)) for (const t of [...a.w, ...a.t]) assert(!/\d|undefined/.test(t), k + ' ' + t);
 console.log('무공마다 다른 싸움 검사 통과');

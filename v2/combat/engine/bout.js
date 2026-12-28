@@ -173,7 +173,7 @@
   function specialName(id, form, short) {
     const w = wKey(form), bare = /^(권|장|지|조|각|퇴)$/.test(w);
     // 일합의 패는 세로로 짧게 쓴다
-    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: qiWord(w, 1), silk: "검사", gang: qiWord(w, 2), shot: "탄강", ring: "강환", fly: bare ? "격공" : "이기어검", mind: "심검", aura: "기세", erupt: "마기폭주", unity검: "검신일체", unity도: "실은칼", unity창: "놓은창", unity권: "빈주먹", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
+    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: qiWord(w, 1), silk: "검사", gang: qiWord(w, 2), shot: "탄강", ring: "강환", fly: bare ? "격공" : "이기어검", mind: "심검", aura: "기세", erupt: "마기폭주", unity검: "검신일체", unity도: "일도양단", unity창: "놓은창", unity권: "빈주먹", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
     return ({
       force: bare ? "막는 팔째 힘으로 밀어붙인다" : `${({ 검: "칼", 도: "칼", 창: "창대", 봉: "봉", 부: "도끼", 편: "채찍" })[w] || "병기"}째 힘으로 밀어붙인다`,
       quick: "상대가 자세를 잡기 전에 파고든다",

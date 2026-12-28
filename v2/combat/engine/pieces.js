@@ -60,6 +60,8 @@
       pre: (c) => { if ((c.a.realm || 0) > (c.d.realm || 0) || (c.a.mom || 0) > 0.12) { c.p -= 0.14 * c.s; c.tire(0.05); return true; } } },
     demon: { w: ["이길수록 사나워지며", "이길수록 사나워진다. 대신 제 몸을 돌보지 않는다"], t: ["밀어붙일수록 손이 가벼웠다. 막을 생각은 들지 않았다.", "밀어붙일수록 상대가 사나워진다. 막을 생각도 하지 않는다."],
       pre: (c) => { if (c.a.hp > c.d.hp + 0.08) { c.x *= 1 + 0.4 * c.s; c.a.exposed = Math.max(c.a.exposed || 0, 0.06); return true; } } },
+    quell: { w: ["어둡고 사나운 기운을 눌러 가라앉히고", "어둡고 사나운 기운을 눌러 가라앉힌다"], t: ["사납던 기운이 내 손 아래에서 가라앉았다.", "끓어오르던 기운이 상대의 손 앞에서 식었다."],
+      pre: (c) => { const k = c.d.way === "마공" ? 1 : c.d.way === "사공" || (c.d.mom || 0) > 0.12 ? 0.6 : 0; if (k) { c.p -= 0.13 * c.s * k; c.x *= 1 + 0.22 * c.s * k; return true; } } },
     ruin: { w: ["내력을 쏟아 앞의 것을 지우고", "내력을 쏟아 앞의 것을 지운다"], t: ["쏟아 낸 내력에 상대의 자세도 기세도 함께 꺼졌다.", "쏟아져 온 기운에 자세도 기세도 함께 꺼졌다."],
       pre: (c) => { if ((c.a.qi || 0) > 0.35 && c.r(0.45)) { c.a.qi -= 0.09; c.x *= 1 + 0.3 * c.s; c.p -= 0.1 * c.s; return true; } } },
     divine: { w: ["불리한 자리에서 더 깊어지고", "몰릴수록 깊이를 드러낸다"], t: ["몰린 자리에서 무공의 깊이가 비로소 드러났다.", "몰아붙였다고 여긴 순간 상대의 손이 깊어졌다."],
@@ -167,7 +169,7 @@
       pre: (c) => { if ((c.a.acts || 0) % 3 === 2) { c.p *= 0.62; c.x *= 1.18; return true; } } },
   };
   // 조각의 결. 흠과 비장의 수, 대성의 선물은 이 결 안에서 이름에 따라 갈린다
-  const GRAIN = { heavy: "heavy hard tyrant quake bear mount sunder iron stone tiger wave shatter bite", quick: "swift wind dash gale chain flash star reach eagle wolf hunt needle", trick: "phantom cloud startle soul mirage dark glare void eye python seize", soft: "soft taiji adamant rebound pine calmly crane phoenix divine crown dragon", fire: "frost flame bolt venom blood drain demon ruin wildfire storm" };
+  const GRAIN = { heavy: "heavy hard tyrant quake bear mount sunder iron stone tiger wave shatter bite", quick: "swift wind dash gale chain flash star reach eagle wolf hunt needle", trick: "phantom cloud startle soul mirage dark glare void eye python seize", soft: "quell soft taiji adamant rebound pine calmly crane phoenix divine crown dragon", fire: "frost flame bolt venom blood drain demon ruin wildfire storm" };
   const GRAINOF = {}; for (const k in GRAIN) for (const a of GRAIN[k].split(" ")) GRAINOF[a] = k;
   const FLAWS = { heavy: ["loud", "winded", "planted"], quick: ["shallow", "hollow", "winded"], trick: ["rote", "shallow", "hollow"], soft: ["meek", "rote", "planted"], fire: ["thirst", "hollow", "rote"] },
     CLUTCH = { heavy: "lastblow", quick: "laststep", trick: "lastmask", soft: "lastturn", fire: "lastburn" },
@@ -242,7 +244,8 @@
   put("빙 한 설 빙백 한빙", "frost", "frost"); put("월", "frost", "moon"); put("화 염 열", "flame", "fire"); put("양 태양 홍련", "flame", "sun");
   put("뇌 뢰 벽력 전", "bolt", "bolt"); put("독 오독", "venom", "venom"); put("사", "venom", "venom", "snake"); put("혈", "blood", "blood");
   put("파 단 절 쇄", "sunder"); put("탄 반", "rebound"); put("흡 탈", "drain", "shade"); put("혼 섭 탈혼 귀", "soul", "ghost"); put("금강 불괴 나한", "adamant", "gold");
-  put("태극 양의 혼원", "taiji", "taiji"); put("천 제 왕 제왕", "crown"); put("마 수라", "demon", "demon"); put("멸 겁", "ruin", "demon"); put("신 여래", "divine", "gold");
+  put("태극 양의 혼원", "taiji", "taiji"); put("천 제 왕 제왕", "crown"); put("마 수라", "demon", "demon"); put("항마 복마 제마 파마 멸마 척마 진마", "quell", "gold"); put("달마", "calmly", "gold"); put("마상", "reach"); put("회마", "startle"); put("참장", "mount"); // 마(魔)를 누르는 이름, 사람 이름, 말 위의 무공은 마기가 아니다
+  put("멸 겁", "ruin", "demon"); put("신 여래", "divine", "gold");
   put("수 강하 해 파도 랑아", "wave", "water"); put("목", "pine", "wood"); put("토", "mount", "earth"); put("금", "iron", "gold");
   put("산 대 악", "mount"); put("송 죽 매 난 국", "pine", "wood"); put("광 휘", "glare", "sun"); put("진", "quake"); put("경 흔", "startle"); put("무 허 공", "void"); put("성 북두 유성", "star", "moon");
   put("룡 용 비룡", "dragon", "", "dragon"); put("호 맹호 백호", "tiger", "", "tiger"); put("학 백학", "crane", "", "crane"); put("응", "eagle", "", "eagle"); put("봉 봉황", "phoenix", "", "phoenix"); put("랑", "wolf", "", "wolf"); put("망", "python", "", "snake"); put("웅", "bear", "", "bear");
@@ -250,13 +253,27 @@
   const KEYS = Object.keys(GLYPH).sort((a, b) => b.length - a.length);
   const KIND = /(비도술|암기술|금나수|검법|도법|권법|장법|지법|조법|각법|퇴법|창법|봉법|곤법|편법|부법|독공|음공|검식|도식|검결|도결|검공|도공|권공|장공|검술|도술|창술|신권|신장|신지|신공|진법|검진|장력|검|도|권|장|지|조|각|퇴|창|봉|편|침|표|술|공|결|진|식|수)$/;
   // 땅과 사람을 가리키는 말은 그 글자의 뜻으로 읽지 않는다
-  const PLACE = /남소림|소림|화산|천산|점창|무당|아미|공동|곤륜|청성|종남|남궁|개방|어림|황위|낭인|포쾌|삼청|태청|진무|천축|장강|황하|가전|아라한/g;
+  const PLACE = /남소림|소림|화산|천산|점창|무당|아미|공동|곤륜|청성|종남|남궁|개방|어림|황위|낭인|포쾌|삼청|태청|진무|천축|장강|황하|가전|아라한|^(?:사마|라마|유마|탄마|비마|적마|마속|마적|마운|마미|마조|마향|마보|마잠)(?!룡|라)/g; // 뒤의 것들은 성씨와 말(馬), 스님을 가리킨다
   const COUNT = /(일|이|삼|사|오|육|칠|팔|구|십|백)+(식|수|초|절|로)/g;
+  // 앞말 가운데 한 글자씩 떼어 읽으면 뜻이 어긋나는 것. 발도의 도는 길이 아니고 문수의 수는 물이 아니다. 이름 맨 앞에서만 본다
+  // 앞말: 하는 일, 재질, 짐승
+  const HEAD = {};
+  const head = (t, act, mat, beast) => { for (const g of t.split(" ")) { HEAD[g] = 1; GLYPH[g] = { act, mat, beast }; } };
+  head("현문 귀식 청낭", "calmly"); head("목계 약왕", "calmly", "wood"); head("와룡", "calmly", "", "dragon"); head("복호", "seize", "gold"); head("묘수 신투", "seize");
+  head("반야 문수", "eye", "gold"); head("월녀 천기 신의", "eye"); head("구유 음부 사령 사혼", "soul", "ghost"); head("칠현 환희", "soul"); head("범음 진언", "soul", "gold");
+  head("구천", "dark", "ghost"); head("흑막", "dark", "black"); head("금잠 천주", "venom", "venom"); head("혈충", "venom", "blood"); head("취선 어장 좌수 자객 염효 쾌활", "startle"); head("비수", "startle", "iron");
+  head("사자", "startle", "", "tiger"); head("발도 분광", "flash"); head("사일", "flash", "sun"); head("관일 일관", "star", "sun"); head("금침", "star", "gold"); head("검산", "star", "iron"); head("은하", "star", "moon");
+  head("노도 탁랑 도천", "wave", "water"); head("북풍 삭풍", "wind", "frost"); head("사막", "gale", "earth"); head("신행 흑묘", "dash"); head("금오", "flame", "sun"); head("열사", "flame", "fire"); head("주사 단사", "flame", "red"); head("낙일 일출", "glare", "sun");
+  head("흑교", "dragon", "black", "dragon"); head("산군", "tiger", "earth", "tiger"); head("맹수", "hunt"); head("신농 도원", "pine", "wood"); head("등패", "rebound", "wood"); head("기봉 천험 수미", "mount", "earth");
+  head("개산 벽산", "sunder", "earth"); head("이화", "phantom", "plum"); head("호법 호위 수호", "adamant"); head("철벽", "adamant", "iron"); head("강시", "adamant", "ghost"); head("아수", "demon", "demon"); head("만금 대력", "heavy", "gold"); head("백보", "reach"); head("정의 정충", "hard"); head("관음", "chain", "gold"); head("금위", "crown", "gold");
+  // 고을과 산과 성씨. 뜻이 없으니 세력과 병기의 버릇이 말한다
+  const LAND = /^(?:기련|해동|청구|창주|촉도|잔도|갱도|광릉|무릉|회양|이강|남악|북악|숭산|양가|악가|단가|혁련|공손|상단|모용|구양|대리|남산|형산|모산|항산|상산|백두|봉래|백리|석가|단목|사천|오대|동정|영주|제갈|황보|헌원|선우|독고|무이|창산|방장|진주|자동)/;
   const memo = new Map();
   function letters(name) {
     let s = String(name || "").replace(/ /g, "").replace(COUNT, "·").replace(PLACE, "·");
     const cut = s.replace(KIND, ""); if (cut) s = cut;
     const out = [];
+    s = s.replace(/^·+/, "").replace(LAND, "·"); const h2 = s.slice(0, 2); if (HEAD[h2]) { out.push(h2); s = s.slice(2); }
     for (let i = 0; i < s.length;) { const k = KEYS.find((g) => s.startsWith(g, i)); if (k) { out.push(k); i += k.length; } else i++; }
     return out;
   }
@@ -291,7 +308,7 @@
       // 하·중·상과 피는 때(artworth.js)는 배율이 아니라 못하는 일과 더 하는 일로 드러난다
       const W = d.g && root.LIFE && root.LIFE.WORTH, tier = W ? W.tier(d) : 1, bloom = W ? W.bloom(d) : "", h = hash(n), gr = GRAINOF[acts.find((k) => GRAINOF[k])] || "heavy";
       const flaw = (d.inv && ACT[d.inv.flaw] && d.inv.flaw) || (tier === 0 ? FLAWS[gr][h % 3] : ""), clutch = tier === 2 && g >= 1 ? CLUTCH[gr] : "", ripe = bloom === "late" ? RIPE[h % 4] : "", stale = bloom === "early";
-      p = { n, g, tier, bloom, flaw, clutch, ripe, stale, letters: L, acts, mat: mats.filter(Boolean)[0] || "", mat2: mats.filter(Boolean)[1] || "", beast, own: !!OWN[n], el: /빙|한|설/.test(L.join("")) ? "cold" : /뇌|뢰|벽력|전/.test(L.join("")) ? "lightning" : null };
+      p = { n, g, tier, bloom, flaw, clutch, ripe, stale, letters: L, acts, mat: mats.filter(Boolean)[0] || "", mat2: mats.filter(Boolean)[1] || "", beast, own: !!OWN[n], el: /빙|한|설|북풍|삭풍/.test(L.join("")) ? "cold" : /뇌|뢰|벽력|전/.test(L.join("")) ? "lightning" : null };
       memo.set(key, p);
     }
     // 성이 오르면 세지는 것보다 할 수 있는 일이 는다. 성을 모르고 물으면 다 익힌 모습을 말한다. up: 한 우물로 넘은 벽의 수
@@ -307,7 +324,7 @@
     if (p.own) return ACT[p.acts[0]].w[1] + "." + more;
     const l = p.acts.filter((k) => !ACT[k].pair && !extra(k)).slice(0, 3).map((k) => ACT[k]), out = [];
     for (let i = 0; i < l.length; i++) out.push(i < l.length - 1 ? l[i].w[0].replace(/늘어진다$/, "늘어지고") : l[i].w[1]);
-    return out.join(", ") + "." + more;
+    return out.length ? out.join(", ") + "." + more : more.trim();
   }
 
   // ---------- 판정기에서 ----------

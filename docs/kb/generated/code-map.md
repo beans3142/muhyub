@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3b3c2f5a87da206bef46ecaccafb6e1c90939178d5321e38927ee97f14b767de`
+런타임 지문: `cd9ba887eeb50cdee7d7d450261950c42323363c06fbde83f3a35c72615f9396`
 
 ## 도메인별 핵심 경로
 
@@ -1274,7 +1274,7 @@ base: `(없음)`
 | [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4885 | v2/index.html #420 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 906 | v2/index.html #4 |
 | [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) | 235 | v2/index.html #416 |
-| [v2/combat/engine/pieces.js](../../../v2/combat/engine/pieces.js) | 371 | v2/index.html #417 |
+| [v2/combat/engine/pieces.js](../../../v2/combat/engine/pieces.js) | 388 | v2/index.html #417 |
 | [v2/combat/hybrid/hybrid.css](../../../v2/combat/hybrid/hybrid.css) | 655 | 직접 src 목록 없음 |
 | [v2/combat/hybrid/hybrid.js](../../../v2/combat/hybrid/hybrid.js) | 1133 | 직접 src 목록 없음 |
 | [v2/combat/pokemon/duel.css](../../../v2/combat/pokemon/duel.css) | 166 | 직접 src 목록 없음 |
@@ -2049,7 +2049,7 @@ base: `(없음)`
 | [tools/checks/check_actdeep.cjs](../../../tools/checks/check_actdeep.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/checks/check_adept.cjs](../../../tools/checks/check_adept.cjs) | 35 | 직접 src 목록 없음 |
 | [tools/checks/check_anchors.js](../../../tools/checks/check_anchors.js) | 71 | 직접 src 목록 없음 |
-| [tools/checks/check_art_identity.cjs](../../../tools/checks/check_art_identity.cjs) | 31 | 직접 src 목록 없음 |
+| [tools/checks/check_art_identity.cjs](../../../tools/checks/check_art_identity.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/check_artworth.cjs](../../../tools/checks/check_artworth.cjs) | 47 | 직접 src 목록 없음 |
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
