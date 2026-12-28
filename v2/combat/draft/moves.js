@@ -205,15 +205,5 @@
     }
     return Object.assign(M, { guardNoun: f => GUARD[wpnOf(f)] || '칼', tipNoun: f => TIP[wpnOf(f)] || '칼끝', bare: f => /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)), line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
   }
-  // 초식의 움직임을 한마디로(2026-12-28 사용자: 선택지가 늘 신체 부위다). 화면에 그려지는 궤적(blade.js)과 같은 꼴에서 고른다
-  const MOTION = {
-    cut: { swift: '비스듬히 베어 올린다', crush: '비스듬히 내려친다', fall: '머리 위에서 곧게 내리긋는다', sweep: '가로로 길게 벤다', flow: '둥글게 이어 벤다', twist: '휘감아 돌려 벤다', wave: '물결처럼 굽이쳐 벤다', multi: '세 번 잇달아 벤다', net: '두 번 엇갈려 벤다', pierce: '한 점을 꿰뚫는다' },
-    staff: { swift: '비스듬히 쳐올린다', crush: '비스듬히 내려친다', fall: '머리 위에서 곧게 내려친다', sweep: '가로로 크게 후린다', flow: '둥글게 이어 친다', twist: '휘감아 돌려 친다', wave: '굽이쳐 후린다', multi: '세 번 잇달아 친다', net: '두 번 엇갈려 친다', pierce: '한 점을 찌른다' },
-    spear: { sweep: '가로로 크게 후린다', fall: '머리 위에서 내려찍는다', multi: '세 번 잇달아 찌른다', '': '한 점을 꿰뚫는다' },
-    fist: { crush: '위에서 내려찍는다', fall: '위에서 내려찍는다', sweep: '크게 돌려 친다', multi: '세 번 잇달아 친다', '': '곧게 내지른다' },
-    palm: { multi: '손바닥으로 세 번 밀어 친다', '': '손바닥으로 크게 밀어 친다' },
-    far: { multi: '여럿을 한꺼번에 날린다', net: '여럿을 한꺼번에 날린다', '': '한 점을 보고 날린다' },
-  };
-  const motion = (st, myo) => { const m = MOTION[st.w === 'sword' || st.w === 'blade' ? 'cut' : st.w] || MOTION.cut; return (ADV[myo] || '') + (m[st.shape] || m[''] || m.swift) + '.'; };
-  window.MOVES = { motion, mem, whatOf, armOf, GRP, PARTSPOT, J, RO, wpnKey };
+  window.MOVES = { mem, whatOf, armOf, GRP, PARTSPOT, J, RO, wpnKey };
 })();

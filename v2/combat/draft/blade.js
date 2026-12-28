@@ -51,7 +51,7 @@ if(kind==0){ // 베기: 매끈한 초승달. u는 칼이 지나온 길, v는 앞
   body*=in1*al*open;vec3 c=mix(c2,c1,clamp(rim*.7+rp+hot,0.,1.));c=mix(c,c0,clamp(hot*1.2+rp*.5+rim*rim*.35,0.,1.));o=vec4(c*body,body*.35);
 }
 gl_FragColor=kind==4?vec4(o.rgb,0.):o*(kind==0||kind==1||kind==3?al:1.);}`;
-  let cv = null, gl = null, U = {}, bad = false, acts = [], marks = [], on = false, last = 0;
+  let cv = null, gl = null, U = {}, bad = false, acts = [], on = false, last = 0;
   function init() {
     if (gl || bad) return !bad;
     cv = document.createElement('canvas'); gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false }); if (!gl) { bad = true; return false; }
@@ -59,7 +59,7 @@ gl_FragColor=kind==4?vec4(o.rgb,0.):o*(kind==0||kind==1||kind==3?al:1.);}`;
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (bad || !gl.getProgramParameter(pr, gl.LINK_STATUS)) { bad = true; return false; }
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'v'); const at = gl.getAttribLocation(pr, 'v'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const n of ['box', 'res', 'kind', 'A', 'B', 'C', 'c0', 'c1', 'c2', 'c3', 'seed', 'ero', 'al']) U[n] = gl.getUniformLocation(pr, n);
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); bad = true; acts = []; marks = []; cv.remove(); document.body.classList.remove('signs'); });
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); bad = true; acts = []; cv.remove(); });
     cv.id = 'blade'; cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:14;display:none'; document.body.appendChild(cv); return true;
   }
   const ok = () => init();
@@ -85,10 +85,8 @@ gl_FragColor=kind==4?vec4(o.rgb,0.):o*(kind==0||kind==1||kind==3?al:1.);}`;
   function loop(now) {
     const dt = Math.min(50, now - last) * spd(); last = now; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     acts = acts.filter(a => { a.t += dt; const t = a.t - a.wait; if (t > a.ms) return false; if (t >= 0) a.draw(t, dt); return true; });
-    let move = false;
-    for (const m of marks) { m.t += dt; const g = calm ? 1 : out((m.t - m.wait) / 320, 2), k = 1 - Math.pow(.985, dt), to = m.hot ? 1 : marks.some(x => x.hot) ? -.55 : 0; m.h += (to - m.h) * k; if (Math.abs(to - m.h) < .02) m.h = to; if (g < 1 || m.h !== to) move = true; if (m.t > m.wait) m.draw(Math.max(.02, g), m.h); }
-    cv.style.zIndex = document.getElementById('words') ? (acts.length ? 10 : 8) : 14; // 1:1 화면에서는 획이 아래 글판을 덮지 않는다
-    if ((acts.length || move) && !bad) raf(loop); else { on = false; if (!marks.length) cv.style.display = 'none'; }
+    cv.style.zIndex = document.getElementById('words') ? 10 : 14; // 1:1 화면에서는 획이 아래 글판을 덮지 않는다
+    if (acts.length && !bad) raf(loop); else { on = false; cv.style.display = 'none'; }
   }
   function wake() { if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; } if (!on) { on = true; cv.style.display = ''; last = performance.now(); raf(loop); } }
   function act(ms, wait, draw) {
@@ -204,45 +202,5 @@ gl_FragColor=kind==4?vec4(o.rgb,0.):o*(kind==0||kind==1||kind==3?al:1.);}`;
     }
     return n > 1 ? 330 : 270;
   }
-  // ---------- 고르는 동안의 궤적: 선택지 하나가 획 하나다 ----------
-  // 가만히 있을 때는 마른 붓자국처럼 옅고, 짚으면 진해진다. 내 공격은 그 초식이 지나갈 길을, 받는 수는 내 앞에서 내가 할 몸짓을, 호신강기는 나를 두른 원을 그린다
-  // s: { kind, x, y, S, st 초식(read), way, f, tone } → 돌려주는 함수를 marks가 부른다
-  function signOf(s) {
-    const { x, y, S, kind } = s, st = s.st || {}, f = s.f || 1, seed = R(1, 90), my = st.lv >= 4 && PAL[s.way] || (st.lv >= 5 ? PAL.청 : PAL.steel), P = kind === 'threat' ? PAL.마공 : kind === 'atk' ? (EL(st.elem) || my) : kind === 'shell' ? PAL[s.way] || PAL.청 : /^(rest|out)$/.test(kind) ? PAL.spar : PAL.청, FI = st.elem || st.lv >= 4 ? P : PAL.fist;
-    const o = (h, k = 1) => ({ seed, ero: h > 0 ? .26 * (1 - h) : .26 - h * .2, al: (h > 0 ? .74 + .26 * h : .74 + h * .9) * k, glow: h > 0 ? .3 + .7 * h : .3 });
-    const arc = (g, h, X, Y, a, len, w, span, ff, k = 1) => D.arc(X, Y, a, len / (2 * Math.sin(Math.min(PI / 2, span / 2))), span, w * (1 + .35 * Math.max(0, h)), 0, g * 1.02, ff, P, o(h, k)), line = (g, h, x0, y0, x1, y1, w0, w1, k = 1, Q = P) => D.needle(x0, y0, x1, y1, w0 * (1 + .3 * Math.max(0, h)), w1 * (1 + .3 * Math.max(0, h)), 0, g * 1.02, Q, o(h, k)), ringy = (g, h, r, sx, a, k = 1, Q = P, Y = y) => D.ring(x, Y, r * g, r * .10, sx, a, Q, o(h, k).al, seed);
-    const flip = a => f > 0 ? a : PI - a;
-    switch (kind) {
-      case 'atk': {
-        if (s.wave === 'shot') return (g, h) => { for (let i = -1; i < 2; i++) line(g, h, x + i * S * .05 - f * S * .05, y + S * .62, x + i * S * .10, y + Math.abs(i) * S * .05, S * .022, S * .012); };
-        if (s.wave) return (g, h) => { arc(g, h, x, y, flip(.35), S * .72, S * .15, 1.6, -f); arc(g, h, x, y + S * .16, flip(.35), S * .5, S * .06, 1.6, -f, .5); };
-        if (st.w === 'fist') return (g, h) => { const n = st.shape === 'multi' ? 3 : 1; for (let i = 0; i < n; i++) { const X = x + (n > 1 ? (i - 1) * S * .09 : 0), Y = y + (n > 1 ? [.05, -.07, .02][i] * S : 0), r = S * (n > 1 ? .085 : .13); D.burst(X, Y, r * g, r * .02, FI, o(h)); } if (/crush|fall/.test(st.shape)) line(g, h, x - f * S * .05, y - S * .42, x, y - S * .08, S * .012, S * .03, .7, FI); else if (st.shape === 'sweep') arc(g, h, x, y - S * .02, flip(.1), S * .5, S * .035, 1.7, -f, .7); else line(g, h, x - f * S * .20, y + S * .42, x, y + S * .06, S * .035, S * .015, .7, FI); };
-        if (st.w === 'palm') return (g, h) => { ringy(g, h, S * .11, .7, -.4, 1, FI); ringy(g, h, S * .19, .7, -.4, .7, FI); ringy(g, h, S * .27, .7, -.4, .4, FI); };
-        if (st.shape === 'pierce' || st.w === 'far' || (st.w === 'spear' && !/sweep|fall/.test(st.shape))) return (g, h) => { const n = st.shape === 'multi' || (st.w === 'far' && st.shape === 'net') ? 3 : 1; for (let i = 0; i < n; i++) { const dx = (i - (n - 1) / 2) * S * .1; line(g, h, x + dx - f * S * .34, y + S * .5, x + dx, y, S * .026, S * .012); } if (g > .9) D.star(x, y, S * (.07 + .05 * Math.max(0, h)), -.9 * f, S * .006, .6, P, o(h).al); };
-        const [a, len, wd, span] = WAY[st.shape] || WAY.swift, W = S * .042 * wd * ({ blade: 1.4, staff: 1.3, sword: .9 }[st.w] || 1);
-        if (st.shape === 'multi') return (g, h) => { arc(g, h, x - f * S * .05, y - S * .10, flip(-.62), S * .40, W * .6, 1.2, -f, .7); arc(g, h, x + f * S * .05, y + S * .05, flip(.98), S * .40, W * .6, 1.2, -f, .7); arc(g, h, x, y, flip(.06), S * .62, W, 1.7, -f); };
-        if (st.shape === 'net') return (g, h) => { arc(g, h, x, y, flip(-.62), S * .55, W, 1.2, -f, .8); arc(g, h, x, y, flip(.98), S * .60, W, 1.0, -f); };
-        return (g, h) => arc(g, h, x, y, flip(a), S * .60 * len, W, span, -f);
-      }
-      case 'threat': return (g, h) => { const al = .62 + h * .3; if (s.w === '찌르기' || s.w === '날리기') line(g, 0, s.x0, s.y0, x, y, S * .005, S * .026, al); else if (s.w === '밀기' || s.w === '잡기') { ringy(g, 0, S * .14, 1, 0, al); ringy(g, 0, S * .22, 1, 0, al * .6); } else { const [a, len] = { 내려치기: [PI / 2 - .15, 1.1], 후리기: [.05, 1.5] }[s.w] || [.9, 1.2]; arc(g, 0, x, y, a, S * .5 * len, S * .03, 1.2, 1, al); } };
-      case 'shell': return (g, h) => { D.shell(x, y, S * (.94 + .06 * g), S * (.94 + .06 * g), x, y - S, 9, 0, 0, P, (h > 0 ? .75 + .55 * h : .75 + h * .8) * g, seed); };
-      case '세워막기': return (g, h) => s.bare ? (line(g, h, x - S * .13, y + S * .24, x - S * .03, y - S * .16, S * .032, S * .02), line(g, h, x + S * .13, y + S * .24, x + S * .03, y - S * .16, S * .032, S * .02)) : line(g, h, x + S * .03, y + S * .26, x - S * .02, y - S * .22, S * .036, S * .018);
-      case '비껴막기': return (g, h) => arc(g, h, x, y, -.42, S * .52, S * .038, .7, -1);
-      case '물러막기': return (g, h) => { arc(g, h, x, y - S * .04, 0, S * .46, S * .032, 1.1, -1); arc(g, h, x, y + S * .08, 0, S * .36, S * .018, 1.1, -1, .6); arc(g, h, x, y + S * .16, 0, S * .26, S * .012, 1.1, -1, .4); };
-      case '흘려빼기': return (g, h) => { line(Math.min(1, g * 2), h, x - S * .08, y - S * .24, x, y, S * .008, S * .022); line(Math.max(.02, g * 2 - 1), h, x, y, x + S * .30, y + S * .05, S * .024, S * .008); };
-      case '파고들기': return (g, h) => { line(Math.min(1, g * 2), h, x + S * .06, y - S * .02, x + S * .28, y + S * .06, S * .018, S * .006, .7); line(g, h, x - S * .10, y + S * .24, x + S * .02, y - S * .24, S * .034, S * .012); };
-      case '옆돌기': return (g, h) => { arc(g, h, x, y, PI / 2 + .25, S * .50, S * .040, 2.0, -1); arc(g, h, x + S * .07, y + S * .02, PI / 2 + .25, S * .36, S * .018, 1.9, -1, .55); };
-      case '낮추기': return (g, h) => { arc(g, h, x, y, 0, S * .50, S * .038, 1.7, 1); arc(g, h, x, y - S * .06, 0, S * .34, S * .016, 1.6, 1, .5); };
-      case '뛰기': return (g, h) => { arc(g, h, x, y, 0, S * .46, S * .040, 2.3, -1); arc(g, h, x, y + S * .08, 0, S * .32, S * .016, 2.1, -1, .5); };
-      case '빠지기': case 'out': return (g, h) => { ringy(g, h, S * .26, .34, PI / 2, .45, P, y); ringy(g, h, S * .19, .34, PI / 2, .7, P, y + S * .07); ringy(g, h, S * .12, .34, PI / 2, 1, P, y + S * .13); };
-      case '내주기': return (g, h) => { arc(g, h, x - S * .05, y, 2.0, S * .36, S * .03, 1.1, -1, .8); line(g, h, x - S * .06, y + S * .24, x + S * .05, y - S * .22, S * .034, S * .012); };
-      default: return (g, h) => { ringy(g, h, S * .15, .4, PI / 2); ringy(g, h, S * .24, .4, PI / 2, .5); }; // 숨 고르기, 자세
-    }
-  }
-  const signs = {
-    set(list, keep) { if (!init()) return false; const had = marks; marks = list.map((s, i) => ({ draw: signOf(s), t: keep && had[i] ? 9999 : 0, wait: s.wait || 0, h: 0, hot: false })); document.body.classList.toggle('signs', !!marks.length); wake(); return true; },
-    hot(i, v) { if (!marks[i]) return; marks[i].hot = v; wake(); },
-    clear() { if (!cv) return; marks = []; document.body.classList.remove('signs'); wake(); },
-  };
-  return { ok, hit, guard, shell, wave, signs, calm, PAL };
+  return { ok, hit, guard, shell, wave, calm, PAL };
 })();
