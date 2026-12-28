@@ -23,7 +23,9 @@ const S = { leadClash: [], deadWho: [], deadLine: [], introDup: [], deadKin: [],
 const samp = (k, s) => { if (S[k].length < 6) S[k].push(s); };
 // 역할 이름이 말하는 위상의 끝(이보다 높으면 어색하다)
 const ROLE_CAP = [[/무관 관주/, 3], [/무관|동네|마을|골목|서당|장터/, 2], [/표사|쟁자수|졸개|왈패|포쾌/, 2], [/표두|두목|관주|조장/, 3]];
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 5000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
   const gen = LIFE.run(P); let r = gen.next(), g = 0;
@@ -127,6 +129,7 @@ for (let i = 0; i < N; i++) {
   M.facLife.push(ent.length); if (tot) M.topShare.push(ent.slice(0, 3).reduce((a, b) => a + b[1], 0) / tot);
   for (const [id, c] of ent) M.fac[id] = (M.fac[id] || 0) + c;
 }
+split.join({ M, S });
 const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
 console.log(`${M.lives}생, 산 햇수 합 ${M.years}`);

@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] # 한 계정에서 함께 도는 일은 스물까지다
     steps:
       - id: checkout # 저장소를 받다가 멈춘 채 시간을 다 쓴 적이 있다(2026-12-28). 오래 걸리면 끊고 한 번 더 받는다
         uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node tools/checks/regress.js --shard ${{ matrix.shard }}/8
+      - run: node tools/checks/regress.js --shard ${{ matrix.shard }}/12
   deploy:
     needs: checks
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

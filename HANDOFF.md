@@ -20,8 +20,9 @@
 
 할 일
 
-- [ ] `tools/checks/suite.json`의 `sec`를 GitHub에서 잰 시간으로 맞춘다. 어림이 틀려 몫이 고르지 않다(`check_story`는 188로 적혀 있었는데 781초가 걸렸다).
-- [ ] 아직 긴 검사를 더 줄이거나 나눈다. 넷을 함께 돌린 클라우드 세션에서 `check_endarcs` 286초, `check_fight_realm --part 2/2` 245초, `test_v3` 192초, `check_flow` 185초, `check_coherence` 171초, `check_circle` 169초였다. `check_flow`와 `check_coherence`는 합계에 한도를 걸므로 조각을 나누면 합쳐서 견주어야 한다. `test_v3`는 `tools/qa/v2_lifelog.js`가 열두 출신을 차례로 도는 것을 나누면 된다.
+- [x] 생을 여럿 도는 검사는 `tools/lib/split.cjs`로 나눠 함께 돌리고 합친 뒤에 판정한다(`check_coherence`·`check_flow`·`check_bonds_view`·`check_trait_keys`·`check_talk`·`check_fit_events`·`check_fight_realm`·`check_endarcs`). 한 번에 돌린 것과 견주어 센 값이 같다. `check_coherence`만 아래의 까닭으로 한 생이 다르다.
+- [x] `sec`는 `node tools/checks/regress.js --retime 기록파일…`로 GitHub 기록에서 옮겨 적는다. GitHub의 몫은 여덟에서 열둘로 늘렸다.
+- [ ] 앞에 돌린 생이 뒤의 생을 바꾼다. `check_coherence`의 열아홉째 생(씨앗 5000+18×7919)은 혼자 돌면 예순셋에 죽고, 앞의 열여덟 생 뒤에 돌면 여든여덟까지 산다. 앞의 여섯 생만으로는 나타나지 않는다. 처음 갈라지는 자리는 진굉과 합을 맞추는 장면(`data/more_road.js`)에서 저절로 고르는 길이다. 엔진의 모듈 변수나 기억해 둔 셈이 생 사이에 남는 것으로 보인다. 짐작이며 까닭은 찾지 못했다.
 - [x] 줄이고 나눈 검사가 GitHub에서 모두 통과한다(`b1cd6315`). 올린 때부터 배포까지 8분쯤이다. 고치기 전에는 가장 느린 몫만 14분쯤이었다.
 
 ## 2026-12-28 · 단천협과 공청석유, 어린 시절 지도 확대, 산문에 매인 상대 (배포)
