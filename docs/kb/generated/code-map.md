@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `387221069fa01520cbe82b6351b22518041be46c6a1a8f7c54da4649897739b2`
+런타임 지문: `8ebf29711560c0010a2ee63d32ab118059e9c5ddaf2cd5d63b43b30be135733a`
 
 ## 도메인별 핵심 경로
 
@@ -1117,7 +1117,7 @@ base: `(없음)`
 | [engine/cultivation/heirart.js](../../../engine/cultivation/heirart.js) | 243 | v2/index.html #290 |
 | [engine/cultivation/madness.js](../../../engine/cultivation/madness.js) | 449 | v2/index.html #303 |
 | [engine/cultivation/marks.js](../../../engine/cultivation/marks.js) | 408 | v2/index.html #266 |
-| [engine/cultivation/qi.js](../../../engine/cultivation/qi.js) | 417 | v2/index.html #259 |
+| [engine/cultivation/qi.js](../../../engine/cultivation/qi.js) | 419 | v2/index.html #259 |
 | [engine/cultivation/qinature.js](../../../engine/cultivation/qinature.js) | 85 | v2/index.html #251 |
 | [engine/cultivation/repertoire.js](../../../engine/cultivation/repertoire.js) | 427 | v2/index.html #410 |
 | [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) | 844 | v2/index.html #242 |
@@ -1153,7 +1153,7 @@ base: `(없음)`
 | [engine/events/pool.js](../../../engine/events/pool.js) | 75 | v2/index.html #755 |
 | [engine/events/reader.js](../../../engine/events/reader.js) | 379 | v2/index.html #245 |
 | [engine/events/record.js](../../../engine/events/record.js) | 68 | v2/index.html #636 |
-| [engine/events/scene.js](../../../engine/events/scene.js) | 730 | v2/index.html #247 |
+| [engine/events/scene.js](../../../engine/events/scene.js) | 733 | v2/index.html #247 |
 | [engine/events/scout.js](../../../engine/events/scout.js) | 133 | v2/index.html #281 |
 | [engine/events/selfact.js](../../../engine/events/selfact.js) | 172 | v2/index.html #695 |
 | [engine/events/selfback.js](../../../engine/events/selfback.js) | 61 | v2/index.html #698 |
@@ -1237,14 +1237,14 @@ base: `(없음)`
 | [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 526 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 419 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 268 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 428 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 307 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
 | [v2/combat/draft/figfit.js](../../../v2/combat/draft/figfit.js) | 45 | 직접 src 목록 없음 |
 | [v2/combat/draft/fx.js](../../../v2/combat/draft/fx.js) | 156 | 직접 src 목록 없음 |
-| [v2/combat/draft/moves.js](../../../v2/combat/draft/moves.js) | 208 | 직접 src 목록 없음 |
+| [v2/combat/draft/moves.js](../../../v2/combat/draft/moves.js) | 209 | 직접 src 목록 없음 |
 | [v2/combat/draft/status-ui.js](../../../v2/combat/draft/status-ui.js) | 112 | 직접 src 목록 없음 |
 | [v2/combat/draft/strike.js](../../../v2/combat/draft/strike.js) | 150 | 직접 src 목록 없음 |
 | [v2/combat/draft/wake.js](../../../v2/combat/draft/wake.js) | 59 | 직접 src 목록 없음 |
@@ -1252,7 +1252,7 @@ base: `(없음)`
 | [v2/combat/draft/yeon-core.js](../../../v2/combat/draft/yeon-core.js) | 116 | 직접 src 목록 없음 |
 | [v2/combat/draft/yeon-play.js](../../../v2/combat/draft/yeon-play.js) | 175 | 직접 src 목록 없음 |
 | [v2/combat/draft/yeon.css](../../../v2/combat/draft/yeon.css) | 106 | 직접 src 목록 없음 |
-| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4365 | v2/index.html #413 |
+| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4578 | v2/index.html #413 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 905 | v2/index.html #4 |
 | [v2/combat/hybrid/hybrid.css](../../../v2/combat/hybrid/hybrid.css) | 655 | 직접 src 목록 없음 |
 | [v2/combat/hybrid/hybrid.js](../../../v2/combat/hybrid/hybrid.js) | 1133 | 직접 src 목록 없음 |
@@ -2039,6 +2039,7 @@ base: `(없음)`
 | [tools/checks/check_crossing.cjs](../../../tools/checks/check_crossing.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_depth.js](../../../tools/checks/check_depth.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_draw.cjs](../../../tools/checks/check_draw.cjs) | 47 | 직접 src 목록 없음 |
+| [tools/checks/check_duel_affinity.cjs](../../../tools/checks/check_duel_affinity.cjs) | 72 | 직접 src 목록 없음 |
 | [tools/checks/check_economy.cjs](../../../tools/checks/check_economy.cjs) | 116 | 직접 src 목록 없음 |
 | [tools/checks/check_editorial.cjs](../../../tools/checks/check_editorial.cjs) | 59 | 직접 src 목록 없음 |
 | [tools/checks/check_endarcs.js](../../../tools/checks/check_endarcs.js) | 92 | 직접 src 목록 없음 |
@@ -2115,7 +2116,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 59 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 93 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 107 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 108 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 666 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 145 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 43 | 직접 src 목록 없음 |

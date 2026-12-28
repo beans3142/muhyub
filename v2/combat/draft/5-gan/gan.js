@@ -207,7 +207,7 @@ if (C || LIVE) {
   function defStep(plan) {
     // 노리는 곳이 있는 공격은 눈높이에 따라 떠오르는 수를 보인다(say.js). 무리의 난도와 물러나 숨을 고르는 상대는 예전 셋
     const seen = SAY && plan.line && SAY.guards(plan);
-    if (seen && seen.length) return { def: 1, lead: SAY.foeLine(plan), lights: seen };
+    if (seen && seen.length) { const l = SAY.foeLine(plan); if ((plan.pre || []).some(e => e.k === 'gap')) toldGap = BOUT.gapOf(B, B.fighters.me, B.fighters[foeId]); return { def: 1, lead: [gapLead(), l].filter(Boolean).join(' '), lights: seen }; }
     const f = B.fighters[plan.who], sh = plan.shown || plan.myo, c = g => BOUT.chance(B, plan, g);
     const gs = ['막기', '흘리기', '피하기']; if (!c('되받아치기').no) gs.push('되받아치기');
     // 겪어서 고친 받는 법은 같은 갈래의 기본 받는 법 자리를 대신한다(선택지는 넷까지)
@@ -223,6 +223,9 @@ if (C || LIVE) {
   const PAT = { 왼팔: 'wrist', 오른팔: 'wrist', 왼다리: 'legs', 오른다리: 'legs', 몸통: 'flank' };
   let lastForm = null, MV = null, lastBeat = '';
   const beatOf = e => { if (e.to === 'me' && ['hit', 'break', 'slip'].includes(e.k)) lastBeat = 'hurtMe'; else if (e.to === 'me' && ['block', 'parry', 'evade'].includes(e.k)) lastBeat = 'guarded'; else if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) lastBeat = 'hitFoe'; else if (e.who === 'me' && ['block', 'parry', 'evade', 'miss'].includes(e.k)) lastBeat = 'missed'; };
+  // 거리가 말없이 바뀌었거나 처음부터 멀면 한 번 알린다
+  let toldGap = 1;
+  const gapLead = () => { const f = B.fighters[foeId], g = SAY && BOUT.gapOf ? BOUT.gapOf(B, B.fighters.me, f) : 1; if (g === toldGap) return ''; toldGap = g; return SAY.gapLine(g); };
   function atkStep() {
     const me = B.fighters.me, foe = B.fighters[foeId], o = BOUT.options(B), fs = o.forms, sv = BOUT.seenOf(B, foeId);
     const has = k => o.myos.some(m => m.k === k), sm = k => BOUT.MYO[k].fam ? BOUT.styleMul(BOUT.MYO[k].fam, sv.sty) : 1, M = k => BOUT.MYO[k];
@@ -252,7 +255,12 @@ if (C || LIVE) {
     let third = null;
     if (aidOpt && (me.hp < .45 || aid === '해독단')) third = aidOpt;
     else if (urgent.length) third = spOpt(urgent[0]);
-    else if (usual.length && MV.turn % 2 === 1) third = spOpt(usual[Math.floor(MV.turn / 2) % usual.length]);
+    // 자리가 나쁘면 거리를 바꾸는 수가 셋째 자리에 온다(docs/phases/p36-duel-affinity.md 4절)
+    if (!third && SAY && BOUT.moveFor) {
+      const m = BOUT.moveFor(B, me, foe, light);
+      if (m) { third = atk(light, fast, MV.pickAt(G[fast], taken), { reopen: m.move === 'out' ? '물러서면서 ' : m.to === 0 ? '품으로 파고들며 ' : '간격을 좁히며 ' }); third.sub = SAY.moveSub(m); third.choice.move = m.move; }
+    }
+    if (!third && usual.length && MV.turn % 2 === 1) third = spOpt(usual[Math.floor(MV.turn / 2) % usual.length]);
     else if (weak) { const f2 = rnd(fs.filter(x => x !== light && x !== deep).concat([light])); third = atk(f2, fast, free(PAT[weak], G[fast]), { part: weak, aim: weak, intent: '상처를 다시 벌린다' }); }
     if (!third) { const r = MV.reopens(has, light, deep, taken)[0]; if (r) { taken.add(r.at); third = { at: r.at, name: r.name, art: r.form.n, sub: r.sub, meta: r, choice: { kind: 'atk', form: r.form, myo: r.myo, target: foeId, spot: r.part || undefined } }; } }
     if (!third) { const t = BOUT.attackTactics(B, foeId)[0]; if (t) third = { at: 'wrist', name: t.name, art: t.form && t.form.n, sub: t.tip, choice: { kind: 'atk', form: t.form, myo: t.myo, target: foeId, aim: t.aim, tactic: t.tactic } }; }
@@ -275,7 +283,8 @@ if (C || LIVE) {
     const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 ${hisArm}${josa(hisArm, '이', '가')} 거두어지는 사이, 틈이 보인다.`, `${hisArm}${josa(hisArm, '이', '가')} 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
     const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 앞이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
     if (SAY) L.forEach(SAY.attack);
-    return { lead: thought ? `${thought} ${base}` : base, lights: L };
+    const near = gapLead();
+    return { lead: near ? `${near} ${thought}`.trim() : thought ? `${thought} ${base}` : base, lights: L };
   }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at, quick) {
@@ -283,7 +292,7 @@ if (C || LIVE) {
   }
   async function showOne(e, at) {
     {
-      const line = (SAY && SAY.event(e)) || (MV && MV.say(e)) || BOUT.say(B, e); if (!line || e.k === 'end') return;
+      const line = (SAY && SAY.event(e)) || (MV && MV.say(e)) || BOUT.say(B, e); if (e.k === 'gap' && (line || e.told)) toldGap = e.gap; if (!line || e.k === 'end') return;
       beatOf(e);
       const [x, y] = spot(at || 'torso');
       const HITS = ['hit', 'break', 'slip'], spar = B.spec.spar, foeEl = $('#foe'), F = FIGFIT.body(foeEl.querySelector('img'));

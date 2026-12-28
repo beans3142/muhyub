@@ -133,6 +133,7 @@ function donoRoll(P, n, opts, res, p) {
   if (!(opts.lethal || opts.saga || n.saga) || p < 0.06 || p > 0.62 || (n.realm || 0) < P.realm) return false;
   const f = P.flags, n0 = f.donoN || 0;
   if (n0 >= 3 || f.donoY === P.year) return false;
+  if (opts._donoOpen) opts._donoOpen.ok = true; // 자격은 된다
   const ch = 0.6 * (res === '사생결단' ? 2.5 : res === '동귀어진' ? 3 : 1) * (p < 0.4 ? 1.6 : 1) * ((n.realm || 0) > P.realm ? 1.3 : 1) * Math.pow(0.3, n0);
   if (P.R() >= ch) return false;
   // 벽이 깨지려면 마음이 버텨야 한다. 오성이 높으면 보인 것을 붙잡는다
@@ -145,7 +146,8 @@ function donoMem(P) {
   return t ? `${t.alive ? '스승' : '세상을 떠난 스승'} ${jo(t.name, '의', '의')} 목소리가 귓가에 울렸다. ${i.pk(P, DONO_WORD.스승)}` : par && P.R() < 0.6 ? `${par.rels.includes('아버지') ? '아버지' : '어머니'}가 하던 말이 떠올랐다. ${i.pk(P, DONO_WORD.부모)}` : i.pk(P, DONO_WORD.나);
 }
 // 손으로 겨루는 판: 싸움이 열리기 전에 피 흘리는 장면을 세우지 않는다(2026-12-28 사용자: 싸움 진입이 이상하다). 올 만한 싸움인지만 정해 두고, 판에서 정말로 몰렸을 때 터진다
-SC.donoReady = (P, n, opts, res, p) => donoRoll(P, n, opts, res, p) === 'yes' ? { line: donoMem(P) } : false;
+// 굴림이 빗나가도 자격이 되면 판 안에서 버틴 만큼 드물게 온다(slow, docs/phases/p36-duel-affinity.md 9절)
+SC.donoReady = (P, n, opts, res, p) => { const open = {}, r = donoRoll(P, n, Object.assign({}, opts, { _donoOpen: open }), res, p); return r === 'yes' ? { line: donoMem(P) } : open.ok ? { line: donoMem(P), slow: true } : false; };
 SC.donoAfter = function (P, n) {
   if (!P.alive) return;
   const i = I(), m = i.mainArt(P), f = P.flags; f.donoN = (f.donoN || 0) + 1; f.donoY = P.year;
