@@ -23,12 +23,12 @@ const main = id => { const M = A.map(); return M.at[id].road.some(b => M.main.ha
 A.sites = function () { // {고을: [구조물 이름], 마을: [구조물 이름]}
   if (SITES) return SITES; const M = A.map(), out = {}, big = G.BIG_CITIES || [];
   for (const id in M.at) {
-    const p = place(id), T = M.at[id], ter = A.ter(id), bio = A.biome(id), l = [];
+    const p = place(id), T = M.at[id], ter = A.ter(id), bio = A.biome(id), l = [], more = [];
     for (const n in D.SITE) { const s = D.SITE[n]; if (s.in === '마을' || s.small || s.roll) continue;
       if (s.only1 ? !s.only1.includes(id) : s.in === '고을' ? !T.q.includes(s.q) && !(s.q2 && T.q.includes(s.q2)) && !(s.q === '공방골목' && n === '대장간' && T.q.length) : s.t && !s.t.includes(p.t)) continue;
       if (s.big && !big.includes(id) || s.city && p.t !== '성' || s.main && !main(id) || s.holyOnly && !T.holy && !T.spirit || s.ter && !any(s.ter, ter) || s.bio && !s.bio.includes(bio) && !s.bio.includes(D.BIOME[bio].up)) continue;
-      if (hash(id + '|' + n) < s.p * (p.t === '성' || s.in !== '고을' ? 1 : 0.75) || s.p === 1) l.push([s.p === 1 ? 2 : s.big || s.only1 ? 1.8 : s.p + hash(id + n + '차례') * 0.8, n]); }
-    out[id] = l.sort((a, b) => b[0] - a[0]).slice(0, (D.ROOM[p.t] || 2) + (big.includes(id) ? 5 : 0)).map(x => x[1]);
+      if (hash(id + '|' + n) < s.p * (p.t === '성' || s.in !== '고을' ? 1 : 0.75) || s.p === 1) (s.more ? more : l).push([s.p === 1 ? 2 : s.big || s.only1 ? 1.8 : s.p + hash(id + n + '차례') * 0.8, n]); }
+    out[id] = l.sort((a, b) => b[0] - a[0]).slice(0, (D.ROOM[p.t] || 2) + (big.includes(id) ? 5 : 0)).concat(more.sort((a, b) => b[0] - a[0]).slice(0, big.includes(id) ? 3 : 2)).map(x => x[1]);
   }
   for (const v in M.vil) { const V = M.vil[v], l = []; for (const n in D.SITE) { const s = D.SITE[n]; if (s.in !== '마을' || s.work && !s.work.includes(V.work)) continue; if (s.p === 1 || hash(v + '|' + n) < s.p) l.push([s.p === 1 ? 2 : hash(v + n + '차례'), n]); } out[v] = l.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]); }
   return SITES = out;

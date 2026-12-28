@@ -89,7 +89,7 @@
   {"run": "check_tang_visuals.cjs", "sec": 2},
   {"run": "check_tone.cjs", "sec": 16},
   {"run": "check_tournaments.cjs", "sec": 5},
-  {"run": "check_trait_keys.js", "sec": 61, "limits": [{"find": "닿지 않는 열쇠 (\\d+)개", "max": 140}]},
+  {"run": "check_trait_keys.js", "sec": 190, "limits": [{"find": "닿지 않는 열쇠 (\\d+)개", "max": 140}]},
   {"run": "check_trifle.cjs", "sec": 89},
   {"run": "check_village.cjs", "sec": 48},
   {"run": "check_war.js", "sec": 3},

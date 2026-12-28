@@ -17,7 +17,7 @@ const left = P => L.RP.visitsLeft(P), cnt = n => ['', '한', '두', '세', '네'
 // ---------- 단추 ----------
 W.act = function (P, n) {
   if (P.rpWant === n.id || P.pendingTravel && P.pendingHow && P.pendingHow.visit === n.id) return `<button type="button" class="wy-b on" data-way="cancel">그만둔다<small>${P.rpWant === n.id ? '곧 찾아간다' : '곧 떠난다'}</small></button>`;
-  if (P.road) return P.road.visit === n.id && !P.road.back ? '<span class="wy-no">만나러 가는 길이다</span>' : ''; const v = GO().visit(P, n); if (!v.ok) return v.why && v.why !== GO().hold(P) ? `<span class="wy-no">${esc(v.why)}</span>` : '';
+  if (P.road) return P.road.visit === n.id && !P.road.back ? '<span class="wy-no">만나러 가는 길이다</span>' : '<span class="wy-no">지금은 길 위에 있다</span>'; const v = GO().visit(P, n); if (!v.ok) return `<span class="wy-no">${esc(v.why || '지금 어디 있는지 모른다')}</span>`;
   const word = v.foe ? '마주한다' : '찾아간다'; if (v.kind === 'near') return `<button type="button" class="wy-b" data-way="visit" data-n="${n.id}">${word}</button>`;
   const pl = GO().plan(P, v.at, { round: true }), k = 'n:' + n.id; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">${word}<small>${pl.mo < 1 ? '며칠 길' : `가는 데 ${pl.word}`}</small></button>`;
 };
