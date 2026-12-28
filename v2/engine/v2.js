@@ -346,7 +346,7 @@ function peerYear(ctx, y) {
     const cell = LIFE.GROW ? LIFE.GROW.cellAt(X, q.id, y) : 0, led = LEAD_LIFE[((G.V2_LEADS || {})[q.id] || {}).tier], late = Math.max(cell >= 18 ? 16 : cell >= 15 ? 8 : 0, led ? led.late : 0);
     let risk = age >= 60 + late ? (age - late - 55) * 0.012 : (age >= 45 ? 0.006 : 0.003) * (led ? led.sick : 1);
     // 열다섯이 넘으면 이대제자도 전선에 선다(2026-12-13 사용자). 직책 없는 젊은 축은 뒷줄에 서서 덜 죽는다
-    for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && (side === '마' ? age >= 15 : age >= (a0 === 20 ? 15 : a0))) risk += p * (side !== '마' && age < 30 ? 0.5 : 1) * (led ? led.war : 1);
+    for (const [id, sd, a0, p] of WAR_RISK) if (now.has(id) && sd === side && !((W.PEER_HOME || {})[q.id] && W.PEER_HOME[q.id] !== id) && (side === '마' ? age >= 15 : age >= (a0 === 20 ? 15 : a0))) risk += p * (side !== '마' && age < 30 ? 0.5 : 1) * (led ? led.war : 1);
     if (X.safe && X.safe[q.id] === y) continue; // 그해 누가 물러날 길을 열어 주었다
     const tie = (W.PEER_TIE || {})[q.id]; if (tie && tie.y === y && now.has(tie.on) && !peerAlive(X, tie.by, y)) { r.diedY = y; r.cause = 'alone'; continue; } // 건져 줄 사람이 없었다
     if (hfrac(X.seed, y, strHash(q.id)) < risk) { r.diedY = y; r.cause = [...now].find(id => WAR_RISK.some(w => w[0] === id && w[1] === side)) || (age >= 60 ? 'old' : 'sick'); }
@@ -381,6 +381,7 @@ function condFail(ctx, e) {
   const X = ctx.v2, n = e.need || {};
   for (const nm of n.alive || []) if (!alive(X, nm)) return `${nm} 없음`;
   for (const id of n.peer || []) if (!peerAlive(X, id, X.year)) return `${id} 없음`;
+  if (n.cell) for (const id in n.cell) if (LIFE.GROW.cellAt(X, id, X.year) < n.cell[id]) return `${id} 경지 모자람`; // 수장이 될 만한 경지. 벽 앞(열여섯 칸)까지 왔으면 자리를 물려받으며 넘는다
   for (const k of n.mark || []) if (!X.mark || X.mark[k] == null) return `${k} 고르지 않음`;
   for (const k of n.nomark || []) if (X.mark && X.mark[k] != null) return `${k} 고름`;
   for (const id of n.fac || []) { const f = ctx.F[id]; if (!f || !f.alive || X.state[id] === '멸문') return `${id} 없음`; }
@@ -483,6 +484,7 @@ function seatFor(ctx, fid, y, taken) {
     const e = idx >= 0 ? list[idx] : null;
     if (e && e[0] === null && !(cur && cur.pid && alive(X, cur.name) && cur.byDoc && list.findIndex(x => x[0] === cur.name) >= 0 && X.people[cur.pid].diedY == null && fid !== 'demon')) return null;
     if (great && e && e[1] === y && cur && BY_NAME[e[0]] && alive(X, e[0]) && !able(BY_NAME[e[0]])) LIFE.GROW.inherit(X, BY_NAME[e[0]].id, y); // 물려받는 해의 전수
+    if (great && e && e[1] === y && !BY_NAME[e[0]] && PEER_NAME[e[0]] && peerAlive(X, PEER_NAME[e[0]].id, y) && !able(PEER_NAME[e[0]])) LIFE.GROW.inherit(X, PEER_NAME[e[0]].id, y);
     if (e && ok(e[0])) return { name: e[0], pid: BY_NAME[e[0]].id, byDoc: true };
     // 인물표가 아니라 또래표(peers.js)에 있는 사람도 문서가 정한 해에 앉는다
     const pr = e && !BY_NAME[e[0]] && PEER_NAME[e[0]];

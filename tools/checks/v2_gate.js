@@ -1,7 +1,7 @@
 require('../../v2/combat/engine/conditions.js');
 // ver 2 검토 게이트. 규칙: docs/v2-gates.md
 // 실행: node tools/checks/v2_gate.js [생 수] [--show] [--seed N [--start 시작점 id]]  (시드만 주면 게이트 실행 때와 같은 시작점을 쓴다)
-// --part 1/3: 생을 세 몫으로 나눠 그 몫만 돈다(건수 검사는 그대로이고 비율 검사는 몫마다 본다)
+// 생이 여럿이면 몫을 나눠 함께 돌린 뒤 합쳐서 판정한다. 비율 검사를 몫마다 따로 보면 표본이 적어 흔들린다(2026-12-28)
 // v2/index.html이 부르는 스크립트를 그대로 불러, 시작점 넷을 고르게 돌려 가며 생을 자동으로 굴린다.
 global.window = global;
 const fs = require('node:fs'), path = require('node:path');
@@ -18,7 +18,7 @@ const args = process.argv.slice(2);
 const N = +(args.find(a => /^\d+$/.test(a)) || 120), SHOW = args.includes('--show');
 const ONE = args.includes('--seed') ? +args[args.indexOf('--seed') + 1] : null;
 // --long: 예순 전에는 죽지 않게 해서 1512년 뒤의 장면(대전, 단천, 토벌, 대회)을 끝까지 본다.
-const [PART, OF] = (args.includes('--part') ? args[args.indexOf('--part') + 1] : '1/1').split('/').map(Number);
+const [PART, OF] = (process.env.GATE_PART || '1/1').split('/').map(Number);
 const LONG = args.includes('--long');
 if (LONG) { const orig = LIFE.AF.save; LIFE.AF.save = function (P, kind, cause) { if (P.age < 60) { P.v2saved = (P.v2saved || 0) + 1; return true; } return orig.apply(this, arguments); }; }
 
@@ -93,11 +93,11 @@ function checkLife(P, asks) {
   const passive = !X.broken.length;
   // 또래가 앉는 자리와 또래가 하는 일은 그 사람이 살아 있어야 난다(v2/data/turning.js). 조건이 안 맞아 빠진 것은 실패가 아니다. 조건이 맞는데 빠지면 실패다
   const peerDead = (id, y) => { const q = X.people[id]; return !q || (q.diedY != null && q.diedY <= y) || !!q.turned; }, peerGone = (name, y) => { const q = V2.PEERS.find(p => p.name === name); return !!q && peerDead(q.id, y); };
-  const excused = b => { const n = b.need || {}; return (n.peer || []).some(id => peerDead(id, b.y)) || (n.mark || []).some(k => !X.mark || X.mark[k] == null) || (n.nomark || []).some(k => X.mark && X.mark[k] != null) || (n.unless || []).some(id => X.firedSet[id] != null) || (n.after || []).some(id => { const a = V2.BIG.find(x => x.id === id); return X.firedSet[id] == null && a && excused(a); }); };
+  const excused = b => { const n = b.need || {}; return (n.peer || []).some(id => peerDead(id, b.y)) || /경지 모자람$/.test((X.skipped[b.id] || {}).why || '') || (n.mark || []).some(k => !X.mark || X.mark[k] == null) || (n.nomark || []).some(k => X.mark && X.mark[k] != null) || (n.unless || []).some(id => X.firedSet[id] != null) || (n.after || []).some(id => { const a = V2.W.BIG.find(x => x.id === id); return X.firedSet[id] == null && a && excused(a); }); };
   if (passive) {
     for (const [y, want] of Object.entries(V2.SEAT_CHECK)) {
       const got = (X.seatLog || {})[y]; if (!got) continue;
-      for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if ((!s || s.name !== name) && !peerGone(name, +y)) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
+      for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if ((!s || s.name !== name) && !peerGone(name, +y) && !/경지 모자람$/.test((X.skipped[fid + '_head'] || {}).why || '')) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
     }
     for (const p of PEOPLE) { const q = X.people[p.id]; if (!q || p.died == null) continue; if (q.diedY != null && q.diedY !== p.died && q.diedY <= P.year) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}`); if (q.diedY == null && p.died < P.year) fail('G2d', seed, `${p.name}: ${p.died}년에 죽지 않았다`); }
   }
@@ -106,9 +106,9 @@ function checkLife(P, asks) {
   const fired = X.fired; // [{id, y}]
   if (passive) {
     const byId = {}; for (const f of fired) byId[f.id] = f.y;
-    for (const b of V2.BIG) {
+    for (const b of V2.W.BIG) {
       if (b.y > P.year || b.y < 1490) continue;
-      if (byId[b.id] == null) { if (!excused(b)) fail('G3a', seed, `빠짐: ${b.y} ${b.id}`); }
+      if (byId[b.id] == null) { if (!excused(b)) fail('G3a', seed, `빠짐: ${b.y} ${b.id} (${(X.skipped[b.id] || {}).why || '까닭 없음'})`); }
       else if (byId[b.id] !== b.y) fail('G3a', seed, `해 다름: ${b.id} 문서 ${b.y}, 실제 ${byId[b.id]}`);
     }
     for (let i = 1; i < fired.length; i++) if (fired[i].y < fired[i - 1].y) fail('G3a', seed, `순서: ${fired[i - 1].id} 뒤에 ${fired[i].id}`);
@@ -129,8 +129,8 @@ function checkLife(P, asks) {
 }
 
 const starts = V2.START_IDS;
-const t0 = Date.now();
-for (let i = PART - 1; i < (ONE != null ? 1 : N); i += OF) {
+const t0 = Date.now(), SPLIT = ONE == null && N >= 12 && !process.env.GATE_PART;
+if (!SPLIT) for (let i = PART - 1; i < (ONE != null ? 1 : N); i += OF) {
   const seed = ONE != null ? ONE : 9100 + i * 7919, start = ONE != null ? (args.includes('--start') ? args[args.indexOf('--start') + 1] : starts[((ONE - 9100) / 7919 | 0) % starts.length] || starts[0]) : starts[i % starts.length];
   let res;
   try { res = runLife(seed, start); } catch (e) { fail('G0', seed, `${start} 생이 멈췄다: ${e.stack.split('\n').slice(0, 3).join(' | ')}`); continue; }
@@ -141,10 +141,16 @@ for (let i = PART - 1; i < (ONE != null ? 1 : N); i += OF) {
 
 const RATIO = { G1d: [0.95, '이상'], G4a: [0.8, '이상'], G4b: [0.5, '이상'], G5a: [0.97, '이상'], G5b: [0.9, '이상'] };
 const ZERO = ['G0', 'G1a', 'G1b', 'G1c', 'G1e', 'G2a', 'G2b', 'G2c', 'G2d', 'G3a', 'G3b', 'G3c', 'G3d', 'G3e'];
+if (process.env.GATE_PART) { require('node:fs').writeSync(1, '\n@@' + JSON.stringify({ fails, RES, notes })); process.exit(0); }
+(async () => {
+if (SPLIT) { const slots = require('../lib/slots.js'), n = slots.CAP;
+  const outs = await Promise.all(Array.from({ length: n }, (_, k) => slots.run(__filename, args, { env: { GATE_PART: `${k + 1}/${n}` } }).then(({ err, so, se }) => { if (err) throw new Error(String(se || err).slice(0, 600)); return JSON.parse(so.split('\n@@').pop()); })));
+  for (const o of outs) { for (const k in o.fails) (fails[k] = fails[k] || []).push(...o.fails[k]); for (const k in o.RES) { const r = RES[k] = RES[k] || { n: 0, ok: 0 }; r.n += o.RES[k].n; r.ok += o.RES[k].ok; } (notes.age = notes.age || []).push(...o.notes.age || []); notes.cause = notes.cause || {}; for (const k in o.notes.cause) notes.cause[k] = (notes.cause[k] || 0) + o.notes.cause[k]; } }
 let bad = 0;
-console.log(`ver 2 게이트: ${ONE != null ? '시드 ' + ONE : N + '생' + (OF > 1 ? ` 가운데 ${PART}/${OF}` : '')} (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
+console.log(`ver 2 게이트: ${ONE != null ? '시드 ' + ONE : N + '생'} (${((Date.now() - t0) / 1000).toFixed(1)}초)`);
 for (const g of ZERO) { const l = fails[g] || []; if (l.length) bad++; console.log(`${l.length ? '실패' : '통과'} ${g} ${l.length}건`); if (SHOW || l.length) for (const x of l.slice(0, SHOW ? 30 : 3)) console.log('   ', x); }
 for (const [g, [th]] of Object.entries(RATIO)) { if (SHOW && fails[g]) for (const x of fails[g].slice(0, 30)) console.log('   ', g, x); const r = RES[g]; if (!r || !r.n) { console.log(`없음 ${g} (대상 없음)`); continue; } const v = r.ok / r.n; const ok = v >= th; if (!ok) bad++; console.log(`${ok ? '통과' : '실패'} ${g} ${(100 * v).toFixed(1)}% (기준 ${th * 100}% 이상, ${r.n}건)`); }
 const ages = notes.age || []; if (ages.length) console.log(`참고: 여덟 살 전에 끝난 생 ${ages.filter(a => a < 8).length}, 서른 전 ${ages.filter(a => a < 30).length}/${ages.length}`);
 if (ages.length) console.log(`참고: 죽은 나이 중앙 ${ages.slice().sort((a, b) => a - b)[ages.length >> 1]}, 까닭 ${Object.entries(notes.cause).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + v).join(', ')}`);
 process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
