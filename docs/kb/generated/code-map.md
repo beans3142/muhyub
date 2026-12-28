@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `44dbfc16b6295dd71307ed188bf9224b55c3bb1a644636324fec1bb08d4b6a23`
+런타임 지문: `d1417a4c8def5ce7c2128752631405446dfc64a9d11be7019120e592f0a63e73`
 
 ## 도메인별 핵심 경로
 
@@ -1189,7 +1189,7 @@ base: `(없음)`
 | [engine/events/record.js](../../../engine/events/record.js) | 68 | v2/index.html #653 |
 | [engine/events/scene.js](../../../engine/events/scene.js) | 733 | v2/index.html #247 |
 | [engine/events/scout.js](../../../engine/events/scout.js) | 133 | v2/index.html #283 |
-| [engine/events/selfact.js](../../../engine/events/selfact.js) | 172 | v2/index.html #712 |
+| [engine/events/selfact.js](../../../engine/events/selfact.js) | 173 | v2/index.html #712 |
 | [engine/events/selfback.js](../../../engine/events/selfback.js) | 61 | v2/index.html #715 |
 | [engine/events/situ.js](../../../engine/events/situ.js) | 105 | v2/index.html #783 |
 | [engine/events/small.js](../../../engine/events/small.js) | 37 | v2/index.html #654 |
