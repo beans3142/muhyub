@@ -154,9 +154,9 @@
     { id: "aura", realm: 6, when: (me, foe) => foe && foe.realm < me.realm, myo: "평", foeGuard: 0.3, dmg: 0.5, stag: 1, qi: 0.1, tip: "기세만으로 상대의 발을 묶는다. 위력은 약하다." },
     // 합일마다 하나뿐인 수. 그 병기를 쥐었을 때 한 판에 한 번(docs/phases/p38-art-worth.md 5장)
     { id: "unity검", unity: "검", once: 1, tr: ["신검합일"], myo: "평", foeGuard: 0.34, dmg: 1.5, qi: 0.08, tip: "칼이 가는 데로 몸이 따라간다. 언제 시작했는지 보이지 않는다." },
-    { id: "unity도", unity: "도", once: 1, tr: ["인도합일"], myo: "강", foeGuard: 0.1, dmg: 1.95, expose: 0.12, sta: 0.1, tip: "칼의 무게에 온몸을 얹는다. 빗나가면 멈출 수 없다." },
+    { id: "unity도", unity: "도", once: 1, tr: ["인도합일"], myo: "강", foeGuard: 0.1, dmg: 1.95, expose: 0.12, sta: 0.1, tip: "막는 것째 갈라 버릴 무게다. 빗나가면 멈출 수 없다." },
     { id: "unity창", unity: "창", once: 1, tr: ["창인합일"], far: 1, myo: "평", foeGuard: 0.24, dmg: 1.55, qi: 0.08, tip: "자루 끝을 쥐고 던지듯 찌른다. 아무리 멀어도 닿는다." },
-    { id: "unity권", unity: "권", once: 1, tr: ["권의일체"], myo: "유", foeGuard: 0.42, dmg: 1.35, stag: 1, tip: "주먹을 쥐지 않고 친다. 칠 뜻이 보이지 않아 받을 때를 놓친다." },
+    { id: "unity권", unity: "권", once: 1, tr: ["권의일체"], myo: "유", foeGuard: 0.42, dmg: 1.35, stag: 1, tip: "칠 뜻이 보이지 않아 상대가 받을 때를 놓친다." },
     // 마기를 억지로 끌어올린다. 마공을 익힌 몸이 몰렸을 때 한 번. 몇 수 사납고, 끝나면 무너진다
     { id: "erupt", every: 1, way: "마공", once: 1, when: (me) => me.hp < 0.55, myo: "강", dmg: 1.2, erupt: 3, tip: "몇 수 동안 몹시 사나워진다. 가라앉고 나면 몸이 무너진다." },
     // 동귀어진: 누구에게나 있으나 목숨을 건 싸움에서 몰렸을 때 한 번뿐이다(specialMoves가 덧붙이고 strike 대신 doom이 푼다)
