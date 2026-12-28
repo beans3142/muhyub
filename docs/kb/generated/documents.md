@@ -166,6 +166,7 @@
 | design-reference | [docs/phases/p36-duel-affinity.md](../../../docs/phases/p36-duel-affinity.md) | 36단계: 상성, 거리, 숙련, 위력 | — |
 | design-reference | [docs/phases/p37-energy.md](../../../docs/phases/p37-energy.md) | 37단계 — 기운: 정순도, 검기와 강기, 공력대결, 대기만성 | — |
 | design-reference | [docs/phases/p38-art-worth.md](../../../docs/phases/p38-art-worth.md) | 38단계 — 무공의 값: 등급, 갈래, 속성, 숙련, 기의 수 | — |
+| design-reference | [docs/phases/p38-handoff.md](../../../docs/phases/p38-handoff.md) | 38단계 인수인계: 무공마다 다른 싸움 | — |
 | phase-design-reference | [docs/phases/p4-factions.md](../../../docs/phases/p4-factions.md) | 단계 4. 소속과 세력 | — |
 | phase-design-reference | [docs/phases/p5-careers.md](../../../docs/phases/p5-careers.md) | 단계 5. 생업과 신분 | organizations |
 | phase-design-reference | [docs/phases/p6-bonds-fame.md](../../../docs/phases/p6-bonds-fame.md) | 단계 6. 인연, 명성, 한 해의 일정 | — |
