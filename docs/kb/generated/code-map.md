@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8ce7c74fa7aaaffef0dbb8e690d9a054e365209eb9bf19b36ffca0a32162846a`
+런타임 지문: `202c1941381236f94330f5420d3d23a348e7f511697d2f4448869d3b83e245cb`
 
 ## 도메인별 핵심 경로
 
@@ -1259,7 +1259,7 @@ base: `(없음)`
 | [ui/bake.js](../../../ui/bake.js) | 27 | v2/index.html #738 |
 | [ui/birdview.js](../../../ui/birdview.js) | 21 | v2/index.html #728 |
 | [ui/buildart.js](../../../ui/buildart.js) | 312 | v2/index.html #729 |
-| [ui/castleart.js](../../../ui/castleart.js) | 83 | v2/index.html #745 |
+| [ui/castleart.js](../../../ui/castleart.js) | 88 | v2/index.html #745 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #732 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #733 |
 | [ui/cityplan.js](../../../ui/cityplan.js) | 111 | v2/index.html #746 |
@@ -1272,7 +1272,7 @@ base: `(없음)`
 | [ui/hallart.js](../../../ui/hallart.js) | 69 | v2/index.html #730 |
 | [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #736 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #725 |
-| [ui/manorart.js](../../../ui/manorart.js) | 127 | v2/index.html #744 |
+| [ui/manorart.js](../../../ui/manorart.js) | 150 | v2/index.html #744 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #750 |
 | [ui/mapscene.js](../../../ui/mapscene.js) | 106 | v2/index.html #737 |
 | [ui/mapui.js](../../../ui/mapui.js) | 275 | v2/index.html #749 |
