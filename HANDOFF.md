@@ -23,7 +23,7 @@
 - [x] 생을 여럿 도는 검사는 `tools/lib/split.cjs`로 나눠 함께 돌리고 합친 뒤에 판정한다(`check_coherence`·`check_flow`·`check_bonds_view`·`check_trait_keys`·`check_talk`·`check_fit_events`·`check_fight_realm`·`check_endarcs`). 한 번에 돌린 것과 견주어 센 값이 같다. `check_coherence`만 아래의 까닭으로 한 생이 다르다.
 - [x] `sec`는 `node tools/checks/regress.js --retime 기록파일…`로 GitHub 기록에서 옮겨 적는다. GitHub의 몫은 여덟에서 열둘로 늘렸다.
 - [x] `check_growth`·`check_worldevents`·`check_mentor`·`check_economy`·`check_circle`도 같은 도구로 나눴다. 센 값은 한 번에 돌린 것과 같다. 다만 `check_mentor`는 난수의 차례가 달라 도는 횟수가 조금 다르고, `check_worldevents`는 앞 생에 나온 사건을 피해 고르는 검사라 48생에 나오는 사건이 142종에서 140종으로 줄었다.
-- [ ] 앞에 돌린 생이 뒤의 생을 바꾼다. `check_coherence`의 열아홉째 생(씨앗 5000+18×7919)은 혼자 돌면 예순셋에 죽고, 앞의 열여덟 생 뒤에 돌면 여든여덟까지 산다. 앞의 여섯 생만으로는 나타나지 않는다. 처음 갈라지는 자리는 진굉과 합을 맞추는 장면(`data/more_road.js`)에서 저절로 고르는 길이다. 엔진의 모듈 변수나 기억해 둔 셈이 생 사이에 남는 것으로 보인다. 짐작이며 까닭은 찾지 못했다.
+- [x] 앞에 돌린 생이 뒤의 생을 바꾸던 것을 고쳤다. `V2.create`가 생마다 `G.ORIGINS`에 덧붙인 출신(집안 생업을 얹은 것)이 남아, 새로 만나는 사람의 집안을 뽑는 목록(`engine/life.js` `fleshOut`)이 생을 거듭할수록 길어졌다. 덧붙인 것에 `made`를 달고 뽑을 때 뺀다. `check_life_order.cjs`가 혼자 돌린 생과 이어 돌린 생의 기록이 같은지 본다.
 - [x] 줄이고 나눈 검사가 GitHub에서 모두 통과한다(`b1cd6315`). 올린 때부터 배포까지 8분쯤이다. 고치기 전에는 가장 느린 몫만 14분쯤이었다.
 
 ## 2026-12-28 · 단천협과 공청석유, 어린 시절 지도 확대, 산문에 매인 상대 (배포)

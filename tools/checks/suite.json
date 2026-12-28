@@ -54,6 +54,7 @@
   {"run": "check_lead_events.cjs", "sec": 86},
   {"run": "check_legacy.cjs", "sec": 90},
   {"run": "check_life_titles.cjs", "sec": 6},
+  {"run": "check_life_order.cjs", "sec": 90},
   {"run": "check_linebook.js", "sec": 4},
   {"run": "check_madness.js", "sec": 4},
   {"run": "check_masters.cjs", "sec": 35},

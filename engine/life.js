@@ -7567,7 +7567,7 @@ LIFE.BOND_STAGE = BOND_STAGE; LIFE.KNOW = KNOW;
 // 인물에 알 수 있는 정보를 붙인다(처음 만났을 때 이름만 안다)
 function fleshOut(P, n) {
   if (n.age != null) return n;
-  const og = pk(P, G.ORIGINS.filter(o => !o.region || o.region === P.region) || G.ORIGINS);
+  const og = pk(P, G.ORIGINS.filter(o => !o.made && (!o.region || o.region === P.region))); // made: V2.create가 생마다 덧붙인 것. 빼지 않으면 앞서 한 생이 많을수록 다른 집안이 뽑힌다
   // 아이 역할(거지 아이·또래·소년)은 아이 나이로, 노인 역할은 노인 나이로 둔다
   const role = n.role || '';
   n.age = /^(?:동네 |골목의 )?골목대장$/.test(role) ? clamp(P.age<15?P.age+Math.round((P.R()-.5)*4):12,6,14) : /또래|동갑|동무|같은 반|같은 항렬/.test(role) ? Math.max(5,P.age + Math.round((P.R()-.5)*4))
