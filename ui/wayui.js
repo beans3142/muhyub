@@ -50,13 +50,38 @@ W.placeBtn = function (P, to) { // 지도의 고을 카드
   if (to === P.place && !P.road) return '<span class="wy-no">지금 있는 곳</span>'; if (P.pendingTravel === to && !(P.pendingHow || {}).visit) return `<button type="button" class="wy-b on" data-way="cancel">그만둔다<small>곧 떠난다</small></button>`;
   const why = GO().why(P, to); if (why) return `<span class="wy-no">${esc(why)}</span>`; const pl = GO().plan(P, to), k = 'p:' + to; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">떠난다<small>${pl.mo < 1 ? '며칠 길' : pl.word}</small></button>`;
 };
+// ---------- 지역 안에서 오가기(v2/engine/world/local.js LIFE.LOC) ----------
+// W.spots(P)  지금 있는 고을에서 갈 수 있는 곳과 고른 곳의 카드. W.then(P, to)  다른 고을로 떠나며 닿은 뒤 들를 곳을 미리 고른다
+let spot = null, then = null;
+W.pickSpot = id => { spot = id; };
+const KIND = [['문파', '문파의 대문'], ['외딴집', '외딴집'], ['마을', '마을'], ['동네', '성 안의 동네']];
+const chip = (s, on, w) => `<button type="button" class="wy-c${on ? ' on' : ''}" data-way="${w}" data-s="${esc(s.id)}" aria-pressed="${on}">${esc(s.n)}</button>`;
+const dayWord = s => ['한나절', '하루', '이틀', '사나흘', '이레', '열흘 남짓'][s.day];
+W.go = function (P, s) { // 고른 곳 하나: 사이, 거리, 가면 할 일, 가는 방법
+  const LC = L.LOC, set = P.outWant && P.outTo && P.outTo.id === s.id; if (set) return `<div class="wy-go"><span class="wy-note">${esc(J(s.n, '으로'))} 가기로 했다. ${when()}</span><button type="button" class="wy-l" data-way="unspot">그만둔다</button></div>`;
+  const why = LC.why(P, s), ways = LC.ways(P, s), can = LC.why2(P, s) ? [] : LC.acts(P, s); return `${can.length ? `<div class="zc-r"><span>가면</span><div>${can.map(a => esc(a.t)).join(', ')}</div></div>` : ''}${why ? `<p class="wy-no l">${esc(why)}${/[.]$/.test(why) ? '' : '.'}</p>` : `<div class="wy-go">${ways.map(w => `<button type="button" class="wy-b${w.k === 'walk' ? '' : ' far'}" data-way="local" data-s="${esc(s.id)}" data-k="${w.k}">${ways.length > 1 ? `${esc(w.n)} 간다` : '간다'}<small>${esc(w.day)}${w.cost ? `, ${money1(w.cost)}` : ''}${w.acts === 1 ? ', 한 가지 일만' : ''}</small></button>`).join('')}</div>`}`;
+};
+const money1 = x => esc(L.money(x));
+const face = s => typeof BLD === 'undefined' ? '' : BLD.svg(BLD.fac(s.v, true), 'card', s.n); // 대문의 생김새(ui/buildart.js)
+W.spots = function (P, o = {}) { // o.skip: 약도가 이미 보여 주는 갈래
+  const LC = L.LOC, l = LC && !P.road ? LC.spots(P) : []; if (!l.length || P.age < 6) return ''; const sel = l.find(s => s.id === spot), load = P.loc && P.loc.load;
+  const card = sel && sel.k !== o.skip ? `<div class="zc-d">${sel.k === '문파' ? face(sel) : ''}<b>${esc(sel.n)}</b> <span class="mut">${esc(sel.sub)} · ${dayWord(sel)} 길${LC.famWord(P, sel) ? ` · ${esc(LC.famWord(P, sel))}` : ''}</span>${W.go(P, sel)}</div>` : '';
+  const groups = KIND.filter(([k]) => k !== o.skip).map(([k, n]) => [n, l.filter(s => s.k === k), k]).filter(x => x[1].length).map(([n, a, k]) => `<div class="wy-grp"><span>${n}</span><div>${a.map(s => chip(s, spot === s.id, 'spot')).join('')}</div></div>${sel && sel.k === k ? card : ''}`).join(''); // 카드는 고른 갈래 바로 밑에 편다
+  return `<div class="wy-loc"><div class="h5">이 고을에서 갈 곳</div>${load ? `<p class="wy-note">${esc(J(load.g, '을를'))} 한 짐 지고 있다. ${esc(load.from)}에서 산 것이다.</p>` : ''}${groups}</div>`;
+};
+W.then = function (P, to) { // 다른 고을 카드: 닿은 뒤 그 안에서 들를 곳
+  const LC = L.LOC; if (!LC || to === P.place) return ''; const l = LC.spots(P, to); if (!l.length || GO().why(P, to)) return ''; const pend = P.pendingTravel === to && !(P.pendingHow || {}).visit, on = pend ? (P.pendingHow || {}).then : then && then.to === to ? then.id : null, s = l.find(x => x.id === on);
+  return `<div class="wy-loc"><div class="wy-grp"><span>닿은 뒤 들를 곳</span><div>${l.map(x => chip(x, x.id === on, 'then').replace('data-way', `data-to="${to}" data-way`)).join('')}</div></div>${s && s.k === '문파' ? face(s) : ''}${s ? `<p class="wy-note">${esc(J(nm(to), '으로'))} 간 다음 ${dayWord(s)}${esc(J(dayWord(s), '을를').slice(dayWord(s).length))} 더 가 ${esc(s.n)}까지 간다.${pend ? '' : ' 가는 방법은 「떠난다」에서 고른다.'}</p>` : ''}</div>`;
+};
+const thenWord = P => { const id = P.road ? P.road.then : (P.pendingHow || {}).then, to = P.road ? P.road.to : P.pendingTravel, s = id && L.LOC && L.LOC.spots(P, to).find(x => x.id === id); return s ? ` 닿으면 ${s.n}까지 간다.` : ''; };
 const when = W.when = (v = '간다') => Game.paused ? `시간이 멈춰 있다. <button type="button" class="wy-l" data-way="run">흐르게 한다</button>` : cur ? `지금 일을 마치면 ${v}.` : `이달 안에 ${v}.`;
 W.strip = function (P, o = {}) {
-  const V = GO().view(P); if (V) return `<div class="wy-strip road"><b>${V.back ? `${esc(J(nm(V.to), '으로'))} 돌아가는 길` : V.who ? `${esc(J(V.who.name, '을를'))} 만나러 가는 길` : `${esc(J(nm(V.to), '으로'))} 가는 길`}</b><span>${esc(W.spot(V))}. ${esc(WAYS[V.way].by)} 가는 중이다. 닿기까지 ${V.word}.</span>${W.turns(V)}${cur || isMobile() ? W.swap(P) : ''}</div>`; // 이야기 자리가 보이면 고르는 칸은 거기에만 편다
+  const V = GO().view(P); if (V) return `<div class="wy-strip road"><b>${V.back ? `${esc(J(nm(V.to), '으로'))} 돌아가는 길` : V.who ? `${esc(J(V.who.name, '을를'))} 만나러 가는 길` : `${esc(J(nm(V.to), '으로'))} 가는 길`}</b><span>${esc(W.spot(V))}. ${esc(WAYS[V.way].by)} 가는 중이다. 닿기까지 ${V.word}.${V.back ? '' : esc(thenWord(P))}</span>${W.turns(V)}${cur || isMobile() ? W.swap(P) : ''}</div>`; // 이야기 자리가 보이면 고르는 칸은 거기에만 편다
  
   const n = P.bonds.find(b => b.id === (P.rpWant || P.pendingTravel && (P.pendingHow || {}).visit));
   if (P.rpWant && n) return `<div class="wy-strip"><b>${esc(J(n.name, '을를'))} 찾아가기로 했다</b><span>${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`;
-  if (P.pendingTravel) { const pl = GO().pending(P), mo = pl.mo; return `<div class="wy-strip"><b>${n ? `${esc(J(n.name, '을를'))} 만나러 ` : ''}${esc(J(nm(P.pendingTravel), '으로'))} 떠나기로 했다</b><span>${esc(LIFE.WAYS.say(pl))} ${GO().road(mo)}이다. ${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`; }
+  if (P.pendingTravel) { const pl = GO().pending(P), mo = pl.mo; return `<div class="wy-strip"><b>${n ? `${esc(J(n.name, '을를'))} 만나러 ` : ''}${esc(J(nm(P.pendingTravel), '으로'))} 떠나기로 했다</b><span>${esc(LIFE.WAYS.say(pl))} ${GO().road(mo)}이다.${esc(thenWord(P))} ${when()}</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`; }
+  if (P.outWant && P.outTo) { const s = L.LOC.spot(P, P.outTo.id); if (s) return `<div class="wy-strip"><b>${esc(J(s.n, '으로'))} 가기로 했다</b><span>${when()}</span><button type="button" class="wy-l" data-way="unspot">그만둔다</button></div>`; }
   const hold = P.age >= 10 && GO().hold(P); if (hold) return `<div class="wy-strip"><b>먼 길은 나서지 못한다</b><span>${esc(hold)}.${GO().visit && !P.jail && !P.captivity && !P.closed && left(P) ? ' 같은 고을 사람은 만날 수 있다.' : ''}</span></div>`; if (o.quiet || P.age < 10) return ''; const k = left(P); return `<div class="wy-strip calm"><span>${k ? `올해 ${cnt(k)} 번 더 찾아갈 수 있다` : '올해는 더 찾아갈 틈이 없다'}</span></div>`;
 };
 W.soon = function (P) { // 떠나기로 한 뒤 이야기 자리에 적는 한 줄. 휴대폰에서는 인연 탭이 닫히므로 여기서 알린다
@@ -70,13 +95,18 @@ W.after = w => bigAfter(w); // 큰 지도(ui/mapui.js)
 W.gone = () => redraw('visit'); // 다른 화면에서 찾아가기로 했을 때(ui/bagui.js)
 const redraw = w => { if ((w === 'go' || w === 'visit') && isMobile() && tab !== STORY_TAB) { if (W.after) W.after(w); return setTab(STORY_TAB); }
   if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); if (!cur) story(); if (W.after) W.after(w);
+  if (w === 'spot') document.querySelectorAll('#pane .wy-loc .zc-d, #bigmap .wy-loc .zc-d').forEach(x => x.scrollIntoView({ block: 'nearest' }));
   if (w === 'open' && open) document.querySelectorAll('#pane .wy-plan, #bigmap .wy-plan').forEach(x => x.scrollIntoView({ block: 'nearest' })); }; // 맨 아래 줄에서 펴도 길 고르기가 보인다
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-way]'); if (!b || typeof Game === 'undefined' || !Game.P) return; e.preventDefault(); e.stopPropagation();
   const P = Game.P, w = b.dataset.way, id = b.dataset.n;
   if (w === 'open') { const k = b.dataset.k; open = open === k ? null : k; ed = null; mates = []; if (k === 'r:') hold(open === k); }
   else if (w === 'visit') { L.RP.want(P, id); open = null; }
-  else if (w === 'go') { const o = Object.assign({ k: b.dataset.how, with: mates.slice() }, b.dataset.how === 'own' && ed ? { ids: ed.ids, by: ed.by } : {}); if (id) L.RP.want(P, id, o); else GO().set(P, b.dataset.to, o); W.reset(); }
+  else if (w === 'go') { const o = Object.assign({ k: b.dataset.how, with: mates.slice() }, b.dataset.how === 'own' && ed ? { ids: ed.ids, by: ed.by } : {}); if (id) L.RP.want(P, id, o); else { if (then && then.to === b.dataset.to) o.then = then.id; GO().set(P, b.dataset.to, o); then = null; } W.reset(); }
+  else if (w === 'spot') spot = spot === b.dataset.s ? null : b.dataset.s;
+  else if (w === 'local') { const s = L.LOC.want(P, b.dataset.s, b.dataset.k); if (!s) redraw('visit'); else redraw(w); return; }
+  else if (w === 'unspot') L.LOC.cancel(P);
+  else if (w === 'then') { const id = b.dataset.s, to = b.dataset.to; if (P.pendingTravel === to && P.pendingHow) P.pendingHow.then = P.pendingHow.then === id ? null : id; else then = then && then.id === id ? null : { to, id }; }
   else if (w === 'swap') { GO().swap(P, Object.assign({ k: b.dataset.how }, b.dataset.how === 'own' && ed ? { ids: ed.ids, by: ed.by } : {})); W.reset(); hold(false); }
   else if (w === 'hand' || w === 'base') { const n = id && P.bonds.find(x => x.id === +id), l = GO().plans(P, b.dataset.to, P.road ? { with: P.road.with } : opt(P, n)), x = l.find(z => z.ks.includes(b.dataset.k)) || l[0]; ed = ed && w === 'hand' || !x ? null : { ids: x.ids.slice(), by: x.by.slice(), cut: [], pick: null }; }
   else if (w === 'mate') { const m = +b.dataset.m; mates = mates.includes(m) ? mates.filter(x => x !== m) : mates.concat(m).slice(-3); ed = null; }
@@ -124,6 +154,7 @@ W.line = function (P) { // 대화 자리에 적는 지금 형편
   return `<div class="scene-kicker">${ageText(P.age)} · ${esc(moWord(P.month))} · ${esc(nm(V.place))}</div><div class="scene-line">${V.back ? `${esc(J(nm(V.to), '으로'))} 돌아가는 길이다.` : who ? `${esc(J(V.who.name, '을를'))} 만나러 ${esc(J(nm(V.to), '으로'))} 가는 길이다.` : `${esc(J(nm(V.to), '으로'))} 가는 길이다.`} ${esc(WAYS[V.way].by)} 간다. 닿기까지 ${V.word}${X.length ? `. 앞으로 ${esc(X.slice(0, 3).join(', '))}${X.length > 3 ? ' 들을' : J(X[X.length - 1], '을를').slice(X[X.length - 1].length)} 지난다` : ''}.</div><div class="wy-ctl">${Game.roadSkip ? '' : '<button type="button" class="wy-l" data-way="skip">건너뛰기</button>'}${W.turns(V)}</div>${W.swap(P)}`;
 };
 const css = document.createElement('style'); css.textContent = `
+.wy-loc{margin:4px 0 14px}.wy-loc .wy-c,.wy-go button,.zc-d .wy-go button{margin:0}.wy-loc .zc-d{margin:0 0 12px}.wy-grp{display:flex;gap:10px;margin:0 0 8px;align-items:flex-start}.wy-grp>span{flex:none;width:74px;padding-top:9px;font:700 12.5px/1.35 "Noto Sans KR",sans-serif;color:#7a6238;word-break:keep-all}.wy-grp>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}.wy-go{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.wy-note{margin:0 0 8px;font:13.5px/1.55 "Noto Sans KR",sans-serif;color:#5d4f3b;word-break:keep-all}.wy-go .wy-note{margin:0;flex:1}.wy-no.l{text-align:left;margin:8px 0 0}
 .wy-b{appearance:none;border:0;border-radius:4px;background:#8f2a1d;color:#fff8ea;font:700 13.5px/1.25 "Noto Sans KR",sans-serif;padding:8px 13px;min-height:40px;cursor:pointer;white-space:nowrap;text-align:center}.wy-b small{display:block;margin-top:2px;font:500 11.5px/1.2 "Noto Sans KR",sans-serif;color:#f1d9c0}
 .wy-b.far{background:#3a3126}.wy-b.far small{color:#d9c9a6}.wy-b.on{background:#f3e6c8;color:#5a2a1a;box-shadow:inset 0 0 0 1px #b99565}.wy-b.on small{color:#7a5a3a}.wy-b:not(.on):hover{filter:brightness(1.12)}.wy-b:focus-visible,.wy-l:focus-visible{outline:2px solid #c8961e;outline-offset:2px}
 .wy-no{font:500 12.5px/1.45 "Noto Sans KR",sans-serif;color:#7b6c56;word-break:keep-all;text-align:right}

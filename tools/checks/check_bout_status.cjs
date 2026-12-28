@@ -91,6 +91,18 @@ test('대치·결단의 구체 배율이 수동 공격에 반영된다',()=>{
  plain.R=strong.R=()=>.5;const hit=b=>B.strike(b,'me','f1',{n:'권',pow:.5},'평',null)[0].dmg;
  assert(hit(strong)>hit(plain));
 });
+test('동귀어진은 목숨을 건 싸움에서 몰렸을 때 한 번만 뜬다',()=>{
+ const has=b=>B.specialMoves(b,'f1').some(x=>x.id==='doom');
+ const b=make({lethal:true});assert(!has(b));b.fighters.me.hp=.3;assert(has(b));
+ const spar=make({lethal:true,spar:true});spar.fighters.me.hp=.3;assert(!has(spar));
+ b.R=()=>.1;b.fighters.f1.hp=.05;b.fighters.me.hp=.01;
+ const f=b.fighters.me.forms[0];B.act(b,{kind:'atk',form:f,myo:'강',target:'f1',special:'doom'});
+ const r=B.result(b);assert(r.doomed&&r.mutual&&!r.dead);assert.equal(r.stage,'신승');assert(!has(b));
+});
+test('돈오는 게임이 정해 보낸 판에서 몰렸을 때만 터진다',()=>{
+ const b=make({lethal:true,donoReady:{line:'말'}});b.R=()=>.5;B.act(b,{kind:'stance'});assert(!b.dono);
+ b.fighters.me.hp=.2;b.fighters.f1.t=99;b.fighters.me.t=0;B.act(b,{kind:'stance'});assert(b.dono);
+});
 test('수하가 있는 상대는 본편 명세에서도 실제 무리와 함께 싸운다',()=>{
  const sp=B.specFromGame({_in:{},G:{ARTS:[]}},{realm:3,traits:[],arts:[],st:{},wounds:[],R:()=>.5},{name:'두목',realm:2,men:20,traits:[]},{},.5);
  assert(sp.foes.some(f=>f.mob));assert.notEqual(B.pickMode({...sp,important:true},.1),'gan');
