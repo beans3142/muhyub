@@ -11305,7 +11305,7 @@ window.PORTRAIT_META = {
   "line": "V2_noecheonbung",
   "cm": 195,
   "build": "heavy",
-  "fh": 0.952
+  "fh": 0.953
  },
  "V2_noecheonbung_s4": {
   "age": 64,
