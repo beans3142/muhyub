@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3ffe8a4058e5e369856306117d42273732f7792d200274cccc7edc6ac4d62791`
+런타임 지문: `ce649278423b6001bacc2770f61513e18ee5f3e8e148b7184e21256089a9b434`
 
 ## 도메인별 핵심 경로
 
@@ -1247,9 +1247,9 @@ base: `(없음)`
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #731 |
 | [ui/mapscene.js](../../../ui/mapscene.js) | 89 | v2/index.html #724 |
 | [ui/mapui.js](../../../ui/mapui.js) | 267 | v2/index.html #730 |
-| [ui/massif.js](../../../ui/massif.js) | 95 | v2/index.html #725 |
+| [ui/massif.js](../../../ui/massif.js) | 103 | v2/index.html #725 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #721 |
-| [ui/peaks.js](../../../ui/peaks.js) | 101 | v2/index.html #726 |
+| [ui/peaks.js](../../../ui/peaks.js) | 105 | v2/index.html #726 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #840 |
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #844 |
 | [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #842 |
@@ -1967,7 +1967,7 @@ base: `(없음)`
 | [v2/data/milk.js](../../../v2/data/milk.js) | 156 | v2/index.html #600 |
 | [v2/data/outing.js](../../../v2/data/outing.js) | 137 | v2/index.html #529 |
 | [v2/data/partings.js](../../../v2/data/partings.js) | 1978 | v2/index.html #535 |
-| [v2/data/peaks.js](../../../v2/data/peaks.js) | 207 | v2/index.html #509 |
+| [v2/data/peaks.js](../../../v2/data/peaks.js) | 285 | v2/index.html #509 |
 | [v2/data/peers.js](../../../v2/data/peers.js) | 130 | v2/index.html #430 |
 | [v2/data/people.js](../../../v2/data/people.js) | 231 | v2/index.html #428 |
 | [v2/data/pill_envy.js](../../../v2/data/pill_envy.js) | 97 | v2/index.html #609 |
@@ -2071,7 +2071,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 149 | 직접 src 목록 없음 |
-| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 55 | 직접 src 목록 없음 |
+| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 57 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |

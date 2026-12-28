@@ -87,6 +87,10 @@ const EX = {
   k: (S, q, s) => ridge(S, [[q[1] - q[3] * .5, q[2]], [q[1] - q[3] * .4, q[2] + q[4] * .6], [q[1] - q[3] * .22, q[2] + q[4] * .93], [q[1] + q[3] * .06, q[2] + q[4]], [q[1] + q[3] * .3, q[2] + q[4] * .86], [q[1] + q[3] * .4, q[2] + q[4] * .5], [q[1] + q[3] * .5, q[2]]], q[2], q[5] || 0, s),
   // 돌벽(산성의 담)
   v: (S, q) => { const l = []; for (let i = 1; i < q.length; i += 2) l.push([q[i], q[i + 1]]); const d = 'M' + J(l), u = 'M' + J(l.map(z => [z[0], z[1] + .5])); return `<path d="${d}" fill="none" stroke="#241f2b" stroke-width="1"/><path d="${d}" fill="none" stroke="#756d7d" stroke-width=".84"/><path d="${u}" fill="none" stroke="#241f2b" stroke-width=".26" stroke-dasharray=".3 .2"/>`; },
+  // 능선을 타는 긴 성벽
+  w2: (S, q) => { const l = []; for (let i = 1; i < q.length; i += 2) l.push([q[i], q[i + 1]]); const d = soften(l); return `<path d="${d}" fill="none" stroke="#4b4030" stroke-width=".7"/><path d="${d}" fill="none" stroke="#cbb98d" stroke-width=".54"/><path d="${d}" fill="none" stroke="#4b4030" stroke-width=".7" stroke-dasharray=".08 .5" stroke-opacity=".5"/>`; },
+  // 산에 얹는 작은 것 [그림의 이름, 가로, 높이, 너비]
+  a: (S, q, s) => { const b = G.BLD.nature(q[1], s); return b ? `<g transform="translate(${n2(q[2])} ${n2(-q[3])})">${WM.fitS(b, q[4])}</g>` : ''; },
   h: (S, q) => `<path d="${q[1]}" fill="${q[2]}" stroke="${q[3] || 'none'}" stroke-width=".08"/>`,
 };
 WM.peakScene = id => (G.PEAKS || {})[id] || null;
