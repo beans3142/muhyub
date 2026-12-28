@@ -3791,9 +3791,9 @@
     {
       "path": ".claude/hooks/check_jobs.cjs",
       "category": "configuration",
-      "bytes": 3527,
+      "bytes": 3598,
       "domains": [],
-      "sha256": "f612cc4f7041c3ad28b7a61f9df118df0d588ef9412958f8d4ce179e00f1ff44",
+      "sha256": "34e86c43269dbd7890aa21d701e7650494272269b77c197afcb649b13b9b277b",
       "lines": 32,
       "summary": "셸 명령을 돌리기 전에 본다: 무거운 검사가 이 기계의 한도(tools/lib/slots.js CAP)를 넘게 되면 막는다(끝값 2). regress.js와 스스로 여럿을 띄우는 검사는 한도를 다 쓸 수 있으므로, 다른 검사가 돌고 있으면 새로 띄우지 못한다.",
       "registrations": []
@@ -3823,9 +3823,9 @@
     {
       "path": ".github/workflows/repository-quality.yml",
       "category": "configuration",
-      "bytes": 2192,
+      "bytes": 2232,
       "domains": [],
-      "sha256": "e8602aa1618e0257fd08ce36449e39a94ff86a6dc50fb7133719e26140f076fa",
+      "sha256": "ba5754166ddd037c6e2899f651f46d05f83e1295e939827697c66b76ba4e4468",
       "lines": 62
     },
     {
@@ -3874,10 +3874,10 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 368077,
+      "bytes": 368474,
       "domains": [],
-      "sha256": "05ced53d5192ebb6a2d0d2ee944d5104184a3978f05462ce13ed261d16687ba4",
-      "lines": 1790,
+      "sha256": "37091b5313026e80418a59a9db6f563bf09fee3c30fbbc34d94ee7c966350a9f",
+      "lines": 1791,
       "title": "정리 작업 (2026-12-27)",
       "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
       "role": "history",
@@ -34707,11 +34707,11 @@
     {
       "path": "tools/checks/check_bonds_view.js",
       "category": "tool",
-      "bytes": 3660,
+      "bytes": 3783,
       "domains": [
         "relationships"
       ],
-      "sha256": "fbbd8fed729504c18c7d0e6b4eb5650610837fe353c452c7497e4a65df485325",
+      "sha256": "90ec5c6746059e4d40a2cdf48a7b5b89aac26a0df8f9f54de9ed9756895ea6c4",
       "lines": 49,
       "summary": "26단계 진단: 인연 인물이 나오는 갈림길에서 이름표가 나와의 관계를 말하는가, 처음 보는 인물인가, 같은 사건이 되풀이되는가, 배우자가 둘인가, 제자·배우자·자식 사건 수. 실행: node tools/checks/check_bonds_view.js [생 수]",
       "registrations": []
@@ -34775,10 +34775,10 @@
     {
       "path": "tools/checks/check_circle.js",
       "category": "tool",
-      "bytes": 11979,
+      "bytes": 12291,
       "domains": [],
-      "sha256": "dc31cba4a14735ffe1a19b511214bac0efd7ee40519ade6d1ddbec1c457be9b5",
-      "lines": 125,
+      "sha256": "9883877470a9174995a666c819f1fedf81f1fed1cd749e4829a2627fb740ef56",
+      "lines": 131,
       "summary": "주변 인물의 흐름(engine/relationships/circle.js)을 검사한다. node tools/checks/check_circle.js 1부: 갈래마다 직접 돌려 끝까지 가는지, 상태가 맞게 남는지, 글에 날것 조사·undefined가 없는지 본다. 2부: 자동 생애를 여럿 돌려 연락 상태·귀향·대제자·별호가",
       "registrations": []
     },
@@ -34893,10 +34893,10 @@
     {
       "path": "tools/checks/check_economy.cjs",
       "category": "tool",
-      "bytes": 21463,
+      "bytes": 21812,
       "domains": [],
-      "sha256": "55328946bd87798ccfafdcad5729a15f2b7723b6dabf8e9372c8288063a7565c",
-      "lines": 116,
+      "sha256": "3e29df48d2e3a034786478eb256894ebaf01bc2a26154d9a63e6e5d097945340",
+      "lines": 120,
       "summary": "강호의 경제 검사(docs/design/systems/v2-economy.md 7절). 실행: node tools/checks/check_economy.cjs [생 수=12] [--show] 1 자료 · 2 같은 고을에서 사고팔아 남는 구멍 · 3 산지와 사건이 값에 드러나는가 · 4 사서 담고 먹고 입고 맡기고 갚고 선",
       "registrations": []
     },
@@ -35066,10 +35066,10 @@
     {
       "path": "tools/checks/check_growth.cjs",
       "category": "tool",
-      "bytes": 18760,
+      "bytes": 19099,
       "domains": [],
-      "sha256": "d67c3dc040c2e798cee24c68f04f0f86f536d0f58b019eb6e5c2c20a462150b1",
-      "lines": 121,
+      "sha256": "82cc64d888408e76cf7fc2c63937b58f6364029b1363c5d6842f688c44c7747a",
+      "lines": 125,
       "summary": "NPC의 성장이 세계관 설정과 맞는지 잰다(docs/design/systems/v2-growth.md). node tools/checks/check_growth.cjs [생 수=24] [몫/나눔] 나눠 돌릴 때는 1/3, 2/3, 3/3처럼 함께 돌린다. 문파 인구(①~③)는 첫 몫만 잰다 ① 문파 인구를 규칙만으로 예순",
       "registrations": [
         "_curP",
@@ -35275,11 +35275,11 @@
     {
       "path": "tools/checks/check_mentor.cjs",
       "category": "tool",
-      "bytes": 7471,
+      "bytes": 7404,
       "domains": [],
-      "sha256": "ee58de5a4e1d22948b69611b5d31a28cd16b681551d7fb117a25c01467c929d9",
-      "lines": 48,
-      "summary": "후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/checks/check_mentor.cjs [장면 id: 그 글을 모두 보인다] [--part 조각/전체: 처지를 나누어 여럿을 함께 돌릴 때] 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전",
+      "sha256": "6db239dfbb9d54399e6c740234519fceab62a5d1e2d9eaddf10633f61bf9683f",
+      "lines": 50,
+      "summary": "후진 양성 장면(v2/data/act_mentor.js) 검사. node tools/checks/check_mentor.cjs [장면 id: 그 글을 모두 보인다] 갈래마다 성격 여섯·말씨 셋으로 모든 선택지를 끝까지 가 보고 빈칸·숫자·선택지 수·고르기 전의 내 말·되풀이를 본다. 셈은 실제 엔진(LIFE.MT)이 넘긴",
       "registrations": [
         "door",
         "gateIn",
@@ -35702,10 +35702,10 @@
     {
       "path": "tools/checks/check_worldevents.js",
       "category": "tool",
-      "bytes": 9130,
+      "bytes": 9281,
       "domains": [],
-      "sha256": "4414ca354dfccb212b716c9c49a95de625372e6885737856e453291b80e12cd7",
-      "lines": 92,
+      "sha256": "dd02d3740b69fd6a0dc9085925a82e50c0881a4613be56412af1f586771f46da",
+      "lines": 94,
       "summary": "세계 사건(engine/world/worldevents.js, data/wev_*.js) 점검. 규칙: docs/design/world/v3-world-events.md 1) 정의: 수, id 겹침, 계기·선택지 꼴, 뒷일(fx.later) 대상이 있는지 2) 생: 출신마다 여러 생을 자동으로 굴리며 아직 안 나온 사건을",
       "registrations": []
     },
@@ -35770,10 +35770,10 @@
     {
       "path": "tools/checks/suite.json",
       "category": "tool",
-      "bytes": 6002,
+      "bytes": 5928,
       "domains": [],
-      "sha256": "44bb49e553c84218a0889369ed13e96e90300d14367311909cfd7d2088545fce",
-      "lines": 117
+      "sha256": "def428eb18eede72d5ca4e9ba28793efe7558c18f16b526e9a22caeef77e4cff",
+      "lines": 116
     },
     {
       "path": "tools/checks/test_v3.js",
@@ -36194,10 +36194,10 @@
     {
       "path": "tools/lib/split.cjs",
       "category": "tool",
-      "bytes": 3705,
+      "bytes": 4343,
       "domains": [],
-      "sha256": "6ad1ae0c029b550a1a7f0ecd3f65a76241b7ec50b1ef61922cc6206da8c0d423",
-      "lines": 36,
+      "sha256": "539fe805b4fb74cdc99811a10c41c313894b2dd3fae86b33e36cdeb351446dc5",
+      "lines": 39,
       "summary": "생을 여럿 도는 검사를 몫으로 나눠 함께 돌리고, 잰 것을 모두 합친 뒤에 판정한다(2026-12-28). 비율과 합계의 한도를 몫마다 따로 보지 않으려는 것이다. for (let i = 0; i < N; i++) { if (!split.turn()) continue; ... }   한 바퀴가 일 하나다. 겹친 되풀이여도",
       "registrations": []
     },
@@ -42684,6 +42684,12 @@
     },
     {
       "source": "tools/checks/check_circle.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_circle.js",
       "target": "tools/lib/life_copy.cjs",
       "kind": "literal-require",
       "exists": true
@@ -42721,6 +42727,12 @@
     {
       "source": "tools/checks/check_economy.cjs",
       "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_economy.cjs",
+      "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -42763,6 +42775,12 @@
     {
       "source": "tools/checks/check_force_pledge.cjs",
       "target": "v2/combat/engine/conditions.js",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_growth.cjs",
+      "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -42817,6 +42835,12 @@
     {
       "source": "tools/checks/check_main_arcs.cjs",
       "target": "tools/lib/life_copy.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_mentor.cjs",
+      "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
     },
@@ -42888,6 +42912,12 @@
     },
     {
       "source": "tools/checks/check_trait_keys.js",
+      "target": "tools/lib/split.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_worldevents.js",
       "target": "tools/lib/split.cjs",
       "kind": "literal-require",
       "exists": true
