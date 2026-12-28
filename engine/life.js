@@ -5474,6 +5474,18 @@ function woundedTrainRoll(P, w, art) {
   say(P, ln(k === 'fine' && lv >= 2 ? WT_TXT.fine.filter(t => !/곧 잊었다|아픈 자리를 의식하지 않기로/.test(t)) : k === 'little' && pt !== '팔' ? WT_TXT.little.filter(t => !/성한 쪽 손/.test(t)) : WT_TXT[k]), /* 「성한 쪽 손」은 팔을 다쳤을 때만(원장 L-A237: 등 상처) */ k === 'waste' ? 'ng' : k === 'fine' ? 'ok' : 'muted', P.month);
   return { k, mul: { waste: 0.05, slow: 0.35, little: 0.65, fine: 1 }[k] };
 }
+// 대기만성(docs/phases/p37-energy.md 7절): 첫해 ×0.1에서 해마다 ×1.1, 최대 ×2.5. 서른 무렵 남과 같아지고 마흔이면 크게 앞선다. 특성이 없으면 1
+const lateCurve = P => { const c = fxAll(P, 'curve')[0]; return c && c.mul > 1 ? Math.min(c.max, c.start * Math.pow(c.mul, Math.max(0, P.age - 6))) : 1; };
+const isLateBloomer = P => { const c = fxAll(P, 'curve')[0]; return !!c && c.mul > 1; };
+// 제 걸음을 돌아보는 대목. 한 생에 세 번, 무공을 닦은 해에만 온다
+function lateYear(P, practiced) {
+  if (!isLateBloomer(P) || !practiced || !P.arts.length) return;
+  const at = P.age >= 40 ? 40 : P.age >= 29 ? 29 : P.age >= 13 && P.age < 20 ? 13 : 0; if (!at || P.flags['lateSay' + at]) return;
+  P.flags['lateSay' + at] = 1; const m = mainArt(P), n = m ? `「${m.def.n}」` : '익힌 것';
+  say(P, at === 13 ? pk(P, [`같이 시작한 아이들은 벌써 다음 초식을 배운다. 나는 아직 ${n}의 첫 동작을 고치고 있다. 그래도 한번 고친 자리는 다시 틀리지 않았다.`, '남들이 사흘이면 외우는 것을 나는 한 달이 걸려 외웠다. 대신 한번 외운 것은 잊지 않았다.'])
+    : at === 29 ? pk(P, ['앞서가던 또래들이 하나둘 멈춰 섰다. 나는 아직 같은 걸음으로 걷고 있다. 올해 처음으로 그들과 나란히 섰다.', `요즘은 ${n}의 동작 사이가 저절로 이어진다. 오래 고쳐 온 자리들이 이제야 서로 맞물린다.`])
+    : pk(P, ['몸이 굳을 나이라고들 한다. 나는 이제야 몸이 풀리는 것 같다. 젊어서 쌓아 둔 것이 해마다 두 배로 돌아온다.', '후배 하나가 물었다. 어떻게 이 나이에 해마다 달라지느냐고. 늦게 시작한 것이 아니라 오래 걸렸을 뿐이라고 답했다.']), at === 13 ? 'muted' : 'big');
+}
 function trainYear(P, cnt) {
   if (LIFE.T) LIFE.T.nurtureYear(P, cnt); // 올해의 실전·강호행(선천과 후천, engine/cultivation/talent.js)
   const practice = realmPractice(P);
@@ -5489,8 +5501,9 @@ function trainYear(P, cnt) {
   const wRoll = hurtW ? woundedTrainRoll(P, hurtW, trainTarget(P, '공격') || mainArt(P)) : null;
   if (!P.alive) return;
   const tmul = mulOf(P, 'train') * (LIFE.CF ? LIFE.CF.mul(P, 'train') : 1) * (LIFE.T ? LIFE.T.growthMul(P) : 1) * (wRoll ? wRoll.mul : woundTrain(P)) * (P.flags.trainPen && P.flags.trainPen.y >= P.year ? P.flags.trainPen.mul : 1), emul = mulOf(P, 'enlight') * (LIFE.TF ? LIFE.TF.lethalEnl(P) : 1);
-  // 대기만성: 첫해 ×0.1에서 해마다 ×1.1, 최대 ×2.5
-  const curve = fxAll(P, 'curve')[0]; const cm = curve ? Math.min(curve.max, curve.start * Math.pow(curve.mul, Math.max(0, P.age - 6))) : 1;
+  // 대기만성과 소년등과: 나이에 따라 달라지는 성취의 빠르기. 대기만성은 내공과 깨달음에도 걸린다(아래)
+  const curve = fxAll(P, 'curve')[0]; const cm = curve ? Math.min(curve.max, curve.start * Math.pow(curve.mul, Math.max(0, P.age - 6))) : 1, lc = lateCurve(P), late = Math.pow(lc, lc < 1 ? 0.5 : 0.9), lateE = lc < 1 ? 0.8 : lc; // 깨달음은 젊어서도 크게 더디지 않다. 오래 고친 것이 뒤에 한꺼번에 열린다
+  lateYear(P, (cnt.수련 || 0) + (cnt.사문 || 0) + (cnt.폐관 || 0) + (cnt.운기 || 0) > 0);
   const und = clamp(0.5 + baseOf(P, '이해') / 200, 0.5, 2);
   // 무공 성취
   const m = trainTarget(P, '공격') || mainArt(P), h = trainTarget(P, '심법') || heartArt(P);
@@ -5549,8 +5562,11 @@ function trainYear(P, cnt) {
     { const breath = slotted ? breath0 * Math.max(1, bth) : 0.4 * bth;
     const rate = (P.flags.crippled ? 0 : 1) * (LIFE.T ? LIFE.T.qiMul(P) : 1) * NGB[gIdx(h.def.g)] * (h.def.ng ? h.def.ng / NGB[gIdx(h.def.g)] : 1) * mulOf(P, 'ng') * qiNatureMul(P, h.def) * (P.realm < 4 ? 2.5 : 1.6) * (1 + 0.08 * P.realm) * breath * closed * (isDemonArt(h.def) && !h.def.ng ? 1.5 : 1) * (LIFE.AF ? LIFE.AF.ngMul(P, h.def) : 1); // 마공 축기 ×1.5는 데이터 ng에 이미 들어 있다(tools/generators/gen_arts.js). ng가 없는 마공 심법(지은 무공 등)만 여기서 곱한다
     qiNatureYear(P, h.def, breath * closed);
+    // 정종 심법은 오래 닦을수록 빨리 쌓이고, 마공은 처음에만 빠르다. 한 심법을 붙들고 닦은 햇수로 센다
+    const hy = P.flags.heartY && P.flags.heartY.n === h.def.n ? P.flags.heartY : (P.flags.heartY = { n: h.def.n, k: 0 }); if (slotted) hy.k++;
+    const steady = isDemonArt(h.def) ? Math.max(0.88, 1.12 - 0.016 * hy.k) : h.def.f && facDef(h.def.f) && facDef(h.def.f).t === '정' ? Math.min(1.14, 0.94 + 0.01 * hy.k) : 1;
     P.capa = Math.max(P.capa, CAPA[P.realm] * mulOf(P, 'capa'));
-    P.qi = Math.min(P.capa, P.qi + rate * (P.flags.jadeSeat ? 2 : 1));
+    P.qi = Math.min(P.capa, P.qi + rate * late * steady * (P.flags.jadeSeat ? 2 : 1));
     const target = h.def.pur || (/마|혈/.test(h.def.yy || '') ? 70 : 95);
     P.pur += (target - P.pur) * 0.1;
     const fl = fxAll(P, 'flow'), flCap = 100 + fl.reduce((x, f) => x + (f.cap || 0), 0), flMul = fl.reduce((x, f) => x * ((f.grow && f.grow.mul) || 1), 1);
@@ -5567,7 +5583,7 @@ function trainYear(P, cnt) {
     const trig = P.trigger > 0 || cnt.폐관 || (LIFE.T && LIFE.T.enlTrig(P));
     /* 2026-12-21 측정: 이류에서 첫 깨달음만 기다린 해가 명문 제자에게도 가장 길었다(해마다 같은 확률이라 꼬리가 길다). 이류에 올라 무공을 닦은 해가 쌓일수록 첫 깨달음이 가까워진다 */
     if (P.enl === 0 && P.realm >= 2 && ((cnt.수련 || 0) + (cnt.사문 || 0) + (cnt.폐관 || 0) + (cnt.운기 || 0)) > 0) P.flags.enl0Y = (P.flags.enl0Y || 0) + 1;
-    const p = (trig ? 0.055 : P.enl === 0 ? (P.member ? 0.04 : 0.025) + Math.min(0.1, (P.flags.enl0Y || 0) * 0.012) : 0.004) /* 2026-12-14: 첫 깨달음(견리)은 몇 해 착실히 배우면 오는 것. 일류의 조건이라 너무 드물면 일류가 서른을 넘긴다 */ * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) * LIFE.T.enlDepth(P) * Math.pow(LIFE.T.nurtureMul(P), 0.7) : 1) * emul * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1); // 깊은 깨달음일수록 오성이 가르고, 겪은 것이 많을수록 잘 온다
+    const p = (trig ? 0.055 : P.enl === 0 ? (P.member ? 0.04 : 0.025) + Math.min(0.1, (P.flags.enl0Y || 0) * 0.012) : lc > 1.5 ? 0.02 : 0.004) /* 2026-12-14: 첫 깨달음(견리)은 몇 해 착실히 배우면 오는 것. 일류의 조건이라 너무 드물면 일류가 서른을 넘긴다 */ * (0.5 + P.apt.오성 / 90) * (LIFE.T ? LIFE.T.enlMul(P) * LIFE.T.enlDepth(P) * Math.pow(LIFE.T.nurtureMul(P), 0.7) : 1) * emul * lateE * Math.pow(0.62, P.enl) * (1 + 0.02 * P.realm) * (cnt.폐관 ? 1.5 : 1); // 깊은 깨달음일수록 오성이 가르고, 겪은 것이 많을수록 잘 온다
     if (P.R() < p) { P.enl++; P.flags.gainY = P.year; enlApt(P); enlArt(P); say(P, `${ENL_LINE[P.enl] || ''} 깨달음이 왔다 — <b>${ENL[P.enl]}</b>.`.trim(), 'big'); P.events.push(`${P.age}세에 ${ENL[P.enl]}에 이르렀다`); }
   }
   // 관문 사건과 돌파(2단계 1-4)
@@ -5627,9 +5643,9 @@ function* breakYear(P) {
   const b = P._brk; P._brk = null;
   const n = NEXT[P.realm + 1];
   if (!b || !n || !P.alive || P.flags.crippled) return;
-  const to = P.realm + 1;
+  const to = P.realm + 1, ripe = P.age >= 40 && isLateBloomer(P); // 대기만성은 마흔을 넘기면 오래 고쳐 온 세월이 가르침과 재능과 계기의 몫을 얼마쯤 대신하고, 나이가 막는 몫도 절반이다
   // 낮은 벽(일류·절정)은 혼자서는 그 이치가 보이지 않는다(2026-12-14 사용자: 재능도 투자도 없이 평범하게 강호에서 살면 이류로 산다). 이끌어 준 사람·사문·영약, 또는 목숨을 건 실전과 깨달음이 있어야 연다
-  if ((to === 3 || to === 4) && LIFE.T && LIFE.T.guide(P) < (to === 3 ? 0.65 : 1.05)) {
+  if ((to === 3 || to === 4) && LIFE.T && LIFE.T.guide(P) < (to === 3 ? 0.65 : 1.05) * (ripe ? 0.55 : 1)) {
     if (!P.flags['guideSay' + to]) { P.flags['guideSay' + to] = 1; const tch = relPeople(P, ['스승']).some(b => b.alive); /* 가르치는 사부가 있으면 「혼자 익힌」이라 하지 않는다(원장 L-A375) */ say(P, to === 3 ? (tch ? '기운은 찼는데 그다음 길이 보이지 않았다. 일류의 문턱이 어디인지 아직 모르겠다. 더 깊은 가르침이나 목숨을 건 싸움이 있어야 할 것 같다.' : '기운은 찼는데 그다음 길이 보이지 않았다. 혼자 익힌 것만으로는 일류의 문턱이 어디인지조차 모르겠다. 이끌어 줄 사람이나 목숨을 건 싸움이 더 있어야 할 것 같다.') : (tch ? '절정의 벽은 두드린다고 열리는 문이 아니었다.' : '절정의 벽은 혼자 두드려서 열리는 문이 아니었다.') + ' 그 너머를 본 사람의 손길이나, 죽을 고비를 넘긴 싸움 속의 깨달음이 있어야 한다.', 'muted'); }
     return;
   }
@@ -5645,7 +5661,7 @@ function* breakYear(P) {
     // 벽 앞에 앉은 사람에 따라 선택지가 갈린다(data/act_wall.js, 2026-12-20). 판정은 아래에서 그대로 한다
     if (lg) { way = '호법'; g = lg; }
     else if (LIFE.ACT && LIFE.ACT.def('px_wall')) {
-      wallA = { bodyW, gd, trig, h, lead: lead0, wall: (bodyW ? BODY_WALL : BRK_WALL)[P.realm + 1] };
+      wallA = { bodyW, gd, trig, h, lead: lead0, wall: (bodyW ? BODY_WALL : BRK_WALL)[P.realm + 1], late: isLateBloomer(P) && P.age >= 30 };
       yield* LIFE.ACT.run(P, { id: 'px_wall', n: `${REALMS[P.realm + 1]}의 벽`, arg: wallA }, P.month);
       if (!P.alive) return;
       if (wallA.skip) { P.flags.brkNear = { r: P.realm, v: Math.min(12, near + 6) }; return; }
@@ -5669,7 +5685,7 @@ function* breakYear(P) {
   const tal = (P.apt.근골 + P.apt.오성) / 2 + 30 * Math.max(0, ...fxAll(P, 'prodigy').filter(v => typeof v === 'number')), talPen = to >= 5 ? Math.max(0, 75 - tal) * [0, 0, 0, 0, 0, 1.8, 1.8, 2, 2][to] + (to === 5 ? clamp((30 - P.age) * 4, 0, 40) * clamp((105 - tal) / 20, 0, 1) : 0) : 0; /* 이립 전의 초절정은 그릇이 아주 큰 극소수뿐이다(2026-12-26 사용자) */ // 천무지체 같은 재목(fx.prodigy)은 그 자체가 그릇이다
   const nurB = to >= 5 && LIFE.T ? clamp((LIFE.T.nurtureMul(P) - 1) * 20, -15, 45) : 0;
   const rdy = to >= 5 && to <= 6 && LIFE.T ? LIFE.T.ready(P, to) : null; // 강기부터의 벽: 스승·실전·초식 숙련이 모자라면 그만큼 높다(2026-12-26)
-  const dc = BREAK_DC[P.realm + 1] + (rdy ? Math.round(clamp((0.72 - rdy.v) * 60, -10, 35)) : 0) + talPen + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0);
+  const dc = BREAK_DC[P.realm + 1] + (rdy ? Math.round(clamp((0.72 - rdy.v) * 60, -10, 35)) : 0) + talPen * (ripe ? 0.4 : 1) + (comp ? 5 : 0) + (h && /마/.test(h.def.yy || '') ? (P.realm + 1 <= 4 ? -10 : 15) : 0) + (LIFE.MAD ? LIFE.MAD.breakDC(P, h, P.realm + 1) : 0) - (ripe ? 12 : 0);
   // 큰 벽(초절정·화경 위) 앞에 계기 없이 섰으면 계기를 만들 길을 고른다: 폐관, 품의 영약, 목숨을 건 싸움(원장 L-A372). 몇 해에 한 번만 묻는다
   { const fought0 = P.flags.gritNow && P.flags.gritNow.y === P.year && P.flags.gritNow.n >= 2, backed0 = LIFE.T && LIFE.T.nurtureMul(P) >= 3;
     if (P.realm + 1 >= 5 && !(trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year || fought0 || backed0) && !(P.flags.brkPathY > P.year - 3) && P.age >= 25) {
@@ -5689,10 +5705,10 @@ function* breakYear(P) {
   // 화경부터는 해가 바뀐다고 넘는 벽이 아니다(2026-12-03 사용자: 특전 켜고 달리면 어지간해서 화경). 계기(싸움·깨달음·폐관·영약)가 있는 해에만, 주사위 운이 아니라 실력으로 넘는다
   const fought = P.flags.gritNow && P.flags.gritNow.y === P.year && P.flags.gritNow.n >= 2; // 올해 여러 번 목숨을 걸고 칼을 섞었으면 그 싸움이 계기가 된다
   const backed = LIFE.T && LIFE.T.nurtureMul(P) >= 3; // 사문이 온 힘을 다해 밀어주고 실전이 겹친 천재에게는 해마다가 계기다(사문이 벽 앞의 해를 골라 준다)
-  const big = P.realm + 1 >= 5, cue = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year || fought || backed;
+  const big = P.realm + 1 >= 5, cue = trig > 0 || (cnt.폐관 || 0) >= 2 || P.pillYear === P.year || fought || backed || (ripe && P.age % 3 === 0); // 늦게 핀 사람에게는 세월도 계기가 된다
   // 예순이 넘으면 큰 벽을 넘기 해마다 더 어렵다. 벽 앞에서 늙어 가는 사람이 더 많다
   // 2026-12-15 감사: 화경은 예순~여든의 장로가 오르는 자리인데 예순부터 벌점이 붙어 사실상 닫혀 있었다. 화경의 나이 벽은 일흔다섯부터다
-  if (big) r.margin -= Math.max(0, P.age - (P.realm + 1 === 6 ? 75 : 60)) * (P.realm + 1 === 6 ? 1.2 : P.realm + 1 === 5 ? 0.6 : 0.25);
+  if (big) r.margin -= Math.max(0, P.age - (P.realm + 1 === 6 ? 75 : 60)) * (P.realm + 1 === 6 ? 1.2 : P.realm + 1 === 5 ? 0.6 : 0.25) * (ripe ? 0.5 : 1);
   if (big && r.ok && (!cue || r.margin < 0)) { r.ok = false; r.fum = false; if (!cue && !P.flags['cueSay' + P.realm]) { P.flags['cueSay' + P.realm] = 1; say(P, `${REALMS[P.realm + 1]}의 문 앞까지는 왔다. 하지만 이 문은 그냥 두드려서는 열리지 않는다. 무언가 계기가 필요하다.`, 'muted'); } }
   if (r.ok) {
     if (asked) say(P, wallA && wallA.okText && !bodyW ? wallA.okText : (bodyW ? BODY_OK : BRK_OK)[way](g), 'big'); P.flags.brkNear = null; if (g && asked) g.bond = (g.bond || 0) + 5; if (g && asked && g.v2id) { const t = lgSay(P, g, '벽넘음', ''); if (t) say(P, `${J(gLb(g), '이가')} 말했다. ${t}`, 'bond'); }

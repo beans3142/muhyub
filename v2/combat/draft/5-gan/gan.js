@@ -75,7 +75,7 @@ function guideDone() { const p = $('.guide'); if (!p) return; p.remove(); try { 
 // 설명은 짧으면 한 줄, 길면 앞 문장과 덧붙는 말로 나눈다
 const subLines = s => { const t = String(s || '').trim(), p = t.split(/(?<=\.)\s+/).filter(Boolean); return t.length <= 24 || p.length < 2 ? [t].filter(Boolean) : [p.slice(0, -1).join(' '), p[p.length - 1]]; };
 // 선택지의 결: 치는 수, 받는 수, 몸을 거는 수, 숨을 돌리는 수. 상자 옆 먹선의 빛깔로만 가른다
-const kindOf = L => { const c = L.choice, r = L.react; return (r && (r.guard === '내주기' || r.trap)) || /목숨|내주고/.test(L.name) ? 'risk' : c && c.kind === 'atk' ? 'atk' : r ? 'def' : 'rest'; };
+const kindOf = L => { if (L.tone) return L.tone; const c = L.choice, r = L.react; return (r && (r.guard === '내주기' || r.trap)) || /목숨|내주고/.test(L.name) ? 'risk' : c && c.kind === 'atk' ? 'atk' : r ? 'def' : 'rest'; };
 
 // 찰나: 시간이 멎고 빛이 하나씩 맺힌다
 async function moment() {
@@ -246,7 +246,7 @@ if (C || LIVE) {
     const free = (want, g) => want && !taken.has(want) ? want : MV.pickAt(g, taken);
     const aid = BOUT.aidFor(B), aidOpt = aid && { at: 'wrist', name: MOVES.J(aid, '을', '를') + ' 쓴다', sub: `${({ 해독단: '독을 누른다.', 금창약: '상처를 싸맨다.', 호심단: '내상을 가라앉힌다.' })[aid] || '몸을 추스른다.'} 그사이 상대가 움직인다.`, choice: { kind: 'item', item: aid } };
     // 나만의 수(특성·경지, bout.js SPECIAL): 다급할 때 여는 수(상처·분노·도주)는 앞자리, 늘 쓰는 수는 한 수 걸러 한 번
-    const sps = BOUT.specialMoves ? BOUT.specialMoves(B, foeId) : [], urgent = sps.filter(x => x.when && x.id !== 'qiblade' && x.id !== 'aura'), doomSp = sps.find(x => x.id === 'doom'), usual = sps.filter(x => !urgent.includes(x) && x.id !== 'calm' && x !== doomSp);
+    const sps = BOUT.specialMoves ? BOUT.specialMoves(B, foeId) : [], urgent = sps.filter(x => x.when && !x.emit && x.id !== 'aura'), doomSp = sps.find(x => x.id === 'doom'), usual = sps.filter(x => !urgent.includes(x) && x.id !== 'calm' && x !== doomSp);
     const spOpt = sp => {
       if (sp.flee) return { at: 'legs', name: SPNAME.flee() + '.', sub: sp.tip, choice: { kind: 'flee' } };
       const heavyMy = ['강', '중'].includes(sp.myo), form = heavyMy ? deep : light; const nm = (SPNAME[sp.id] || (() => sp.id))(form) + '.';
@@ -286,6 +286,21 @@ if (C || LIVE) {
     const near = gapLead();
     return { lead: near ? `${near} ${thought}`.trim() : thought ? `${thought} ${base}` : base, lights: L };
   }
+  // 기운의 빛깔: 갈래마다 다르다
+  const auraOf = f => ({ 마공: '#8c0f16', 정종: '#c9a24a', 사공: '#5c6f3a' })[f.way] || '#5f93ad';
+  // 공력대결과 부러지는 병기. 두 빛이 맞닿은 자리가 이기는 쪽에서 지는 쪽으로 밀려간다
+  async function powerFx(e) {
+    const foeEl = $('#foe'), me = B.fighters.me, f = B.fighters[foeId], x = innerWidth / 2;
+    if (e.k === 'snap') { const [X, Y] = e.who === 'me' ? [x, innerHeight * .55] : spot('blade'); STRIKE.snap({ x: X, y: Y, S: innerHeight * .8 }); STRIKE.shake($('#stage'), 14, .4); return wait(420); }
+    const press = Math.max(-1, Math.min(1, e.press || 0)), ty = spot('face')[1] + innerHeight * .04;
+    document.body.classList.toggle('clash', e.step !== 'end');
+    if (e.step === 'open') { await rush(); STRIKE.guard({ x, y: innerHeight * .5, S: innerHeight * .8, dir: Math.PI / 2, how: 'block', bare: e.palms }); STRIKE.shake($('#stage'), 9, 1.4); }
+    STRIKE.clash({ x, top: ty, bottom: $('#words').getBoundingClientRect().top - 6, S: innerHeight * .8, press, mine: auraOf(me), his: auraOf(f), burst: e.step === 'end' && e.how !== 'slip' });
+    STRIKE.shake($('#stage'), e.step === 'end' ? 16 : 5 + 4 * Math.abs(press), Math.PI / 2);
+    if (e.step === 'end' && e.how === 'win') STRIKE.recoil(foeEl, 0, -innerHeight * .03, 2);
+    if (e.step === 'end' && e.how === 'lose') { flash('red', x, innerHeight * .6); bleedAdd('b', .4); }
+    await wait(e.step === 'end' ? 500 : 700);
+  }
   // 사건을 화면에: 상대가 맞으면 상처와 흔들림, 내가 맞으면 가장자리가 붉게
   async function showEv(evs, at, quick) {
     for (const e of evs) { try { await showOne(e, at); } catch (err) { console.error('싸움 글 하나를 그리다 멈췄다', e && e.k, err); } } // 사건 하나에서 예외가 나도 싸움이 서지 않는다(2026-12-22 사용자: 자동 전투가 자꾸 멈춘다)
@@ -295,6 +310,12 @@ if (C || LIVE) {
       const line = (SAY && SAY.event(e)) || (MV && MV.say(e)) || BOUT.say(B, e); if (e.k === 'gap' && (line || e.told)) toldGap = e.gap; if (!line || e.k === 'end') return;
       beatOf(e);
       const [x, y] = spot(at || 'torso');
+      if (e.k === 'clash' || e.k === 'snap') await powerFx(e);
+      if (e.emit && window.STRIKE.emit && ['hit', 'break', 'slip', 'block', 'parry', 'evade'].includes(e.k)) {
+        const mine = e.who === 'me', f = B.fighters[e.who], X = innerWidth / 2, Y = innerHeight * .5;
+        STRIKE.emit(e.emit, mine ? { x, y, S: FIGFIT.body($('#foe').querySelector('img')).h * .8, from: [X, innerHeight * .98], tint: auraOf(f) } : { x: X, y: Y, S: innerHeight * .95, from: spot('torso'), tint: auraOf(f) });
+        await wait(e.emit === 'mind' ? 520 : 260);
+      }
       const HITS = ['hit', 'break', 'slip'], spar = B.spec.spar, foeEl = $('#foe'), F = FIGFIT.body(foeEl.querySelector('img'));
       if (e.to && e.to !== 'me' && HITS.includes(e.k)) {
         // 내 수가 닿는다: 아래쪽 내 자리에서 짚은 급소로
@@ -370,7 +391,12 @@ window.BOUT_AUTO_NOW = autoResolve;
     {
       const id = BOUT.waiting(B); if (!id) return 'end';
       // 자동 전투: 위 줄이 처음 그대로 멈춰 있으면 화면이 멈춘 것처럼 보인다(2026-12-14 사용자). 합마다 누가 들어가는지 위 줄을 바꾸고 기다림을 줄인다
-      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; const fn = B.fighters[foeId].n; lead(id === 'me' ? autoMe[autoN++ % autoMe.length] : `${fn}${josa(fn, '이', '가')} ${autoFoe[autoN++ % autoFoe.length]}`); await wait(450); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B), null, true); return; }
+      if ((window.BOUT_AUTO && window.BOUT_AUTO.on)) { busy = true; const fn = B.fighters[foeId].n; lead(B.clash ? '맞댄 자리에서 두 내력이 겨룬다.' : id === 'me' ? autoMe[autoN++ % autoMe.length] : `${fn}${josa(fn, '이', '가')} ${autoFoe[autoN++ % autoFoe.length]}`); await wait(450); await showEv(id === 'me' ? BOUT.act(B, BOUT.autoChoice(B)) : BOUT.step(B), null, true); return; }
+      if (B.clash) {
+        const L = await ask(SAY.clash()); busy = true;
+        await showEv(BOUT.act(B, L.auto || !L.choice ? BOUT.autoChoice(B) : L.choice), L.at, !!L.auto);
+        return;
+      }
       if (id === 'me') {
         const L = await ask(atkStep());
         if (L.choice && L.choice.form) lastForm = L.choice.form;
