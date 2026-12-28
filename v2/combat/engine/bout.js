@@ -157,6 +157,8 @@
     { id: "unity도", unity: "도", once: 1, tr: ["인도합일"], myo: "강", foeGuard: 0.1, dmg: 1.95, expose: 0.12, sta: 0.1, tip: "칼의 무게에 온몸을 얹는다. 빗나가면 멈출 수 없다." },
     { id: "unity창", unity: "창", once: 1, tr: ["창인합일"], far: 1, myo: "평", foeGuard: 0.24, dmg: 1.55, qi: 0.08, tip: "자루 끝을 쥐고 던지듯 찌른다. 아무리 멀어도 닿는다." },
     { id: "unity권", unity: "권", once: 1, tr: ["권의일체"], myo: "유", foeGuard: 0.42, dmg: 1.35, stag: 1, tip: "주먹을 쥐지 않고 친다. 칠 뜻이 보이지 않아 받을 때를 놓친다." },
+    // 마기를 억지로 끌어올린다. 마공을 익힌 몸이 몰렸을 때 한 번. 몇 수 사납고, 끝나면 무너진다
+    { id: "erupt", every: 1, way: "마공", once: 1, when: (me) => me.hp < 0.55, myo: "강", dmg: 1.2, erupt: 3, tip: "몇 수 동안 몹시 사나워진다. 가라앉고 나면 몸이 무너진다." },
     // 동귀어진: 누구에게나 있으나 목숨을 건 싸움에서 몰렸을 때 한 번뿐이다(specialMoves가 덧붙이고 strike 대신 doom이 푼다)
     { id: "doom", every: 1, myo: "강", tip: "막지 않고 들어간다. 쓰러지면 죽는다." },
   ];
@@ -171,7 +173,7 @@
   function specialName(id, form, short) {
     const w = wKey(form), bare = /^(권|장|지|조|각|퇴)$/.test(w);
     // 일합의 패는 세로로 짧게 쓴다
-    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: qiWord(w, 1), silk: "검사", gang: qiWord(w, 2), shot: "탄강", ring: "강환", fly: bare ? "격공" : "이기어검", mind: "심검", aura: "기세", unity검: "검신일체", unity도: "실은칼", unity창: "놓은창", unity권: "빈주먹", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
+    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: qiWord(w, 1), silk: "검사", gang: qiWord(w, 2), shot: "탄강", ring: "강환", fly: bare ? "격공" : "이기어검", mind: "심검", aura: "기세", erupt: "마기폭주", unity검: "검신일체", unity도: "실은칼", unity창: "놓은창", unity권: "빈주먹", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
     return ({
       force: bare ? "막는 팔째 힘으로 밀어붙인다" : `${({ 검: "칼", 도: "칼", 창: "창대", 봉: "봉", 부: "도끼", 편: "채찍" })[w] || "병기"}째 힘으로 밀어붙인다`,
       quick: "상대가 자세를 잡기 전에 파고든다",
@@ -188,6 +190,7 @@
       fly: bare ? "닿지 않는 데서 손바람으로 친다" : `${({ 검: "검", 도: "도", 창: "창", 봉: "봉", 부: "도끼", 편: "채찍" })[w] || "병기"}${/^(검|창|봉|편)$/.test(w) ? "을" : "를"} 띄워 날린다`,
       mind: bare ? "뜻만으로 친다" : "뜻만으로 벤다",
       aura: "기세만으로 짓누른다",
+      erupt: "눌러 둔 마기를 한꺼번에 푼다",
       unity검: "칼이 가는 대로 몸을 맡긴다",
       unity도: "칼의 무게에 온몸을 얹는다",
       unity창: "창을 놓았다가 자루 끝을 다시 쥔다",
@@ -212,6 +215,7 @@
     }
     return out;
   }
+  const eruptOf = (f) => (f.way === "마공" && (f.realm || 0) >= 2 && !(f.used || {}).erupt && f.hp < 0.55 ? Object.assign({ qi: 0 }, SPECIAL_BY.erupt, { k: 1 }) : null);
   const unityOk = (f, sp) => !sp.unity || (!(f.used || {})[sp.id] && AD.KIND_G[kOf(f)] === sp.unity);
   const spOf = (f, id) => (f.specials || []).find((x) => x.id === id);
   // 지금 고를 수 있는 나만의 수(화면이 묻는다). 이름은 화면이 병기에 맞춰 붙인다
@@ -220,7 +224,8 @@
       foe = B.fighters[target];
     const doom = B.spec.lethal && !B.spec.spar && !B.doomed && foe && foe.alive && !foe.mob && me.hp < DOOM_HP ? [Object.assign({}, SPECIAL_BY.doom, { k: 1 })] : [];
     const em = foe && foe.alive ? EN.emitPick(me, foe, gapOf(B, me, foe)) : null;
-    return doom.concat(em ? [em] : [], (me.specials || [])
+    const er = foe && foe.alive && !B.guide && eruptOf(me);
+    return doom.concat(er ? [er] : [], em ? [em] : [], (me.specials || [])
       .map((x) => Object.assign({}, SPECIAL_BY[x.id], { k: x.k }))
       .filter((sp) => sp && !sp.passive && (!sp.when || sp.when(me, foe)) && (!sp.flee || B.spec.canFlee) && (!sp.qi || me.qi >= sp.qi) && unityOk(me, sp)));
   }
@@ -1231,6 +1236,7 @@
       gform: gform ? gform.n : null,
     };
     if (sp && sp.once) { (a.used = a.used || {})[sp.id] = 1; base.unity = sp.unity; }
+    if (sp && sp.erupt) { a.erupt = sp.erupt + 1; ev.push({ k: "erupt", who: a.id, on: 1 }); }
     if (sp && sp.emit) { base.emit = sp.id; if (!EN.tierOf(d)) base.thin = 1; }
     // 잔상에 홀린 눈: 내 수가 빗나간다(맹인은 홀리지 않는다)
     if (a.blur > 0) {
@@ -1301,6 +1307,7 @@
     d.calm = 0;
     d.open = d.exposed || 0;
     d.exposed = 0;
+    if (a.erupt > 0) { dmg *= 1.3; if (--a.erupt === 0) { a.sta = clamp(a.sta - 0.3, 0, 1); a.exposed = 0.16; a.hp = Math.max(0.01, a.hp - 0.04); ev.push({ k: "erupt", who: a.id }); } }
     if (sp) {
       if (guard) p = clamp(p - (sp.foeGuard || 0) * sp.k, 0.02, 0.95);
       if (sp.emit && guard) p = clamp(p - EN.guardLoss(sp, d, guard), 0.02, 0.95);
@@ -1464,6 +1471,8 @@
     }
     if (shell && !ok) e.crack = 1;
     if (d.hp > 0 && !(shell && ok)) CON.impact(B, a, d, form, e, ev);
+    // 두른 기운에 제 기운이 실린다. 때린 쪽이 얼거나 데거나 저리다. 병기가 닿지 않는 수에는 옮지 않는다
+    if (shell && ok && !B.guide && !(sp && sp.id === "fly") && gapOf(B, a, d) < 2) { const el = CON.leave(B, a, d, 0.45, ev); if (el) e.shellEl = el; }
     // 깨진 호신강기의 뒷일. 갈래마다 다르다: 마공은 터지며 앞을 태우고, 정종은 안으로 거두어 덜 흐트러지고, 사공은 미끄러뜨려 상대를 헛디디게 한다
     if (shell && !ok && !B.guide) {
       if (d.way === "마공") { a.hp = Math.max(0.01, a.hp - 0.06); e.burst = 1; }
@@ -2907,6 +2916,7 @@
     let sp = !f.mob && !B.guide && !(B.teach && f.side === "foe") && B.R() < 0.1 + 0.28 * f.exp ? EN.emitPick(f, tg, gapOf(B, f, tg)) : null;
     // 병기와 하나가 된 사람은 그 병기의 하나뿐인 수를 쓴다. 나와 같은 수다
     if (!sp && f.unity && !B.guide && !f.mob && (f.acts || 0) >= 2 && B.R() < 0.3) { const u = SPECIAL_BY["unity" + f.unity]; if (u && unityOk(f, u) && f.qi >= (u.qi || 0)) sp = Object.assign({ qi: 0 }, u, { k: 1 }); }
+    if (f.way === "마공" && !B.guide && !f.mob && tg.hp > 0.2 && B.R() < 0.4) { const x = eruptOf(f); if (x) sp = x; }
     let shown = mk,
       fake = false,
       seenFake = false,
@@ -3579,10 +3589,12 @@
   };
   // 공력대결이 끝난 뒤 내 몸에 남은 것
   const LEAVE = { fire: "팔 안쪽이 불에 덴 듯 화끈거린다.", cold: "손끝이 시리다. 넘어온 한기가 빠져나가지 않는다.", lightning: "팔이 저려 손가락이 제대로 굽혀지지 않는다.", water: "맞댄 팔이 물에 젖은 솜처럼 무겁다.", toxin: "손바닥이 거뭇하게 물들었다. 독이 넘어왔다.", demonic: "가슴 한쪽에 검은 기운이 남아 꿈틀거린다." };
+  // 두른 기운에 실린 것이 때린 쪽으로 옮아간다 [내가 둘렀을 때, 상대가 둘렀을 때]
+  const SHELL_EL = { fire: ["때린 쪽이 데어 물러났다.", "닿은 병기가 달아올라 손바닥을 데었다."], cold: ["때린 손에 서리가 앉았다.", "닿은 병기를 타고 한기가 올라왔다."], lightning: ["때린 팔이 튕겨 나가며 떨렸다.", "닿은 병기를 타고 벼락이 올라왔다."], water: ["때린 힘이 물에 빠진 듯 붙들렸다.", "때린 힘이 물에 빠진 듯 붙들렸다."], toxin: ["닿은 병기가 거멓게 변했다.", "닿은 병기가 거멓게 변했다. 손끝이 저리다."], demonic: ["검은 기운이 닿은 병기를 물고 올라갔다.", "검은 기운이 닿은 병기를 물고 올라왔다."] };
   // 몸을 두른 기운으로 받아 낸 글
   function shellSay(B, e) {
     const mine = e.to === "me", n = (B.fighters[mine ? e.who : e.to] || {}).n || "상대", d = B.fighters[e.to], hue = { 마공: "검붉은", 정종: "맑은", 사공: "흐릿한" }[d && d.way] || "엷은", art = "「" + e.art + "」";
-    if (!e.crack) return mine ? `${hue} 기운이 몸을 둥글게 감쌌다. ${n}의 ${J(art, "이가")} 살에 닿기 전에 멈췄다.` : `${hue} 기운이 ${n}의 몸을 둥글게 감쌌다. ${J(art, "이가")} 살에 닿기 전에 멈췄다.`;
+    if (!e.crack) return mine ? `${hue} 기운이 몸을 둥글게 감쌌다. ${n}의 ${J(art, "이가")} 살에 닿기 전에 멈췄다.${SHELL_EL[e.shellEl] ? " " + SHELL_EL[e.shellEl][0] : ""}` : `${hue} 기운이 ${n}의 몸을 둥글게 감쌌다. ${J(art, "이가")} 살에 닿기 전에 멈췄다.${SHELL_EL[e.shellEl] ? " " + SHELL_EL[e.shellEl][1] : ""}`;
     const tail = e.burst ? (mine ? ` 깨진 기운이 터지며 ${n}까지 휩쓸었다.` : " 깨진 기운이 터지며 나까지 휩쓸었다.") : d && d.way === "정종" ? (mine ? " 흩어지기 전에 기운을 안으로 거두었다." : " 상대는 흩어지는 기운을 재빨리 거두었다.") : d && d.way === "사공" ? (mine ? ` 깨진 조각을 타고 ${n}의 발이 미끄러졌다.` : " 깨진 조각에 내 발이 미끄러졌다.") : mine ? " 잠깐 몸이 텅 빈 것 같았다." : ` ${n}의 몸이 잠깐 비었다.`;
     return (mine ? `몸을 감싼 기운에 금이 갔다. ${n}의 ${J(art, "이가")} 그 틈으로 들어왔다.` : `${n}의 몸을 감싼 기운에 금이 갔다. ${J(art, "이가")} 그 틈으로 들어갔다.`) + tail;
   }
@@ -3638,6 +3650,7 @@
     if (e.k === "clash") return clashSay(B, e);
     if (e.k === "piece") return PC.say(e);
     if (e.k === "aff") return AF.say(e);
+    if (e.k === "erupt") { const n = nm(e.who), me = e.who === "me"; return e.on ? (me ? "눌러 둔 마기를 풀었다. 눈앞이 붉어지고 팔이 가벼워졌다." : `${n}의 눈자위가 검게 물들었다. 다른 사람처럼 사나워졌다.`) : me ? "마기가 가라앉자 다리에 힘이 풀렸다. 몸이 텅 비었다." : `${n}의 검은 기운이 꺼졌다. 숨을 헐떡이며 비틀거린다.`; }
     if (e.k === "leave") return e.to === "me" ? (e.won ? "이겼는데도 " : "") + LEAVE[e.el] : "";
     if (e.shell) return shellSay(B, e);
     if (e.unity && /^(hit|break|slip|block|parry|evade)$/.test(e.k)) return unitySay(B, e) + wsay(e);

@@ -606,6 +606,7 @@
     const el = element(form),
       wet = level(d, "wet");
     if (el === "fire") {
+      if (contact && d.coating?.charges > 0) d.coating.charges--; // 불은 병기에 바른 독을 태운다
       if (wet) {
         delete d.conditions.wet;
         set("burn", 0.25 * pressure, 35, part);

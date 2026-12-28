@@ -324,7 +324,7 @@
       if (e.k === 'clash') { if (e.step === 'end') log.clash = e.how; return BOUT.say(B, e); }
       if (e.k === 'aff') { if (e.both) log.aff = (e.who === 'me') === (e.v > 0) ? 1 : -1; return BOUT.say(B, e); }
       if (e.k === 'piece' && !e.snap) { const k = e.who + ' ' + e.act; (log.act = log.act || {})[k] = (log.act[k] || 0) + 1; }
-      if (e.k === 'leave' || e.shell || e.unity) { if (e.crack) log.crack = e.to; if (e.unity && ['hit', 'break', 'slip'].includes(e.k)) log.unity = e.who; if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) log.last = e; return BOUT.say(B, e); }
+      if (e.k === 'leave' || e.k === 'erupt' || e.shell || e.unity) { if (e.crack) log.crack = e.to; if (e.unity && ['hit', 'break', 'slip'].includes(e.k)) log.unity = e.who; if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) log.last = e; return BOUT.say(B, e); }
       if (e.recoil) log.recoil = e.who;
       if (e.k === 'snap') { log.snap = e.who; return BOUT.say(B, e); }
       if (e.emit && ['hit', 'break', 'slip', 'block', 'parry', 'evade'].includes(e.k)) { if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) log.last = e; return BOUT.say(B, e); }

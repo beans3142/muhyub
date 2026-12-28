@@ -17,7 +17,7 @@
     ],
     도: [
       { w: "내리친 칼을 거두지 않고 이어 벤다", t: ["떨어진 칼이 멈추지 않고 옆으로 돌았다.", "떨어진 칼이 멈추지 않고 옆으로 돌아왔다."], post: (c) => { c.as.roll = held(c.out) ? 1 : 0; }, pre: (c) => { if (c.as.roll) { c.x *= 1.26; return true; } } },
-      { w: "한 번 막힌 자리를 다시 찍는다", t: ["같은 자리를 다시 찍었다. 막던 손이 벌어졌다.", "같은 자리로 또 떨어졌다. 막던 손이 벌어진다."], pre: (c) => { if (c.guard === "막기" && c.as.notch) { c.p -= 0.06 * c.as.notch; return true; } }, post: (c) => { c.as.notch = c.out === "block" ? Math.min(3, (c.as.notch || 0) + 1) : 0; } },
+      { w: "한 번 막힌 자리를 다시 찍는다", t: ["같은 자리를 다시 찍었다. 막던 손이 벌어졌다.", "같은 자리로 또 떨어졌다. 막던 손이 벌어진다."], pre: (c) => { if (c.guard === "막기" && c.as.notch) { c.p -= 0.1 * c.as.notch; c.x *= 1 + 0.1 * c.as.notch; return true; } }, post: (c) => { c.as.notch = c.out === "block" ? Math.min(3, (c.as.notch || 0) + 1) : 0; } },
       { w: "무게를 실은 채로도 칼의 방향을 바꾼다", t: ["빗나간 칼을 손목으로 꺾어 되돌렸다.", "빗나간 줄 알았던 칼이 되돌아왔다."], post: (c) => { if (c.out === "evade" && c.r(0.6)) { c.hurtD(0.055); return true; } } },
     ],
     창: [
@@ -51,7 +51,7 @@
   const stepOf = (v) => STEP.filter((x) => v >= x).length;
   function hand(kind, v) {
     const g = KIND_G[kind], n = g ? stepOf(v || 0) : 0; if (!n) return null;
-    return { n: g, kinds: Object.keys(KIND_G).filter((k) => KIND_G[k] === g), acts: HAND[g].slice(0, n).map((x, i) => "hand:" + g + i), s: 0.85, role: "hand" };
+    return { n: g, kinds: Object.keys(KIND_G).filter((k) => KIND_G[k] === g), acts: HAND[g].slice(0, n).map((x, i) => "hand:" + g + i), s: 1.1, amp: 1.6, role: "hand" };
   }
   // ---------- 겪은 싸움 ----------
   // at 몇 번 겪으면 몸에 남는가. 무공을 겪은 만큼만 남고, 같은 상대와의 비무로는 쌓이지 않는다
@@ -71,7 +71,7 @@
   const DEEPEN = { "독에 덴 입": "독", "속아 본 눈": "속임", "등을 맡기지 않음": "여럿", "두 번 산 목숨": "고비", "올려다본 칼": "윗수" };
   function scars(tried, traits) {
     const t = tried || {}, names = (traits || []).map((x) => (typeof x === "string" ? x : x.n)), out = [];
-    for (const k in SCAR) { const deep = names.some((n) => DEEPEN[n] === k); if (deep || (t[k] || 0) >= SCAR[k].at) out.push({ n: k, acts: ["scar:" + k], s: deep ? 1.25 : 0.8, role: "scar" }); }
+    for (const k in SCAR) { const deep = names.some((n) => DEEPEN[n] === k); if (deep || (t[k] || 0) >= SCAR[k].at) out.push({ n: k, acts: ["scar:" + k], s: deep ? 1.3 : 1, amp: deep ? 1.7 : 1.35, role: "scar" }); }
     return out;
   }
   // 상대가 겪었을 일: 하는 일과 나이에서 읽는다. 사파와 떠돌이는 비무가 아니라 살아남는 싸움을 했다

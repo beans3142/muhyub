@@ -352,7 +352,8 @@
       for (const x of f.inner || []) {
         if (p && p.acts.includes(x.acts[0])) continue;
         if (x.kinds && f === c.a && c.form.weapon && !x.kinds.includes(c.form.weapon)) continue; // 손에 익은 병기로 칠 때만
-        run(c, x, f.id, st, 1);
+        const p0 = c.p, x0 = c.x; run(c, x, f.id, st, 1);
+        if (x.amp) { const w = f === c.a ? c.wall : 1; c.p = p0 + (c.p - p0) * x.amp * w; c.x = x0 * (1 + (c.x / x0 - 1) * x.amp * w); } // 손과 경험은 병기 무공보다 뚜렷하게 든다. 경지의 벽 앞에서는 덜 든다
       }
     }
   }

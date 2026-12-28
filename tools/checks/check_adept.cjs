@@ -6,7 +6,7 @@ const F = (r, o = {}) => ({ n: '무인', realm: r, stage: 1, sty: '강', exp: .5
 const T = { n: 0 }; let seed = 0;
 const run = (a, b, s) => { const g = B.create({ lethal: true, me: { ...a }, foes: [{ id: 'f1', ...b }], seed: s }); let k = 0; while (!g.over && k++ < 400) { if (B.waiting(g) === 'me') B.act(g, B.autoChoice(g)); else B.step(g); } assert(g.over);
   for (const e of g.log) for (const k of ['shell', 'crack', 'recoil', 'unity', 'burst']) if (e[k]) { T[k] = (T[k] || 0) + 1; const t = B.say(g, e); assert(t && !/\d|undefined|null|NaN/.test(t), k + ' ' + t); }
-  for (const e of g.log) if (e.k === 'aff' || e.k === 'leave') { T[e.k] = (T[e.k] || 0) + 1; const t = B.say(g, e); assert(!/\d|undefined|null/.test(t) && (e.k !== 'aff' || t), e.k + t); } return /승$/.test(g.over.stage); };
+  for (const e of g.log) if (/^(aff|leave|erupt)$/.test(e.k)) { T[e.k] = (T[e.k] || 0) + 1; const t = B.say(g, e); assert(!/\d|undefined|null/.test(t) && (e.k === 'leave' || t), e.k + t); } return /승$/.test(g.over.stage); };
 const rate = (a, b, n = 200) => { let w = 0; for (let i = 0; i < n; i++) { const f = i % 2; if (run(f ? b : a, f ? a : b, 7919 * ++seed) !== !!f) w++; } return 100 * w / n; };
 const say = (n, v, lo, hi) => { console.log(n, v.toFixed(1)); assert(v >= lo && v <= hi, `${n} ${v}`); };
 // 상성: 이기는 기운은 유리하고, 결까지 맞으면 압도한다. 경지의 벽은 넘지 못한다. 이김에는 모두 까닭이 있다
@@ -22,8 +22,9 @@ say('겪은 싸움이 있는 사람', rate(F(4, { inner: AD.scars({ 속임: 9, �
 { const P = { realm: 3 }, foe = { realm: 3, t: '사' }; for (let i = 0; i < 4; i++) AD.mark(P, foe, { lethal: true, hurt: 2 }); assert(P.tried.고비 === 4 && P.tried.속임 === 4 && !P.tried.윗수); const Q = { realm: 3 }; AD.mark(Q, foe, { spar: true, hurt: 2 }); assert(!Q.tried.고비); for (const k in AD.SCAR) assert(AD.learnLine(k), k); }
 for (const [n, k] of Object.entries(AD.DEEPEN)) { assert(TRAITS_ACQ.some(t => t.n === n), n); assert(AD.scars({}, [n]).some(x => x.n === k)); }
 // 호신강기와 합일의 수, 되돌아오는 내상
-say('화경 대 초절정', rate(F(6), F(5), 100), 90, 100); rate(F(6, { way: '마공' }), F(6, { unity: '검' })); rate(F(7), F(7, { way: '정종' }));
-for (const k of ['shell', 'crack', 'unity', 'recoil', 'aff', 'leave']) assert(T[k] > 0, '한 번도 나오지 않는다: ' + k); assert(T.shell > T.crack * 3);
+say('화경 대 초절정', rate(F(6), F(5), 100), 90, 100); rate(F(6, { way: '마공' }), F(6, { unity: '검' })); rate(F(7), F(7, { way: '정종' })); rate(F(6, { f: { sp: '빙' } }), F(6, { f: { wx: '화' } }), 60);
+say('초절정 마공 대 정종', rate(F(5, { way: '마공', pur: 70 }), F(5, { way: '정종', pur: 95 }), 300), 30, 52);
+for (const k of ['shell', 'crack', 'unity', 'recoil', 'aff', 'leave', 'erupt']) assert(T[k] > 0, '한 번도 나오지 않는다: ' + k); assert(T.shell > T.crack * 3);
 { const g = B.create({ lethal: true, me: F(5), foes: [{ id: 'f1', ...F(5) }], seed: 3 }); assert(!EN.canShell(g.fighters.me), '초절정은 호신강기를 두르지 못한다'); }
 // 창안: 바탕과 다른 무공이 나오고, 버린 것이 약점으로 남고, 신공은 나오지 않고, 이름이 조각을 말한다
 { const src = ARTS.filter(a => a.role === '공격' && ['일류', '상승', '절세', '신공'].includes(a.g)), seen = new Set(); let n = 0;
