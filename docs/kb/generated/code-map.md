@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f4e8d318a2984620f6f5837ac28ef99125ab6441243339d5aa425fb8e2318b11`
+런타임 지문: `c1a9c908a87483d26cfca27375777397e627b82eaa3794ab755ea5fe269477e6`
 
 ## 도메인별 핵심 경로
 
@@ -1267,7 +1267,7 @@ base: `(없음)`
 | [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #735 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #725 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #746 |
-| [ui/mapscene.js](../../../ui/mapscene.js) | 100 | v2/index.html #736 |
+| [ui/mapscene.js](../../../ui/mapscene.js) | 101 | v2/index.html #736 |
 | [ui/mapui.js](../../../ui/mapui.js) | 274 | v2/index.html #745 |
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #738 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #733 |
