@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `91bbe759ac90fbf540c15ed489726dbfe5f658e87fa9e80740b290e3d58cd26b`
+런타임 지문: `f79d8e25ae212765a603e388d7f35e2a57b2205b393fec341860870091444207`
 
 ## 도메인별 핵심 경로
 
@@ -1411,12 +1411,12 @@ base: `(없음)`
 | [data/draw/e2_02.js](../../../data/draw/e2_02.js) | 11166 | v2/index.html #651 |
 | [data/draw/e2_03.js](../../../data/draw/e2_03.js) | 5515 | v2/index.html #652 |
 | [data/draw/e2_04.js](../../../data/draw/e2_04.js) | 6016 | v2/index.html #653 |
-| [data/draw/e2_05.js](../../../data/draw/e2_05.js) | 6802 | v2/index.html #654 |
+| [data/draw/e2_05.js](../../../data/draw/e2_05.js) | 6815 | v2/index.html #654 |
 | [data/draw/e2_06.js](../../../data/draw/e2_06.js) | 5573 | v2/index.html #655 |
 | [data/draw/e2_07.js](../../../data/draw/e2_07.js) | 8364 | v2/index.html #656 |
 | [data/draw/e2_08.js](../../../data/draw/e2_08.js) | 5873 | v2/index.html #657 |
 | [data/draw/e2_09.js](../../../data/draw/e2_09.js) | 7588 | v2/index.html #658 |
-| [data/draw/e2_10.js](../../../data/draw/e2_10.js) | 5477 | v2/index.html #659 |
+| [data/draw/e2_10.js](../../../data/draw/e2_10.js) | 5478 | v2/index.html #659 |
 | [data/draw/e2_11.js](../../../data/draw/e2_11.js) | 5257 | v2/index.html #660 |
 | [data/draw/e2_12.js](../../../data/draw/e2_12.js) | 8756 | v2/index.html #661 |
 | [data/draw/e2_13.js](../../../data/draw/e2_13.js) | 6109 | v2/index.html #662 |
@@ -2081,7 +2081,7 @@ base: `(없음)`
 | [tools/checks/check_random.cjs](../../../tools/checks/check_random.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_realm_progression.js](../../../tools/checks/check_realm_progression.js) | 151 | 직접 src 목록 없음 |
 | [tools/checks/check_rules.cjs](../../../tools/checks/check_rules.cjs) | 67 | 직접 src 목록 없음 |
-| [tools/checks/check_scene.js](../../../tools/checks/check_scene.js) | 19 | 직접 src 목록 없음 |
+| [tools/checks/check_scene.js](../../../tools/checks/check_scene.js) | 22 | 직접 src 목록 없음 |
 | [tools/checks/check_scene_flow.cjs](../../../tools/checks/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
 | [tools/checks/check_scene_lines.js](../../../tools/checks/check_scene_lines.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_scenes.js](../../../tools/checks/check_scenes.js) | 47 | 직접 src 목록 없음 |
@@ -2222,8 +2222,10 @@ base: `(없음)`
 | [tools/qa/play_origins_qa.cjs](../../../tools/qa/play_origins_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/play_tang_qa.cjs](../../../tools/qa/play_tang_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/preview_cast_visuals.cjs](../../../tools/qa/preview_cast_visuals.cjs) | 16 | 직접 src 목록 없음 |
+| [tools/qa/qa.cjs](../../../tools/qa/qa.cjs) | 77 | 직접 src 목록 없음 |
 | [tools/qa/qa_auto_lives.cjs](../../../tools/qa/qa_auto_lives.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/qa/qa_blind_audit.cjs](../../../tools/qa/qa_blind_audit.cjs) | 27 | 직접 src 목록 없음 |
+| [tools/qa/qa_dump.cjs](../../../tools/qa/qa_dump.cjs) | 47 | 직접 src 목록 없음 |
 | [tools/qa/qa_life_faces.js](../../../tools/qa/qa_life_faces.js) | 20 | 직접 src 목록 없음 |
 | [tools/qa/qa_life_sheet.py](../../../tools/qa/qa_life_sheet.py) | 17 | 직접 src 목록 없음 |
 | [tools/qa/qa_play.cjs](../../../tools/qa/qa_play.cjs) | 41 | 직접 src 목록 없음 |
