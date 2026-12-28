@@ -440,45 +440,45 @@
   "ko": "뇌천붕 · 어린 시절",
   "age": 12,
   "sex": "male",
-  "prompt": "2026-12-28 새 초상 (승인)",
   "src": "_workspace/cast_refresh_unfinished/approved_selections/뇌천붕_어린 시절_C_승인.png",
-  "srcSha256": "615a1ee8ae8cc5caa8163a3ca6536d882ef73c78069121ad56885679f245952c"
+  "srcSha256": "615a1ee8ae8cc5caa8163a3ca6536d882ef73c78069121ad56885679f245952c",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_noecheonbung_s1",
   "ko": "뇌천붕 · 소년기",
   "age": 20,
   "sex": "male",
-  "prompt": "2026-12-28 새 초상 (승인)",
   "src": "_workspace/cast_refresh_unfinished/approved_selections/뇌천붕_소년기_C_승인.png",
-  "srcSha256": "dc49b814c50c495b6607217c7e01eedc23362dd9af4a1fb24a71ef73dd117b84"
+  "srcSha256": "dc49b814c50c495b6607217c7e01eedc23362dd9af4a1fb24a71ef73dd117b84",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_noecheonbung",
   "ko": "뇌천붕 · 전성기",
   "age": 30,
   "sex": "male",
-  "prompt": "2026-12-28 새 초상 (승인)",
   "src": "_workspace/cast_refresh_unfinished/round2/approved/뇌천붕_전성기_C_승인.png",
-  "srcSha256": "982cf56217a8a9ec1adb2b37fa7487d3bc4838b7fc70166cc0197eb67f1a5fe1"
+  "srcSha256": "982cf56217a8a9ec1adb2b37fa7487d3bc4838b7fc70166cc0197eb67f1a5fe1",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_noecheonbung_s3",
   "ko": "뇌천붕 · 중년",
   "age": 48,
   "sex": "male",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "src": "_workspace/cast_refresh_unfinished/approved_selections/뇌천붕_중년기_B_승인.png",
-  "srcSha256": "166ebbb61e525367d6689fbfdaf75bae730eead52da89a3eb2756f502e9161b9"
+  "src": "_workspace/cast_refresh_unfinished/approved_selections/뇌천붕_중년기_B_무기수정.png",
+  "srcSha256": "435e7ea652941067a20f1a20b3f9796bd69329e8ac053bbdb1b5be4f0fa7d597",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_noecheonbung_s4",
   "ko": "뇌천붕 · 노년",
   "age": 64,
   "sex": "male",
-  "prompt": "2026-12-28 새 초상 (승인)",
   "src": "_workspace/cast_refresh_unfinished/approved_selections/뇌천붕_노년기_B_승인.png",
-  "srcSha256": "4105ec95d700b84181841f5b485aee3ecacc5e38255fc0c2baef7e875f8e8add"
+  "srcSha256": "4105ec95d700b84181841f5b485aee3ecacc5e38255fc0c2baef7e875f8e8add",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_guyangcheok_s0",
@@ -636,8 +636,8 @@
   "age": 8,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/candidates/seolharin/설하린_어린 시절_비교A.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "f17a69cf46ccc1a7e671386a87a860e25e1282697ff7d3163333e91a2bbee0cd"
+  "srcSha256": "f17a69cf46ccc1a7e671386a87a860e25e1282697ff7d3163333e91a2bbee0cd",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_seolharin_s1",
@@ -645,18 +645,18 @@
   "age": 17,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/candidates/seolharin/설하린_소년기_비교A.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "58948724f8765a1fcb3a3c1c6a39385120e94c8fdb02d51330bfba39ab342a68"
+  "srcSha256": "58948724f8765a1fcb3a3c1c6a39385120e94c8fdb02d51330bfba39ab342a68",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_seolharin_s1_white",
   "ko": "설하린 · 빙백신공을 배운 뒤",
   "age": 20,
   "sex": "female",
-  "prompt": "2026-12-28 새 초상 (승인)",
   "src": "_workspace/cast_refresh_unfinished/candidates/seolharin/설하린_소년기 빙공 후_비교A.png",
   "srcSha256": "e2887cc49bdb357025f15e8d3e1c58f1fa29fdcb3dc3bc716a6e3931a140038f",
-  "variantOf": "V2_seolharin_s1"
+  "variantOf": "V2_seolharin_s1",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_seolharin",
@@ -664,8 +664,8 @@
   "age": 28,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/candidates/seolharin/설하린_전성기_비교A.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "20a5b0bf22fb6c2a2103f088a2881b92a0d8441b609d87fe0cd4e02285522c9a"
+  "srcSha256": "20a5b0bf22fb6c2a2103f088a2881b92a0d8441b609d87fe0cd4e02285522c9a",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_seolharin_s3",
@@ -673,8 +673,8 @@
   "age": 48,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/round4/approved/설하린_중년_A_문주복_승인.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "64bb4c32d61585cb2619ef9cf3ad7798df2441752eb26345c18d813adf2fa5d5"
+  "srcSha256": "64bb4c32d61585cb2619ef9cf3ad7798df2441752eb26345c18d813adf2fa5d5",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_seolharin_s4",
@@ -682,8 +682,8 @@
   "age": 70,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/round4/설하린_노년_B.png",
-  "prompt": "2026-12-28 새 초상 (검수 전)",
-  "srcSha256": "381103eaf68a75c75f0c41a7026fe2107099c47b15dc312ac11ee558a3f6a821"
+  "srcSha256": "381103eaf68a75c75f0c41a7026fe2107099c47b15dc312ac11ee558a3f6a821",
+  "prompt": "2026-12-28 새 초상 (검수 전)"
  },
  {
   "id": "V2_gwakeunseol_s0",
@@ -731,8 +731,8 @@
   "age": 8,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/approved_selections/강소어_어린 시절_A_승인.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "28f936008191c4c8b81b04775604e870c155d86b3e3c51c789a70e6fc5d2d0cc"
+  "srcSha256": "28f936008191c4c8b81b04775604e870c155d86b3e3c51c789a70e6fc5d2d0cc",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_gangsoeo_s1",
@@ -740,8 +740,8 @@
   "age": 17,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/approved_selections/강소어_소년기_A_승인.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "f193dbda143f9a99a1ff792097973b3cfca163ba5fd50fb628578aca29143c1f"
+  "srcSha256": "f193dbda143f9a99a1ff792097973b3cfca163ba5fd50fb628578aca29143c1f",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_gangsoeo",
@@ -749,8 +749,8 @@
   "age": 28,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/round2/approved/강소어_전성기_A_승인.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "49b376aeb75e69234959067ea249686a78d17514e54af86941683ad2934dc12d"
+  "srcSha256": "49b376aeb75e69234959067ea249686a78d17514e54af86941683ad2934dc12d",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_gangsoeo_s3",
@@ -758,8 +758,8 @@
   "age": 48,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/round2/approved/강소어_중년기_A_승인.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "d469f92e9e0fa213fe39f580c3853a459534f3087ebdd161d35dde60fd95bbbe"
+  "srcSha256": "d469f92e9e0fa213fe39f580c3853a459534f3087ebdd161d35dde60fd95bbbe",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_bangsoyeon_s0",
@@ -1039,8 +1039,8 @@
   "age": 8,
   "sex": "male",
   "src": "_workspace/cast_refresh_unfinished/candidates/docheongha/도청하_어린 시절_비교B.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "c5ad73aa8b3123c235d5f1e3e029829ef0f15387f9401f2466e1b1f8644e45e9"
+  "srcSha256": "c5ad73aa8b3123c235d5f1e3e029829ef0f15387f9401f2466e1b1f8644e45e9",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_docheongha_s1",
@@ -1048,8 +1048,8 @@
   "age": 17,
   "sex": "male",
   "src": "_workspace/cast_refresh_unfinished/candidates/docheongha/도청하_소년기_비교B.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "2732281780a173c993869d491801214cd6c0a8e759fe001d066d0569e3149a4d"
+  "srcSha256": "2732281780a173c993869d491801214cd6c0a8e759fe001d066d0569e3149a4d",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_docheongha",
@@ -1057,8 +1057,8 @@
   "age": 28,
   "sex": "male",
   "src": "_workspace/cast_refresh_unfinished/candidates/docheongha/도청하_전성기_비교B.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "6a4384d1c80167ea2485e446dd4e63995c13cd2a8612b938a04d1bba6b9bc5e8"
+  "srcSha256": "6a4384d1c80167ea2485e446dd4e63995c13cd2a8612b938a04d1bba6b9bc5e8",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_docheongha_s3",
@@ -1066,8 +1066,8 @@
   "age": 48,
   "sex": "male",
   "src": "_workspace/cast_refresh_unfinished/round2/candidates/docheongha/도청하_중년기_비교B_팔자주름.png",
-  "prompt": "2026-12-28 새 초상 (검수 전)",
-  "srcSha256": "7150b5f99aca32bf99f955e66a69ba6dac7062120c88ce7c765fb8b392161909"
+  "srcSha256": "7150b5f99aca32bf99f955e66a69ba6dac7062120c88ce7c765fb8b392161909",
+  "prompt": "2026-12-28 새 초상 (검수 전)"
  },
  {
   "id": "V2_docheongha_s4",
@@ -1075,8 +1075,8 @@
   "age": 70,
   "sex": "male",
   "src": "_workspace/cast_refresh_unfinished/round2/approved/도청하_노년기_B_승인.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "cfd1beb5639cb6b9199735bf4921010a29c35dfa85056cffb83d98f859496113"
+  "srcSha256": "cfd1beb5639cb6b9199735bf4921010a29c35dfa85056cffb83d98f859496113",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_hyeoksoun",
@@ -1212,8 +1212,8 @@
   "age": 8,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/candidates/yeomsohwa/염소화_어린 시절_비교A.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "1249e77c69daa5f8473aab5149a1d5e8b16731beca5592f89b245c3ff2f1f9bc"
+  "srcSha256": "1249e77c69daa5f8473aab5149a1d5e8b16731beca5592f89b245c3ff2f1f9bc",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_yeomsohwa_s1",
@@ -1221,8 +1221,8 @@
   "age": 17,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/candidates/yeomsohwa/염소화_소년기_비교A.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "3fa099dade5c97770f00506d7738955c9f2c59ddab00409d691a838f9e14e87d"
+  "srcSha256": "3fa099dade5c97770f00506d7738955c9f2c59ddab00409d691a838f9e14e87d",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_yeomsohwa",
@@ -1230,8 +1230,8 @@
   "age": 28,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/candidates/yeomsohwa/염소화_전성기_비교A.png",
-  "prompt": "2026-12-28 새 초상 (승인)",
-  "srcSha256": "1e4d282b5540ea310cecee112f2d7f5086c6761ee6cdaaacf88cc54e9546469c"
+  "srcSha256": "1e4d282b5540ea310cecee112f2d7f5086c6761ee6cdaaacf88cc54e9546469c",
+  "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
   "id": "V2_yeomsohwa_s3",
@@ -1239,8 +1239,8 @@
   "age": 48,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/round4/염소화_중년_A.png",
-  "prompt": "2026-12-28 새 초상 (검수 전)",
-  "srcSha256": "6f3e4be13bc6a4a54baf15bc1875c3271e9b4f9c5a55c980d4e1849844126408"
+  "srcSha256": "6f3e4be13bc6a4a54baf15bc1875c3271e9b4f9c5a55c980d4e1849844126408",
+  "prompt": "2026-12-28 새 초상 (검수 전)"
  },
  {
   "id": "V2_yeomsohwa_s4",
@@ -1248,8 +1248,8 @@
   "age": 70,
   "sex": "female",
   "src": "_workspace/cast_refresh_unfinished/round4/염소화_노년_A.png",
-  "prompt": "2026-12-28 새 초상 (검수 전)",
-  "srcSha256": "494c83aa9a0ad225ce11ced865670e88ddea2793a5077a6917da20f6ee58a9a5"
+  "srcSha256": "494c83aa9a0ad225ce11ced865670e88ddea2793a5077a6917da20f6ee58a9a5",
+  "prompt": "2026-12-28 새 초상 (검수 전)"
  },
  {
   "id": "V2_wisocheong_s1_daily",

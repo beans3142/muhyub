@@ -41,7 +41,7 @@ TABLE = {
     N + '_s0': ('approved_selections/뇌천붕_어린 시절_C_승인.png', 12, '뇌천붕 · 어린 시절', OK),
     N + '_s1': ('approved_selections/뇌천붕_소년기_C_승인.png', 20, '뇌천붕 · 소년기', OK),
     N: ('round2/approved/뇌천붕_전성기_C_승인.png', 30, '뇌천붕 · 전성기', OK),
-    N + '_s3': ('approved_selections/뇌천붕_중년기_B_승인.png', 48, '뇌천붕 · 중년', OK),
+    N + '_s3': ('approved_selections/뇌천붕_중년기_B_무기수정.png', 48, '뇌천붕 · 중년', OK),
     N + '_s4': ('approved_selections/뇌천붕_노년기_B_승인.png', 64, '뇌천붕 · 노년', OK),
 }
 RETIRED = [G + '_s4']  # 땋은 머리의 옛 그림. 새 얼굴과 다른 사람으로 보인다
