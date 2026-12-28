@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `76dcfa8967373c0d5d7c4245814921557104c8bd0fe0ec180b53e14b7e0cde24`
+런타임 지문: `077ccb506fefa9ce2120cab56b61d3f01ea3199790a56d30ef760909e83bdc2c`
 
 ## 도메인별 핵심 경로
 
@@ -1964,9 +1964,9 @@ base: `(없음)`
 | [v2/data/leadev/bangsoyeon.js](../../../v2/data/leadev/bangsoyeon.js) | 2463 | v2/index.html #503 |
 | [v2/data/leadev/bangsoyeon_bit.js](../../../v2/data/leadev/bangsoyeon_bit.js) | 1269 | v2/index.html #514 |
 | [v2/data/leadev/bangsoyeon_talk.js](../../../v2/data/leadev/bangsoyeon_talk.js) | 1778 | v2/index.html #504 |
-| [v2/data/leadev/dangseol.js](../../../v2/data/leadev/dangseol.js) | 4597 | v2/index.html #479 |
+| [v2/data/leadev/dangseol.js](../../../v2/data/leadev/dangseol.js) | 4578 | v2/index.html #479 |
 | [v2/data/leadev/dangseol_bit.js](../../../v2/data/leadev/dangseol_bit.js) | 1567 | v2/index.html #481 |
-| [v2/data/leadev/dangseol_talk.js](../../../v2/data/leadev/dangseol_talk.js) | 1588 | v2/index.html #480 |
+| [v2/data/leadev/dangseol_talk.js](../../../v2/data/leadev/dangseol_talk.js) | 1586 | v2/index.html #480 |
 | [v2/data/leadev/dangsomi.js](../../../v2/data/leadev/dangsomi.js) | 5244 | v2/index.html #476 |
 | [v2/data/leadev/dangsomi_bit.js](../../../v2/data/leadev/dangsomi_bit.js) | 1327 | v2/index.html #478 |
 | [v2/data/leadev/dangsomi_talk.js](../../../v2/data/leadev/dangsomi_talk.js) | 2017 | v2/index.html #477 |
@@ -2011,9 +2011,9 @@ base: `(없음)`
 | [v2/data/leadmini2.js](../../../v2/data/leadmini2.js) | 581 | v2/index.html #467 |
 | [v2/data/leadmini3.js](../../../v2/data/leadmini3.js) | 464 | v2/index.html #468 |
 | [v2/data/leadmini4.js](../../../v2/data/leadmini4.js) | 640 | v2/index.html #469 |
-| [v2/data/leadmini5.js](../../../v2/data/leadmini5.js) | 607 | v2/index.html #470 |
+| [v2/data/leadmini5.js](../../../v2/data/leadmini5.js) | 620 | v2/index.html #470 |
 | [v2/data/leadmini6.js](../../../v2/data/leadmini6.js) | 992 | v2/index.html #471 |
-| [v2/data/leads.js](../../../v2/data/leads.js) | 10424 | v2/index.html #437 |
+| [v2/data/leads.js](../../../v2/data/leads.js) | 10430 | v2/index.html #437 |
 | [v2/data/local.js](../../../v2/data/local.js) | 182 | v2/index.html #545 |
 | [v2/data/massif.js](../../../v2/data/massif.js) | 20 | v2/index.html #521 |
 | [v2/data/milk.js](../../../v2/data/milk.js) | 156 | v2/index.html #615 |
@@ -2042,7 +2042,7 @@ base: `(없음)`
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #554 |
 | [v2/data/spawn.js](../../../v2/data/spawn.js) | 122 | v2/index.html #602 |
 | [v2/data/townyear.js](../../../v2/data/townyear.js) | 500 | v2/index.html #597 |
-| [v2/data/turning.js](../../../v2/data/turning.js) | 255 | v2/index.html #441 |
+| [v2/data/turning.js](../../../v2/data/turning.js) | 260 | v2/index.html #441 |
 | [v2/data/village.js](../../../v2/data/village.js) | 148 | v2/index.html #598 |
 | [v2/data/village/a.js](../../../v2/data/village/a.js) | 322 | v2/index.html #599 |
 | [v2/data/village/b.js](../../../v2/data/village/b.js) | 315 | v2/index.html #600 |
@@ -2171,6 +2171,7 @@ base: `(없음)`
 | [tools/checks/check_lead_born.cjs](../../../tools/checks/check_lead_born.cjs) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_lead_events.cjs](../../../tools/checks/check_lead_events.cjs) | 99 | 직접 src 목록 없음 |
 | [tools/checks/check_legacy.cjs](../../../tools/checks/check_legacy.cjs) | 19 | 직접 src 목록 없음 |
+| [tools/checks/check_life_order.cjs](../../../tools/checks/check_life_order.cjs) | 30 | 직접 src 목록 없음 |
 | [tools/checks/check_life_titles.cjs](../../../tools/checks/check_life_titles.cjs) | 525 | 직접 src 목록 없음 |
 | [tools/checks/check_linebook.js](../../../tools/checks/check_linebook.js) | 44 | 직접 src 목록 없음 |
 | [tools/checks/check_local.cjs](../../../tools/checks/check_local.cjs) | 49 | 직접 src 목록 없음 |
@@ -2225,7 +2226,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 68 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 117 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 118 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 668 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 156 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
