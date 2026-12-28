@@ -18,7 +18,7 @@ const burn = P => A.st(P).burn || {}, own = (P, k) => burn(P)[k] != null ? stage
 R.town = (P, id) => { if (!P || !P.v2) return null; const b = last(P, 'town', id); return worse(own(P, 'p:' + id), b && stage(P.year - b.y, D.TOWN_YEAR)); };
 // 싸움이 지나간 고을의 둘레 마을은 셋에 하나꼴로 탔다. 어느 마을인지는 세계마다 정해져 있다
 R.vil = function (P, v) {
-  if (!P || !P.v2 || !v) return null; let out = own(P, v.id);
+  if (!P || !P.v2 || !v) return null; let out = own(P, v.id); const T = own(P, 'p:' + v.town); if (T && A.hash(`${P.seed}|탄마을|${v.id}`) < .36) out = worse(out, T);
   for (const e of D.EV) { const y = fired(P)[e.ev], at = e.vil === true ? e.town : e.vil || []; if (y == null || y > P.year || !at.includes(v.town) || A.hash(`${P.world.v2.seed}|탄마을|${e.ev}|${v.id}`) > .36) continue; out = worse(out, stage(P.year - y, D.TOWN_YEAR)); }
   return out;
 };
