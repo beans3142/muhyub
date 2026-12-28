@@ -1613,6 +1613,8 @@ function surge(P, o = {}) {
   return out;
 }
 const RESOLVE = { 신중: [0.95, 1.15], 평상: [1, 1], 사생결단: [1.1, 0.8], 동귀어진: [1.25, 0.6], 회광반조: [1.5, 0.8] }; // 회광반조: 위중한 몸, 생에 한 번(engine/cultivation/artfx.js)
+// 이 싸움이 손으로 겨루는 판(v2/combat)으로 열리는가. 열리면 앞에서 각오를 묻지 않는다
+function boutLive(P, n, opts = {}) { return !!(LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !opts.noBout && !n.beast && P.alive && !(P.age < 15 && P.realm === 0 && /아이|골목대장|꼬마|동무/.test(n.role || ''))); }
 // 싸움(1단계 6장): 결과 단계와 부상·죽음
 function* fight(P, n, opts = {}) {
   let res = '평상'; P.fightY = P.year; // 마지막으로 칼을 쓴 해(녹슨 칼 같은 일이 맞게)
@@ -1630,7 +1632,7 @@ function* fight(P, n, opts = {}) {
   const kidF = P.age < 15 && P.realm === 0, qiS = kidF || !LIFE.QC ? 1 : opts.boutQi != null ? opts.boutQi : LIFE.QC.qiStart(P);
   if (!opts.noScene && !opts.quiet && LIFE.QC && LIFE.QC.qiNote(qiS)) say(P, LIFE.QC.qiNote(qiS), 'muted');
   if (opts.res) res = opts.res;
-  if (opts.lethal && !P.auto && !opts.res && opts.expect !== 'easy') { // 장면이 이미 '쉬운 상대'로 본 싸움에 각오를 다시 묻지 않는다(2026-12-09 QA)
+  if (opts.lethal && !P.auto && !opts.res && opts.expect !== 'easy' && !boutLive(P, n, opts)) { // 장면이 이미 '쉬운 상대'로 본 싸움에 각오를 다시 묻지 않는다(2026-12-09 QA)
     const odds = guessOdds(P, n, per);
     const pw = winP(P, wuwei(P), npcWuwei(Object.assign({}, n, { realm: per.know ?? n.realm, edge: n.edgeSeen ? n.edge : null })), 1), grave = (n.rels || []).some(r => ['원수', '맞수'].includes(r));
     // odds는 읽는 사람의 느낌글(engine/events/reader.js)이라 '이길 만하다'와 같을 일이 없다. 가늠한 승산(pw)으로 가른다(2026-12-09 QA: '내 상대가 아니다' 앞에서 동귀어진을 물었다)
@@ -1695,7 +1697,8 @@ function* fight(P, n, opts = {}) {
   let p = winP(P, a * (afx ? afx.a : 1) * (qnx ? qnx.mul : 1), b, m, tilt * (afx ? afx.tilt : 1), hi);
   if (opts.pMul) p = clamp(p * opts.pMul, 0, 1);
   // 전투 중 돈오(2026-12-03 사용자: 전투 중에 깨달음을 얻어 내공이 극적으로 오르는 맛): 목숨을 건 팽팽한 싸움, 특히 밀리는 중에 사생결단으로 나설 때 드물게 벽이 깨진다(engine/events/scene.js SC.dono)
-  if (!kid && LIFE.SC && LIFE.SC.dono && P.alive) { const d = yield* LIFE.SC.dono(P, n, opts, res, p); if (d) { p = clamp(p + (1 - p) * 0.6, 0, 0.97); opts._dono = 1; } }
+  const donoP = p, liveB = boutLive(P, n, opts); // 손으로 겨루는 판에서는 판 안에서 터진다(SC.donoReady)
+  if (!kid && LIFE.SC && LIFE.SC.dono && P.alive && !(liveB && p > 0.015 && p < 0.94)) { const d = yield* LIFE.SC.dono(P, n, opts, res, p); if (d) { p = clamp(p + (1 - p) * 0.6, 0, 0.97); opts._dono = 1; } }
   // 세부 몸: 반응은 첫 수를, 지속은 목숨을 건 긴 싸움을 가른다
   if (!kid) { const re = clamp(statMod(P, '반응') / 200, -0.1, 0.1), ji = opts.lethal ? clamp(statMod(P, '지속') / 300, -0.07, 0.07) : 0; p = clamp(p * (1 + re + ji + (LIFE.BS && LIFE.BS.fightEdge ? LIFE.BS.fightEdge(P) : 0)), 0, 1); P.bodyEdge = Math.abs(re) >= 0.06 ? (re > 0 ? '반응' : '굼뜸') : Math.abs(ji) >= 0.05 ? (ji > 0 ? '지속' : '지침') : null; }
   // 몰래 받은 절학: 목숨이 걸린 자리에서는 숨길 까닭이 없다(2026-12-09 사용자)
@@ -1704,7 +1707,7 @@ function* fight(P, n, opts = {}) {
   // 손으로 겨루는 판(v2/combat, 2026-12-11): 화면이 판을 받아 주면 한 수씩 주고받아 결과 단계를 정한다. 판정기는 위에서 구한 승산 p를 바탕으로 맞춰져 있다.
   // 자동 진행·조용한 싸움·아이 주먹다짐·짐승은 예전처럼 굴림으로 정한다. 화면이 없으면(시뮬레이션) 아무것도 돌려주지 않아 굴림으로 간다
   let played = null, boutSpec = null;
-  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && (opts.spar || (p > 0.06 && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
+  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && (opts.spar || (p > (opts.lethal ? 0.015 : 0.06) && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
     const boutContext = { power: clamp((a / Math.max(.01, wuwei(P) * sMul)) * m * (opts.pMul || 1) * (afx ? afx.a : 1), .4, 2.5), foePower: afx ? afx.b : 1, guard: res === '신중' ? .05 : res === '동귀어진' ? -.08 : res === '사생결단' ? -.03 : 0, cost: res === '동귀어진' ? 1.5 : res === '사생결단' ? 1.25 : 1, variance: clamp(.2 / (tilt * (afx ? afx.tilt : 1)),.1,.4) };
     boutSpec = LIFE.BOUT.specFromGame(LIFE,P,n,Object.assign({},opts,{boutContext,qiStart:qiS}),p);
     { // 지면 죽는가를 판에 들어가기 전에 굴려 둔다. 판의 끝 글(「죽었다」)과 이 생의 결말이 같게(2026-12-15 사용자)
@@ -1714,9 +1717,10 @@ function* fight(P, n, opts = {}) {
       if (lkPre > 0 || mercPre) boutSpec.fate0 = { u: P.R(), 패: (mercPre ? 0.45 : lkPre * 0.2) * rmPre, 대패: Math.min(0.9, (mercPre ? 0.62 : lkPre * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * dm) };
       if (boutSpec.fate0 && LIFE.BR.mortal(P)) { boutSpec.fate = boutSpec.fate0; } // 죽지 않을 판이면 판의 끝도 죽음으로 그리지 않는다. 그만한 패배는 사경으로 이어진다(아래 fell)
     }
+    boutSpec.donoReady = LIFE.SC && LIFE.SC.donoReady ? LIFE.SC.donoReady(P, n, opts, res, donoP) : false;
     played = yield { combat: boutSpec };
     if (!played || !played.stage) played = null;
-    else { if(played.subdued){opts.wasLethal=!!opts.lethal;opts.lethal=false;opts.subdued=true;} P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year, mo: P.month }; } // 싸우며 얻은 깨달음·상대의 몸에 남은 것은 승패 줄 다음에 적는다(아래)
+    else { if (played.doomed) { res = '동귀어진'; P._stake = true; } /* 판 안에서 목숨을 던지는 수를 골랐다(bout.js doom) */  if(played.subdued){opts.wasLethal=!!opts.lethal;opts.lethal=false;opts.subdued=true;} P.lastBout = { hp: played.hp, hurt: played.hurt, turns: played.turns, fled: played.fled, wound: played.wound && played.wound.lv ? played.wound : null, used: true, y: P.year, mo: P.month }; } // 싸우며 얻은 깨달음·상대의 몸에 남은 것은 승패 줄 다음에 적는다(아래)
   }
   // 굴림으로 정하는 싸움: 단전이 덜 찬 채 들어서면 승산이 줄어든다(장면 싸움은 장면 안의 수가 이미 내력을 따졌다)
   if (!played && opts.boutQi == null && qiS < 1 && P.realm >= 1) p = clamp(p * (1 - (P.realm >= 4 ? 0.35 : 0.2) * (1 - qiS)), 0, 1); // 기를 내보내는 절정부터 내력이 더 크게 갈린다
@@ -1779,7 +1783,7 @@ function* fight(P, n, opts = {}) {
     const hit = !played && ((stage === '신승' && P.R() < 0.5) || (stage === '승' && P.R() < 0.15)); /* 무난히 이긴 싸움에서 자꾸 스치지 않게(2026-12-04) */
     if (hit && check(P, '강골', 70, 0, '칼을 몸으로 받는다 · 부상').ok) { if (!opts.quiet && P.R() < 0.5) say(P, '칼이 몸에 닿았지만 뼈가 받아냈다. 멍만 들었다.', 'muted'); }
     else if (hit) hurtMe(P, 1, { kind: '외상', why: stage === '신승' ? `${J(n.name, '을를')} 간신히 이기며 칼을 맞았다` : `${J(n.name, '과와')} 싸우다 스쳤다` });
-    if (res === '동귀어진' && win && !opts.subdued) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
+    if (res === '동귀어진' && win && !opts.subdued && (!played || played.mutual)) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
     // 지면 달아날 틈을 본다(1단계 6-4 도주). 경지가 낮을수록 어렵다
     const fled = !!(played && played.fled) || (!played && !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15 + (afx ? afx.flee : 0), '진 자리에서 몸을 뺀다 · 도주 · 도망').ok);
     if (fled) say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted');
@@ -6672,11 +6676,11 @@ function* realmGap(P, n, title, opts, per) {
         else say(P, pk(P, [`고개를 숙이고 길을 비켰다. ${J(who, '은는')} 눈길 한 번 주지 않고 지나갔다.`, `포권하고 물러섰다. ${J(who, '이가')} 가볍게 고개를 끄덕였다.`]), 'muted');
         if (home) say(P, '식구 딸린 몸이 물러선 것을 두고 흉보는 사람은 없었다.', 'muted'); else addFame(P, -3); return { win: false, retreat: true, outcome: '실패', per };
       }
-      say(P, '숙여도 소용없었다. 상대는 처음부터 목숨을 노리고 있었다.', 'ng');
+      say(P, '숙여도 소용없었다. 상대는 처음부터 목숨을 노리고 있었다.', 'ng'); P._entered = { n, line: '숙여도 소용없었다. 상대는 처음부터 목숨을 노리고 있었다.' };
     } else if (ch === 1) {
       if (check(P, '순발', 50, (gap + 2) * 10 + P.real / 50 + (home ? 10 : 0)).ok) { say(P, '틈을 보아 정신없이 달아났다. 뒤돌아볼 겨를도 없었다.', 'muted'); addFame(P, -5); return { win: false, retreat: true, outcome: '실패', per }; }
-      say(P, '달아나려 했지만 한 걸음 만에 길이 막혔다.', 'ng');
-    }
+      say(P, '달아나려 했지만 한 걸음 만에 길이 막혔다.', 'ng'); P._entered = { n, line: '달아나려 했지만 한 걸음 만에 길이 막혔다.' };
+    } else if (!P.auto) P._entered = { n, line: '' };
   }
   return null;
 }
@@ -6719,6 +6723,7 @@ function* fightAsk(P, n, title, opts = {}) {
     const ch = P.auto ? (P.R() < 0.75 ? 1 : 0) : yield { ask: title, text: `${foeLine(per)} ${wt}. 지금 싸우면 힘을 다 쓰지 못한다.`, options: [['그래도 맞선다', guessOdds(P, n, per)], ['몸을 사리고 물러선다', '명성이 조금 깎인다']], who: n };
     if (!P.auto) { say(P, `${foeLine(per)} ${wt}.`, 'act'); say(P, `▸ ${ch === 1 ? '몸을 사리고 물러선다' : '그래도 맞선다'}`, 'pick'); }
     if (ch === 1) { addFame(P, -5); say(P, `${wt}. 싸움을 피했다.`, 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+    if (!P.auto) P._entered = { n, line: '' };
   }
   if (!P.auto && P.age >= 12 && !n.intel && (n.realm >= P.realm || n.epithet || n.men) && P.wealth >= 1 && !LIFE.SC) { // 25단계: 장면 싸움이 읽기를 대신한다
     // 23단계: 알아보기는 쓸모가 있어야 한다. 눈썰미로 보거나(돈 안 듦) 근처 사람에게 몇 푼 쥐여 주고 묻는다. 진짜 경지·쓰는 무공·성미·버릇을 알면 이번 싸움이 한결 낫다
@@ -6742,11 +6747,12 @@ function* fightAsk(P, n, title, opts = {}) {
     }
   }
   if (n.men && myMen(P) > 0) {
-    const ch = P.auto ? (myMen(P) >= n.men / 3 ? 0 : 1) : yield { ask: title, text: `무리 ${menWord(n.men)}. 나를 따르는 사람이 ${menWord(myMen(P))}이다.${opts.fore || ''}`, options: [['무리를 이끌고 맞선다', ''], engOpt(P, '우두머리와 겨룬다', { foe: n, per }, '')], who: n };
+    const ch = P.auto ? (myMen(P) >= n.men / 3 ? 0 : 1) : yield { ask: title, text: `${foeLine(per, n)} 저쪽 무리는 ${menWord(n.men)}, 나를 따르는 사람이 ${menWord(myMen(P))}이다.${opts.fore || ''}`, options: [['무리를 이끌고 맞선다', ''], engOpt(P, '우두머리와 겨룬다', { foe: n, per }, '')], who: n };
     if (ch === 0) return yield* groupFight(P, { men: n.men, avg: Math.max(0, n.realm - 1), leader: n });
+    if (!P.auto) P._entered = { n, line: '' };
   }
   // 대사: 장면 싸움이 없는 길(자동 진행)에서는 칼을 섞기 전에 한마디 한다. 장면 싸움은 장면 안에서 말한다
-  if (LIFE.TI && !opts.spar && P.age >= 10) { const w = LIFE.TI.why(P, n, opts); if (w) say(P, w, 'muted', P.month); }
+  if (LIFE.TI && !opts.spar && P.age >= 10) { const w = LIFE.TI.why(P, n, opts); if (w && boutLive(P, n, opts) && sceneFight(P, n, opts)) opts = Object.assign({}, opts, { whyLine: w }); /* 까닭은 싸움으로 들어가는 장면이 보여 준다 */ else if (w) say(P, w, 'muted', P.month); }
   if (opts.spar && LIFE.TI) LIFE.TI.sideSpar(P, n, opts); // 정파 대 마두·공적: 비무가 생사결로 바뀐다(말도 그쪽으로)
   if (LIFE.talk && n.name && !opts.quiet && !opts.scene && !opts.sideChecked && P.age >= 12 && (P.auto || !LIFE.SC) && P.R() < 0.85) { const l = LIFE.talk(P, n, opts.spar ? 'spar' : 'foe'); if (l) say(P, `${J(n.name, '이가')} ${pk(P, ['말했다.', '입을 열었다.', '칼끝을 들며 말했다.'])} ${l}`, 'act', P.month); }
   const r = yield* fight(P, n, Object.assign({ title }, opts, { noGap: true })); /* 경지 차는 위에서 이미 물었다. 「그래도 맞선다」 뒤에 같은 물음이 한 번 더 오던 것(2026-12-16 1배 QA) */
@@ -11226,7 +11232,7 @@ LIFE.srcPop = (P, n) => { const S = P && SRC_STACK.get(P); if (S && n >= 0 && n 
 function srcWrap(name, fn, idf) { return function* (P) { const n = LIFE.srcPush(P, idf ? idf.apply(null, arguments) : name); try { return yield* fn.apply(this, arguments); } finally { LIFE.srcPop(P, n); } }; }
 commitYear = srcWrap('commitYear', commitYear); fight = srcWrap('fight', fight); recruitGo = srcWrap('recruitGo', recruitGo); birth = srcWrap('birth', birth); earlyYear = srcWrap('earlyYear', earlyYear); gateYear = srcWrap('gateYear', gateYear); storyFx = srcWrap('storyFx', storyFx); sagaYear = srcWrap('sagaYear', sagaYear); bigProposal = srcWrap('bigProposal', bigProposal); ventureYear = srcWrap('ventureYear', ventureYear); mediateOffer = srcWrap('mediateOffer', mediateOffer); proposalYear = srcWrap('proposalYear', proposalYear); capture = srcWrap('capture', capture); captivityYear = srcWrap('captivityYear', captivityYear); localCrisis = srcWrap('localCrisis', localCrisis); rescueYear = srcWrap('rescueYear', rescueYear); runTpl = srcWrap('runTpl', runTpl, (P, t) => 'tpl:' + (t && t.id)); runTplBody = srcWrap('runTplBody', runTplBody, (P, t) => 'tplb:' + (t && t.id)); regardAfter = srcWrap('regardAfter', regardAfter); applyFx = srcWrap('applyFx', applyFx); eatPill = srcWrap('eatPill', eatPill); pillStashYear = srcWrap('pillStashYear', pillStashYear); pathEvents = srcWrap('pathEvents', pathEvents); invitations = srcWrap('invitations', invitations); breakYear = srcWrap('breakYear', breakYear); careerYear = srcWrap('careerYear', careerYear); careerPromote = srcWrap('careerPromote', careerPromote); seatOffer = srcWrap('seatOffer', seatOffer); worldYear = srcWrap('worldYear', worldYear); notice = srcWrap('notice', notice); warCall = srcWrap('warCall', warCall); threadYear = srcWrap('threadYear', threadYear); sectSortie = srcWrap('sectSortie', sectSortie); incident = srcWrap('incident', incident); havocAtHome = srcWrap('havocAtHome', havocAtHome); groupFight = srcWrap('groupFight', groupFight); warRun = srcWrap('warRun', warRun); rumorYear = srcWrap('rumorYear', rumorYear); turfBounty = srcWrap('turfBounty', turfBounty); rumorHear = srcWrap('rumorHear', rumorHear); rumorStep = srcWrap('rumorStep', rumorStep); realmGap = srcWrap('realmGap', realmGap); fightAsk = srcWrap('fightAsk', fightAsk); singleYear = srcWrap('singleYear', singleYear); tourney = srcWrap('tourney', tourney); sponsorTourney = srcWrap('sponsorTourney', sponsorTourney); tourneyYear = srcWrap('tourneyYear', tourneyYear); leaveGate = srcWrap('leaveGate', leaveGate); doAction = srcWrap('doAction', doAction, (P, id) => 'act:' + id); doShop = srcWrap('doShop', doShop); buyManual = srcWrap('buyManual', buyManual); leadAnswer = srcWrap('leadAnswer', leadAnswer); leadStep = srcWrap('leadStep', leadStep); pickCand = srcWrap('pickCand', pickCand); meetSomeone = srcWrap('meetSomeone', meetSomeone); loveStep = srcWrap('loveStep', loveStep); wed = srcWrap('wed', wed); matchmaking = srcWrap('matchmaking', matchmaking); bondStep = srcWrap('bondStep', bondStep); visitGo = srcWrap('visitGo', visitGo); npcYear = srcWrap('npcYear', npcYear); spareAsk = srcWrap('spareAsk', spareAsk); askLessonFrom = srcWrap('askLessonFrom', askLessonFrom); gateGuard = srcWrap('gateGuard', gateGuard); hookEvent = srcWrap('hookEvent', hookEvent, (P, h) => 'hook:' + (h && h.k)); seekMaster = srcWrap('seekMaster', seekMaster); askMaster = srcWrap('askMaster', askMaster); mercenary = srcWrap('mercenary', mercenary); opportunity = srcWrap('opportunity', opportunity); squadFight = srcWrap('squadFight', squadFight); oath = srcWrap('oath', oath); postsYear = srcWrap('postsYear', postsYear); dreadYear = srcWrap('dreadYear', dreadYear); forceBizYear = srcWrap('forceBizYear', forceBizYear); raidLair = srcWrap('raidLair', raidLair); threatYear = srcWrap('threatYear', threatYear); allyYear = srcWrap('allyYear', allyYear); projectYear = srcWrap('projectYear', projectYear); travelStep = srcWrap('travelStep', travelStep); year = srcWrap('year', year); localSecret = srcWrap('localSecret', localSecret); secretEvent = srcWrap('secretEvent', secretEvent); storyYear = srcWrap('storyYear', storyYear); shadeYear = srcWrap('shadeYear', shadeYear); blackmail = srcWrap('blackmail', blackmail); realmReaction = srcWrap('realmReaction', realmReaction); archAsks = srcWrap('archAsks', archAsks);
 LIFE._winP = winP; LIFE._wuwei = wuwei; LIFE._npcWuwei = npcWuwei; LIFE._thiefT = thiefYear; LIFE._sinT = sinYear; LIFE._mpastT = masterPastYear; LIFE._milkT = milkYear; LIFE._inlawT = inlawYear; // 측정용(tools·lc 탐침)
-LIFE._in = { rungUp, capture, OWN, realmFell, abilityTry, breakYear, tourneyYear, localCrisis, sagaStart, sagaYear, npcLife, woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, moneyWord, menWord, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt, incident, hookEvent, seated };
+LIFE._in = { boutLive, rungUp, capture, OWN, realmFell, abilityTry, breakYear, tourneyYear, localCrisis, sagaStart, sagaYear, npcLife, woundedTrainRoll, tameHurt, crippleByQi, fleeGap, fleeCut, settledIn, placeName, surge, realmPractice, effQi, NEXT, REQQI, statMod, notice, aptUp, heroScale, tplScale, inheritHouse, scene, standing, hasInfo, reveal, factionAlive, isHead, eatPill, orgBound, grow, sackForce, loot, afterBeatBacked, pickArtDef, memberOffers, squadFight, foeGroup, squadOf, placesInRange, nearFactions, know, eraOf, join, setCareer, sideOf, guestRealm, relHook, ladderOf, MAIM_BY, say, check, pk, wpick, J, money, moneyWord, menWord, clamp, fxAll, mulOf, hasTrait, baseOf, gainTrait, loseTrait, acqTrait, applyFx, runTpl, pickTpl, tplOk, makeNpc, meet, fleshOut, addHook, fightAsk, addFame, addAch, treatWound, relPeople, mainArt, artMax, s12, sungCap, oldAge, atText, moveTo, nearPlace, regionOf, rangeLevel, stageOf, COMMON_GRADE, REALMS, hurtMe, die, giveArt, repAdd, facDef, SEASON, familyOf, cond, makeEpithet, ladOf: typeof ladOf === 'function' ? ladOf : null, givePill, learn, accessGrade, gIdx, GRADES, revealTraits, legendNpc, perceive, fight, ENL, heartArt, factionArt, promote, sideOk, artReq, sungTxt, incident, hookEvent, seated };
 Object.assign(LIFE._in, { rumorHear, proposalYear, nativeN, loveStep, relocate, foundForce, commandOf, warRun, isDemonArt, qn, byRole, wed, groupFight, wuwei, winP, sideOf, npcWuwei, myMen, allyHelp, loseMen, guessOdds, factionAlive, isHead, recallLine, agoText, pickOutcome, card, gradeOf, outlawFallout, gainMen, localCrisisAt: localCrisis, guessP, engOpt, engSense, planSlots, enlApt });
 // ---------- 자동 진행의 성향(2026-12-09 사용자: 완전 무작위 말고 과감하게·안전하게 등 다섯 가지 + 몇 해) ----------
 // 선택지 글(과 귀띔)의 낱말로 성향에 맞는 쪽에 무게를 싣는다. 무게만 기울일 뿐 운의 여지는 남긴다

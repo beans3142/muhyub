@@ -230,11 +230,13 @@
       const f = foe(), n = f.n;
       if (e.to === 'me' && e.fake) log.fooled++;
       if (e.k === 'fall') return '';
+      if (e.doom && e.who === 'me') return e.k === 'hit' ? `막지 않았다. 「${e.art}」에 남은 것을 다 실었다. ${n}의 몸 깊이 들어갔다.` : `목숨을 던진 「${e.art}」${bat(e.art) ? '이' : '가'} 빗나갔다. ${J(n, '이', '가')} 몸을 틀었다.`;
+      if (e.doom) return `막지 않은 몸에 「${e.art}」${bat(e.art) ? '이' : '가'} 그대로 박혔다.`;
       if (e.trade === 'gave' && e.to === 'me') { log.gave++; return `${J(spotAt(e), '을', '를')} 내주었다. ${J('「' + e.art + '」', '이', '가')} ${/^(권|장|지|조|각|퇴|봉)$/.test(wpn(f)) ? '뼈를 울리는' : '살을 가르는'} 순간, 나는 물러서지 않았다.`; }
       if (e.trade === 'fooled' && e.to === 'me') { log.fooled++; return `내준 자리로 오지 않았다. ${J(spotAt(e), '이', '가')} 비어 있었다. 「${e.art}」에 깊이 맞았다.`; }
       if (e.trade === 'took' && e.who === 'me') { if (e.k === 'evade') return `목을 노린 「${e.art}」${bat(e.art) ? '이' : '가'} 한 치 모자랐다. ${J(n, '이', '가')} 고개를 젖혔다.`; log.took++; return `가까워진 만큼 내 수도 닿는다. 「${e.art}」${bat(e.art) ? '이' : '가'} ${n}의 목덜미를 파고들었다.`; }
       if (e.trade === 'gave' && e.who === 'me') return `${J(n, '은', '는')} 피하지 않았다. 「${e.art}」${bat(e.art) ? '을' : '를'} 몸으로 받으며 들어온다.`;
-      if (e.trade === 'took' && e.to === 'me') return e.k === 'evade' ? `살을 내준 칼끝이 내 목을 스치고 지나갔다.` : `살을 내주고 뼈를 노린 수였다. ${n}의 「${e.art}」${bat(e.art) ? '이' : '가'} 내 목덜미에 닿았다.`;
+      if (e.trade === 'took' && e.to === 'me') return e.k === 'evade' ? `살을 내주고 들어온 ${MV.tipNoun(f)}${bat(MV.tipNoun(f)) ? '이' : '가'} 내 목을 스치고 지나갔다.` : `살을 내주고 뼈를 노린 수였다. ${n}의 「${e.art}」${bat(e.art) ? '이' : '가'} 내 목덜미에 닿았다.`;
       if (e.to === 'me' && ['block', 'parry', 'evade'].includes(e.k)) {
         if (e.gform) { log.forms[e.gform] = 1; return `「${e.gform}」. ${n}의 「${e.art}」${bat(e.art) ? '이' : '가'} 힘을 잃고 비껴갔다.`; }
         if (e.mode === '파고들기') log.enter++;

@@ -129,14 +129,17 @@
     { id: "flee", tr: ["도망은 빠름", "겁", "도망친 아이"], when: (me) => me.hp < 0.4, flee: 0.15, tip: "등을 보이고 뛴다. 체면은 남지 않는다." },
     { id: "qiblade", realm: 4, when: (me) => me.qi > 0.3, myo: "강", dmg: 1.3, qi: 0.15, pierce: 1, tip: "내력을 밖으로 뿜는다. 내공이 크게 든다." },
     { id: "aura", realm: 6, when: (me, foe) => foe && foe.realm < me.realm, myo: "평", foeGuard: 0.3, dmg: 0.5, stag: 1, qi: 0.1, tip: "기세만으로 상대의 발을 묶는다. 위력은 약하다." },
+    // 동귀어진: 누구에게나 있으나 목숨을 건 싸움에서 몰렸을 때 한 번뿐이다(specialMoves가 덧붙이고 strike 대신 doom이 푼다)
+    { id: "doom", every: 1, myo: "강", tip: "막지 않고 들어간다. 저쪽 칼도 내 몸에 박힌다. 쓰러지면 죽는다." },
   ];
+  const DOOM_HP = 0.35;
   const SPECIAL_BY = Object.fromEntries(SPECIAL.map((x) => [x.id, x]));
   // 나만의 수의 이름: 그 수를 내는 초식의 병기에 맞춘다(간·일합이 같이 쓴다)
   const wKey = (form) => { const w = String((form && form.weapon) || ""); return ["검", "도", "창", "봉", "부", "편", "권", "장", "지", "조", "각", "퇴"].find((k) => w.includes(k)) || (w ? "검" : "권"); };
   function specialName(id, form, short) {
     const w = wKey(form), bare = /^(권|장|지|조|각|퇴)$/.test(w);
     // 일합의 패는 세로로 짧게 쓴다
-    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: ({ 검: "검기", 도: "도기", 권: "권풍", 장: "장풍", 지: "지풍" })[w] || "내력뿜기", aura: "기세", calm: "지켜보기", flee: "달아나기" })[id] || "";
+    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: ({ 검: "검기", 도: "도기", 권: "권풍", 장: "장풍", 지: "지풍" })[w] || "내력뿜기", aura: "기세", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
     return ({
       force: bare ? "막는 팔째 힘으로 밀어붙인다" : `${({ 검: "칼", 도: "칼", 창: "창대", 봉: "봉", 부: "도끼", 편: "채찍" })[w] || "병기"}째 힘으로 밀어붙인다`,
       quick: "상대가 자세를 잡기 전에 파고든다",
@@ -147,6 +150,7 @@
       flee: "등을 돌려 달아난다",
       qiblade: ({ 검: "검기를 뿜어 벤다", 도: "도기를 실어 내리찍는다", 권: "권풍을 쏘아 보낸다", 장: "장풍을 쏘아 보낸다", 지: "지풍을 쏘아 보낸다" })[w] || "내력을 실어 뿜어낸다",
       aura: "기세만으로 짓누른다",
+      doom: "함께 죽을 각오로 뛰어든다",
     })[id] || "";
   }
   // 게임 인물에게 열린 나만의 수(특성 이름과 등급, 경지)
@@ -154,6 +158,7 @@
     const out = [],
       names = (P.traits || []).map((t) => (typeof t === "string" ? { n: t } : t));
     for (const sp of SPECIAL) {
+      if (sp.every) continue;
       if (sp.realm != null) {
         if ((P.realm || 0) >= sp.realm) out.push({ id: sp.id, k: 1 });
         continue;
@@ -170,9 +175,10 @@
   function specialMoves(B, target = B.main) {
     const me = B.fighters.me,
       foe = B.fighters[target];
-    return (me.specials || [])
+    const doom = B.spec.lethal && !B.spec.spar && !B.doomed && foe && foe.alive && !foe.mob && me.hp < DOOM_HP ? [Object.assign({}, SPECIAL_BY.doom, { k: 1 })] : [];
+    return doom.concat((me.specials || [])
       .map((x) => Object.assign({}, SPECIAL_BY[x.id], { k: x.k }))
-      .filter((sp) => sp && !sp.passive && (!sp.when || sp.when(me, foe)) && (!sp.flee || B.spec.canFlee) && (!sp.qi || me.qi >= sp.qi));
+      .filter((sp) => sp && !sp.passive && (!sp.when || sp.when(me, foe)) && (!sp.flee || B.spec.canFlee) && (!sp.qi || me.qi >= sp.qi)));
   }
   // 예전 화면의 무게 이름을 묘리로 읽는다
   const W2M = { 속공: "쾌", 보통: "평", 강공: "강" };
@@ -1271,6 +1277,27 @@
     return ev;
   }
 
+  // 동귀어진: 받을 생각을 버리고 내 수와 저쪽 수가 함께 닿는다. 둘 다 쓰러지면 함께 쓰러진 것이다
+  function doom(B, d, form, ev) {
+    const me = B.fighters.me;
+    B.doomed = true;
+    const base = (a, f) => ({ who: a.id, art: f.n, myo: "강", my: MYO.강.g, doom: true }),
+      land = B.R() < clamp(0.7 + 0.15 * lg((me.ax.tec * armF(me)) / d.ax.spd) + 0.1 * me.exp, 0.35, 0.92),
+      dmg = dmgOf(B, me, d, form, owned(me, "강") ? "강" : "평") * 2.2;
+    const back = d.forms.filter((f) => !f.no).sort((x, y) => (y.pow || 0.5) - (x.pow || 0.5))[0] || typForm(d),
+      took = dmgOf(B, d, me, back, "평") * 1.1;
+    d.hp = land ? clamp(d.hp - dmg, 0, 1) : d.hp;
+    me.hp = clamp(me.hp - took, 0, 1);
+    ev.push(land ? Object.assign({ k: "hit", to: d.id, dmg, crit: true, fx: form.fx || null }, base(me, form)) : Object.assign({ k: "evade", to: d.id, dmg: 0 }, base(me, form)));
+    ev.push(Object.assign({ k: "hit", to: "me", dmg: took, crit: false, fx: back.fx || null }, base(d, back)));
+    for (const [f, by, art] of [[d, me, form], [me, d, back]])
+      if (f.hp <= 0) {
+        f.alive = false;
+        ev.push({ k: "fall", who: f.id, by: by.id, art: art.n });
+      }
+    if (!me.alive && !d.alive) B.mutual = true;
+  }
+
   // 전투 중의 학습: 상대별로 직접 주고받은 수와 실패한 대응만 기억한다.
   function adaptation(f, other) {
     const mem = f.adaptation || (f.adaptation = {});
@@ -2048,6 +2075,11 @@
         if (tactic.tactic === "timing") wait += 1;
       }
       const sp = choice.special && specialMoves(B, to).find((x) => x.id === choice.special);
+      if (sp && sp.id === "doom") {
+        doom(B, B.fighters[to], form, ev);
+        me.t = B.clock + baseWait(B, me) + 2;
+        return finish(B, ev);
+      }
       if (sp) {
         me.currentSpecial = sp;
         if (sp.myo && owned(me, sp.myo)) mk = sp.myo;
@@ -2927,13 +2959,8 @@
           }
         }
       }
-      if (!B.dono && gate.lethal && gate.big > 0 && me.hp < 0.25 && B.R() < 0.006 * wit) {
-        B.dono = true;
-        me.qi = 1;
-        me.hp = clamp(me.hp + 0.15, 0, 1);
-        for (const m in me.myos)
-          if (MYO[m] && m !== "평") me.myos[m] = Math.min(5, me.myos[m] + 1);
-        ev.push({ k: "dono", who: "me" });
+      if (!B.dono && B.spec.donoReady === undefined && gate.lethal && gate.big > 0 && me.hp < 0.25 && B.R() < 0.006 * wit) {
+        awaken(B, ev);
       }
     }
     // 상대도 싸우다 깨닫는다(드물게)
@@ -2947,8 +2974,21 @@
     }
   }
 
+  // 돈오: 내력이 차오르고 숨이 돌아오며 묘리가 한 단씩 깊어진다
+  function awaken(B, ev) {
+    const me = B.fighters.me;
+    B.dono = true;
+    me.qi = 1;
+    me.hp = clamp(me.hp + 0.15, 0, 1);
+    for (const m in me.myos)
+      if (MYO[m] && m !== "평") me.myos[m] = Math.min(5, me.myos[m] + 1);
+    ev.push({ k: "dono", who: "me" });
+  }
+
   // ---------- 끝 ----------
   function finish(B, ev) {
+    // 게임이 「올 만한 싸움」으로 정해 보낸 판(spec.donoReady): 정말로 몰렸을 때 한 번 터진다
+    if (B.spec.donoReady && !B.dono && !B.over && B.fighters.me.alive && B.fighters.me.hp < 0.3) awaken(B, ev);
     B.log.push(...ev);
     const me = B.fighters.me,
       foes = Object.values(B.fighters).filter(
@@ -2989,7 +3029,8 @@
         }
       }
       if (!B.over) {
-        if (!me.alive)
+        if (B.mutual && !foes.some((f) => f.alive)) B.over = { stage: "신승", mutual: true };
+        else if (!me.alive)
           B.over = {
             stage: B.spec.spar
               ? "패"
@@ -3052,7 +3093,9 @@
       turns: B.turn,
       fled: !!(B.over && B.over.fled),
       // 목숨을 건 싸움에서 지면 죽을 수 있다(2026-12-15 사용자: 「진다」 말고 「죽는다」는 결과). 굴림은 게임이 미리 정해 spec.fate로 넘긴다
-      dead: !!(B.spec.fate && B.over && !B.over.fled && !B.over.subdued && (B.over.stage === "패" || B.over.stage === "대패") && B.spec.fate.u < (B.spec.fate[B.over.stage] || 0)),
+      doomed: !!B.doomed,
+      mutual: !!(B.over && B.over.mutual),
+      dead: !!(B.doomed && B.over && !me.alive && !B.over.mutual) || !!(B.spec.fate && B.over && !B.over.fled && !B.over.subdued && (B.over.stage === "패" || B.over.stage === "대패") && B.spec.fate.u < (B.spec.fate[B.over.stage] || 0)),
       insights: B.insights.slice(),
       grasp: (B.grasp || []).slice(),
       dono: B.dono,
@@ -3260,7 +3303,7 @@
       case "grasp":
         return e.line;
       case "dono":
-        return "머릿속이 하얘졌다가 맑아졌다. 단전이 차오르고, 지금까지 익힌 이치가 한꺼번에 이어졌다. 돈오다.";
+        return (B.spec.donoReady && B.spec.donoReady.line ? B.spec.donoReady.line + " " : "") + "머릿속이 하얘졌다가 맑아졌다. 단전이 차오르고, 지금까지 익힌 이치가 한꺼번에 이어졌다. 돈오다.";
       case "foeInsight":
         return `${J(nm(e.who), "이가")} 무언가를 깨달은 얼굴이다. 수가 달라졌다.`;
       case "taught":
@@ -3926,6 +3969,8 @@
         ? `${J(foe.n, "이가")} 손을 뒤로 한 채 섰다. "와 보아라."`
         : teach
           ? `${J(foe.n, "이가")} 포권하고 섰다. 손을 뒤로 하고 고개를 끄덕여 주었다. "와 보아라."`
+        : opts.openLine
+          ? opts.openLine
         : opts.spar
           ? `${J(foe.n, "과와")} 마주 섰다.`
           : `${J(foe.n, "이가")} 앞을 막았다.`,
@@ -4137,7 +4182,8 @@
         }
       }
     }
-    if (r.dono)
+    if (r.dono && L.SC && L.SC.donoAfter && n) L.SC.donoAfter(P, n);
+    else if (r.dono)
       sayG("싸움 끝에 돈오가 찾아왔다. 익힌 이치가 한꺼번에 이어졌다.", "big");
     // 내가 지도비무를 해 준 판(2026-12-15 사용자)
     if (r.teach) {
@@ -4219,7 +4265,7 @@
     const d = decideAttack(B, me, B.fighters[to]);
     if (d.stance) return { kind: "stance", guard: "자세" };
     if (!B.fighters[to].mob && B.R() < 0.15 + 0.6 * me.exp) {
-      const sp = specialMoves(B, to).filter((x) => !x.flee && x.id !== "calm");
+      const sp = specialMoves(B, to).filter((x) => !x.flee && x.id !== "calm" && x.id !== "doom"); // 목숨을 던지는 수는 사람이 고를 때만
       if (sp.length && B.R() < 0.5) {
         const x = sp[(B.R() * sp.length) | 0];
         return { kind: "atk", form: d.form, myo: x.myo || d.myo, target: to, special: x.id };

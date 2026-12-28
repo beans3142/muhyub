@@ -1005,7 +1005,7 @@ D.sparResolve = function* (P, n) {
   if (P.auto) return P.R() < (grudge && dark ? 0.06 : 0.012);
   const mk = P.year * 12 + P.month; if (n._sparAsk && n._sparAsk[0] === mk) return n._sparAsk[1]; /* 한 판 안에서 같은 상대에게 두 번 묻지 않는다(2026-12-08 플레이 QA: 도장 깨기 중간에 또 물음) */
   const ch = yield { ask: '비무', text: `${I().J(n.name, '과와')} 마주 섰다. ${grudge ? '묵은 감정이 칼끝에 실린다.' : I().pk(P, ['피 냄새가 그리운 손이다.', '칼자루를 쥔 손에 살기가 번진다.', '이번에도 손속에 사정을 둘지 모르겠다.'])}`, who: n, options: [['살기를 흘려보내고 비무답게 겨룬다', '' /* 「흘려」: 덧붙은 수가 끝나면 이 길로 닫힌다. 예전 글이면 덧붙은 수 뒤에 사생결단이 몰래 골라졌다(4차 검수) */], ['사생결단으로 나선다', '비무에서 사람을 죽이면 강호가 용서하지 않을 것 같다']] };
-  n._sparAsk = [mk, ch === 1];
+  n._sparAsk = [mk, ch === 1]; P._entered = { n, line: '' }; // 마주 선 장면을 이미 보았다. 판으로 바로 들어간다
   return ch === 1;
 };
 function sparKill(P, n, win, opts) {
