@@ -145,6 +145,7 @@
         "engine/cultivation/cult.js",
         "data/traits.js",
         "engine/cultivation/grade.js",
+        "engine/cultivation/traittag.js",
         "data/traits_grade.js"
       ],
       "documents": [

@@ -342,6 +342,12 @@ V.latent = function (P, kinds, sure) {
     if (P.R() < (st === 0 ? (sure ? 0.7 : 0.45) : (sure ? 0.6 : 0.35))) latentStep(P, n, kinds[0]);
   }
 };
+// 싸움에서 그 몸이 실제로 쓰였을 때(v2/combat/engine/nature.js). 한 판에 하나만 나아간다
+V.latentOf = function (P, names) {
+  if (!P.traits || !G.LATENT || !names.length) return; latentInit(P);
+  const n = names.find(n => P.latent[n] != null && P.latent[n] < 2 && P.traits.some(t => t.n === n && P.hidden.includes(t.id)));
+  if (n && P.R() < 0.5) latentStep(P, n, 'fight');
+};
 // 해마다: 나이가 된 짐작, 스승의 눈, 생업, 글·무공 배우기, 의원, 심법
 V.latentYear = function (P) {
   if (!P.traits || !G.LATENT) return; latentInit(P);

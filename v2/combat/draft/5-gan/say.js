@@ -150,15 +150,23 @@
       fly: (w, a, n, at) => a ? `${J(n, '이', '가')} 병기를 손에서 놓았다. ${J({ 부: '도끼', 편: '채찍' }[w] || w, '이', '가')} 허공에 떠올라 내 ${J(at, '을', '를')} 겨눈다.` : `${J(n, '이', '가')} 멀찍이 선 채로 손을 든다. 내 ${at} 앞의 공기가 우그러진다.`,
       mind: (w, a, n, at) => `${J(n, '은', '는')} 가만히 서 있다. 그런데 내 ${J(at, '이', '가')} 먼저 서늘해진다.`,
     };
+    // 기를 내는 수가 아닌 한 판에 한 번의 수: 마기 폭주, 거짓 패배, 합일의 수
+    const WAYSAY = {
+      erupt: n => `${n}의 어깨 위로 검은 기운이 솟는다.`,
+      feign: n => `${n}의 무릎이 꺾이는 듯하다.`,
+      heir: n => `${n}의 자세가 바뀐다. 처음 보는 자세다.`,
+      unity: n => `${n}에게서 치겠다는 뜻이 보이지 않는다. 병기가 먼저 와 있다.`,
+    };
     const STEEL = { 검: '칼끝', 도: '도날', 창: '창끝', 봉: '봉 끝', 부: '도끼날', 편: '채찍 끝' };
     function emitLine(plan) {
       const lv = sight(), w = BOUT.wKey(plan.form);
       if (lv === 0) return turn('em0', ['그런데 눈이 부시다. 저게 뭔지 모르겠다.', '닿지도 않았는데 살갗이 따갑다.']);
+      if (WAYSAY[plan.sp.id] || plan.sp.unity) return (WAYSAY[plan.sp.id] || WAYSAY.unity)(B.fighters[plan.who].n);
       return EMITSAY[plan.sp.id](w, STEEL[w], B.fighters[plan.who].n, spotName(plan.shownLine || plan.line));
     }
     // 막는 병기가 그 기운을 견디는가. 판정기의 급 차이 그대로 말한다
     function emitNote(m, plan) {
-      const sp = plan.sp, lv = sight(); if (!sp || lv === 0) return '';
+      const sp = plan.sp, lv = sight(); if (!sp || !sp.emit || lv === 0) return '';
       const a = me(), gap = sp.tier - BOUT.energy.tierOf(a), g = MV.guardNoun(a), bare = MV.bare(a);
       if (m.guard === '막기') return gap > 0 ? (sp.tier >= 2 && !bare && !B.spec.spar && (a.blade || 0) < 3 ? `기를 두르지 못하면 ${g}째 끊길 수 있다.` : '맨 힘으로 막을 수 있는 기운이 아니다.').replace('기를 두르지 못하면', BOUT.energy.tierOf(a) ? '내 기운으로는 모자란다.' : '두를 기운이 없다.') : '나도 기운을 두르면 받아 낼 수 있다.';
       if ((sp.guards[m.guard] || 0) < .15) return '';
@@ -290,6 +298,7 @@
       const c = L.choice; if (!c || c.kind !== 'atk' || !c.form) return L;
       const lv = sight(), h = c.form.hand == null ? '' : handWord(c.form.n, BOUT.handOf(B, me(), c.form), c.form.fu);
       if (c.move) return L; // 거리를 바꾸는 수는 까닭이 이미 적혀 있다
+      if (/^(erupt|feign|heir)$/.test(c.special || '')) return L; // 갈래의 한 수는 한 판에 한 번이라 설명을 줄이지 않는다
       if (c.special === 'doom') return L; // 죽을 수 있다는 말은 줄이지 않는다
       if (BOUT.energy.EMIT_BY[c.special]) return L; // 기를 내는 수는 드는 내력과 쓸모가 이미 적혀 있다
       if (lv === 0) { L.sub = [turn('fear', FEAR), h].filter(Boolean).join(' '); return L; }
@@ -324,7 +333,7 @@
       if (e.k === 'clash') { if (e.step === 'end') log.clash = e.how; return BOUT.say(B, e); }
       if (e.k === 'aff') { if (e.both) log.aff = (e.who === 'me') === (e.v > 0) ? 1 : -1; return BOUT.say(B, e); }
       if (e.k === 'piece' && !e.snap) { const k = e.who + ' ' + e.act; (log.act = log.act || {})[k] = (log.act[k] || 0) + 1; }
-      if (e.k === 'leave' || e.k === 'erupt' || e.shell || e.unity) { if (e.crack) log.crack = e.to; if (e.unity && ['hit', 'break', 'slip'].includes(e.k)) log.unity = e.who; if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) log.last = e; return BOUT.say(B, e); }
+      if (e.k === 'leave' || /^(erupt|settle|feign|heir|grace)$/.test(e.k) || e.shell || e.unity) { if (e.crack) log.crack = e.to; if (e.unity && ['hit', 'break', 'slip'].includes(e.k)) log.unity = e.who; if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) log.last = e; return BOUT.say(B, e); }
       if (e.recoil) log.recoil = e.who;
       if (e.k === 'snap') { log.snap = e.who; return BOUT.say(B, e); }
       if (e.emit && ['hit', 'break', 'slip', 'block', 'parry', 'evade'].includes(e.k)) { if (e.who === 'me' && ['hit', 'break', 'slip'].includes(e.k)) log.last = e; return BOUT.say(B, e); }

@@ -334,7 +334,7 @@
     c.wall = up > 0 ? (up > 1 ? 0.3 : 0.55) : 1; // 높은 경지 앞에서는 무공의 개성도 덜 통한다
     c.r = (q) => B.R() < clamp(q * Math.min(1.25, c.s + 0.15), 0, 0.95);
     c.tire = (v) => { d.sta = clamp(d.sta - v * c.s, 0, 1); };
-    c.late = (v, who) => { const f = who || d; f.t += v * c.s * h.wait(f); };
+    c.late = (v, who) => { const f = who || d; if (f === a) a.lag = (a.lag || 0) + v * c.s * h.wait(a); else f.t += v * c.s * h.wait(f); }; // 친 사람의 다음 차례는 수가 끝난 뒤에 정해지므로 늦어질 몫을 따로 맡긴다
     c.away = () => { if (h.gapTo(Math.min(2, gap + 1))) { c.ds.back = 1; } };
     c.near = () => h.gapTo(0);
     c.add = (k, pw, t) => h.add(d, k, pw * c.s, t);
@@ -378,9 +378,10 @@
   function tell(c, ev) {
     const seen = (c.B.pieceSaid = c.B.pieceSaid || {});
     for (const [who, k, r] of c.hap) if (r === "snap") ev.push({ k: "piece", who, to: who === c.a.id ? c.d.id : c.a.id, act: k, art: c.form.n, snap: 1 });
-    const l = c.hap.filter((x) => x[2] !== "snap" && (seen[x[0] + x[1]] || 0) < 2).sort((x, y) => (seen[x[0] + x[1]] || 0) - (seen[y[0] + y[1]] || 0) || (ACT[y[1]].own ? 1 : 0) - (ACT[x[1]].own ? 1 : 0))[0];
+    const l = c.hap.filter((x) => x[2] !== "snap" && (seen[x[0] + x[1]] || 0) < 2).sort((x, y) => (seen[x[0] + x[1]] || 0) - (seen[y[0] + y[1]] || 0) || rare(y[1]) - rare(x[1]))[0];
     if (l && !c.hap.some((x) => x[2] === "snap")) { seen[l[0] + l[1]] = (seen[l[0] + l[1]] || 0) + 1; ev.push({ k: "piece", who: l[0], to: l[0] === c.a.id ? c.d.id : c.a.id, act: l[1], art: c.form.n }); }
   }
+  const rare = (k) => (ACT[k].own ? 2 : ACT[k].nat || ACT[k].way ? 1 : 0); // 같은 만큼 말했으면 그 사람만의 것부터 말한다
   const say = (e) => (ACT[e.act] ? (e.snap && !ACT[e.act].own ? ["거듭 부딪친 끝에 상대의 병기가 부러졌다.", "거듭 부딪친 끝에 내 병기가 부러졌다."] : ACT[e.act].t)[e.who === "me" ? 0 : 1] : "");
   const api = { of, word, letters, inner, all, ctx, run, tell, say, ACT, GLYPH, OWN, SCHOOL: BYSCHOOL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

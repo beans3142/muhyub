@@ -43,6 +43,12 @@
       ? require("./adept.js")
       : root.BOUT_ADEPT;
   if (!AF || !AD) throw new Error("상성과 숙련 모듈을 먼저 불러와야 합니다.");
+  // 타고난 몸과 걸어온 길(같은 문서 11장)
+  const NT =
+    typeof module !== "undefined" && module.exports
+      ? require("./nature.js")
+      : root.BOUT_NATURE;
+  if (!NT) throw new Error("특성과 갈래 모듈을 먼저 불러와야 합니다.");
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const lg = (x) => Math.log2(Math.max(1e-6, x));
   // ---------- 결·묘리 ----------
@@ -159,6 +165,11 @@
     { id: "unity권", unity: "권", once: 1, tr: ["권의일체"], myo: "유", foeGuard: 0.42, dmg: 1.35, stag: 1, tip: "칠 뜻이 보이지 않아 상대가 받을 때를 놓친다." },
     // 마기를 억지로 끌어올린다. 마공을 익힌 몸이 몰렸을 때 한 번. 몇 수 사납고, 끝나면 무너진다
     { id: "erupt", every: 1, way: "마공", once: 1, when: (me) => me.hp < 0.55, myo: "강", dmg: 1.2, erupt: 3, tip: "몇 수 동안 몹시 사나워진다. 가라앉고 나면 몸이 무너진다." },
+    // 정종은 흩어진 기운을 거두어 처음으로 돌아가고, 사공은 다 진 척 상대를 불러들인다. 마공의 폭주와 같은 자리의 수다
+    { id: "settle", every: 1, way: "정종", once: 1, stance: 1, when: (me) => me.hp < 0.55, tip: "흩어진 숨과 내력을 단전으로 되돌린다. 다음 수를 받기도 쉬워진다. 그동안 치지는 못한다." },
+    { id: "feign", every: 1, way: "사공", once: 1, when: (me) => me.hp < 0.55, myo: "평", foeGuard: 0.36, dmg: 1.4, tip: "다 이긴 줄 알고 다가온 상대의 빈 몸을 친다. 한 번밖에 통하지 않는다." },
+    // 세가와 검문은 남에게 보인 적 없는 초식을 하나씩 아껴 둔다
+    { id: "heir", every: 1, way: "정공", once: 1, when: (me) => me.hp < 0.55, myo: "평", foeGuard: 0.24, dmg: 1.55, sta: 0.05, tip: "밖에서 쓰지 말라던 수다. 처음 보는 상대는 받는 법을 모른다. 한 번 보이면 그만이다." },
     // 동귀어진: 누구에게나 있으나 목숨을 건 싸움에서 몰렸을 때 한 번뿐이다(specialMoves가 덧붙이고 strike 대신 doom이 푼다)
     { id: "doom", every: 1, myo: "강", tip: "막지 않고 들어간다. 쓰러지면 죽는다." },
   ];
@@ -173,7 +184,7 @@
   function specialName(id, form, short) {
     const w = wKey(form), bare = /^(권|장|지|조|각|퇴)$/.test(w);
     // 일합의 패는 세로로 짧게 쓴다
-    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: qiWord(w, 1), silk: "검사", gang: qiWord(w, 2), shot: "탄강", ring: "강환", fly: bare ? "격공" : "이기어검", mind: "심검", aura: "기세", erupt: "마기폭주", unity검: "검신일체", unity도: "일도양단", unity창: "놓은창", unity권: "빈주먹", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
+    if (short) return ({ force: "밀어치기", quick: "선수치기", grit: "상처무시", rage: "광분", dirty: "눈가림", qiblade: qiWord(w, 1), silk: "검사", gang: qiWord(w, 2), shot: "탄강", ring: "강환", fly: bare ? "격공" : "이기어검", mind: "심검", aura: "기세", erupt: "마기폭주", settle: "귀원", feign: "거짓패배", heir: "비전일수", unity검: "검신일체", unity도: "일도양단", unity창: "놓은창", unity권: "빈주먹", doom: "동귀어진", calm: "지켜보기", flee: "달아나기" })[id] || "";
     return ({
       force: bare ? "막는 팔째 힘으로 밀어붙인다" : `${({ 검: "칼", 도: "칼", 창: "창대", 봉: "봉", 부: "도끼", 편: "채찍" })[w] || "병기"}째 힘으로 밀어붙인다`,
       quick: "상대가 자세를 잡기 전에 파고든다",
@@ -191,6 +202,9 @@
       mind: bare ? "뜻만으로 친다" : "뜻만으로 벤다",
       aura: "기세만으로 짓누른다",
       erupt: "눌러 둔 마기를 한꺼번에 푼다",
+      settle: "눈을 반쯤 감고 기운을 거두어들인다",
+      feign: "무릎을 꿇는 척하다가 친다",
+      heir: "아껴 둔 초식을 꺼낸다",
       unity검: "칼이 가는 대로 몸을 맡긴다",
       unity도: "칼의 무게에 온몸을 얹는다",
       unity창: "창을 놓았다가 자루 끝을 다시 쥔다",
@@ -215,7 +229,18 @@
     }
     return out;
   }
-  const eruptOf = (f) => (f.way === "마공" && (f.realm || 0) >= 2 && !(f.used || {}).erupt && f.hp < 0.55 ? Object.assign({ qi: 0 }, SPECIAL_BY.erupt, { k: 1 }) : null);
+  // 갈래의 한 수: 몰렸을 때 한 판에 한 번
+  const WAY_MOVE = { 마공: "erupt", 정종: "settle", 사공: "feign", 정공: "heir" };
+  const wayMove = (f) => { const id = WAY_MOVE[f.road || f.way]; return id && (f.realm || 0) >= 2 && !(f.used || {})[id] && f.hp < 0.55 ? Object.assign({ qi: 0 }, SPECIAL_BY[id], { k: 1 }) : null; };
+  // 귀원: 흩어진 숨과 내력을 거두고 몸에 든 삿된 것을 밀어낸다
+  function settle(f, ev) {
+    (f.used = f.used || {}).settle = 1;
+    f.sta = clamp(f.sta + 0.28, 0, 1);
+    f.qi = clamp(f.qi + 0.25, 0, 1);
+    f.calm = 0.16;
+    for (const k of ["demonic", "heartDemon", "fear", "confusion", "qiDeviation", "internal"]) { const c = (f.conditions || {})[k]; if (c && (c.power -= 0.35) <= 0.05) delete f.conditions[k]; }
+    ev.push({ k: "settle", who: f.id });
+  }
   const unityOk = (f, sp) => !sp.unity || (!(f.used || {})[sp.id] && AD.KIND_G[kOf(f)] === sp.unity);
   const spOf = (f, id) => (f.specials || []).find((x) => x.id === id);
   // 지금 고를 수 있는 나만의 수(화면이 묻는다). 이름은 화면이 병기에 맞춰 붙인다
@@ -224,7 +249,7 @@
       foe = B.fighters[target];
     const doom = B.spec.lethal && !B.spec.spar && !B.doomed && foe && foe.alive && !foe.mob && me.hp < DOOM_HP ? [Object.assign({}, SPECIAL_BY.doom, { k: 1 })] : [];
     const em = foe && foe.alive ? EN.emitPick(me, foe, gapOf(B, me, foe)) : null;
-    const er = foe && foe.alive && !B.guide && eruptOf(me);
+    const er = foe && foe.alive && !B.guide && wayMove(me);
     return doom.concat(er ? [er] : [], em ? [em] : [], (me.specials || [])
       .map((x) => Object.assign({}, SPECIAL_BY[x.id], { k: x.k }))
       .filter((sp) => sp && !sp.passive && (!sp.when || sp.when(me, foe)) && (!sp.flee || B.spec.canFlee) && (!sp.qi || me.qi >= sp.qi) && unityOk(me, sp)));
@@ -378,6 +403,7 @@
     x.qiLv = f.qiLv != null ? f.qiLv : realmQi(x.realm | 0);
     x.emit = f.emit || 0;
     x.acts = 0;
+    if (!x.mob) x.inner = (f.inner || []).concat(NT.nature(f.nat ? f.nat.map((t) => t[0]) : x.traits, f.nat ? (n) => f.nat.find((t) => t[0] === n)[1] : null), NT.way(f.road || f.way, f.realm));
     x.exp = clamp(
       (f.exp != null ? f.exp : 0.15 + 0.08 * (x.realm | 0)) + trSum(x, "exp"),
       0,
@@ -543,7 +569,7 @@
     all.forEach((f) => {
       f.t = baseWait(B, f) * (0.45 + 0.25 * R());
     });
-    if (spec.ambush === "me") me.t = 0;
+    if (spec.ambush === "me" || spec.yields) me.t = 0;
     else if (spec.ambush === "foe" && mf) mf.t = 0;
     for (const f of all) {
       const d = trSum(f, "dread");
@@ -1236,6 +1262,7 @@
       gform: gform ? gform.n : null,
     };
     if (sp && sp.once) { (a.used = a.used || {})[sp.id] = 1; base.unity = sp.unity; }
+    if (sp && /^(feign|heir)$/.test(sp.id)) ev.push({ k: sp.id, who: a.id });
     if (sp && sp.erupt) { a.erupt = sp.erupt + 1; ev.push({ k: "erupt", who: a.id, on: 1 }); }
     if (sp && sp.emit) { base.emit = sp.id; if (!EN.tierOf(d)) base.thin = 1; }
     // 잔상에 홀린 눈: 내 수가 빗나간다(맹인은 홀리지 않는다)
@@ -2413,12 +2440,14 @@
       me.stance = choice.guard === "흘리기" && owned(me, "유") ? "유" : "set";
       const cs = choice.special === "calm" && spOf(me, "calm");
       if (cs) me.calm = SPECIAL_BY.calm.calm * cs.k;
+      const wm = choice.special === "settle" && !B.guide ? wayMove(me) : null, back = wm && wm.stance;
       me.sta = clamp(me.sta + 0.22 * me.endur * (1 + 0.4 * mindOf(me, "mend")), 0, 1);
       me.qi = clamp(me.qi + EN.refill(me) * CON.mod(me, "qi"), 0, 1);
       me.chain = 0;
       wait -= 2;
       if ((me.mom || 0) < 0) me.mom = Math.min(0, me.mom + 0.2); // 숨을 고르면 눌린 기세가 조금 풀린다
-      ev.push({ k: "stance", who: "me", guard: choice.guard || "자세" });
+      if (back) settle(me, ev);
+      else ev.push({ k: "stance", who: "me", guard: choice.guard || "자세" });
       apart(B, me, ev);
       foesOf(B, me).forEach((f) => gainRead(B, me, f, 0.3, ev));
     } else if (choice.kind === "item") {
@@ -2816,9 +2845,10 @@
     if (f.mob) return { myo: "평", form: { n: "난도", sty: f.sty, pow: 0.42 } };
     const view = viewOf(B, f, tg),
       sc = attackRates(B, f, tg, view);
-    // 숨 고르기: 숨이 돌아오는 몫과 차례가 빨리 도는 몫
+    // 숨 고르기: 숨이 돌아오는 몫과 차례가 빨리 도는 몫. 마공은 좀처럼 물러서지 않고, 정종은 숨이 차기 전에 고른다
+    const rest = { 마공: 0.24, 정종: 0.4 }[f.road || f.way] || 0.35;
     const st =
-      (f.sta < 0.35 ? (0.35 - f.sta) * 0.25 : -0.01) /
+      (f.sta < rest ? (rest - f.sta) * 0.25 : -0.01) /
       Math.max(2, baseWait(B, f) - 2);
     sc.push(["_stance", st]);
     const mx = Math.max(...sc.map((x) => Math.abs(x[1]))) || 1;
@@ -2867,7 +2897,7 @@
       move: mv && f.sta > 0.2 && B.R() < 0.2 + 0.55 * f.exp ? mv.move : null,
       myo: k,
       form,
-      aim: weak && f.exp > 0.4 && B.R() < 0.6 ? weak : null,
+      aim: weak && f.exp > (f.way === "사공" ? 0.2 : 0.4) && B.R() < (f.way === "사공" ? 0.92 : 0.6) ? weak : null,
     };
   }
   function pickTarget(B, f) {
@@ -2897,6 +2927,15 @@
     if (B.pending && B.pending.who === f.id) return B.pending;
     const tg = pickTarget(B, f);
     if (!tg) return null;
+    // 정종은 비무에서 숨이 끊어진 사람을 치지 않고 한 번 기다려 준다(전투 규칙 F1 비무 상대)
+    if (/^정/.test(f.road || f.way || "") && B.spec.spar && !B.guide && !B.teach && !f.graced && tg.id === "me" && tg.sta < 0.2) {
+      f.graced = true;
+      return (B.pending = { who: f.id, to: tg.id, stance: true, grace: true, tell: "병기를 내리고 기다린다" });
+    }
+    if (!B.guide && !f.mob) {
+      const x = wayMove(f);
+      if (x && x.stance && B.R() < 0.35) return (B.pending = { who: f.id, to: tg.id, stance: true, settle: true, tell: "눈을 반쯤 감고 숨을 거두어들인다" });
+    }
     const d = decideAttack(B, f, tg);
     if (d.stance)
       return (B.pending = {
@@ -2916,7 +2955,7 @@
     let sp = !f.mob && !B.guide && !(B.teach && f.side === "foe") && B.R() < 0.1 + 0.28 * f.exp ? EN.emitPick(f, tg, gapOf(B, f, tg)) : null;
     // 병기와 하나가 된 사람은 그 병기의 하나뿐인 수를 쓴다. 나와 같은 수다
     if (!sp && f.unity && !B.guide && !f.mob && (f.acts || 0) >= 2 && B.R() < 0.3) { const u = SPECIAL_BY["unity" + f.unity]; if (u && unityOk(f, u) && f.qi >= (u.qi || 0)) sp = Object.assign({ qi: 0 }, u, { k: 1 }); }
-    if (f.way === "마공" && !B.guide && !f.mob && tg.hp > 0.2 && B.R() < 0.4) { const x = eruptOf(f); if (x) sp = x; }
+    if (!B.guide && !f.mob && tg.hp > 0.2) { const x = wayMove(f); if (x && !x.stance && B.R() < 0.4) sp = x; }
     let shown = mk,
       fake = false,
       seenFake = false,
@@ -2997,7 +3036,9 @@
       f.stance = "set";
       f.chain = 0;
       f.t = B.clock + Math.max(2, baseWait(B, f) - 2 + (B.R() - 0.5) * 1.6);
-      timed.push({ k: "stance", who: f.id, guard: "자세" });
+      if (plan.grace) { B.fighters.me.sta = clamp(B.fighters.me.sta + 0.14, 0, 1); timed.push({ k: "grace", who: f.id }); }
+      else if (plan.settle) settle(f, timed);
+      else timed.push({ k: "stance", who: f.id, guard: "자세" });
       apart(B, f, timed);
       return finish(B, timed);
     }
@@ -3436,6 +3477,7 @@
       broken: !!me.broken,
       foeBroken: !!(mf && mf.broken),
       mutual: !!(B.over && B.over.mutual),
+      nature: NT.shown(B, "me"), // 이번 판에서 몸이 드러낸 특성
       dead: !!(B.doomed && B.over && !me.alive && !B.over.mutual) || !!(B.spec.fate && B.over && !B.over.fled && !B.over.subdued && (B.over.stage === "패" || B.over.stage === "대패") && B.spec.fate.u < (B.spec.fate[B.over.stage] || 0)),
       insights: B.insights.slice(),
       grasp: (B.grasp || []).slice(),
@@ -3651,6 +3693,10 @@
     if (e.k === "piece") return PC.say(e);
     if (e.k === "aff") return AF.say(e);
     if (e.k === "erupt") { const n = nm(e.who), me = e.who === "me"; return e.on ? (me ? "눌러 둔 마기를 풀었다. 눈앞이 붉어지고 팔이 가벼워졌다." : `${n}의 눈자위가 검게 물들었다. 다른 사람처럼 사나워졌다.`) : me ? "마기가 가라앉자 다리에 힘이 풀렸다. 몸이 텅 비었다." : `${n}의 검은 기운이 꺼졌다. 숨을 헐떡이며 비틀거린다.`; }
+    if (e.k === "settle") { const n = nm(e.who); return e.who === "me" ? "흩어진 기운을 단전으로 거두었다. 귀가 다시 트이고 숨이 돌아왔다." : `${J(n, "이가")} 눈을 반쯤 감았다. 거칠던 숨이 가라앉고 흐트러진 자세가 처음처럼 바로 섰다.`; }
+    if (e.k === "feign") { const n = nm(e.who); return e.who === "me" ? `무릎이 꺾이는 척 주저앉았다. ${J(nm(B.main), "이가")} 병기를 거두는 것이 보였다.` : `${J(n, "이가")} 무릎을 꿇었다. 끝났다고 여긴 순간 그 손이 움직였다.`; }
+    if (e.k === "heir") return e.who === "me" ? "밖에서 쓰지 말라던 초식을 꺼냈다. 상대의 눈이 커졌다." : `${J(nm(e.who), "이가")} 이제껏 감추던 자세를 잡았다. 처음 보는 초식이다.`;
+    if (e.k === "grace") return `${J(nm(e.who), "이가")} 병기를 내리고 기다렸다. 숨이 찬 사람을 치지 않겠다는 것이다.`;
     if (e.k === "leave") return e.to === "me" ? (e.won ? "이겼는데도 " : "") + LEAVE[e.el] : "";
     if (e.shell) return shellSay(B, e);
     if (e.unity && /^(hit|break|slip|block|parry|evade)$/.test(e.k)) return unitySay(B, e) + wsay(e);
@@ -4209,6 +4255,7 @@
       ax,
       traits,
       specials: specialsOf(L, P),
+      nat: (P.traits || []).map((t) => (typeof t === "string" ? { n: t } : t)).filter((t) => Object.hasOwn(NT.NAT, t.n)).map((t) => [t.n, L.TG && L.TG.lv && t.fx ? L.TG.lv(P, t) || 2 : 2]),
       hurt,
       oldHurt,
       qiLv: hardQi(L.QC && L.QC.lv ? L.QC.lv(P) : realmQi(P.realm), P.realm | 0, hP),
@@ -4340,6 +4387,8 @@
       if (r >= 6 && (n.legend || n.v2id) && n.fid === "tang")
         t.stock.wuxing = 1;
     }
+    // 이름난 몸이 아니어도 사람마다 싸우는 버릇이 하나쯤 있다. 길과 병기에 어울리는 것을 이름에서 정해 늘 같게 한다
+    const foe0 = L.STA && !n.beast ? EN.ofN(L, n, L.QN && L.QN.ofN(n), 3) : {}, kindOfFoe = String((foeForms[0] || {}).weapon || "");
     const foe = {
       toxinStock: { ...(n.toxicology?.stock || {}) },
       toxinSkill: (n.toxicology?.skill || 30) / 100,
@@ -4387,6 +4436,7 @@
       sty: b.sty,
       base: hN > 0 ? b.base.map((v, i) => v * hardOf(r, hN)[i]) : b.base,
       traits: b.traits.slice(),
+      nat: [...new Set(b.traits.concat(L.GROW && L.GROW.traitsOf ? L.GROW.traitsOf(P, n) : n.traits || [], NT.gift(n, foe0.road, kindOfFoe)))].map((t) => (typeof t === "string" ? t : t && t.n)).filter((t) => Object.hasOwn(NT.NAT, t || "")).map((t) => [t, 2]),
       hurt: fh,
       oldHurt: foh,
       myos: Object.assign({}, b.myos),
@@ -4425,6 +4475,10 @@
       r < P.realm &&
       (opts.teach || rels.includes("제자") || /제자|사제|사매|후기지수|문하|가르침을 청/.test(n.role || ""))
     );
+    // 마주 선 몸가짐은 업이 먼저 정하고, 업이 말하지 않으면 걸어온 길이 정한다(전투 규칙 F1·F2). 정종의 윗사람은 비무에서 첫 수를 권한다
+    const trade0 = /살수|자객|포쾌|포졸|관병|금의|동창|산적|도적|수적|두목|채주|마적|해적|의원|상인|표사|아이|제자|사제|사매|사형|사저/.test(n.role || "") || n.beast || (n.age || 30) < 15,
+      yields = !!opts.spar && !guide && !teach && !opts.first && !trade0 && /^정/.test(foe.road || "") && r >= Math.max(1, P.realm),
+      bear = guide || teach || trade0 ? "" : NT.stance(foe, !!opts.spar, String(foe.n), P.fights || 0, yields);
     const stock = Object.assign({}, P.combatItems || {});
     for (const pill of P.pills || [])
       if (["금창약", "해독단", "호심단"].includes(pill.n))
@@ -4452,6 +4506,7 @@
       place: opts.place || "",
       env: { se: ["봄", "여름", "가을", "겨울"][Math.floor((((P.month || 1) - 1) % 12) / 3)] },
       seed: (P.seed || 1) * 31 + (P.fights || 0),
+      yields: yields || undefined,
       ambush: opts.first || undefined, // 먼저 덮친 쪽이 첫 수를 둔다(SC enter)
       line: guide
         ? `${J(foe.n, "이가")} 손을 뒤로 한 채 섰다. "와 보아라."`
@@ -4460,8 +4515,8 @@
         : opts.openLine
           ? opts.openLine
         : opts.spar
-          ? `${J(foe.n, "과와")} 마주 섰다.`
-          : `${J(foe.n, "이가")} 앞을 막았다.`,
+          ? `${J(foe.n, "과와")} 마주 섰다.${bear ? " " + bear : ""}`
+          : `${J(foe.n, "이가")} 앞을 막았다.${bear ? " " + bear : ""}`,
     };
     // 화면에는 주변의 대표와 현지 무리만 올린다. 전체 병력 수는 기존 전장 엔진이 처리한다.
     const group = (id, name, total, realm, side) => ({
@@ -4589,6 +4644,7 @@
       }
     }
     if (L.STA) L.STA.afterBout(P, n, r, spec);
+    if (L.V && L.V.latentOf) L.V.latentOf(P, r.nature || []); // 싸움에서 실제로 쓰인 몸이 드러난다(특성 규칙 T6)
     // 읽은 것을 그 사람에게 남긴다. 다 기억하지는 못한다(버릇까지는 두세 번 겨뤄야 처음부터 보인다)
     if (n && !n.beast && r.learned) {
       const m = n.boutMem || { me: 0, him: 0, n: 0 },
@@ -4772,6 +4828,7 @@
       const sp = specialMoves(B, to).filter((x) => !x.flee && x.id !== "calm" && x.id !== "doom"); // 목숨을 던지는 수는 사람이 고를 때만
       if (sp.length && B.R() < 0.5) {
         const x = sp[(B.R() * sp.length) | 0];
+        if (x.stance) return { kind: "stance", special: x.id };
         return { kind: "atk", form: d.form, myo: x.myo || d.myo, target: to, special: x.id };
       }
       // 전술은 그 묘리의 기댓값이 지금 고른 수에 크게 뒤지지 않을 때만 쓴다
@@ -4786,6 +4843,8 @@
   const BOUT = {
     energy: EN,
     affinity: AF,
+    nature: NT,
+    traitFight: (n) => Object.hasOwn(TR, n) || SPECIAL.some((x) => (x.tr || []).includes(n)),
     affOf: (B, a, d, form) => (Math.min(a.realm || 0, d.realm || 0) >= 3 ? AF.rel(a, d, form, CON) : { v: 0 }),
     affNote: (form, g, a) => AF.note(form, g, a, CON),
     tried,

@@ -197,7 +197,7 @@
   }
 
   // ---------- 게임의 사람에서 읽기 ----------
-  const TAO = /도기|불기/;
+  const TAO = /도기|불기/; // way는 기운의 갈래, road는 걸어온 길이다. 도가와 불가가 아닌 정파(세가와 검문)는 기운은 보통이고 길만 정공이다
   const wayOf = (nat, t, demon) => (demon || /마기|혈기/.test(nat || "") ? "마공" : TAO.test(nat || "") ? "정종" : t === "사" ? "사공" : null);
   // 대기만성의 몫 0~1: 나이가 들수록 뚜렷하다
   const lateOf = (traits, age) => (traits || []).some((t) => /^(대기만성|늦게 핀 꽃)$/.test(typeof t === "string" ? t : (t && t.n) || "")) ? clamp(((age || 20) - 18) / 27, 0.15, 1) : 0;
@@ -210,6 +210,7 @@
       pur: dan && h ? clamp(P.pur == null ? PUR : P.pur, 30, 100) : PUR,
       deep: dan && need > 0 && P.realm >= 3 ? clamp(have / need, 0.5, 2.2) : 1,
       way: wayOf(nat && nat.nat, fac && fac.t, h && (h.def.tg || []).includes("마공")),
+      road: wayOf(nat && nat.nat, fac && fac.t, h && (h.def.tg || []).includes("마공")) || (fac && fac.t === "정" ? "정공" : null),
       emit: lv > 0 ? emitOf(P.realm | 0, P.stage | 0) : 0,
       late: lateOf(P.traits, P.age),
     };
@@ -224,6 +225,7 @@
       pur: clamp((NPC_PUR[nat && nat.nat] || (t === "사" ? 78 : 86)) + (u - 0.5) * 10, 50, 98),
       deep: r >= 3 ? clamp((n.qiK || 0.88 + 0.24 * u) * (1 + clamp((age - 42) / 150, -0.1, 0.2)), 0.6, 1.8) : 1,
       way: wayOf(nat && nat.nat, t, false),
+      road: wayOf(nat && nat.nat, t, false) || (t === "정" && r > 0 ? "정공" : null),
       emit: grade == null || grade >= 3 ? emitOf(r, n.stage | 0) : 0,
       late: lateOf(n.traits, age),
     };

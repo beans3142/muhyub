@@ -11,7 +11,7 @@
 | 특성·광증 | `traitfx.js`, `marks.js`, `heart.js`, `madness.js`, `cult.js` | `data/traits*.js`, `docs/phases/p27-traits.md`, `p29-madness.md` |
 | 관계·가족·대화 | `relationships.js`, `continuity.js`, `abode.js`(내 거처·식구 상태 칸), `editorial.js`, `rapport.js`, `romance.js`, `marry.js`, `speech.js`, `talk.js` | `ui/relationships.js`, `docs/qa/reviews/player-life-review.md`, `p32-rapport.md` |
 | 문파·조직·생업 | `orgs.js`, `sect.js`, `council.js`, `estate.js`, `bound.js`, `forcerun.js` | `data/orgforms.js`, `data/careers.js`, `data/trade_*.js`, `docs/phases/p26-orgs.md` |
-| 전투·전쟁·상태 | `life.js`의 판정·싸움, `power.js`, `gauge.js`, `war.js`, `warlife.js`, `statuses.js`, `v2/combat/engine/*.js`(판정 `bout`, 조각 `pieces`, 상성 `affinity`, 숙련 `adept`, 기운 `energy`, 상태 `conditions`), 창안 `engine/cultivation/invent.js` | `docs/design/systems/status-system.md`, `p30-war.md`, `combat-v4-brief.md`, `docs/phases/p38-art-worth.md`(전투의 규칙), `docs/design/combat/strike-fx.md`(타격 연출) |
+| 전투·전쟁·상태 | `life.js`의 판정·싸움, `power.js`, `gauge.js`, `war.js`, `warlife.js`, `statuses.js`, `v2/combat/engine/*.js`(판정 `bout`, 조각 `pieces`, 상성 `affinity`, 숙련 `adept`, 특성과 길 `nature`, 기운 `energy`, 상태 `conditions`), 창안 `engine/cultivation/invent.js` | `docs/design/systems/status-system.md`, `p30-war.md`, `combat-v4-brief.md`, `docs/phases/p38-art-worth.md`(전투의 규칙), `docs/design/combat/strike-fx.md`(타격 연출) |
 | 대회·명성·별호 | `tournaments.js`, `epithet.js`, `epithet-provenance.js` | `docs/design/systems/tournaments.md`, `life-titles-system.md` |
 | 화면·초상 | `index.html`, `v2/index.html`, `ui/core.js`, `v2/cast-visuals.js` | [화면과 자산](assets-and-ui.md) |
 
