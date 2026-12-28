@@ -18,29 +18,29 @@
 | A04 | 유년·여·빈천 · poor girl, 6 | 6 | 여 | 있음 |
 | A05 | 유년·여·평민 · commoner girl, 6 | 6 | 여 | 있음 |
 | A06 | 유년·여·부귀 · rich little girl, 6 years old | 6 | 여 | 있음 |
-| A07 | 소년·남·빈천 · poor boy, 14 | 14 | 남 | 있음 |
+| A07 | 소년·남·빈천 · 나뭇짐 진 소년 · poor boy, 14 | 14 | 남 | 있음 |
 | A08 | 소년·남·평민 · commoner boy, 14 | 14 | 남 | 없음 |
 | A09 | 소년·남·부귀 · rich young master, 14 | 14 | 남 | 있음 |
 | A10 | 소년·여·빈천 · poor girl, 14 | 14 | 여 | 있음 |
-| A11 | 소년·여·평민 · commoner girl, 14 | 14 | 여 | 있음 |
+| A11 | 소년·여·평민 · 채소 바구니 든 소녀 · commoner girl, 14 | 14 | 여 | 있음 |
 | A12 | 소년·여·부귀 · rich young lady, 14 | 14 | 여 | 있음 |
-| A13 | 청년·남·빈천 · poor young man, 22 | 22 | 남 | 있음 |
-| A14 | 청년·남·평민 · commoner young man, 22 | 22 | 남 | 있음 |
+| A13 | 청년·남·빈천 · 낡은 칼 멘 청년 · poor young man, 22 | 22 | 남 | 있음 |
+| A14 | 청년·남·평민 · 짐 지고 길 가는 청년 · commoner young man, 22 | 22 | 남 | 있음 |
 | A15 | 청년·남·부귀 · rich young lord, 22 | 22 | 남 | 있음 |
-| A16 | 청년·여·빈천 · poor young woman, 22 | 22 | 여 | 있음 |
+| A16 | 청년·여·빈천 · 물지게 진 처녀 · poor young woman, 22 | 22 | 여 | 있음 |
 | A17 | 청년·여·평민 · commoner young woman, 22 | 22 | 여 | 있음 |
 | A18 | 청년·여·부귀 · noble young woman, 22 | 22 | 여 | 있음 |
-| A19 | 장년·남·빈천 · poor middle-aged man, 42 | 42 | 남 | 있음 |
-| A20 | 장년·남·평민 · commoner middle-aged man, 42 | 42 | 남 | 있음 |
+| A19 | 장년·남·빈천 · 괭이 짚은 늙은 농부 · poor middle-aged man, 42 | 42 | 남 | 있음 |
+| A20 | 장년·남·평민 · 주판 든 장사꾼 · commoner middle-aged man, 42 | 42 | 남 | 있음 |
 | A21 | 장년·남·부귀 · wealthy middle-aged lord, 42 | 42 | 남 | 있음 |
-| A22 | 장년·여·빈천 · poor middle-aged woman, 42 | 42 | 여 | 있음 |
-| A23 | 장년·여·평민 · commoner middle-aged woman, 42 | 42 | 여 | 있음 |
+| A22 | 장년·여·빈천 · 빨래 바구니 든 아낙 · poor middle-aged woman, 42 | 42 | 여 | 있음 |
+| A23 | 장년·여·평민 · 국자 든 부엌 아낙 · commoner middle-aged woman, 42 | 42 | 여 | 있음 |
 | A24 | 장년·여·부귀 · wealthy matron, 42 | 42 | 여 | 있음 |
-| A25 | 노년·남·빈천 · poor old man, 68 | 68 | 남 | 있음 |
-| A26 | 노년·남·평민 · commoner old man, 68 | 68 | 남 | 있음 |
+| A25 | 노년·남·빈천 · 동냥 그릇 든 노인 · poor old man, 68 | 68 | 남 | 있음 |
+| A26 | 노년·남·평민 · 새장 든 노인 · commoner old man, 68 | 68 | 남 | 있음 |
 | A27 | 노년·남·부귀 · rich old patriarch, 68 | 68 | 남 | 있음 |
-| A28 | 노년·여·빈천 · poor old woman, 68 | 68 | 여 | 있음 |
-| A29 | 노년·여·평민 · commoner old woman, 68 | 68 | 여 | 있음 |
+| A28 | 노년·여·빈천 · 약초 바구니 진 노파 · poor old woman, 68 | 68 | 여 | 있음 |
+| A29 | 노년·여·평민 · 반짇고리 든 할머니 · commoner old woman, 68 | 68 | 여 | 있음 |
 | A30 | 노년·여·부귀 · grand matriarch, 68 | 68 | 여 | 있음 |
 | B01 | 농부·남 · farmer, 40 | 40 | 남 | 있음 |
 | B02 | 농부·여 · farm wife, 35 | 35 | 여 | 있음 |
@@ -91,7 +91,7 @@
 | C15 | 흑도·수장 · greenwood bandit king, 45 | 45 | 남 | 있음 |
 | C16 | 암중·제자 · shadow guild initiate, 20 | 20 | 남 | 있음 |
 | C17 | 암중·고수 · master assassin (female), 30 | 30 | 여 | 있음 |
-| C18 | 암중·수장 · spymaster of a shadow guild, 55 | 55 | 남 | 있음 |
+| C18 | 암중·수장 · 주판 든 장사꾼 · spymaster of a shadow guild, 55 | 55 | 남 | 있음 |
 | C19 | 관부·제자 · government constable, 30 | 30 | 남 | 있음 |
 | C20 | 관부·고수 · imperial secret police officer, 35 | 35 | 남 | 있음 |
 | C21 | 관부·수장 · provincial magistrate, 55 | 55 | 남 | 있음 |
@@ -103,7 +103,7 @@
 | C27 | 새외·수장 · southern barbarian shaman king, 50 | 50 | 남 | 있음 |
 | C28 | 생업·제자 · escort agency apprentice, 17 | 17 | 남 | 있음 |
 | C29 | 생업·고수 · chief escort of a merchant guild, 45 | 45 | 남 | 있음 |
-| C30 | 생업·수장 · head of a great merchant guild (female), 50 | 50 | 여 | 있음 |
+| C30 | 생업·수장 · 큰 상단의 여주인 · head of a great merchant guild (female), 50 | 50 | 여 | 있음 |
 
 ## 계열 그림의 반대 성별, 풍수가 여 (30/31)
 
@@ -128,7 +128,7 @@
 | C15f | 흑도·수장·여 · greenwood bandit queen, 45 | 45 | 여 | 있음 |
 | C16f | 암중·제자·여 · shadow guild initiate, 20 | 20 | 여 | 있음 |
 | C17m | 암중·고수·남 · master assassin, 30 | 30 | 남 | 있음 |
-| C18f | 암중·수장·여 · spymaster of a shadow guild, 55 | 55 | 여 | 있음 |
+| C18f | 암중·수장·여 · 주판과 장부 든 여상인 · spymaster of a shadow guild, 55 | 55 | 여 | 있음 |
 | C19f | 관부·제자·여 · government constable, 30 | 30 | 여 | 있음 |
 | C20f | 관부·고수·여 · imperial secret police officer, 35 | 35 | 여 | 있음 |
 | C21f | 관부·수장·여 · provincial magistrate, 55 | 55 | 여 | 있음 |
@@ -140,7 +140,7 @@
 | C27f | 새외·수장·여 · southern barbarian shaman queen, 50 | 50 | 여 | 있음 |
 | C28f | 생업·제자·여 · escort agency apprentice, 17 | 17 | 여 | 없음 |
 | C29f | 생업·고수·여 · chief escort of a merchant guild, 45 | 45 | 여 | 있음 |
-| C30m | 생업·수장·남 · head of a great merchant guild, 50 | 50 | 남 | 있음 |
+| C30m | 생업·수장·남 · 큰 상단의 주인 · head of a great merchant guild, 50 | 50 | 남 | 있음 |
 | B21f | 풍수가·여 · geomancer, 50 | 50 | 여 | 있음 |
 
 ## 무림 클리셰·직업(D) (10/22)
@@ -716,11 +716,11 @@
 | V2_dangseol | 당설 3_prime ·  | 32 | 여 | 있음 |
 | V2_dangseol_s3 | 당설 4_middle ·  | 48 | 여 | 있음 |
 | V2_dangseol_s4 | 당설 5_old ·  | 70 | 여 | 있음 |
-| V2_noecheonbung_s0 | 뇌천붕 1_child ·  | 12 | 남 | 있음 |
-| V2_noecheonbung_s1 | 뇌천붕 2_rising ·  | 20 | 남 | 있음 |
-| V2_noecheonbung | 뇌천붕 3_prime ·  | 30 | 남 | 있음 |
-| V2_noecheonbung_s3 | 뇌천붕 4_middle ·  | 48 | 남 | 있음 |
-| V2_noecheonbung_s4 | 뇌천붕 5_old ·  | 68 | 남 | 있음 |
+| V2_noecheonbung_s0 | 뇌천붕 · 어린 시절 ·  | 12 | 남 | 있음 |
+| V2_noecheonbung_s1 | 뇌천붕 · 소년기 ·  | 20 | 남 | 있음 |
+| V2_noecheonbung | 뇌천붕 · 전성기 ·  | 30 | 남 | 있음 |
+| V2_noecheonbung_s3 | 뇌천붕 · 중년 ·  | 48 | 남 | 있음 |
+| V2_noecheonbung_s4 | 뇌천붕 · 노년 ·  | 64 | 남 | 있음 |
 | V2_guyangcheok_s0 | 구양척 1_child ·  | 12 | 남 | 있음 |
 | V2_guyangcheok_s1 | 구양척 2_rising ·  | 20 | 남 | 있음 |
 | V2_guyangcheok | 구양척 3_prime ·  | 30 | 남 | 있음 |
@@ -741,21 +741,21 @@
 | V2_dangsomi | 당소미 · 전성기 ·  | 32 | 여 | 있음 |
 | V2_dangsomi_s3 | 당소미 4_middle ·  | 48 | 여 | 있음 |
 | V2_dangsomi_s4 | 당소미 · 노년 ·  | 70 | 여 | 있음 |
-| V2_seolharin_s0 | 설하린 1_child ·  | 8 | 여 | 있음 |
-| V2_seolharin_s1 | 설하린 2_rising ·  | 17 | 여 | 있음 |
-| V2_seolharin | 설하린 3_prime ·  | 28 | 여 | 있음 |
-| V2_seolharin_s3 | 설하린 4_middle ·  | 48 | 여 | 있음 |
-| V2_seolharin_s4 | 설하린 5_old ·  | 70 | 여 | 있음 |
+| V2_seolharin_s0 | 설하린 · 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_seolharin_s1 | 설하린 · 소년기 ·  | 17 | 여 | 있음 |
+| V2_seolharin_s1_white | 설하린 · 빙백신공을 배운 뒤 ·  | 20 | 여 | 있음 |
+| V2_seolharin | 설하린 · 전성기 ·  | 28 | 여 | 있음 |
+| V2_seolharin_s3 | 설하린 · 중년 ·  | 48 | 여 | 있음 |
+| V2_seolharin_s4 | 설하린 · 노년 ·  | 70 | 여 | 있음 |
 | V2_gwakeunseol_s0 | 곽은설 1_child ·  | 8 | 여 | 있음 |
 | V2_gwakeunseol_s1 | 곽은설 2_rising ·  | 17 | 여 | 있음 |
 | V2_gwakeunseol | 곽은설 3_prime ·  | 28 | 여 | 있음 |
 | V2_gwakeunseol_s3 | 곽은설 4_middle ·  | 48 | 여 | 있음 |
 | V2_gwakeunseol_s4 | 곽은설 5_old ·  | 70 | 여 | 있음 |
-| V2_gangsoeo_s0 | 강소어 1_child ·  | 8 | 여 | 있음 |
-| V2_gangsoeo_s1 | 강소어 2_rising ·  | 17 | 여 | 있음 |
-| V2_gangsoeo | 강소어 3_prime ·  | 28 | 여 | 있음 |
-| V2_gangsoeo_s3 | 강소어 4_middle ·  | 48 | 여 | 있음 |
-| V2_gangsoeo_s4 | 강소어 5_old ·  | 70 | 여 | 있음 |
+| V2_gangsoeo_s0 | 강소어 · 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_gangsoeo_s1 | 강소어 · 소년기 ·  | 17 | 여 | 있음 |
+| V2_gangsoeo | 강소어 · 전성기 ·  | 28 | 여 | 있음 |
+| V2_gangsoeo_s3 | 강소어 · 중년 ·  | 48 | 여 | 있음 |
 | V2_bangsoyeon_s0 | 방소연 1_child ·  | 8 | 여 | 있음 |
 | V2_bangsoyeon_s1 | 방소연 2_rising ·  | 17 | 여 | 있음 |
 | V2_bangsoyeon | 방소연 3_prime ·  | 28 | 여 | 있음 |
@@ -790,11 +790,11 @@
 | V2_macheolgu | 마철구 3_prime ·  | 28 | 남 | 있음 |
 | V2_macheolgu_s3 | 마철구 4_middle ·  | 48 | 남 | 있음 |
 | V2_macheolgu_s4 | 마철구 5_old ·  | 70 | 남 | 있음 |
-| V2_docheongha_s0 | 도청하 1_child ·  | 8 | 남 | 있음 |
-| V2_docheongha_s1 | 도청하 2_rising ·  | 17 | 남 | 있음 |
-| V2_docheongha | 도청하 3_prime ·  | 28 | 남 | 있음 |
-| V2_docheongha_s3 | 도청하 4_middle ·  | 48 | 남 | 있음 |
-| V2_docheongha_s4 | 도청하 5_old ·  | 70 | 남 | 있음 |
+| V2_docheongha_s0 | 도청하 · 어린 시절 ·  | 8 | 남 | 있음 |
+| V2_docheongha_s1 | 도청하 · 소년기 ·  | 17 | 남 | 있음 |
+| V2_docheongha | 도청하 · 전성기 ·  | 28 | 남 | 있음 |
+| V2_docheongha_s3 | 도청하 · 중년 ·  | 48 | 남 | 있음 |
+| V2_docheongha_s4 | 도청하 · 노년 ·  | 70 | 남 | 있음 |
 | V2_hyeoksoun | 혁소운 3_prime ·  | 28 | 여 | 있음 |
 | V2_hyeoksoun_s3 | 혁소운 4_middle ·  | 48 | 여 | 있음 |
 | V2_hyeoksoun_s4 | 혁소운 5_old ·  | 70 | 여 | 있음 |
@@ -811,11 +811,11 @@
 | V2_yayulcho | 야율초 3_prime ·  | 28 | 남 | 있음 |
 | V2_yayulcho_s3 | 야율초 4_middle ·  | 48 | 남 | 있음 |
 | V2_yayulcho_s4 | 야율초 5_old ·  | 70 | 남 | 있음 |
-| V2_yeomsohwa_s0 | 염소화 1_child ·  | 8 | 여 | 있음 |
-| V2_yeomsohwa_s1 | 염소화 2_rising ·  | 17 | 여 | 있음 |
-| V2_yeomsohwa | 염소화 3_prime ·  | 28 | 여 | 있음 |
-| V2_yeomsohwa_s3 | 염소화 4_middle ·  | 48 | 여 | 있음 |
-| V2_yeomsohwa_s4 | 염소화 5_old ·  | 70 | 여 | 있음 |
+| V2_yeomsohwa_s0 | 염소화 · 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_yeomsohwa_s1 | 염소화 · 소년기 ·  | 17 | 여 | 있음 |
+| V2_yeomsohwa | 염소화 · 전성기 ·  | 28 | 여 | 있음 |
+| V2_yeomsohwa_s3 | 염소화 · 중년 ·  | 48 | 여 | 있음 |
+| V2_yeomsohwa_s4 | 염소화 · 노년 ·  | 70 | 여 | 있음 |
 | V2_wisocheong_s1_daily | 위소청 · 후기지수 평상복 ·  | 17 | 여 | 있음 |
 | V2_wisocheong_daily | 위소청 · 전성기 평상복 ·  | 28 | 여 | 있음 |
 | V2_wisocheong_farm | 위소청 · 화산에 오르기 전 농가 ·  | 10 | 여 | 있음 |

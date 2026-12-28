@@ -45,5 +45,10 @@ for (const [name, c] of Object.entries(ctx.V2_CAST_PORTRAITS)) {
   }
 }
 assert.equal(people, 37);
-assert.equal(images, 161);
+assert.equal(images, 160); // 강소어는 노년 그림이 아직 없어 중년 그림이 뜬다
+assert.equal(ctx.npcFace({ name: '강소어' }, { ...p, year: 1562 }), 'V2_gangsoeo_s3');
+// 설하린은 1511년 내문에 들어 빙백신공을 배우고부터 머리가 희다
+assert.equal(ctx.npcFace({ name: '설하린' }, { ...p, year: 1510 }), 'V2_seolharin_s1');
+assert.equal(ctx.npcFace({ name: '설하린' }, { ...p, year: 1511 }), 'V2_seolharin_s1_white');
+assert.equal(ctx.npcFace({ name: '설하린' }, { ...p, year: 1520 }), 'V2_seolharin');
 console.log(`cast visuals passed: 37 themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
