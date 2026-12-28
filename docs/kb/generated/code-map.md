@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `c1a9c908a87483d26cfca27375777397e627b82eaa3794ab755ea5fe269477e6`
+런타임 지문: `4f6f9961b274bc2c8788df8b3b91329dcd62420b4f3d07681c4b4daaed9ac618`
 
 ## 도메인별 핵심 경로
 
@@ -2117,7 +2117,7 @@ base: `(없음)`
 | [tools/checks/check_come.cjs](../../../tools/checks/check_come.cjs) | 26 | 직접 src 목록 없음 |
 | [tools/checks/check_contact.cjs](../../../tools/checks/check_contact.cjs) | 42 | 직접 src 목록 없음 |
 | [tools/checks/check_continuity.cjs](../../../tools/checks/check_continuity.cjs) | 42 | 직접 src 목록 없음 |
-| [tools/checks/check_contradictions.cjs](../../../tools/checks/check_contradictions.cjs) | 56 | 직접 src 목록 없음 |
+| [tools/checks/check_contradictions.cjs](../../../tools/checks/check_contradictions.cjs) | 57 | 직접 src 목록 없음 |
 | [tools/checks/check_crossing.cjs](../../../tools/checks/check_crossing.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_depth.js](../../../tools/checks/check_depth.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_draw.cjs](../../../tools/checks/check_draw.cjs) | 47 | 직접 src 목록 없음 |

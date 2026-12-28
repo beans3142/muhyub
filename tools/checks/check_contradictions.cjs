@@ -20,8 +20,9 @@ const SAY = '(?:말했|물었|웃었|고개를|대답했|속삭였|중얼거렸|
 function line(P, t, was) {
   const n = noTalk(t);
   if (was.held && (P.captivity || P.jail) && ROAM.test(n)) put('매인_몸이_떠돎', P, t);
+  // 이름 없이 하는 일로만 불리는 이(살수)는 이름과 일이 같다. 뒤에 나온 살수는 딴 사람이라 세지 않는다
   for (const b of P.bonds || []) if (b.name && b.name.length >= 2 && t.includes(b.name)) {
-    if (b.alive === false && b.died < P.year && new RegExp(`(?<![가-힣])${b.name}(이|가|은|는) [^.]{0,30}${SAY}`).test(n) && !/꿈|생전|지난|옛|그때|그날|떠올|무덤|제사|위패/.test(n)) put('죽은_사람이_나옴', P, t);
+    if (b.alive === false && b.name !== b.role && b.died < P.year && new RegExp(`(?<![가-힣])${b.name}(이|가|은|는) [^.]{0,30}${SAY}`).test(n) && !/꿈|생전|지난|옛|그때|그날|떠올|무덤|제사|위패|먼저 떠난/.test(n)) put('죽은_사람이_나옴', P, t);
     if (b.sex === 'f' && new RegExp(`(사형|사제|형님|사숙조) ${b.name}`).test(t) || b.sex === 'm' && new RegExp(`(사저|사매|누님|언니|사고) ${b.name}`).test(t)) put('호칭과_성별', P, t);
     const c = new Set([...t.matchAll(new RegExp(`(사형|사제|사저|사매|사숙|사고|사백|사조) ${b.name}`, 'g'))].map(m => m[1])); if (c.size > 1) put('두_호칭', P, t);
   }
