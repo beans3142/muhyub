@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `23104977ec460a1bce4ad70ddc5c30ebd94a2d9014456f890e36d4fc1e0e44ca`
+런타임 지문: `17df59e2558efc8a36850cd2a5e12bbbf44051c170089406f82f2dbc6ee60a7c`
 
 ## 도메인별 핵심 경로
 
@@ -261,415 +261,415 @@ base: `../`
 | 2 | [v2/skillfx.js](../../../v2/skillfx.js) |
 | 3 | /_vercel/insights/script.js |
 | 4 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) |
-| 5 | [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) |
-| 6 | [data/factions.js](../../../data/factions.js) |
-| 7 | [data/seat_realms.js](../../../data/seat_realms.js) |
-| 8 | [data/places.js](../../../data/places.js) |
-| 9 | [data/regions.js](../../../data/regions.js) |
-| 10 | [data/names.js](../../../data/names.js) |
-| 11 | [data/anchors.js](../../../data/anchors.js) |
-| 12 | [data/traits.js](../../../data/traits.js) |
-| 13 | [data/traitline.js](../../../data/traitline.js) |
-| 14 | [data/traits_k50.js](../../../data/traits_k50.js) |
-| 15 | [data/traits_life.js](../../../data/traits_life.js) |
-| 16 | [data/traits_compat.js](../../../data/traits_compat.js) |
-| 17 | [data/traits_more.js](../../../data/traits_more.js) |
-| 18 | [data/traits_lead.js](../../../data/traits_lead.js) |
-| 19 | [data/arts.js](../../../data/arts.js) |
-| 20 | [data/arts_basic.js](../../../data/arts_basic.js) |
-| 21 | [data/arts_named.js](../../../data/arts_named.js) |
-| 22 | [data/arts_heir.js](../../../data/arts_heir.js) |
-| 23 | [data/sglines.js](../../../data/sglines.js) |
-| 24 | [data/signature.js](../../../data/signature.js) |
-| 25 | [data/careers.js](../../../data/careers.js) |
-| 26 | [data/origins.js](../../../data/origins.js) |
-| 27 | [data/birthbook.js](../../../data/birthbook.js) |
-| 28 | [data/origins_more.js](../../../data/origins_more.js) |
-| 29 | [data/sagabook.js](../../../data/sagabook.js) |
-| 30 | [data/sagabook2.js](../../../data/sagabook2.js) |
-| 31 | [data/traits_story.js](../../../data/traits_story.js) |
-| 32 | [data/talentbook.js](../../../data/talentbook.js) |
-| 33 | [data/heirbook.js](../../../data/heirbook.js) |
-| 34 | [data/items.js](../../../data/items.js) |
-| 35 | [data/eventbook.js](../../../data/eventbook.js) |
-| 36 | [data/lifebook.js](../../../data/lifebook.js) |
-| 37 | [data/alleybook.js](../../../data/alleybook.js) |
-| 38 | [data/homebook.js](../../../data/homebook.js) |
-| 39 | [data/spiritbook.js](../../../data/spiritbook.js) |
-| 40 | [data/dutybook.js](../../../data/dutybook.js) |
-| 41 | [data/murimbook.js](../../../data/murimbook.js) |
-| 42 | [data/murimbook2.js](../../../data/murimbook2.js) |
-| 43 | [data/factionbook.js](../../../data/factionbook.js) |
-| 44 | [data/murimbook3.js](../../../data/murimbook3.js) |
-| 45 | [data/murimbook4.js](../../../data/murimbook4.js) |
-| 46 | [data/murimbook5.js](../../../data/murimbook5.js) |
-| 47 | [data/murimbook6.js](../../../data/murimbook6.js) |
-| 48 | [data/sectbook.js](../../../data/sectbook.js) |
-| 49 | [data/orgbook.js](../../../data/orgbook.js) |
-| 50 | [data/act_clan.js](../../../data/act_clan.js) |
-| 51 | [data/act_offer.js](../../../data/act_offer.js) |
-| 52 | [data/act_bond.js](../../../data/act_bond.js) |
-| 53 | [data/act_kin.js](../../../data/act_kin.js) |
-| 54 | [data/act_love.js](../../../data/act_love.js) |
-| 55 | [data/act_heart.js](../../../data/act_heart.js) |
-| 56 | [data/act_gate.js](../../../data/act_gate.js) |
-| 57 | [data/act_come.js](../../../data/act_come.js) |
-| 58 | [data/act_vow.js](../../../data/act_vow.js) |
-| 59 | [data/act_road.js](../../../data/act_road.js) |
-| 60 | [data/act_circle.js](../../../data/act_circle.js) |
-| 61 | [data/act_scout.js](../../../data/act_scout.js) |
-| 62 | [data/act_world.js](../../../data/act_world.js) |
-| 63 | [data/act_world2.js](../../../data/act_world2.js) |
-| 64 | [data/act_wall.js](../../../data/act_wall.js) |
-| 65 | [data/act_threat.js](../../../data/act_threat.js) |
-| 66 | [data/act_after.js](../../../data/act_after.js) |
-| 67 | [data/act_lines.js](../../../data/act_lines.js) |
-| 68 | [data/act_grudge.js](../../../data/act_grudge.js) |
-| 69 | [data/act_income.js](../../../data/act_income.js) |
-| 70 | [data/act_repay.js](../../../data/act_repay.js) |
-| 71 | [data/act_trial.js](../../../data/act_trial.js) |
-| 72 | [data/act_life.js](../../../data/act_life.js) |
-| 73 | [data/act_org.js](../../../data/act_org.js) |
-| 74 | [data/orgbook2.js](../../../data/orgbook2.js) |
-| 75 | [data/forcebook.js](../../../data/forcebook.js) |
-| 76 | [data/warbook.js](../../../data/warbook.js) |
-| 77 | [data/tradebook.js](../../../data/tradebook.js) |
-| 78 | [data/trade_med.js](../../../data/trade_med.js) |
-| 79 | [data/trade_market.js](../../../data/trade_market.js) |
-| 80 | [data/trade_stage.js](../../../data/trade_stage.js) |
-| 81 | [data/trade_spirit.js](../../../data/trade_spirit.js) |
-| 82 | [data/trade_hand.js](../../../data/trade_hand.js) |
-| 83 | [data/trade_office.js](../../../data/trade_office.js) |
-| 84 | [data/hazebook.js](../../../data/hazebook.js) |
-| 85 | [data/factpatch.js](../../../data/factpatch.js) |
-| 86 | [data/factpatch2.js](../../../data/factpatch2.js) |
-| 87 | [data/factpatch3.js](../../../data/factpatch3.js) |
-| 88 | [data/factpatch4a.js](../../../data/factpatch4a.js) |
-| 89 | [data/factpatch4b.js](../../../data/factpatch4b.js) |
-| 90 | [data/factpatch4c.js](../../../data/factpatch4c.js) |
-| 91 | [data/factpatch4d.js](../../../data/factpatch4d.js) |
-| 92 | [data/sectoutcomes.js](../../../data/sectoutcomes.js) |
-| 93 | [data/genrebook.js](../../../data/genrebook.js) |
-| 94 | [data/scopebook.js](../../../data/scopebook.js) |
-| 95 | [data/localbook.js](../../../data/localbook.js) |
-| 96 | [data/outcomes.js](../../../data/outcomes.js) |
-| 97 | [data/outcomes_b1.js](../../../data/outcomes_b1.js) |
-| 98 | [data/outcomes_b2.js](../../../data/outcomes_b2.js) |
-| 99 | [data/outcomes_b3.js](../../../data/outcomes_b3.js) |
-| 100 | [data/outcomes_b4.js](../../../data/outcomes_b4.js) |
-| 101 | [data/outcomes_b5.js](../../../data/outcomes_b5.js) |
-| 102 | [data/outcomes_b6.js](../../../data/outcomes_b6.js) |
-| 103 | [data/outcomes_b7.js](../../../data/outcomes_b7.js) |
-| 104 | [data/outcomes_b8.js](../../../data/outcomes_b8.js) |
-| 105 | [data/outcomes_b9.js](../../../data/outcomes_b9.js) |
-| 106 | [data/outcomes_b10.js](../../../data/outcomes_b10.js) |
-| 107 | [data/outcomes_b11.js](../../../data/outcomes_b11.js) |
-| 108 | [data/outcomes_b12.js](../../../data/outcomes_b12.js) |
-| 109 | [data/clichebook.js](../../../data/clichebook.js) |
-| 110 | [data/looksbook.js](../../../data/looksbook.js) |
-| 111 | [data/looksbook2.js](../../../data/looksbook2.js) |
-| 112 | [data/looksbook3.js](../../../data/looksbook3.js) |
-| 113 | [data/bearingbook.js](../../../data/bearingbook.js) |
-| 114 | [data/sapabook.js](../../../data/sapabook.js) |
-| 115 | [data/sapabook_dark.js](../../../data/sapabook_dark.js) |
-| 116 | [data/bangbook.js](../../../data/bangbook.js) |
-| 117 | [data/situations.js](../../../data/situations.js) |
-| 118 | [data/agebook.js](../../../data/agebook.js) |
-| 119 | [data/traitbook.js](../../../data/traitbook.js) |
-| 120 | [data/depthbook.js](../../../data/depthbook.js) |
-| 121 | [data/flowbook.js](../../../data/flowbook.js) |
-| 122 | [data/scenekinds.js](../../../data/scenekinds.js) |
-| 123 | [data/tplclass.js](../../../data/tplclass.js) |
-| 124 | [data/standbook.js](../../../data/standbook.js) |
-| 125 | [data/crossbook.js](../../../data/crossbook.js) |
-| 126 | [data/v2book_a.js](../../../data/v2book_a.js) |
-| 127 | [data/v2book_b.js](../../../data/v2book_b.js) |
-| 128 | [data/tonebook.js](../../../data/tonebook.js) |
-| 129 | [data/latent.js](../../../data/latent.js) |
-| 130 | [data/chainbook.js](../../../data/chainbook.js) |
-| 131 | [data/chainbook2.js](../../../data/chainbook2.js) |
-| 132 | [data/jh_war.js](../../../data/jh_war.js) |
-| 133 | [data/jh_duty.js](../../../data/jh_duty.js) |
-| 134 | [data/jh_road.js](../../../data/jh_road.js) |
-| 135 | [data/jh_bandit.js](../../../data/jh_bandit.js) |
-| 136 | [data/chainbook3.js](../../../data/chainbook3.js) |
-| 137 | [data/chainbook4.js](../../../data/chainbook4.js) |
-| 138 | [data/arcbook.js](../../../data/arcbook.js) |
-| 139 | [data/arcbook2.js](../../../data/arcbook2.js) |
-| 140 | [data/foresight_b1.js](../../../data/foresight_b1.js) |
-| 141 | [data/foresight_b2.js](../../../data/foresight_b2.js) |
-| 142 | [data/foresight_b3.js](../../../data/foresight_b3.js) |
-| 143 | [data/foresight_b4.js](../../../data/foresight_b4.js) |
-| 144 | [data/foresight_b5.js](../../../data/foresight_b5.js) |
-| 145 | [data/foresight_b6.js](../../../data/foresight_b6.js) |
-| 146 | [data/foresight_b7.js](../../../data/foresight_b7.js) |
-| 147 | [data/foresight_b8.js](../../../data/foresight_b8.js) |
-| 148 | [data/foresight_b9.js](../../../data/foresight_b9.js) |
-| 149 | [data/foresight_b10.js](../../../data/foresight_b10.js) |
-| 150 | [data/foresight_b11.js](../../../data/foresight_b11.js) |
-| 151 | [data/foresight_b12.js](../../../data/foresight_b12.js) |
-| 152 | [data/events.js](../../../data/events.js) |
-| 153 | [data/starts.js](../../../data/starts.js) |
-| 154 | [data/canon.js](../../../data/canon.js) |
-| 155 | [data/named.js](../../../data/named.js) |
-| 156 | [art/fac_art.js](../../../art/fac_art.js) |
-| 157 | [art/portrait_meta.js](../../../art/portrait_meta.js) |
-| 158 | [art/face_graph.js](../../../art/face_graph.js) |
-| 159 | [engine/core/random.js](../../../engine/core/random.js) |
-| 160 | [engine/world.js](../../../engine/world.js) |
-| 161 | [data/worldstory.js](../../../data/worldstory.js) |
-| 162 | [engine/world/worldgen.js](../../../engine/world/worldgen.js) |
-| 163 | [engine/life.js](../../../engine/life.js) |
-| 164 | [engine/relationships/persona.js](../../../engine/relationships/persona.js) |
-| 165 | [engine/world/worldlife.js](../../../engine/world/worldlife.js) |
-| 166 | [engine/world/worldevents.js](../../../engine/world/worldevents.js) |
-| 167 | [engine/events/cause.js](../../../engine/events/cause.js) |
-| 168 | [data/wev_core.js](../../../data/wev_core.js) |
-| 169 | [data/wev_arc.js](../../../data/wev_arc.js) |
-| 170 | [data/wev_tie.js](../../../data/wev_tie.js) |
-| 171 | [data/wev_shut.js](../../../data/wev_shut.js) |
-| 172 | [data/wev_past.js](../../../data/wev_past.js) |
-| 173 | [data/wev_bond.js](../../../data/wev_bond.js) |
-| 174 | [data/wev_house.js](../../../data/wev_house.js) |
-| 175 | [data/wev_site.js](../../../data/wev_site.js) |
-| 176 | [engine/events/act.js](../../../engine/events/act.js) |
-| 177 | [engine/events/door.js](../../../engine/events/door.js) |
-| 178 | [engine/events/means.js](../../../engine/events/means.js) |
-| 179 | [data/more_bond.js](../../../data/more_bond.js) |
-| 180 | [data/more_home.js](../../../data/more_home.js) |
-| 181 | [data/more_road.js](../../../data/more_road.js) |
-| 182 | [data/more_trade.js](../../../data/more_trade.js) |
-| 183 | [data/more_teach.js](../../../data/more_teach.js) |
-| 184 | [data/more_mentor.js](../../../data/more_mentor.js) |
-| 185 | [data/more_more.js](../../../data/more_more.js) |
-| 186 | [engine/events/evledger.js](../../../engine/events/evledger.js) |
-| 187 | [data/evl/child.js](../../../data/evl/child.js) |
-| 188 | [data/evl/child2.js](../../../data/evl/child2.js) |
-| 189 | [data/evl/child3.js](../../../data/evl/child3.js) |
-| 190 | [data/evl/child4.js](../../../data/evl/child4.js) |
-| 191 | [data/evl/child5.js](../../../data/evl/child5.js) |
-| 192 | [data/evl/child6.js](../../../data/evl/child6.js) |
-| 193 | [data/evl/road.js](../../../data/evl/road.js) |
-| 194 | [data/evl/sect.js](../../../data/evl/sect.js) |
-| 195 | [data/evl/sect2.js](../../../data/evl/sect2.js) |
-| 196 | [data/evl/sect3.js](../../../data/evl/sect3.js) |
-| 197 | [data/evl/sect4.js](../../../data/evl/sect4.js) |
-| 198 | [data/evl/sect5.js](../../../data/evl/sect5.js) |
-| 199 | [data/evl/sect6.js](../../../data/evl/sect6.js) |
-| 200 | [data/evl/sect7.js](../../../data/evl/sect7.js) |
-| 201 | [data/evl/sect8.js](../../../data/evl/sect8.js) |
-| 202 | [data/evl/sapa.js](../../../data/evl/sapa.js) |
-| 203 | [data/evl/self.js](../../../data/evl/self.js) |
-| 204 | [data/evl/self2.js](../../../data/evl/self2.js) |
-| 205 | [data/evl/self3.js](../../../data/evl/self3.js) |
-| 206 | [data/evl/self4.js](../../../data/evl/self4.js) |
-| 207 | [data/evl/self5.js](../../../data/evl/self5.js) |
-| 208 | [data/evl/self6.js](../../../data/evl/self6.js) |
-| 209 | [data/evl/self7.js](../../../data/evl/self7.js) |
-| 210 | [data/evl/bonds.js](../../../data/evl/bonds.js) |
-| 211 | [data/act_deep.js](../../../data/act_deep.js) |
-| 212 | [data/act_tone.js](../../../data/act_tone.js) |
-| 213 | [data/act_tone2.js](../../../data/act_tone2.js) |
-| 214 | [data/act_tone3.js](../../../data/act_tone3.js) |
-| 215 | [data/act_heads.js](../../../data/act_heads.js) |
-| 216 | [data/evl/tradea.js](../../../data/evl/tradea.js) |
-| 217 | [data/evl/tradea2.js](../../../data/evl/tradea2.js) |
-| 218 | [data/evl/tradea3.js](../../../data/evl/tradea3.js) |
-| 219 | [data/evl/tradea4.js](../../../data/evl/tradea4.js) |
-| 220 | [data/evl/tradea5.js](../../../data/evl/tradea5.js) |
-| 221 | [data/evl/tradea6.js](../../../data/evl/tradea6.js) |
-| 222 | [data/evl/tradea7.js](../../../data/evl/tradea7.js) |
-| 223 | [data/evl/tradea8.js](../../../data/evl/tradea8.js) |
-| 224 | [data/evl/tradea9.js](../../../data/evl/tradea9.js) |
-| 225 | [data/evl/tradea10.js](../../../data/evl/tradea10.js) |
-| 226 | [data/evl/tradeb.js](../../../data/evl/tradeb.js) |
-| 227 | [data/evl/tradeb_merchant.js](../../../data/evl/tradeb_merchant.js) |
-| 228 | [data/evl/tradeb_cook.js](../../../data/evl/tradeb_cook.js) |
-| 229 | [data/evl/tradeb_thief.js](../../../data/evl/tradeb_thief.js) |
-| 230 | [data/evl/tradeb_doctor.js](../../../data/evl/tradeb_doctor.js) |
-| 231 | [data/evl/tradeb_herb.js](../../../data/evl/tradeb_herb.js) |
-| 232 | [data/evl/tradeb_poison.js](../../../data/evl/tradeb_poison.js) |
-| 233 | [data/evl/tradeb_mudang.js](../../../data/evl/tradeb_mudang.js) |
-| 234 | [data/evl/tradeb_fangshi.js](../../../data/evl/tradeb_fangshi.js) |
-| 235 | [data/evl/tradeb_geomancer.js](../../../data/evl/tradeb_geomancer.js) |
-| 236 | [data/evl/tradeb_sorc.js](../../../data/evl/tradeb_sorc.js) |
-| 237 | [data/evl/tradeb_artist.js](../../../data/evl/tradeb_artist.js) |
-| 238 | [data/evl/tradeb_troupe.js](../../../data/evl/tradeb_troupe.js) |
-| 239 | [data/evl/tradeb_cult.js](../../../data/evl/tradeb_cult.js) |
-| 240 | [engine/cultivation/train.js](../../../engine/cultivation/train.js) |
-| 241 | [engine/relationships/talk.js](../../../engine/relationships/talk.js) |
-| 242 | [engine/events/flow.js](../../../engine/events/flow.js) |
-| 243 | [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) |
-| 244 | [engine/combat/killstar.js](../../../engine/combat/killstar.js) |
-| 245 | [engine/cultivation/traitfx.js](../../../engine/cultivation/traitfx.js) |
-| 246 | [engine/events/reader.js](../../../engine/events/reader.js) |
-| 247 | [engine/events/foresee.js](../../../engine/events/foresee.js) |
-| 248 | [engine/events/scene.js](../../../engine/events/scene.js) |
-| 249 | [engine/cultivation/artfx.js](../../../engine/cultivation/artfx.js) |
-| 250 | [engine/events/fortune.js](../../../engine/events/fortune.js) |
-| 251 | [engine/events/edge.js](../../../engine/events/edge.js) |
-| 252 | [engine/cultivation/qinature.js](../../../engine/cultivation/qinature.js) |
-| 253 | [engine/events/chain.js](../../../engine/events/chain.js) |
-| 254 | [engine/events/stakes.js](../../../engine/events/stakes.js) |
-| 255 | [engine/events/fit.js](../../../engine/events/fit.js) |
-| 256 | [engine/organizations/sectyear.js](../../../engine/organizations/sectyear.js) |
-| 257 | [engine/events/depth.js](../../../engine/events/depth.js) |
-| 258 | [engine/cultivation/arms.js](../../../engine/cultivation/arms.js) |
-| 259 | [engine/cultivation/forms.js](../../../engine/cultivation/forms.js) |
-| 260 | [engine/cultivation/qi.js](../../../engine/cultivation/qi.js) |
-| 261 | [engine/cultivation/artgate.js](../../../engine/cultivation/artgate.js) |
-| 262 | [engine/cultivation/body.js](../../../engine/cultivation/body.js) |
-| 263 | [engine/cultivation/bodylog.js](../../../engine/cultivation/bodylog.js) |
-| 264 | [engine/cultivation/bodylore.js](../../../engine/cultivation/bodylore.js) |
-| 265 | [engine/combat/gauge.js](../../../engine/combat/gauge.js) |
-| 266 | [engine/combat/power.js](../../../engine/combat/power.js) |
-| 267 | [engine/cultivation/marks.js](../../../engine/cultivation/marks.js) |
-| 268 | [engine/cultivation/heart.js](../../../engine/cultivation/heart.js) |
-| 269 | [engine/relationships/ties.js](../../../engine/relationships/ties.js) |
-| 270 | [engine/organizations/seatlife.js](../../../engine/organizations/seatlife.js) |
-| 271 | [engine/world/newsline.js](../../../engine/world/newsline.js) |
-| 272 | [data/seatbook.js](../../../data/seatbook.js) |
-| 273 | [engine/organizations/society.js](../../../engine/organizations/society.js) |
-| 274 | [engine/relationships/bondev.js](../../../engine/relationships/bondev.js) |
-| 275 | [engine/organizations/sect.js](../../../engine/organizations/sect.js) |
-| 276 | [data/orgforms.js](../../../data/orgforms.js) |
-| 277 | [engine/organizations/orgs.js](../../../engine/organizations/orgs.js) |
-| 278 | [engine/relationships/romance.js](../../../engine/relationships/romance.js) |
-| 279 | [engine/relationships/looks.js](../../../engine/relationships/looks.js) |
-| 280 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) |
-| 281 | [engine/relationships/circle.js](../../../engine/relationships/circle.js) |
-| 282 | [engine/events/scout.js](../../../engine/events/scout.js) |
-| 283 | [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) |
-| 284 | [engine/organizations/board.js](../../../engine/organizations/board.js) |
-| 285 | [engine/events/kindacts.js](../../../engine/events/kindacts.js) |
-| 286 | [engine/world/endv3.js](../../../engine/world/endv3.js) |
-| 287 | [engine/world/endarcs.js](../../../engine/world/endarcs.js) |
-| 288 | [engine/world/epithet.js](../../../engine/world/epithet.js) |
-| 289 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) |
-| 290 | [engine/organizations/sapa.js](../../../engine/organizations/sapa.js) |
-| 291 | [engine/cultivation/heirart.js](../../../engine/cultivation/heirart.js) |
-| 292 | [engine/organizations/council.js](../../../engine/organizations/council.js) |
-| 293 | [engine/events/offers.js](../../../engine/events/offers.js) |
-| 294 | [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) |
-| 295 | [engine/events/peril.js](../../../engine/events/peril.js) |
-| 296 | [engine/events/brink.js](../../../engine/events/brink.js) |
-| 297 | [engine/events/director.js](../../../engine/events/director.js) |
-| 298 | [engine/events/forks.js](../../../engine/events/forks.js) |
-| 299 | [engine/organizations/estate.js](../../../engine/organizations/estate.js) |
-| 300 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) |
-| 301 | [engine/organizations/forcerun.js](../../../engine/organizations/forcerun.js) |
-| 302 | [engine/combat/war.js](../../../engine/combat/war.js) |
-| 303 | [engine/combat/warlife.js](../../../engine/combat/warlife.js) |
-| 304 | [engine/cultivation/madness.js](../../../engine/cultivation/madness.js) |
-| 305 | [engine/cultivation/cult.js](../../../engine/cultivation/cult.js) |
-| 306 | [engine/relationships/voice2.js](../../../engine/relationships/voice2.js) |
-| 307 | [data/traits_tune.js](../../../data/traits_tune.js) |
-| 308 | [data/traits_bout.js](../../../data/traits_bout.js) |
-| 309 | [data/traits_grade.js](../../../data/traits_grade.js) |
-| 310 | [data/traits_audit.js](../../../data/traits_audit.js) |
-| 311 | [engine/cultivation/grade.js](../../../engine/cultivation/grade.js) |
-| 312 | [data/linebook1.js](../../../data/linebook1.js) |
-| 313 | [data/linebook2.js](../../../data/linebook2.js) |
-| 314 | [data/linebook3.js](../../../data/linebook3.js) |
-| 315 | [data/linebook4.js](../../../data/linebook4.js) |
-| 316 | [data/linebook5.js](../../../data/linebook5.js) |
-| 317 | [data/linebook6.js](../../../data/linebook6.js) |
-| 318 | [data/scenebook2.js](../../../data/scenebook2.js) |
-| 319 | [data/scenebook8.js](../../../data/scenebook8.js) |
-| 320 | [data/scenebook6.js](../../../data/scenebook6.js) |
-| 321 | [data/scenebook3.js](../../../data/scenebook3.js) |
-| 322 | [data/scenebook7.js](../../../data/scenebook7.js) |
-| 323 | [data/scenebook10.js](../../../data/scenebook10.js) |
-| 324 | [data/scenebook11.js](../../../data/scenebook11.js) |
-| 325 | [data/scenebook4.js](../../../data/scenebook4.js) |
-| 326 | [data/scenebook2x.js](../../../data/scenebook2x.js) |
-| 327 | [data/scenebook1.js](../../../data/scenebook1.js) |
-| 328 | [data/scenebook3x.js](../../../data/scenebook3x.js) |
-| 329 | [data/scenebook5.js](../../../data/scenebook5.js) |
-| 330 | [data/scenebook6x.js](../../../data/scenebook6x.js) |
-| 331 | [data/scenebook8x.js](../../../data/scenebook8x.js) |
-| 332 | [data/scenebook7x.js](../../../data/scenebook7x.js) |
-| 333 | [data/scenebook10x.js](../../../data/scenebook10x.js) |
-| 334 | [data/scenebook9.js](../../../data/scenebook9.js) |
-| 335 | [data/scenebook_lk1.js](../../../data/scenebook_lk1.js) |
-| 336 | [data/scenebook_lk2.js](../../../data/scenebook_lk2.js) |
-| 337 | [data/scenebook_lk3.js](../../../data/scenebook_lk3.js) |
-| 338 | [data/scenebad1.js](../../../data/scenebad1.js) |
-| 339 | [data/scenebad2.js](../../../data/scenebad2.js) |
-| 340 | [data/scenebad3.js](../../../data/scenebad3.js) |
-| 341 | [engine/relationships/speech.js](../../../engine/relationships/speech.js) |
-| 342 | [engine/events/stance.js](../../../engine/events/stance.js) |
-| 343 | [engine/events/plight.js](../../../engine/events/plight.js) |
-| 344 | [data/bentbook.js](../../../data/bentbook.js) |
-| 345 | [data/bentevents.js](../../../data/bentevents.js) |
-| 346 | [engine/events/bent.js](../../../engine/events/bent.js) |
-| 347 | [engine/cultivation/growk.js](../../../engine/cultivation/growk.js) |
-| 348 | [data/handtags.js](../../../data/handtags.js) |
-| 349 | [engine/events/planpath.js](../../../engine/events/planpath.js) |
-| 350 | [engine/events/standoff.js](../../../engine/events/standoff.js) |
-| 351 | [engine/events/motive.js](../../../engine/events/motive.js) |
-| 352 | [data/rp_hostile.js](../../../data/rp_hostile.js) |
-| 353 | [data/rp_social.js](../../../data/rp_social.js) |
-| 354 | [data/rp_bond.js](../../../data/rp_bond.js) |
-| 355 | [data/rp_sect.js](../../../data/rp_sect.js) |
-| 356 | [data/rp_world.js](../../../data/rp_world.js) |
-| 357 | [data/rp_road.js](../../../data/rp_road.js) |
-| 358 | [data/rp_life.js](../../../data/rp_life.js) |
-| 359 | [data/rp_any.js](../../../data/rp_any.js) |
-| 360 | [data/rp_special.js](../../../data/rp_special.js) |
-| 361 | [data/rp_leads.js](../../../data/rp_leads.js) |
-| 362 | [data/rp_ev_base.js](../../../data/rp_ev_base.js) |
-| 363 | [data/rp_ev_p01.js](../../../data/rp_ev_p01.js) |
-| 364 | [data/rp_ev_p02.js](../../../data/rp_ev_p02.js) |
-| 365 | [data/rp_ev_p03.js](../../../data/rp_ev_p03.js) |
-| 366 | [data/rp_ev_p04.js](../../../data/rp_ev_p04.js) |
-| 367 | [data/rp_ev_p05.js](../../../data/rp_ev_p05.js) |
-| 368 | [data/rp_ev_p06.js](../../../data/rp_ev_p06.js) |
-| 369 | [data/rp_ev_p07.js](../../../data/rp_ev_p07.js) |
-| 370 | [data/rp_ev_p08.js](../../../data/rp_ev_p08.js) |
-| 371 | [data/rp_ev_p09.js](../../../data/rp_ev_p09.js) |
-| 372 | [data/rp_ev_p10.js](../../../data/rp_ev_p10.js) |
-| 373 | [data/rp_ev_p11.js](../../../data/rp_ev_p11.js) |
-| 374 | [data/rp_ev_p12.js](../../../data/rp_ev_p12.js) |
-| 375 | [data/rp_ev_p13.js](../../../data/rp_ev_p13.js) |
-| 376 | [data/rp_ev_p14.js](../../../data/rp_ev_p14.js) |
-| 377 | [data/rp_ev_p15.js](../../../data/rp_ev_p15.js) |
-| 378 | [data/rp_ev_p16.js](../../../data/rp_ev_p16.js) |
-| 379 | [data/rp_ev_p17.js](../../../data/rp_ev_p17.js) |
-| 380 | [data/rp_ev_p18.js](../../../data/rp_ev_p18.js) |
-| 381 | [data/rp_ev_p19.js](../../../data/rp_ev_p19.js) |
-| 382 | [data/rp_ev_p20.js](../../../data/rp_ev_p20.js) |
-| 383 | [data/rp_ev_p21.js](../../../data/rp_ev_p21.js) |
-| 384 | [data/rp_ev_p22.js](../../../data/rp_ev_p22.js) |
-| 385 | [data/rp_ev_p23.js](../../../data/rp_ev_p23.js) |
-| 386 | [data/rp_ev_p24.js](../../../data/rp_ev_p24.js) |
-| 387 | [data/rp_ev_p25.js](../../../data/rp_ev_p25.js) |
-| 388 | [data/rp_ev_p26.js](../../../data/rp_ev_p26.js) |
-| 389 | [data/rp_ev_p27.js](../../../data/rp_ev_p27.js) |
-| 390 | [data/rp_ev_p28.js](../../../data/rp_ev_p28.js) |
-| 391 | [data/rp_ev_p29.js](../../../data/rp_ev_p29.js) |
-| 392 | [data/rp_ev_p30.js](../../../data/rp_ev_p30.js) |
-| 393 | [data/rp_ev_p31.js](../../../data/rp_ev_p31.js) |
-| 394 | [data/rp_ev_p32.js](../../../data/rp_ev_p32.js) |
-| 395 | [data/rp_ev_p33.js](../../../data/rp_ev_p33.js) |
-| 396 | [data/rp_ev_p34.js](../../../data/rp_ev_p34.js) |
-| 397 | [data/rp_ev_p35.js](../../../data/rp_ev_p35.js) |
-| 398 | [data/rp_ev_p36.js](../../../data/rp_ev_p36.js) |
-| 399 | [data/rp_ev_p37.js](../../../data/rp_ev_p37.js) |
-| 400 | [data/rp_ev_p38.js](../../../data/rp_ev_p38.js) |
-| 401 | [data/rp_ev_p39.js](../../../data/rp_ev_p39.js) |
-| 402 | [data/rp_ev_p40.js](../../../data/rp_ev_p40.js) |
-| 403 | [data/rp_ev_p41.js](../../../data/rp_ev_p41.js) |
-| 404 | [data/rp_ev_p42.js](../../../data/rp_ev_p42.js) |
-| 405 | [data/rp_ev_p43.js](../../../data/rp_ev_p43.js) |
-| 406 | [data/rp_ev_p44.js](../../../data/rp_ev_p44.js) |
-| 407 | [data/rp_ev_p45.js](../../../data/rp_ev_p45.js) |
-| 408 | [data/rp_ev_p46.js](../../../data/rp_ev_p46.js) |
-| 409 | [data/rp_ev_f1.js](../../../data/rp_ev_f1.js) |
-| 410 | [data/rp_ev_f2.js](../../../data/rp_ev_f2.js) |
-| 411 | [engine/cultivation/repertoire.js](../../../engine/cultivation/repertoire.js) |
-| 412 | [engine/events/labelvar.js](../../../engine/events/labelvar.js) |
-| 413 | [engine/events/choice.js](../../../engine/events/choice.js) |
+| 5 | [data/factions.js](../../../data/factions.js) |
+| 6 | [data/seat_realms.js](../../../data/seat_realms.js) |
+| 7 | [data/places.js](../../../data/places.js) |
+| 8 | [data/regions.js](../../../data/regions.js) |
+| 9 | [data/names.js](../../../data/names.js) |
+| 10 | [data/anchors.js](../../../data/anchors.js) |
+| 11 | [data/traits.js](../../../data/traits.js) |
+| 12 | [data/traitline.js](../../../data/traitline.js) |
+| 13 | [data/traits_k50.js](../../../data/traits_k50.js) |
+| 14 | [data/traits_life.js](../../../data/traits_life.js) |
+| 15 | [data/traits_compat.js](../../../data/traits_compat.js) |
+| 16 | [data/traits_more.js](../../../data/traits_more.js) |
+| 17 | [data/traits_lead.js](../../../data/traits_lead.js) |
+| 18 | [data/arts.js](../../../data/arts.js) |
+| 19 | [data/arts_basic.js](../../../data/arts_basic.js) |
+| 20 | [data/arts_named.js](../../../data/arts_named.js) |
+| 21 | [data/arts_heir.js](../../../data/arts_heir.js) |
+| 22 | [data/sglines.js](../../../data/sglines.js) |
+| 23 | [data/signature.js](../../../data/signature.js) |
+| 24 | [data/careers.js](../../../data/careers.js) |
+| 25 | [data/origins.js](../../../data/origins.js) |
+| 26 | [data/birthbook.js](../../../data/birthbook.js) |
+| 27 | [data/origins_more.js](../../../data/origins_more.js) |
+| 28 | [data/sagabook.js](../../../data/sagabook.js) |
+| 29 | [data/sagabook2.js](../../../data/sagabook2.js) |
+| 30 | [data/traits_story.js](../../../data/traits_story.js) |
+| 31 | [data/talentbook.js](../../../data/talentbook.js) |
+| 32 | [data/heirbook.js](../../../data/heirbook.js) |
+| 33 | [data/items.js](../../../data/items.js) |
+| 34 | [data/eventbook.js](../../../data/eventbook.js) |
+| 35 | [data/lifebook.js](../../../data/lifebook.js) |
+| 36 | [data/alleybook.js](../../../data/alleybook.js) |
+| 37 | [data/homebook.js](../../../data/homebook.js) |
+| 38 | [data/spiritbook.js](../../../data/spiritbook.js) |
+| 39 | [data/dutybook.js](../../../data/dutybook.js) |
+| 40 | [data/murimbook.js](../../../data/murimbook.js) |
+| 41 | [data/murimbook2.js](../../../data/murimbook2.js) |
+| 42 | [data/factionbook.js](../../../data/factionbook.js) |
+| 43 | [data/murimbook3.js](../../../data/murimbook3.js) |
+| 44 | [data/murimbook4.js](../../../data/murimbook4.js) |
+| 45 | [data/murimbook5.js](../../../data/murimbook5.js) |
+| 46 | [data/murimbook6.js](../../../data/murimbook6.js) |
+| 47 | [data/sectbook.js](../../../data/sectbook.js) |
+| 48 | [data/orgbook.js](../../../data/orgbook.js) |
+| 49 | [data/act_clan.js](../../../data/act_clan.js) |
+| 50 | [data/act_offer.js](../../../data/act_offer.js) |
+| 51 | [data/act_bond.js](../../../data/act_bond.js) |
+| 52 | [data/act_kin.js](../../../data/act_kin.js) |
+| 53 | [data/act_love.js](../../../data/act_love.js) |
+| 54 | [data/act_heart.js](../../../data/act_heart.js) |
+| 55 | [data/act_gate.js](../../../data/act_gate.js) |
+| 56 | [data/act_come.js](../../../data/act_come.js) |
+| 57 | [data/act_vow.js](../../../data/act_vow.js) |
+| 58 | [data/act_road.js](../../../data/act_road.js) |
+| 59 | [data/act_circle.js](../../../data/act_circle.js) |
+| 60 | [data/act_scout.js](../../../data/act_scout.js) |
+| 61 | [data/act_world.js](../../../data/act_world.js) |
+| 62 | [data/act_world2.js](../../../data/act_world2.js) |
+| 63 | [data/act_wall.js](../../../data/act_wall.js) |
+| 64 | [data/act_threat.js](../../../data/act_threat.js) |
+| 65 | [data/act_after.js](../../../data/act_after.js) |
+| 66 | [data/act_lines.js](../../../data/act_lines.js) |
+| 67 | [data/act_grudge.js](../../../data/act_grudge.js) |
+| 68 | [data/act_income.js](../../../data/act_income.js) |
+| 69 | [data/act_repay.js](../../../data/act_repay.js) |
+| 70 | [data/act_trial.js](../../../data/act_trial.js) |
+| 71 | [data/act_life.js](../../../data/act_life.js) |
+| 72 | [data/act_org.js](../../../data/act_org.js) |
+| 73 | [data/orgbook2.js](../../../data/orgbook2.js) |
+| 74 | [data/forcebook.js](../../../data/forcebook.js) |
+| 75 | [data/warbook.js](../../../data/warbook.js) |
+| 76 | [data/tradebook.js](../../../data/tradebook.js) |
+| 77 | [data/trade_med.js](../../../data/trade_med.js) |
+| 78 | [data/trade_market.js](../../../data/trade_market.js) |
+| 79 | [data/trade_stage.js](../../../data/trade_stage.js) |
+| 80 | [data/trade_spirit.js](../../../data/trade_spirit.js) |
+| 81 | [data/trade_hand.js](../../../data/trade_hand.js) |
+| 82 | [data/trade_office.js](../../../data/trade_office.js) |
+| 83 | [data/hazebook.js](../../../data/hazebook.js) |
+| 84 | [data/factpatch.js](../../../data/factpatch.js) |
+| 85 | [data/factpatch2.js](../../../data/factpatch2.js) |
+| 86 | [data/factpatch3.js](../../../data/factpatch3.js) |
+| 87 | [data/factpatch4a.js](../../../data/factpatch4a.js) |
+| 88 | [data/factpatch4b.js](../../../data/factpatch4b.js) |
+| 89 | [data/factpatch4c.js](../../../data/factpatch4c.js) |
+| 90 | [data/factpatch4d.js](../../../data/factpatch4d.js) |
+| 91 | [data/sectoutcomes.js](../../../data/sectoutcomes.js) |
+| 92 | [data/genrebook.js](../../../data/genrebook.js) |
+| 93 | [data/scopebook.js](../../../data/scopebook.js) |
+| 94 | [data/localbook.js](../../../data/localbook.js) |
+| 95 | [data/outcomes.js](../../../data/outcomes.js) |
+| 96 | [data/outcomes_b1.js](../../../data/outcomes_b1.js) |
+| 97 | [data/outcomes_b2.js](../../../data/outcomes_b2.js) |
+| 98 | [data/outcomes_b3.js](../../../data/outcomes_b3.js) |
+| 99 | [data/outcomes_b4.js](../../../data/outcomes_b4.js) |
+| 100 | [data/outcomes_b5.js](../../../data/outcomes_b5.js) |
+| 101 | [data/outcomes_b6.js](../../../data/outcomes_b6.js) |
+| 102 | [data/outcomes_b7.js](../../../data/outcomes_b7.js) |
+| 103 | [data/outcomes_b8.js](../../../data/outcomes_b8.js) |
+| 104 | [data/outcomes_b9.js](../../../data/outcomes_b9.js) |
+| 105 | [data/outcomes_b10.js](../../../data/outcomes_b10.js) |
+| 106 | [data/outcomes_b11.js](../../../data/outcomes_b11.js) |
+| 107 | [data/outcomes_b12.js](../../../data/outcomes_b12.js) |
+| 108 | [data/clichebook.js](../../../data/clichebook.js) |
+| 109 | [data/looksbook.js](../../../data/looksbook.js) |
+| 110 | [data/looksbook2.js](../../../data/looksbook2.js) |
+| 111 | [data/looksbook3.js](../../../data/looksbook3.js) |
+| 112 | [data/bearingbook.js](../../../data/bearingbook.js) |
+| 113 | [data/sapabook.js](../../../data/sapabook.js) |
+| 114 | [data/sapabook_dark.js](../../../data/sapabook_dark.js) |
+| 115 | [data/bangbook.js](../../../data/bangbook.js) |
+| 116 | [data/situations.js](../../../data/situations.js) |
+| 117 | [data/agebook.js](../../../data/agebook.js) |
+| 118 | [data/traitbook.js](../../../data/traitbook.js) |
+| 119 | [data/depthbook.js](../../../data/depthbook.js) |
+| 120 | [data/flowbook.js](../../../data/flowbook.js) |
+| 121 | [data/scenekinds.js](../../../data/scenekinds.js) |
+| 122 | [data/tplclass.js](../../../data/tplclass.js) |
+| 123 | [data/standbook.js](../../../data/standbook.js) |
+| 124 | [data/crossbook.js](../../../data/crossbook.js) |
+| 125 | [data/v2book_a.js](../../../data/v2book_a.js) |
+| 126 | [data/v2book_b.js](../../../data/v2book_b.js) |
+| 127 | [data/tonebook.js](../../../data/tonebook.js) |
+| 128 | [data/latent.js](../../../data/latent.js) |
+| 129 | [data/chainbook.js](../../../data/chainbook.js) |
+| 130 | [data/chainbook2.js](../../../data/chainbook2.js) |
+| 131 | [data/jh_war.js](../../../data/jh_war.js) |
+| 132 | [data/jh_duty.js](../../../data/jh_duty.js) |
+| 133 | [data/jh_road.js](../../../data/jh_road.js) |
+| 134 | [data/jh_bandit.js](../../../data/jh_bandit.js) |
+| 135 | [data/chainbook3.js](../../../data/chainbook3.js) |
+| 136 | [data/chainbook4.js](../../../data/chainbook4.js) |
+| 137 | [data/arcbook.js](../../../data/arcbook.js) |
+| 138 | [data/arcbook2.js](../../../data/arcbook2.js) |
+| 139 | [data/foresight_b1.js](../../../data/foresight_b1.js) |
+| 140 | [data/foresight_b2.js](../../../data/foresight_b2.js) |
+| 141 | [data/foresight_b3.js](../../../data/foresight_b3.js) |
+| 142 | [data/foresight_b4.js](../../../data/foresight_b4.js) |
+| 143 | [data/foresight_b5.js](../../../data/foresight_b5.js) |
+| 144 | [data/foresight_b6.js](../../../data/foresight_b6.js) |
+| 145 | [data/foresight_b7.js](../../../data/foresight_b7.js) |
+| 146 | [data/foresight_b8.js](../../../data/foresight_b8.js) |
+| 147 | [data/foresight_b9.js](../../../data/foresight_b9.js) |
+| 148 | [data/foresight_b10.js](../../../data/foresight_b10.js) |
+| 149 | [data/foresight_b11.js](../../../data/foresight_b11.js) |
+| 150 | [data/foresight_b12.js](../../../data/foresight_b12.js) |
+| 151 | [data/events.js](../../../data/events.js) |
+| 152 | [data/starts.js](../../../data/starts.js) |
+| 153 | [data/canon.js](../../../data/canon.js) |
+| 154 | [data/named.js](../../../data/named.js) |
+| 155 | [art/fac_art.js](../../../art/fac_art.js) |
+| 156 | [art/portrait_meta.js](../../../art/portrait_meta.js) |
+| 157 | [art/face_graph.js](../../../art/face_graph.js) |
+| 158 | [engine/core/random.js](../../../engine/core/random.js) |
+| 159 | [engine/world.js](../../../engine/world.js) |
+| 160 | [data/worldstory.js](../../../data/worldstory.js) |
+| 161 | [engine/world/worldgen.js](../../../engine/world/worldgen.js) |
+| 162 | [engine/life.js](../../../engine/life.js) |
+| 163 | [engine/relationships/persona.js](../../../engine/relationships/persona.js) |
+| 164 | [engine/world/worldlife.js](../../../engine/world/worldlife.js) |
+| 165 | [engine/world/worldevents.js](../../../engine/world/worldevents.js) |
+| 166 | [engine/events/cause.js](../../../engine/events/cause.js) |
+| 167 | [data/wev_core.js](../../../data/wev_core.js) |
+| 168 | [data/wev_arc.js](../../../data/wev_arc.js) |
+| 169 | [data/wev_tie.js](../../../data/wev_tie.js) |
+| 170 | [data/wev_shut.js](../../../data/wev_shut.js) |
+| 171 | [data/wev_past.js](../../../data/wev_past.js) |
+| 172 | [data/wev_bond.js](../../../data/wev_bond.js) |
+| 173 | [data/wev_house.js](../../../data/wev_house.js) |
+| 174 | [data/wev_site.js](../../../data/wev_site.js) |
+| 175 | [engine/events/act.js](../../../engine/events/act.js) |
+| 176 | [engine/events/door.js](../../../engine/events/door.js) |
+| 177 | [engine/events/means.js](../../../engine/events/means.js) |
+| 178 | [data/more_bond.js](../../../data/more_bond.js) |
+| 179 | [data/more_home.js](../../../data/more_home.js) |
+| 180 | [data/more_road.js](../../../data/more_road.js) |
+| 181 | [data/more_trade.js](../../../data/more_trade.js) |
+| 182 | [data/more_teach.js](../../../data/more_teach.js) |
+| 183 | [data/more_mentor.js](../../../data/more_mentor.js) |
+| 184 | [data/more_more.js](../../../data/more_more.js) |
+| 185 | [engine/events/evledger.js](../../../engine/events/evledger.js) |
+| 186 | [data/evl/child.js](../../../data/evl/child.js) |
+| 187 | [data/evl/child2.js](../../../data/evl/child2.js) |
+| 188 | [data/evl/child3.js](../../../data/evl/child3.js) |
+| 189 | [data/evl/child4.js](../../../data/evl/child4.js) |
+| 190 | [data/evl/child5.js](../../../data/evl/child5.js) |
+| 191 | [data/evl/child6.js](../../../data/evl/child6.js) |
+| 192 | [data/evl/road.js](../../../data/evl/road.js) |
+| 193 | [data/evl/sect.js](../../../data/evl/sect.js) |
+| 194 | [data/evl/sect2.js](../../../data/evl/sect2.js) |
+| 195 | [data/evl/sect3.js](../../../data/evl/sect3.js) |
+| 196 | [data/evl/sect4.js](../../../data/evl/sect4.js) |
+| 197 | [data/evl/sect5.js](../../../data/evl/sect5.js) |
+| 198 | [data/evl/sect6.js](../../../data/evl/sect6.js) |
+| 199 | [data/evl/sect7.js](../../../data/evl/sect7.js) |
+| 200 | [data/evl/sect8.js](../../../data/evl/sect8.js) |
+| 201 | [data/evl/sapa.js](../../../data/evl/sapa.js) |
+| 202 | [data/evl/self.js](../../../data/evl/self.js) |
+| 203 | [data/evl/self2.js](../../../data/evl/self2.js) |
+| 204 | [data/evl/self3.js](../../../data/evl/self3.js) |
+| 205 | [data/evl/self4.js](../../../data/evl/self4.js) |
+| 206 | [data/evl/self5.js](../../../data/evl/self5.js) |
+| 207 | [data/evl/self6.js](../../../data/evl/self6.js) |
+| 208 | [data/evl/self7.js](../../../data/evl/self7.js) |
+| 209 | [data/evl/bonds.js](../../../data/evl/bonds.js) |
+| 210 | [data/act_deep.js](../../../data/act_deep.js) |
+| 211 | [data/act_tone.js](../../../data/act_tone.js) |
+| 212 | [data/act_tone2.js](../../../data/act_tone2.js) |
+| 213 | [data/act_tone3.js](../../../data/act_tone3.js) |
+| 214 | [data/act_heads.js](../../../data/act_heads.js) |
+| 215 | [data/evl/tradea.js](../../../data/evl/tradea.js) |
+| 216 | [data/evl/tradea2.js](../../../data/evl/tradea2.js) |
+| 217 | [data/evl/tradea3.js](../../../data/evl/tradea3.js) |
+| 218 | [data/evl/tradea4.js](../../../data/evl/tradea4.js) |
+| 219 | [data/evl/tradea5.js](../../../data/evl/tradea5.js) |
+| 220 | [data/evl/tradea6.js](../../../data/evl/tradea6.js) |
+| 221 | [data/evl/tradea7.js](../../../data/evl/tradea7.js) |
+| 222 | [data/evl/tradea8.js](../../../data/evl/tradea8.js) |
+| 223 | [data/evl/tradea9.js](../../../data/evl/tradea9.js) |
+| 224 | [data/evl/tradea10.js](../../../data/evl/tradea10.js) |
+| 225 | [data/evl/tradeb.js](../../../data/evl/tradeb.js) |
+| 226 | [data/evl/tradeb_merchant.js](../../../data/evl/tradeb_merchant.js) |
+| 227 | [data/evl/tradeb_cook.js](../../../data/evl/tradeb_cook.js) |
+| 228 | [data/evl/tradeb_thief.js](../../../data/evl/tradeb_thief.js) |
+| 229 | [data/evl/tradeb_doctor.js](../../../data/evl/tradeb_doctor.js) |
+| 230 | [data/evl/tradeb_herb.js](../../../data/evl/tradeb_herb.js) |
+| 231 | [data/evl/tradeb_poison.js](../../../data/evl/tradeb_poison.js) |
+| 232 | [data/evl/tradeb_mudang.js](../../../data/evl/tradeb_mudang.js) |
+| 233 | [data/evl/tradeb_fangshi.js](../../../data/evl/tradeb_fangshi.js) |
+| 234 | [data/evl/tradeb_geomancer.js](../../../data/evl/tradeb_geomancer.js) |
+| 235 | [data/evl/tradeb_sorc.js](../../../data/evl/tradeb_sorc.js) |
+| 236 | [data/evl/tradeb_artist.js](../../../data/evl/tradeb_artist.js) |
+| 237 | [data/evl/tradeb_troupe.js](../../../data/evl/tradeb_troupe.js) |
+| 238 | [data/evl/tradeb_cult.js](../../../data/evl/tradeb_cult.js) |
+| 239 | [engine/cultivation/train.js](../../../engine/cultivation/train.js) |
+| 240 | [engine/relationships/talk.js](../../../engine/relationships/talk.js) |
+| 241 | [engine/events/flow.js](../../../engine/events/flow.js) |
+| 242 | [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) |
+| 243 | [engine/combat/killstar.js](../../../engine/combat/killstar.js) |
+| 244 | [engine/cultivation/traitfx.js](../../../engine/cultivation/traitfx.js) |
+| 245 | [engine/events/reader.js](../../../engine/events/reader.js) |
+| 246 | [engine/events/foresee.js](../../../engine/events/foresee.js) |
+| 247 | [engine/events/scene.js](../../../engine/events/scene.js) |
+| 248 | [engine/cultivation/artfx.js](../../../engine/cultivation/artfx.js) |
+| 249 | [engine/events/fortune.js](../../../engine/events/fortune.js) |
+| 250 | [engine/events/edge.js](../../../engine/events/edge.js) |
+| 251 | [engine/cultivation/qinature.js](../../../engine/cultivation/qinature.js) |
+| 252 | [engine/events/chain.js](../../../engine/events/chain.js) |
+| 253 | [engine/events/stakes.js](../../../engine/events/stakes.js) |
+| 254 | [engine/events/fit.js](../../../engine/events/fit.js) |
+| 255 | [engine/organizations/sectyear.js](../../../engine/organizations/sectyear.js) |
+| 256 | [engine/events/depth.js](../../../engine/events/depth.js) |
+| 257 | [engine/cultivation/arms.js](../../../engine/cultivation/arms.js) |
+| 258 | [engine/cultivation/forms.js](../../../engine/cultivation/forms.js) |
+| 259 | [engine/cultivation/qi.js](../../../engine/cultivation/qi.js) |
+| 260 | [engine/cultivation/artgate.js](../../../engine/cultivation/artgate.js) |
+| 261 | [engine/cultivation/body.js](../../../engine/cultivation/body.js) |
+| 262 | [engine/cultivation/bodylog.js](../../../engine/cultivation/bodylog.js) |
+| 263 | [engine/cultivation/bodylore.js](../../../engine/cultivation/bodylore.js) |
+| 264 | [engine/combat/gauge.js](../../../engine/combat/gauge.js) |
+| 265 | [engine/combat/power.js](../../../engine/combat/power.js) |
+| 266 | [engine/cultivation/marks.js](../../../engine/cultivation/marks.js) |
+| 267 | [engine/cultivation/heart.js](../../../engine/cultivation/heart.js) |
+| 268 | [engine/relationships/ties.js](../../../engine/relationships/ties.js) |
+| 269 | [engine/organizations/seatlife.js](../../../engine/organizations/seatlife.js) |
+| 270 | [engine/world/newsline.js](../../../engine/world/newsline.js) |
+| 271 | [data/seatbook.js](../../../data/seatbook.js) |
+| 272 | [engine/organizations/society.js](../../../engine/organizations/society.js) |
+| 273 | [engine/relationships/bondev.js](../../../engine/relationships/bondev.js) |
+| 274 | [engine/organizations/sect.js](../../../engine/organizations/sect.js) |
+| 275 | [data/orgforms.js](../../../data/orgforms.js) |
+| 276 | [engine/organizations/orgs.js](../../../engine/organizations/orgs.js) |
+| 277 | [engine/relationships/romance.js](../../../engine/relationships/romance.js) |
+| 278 | [engine/relationships/looks.js](../../../engine/relationships/looks.js) |
+| 279 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) |
+| 280 | [engine/relationships/circle.js](../../../engine/relationships/circle.js) |
+| 281 | [engine/events/scout.js](../../../engine/events/scout.js) |
+| 282 | [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) |
+| 283 | [engine/organizations/board.js](../../../engine/organizations/board.js) |
+| 284 | [engine/events/kindacts.js](../../../engine/events/kindacts.js) |
+| 285 | [engine/world/endv3.js](../../../engine/world/endv3.js) |
+| 286 | [engine/world/endarcs.js](../../../engine/world/endarcs.js) |
+| 287 | [engine/world/epithet.js](../../../engine/world/epithet.js) |
+| 288 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) |
+| 289 | [engine/organizations/sapa.js](../../../engine/organizations/sapa.js) |
+| 290 | [engine/cultivation/heirart.js](../../../engine/cultivation/heirart.js) |
+| 291 | [engine/organizations/council.js](../../../engine/organizations/council.js) |
+| 292 | [engine/events/offers.js](../../../engine/events/offers.js) |
+| 293 | [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) |
+| 294 | [engine/events/peril.js](../../../engine/events/peril.js) |
+| 295 | [engine/events/brink.js](../../../engine/events/brink.js) |
+| 296 | [engine/events/director.js](../../../engine/events/director.js) |
+| 297 | [engine/events/forks.js](../../../engine/events/forks.js) |
+| 298 | [engine/organizations/estate.js](../../../engine/organizations/estate.js) |
+| 299 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) |
+| 300 | [engine/organizations/forcerun.js](../../../engine/organizations/forcerun.js) |
+| 301 | [engine/combat/war.js](../../../engine/combat/war.js) |
+| 302 | [engine/combat/warlife.js](../../../engine/combat/warlife.js) |
+| 303 | [engine/cultivation/madness.js](../../../engine/cultivation/madness.js) |
+| 304 | [engine/cultivation/cult.js](../../../engine/cultivation/cult.js) |
+| 305 | [engine/relationships/voice2.js](../../../engine/relationships/voice2.js) |
+| 306 | [data/traits_tune.js](../../../data/traits_tune.js) |
+| 307 | [data/traits_bout.js](../../../data/traits_bout.js) |
+| 308 | [data/traits_grade.js](../../../data/traits_grade.js) |
+| 309 | [data/traits_audit.js](../../../data/traits_audit.js) |
+| 310 | [engine/cultivation/grade.js](../../../engine/cultivation/grade.js) |
+| 311 | [data/linebook1.js](../../../data/linebook1.js) |
+| 312 | [data/linebook2.js](../../../data/linebook2.js) |
+| 313 | [data/linebook3.js](../../../data/linebook3.js) |
+| 314 | [data/linebook4.js](../../../data/linebook4.js) |
+| 315 | [data/linebook5.js](../../../data/linebook5.js) |
+| 316 | [data/linebook6.js](../../../data/linebook6.js) |
+| 317 | [data/scenebook2.js](../../../data/scenebook2.js) |
+| 318 | [data/scenebook8.js](../../../data/scenebook8.js) |
+| 319 | [data/scenebook6.js](../../../data/scenebook6.js) |
+| 320 | [data/scenebook3.js](../../../data/scenebook3.js) |
+| 321 | [data/scenebook7.js](../../../data/scenebook7.js) |
+| 322 | [data/scenebook10.js](../../../data/scenebook10.js) |
+| 323 | [data/scenebook11.js](../../../data/scenebook11.js) |
+| 324 | [data/scenebook4.js](../../../data/scenebook4.js) |
+| 325 | [data/scenebook2x.js](../../../data/scenebook2x.js) |
+| 326 | [data/scenebook1.js](../../../data/scenebook1.js) |
+| 327 | [data/scenebook3x.js](../../../data/scenebook3x.js) |
+| 328 | [data/scenebook5.js](../../../data/scenebook5.js) |
+| 329 | [data/scenebook6x.js](../../../data/scenebook6x.js) |
+| 330 | [data/scenebook8x.js](../../../data/scenebook8x.js) |
+| 331 | [data/scenebook7x.js](../../../data/scenebook7x.js) |
+| 332 | [data/scenebook10x.js](../../../data/scenebook10x.js) |
+| 333 | [data/scenebook9.js](../../../data/scenebook9.js) |
+| 334 | [data/scenebook_lk1.js](../../../data/scenebook_lk1.js) |
+| 335 | [data/scenebook_lk2.js](../../../data/scenebook_lk2.js) |
+| 336 | [data/scenebook_lk3.js](../../../data/scenebook_lk3.js) |
+| 337 | [data/scenebad1.js](../../../data/scenebad1.js) |
+| 338 | [data/scenebad2.js](../../../data/scenebad2.js) |
+| 339 | [data/scenebad3.js](../../../data/scenebad3.js) |
+| 340 | [engine/relationships/speech.js](../../../engine/relationships/speech.js) |
+| 341 | [engine/events/stance.js](../../../engine/events/stance.js) |
+| 342 | [engine/events/plight.js](../../../engine/events/plight.js) |
+| 343 | [data/bentbook.js](../../../data/bentbook.js) |
+| 344 | [data/bentevents.js](../../../data/bentevents.js) |
+| 345 | [engine/events/bent.js](../../../engine/events/bent.js) |
+| 346 | [engine/cultivation/growk.js](../../../engine/cultivation/growk.js) |
+| 347 | [data/handtags.js](../../../data/handtags.js) |
+| 348 | [engine/events/planpath.js](../../../engine/events/planpath.js) |
+| 349 | [engine/events/standoff.js](../../../engine/events/standoff.js) |
+| 350 | [engine/events/motive.js](../../../engine/events/motive.js) |
+| 351 | [data/rp_hostile.js](../../../data/rp_hostile.js) |
+| 352 | [data/rp_social.js](../../../data/rp_social.js) |
+| 353 | [data/rp_bond.js](../../../data/rp_bond.js) |
+| 354 | [data/rp_sect.js](../../../data/rp_sect.js) |
+| 355 | [data/rp_world.js](../../../data/rp_world.js) |
+| 356 | [data/rp_road.js](../../../data/rp_road.js) |
+| 357 | [data/rp_life.js](../../../data/rp_life.js) |
+| 358 | [data/rp_any.js](../../../data/rp_any.js) |
+| 359 | [data/rp_special.js](../../../data/rp_special.js) |
+| 360 | [data/rp_leads.js](../../../data/rp_leads.js) |
+| 361 | [data/rp_ev_base.js](../../../data/rp_ev_base.js) |
+| 362 | [data/rp_ev_p01.js](../../../data/rp_ev_p01.js) |
+| 363 | [data/rp_ev_p02.js](../../../data/rp_ev_p02.js) |
+| 364 | [data/rp_ev_p03.js](../../../data/rp_ev_p03.js) |
+| 365 | [data/rp_ev_p04.js](../../../data/rp_ev_p04.js) |
+| 366 | [data/rp_ev_p05.js](../../../data/rp_ev_p05.js) |
+| 367 | [data/rp_ev_p06.js](../../../data/rp_ev_p06.js) |
+| 368 | [data/rp_ev_p07.js](../../../data/rp_ev_p07.js) |
+| 369 | [data/rp_ev_p08.js](../../../data/rp_ev_p08.js) |
+| 370 | [data/rp_ev_p09.js](../../../data/rp_ev_p09.js) |
+| 371 | [data/rp_ev_p10.js](../../../data/rp_ev_p10.js) |
+| 372 | [data/rp_ev_p11.js](../../../data/rp_ev_p11.js) |
+| 373 | [data/rp_ev_p12.js](../../../data/rp_ev_p12.js) |
+| 374 | [data/rp_ev_p13.js](../../../data/rp_ev_p13.js) |
+| 375 | [data/rp_ev_p14.js](../../../data/rp_ev_p14.js) |
+| 376 | [data/rp_ev_p15.js](../../../data/rp_ev_p15.js) |
+| 377 | [data/rp_ev_p16.js](../../../data/rp_ev_p16.js) |
+| 378 | [data/rp_ev_p17.js](../../../data/rp_ev_p17.js) |
+| 379 | [data/rp_ev_p18.js](../../../data/rp_ev_p18.js) |
+| 380 | [data/rp_ev_p19.js](../../../data/rp_ev_p19.js) |
+| 381 | [data/rp_ev_p20.js](../../../data/rp_ev_p20.js) |
+| 382 | [data/rp_ev_p21.js](../../../data/rp_ev_p21.js) |
+| 383 | [data/rp_ev_p22.js](../../../data/rp_ev_p22.js) |
+| 384 | [data/rp_ev_p23.js](../../../data/rp_ev_p23.js) |
+| 385 | [data/rp_ev_p24.js](../../../data/rp_ev_p24.js) |
+| 386 | [data/rp_ev_p25.js](../../../data/rp_ev_p25.js) |
+| 387 | [data/rp_ev_p26.js](../../../data/rp_ev_p26.js) |
+| 388 | [data/rp_ev_p27.js](../../../data/rp_ev_p27.js) |
+| 389 | [data/rp_ev_p28.js](../../../data/rp_ev_p28.js) |
+| 390 | [data/rp_ev_p29.js](../../../data/rp_ev_p29.js) |
+| 391 | [data/rp_ev_p30.js](../../../data/rp_ev_p30.js) |
+| 392 | [data/rp_ev_p31.js](../../../data/rp_ev_p31.js) |
+| 393 | [data/rp_ev_p32.js](../../../data/rp_ev_p32.js) |
+| 394 | [data/rp_ev_p33.js](../../../data/rp_ev_p33.js) |
+| 395 | [data/rp_ev_p34.js](../../../data/rp_ev_p34.js) |
+| 396 | [data/rp_ev_p35.js](../../../data/rp_ev_p35.js) |
+| 397 | [data/rp_ev_p36.js](../../../data/rp_ev_p36.js) |
+| 398 | [data/rp_ev_p37.js](../../../data/rp_ev_p37.js) |
+| 399 | [data/rp_ev_p38.js](../../../data/rp_ev_p38.js) |
+| 400 | [data/rp_ev_p39.js](../../../data/rp_ev_p39.js) |
+| 401 | [data/rp_ev_p40.js](../../../data/rp_ev_p40.js) |
+| 402 | [data/rp_ev_p41.js](../../../data/rp_ev_p41.js) |
+| 403 | [data/rp_ev_p42.js](../../../data/rp_ev_p42.js) |
+| 404 | [data/rp_ev_p43.js](../../../data/rp_ev_p43.js) |
+| 405 | [data/rp_ev_p44.js](../../../data/rp_ev_p44.js) |
+| 406 | [data/rp_ev_p45.js](../../../data/rp_ev_p45.js) |
+| 407 | [data/rp_ev_p46.js](../../../data/rp_ev_p46.js) |
+| 408 | [data/rp_ev_f1.js](../../../data/rp_ev_f1.js) |
+| 409 | [data/rp_ev_f2.js](../../../data/rp_ev_f2.js) |
+| 410 | [engine/cultivation/repertoire.js](../../../engine/cultivation/repertoire.js) |
+| 411 | [engine/events/labelvar.js](../../../engine/events/labelvar.js) |
+| 412 | [engine/events/choice.js](../../../engine/events/choice.js) |
+| 413 | [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) |
 | 414 | [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) |
 | 415 | [engine/relationships/continuity.js](../../../engine/relationships/continuity.js) |
 | 416 | [engine/events/editorial.js](../../../engine/events/editorial.js) |
@@ -1100,121 +1100,121 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
-| [engine/combat/gauge.js](../../../engine/combat/gauge.js) | 246 | v2/index.html #265 |
-| [engine/combat/killstar.js](../../../engine/combat/killstar.js) | 145 | v2/index.html #244 |
-| [engine/combat/power.js](../../../engine/combat/power.js) | 108 | v2/index.html #266 |
+| [engine/combat/gauge.js](../../../engine/combat/gauge.js) | 246 | v2/index.html #264 |
+| [engine/combat/killstar.js](../../../engine/combat/killstar.js) | 145 | v2/index.html #243 |
+| [engine/combat/power.js](../../../engine/combat/power.js) | 108 | v2/index.html #265 |
 | [engine/combat/statuses.js](../../../engine/combat/statuses.js) | 1114 | v2/index.html #703 |
 | [engine/combat/tournaments.js](../../../engine/combat/tournaments.js) | 471 | v2/index.html #427 |
-| [engine/combat/war.js](../../../engine/combat/war.js) | 541 | v2/index.html #302 |
-| [engine/combat/warlife.js](../../../engine/combat/warlife.js) | 382 | v2/index.html #303 |
-| [engine/core/random.js](../../../engine/core/random.js) | 17 | v2/index.html #159 |
-| [engine/cultivation/arms.js](../../../engine/cultivation/arms.js) | 270 | v2/index.html #258 |
-| [engine/cultivation/artfx.js](../../../engine/cultivation/artfx.js) | 415 | v2/index.html #249 |
-| [engine/cultivation/artgate.js](../../../engine/cultivation/artgate.js) | 129 | v2/index.html #261 |
-| [engine/cultivation/body.js](../../../engine/cultivation/body.js) | 299 | v2/index.html #262 |
-| [engine/cultivation/bodylog.js](../../../engine/cultivation/bodylog.js) | 189 | v2/index.html #263 |
-| [engine/cultivation/bodylore.js](../../../engine/cultivation/bodylore.js) | 734 | v2/index.html #264 |
-| [engine/cultivation/cult.js](../../../engine/cultivation/cult.js) | 858 | v2/index.html #305 |
-| [engine/cultivation/forms.js](../../../engine/cultivation/forms.js) | 280 | v2/index.html #259 |
+| [engine/combat/war.js](../../../engine/combat/war.js) | 541 | v2/index.html #301 |
+| [engine/combat/warlife.js](../../../engine/combat/warlife.js) | 382 | v2/index.html #302 |
+| [engine/core/random.js](../../../engine/core/random.js) | 17 | v2/index.html #158 |
+| [engine/cultivation/arms.js](../../../engine/cultivation/arms.js) | 270 | v2/index.html #257 |
+| [engine/cultivation/artfx.js](../../../engine/cultivation/artfx.js) | 415 | v2/index.html #248 |
+| [engine/cultivation/artgate.js](../../../engine/cultivation/artgate.js) | 129 | v2/index.html #260 |
+| [engine/cultivation/body.js](../../../engine/cultivation/body.js) | 299 | v2/index.html #261 |
+| [engine/cultivation/bodylog.js](../../../engine/cultivation/bodylog.js) | 189 | v2/index.html #262 |
+| [engine/cultivation/bodylore.js](../../../engine/cultivation/bodylore.js) | 734 | v2/index.html #263 |
+| [engine/cultivation/cult.js](../../../engine/cultivation/cult.js) | 858 | v2/index.html #304 |
+| [engine/cultivation/forms.js](../../../engine/cultivation/forms.js) | 280 | v2/index.html #258 |
 | [engine/cultivation/foundation.js](../../../engine/cultivation/foundation.js) | 232 | v2/index.html #425 |
-| [engine/cultivation/grade.js](../../../engine/cultivation/grade.js) | 216 | v2/index.html #311 |
-| [engine/cultivation/growk.js](../../../engine/cultivation/growk.js) | 34 | v2/index.html #347 |
-| [engine/cultivation/heart.js](../../../engine/cultivation/heart.js) | 686 | v2/index.html #268 |
-| [engine/cultivation/heirart.js](../../../engine/cultivation/heirart.js) | 243 | v2/index.html #291 |
-| [engine/cultivation/madness.js](../../../engine/cultivation/madness.js) | 449 | v2/index.html #304 |
-| [engine/cultivation/marks.js](../../../engine/cultivation/marks.js) | 408 | v2/index.html #267 |
-| [engine/cultivation/qi.js](../../../engine/cultivation/qi.js) | 419 | v2/index.html #260 |
-| [engine/cultivation/qinature.js](../../../engine/cultivation/qinature.js) | 85 | v2/index.html #252 |
-| [engine/cultivation/repertoire.js](../../../engine/cultivation/repertoire.js) | 427 | v2/index.html #411 |
-| [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) | 844 | v2/index.html #243 |
-| [engine/cultivation/train.js](../../../engine/cultivation/train.js) | 117 | v2/index.html #240 |
-| [engine/cultivation/traitfx.js](../../../engine/cultivation/traitfx.js) | 171 | v2/index.html #245 |
-| [engine/events/act.js](../../../engine/events/act.js) | 278 | v2/index.html #176 |
-| [engine/events/bent.js](../../../engine/events/bent.js) | 162 | v2/index.html #346 |
-| [engine/events/brink.js](../../../engine/events/brink.js) | 166 | v2/index.html #296 |
-| [engine/events/cause.js](../../../engine/events/cause.js) | 36 | v2/index.html #167 |
-| [engine/events/chain.js](../../../engine/events/chain.js) | 223 | v2/index.html #253 |
-| [engine/events/choice.js](../../../engine/events/choice.js) | 897 | v2/index.html #413 |
-| [engine/events/depth.js](../../../engine/events/depth.js) | 1508 | v2/index.html #257 |
-| [engine/events/director.js](../../../engine/events/director.js) | 197 | v2/index.html #297 |
-| [engine/events/door.js](../../../engine/events/door.js) | 31 | v2/index.html #177 |
+| [engine/cultivation/grade.js](../../../engine/cultivation/grade.js) | 216 | v2/index.html #310 |
+| [engine/cultivation/growk.js](../../../engine/cultivation/growk.js) | 34 | v2/index.html #346 |
+| [engine/cultivation/heart.js](../../../engine/cultivation/heart.js) | 686 | v2/index.html #267 |
+| [engine/cultivation/heirart.js](../../../engine/cultivation/heirart.js) | 243 | v2/index.html #290 |
+| [engine/cultivation/madness.js](../../../engine/cultivation/madness.js) | 449 | v2/index.html #303 |
+| [engine/cultivation/marks.js](../../../engine/cultivation/marks.js) | 408 | v2/index.html #266 |
+| [engine/cultivation/qi.js](../../../engine/cultivation/qi.js) | 419 | v2/index.html #259 |
+| [engine/cultivation/qinature.js](../../../engine/cultivation/qinature.js) | 85 | v2/index.html #251 |
+| [engine/cultivation/repertoire.js](../../../engine/cultivation/repertoire.js) | 427 | v2/index.html #410 |
+| [engine/cultivation/talent.js](../../../engine/cultivation/talent.js) | 844 | v2/index.html #242 |
+| [engine/cultivation/train.js](../../../engine/cultivation/train.js) | 117 | v2/index.html #239 |
+| [engine/cultivation/traitfx.js](../../../engine/cultivation/traitfx.js) | 171 | v2/index.html #244 |
+| [engine/events/act.js](../../../engine/events/act.js) | 278 | v2/index.html #175 |
+| [engine/events/bent.js](../../../engine/events/bent.js) | 162 | v2/index.html #345 |
+| [engine/events/brink.js](../../../engine/events/brink.js) | 166 | v2/index.html #295 |
+| [engine/events/cause.js](../../../engine/events/cause.js) | 36 | v2/index.html #166 |
+| [engine/events/chain.js](../../../engine/events/chain.js) | 223 | v2/index.html #252 |
+| [engine/events/choice.js](../../../engine/events/choice.js) | 897 | v2/index.html #412 |
+| [engine/events/depth.js](../../../engine/events/depth.js) | 1508 | v2/index.html #256 |
+| [engine/events/director.js](../../../engine/events/director.js) | 197 | v2/index.html #296 |
+| [engine/events/door.js](../../../engine/events/door.js) | 31 | v2/index.html #176 |
 | [engine/events/draw.js](../../../engine/events/draw.js) | 229 | v2/index.html #762 |
-| [engine/events/edge.js](../../../engine/events/edge.js) | 548 | v2/index.html #251 |
+| [engine/events/edge.js](../../../engine/events/edge.js) | 548 | v2/index.html #250 |
 | [engine/events/editorial.js](../../../engine/events/editorial.js) | 67 | v2/index.html #416 |
-| [engine/events/evledger.js](../../../engine/events/evledger.js) | 19 | v2/index.html #186 |
-| [engine/events/fit.js](../../../engine/events/fit.js) | 609 | v2/index.html #255 |
-| [engine/events/flow.js](../../../engine/events/flow.js) | 168 | v2/index.html #242 |
-| [engine/events/foresee.js](../../../engine/events/foresee.js) | 495 | v2/index.html #247 |
-| [engine/events/forks.js](../../../engine/events/forks.js) | 57 | v2/index.html #298 |
-| [engine/events/fortune.js](../../../engine/events/fortune.js) | 183 | v2/index.html #250 |
-| [engine/events/kindacts.js](../../../engine/events/kindacts.js) | 173 | v2/index.html #285 |
-| [engine/events/labelvar.js](../../../engine/events/labelvar.js) | 80 | v2/index.html #412 |
-| [engine/events/means.js](../../../engine/events/means.js) | 53 | v2/index.html #178 |
+| [engine/events/evledger.js](../../../engine/events/evledger.js) | 19 | v2/index.html #185 |
+| [engine/events/fit.js](../../../engine/events/fit.js) | 609 | v2/index.html #254 |
+| [engine/events/flow.js](../../../engine/events/flow.js) | 168 | v2/index.html #241 |
+| [engine/events/foresee.js](../../../engine/events/foresee.js) | 495 | v2/index.html #246 |
+| [engine/events/forks.js](../../../engine/events/forks.js) | 57 | v2/index.html #297 |
+| [engine/events/fortune.js](../../../engine/events/fortune.js) | 183 | v2/index.html #249 |
+| [engine/events/kindacts.js](../../../engine/events/kindacts.js) | 173 | v2/index.html #284 |
+| [engine/events/labelvar.js](../../../engine/events/labelvar.js) | 80 | v2/index.html #411 |
+| [engine/events/means.js](../../../engine/events/means.js) | 53 | v2/index.html #177 |
 | [engine/events/monthlog.js](../../../engine/events/monthlog.js) | 130 | v2/index.html #700 |
-| [engine/events/motive.js](../../../engine/events/motive.js) | 561 | v2/index.html #351 |
-| [engine/events/offers.js](../../../engine/events/offers.js) | 351 | v2/index.html #293 |
-| [engine/events/peril.js](../../../engine/events/peril.js) | 120 | v2/index.html #295 |
-| [engine/events/planpath.js](../../../engine/events/planpath.js) | 201 | v2/index.html #349 |
-| [engine/events/plight.js](../../../engine/events/plight.js) | 115 | v2/index.html #343 |
+| [engine/events/motive.js](../../../engine/events/motive.js) | 561 | v2/index.html #350 |
+| [engine/events/offers.js](../../../engine/events/offers.js) | 351 | v2/index.html #292 |
+| [engine/events/peril.js](../../../engine/events/peril.js) | 120 | v2/index.html #294 |
+| [engine/events/planpath.js](../../../engine/events/planpath.js) | 201 | v2/index.html #348 |
+| [engine/events/plight.js](../../../engine/events/plight.js) | 115 | v2/index.html #342 |
 | [engine/events/pool.js](../../../engine/events/pool.js) | 75 | v2/index.html #761 |
-| [engine/events/reader.js](../../../engine/events/reader.js) | 379 | v2/index.html #246 |
+| [engine/events/reader.js](../../../engine/events/reader.js) | 379 | v2/index.html #245 |
 | [engine/events/record.js](../../../engine/events/record.js) | 68 | v2/index.html #639 |
-| [engine/events/scene.js](../../../engine/events/scene.js) | 733 | v2/index.html #248 |
-| [engine/events/scout.js](../../../engine/events/scout.js) | 133 | v2/index.html #282 |
+| [engine/events/scene.js](../../../engine/events/scene.js) | 733 | v2/index.html #247 |
+| [engine/events/scout.js](../../../engine/events/scout.js) | 133 | v2/index.html #281 |
 | [engine/events/selfact.js](../../../engine/events/selfact.js) | 172 | v2/index.html #698 |
 | [engine/events/selfback.js](../../../engine/events/selfback.js) | 61 | v2/index.html #701 |
 | [engine/events/situ.js](../../../engine/events/situ.js) | 105 | v2/index.html #759 |
 | [engine/events/small.js](../../../engine/events/small.js) | 37 | v2/index.html #640 |
-| [engine/events/stakes.js](../../../engine/events/stakes.js) | 321 | v2/index.html #254 |
-| [engine/events/stance.js](../../../engine/events/stance.js) | 658 | v2/index.html #342 |
-| [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #350 |
+| [engine/events/stakes.js](../../../engine/events/stakes.js) | 321 | v2/index.html #253 |
+| [engine/events/stance.js](../../../engine/events/stance.js) | 658 | v2/index.html #341 |
+| [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #349 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #692 |
 | [engine/events/when.js](../../../engine/events/when.js) | 174 | v2/index.html #636 |
-| [engine/life.js](../../../engine/life.js) | 11278 | v2/index.html #163 |
-| [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #289 |
-| [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #284 |
-| [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #300 |
-| [engine/organizations/council.js](../../../engine/organizations/council.js) | 708 | v2/index.html #292 |
-| [engine/organizations/estate.js](../../../engine/organizations/estate.js) | 365 | v2/index.html #299 |
-| [engine/organizations/forcerun.js](../../../engine/organizations/forcerun.js) | 466 | v2/index.html #301 |
-| [engine/organizations/orgs.js](../../../engine/organizations/orgs.js) | 474 | v2/index.html #277 |
-| [engine/organizations/sapa.js](../../../engine/organizations/sapa.js) | 236 | v2/index.html #290 |
-| [engine/organizations/seatlife.js](../../../engine/organizations/seatlife.js) | 235 | v2/index.html #270 |
-| [engine/organizations/sect.js](../../../engine/organizations/sect.js) | 348 | v2/index.html #275 |
-| [engine/organizations/sectyear.js](../../../engine/organizations/sectyear.js) | 154 | v2/index.html #256 |
-| [engine/organizations/society.js](../../../engine/organizations/society.js) | 440 | v2/index.html #273 |
+| [engine/life.js](../../../engine/life.js) | 11278 | v2/index.html #162 |
+| [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #288 |
+| [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #283 |
+| [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #299 |
+| [engine/organizations/council.js](../../../engine/organizations/council.js) | 708 | v2/index.html #291 |
+| [engine/organizations/estate.js](../../../engine/organizations/estate.js) | 365 | v2/index.html #298 |
+| [engine/organizations/forcerun.js](../../../engine/organizations/forcerun.js) | 466 | v2/index.html #300 |
+| [engine/organizations/orgs.js](../../../engine/organizations/orgs.js) | 474 | v2/index.html #276 |
+| [engine/organizations/sapa.js](../../../engine/organizations/sapa.js) | 236 | v2/index.html #289 |
+| [engine/organizations/seatlife.js](../../../engine/organizations/seatlife.js) | 235 | v2/index.html #269 |
+| [engine/organizations/sect.js](../../../engine/organizations/sect.js) | 348 | v2/index.html #274 |
+| [engine/organizations/sectyear.js](../../../engine/organizations/sectyear.js) | 154 | v2/index.html #255 |
+| [engine/organizations/society.js](../../../engine/organizations/society.js) | 440 | v2/index.html #272 |
 | [engine/relationships/abode.js](../../../engine/relationships/abode.js) | 152 | v2/index.html #822 |
-| [engine/relationships/bondev.js](../../../engine/relationships/bondev.js) | 687 | v2/index.html #274 |
-| [engine/relationships/circle.js](../../../engine/relationships/circle.js) | 383 | v2/index.html #281 |
+| [engine/relationships/bondev.js](../../../engine/relationships/bondev.js) | 687 | v2/index.html #273 |
+| [engine/relationships/circle.js](../../../engine/relationships/circle.js) | 383 | v2/index.html #280 |
 | [engine/relationships/consent.js](../../../engine/relationships/consent.js) | 145 | v2/index.html #637 |
 | [engine/relationships/continuity.js](../../../engine/relationships/continuity.js) | 110 | v2/index.html #415 |
-| [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) | 179 | v2/index.html #294 |
+| [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) | 179 | v2/index.html #293 |
 | [engine/relationships/known.js](../../../engine/relationships/known.js) | 87 | v2/index.html #699 |
-| [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 118 | v2/index.html #279 |
-| [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v2/index.html #280 |
+| [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 118 | v2/index.html #278 |
+| [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v2/index.html #279 |
 | [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 132 | v2/index.html #757 |
 | [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) | 69 | v2/index.html #750 |
 | [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) | 302 | v2/index.html #751 |
-| [engine/relationships/persona.js](../../../engine/relationships/persona.js) | 85 | v2/index.html #164 |
-| [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) | 1013 | v2/index.html #283 |
+| [engine/relationships/persona.js](../../../engine/relationships/persona.js) | 85 | v2/index.html #163 |
+| [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) | 1013 | v2/index.html #282 |
 | [engine/relationships/relationships.js](../../../engine/relationships/relationships.js) | 333 | v2/index.html #424 |
-| [engine/relationships/romance.js](../../../engine/relationships/romance.js) | 435 | v2/index.html #278 |
-| [engine/relationships/speech.js](../../../engine/relationships/speech.js) | 881 | v2/index.html #341 |
-| [engine/relationships/talk.js](../../../engine/relationships/talk.js) | 336 | v2/index.html #241 |
+| [engine/relationships/romance.js](../../../engine/relationships/romance.js) | 435 | v2/index.html #277 |
+| [engine/relationships/speech.js](../../../engine/relationships/speech.js) | 881 | v2/index.html #340 |
+| [engine/relationships/talk.js](../../../engine/relationships/talk.js) | 336 | v2/index.html #240 |
 | [engine/relationships/talkturn.js](../../../engine/relationships/talkturn.js) | 86 | v2/index.html #638 |
-| [engine/relationships/ties.js](../../../engine/relationships/ties.js) | 470 | v2/index.html #269 |
-| [engine/relationships/voice2.js](../../../engine/relationships/voice2.js) | 325 | v2/index.html #306 |
-| [engine/world.js](../../../engine/world.js) | 561 | v2/index.html #160 |
-| [engine/world/endarcs.js](../../../engine/world/endarcs.js) | 538 | v2/index.html #287 |
-| [engine/world/endv3.js](../../../engine/world/endv3.js) | 287 | v2/index.html #286 |
+| [engine/relationships/ties.js](../../../engine/relationships/ties.js) | 470 | v2/index.html #268 |
+| [engine/relationships/voice2.js](../../../engine/relationships/voice2.js) | 325 | v2/index.html #305 |
+| [engine/world.js](../../../engine/world.js) | 561 | v2/index.html #159 |
+| [engine/world/endarcs.js](../../../engine/world/endarcs.js) | 538 | v2/index.html #286 |
+| [engine/world/endv3.js](../../../engine/world/endv3.js) | 287 | v2/index.html #285 |
 | [engine/world/epithet-provenance.js](../../../engine/world/epithet-provenance.js) | 496 | v2/index.html #426 |
-| [engine/world/epithet.js](../../../engine/world/epithet.js) | 535 | v2/index.html #288 |
+| [engine/world/epithet.js](../../../engine/world/epithet.js) | 535 | v2/index.html #287 |
 | [engine/world/legacy.js](../../../engine/world/legacy.js) | 52 | v2/index.html #691 |
-| [engine/world/newsline.js](../../../engine/world/newsline.js) | 41 | v2/index.html #271 |
+| [engine/world/newsline.js](../../../engine/world/newsline.js) | 41 | v2/index.html #270 |
 | [engine/world/v3core.js](../../../engine/world/v3core.js) | 346 | v2/index.html #423 |
-| [engine/world/worldevents.js](../../../engine/world/worldevents.js) | 321 | v2/index.html #166 |
-| [engine/world/worldgen.js](../../../engine/world/worldgen.js) | 936 | v2/index.html #162 |
-| [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 324 | v2/index.html #165 |
+| [engine/world/worldevents.js](../../../engine/world/worldevents.js) | 321 | v2/index.html #165 |
+| [engine/world/worldgen.js](../../../engine/world/worldgen.js) | 936 | v2/index.html #161 |
+| [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 324 | v2/index.html #164 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #705 |
 | [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #825 |
 | [ui/buildart.js](../../../ui/buildart.js) | 222 | v2/index.html #711 |
@@ -1263,7 +1263,7 @@ base: `(없음)`
 | [v2/combat/draft/yeon.css](../../../v2/combat/draft/yeon.css) | 106 | 직접 src 목록 없음 |
 | [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4711 | v2/index.html #414 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 905 | v2/index.html #4 |
-| [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) | 213 | v2/index.html #5 |
+| [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) | 213 | v2/index.html #413 |
 | [v2/combat/hybrid/hybrid.css](../../../v2/combat/hybrid/hybrid.css) | 655 | 직접 src 목록 없음 |
 | [v2/combat/hybrid/hybrid.js](../../../v2/combat/hybrid/hybrid.js) | 1133 | 직접 src 목록 없음 |
 | [v2/combat/pokemon/duel.css](../../../v2/combat/pokemon/duel.css) | 166 | 직접 src 목록 없음 |
@@ -1335,44 +1335,44 @@ base: `(없음)`
 
 | 경로 | 줄 수 | 직접 로드한 진입점 |
 | --- | --- | --- |
-| [data/act_after.js](../../../data/act_after.js) | 693 | v2/index.html #66 |
-| [data/act_bond.js](../../../data/act_bond.js) | 441 | v2/index.html #52 |
-| [data/act_circle.js](../../../data/act_circle.js) | 356 | v2/index.html #60 |
-| [data/act_clan.js](../../../data/act_clan.js) | 351 | v2/index.html #50 |
-| [data/act_come.js](../../../data/act_come.js) | 182 | v2/index.html #57 |
-| [data/act_deep.js](../../../data/act_deep.js) | 531 | v2/index.html #211 |
-| [data/act_gate.js](../../../data/act_gate.js) | 227 | v2/index.html #56 |
-| [data/act_grudge.js](../../../data/act_grudge.js) | 156 | v2/index.html #68 |
-| [data/act_heads.js](../../../data/act_heads.js) | 153 | v2/index.html #215 |
-| [data/act_heart.js](../../../data/act_heart.js) | 325 | v2/index.html #55 |
-| [data/act_income.js](../../../data/act_income.js) | 154 | v2/index.html #69 |
-| [data/act_kin.js](../../../data/act_kin.js) | 217 | v2/index.html #53 |
-| [data/act_life.js](../../../data/act_life.js) | 262 | v2/index.html #72 |
-| [data/act_lines.js](../../../data/act_lines.js) | 588 | v2/index.html #67 |
-| [data/act_love.js](../../../data/act_love.js) | 278 | v2/index.html #54 |
-| [data/act_offer.js](../../../data/act_offer.js) | 258 | v2/index.html #51 |
-| [data/act_org.js](../../../data/act_org.js) | 383 | v2/index.html #73 |
-| [data/act_repay.js](../../../data/act_repay.js) | 97 | v2/index.html #70 |
-| [data/act_road.js](../../../data/act_road.js) | 390 | v2/index.html #59 |
-| [data/act_scout.js](../../../data/act_scout.js) | 53 | v2/index.html #61 |
-| [data/act_threat.js](../../../data/act_threat.js) | 149 | v2/index.html #65 |
-| [data/act_tone.js](../../../data/act_tone.js) | 221 | v2/index.html #212 |
-| [data/act_tone2.js](../../../data/act_tone2.js) | 213 | v2/index.html #213 |
-| [data/act_tone3.js](../../../data/act_tone3.js) | 212 | v2/index.html #214 |
-| [data/act_trial.js](../../../data/act_trial.js) | 149 | v2/index.html #71 |
-| [data/act_vow.js](../../../data/act_vow.js) | 254 | v2/index.html #58 |
-| [data/act_wall.js](../../../data/act_wall.js) | 80 | v2/index.html #64 |
-| [data/act_world.js](../../../data/act_world.js) | 253 | v2/index.html #62 |
-| [data/act_world2.js](../../../data/act_world2.js) | 158 | v2/index.html #63 |
-| [data/agebook.js](../../../data/agebook.js) | 216 | v2/index.html #118 |
-| [data/alleybook.js](../../../data/alleybook.js) | 132 | v2/index.html #37 |
-| [data/anchors.js](../../../data/anchors.js) | 260 | v2/index.html #11 |
-| [data/arcbook.js](../../../data/arcbook.js) | 307 | v2/index.html #138 |
-| [data/arcbook2.js](../../../data/arcbook2.js) | 567 | v2/index.html #139 |
-| [data/arts.js](../../../data/arts.js) | 11267 | v2/index.html #19 |
-| [data/arts_basic.js](../../../data/arts_basic.js) | 84 | v2/index.html #20 |
-| [data/arts_heir.js](../../../data/arts_heir.js) | 124 | v2/index.html #22 |
-| [data/arts_named.js](../../../data/arts_named.js) | 80 | v2/index.html #21 |
+| [data/act_after.js](../../../data/act_after.js) | 693 | v2/index.html #65 |
+| [data/act_bond.js](../../../data/act_bond.js) | 441 | v2/index.html #51 |
+| [data/act_circle.js](../../../data/act_circle.js) | 356 | v2/index.html #59 |
+| [data/act_clan.js](../../../data/act_clan.js) | 351 | v2/index.html #49 |
+| [data/act_come.js](../../../data/act_come.js) | 182 | v2/index.html #56 |
+| [data/act_deep.js](../../../data/act_deep.js) | 531 | v2/index.html #210 |
+| [data/act_gate.js](../../../data/act_gate.js) | 227 | v2/index.html #55 |
+| [data/act_grudge.js](../../../data/act_grudge.js) | 156 | v2/index.html #67 |
+| [data/act_heads.js](../../../data/act_heads.js) | 153 | v2/index.html #214 |
+| [data/act_heart.js](../../../data/act_heart.js) | 325 | v2/index.html #54 |
+| [data/act_income.js](../../../data/act_income.js) | 154 | v2/index.html #68 |
+| [data/act_kin.js](../../../data/act_kin.js) | 217 | v2/index.html #52 |
+| [data/act_life.js](../../../data/act_life.js) | 262 | v2/index.html #71 |
+| [data/act_lines.js](../../../data/act_lines.js) | 588 | v2/index.html #66 |
+| [data/act_love.js](../../../data/act_love.js) | 278 | v2/index.html #53 |
+| [data/act_offer.js](../../../data/act_offer.js) | 258 | v2/index.html #50 |
+| [data/act_org.js](../../../data/act_org.js) | 383 | v2/index.html #72 |
+| [data/act_repay.js](../../../data/act_repay.js) | 97 | v2/index.html #69 |
+| [data/act_road.js](../../../data/act_road.js) | 390 | v2/index.html #58 |
+| [data/act_scout.js](../../../data/act_scout.js) | 53 | v2/index.html #60 |
+| [data/act_threat.js](../../../data/act_threat.js) | 149 | v2/index.html #64 |
+| [data/act_tone.js](../../../data/act_tone.js) | 221 | v2/index.html #211 |
+| [data/act_tone2.js](../../../data/act_tone2.js) | 213 | v2/index.html #212 |
+| [data/act_tone3.js](../../../data/act_tone3.js) | 212 | v2/index.html #213 |
+| [data/act_trial.js](../../../data/act_trial.js) | 149 | v2/index.html #70 |
+| [data/act_vow.js](../../../data/act_vow.js) | 254 | v2/index.html #57 |
+| [data/act_wall.js](../../../data/act_wall.js) | 80 | v2/index.html #63 |
+| [data/act_world.js](../../../data/act_world.js) | 253 | v2/index.html #61 |
+| [data/act_world2.js](../../../data/act_world2.js) | 158 | v2/index.html #62 |
+| [data/agebook.js](../../../data/agebook.js) | 216 | v2/index.html #117 |
+| [data/alleybook.js](../../../data/alleybook.js) | 132 | v2/index.html #36 |
+| [data/anchors.js](../../../data/anchors.js) | 260 | v2/index.html #10 |
+| [data/arcbook.js](../../../data/arcbook.js) | 307 | v2/index.html #137 |
+| [data/arcbook2.js](../../../data/arcbook2.js) | 567 | v2/index.html #138 |
+| [data/arts.js](../../../data/arts.js) | 11267 | v2/index.html #18 |
+| [data/arts_basic.js](../../../data/arts_basic.js) | 84 | v2/index.html #19 |
+| [data/arts_heir.js](../../../data/arts_heir.js) | 124 | v2/index.html #21 |
+| [data/arts_named.js](../../../data/arts_named.js) | 80 | v2/index.html #20 |
 | [data/auto/a1.js](../../../data/auto/a1.js) | 243 | v2/index.html #641 |
 | [data/auto/a10.js](../../../data/auto/a10.js) | 252 | v2/index.html #650 |
 | [data/auto/a11.js](../../../data/auto/a11.js) | 247 | v2/index.html #651 |
@@ -1405,20 +1405,20 @@ base: `(없음)`
 | [data/auto/e2_14.js](../../../data/auto/e2_14.js) | 256 | v2/index.html #685 |
 | [data/auto/e2_15.js](../../../data/auto/e2_15.js) | 267 | v2/index.html #686 |
 | [data/auto/e2_16.js](../../../data/auto/e2_16.js) | 226 | v2/index.html #687 |
-| [data/bangbook.js](../../../data/bangbook.js) | 93 | v2/index.html #116 |
-| [data/bearingbook.js](../../../data/bearingbook.js) | 101 | v2/index.html #113 |
-| [data/bentbook.js](../../../data/bentbook.js) | 127 | v2/index.html #344 |
-| [data/bentevents.js](../../../data/bentevents.js) | 107 | v2/index.html #345 |
-| [data/birthbook.js](../../../data/birthbook.js) | 157 | v2/index.html #27 |
-| [data/canon.js](../../../data/canon.js) | 2 | v2/index.html #154 |
-| [data/careers.js](../../../data/careers.js) | 30 | v2/index.html #25 |
-| [data/chainbook.js](../../../data/chainbook.js) | 185 | v2/index.html #130 |
-| [data/chainbook2.js](../../../data/chainbook2.js) | 150 | v2/index.html #131 |
-| [data/chainbook3.js](../../../data/chainbook3.js) | 319 | v2/index.html #136 |
-| [data/chainbook4.js](../../../data/chainbook4.js) | 197 | v2/index.html #137 |
-| [data/clichebook.js](../../../data/clichebook.js) | 210 | v2/index.html #109 |
-| [data/crossbook.js](../../../data/crossbook.js) | 108 | v2/index.html #125 |
-| [data/depthbook.js](../../../data/depthbook.js) | 185 | v2/index.html #120 |
+| [data/bangbook.js](../../../data/bangbook.js) | 93 | v2/index.html #115 |
+| [data/bearingbook.js](../../../data/bearingbook.js) | 101 | v2/index.html #112 |
+| [data/bentbook.js](../../../data/bentbook.js) | 127 | v2/index.html #343 |
+| [data/bentevents.js](../../../data/bentevents.js) | 107 | v2/index.html #344 |
+| [data/birthbook.js](../../../data/birthbook.js) | 157 | v2/index.html #26 |
+| [data/canon.js](../../../data/canon.js) | 2 | v2/index.html #153 |
+| [data/careers.js](../../../data/careers.js) | 30 | v2/index.html #24 |
+| [data/chainbook.js](../../../data/chainbook.js) | 185 | v2/index.html #129 |
+| [data/chainbook2.js](../../../data/chainbook2.js) | 150 | v2/index.html #130 |
+| [data/chainbook3.js](../../../data/chainbook3.js) | 319 | v2/index.html #135 |
+| [data/chainbook4.js](../../../data/chainbook4.js) | 197 | v2/index.html #136 |
+| [data/clichebook.js](../../../data/clichebook.js) | 210 | v2/index.html #108 |
+| [data/crossbook.js](../../../data/crossbook.js) | 108 | v2/index.html #124 |
+| [data/depthbook.js](../../../data/depthbook.js) | 185 | v2/index.html #119 |
 | [data/draw/e1_a.js](../../../data/draw/e1_a.js) | 1053 | v2/index.html #818 |
 | [data/draw/e1_b.js](../../../data/draw/e1_b.js) | 86 | v2/index.html #819 |
 | [data/draw/e2_01.js](../../../data/draw/e2_01.js) | 9475 | v2/index.html #820 |
@@ -1496,57 +1496,57 @@ base: `(없음)`
 | [data/draw/w6_b.js](../../../data/draw/w6_b.js) | 1191 | v2/index.html #817 |
 | [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) | 2 | v2/index.html #821 |
 | [data/draw_weight.js](../../../data/draw_weight.js) | 298 | v2/index.html #760 |
-| [data/dutybook.js](../../../data/dutybook.js) | 87 | v2/index.html #40 |
-| [data/eventbook.js](../../../data/eventbook.js) | 394 | v2/index.html #35 |
-| [data/events.js](../../../data/events.js) | 95 | v2/index.html #152 |
-| [data/evl/bonds.js](../../../data/evl/bonds.js) | 990 | v2/index.html #210 |
-| [data/evl/child.js](../../../data/evl/child.js) | 932 | v2/index.html #187 |
-| [data/evl/child2.js](../../../data/evl/child2.js) | 662 | v2/index.html #188 |
-| [data/evl/child3.js](../../../data/evl/child3.js) | 587 | v2/index.html #189 |
-| [data/evl/child4.js](../../../data/evl/child4.js) | 504 | v2/index.html #190 |
-| [data/evl/child5.js](../../../data/evl/child5.js) | 487 | v2/index.html #191 |
-| [data/evl/child6.js](../../../data/evl/child6.js) | 132 | v2/index.html #192 |
-| [data/evl/road.js](../../../data/evl/road.js) | 2265 | v2/index.html #193 |
-| [data/evl/sapa.js](../../../data/evl/sapa.js) | 2176 | v2/index.html #202 |
-| [data/evl/sect.js](../../../data/evl/sect.js) | 571 | v2/index.html #194 |
-| [data/evl/sect2.js](../../../data/evl/sect2.js) | 332 | v2/index.html #195 |
-| [data/evl/sect3.js](../../../data/evl/sect3.js) | 281 | v2/index.html #196 |
-| [data/evl/sect4.js](../../../data/evl/sect4.js) | 502 | v2/index.html #197 |
-| [data/evl/sect5.js](../../../data/evl/sect5.js) | 345 | v2/index.html #198 |
-| [data/evl/sect6.js](../../../data/evl/sect6.js) | 539 | v2/index.html #199 |
-| [data/evl/sect7.js](../../../data/evl/sect7.js) | 430 | v2/index.html #200 |
-| [data/evl/sect8.js](../../../data/evl/sect8.js) | 557 | v2/index.html #201 |
-| [data/evl/self.js](../../../data/evl/self.js) | 722 | v2/index.html #203 |
-| [data/evl/self2.js](../../../data/evl/self2.js) | 674 | v2/index.html #204 |
-| [data/evl/self3.js](../../../data/evl/self3.js) | 722 | v2/index.html #205 |
-| [data/evl/self4.js](../../../data/evl/self4.js) | 478 | v2/index.html #206 |
-| [data/evl/self5.js](../../../data/evl/self5.js) | 655 | v2/index.html #207 |
-| [data/evl/self6.js](../../../data/evl/self6.js) | 604 | v2/index.html #208 |
-| [data/evl/self7.js](../../../data/evl/self7.js) | 1505 | v2/index.html #209 |
-| [data/evl/tradea.js](../../../data/evl/tradea.js) | 757 | v2/index.html #216 |
-| [data/evl/tradea10.js](../../../data/evl/tradea10.js) | 419 | v2/index.html #225 |
-| [data/evl/tradea2.js](../../../data/evl/tradea2.js) | 623 | v2/index.html #217 |
-| [data/evl/tradea3.js](../../../data/evl/tradea3.js) | 1102 | v2/index.html #218 |
-| [data/evl/tradea4.js](../../../data/evl/tradea4.js) | 1144 | v2/index.html #219 |
-| [data/evl/tradea5.js](../../../data/evl/tradea5.js) | 743 | v2/index.html #220 |
-| [data/evl/tradea6.js](../../../data/evl/tradea6.js) | 786 | v2/index.html #221 |
-| [data/evl/tradea7.js](../../../data/evl/tradea7.js) | 930 | v2/index.html #222 |
-| [data/evl/tradea8.js](../../../data/evl/tradea8.js) | 403 | v2/index.html #223 |
-| [data/evl/tradea9.js](../../../data/evl/tradea9.js) | 334 | v2/index.html #224 |
-| [data/evl/tradeb.js](../../../data/evl/tradeb.js) | 65 | v2/index.html #226 |
-| [data/evl/tradeb_artist.js](../../../data/evl/tradeb_artist.js) | 1433 | v2/index.html #237 |
-| [data/evl/tradeb_cook.js](../../../data/evl/tradeb_cook.js) | 1468 | v2/index.html #228 |
-| [data/evl/tradeb_cult.js](../../../data/evl/tradeb_cult.js) | 417 | v2/index.html #239 |
-| [data/evl/tradeb_doctor.js](../../../data/evl/tradeb_doctor.js) | 1474 | v2/index.html #230 |
-| [data/evl/tradeb_fangshi.js](../../../data/evl/tradeb_fangshi.js) | 1127 | v2/index.html #234 |
-| [data/evl/tradeb_geomancer.js](../../../data/evl/tradeb_geomancer.js) | 1235 | v2/index.html #235 |
-| [data/evl/tradeb_herb.js](../../../data/evl/tradeb_herb.js) | 1239 | v2/index.html #231 |
-| [data/evl/tradeb_merchant.js](../../../data/evl/tradeb_merchant.js) | 1653 | v2/index.html #227 |
-| [data/evl/tradeb_mudang.js](../../../data/evl/tradeb_mudang.js) | 1266 | v2/index.html #233 |
-| [data/evl/tradeb_poison.js](../../../data/evl/tradeb_poison.js) | 440 | v2/index.html #232 |
-| [data/evl/tradeb_sorc.js](../../../data/evl/tradeb_sorc.js) | 376 | v2/index.html #236 |
-| [data/evl/tradeb_thief.js](../../../data/evl/tradeb_thief.js) | 1403 | v2/index.html #229 |
-| [data/evl/tradeb_troupe.js](../../../data/evl/tradeb_troupe.js) | 1496 | v2/index.html #238 |
+| [data/dutybook.js](../../../data/dutybook.js) | 87 | v2/index.html #39 |
+| [data/eventbook.js](../../../data/eventbook.js) | 394 | v2/index.html #34 |
+| [data/events.js](../../../data/events.js) | 95 | v2/index.html #151 |
+| [data/evl/bonds.js](../../../data/evl/bonds.js) | 990 | v2/index.html #209 |
+| [data/evl/child.js](../../../data/evl/child.js) | 932 | v2/index.html #186 |
+| [data/evl/child2.js](../../../data/evl/child2.js) | 662 | v2/index.html #187 |
+| [data/evl/child3.js](../../../data/evl/child3.js) | 587 | v2/index.html #188 |
+| [data/evl/child4.js](../../../data/evl/child4.js) | 504 | v2/index.html #189 |
+| [data/evl/child5.js](../../../data/evl/child5.js) | 487 | v2/index.html #190 |
+| [data/evl/child6.js](../../../data/evl/child6.js) | 132 | v2/index.html #191 |
+| [data/evl/road.js](../../../data/evl/road.js) | 2265 | v2/index.html #192 |
+| [data/evl/sapa.js](../../../data/evl/sapa.js) | 2176 | v2/index.html #201 |
+| [data/evl/sect.js](../../../data/evl/sect.js) | 571 | v2/index.html #193 |
+| [data/evl/sect2.js](../../../data/evl/sect2.js) | 332 | v2/index.html #194 |
+| [data/evl/sect3.js](../../../data/evl/sect3.js) | 281 | v2/index.html #195 |
+| [data/evl/sect4.js](../../../data/evl/sect4.js) | 502 | v2/index.html #196 |
+| [data/evl/sect5.js](../../../data/evl/sect5.js) | 345 | v2/index.html #197 |
+| [data/evl/sect6.js](../../../data/evl/sect6.js) | 539 | v2/index.html #198 |
+| [data/evl/sect7.js](../../../data/evl/sect7.js) | 430 | v2/index.html #199 |
+| [data/evl/sect8.js](../../../data/evl/sect8.js) | 557 | v2/index.html #200 |
+| [data/evl/self.js](../../../data/evl/self.js) | 722 | v2/index.html #202 |
+| [data/evl/self2.js](../../../data/evl/self2.js) | 674 | v2/index.html #203 |
+| [data/evl/self3.js](../../../data/evl/self3.js) | 722 | v2/index.html #204 |
+| [data/evl/self4.js](../../../data/evl/self4.js) | 478 | v2/index.html #205 |
+| [data/evl/self5.js](../../../data/evl/self5.js) | 655 | v2/index.html #206 |
+| [data/evl/self6.js](../../../data/evl/self6.js) | 604 | v2/index.html #207 |
+| [data/evl/self7.js](../../../data/evl/self7.js) | 1505 | v2/index.html #208 |
+| [data/evl/tradea.js](../../../data/evl/tradea.js) | 757 | v2/index.html #215 |
+| [data/evl/tradea10.js](../../../data/evl/tradea10.js) | 419 | v2/index.html #224 |
+| [data/evl/tradea2.js](../../../data/evl/tradea2.js) | 623 | v2/index.html #216 |
+| [data/evl/tradea3.js](../../../data/evl/tradea3.js) | 1102 | v2/index.html #217 |
+| [data/evl/tradea4.js](../../../data/evl/tradea4.js) | 1144 | v2/index.html #218 |
+| [data/evl/tradea5.js](../../../data/evl/tradea5.js) | 743 | v2/index.html #219 |
+| [data/evl/tradea6.js](../../../data/evl/tradea6.js) | 786 | v2/index.html #220 |
+| [data/evl/tradea7.js](../../../data/evl/tradea7.js) | 930 | v2/index.html #221 |
+| [data/evl/tradea8.js](../../../data/evl/tradea8.js) | 403 | v2/index.html #222 |
+| [data/evl/tradea9.js](../../../data/evl/tradea9.js) | 334 | v2/index.html #223 |
+| [data/evl/tradeb.js](../../../data/evl/tradeb.js) | 65 | v2/index.html #225 |
+| [data/evl/tradeb_artist.js](../../../data/evl/tradeb_artist.js) | 1433 | v2/index.html #236 |
+| [data/evl/tradeb_cook.js](../../../data/evl/tradeb_cook.js) | 1468 | v2/index.html #227 |
+| [data/evl/tradeb_cult.js](../../../data/evl/tradeb_cult.js) | 417 | v2/index.html #238 |
+| [data/evl/tradeb_doctor.js](../../../data/evl/tradeb_doctor.js) | 1474 | v2/index.html #229 |
+| [data/evl/tradeb_fangshi.js](../../../data/evl/tradeb_fangshi.js) | 1127 | v2/index.html #233 |
+| [data/evl/tradeb_geomancer.js](../../../data/evl/tradeb_geomancer.js) | 1235 | v2/index.html #234 |
+| [data/evl/tradeb_herb.js](../../../data/evl/tradeb_herb.js) | 1239 | v2/index.html #230 |
+| [data/evl/tradeb_merchant.js](../../../data/evl/tradeb_merchant.js) | 1653 | v2/index.html #226 |
+| [data/evl/tradeb_mudang.js](../../../data/evl/tradeb_mudang.js) | 1266 | v2/index.html #232 |
+| [data/evl/tradeb_poison.js](../../../data/evl/tradeb_poison.js) | 440 | v2/index.html #231 |
+| [data/evl/tradeb_sorc.js](../../../data/evl/tradeb_sorc.js) | 376 | v2/index.html #235 |
+| [data/evl/tradeb_thief.js](../../../data/evl/tradeb_thief.js) | 1403 | v2/index.html #228 |
+| [data/evl/tradeb_troupe.js](../../../data/evl/tradeb_troupe.js) | 1496 | v2/index.html #237 |
 | [data/evl/z2_01.js](../../../data/evl/z2_01.js) | 52 | v2/index.html #620 |
 | [data/evl/z2_02.js](../../../data/evl/z2_02.js) | 52 | v2/index.html #621 |
 | [data/evl/z2_03.js](../../../data/evl/z2_03.js) | 28 | v2/index.html #622 |
@@ -1564,158 +1564,158 @@ base: `(없음)`
 | [data/evl/z2_15.js](../../../data/evl/z2_15.js) | 28 | v2/index.html #634 |
 | [data/evl/z2_16.js](../../../data/evl/z2_16.js) | 53 | v2/index.html #635 |
 | [data/evl/z_events.js](../../../data/evl/z_events.js) | 32 | v2/index.html #543 |
-| [data/factionbook.js](../../../data/factionbook.js) | 113 | v2/index.html #43 |
-| [data/factions.js](../../../data/factions.js) | 166 | v2/index.html #6 |
-| [data/factpatch.js](../../../data/factpatch.js) | 3939 | v2/index.html #85 |
-| [data/factpatch2.js](../../../data/factpatch2.js) | 133 | v2/index.html #86 |
-| [data/factpatch3.js](../../../data/factpatch3.js) | 56 | v2/index.html #87 |
-| [data/factpatch4a.js](../../../data/factpatch4a.js) | 273 | v2/index.html #88 |
-| [data/factpatch4b.js](../../../data/factpatch4b.js) | 320 | v2/index.html #89 |
-| [data/factpatch4c.js](../../../data/factpatch4c.js) | 269 | v2/index.html #90 |
-| [data/factpatch4d.js](../../../data/factpatch4d.js) | 226 | v2/index.html #91 |
-| [data/flowbook.js](../../../data/flowbook.js) | 161 | v2/index.html #121 |
-| [data/forcebook.js](../../../data/forcebook.js) | 89 | v2/index.html #75 |
-| [data/foresight_b1.js](../../../data/foresight_b1.js) | 232 | v2/index.html #140 |
-| [data/foresight_b10.js](../../../data/foresight_b10.js) | 161 | v2/index.html #149 |
-| [data/foresight_b11.js](../../../data/foresight_b11.js) | 107 | v2/index.html #150 |
-| [data/foresight_b12.js](../../../data/foresight_b12.js) | 110 | v2/index.html #151 |
-| [data/foresight_b2.js](../../../data/foresight_b2.js) | 221 | v2/index.html #141 |
-| [data/foresight_b3.js](../../../data/foresight_b3.js) | 181 | v2/index.html #142 |
-| [data/foresight_b4.js](../../../data/foresight_b4.js) | 290 | v2/index.html #143 |
-| [data/foresight_b5.js](../../../data/foresight_b5.js) | 302 | v2/index.html #144 |
-| [data/foresight_b6.js](../../../data/foresight_b6.js) | 184 | v2/index.html #145 |
-| [data/foresight_b7.js](../../../data/foresight_b7.js) | 141 | v2/index.html #146 |
-| [data/foresight_b8.js](../../../data/foresight_b8.js) | 114 | v2/index.html #147 |
-| [data/foresight_b9.js](../../../data/foresight_b9.js) | 120 | v2/index.html #148 |
-| [data/genrebook.js](../../../data/genrebook.js) | 1280 | v2/index.html #93 |
+| [data/factionbook.js](../../../data/factionbook.js) | 113 | v2/index.html #42 |
+| [data/factions.js](../../../data/factions.js) | 166 | v2/index.html #5 |
+| [data/factpatch.js](../../../data/factpatch.js) | 3939 | v2/index.html #84 |
+| [data/factpatch2.js](../../../data/factpatch2.js) | 133 | v2/index.html #85 |
+| [data/factpatch3.js](../../../data/factpatch3.js) | 56 | v2/index.html #86 |
+| [data/factpatch4a.js](../../../data/factpatch4a.js) | 273 | v2/index.html #87 |
+| [data/factpatch4b.js](../../../data/factpatch4b.js) | 320 | v2/index.html #88 |
+| [data/factpatch4c.js](../../../data/factpatch4c.js) | 269 | v2/index.html #89 |
+| [data/factpatch4d.js](../../../data/factpatch4d.js) | 226 | v2/index.html #90 |
+| [data/flowbook.js](../../../data/flowbook.js) | 161 | v2/index.html #120 |
+| [data/forcebook.js](../../../data/forcebook.js) | 89 | v2/index.html #74 |
+| [data/foresight_b1.js](../../../data/foresight_b1.js) | 232 | v2/index.html #139 |
+| [data/foresight_b10.js](../../../data/foresight_b10.js) | 161 | v2/index.html #148 |
+| [data/foresight_b11.js](../../../data/foresight_b11.js) | 107 | v2/index.html #149 |
+| [data/foresight_b12.js](../../../data/foresight_b12.js) | 110 | v2/index.html #150 |
+| [data/foresight_b2.js](../../../data/foresight_b2.js) | 221 | v2/index.html #140 |
+| [data/foresight_b3.js](../../../data/foresight_b3.js) | 181 | v2/index.html #141 |
+| [data/foresight_b4.js](../../../data/foresight_b4.js) | 290 | v2/index.html #142 |
+| [data/foresight_b5.js](../../../data/foresight_b5.js) | 302 | v2/index.html #143 |
+| [data/foresight_b6.js](../../../data/foresight_b6.js) | 184 | v2/index.html #144 |
+| [data/foresight_b7.js](../../../data/foresight_b7.js) | 141 | v2/index.html #145 |
+| [data/foresight_b8.js](../../../data/foresight_b8.js) | 114 | v2/index.html #146 |
+| [data/foresight_b9.js](../../../data/foresight_b9.js) | 120 | v2/index.html #147 |
+| [data/genrebook.js](../../../data/genrebook.js) | 1280 | v2/index.html #92 |
 | [data/genrelinks.json](../../../data/genrelinks.json) | 1268 | 직접 src 목록 없음 |
-| [data/handtags.js](../../../data/handtags.js) | 7403 | v2/index.html #348 |
-| [data/hazebook.js](../../../data/hazebook.js) | 45 | v2/index.html #84 |
-| [data/heirbook.js](../../../data/heirbook.js) | 57 | v2/index.html #33 |
-| [data/homebook.js](../../../data/homebook.js) | 241 | v2/index.html #38 |
+| [data/handtags.js](../../../data/handtags.js) | 7403 | v2/index.html #347 |
+| [data/hazebook.js](../../../data/hazebook.js) | 45 | v2/index.html #83 |
+| [data/heirbook.js](../../../data/heirbook.js) | 57 | v2/index.html #32 |
+| [data/homebook.js](../../../data/homebook.js) | 241 | v2/index.html #37 |
 | [data/homekid.js](../../../data/homekid.js) | 143 | v2/index.html #417 |
-| [data/items.js](../../../data/items.js) | 79 | v2/index.html #34 |
-| [data/jh_bandit.js](../../../data/jh_bandit.js) | 180 | v2/index.html #135 |
-| [data/jh_duty.js](../../../data/jh_duty.js) | 480 | v2/index.html #133 |
-| [data/jh_road.js](../../../data/jh_road.js) | 248 | v2/index.html #134 |
-| [data/jh_war.js](../../../data/jh_war.js) | 676 | v2/index.html #132 |
+| [data/items.js](../../../data/items.js) | 79 | v2/index.html #33 |
+| [data/jh_bandit.js](../../../data/jh_bandit.js) | 180 | v2/index.html #134 |
+| [data/jh_duty.js](../../../data/jh_duty.js) | 480 | v2/index.html #132 |
+| [data/jh_road.js](../../../data/jh_road.js) | 248 | v2/index.html #133 |
+| [data/jh_war.js](../../../data/jh_war.js) | 676 | v2/index.html #131 |
 | [data/kidpocket_clan.js](../../../data/kidpocket_clan.js) | 236 | v2/index.html #419 |
 | [data/kidpocket_edge.js](../../../data/kidpocket_edge.js) | 312 | v2/index.html #422 |
 | [data/kidpocket_more.js](../../../data/kidpocket_more.js) | 269 | v2/index.html #421 |
 | [data/kidpocket_sect.js](../../../data/kidpocket_sect.js) | 232 | v2/index.html #418 |
 | [data/kidpocket_town.js](../../../data/kidpocket_town.js) | 238 | v2/index.html #420 |
-| [data/latent.js](../../../data/latent.js) | 92 | v2/index.html #129 |
+| [data/latent.js](../../../data/latent.js) | 92 | v2/index.html #128 |
 | [data/legacy.js](../../../data/legacy.js) | 55 | v2/index.html #690 |
-| [data/lifebook.js](../../../data/lifebook.js) | 107 | v2/index.html #36 |
-| [data/linebook1.js](../../../data/linebook1.js) | 602 | v2/index.html #312 |
-| [data/linebook2.js](../../../data/linebook2.js) | 598 | v2/index.html #313 |
-| [data/linebook3.js](../../../data/linebook3.js) | 737 | v2/index.html #314 |
-| [data/linebook4.js](../../../data/linebook4.js) | 573 | v2/index.html #315 |
-| [data/linebook5.js](../../../data/linebook5.js) | 614 | v2/index.html #316 |
-| [data/linebook6.js](../../../data/linebook6.js) | 595 | v2/index.html #317 |
-| [data/localbook.js](../../../data/localbook.js) | 178 | v2/index.html #95 |
-| [data/looksbook.js](../../../data/looksbook.js) | 88 | v2/index.html #110 |
-| [data/looksbook2.js](../../../data/looksbook2.js) | 154 | v2/index.html #111 |
-| [data/looksbook3.js](../../../data/looksbook3.js) | 148 | v2/index.html #112 |
+| [data/lifebook.js](../../../data/lifebook.js) | 107 | v2/index.html #35 |
+| [data/linebook1.js](../../../data/linebook1.js) | 602 | v2/index.html #311 |
+| [data/linebook2.js](../../../data/linebook2.js) | 598 | v2/index.html #312 |
+| [data/linebook3.js](../../../data/linebook3.js) | 737 | v2/index.html #313 |
+| [data/linebook4.js](../../../data/linebook4.js) | 573 | v2/index.html #314 |
+| [data/linebook5.js](../../../data/linebook5.js) | 614 | v2/index.html #315 |
+| [data/linebook6.js](../../../data/linebook6.js) | 595 | v2/index.html #316 |
+| [data/localbook.js](../../../data/localbook.js) | 178 | v2/index.html #94 |
+| [data/looksbook.js](../../../data/looksbook.js) | 88 | v2/index.html #109 |
+| [data/looksbook2.js](../../../data/looksbook2.js) | 154 | v2/index.html #110 |
+| [data/looksbook3.js](../../../data/looksbook3.js) | 148 | v2/index.html #111 |
 | [data/mapgeo.js](../../../data/mapgeo.js) | 75 | v2/index.html #709 |
-| [data/more_bond.js](../../../data/more_bond.js) | 132 | v2/index.html #179 |
-| [data/more_home.js](../../../data/more_home.js) | 98 | v2/index.html #180 |
-| [data/more_mentor.js](../../../data/more_mentor.js) | 135 | v2/index.html #184 |
-| [data/more_more.js](../../../data/more_more.js) | 164 | v2/index.html #185 |
-| [data/more_road.js](../../../data/more_road.js) | 84 | v2/index.html #181 |
-| [data/more_teach.js](../../../data/more_teach.js) | 185 | v2/index.html #183 |
-| [data/more_trade.js](../../../data/more_trade.js) | 127 | v2/index.html #182 |
-| [data/murimbook.js](../../../data/murimbook.js) | 260 | v2/index.html #41 |
-| [data/murimbook2.js](../../../data/murimbook2.js) | 132 | v2/index.html #42 |
-| [data/murimbook3.js](../../../data/murimbook3.js) | 92 | v2/index.html #44 |
-| [data/murimbook4.js](../../../data/murimbook4.js) | 144 | v2/index.html #45 |
-| [data/murimbook5.js](../../../data/murimbook5.js) | 71 | v2/index.html #46 |
-| [data/murimbook6.js](../../../data/murimbook6.js) | 58 | v2/index.html #47 |
-| [data/named.js](../../../data/named.js) | 123 | v2/index.html #155 |
-| [data/names.js](../../../data/names.js) | 164 | v2/index.html #10 |
-| [data/orgbook.js](../../../data/orgbook.js) | 504 | v2/index.html #49 |
-| [data/orgbook2.js](../../../data/orgbook2.js) | 193 | v2/index.html #74 |
-| [data/orgforms.js](../../../data/orgforms.js) | 124 | v2/index.html #276 |
-| [data/origins.js](../../../data/origins.js) | 710 | v2/index.html #26 |
-| [data/origins_more.js](../../../data/origins_more.js) | 289 | v2/index.html #28 |
-| [data/outcomes.js](../../../data/outcomes.js) | 363 | v2/index.html #96 |
-| [data/outcomes_b1.js](../../../data/outcomes_b1.js) | 206 | v2/index.html #97 |
-| [data/outcomes_b10.js](../../../data/outcomes_b10.js) | 112 | v2/index.html #106 |
-| [data/outcomes_b11.js](../../../data/outcomes_b11.js) | 197 | v2/index.html #107 |
-| [data/outcomes_b12.js](../../../data/outcomes_b12.js) | 195 | v2/index.html #108 |
-| [data/outcomes_b2.js](../../../data/outcomes_b2.js) | 202 | v2/index.html #98 |
-| [data/outcomes_b3.js](../../../data/outcomes_b3.js) | 246 | v2/index.html #99 |
-| [data/outcomes_b4.js](../../../data/outcomes_b4.js) | 268 | v2/index.html #100 |
-| [data/outcomes_b5.js](../../../data/outcomes_b5.js) | 284 | v2/index.html #101 |
-| [data/outcomes_b6.js](../../../data/outcomes_b6.js) | 300 | v2/index.html #102 |
-| [data/outcomes_b7.js](../../../data/outcomes_b7.js) | 307 | v2/index.html #103 |
-| [data/outcomes_b8.js](../../../data/outcomes_b8.js) | 131 | v2/index.html #104 |
-| [data/outcomes_b9.js](../../../data/outcomes_b9.js) | 105 | v2/index.html #105 |
-| [data/places.js](../../../data/places.js) | 219 | v2/index.html #8 |
-| [data/regions.js](../../../data/regions.js) | 625 | v2/index.html #9 |
-| [data/rp_any.js](../../../data/rp_any.js) | 134 | v2/index.html #359 |
-| [data/rp_bond.js](../../../data/rp_bond.js) | 979 | v2/index.html #354 |
-| [data/rp_ev_base.js](../../../data/rp_ev_base.js) | 32 | v2/index.html #362 |
-| [data/rp_ev_f1.js](../../../data/rp_ev_f1.js) | 520 | v2/index.html #409 |
-| [data/rp_ev_f2.js](../../../data/rp_ev_f2.js) | 449 | v2/index.html #410 |
-| [data/rp_ev_p01.js](../../../data/rp_ev_p01.js) | 412 | v2/index.html #363 |
-| [data/rp_ev_p02.js](../../../data/rp_ev_p02.js) | 455 | v2/index.html #364 |
-| [data/rp_ev_p03.js](../../../data/rp_ev_p03.js) | 1958 | v2/index.html #365 |
-| [data/rp_ev_p04.js](../../../data/rp_ev_p04.js) | 786 | v2/index.html #366 |
-| [data/rp_ev_p05.js](../../../data/rp_ev_p05.js) | 590 | v2/index.html #367 |
-| [data/rp_ev_p06.js](../../../data/rp_ev_p06.js) | 521 | v2/index.html #368 |
-| [data/rp_ev_p07.js](../../../data/rp_ev_p07.js) | 397 | v2/index.html #369 |
-| [data/rp_ev_p08.js](../../../data/rp_ev_p08.js) | 2342 | v2/index.html #370 |
-| [data/rp_ev_p09.js](../../../data/rp_ev_p09.js) | 1092 | v2/index.html #371 |
-| [data/rp_ev_p10.js](../../../data/rp_ev_p10.js) | 435 | v2/index.html #372 |
-| [data/rp_ev_p11.js](../../../data/rp_ev_p11.js) | 1861 | v2/index.html #373 |
-| [data/rp_ev_p12.js](../../../data/rp_ev_p12.js) | 386 | v2/index.html #374 |
-| [data/rp_ev_p13.js](../../../data/rp_ev_p13.js) | 2624 | v2/index.html #375 |
-| [data/rp_ev_p14.js](../../../data/rp_ev_p14.js) | 1789 | v2/index.html #376 |
-| [data/rp_ev_p15.js](../../../data/rp_ev_p15.js) | 2750 | v2/index.html #377 |
-| [data/rp_ev_p16.js](../../../data/rp_ev_p16.js) | 627 | v2/index.html #378 |
-| [data/rp_ev_p17.js](../../../data/rp_ev_p17.js) | 1350 | v2/index.html #379 |
-| [data/rp_ev_p18.js](../../../data/rp_ev_p18.js) | 714 | v2/index.html #380 |
-| [data/rp_ev_p19.js](../../../data/rp_ev_p19.js) | 820 | v2/index.html #381 |
-| [data/rp_ev_p20.js](../../../data/rp_ev_p20.js) | 3420 | v2/index.html #382 |
-| [data/rp_ev_p21.js](../../../data/rp_ev_p21.js) | 1706 | v2/index.html #383 |
-| [data/rp_ev_p22.js](../../../data/rp_ev_p22.js) | 1489 | v2/index.html #384 |
-| [data/rp_ev_p23.js](../../../data/rp_ev_p23.js) | 591 | v2/index.html #385 |
-| [data/rp_ev_p24.js](../../../data/rp_ev_p24.js) | 949 | v2/index.html #386 |
-| [data/rp_ev_p25.js](../../../data/rp_ev_p25.js) | 944 | v2/index.html #387 |
-| [data/rp_ev_p26.js](../../../data/rp_ev_p26.js) | 362 | v2/index.html #388 |
-| [data/rp_ev_p27.js](../../../data/rp_ev_p27.js) | 1445 | v2/index.html #389 |
-| [data/rp_ev_p28.js](../../../data/rp_ev_p28.js) | 1433 | v2/index.html #390 |
-| [data/rp_ev_p29.js](../../../data/rp_ev_p29.js) | 1350 | v2/index.html #391 |
-| [data/rp_ev_p30.js](../../../data/rp_ev_p30.js) | 1687 | v2/index.html #392 |
-| [data/rp_ev_p31.js](../../../data/rp_ev_p31.js) | 2128 | v2/index.html #393 |
-| [data/rp_ev_p32.js](../../../data/rp_ev_p32.js) | 1542 | v2/index.html #394 |
-| [data/rp_ev_p33.js](../../../data/rp_ev_p33.js) | 1354 | v2/index.html #395 |
-| [data/rp_ev_p34.js](../../../data/rp_ev_p34.js) | 1542 | v2/index.html #396 |
-| [data/rp_ev_p35.js](../../../data/rp_ev_p35.js) | 1362 | v2/index.html #397 |
-| [data/rp_ev_p36.js](../../../data/rp_ev_p36.js) | 1879 | v2/index.html #398 |
-| [data/rp_ev_p37.js](../../../data/rp_ev_p37.js) | 1842 | v2/index.html #399 |
-| [data/rp_ev_p38.js](../../../data/rp_ev_p38.js) | 1626 | v2/index.html #400 |
-| [data/rp_ev_p39.js](../../../data/rp_ev_p39.js) | 2132 | v2/index.html #401 |
-| [data/rp_ev_p40.js](../../../data/rp_ev_p40.js) | 1630 | v2/index.html #402 |
-| [data/rp_ev_p41.js](../../../data/rp_ev_p41.js) | 1976 | v2/index.html #403 |
-| [data/rp_ev_p42.js](../../../data/rp_ev_p42.js) | 1856 | v2/index.html #404 |
-| [data/rp_ev_p43.js](../../../data/rp_ev_p43.js) | 2533 | v2/index.html #405 |
-| [data/rp_ev_p44.js](../../../data/rp_ev_p44.js) | 2056 | v2/index.html #406 |
-| [data/rp_ev_p45.js](../../../data/rp_ev_p45.js) | 1904 | v2/index.html #407 |
-| [data/rp_ev_p46.js](../../../data/rp_ev_p46.js) | 1680 | v2/index.html #408 |
-| [data/rp_hostile.js](../../../data/rp_hostile.js) | 67 | v2/index.html #352 |
-| [data/rp_leads.js](../../../data/rp_leads.js) | 767 | v2/index.html #361 |
-| [data/rp_life.js](../../../data/rp_life.js) | 791 | v2/index.html #358 |
-| [data/rp_road.js](../../../data/rp_road.js) | 883 | v2/index.html #357 |
-| [data/rp_sect.js](../../../data/rp_sect.js) | 898 | v2/index.html #355 |
-| [data/rp_social.js](../../../data/rp_social.js) | 639 | v2/index.html #353 |
-| [data/rp_special.js](../../../data/rp_special.js) | 679 | v2/index.html #360 |
-| [data/rp_world.js](../../../data/rp_world.js) | 734 | v2/index.html #356 |
-| [data/sagabook.js](../../../data/sagabook.js) | 378 | v2/index.html #29 |
-| [data/sagabook2.js](../../../data/sagabook2.js) | 96 | v2/index.html #30 |
-| [data/sapabook.js](../../../data/sapabook.js) | 248 | v2/index.html #114 |
-| [data/sapabook_dark.js](../../../data/sapabook_dark.js) | 204 | v2/index.html #115 |
+| [data/more_bond.js](../../../data/more_bond.js) | 132 | v2/index.html #178 |
+| [data/more_home.js](../../../data/more_home.js) | 98 | v2/index.html #179 |
+| [data/more_mentor.js](../../../data/more_mentor.js) | 135 | v2/index.html #183 |
+| [data/more_more.js](../../../data/more_more.js) | 164 | v2/index.html #184 |
+| [data/more_road.js](../../../data/more_road.js) | 84 | v2/index.html #180 |
+| [data/more_teach.js](../../../data/more_teach.js) | 185 | v2/index.html #182 |
+| [data/more_trade.js](../../../data/more_trade.js) | 127 | v2/index.html #181 |
+| [data/murimbook.js](../../../data/murimbook.js) | 260 | v2/index.html #40 |
+| [data/murimbook2.js](../../../data/murimbook2.js) | 132 | v2/index.html #41 |
+| [data/murimbook3.js](../../../data/murimbook3.js) | 92 | v2/index.html #43 |
+| [data/murimbook4.js](../../../data/murimbook4.js) | 144 | v2/index.html #44 |
+| [data/murimbook5.js](../../../data/murimbook5.js) | 71 | v2/index.html #45 |
+| [data/murimbook6.js](../../../data/murimbook6.js) | 58 | v2/index.html #46 |
+| [data/named.js](../../../data/named.js) | 123 | v2/index.html #154 |
+| [data/names.js](../../../data/names.js) | 164 | v2/index.html #9 |
+| [data/orgbook.js](../../../data/orgbook.js) | 504 | v2/index.html #48 |
+| [data/orgbook2.js](../../../data/orgbook2.js) | 193 | v2/index.html #73 |
+| [data/orgforms.js](../../../data/orgforms.js) | 124 | v2/index.html #275 |
+| [data/origins.js](../../../data/origins.js) | 710 | v2/index.html #25 |
+| [data/origins_more.js](../../../data/origins_more.js) | 289 | v2/index.html #27 |
+| [data/outcomes.js](../../../data/outcomes.js) | 363 | v2/index.html #95 |
+| [data/outcomes_b1.js](../../../data/outcomes_b1.js) | 206 | v2/index.html #96 |
+| [data/outcomes_b10.js](../../../data/outcomes_b10.js) | 112 | v2/index.html #105 |
+| [data/outcomes_b11.js](../../../data/outcomes_b11.js) | 197 | v2/index.html #106 |
+| [data/outcomes_b12.js](../../../data/outcomes_b12.js) | 195 | v2/index.html #107 |
+| [data/outcomes_b2.js](../../../data/outcomes_b2.js) | 202 | v2/index.html #97 |
+| [data/outcomes_b3.js](../../../data/outcomes_b3.js) | 246 | v2/index.html #98 |
+| [data/outcomes_b4.js](../../../data/outcomes_b4.js) | 268 | v2/index.html #99 |
+| [data/outcomes_b5.js](../../../data/outcomes_b5.js) | 284 | v2/index.html #100 |
+| [data/outcomes_b6.js](../../../data/outcomes_b6.js) | 300 | v2/index.html #101 |
+| [data/outcomes_b7.js](../../../data/outcomes_b7.js) | 307 | v2/index.html #102 |
+| [data/outcomes_b8.js](../../../data/outcomes_b8.js) | 131 | v2/index.html #103 |
+| [data/outcomes_b9.js](../../../data/outcomes_b9.js) | 105 | v2/index.html #104 |
+| [data/places.js](../../../data/places.js) | 219 | v2/index.html #7 |
+| [data/regions.js](../../../data/regions.js) | 625 | v2/index.html #8 |
+| [data/rp_any.js](../../../data/rp_any.js) | 134 | v2/index.html #358 |
+| [data/rp_bond.js](../../../data/rp_bond.js) | 979 | v2/index.html #353 |
+| [data/rp_ev_base.js](../../../data/rp_ev_base.js) | 32 | v2/index.html #361 |
+| [data/rp_ev_f1.js](../../../data/rp_ev_f1.js) | 520 | v2/index.html #408 |
+| [data/rp_ev_f2.js](../../../data/rp_ev_f2.js) | 449 | v2/index.html #409 |
+| [data/rp_ev_p01.js](../../../data/rp_ev_p01.js) | 412 | v2/index.html #362 |
+| [data/rp_ev_p02.js](../../../data/rp_ev_p02.js) | 455 | v2/index.html #363 |
+| [data/rp_ev_p03.js](../../../data/rp_ev_p03.js) | 1958 | v2/index.html #364 |
+| [data/rp_ev_p04.js](../../../data/rp_ev_p04.js) | 786 | v2/index.html #365 |
+| [data/rp_ev_p05.js](../../../data/rp_ev_p05.js) | 590 | v2/index.html #366 |
+| [data/rp_ev_p06.js](../../../data/rp_ev_p06.js) | 521 | v2/index.html #367 |
+| [data/rp_ev_p07.js](../../../data/rp_ev_p07.js) | 397 | v2/index.html #368 |
+| [data/rp_ev_p08.js](../../../data/rp_ev_p08.js) | 2342 | v2/index.html #369 |
+| [data/rp_ev_p09.js](../../../data/rp_ev_p09.js) | 1092 | v2/index.html #370 |
+| [data/rp_ev_p10.js](../../../data/rp_ev_p10.js) | 435 | v2/index.html #371 |
+| [data/rp_ev_p11.js](../../../data/rp_ev_p11.js) | 1861 | v2/index.html #372 |
+| [data/rp_ev_p12.js](../../../data/rp_ev_p12.js) | 386 | v2/index.html #373 |
+| [data/rp_ev_p13.js](../../../data/rp_ev_p13.js) | 2624 | v2/index.html #374 |
+| [data/rp_ev_p14.js](../../../data/rp_ev_p14.js) | 1789 | v2/index.html #375 |
+| [data/rp_ev_p15.js](../../../data/rp_ev_p15.js) | 2750 | v2/index.html #376 |
+| [data/rp_ev_p16.js](../../../data/rp_ev_p16.js) | 627 | v2/index.html #377 |
+| [data/rp_ev_p17.js](../../../data/rp_ev_p17.js) | 1350 | v2/index.html #378 |
+| [data/rp_ev_p18.js](../../../data/rp_ev_p18.js) | 714 | v2/index.html #379 |
+| [data/rp_ev_p19.js](../../../data/rp_ev_p19.js) | 820 | v2/index.html #380 |
+| [data/rp_ev_p20.js](../../../data/rp_ev_p20.js) | 3420 | v2/index.html #381 |
+| [data/rp_ev_p21.js](../../../data/rp_ev_p21.js) | 1706 | v2/index.html #382 |
+| [data/rp_ev_p22.js](../../../data/rp_ev_p22.js) | 1489 | v2/index.html #383 |
+| [data/rp_ev_p23.js](../../../data/rp_ev_p23.js) | 591 | v2/index.html #384 |
+| [data/rp_ev_p24.js](../../../data/rp_ev_p24.js) | 949 | v2/index.html #385 |
+| [data/rp_ev_p25.js](../../../data/rp_ev_p25.js) | 944 | v2/index.html #386 |
+| [data/rp_ev_p26.js](../../../data/rp_ev_p26.js) | 362 | v2/index.html #387 |
+| [data/rp_ev_p27.js](../../../data/rp_ev_p27.js) | 1445 | v2/index.html #388 |
+| [data/rp_ev_p28.js](../../../data/rp_ev_p28.js) | 1433 | v2/index.html #389 |
+| [data/rp_ev_p29.js](../../../data/rp_ev_p29.js) | 1350 | v2/index.html #390 |
+| [data/rp_ev_p30.js](../../../data/rp_ev_p30.js) | 1687 | v2/index.html #391 |
+| [data/rp_ev_p31.js](../../../data/rp_ev_p31.js) | 2128 | v2/index.html #392 |
+| [data/rp_ev_p32.js](../../../data/rp_ev_p32.js) | 1542 | v2/index.html #393 |
+| [data/rp_ev_p33.js](../../../data/rp_ev_p33.js) | 1354 | v2/index.html #394 |
+| [data/rp_ev_p34.js](../../../data/rp_ev_p34.js) | 1542 | v2/index.html #395 |
+| [data/rp_ev_p35.js](../../../data/rp_ev_p35.js) | 1362 | v2/index.html #396 |
+| [data/rp_ev_p36.js](../../../data/rp_ev_p36.js) | 1879 | v2/index.html #397 |
+| [data/rp_ev_p37.js](../../../data/rp_ev_p37.js) | 1842 | v2/index.html #398 |
+| [data/rp_ev_p38.js](../../../data/rp_ev_p38.js) | 1626 | v2/index.html #399 |
+| [data/rp_ev_p39.js](../../../data/rp_ev_p39.js) | 2132 | v2/index.html #400 |
+| [data/rp_ev_p40.js](../../../data/rp_ev_p40.js) | 1630 | v2/index.html #401 |
+| [data/rp_ev_p41.js](../../../data/rp_ev_p41.js) | 1976 | v2/index.html #402 |
+| [data/rp_ev_p42.js](../../../data/rp_ev_p42.js) | 1856 | v2/index.html #403 |
+| [data/rp_ev_p43.js](../../../data/rp_ev_p43.js) | 2533 | v2/index.html #404 |
+| [data/rp_ev_p44.js](../../../data/rp_ev_p44.js) | 2056 | v2/index.html #405 |
+| [data/rp_ev_p45.js](../../../data/rp_ev_p45.js) | 1904 | v2/index.html #406 |
+| [data/rp_ev_p46.js](../../../data/rp_ev_p46.js) | 1680 | v2/index.html #407 |
+| [data/rp_hostile.js](../../../data/rp_hostile.js) | 67 | v2/index.html #351 |
+| [data/rp_leads.js](../../../data/rp_leads.js) | 767 | v2/index.html #360 |
+| [data/rp_life.js](../../../data/rp_life.js) | 791 | v2/index.html #357 |
+| [data/rp_road.js](../../../data/rp_road.js) | 883 | v2/index.html #356 |
+| [data/rp_sect.js](../../../data/rp_sect.js) | 898 | v2/index.html #354 |
+| [data/rp_social.js](../../../data/rp_social.js) | 639 | v2/index.html #352 |
+| [data/rp_special.js](../../../data/rp_special.js) | 679 | v2/index.html #359 |
+| [data/rp_world.js](../../../data/rp_world.js) | 734 | v2/index.html #355 |
+| [data/sagabook.js](../../../data/sagabook.js) | 378 | v2/index.html #28 |
+| [data/sagabook2.js](../../../data/sagabook2.js) | 96 | v2/index.html #29 |
+| [data/sapabook.js](../../../data/sapabook.js) | 248 | v2/index.html #113 |
+| [data/sapabook_dark.js](../../../data/sapabook_dark.js) | 204 | v2/index.html #114 |
 | [data/say/chat_event.js](../../../data/say/chat_event.js) | 299 | v2/index.html #756 |
 | [data/say/chat_loud.js](../../../data/say/chat_loud.js) | 356 | v2/index.html #753 |
 | [data/say/chat_master.js](../../../data/say/chat_master.js) | 206 | v2/index.html #755 |
@@ -1746,84 +1746,84 @@ base: `(없음)`
 | [data/say/uiri.js](../../../data/say/uiri.js) | 137 | v2/index.html #747 |
 | [data/say/work.js](../../../data/say/work.js) | 75 | v2/index.html #748 |
 | [data/say/yeorim.js](../../../data/say/yeorim.js) | 139 | v2/index.html #749 |
-| [data/scenebad1.js](../../../data/scenebad1.js) | 181 | v2/index.html #338 |
-| [data/scenebad2.js](../../../data/scenebad2.js) | 183 | v2/index.html #339 |
-| [data/scenebad3.js](../../../data/scenebad3.js) | 179 | v2/index.html #340 |
-| [data/scenebook1.js](../../../data/scenebook1.js) | 3421 | v2/index.html #327 |
-| [data/scenebook10.js](../../../data/scenebook10.js) | 1365 | v2/index.html #323 |
-| [data/scenebook10x.js](../../../data/scenebook10x.js) | 1514 | v2/index.html #333 |
-| [data/scenebook11.js](../../../data/scenebook11.js) | 1243 | v2/index.html #324 |
-| [data/scenebook2.js](../../../data/scenebook2.js) | 1569 | v2/index.html #318 |
-| [data/scenebook2x.js](../../../data/scenebook2x.js) | 1589 | v2/index.html #326 |
-| [data/scenebook3.js](../../../data/scenebook3.js) | 1993 | v2/index.html #321 |
-| [data/scenebook3x.js](../../../data/scenebook3x.js) | 1992 | v2/index.html #328 |
-| [data/scenebook4.js](../../../data/scenebook4.js) | 3421 | v2/index.html #325 |
-| [data/scenebook5.js](../../../data/scenebook5.js) | 3616 | v2/index.html #329 |
-| [data/scenebook6.js](../../../data/scenebook6.js) | 1734 | v2/index.html #320 |
-| [data/scenebook6x.js](../../../data/scenebook6x.js) | 1756 | v2/index.html #330 |
-| [data/scenebook7.js](../../../data/scenebook7.js) | 1385 | v2/index.html #322 |
-| [data/scenebook7x.js](../../../data/scenebook7x.js) | 1386 | v2/index.html #332 |
-| [data/scenebook8.js](../../../data/scenebook8.js) | 1745 | v2/index.html #319 |
-| [data/scenebook8x.js](../../../data/scenebook8x.js) | 1956 | v2/index.html #331 |
-| [data/scenebook9.js](../../../data/scenebook9.js) | 3878 | v2/index.html #334 |
-| [data/scenebook_lk1.js](../../../data/scenebook_lk1.js) | 492 | v2/index.html #335 |
-| [data/scenebook_lk2.js](../../../data/scenebook_lk2.js) | 966 | v2/index.html #336 |
-| [data/scenebook_lk3.js](../../../data/scenebook_lk3.js) | 907 | v2/index.html #337 |
-| [data/scenekinds.js](../../../data/scenekinds.js) | 1334 | v2/index.html #122 |
-| [data/scopebook.js](../../../data/scopebook.js) | 226 | v2/index.html #94 |
-| [data/seat_realms.js](../../../data/seat_realms.js) | 281 | v2/index.html #7 |
-| [data/seatbook.js](../../../data/seatbook.js) | 276 | v2/index.html #272 |
-| [data/sectbook.js](../../../data/sectbook.js) | 96 | v2/index.html #48 |
-| [data/sectoutcomes.js](../../../data/sectoutcomes.js) | 110 | v2/index.html #92 |
-| [data/sglines.js](../../../data/sglines.js) | 24 | v2/index.html #23 |
-| [data/signature.js](../../../data/signature.js) | 115 | v2/index.html #24 |
+| [data/scenebad1.js](../../../data/scenebad1.js) | 181 | v2/index.html #337 |
+| [data/scenebad2.js](../../../data/scenebad2.js) | 183 | v2/index.html #338 |
+| [data/scenebad3.js](../../../data/scenebad3.js) | 179 | v2/index.html #339 |
+| [data/scenebook1.js](../../../data/scenebook1.js) | 3421 | v2/index.html #326 |
+| [data/scenebook10.js](../../../data/scenebook10.js) | 1365 | v2/index.html #322 |
+| [data/scenebook10x.js](../../../data/scenebook10x.js) | 1514 | v2/index.html #332 |
+| [data/scenebook11.js](../../../data/scenebook11.js) | 1243 | v2/index.html #323 |
+| [data/scenebook2.js](../../../data/scenebook2.js) | 1569 | v2/index.html #317 |
+| [data/scenebook2x.js](../../../data/scenebook2x.js) | 1589 | v2/index.html #325 |
+| [data/scenebook3.js](../../../data/scenebook3.js) | 1993 | v2/index.html #320 |
+| [data/scenebook3x.js](../../../data/scenebook3x.js) | 1992 | v2/index.html #327 |
+| [data/scenebook4.js](../../../data/scenebook4.js) | 3421 | v2/index.html #324 |
+| [data/scenebook5.js](../../../data/scenebook5.js) | 3616 | v2/index.html #328 |
+| [data/scenebook6.js](../../../data/scenebook6.js) | 1734 | v2/index.html #319 |
+| [data/scenebook6x.js](../../../data/scenebook6x.js) | 1756 | v2/index.html #329 |
+| [data/scenebook7.js](../../../data/scenebook7.js) | 1385 | v2/index.html #321 |
+| [data/scenebook7x.js](../../../data/scenebook7x.js) | 1386 | v2/index.html #331 |
+| [data/scenebook8.js](../../../data/scenebook8.js) | 1745 | v2/index.html #318 |
+| [data/scenebook8x.js](../../../data/scenebook8x.js) | 1956 | v2/index.html #330 |
+| [data/scenebook9.js](../../../data/scenebook9.js) | 3878 | v2/index.html #333 |
+| [data/scenebook_lk1.js](../../../data/scenebook_lk1.js) | 492 | v2/index.html #334 |
+| [data/scenebook_lk2.js](../../../data/scenebook_lk2.js) | 966 | v2/index.html #335 |
+| [data/scenebook_lk3.js](../../../data/scenebook_lk3.js) | 907 | v2/index.html #336 |
+| [data/scenekinds.js](../../../data/scenekinds.js) | 1334 | v2/index.html #121 |
+| [data/scopebook.js](../../../data/scopebook.js) | 226 | v2/index.html #93 |
+| [data/seat_realms.js](../../../data/seat_realms.js) | 281 | v2/index.html #6 |
+| [data/seatbook.js](../../../data/seatbook.js) | 276 | v2/index.html #271 |
+| [data/sectbook.js](../../../data/sectbook.js) | 96 | v2/index.html #47 |
+| [data/sectoutcomes.js](../../../data/sectoutcomes.js) | 110 | v2/index.html #91 |
+| [data/sglines.js](../../../data/sglines.js) | 24 | v2/index.html #22 |
+| [data/signature.js](../../../data/signature.js) | 115 | v2/index.html #23 |
 | [data/situ_traits.js](../../../data/situ_traits.js) | 96 | v2/index.html #758 |
-| [data/situations.js](../../../data/situations.js) | 258 | v2/index.html #117 |
-| [data/spiritbook.js](../../../data/spiritbook.js) | 188 | v2/index.html #39 |
-| [data/standbook.js](../../../data/standbook.js) | 118 | v2/index.html #124 |
-| [data/starts.js](../../../data/starts.js) | 2 | v2/index.html #153 |
-| [data/talentbook.js](../../../data/talentbook.js) | 68 | v2/index.html #32 |
-| [data/tonebook.js](../../../data/tonebook.js) | 11 | v2/index.html #128 |
-| [data/tplclass.js](../../../data/tplclass.js) | 3 | v2/index.html #123 |
-| [data/trade_hand.js](../../../data/trade_hand.js) | 2257 | v2/index.html #82 |
-| [data/trade_market.js](../../../data/trade_market.js) | 1344 | v2/index.html #79 |
-| [data/trade_med.js](../../../data/trade_med.js) | 1090 | v2/index.html #78 |
-| [data/trade_office.js](../../../data/trade_office.js) | 1421 | v2/index.html #83 |
-| [data/trade_spirit.js](../../../data/trade_spirit.js) | 1170 | v2/index.html #81 |
-| [data/trade_stage.js](../../../data/trade_stage.js) | 1026 | v2/index.html #80 |
-| [data/tradebook.js](../../../data/tradebook.js) | 456 | v2/index.html #77 |
-| [data/traitbook.js](../../../data/traitbook.js) | 237 | v2/index.html #119 |
-| [data/traitline.js](../../../data/traitline.js) | 909 | v2/index.html #13 |
-| [data/traits.js](../../../data/traits.js) | 344 | v2/index.html #12 |
-| [data/traits_audit.js](../../../data/traits_audit.js) | 384 | v2/index.html #310 |
-| [data/traits_bout.js](../../../data/traits_bout.js) | 28 | v2/index.html #308 |
-| [data/traits_compat.js](../../../data/traits_compat.js) | 53 | v2/index.html #16 |
-| [data/traits_grade.js](../../../data/traits_grade.js) | 152 | v2/index.html #309 |
-| [data/traits_k50.js](../../../data/traits_k50.js) | 541 | v2/index.html #14 |
-| [data/traits_lead.js](../../../data/traits_lead.js) | 71 | v2/index.html #18 |
-| [data/traits_life.js](../../../data/traits_life.js) | 83 | v2/index.html #15 |
-| [data/traits_more.js](../../../data/traits_more.js) | 134 | v2/index.html #17 |
-| [data/traits_story.js](../../../data/traits_story.js) | 55 | v2/index.html #31 |
-| [data/traits_tune.js](../../../data/traits_tune.js) | 218 | v2/index.html #307 |
+| [data/situations.js](../../../data/situations.js) | 258 | v2/index.html #116 |
+| [data/spiritbook.js](../../../data/spiritbook.js) | 188 | v2/index.html #38 |
+| [data/standbook.js](../../../data/standbook.js) | 118 | v2/index.html #123 |
+| [data/starts.js](../../../data/starts.js) | 2 | v2/index.html #152 |
+| [data/talentbook.js](../../../data/talentbook.js) | 68 | v2/index.html #31 |
+| [data/tonebook.js](../../../data/tonebook.js) | 11 | v2/index.html #127 |
+| [data/tplclass.js](../../../data/tplclass.js) | 3 | v2/index.html #122 |
+| [data/trade_hand.js](../../../data/trade_hand.js) | 2257 | v2/index.html #81 |
+| [data/trade_market.js](../../../data/trade_market.js) | 1344 | v2/index.html #78 |
+| [data/trade_med.js](../../../data/trade_med.js) | 1090 | v2/index.html #77 |
+| [data/trade_office.js](../../../data/trade_office.js) | 1421 | v2/index.html #82 |
+| [data/trade_spirit.js](../../../data/trade_spirit.js) | 1170 | v2/index.html #80 |
+| [data/trade_stage.js](../../../data/trade_stage.js) | 1026 | v2/index.html #79 |
+| [data/tradebook.js](../../../data/tradebook.js) | 456 | v2/index.html #76 |
+| [data/traitbook.js](../../../data/traitbook.js) | 237 | v2/index.html #118 |
+| [data/traitline.js](../../../data/traitline.js) | 909 | v2/index.html #12 |
+| [data/traits.js](../../../data/traits.js) | 344 | v2/index.html #11 |
+| [data/traits_audit.js](../../../data/traits_audit.js) | 384 | v2/index.html #309 |
+| [data/traits_bout.js](../../../data/traits_bout.js) | 28 | v2/index.html #307 |
+| [data/traits_compat.js](../../../data/traits_compat.js) | 53 | v2/index.html #15 |
+| [data/traits_grade.js](../../../data/traits_grade.js) | 152 | v2/index.html #308 |
+| [data/traits_k50.js](../../../data/traits_k50.js) | 541 | v2/index.html #13 |
+| [data/traits_lead.js](../../../data/traits_lead.js) | 71 | v2/index.html #17 |
+| [data/traits_life.js](../../../data/traits_life.js) | 83 | v2/index.html #14 |
+| [data/traits_more.js](../../../data/traits_more.js) | 134 | v2/index.html #16 |
+| [data/traits_story.js](../../../data/traits_story.js) | 55 | v2/index.html #30 |
+| [data/traits_tune.js](../../../data/traits_tune.js) | 218 | v2/index.html #306 |
 | [data/trifle/calling.js](../../../data/trifle/calling.js) | 311 | v2/index.html #695 |
 | [data/trifle/common.js](../../../data/trifle/common.js) | 106 | v2/index.html #696 |
 | [data/trifle/ledger.js](../../../data/trifle/ledger.js) | 703 | v2/index.html #693 |
 | [data/trifle/minor.js](../../../data/trifle/minor.js) | 123 | v2/index.html #694 |
 | [data/trifle/zone.js](../../../data/trifle/zone.js) | 50 | v2/index.html #697 |
-| [data/v2book_a.js](../../../data/v2book_a.js) | 84 | v2/index.html #126 |
-| [data/v2book_b.js](../../../data/v2book_b.js) | 492 | v2/index.html #127 |
-| [data/warbook.js](../../../data/warbook.js) | 148 | v2/index.html #76 |
-| [data/wev_arc.js](../../../data/wev_arc.js) | 971 | v2/index.html #169 |
-| [data/wev_bond.js](../../../data/wev_bond.js) | 795 | v2/index.html #173 |
-| [data/wev_core.js](../../../data/wev_core.js) | 204 | v2/index.html #168 |
-| [data/wev_house.js](../../../data/wev_house.js) | 935 | v2/index.html #174 |
-| [data/wev_past.js](../../../data/wev_past.js) | 83 | v2/index.html #172 |
-| [data/wev_shut.js](../../../data/wev_shut.js) | 85 | v2/index.html #171 |
-| [data/wev_site.js](../../../data/wev_site.js) | 817 | v2/index.html #175 |
-| [data/wev_tie.js](../../../data/wev_tie.js) | 747 | v2/index.html #170 |
+| [data/v2book_a.js](../../../data/v2book_a.js) | 84 | v2/index.html #125 |
+| [data/v2book_b.js](../../../data/v2book_b.js) | 492 | v2/index.html #126 |
+| [data/warbook.js](../../../data/warbook.js) | 148 | v2/index.html #75 |
+| [data/wev_arc.js](../../../data/wev_arc.js) | 971 | v2/index.html #168 |
+| [data/wev_bond.js](../../../data/wev_bond.js) | 795 | v2/index.html #172 |
+| [data/wev_core.js](../../../data/wev_core.js) | 204 | v2/index.html #167 |
+| [data/wev_house.js](../../../data/wev_house.js) | 935 | v2/index.html #173 |
+| [data/wev_past.js](../../../data/wev_past.js) | 83 | v2/index.html #171 |
+| [data/wev_shut.js](../../../data/wev_shut.js) | 85 | v2/index.html #170 |
+| [data/wev_site.js](../../../data/wev_site.js) | 817 | v2/index.html #174 |
+| [data/wev_tie.js](../../../data/wev_tie.js) | 747 | v2/index.html #169 |
 | [data/when.js](../../../data/when.js) | 97 | v2/index.html #618 |
 | [data/when_events.js](../../../data/when_events.js) | 1231 | v2/index.html #619 |
-| [data/worldstory.js](../../../data/worldstory.js) | 360 | v2/index.html #161 |
+| [data/worldstory.js](../../../data/worldstory.js) | 360 | v2/index.html #160 |
 | [v2/data/act_giving.js](../../../v2/data/act_giving.js) | 126 | v2/index.html #453 |
 | [v2/data/act_mentor.js](../../../v2/data/act_mentor.js) | 258 | v2/index.html #451 |
 | [v2/data/act_succ.js](../../../v2/data/act_succ.js) | 85 | v2/index.html #606 |
@@ -1842,8 +1842,8 @@ base: `(없음)`
 | [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 674 | v2/index.html #588 |
 | [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 518 | v2/index.html #590 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 645 | v2/index.html #437 |
-| [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 906 | v2/index.html #716 |
-| [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 66 | v2/index.html #717 |
+| [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 902 | v2/index.html #716 |
+| [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 68 | v2/index.html #717 |
 | [v2/data/chapters.js](../../../v2/data/chapters.js) | 48 | v2/index.html #441 |
 | [v2/data/contact.js](../../../v2/data/contact.js) | 1558 | v2/index.html #562 |
 | [v2/data/crossing.js](../../../v2/data/crossing.js) | 1502 | v2/index.html #519 |
@@ -1985,6 +1985,7 @@ base: `(없음)`
 | [tools/assets/import_art.py](../../../tools/assets/import_art.py) | 146 | 직접 src 목록 없음 |
 | [tools/assets/import_cast_visuals.py](../../../tools/assets/import_cast_visuals.py) | 48 | 직접 src 목록 없음 |
 | [tools/assets/import_lead_outfits.py](../../../tools/assets/import_lead_outfits.py) | 75 | 직접 src 목록 없음 |
+| [tools/assets/import_leads_1228.py](../../../tools/assets/import_leads_1228.py) | 83 | 직접 src 목록 없음 |
 | [tools/assets/import_npc2.py](../../../tools/assets/import_npc2.py) | 62 | 직접 src 목록 없음 |
 | [tools/assets/import_npc3.py](../../../tools/assets/import_npc3.py) | 59 | 직접 src 목록 없음 |
 | [tools/assets/import_tang_art.cjs](../../../tools/assets/import_tang_art.cjs) | 5 | 직접 src 목록 없음 |
@@ -2040,7 +2041,7 @@ base: `(없음)`
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 149 | 직접 src 목록 없음 |
 | [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
-| [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 49 | 직접 src 목록 없음 |
+| [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 125 | 직접 src 목록 없음 |
 | [tools/checks/check_coherence.js](../../../tools/checks/check_coherence.js) | 151 | 직접 src 목록 없음 |

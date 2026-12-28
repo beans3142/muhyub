@@ -842,10 +842,6 @@ window.V2_CAST_PORTRAITS = {
       [
         3,
         "V2_gangsoeo_s3"
-      ],
-      [
-        4,
-        "V2_gangsoeo_s4"
       ]
     ]
   },

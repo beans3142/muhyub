@@ -12,7 +12,7 @@
   const people = Object.entries(cast).filter(([, c]) => c.stages && c.stages.length).map(([name, c]) => {
     const roots = new Set(c.stages.map(([, id]) => id.replace(/_s\d$/, ''))), base = new Map(c.stages.map(([s, id]) => [id, STAGE[s]]));
     const wear = Object.keys(META()).filter(k => !base.has(k) && [...roots].some(r => k.startsWith(r + '_')) && hasArt(k));
-    return { who: name, pics: [...[...base].map(([id, t]) => ({ id, t })), ...wear.map(id => ({ id, t: '다른 옷' }))] };
+    return { who: name, pics: [...[...base].map(([id, t]) => ({ id, t })), ...wear.map(id => ({ id, t: id.endsWith('_white') ? '머리가 센 뒤' : '다른 옷' }))] };
   });
   const owner = new Map(people.flatMap(p => p.pics.map(x => [x.id, p.who])));
   const faces = () => rec.faces || (rec.faces = {});

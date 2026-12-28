@@ -22,6 +22,8 @@ const EV = {
 const HOME = set('talk_spouse home_roof home_absent spar_love drink_one drunk confide_slow confide_kill come_sick come_sick2 come_idle come_guard come_guard_ask sprout crush entrust master');
 const W = 'V2_wisocheong', S = 'V2_dangsomi', D = 'V2_dangseol';
 const PICK = {
+  // 1511년 내문에 들어 빙백신공을 배우고부터 머리가 하얗게 센다(v2/data/leads.js). 그 전에는 검은 머리
+  pr_seol_harin(x) { return x.stage === 1 && x.year >= 1511 ? 'V2_seolharin_s1_white' : null; },
   위소청(x) {
     const { age, stage, w } = x;
     if (w === 'wed' && age >= 18 && age < 48) return stage <= 1 ? W + '_wed1' : W + '_wed';
@@ -58,7 +60,7 @@ G.V2_CAST_WEAR = {
     const f = PICK[id]; if (!f) return null;
     const X = P.world && P.world.v2 || {}, who = q && (q._evId || q.id), ev = q && who === id ? q._ev || q.ev || null : null;
     const b = n && n.rels ? n : (P.bonds || []).find(z => z.v2id === id) || n, T = EV[id];
-    return f({ age, stage, ev, w: ev && Object.keys(T).find(k => T[k].has(ev)) || null, year: P.year, n: b, scene: !!ev, out: !!(q && q.out), lethal: !!(q && q.lethal),
+    return f({ age, stage, ev, w: ev && T && Object.keys(T).find(k => T[k].has(ev)) || null, year: P.year, n: b, scene: !!ev, out: !!(q && q.out), lethal: !!(q && q.lethal),
       war: !!(q && P.chain && P.chain.id === 'war'), fired: k => X.firedSet && X.firedSet[k] != null ? X.firedSet[k] : null,
       turned: !!(X.people && X.people[id] && X.people[id].turned), same: !!(P.member && P.member.fid === 'tang') });
   }
