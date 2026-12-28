@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d1417a4c8def5ce7c2128752631405446dfc64a9d11be7019120e592f0a63e73`
+런타임 지문: `428640085bef5653ff7733432d48ede2a98a2118340a5c7353f8ce535b972c54`
 
 ## 도메인별 핵심 경로
 
@@ -1249,7 +1249,7 @@ base: `(없음)`
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #727 |
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #728 |
 | [ui/cityplan.js](../../../ui/cityplan.js) | 69 | v2/index.html #736 |
-| [ui/compound.js](../../../ui/compound.js) | 73 | v2/index.html #735 |
+| [ui/compound.js](../../../ui/compound.js) | 80 | v2/index.html #735 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #721 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #851 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #730 |
@@ -1258,8 +1258,8 @@ base: `(없음)`
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #722 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #739 |
 | [ui/mapscene.js](../../../ui/mapscene.js) | 89 | v2/index.html #732 |
-| [ui/mapui.js](../../../ui/mapui.js) | 267 | v2/index.html #738 |
-| [ui/massif.js](../../../ui/massif.js) | 103 | v2/index.html #733 |
+| [ui/mapui.js](../../../ui/mapui.js) | 268 | v2/index.html #738 |
+| [ui/massif.js](../../../ui/massif.js) | 105 | v2/index.html #733 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #729 |
 | [ui/peaks.js](../../../ui/peaks.js) | 105 | v2/index.html #734 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #848 |
@@ -1268,7 +1268,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 45 | v2/index.html #737 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #720 |
 | [ui/wayui.js](../../../ui/wayui.js) | 174 | v2/index.html #847 |
-| [ui/worldmap.js](../../../ui/worldmap.js) | 542 | v2/index.html #724 |
+| [ui/worldmap.js](../../../ui/worldmap.js) | 546 | v2/index.html #724 |
 | [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #748 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #742 |
@@ -2092,7 +2092,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 46 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 149 | 직접 src 목록 없음 |
-| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 57 | 직접 src 목록 없음 |
+| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 61 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |

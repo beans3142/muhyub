@@ -11,9 +11,9 @@ const LIFE = G.LIFE, A = LIFE && LIFE.LAND; if (!A || !LIFE.mapData) return;
 const C = LIFE.CHART = {}, place = id => (G.PLACES2 || {})[id], st = P => A.st(P), J = (w, j) => LIFE._in.J(w, j), HIDE = ['tianshan', 'shiwan'];
 // 지방마다 지도에 적히지 않은 데를 두고 파는 사람이 하는 말
 const SAY = {
-  own: ['주인이 책 더미 밑에서 접힌 종이를 꺼냈다. 이 고장 길과 마을이 빠짐없이 적혀 있었다.', '표사 하나가 품에서 손때 묻은 종이를 꺼냈다. 제가 걸어 본 길만 그렸다고 했다.'],
+  own: ['주인이 책 더미 밑에서 접힌 종이를 꺼냈다. 이 고장 길과 마을이 자세히 적혀 있었다.', '표사 하나가 품에서 손때 묻은 종이를 꺼냈다. 제가 걸어 본 길만 그렸다고 했다.'],
   far: ['주인이 먼 데 지도를 펼쳤다. 접힌 자리가 닳아 고개 이름 하나는 읽히지 않았다.', '상단 사람이 베껴 둔 지도를 내주었다. 나루마다 뱃삯이 작은 글씨로 적혀 있었다.'],
-  hole: '산줄기 하나는 비어 있었다. 까닭을 묻자 파는 사람이 목소리를 낮췄다. "거기 들어간 그림쟁이가 안 돌아왔소."',
+  hole: '다만 산줄기 하나가 비어 있었다. 까닭을 묻자 파는 사람이 목소리를 낮췄다. "거기 들어간 그림쟁이가 안 돌아왔소."',
 };
 C.hid = function (P) {
   const been = st(P).been || [], fired = (P.world && P.world.v2 && P.world.v2.firedSet) || {}, tie = LIFE.SPHERE ? LIFE.SPHERE.ties(P).map(t => t.at) : [];
@@ -25,7 +25,7 @@ C.trod = function (P) {
   const add = (id, k) => { const p = place(id); if (!p || got.has(id)) return; got.add(id); out.push({ x: p.x, y: p.y, r: wide(id, k) }); }, L = st(P), f = P.member && LIFE._in.facDef(P.member.fid);
   for (const id of L.been || []) add(id, 1); add(P.home, 1); add(f && f.at, 1); add(P.force && P.force.home, 1); if (LIFE.SPHERE) for (const t of LIFE.SPHERE.ties(P)) add(t.at, .8);
   for (const id of L.way || []) add(id, .75);
-  if (L.maps && L.maps.length) for (const id in G.PLACES2) if (id !== 'heidian' && L.maps.includes(place(id).r)) add(id, 1);
+  if (L.maps && L.maps.length) { const no = C.hid(P); for (const id in G.PLACES2) if (id !== 'heidian' && !no.includes(id) && L.maps.includes(place(id).r)) add(id, 1); } // 숨은 산은 지도에도 빈칸이다
   return out;
 };
 const inside = (l, x, y) => l.some(c => (c.x - x) ** 2 + (c.y - y) ** 2 <= c.r * c.r);
@@ -41,5 +41,5 @@ C.buy = function (P, r) {
   const x = C.sale(P).find(q => q.r === r); if (!x || (P.wealth || 0) < x.cost) return null; P.wealth -= x.cost; const L = st(P); (L.maps = L.maps || []).push(r);
   const hole = C.hid(P).some(id => place(id).r === r), l = SAY[x.own ? 'own' : 'far'], t = `${l[Math.floor(A.hash(`${P.place}|${r}`) * l.length)]}${hole ? ' ' + SAY.hole : ''} 값을 치르고 ${r} 지도를 샀다.`; LIFE._in.say(P, t, 'act', P.month || 1); return t;
 };
-const data0 = LIFE.mapData; LIFE.mapData = function (P) { const M = data0.apply(this, arguments); if (P && P.v2) { M.trod = C.trod(P); M.hid = C.hid(P); } return M; };
+const data0 = LIFE.mapData; LIFE.mapData = function (P) { const M = data0.apply(this, arguments); if (P && P.v2) { M.trod = C.trod(P); M.hid = C.hid(P); const own = st(P).maps || []; if (M.sight && own.length) M.sight = M.sight.concat(Object.entries(G.PLACES2).filter(([id, p]) => id !== 'heidian' && !M.hid.includes(id) && own.includes(p.r)).map(([id, p]) => ({ x: p.x, y: p.y, r: wide(id) }))); } return M; };
 })(typeof window !== 'undefined' ? window : globalThis);

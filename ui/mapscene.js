@@ -71,7 +71,7 @@ function town(M, id, p, marks) {
   return `<g transform="translate(${n2(p.x)} ${n2(p.y)})">${o}</g>`;
 }
 // 성벽에 걸친 마을은 벽 밖으로 비켜 그린다. 자료의 자리는 그대로다
-WM.offWall = function (id, x, y) { if (!G.LIFE.SETTLE) return [x, y]; for (let n = 0; n < 2; n++) for (const [o, p] of Object.entries(G.PLACES2 || {})) { if (Math.abs(p.x - x) > 9 || Math.abs(p.y - y) > 8) continue; const R = cityR(o, p); if (!R) continue; const dx = x - p.x, dy = y - p.y, a = R[0] + 1.15, b = R[1] + .95, q = ((Math.abs(dx) / a) ** 3.2 + (Math.abs(dy - .15) / b) ** 3.2) ** (1 / 3.2); if (q >= 1 || q < .01) continue; x = p.x + dx / q; y = p.y + (dy - .15) / q + .15; } return [x, y]; };
+WM.offWall = function (id, x, y) { if (!G.LIFE.SETTLE) return [x, y]; for (let n = 0; n < 2; n++) for (const [o, p] of Object.entries(G.PLACES2 || {})) { if (Math.abs(p.x - x) > 9 || Math.abs(p.y - y) > 8) continue; const R = cityR(o, p); if (!R) continue; const dx = x - p.x, dy = y - p.y, a = R[0] + 1.75, b = R[1] + 1.25, q = ((Math.abs(dx) / a) ** 3.2 + (Math.abs(dy - .15) / b) ** 3.2) ** (1 / 3.2); if (q >= 1 || q < .01) continue; x = p.x + dx / q; y = p.y + (dy - .15) / q + .15; } return [x, y]; };
 const mix = (a, b, t) => { const h = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 WM.cityOpen = k => k < .0455; // 이보다 가까우면 도시 그림 하나가 풀려 성벽과 집들이 보인다
 const way = (g, ct, z = 4) => { ct.insertAdjacentHTML('beforebegin', `<g class="swy${z}"></g>`); return ct.previousElementSibling; }; // 성 밖과 들판의 것들이 서는 켜

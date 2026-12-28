@@ -48,8 +48,8 @@ const LINE = {
   인연: ['', '{at}에 사는 {n}에게서 서신이 왔다. 그 고을 일을 읽고 있으면 가 보지 않은 거리도 아는 곳 같다.', '{at}의 {n}부터 다른 성에 사는 이들까지 서신이 끊이지 않는다. 그들이 사는 땅의 일이 이제 남의 일 같지 않다.', ''],
 };
 // 활동 범위 옆에 적는 한마디: 무엇이 지금 넓이를 만들었나
-const WHY = { 경지: '무공이 넓혔다', 자리: '맡은 자리가 넓혔다', 이름: '이름이 넓혔다', 나이: '나이가 들어 넓어졌다', 길: '다닌 길이 넓혔다', 인연: '먼 데 사는 인연이 넓혔다' };
-S.why = P => { const lv = P && P.v2 && P.alive ? LIFE.rangeLevel(P) : 0; if (!lv) return ''; const c = cause(P, lv), p = S.parts(P).filter(x => x[0] !== c && x[1] >= 0.12).sort((a, b) => b[1] - a[1])[0]; return WHY[c] + (p ? `. ${{ 자리: '맡은 자리도', 이름: '이름도', 인연: '먼 데 사는 인연도', 길: '다닌 길도' }[p[0]]} 보탠다` : ''); };
+const WHY = { 경지: '무공이 늘어 아는 땅이 넓어졌다', 자리: '맡은 자리 덕에 아는 땅이 넓어졌다', 이름: '이름이 나서 아는 땅이 넓어졌다', 나이: '나이가 들어 아는 땅이 넓어졌다', 길: '많이 다녀서 아는 땅이 넓어졌다', 인연: '먼 데 사는 인연 덕에 아는 땅이 넓어졌다' };
+S.why = P => { const lv = P && P.v2 && P.alive ? LIFE.rangeLevel(P) : 0; if (!lv) return ''; const c = cause(P, lv), p = S.parts(P).filter(x => x[0] !== c && x[1] >= 0.12).sort((a, b) => b[1] - a[1])[0]; return WHY[c] + (p ? `. ${{ 자리: '맡은 자리', 이름: '이름', 인연: '먼 데 사는 인연', 길: '다닌 길' }[p[0]]} 덕도 있다` : ''); };
 S.year = function (P) {
   if (!P.v2 || !P.alive || !place(P.place) || P.age < 12) return; const T = st(P), lv = LIFE.rangeLevel(P); if (T.lv == null) { T.lv = lv; for (const t of S.ties(P)) T.at[t.at] = 1; return; }
   const J = I().J, say = t => I().say(P, t, 'world', P.month || 1);
