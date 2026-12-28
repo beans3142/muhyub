@@ -34692,9 +34692,9 @@
     {
       "path": "tools/checks/check_local.cjs",
       "category": "tool",
-      "bytes": 12241,
+      "bytes": 12329,
       "domains": [],
-      "sha256": "cf95bb7a13aa43dfb867df65910bf68d8c17f71ba1c193e8f4f5503eadece52f",
+      "sha256": "77c699e481c482ec084e6d680179d79d346edf910dd1f326bc824c6a820ff928",
       "lines": 42,
       "summary": "지역 안에서 오가기(v2/engine/world/local.js LIFE.LOC): 어느 고을에서도 갈 곳이 있고, 가면 할 일이 있고, 고른 대로 되고, 먼 길 끝에서 문파의 대문까지 이어지는가 node tools/checks/check_local.cjs 자료: 일과 동네와 외딴집마다 글이 있다. 할 일마다 이름과 덧말",
       "registrations": []
