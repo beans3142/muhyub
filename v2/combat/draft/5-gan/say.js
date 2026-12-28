@@ -211,6 +211,7 @@
     function attack(L) {
       const c = L.choice; if (!c || c.kind !== 'atk' || !c.form) return L;
       const lv = sight(), h = c.form.hand == null ? '' : handWord(c.form.n, BOUT.handOf(B, me(), c.form), c.form.fu);
+      if (c.special === 'doom') return L; // 죽을 수 있다는 말은 줄이지 않는다
       if (lv === 0) { L.sub = [turn('fear', FEAR), h].filter(Boolean).join(' '); return L; }
       const f = foe(), q = BOUT.peekX(B, c.myo, foeId, c.form), own = q.findIndex(x => x.id !== 'me'), sure = f.info && f.info.spdK;
       let next = '';

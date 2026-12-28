@@ -271,7 +271,7 @@ if (C || LIVE) {
     // 같은 자리에 빛이 겹치지 않게(장면으로 적은 수는 제자리, 나머지가 비킨다)
     const seen = new Set(L.filter(l => l.meta).map(l => l.at)), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
     for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
-    const hisArm = MV.tipNoun(foe); // 상대가 내지른 것(창이면 창끝, 맨손이면 주먹)
+    const hisArm = MV.bare(foe) ? '공격' : MV.tipNoun(foe); // 상대가 내지른 것(창이면 창끝). 권법을 익힌 두목이 그림에서는 도끼를 들기도 해, 맨손 무공은 손이라 못 박지 않는다
     const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 ${hisArm}${josa(hisArm, '이', '가')} 거두어지는 사이, 틈이 보인다.`, `${hisArm}${josa(hisArm, '이', '가')} 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
     const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 앞이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
     if (SAY) L.forEach(SAY.attack);

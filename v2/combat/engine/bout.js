@@ -130,7 +130,7 @@
     { id: "qiblade", realm: 4, when: (me) => me.qi > 0.3, myo: "강", dmg: 1.3, qi: 0.15, pierce: 1, tip: "내력을 밖으로 뿜는다. 내공이 크게 든다." },
     { id: "aura", realm: 6, when: (me, foe) => foe && foe.realm < me.realm, myo: "평", foeGuard: 0.3, dmg: 0.5, stag: 1, qi: 0.1, tip: "기세만으로 상대의 발을 묶는다. 위력은 약하다." },
     // 동귀어진: 누구에게나 있으나 목숨을 건 싸움에서 몰렸을 때 한 번뿐이다(specialMoves가 덧붙이고 strike 대신 doom이 푼다)
-    { id: "doom", every: 1, myo: "강", tip: "막지 않고 들어간다. 저쪽 칼도 내 몸에 박힌다. 쓰러지면 죽는다." },
+    { id: "doom", every: 1, myo: "강", tip: "막지 않고 들어간다. 쓰러지면 죽는다." },
   ];
   const DOOM_HP = 0.35;
   const SPECIAL_BY = Object.fromEntries(SPECIAL.map((x) => [x.id, x]));
