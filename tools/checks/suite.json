@@ -49,6 +49,7 @@
   {"run": "check_journey.cjs", "sec": 8},
   {"run": "check_local.cjs", "sec": 7},
   {"run": "check_land.cjs", "sec": 8},
+  {"run": "check_turning.cjs", "sec": 23},
   {"run": "check_lead_born.cjs", "sec": 21},
   {"run": "check_lead_events.cjs", "sec": 86},
   {"run": "check_legacy.cjs", "sec": 90},
