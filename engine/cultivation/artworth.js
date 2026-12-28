@@ -41,7 +41,9 @@ AW.tier = function (d) {
 // 상대의 무공: 이름난 무공을 가졌으면 그 칸, 아니면 사람마다 정해진 칸
 AW.npcTier = function (n) {
   const a = (n.arts || [])[0], d = a && (typeof a === 'string' ? (G.ARTS || []).find(x => x.n === a) : a.def || a);
-  return d && d.g ? AW.tier(d) : Math.min(2, Math.floor(3 * seed('무' + (n.v2id || n.id || n.name))));
+  if (d && d.g) return AW.tier(d);
+  // 이름 없는 상대도 나처럼 흔한 무공부터 배운다. 고르게 나누면 상대만 좋은 무공을 든 셈이 된다(살아 보면 내 주무공의 칸은 평균 0.57이다)
+  const r = seed('무' + (n.v2id || n.id || n.name)); return r < 0.57 ? 0 : r < 0.87 ? 1 : 2;
 };
 AW.tierK = d => d && d.g === '신공' ? 1 : TIER_K[AW.tier(d)];
 AW.npcK = n => TIER_K[AW.npcTier(n)];

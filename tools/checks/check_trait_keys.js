@@ -8,7 +8,7 @@ const R = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(R, 'v2', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(path.join(R, m[1]));
 const L = global.LIFE; L.init();
-const N = +(process.argv[2] || 12);
+const N = +(process.argv[2] || 30);
 const seenCk = new Map();
 L.ckSpy = (stat, label) => { const k = `${stat || ''}\u0001${label || ''}`; seenCk.set(k, (seenCk.get(k) || 0) + 1); };
 for (let i = 0; i < N; i++) {
