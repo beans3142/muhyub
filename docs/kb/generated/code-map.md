@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `2e6fe8dcb2a7ba28d1e2397870e56c226e5b1f14530e3cd2b5d3a50ca5e403ae`
+런타임 지문: `87ed30017e42f1d2d9d889d563e6d0e014bc53e34a89d565177e6dbc0edce1c9`
 
 ## 도메인별 핵심 경로
 
@@ -1270,7 +1270,7 @@ base: `(없음)`
 | [ui/cityart2.js](../../../ui/cityart2.js) | 78 | v2/index.html #738 |
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #752 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #749 |
-| [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #747 |
+| [ui/compound.js](../../../ui/compound.js) | 89 | v2/index.html #747 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #729 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #868 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #740 |
@@ -1283,9 +1283,9 @@ base: `(없음)`
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #756 |
 | [ui/mapscene.js](../../../ui/mapscene.js) | 117 | v2/index.html #742 |
 | [ui/mapui.js](../../../ui/mapui.js) | 275 | v2/index.html #755 |
-| [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #745 |
+| [ui/massif.js](../../../ui/massif.js) | 116 | v2/index.html #745 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #739 |
-| [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #746 |
+| [ui/peaks.js](../../../ui/peaks.js) | 124 | v2/index.html #746 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #865 |
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #869 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #736 |
@@ -2127,7 +2127,7 @@ base: `(없음)`
 | [tools/checks/check_body_realm.cjs](../../../tools/checks/check_body_realm.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_bonds_view.js](../../../tools/checks/check_bonds_view.js) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 149 | 직접 src 목록 없음 |
-| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 94 | 직접 src 목록 없음 |
+| [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 100 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
