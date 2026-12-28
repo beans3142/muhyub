@@ -124,7 +124,8 @@
   }
   // 땅의 색 자리는 세력 땅과 같은 셈으로 뽑되 더 멀리 번진다. 두 번 바뀌지 않으므로 한 번만 만든다
   // 땅의 빛깔은 작은 그림 한 장으로 떠서 늘여 깐다. 칸과 칸 사이를 번지게 해 어느 단계에서 보아도 같은 빛깔이 이어진다(2026-12-28 사용자: 줌인 줌아웃해도 배경색이 자연스럽게, 그라데이션)
-  let _wash = null;
+  let _wash = null, _washC = null; // _washC(x, y) 그 자리의 빛깔. 집과 마을 그림의 바닥도 이것을 쓴다(ui/homemap.js)
+  WM.tintAt = (x, y) => wash() && _washC ? _washC(x, y) : null;
   function wash() {
     if (_wash != null) return _wash; const GR = G.LIFE && G.LIFE.GROUND; if (!GR || !GR.tone || typeof document === 'undefined' || !document.createElement) return _wash = ''; const cv = document.createElement('canvas'), cx = cv.getContext && cv.getContext('2d'); if (!cx) return _wash = '';
     const gr = grid(), Z = 2, w = gr.NX * Z, h = gr.NY * Z, RGB = {}; for (const n in WM.LANDS) { const v = parseInt(WM.LANDS[n].slice(1), 16); RGB[n] = [v >> 16, v >> 8 & 255, v & 255]; } let a = new Float32Array(w * h * 3), b = new Float32Array(w * h * 3);
@@ -132,6 +133,7 @@
     const R = 3, N = R * 2 + 1, pass = (n, m, sn, sm) => { for (let q = 0; q < m; q++) for (let c = 0; c < 3; c++) { const at = i => a[(q * sm + Math.max(0, Math.min(n - 1, i)) * sn) * 3 + c]; let t = 0; for (let i = -R; i <= R; i++) t += at(i); for (let i = 0; i < n; i++) { b[(q * sm + i * sn) * 3 + c] = t / N; t += at(i + R + 1) - at(i - R); } } [a, b] = [b, a]; };
     for (let i = 0; i < 3; i++) { pass(w, h, 1, w); pass(h, w, w, 1); }
     cv.width = w; cv.height = h; const im = cx.createImageData(w, h); for (let i = 0; i < w * h; i++) { im.data[i * 4] = a[i * 3]; im.data[i * 4 + 1] = a[i * 3 + 1]; im.data[i * 4 + 2] = a[i * 3 + 2]; im.data[i * 4 + 3] = 255; } cx.putImageData(im, 0, 0);
+    const A0 = a; _washC = (x, y) => { const i = Math.max(0, Math.min(w - 1, Math.floor(x / ST * Z))), j = Math.max(0, Math.min(h - 1, Math.floor(y / ST * Z))), o = (j * w + i) * 3; return '#' + [0, 1, 2].map(c => Math.round(A0[o + c]).toString(16).padStart(2, '0')).join(''); };
     return _wash = `<image href="${cv.toDataURL('image/jpeg', 0.92)}" x="0" y="0" width="${gr.NX * ST}" height="${gr.NY * ST}" preserveAspectRatio="none"/>`;
   }
   function biomes() {
