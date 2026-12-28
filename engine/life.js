@@ -8470,7 +8470,7 @@ function* npcYear(P) {
     foe.hunting = null; const fd = foe.feud;
     say(P, `${J(foe.name, '이가')} ${(foe.chaseN = (foe.chaseN || 0) + 1) > 1 ? pk(P, ['또 나타났다.', '이번에도 길목에 서 있었다.', '지치지도 않고 다시 찾아왔다.']) : '끝내 앞을 막아섰다.'}${fd && fd.pick ? ` "그날 「${fd.pick}」, 잊었느냐."` : foe.chaseN > 1 ? pk(P, [' "이번엔 못 빠져나간다."', ' "지난번 빚까지 받으러 왔다."', ' 아무 말 없이 칼부터 뽑았다.']) : ' "오래 찾았다."'}`, 'big');
     const r = yield* fightAsk(P, foe, '원수', { lethal: true, fore: engSense(P, '오래 벼린 칼이다. 이번에 꺾으면 원한을 끊을 수 있을 것 같다. 지면 목숨이 걸린다.', '오래 벼린 칼이다. 이번에 꺾어야 원한이 끝난다. 놓치면 다시 찾아온다.') });
-    if (r.win) { foe.rels = foe.rels.filter(x => x !== '원수'); if (P.R() < 0.5) foe.alive = false; say(P, foe.alive ? '원수가 꺾여 물러났다.' : '원수를 베었다.', 'ok'); addAch(P, '원한을 끊다'); }
+    if (r.win) { foe.rels = foe.rels.filter(x => x !== '원수'); if (foe.alive !== false && foe.spared !== P.year && foe.kneelY !== P.year && P.R() < 0.5) { foe.alive = false; foe.died = P.year; } /* 방금 살려 보냈거나 무릎 꿇린 사람은 베이지 않는다 */ say(P, foe.kneelY === P.year ? '오래 이어진 원한이 그 자리에서 끝났다.' : foe.alive !== false ? '원수가 꺾여 물러났다.' : '원수를 베었다.', 'ok'); addAch(P, '원한을 끊다'); }
     return;
   }
   const rv = relPeople(P, ['맞수'])[0];
