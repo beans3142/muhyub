@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `b7f6a913873f13faa6124fc1d195f583d29ec1fba7cdd3cfbe4b2939ed145f1a`
+런타임 지문: `2e6f2970791f373bae69bf6d953dcf398afbd213bbd75b10fb5ad9d08e5832c3`
 
 ## 도메인별 핵심 경로
 
@@ -1224,12 +1224,12 @@ base: `(없음)`
 | [v2/combat/cooldown/breath.css](../../../v2/combat/cooldown/breath.css) | 101 | 직접 src 목록 없음 |
 | [v2/combat/cooldown/breath.js](../../../v2/combat/cooldown/breath.js) | 440 | 직접 src 목록 없음 |
 | [v2/combat/core/hab.js](../../../v2/combat/core/hab.js) | 422 | 직접 src 목록 없음 |
-| [v2/combat/draft/1-ilhap/ilhap.css](../../../v2/combat/draft/1-ilhap/ilhap.css) | 417 | 직접 src 목록 없음 |
-| [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 498 | 직접 src 목록 없음 |
+| [v2/combat/draft/1-ilhap/ilhap.css](../../../v2/combat/draft/1-ilhap/ilhap.css) | 434 | 직접 src 목록 없음 |
+| [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 526 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 417 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 263 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 265 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
@@ -1822,7 +1822,7 @@ base: `(없음)`
 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 66 | v2/index.html #702 |
 | [v2/data/chapters.js](../../../v2/data/chapters.js) | 48 | v2/index.html #439 |
 | [v2/data/contact.js](../../../v2/data/contact.js) | 1558 | v2/index.html #554 |
-| [v2/data/crossing.js](../../../v2/data/crossing.js) | 1498 | v2/index.html #513 |
+| [v2/data/crossing.js](../../../v2/data/crossing.js) | 1502 | v2/index.html #513 |
 | [v2/data/econ_story.js](../../../v2/data/econ_story.js) | 782 | v2/index.html #516 |
 | [v2/data/evfix.js](../../../v2/data/evfix.js) | 368 | v2/index.html #432 |
 | [v2/data/evtax.js](../../../v2/data/evtax.js) | 70 | v2/index.html #440 |
@@ -1892,16 +1892,16 @@ base: `(없음)`
 | [v2/data/leadev/wisocheong_talk.js](../../../v2/data/leadev/wisocheong_talk.js) | 860 | v2/index.html #459 |
 | [v2/data/leadev/wisocheong_talk2.js](../../../v2/data/leadev/wisocheong_talk2.js) | 993 | v2/index.html #460 |
 | [v2/data/leadev/wonji.js](../../../v2/data/leadev/wonji.js) | 1564 | v2/index.html #475 |
-| [v2/data/leadev/wonji_bit.js](../../../v2/data/leadev/wonji_bit.js) | 1658 | v2/index.html #477 |
+| [v2/data/leadev/wonji_bit.js](../../../v2/data/leadev/wonji_bit.js) | 1661 | v2/index.html #477 |
 | [v2/data/leadev/wonji_talk.js](../../../v2/data/leadev/wonji_talk.js) | 776 | v2/index.html #476 |
 | [v2/data/leadev/yayulcho.js](../../../v2/data/leadev/yayulcho.js) | 1770 | v2/index.html #483 |
-| [v2/data/leadev/yayulcho_bit.js](../../../v2/data/leadev/yayulcho_bit.js) | 1914 | v2/index.html #485 |
+| [v2/data/leadev/yayulcho_bit.js](../../../v2/data/leadev/yayulcho_bit.js) | 1912 | v2/index.html #485 |
 | [v2/data/leadev/yayulcho_talk.js](../../../v2/data/leadev/yayulcho_talk.js) | 988 | v2/index.html #484 |
 | [v2/data/leadev/yeomsohwa.js](../../../v2/data/leadev/yeomsohwa.js) | 1415 | v2/index.html #486 |
-| [v2/data/leadev/yeomsohwa_bit.js](../../../v2/data/leadev/yeomsohwa_bit.js) | 2033 | v2/index.html #488 |
+| [v2/data/leadev/yeomsohwa_bit.js](../../../v2/data/leadev/yeomsohwa_bit.js) | 2038 | v2/index.html #488 |
 | [v2/data/leadev/yeomsohwa_talk.js](../../../v2/data/leadev/yeomsohwa_talk.js) | 1722 | v2/index.html #487 |
 | [v2/data/leadev/yeonbihong.js](../../../v2/data/leadev/yeonbihong.js) | 1668 | v2/index.html #471 |
-| [v2/data/leadev/yeonbihong_bit.js](../../../v2/data/leadev/yeonbihong_bit.js) | 2277 | v2/index.html #474 |
+| [v2/data/leadev/yeonbihong_bit.js](../../../v2/data/leadev/yeonbihong_bit.js) | 2291 | v2/index.html #474 |
 | [v2/data/leadev/yeonbihong_talk.js](../../../v2/data/leadev/yeonbihong_talk.js) | 1052 | v2/index.html #472 |
 | [v2/data/leadev/yeonbihong_talk2.js](../../../v2/data/leadev/yeonbihong_talk2.js) | 729 | v2/index.html #473 |
 | [v2/data/leadmini.js](../../../v2/data/leadmini.js) | 568 | v2/index.html #455 |

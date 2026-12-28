@@ -415,3 +415,20 @@ body.sc .front ~ .plates-foe .plate { top: 136px; }
 @media (max-width: 760px) { .seal { min-width: 20px; padding: 0 4px; font-size: 11px; } }
 .form .sl { width: auto; min-width: 40px; padding: 0 6px; font-size: 15px; transform: translateX(-50%); margin-left: 0; }
 @media (max-width: 760px) { .form .sl { min-width: 30px; font-size: 12px; margin-left: 0; } }
+
+/* ---------- 받는 순간: 상대의 수는 선택지 바로 위에, 선택지는 일대일 화면과 같은 먹빛 띠로 ---------- */
+.weights.seen { width: min(900px, calc(100vw - 600px)); grid-template-columns: 1fr 1fr; gap: 8px; bottom: 28px; } /* 두 칸으로 눕혀 앞사람의 몸을 가리지 않는다 */
+@media (max-width: 1300px) { .weights.seen { width: min(500px, calc(100vw - 24px)); grid-template-columns: 1fr; } }
+.wlead { grid-column: 1 / -1; margin: 0; padding: 12px 18px 13px; font: 400 20px/1.5 'Song Myung', serif; color: #ffd0c2; word-break: keep-all; background: rgba(16, 10, 8, .88); border-top: 1px solid rgba(217, 69, 47, .7); }
+.wlead.sawit { color: #f3d99a; border-top-color: #f3d99a; }
+.weights.seen .wt { --bar: #8fb3b5; padding: 11px 22px 12px 20px; border-radius: 0; box-shadow: none; background: linear-gradient(to right, #15100cf5 78%, #15100cb0 92%, transparent); }
+.weights.seen .wt.risk { --bar: #d9452f; }
+.weights.seen .wt::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(transparent, var(--bar) 14%, var(--bar) 86%, transparent); transition: width .18s; }
+.weights.seen .wt b { font-size: 21px; line-height: 1.35; letter-spacing: 0; word-break: keep-all; }
+.weights.seen .wt em { display: block; margin-top: 3px; font: 400 15.5px/1.45 'Gowun Batang', serif; color: #dccdab; word-break: keep-all; }
+.weights.seen .wt.lean::before { width: 5px; box-shadow: 0 0 12px var(--bar); }
+.weights.seen.open .wt.waver b { animation: waver 1.7s ease-in-out infinite; }
+@keyframes waver { 50% { opacity: .6; } }
+.weights.seen .wt:hover, .weights.seen .wt:focus-visible { box-shadow: none; background: linear-gradient(to right, #f5e9cc 80%, #f5e9ccd0 92%, transparent); color: #211810; }
+.weights.seen .wt:hover::before, .weights.seen .wt:focus-visible::before { width: 7px; }
+.weights.seen .wt:hover em, .weights.seen .wt:focus-visible em { color: #45372a; }
