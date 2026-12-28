@@ -381,6 +381,15 @@ function setOwner(ctx, place, fid) {
   if (prev && ctx.F[prev]) ctx.F[prev].places = ctx.F[prev].places.filter(x => x !== place);
   ctx.owner[place] = fid; const f = ctx.F[fid]; if (f && !f.places.includes(place)) f.places.push(place);
 }
+// 세 편의 땅(v2/data/side.js W.LAND). 일어난 사건만 보고 고을의 주인을 맞춘다. 잃은 땅은 그전 주인에게 돌아간다
+function landSync(ctx) {
+  const X = ctx.v2, T = W.LAND; if (!X || !T) return; const own = {}, was = X.landWas = X.landWas || {}, my = X.P && X.P.force && X.P.force.wid;
+  const take = o => { for (const f in o || {}) if (ctx.F[f] && ctx.F[f].alive && ctx.F[f].state !== '멸문') for (const p of o[f]) own[p] = f; };
+  take(T.base); for (const s of T.step) if (X.firedSet[s.on] != null) { for (const f in s.lose || {}) for (const p in own) if (own[p] === f && (s.lose[f] === '*' || s.lose[f].includes(p))) delete own[p]; take(s.take); }
+  for (const p of Object.keys(Object.assign({}, was, own))) { const now = ctx.owner[p] || null; if (my && now === my) continue;
+    if (own[p]) { if (!(p in was)) was[p] = now; if (now !== own[p]) setOwner(ctx, p, own[p]); }
+    else { const y0 = T.base.v2_yeolsa.includes(p) ? 'v2_yeolsa' : was[p], back = y0 && ctx.F[y0] && ctx.F[y0].alive ? y0 : null; /* 오아시스 도시는 교가 물러나면 열사궁에 돌아간다 */ if (now && now !== back && ctx.F[now]) ctx.F[now].places = ctx.F[now].places.filter(x => x !== p); if (back) setOwner(ctx, p, back); else delete ctx.owner[p]; delete was[p]; } }
+}
 const V1STATE = { 정상: '정상', 굴복: '정상', 준멸문: '몰락', 봉문: '봉문', 멸문: '멸문' };
 function fire(ctx, e, y) {
   const X = ctx.v2;
@@ -433,6 +442,7 @@ function v2Year(ctx, y) {
   // 전쟁 중인 세력은 힘이 빠진다
   for (const id of MANAGED) { const f = ctx.F[id]; if (!f || !f.alive) continue; if (f.war) f.pow *= 0.96; else f.pow += (f.target - f.pow) * 0.04; f.coh = Math.max(f.coh, 55); }
   seats(ctx, y);
+  landSync(ctx);
   peerYear(ctx, y);
   // ver 1의 '시대' 이름은 정마대전이 시작되고 10년만 '정마대전의 한가운데'로 본다. 1490년 세계의 대전은 휴전(1517)까지 가므로 그동안 이어 붙인다
   if (warOn(X)) ctx.fired.zhengmo_v2on = { y, out: 'v2' }; else delete ctx.fired.zhengmo_v2on;
@@ -534,7 +544,7 @@ V2.create = function (o = {}) {
   CUR = { seed, start: o.start || 'jeong' };
   const P = CREATE0(opts);
   CUR.P = P;
-  P.v2 = { start: CUR.start, sp, heard: [], orders: [], queue: [], memberAt1520: false, clash: 0, met: {}, setup: false, scenes: 0 };
+  P.v2 = { zone: { v: 1 } /* 땅의 칸과 생활권(v2/engine/world/settle.js) */, start: CUR.start, sp, heard: [], orders: [], queue: [], memberAt1520: false, clash: 0, met: {}, setup: false, scenes: 0 };
   return P;
 };
 
@@ -666,6 +676,7 @@ function v2PlayerYear(P, put, closed) {
   if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/world/contact.js)
   if (LIFE.SPHERE) LIFE.SPHERE.year(P); // 아는 세상이 넓어지는 때(v2/engine/world/sphere.js)
   if (LIFE.TOWN) LIFE.TOWN.year(P); // 고을의 사정(v2/engine/world/townyear.js)
+  if (LIFE.ZONE) LIFE.ZONE.year(P); // 우리 동네(v2/engine/world/settle.js)
   if (LIFE.BOON) LIFE.BOON.year(P); // 산에서 나는 약과 짐승(v2/engine/activities/boon.js)
   if (LIFE.INNER) LIFE.INNER.year(P); // 까닭, 기다린 혼약, 오래 못 본 사람(v2/engine/systems/inner.js)
   if (LIFE.VIL) LIFE.VIL.year(P); // 난 마을 사람들, 떠난 뒤의 소식, 귀향(v2/engine/world/village.js)

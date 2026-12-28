@@ -164,7 +164,7 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 #bigmap .bm-map{position:relative;flex:0 0 70%;background:#cbd9d6;border-right:1px solid var(--line,#ddd2bb)}#bigmap .bm-svg{position:absolute;inset:0}#bigmap .bm-svg svg.wm{cursor:grab}
 #bigmap .bm-views{position:absolute;left:12px;top:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}#bigmap .bm-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}#bigmap .bm-zoom button{width:44px;font-size:13px;height:32px;border:1px solid var(--line,#ddd2bb);border-radius:6px;background:#fffaf0;color:var(--ink,#2b231b);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 #bigmap .bm-time{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(255,250,240,.94);border:1px solid var(--line,#ddd2bb);border-radius:20px;padding:6px 16px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:13px}#bigmap .bm-time input{width:300px;accent-color:#8e1f14}#bigmap .bm-y{font-weight:800;min-width:92px}#bigmap .bm-ends{color:var(--ink3,#8a7d66);font-size:12px}
-#bigmap .bm-hint{position:absolute;left:12px;bottom:14px;font-size:12px;color:#3f5158;background:rgba(255,250,240,.75);padding:3px 8px;border-radius:4px}
+#bigmap .bm-time:not(:empty)+.bm-hint{display:none}#bigmap .bm-hint{position:absolute;left:12px;bottom:14px;font-size:12px;color:#3f5158;background:rgba(255,250,240,.75);padding:3px 8px;border-radius:4px}
 .wy-c{border:1px solid var(--line,#ddd2bb);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:rgba(255,253,246,.5)}
 .wy-c.mine{border-color:#c8a86a;background:rgba(255,250,236,.8)}
 .wy-c h4{margin:0 0 6px;font:700 16px/1.4 "Gowun Batang",serif;color:#2b2218}.wy-c h4 small{display:block;font:400 13px/1.5 "Noto Sans KR",sans-serif;color:#7b6c56}
@@ -181,6 +181,11 @@ kbd{font:10.5px/1 sans-serif;border:1px solid var(--line);border-radius:3px;padd
 .flg .fl.me{color:#8e1f14;font-weight:700}.flg .fs{font-weight:700;color:var(--ink3,#8a7d66);margin-left:4px}.fgoal{font-size:12.5px;margin:2px 0 6px;color:var(--ink2,#5d5141)}
 .flg .fl i.ld{width:18px;height:12px;border-radius:3px;border:1px solid #a08d68;opacity:1}.flg .fl i.sq{border-radius:0;background:#2f261c;border:0;width:9px;height:9px;opacity:1}.flg .fl i.dt{background:#2f261c;border:1px solid #2f261c;width:8px;height:8px;opacity:1}.flg .fl i.dt.no{background:#fff}.flg .fl i.x{border:0;font-style:normal;color:#8e1f14;font-weight:800;line-height:11px}.flg .fl i.pf{width:12px;height:12px;border-radius:50%;border:3px solid;background:#efe3c8;opacity:1}.flg .fl i.pf.me{border-color:#c4261a}.flg .fl i.pf.ld1{border-color:#c2185b}.flg .fl i.pf.bd{border-color:#3d6b4a}.flg .fl i.pf.fo{border-color:#7d1d14}.flg .fl i.eg{width:20px;height:0;border:0;border-top:2px dashed #7b4a2c;border-radius:0;opacity:1}.flg.lands{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 8px}
 .fgrp{border-top:1px solid var(--line,#ddd2bb);padding:5px 0}.fgrp summary{cursor:pointer;font-size:13.5px;font-weight:700}.fgrp summary .mut{font-weight:400}
+.lc-tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}.lc-tags span{font-size:12.5px;font-weight:700;padding:2px 9px;border:1px solid #cdb98f;border-radius:99px;background:#f7edd5;color:#5b4026}.lc-me{margin-left:6px;font-size:12px;font-weight:700;color:#a52a1c}
+.sd-row{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid #efe6d2}.sd-row i{flex:none;width:14px;height:14px;margin-top:4px;border:2px solid}.sd-row small{display:block;font-size:12.5px;color:var(--ink2,#5d5141);line-height:1.5}
+.zc{margin:2px 0 14px}.zc-h{margin:4px 0 8px;font-size:13.5px;line-height:1.55;color:var(--ink2,#5d5141)}.zc-s{display:block;width:100%;max-width:520px;margin:0 auto;background:#f8f0dc;border:1px solid #dccba6;border-radius:8px}.zc-s text{font-size:12.5px;font-weight:700;fill:#3a2c1c;paint-order:stroke;stroke:#f8f0dc;stroke-width:3px}.zc-s text.me{fill:#a52a1c}.zn{cursor:pointer}.zr{fill:none;stroke:#a52a1c;stroke-width:1.6;stroke-dasharray:3 2}.zl{fill:none;opacity:.32}.zl.on{opacity:1}.zl.kin{stroke:#3f7a4d;stroke-width:1.3}.zl.feud{stroke:#b3301f;stroke-width:2.2;stroke-dasharray:6 4}.zl.give{stroke:#8a7348;stroke-width:1}
+.zc-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:12.5px;color:var(--ink2,#5d5141)}.zc-k i{display:inline-block;width:20px;margin-right:5px;vertical-align:middle}.k-kin{height:4px;border:solid #3f7a4d;border-width:1.3px 0}.k-feud{border-top:2.2px dashed #b3301f}.k-give{border-top:1px solid #8a7348}.zc-k i.k-seat{width:9px;height:8px;background:#d9a441;border:1px solid #6b4a12;clip-path:polygon(0 0,100% 45%,0 100%)}
+.zc-d{padding:9px 11px;background:#fffaf0;border:1px solid #e6d8b8;border-radius:8px;font-size:14px}.zc-r{display:flex;gap:10px;padding:4px 0;line-height:1.5}.zc-r>span,.zc-l span{flex:none;width:74px;font-size:12.5px;font-weight:700;color:#7a6238;padding-top:1px}.zc-r>div{flex:1;min-width:0}.zc-l{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--ink2,#5d5141)}.zc-l span{margin-right:6px}
 .lc-look{margin:6px 0 4px;font-size:14px;line-height:1.55}.lc-s{padding:4px 0;font-size:14px;border-bottom:1px solid #efe6d2}.lc-s small{display:block;font-size:12.5px;color:var(--ink2,#5d5141);line-height:1.5}.lc-more summary{cursor:pointer;padding:6px 0;font-size:13px;color:#8e1f14}.lc-no{font-size:13px;margin-top:6px}
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--soft);cursor:pointer}.mrow small{display:block;font-size:12px;color:var(--ink3);line-height:1.4}
 .mini{border:0;background:var(--ink);color:#fff;padding:5px 11px;border-radius:5px;cursor:pointer;font-size:12.5px;white-space:nowrap}.mini.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line)}
@@ -1366,6 +1371,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/data/leads.js?v=my6h3jgm"></script>
 <script src="v2/data/peers.js?v=my6h3jgm"></script>
 <script src="v2/data/world.js?v=my6h3jgm"></script>
+<script src="v2/data/side.js?v=my6h3jgm"></script>
 <script src="v2/data/relations.js?v=my6h3jgm"></script>
 <script src="v2/data/evfix.js?v=my6h3jgm"></script>
 <script src="v2/data/kidfit.js?v=my6h3jgm"></script>
@@ -1438,9 +1444,13 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/data/land.js?v=my6h3jgm"></script>
 <script src="v2/data/ways.js?v=my6h3jgm"></script>
 <script src="v2/data/biome.js?v=my6h3jgm"></script>
+<script src="v2/data/settle.js?v=my6h3jgm"></script>
+<script src="v2/data/zone.js?v=my6h3jgm"></script>
 <script src="v2/engine/world/reach.js?v=my6h3jgm"></script>
 <script src="v2/engine/world/land.js?v=my6h3jgm"></script>
 <script src="v2/engine/world/site.js?v=my6h3jgm"></script>
+<script src="v2/engine/world/ground.js?v=my6h3jgm"></script>
+<script src="v2/engine/world/settle.js?v=my6h3jgm"></script>
 <script src="v2/engine/activities/leadev.js?v=my6h3jgm"></script>
 <script src="v2/engine/world/ordeal.js?v=my6h3jgm"></script>
 <script src="v2/engine/activities/leadbit.js?v=my6h3jgm"></script>
@@ -1500,6 +1510,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="v2/data/hear/rumor_b.js?v=my6h3jgm"></script>
 <script src="v2/data/hear/rumor_c.js?v=my6h3jgm"></script>
 <script src="v2/data/hear/rumor_d.js?v=my6h3jgm"></script>
+<script src="v2/data/where.js?v=my6h3jgm"></script>
 <script src="v2/data/townyear.js?v=my6h3jgm"></script>
 <script src="v2/data/village.js?v=my6h3jgm"></script>
 <script src="v2/data/village/a.js?v=my6h3jgm"></script>
@@ -1618,6 +1629,7 @@ kbd{display:none!important}.pgnext .keyHint{display:none!important}.pgnext .tapH
 <script src="data/trifle/minor.js?v=my6h3jgm"></script>
 <script src="data/trifle/calling.js?v=my6h3jgm"></script>
 <script src="data/trifle/common.js?v=my6h3jgm"></script>
+<script src="data/trifle/zone.js?v=my6h3jgm"></script>
 <script src="engine/events/selfact.js?v=my6h3jgm"></script>
 <script src="engine/relationships/known.js?v=my6h3jgm"></script>
 <script src="engine/events/monthlog.js?v=my6h3jgm"></script>

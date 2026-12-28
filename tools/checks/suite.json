@@ -91,6 +91,7 @@
   {"run": "check_when.cjs", "sec": 34},
   {"run": "check_worldevents.js", "sec": 60},
   {"run": "check_young.cjs", "sec": 24},
+  {"run": "check_zone.cjs", "sec": 8},
   {"run": "rp_check.js", "sec": 189},
   {"run": "test_v3.js", "sec": 222},
   {"run": "v2_gate.js 60", "sec": 265},

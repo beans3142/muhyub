@@ -19,7 +19,7 @@ function spring(P, T) {
   const M = A.map(), dw = A.dwell(P), busyAt = new Set(T.on.map(r => r.w));
   for (const w in M.wild) {
     const W = M.wild[w], h = hash(`${seed(P)}|${w}|${P.year}|난다`); let g = 0, acc = 0; for (let k = 4; k >= 1; k--) { acc += GR[k].rate; if (h < acc) { g = k; break; } }
-    if (!g || busyAt.has(w) || T.bare[w] > P.year) continue; const bio = A.biome(W.town), l = D.KIND.map((x, i) => [i, x]).filter(([, x]) => x.g === g && (!x.bio || x.bio.includes(bio))); if (!l.length) continue;
+    if (!g || busyAt.has(w) || T.bare[w] > P.year) continue; const bio = A.biome(W.town), l = D.KIND.map((x, i) => [i, x]).filter(([, x]) => x.g === g && (!x.bio || x.bio.includes(bio) || x.bio.includes(G.LAND.BIOME[bio].up))); if (!l.length) continue;
     const [i, K] = l[Math.floor(hash(`${seed(P)}|${w}|${P.year}|무엇`) * l.length)], x = dw[w]; // 도적이 사는 자리면 덫일 수 있고, 상회가 있는 고을이면 값을 올리려는 말일 수 있다
     const lie = hash(`${seed(P)}|${w}|${P.year}|참`) < 0.3 + (x && x.k === '도적' ? 0.3 : 0), why = !lie ? null : pickW(FALSE.filter(f => K.k === '약초' || f[0] !== '값올림' || g >= 2).map(f => [f[0], f[0] === '덫' ? (x && x.harm >= 2 ? 12 : W.kind === '굴' ? 1 : 0.4) : f[0] === '값올림' ? (A.has(P, W.town, '약방') || A.isTown(W.town) ? 3 : 0.3) : f[1]]), hash(`${seed(P)}|${w}|${P.year}|까닭`));
     T.on.push({ id: ++T.no, w, town: W.town, i, g, y: P.year, lie: why, st: '소문' });
