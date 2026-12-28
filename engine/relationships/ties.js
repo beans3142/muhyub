@@ -171,7 +171,7 @@ function* cutYear(P) {
     } else if ((n.realm || 0) >= 1) {
       const wn = n.waitN = (n.waitN || 0) + 1; // 같은 사람이 해마다 같은 말로 길목에 서 있지 않게
       i.say(P, [`고갯마루 주막에서 신들메를 고쳐 매는데 그림자가 발등을 덮었다. ${J(label(P, n), '이가')} 서 있었다. 내가 이 길로 올 것을 알고 먼저 와 있던 사람이었다. "다 맸으면 일어나."`, `나루에 배가 없었다. 건너편에 매인 배에서 ${J(label(P, n), '이가')} 밧줄을 감아쥐고 있었다. 노를 저어 이쪽으로 건너왔다. 도망칠 틈을 주려는 듯 아주 천천히 저었다.`, `비를 피해 들어간 사당에 불이 피워져 있었다. ${J(label(P, n), '이가')} 불 앞에 앉아 있다가 옆자리를 비켜 주었다. 옷이 마를 때까지 둘 다 말이 없었다. 비가 그치자 저쪽이 먼저 칼을 집었다.`, `${J(label(P, n), '이가')} 또 길을 막았다. 전에 내게 맞은 자리를 감싸고 서 있었다. 이번에는 말도 하지 않았다.`][Math.min(wn, 4) - 1], 'ng');
-      const res = yield* i.fightAsk(P, n, '등 돌린 사람', { lethal: P.R() < 0.5 }); if (!P.alive) return;
+      const res = yield* i.fightAsk(P, n, '등 돌린 사람', { parley: true, lethal: P.R() < 0.5 }); if (!P.alive) return;
       if (res && res.win && n.alive !== false && P.R() < 0.3) { n.cut.m = 'cold'; n.hostile = null; i.say(P, `${J(n.name, '은는')} 땅을 짚고 한참 말이 없었다. "…네가 그때 그 일만 아니었어도." 그 뒤로 나를 쫓지 않았다.`, 'muted'); }
     }
   }

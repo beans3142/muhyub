@@ -4561,7 +4561,7 @@ function* runTplBody(P, t, month, extra = {}) { { const dk = disKind(t); if (dk)
     const spar = (LIFE.ED?.isSpar(t) || /비무|대회|도장|대련|교류전/.test(t.n)) || !!c.spar || /한 수 (받|청|겨|배|가르|부탁)/.test(c.t || '') || (P.age < 15 && t.src === '놀이' && !VILLAIN_ROLE.test(npc.role || '')), villain = !spar && (VILLAIN_ROLE.test(npc.role || '') || npc.t === '사' || npc.t === '마');
     P._woundMark = (P.wounds || []).length + ':' + (P.wounds || []).reduce((a, w) => a + (w.left || 0), 0); // 싸움이 남긴 상처를 알아보려고 싸움 전 상처 장부를 적어 둔다
     P._gapTold = !!(c.r && (c.r['성공'] || c.r['대성공'])); // 결과 글이 싸움의 끝을 따로 적는다. 「눈을 마주치자마자 고개를 숙였다. 몰라뵈었습니다」 바로 뒤에 「세 수 만에 목검을 떨어뜨렸다」가 이어지지 않게 한다
-    const r = t.id==='ob_clan_branch_meal' ? yield* fight(P,npc,{spar:true,quiet:true,noBout:true}) : yield* fightAsk(P, npc, t.n, { deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: !spar && (villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n)), spar });
+    const r = t.id==='ob_clan_branch_meal' ? yield* fight(P,npc,{spar:true,quiet:true,noBout:true}) : yield* fightAsk(P, npc, t.n, { parley: true, deferOath: true, sit: c._sit || t._sit, pMul: abPen, lethal: !spar && (villain || (c.bad || []).concat(c.fum || []).some(e => /death|중상/.test(e)) || /생사|습격|암살|복수|흉적/.test(t.n)), spar });
     P._gapTold = false;
     if (r.retreat) return;
     stage = r.outcome; margin = { 대승: 25, 승: 10, 신승: 2, 패: -10, 대패: -25 }[r.stage] ?? null; P._tplFoughtLost = !r.win && !r.draw && P._woundMark !== (P.wounds || []).length + ':' + (P.wounds || []).reduce((a, w) => a + (w.left || 0), 0);
@@ -7289,7 +7289,7 @@ function* doAction(P, id) {
   } else if (id === 'trade') {
     const l = placesInRange(P, ['성']); const to = l.length ? pk(P, l)[0] : P.place;
     const r = check(P, '지략', 55, P.rung * 5);
-    if (P.R() < 0.25 + P.era.dz.bandit * 0.3) { const n = makeNpc(P, '녹림 산적 두목', [0, 1]); n.men = 10 + Math.floor(P.R() * 30); n.org = P.era.banditF; say(P, `${J(atText({ place: to }), '으로')} 가는 길에 산적이 길을 막았다.`, 'big', P.month); const f = yield* fightAsk(P, n, '교역길의 산적', { lethal: true }); if (!f.win) { P.wealth *= 0.6; return; } }
+    if (P.R() < 0.25 + P.era.dz.bandit * 0.3) { const n = makeNpc(P, '녹림 산적 두목', [0, 1]); n.men = 10 + Math.floor(P.R() * 30); n.org = P.era.banditF; say(P, `${J(atText({ place: to }), '으로')} 가는 길에 산적이 길을 막았다.`, 'big', P.month); const f = yield* fightAsk(P, n, '교역길의 산적', { lethal: true, parley: true }); if (!f.win && !f.talked) { P.wealth *= 0.6; return; } }
     const tg = LIFE.SOC ? LIFE.SOC.tradeGood(P, to) : { good: null, k: 1 }; // 특산: 본고장에서 0.7배에 사서 다른 곳에 1.3배로 판다
     P.wealth *= r.ok ? 1 + (0.25 + (r.crit ? 0.5 : 0)) * (tg.good ? (tg.native ? 0.3 : 1.4) : 1) : 0.9; sayA(`${tg.good ? `${J(tg.good, '을를')} 싣고 ` : ''}${atText({ place: to })}까지 교역을 다녀왔다. ${r.ok ? (tg.good && tg.native ? '그곳에도 나는 물건이라 이문이 박했다.' : tg.good ? '그곳에서는 귀한 물건이라 값을 곱절 가까이 받았다.' : '이문이 컸다.') : '손해를 봤다.'}`);
   } else if (id === 'forge') {

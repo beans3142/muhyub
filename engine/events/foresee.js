@@ -480,7 +480,7 @@ function* resolve(P, c, n, title, mo, text, said) {
   if (!said && text) { i.say(P, text, 'big', mo); i.say(P, `▸ ${c.t}`, 'pick', mo); }
   let ok = true;
   const tell = () => { const t = ok ? c.okT : c.badT; if (t) i.say(P, t, ok ? 'ok' : 'ng', mo); return !!t; }; // 고른 길마다의 뒷이야기(2026-12-22 4차 검수 p22: 「뜻대로 풀렸다」 한 줄뿐이던 것)
-  if (c.c === '싸움') { const r = yield* i.fightAsk(P, n, title, {}); ok = !!r.win; if (r.retreat) return; if (P.alive) tell(); }
+  if (c.c === '싸움') { const r = yield* i.fightAsk(P, n, title, { parley: true }); ok = !!r.win; if (r.retreat) return; if (P.alive) tell(); }
   else if (c.c && c.c !== '없음') { const r = i.check(P, c.c, c.dc || 50); ok = r.ok; if (!tell()) i.say(P, ok ? '뜻대로 풀렸다.' : '뜻대로 되지 않았다.', ok ? 'ok' : 'ng', mo); }
   else tell();
   if (!P.alive) return;

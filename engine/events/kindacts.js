@@ -54,7 +54,7 @@ KA.offers = function (P) {
     add('name', '가문 이름으로 시비를 누른다', '가문 이름이 통하면 쉽다. 대신 밖에서는 오만하다는 말이 돈다', function* () {
       const c = i.check(P, '위압', 40, Math.min(20, (f.prestige || 0) / 5));
       if (c.ok) { P.merit += 4; i.addFame(P, 10); i.addFame(P, 15, 'infamy'); say(`${f.n} 땅의 장터에서 객잔 주인과 낭인들이 칼부림 직전이었다. 내가 가문 이름을 대자 낭인들이 칼을 거두었다. 등 뒤에서 누군가 "세가 ${P.age >= 40 ? '어른' : P.sex === 'f' ? '아가씨' : '도령'}께서 또 납셨군" 하고 중얼거렸다.`, 'ok'); }
-      else { const n = i.makeNpc(P, '떠돌이 낭인', [0, 1]); say(`가문 이름을 댔지만 낭인 ${J(n.name, '은는')} 침을 뱉었다. "이름으로 칼을 막을 수 있으면 해 보시오."`); const r = yield* i.fightAsk(P, n, '가문의 체면', {}); if (!P.alive) return; if (r && r.win) { P.merit += 2; say(`${J(n.name, '은는')} 땅에 떨어진 칼을 주워 들고 물러났다. 객잔 주인이 고개를 숙였다. 이름이 아니라 손으로 누른 시비였다.`, 'ok'); } else say(`장터 사람들이 다 보는 앞에서 밀렸다. ${f.n}의 이름이 그날 술자리마다 안주로 올랐다.`, 'ng'); }
+      else { const n = i.makeNpc(P, '떠돌이 낭인', [0, 1]); say(`가문 이름을 댔지만 낭인 ${J(n.name, '은는')} 침을 뱉었다. "이름으로 칼을 막을 수 있으면 해 보시오."`); const r = yield* i.fightAsk(P, n, '가문의 체면', { parley: true }); if (!P.alive) return; if (r && r.talked) say(`장터 사람들이 숨을 죽이고 지켜보다가 하나둘 흩어졌다. 칼을 뽑지 않고 끝낸 일을 두고 ${f.n}답다는 말이 나왔다.`, 'ok'); else if (r && r.win) { P.merit += 2; say(`${J(n.name, '은는')} 땅에 떨어진 칼을 주워 들고 물러났다. 객잔 주인이 고개를 숙였다. 이름이 아니라 손으로 누른 시비였다.`, 'ok'); } else say(`장터 사람들이 다 보는 앞에서 밀렸다. ${f.n}의 이름이 그날 술자리마다 안주로 올랐다.`, 'ng'); }
     });
   }
   if (k === '교') {
