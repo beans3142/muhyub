@@ -8,8 +8,9 @@
 const LIFE = G.LIFE, V2 = G.V2, I = () => LIFE._in; if (!LIFE || !V2) return;
 const R = LIFE.REACH = {};
 const PERSON = {}; for (const p of (G.V2_PEOPLE || []).concat(G.V2_PEERS || [])) if (!PERSON[p.id]) PERSON[p.id] = p;
+const BYF = {}; for (const id in PERSON) (BYF[PERSON[id].fid] = BYF[PERSON[id].fid] || []).push(id); // 세력마다 딸린 사람
 const PEER = new Set((G.V2_PEERS || []).map(p => p.id));
-const place = id => (G.PLACES2 || {})[id] || null;
+let PL = null; const place = id => (PL || (PL = G.PLACES2 || {}))[id] || null;
 R.dist = (a, b) => { const p = place(a), q = place(b); return p && q ? Math.hypot(p.x - q.x, p.y - q.y) : Infinity; };
 
 // ---------- 자리 ----------
@@ -116,7 +117,7 @@ function facMul(P, f) {
   if (x.target > 0 && sum) m *= clamp(0.55 + 0.45 * (x.pow / x.target) / (sum / k), 0.7, 1.2);
   if ((f.prestige || 1) >= 2) {
     const s = (X.seat || {})[f.id], hid = s && (s.pid || s.peer), c = hid && LIFE.GROW ? LIFE.GROW.cellAt(X, hid, y) : null; if (c != null) m *= c >= 21 ? 1.12 : c >= 18 ? 1 : 0.9; // 이름 없는 수장은 견줄 것이 없어 그대로 둔다
-    let h = 0; for (const id in PERSON) if (PERSON[id].fid === f.id) { const q = (X.people || {})[id]; if (q && q.diedY == null && PERSON[id].born <= y - 20 && (LIFE.GROW ? LIFE.GROW.cellAt(X, id, y) : 0) >= 18) h++; }
+    let h = 0; for (const id of BYF[f.id] || []) { const q = (X.people || {})[id]; if (q && q.diedY == null && PERSON[id].born <= y - 20 && (LIFE.GROW ? LIFE.GROW.cellAt(X, id, y) : 0) >= 18) h++; }
     for (const e of ((w.wg || {}).cast || {})[f.id] || []) { const q = typeof e === 'object' ? e : w.wg.people[e]; if (q && !q.dead && !q.gone && q.realm >= 6) h++; }
     m *= clamp(0.88 + 0.04 * h, 0.88, 1.2);
   }

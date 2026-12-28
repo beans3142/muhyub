@@ -3,8 +3,8 @@
 // 자리를 받은 검사가 다시 여럿을 띄우면 제 자리를 먼저 내놓는다. 그러지 않으면 서로 기다리다 멈춘다.
 // 셸에서 직접 여럿 띄우는 것은 .claude/hooks/check_jobs.cjs가 막는다.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), cp = require('node:child_process');
-// 개발 PC에서는 다른 일과 같이 돈다: 둘씩만, 낮은 우선순위로 돌리고, 남은 메모리가 모자라면 미룬다(2026-12-28: PC가 멈춰 작업이 날아갔다). GitHub에서는 넷까지 돌린다.
-const GB = 2 ** 30, CI = !!process.env.CI, NEED_GB = 6, TOP = Math.max(1, Math.min(CI ? 4 : 2, os.cpus().length - 1)), want = parseInt(process.env.MUHYUB_JOBS, 10);
+// 개발 PC에서는 다른 일과 같이 돈다: 둘씩만, 낮은 우선순위로 돌리고, 남은 메모리가 모자라면 미룬다(2026-12-28: PC가 멈춰 작업이 날아갔다). GitHub와 클라우드 세션(CLAUDE_CODE_REMOTE)은 혼자 쓰는 기계라 코어를 다 써 넷까지 돌린다.
+const GB = 2 ** 30, CI = !!process.env.CI || process.env.CLAUDE_CODE_REMOTE === 'true', NEED_GB = 6, TOP = CI ? Math.min(4, os.cpus().length) : Math.max(1, Math.min(2, os.cpus().length - 1)), want = parseInt(process.env.MUHYUB_JOBS, 10);
 const CAP = want >= 1 ? Math.min(TOP, want) : TOP; // 환경 변수로는 줄일 수만 있다
 const DIR = process.env.MUHYUB_SLOTS || path.join(os.tmpdir(), 'muhyub-slots'), LOCK = path.join(DIR, 'lock');
 const sleep = ms => new Promise(r => setTimeout(r, ms)), alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };

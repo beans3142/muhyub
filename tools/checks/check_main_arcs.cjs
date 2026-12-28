@@ -19,10 +19,7 @@ const IDS = V2.ARCS.filter(a => ONE ? a.id === ONE : /^main_/.test(a.id)).map(a 
 if (!N) {
   // 같은 씨앗의 태어난 사람은 한 번만 만들고 베껴 쓴다(태어나 세상이 굴러가는 데가 가장 오래 걸린다). 함수와 틀이 있는 객체는 그대로 가리킨다
   const BORN = [], born = seed => { const P = V2.create({ seed, start: 'jeong' }); LIFE.run(P).next(); return P; };
-  const copy = root => { const m = new Map(), cp = o => { if (!o || typeof o !== 'object') return o; if (m.has(o)) return m.get(o); const pr = Object.getPrototypeOf(o); let c;
-    if (Array.isArray(o)) { m.set(o, c = []); for (const k of Object.keys(o)) c[k] = cp(o[k]); return c; }
-    if (o instanceof Map) { m.set(o, c = new Map()); for (const [k, v] of o) c.set(cp(k), cp(v)); return c; } if (o instanceof Set) { m.set(o, c = new Set()); for (const v of o) c.add(cp(v)); return c; }
-    if (pr !== Object.prototype && pr !== null || Object.isFrozen(o)) return o; m.set(o, c = Object.create(pr)); for (const k of Object.keys(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d.get || d.set) Object.defineProperty(c, k, d); else c[k] = cp(d.value); } return c; }; return cp(root); };
+  const { copy } = require('../lib/life_copy.cjs');
   const FID = { main_flags: 'huashan', main_flags_after: 'huashan', main_pot: 'huashan', main_pot_after: 'huashan', main_thirty: 'heishui', main_split: 'sado',
     main_grain: 'huashan', main_grain_after: 'huashan', main_gate: 'jinyiwei', main_tooth: 'demon', main_tooth_after: 'demon', main_council: 'heishui', main_creek: 'huashan' }, JOB = { main_grain: 'merchant', main_creek: 'doctor' };
   const all = [...new Set(V2.ARCS.flatMap(a => /^main_/.test(a.id) ? [a.id, ...a.opts.flatMap(o => [o.fx, o.won, o.lost, o.ok, o.ng].filter(Boolean).flatMap(x => [].concat(x.flag || [])))] : []))];

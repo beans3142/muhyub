@@ -5,12 +5,12 @@ const html = require('fs').readFileSync(ROOT + '/v2/index.html', 'utf8');
 for (const m of html.matchAll(/<script src="((?:data|engine|v2\/data|v2\/engine|v2\/combat\/engine)\/[^"?]+)/g)) require(ROOT + '/' + m[1]);
 const LIFE = global.LIFE; LIFE.init();
 const T = LIFE.HOUSE._t; let fail = 0, runs = 0; const texts = [];
-function grow(seed, age, sex) {
+const grow0 = require('../lib/life_copy.cjs').once((seed, age) => {
   const P = V2.create({ seed, start: V2.START_IDS[(seed) % V2.START_IDS.length] }); P.auto = true;
   const gen = LIFE.run(P); let r = gen.next(), g = 0;
   while (!r.done && g++ < 60000 && P.age < age) { const v = r.value; r = gen.next(v && v.ask ? 0 : undefined); }
-  P.auto = false; if (sex) P.sex = sex; return P;
-}
+  P.auto = false; return P;
+}), grow = (seed, age, sex) => { const P = grow0(seed, age); if (sex) P.sex = sex; return P; };
 function drive(P, it, pick) {
   let r = it.next(), g = 0, asked = [];
   while (!r.done && g++ < 50) { const v = r.value; if (v && v.ask) { asked.push(v); r = it.next(Math.min(pick, v.options.length - 1)); } else r = it.next(); }
