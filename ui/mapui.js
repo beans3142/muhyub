@@ -237,7 +237,7 @@ function bigSide() {
   const ownId = sel && (owners ? owners[sel.id] : sel.own), own = ownId && (M.facs[ownId] || L.mapFacInfo(P, ownId));
   const go = p => WAY.placeBtn(P, p.id);
   const rumor = sel ? (M.sites || []).filter(s => s.place === sel.id) : [];
-  const card = sel ? `<div class="bm-card"><div class="bm-cn"><b>${esc(sel.n)}</b><span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span></div>
+  const card = sel ? `<div class="bm-card">${typeof BLD === 'undefined' || !BLD.town(sel.id) ? '' : BLD.svg(BLD.town(sel.id, true), 'town')}<div class="bm-cn"><b>${esc(sel.n)}</b><span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span></div>
     ${own ? `<div class="bm-own"><i style="background:${WMAP.color(own, bigView).fill};border-color:${WMAP.color(own, bigView).edge}"></i><span><b>${esc(own.n)}</b>의 땅${own.mine ? ' · 내 소속' : ''}${!owners && own.goal ? `<small>${esc(own.goal)}</small>` : ''}</span></div>` : '<div class="mut" style="margin:4px 0">쥔 세력이 없는 땅이다.</div>'}
     ${markLines(sel, true)}${rumor.map(s => `<div class="bm-mk">· ${esc(s.k)} 소문${s.want.length ? ` — ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</div>`).join('')}
     <div class="mp-go">${go(sel)}</div>${sel.id === M.here ? WAY.spots(P) : WAY.then(P, sel.id)}${goPlan(P, sel.id)}${(l => l.length ? `<div class="h5">이곳의 인연</div>${more(l.map(x => whoRow(P, M, x)), 4, '나머지 사람')}` : '')((M.people || []).filter(x => x.at === sel.id))}${landCard(P, sel.id)}</div>` : '';

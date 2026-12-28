@@ -5,7 +5,7 @@
 //  HMAP.render(D, o)    svg 문자열. o: { box, face }
 //  HMAP.box(D, 'home'|'vil', 화면 비율)
 //  HMAP.mount(host, { D, onOut, onView, onSpot, wheel })
-/* global WMAP */
+/* global WMAP BLD */
 (function (G) {
 'use strict';
 const H = G.HMAP = {}, INK = '#4a3321', esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), f1 = n => (+n).toFixed(1);
@@ -93,9 +93,9 @@ H.data = function (P, M) {
   const T = out.things, put = (x, y, w, h, art, o = {}) => { const t = Object.assign({ x, y, w, h, art }, o); T.push(t); return t; };
   const hit = (x, y, w, h, m = 10) => T.some(t => Math.abs(t.x - x) < (t.w + w) / 2 + m && y - h < t.y + m && t.y - t.h < y + m);
   // 우리 집이 한가운데 크게 선다. 집에서 본 풍경은 사용자가 그린 대로다: 왼쪽에 밭, 오른쪽 위에 이웃집, 왼쪽 위와 오른쪽 아래에 산
-  const big = out.lv >= 3, hw = [280, 340, 430, 490, 590, 620][out.lv], hh = [150, 170, 190, 200, 260, 260][out.lv]; out.hw = hw; out.hh = hh;
-  T.push({ x: 0, y: big ? 76 : out.lv === 2 ? 54 : 14, w: hw, h: hh + (big ? 76 : 14), art: gate ? A.gate('#8a3a26') : A.home(out.lv), oy: 0, home: true });
-  out.mx = hw / 2 + (out.lv < 3 ? 84 : 70); out.hy = big ? 84 : out.lv === 2 ? 60 : 18; put(out.mx, 74, 128, 170, '', { ghost: true }); // 내 얼굴이 설 자리
+  const big = out.lv >= 3; let hw = [280, 340, 430, 490, 590, 620][out.lv], hh = [150, 170, 190, 200, 260, 260][out.lv], seat = gate ? BLD.fac(f, true) : null; if (seat) hh = Math.max(230, seat.h - 40); /* 문파 안에 살면 그 문파의 건물이 선다(ui/buildart.js) */ out.hw = hw; out.hh = hh;
+  T.push({ x: 0, y: big ? 76 : out.lv === 2 ? 54 : 14, w: hw, h: hh + (big ? 76 : 14), art: gate ? seat.art : A.home(out.lv), oy: 0, home: true });
+  out.mx = hw / 2 + (out.lv < 3 ? 84 : 70); out.hy = gate ? 100 : big ? 84 : out.lv === 2 ? 60 : 18; put(out.mx, 74, 128, 170, '', { ghost: true }); // 내 얼굴이 설 자리
   const sx = hw / 2 + (ward ? 60 : 74), roof = near => { const k = near ? Math.max(.25, r()) : r(); return ward ? (v.k === '빈촌' ? (k < .7 ? A.hut(STRAW[2]) : A.thatch(STRAW[1])) : v.k === '부촌' || v.k === '상단거리' ? A.tile(TILE[Math.floor(k * 3)], { plain: 1 }) : k < .62 ? A.tile(TILE[Math.floor(k * 4) % 3], { plain: 1 }) : A.thatch(STRAW[Math.floor(k * 4)], { b: k > .8 })) : k < (v.size === '큰 마을' ? .22 : v.size === '마을' ? .1 : .03) ? A.tile(TILE[1], { plain: 1 }) : k > .86 ? A.hut() : A.thatch(STRAW[Math.floor(k * 4) % 4], { b: k > .5 }); };
   const house = (x, y, s, o = {}) => { const a = roof(o.near); return put(x, y, (a.includes('H110Q136') ? 344 : 280) * s, 150 * s, at(0, 0, s, a), Object.assign({ house: true }, o)); };
   const HC = snow ? ['#cfd8db', '#8d9da3'] : dry ? ['#e0c48c', '#b08c50'] : g === '산' ? ['#a9b58c', '#6f7d58'] : g === '누런언덕' ? ['#d4b06a', '#9b7a3e'] : ['#8fb074', '#5c7d4a'], hill = (x, y, s) => put(x, y, 350 * s, 140 * s, at(0, 0, s, A.hill(HC[0], HC[1], snow)), { hill: true });
@@ -110,6 +110,7 @@ H.data = function (P, M) {
     if (!wet) hill(nx + 6, by, steep ? .6 : .44); else tree(nx, by - 20, .9); house(-nx + 6, by - 4, .44, { near: true }); tree(-hw * .24, topY - 8, .7);
   }
   // 마을: 큰길을 끼고 이웃집이 늘어선다
+  const SHAPE = { 글방: '서원', '절이나 사당': '암자', 무관: '무관', 길목: '고개 주막' }, stand = (k, s) => { const b = BLD.shop(k, v.id + k, true); return at(0, 0, s, `<g transform="translate(0 ${-b.low * .4})">${b.art}</g>`); };
   const RX = { '큰 마을': 1010, 마을: 830, '작은 마을': 660 }[v.size] || 900, RY = RX * .62; out.R = [RX, RY]; const yR = x => out.hy + 190 + Math.sin(x / 260) * 26, xR = y => (hw / 2 + 210) + Math.sin(y / 190) * 46; out.road = [yR, xR];
   const offRoad = (x, y, h) => !(y > yR(x) - (ward ? 42 : 22) && y - h * (ward ? .95 : .7) < yR(x) + (ward ? 40 : 26)) && !(ward && Math.abs(x - xR(y)) < 140) && !(!ward && Math.abs(x - xR(y)) < 96), shore = Math.max(RY * .74, out.hy + 322); out.shore = shore;
   const ok = (x, y, w, h) => (x / RX) ** 2 + (y / RY) ** 2 < 1.02 && !(Math.abs(x) < sx + (ward ? 60 : 190) && y > topY - 70 && y < out.hy + 350) && offRoad(x, y, h) && !hit(x, y, w, h) && !(out.wet && y > shore - 26);
@@ -118,15 +119,18 @@ H.data = function (P, M) {
   // 이웃 마을로 나가는 길. 지도에서 놓인 쪽에 푯말을 세운다
   const way = spots.filter(s => (s.k === '마을' || ward && s.k === '동네')).filter(s => z.vil.some(q => s.id === (ward ? 'w:' : 'v:') + q.id)).slice(0, 6), base = ward ? v : v; let last = [];
   for (const s of way) { const q = z.vil.find(o => s.id.endsWith(':' + o.id) || s.id === (ward ? 'w:' : 'v:') + o.id); let a = Math.atan2(q.y - base.y, q.x - base.x); for (let i = 0; i < 12 && last.some(b => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < .5); i++) a += .26; last.push(a); let wx = Math.cos(a) * RX * 1.07, wy = Math.sin(a) * RY * 1.05; if (out.wet && wy > shore - 34) { wy = shore - 34; wx = Math.sign(wx || 1) * Math.max(Math.abs(wx), RX * .5); while (out.ways.some(o => Math.hypot(o.x - wx, (o.y - wy) * 2) < 190)) wy -= 74; } out.ways.push({ x: wx, y: wy, n: s.n, id: s.id, a }); T.push({ x: wx, y: wy + 24, w: 150, h: 100, art: '', ghost: true }); }
-  if (!gate) for (const a of v.attr || []) { const m = MARK[a]; if (!m || a === '길목' && work === '길목') continue; if (a === '나루' && out.wet) { put(-RX * .34, shore + 18, 160, 60, m[1](), { n: m[0], pr: 3, flat: true, water: true }); continue; } seek(250, 140, (x, y) => put(x, y, 230, 130, m[1](), { n: m[0], pr: 3 }), 120, .12); }
+  if (!gate) for (const a of v.attr || []) { const m = MARK[a]; if (!m || a === '길목' && work === '길목') continue; if (a === '나루' && out.wet) { put(-RX * .34, shore + 18, 160, 60, m[1](), { n: m[0], pr: 3, flat: true, water: true }); continue; } seek(250, 140, (x, y) => put(x, y, 230, 130, SHAPE[a] ? stand(SHAPE[a], .74) : m[1](), { n: m[0], pr: 3 }), 120, .12); }
   if (!ward) seek(90, 90, (x, y) => put(x, y, 84, 88, well, { n: '우물', pr: 6 }), 60, .1);
   if (!ward && !dry) seek(150, 180, (x, y) => put(x, y, 130, 170, oldTree, { n: '당산나무', pr: 7 }), 60, .12);
   for (const s of spots.filter(s => s.k === '외딴집' && s.v.by === v.id).slice(0, 4)) seek(200, 110, (x, y) => put(x, y, 180, 100, at(0, 0, .62, A.thatch(STRAW[2], { b: 1 })), { n: s.n, pr: 2, spot: s.id }), 90, .3);
+  // 성 안의 동네에는 그 동네의 가게와 관아가 이름을 달고 선다(v2/engine/world/land.js sitesOf). 큰길 끝에는 성문이 선다
+  if (ward) { const TL = L.SETTLE && L.SETTLE.size(P.place) ? BLD.town(P.place, true) : null; if (TL && (G.PLACES2[P.place] || {}).t === '성') { const gy = -RY * .98, gx = xR(gy); put(gx, gy, 420, 260, at(0, 0, .92, TL.art), { n: G.PLACES2[P.place].n + ' 성문', pr: 2.5 }); }
+    const ST = (L.LAND.sitesOf(P, P.place) || []).filter(x => BLD.shop(x.n)), here = ST.filter(x => x.q === v.k), rest = ST.filter(x => x.q !== v.k); let shops = 0; for (const x of here.concat(rest).slice(0, 7)) if (shops < 5 && seek(290, 190, (a, b) => put(a, b, 270, 180, stand(x.n, .78), { n: x.name, pr: 3 + shops * .1, shop: true }), 110, .1)) shops++; }
   // 아는 사람의 집. 이 마을에 사는 것이 적힌 사람만 이름을 단다
   const ppl = (M && M.people || []).filter(x => x.at === P.place), fam = ppl.filter(x => KIN.includes(x.rel) || KIN.includes((x.n.rels || [])[0])), near = ppl.filter(x => !fam.includes(x) && x.n.vil === v.id);
   const mates = gate ? ppl.filter(x => x.n.fid === f.id && !near.includes(x)) : []; out.faces = (gate ? mates : fam).slice(0, 5); out.more = (gate ? mates : fam).length > 5;
   const own = T.filter(t => t.near); near.slice(0, 5).forEach((x, i) => { const t = own[i]; if (t) { t.who = x; t.n = x.n.name + '네 집'; t.pr = 2; } else seek(170, 100, (a, b) => house(a, b, .56, { who: x, n: x.n.name + '네 집', pr: 2 }), 90, .16); });
-  const N = ward ? 30 : { '큰 마을': 27, 마을: 17, '작은 마을': 9 }[v.size] || 12; for (let i = 0; i < N; i++) seek(ward ? 190 : 176, 96, (x, y) => house(x, y, ward ? .5 + r() * .08 : .5 + r() * .1));
+  const N = ward ? 22 : { '큰 마을': 27, 마을: 17, '작은 마을': 9 }[v.size] || 12; for (let i = 0; i < N; i++) seek(ward ? 190 : 176, 96, (x, y) => house(x, y, ward ? .5 + r() * .08 : .5 + r() * .1));
   if (W0 && !ward) for (let i = 0; i < 4; i++) seek(230, 120, (x, y) => put(x, y, 220, 110, at(0, 0, .92, W0[1]()), { work: true, flat: true }), 60, .4);
   if (!ward) for (let i = 0; i < (steep ? 9 : 3); i++) { const a = -2.75 + i / (steep ? 8 : 2) * 2.4 + (r() - .5) * .12, x = Math.cos(a) * RX * 1.12, y = Math.sin(a) * RY * 1.06; if (!hit(x, y, 240, 90)) hill(x, y, (steep ? .95 : .62) + r() * .3); }
   for (let i = 0; i < (ward ? 14 : dry ? 12 : 46); i++) { const a = r() * 6.283, q = .3 + r() * .95, x = Math.cos(a) * q * RX, y = Math.sin(a) * q * RY, s = .7 + r() * .4; if (offRoad(x, y, 120) && !(Math.abs(x) < sx + 20 && y > topY - 90 && y < out.hy + 310) && !hit(x, y, 54 * s, 78 * s, 4) && !(out.wet && y > shore - 20)) tree(x, y, s); }

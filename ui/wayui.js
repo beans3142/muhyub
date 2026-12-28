@@ -62,15 +62,16 @@ W.go = function (P, s) { // 고른 곳 하나: 사이, 거리, 가면 할 일, �
   const why = LC.why(P, s), ways = LC.ways(P, s), can = LC.why2(P, s) ? [] : LC.acts(P, s); return `${can.length ? `<div class="zc-r"><span>가면</span><div>${can.map(a => esc(a.t)).join(', ')}</div></div>` : ''}${why ? `<p class="wy-no l">${esc(why)}${/[.]$/.test(why) ? '' : '.'}</p>` : `<div class="wy-go">${ways.map(w => `<button type="button" class="wy-b${w.k === 'walk' ? '' : ' far'}" data-way="local" data-s="${esc(s.id)}" data-k="${w.k}">${ways.length > 1 ? `${esc(w.n)} 간다` : '간다'}<small>${esc(w.day)}${w.cost ? `, ${money1(w.cost)}` : ''}${w.acts === 1 ? ', 한 가지 일만' : ''}</small></button>`).join('')}</div>`}`;
 };
 const money1 = x => esc(L.money(x));
+const face = s => typeof BLD === 'undefined' ? '' : BLD.svg(BLD.fac(s.v, true), 'card', s.n); // 대문의 생김새(ui/buildart.js)
 W.spots = function (P, o = {}) { // o.skip: 약도가 이미 보여 주는 갈래
   const LC = L.LOC, l = LC && !P.road ? LC.spots(P) : []; if (!l.length || P.age < 6) return ''; const sel = l.find(s => s.id === spot), load = P.loc && P.loc.load;
-  const card = sel && sel.k !== o.skip ? `<div class="zc-d"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.sub)} · ${dayWord(sel)} 길${LC.famWord(P, sel) ? ` · ${esc(LC.famWord(P, sel))}` : ''}</span>${W.go(P, sel)}</div>` : '';
+  const card = sel && sel.k !== o.skip ? `<div class="zc-d">${sel.k === '문파' ? face(sel) : ''}<b>${esc(sel.n)}</b> <span class="mut">${esc(sel.sub)} · ${dayWord(sel)} 길${LC.famWord(P, sel) ? ` · ${esc(LC.famWord(P, sel))}` : ''}</span>${W.go(P, sel)}</div>` : '';
   const groups = KIND.filter(([k]) => k !== o.skip).map(([k, n]) => [n, l.filter(s => s.k === k), k]).filter(x => x[1].length).map(([n, a, k]) => `<div class="wy-grp"><span>${n}</span><div>${a.map(s => chip(s, spot === s.id, 'spot')).join('')}</div></div>${sel && sel.k === k ? card : ''}`).join(''); // 카드는 고른 갈래 바로 밑에 편다
   return `<div class="wy-loc"><div class="h5">이 고을에서 갈 곳</div>${load ? `<p class="wy-note">${esc(J(load.g, '을를'))} 한 짐 지고 있다. ${esc(load.from)}에서 산 것이다.</p>` : ''}${groups}</div>`;
 };
 W.then = function (P, to) { // 다른 고을 카드: 닿은 뒤 그 안에서 들를 곳
   const LC = L.LOC; if (!LC || to === P.place) return ''; const l = LC.spots(P, to); if (!l.length || GO().why(P, to)) return ''; const pend = P.pendingTravel === to && !(P.pendingHow || {}).visit, on = pend ? (P.pendingHow || {}).then : then && then.to === to ? then.id : null, s = l.find(x => x.id === on);
-  return `<div class="wy-loc"><div class="wy-grp"><span>닿은 뒤 들를 곳</span><div>${l.map(x => chip(x, x.id === on, 'then').replace('data-way', `data-to="${to}" data-way`)).join('')}</div></div>${s ? `<p class="wy-note">${esc(J(nm(to), '으로'))} 간 다음 ${dayWord(s)}${esc(J(dayWord(s), '을를').slice(dayWord(s).length))} 더 가 ${esc(s.n)}까지 간다.${pend ? '' : ' 가는 방법은 「떠난다」에서 고른다.'}</p>` : ''}</div>`;
+  return `<div class="wy-loc"><div class="wy-grp"><span>닿은 뒤 들를 곳</span><div>${l.map(x => chip(x, x.id === on, 'then').replace('data-way', `data-to="${to}" data-way`)).join('')}</div></div>${s && s.k === '문파' ? face(s) : ''}${s ? `<p class="wy-note">${esc(J(nm(to), '으로'))} 간 다음 ${dayWord(s)}${esc(J(dayWord(s), '을를').slice(dayWord(s).length))} 더 가 ${esc(s.n)}까지 간다.${pend ? '' : ' 가는 방법은 「떠난다」에서 고른다.'}</p>` : ''}</div>`;
 };
 const thenWord = P => { const id = P.road ? P.road.then : (P.pendingHow || {}).then, to = P.road ? P.road.to : P.pendingTravel, s = id && L.LOC && L.LOC.spots(P, to).find(x => x.id === id); return s ? ` 닿으면 ${s.n}까지 간다.` : ''; };
 const when = W.when = (v = '간다') => Game.paused ? `시간이 멈춰 있다. <button type="button" class="wy-l" data-way="run">흐르게 한다</button>` : cur ? `지금 일을 마치면 ${v}.` : `이달 안에 ${v}.`;
