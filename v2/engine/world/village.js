@@ -161,6 +161,7 @@ V.whither = function (P) {
 };
 const LOST = { flood: '물이 빠진 자리에 벽이 둘만 남았다. 밭에는 돌이 앉았다.', fire: '재를 쓸어 내고 보니 남은 것은 솥 하나였다.', move: '' };
 V.move = function* (P, kind) { // 집을 잃고 옮긴다(engine/life.js localCrisis). 어디로, 왜, 누가 남고 무엇을 두고 가는지를 쓴다
+  if (kind === 'fire' && LIFE.RUIN && st(P).at) LIFE.RUIN.hit(P, st(P).at); // 불난 마을은 지도에 탄 자리로 남는다
   const w = V.whither(P); if (!w) return false; const s = st(P), from = s.at, kid = P.age < 15, home = from && from === s.born, V1 = A.map().vil[w.vil], p1 = place(w.at), dad = (P.bonds || []).find(b => has(b, '아버지') && b.alive !== false && !b.apart && !b.missing), mom = (P.bonds || []).find(b => has(b, '어머니') && b.alive !== false && !b.apart && !b.missing), who = dad ? '아버지' : mom ? '어머니' : null;
   const why = w.how === '친척' ? `${p1.n}에 ${w.kin.role}${J(w.kin.role, '이가').slice(w.kin.role.length)} 산다. 헛간이라도 비워 주겠다는 말이 왔다.` : w.how === '같은 고을' ? `같은 고을 ${V1.n}에 빈집이 하나 있다고 했다.` : `${p1.n}의 ${V1.n}에서 부칠 땅을 내준다는 사람이 있었다.`;
   if (w.at === P.place) { // 고을 안에서 옮기면 떠난 것이 아니다. 옛 이웃을 장에서 본다
