@@ -21,6 +21,8 @@
 
 [브라우저에서 검색](browse.html)하거나 [전체 코드 지도](generated/code-map.md), [전체 문서 목록](generated/documents.md), [기계 판독 목록](generated/catalog.json)을 연다. 생성된 지도는 정적 파일 참조를 기록한다. 함수 호출 관계나 모든 실행 경로를 증명하는 그래프는 아니다.
 
+특성은 `node tools/audits/trait.cjs 싸움 수련`처럼 꼬리표와 낱말로 찾는다. 모은 색인은 [traits.json](generated/traits.json)이며 한 줄에 특성 하나다. 꼬리표를 읽는 규칙은 `engine/cultivation/traittag.js`에 있다.
+
 ## 근거의 종류
 
 - **현재 구현**: 실행 파일과 데이터, 진입 HTML의 실제 로드 순서가 근거다. 문서와 다르면 차이를 기록하고 사용자 의도를 확인할 필요가 있는지 판단한다.

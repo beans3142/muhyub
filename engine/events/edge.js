@@ -438,7 +438,7 @@ EG.forge = function* (P) {
   if (c === 0) {
     const hi = (P.real || 0) >= 400 && (P.apt.오성 ?? 50) >= 60 ? 1 : 0;
     const nm = i.pk(P, ['야권', '난전권', '들개권', '막손권']);
-    const def = { n: nm, k: '권', g: i.GRADES[hi], f: 'own', o: 'own', yy: null, my: [P.R() < 0.5 ? '쾌' : '중'], gr: ['근력', '반응', '강골'], cost: '낮음', tech: TECHG[hi], max: 10, role: '공격', nx: null, forged: 'brawl' };
+    const def = { n: nm, k: '권', g: i.GRADES[hi], f: 'own', o: 'own', yy: null, my: [P.R() < 0.5 ? '쾌' : '중'], gr: ['근력', '반응', '강골'], cost: '낮음', tech: TECHG[hi], max: 10, role: '공격', nx: null, forged: 'brawl', inv: { acts: [(P.tried || {}).여럿 >= 2 ? 'quake' : (P.tried || {}).속임 >= 2 ? 'startle' : 'bear', ...(hi ? ['chain'] : [])], flaw: 'hollow' } }; // 싸움에서 겪은 것이 그 무공의 조각이 된다(engine/cultivation/invent.js)
     f.brawlArt = nm;
     i.say(P, `몇 달 동안 밤마다 혼자 주먹을 내지르며 버릇 하나하나에 순서를 붙였다. 파고들기, 팔꿈치, 어깨로 밀기. 남들이 보면 막싸움이었지만 내게는 초식이었다.`, 'big');
     const na = i.learn(P, def, '싸움에서 붙은 손버릇을 정리해 스스로 세웠다');

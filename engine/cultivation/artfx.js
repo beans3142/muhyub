@@ -110,7 +110,7 @@ function branchOf(P, b) { const L = { 힘: ['근력', '근질', '발경'], 속�
 // 초식 수가 많으면 더디다(slow), 타구봉법은 ×0.6, 계보 승계 뒤 앞 무공의 성에 닿을 때까지 ×1.5(3단계 9-2)
 AF.trainMul = function (P, a) {
   if (AF.off) return 1;
-  let v = a.def.slow || 1;
+  let v = LIFE.WORTH ? LIFE.WORTH.train(P, a) : a.def.slow || 1;
   if (a.def.uq && a.def.uq.k.train) v *= a.def.uq.k.train;
   if (a.carry && s12(a) < a.carry) v *= 1.5;
   return v;
@@ -125,6 +125,7 @@ const ST_LINE = { '운기 안정': '기운이 한 줄기로 고요히 돈다. �
 AF.year = function (P) {
   if (AF.off || !P.alive) return;
   const i = I(), f = P.flags;
+  if (LIFE.WORTH) LIFE.WORTH.year(P);
   for (const a of P.arts) {
     if (!ok(a)) continue;
     const s = s12(a), d = a.def;

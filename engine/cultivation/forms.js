@@ -264,6 +264,8 @@ F.html = function (P, a) {
   const rows = [];
   if (LIFE.AG) { const g = LIFE.AG.html(P, a); if (g) rows.push(g); }
   rows.push(`<div class="fm-k">${esc(famOf(def).fam)} · ${esc(def.g)} · 끝은 ${LIFE.stepWord(mx, unit)}${def.my && def.my[0] ? ` · 묘리 ${esc(def.my[0])}` : ''}</div>`);
+  if (G.ART_PIECE && (def.roles || [def.role]).includes('공격')) { const w = G.ART_PIECE.word(def); if (w) rows.push(`<div class="muted">${w}</div>`); } // 이름의 조각이 싸움에서 하는 일
+  if (LIFE.WORTH) { const w = [LIFE.WORTH.tierWord(def), LIFE.WORTH.bloomWord(def), LIFE.WORTH.well(a) ? '오래 닦아 제 등급을 넘어섰다' : ''].filter(Boolean); if (w.length) rows.push(`<div class="fm-r"><b>됨됨이</b> ${esc(w.join('. '))}</div>`); }
   if (next <= mx) {
     const need = F.needAt(def, next);
     rows.push(`<div class="fm-r"><b>${LIFE.stepWord(next, unit)}에 필요</b> ${need.length ? need.map(n => { const r = haveOf(P, n) / Math.max(1, n.v); return `<span class="${r >= 1 ? 'ok' : 'ng'}">${esc(n.k)}<i>${LIFE.AG ? LIFE.AG.lackWord(r) : r >= 1 ? '갖췄다' : '모자란다'}</i></span>`; }).join(' ') : '<span class="ok">없음</span>'}</div>`);

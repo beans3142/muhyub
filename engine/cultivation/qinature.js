@@ -49,7 +49,7 @@ function total(a, b, wx) {
   if (a.five && !b.five) v += 0.05; if (b.five && !a.five) v -= 0.05;
   return { v: clamp(v, -0.15, 0.15), l };
 }
-QN.clash = (a, b) => a && b ? 1 + total(a, b, false).v : 1; // 싸움 화면: 오행은 conditions.js damageMul이 이미 센다
+QN.clash = (a, b, noEl) => a && b ? 1 + total(noEl ? Object.assign({}, a, { el: a.el === '뇌' && DARK[b.nat] ? '뇌' : null }) : a, noEl ? Object.assign({}, b, { el: b.el === '뇌' && DARK[a.nat] ? '뇌' : null }) : b, false).v : 1; // 싸움 화면: 오행과 얼음·벼락·독의 이김은 v2/combat/engine/affinity.js가 한곳에서 센다(noEl)
 const LOUD = r => r >= 4 ? 1 : r === 3 ? 0.5 : 0.25; // 기운이 몸 안에만 도는 사람끼리는 갈래가 잘 드러나지 않는다
 QN.fight = function (P, n) {
   const a = QN.ofP(P), b = QN.ofN(n); if (!a || !b) return null;

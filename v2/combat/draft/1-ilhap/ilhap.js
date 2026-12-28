@@ -90,7 +90,7 @@ async function splash(t) { $('#splashText').textContent = t; replay($('#splash')
 $$('.tab').forEach(b => b.addEventListener('click', () => {
   if (busy || !B || B.over) return; const k = b.dataset.k; // 판이 서기 전이나 끝난 뒤에 눌러도 아무 일 없다
   if (k === 'atk' || k === 'bag') return openFan(k, b);
-  if (k === 'stance') return mine({ kind: 'stance', special: (BOUT.specialMoves ? BOUT.specialMoves(B) : []).some(x => x.id === 'calm') ? 'calm' : undefined });
+  if (k === 'stance') return mine({ kind: 'stance', special: ((BOUT.specialMoves ? BOUT.specialMoves(B) : []).find(x => x.stance || x.id === 'calm') || {}).id });
   if (k === 'flee') return mine({ kind: 'flee' });
 }));
 $$('.tab').forEach(b => { b.addEventListener('mouseenter', () => { if (!busy && B && b.dataset.k === 'stance') ctShow(BOUT.peekX(B, 'stance', marked), '숨을 고르면'); }); b.addEventListener('mouseleave', () => { if (!busy && B) ctShow(BOUT.peekX(B, selMyo, marked), selMyo ? `${MYW[selMyo]} 치면` : ''); }); });
@@ -412,7 +412,7 @@ function forms() {
   const base = o.forms.map(f => ({ n: f.n, my: (BOUT.MYO[selMyo] || {}).g || BOUT.GLYPH[f.sty], cls: famCls(selMyo), src: f, dt: `${MYW[selMyo] || ''} 친다 · ${f.pow >= 0.6 ? '깊게 든다' : f.pow >= 0.48 ? '고르게 든다' : '가볍다'}${f.t === '살' ? ' · 절초 · 내공 소모 큼' : ''}${handNote(f)}` }));
   // 나만의 수(특성·경지, bout.js SPECIAL): 가장 센 초식으로 낸다. 숨 고르기(calm)와 달아나기(flee)는 아래 단추가 맡는다
   const strong = o.forms.filter(f => !f.no).slice().sort((a, b) => b.pow - a.pow)[0];
-  const sps = strong && BOUT.specialMoves ? BOUT.specialMoves(B, marked || B.main).filter(x => x.id !== 'calm' && !x.flee) : [];
+  const sps = strong && BOUT.specialMoves ? BOUT.specialMoves(B, marked || B.main).filter(x => x.id !== 'calm' && !x.flee && !x.stance) : [];
   return base.concat(sps.map(sp => ({ n: BOUT.specialName(sp.id, strong, true), my: (BOUT.MYO[sp.myo] || BOUT.MYO.평).g, cls: famCls(sp.myo || '평'), src: strong, sp: sp.id, spMyo: sp.myo, dt: sp.tip })))
 }
 function refreshForms() {

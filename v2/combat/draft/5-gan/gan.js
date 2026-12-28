@@ -248,6 +248,7 @@ if (C || LIVE) {
     // 나만의 수(특성·경지, bout.js SPECIAL): 다급할 때 여는 수(상처·분노·도주)는 앞자리, 늘 쓰는 수는 한 수 걸러 한 번
     const sps = BOUT.specialMoves ? BOUT.specialMoves(B, foeId) : [], urgent = sps.filter(x => x.when && !x.emit && x.id !== 'aura'), doomSp = sps.find(x => x.id === 'doom'), usual = sps.filter(x => !urgent.includes(x) && x.id !== 'calm' && x !== doomSp);
     const spOpt = sp => {
+      if (sp.stance) return { at: 'legs', name: SPNAME[sp.id]() + '.', sub: sp.tip, choice: { kind: 'stance', special: sp.id } };
       if (sp.flee) return { at: 'legs', name: SPNAME.flee() + '.', sub: sp.tip, choice: { kind: 'flee' } };
       const heavyMy = ['강', '중'].includes(sp.myo), form = heavyMy ? deep : light; const nm = (SPNAME[sp.id] || (() => sp.id))(form) + '.';
       return { at: MV.pickAt(heavyMy ? 'heavy' : 'fast', taken) || 'torso', name: nm, art: form.n, sub: sp.tip, choice: { kind: 'atk', form, myo: sp.myo, target: foeId, special: sp.id } };

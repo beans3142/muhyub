@@ -675,7 +675,9 @@ function* veinSlot(P, mo) {
   if (pick === '체질에 맞는 심법을 스스로 짓는다') {
     const r = check(P, '이해', 70, LIFE.aptMod(P.apt.오성, 2) + (hasTrait(P, '창안의 재능') ? 15 : 0));
     if (!r.ok) { say(P, lay('막힌 맥을 피해 도는 길을 그려 보았다. 셋째 날 밤 기운이 그린 길을 벗어났다.', '피를 한 사발 토하고 쓰러졌다. 그래도 그린 종이는 버리지 않았다.'), 'ng', mo); hurtMe(P, 2, { kind: '내상', why: '스스로 지은 운기로를 잘못 돌려' }); return; }
-    giveArt(P, '상승', null, '체질에 맞춰 스스로 지었다');
+    // 남의 문파 무공이 나오던 자리다. 막힌 맥을 길로 삼은 제 심법을 짓는다
+    { const h = I().heartArt(P), src = (h && h.def) || (G.ARTS || []).find(a => a.n === '기초 토납법'), cold = !v.yang;
+      I().learn(P, LIFE.INVENT.make(P, src, { gi: 3, way: 'zero', keep: v.both ? 'taiji' : cold ? 'frost' : 'flame', flaw: 'thirst', set: { yy: v.both ? '중화' : cold ? '음' : '양', wx: cold ? '수' : '화' } }), '체질에 맞춰 스스로 지었다'); }
     cureVein(P, v, lay('남들의 심법은 막힌 맥 앞에서 다 멈췄다. 그래서 막힌 맥을 길로 삼는 심법을 그렸다.', '여섯 달 동안 종이 백 장을 버렸다. 백한 장째에 기운이 처음으로 끝까지 돌았다.', v.yang ? '넘치던 열이 그대로 무공이 되었다.' : '얼어붙던 기운이 그대로 무공이 되었다.'), mo);
     return;
   }

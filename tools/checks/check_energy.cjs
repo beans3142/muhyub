@@ -28,7 +28,7 @@ assert.equal(snaps({}, { blade: 3 }), 0);
 
 // 3. 갈래의 흐름: 마공은 앞에서, 정종과 대기만성은 뒤에서
 const fl = (o, n) => EN.flow({ ...o, acts: n }, {});
-assert(fl({ way: '마공' }, 0) > 1 && fl({ way: '마공' }, 6) < 1 && fl({ way: '정종' }, 0) < 1 && fl({ way: '정종' }, 6) > 1);
+assert(fl({ way: '마공', realm: 5 }, 0) > 1 && fl({ way: '마공', realm: 5 }, 6) < 1 && fl({ way: '정종' }, 0) < 1 && fl({ way: '정종' }, 6) > 1);
 assert(fl({ late: 1 }, 0) < 1 && fl({ late: 1 }, 6) > fl({ late: 0.2 }, 6) && fl({ late: 0.2 }, 6) > 1 && fl({ way: '사공' }, 0) > 1.1);
 assert(EN.cost({ pur: 97 }) < EN.cost({ pur: 70 }) && EN.cost({ deep: 1.6 }) < EN.cost({ deep: 0.8 }));
 
@@ -50,7 +50,7 @@ assert(EN.cost({ pur: 97 }) < EN.cost({ pur: 70 }) && EN.cost({ deep: 1.6 }) < E
 // 5. 큰 승률
 const N = 400, band = (name, a, b, lo, hi) => { const r = rate(a, b, N); console.log(`${name} ${r.toFixed(1)}`); assert(r >= lo && r <= hi, `${name} ${r}`); };
 band('맑음 대 탁함', F(5, { pur: 97 }), F(5, { pur: 70 }), 51, 70);
-band('마공 대 보통', F(5, { way: '마공' }), F(5), 41, 58);
+band('마공 대 보통', F(5, { way: '마공', pur: 70 }), F(5), 38, 55);
 band('대기만성 대 보통', F(4, { late: 1 }), F(4), 42, 61);
 band('상승 대 하승', F(5), F(5, { emit: 0 }), 57, 86);
 band('한 경지 위, 기운은 모두 유리', F(4, { pur: 98, deep: 1.8, late: 1, way: '정종' }), F(5, { stage: 0, emit: EN.emitOf(5, 0), pur: 70, deep: 0.8 }), 0, 20);

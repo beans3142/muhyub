@@ -301,8 +301,7 @@
         ? "pierce"
         : "blunt";
   }
-  const GEN = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" },
-    KILL = { 목: "토", 토: "수", 수: "화", 화: "금", 금: "목" };
+  const GEN = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" };
   function element(f) {
     const n = f.n || "",
       sp = f.sp || "";
@@ -311,7 +310,7 @@
     if (/뇌|전/.test(sp) || /뇌공|뇌정|벽력|섬전/.test(n)) return "lightning";
     if (sp === "독" || f.weapon === "독공") return "toxin";
     return (
-      f.element ||
+      f.element || // 이름의 조각이 정한 기운. 빙공은 수행이어도 물이 아니라 얼음이다
       { 화: "fire", 수: "water", 목: "wood", 토: "earth", 금: "metal" }[f.wx] ||
       null
     );
@@ -330,17 +329,7 @@
     let v =
       (1 - shield * (fx.includes("파갑") ? 0.4 : 1)) *
       (k === "internal" ? clamp(1 + (a.qiLv - d.qiLv) * 0.06, 0.7, 1.2) : 1);
-    const dw = d.qiNature?.wx,
-      aw = f.wx || a.qiNature?.wx;
-    if (f.wx && GEN[a.qiNature?.wx] === f.wx) v *= 1.05;
-    // 오기조원에 이른 쪽은 밑지는 상성이 없다
-    if (aw && dw) {
-      if (KILL[aw] === dw) v *= d.qiNature?.five ? 1 : 1.1;
-      else if (KILL[dw] === aw) v *= a.qiNature?.five ? 1 : 0.9;
-    }
-    // 도기·불기와 마기, 자연지기, 음양의 부딪침(engine/cultivation/qinature.js). 절정부터 온전히 드러난다
-    if (a.qiNature && d.qiNature && root.LIFE?.QN && Math.min(a.realm || 0, d.realm || 0) >= 3)
-      v *= root.LIFE.QN.clash(a.qiNature, d.qiNature);
+    if (f.wx && GEN[a.qiNature?.wx] === f.wx) v *= 1.05; // 제 기운이 낳는 기운은 잘 실린다. 상대와의 이김과 짐은 affinity.js가 센다
     if (f.yy && a.qiNature?.yy != null) {
       const sign = f.yy === "음" ? -1 : f.yy === "양" ? 1 : 0;
       if (sign)
@@ -363,6 +352,9 @@
     "curse",
   ]);
   // 같은 제어를 반복하면 저항이 쌓인다. 경지 차이는 침투량과 지속 시간을 바꾼다.
+  // 내력이 깊고 맑으면 독공의 독을 밀어낸다. 화경부터는 거의 듣지 않는다. 이름난 독은 따로 센다
+  const ward = (f) =>
+    (f.qiLv >= 6 ? 0.05 : f.qiLv >= 5 ? 0.18 : f.qiLv >= 3 ? 0.42 : 0.9) * (f.qiLv >= 3 ? clamp(1 - ((f.pur ?? 88) - 88) / 40, 0.7, 1.4) : 1);
   function add(B, f, k, power, duration, part, ev = [], meta = {}) {
     if (
       !catalog[k] ||
@@ -394,10 +386,10 @@
       );
       f.controlDebt[bk] = Math.min(8, debt + 0.5);
     }
-    if (f.mob) p *= 0.45;
+    if (f.mob && bk !== "poison") p *= 0.45;
     if (bk === "poison" || catalog[k].poison) {
       if (f.poisonImmune) return false;
-      p *= resistance(f, "poison");
+      p *= resistance(f, "poison") * (catalog[k].poison ? 1 : ward(f));
     }
     if (p < 0.035) return false;
     const until = B.clock + duration,
@@ -614,6 +606,7 @@
     const el = element(form),
       wet = level(d, "wet");
     if (el === "fire") {
+      if (contact && d.coating?.charges > 0) d.coating.charges--; // 불은 병기에 바른 독을 태운다
       if (wet) {
         delete d.conditions.wet;
         set("burn", 0.25 * pressure, 35, part);
@@ -656,6 +649,14 @@
       if (frozenBefore && d.conditions.freeze && kind(form) === "blunt")
         delete d.conditions.freeze;
     }
+  }
+  // 맞댄 손을 타고 넘어온 기운. 이긴 쪽에도 남는다. 돌려주는 값은 화면에 적을 기운의 이름
+  function leave(B, f, o, k, ev) {
+    const form = (o.forms || [])[0] || {}, el = element(form), dark = form.demonic || o.way === "마공",
+      c = { fire: "burn", cold: "cold", lightning: "shock", water: "wet", toxin: "poison" }[el], wards = { burn: "fire", cold: "cold", shock: "lightning", poison: "poison" };
+    if (!f.alive || (!c && !dark) || (c === "poison" && f.poisonImmune)) return null;
+    const key = c || "demonic", m = { sourceRealm: o.realm, source: o.id, known: true };
+    return add(B, f, key, k * (wards[c] ? resistance(f, wards[c]) : resistance(f, "demon")), key === "shock" ? 8 : 70, key === "burn" || key === "shock" ? "오른팔" : null, ev, m) ? c ? el : "demonic" : null;
   }
   function stagger(f, amount) {
     const remain = Math.max(0, 6 - (f.staggered || 0)),
@@ -886,6 +887,7 @@
     add,
     toxin,
     impact,
+    leave,
     stagger,
     advance,
     status,
@@ -898,7 +900,6 @@
     controlScore,
     restricted,
     GEN,
-    KILL,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.BOUT_CONDITIONS = api;

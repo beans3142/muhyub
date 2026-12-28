@@ -5,7 +5,8 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
     lg = (x) => Math.log2(Math.max(1e-6, x));
   const PUR = 88; // 세상 무인의 보통 정순도. 여기서 벗어난 만큼만 셈한다
-  const pur = (f) => (f.pur == null ? PUR : f.pur),
+  // 극마: 화경에 든 마공은 마기를 다스려 탁함이 흠이 되지 않는다
+  const pur = (f) => (f.pur == null ? PUR : f.way === "마공" && (f.realm | 0) >= 6 ? Math.max(PUR, f.pur) : f.pur),
     deep = (f) => f.deep || 1;
 
   // ---------- 정순도와 깊이 ----------
@@ -17,11 +18,21 @@
   const purMul = (f) => 1 + clamp((pur(f) - PUR) / 100, -0.35, 0.12) * (f.qiLv >= 3 ? 0.45 : f.qiLv >= 1 ? 0.2 : 0);
 
   // ---------- 갈래의 흐름 ----------
+  // 경지마다 다른 갈래의 힘(p38 3-3). 마공은 일류까지 사납고, 절정부터 마성이 발목을 잡고, 화경에서 비슷해진다. 사공은 낮은 데서 실전과 눈속임으로 앞선다
+  const CURVE = {
+    마공: [1, 1.37, 1.33, 1.42, 1.09, 1.08, 1.06, 1.03, 1.03],
+    사공: [1, 1.06, 1.08, 1.1, 1.02, 1.03, 1.04, 1.02, 1.02], // 나머지는 겪은 싸움이 채운다(adept.js)
+  };
+  const curve = (f) => (CURVE[f.way] ? CURVE[f.way][clamp(f.realm | 0, 0, 8)] : 1);
+  // 마성: 절정과 초절정의 마공은 싸움이 길어지거나 크게 다치면 이지가 흐려진다. 그 한 수는 사납지만 제 몸을 비운다
+  const raving = (B, a) =>
+    a.way === "마공" && !B.spec.spar && (a.realm === 4 || a.realm === 5) && (a.acts || 0) >= 3 && B.R() < 0.08 + 0.14 * (1 - a.hp);
   // n: 이 판에서 그 사람이 낸 수
   function flow(f, d) {
     const n = f.acts || 0;
     let v = 1;
-    if (f.way === "마공") v *= 1 + clamp(0.07 - 0.035 * n, -0.1, 0.07);
+    v *= curve(f);
+    if (f.way === "마공") v *= (f.realm | 0) >= 6 ? 1 : 1 + clamp(0.07 - 0.035 * n, -0.1, 0.07);
     else if (f.way === "정종") v *= 1 + clamp(-0.02 + 0.015 * n, -0.02, 0.05);
     else if (f.way === "사공") v *= n === 0 ? 1.15 : d && (d.staggered || d.blur > 0 || d.open) ? 1.1 : 0.985;
     if (f.late) v *= 1 + clamp(-0.06 + 0.045 * n, -0.06, 0.06 + 0.1 * f.late);
@@ -69,11 +80,20 @@
   // 막은 병기가 버티는가
   const breaks = (B, sp, d, bare) =>
     !!(sp && sp.emit && sp.tier >= 2 && !B.spec.spar && !bare && !d.broken && (d.blade | 0) < 3 && sp.tier > tierOf(d)) && B.R() < 0.6;
-  // 호신강기: 내력이 남은 동안 강기가 아닌 수를 덜어 낸다
+  // 두르지 않아도 몸에 도는 기운: 내력이 남은 동안 강기가 아닌 수를 조금 덜어 낸다
   function shield(d, sp) {
     if (!((d.emit || 0) >= 6) || d.qi < 0.25 || (sp && sp.tier >= 2)) return 1;
-    d.qi = clamp(d.qi - 0.03 * cost(d), 0, 1);
-    return 0.8;
+    d.qi = clamp(d.qi - 0.015 * cost(d), 0, 1);
+    return 0.9;
+  }
+  // 호신강기: 고르는 받는 수(p38 7장). 강기가 아닌 수는 거의 막고, 강기에는 금이 간다. 강기를 몸에 두르는 일이라 화경부터다. 한 번 두르면 세 수 동안 다시 두르지 못한다
+  const canShell = (d) => (d.realm || 0) >= 6 && (d.emit || 0) >= 6 && d.qi >= 0.22 && !(d.shellAt != null && (d.acts || 0) - d.shellAt < 3);
+  const shellP = (d, sp) => (sp && sp.tier >= 3 ? 0.08 : sp && sp.tier >= 2 ? clamp(0.3 + 0.05 * ((d.emit || 0) - 8), 0.15, 0.6) : sp && sp.emit ? 0.82 : 0.93);
+  function shell(d, sp) {
+    const v = { p: shellP(d, sp), hold: d.way === "정종" ? 0.04 : 0.08, crack: 0.6 };
+    d.qi = clamp(d.qi - (sp && sp.tier >= 2 ? 0.2 : 0.12) * clamp(cost(d), 0.6, 1.5), 0, 1);
+    d.shellAt = d.acts || 0;
+    return v;
   }
 
   // ---------- 공력대결 ----------
@@ -163,6 +183,8 @@
         ev.push({ k: "fall", who: lose.id, by: lose === me ? foe.id : "me", art: "내력" });
       }
     }
+    // 맞댄 손으로 상대의 기운이 넘어온다. 이긴 쪽도 찬 기운과 뜨거운 기운, 독과 마기에서는 온전하지 못하다
+    if (!spar && how !== "slip" && hurt.leave) for (const [f, o] of [[me, foe], [foe, me]]) hurt.leave(f, o, lose === f ? 0.7 : 0.3, ev);
     // 이긴 쪽이 먼저 움직인다
     me.t = B.clock + (lose === me ? 6 : 2);
     foe.t = B.clock + (lose === foe ? 6 : how === "slip" ? 2.5 : 3);
@@ -175,7 +197,7 @@
   }
 
   // ---------- 게임의 사람에서 읽기 ----------
-  const TAO = /도기|불기/;
+  const TAO = /도기|불기/; // way는 기운의 갈래, road는 걸어온 길이다. 도가와 불가가 아닌 정파(세가와 검문)는 기운은 보통이고 길만 정공이다
   const wayOf = (nat, t, demon) => (demon || /마기|혈기/.test(nat || "") ? "마공" : TAO.test(nat || "") ? "정종" : t === "사" ? "사공" : null);
   // 대기만성의 몫 0~1: 나이가 들수록 뚜렷하다
   const lateOf = (traits, age) => (traits || []).some((t) => /^(대기만성|늦게 핀 꽃)$/.test(typeof t === "string" ? t : (t && t.n) || "")) ? clamp(((age || 20) - 18) / 27, 0.15, 1) : 0;
@@ -188,6 +210,7 @@
       pur: dan && h ? clamp(P.pur == null ? PUR : P.pur, 30, 100) : PUR,
       deep: dan && need > 0 && P.realm >= 3 ? clamp(have / need, 0.5, 2.2) : 1,
       way: wayOf(nat && nat.nat, fac && fac.t, h && (h.def.tg || []).includes("마공")),
+      road: wayOf(nat && nat.nat, fac && fac.t, h && (h.def.tg || []).includes("마공")) || (fac && fac.t === "정" ? "정공" : null),
       emit: lv > 0 ? emitOf(P.realm | 0, P.stage | 0) : 0,
       late: lateOf(P.traits, P.age),
     };
@@ -202,12 +225,13 @@
       pur: clamp((NPC_PUR[nat && nat.nat] || (t === "사" ? 78 : 86)) + (u - 0.5) * 10, 50, 98),
       deep: r >= 3 ? clamp((n.qiK || 0.88 + 0.24 * u) * (1 + clamp((age - 42) / 150, -0.1, 0.2)), 0.6, 1.8) : 1,
       way: wayOf(nat && nat.nat, t, false),
+      road: wayOf(nat && nat.nat, t, false) || (t === "정" && r > 0 ? "정공" : null),
       emit: grade == null || grade >= 3 ? emitOf(r, n.stage | 0) : 0,
       late: lateOf(n.traits, age),
     };
   }
 
-  const api = { PUR, cost, refill, power, flow, emitOf, EMIT, EMIT_BY, emitPick, tierOf, guardLoss, breaks, shield, canClash, clashOdds, openClash, clashRound, clashAuto, edge, BEATS, ofP, ofN, lateOf };
+  const api = { PUR, cost, refill, power, flow, emitOf, EMIT, EMIT_BY, emitPick, tierOf, guardLoss, breaks, shield, canShell, shellP, shell, canClash, clashOdds, openClash, clashRound, clashAuto, edge, raving, BEATS, ofP, ofN, lateOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.BOUT_ENERGY = api;
 })(typeof window !== "undefined" ? window : globalThis);
