@@ -10102,7 +10102,7 @@ const bondJob = n => {
 // 첫 동그라미가 지금 오가는 땅이고 나머지는 가 본 곳, 고향, 사문, 내 세력이다
 const SIGHT = [32, 72, 142];
 LIFE.mapSight = function (P) {
-  const me = G.PLACES2[P.place], lv = rangeLevel(P); if (!me || P.age >= 12 && lv >= 3) return null; const out = [{ x: me.x, y: me.y, r: P.age < 12 ? 12 : P.v2 && LIFE.SPHERE ? LIFE.SPHERE.stretch(P, [...SIGHT, 230]) : SIGHT[lv] }], f = P.member && facDef(P.member.fid);
+  const me = G.PLACES2[P.place], lv = rangeLevel(P); if (!me || P.age >= 12 && lv >= 3) return null; const out = [{ x: me.x, y: me.y, r: P.age < 12 ? P.v2 ? P.age < 6 ? 7 : P.age < 10 ? 9 : 12 : 12 : P.v2 && LIFE.SPHERE ? LIFE.SPHERE.stretch(P, [...SIGHT, 230]) : SIGHT[lv] }], f = P.member && facDef(P.member.fid);
   for (const id of new Set([...(P.v2 && P.v2.land && P.v2.land.been || []), P.home, f && f.at, P.force && P.force.home, P.pendingTravel])) { const p = id && G.PLACES2[id]; if (p && p !== me) out.push({ x: p.x, y: p.y, r: 10 }); }
   if (P.v2 && LIFE.SPHERE) for (const t of LIFE.SPHERE.ties(P)) { const p = G.PLACES2[t.at]; if (p !== me) out.push({ x: p.x, y: p.y, r: 12 }); } // 정 붙인 사람이 사는 고을은 그 사람을 통해 안다
   return out;
