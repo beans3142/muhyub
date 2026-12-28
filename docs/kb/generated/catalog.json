@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "df21a62c7979ae98ccf3f353282520b904c8a5c08f51d494df0796c8938e5978",
+  "runtimeFingerprint": "aa975a1ad7b1c8cfafecabf3a6bb58b2e8ac1193f99651a19ff71f290f374ad5",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
@@ -13,7 +13,7 @@
     "document": 194,
     "entrypoint": 15,
     "skill": 4,
-    "tool": 339
+    "tool": 337
   },
   "domains": [
     {
@@ -27867,12 +27867,12 @@
     {
       "path": "docs/design/world/v2-forces.md",
       "category": "document",
-      "bytes": 23054,
+      "bytes": 23242,
       "domains": [
         "world"
       ],
-      "sha256": "c6da6fc479704cb41bf0e004d7c18a58192c98777c426ca38012d36f8c85f5a6",
-      "lines": 279,
+      "sha256": "8d6bcc0f30bbd51ad4a3770226f91b25688c900e98402ec7f4a2ed3d5f7d4fd4",
+      "lines": 280,
       "title": "ver 2 세력의 짜임과 땅 (1490년 기준)",
       "summary": "세계 문서([v2-world-150.md](v2-world-150.md)) 4절의 세력을 조직과 땅 단위로 펼친다. 정파 문파의 짜임과 화경은 [v2-jeongpa-1490.md](v2-jeongpa-1490.md)에, 정파 밖 화경은 [v2-masters-1490.md](v2-masters-1490.md)에 있다. 이 문서는 그 사람들이 어디에 있고, 무",
       "role": "design-reference",
@@ -35818,22 +35818,6 @@
       "lines": 118
     },
     {
-      "path": "tools/checks/suite.json",
-      "category": "tool",
-      "bytes": 6045,
-      "domains": [],
-      "sha256": "609149d4b1e5965b903caeedfdccd16f3cafa90750e1df49199d5d39c0cbaa8c",
-      "lines": 118
-    },
-    {
-      "path": "tools/checks/suite.json",
-      "category": "tool",
-      "bytes": 6045,
-      "domains": [],
-      "sha256": "609149d4b1e5965b903caeedfdccd16f3cafa90750e1df49199d5d39c0cbaa8c",
-      "lines": 118
-    },
-    {
       "path": "tools/checks/test_v3.js",
       "category": "tool",
       "bytes": 75915,
@@ -40971,10 +40955,10 @@
     {
       "path": "v2/data/leadmini5.js",
       "category": "data",
-      "bytes": 44667,
+      "bytes": 45917,
       "domains": [],
-      "sha256": "50a86d63391eec83fe3e6e7dca09590a1c8c2e3433b7111751aff546e1806076",
-      "lines": 607,
+      "sha256": "bbcb52fb2f9c53258db49267d53856d6fa0c390103df7fd01bed4a797ffadf7c",
+      "lines": 617,
       "summary": "짧은 인연 다섯째 묶음(2026-12-29 사용자: 직책을 아예 바꿔도 되고, 누가 누구를 산하에 두어도 된다). 소옥란·하소매·당천우·조문환·울가르·소연비는 네 편씩, 탁대호는 총표파자가 된 뒤의 한 편. 자리와 큰 사건은 v2/data/turning.js",
       "registrations": [],
       "loadedBy": [
@@ -41003,11 +40987,11 @@
     {
       "path": "v2/data/leads.js",
       "category": "data",
-      "bytes": 754054,
+      "bytes": 754333,
       "domains": [
         "world"
       ],
-      "sha256": "6c9d535452e6a2584ec2d5a86b75c64fe1a5a6e9af88da05ec42b45eb1600589",
+      "sha256": "586482d9f67de6ebbf4e4a48775ee90bae5f7bfbf15901f4a4c6bca04a9d9763",
       "lines": 10424,
       "summary": "ver 2 주연·조연·단역 128명의 상세 설계(등급, 성격, 외형, 특성, 고정 사실, 기본 흐름, 갈림 조건, 주인공과의 엮임, 무공, 관계). 사람이 읽는 판은 docs/design/world/v2-leads.md. id는 v2/data/people.js의 G.V2_PEOPLE id와 같다. traits의 이름은 v",
       "registrations": [],
@@ -41117,11 +41101,11 @@
     {
       "path": "v2/data/peers.js",
       "category": "data",
-      "bytes": 40956,
+      "bytes": 40983,
       "domains": [
         "world"
       ],
-      "sha256": "1e63a918224988459a82e5f3ed64778a28fe3d0390fe03642d73a3c496611e05",
+      "sha256": "57539c46492578391715adcd06b8cc18c83911990ae2fba552cb5efc5120ac6b",
       "lines": 130,
       "summary": "ver 2 또래 인물: 정파 용봉지회 후보권과 사·마·일반 시작점의 또래. 규칙: docs/archive/history/v2-phase1.md 5절 주요 인물 100명에 들지 않는 사람들이다. 주인공과 같은 길로 자라며 은원, 의형제, 배우자가 될 수 있다. 판마다 정해지는 것은 태생과 성품뿐이다. 경지, 용봉지회 성적,",
       "registrations": [],
@@ -41475,9 +41459,9 @@
     {
       "path": "v2/data/turning.js",
       "category": "data",
-      "bytes": 33275,
+      "bytes": 33345,
       "domains": [],
-      "sha256": "c7bf1d1a978a97a4ea529d1d099eff27696d5be7aa37f35da9097ce9bf93380c",
+      "sha256": "d0fb284f50525c3c197d1838f9069705de58eb3688683a4ee1a7dffeef9dfd14",
       "lines": 255,
       "summary": "이름난 사람이 바꾸는 세상(2026-12-29 사용자: 주연도 조연도 영향력이 있고, 만날 수 있고, 어떤 분야든 재능이 있어야 한다). 적는 것: W.PEER_SEAT 또래가 자라서 맡는 자리 · W.PEER_REALM 그 자리에 맞게 오르는 경지 · W.MARK 주연 장면에서 고른 일이 세계에 남기는 표시 · 그 표시",
       "registrations": [],

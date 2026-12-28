@@ -102,7 +102,7 @@ toll: { id: 'ct_toll', k: 'toll', who: ['pr_ma_cheolgu', 'pr_nang_socheon', '뇌
 -> 끝` },
 
 // 내가 높고 저쪽이 낮다: 내 이름을 듣고 찾아온다
-visit: { id: 'ct_visit', k: 'visit', max: 45, who: ['pr_gwak_hyeonu', 'pr_ma_uncheol', 'pr_na_cheongu', 'pr_peng_cheolu', 'pr_jeok_ilhyeon', 'pr_o_taegeom', 'pr_jo_jangpung', 'pr_gi_bongsan', 'pr_so_chaeryeon', 'pr_dang_cheonu', 'pr_jegal_mun', 'pr_han_seola'], t: '문 앞에서 기다린 사람', bg: 'town', play: `
+visit: { id: 'ct_visit', k: 'visit', max: 45, who: ['pr_gwak_hyeonu', 'pr_ma_uncheol', 'pr_na_cheongu', 'pr_peng_cheolu', 'pr_jeok_ilhyeon', 'pr_o_taegeom', 'pr_jo_jangpung', 'pr_gi_bongsan', 'pr_so_chaeryeon', 'pr_jegal_mun', 'pr_han_seola'], t: '문 앞에서 기다린 사람', bg: 'town', play: `
 아침에 문을 여니 한 사람이 계단에 앉아 졸고 있었다. 신발 밑창이 다 닳아 있었다. 나를 보고 벌떡 일어났다.
 ???: 뵙기 어려울 줄 알고 밤부터 기다렸습니다.
 {who}: {org}에서 온 {who:이라고} 합니다. {town}에서 걸어왔습니다. {me:이라는} 이름을 듣고요.
