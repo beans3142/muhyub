@@ -3,7 +3,10 @@
 const fs = require('node:fs');
 { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; } // 두 코드에서 같은 운이 나오게
 const X = require('../lib/draw_lib.cjs'), { S, D, scene, text, lab } = X; D.install(); D.strict = false;
-const [, , OUT, ST, ONLY] = process.argv, STATES = (ST || '').split(';'), only = ONLY && new Set(fs.readFileSync(ONLY, 'utf8').split('\n')), out = {};
+const [, , OUT, ST, ONLY] = process.argv, STATES = (ST || '').split(';'), only = ONLY && new Set(fs.readFileSync(ONLY, 'utf8').split('\n')); let fd = 0, count = 0;
+const fd0 = s => { if (!fd) fd = fs.openSync(OUT, 'w'); if (s) fs.writeSync(fd, s + '\n'); return fd; };
+// 장면 하나를 편 대로 바로 한 줄로 내보낸다. 모아 두면 메모리를 몇 배로 먹는다. 이름이 없어 같은 글은 두 번 적지 않는다
+const save = (key, x) => { for (const q of x.v) for (const r of q.rows) if (r[3] === r[2]) r.length = 3; count++; fd0(JSON.stringify([key, x])); };
 const HAN = /[가-힣]/, esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const FX = { align: '선악', bond: '사이', fame: '이름', infamy: '악명', wealth: '돈', merit: '공', skill: '솜씨', real: '실전', men: '수하', enlight: '깨달음' };
 const role = (c, k) => { const n = (c.cast || {})[k], l = (c.label || {})[k]; return /^[가-힣]/.test(k) ? k : l && !(n && l === n.name) ? l : (n && n.role) || l || k; };
@@ -34,11 +37,11 @@ for (const id of ids) { const A = S.def(id); if (!A || LIFE.EVL.cut(id)) continu
       rows.forEach((q, j) => { if (q[0] !== '값') return; for (const m of q[2].matchAll(/([^·]+?) → (은혜 입은 이|은인)/g)) { const w = m[1].trim(); if (w === '동료') continue; const body = rows.slice(Math.max(0, j - 1), j).map(z => z[3]).join(' '), all = rows[0][3] + body, last = w.split(' ').pop(); if (!all.includes(last) && !all.includes(`〈${w}〉`)) bad.add(`${w}에게 「${m[2]}」가 붙는데 글에 안 나온다`); } });
     } catch (e) { if (i === 0) return; }
     if (rows.length && !v.some(q => JSON.stringify(q.rows.map(z => z[3])) === JSON.stringify(rows.map(z => z[3])))) v.push({ st: st || '보통', rows }); });
-  if (v.length) out['사건:' + key] = { title: String(title), v, bad: [...bad], src: raw[key] ? String(raw[key]) : '' }; } }
+  if (v.length) save('사건:' + key, { title: String(title), v, bad: [...bad], src: raw[key] ? String(raw[key]) : '' }); } }
 // 2) 메인 장면과 사이드 스토리: 적힌 글을 줄로 편다
 const lines = o => { const r = [], add = s => { for (const x of String(s).replace(/\\n/g, '\n').split('\n')) if (HAN.test(x)) r.push(x.trim()); }, seen = new Set();
   const go = (o, k) => { if (o == null || seen.has(o)) return; if (typeof o === 'string') return add(o); if (typeof o === 'function') { const f = Function.prototype.toString.call(o).replace(/\/\*[\s\S]*?\*\//g, ''); if (k === 'if' || k === 'need') r.push('조건 ' + f); for (const m of f.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) if (HAN.test(m[2])) add(m[2]); return; } if (typeof o === 'object') { seen.add(o); for (const [q, x] of Object.entries(o)) if (!/^(id|of|sub)$/.test(q)) go(x, q); } }; go(o); return r; };
-const flat = (key, title, o) => { if (only) return; const l = lines(o); if (l.length) out[key] = { title, bad: [], src: '', v: [{ st: '', rows: l.map(t => [t.startsWith('조건 ') ? '조건' : '글', 0, t.replace(/^조건 /, ''), t]) }] }; };
+const flat = (key, title, o) => { if (only) return; const l = lines(o); if (l.length) save(key, { title, bad: [], src: '', v: [{ st: '', rows: l.map(t => [t.startsWith('조건 ') ? '조건' : '글', 0, t.replace(/^조건 /, ''), t]) }] }); };
 for (const a of V2.ARCS || []) flat('메인:' + a.id, String(a.title || ''), a);
 for (const s of globalThis.SIDE_STORY || []) for (const [k, p] of Object.entries(s.plays || {})) flat(`사이드:${s.id}/${k}`, `${s.n || s.id} · ${p.title || p.id || k}`, p);
-fs.writeFileSync(OUT, JSON.stringify(out)); console.log(Object.keys(out).length);
+fs.closeSync(fd0(null)); console.log(count);

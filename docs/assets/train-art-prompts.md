@@ -33,6 +33,29 @@ Painterly digital illustration in the style of a Korean martial-arts webnovel co
 | `spar` | 비무 뒤 되짚기 | Two martial artists crossing weapons in a sparring ring surrounded by onlookers, frozen mid-clash with a burst of wind and petals, seen from far above. |
 | `seclude` | 폐관 | A sealed stone chamber deep in a mountain cave, a single shaft of light falling on a meditating silhouette, dust motes in the beam, stone door closed. |
 
+## 세월이 흐르는 화면 (풍경, 2026-12-28 사용자)
+
+사건 없이 달이 흐를 때 사람 대신 띄울 풍경화 후보다. 아직 화면에 잇지 않았다. 그림이 정해지면 `art/flow/<이름>.webp`(16:9)로 넣고 잇는다. 공통 문구 대신 아래를 앞에 붙인다.
+
+```
+Wide landscape painting, East Asian ink-and-color brushwork blended with soft webtoon background art, muted natural palette, luminous mist, generous empty sky, calm lower third left simple for a caption bar, Ming-era Chinese setting. No people in focus: at most tiny distant silhouettes with no visible faces. 16:9 landscape, no text, no letters, no seal, no watermark, no signature.
+```
+
+| 이름 | 갈래 | 장면 문구 |
+|---|---|---|
+| `train_yard` | 수련 | An empty stone training yard at dawn on a misty mountain, worn wooden posts and a rack of practice swords, footprints in the frost, pine branches framing the view. |
+| `train_falls` | 수련 | A tall waterfall pounding a flat boulder in a deep gorge, a folded robe and a wooden sword left on the bank, spray catching the light. |
+| `train_night` | 수련 | A moonlit courtyard with one lantern still burning, a straw dummy full of cuts, long shadows, falling plum petals. |
+| `train_snow` | 수련 | A snow-covered mountain stairway with a single line of footprints climbing toward a distant hall, pale winter sun. |
+| `day_village` | 일상 | A riverside village in early spring, cooking smoke rising from thatched roofs, laundry on lines, ducks on the water, plum trees in bloom. |
+| `day_field` | 일상 | Terraced rice fields in summer rain seen from a hill, a straw hat hanging on a fence post, low clouds drifting between ridges. |
+| `day_market` | 일상 | A market street after closing in autumn dusk, shuttered stalls, red leaves on wet paving stones, lanterns just lit. |
+| `day_winter` | 일상 | A small house under heavy snow at night, warm light in the paper window, firewood stacked by the door, quiet mountains behind. |
+| `war_banners` | 전쟁 | A vast plain at dawn with countless torn banners and tents of a distant army, dust and low fog, crows circling, armies only as dark lines on the horizon. |
+| `war_fort` | 전쟁 | A mountain fortress burning at night seen from across a valley, embers drifting over dark pines, red glow on the clouds, no bodies. |
+| `war_after` | 전쟁 | A battlefield after the fighting, broken spears and a fallen drum in tall grass, first snow beginning to cover them, no bodies, pale sunset. |
+| `war_road` | 전쟁 | An empty road through a deserted village, abandoned carts and open gates, smoke far beyond the hills, heavy grey sky. |
+
 ## 성장 카드
 
 | 이름 | 쓰는 때 | 장면 문구 |

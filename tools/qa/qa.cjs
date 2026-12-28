@@ -10,14 +10,15 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const root = path.join(__dirname, '..', '..'), a = process.argv.slice(2), arg = k => { const i = a.indexOf('--' + k); return i < 0 ? null : a[i + 1]; }, git = (...x) => cp.execFileSync('git', x, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 const out = path.resolve(arg('out') || path.join(root, 'artifacts', 'qa')), T0 = Date.now(), sec = () => Math.round((Date.now() - T0) / 1000), HAN = /[가-힣]/, STATES = ';크게다침,빈털터리;이름남,윗자리';
 const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), TOOL = ['tools/qa/qa_dump.cjs', 'tools/qa/show_base.cjs', 'tools/lib/draw_lib.cjs'];
-async function dump(dir, file, st = '', only = '') { const r = await slots.run(path.join(dir, TOOL[0]), [file, st, only].filter((x, i) => i < 2 || x)); if (r.err) throw new Error(`장면을 펴지 못했다(${dir === root ? '지금' : '고치기 전'} 코드)\n` + (r.se || r.err.message).slice(0, 900)); return JSON.parse(fs.readFileSync(file, 'utf8')); }
+async function dump(dir, file, st = '', only = '') { const r = await slots.run(path.join(dir, TOOL[0]), [file, st, only].filter((x, i) => i < 2 || x), { env: { NODE_OPTIONS: '--max-old-space-size=1100' } }); if (r.err) throw new Error(`장면을 펴지 못했다(${dir === root ? '지금' : '고치기 전'} 코드)\n` + (r.se || r.err.message).slice(0, 900)); return load(file); }
+function load(file) { const all = Object.fromEntries(fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))); for (const k in all) for (const q of all[k].v) for (const r of q.rows) if (r.length < 4) r[3] = r[2]; return all; }
 // 고치기 전 코드는 임시 폴더에 풀고, 편 글을 남겨 두었다가 다시 쓴다
 async function before(sha) {
-  const keep = path.join(os.tmpdir(), 'muhyub-qa'), mark = crypto.createHash('sha1').update(TOOL.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join()).digest('hex').slice(0, 8), dir = path.join(keep, sha), file = path.join(keep, `${sha}-${mark}.json`); fs.mkdirSync(keep, { recursive: true });
+  const keep = path.join(os.tmpdir(), 'muhyub-qa'), mark = crypto.createHash('sha1').update(TOOL.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join()).digest('hex').slice(0, 8), dir = path.join(keep, sha), file = path.join(keep, `${sha}-${mark}.jsonl`); fs.mkdirSync(keep, { recursive: true });
   for (const f of fs.readdirSync(keep)) if (!f.startsWith(sha) && Date.now() - fs.statSync(path.join(keep, f)).mtimeMs > 3 * 864e5) fs.rmSync(path.join(keep, f), { recursive: true, force: true }); // 사흘 지난 것은 치운다
   if (!fs.existsSync(path.join(dir, 'done'))) { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const tar = path.join(dir, 'x.tar'); git('archive', '--format=tar', '-o', tar, sha, '--', 'v2/index.html', ':(glob)data/**/*.js', ':(glob)engine/**/*.js', ':(glob)v2/**/*.js'); cp.execFileSync('tar', ['-xf', 'x.tar'], { cwd: dir }); fs.unlinkSync(tar); fs.writeFileSync(path.join(dir, 'done'), ''); }
   for (const f of TOOL) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.copyFileSync(path.join(root, f), path.join(dir, f)); }
-  return { dir, all: fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : await dump(dir, file) };
+  return { dir, all: fs.existsSync(file) ? load(file) : await dump(dir, file) };
 }
 // 두 줄 묶음에서 다른 줄만. 같은 줄은 빼고 순서를 지킨다
 function cut(b, n) { const w = b.length, h = n.length; if (w * h > 4e6) return [b, n]; const L = Array.from({ length: w + 1 }, () => new Uint16Array(h + 1)); for (let i = w - 1; i >= 0; i--) for (let j = h - 1; j >= 0; j--) L[i][j] = b[i][3] === n[j][3] && b[i][0] === n[j][0] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
