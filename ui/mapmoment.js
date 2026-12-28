@@ -77,8 +77,8 @@
   function paint(host, spec) {
     const P = P_(), M = L.mapData(P), r = host.getBoundingClientRect(), ids = new Set([...(spec.focus || []), ...(spec.pins || []).map(p => p.id), ...(spec.route || [])].filter(Boolean));
     const pts = [...ids].map(id => PLACES2[id]).filter(Boolean); if (!pts.length) return;
-    if (M.sight) for (const p of pts) M.sight.push({ x: p.x, y: p.y, r: 12 }); // 고를 자리와 떠나온 자리는 아는 땅이다
-    if (M.sight && spec.route) { const [a, b] = spec.route.map(id => PLACES2[id]); if (a && b) { const n = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 9); for (let i = 1; i < n; i++) M.sight.push({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n, r: 14 }); } } // 지나온 길 둘레도 보았다
+    for (const l of [M.sight, M.trod]) if (l) for (const p of pts) l.push({ x: p.x, y: p.y, r: 12 }); // 고를 자리와 떠나온 자리는 아는 땅이다
+    if (M.sight && spec.route) { const [a, b] = spec.route.map(id => PLACES2[id]); if (a && b) { const n = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 9); for (let i = 1; i < n; i++) for (const l of [M.sight, M.trod]) if (l) l.push({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n, r: 14 }); } } // 지나온 길 둘레도 보았다
     M.marked = M.places.filter(p => ids.has(p.id) && p.id !== M.here);
     const box = boxOf(pts, Math.max(1.1, (r.width || 600) / (r.height || 260)));
     host.innerHTML = WMAP.render(M, { box, view: 'land', trail: spec.route || null });
