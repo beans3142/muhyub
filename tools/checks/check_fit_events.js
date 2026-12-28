@@ -42,8 +42,10 @@ const RULES = [
 ];
 const hit = {}, samp = {}, seenTpl = {};
 let asks = 0;
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (const [st, fn] of Object.entries(ARRANGE)) {
   for (let i = 0; i < N; i++) {
+    if (!split.turn()) continue;
     const P = V2.create({ seed: 9000 + i * 7919 + st.length * 131, start: V2.START_IDS[(i) % V2.START_IDS.length], custom: STATE[st] }); P.auto = true;
     const gen = LIFE.run(P); let r = gen.next(), g = 0, armed = false; const until = (STATE[st].age || 30) + 25;
     let cur = null; const orig = LIFE.onTpl; LIFE.onTpl = (PP, t) => { cur = t.id; };
@@ -71,6 +73,7 @@ for (const [st, fn] of Object.entries(ARRANGE)) {
     LIFE.onTpl = orig;
   }
 }
+({ asks } = split.join({ asks, hit, samp, seenTpl }));
 const rows = Object.entries(hit).sort((a, b) => b[1] - a[1]);
 console.log(`처지 ${Object.keys(ARRANGE).length}종 × ${N}생, 갈림길 ${asks}개, 어긋남 ${rows.reduce((a, r) => a + r[1], 0)}건`);
 for (const [k, v] of rows) { console.log(`${String(v).padStart(4)}  ${k}`); if (SAMPLES) console.log('       ' + samp[k]); }

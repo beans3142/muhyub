@@ -330,6 +330,7 @@ LV.firstHome = function (P, id) {
 //   ~ npc:hurt:2:내상              그 사람이 다친다. npc:win·npc:lose 그 사람이 이기거나 진 싸움으로 남는다. npc:mend 상처를 돌봐 준다
 //   ~ shut                         연정을 물린다(내가 거절한 갈래에 쓴다)
 //   ~ rel:마음에_둔_사람            낱말 사이가 벌어진 관계는 밑줄로 잇는다
+//   ~ world:river_held             세계에 표시를 남긴다. 이듬해부터의 큰 사건이 이것을 읽고 달라진다(v2/data/turning.js W.MARK)
 //   @ 장소                         배경을 바꾼다(art/bg 이름, 끝에 _night)
 // 글 안: {남말|여말} 주인공 성별 · {me} {me:이가} 내 이름 · {call} 그 사람이 나를 부르는 말 · {force} 내가 세운 곳 · {fac} 내 소속
 const far = c => LIFE.REACH && c.id ? LIFE.REACH.dist(c.P.place, LIFE.REACH.seat(c.id, c.year)) : Infinity;
@@ -400,6 +401,7 @@ function fxOf(s) {
     else if ((m = w.match(/^grow:(.+)$/))) (r.grow = r.grow || {})[m[1]] = 0.03; else if ((m = w.match(/^hurt:(\d)(?::(.+))?$/))) r.hurt = [+m[1], m[2] || '외상'];
     else if ((m = w.match(/^mem:(.+)$/))) r.court = m[1].replace(/_/g, ' ');
     else if ((m = w.match(/^out:(.+)$/))) r.out = m[1];
+    else if ((m = w.match(/^world:([a-z_]+)$/))) { if (!V2.W.MARK[m[1]]) throw Error(`대본의 세계 표시: ${w}`); (r.world = r.world || []).push(m[1]); } // 이듬해부터의 큰 사건이 읽는다(v2/data/turning.js)
     else if ((m = w.match(/^meet:([가-힣]+)([+-]\d+)$/))) (r.meet = r.meet || []).push([m[1], +m[2]]);
     else if ((m = w.match(/^npc:(win|lose|mend)$/))) r[`npc_${m[1]}`] = 1; else if ((m = w.match(/^npc:hurt:(\d)(?::(.+))?$/))) r.npcHurt = [+m[1], m[2] || '외상'];
     else if (w === 'turn' || w === 'quit' || w === 'shut') r[w] = true;
@@ -457,6 +459,7 @@ function* apply(P, c, o) {
   if (o.grow) for (const [s, r] of Object.entries(o.grow)) i.grow(P, s, r);
   if (o.hurt) i.hurtMe(P, o.hurt[0], { kind: o.hurt[1].split('/')[0], part: o.hurt[1].split('/')[1], /* 외상/가슴처럼 다친 데를 적을 수 있다 */ why: fill(c, c.e.t) });
   if (o.flag) for (const k of o.flag) setFlag(P, c.id, k);
+  if (o.world) for (const k of o.world) V2.mark(P, k);
   if (n) Object.assign(c, ctxRel(n));
 }
 const ctxRel = n => ({ lover: has(n, ['정인', '혼약']), spouse: has(n, '배우자'), crush: has(n, '마음에 둔 사람'), foe: has(n, '원수'), sworn: has(n, '의형제'), rival: has(n, '맞수') });

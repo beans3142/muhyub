@@ -23,7 +23,9 @@ const S = { leadClash: [], deadWho: [], deadLine: [], introDup: [], deadKin: [],
 const samp = (k, s) => { if (S[k].length < 6) S[k].push(s); };
 // 역할 이름이 말하는 위상의 끝(이보다 높으면 어색하다)
 const ROLE_CAP = [[/무관 관주/, 3], [/무관|동네|마을|골목|서당|장터/, 2], [/표사|쟁자수|졸개|왈패|포쾌/, 2], [/표두|두목|관주|조장/, 3]];
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 5000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
   const gen = LIFE.run(P); let r = gen.next(), g = 0;
@@ -78,7 +80,7 @@ for (let i = 0; i < N; i++) {
     for (const c of P.log) for (const l of c.lines) { const t = l.t.replace(/<[^>]+>/g, '');
       for (const L of ls) { const m = t.match(new RegExp(`${L.n}의 (관주|국주|채주|방주|행수|전주|의원|문주) (\\S{2,3}?)(?:[이가은는을를과와의]|\\(|$| )`)); if (m) { const prev = leads[L.id]; if (prev && prev !== m[2] && !/이끈다|뒤는/.test(t)) { q.leadClash++; samp('leadClash', `${c.age}세 ${L.n}: ${prev} → ${m[2]} | ${t.slice(0, 80)}`); } leads[L.id] = m[2]; } }
       // 죽은 사람이 뒤에 산 사람처럼 나오는 줄(추모·기억·원수 갚기 같은 말은 뺀다)
-      if (c.year != null) for (const b of P.bonds) if (b.died != null && !LIFE.REALMS.includes(b.name) && !new RegExp(b.name + ' 달라').test(t) && c.year > b.died && b.name && b.name.length >= 2 && new RegExp(`(^|[^가-힣])${b.name}([이가은는을를과와의에도]|[^가-힣]|$)`).test(t) && !/무덤|제사|떠난|잃|생전|그리|기억|돌아가|세상을|묘|위패|유품|원수|복수|죽인|죽은|해친|닮|이었|였다고|에게서 들은|부고|뒤를 이어|뒤는|숨통|베었|쓰러|자리는 비어 있었|입적|꾸어 간 돈은 끝내|도로 넣었다|맨 밑에 있었다|볕에 한 번 널었다|물건을 정리하|벤 지 이레|벤 일을 아는 자|의 핏줄이다|간 뒤로 네가|스님이 가셨다고|앉은 채로 갔다고|얘기를 하고 싶어/.test(t) && !(P.bonds.some(o => o !== b && o.name === b.name && o.alive))) { q.deadLine++; samp('deadLine', `${c.age}세 (${b.name} ${b.died}년 사망, ${b.rels.join(',')}) ${t.slice(0, 90)}`); }
+      if (c.year != null) for (const b of P.bonds) if (b.died != null && !LIFE.REALMS.includes(b.name) && !new RegExp(b.name + ' 달라').test(t) && c.year > b.died && b.name && b.name.length >= 2 && new RegExp(`(^|[^가-힣])${b.name}([이가은는을를과와의에도]|[^가-힣]|$)`).test(t) && !/무덤|제사|떠난|잃|생전|그리|기억|돌아가|세상을|묘|위패|유품|원수|복수|죽인|죽은|해친|닮|이었|였다고|에게서 들은|부고|뒤를 이어|뒤는|숨통|베었|쓰러|자리는 비어 있었|입적|꾸어 간 돈은 끝내|도로 넣었다|맨 밑에 있었다|볕에 한 번 널었다|물건을 정리하|벤 지 이레|벤 일을 아는 자|의 핏줄이다|간 뒤로 네가|스님이 가셨다고|앉은 채로 갔다고|얘기를 하고 싶어|살아 있었다면|떠나고 처음 맞는|살아 있을 때|집안의 남은 사람들/.test(t) && !(P.bonds.some(o => o !== b && o.name === b.name && o.alive))) { q.deadLine++; samp('deadLine', `${c.age}세 (${b.name} ${b.died}년 사망, ${b.rels.join(',')}) ${t.slice(0, 90)}`); }
       if (l.cls === 'intro') { const k = t.split('(')[0]; if (ls.some(L => L.n === k)) { if (intro[k]) { q.introDup++; samp('introDup', `${c.age}세 ${t.slice(0, 60)}`); } intro[k] = 1; } } }
   }
   if (P.saga) M.sagaLives++;
@@ -127,6 +129,7 @@ for (let i = 0; i < N; i++) {
   M.facLife.push(ent.length); if (tot) M.topShare.push(ent.slice(0, 3).reduce((a, b) => a + b[1], 0) / tot);
   for (const [id, c] of ent) M.fac[id] = (M.fac[id] || 0) + c;
 }
+split.join({ M, S });
 const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
 console.log(`${M.lives}생, 산 햇수 합 ${M.years}`);
