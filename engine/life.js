@@ -1628,6 +1628,7 @@ function* fight(P, n, opts = {}) {
   if (opts.spar && LIFE.D && (yield* LIFE.D.sparResolve(P, n))) { res = '사생결단'; opts.sparKill = true; }
   // 25단계: 손으로 하는 싸움은 장면으로 나눈다(engine/events/scene.js). 장면이 마지막에 이 함수를 noScene으로 다시 부른다
   if (sceneFight(P, n, opts)) return yield* LIFE.SC.duel(P, n, opts, per);
+  P._entered = null; // 쓰지 않은 표시가 다음 싸움의 장면을 건너뛰게 하지 않는다
   // 앞선 싸움에 쓴 내력(engine/cultivation/qi.js QC.qiStart). 장면을 거친 싸움은 장면이 이미 알렸고 그 판의 남은 내력(opts.boutQi)을 넘겨준다
   const kidF = P.age < 15 && P.realm === 0, qiS = kidF || !LIFE.QC ? 1 : opts.boutQi != null ? opts.boutQi : LIFE.QC.qiStart(P);
   if (!opts.noScene && !opts.quiet && LIFE.QC && LIFE.QC.qiNote(qiS)) say(P, LIFE.QC.qiNote(qiS), 'muted');

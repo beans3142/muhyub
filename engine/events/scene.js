@@ -355,27 +355,92 @@ const MERC = /산적|수적|마적|녹림|채주|살수|자객|마두|흉적|복
 function stakeLine(P, n, opts, lethal) {
   if (opts.spar) return opts.sparKill ? '비무의 모양만 빌렸다. 둘 중 하나는 일어나지 못한다.' : '';
   const k = !lethal ? ((n.rels || []).includes('원수') ? 'feud' : 'light') : n.t === '사' || n.t === '마' || MERC.test(n.role || '') ? 'cruel' : 'death';
-  return rot(P, 'stakeN' + k, { feud: ['당장 숨통을 끊을 기세는 아니어도 봐줄 마음은 없어 보였다.', '죽이러 온 걸음은 아니다. 그래도 손을 아끼지는 않을 것이다.'], light: ['목숨까지 노리는 기색은 아니다.', '죽일 듯한 살기는 없다. 그래도 맞으면 다친다.'], death: ['둘 중 하나가 쓰러져야 끝날 싸움이다.', '말로 물릴 자리는 지났다. 목숨을 건 싸움이다.'], cruel: ['지면 살려 보내 줄 상대가 아니다.', '봐주고 말고 할 상대가 아니다. 지면 죽는다.'] }[k]);
+  return rot(P, 'stakeN' + k, { feud: ['당장 숨통을 끊을 기세는 아니어도 봐줄 마음은 없어 보였다.', '죽이러 온 걸음은 아니다. 그래도 손을 아끼지는 않을 것이다.'], light: ['목숨까지 노리는 기색은 아니다.', '죽일 듯한 살기는 없다. 그래도 맞으면 다친다.'], death: ['둘 중 하나가 쓰러져야 끝날 싸움이다.', '한번 붙으면 물릴 수 없다. 목숨을 건 싸움이 된다.'], cruel: ['지면 살려 보내 줄 상대가 아니다.', '봐주고 말고 할 상대가 아니다. 지면 죽는다.'] }[k]);
 }
+// 말로 푸는 길(2026-12-28 사용자: 전투 시작을 다양하게). 상대의 업에 따라 할 말도 받는 답도 다르다(docs/rules/combat.md F1).
+// 말 없는 살수, 꼭 붙어야 하는 자리(강제·결투·시험·추격)에는 열지 않는다. 거절하면 그 말을 듣고 싸움이 열린다
+const KIN = /벗|동문|사형|사제|사매|사저|의형제|스승|제자|연인/; // 이런 사이는 숨어서 덮치지 않는다. 마주 서서 말부터 한다
+const NO_PARLEY = /결투|생사결|결판|시험|토벌|추격|추살|보복|대회|비무/;
+const PARLEY = {
+  bandit: { t: '짐값을 치르고 길을 열어 달라고 한다', d: '지닌 돈을 조금 내주어야 한다', st: '언변', lb: '흥정', dc: 45,
+    ok: ['상대가 돈을 손바닥에 올려 무게를 가늠했다. "길값치고는 넉넉하군." 앞을 막던 몸이 비켜섰다.', '상대가 돈을 세어 보고 품에 넣었다. "말이 통하는 사람이군. 가 봐."'],
+    no: ['상대가 웃으며 고개를 저었다. "그깟 푼돈 말고, 네 목숨값을 내놓으라는 거다."', '"돈은 네가 쓰러진 뒤에 챙겨도 된다." 상대가 병기를 고쳐 잡았다.'] },
+  foe: { t: '지난 일을 말로 매듭짓자고 한다', d: '원한이 깊으면 듣지 않을 것 같다', st: '성품', lb: '설득', dc: 70,
+    ok: ['상대는 한참 말이 없었다. "용서한 건 아니다. 오늘은 네 말을 들은 걸로 해 두마." 그가 등을 돌려 떠났다.', '"그 말을 진작 했어야지." 상대가 병기를 내렸다. 원한은 남았지만 오늘 싸우지는 않았다.'],
+    no: ['"이제 와서 말로 하자고? 늦었다." 상대가 다가섰다.', '상대는 끝까지 듣지 않았다. "네 말을 들으러 온 게 아니다."'] },
+  ma: { t: '기세를 드러내며 비키라고 한다', d: '강한 쪽의 말만 듣는 상대다', st: '위압', lb: '위협', dc: 60,
+    ok: ['상대가 내 눈을 마주 보다가 한 걸음 물러섰다. "강한 자의 길을 막지는 않겠다."', '상대의 어깨에서 힘이 빠졌다. 상대는 고개를 짧게 숙이고 길을 비켰다.'],
+    no: ['상대가 웃었다. "말은 됐다. 강한지는 붙어 보면 안다."', '"그 정도 기세로 나를 물리려 했나." 상대가 성큼 다가왔다.'] },
+  law: { t: '무슨 죄목인지 따져 묻는다', d: '앞뒤가 어긋나면 물러갈지도 모른다', st: '언변', lb: '설득', dc: 55,
+    ok: ['상대가 들고 온 문서를 다시 읽었다. 적힌 생김새가 나와 달랐다. "사람을 잘못 보았소." 상대가 돌아갔다.', '하나씩 따져 묻자 상대의 말이 막혔다. "더 알아보고 다시 오겠소." 상대가 물러갔다.'],
+    no: ['"할 말은 관아에 가서 하시오." 상대가 병기를 겨누었다.', '"죄인은 다 그렇게 말하지." 상대가 거리를 좁혔다.'] },
+  kin: { t: '우리끼리 싸우지 말자고 말린다', d: '정이 남아 있으면 들어 줄 것 같다', st: '성품', lb: '설득', dc: 45,
+    ok: ['상대가 입술을 깨물다가 병기를 내렸다. "그래. 우리가 이럴 사이는 아니지."', '상대가 긴 숨을 내쉬었다. "네가 그렇게까지 말하니 오늘은 그만두자."'],
+    no: ['"나도 이러고 싶지 않다. 그래도 물러설 수는 없다." 상대가 자세를 잡았다.', '상대가 고개를 저었다. "말로 될 일이었으면 여기까지 오지도 않았다."'] },
+  any: { t: '싸울 까닭이 없다고 말한다', d: '들어 줄 사람인지는 모른다', st: '언변', lb: '설득', dc: 55,
+    ok: ['상대가 내 말을 끝까지 듣고 병기를 내렸다. "듣고 보니 그렇군. 없던 일로 합시다."', '"내가 성급했소." 상대가 두 손을 모아 보이고 길을 비켰다.'],
+    no: ['"말이 길다." 상대가 내 말을 자르고 다가섰다.', '상대가 고개를 저었다. "그쪽에는 없어도 나에게는 있소."'] },
+};
+function parleyOf(P, n, opts, x) {
+  const r = n.role || '', rel = n.rels || [];
+  if (opts.spar || opts.forced || opts.saga || n.saga || opts.battle || opts.indoor || n.beast || n.legend || x.unaware || P.age < 12 || (LIFE.mute && LIFE.mute(n)) || /살수|자객|복면|추살|광인/.test(r) || NO_PARLEY.test(x.title)) return null;
+  if (rel.includes('원수')) return 'foe';
+  if (rel.some(k => KIN.test(k))) return 'kin';
+  if (/산적|수적|마적|녹림|채주|왈패|도적|강도/.test(r)) return P.wealth >= 1 ? 'bandit' : 'any';
+  if (/관병|포쾌|포두|금의위|군관/.test(r)) return 'law';
+  return n.t === '마' ? 'ma' : 'any';
+}
+// 풀렸으면 결과를, 거절당했으면 { line }을 돌려준다. 아슬아슬하게 못 미치면 상대가 조건을 건다
+function* parley(P, n, k, x) {
+  const i = I(), D = PARLEY[k], gap = P.realm - (n.realm || 0), quiet = { win: false, retreat: true, talked: true, outcome: '실패' };
+  const cost = share => { const c = Math.max(1, Math.round(P.wealth * share)); P.wealth = Math.max(0, P.wealth - c); };
+  const r = i.check(P, D.st, D.dc, gap * (k === 'ma' ? 20 : 10) + (k === 'kin' ? Math.max(-20, Math.min(20, (n.bond || 0) / 4)) : 0) - (x.lethal && k !== 'bandit' ? 10 : 0), D.lb);
+  if (r.ok) { if (k === 'bandit') cost(0.12); if (k === 'kin' && n.bond != null) n.bond += 3; i.say(P, rot(P, 'parOk' + k, D.ok), 'ok'); return quiet; }
+  if (r.margin >= -25 && !r.fum && k === 'bandit' && P.wealth >= 3) {
+    const a = yield { ask: x.title, text: '상대가 돈을 보고 코웃음을 쳤다. "그걸로는 어림없다. 지닌 돈의 절반쯤은 내놓아야 보내 주지."', who: n, npc: n, options: [['달라는 대로 내준다', '돈이 크게 줄지만 싸움은 피한다', 'fore'], ['한 푼도 못 준다며 싸운다', '돈을 지키려면 이겨야 한다', 'fore']], _menu: 1 };
+    if (!a) { cost(0.45); i.say(P, '지닌 돈을 뭉텅 덜어 내주었다. 상대는 돈을 챙기고 길을 비켰다.', 'muted'); return quiet; }
+    return { line: '"그럼 다 놓고 가게 해 주마." 상대가 달려들었다.' };
+  }
+  if (r.margin >= -20 && !r.fum && (k === 'any' || k === 'ma') && !x.lethal && !x.crowd) {
+    const a = yield { ask: x.title, text: '상대가 잠시 생각하더니 말했다. "좋다. 목숨은 걸지 말고 한 판만 겨루자. 지는 쪽이 비키는 거다."', who: n, npc: n, options: [['좋다고 하고 한 판 겨룬다', '져도 크게 다치지는 않는다', 'fore'], ['필요 없다며 그대로 싸운다', '봐주는 것 없는 싸움이 된다', 'fore']], _menu: 1 };
+    return a ? { line: '"그럼 봐주지 않겠다." 상대가 자세를 낮추었다.' } : { spar: true, line: '지는 쪽이 비키기로 하고 마주 섰다.' };
+  }
+  const line = rot(P, 'parNo' + k, D.no); i.say(P, line, 'ng'); return { line };
+}
+// 상대가 덮쳐 오는 모양. 살수는 숨어 있고, 무리는 길을 끊는다
+const AMBUSH_IN = {
+  살수: ['지나가던 사람의 소매에서 날붙이가 튀어나왔다.', '등 뒤에서 옷자락 스치는 소리가 났다. 돌아보기도 전에 칼이 들어왔다.'],
+  무리: ['앞에서 나무가 쓰러져 길을 막더니 옆에서 고함이 터졌다.', '길가 덤불이 갈라지며 사람이 뛰쳐나왔다.'],
+  그밖: ['말을 건넬 틈도 없었다.', '모퉁이를 도는 순간 그림자가 덮쳤다.'],
+};
 function* enter(P, n, opts, per, x) {
   const i = I(), E = P._entered; P._entered = null;
   const flat = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const terr = terrainOf(P, n, opts), crowd = !opts.spar && (n.men || 0) >= 2, stake = stakeLine(P, n, opts, x.lethal);
   const near = opts.spar ? null : (a => a && a.k === 'bond' && !crowd && !x.seenT.includes(a.who.name) ? null : a)(allyNear(P, n));
   let m = 0;
-  const go = line => i.fight(P, n, Object.assign({}, opts, { noScene: true, noGap: true, openLine: line || '', boutAlly: opts.boutAlly || near, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
+  const go = (line, more) => i.fight(P, n, Object.assign({}, opts, more, { noScene: true, noGap: true, openLine: line || '', boutAlly: opts.boutAlly || near, pMul: Math.max(0.4, Math.min(2, (opts.pMul || 1) * (1 + 0.16 * m))) }));
   if (E && E.n === n) return yield* go(E.line || stake);
   if (terr) SC.stat.terrain++;
   const place = `${terr ? terr.line : opts.spar && !opts.scene ? YARD : ''}${crowd ? ` ${n.org ? n.org + ' ' : '저쪽 '}무리 ${n.men >= 20 ? '수십' : n.men >= 8 ? '여남은' : '몇'} 명이 ${x.unaware ? '그 곁에 모여 있다' : '둘레를 에워쌌다'}.` : ''}`;
   const qi = LIFE.QC ? LIFE.QC.qiNote(LIFE.QC.qiStart(P)) : ''; // 앞선 싸움에 쓴 내력
   const text = l => l.map(flat).filter(Boolean).join(' ');
+  if (x.ambush && i.check(P, '수읽기', 75, P.real / 40 + (P.realm >= 5 ? 20 : 0), '기습 간파').ok) {
+    // 매복을 먼저 알아챘다: 모르는 척 끌어들이거나, 불러내거나, 돌아간다
+    const O = [['모르는 척 다가가다 먼저 친다', '덮치려는 순간을 거꾸로 노린다', 'fore'], ['숨은 것을 안다고 말하고 불러낸다', '기습은 막지만 정면으로 싸워야 한다', 'fore'], ['다른 길로 돌아간다', '싸우지 않고 빠져나간다', 'fore']];
+    const a = yield { ask: x.title, text: text([place, '새소리가 뚝 끊겼다. 누군가 숨어서 나를 기다리고 있다. 저쪽은 내가 알아챈 줄 모른다.', x.dire, qi, stake]), who: n, npc: n, options: O, _menu: 1 };
+    if (a === 2) { i.say(P, '숨은 자리를 멀리 돌아 지나갔다. 뒤쫓는 발소리는 없었다.', 'muted'); return { win: false, retreat: true, outcome: '실패' }; }
+    if (a === 1) return yield* go('들킨 것을 안 상대가 숨은 자리에서 걸어 나왔다.');
+    const ok = i.check(P, '순발', 50, P.real / 60, '기습').ok, l = ok ? '상대가 덮치려고 몸을 일으킨 순간 내가 먼저 파고들었다.' : '손이 병기로 가는 것을 상대가 보았다. 둘이 한꺼번에 움직였다.';
+    m = ok ? 1.3 : 0; i.say(P, l, ok ? 'ok' : 'act'); return yield* go(l, ok ? { first: 'me' } : null);
+  }
   if (x.ambush) {
     const r = i.check(P, '반응', 55, P.real / 60 + (P.realm >= 5 ? 15 : 0)), al = !r.ok && near && near.k !== 'bond' && P.R() < 0.6 ? near : null;
     m = r.ok ? -0.1 : al ? -0.15 : -0.6;
     const hit = r.ok ? '몸을 비틀어 첫 칼을 흘렸다.' : al ? (al.k === 'men' ? '곁을 지키던 수하가 몸을 날려 첫 칼을 대신 받았다.' : `${i.J(al.who.name, '이가')} 내 앞을 막아서며 첫 칼을 쳐냈다.`) : '첫 칼이 옷깃을 가르고 살을 스쳤다.';
     if (al && al.k === 'men' && P.R() < 0.4) i.loseMen(P, 1); else if (al && al.who) al.who.bond = (al.who.bond || 0) + 3;
-    yield { ask: x.title, text: text([place, `말을 건넬 틈도 없었다. ${i.J(x.metNow ? n.name : per.who, '이가')} 그림자처럼 덮쳐 왔다.`, hit, opts.fore, qi, stake]), who: n, npc: n, options: [['맞서 싸운다', '물러설 틈을 주지 않는다', 'fore']], _menu: 1 };
-    return yield* go(stake);
+    yield { ask: x.title, text: text([place, rot(P, 'ambIn', AMBUSH_IN[/살수|자객|복면|추살/.test(n.role || '') ? '살수' : crowd || /산적|수적|마적|녹림|채주/.test(n.role || '') ? '무리' : '그밖']), `${i.J(x.metNow ? n.name : per.who, '이가')} 곧장 달려들었다.`, hit, opts.fore, qi, stake]), who: n, npc: n, options: [['맞서 싸운다', '물러설 틈을 주지 않는다', 'fore']], _menu: 1 };
+    return yield* go(stake, r.ok || al ? null : { first: 'foe' });
   }
   const why = opts.whyLine || (LIFE.TI ? LIFE.TI.why(P, n, opts) : '');
   const by = near && near.who ? `${i.J(near.who.name, '이가')} 내 곁에 섰다.` : '';
@@ -383,8 +448,13 @@ function* enter(P, n, opts, per, x) {
   const talk = x.unaware ? '' : muteEntry(P, n) || (LIFE.talk && !opts.scene ? LIFE.talk(P, n, opts.spar ? 'spar' : 'foe') : '');
   const away = x.unaware ? '들키기 전에 비켜 간다' : '싸우지 않고 물러난다'; // 「물러난다」는 말로 바뀌는 층(choice.js)이 있어 뜻이 흐려진다
   const O = [[opts.spar ? '겨룬다' : x.unaware ? '앞으로 나서서 싸운다' : '맞서 싸운다', i.guessOdds(P, n, per), 'fore']];
-  if (x.unaware) O.push(['먼저 친다', '아직 나를 알아채지 못했다', 'fore']);
-  if ((i.myMen(P) || 0) > 0 && !opts.spar) O.push(['수하를 불러 함께 친다', '머릿수로 누를 수 있을 것 같다', 'fore']);
+  const pk = parleyOf(P, n, opts, x);
+  if (pk) O.push([PARLEY[pk].t, PARLEY[pk].d, 'fore']);
+  const men = (i.myMen(P) || 0) > 0 && !opts.spar; // 수하를 부를 수 있으면 혼자 쓰는 꾀 하나를 대신한다. 한 화면에 넷까지
+  if (x.unaware) O.push(...(men ? [] : [['등 뒤로 다가가 먼저 친다', '아직 나를 알아채지 못했다', 'fore']]), ['길목에 숨어 기다렸다가 덮친다', '들키지 않으면 첫 수가 깊이 들어갈 것 같다', 'fore']);
+  // 물러나는 척하는 속임수는 그런 짓을 할 만한 사람에게만 열린다: 사파·마교에 몸담았거나 꾀가 밝을 때
+  else if (!opts.spar && !crowd && !men && (['사', '마'].includes(i.sideOf(P)) || i.statMod(P, '지략') >= 15)) O.push(['물러나는 척하다가 돌아서며 친다', '속으면 첫 수를 내가 가져온다', 'fore']);
+  if (men) O.push(['수하를 불러 함께 친다', '머릿수로 누를 수 있을 것 같다', 'fore']);
   if (!opts.spar) O.push([away, x.unaware ? '상대는 아직 내가 여기 있는 줄 모른다' : '몸을 빼면 체면이 깎일 것 같다', 'fore']);
   const a = yield { ask: x.title, text: text([head, x.metNow && x.seenT.includes(per.see || '\0') ? '' : per.see, why, place, by, opts.hurtNote ? '몸이 성치 않지만 상대는 그런 사정을 봐주지 않는다.' : '', x.dire, qi, opts.fore, talk, !x.unaware ? stake : x.lethal ? '한번 붙으면 둘 중 하나가 쓰러져야 끝난다.' : '']), who: n, npc: n, options: O, _menu: 1 };
   const pick = (O[a] || O[0])[0];
@@ -393,7 +463,21 @@ function* enter(P, n, opts, per, x) {
     if (i.check(P, '순발', 50, P.real / 60 - fg * 15 + (x.unaware ? 30 : 0)).ok) { i.say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted'); if (!x.unaware) i.fleeCut(P, n, fg); return { win: false, retreat: true, outcome: '실패' }; }
     const l = i.pk(P, ['물러나려 했지만 상대가 놓아주지 않았다.', '물러서는 발보다 상대의 발이 빨랐다.', '빠져나갈 길을 찾는 사이 상대가 거리를 다시 좁혔다.']); i.say(P, l, 'ng'); m = -0.5; return yield* go(l);
   }
-  if (pick === '먼저 친다') { m = 1.2; const l = '상대가 고개를 돌리는 순간 먼저 파고들었다.'; i.say(P, l, 'ok'); return yield* go(l); }
+  if (pk && pick === PARLEY[pk].t) {
+    const r = yield* parley(P, n, pk, Object.assign({ crowd }, x));
+    return r.talked ? r : yield* go(r.line, r.spar ? { spar: true, lethal: false } : null);
+  }
+  // 기습. 정파 사람을 뒤에서 치면 말이 돈다
+  const sly = () => { if (n.t === '정') { i.addFame(P, -4); i.say(P, '등 뒤에서 손을 썼다는 말이 뒤에 남았다.', 'muted'); } };
+  if (/^등 뒤로/.test(pick)) { m = 0.9; const l = '상대가 고개를 돌리는 순간 등 뒤에서 파고들었다.'; i.say(P, l, 'ok'); sly(); return yield* go(l, { first: 'me' }); }
+  if (/^길목에/.test(pick)) {
+    const ok = i.check(P, '은신', 50, P.real / 60, '매복').ok, l = ok ? '숨을 죽이고 기다렸다. 상대가 코앞까지 온 순간 뛰쳐나가 덮쳤다.' : '발밑에서 마른 가지가 부러졌다. 상대가 내가 숨은 쪽을 똑바로 보았다.';
+    m = ok ? 1.8 : -0.4; i.say(P, l, ok ? 'ok' : 'ng'); if (ok) sly(); return yield* go(l, { first: ok ? 'me' : 'foe' });
+  }
+  if (/^물러나는 척/.test(pick)) {
+    const ok = i.check(P, '지략', 55, ((P.realm || 0) - (n.realm || 0)) * 10, '기습').ok, l = ok ? '등을 보이자 상대가 병기를 내렸다. 그 순간 돌아서며 파고들었다.' : '등을 보였지만 상대는 병기를 내리지 않았다. "그런 수에 속을 것 같으냐."';
+    m = ok ? 0.9 : -0.4; i.say(P, l, ok ? 'ok' : 'ng'); if (ok) sly(); return yield* go(l, { first: ok ? 'me' : 'foe' });
+  }
   if (/수하를/.test(pick)) { m = 0.9; const l = i.pk(P, ['수하들이 사방을 막았다. 상대가 혼자 버텨야 한다.', '수하 둘이 좌우로 붙고 하나가 뒤를 막았다. 달아날 길이 없어졌다.', '내가 앞을 막는 사이 수하들이 상대를 둥글게 에워쌌다.']); i.say(P, l, 'ok'); return yield* go(l); }
   return yield* go('');
 }
@@ -412,7 +496,7 @@ SC.duel = function* (P, n, opts, per) {
   const lethal = !!(opts.lethal || opts.saga || n.saga), decisive = !opts.spar && (lethal || n.realm > P.realm) && p0 < 0.7, routine = !decisive && p0 >= 0.7;
   // 기습: 살수·흉적·복면은 말을 섞지 않는다. 대치 없이 첫 칼부터 받는다(내가 먼저 알아챈 때는 아니다)
   const ambush = !dire && !opts.spar && !opts.mustAsk && !unaware && lethal && !opts.saga && !n.saga && (n.t === '사' || n.t === '마' || /살수|자객|복면|흉적|산적|마두|추살/.test(n.role || '')) && P.R() < 0.25;
-  if (i.boutLive(P, n, opts)) return yield* enter(P, n, opts, per, { title, seenT, metNow, unaware: unaware && !opts.why && !opts.forced && !opts.scene, ambush, lethal, dire }); // 볼일이 있어 찾아온 상대가 나를 못 보았을 수는 없다
+  if (i.boutLive(P, n, opts)) return yield* enter(P, n, opts, per, { title, seenT, metNow, unaware: unaware && !opts.why && !opts.forced && !opts.scene && !(n.rels || []).some(k => KIN.test(k)), ambush, lethal, dire }); // 볼일이 있어 찾아온 상대가 나를 못 보았을 수는 없다
   if (ambush) {
     const r = i.check(P, '반응', 55, P.real / 60 + (P.realm >= 5 ? 15 : 0)); // 초절정부터 암습을 미리 느낀다(docs/phases/p2-traits-realms.md 1-5)
     i.say(P, r.ok ? `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 몸을 비틀어 첫 칼을 흘렸다.` : `말을 건넬 틈도 없었다. ${jo(n.name, '이', '가')} 그림자처럼 덮쳐 왔다. 첫 칼이 옷깃을 가르고 살을 스쳤다.`, r.ok ? 'act' : 'ng');

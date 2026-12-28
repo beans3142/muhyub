@@ -3965,6 +3965,7 @@
       teach,
       place: opts.place || "",
       seed: (P.seed || 1) * 31 + (P.fights || 0),
+      ambush: opts.first || undefined, // 먼저 덮친 쪽이 첫 수를 둔다(SC enter)
       line: guide
         ? `${J(foe.n, "이가")} 손을 뒤로 한 채 섰다. "와 보아라."`
         : teach
