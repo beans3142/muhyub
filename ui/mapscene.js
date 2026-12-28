@@ -85,7 +85,7 @@ WM.townNames = (M, id, l) => { const d = WM.townDepth(M, id), K = WM.cityKnown(M
 let _all = null, _allN = 0; const allPl = () => { const n = Object.keys(G.PLACES2 || {}).length; if (!_all || _allN !== n) { _all = Object.entries(G.PLACES2 || {}); _allN = n; } return _all; };
 WM.offWall = function (id, x, y) { if (!G.LIFE.SETTLE) return [x, y]; const all = allPl(); for (let n = 0; n < 2; n++) for (const [o, p] of all) { if (Math.abs(p.x - x) > 11 || Math.abs(p.y - y) > 9) continue; const R = cityR(o, p); if (!R) continue; const dx = x - p.x, dy = y - p.y, a = R[0] + 1.75, b = R[1] + 1.25, q = ((Math.abs(dx) / a) ** 3.2 + (Math.abs(dy - .15) / b) ** 3.2) ** (1 / 3.2); if (q >= 1 || q < .01) continue; x = p.x + dx / q; y = p.y + (dy - .15) / q + .15; } return [x, y]; };
 const mix = (a, b, t) => { const h = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-WM.cityOpen = k => k < .0455; // 이보다 가까우면 도시 그림 하나가 풀려 성벽과 집들이 보인다
+WM.cityOpen = k => k < .07; // 이보다 가까우면 도시 그림 하나가 풀려 성벽과 집들이 보인다
 const way = (g, ct, z = 4) => { ct.insertAdjacentHTML('beforebegin', `<g class="swy${z}"></g>`); return ct.previousElementSibling; }; // 성 밖과 들판의 것들이 서는 켜
 WM.scene = function (svg, M) {
   const g = svg.querySelector('.wm-scn'); if (!g || !M || !M.P || !G.LIFE.GROUND || !G.LIFE.SETTLE || !G.BLD) return; const zl = +svg.dataset.zl; if (zl < 3) return; const v = svg.viewBox.baseVal;
