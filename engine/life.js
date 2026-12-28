@@ -6375,6 +6375,7 @@ function* havocAtHome(P) {
   const text = `${P.era.why ? P.era.why + ' ' : ''}그 난리가 끝내 ${home}까지 닿았다. ${foe[1]}. ${J(foe[0], '이가')} 고을로 들이닥친다는 말에 집집마다 짐을 쌌다.`;
   // 아이: 고르는 것은 어른이다. 아이는 그 곁에서 무엇을 붙잡을지만 고른다
   if (P.age < 13) {
+    if (LIFE.RUIN) LIFE.RUIN.hit(P, 'p:' + P.place); // 지도에 불탄 자리로 남는다(v2/engine/world/ruin.js)
     const lead = elder ? `${J(elder.rels.includes('아버지') ? '아버지' : '어머니', '이가')} 나를 들쳐 업었다.` : '이웃 아주머니가 내 손목을 잡아끌었다.';
     const opts = [[kin ? `${kin.name}의 손을 놓지 않는다` : '눈을 꼭 감고 매달린다', '어른 걸음을 따라가야 한다'], ['집에 두고 온 것을 돌아본다', '아끼던 것이 거기 있다']];
     const ch = yield { ask: '난리', text: `${text} ${lead}`, options: opts };
@@ -6396,7 +6397,9 @@ function* havocAtHome(P) {
   const ch = yield { ask: '난리', text, options: opts };
   say(P, text, 'big'); say(P, `▸ ${opts[ch][0]}`, 'pick');
   const act = opts[ch][0] === '위소로 달려가 성문을 지킨다' ? (martial ? '고을 어귀를 막는다' : '장정들 틈에 낀다') : opts[ch][0];
+  const burnt = () => LIFE.RUIN && LIFE.RUIN.hit(P, 'p:' + P.place); // 막아 내지 못한 고을은 지도에 불탄 자리로 남는다
   if (act === '피란한다') {
+    burnt();
     if (gov) { P.merit = Math.max(0, (P.merit || 0) - 10); say(P, '소집 북이 울리는 날에 자리를 비운 일로 위소에서 문책을 받았다.', 'ng'); } // 관원의 피란은 소집 이탈이다(원장 L-A255)
     P.wealth *= 0.7;
     const road = check(P, '지속', 45);
@@ -6408,12 +6411,12 @@ function* havocAtHome(P) {
   if (act === '장정들 틈에 낀다') {
     const c = check(P, '체력', 50);
     say(P, `${gov ? '위소 병기고에서 창을 받았다' : '관아 창고에서 녹슨 창을 받았다'}. 성벽 위에서 사흘 밤을 새웠다. ${c.ok ? '나흘째 아침, 저들이 물러갔다. 옆에 서 있던 사람 셋이 돌아오지 못했다.' : '둘째 날 밤 성문 한쪽이 뚫렸다. 정신없이 창을 내지르다 무언가에 맞고 쓰러졌다.'}`, c.ok ? 'ok' : 'ng');
-    if (!c.ok) { hurtMe(P, 2, { kind: '외상', why: '난리 통에 성벽에서' }); if (P.R() < 0.08) { die(P, '난리 통에 성벽 위에서 쓰러졌다', 'combat'); return; } }
+    if (!c.ok) { burnt(); hurtMe(P, 2, { kind: '외상', why: '난리 통에 성벽에서' }); if (P.R() < 0.08) { die(P, '난리 통에 성벽 위에서 쓰러졌다', 'combat'); return; } }
     else { addFame(P, 15); const nb = makeNpc(P, '같은 성벽을 지킨 장정', [0, 0]); nb.home = P.home; meet(P, nb, '벗'); say(P, `함께 성벽에 섰던 ${J(nb.name, '과와')} 말을 트게 되었다.`, 'bond'); }
     P.wealth *= 0.85; return;
   }
   if (act === '식구부터 숨긴다') {
-    const c = check(P, '수읽기', 50);
+    const c = check(P, '수읽기', 50); burnt();
     say(P, c.ok ? '움 입구를 짚단으로 덮고 그 위에 앉아 있었다. 문을 부수고 들어온 자들은 빈 부엌을 뒤지다 나갔다. 식구는 모두 무사했다.' : '움 입구를 짚단으로 덮었지만 한 놈이 짚단을 걷어찼다. 그놈과 엉겨 붙어 뒹굴었다.', c.ok ? 'ok' : 'ng');
     P.wealth *= 0.6;
     // 숨긴 식구의 결말을 이기든 지든, 내가 쓰러져도 적는다(원장 L-A334)
@@ -6427,7 +6430,7 @@ function* havocAtHome(P) {
   const f = yield* fight(P, n, { lethal: true });
   if (!P.alive) return;
   if (f.win) { addFame(P, 200); P.align = clamp(P.align + 6, -100, 100); say(P, `우두머리가 쓰러지자 나머지가 흩어졌다. 고을 사람들이 ${gov ? '성문' : '다리'} 앞까지 나와 내 이름을 불렀다. ${home}에서 내 이름을 모르는 사람이 없게 되었다.`, 'ok'); }
-  else { P.wealth *= 0.5; say(P, `밀렸다. ${gov ? '성문을' : '다리를'} 내주고 물러섰다. 그날 밤 ${home}의 절반이 불탔다.`, 'ng'); }
+  else { burnt(); P.wealth *= 0.5; say(P, `밀렸다. ${gov ? '성문을' : '다리를'} 내주고 물러섰다. 그날 밤 ${home}의 절반이 불탔다.`, 'ng'); }
 }
 // ---------- 활동 범위(10단계 9-4) ----------
 const RANGE_NAME = ['고을', '지방', '몇 성', '천하'];
