@@ -306,19 +306,30 @@ if (C || LIVE) {
   async function showEv(evs, at, quick) {
     for (const e of evs) { try { await showOne(e, at); } catch (err) { console.error('싸움 글 하나를 그리다 멈췄다', e && e.k, err); } } // 사건 하나에서 예외가 나도 싸움이 서지 않는다(2026-12-22 사용자: 자동 전투가 자꾸 멈춘다)
   }
+  // 막은 수는 두 번에 한 번 몇 합을 주고받다 맞물린다. 한 경지 넘게 벌어진 사이에서는 주고받지 못하고 한 번에 멎는다
+  let guardTurn = 0, lastHit = 0;
+  const guardHow = e => { const a = B.fighters[e.who], d = B.fighters[e.to] || B.fighters[e.who === 'me' ? foeId : 'me'], t = e.k === 'block' && !e.emit && Math.abs((a.realm || 0) - (d.realm || 0)) <= 1 && guardTurn++ % 2 === 0; lastHit = t && window.BLADE && BLADE.ok() ? 380 : 0; return t ? 'trade' : e.k === 'block' ? 'block' : 'parry'; };
   async function showOne(e, at) {
     {
       const line = (SAY && SAY.event(e)) || (MV && MV.say(e)) || BOUT.say(B, e); if (e.k === 'gap' && (line || e.told)) toldGap = e.gap; if (!line || e.k === 'end') return;
       beatOf(e);
-      const [x, y] = spot(at || 'torso');
+      const [x, y] = spot(e.emit && e.who === 'me' ? 'torso' : at || 'torso'); // 몸 밖으로 낸 기운은 짚은 부위가 아니라 상대를 통째로 덮는다
       if (e.k === 'clash' || e.k === 'snap') await powerFx(e);
       if (e.emit && window.STRIKE.emit && ['hit', 'break', 'slip', 'block', 'parry', 'evade'].includes(e.k)) {
         const mine = e.who === 'me', f = B.fighters[e.who], X = innerWidth / 2, Y = innerHeight * .5;
-        STRIKE.emit(e.emit, mine ? { x, y, S: FIGFIT.body($('#foe').querySelector('img')).h * .8, from: [X, innerHeight * .98], tint: auraOf(f) } : { x: X, y: Y, S: innerHeight * .95, from: spot('torso'), tint: auraOf(f) });
+        STRIKE.emit(e.emit, mine ? { x, y, S: FIGFIT.body($('#foe').querySelector('img')).h * .8, from: [X, innerHeight * .98], tint: auraOf(f), way: f.way } : { x: X, y: Y, S: innerHeight * .95, from: spot('torso'), tint: auraOf(f), way: f.way, mine: false });
         await wait(e.emit === 'mind' ? 520 : 260);
       }
       const HITS = ['hit', 'break', 'slip'], spar = B.spec.spar, foeEl = $('#foe'), F = FIGFIT.body(foeEl.querySelector('img'));
-      if (e.to && e.to !== 'me' && HITS.includes(e.k)) {
+      if (e.shell && window.BLADE && BLADE.ok()) { // 호신강기: 온몸을 감싼 막이 받는다. 막아 냈으면 여기서 끝나고, 깨졌으면 이어서 맞는다
+        const toMe = e.to === 'me', d = B.fighters[e.to], a = B.fighters[e.who], [hx, hy] = toMe ? [innerWidth * (.5 + (Math.random() - .5) * .16), innerHeight * .40] : [x, y], dir = toMe ? Math.PI / 2 + .5 : x < innerWidth / 2 ? -.35 : Math.PI + .35;
+        if (toMe) await rush();
+        const r = foeEl.getBoundingClientRect(); BLADE.shell(toMe ? { x: innerWidth / 2, y: innerHeight * .86, rx: Math.min(innerHeight, innerWidth * 1.2) * .60, ry: Math.min(innerHeight, innerWidth * 1.2) * .60, hx, hy, dir, back: -Math.PI / 2, way: d.way, by: a.way, mine: false, crack: e.crack } : { x: F.x || r.left + r.width / 2, y: (r.top + r.bottom) / 2, rx: F.h * .53, ry: F.h * .53, hx, hy, dir, back: dir + Math.PI, way: d.way, by: a.way, crack: e.crack });
+        await wait(130); STRIKE.shake($('#stage'), e.crack ? 12 : 5, dir); if (e.crack) await wait(330);
+      }
+      const held = e.shell && !e.crack && window.BLADE && BLADE.ok();
+      if (held) await wait(420);
+      else if (e.to && e.to !== 'me' && HITS.includes(e.k)) {
         // 내 수가 닿는다: 아래쪽 내 자리에서 짚은 급소로
         const st = STRIKE.read(e, B.fighters.me), f = B.fighters[e.to], dir = x < innerWidth / 2 ? -.35 : Math.PI + .35, kill = f.dead === true && !spar;
         STRIKE.paint(Object.assign(st, { x, y, S: F.h * .8, dir, spar })); flash('hit', x, y); jolt();
@@ -330,18 +341,18 @@ if (C || LIVE) {
         // 상대의 수가 내게 온다: 들이치는 몸 → 눈앞을 지나는 획
         const st = STRIKE.read(e, B.fighters[e.who]), X = innerWidth / 2, Y = innerHeight * .5, S = innerHeight * .95, dir = Math.PI / 2 + .5;
         await rush();
-        if (HITS.includes(e.k)) { STRIKE.paint(Object.assign(st, { x: X, y: Y, S, dir, spar })); bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', X, Y); STRIKE.shake($('#stage'), 7 + 18 * st.power, dir); wounds++; }
-        else if (e.k === 'evade') STRIKE.paint(Object.assign(st, { x: X + (Math.random() < .5 ? -1 : 1) * innerWidth * .17, y: Y, S: S * .8, dir, spar: true, power: 0, elem: '' }));
+        if (HITS.includes(e.k)) { STRIKE.paint(Object.assign(st, { x: X, y: Y, S, dir, spar, mine: false })); bleedAdd(SIDE[e.maim] || (Math.random() < .5 ? 'l' : 'b'), Math.min(.6, e.dmg * 2.2)); flash('red', X, Y); STRIKE.shake($('#stage'), 7 + 18 * st.power, dir); wounds++; }
+        else if (e.k === 'evade') STRIKE.paint(Object.assign(st, { x: X + (Math.random() < .5 ? -1 : 1) * innerWidth * .17, y: Y, S: S * .8, dir, spar: true, power: 0, elem: '', miss: true, mine: false }));
         else {
-          STRIKE.guard({ x: X, y: Y * .92, S: S * .8, dir, how: e.k === 'block' ? 'block' : 'parry', bare: ['fist', 'palm'].includes(st.w) || !!(MV && MV.bare(B.fighters.me)) }); STRIKE.shake($('#stage'), e.k === 'block' ? 7 : 3, dir);
-          if (e.k === 'counter') { await wait(190); const [cx, cy] = spot('torso'); STRIKE.paint(Object.assign(STRIKE.read({ art: '되받아치기', dmg: e.dmg }, B.fighters.me), { x: cx, y: cy, S: F.h * .8, dir: -.35, spar })); jolt(); STRIKE.recoil(foeEl, F.h * .04, 0, 3); }
+          STRIKE.guard({ x: X, y: Y * .92, S: S * .8, dir, how: guardHow(e), bare: ['fist', 'palm'].includes(st.w) || !!(MV && MV.bare(B.fighters.me)), mine: false, lv: st.lv, way: st.way, glv: B.fighters.me.realm, gway: B.fighters.me.way, shake: $('#stage') }); await wait(lastHit); STRIKE.shake($('#stage'), e.k === 'block' ? 8 : 3, dir);
+          if (e.k === 'counter') { await wait(190); const [cx, cy] = spot('torso'); STRIKE.paint(Object.assign(STRIKE.read({ art: '되받아치기', dmg: e.dmg }, B.fighters.me), { x: cx, y: cy, S: F.h * .8, dir: -.35, spar, mine: true })); jolt(); STRIKE.recoil(foeEl, F.h * .04, 0, 3); }
         }
       } else if (e.who === 'me' && ['block', 'parry', 'evade', 'miss', 'counter'].includes(e.k)) {
         // 내 수가 막혔다: 상대가 비키면 빈 자리를 지나고, 막으면 부딪힌다
         const st = STRIKE.read(e, B.fighters.me), dir = x < innerWidth / 2 ? -.35 : Math.PI + .35;
-        if (e.k === 'evade' || e.k === 'miss') { STRIKE.dodge(foeEl, Math.cos(dir) * F.h * .16); STRIKE.paint(Object.assign(st, { x, y, S: F.h * .7, dir, spar: true, power: 0, elem: '' })); }
-        else { STRIKE.guard({ x, y, S: F.h * .75, dir, how: e.k === 'block' ? 'block' : 'parry', bare: ['fist', 'palm'].includes(st.w) || !!(MV && MV.bare(B.fighters[foeId])) }); STRIKE.recoil(foeEl, Math.cos(dir) * F.h * .015, 0); STRIKE.shake($('#stage'), e.k === 'block' ? 5 : 2, dir); }
-        if (e.k === 'counter') { await rush(); STRIKE.paint(Object.assign(STRIKE.read({ art: '되받아치기', dmg: e.dmg }, B.fighters[foeId]), { x: innerWidth / 2, y: innerHeight * .5, S: innerHeight * .9, dir: Math.PI / 2, spar })); flash('red', innerWidth / 2, innerHeight * .5); bleedAdd('b', Math.min(.6, e.dmg * 2.2)); }
+        if (e.k === 'evade' || e.k === 'miss') { STRIKE.dodge(foeEl, Math.cos(dir) * F.h * .16); STRIKE.paint(Object.assign(st, { x, y, S: F.h * .7, dir, spar: true, power: 0, elem: '', miss: true })); }
+        else { STRIKE.guard({ x, y, S: F.h * .75, dir, how: guardHow(e), bare: ['fist', 'palm'].includes(st.w) || !!(MV && MV.bare(B.fighters[foeId])), lv: st.lv, way: st.way, glv: B.fighters[foeId].realm, gway: B.fighters[foeId].way, shake: $('#stage') }); await wait(lastHit); STRIKE.recoil(foeEl, Math.cos(dir) * F.h * .015, 0); STRIKE.shake($('#stage'), e.k === 'block' ? 5 : 2, dir); }
+        if (e.k === 'counter') { await rush(); STRIKE.paint(Object.assign(STRIKE.read({ art: '되받아치기', dmg: e.dmg }, B.fighters[foeId]), { x: innerWidth / 2, y: innerHeight * .5, S: innerHeight * .9, dir: Math.PI / 2, spar, mine: false })); flash('red', innerWidth / 2, innerHeight * .5); bleedAdd('b', Math.min(.6, e.dmg * 2.2)); }
       }
       if (e.k === 'fall') { $('#foe').classList.toggle('stagger', false); if (e.who !== 'me') $('#foe').classList.add(B.spec.spar ? 'lower' : 'kneel'); else bleedAdd('b', .5); }
       const ins = e.k === 'insight' || e.k === 'dono';

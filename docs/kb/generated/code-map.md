@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d1a822dfe500c21981c496ff056794d7bda6ef0ca38b54d390d2bcdf33bf6dd1`
+런타임 지문: `fc706152b0378d54212ec111b2c11345792c9cb9871a4580540ff1d7f6687fda`
 
 ## 도메인별 핵심 경로
 
@@ -1288,16 +1288,17 @@ base: `(없음)`
 | [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 526 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 455 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 466 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 403 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
+| [v2/combat/draft/blade.js](../../../v2/combat/draft/blade.js) | 206 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
 | [v2/combat/draft/figfit.js](../../../v2/combat/draft/figfit.js) | 45 | 직접 src 목록 없음 |
 | [v2/combat/draft/fx.js](../../../v2/combat/draft/fx.js) | 156 | 직접 src 목록 없음 |
 | [v2/combat/draft/moves.js](../../../v2/combat/draft/moves.js) | 209 | 직접 src 목록 없음 |
 | [v2/combat/draft/status-ui.js](../../../v2/combat/draft/status-ui.js) | 112 | 직접 src 목록 없음 |
-| [v2/combat/draft/strike.js](../../../v2/combat/draft/strike.js) | 178 | 직접 src 목록 없음 |
+| [v2/combat/draft/strike.js](../../../v2/combat/draft/strike.js) | 181 | 직접 src 목록 없음 |
 | [v2/combat/draft/wake.js](../../../v2/combat/draft/wake.js) | 59 | 직접 src 목록 없음 |
 | [v2/combat/draft/wakefx.js](../../../v2/combat/draft/wakefx.js) | 362 | v2/index.html #1 |
 | [v2/combat/draft/yeon-core.js](../../../v2/combat/draft/yeon-core.js) | 116 | 직접 src 목록 없음 |
