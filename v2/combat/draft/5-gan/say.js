@@ -145,7 +145,7 @@
     // 하고 나면 어떻게 되는가. 앞의 것일수록 급하다. 판정기 값이 그럴 때만 말한다
     function after(m, plan) {
       const a = me(), f = foe(), heavy = /강|중/.test(plan.shown || plan.myo);
-      const twice = late => { const q = BOUT.queueX(B, 5, { me: a.t + late, [f.id]: Math.max(B.clock, f.t) + BOUT.baseWait(B, f) }).map(x => x.id); return q[0] !== 'me'; };
+      const twice = late => { const q = BOUT.queueX(B, 5, { me: a.t + late, [f.id]: Math.max(B.clock, f.t) + BOUT.baseWait(B, f) }).map(x => x.id), i = q.indexOf(f.id), j = q.indexOf('me'); return i >= 0 && (j < 0 || i < j); };
       if (m.guard === '막기' && a.sta < .3) return '내 숨이 얼마 남지 않았다. 오래는 못 받는다.';
       if (m.enter) return '되면 숨 돌릴 틈 없이 내가 친다.';
       if (m.late && twice(m.late)) return '대신 저쪽이 한 번 더 온다.';
@@ -257,7 +257,9 @@
       if (lost) return log.fooled > 1 ? `${n}의 눈속임에 거듭 넘어갔다.` : log.gave && !log.took ? '내준 만큼 돌려받지 못했다.' : (f.realm || 0) > (me().realm || 0) ? '끝까지 손이 보이지 않았다. 아직 넘볼 사람이 아니다.' : me().sta < .25 ? '숨이 먼저 바닥났다.' : f.readMe && f.readMe.habitK ? `${J(n, '이', '가')} 내 버릇을 읽고 있었다.` : '';
       return '';
     }
-    return { sight, foeLine, guards, attack, event, why, log, wpn };
+    // 초식이 손에 익은 정도(여럿이 싸우는 화면의 초식 패 설명에 쓴다)
+    const handSay = form => form && form.hand != null ? handWord(form.n, BOUT.handOf(B, me(), form), form.fu) : '';
+    return { sight, handSay, foeLine, guards, attack, event, why, log, wpn };
   }
   window.DUELSAY = { make, WHY, NAME, RAW, PANIC, GUESS, HAND };
 })();

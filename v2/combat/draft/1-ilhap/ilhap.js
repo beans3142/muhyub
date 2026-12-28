@@ -198,9 +198,36 @@ function hintMyo(k) {
 
 // ---------- 받기: 상대가 들어올 때 기척을 보고 받는 법을 고른다 ----------
 const GNOTE = { 막기: '가장 무난하다 · 막아도 조금은 다친다', 흘리기: '잘 흘리면 틈이 생긴다 · 놓치면 더 깊이 맞는다', 피하기: '잘 피하면 다치지 않는다 · 놓치면 그대로 맞는다', 되받아치기: '잘 되면 내 수가 먼저 닿는다 · 놓치면 가장 깊이 맞는다' };
+// 이름 있는 상대마다 하나씩: 내 눈높이에 맞춘 설명과 떠오르는 수(5-gan/say.js, docs/phases/p35-duel-sight.md). 무리는 예전 방식 그대로다
+const EYES = {};
+const eyeOf = id => { const f = B && B.fighters[id]; if (!f || f.mob || f.side !== 'foe' || !window.DUELSAY || !window.MOVES) return null; return EYES[id] || (EYES[id] = DUELSAY.make(B, id, MOVES.mem(B, id))); };
+const lineOfEvent = e => { const o = e.who === 'me' ? e.to : e.to === 'me' ? e.who : null, eye = o && eyeOf(o); return (eye && eye.event(e)) || BOUT.say(B, e); };
+// 이 수를 받고 나서 내가 움직이기 전에 들어올 다른 상대. 눈이 트인 사람만 알아챈다
+function nextFoe(plan) {
+  const eye = eyeOf(plan.who); if (!eye || eye.sight() < 2) return '';
+  const q = BOUT.queueX(B, 6).map(x => x.id), at = q.indexOf('me'), id = q.slice(0, at < 0 ? q.length : at).find(x => x !== plan.who && B.fighters[x] && B.fighters[x].side === 'foe');
+  return id ? ` 그 뒤에서 ${nm(id)}${MOVES.J(nm(id), '이', '가').slice(nm(id).length)} 틈을 노린다.` : '';
+}
 function askGuard(plan) {
   return new Promise(res => {
     const box = $('#weights'); box.innerHTML = ''; box.hidden = false; box.classList.remove('done', 'open');
+    const eye = eyeOf(plan.who), seen = eye && plan.line && eye.guards(plan);
+    if (seen && seen.length) {
+      box.classList.add('seen');
+      box.innerHTML = `<p class="wlead${plan.seenFake ? ' sawit' : ''}">${eye.foeLine(plan)}${nextFoe(plan)}</p>`;
+      seen.forEach((L, i) => {
+        const r = L.react, b = document.createElement('button');
+        b.className = `wt g ${r.guard === '내주기' || r.trap ? 'risk' : 'def'}${L.feel ? ' ' + L.feel : ''}`; b.style.setProperty('--i', i); b.dataset.g = r.guard;
+        b.innerHTML = `<b>${L.name}</b><em>${L.sub}</em>`;
+        b.onclick = () => { if (box.classList.contains('done')) return; box.classList.add('done'); setTimeout(() => { box.hidden = true; box.classList.remove('done', 'seen'); }, 300); res(r); };
+        box.appendChild(b);
+      });
+      requestAnimationFrame(() => box.classList.add('open'));
+      const k = Math.max(0, seen.findIndex(L => L.feel === 'lean'));
+      window.NEXT = ['wait:1600', `hover:.wt.g >> nth=${k}`, 'wait:700', `click:.wt.g >> nth=${k}`];
+      return;
+    }
+    box.classList.remove('seen');
     const o = BOUT.options(B);
     let bi = 0, bp = -1;
     o.guards.forEach((g, i) => {
@@ -342,7 +369,7 @@ function ctShow(q, label) {
 // ---------- 사건 연출 ----------
 const SPLIT_ART = /횡소|직도|일도|개산|양단|베기/;
 async function show(e, opt = {}) {
-  const line = BOUT.say(B, e);
+  const line = lineOfEvent(e);
   if (['hit', 'break', 'slip', 'block', 'parry', 'evade', 'counter', 'miss'].includes(e.k)) {
     const a = fig(e.who), t = fig(e.to), hit = ['hit', 'break', 'slip'].includes(e.k); if (!a || !t) return;
     const A = B.fighters[e.who], D = B.fighters[e.to], spar = B.spec.spar, st = STRIKE.read(e, A), c = clash(a, t, st), mineHurt = sideOf(e.to) !== 'foe', S = c.S;
@@ -379,9 +406,10 @@ async function show(e, opt = {}) {
 async function play(evs) { for (const e of evs) await show(e); sync(); ctShow(null); }
 
 // ---------- 내 차례 ----------
+const handNote = f => { const eye = eyeOf(marked) || eyeOf(B.main) || eyeOf(Object.keys(B.fighters).find(id => eyeOf(id))), t = eye ? eye.handSay(f).replace(/\.$/, '') : ''; return t ? ' · ' + t : ''; };
 function forms() {
   const o = BOUT.options(B);
-  const base = o.forms.map(f => ({ n: f.n, my: (BOUT.MYO[selMyo] || {}).g || BOUT.GLYPH[f.sty], cls: famCls(selMyo), src: f, dt: `${MYW[selMyo] || ''} 친다 · ${f.pow >= 0.6 ? '깊게 든다' : f.pow >= 0.48 ? '고르게 든다' : '가볍다'}${f.t === '살' ? ' · 절초 · 내공 소모 큼' : ''}` }));;
+  const base = o.forms.map(f => ({ n: f.n, my: (BOUT.MYO[selMyo] || {}).g || BOUT.GLYPH[f.sty], cls: famCls(selMyo), src: f, dt: `${MYW[selMyo] || ''} 친다 · ${f.pow >= 0.6 ? '깊게 든다' : f.pow >= 0.48 ? '고르게 든다' : '가볍다'}${f.t === '살' ? ' · 절초 · 내공 소모 큼' : ''}${handNote(f)}` }));
   // 나만의 수(특성·경지, bout.js SPECIAL): 가장 센 초식으로 낸다. 숨 고르기(calm)와 달아나기(flee)는 아래 단추가 맡는다
   const strong = o.forms.filter(f => !f.no).slice().sort((a, b) => b.pow - a.pow)[0];
   const sps = strong && BOUT.specialMoves ? BOUT.specialMoves(B, marked || B.main).filter(x => x.id !== 'calm' && !x.flee) : [];
@@ -442,7 +470,7 @@ async function round(joins) {
     if (plan && plan.to === 'me' && !plan.stance && !(B.fighters[plan.who] || {}).mob && !(window.BOUT_AUTO && window.BOUT_AUTO.on)) {
       $('#myos').classList.add('gone');
       setSeal(plan.who, plan.my, famCls(plan.shown));
-      say(`<em>${nm(plan.who)}</em> — ${plan.tell}`); ctShow(null); replay(fig(plan.who), 'tense');
+      say(eyeOf(plan.who) && plan.line ? `<em>${nm(plan.who)}</em>${MOVES.J(nm(plan.who), '이', '가').slice(nm(plan.who).length)} 내게 온다` : `<em>${nm(plan.who)}</em> — ${plan.tell}`); ctShow(null); replay(fig(plan.who), 'tense');
       await sleep(700);
       const g = await askGuard(plan);
       await play(BOUT.step(B, () => g));
@@ -474,7 +502,7 @@ async function start(spec, joins, bg) {
   B = BOUT.create(spec);
   for (const f of Object.values(B.fighters)) if (f.mob && f.mobImgs) f.mobImgs = f.mobImgs;
   $$('.fig').forEach(f => f.parentNode.removeChild(f)); $('#platesFoe').innerHTML = ''; $('#platesAlly').innerHTML = '';
-  for (const id in ST) delete ST[id];
+  for (const id in ST) delete ST[id]; for (const id in EYES) delete EYES[id];
   if (bg) $('.bg').style.backgroundImage = `url(${bg})`;
   const asM = f => Object.assign({}, f, { mob: f.mobImgs || (f.mob ? f.srcs : null) });
   const srcsOf = f => [].concat(f.mobImgs || (f.mob ? f.srcs || [] : f.src || f.img || [])).map(imgOf);
