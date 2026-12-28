@@ -19,7 +19,7 @@ const open = (P, n, at) => {
   return l.filter(b => b.at === at && s.done[key(id, b)] == null && LV.test(c, b.if));
 };
 // 조건이 많이 붙은 토막일수록 지금 처지에 꼭 맞는 말이다
-const pick = (P, l) => { const w = b => 1 + (b.if || '').split('&').filter(t => t && !/^(데면|가까움|깊음|!전쟁|!혼인|!먼길)$/.test(t)).length * 1.2 + (b.w || 0); let t = l.reduce((a, b) => a + w(b), 0) * P.R(); return l.find(b => (t -= w(b)) <= 0) || l[l.length - 1]; };
+const pick = (P, l) => { const w = b => 1 + Math.max(...(b.if || '').split(',').map(o => o.split('&').filter(t => t && !/^(데면|가까움|깊음|!전쟁|!혼인|!먼길)$/.test(t)).length)) * 1.2 + (b.w || 0); let t = l.reduce((a, b) => a + w(b), 0) * P.R(); return l.find(b => (t -= w(b)) <= 0) || l[l.length - 1]; };
 const play = function* (P, n, b, vars) { const s = st(P), k = key(n.v2id, b); s.done[k] = P.year; n._lvY = P.year; (n.log = n.log || []).push(`${P.age}세 · ${b.t || b.at.replace(/^옴:/, '')}`); const home = !b.bg && !/^옴:/.test(b.at) && (G.LEAD_HOME || {})[n.v2id]; return yield* LV.side(P, n, home ? { id: b.id, play: b.play, bg: home(LV.ctx(P, n.v2id, n), LV.COND) } : !b.bg && IN[b.at] ? { id: b.id, play: b.play, bg: IN[b.at] } : b, b.t || n.name, { here: true, vars }); }; // 배경을 적지 않았으면 그 사람이 사는 곳이다
 
 // ---------- 내가 찾아가서 고른 일 ----------
