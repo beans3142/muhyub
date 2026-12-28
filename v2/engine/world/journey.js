@@ -87,7 +87,7 @@ GO.visit = function (P, n) {
 // ---------- 고른다 ----------
 // o: visit 찾아갈 사람, k 길의 이름(fast cheap ease own), ids와 by는 손수 짠 길, with 함께 갈 사람
 GO.set = function (P, to, o = {}) {
-  if (GO.why(P, to)) return false; const k = o.k || (o.horse ? 'fast' : null); if (k && k !== 'own') P.wayPref = k; P.rpWant = null; P.pendingTravel = to; P.pendingHow = { visit: o.visit || null, k: k || P.wayPref || null }; if (k === 'own') { P.pendingHow.ids = o.ids.slice(); P.pendingHow.by = o.by.slice(); } if (o.with && o.with.length) P.pendingHow.with = o.with.slice(); return true;
+  if (GO.why(P, to)) return false; const k = o.k || (o.horse ? 'fast' : null); if (k && k !== 'own') P.wayPref = k; P.rpWant = null; P.pendingTravel = to; P.pendingHow = { visit: o.visit || null, k: k || P.wayPref || null }; if (k === 'own') { P.pendingHow.ids = o.ids.slice(); P.pendingHow.by = o.by.slice(); } if (o.with && o.with.length) P.pendingHow.with = o.with.slice(); if (o.then) P.pendingHow.then = o.then; /* 닿은 뒤 그 고을 안에서 들를 곳(local.js) */ return true;
 };
 GO.pending = P => P.pendingTravel ? GO.plan(P, P.pendingTravel, howOf(P.pendingHow || {})) : null;
 const howOf = h => ({ k: h.k || (h.horse ? 'fast' : null), ids: h.ids, by: h.by, with: h.with, round: !!h.visit });
@@ -147,11 +147,11 @@ GO.start = function* (P) {
   const why = GO.why(P, to), n = h.visit && P.bonds.find(b => b.id === h.visit); if (why) { say(P, `${n ? `${J(n.name, '을를')} 만나러` : J(nm(to), '으로')} 떠나려던 길은 미루었다. ${why}.`, 'muted'); return; }
   const pl = GO.plan(P, to, howOf(h)), cost = Math.min(P.wealth, pl.cost), mo = pl.mo, mates = (h.with || adultOf(P)).map(id => P.bonds.find(b => b.id === id)).filter(Boolean); P.wealth -= cost; anchor(P); const from = P.place, fee = pl.work ? ' 노잣돈이 모자라 품을 팔며 가기로 했다.' : cost >= 0.05 ? ` 노잣돈으로 ${J(I().money(cost), '을를')} 챙겼다.` : '', withW = mates.length ? `${J(mates.map(x => x.name).join(', '), '과와')} 함께 ` : '';
   if (mo < 1) { // 이웃 고을은 이달 안에 다녀온다
-    hop(P, to); era(P); if (!n) { say(P, `${withW}${wayWord(pl) ? wayWord(pl) + ' ' : ''}며칠을 가 ${nm(to)}에 닿았다.${fee}`); near(P, mates, to); settle(P); return; }
+    hop(P, to); era(P); if (!n) { say(P, `${withW}${wayWord(pl) ? wayWord(pl) + ' ' : ''}며칠을 가 ${nm(to)}에 닿았다.${fee}`); near(P, mates, to); settle(P); after(P, h.then); return; }
     say(P, `${J(n.name, '을를')} 만나러 ${withW}${nm(to)}까지 며칠 길을 갔다.${fee}`); near(P, mates, null); yield* meet(P, n.id); if (P.alive && !P.road && P.place === to) { hop(P, from); era(P); } return;
   }
   if (P._sayLater) P._sayLater = P._sayLater.filter(x => ['world', 'rumor', 'big'].includes(x.cls)); // 집에 있었으면 들었을 말들은 두고 떠난다
-  lay(P, pl, { visit: n ? n.id : null, home: n ? from : null, with: mates.map(x => x.id) });
+  lay(P, pl, { visit: n ? n.id : null, home: n ? from : null, with: mates.map(x => x.id), then: n ? null : h.then || null });
   say(P, `${n ? `${J(n.name, '을를')} 만나러 ${J(nm(to), '으로')}` : J(nm(to), '으로')} ${withW}길을 나섰다. ${wayWord(pl)} 가는 ${GO.road(mo)}이다.${fee}`); I().addAch(P, '길 떠나기');
 };
 GO.month = function* (P) { // 달마다 한 걸음(engine/life.js year). 길이 끝나면 P.road가 비거나 돌아오는 길로 바뀐다
@@ -166,7 +166,7 @@ GO.month = function* (P) { // 달마다 한 걸음(engine/life.js year). 길이 
   if (X.done < X.mo) { hop(P, X.ids[Math.min(X.k, X.ids.length - 2)]); era(P); const i = X.by.findIndex((m, q) => q > 0 && q > k0 && q <= X.k && m !== X.by[q - 1]); if (!X.back && X.mo >= 2 && X.told < (X.mo >= 5 ? 2 : 1) && X.k > 0 && (i > 0 || X.done >= X.mo * (X.told ? 0.7 : 0.4))) { X.told++; say(P, i > 0 ? turnLine(P, X.ids[i], X.by[i - 1], X.by[i]) : roadLine(P, X), 'muted'); } return; }
   hop(P, X.to); era(P); P.road = null; const took = GO.word(Math.max(1, P.year * 12 + (P.month || 1) - X.since));
   kin(P, X); if (X.back) { say(P, `온 길을 되짚어 ${nm(X.to)}에 돌아왔다. 떠난 지 ${took} 만이었다.`); return; }
-  if (!X.visit) { say(P, `${nm(X.to)}에 닿았다. 떠난 지 ${took} 만이었다.`); settle(P); return; }
+  if (!X.visit) { say(P, `${nm(X.to)}에 닿았다. 떠난 지 ${took} 만이었다.`); settle(P); after(P, X.then); return; }
   yield* reach(P, X);
 };
 // 갈아타는 자리의 한 줄
@@ -175,7 +175,7 @@ const turnLine = (P, id, a, b) => `${nm(id)}에서 ${OFF[a] ? OFF[a] + ' ' : ''}
 // 지금 있는 고을에서 남은 길을 다시 짠다. 쓰지 않은 삯은 여섯 푼만 돌려받는다
 function change(P, X, o, why) {
   const left = X.paid * (X.visit ? 0.5 : 1) * Math.max(0, 1 - X.tm[X.k] / Math.max(0.01, X.T)) * 0.6, keep = X.visit ? X.paid * 0.5 : 0; P.wealth += left; const pl = o.ids ? GO.own(P, o.ids, o.by, { with: X.with }) : W.best(P, X.to, o.k || 'mid', { with: X.with, ban: o.ban }); if (!pl || pl.none || pl.short || pl.ids[0] !== P.place) { P.wealth -= left; return null; }
-  P.wealth = Math.max(0, P.wealth - pl.cost); const f = X.k < X.ids.length - 1 && pl.ids[1] === X.ids[X.k + 1] ? Math.max(0, Math.min(0.95, (X.at - X.cum[X.k]) / Math.max(0.01, X.cum[X.k + 1] - X.cum[X.k]))) : 0, t0 = f * pl.tm[1], nx = lay(P, pl, { t0, at: f * pl.cum[1], mo: Math.max(1, Math.round(pl.T - t0)), from: X.from, visit: X.visit, home: X.home, since: X.since, with: X.with, told: X.told, rest: X.rest, snag: X.snag, how: o.k || X.how, paid: pl.cost + keep, go: (X.go || [X.ids[0]]).concat(X.ids.slice(1, X.k + 1)), goBy: (X.goBy || []).concat(X.by.slice(0, X.k)) });
+  P.wealth = Math.max(0, P.wealth - pl.cost); const f = X.k < X.ids.length - 1 && pl.ids[1] === X.ids[X.k + 1] ? Math.max(0, Math.min(0.95, (X.at - X.cum[X.k]) / Math.max(0.01, X.cum[X.k + 1] - X.cum[X.k]))) : 0, t0 = f * pl.tm[1], nx = lay(P, pl, { t0, at: f * pl.cum[1], then: X.then || null, mo: Math.max(1, Math.round(pl.T - t0)), from: X.from, visit: X.visit, home: X.home, since: X.since, with: X.with, told: X.told, rest: X.rest, snag: X.snag, how: o.k || X.how, paid: pl.cost + keep, go: (X.go || [X.ids[0]]).concat(X.ids.slice(1, X.k + 1)), goBy: (X.goBy || []).concat(X.by.slice(0, X.k)) });
   say(P, `${why || `${nm(P.place)}에서 가는 방법을 바꾸었다.`} 남은 길은 ${W.say(pl)} ${GO.word(nx.mo)} 더 간다.${pl.work ? ' 노잣돈이 떨어져 품을 팔며 간다.' : ''}`, 'act'); return nx;
 }
 // 도중에 탈것을 버리게 되는 일. 한 길에 많아야 한 번이다. 물음은 띄우지 않고 남은 길을 다시 짠 뒤 알린다. 마음에 들지 않으면 화면에서 바꾼다
@@ -191,6 +191,7 @@ function kin(P, X) { const l = (X.with || []).map(id => P.bonds.find(b => b.id =
 GO.here = (P, n) => !P.road || n.id === P.comp || (P.road.with || []).includes(n.id) || GO.where(P, n) === P.place && P.place !== P.road.from; // 길 위에서 부르면 올 수 있는 사람
 // 쫓는 사람의 눈을 피하는 정도(engine/life.js year). 배와 상단에 섞이거나 산을 넘으면 찾기 어렵다
 GO.hide = P => P.road ? (G.WAYS[nowWay(old(P.road))] || {}).hide || 0 : 0;
+const after = (P, then) => { if (then && LIFE.LOC) LIFE.LOC.arrive(P, then); };
 function settle(P) { era(P); for (const x of (P.era && P.era.local) || []) say(P, x + '.', 'world'); if (LIFE.E && LIFE.E.arrive) LIFE.E.arrive(P); }
 const homeward = (P, X) => { if (P.alive && !P.road && !P.jail && !P.captivity && X.home && X.home !== P.place) backLay(P, X, X.home); };
 function* meet(P, id) { P._visitAt = id; P.rpWant = id; try { yield* RP.visitNow(P); } finally { P._visitAt = null; } }
