@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ce649278423b6001bacc2770f61513e18ee5f3e8e148b7184e21256089a9b434`
+런타임 지문: `d796a037a7d09f6f0e085f9efe56148c029c84f84baa763caa58cf71edd512c7`
 
 ## 도메인별 핵심 경로
 
@@ -2166,7 +2166,7 @@ base: `(없음)`
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
 | [tools/checks/suite.json](../../../tools/checks/suite.json) | 113 | 직접 src 목록 없음 |
-| [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 666 | 직접 src 목록 없음 |
+| [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 668 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 147 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
 | [tools/checks/worldmap_check.js](../../../tools/checks/worldmap_check.js) | 42 | 직접 src 목록 없음 |
