@@ -96,16 +96,16 @@ function zoneCard(P) {
   if (!ward) { if (at.length) rows.push(['여기에는', at.map(say).join('. ') + '.']); if (X) rows.push(['힘쓰는 쪽', X.hold ? `${X.hold.n}${X.hold.small ? '' : { 정: ' · 정파', 사: ' · 사파', 마: ' · 마교' }[X.hold.t] || ''}` : '아무도 힘을 쓰지 않는다']); }
   else rows.push(['사는 사람', v.live + '.']);
   const uniq = l => [...new Set(l)]; const kin = uniq(of('kin').map(e => nm(e.to))), get = of('give').filter(e => !e.out), put = of('give').filter(e => e.out);
-  if (kin.length) rows.push([ward ? '가까운 동네' : '사돈 마을', kin.join(', ')]); for (const e of of('feud')) rows.push(['다툼', `${J2(nm(e.to), '과와')} ${e.say}.`]);
+  if (kin.length) rows.push([ward ? '가까운 동네' : '사돈 마을', kin.join(', ')]); for (const e of of('feud')) rows.push(['다툼', L.LOC && L.LOC.settled(P, e.a, e.b) ? `${J2(nm(e.to), '과와')} 벌이던 다툼은 내가 나선 뒤로 끝났다.` : `${J2(nm(e.to), '과와')} ${e.say}.`]);
   if (get.length) rows.push([ward ? '얻는 것' : '사 오는 것', get.map(e => `${J2(e.good, '을를')} ${nm(e.to)}에서`).join(', ')]); if (put.length) rows.push([ward ? '내놓는 것' : '대 주는 것', uniq(put.map(e => e.good)).map(g => `${J2(g, '을를')} ${put.filter(e => e.good === g).slice(0, 3).map(e => nm(e.to)).join(', ')}에`).join(' · ')]);
   if (folk.length) rows.push(['아는 사람', folk.slice(0, 5).map(b => b.name).join(', ')]);
-  const lone = z.lone.map(x => `${x.n}(${nm(x.by)} 곁)`).join(', ');
+  const W0 = window.WAY, here = L.LOC && L.LOC.spot(P, (ward ? 'w:' : 'v:') + v.id), fw = here ? L.LOC.famWord(P, here) : '', goHere = here && P.age >= 6 ? `${fw ? `<div class="zc-r"><span>나와는</span><div>${esc(fw)}.</div></div>` : ''}${W0.go(P, here)}` : '';
   return `<div class="zc"><div class="h5">${z.stay ? '우리 동네' : '가까운 동네'}</div><p class="zc-h">${ward ? `${esc(z.n)}에 산다. 맞닿은 동네끼리 일감과 품을 주고받는다.` : `${esc(z.n)}을 함께 보는 마을들이다. 장은 닷새 가운데 ${esc(D.MARKET_DAY[z.day])}에 선다.`}</p>
     <svg class="zc-s" viewBox="0 0 ${W} ${H}" role="img" aria-label="우리 동네 약도">${LN.give}${LN.kin}${LN.feud}${vil.map(node).join('')}</svg>
     <div class="zc-k"><span><i class="k-kin"></i>${ward ? '가까운 동네' : '사돈 마을'}</span><span><i class="k-feud"></i>다툼</span><span><i class="k-give"></i>대는 것</span>${ward ? '' : '<span><i class="k-seat"></i>장터</span>'}</div>
-    <div class="zc-d"><b>${esc(v.n)}</b> <span class="mut">${esc(ward ? (v.k === v.n ? '성 안의 동네' : v.k) : `${v.size} · ${v.work}`)}${mine && z.stay ? ' · 내가 산다' : ''}</span>${rows.map(([a, b]) => `<div class="zc-r"><span>${esc(a)}</span><div>${esc(b)}</div></div>`).join('')}</div>${lone ? `<p class="zc-l"><span>외딴집</span> ${esc(lone)}</p>` : ''}</div>`;
+    <div class="zc-d"><b>${esc(v.n)}</b> <span class="mut">${esc(ward ? (v.k === v.n ? '성 안의 동네' : v.k) : `${v.size} · ${v.work}`)}${mine && z.stay ? ' · 내가 산다' : ''}</span>${rows.map(([a, b]) => `<div class="zc-r"><span>${esc(a)}</span><div>${esc(b)}</div></div>`).join('')}${goHere}</div></div>${W0 ? W0.spots(P, { skip: z.k }) : ''}`;
 }
-const zoneBind = root => root.querySelectorAll('[data-zv]').forEach(g => g.onclick = () => { zoneSel = g.dataset.zv; const c = root.querySelector('.zc'); if (c) { c.outerHTML = zoneCard(P_()); zoneBind(root); } });
+const zoneBind = root => root.querySelectorAll('[data-zv]').forEach(g => g.onclick = () => { zoneSel = g.dataset.zv; const c = root.querySelector('.zc'); if (c) { const nx = c.nextElementSibling; if (nx && nx.classList.contains('wy-loc')) nx.remove(); c.outerHTML = zoneCard(P_()); zoneBind(root); } });
 // 인연 한 사람: 얼굴, 이름, 「소속과 직책 · 관계」, 있는 곳
 const whoRow = (P, M, x, at) => { const p = window.PLACES2[x.at], n = typeof unkName === 'function' && unkName(x.n.name) ? '???' : x.n.name, k = 'n:' + x.n.id, v = WAY.opened(k) && L.GO.visit(P, x.n); return `<div class="wrow ${x.k === '원수' ? 'fo' : x.k === '짝' ? 'lv' : ''}" data-who="${x.at}"><span class="wf">${mapFace(P)(x.n)}</span><div><b>${esc(n)}</b><small>${esc([x.job, x.rel].filter(Boolean).join(' · '))}</small>${at ? `<small class="mut">${x.at === M.here ? '같은 고을' : `${esc(p.r)} ${esc(p.n)}`}</small>` : ''}</div><span class="wr-a">${WAY.act(P, x.n)}</span></div>${v && v.ok && v.at ? WAY.plan(P, v.at, x.n) : ''}`; }; // 줄을 누르면 그 고을이, 단추를 누르면 찾아가는 길이 열린다
 const goPlan = (P, id) => WAY.opened('p:' + id) ? WAY.plan(P, id) : ''; // 고른 고을까지의 길 고르기
@@ -141,7 +141,7 @@ function tMap() {
   return `${WAY.strip(P, { quiet: true })}<div class="mp-bar"><b>지금 ${esc(L.atText(P))}</b><span class="mut">· 활동 범위 ${M.range}${rangeWhy(P)}</span><span style="margin-left:auto"></span><button class="mini ${mapAll ? 'ghost' : ''}" data-all="0">범위</button><button class="mini ${mapAll ? '' : 'ghost'}" data-all="1">아는 땅</button><button class="mini ghost" id="bigMapBtn" title="지도를 화면 가득 연다">크게</button></div>
     <div class="mp-views">${viewsOf(M).map(([k, n]) => `<button class="${tabView === k ? 'on' : ''}" data-tv="${k}">${n}</button>`).join('')}</div>
     <div class="mp">${V.svg}</div>${tabView === 'land' ? '' : mapLegend(P, V, false, tabView)}
-    ${sel && sel.id !== M.here ? `<div class="pend" style="background:#fff;border-color:var(--line)"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span>${own ? `<div>· ${esc(own.n)}의 땅${own.goal ? ` — ${esc(own.goal)}` : ''}</div>` : '<div class="mut">· 쥔 세력이 없다</div>'}${markLines(sel, true)}<div class="mp-go">${goBtn(sel)}</div>${goPlan(P, sel.id)}${(l => l.length ? `<div class="h5">이곳의 인연</div>${more(l.map(x => whoRow(P, M, x)), 5, '나머지 사람')}` : '')((M.people || []).filter(x => x.at === sel.id))}</div>` : ''}
+    ${sel && sel.id !== M.here ? `<div class="pend" style="background:#fff;border-color:var(--line)"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span>${own ? `<div>· ${esc(own.n)}의 땅${own.goal ? ` — ${esc(own.goal)}` : ''}</div>` : '<div class="mut">· 쥔 세력이 없다</div>'}${markLines(sel, true)}<div class="mp-go">${goBtn(sel)}</div>${WAY.then(P, sel.id)}${goPlan(P, sel.id)}${(l => l.length ? `<div class="h5">이곳의 인연</div>${more(l.map(x => whoRow(P, M, x)), 5, '나머지 사람')}` : '')((M.people || []).filter(x => x.at === sel.id))}</div>` : ''}
     ${tabView === 'land' && !(sel && sel.id !== M.here) ? zoneCard(P) : ''}${(M.people || []).length ? whoList(P, M) : ''}<div class="h5">볼일 있는 곳</div>${V.marked.map(p => Object.assign({}, p, { mark: p.mark.filter(m => m.k !== '인연') })).filter(p => p.mark.length).map(p => `<div class="mrow" data-p="${p.id}"><div><b>${esc(p.n)}</b> <span class="mut">${esc(p.r)}</span><small>${p.mark.map(m => `${esc(m.k)}: ${esc(m.t)}`).join(' · ')}</small></div>${goBtn(p)}</div>${goPlan(P, p.id)}`).join('') || '<span class="mut">없다.</span>'}${mapSites(V)}${tabView === 'land' ? `<details class="h5d"><summary class="h5">그림의 뜻</summary>${mapLegend(P, V, false, tabView)}</details>` : ''}`; // 고른 고을과 사람이 그림 바로 아래에 온다
 }
 // 지도 탭을 그린 뒤: 글자 크기·겹침 정리, 보기 바꾸기, 범례 칩에 올리면 그 세력만 밝힌다
@@ -187,7 +187,7 @@ function bigDraw(fit) {
   let owners = null;
   if (bigYear != null) { owners = L.mapOwnersAt(P, bigYear) || null; if (owners) for (const id of new Set(Object.values(owners))) if (!M.facs[id]) { const f = L.mapFacInfo(P, id); if (f) M.facs[id] = f; } }
   host.innerHTML = WMAP.render(M, { box, view: bigView, sel: mapSel, owners, deep: true, face: mapFace(P) });
-  WMAP.mount(host, { M, zoom: true, onPick: id => { mapSel = id; bigTab = 'at'; bigDraw(); bigSide(); } });
+  WMAP.mount(host, { M, zoom: true, onPick: id => { mapSel = id; bigTab = 'at'; bigDraw(); bigSide(); }, onSpot: id => { mapSel = P.place; bigTab = 'at'; WAY.pickSpot(id); bigDraw(); bigSide(); const c = document.querySelector('#bigmap .wy-loc .zc-d'); if (c) c.scrollIntoView({ block: 'nearest' }); } });
   bigDraw.owners = owners; bigDraw.M = M;
 }
 // 연대 막대: 다섯 해마다 남긴 판도
@@ -210,7 +210,7 @@ function bigSide() {
   const card = sel ? `<div class="bm-card"><div class="bm-cn"><b>${esc(sel.n)}</b><span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span></div>
     ${own ? `<div class="bm-own"><i style="background:${WMAP.color(own, bigView).fill};border-color:${WMAP.color(own, bigView).edge}"></i><span><b>${esc(own.n)}</b>의 땅${own.mine ? ' · 내 소속' : ''}${!owners && own.goal ? `<small>${esc(own.goal)}</small>` : ''}</span></div>` : '<div class="mut" style="margin:4px 0">쥔 세력이 없는 땅이다.</div>'}
     ${markLines(sel, true)}${rumor.map(s => `<div class="bm-mk">· ${esc(s.k)} 소문${s.want.length ? ` — ${esc(s.want.join('·'))} 쪽이 노린다` : ''}</div>`).join('')}
-    <div class="mp-go">${go(sel)}</div>${goPlan(P, sel.id)}${(l => l.length ? `<div class="h5">이곳의 인연</div>${more(l.map(x => whoRow(P, M, x)), 4, '나머지 사람')}` : '')((M.people || []).filter(x => x.at === sel.id))}${landCard(P, sel.id)}</div>` : '';
+    <div class="mp-go">${go(sel)}</div>${sel.id === M.here ? WAY.spots(P) : WAY.then(P, sel.id)}${goPlan(P, sel.id)}${(l => l.length ? `<div class="h5">이곳의 인연</div>${more(l.map(x => whoRow(P, M, x)), 4, '나머지 사람')}` : '')((M.people || []).filter(x => x.at === sel.id))}${landCard(P, sel.id)}</div>` : '';
   const news = owners ? '' : mapSites(V), key = { fac: '세력', rel: '내 편과 적', name: '사람' }[bigView] || '그림의 뜻';
   const T = [['who', '인연'], ['at', sel ? sel.n : '고을'], news && ['news', '소식'], ['key', key]].filter(Boolean); if (!T.some(t => t[0] === bigTab)) bigTab = 'at';
   const body = bigTab === 'who' ? whoList(P, M) : bigTab === 'news' ? news : bigTab === 'key' ? `${owners ? `<div class="h5">${L.whenWord(P, bigYear)}의 세력</div>` : ''}${mapLegend(P, V, true, bigView)}` : card;

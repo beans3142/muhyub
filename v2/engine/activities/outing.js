@@ -58,6 +58,7 @@ OUT.places = function (P) {
   if (I().heartArt(P) && !P.flags.crippled) add('breath');
   add('range');
   add('shrine');
+  if (PLACE.near) add('near');
   return out;
 };
 
@@ -81,7 +82,8 @@ OUT.go = function* (P) {
 };
 const noteView = function* (n, lines) { yield { outing: { view: 'note', n, lines: [].concat(lines).filter(Boolean) } }; };
 
-const PLACE = {};
+const PLACE = OUT.at = {};
+OUT.use = P => { const o = year(P); o.q[season(P)] = 1; o.n++; }; // 이 철의 걸음을 썼다(v2/engine/world/local.js)
 PLACE.shops = function* (P) { yield* LIFE.ECON.visit(P); return ''; };
 
 // ---------- 객잔 ----------

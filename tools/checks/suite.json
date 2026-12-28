@@ -36,6 +36,7 @@
   {"run": "check_item_art.js", "sec": 0},
   {"run": "check_jianghu_scenes.cjs", "sec": 4},
   {"run": "check_journey.cjs", "sec": 5},
+  {"run": "check_local.cjs", "sec": 6},
   {"run": "check_land.cjs", "sec": 3},
   {"run": "check_lead_born.cjs", "sec": 11},
   {"run": "check_lead_events.cjs --part 1/4", "sec": 260},
