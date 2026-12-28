@@ -2,7 +2,7 @@
 // regress.js와 스스로 여럿을 띄우는 검사는 한도를 다 쓸 수 있으므로, 다른 검사가 돌고 있으면 새로 띄우지 못한다.
 const cp = require('node:child_process'), path = require('node:path'), { CAP } = require(path.join(__dirname, '../../tools/lib/slots.js'));
 const HEAVY = /(?:^|[\s"'(=])(?:[^\s"']*\/)?node\s+(?!--check\b|-c\b)(?:-\S+\s+)*["']?[^\s"';|&]*tools\/(?:checks|qa|metrics|generators)\/([\w-]+)\.c?js/g;
-const FAN = /^(regress|check_story|check_main_arcs|test_v3|v3_metrics|measure_mentor|gen_trifle)$/;
+const FAN = /^(qa|regress|check_story|check_main_arcs|test_v3|v3_metrics|measure_mentor|gen_trifle)$/;
 const list = () => process.platform === 'win32' // 윈도우에는 ps가 없다
   ? cp.execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)\" }"], { encoding: 'utf8' }).replace(/"([^"]*)"/g, '$1').replace(/\\/g, '/').replace(/C:\/Program Files\//gi, 'C:/').replace(/node\.exe/gi, 'node')
   : cp.execFileSync('ps', ['-axo', 'pid=,ppid=,args='], { encoding: 'utf8' });
