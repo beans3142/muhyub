@@ -37,7 +37,7 @@ function rest(sha) { const res = [], strs = l => [...l.replace(/\/\*[\s\S]*?\*\/
   for (const x of res) { for (const h of x.h) { const B = new Set(h.b), N = new Set(h.n); h.b = h.b.filter(s => !N.has(s)); h.n = h.n.filter(s => !B.has(s)); } x.h = x.h.filter(h => h.b.length || h.n.length); } return res; }
 // 바뀐 파일에 걸리는 검사만
 function checksFor(files, keys) { const l = [], add = (...x) => { if (!l.some(y => y.join() === x.join())) l.push(x); }, has = re => files.some(f => re.test(f));
-  if (has(/^(data|engine|v2)\/.*\.(js|html)$/)) add('check_startup.js'); if (has(/^data\/(draw|evl)\//) || keys.some(k => k.startsWith('사건:'))) for (const c of ['check_new_text.cjs', 'check_rules.cjs', 'check_contradictions.cjs', 'check_scene_flow.cjs']) add(c);
+  if (has(/^(data|engine|v2)\/.*\.(js|html)$/)) add('check_startup.js'); if (has(/^(v2\/[^/]+\.(js|html|css)|ui\/.*)$/)) add('check_scene.js'); if (has(/^data\/(draw|evl)\//) || keys.some(k => k.startsWith('사건:'))) for (const c of ['check_new_text.cjs', 'check_rules.cjs', 'check_contradictions.cjs', 'check_scene_flow.cjs']) add(c);
   if (has(/^v2\/data\/side\//)) add('check_side.cjs', 'all', '20'); for (const k of keys) if (/^메인:main_/.test(k) && l.length < 9) add('check_main_arcs.cjs', k.slice(3)); if (has(/^v2\/data\/leadev\//)) add('check_scene_lines.js'); if (has(/^engine\/relationships\//)) add('check_npc_voice.cjs'); return l; }
 
 const line = (r, o) => `<p class="k${{ 길: 1, 값: 2, 조건: 2, '적은 것': 2 }[r[0]] || 0}">${/^(성공|실패)$/.test(r[0]) ? `<i>${r[0]}</i> ` : ''}${o ? mark(r[2], o[2]) : e(r[2]) || '(글 없음)'}</p>`;
