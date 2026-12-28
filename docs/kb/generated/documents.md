@@ -82,6 +82,7 @@
 | design-reference | [docs/design/systems/전투-수치-정리.md](../../../docs/design/systems/%EC%A0%84%ED%88%AC-%EC%88%98%EC%B9%98-%EC%A0%95%EB%A6%AC.md) | 싸움 수치·세부 스탯·특성·무공·깨달음 정리 (2026-12-07 기준 코드) | — |
 | design-reference | [docs/design/world/journey.md](../../../docs/design/world/journey.md) | 길과 이동, 찾아가기 | life |
 | design-reference | [docs/design/world/land.md](../../../docs/design/world/land.md) | 땅과 고을에서 나는 이야기 | life |
+| design-reference | [docs/design/world/my-hall.md](../../../docs/design/world/my-hall.md) | 내가 세운 세력의 터와 건물 | — |
 | design-reference | [docs/design/world/neighborhood.md](../../../docs/design/world/neighborhood.md) | 생활권과 오가는 삶 | — |
 | design-reference | [docs/design/world/v2-cast-150.md](../../../docs/design/world/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
 | design-reference | [docs/design/world/v2-clans.md](../../../docs/design/world/v2-clans.md) | ver 2 세가: 오대세가 밖의 집안들 | world |
@@ -163,6 +164,7 @@
 | phase-design-reference | [docs/phases/p34-trait-grades.md](../../../docs/phases/p34-trait-grades.md) | 34단계: 특성 등급(하·중·상·극), 더함과 곱함, 상한 없는 눈금 | — |
 | design-reference | [docs/phases/p35-duel-sight.md](../../../docs/phases/p35-duel-sight.md) | 35단계: 일대일 싸움의 눈 — 노리는 곳, 받는 수, 초식과 숙련, 허초 | — |
 | design-reference | [docs/phases/p36-duel-affinity.md](../../../docs/phases/p36-duel-affinity.md) | 36단계: 상성, 거리, 숙련, 위력 | — |
+| design-reference | [docs/phases/p37-energy.md](../../../docs/phases/p37-energy.md) | 37단계 — 기운: 정순도, 검기와 강기, 공력대결, 대기만성 | — |
 | phase-design-reference | [docs/phases/p4-factions.md](../../../docs/phases/p4-factions.md) | 단계 4. 소속과 세력 | — |
 | phase-design-reference | [docs/phases/p5-careers.md](../../../docs/phases/p5-careers.md) | 단계 5. 생업과 신분 | organizations |
 | phase-design-reference | [docs/phases/p6-bonds-fame.md](../../../docs/phases/p6-bonds-fame.md) | 단계 6. 인연, 명성, 한 해의 일정 | — |
