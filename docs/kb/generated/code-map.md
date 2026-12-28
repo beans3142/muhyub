@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `ff893a4aae4e0d706f2db928e9e5ae52eb786439207a7e8e1222fe3cf3392cbc`
+런타임 지문: `45fa72f77be9f53eb2da4940a0de59df606fe1b160e18b7aff6b54f095b6493a`
 
 ## 도메인별 핵심 경로
 
@@ -1283,17 +1283,17 @@ base: `(없음)`
 | [v2/combat/draft/1-ilhap/ilhap.css](../../../v2/combat/draft/1-ilhap/ilhap.css) | 434 | 직접 src 목록 없음 |
 | [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 526 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 455 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 167 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 497 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 403 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
 | [v2/combat/draft/cast.js](../../../v2/combat/draft/cast.js) | 73 | 직접 src 목록 없음 |
 | [v2/combat/draft/figfit.js](../../../v2/combat/draft/figfit.js) | 45 | 직접 src 목록 없음 |
 | [v2/combat/draft/fx.js](../../../v2/combat/draft/fx.js) | 156 | 직접 src 목록 없음 |
-| [v2/combat/draft/moves.js](../../../v2/combat/draft/moves.js) | 209 | 직접 src 목록 없음 |
+| [v2/combat/draft/moves.js](../../../v2/combat/draft/moves.js) | 219 | 직접 src 목록 없음 |
 | [v2/combat/draft/status-ui.js](../../../v2/combat/draft/status-ui.js) | 112 | 직접 src 목록 없음 |
-| [v2/combat/draft/strike.js](../../../v2/combat/draft/strike.js) | 178 | 직접 src 목록 없음 |
+| [v2/combat/draft/strike.js](../../../v2/combat/draft/strike.js) | 181 | 직접 src 목록 없음 |
 | [v2/combat/draft/wake.js](../../../v2/combat/draft/wake.js) | 59 | 직접 src 목록 없음 |
 | [v2/combat/draft/wakefx.js](../../../v2/combat/draft/wakefx.js) | 362 | v2/index.html #1 |
 | [v2/combat/draft/yeon-core.js](../../../v2/combat/draft/yeon-core.js) | 116 | 직접 src 목록 없음 |
