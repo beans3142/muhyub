@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f10801871fe1bb9c1e6be8ff530022ec7edb85c5b56faec68cba6cb327abb082`
+런타임 지문: `2bd5849d687add5c6634c8c678754aaa428f9109828f2700032e08a500c7a070`
 
 ## 도메인별 핵심 경로
 
@@ -2074,7 +2074,7 @@ base: `(없음)`
 | [tools/checks/check_force_pledge.cjs](../../../tools/checks/check_force_pledge.cjs) | 15 | 직접 src 목록 없음 |
 | [tools/checks/check_gate.cjs](../../../tools/checks/check_gate.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_growth.cjs](../../../tools/checks/check_growth.cjs) | 121 | 직접 src 목록 없음 |
-| [tools/checks/check_homemap.cjs](../../../tools/checks/check_homemap.cjs) | 27 | 직접 src 목록 없음 |
+| [tools/checks/check_homemap.cjs](../../../tools/checks/check_homemap.cjs) | 30 | 직접 src 목록 없음 |
 | [tools/checks/check_house.js](../../../tools/checks/check_house.js) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_initial_realms.js](../../../tools/checks/check_initial_realms.js) | 21 | 직접 src 목록 없음 |
 | [tools/checks/check_item_art.js](../../../tools/checks/check_item_art.js) | 19 | 직접 src 목록 없음 |
