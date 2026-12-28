@@ -34,5 +34,5 @@ window.BOUT_TOOLS = (() => { const t = document.createElement('div'); t.id = 'bo
   addEventListener('keydown', e => { if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey) next(); });
   // 새로 붙는 CSS 움직임에도 배속을 준다
   addEventListener('animationstart', tune, true); addEventListener('transitionrun', tune, true); setInterval(tune, 250);
-  window.BOUT_TOOLS.appendChild(b); draw(); if (window.SFX) window.BOUT_TOOLS.appendChild(SFX.button);
+  window.BOUT_TOOLS.appendChild(b); draw();
 })();
