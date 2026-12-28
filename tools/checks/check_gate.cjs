@@ -5,7 +5,7 @@ global.window = global; const fs = require('fs'), path = require('path'); proces
 const part = +(process.argv[2] || 0), FAC = process.argv[3] || 'huashan', h = fs.readFileSync('v2/index.html', 'utf8');
 for (const m of h.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
 LIFE.init();
-const PLACE = /장터|저잣거리|객잔|주막|주루|관도|나루|국밥집|국숫집|우물가|골목|포목점|봉수대|길가|찻집|기루|마을 어귀|고갯길/, TALK = /(?:장터|기루|객잔|주막)의 [가-힣]+|기루 빚|기루에 드나든다는/g;
+const PLACE = /장터|저잣거리|객잔|주막|주루|관도|나루|국밥집|국숫집|우물가|골목|포목점|봉수대|길가|찻집|기루|마을 어귀|고갯길/, TALK = /(?:장터|기루|객잔|주막)의 [가-힣]+|기루 빚|기루 외상값|기루에 드나든다는/g;
 // 나온 까닭이 글에 적힌 것은 괜찮다(W1): 심부름 길, 받은 말미, 윗사람이 바깥에 머물게 한 일
 const SENT = /심부름이 [^.]{0,12}쪽이었다|말미를 주었다|머물게 하며 일렀다/, LIVES = 14;
 const seats = {}, leak = {}; let lives = 0, months = 0, asks = 0, bad = 0, news = 0; const seen = new Set();

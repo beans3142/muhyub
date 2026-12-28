@@ -100,7 +100,8 @@ function settle(P, r, ctx) {
   const who = r.q.who && (P.bonds || []).includes(r.q.who) ? r.q.who : tl.who || null;
   if (who && who.name) { who.self = (who.self || []).concat({ y: P.year, k: r.key, o: r.best.id || r.best.l, d: tl.dv || 0, ok: r.ok !== false, m: r.best.o.m || '' }).slice(-6); } // 이 사람은 이 일을 기억한다. SELF.past로 읽는다
   (P.selfN = P.selfN || { n: 0, k: {} }).n++; P.selfN.k[r.key] = P.year;
-  if (LIFE.ML) LIFE.ML.add(P, { y: r.y, m: r.m, k: r.e.k || '일', t: [t || plain(r.best.l).replace(/^["“].*/, '') , ...tl.l].filter(Boolean).join(' '), self: 1, ev: r.key, tri: r.tri || undefined });
+  const row = [t || plain(r.best.l).replace(/^["“].*/, ''), ...tl.l].filter(Boolean); while (row.length > 1 && row.join(' ').length > 165) row.pop(); // 앞말이 길면 덧붙이는 말부터 뺀다. 한 줄이 화면에서 넘친다
+  if (LIFE.ML) LIFE.ML.add(P, { y: r.y, m: r.m, k: r.e.k || '일', t: row.join(' '), self: 1, ev: r.key, tri: r.tri || undefined });
 }
 // 바뀐 것을 말로. 실제로 바뀐 것만 적는다
 S.tails = function (P, a, b, r, t) {

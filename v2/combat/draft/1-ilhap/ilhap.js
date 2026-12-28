@@ -90,7 +90,7 @@ async function splash(t) { $('#splashText').textContent = t; replay($('#splash')
 $$('.tab').forEach(b => b.addEventListener('click', () => {
   if (busy || !B || B.over) return; const k = b.dataset.k; // 판이 서기 전이나 끝난 뒤에 눌러도 아무 일 없다
   if (k === 'atk' || k === 'bag') return openFan(k, b);
-  if (k === 'stance') return mine({ kind: 'stance', special: (BOUT.specialMoves ? BOUT.specialMoves(B) : []).some(x => x.id === 'calm') ? 'calm' : undefined });
+  if (k === 'stance') return mine({ kind: 'stance', special: ((BOUT.specialMoves ? BOUT.specialMoves(B) : []).find(x => x.stance || x.id === 'calm') || {}).id });
   if (k === 'flee') return mine({ kind: 'flee' });
 }));
 $$('.tab').forEach(b => { b.addEventListener('mouseenter', () => { if (!busy && B && b.dataset.k === 'stance') ctShow(BOUT.peekX(B, 'stance', marked), '숨을 고르면'); }); b.addEventListener('mouseleave', () => { if (!busy && B) ctShow(BOUT.peekX(B, selMyo, marked), selMyo ? `${MYW[selMyo]} 치면` : ''); }); });
@@ -379,16 +379,16 @@ async function show(e, opt = {}) {
     if (e.who === 'me' && big) replay($('#call'), 'big'); // 큰 수는 위의 초식 이름이 크게 울린다. 사람 얼굴 위에 글자를 덮지 않는다
     await STRIKE.dash(a, c.dx, c.dy, 1.04);
     if (hit) {
-      STRIKE.paint(Object.assign(st, { x: c.x, y: c.y, S, dir: c.dir, spar }));
+      STRIKE.paint(Object.assign(st, { x: c.x, y: c.y, S, dir: c.dir, spar, side: 1 }));
       STRIKE.recoil(t, c.f * S * (.03 + .1 * st.power), 0, c.f * (1 + 4 * st.power)); replay(t, 'hit');
       STRIKE.shake(scene, 3 + 15 * st.power, c.dir); if (mineHurt) flash('red');
       // 숨을 끊는 수와 무리를 쓸어 낸 수만 몸이 갈리거나 뚫린다
       if (window.FX && (dead || e.fx === 'split' && D && D.mob && e.kill >= 2)) { const kind = D.mob ? 'split' : e.fx || (st.w === 'palm' || st.w === 'fist' ? 'hole' : 'split'); await sleep(120); await Promise.race([FX.beat({ fx: kind, kill: dead ? 1 : 0 }, t, e.art), sleep(1300)]); }
-    } else if (e.k === 'evade' || e.k === 'miss') STRIKE.dodge(t, c.f * S * .2), STRIKE.paint(Object.assign(st, { x: c.x, y: c.y, S, dir: c.dir, spar: true, power: 0, elem: '' }));
+    } else if (e.k === 'evade' || e.k === 'miss') STRIKE.dodge(t, c.f * S * .2), STRIKE.paint(Object.assign(st, { x: c.x, y: c.y, S, dir: c.dir, spar: true, power: 0, elem: '', miss: true, side: 1 }));
     else {
       const bare = ['fist', 'palm'].includes(st.w) || ['fist', 'palm'].includes(STRIKE.read({}, D).w);
-      STRIKE.guard({ x: c.x - c.f * S * .06, y: c.y, S, dir: c.dir, how: e.k === 'block' ? 'block' : 'parry', bare }); STRIKE.recoil(t, c.f * S * (e.k === 'block' ? .05 : .02), 0, c.f); if (e.k === 'block') STRIKE.shake(scene, 5, c.dir);
-      if (e.k === 'counter') { await sleep(170); const s2 = STRIKE.read({ art: '되받아치기', dmg: e.dmg }, D), K = FIGFIT.body(a.querySelector('img')); STRIKE.paint(Object.assign(s2, { x: K.x, y: K.y(.36), S: K.h, dir: c.dir + Math.PI, spar })); STRIKE.recoil(a, -c.f * S * .08, 0, -c.f * 3); replay(a, 'hit'); }
+      STRIKE.guard({ x: c.x - c.f * S * .06, y: c.y, S, dir: c.dir, how: e.k === 'block' ? 'block' : 'parry', bare, side: 1, lv: st.lv, way: st.way }); STRIKE.recoil(t, c.f * S * (e.k === 'block' ? .05 : .02), 0, c.f); if (e.k === 'block') STRIKE.shake(scene, 5, c.dir);
+      if (e.k === 'counter') { await sleep(170); const s2 = STRIKE.read({ art: '되받아치기', dmg: e.dmg }, D), K = FIGFIT.body(a.querySelector('img')); STRIKE.paint(Object.assign(s2, { x: K.x, y: K.y(.36), S: K.h, dir: c.dir + Math.PI, spar, side: 1 })); STRIKE.recoil(a, -c.f * S * .08, 0, -c.f * 3); replay(a, 'hit'); }
     }
     sync(); await sleep(hit ? 460 : 380); logLine(e, line, hit ? (mineHurt ? 'hurt' : 'gap') : ''); await sleep(readMs(line)); return;
   }
@@ -412,7 +412,7 @@ function forms() {
   const base = o.forms.map(f => ({ n: f.n, my: (BOUT.MYO[selMyo] || {}).g || BOUT.GLYPH[f.sty], cls: famCls(selMyo), src: f, dt: `${MYW[selMyo] || ''} 친다 · ${f.pow >= 0.6 ? '깊게 든다' : f.pow >= 0.48 ? '고르게 든다' : '가볍다'}${f.t === '살' ? ' · 절초 · 내공 소모 큼' : ''}${handNote(f)}` }));
   // 나만의 수(특성·경지, bout.js SPECIAL): 가장 센 초식으로 낸다. 숨 고르기(calm)와 달아나기(flee)는 아래 단추가 맡는다
   const strong = o.forms.filter(f => !f.no).slice().sort((a, b) => b.pow - a.pow)[0];
-  const sps = strong && BOUT.specialMoves ? BOUT.specialMoves(B, marked || B.main).filter(x => x.id !== 'calm' && !x.flee) : [];
+  const sps = strong && BOUT.specialMoves ? BOUT.specialMoves(B, marked || B.main).filter(x => x.id !== 'calm' && !x.flee && !x.stance) : [];
   return base.concat(sps.map(sp => ({ n: BOUT.specialName(sp.id, strong, true), my: (BOUT.MYO[sp.myo] || BOUT.MYO.평).g, cls: famCls(sp.myo || '평'), src: strong, sp: sp.id, spMyo: sp.myo, dt: sp.tip })))
 }
 function refreshForms() {

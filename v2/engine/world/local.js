@@ -29,7 +29,7 @@ const wardAt = (p, w) => ({ x: p.x + w.x * 0.6, y: p.y + w.y * 0.6 });
 const mapped = town => !!(town && place(town) && A.map().at[town]);
 const gateAt = (f, p) => { const a = hash(f.id + '각') * 6.283, big = (f.prestige || 1) >= 2 && f.lad !== 'gang' && f.lad !== 'beggar', r = p.t === '산' ? 0.4 + hash(f.id + '멀') : big ? 1 + hash(f.id + '멀') * 1.5 : 0.35; return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }; };
 function gates(P, town, c) {
-  const p = place(town), i = I(); return facs().filter(f => f.at === town && !HIDE.includes(f.lad) && i.factionAlive(P, f.id) && !(P.force && P.force.fid === f.id)).sort((a, b) => (b.prestige || 1) - (a.prestige || 1)).slice(0, 8)
+  const p = place(town), i = I(); return facs().filter(f => f.at === town && !HIDE.includes(f.lad) && i.factionAlive(P, f.id) && !(P.force && P.force.fid === f.id) && !(LIFE.CHART && LIFE.CHART.veil(P, f))).sort((a, b) => (b.prestige || 1) - (a.prestige || 1)).slice(0, 8)
     .map(f => mk(Object.assign({ id: 'f:' + f.id, k: '문파', n: f.n, sub: LIFE.EST.word(f), town, v: f }, gateAt(f, p)), c || p));
 }
 LOC.gates = (P, town) => mapped(town) && P && P.v2 ? own(P, town).concat(gates(P, town)) : [];

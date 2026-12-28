@@ -3,7 +3,7 @@
 // ① 어느 태생이든 그려지고 깨진 값이 없다 ② 우리 집이 이웃집보다 훨씬 크고 서로 덮지 않는다 ③ 같은 생은 늘 같은 그림이다
 // ④ 글에 숫자가 없다 ⑤ 푯말과 외딴집은 실제로 갈 수 있는 곳이다 ⑥ 어릴 때는 집부터 열리고, 자라고 강해질수록 넓은 단계로 열린다
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '..', '..'); global.window = global;
-for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || /^ui\/(worldmap|buildart|homemap|mapscene)\.js$/.test(m[1])) require(path.join(root, m[1]));
+for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || /^ui\/(birdview|worldmap|buildart|homemap|mapscene|hallart|cityart|cityart2|natureart|ruinart|massif|peaks|compound|grandart|citywall|cityplan|suburb|landart|bake|villageart|manorart|castleart)\.js$/.test(m[1])) require(path.join(root, m[1]));
 LIFE.init(); let bad = 0, ok = 0; const no = m => { bad++; if (bad < 30) console.log('  ✗ ' + m); }, yes = (c, m) => c ? ok++ : no(m);
 let CUR = null; Object.assign(global, { L: LIFE, P_: () => CUR, esc: String, $: () => null, mapSel: null, mapAll: false, pane() {}, tabs() {}, PLACE_T: {}, WAY: {} });
 vm.runInThisContext(fs.readFileSync(path.join(root, 'ui/mapui.js'), 'utf8') + '\nglobalThis.__ST={stageOpen,stageOf,stageAt,stageBox,STAGE,viewsOf};', { filename: 'ui/mapui.js' }); const ST = __ST, H = HMAP, rank = k => ST.STAGE.findIndex(x => x[0] === k);

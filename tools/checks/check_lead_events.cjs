@@ -20,6 +20,8 @@ function script(id, src, at) {
   const check = t => { used.add(t); if (t !== '끝' && label[t] == null) bad.push(`${at}: 갈래 「${t}」가 없다`); };
   const c = { id, P: P0, n: null, vars: { gift: '물건', elder: '장로', dead: '유백천', child: '아이', rep: '대표', foe: '상대', last: '석도린', place: '낙양' }, fac: '문파', force: '세력', fem: false };
   const text = [];
+  // 이름 자리 뒤의 조사는 {me:이오}처럼 써야 받침에 맞는다. 바로 붙여 쓰면 「옥허이오」가 된다
+  for (const m of String(src.play || '').matchAll(/\{(?:me|call|child|dead|rep|elder|foe|last)\}(?:이에요|예요|이오|이랑|랑|으로|로|은|는|이|가|과|와|을|를|아|야)(?=[^가-힣])/g)) bad.push(`${at}: 이름 자리 뒤에 조사를 바로 붙였다 「${m[0]}」`);
   // 내 말은 내가 고른 때에만 나온다(2026-12-24 사용자). 첫 고르기 앞에서 주인공이 먼저 말하면 걸린다
   { const first = out.findIndex(b => b.k === 'ask'), pre = out.slice(0, first < 0 ? out.length : first).filter(b => b.k === 'say' && b.who === '나'); if (pre.length) bad.push(`${at}: 고르기 전에 내가 말한다 「${pre[0].t.slice(0, 30)}」${pre.length > 1 ? ` 말고 ${pre.length - 1}줄` : ''}`); }
   for (const b of out) {

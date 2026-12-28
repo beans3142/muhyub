@@ -1,6 +1,6 @@
 // 싸움의 몸놀림과 타격 붓질(2026-12-28 사용자: 연출도 개선). 간·일합이 같이 쓴다.
 // 초식 이름 뒷말이 붓질의 꼴을, 쥔 병기가 굵기와 결을, 무공 이름이 묻어나는 것(매화 꽃잎·서리·불티 …)을 정한다.
-// 도형을 선으로 긋지 않는다. 굵기가 변하는 붓획이 지나가고, 먹과 피가 획을 따라 튄다. 뚫림·일도양단(fx.js)은 숨을 끊는 수에만 쓴다.
+// 기본 동작(베기·찌르기·막기·튕겨냄·주고받기·호신강기)은 blade.js가 그린다. 아래 붓질은 셰이더를 못 쓰는 화면과 실검·이기어검·심검이 쓴다. 뚫림·일도양단(fx.js)은 숨을 끊는 수에만 쓴다.
 window.STRIKE = (() => {
   const spd = () => window.BOUT_SPEED || 1, sleep = ms => new Promise(r => setTimeout(r, ms / spd()));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,7 +24,7 @@ window.STRIKE = (() => {
     const hand = HAND.test(w) || (!w && /[권장지각퇴조]$/.test(art)), palm = /장|장법/.test(w) || /장$/.test(art), far = FAR.test(w);
     const shape = (SHAPE.find(([, r]) => r.test(art)) || [])[0] || BYMY[(form && form.sty) || e.myo || (f && f.sty)] || 'swift';
     let elem = (ELEM.find(([, r]) => r.test(art)) || [])[0] || ''; if (elem === 'plum' && (realm != null ? realm : (f && f.realm) || 0) < 4) elem = ''; // 꽃잎은 절정부터
-    return { shape, elem, w: far ? 'far' : hand ? (palm ? 'palm' : 'fist') : /도|부|대도|월도/.test(w) ? 'blade' : /곤|봉|추|편|철퇴/.test(w) ? 'staff' : /창|극/.test(w) ? 'spear' : 'sword', power: cl((e.dmg || .08) / .34) };
+    return { lv: realm != null ? realm : (f && f.realm) || 0, way: (f && f.way) || '', shape, elem, w: far ? 'far' : hand ? (palm ? 'palm' : 'fist') : /도|부|대도|월도/.test(w) ? 'blade' : /곤|봉|추|편|철퇴/.test(w) ? 'staff' : /창|극/.test(w) ? 'spear' : 'sword', power: cl((e.dmg || .08) / .34) };
   }
 
   // ---------- 붓 ----------
@@ -83,6 +83,7 @@ window.STRIKE = (() => {
 
   // 맞은 자리에 그 무공의 붓질. o: read()의 값 + { x, y, S: 몸 키(px), dir: 친 쪽에서 맞은 쪽으로(라디안), spar }
   function paint(o) {
+    if (window.BLADE && BLADE.ok()) return BLADE.hit(o);
     const { x, y, S, shape } = o, d = o.dir || 0, f = Math.cos(d) < 0 ? -1 : 1, k = .62 + .5 * o.power, L = S * .62 * k, tint = o.spar ? '#8a7a5c' : TINT[o.elem || ''];
     const edge = o.w === 'sword' || o.w === 'blade' || o.w === 'spear', wd = S * ({ sword: .048, blade: .078, spear: .042, staff: .085 }[o.w] || .05) * k, st = (a, len, bow, x2 = {}) => brush(line(x + (x2.dx || 0) * S, y + (x2.dy || 0) * S, a, len, bow), wd * (x2.k || 1), Object.assign({ tint }, x2));
     let sprayDir = d;
@@ -122,6 +123,7 @@ window.STRIKE = (() => {
   }
   // 받아 낸 자리. how: block 부딪혀 멈춘다 · parry 결을 틀어 흘린다. bare면 쇳소리 대신 먼지
   function guard(o) {
+    if (window.BLADE && BLADE.ok()) return BLADE.guard(o);
     const { x, y, S } = o, d = o.dir || 0, back = d + Math.PI;
     if (o.how === 'parry') { const f = Math.cos(d) < 0 ? -1 : 1; brush(u => { const a = -2.2 + u * 2.5; return [x + Math.cos(a) * S * .2 * f, y + Math.sin(a) * S * .2]; }, S * .026, { tint: '#8fb3a6', core: '#fbfff8', ms: 440 }); if (!o.bare) spray(x, y, d - 1 * f, 12, S * .0014, { col: ['#fff3c8', '#ffd27a'], spread: .35, ms: 380, size: [1, 2.6] }); else puff(x, y, d - 1 * f, 7, S * .26); return; }
     glow(x, y, S * .13, '255,240,206'); press(x, y, S * .17, back);
@@ -131,6 +133,7 @@ window.STRIKE = (() => {
   // ---------- 기를 밖으로 내는 수(docs/phases/p37-energy.md 5절). 급마다 꼴이 다르다 ----------
   // o: { x, y 맞는 자리, S 몸 키, from [x, y] 나온 자리, tint 기운의 빛깔 }
   function emit(id, o) {
+    if (/^(qiblade|gang|shot|ring)$/.test(id) && window.BLADE && BLADE.ok()) return BLADE.wave(id, o);
     const { x, y, S, tint } = o, [fx, fy] = o.from, d = Math.atan2(y - fy, x - fx), n = [-Math.sin(d), Math.cos(d)];
     const at = (u, k = 0) => [fx + (x - fx) * u + n[0] * k * S, fy + (y - fy) * u + n[1] * k * S], pale = { core: '#fbfffd', tint, dry: .2 };
     if (id === 'qiblade') for (let i = 0; i < 3; i++) brush(line(...at(.45 + i * .27), d + Math.PI / 2, S * (.34 + i * .1), .16), S * (.03 + i * .008), { ...pale, wait: i * 70, ms: 340 }); // 날의 꼴 그대로 밀려오는 기

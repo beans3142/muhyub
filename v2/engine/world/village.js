@@ -141,7 +141,7 @@ V.leave = function* (P, why, to) {
   const s = V.setup(P); if (!s || !s.at || P.age < 6) return; const v = s.at, l = ['말', '일', '또래', '곤란', '촌장'].map(k => bondOf(P, v, k)).filter(n => n && n.alive !== false && (V.row(n) || {}).bye), foe = bondOf(P, v, '다툼'), F = foe && foe.alive !== false && V.row(foe);
   if (l.length < 2) { depart(P, why); return; } const a = l.sort((x, y) => (y.bond || 0) - (x.bond || 0)).slice(0, 2), J2 = (n, j) => J(n.name, j);
   const o = a.map(n => [`${J2(n, '을를')} 보러 간다`, '']); if (F) o.push([`${foe.name}네 문을 두드린다`, '']); o.push(['아무도 깨우지 않고 새벽에 나선다', '']);
-  const i = yield { ask: '떠나기 전날', text: `${to ? `내일이면 ${J(to, '으로')} 간다.` : '내일이면 집을 나선다.'} 짐은 저녁에 다 쌌다. 해가 지기까지 한 집은 들를 수 있다.`, major: true, noVar: true, options: o }; say(P, `▸ ${o[i][0]}`, 'pick');
+  const i = yield { step: true /* 떠나겠다고 고른 일에 이어지는 물음이다 */, ask: '떠나기 전날', text: `${to ? `내일이면 ${J(to, '으로')} 간다.` : '내일이면 집을 나선다.'} 짐은 저녁에 다 쌌다. 해가 지기까지 한 집은 들를 수 있다.`, major: true, noVar: true, options: o }; say(P, `▸ ${o[i][0]}`, 'pick');
   let item = null, open = false; if (i < a.length) { const n = a[i], r = V.row(n); say(P, txt(P, r.bye, n) + (F ? ' ' + txt(P, F.bye, foe) : ''), 'bond'); item = r.give ? [n.folk, r.give[0], txt(P, r.give[1], n)] : null; /* 건넬 물건을 정해 두지 않은 이웃도 있다 */ n.bond = (n.bond || 0) + 8; }
   else if (F && i === a.length) { say(P, txt(P, F.open, foe), 'bond'); foe.bond = Math.max(15, (foe.bond || 0) + 15); item = F.give ? [foe.folk, F.give[0], txt(P, F.give[1], foe)] : null; open = true; }
   else say(P, `대문을 소리 나지 않게 닫았다. ${a[0].name}네 굴뚝에서는 아직 연기가 나지 않았다. ${vname(v)}이 뒤로 작아질 때까지 아무도 부르지 않았다.`.replace(vname(v) + '이', J(vname(v), '이가')), 'bond');
@@ -161,6 +161,7 @@ V.whither = function (P) {
 };
 const LOST = { flood: '물이 빠진 자리에 벽이 둘만 남았다. 밭에는 돌이 앉았다.', fire: '재를 쓸어 내고 보니 남은 것은 솥 하나였다.', move: '' };
 V.move = function* (P, kind) { // 집을 잃고 옮긴다(engine/life.js localCrisis). 어디로, 왜, 누가 남고 무엇을 두고 가는지를 쓴다
+  if (kind === 'fire' && LIFE.RUIN && st(P).at) LIFE.RUIN.hit(P, st(P).at); // 불난 마을은 지도에 탄 자리로 남는다
   const w = V.whither(P); if (!w) return false; const s = st(P), from = s.at, kid = P.age < 15, home = from && from === s.born, V1 = A.map().vil[w.vil], p1 = place(w.at), dad = (P.bonds || []).find(b => has(b, '아버지') && b.alive !== false && !b.apart && !b.missing), mom = (P.bonds || []).find(b => has(b, '어머니') && b.alive !== false && !b.apart && !b.missing), who = dad ? '아버지' : mom ? '어머니' : null;
   const why = w.how === '친척' ? `${p1.n}에 ${w.kin.role}${J(w.kin.role, '이가').slice(w.kin.role.length)} 산다. 헛간이라도 비워 주겠다는 말이 왔다.` : w.how === '같은 고을' ? `같은 고을 ${V1.n}에 빈집이 하나 있다고 했다.` : `${p1.n}의 ${V1.n}에서 부칠 땅을 내준다는 사람이 있었다.`;
   if (w.at === P.place) { // 고을 안에서 옮기면 떠난 것이 아니다. 옛 이웃을 장에서 본다
@@ -187,7 +188,7 @@ function back(P, s) {
   const p = d <= NEXT ? 0.4 : d <= 70 ? 0.2 : 0.1; if (P.R() >= p * (inn ? 0.6 : 1) * (P.age < 15 ? 0.6 : 1) + (gap > 14 ? 0.1 : 0)) return;
   P.v2.queue.push({ k: 'vil', y: P.year, mo: 3 + Math.floor(P.R() * 8) });
 }
-const ROAD = P => { const s = st(P), v = vname(s.born), p = place(town(s.born)).n, l = P.age < 15 ? [`집안 제사가 있어 부모를 따라 ${p} ${J(v, '으로')} 갔다.`] : { 산문: [`집안에 일이 있다고 하니 윗사람이 열흘 말미를 주었다. ${p} ${J(v, '으로')} 갔다.`, `산 아래 심부름이 ${p} 쪽이었다. 하루를 더 걸어 ${J(v, '으로')} 갔다.`], 뒷골목: [`${p} 쪽에 볼일이 생겼다. 일을 마치고 ${J(v, '으로')} 발을 돌렸다.`], 관: [`공무로 ${p}에 갔다가 관복을 벗어 놓고 ${J(v, '으로')} 갔다.`], 길: [`떠돌던 길이 ${p}에 닿았다. 모르는 척 지나려다 ${J(v, '으로')} 꺾었다.`], 집: [`장사꾼 무리에 끼어 ${p}까지 갔다. ${v} 가는 길은 묻지 않아도 되었다.`, `꿈에 ${J(v, '이가')} 보였다. 며칠 뒤 짐을 꾸려 ${J(p, '으로')} 갔다.`] }[V.lot(P)]; return pick(l, roll(P, '귀향길')); };
+const ROAD = P => { const s = st(P), v = vname(s.born), p = place(town(s.born)).n, l = P.age < 15 ? [V.lot(P) === '산문' ? `집안 제사가 있다고 하니 윗사람이 며칠 말미를 주었다. 데리러 온 부모를 따라 ${p} ${J(v, '으로')} 갔다.` : `집안 제사가 있어 부모를 따라 ${p} ${J(v, '으로')} 갔다.`] : { 산문: [`집안에 일이 있다고 하니 윗사람이 열흘 말미를 주었다. ${p} ${J(v, '으로')} 갔다.`, `산 아래 심부름이 ${p} 쪽이었다. 하루를 더 걸어 ${J(v, '으로')} 갔다.`], 뒷골목: [`${p} 쪽에 볼일이 생겼다. 일을 마치고 ${J(v, '으로')} 발을 돌렸다.`], 관: [`공무로 ${p}에 갔다가 관복을 벗어 놓고 ${J(v, '으로')} 갔다.`], 길: [`떠돌던 길이 ${p}에 닿았다. 모르는 척 지나려다 ${J(v, '으로')} 꺾었다.`], 집: [`장사꾼 무리에 끼어 ${p}까지 갔다. ${v} 가는 길은 묻지 않아도 되었다.`, `꿈에 ${J(v, '이가')} 보였다. 며칠 뒤 짐을 꾸려 ${J(p, '으로')} 갔다.`] }[V.lot(P)]; return pick(l, roll(P, '귀향길')); };
 V.scene = function* (P, q, mo) {
   const s = st(P); if (!s || !s.left || !P.alive || !free(P)) return; P.month = mo; const nth = s.back.length, v = s.born, live = V.folk(P, v).filter(n => n.alive !== false), dead = V.folk(P, v).filter(n => n.alive === false && !n._vs), row = n => V.row(n), X = A.vil(P, v), old = live.filter(n => (row(n) || {}).back);
   const talk = old.find(n => n.folk === '말') || old.find(n => n.folk === '일') || old[0], foe = live.find(n => n.folk === '다툼' && row(n).open), other = old.filter(n => n !== talk && n !== foe); s.back.push(P.year);

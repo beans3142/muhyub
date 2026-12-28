@@ -3,7 +3,7 @@
 // 간(5-gan)과 연의(yeon-play)가 쓴다. 판정은 하지 않는다. 판정기(BOUT)가 돌려준 사건만 읽는다.
 (() => {
   const bat = s => { const t = String(s).replace(/[^가-힣0-9]+$/, ''), c = t.charCodeAt(t.length - 1) - 0xac00; return c >= 0 && c <= 11171 ? c % 28 : 0; };
-  const J = (w, a, b) => w + (bat(w) ? a : b);
+  const J = (w, a, b) => w + (bat(String(w).replace(/\([^)]*\)$/, '')) ? a : b);
   const RO = w => w + (bat(w) && bat(w) !== 8 ? '으로' : '로');
   const NUM = ['', '한', '두', '세', '네', '다섯', '여섯'];
 

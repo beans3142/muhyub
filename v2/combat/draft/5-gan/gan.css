@@ -19,7 +19,7 @@ body.paused * { animation-play-state: paused !important; }
 .foe.kneel { transform: translateX(-50%) translateY(20vh) rotate(-4deg); filter: brightness(.7) saturate(.7); }
 .foe.lower { transform: translateX(-50%) translateY(3vh); filter: brightness(.85); }
 .foe.hit img { animation: jolt .4s ease-out; }
-@keyframes jolt { 0%, 16% { filter: brightness(1.5) contrast(1.12) saturate(.6); } 45% { filter: brightness(.78) sepia(.18) saturate(1.35); } }
+@keyframes jolt { 0%, 16% { filter: brightness(1.22) contrast(1.1) saturate(.75); } 45% { filter: brightness(.78) sepia(.18) saturate(1.35); } }
 /* 상처는 그림의 윤곽 안에만 번진다 */
 @property --wq { syntax: '<number>'; inherits: false; initial-value: 0; }
 .wound { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; --wq: 0; transition: --wq 1.2s var(--ease); background: radial-gradient(circle calc(var(--wr, 90px) * var(--wq) + 1px) at var(--wx, 50%) var(--wy, 30%), rgba(150, 10, 6, .85), rgba(110, 6, 4, .4) 55%, transparent); -webkit-mask: var(--mask, none) 50% 100% / contain no-repeat; mask: var(--mask, none) 50% 100% / contain no-repeat; }
@@ -63,7 +63,7 @@ body.paused::after { content: '멈췄다. 위의 「이어서」를 누르면 �
 .flash.red { background: radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(150, 12, 6, .72) 100%); }
 .flash.soft { background: radial-gradient(circle at var(--fx) var(--fy), rgba(255,255,255,.8), rgba(255,255,255,.2) 25%, transparent 55%); }
 /* 내 수가 닿은 자리만 짧게 밝다. 화면 전체를 하얗게 덮지 않는다 */
-.flash.hit { background: radial-gradient(circle at var(--fx) var(--fy), rgba(255,244,220,.75), rgba(255,226,180,.18) 16%, transparent 34%); }
+.flash.hit { background: radial-gradient(circle at var(--fx) var(--fy), rgba(255,244,220,.42), rgba(255,226,180,.12) 16%, transparent 34%); }
 @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 .slash { position: fixed; height: 3px; width: 60vw; background: linear-gradient(90deg, transparent, #fff 20%, #ffb3a6 70%, transparent); box-shadow: 0 0 16px #ff5a46; transform-origin: 50% 50%; pointer-events: none; animation: slash .45s ease-out forwards; }
 @keyframes slash { 0% { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(0); } 40% { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1.1); opacity: 0; } }

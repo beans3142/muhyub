@@ -22,7 +22,7 @@
 
 - [ ] `tools/checks/suite.json`의 `sec`를 GitHub에서 잰 시간으로 맞춘다. 어림이 틀려 몫이 고르지 않다(`check_story`는 188로 적혀 있었는데 781초가 걸렸다).
 - [ ] 아직 긴 검사를 더 줄이거나 나눈다. 넷을 함께 돌린 클라우드 세션에서 `check_endarcs` 286초, `check_fight_realm --part 2/2` 245초, `test_v3` 192초, `check_flow` 185초, `check_coherence` 171초, `check_circle` 169초였다. `check_flow`와 `check_coherence`는 합계에 한도를 걸므로 조각을 나누면 합쳐서 견주어야 한다. `test_v3`는 `tools/qa/v2_lifelog.js`가 열두 출신을 차례로 도는 것을 나누면 된다.
-- [ ] 줄이고 나눈 검사가 GitHub에서 모두 통과하는지, 배포까지 몇 분 걸리는지 확인한다. 고치기 전에는 가장 느린 몫이 14분쯤이었다.
+- [x] 줄이고 나눈 검사가 GitHub에서 모두 통과한다(`b1cd6315`). 올린 때부터 배포까지 8분쯤이다. 고치기 전에는 가장 느린 몫만 14분쯤이었다.
 
 ## 2026-12-28 · 단천협과 공청석유, 어린 시절 지도 확대, 산문에 매인 상대 (배포)
 
