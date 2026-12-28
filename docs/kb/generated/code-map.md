@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `9c1d96ca03f99206df9001d4b1751083548cbe8ef7bc50f11356079b31792c4a`
+런타임 지문: `dd250f5a001a057130c61422f0e6ee8b477882e320c0af546cdfaebbf66223cc`
 
 ## 도메인별 핵심 경로
 
@@ -1270,8 +1270,8 @@ base: `(없음)`
 | [ui/homemap.js](../../../ui/homemap.js) | 288 | v2/index.html #735 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #725 |
 | [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #748 |
-| [ui/mapscene.js](../../../ui/mapscene.js) | 104 | v2/index.html #736 |
-| [ui/mapui.js](../../../ui/mapui.js) | 274 | v2/index.html #747 |
+| [ui/mapscene.js](../../../ui/mapscene.js) | 105 | v2/index.html #736 |
+| [ui/mapui.js](../../../ui/mapui.js) | 275 | v2/index.html #747 |
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #738 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #733 |
 | [ui/peaks.js](../../../ui/peaks.js) | 105 | v2/index.html #739 |
@@ -1283,7 +1283,7 @@ base: `(없음)`
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #723 |
 | [ui/villageart.js](../../../ui/villageart.js) | 55 | v2/index.html #746 |
 | [ui/wayui.js](../../../ui/wayui.js) | 174 | v2/index.html #856 |
-| [ui/worldmap.js](../../../ui/worldmap.js) | 568 | v2/index.html #727 |
+| [ui/worldmap.js](../../../ui/worldmap.js) | 574 | v2/index.html #727 |
 | [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #757 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #751 |

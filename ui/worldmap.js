@@ -331,7 +331,7 @@
         if (WM.realmGreat(p.id).seat && !WM.hidden(M, p.id) && !nameView && !bondView && o.deep) seatAt[p.id] = WM.realmGreat(p.id).seat; marks += mk(p.x, p.y, 0, null, me ? 0 : 1.4, Math.round(p.n.length * (fs + 3) + 8), fs + 8, `${ring}<circle r="11" fill="transparent"/><text class="wm-t${me ? ' me' + (o.face ? ' hid' : '') : ' imp'}" text-anchor="middle" y="6" font-size="${fs + 3}">${esc(p.n)}</text><title>${esc(p.n)}</title>`, 'pl rm', `${WM.realmGreat(p.id).seat && !WM.hidden(M, p.id) ? ` data-mx="${WM.realmGreat(p.id).seat[0].toFixed(2)}" data-my="${(WM.realmGreat(p.id).seat[1] + .6).toFixed(2)}"` : ''} data-mid="1" data-p="${p.id}"${me && o.face ? ' data-me="1"' : ''}`);
         if (landView) for (const [n, x, y, , pr2] of WM.realmParts(M, p.id)) marks += mk(p.x + x, p.y + y + .2, 3, null, pr2, Math.round(n.length * 14 + 8), 30, `<text class="wm-gn rn" text-anchor="middle" y="17">${esc(n)}</text>`, 'vl rp', ` data-below="1" data-p="${p.id}"`);
         continue; }
-      const pw = city ? big ? 158 : { '큰 도시': 146, 도시: 100, '작은 도시': 74 }[G.LIFE && G.LIFE.SETTLE && G.LIFE.SETTLE.size(p.id)] || 90 : p.t === '관문' ? 78 : 62; marks += mk(p.x, p.y, z, null, pr, w, fs + 4, `${ring}${dot}${WM.knows(M, p.x, p.y) ? `<g class="bp" data-b="t:${p.id}"${['성', '관문'].includes(p.t) ? ` data-b2="g:${p.id}"` : ''} data-bw="${pw}"></g>` : ''}<circle r="11" fill="transparent"/><text class="wm-t${me ? ' me' + (o.face ? o.home && o.home.n ? ' hid far1' : ' hid' : '') : imp ? ' imp' : open ? '' : ' far'}" x="${r + 4}" y="${fs * 0.36}" font-size="${fs}">${esc(p.n)}</text><title>${esc(p.n)}${p.own && facs[p.own] ? ` · ${esc(facs[p.own].n)}의 땅` : ''}</title>`, 'pl', ` data-p="${p.id}" ${me && o.face ? ' data-me="1"' : ''} ${!WM.knows(M, p.x, p.y) ? '' : WM.cityR && WM.cityR(p.id) ? ` data-ty="${(WM.cityR(p.id)[1] + .75).toFixed(2)}"` : WM.offWall && G.LIFE.SETTLE && !['산', '섬'].includes(p.t) ? (q => q[0] === p.x && q[1] === p.y ? '' : ` data-tx="${(q[0] - p.x).toFixed(2)}" data-ty="${(p.y - q[1]).toFixed(2)}"`)(WM.offWall(p.id, p.x, p.y)) : ''} data-pz="${p.t === '성' ? 1 : 3}" data-pw="${Math.max(pw, Math.round(p.n.length * fs + 6))}" data-ph="${Math.round(pw * .56)}"`);
+      const pw = city ? big ? 158 : { '큰 도시': 146, 도시: 100, '작은 도시': 74 }[G.LIFE && G.LIFE.SETTLE && G.LIFE.SETTLE.size(p.id)] || 90 : p.t === '관문' ? 78 : 62; marks += mk(p.x, p.y, z, null, pr, w, fs + 4, `${ring}${dot}${WM.knows(M, p.x, p.y) ? `<g class="bp" data-b="t:${p.id}"${['성', '관문'].includes(p.t) ? ` data-b2="g:${p.id}"` : ''} data-bw="${pw}"></g>` : ''}<circle r="11" fill="transparent"/><text class="wm-t${me ? ' me' + (o.face ? o.home && o.home.n ? ' hid far1' : ' hid' : '') : imp ? ' imp' : open ? '' : ' far'}" x="${r + 4}" y="${fs * 0.36}" font-size="${fs}">${esc(p.n)}</text><title>${esc(p.n)}${p.own && facs[p.own] ? ` · ${esc(facs[p.own].n)}의 땅` : ''}</title>`, 'pl', ` data-p="${p.id}" ${me && o.face ? ' data-me="1"' : ''} ${!WM.knows(M, p.x, p.y) ? '' : WM.cityR && WM.cityR(p.id) ? ` data-ty="${(WM.cityR(p.id)[1] + ({ 성: 1.7, 관문: 1.5 }[p.t] || .75)).toFixed(2)}"` : WM.offWall && G.LIFE.SETTLE && !['산', '섬'].includes(p.t) ? (q => q[0] === p.x && q[1] === p.y ? '' : ` data-tx="${(q[0] - p.x).toFixed(2)}" data-ty="${(p.y - q[1]).toFixed(2)}"`)(WM.offWall(p.id, p.x, p.y)) : ''} data-pz="${p.t === '성' ? 1 : 3}" data-pw="${Math.max(pw, Math.round(p.n.length * fs + 6))}" data-ph="${Math.round(pw * .56)}"`);
     }
     // 문파와 세가의 도장: 근거지에 선다. 빛깔은 편, 크기는 이름값. 큰 세력은 멀리서도, 작은 세력은 가까이서
     // 가까이 가면 문파는 제 대문 자리에 하나씩 따로 선다(v2/engine/world/local.js LOC.gates). 그때 고을 위의 그림은 거둔다
@@ -526,8 +526,8 @@ ${esc(a.text)}${a.tr ? '\n속: ' + esc(a.tr) : ''}</title>`, 'arc'); }
   WM.mount = function (host, o = {}) {
     injectCss();
     const svg = host.querySelector('svg.wm'); if (!svg) return null;
-    svg._lay = () => layout(svg); const run = () => { layout(svg); houses(svg, o.M); if (WM.massif) WM.massif(svg, o.M); if (WM.scene) WM.scene(svg, o.M); }; run();
-    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(run); ro.observe(svg); svg._ro = ro; }
+    svg._lay = () => layout(svg); const run = () => { layout(svg); houses(svg, o.M); if (WM.massif) WM.massif(svg, o.M); if (WM.scene) WM.scene(svg, o.M); }; const size = () => svg.clientWidth + 'x' + svg.clientHeight; let had = size(); run();
+    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => { const s = size(); if (s === had) return; had = s; run(); }); ro.observe(svg); svg._ro = ro; } // 크기가 그대로면 다시 그리지 않는다. 처음 붙일 때도 한 번 불린다
     svg.querySelectorAll('.mk.inf').forEach(g => { g.onmouseenter = () => WM.showInfl(host, g.dataset.i); g.onmouseleave = () => WM.showInfl(host, null); });
     svg.addEventListener('click', e => { if (svg._pz && svg._pz.moved()) return; const g = e.target.closest('[data-p]'), s = o.onSpot && +svg.dataset.zl >= 2 && near(e); if (s) return o.onSpot(s); if (g && o.onPick) o.onPick(g.dataset.p); });
     // 가까이 당긴 지도에서는 지금 있는 고을의 마을과 대문을 바로 누른다. 고을 표지보다 가까운 것이 있을 때만이다
@@ -564,5 +564,11 @@ svg.wm .pl{cursor:pointer}svg.wm .pl:hover .wm-t{fill:#8e1f14}svg.wm.dragging{cu
 svg.wm.hl .wm-terr [data-f]{opacity:.18;transition:opacity .15s}svg.wm.hl .wm-terr [data-f].on{opacity:1}svg.wm.hl .flag:not(.on){opacity:.3}`;
     document.head.append(s);
   }
+  // 지도를 처음 열 때 몰리던 셈(칸 나누기, 땅 빛깔)을 게임이 쉬는 틈에 조금씩 해 둔다. 하다 말고 지도를 열어도 남은 셈은 여는 자리에서 한다
+  WM.warm = function () {
+    const GR = G.LIFE && G.LIFE.GROUND, jobs = [() => grid(), () => cellTown(FAR), () => cellTown(FARS), () => cellTown(62)], gr = () => grid();
+    if (GR && GR.tone) { const step = 12, NY = Math.ceil(G.MAPGEO.H / ST); for (let j = 0; j < NY; j += step) jobs.push(() => { for (let y = j; y < Math.min(NY, j + step); y++) for (let x = 0; x < gr().NX; x++) GR.tone((x + 0.5) * ST, (y + 0.5) * ST); }); jobs.push(() => biomes()); }
+    const idle = f => typeof requestIdleCallback === 'function' ? requestIdleCallback(f) : setTimeout(f, 60), next = () => { const f = jobs.shift(); if (!f) return; try { f(); } catch (e) { return; } idle(next); }; idle(next);
+  };
   WM._ = { grid, chaikin, rough, pip, base, zoomLevel };
 })(typeof window !== 'undefined' ? window : globalThis);

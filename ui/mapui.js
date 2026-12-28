@@ -190,6 +190,7 @@ function mapTabMounted() {
 // ---------- 큰 지도 ----------
 let bigView = 'land', bigYear = null, bigTab = 'who'; // bigTab: 옆 판의 갈래. who 인연, at 고른 고을, news 소식, key 그림의 뜻(세력 보기에서는 세력)
 function closeBigMap() { const el = document.getElementById('bigmap'); if (el) el.remove(); pane(); }
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('load', () => setTimeout(() => window.WMAP && WMAP.warm && WMAP.warm(), 2500));
 function openBigMap() {
   let el = document.getElementById('bigmap');
   if (!el) { el = document.createElement('div'); el.id = 'bigmap'; document.body.append(el); }
