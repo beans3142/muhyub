@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5655c34e8a913c77d275697dc0039f94372b280ff3e630d70a16f93a6d4e3243`
+런타임 지문: `b2279c1b84a6373e1efa3872d6af2016d1e7ecb8d11e50027088c0eb1f802d28`
 
 ## 도메인별 핵심 경로
 
@@ -1509,7 +1509,7 @@ base: `(없음)`
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 105 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 100 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 102 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 45 | 직접 src 목록 없음 |
 
 ## 데이터
@@ -2357,7 +2357,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 61 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 66 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
