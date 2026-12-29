@@ -1,0 +1,223 @@
+# 조연 가운데 프롬프트에 머리 이야기가 없는 사람만 그림을 보고 적었다. 나머지는 build_pieces.cjs가 프롬프트에서 같은 기호를 뽑는다.
+# 앞: x 민머리 xs 파르라니 깎은 xt 앞머리만 남긴 | f 일자 b 덮은 h 뻗친 c 가운데 가르마 l r 옆 가르마(보는 쪽) s 넘긴 w 이마가 뾰족한 o 넘기고 몇 가닥 흐른 v 벗어진. 숫자는 길이 0~3
+# 옆: t1~5 귀밑 가닥 | 위: K 둥근 F 납작 T 길쭉 M 헝클 B 큰올림 S 짧게 묶어 솟은 U 높은 말총 H 반만 묶은 C 땋아 두른 L 쌍고리 O 쌍상투 P 두 갈래 솟은 J 한쪽 올림. 숫자는 크기
+# 뒤: n 쪽 N 땋은 쪽 q 낮은 말총 a 땋은 등머리 al ar 어깨로 넘긴 땋은 머리 aa 양갈래 땋은 Y 낮은 양갈래 d 풀어 내린 e 짧은(0 바짝 1 짧은 2 더벅 3 단발). 숫자는 길이
+# 결: ^ 뻗침 ~ 물결 @ 곱슬 | 꾸밈: /색 끈 /색R 끈 자락 cr:색 관 pin:색 비녀 fl:색 꽃 dg:색 늘어진 장식 bd:색 이마띠 | 쓰개: hat:이름[:색]
+# 수염: z0 없음 zs 까칠 zm 콧수염 zg 턱 끝 zG 콧수염과 턱 zl 긴 zf 짧고 덮인 zF 크고 덮인
+# 색: g 초록 r 빨강 w 베 b 파랑 k 검정 o 금 y 노랑 p 분홍 v 보라 n 갈색 W 흰 i 은 j 옥
+A01 xt2
+A01_3 h2 e2 ^
+A01_n1 h2 e2 S2/n ^
+A02 h2 e2 K3 ^
+A02_2 f2 e3 Y1/g
+A02_n1 h2 e1 P2/g ^
+A02_n2 f3 e3
+A02_n3 f2 e3 S1/k
+A02_n4 h1 e1 U1/b
+A03 o1 t2 K2 cr:o e1
+A03_2 c2 t2 L3 fl:j e1
+A03_3 r1 e1 S1/rR
+A04 h2 t3 M3/w e2 ^
+A04_2 h1 e1
+A04_3 c2 t3 S3/g e2 ^
+A04_n1 b2 t2 Y2/w
+A05 b2 t2 Y1/rR
+A05_2 c1 t2 O3/rR
+A05_3 f2 t1 al3
+A05_n1 r2 t2 M3/rR e1
+A06 f2 t2 O4 fl:o dg:W
+A06_2 c1 t1 O4 fl:o dg:W
+A07 h3 t2 M3/wR e2 ^
+A07_3 c2 t4 d4 K1/w ^
+A07_n1 xt1
+A08_2 o1 t2 K3/gR e1
+A08_2_s2 o1 t1 K3/gR e1
+A08_3 h2 U2 e2 bd:gR ^
+A08_3_s2 h2 U3 e2 bd:gR ^
+A08_n1 h2 K2/g e2 ^
+A08_n1_s2 h2 K2/g e2 ^
+A09 r2 t1 K3 cr:o e1
+A09_2 h2 t1 e1 hat:문사건:b
+A09_3 s1 T2 cr:j e1
+A09_n1 h2 e1 K1 cr:o ^
+A10 h2 t3 U2/wR e2 ^
+A10_2 h3 e3 ^
+A10_3 c2 t4 q3/gR
+A11 r2 t1 al3 hat:머릿수건:w
+A11_2 b2 t2 O5/gR ^
+A11_3 o1 C2 e1
+A11_n1 c3 t3 al4 ^
+A11_n2 h2 t2 al3 ^
+A12 c2 t2 L4/bR fl:o
+A12_2 c2 t2 L4/pR fl:p dg:p
+A12_3 c1 t5 d5 K2 pin:j dg:j
+A13 h2 t2 M2/w e2 ^
+A13_2 h3 t3 M2/wR d2 ^
+A13_3 r2 t2 K3/wR e1
+A13_n1 h2 e1 bd:bR ^
+A14 h1 e1 K2/w ^
+A14_2 h2 t2 K2/wR e2 ^
+A14_3 h1 t2 d4 U2/wR ^
+A14_n1 h2 e1 bd:gR ^
+A15 c1 t4 d5 T2 cr:o pin:o dg:o
+A15_2 w1 e1 K2 cr:o pin:o ^
+A15_3 o1 t1 K2 cr:o pin:o e1 ^
+A15_n1 c2 t1 K2 cr:j pin:o e1
+A16 h2 t3 M3/wR e2 ^
+A16_2 o1 t2 C3/wR e1
+A16_3 o1 t3 U4/wR
+A17 c1 t2 n3 pin:n
+A17_2 o2 t2 M4/wR ^
+A17_3 o1 t2 C3/w n1
+A18 c1 t4 B4 cr:o dg:o d3
+A18_2 o1 t3 B3 fl:o dg:r
+A18_3 o1 t2 B4/pR fl:o dg:r
+A19 o2 t3 M2 bd:wR e2 ^ zf
+A20 s1 K3/wR hat:건:n zF
+A21 s1 hat:관모:k zl
+A22 c1 t3 hat:머릿수건:w e1
+A22_n1 s1 C3 n2
+A25 v2 K3 bd:nR d2 ^ zl
+A26_n1 s1 e1 hat:수건:b zf
+A26_n2 s1 e1 hat:건:k zg
+A26_n4 s1 e1 hat:수건:g zf
+A27 s2 K2 cr:o pin:o d3 zF
+A27_n1 s1 e0 hat:문사건:k zG
+A27_n2 s1 e1 hat:문사건:k zF
+B01 h2 K2 e2 ^
+B01_s4 v1 e2 bd:gR ^ zg
+B02 c1 n3 hat:머릿수건:w
+B03 h1 K1 e1 hat:삿갓 zg
+B03_n1 h2 K1 e1 hat:삿갓
+B05 h1 q1 e2 hat:털모자
+B05_s4 h1 e2 hat:털모자 ^ zF
+B07 v1 K2 e1 bd:wR zg
+B07_n1 s1 e1 hat:건:k zF
+B07_n2 s2 K2/g d2 zl
+B07_n6 s2 K2/w d2 zG
+B07_s3 s1 K2 bd:gR zG
+B09_n1 v2 e2 ^ zF
+B11 h2 e2 hat:건:n ^
+B11_n2 s1 K1 hat:도사관:k zg
+B11_n3 s1 K2 hat:건:k zG
+B11_s3 s1 e1 hat:문사건:b zm
+B11_s4 s1 e2 hat:문사건:b zm
+B12_n4 s1 e0 hat:수건:n zf
+B13 s2 K2/n e1 zg
+B13_n2 h2 K2 e2 ^ zf
+B13_n5 s1 e2 hat:수건:n zF
+B13_n6 s1 e0 hat:문사건:k zg
+B13_s2 h1 e1 hat:머리두건:b
+B15 s1 K2 e1 bd:wR zf
+B21 s1 e0 hat:문사건:k zG
+B22 c1 d3 hat:문사건:k zg
+B22_n1 s1 e1 hat:문사건:k zG
+B22_n2 v2 K2 pin:n e2 zF
+B24 o2 K2/rR e2 ^ zf
+B24_n3 s1 e1 hat:관모:k zm
+B24_s2 h2 U1/rR e1 ^
+B24_s4 s2 K1 e2 ^ zG
+B27 s1 e0 hat:건:k zG
+B27_n5 s1 e1 hat:문사건:k zg
+B27_s3 s1 e0 hat:건:k zf
+B27_s4 s1 e2 hat:머리두건:b zF
+B31 v1 e2 ^ zf
+C01_n2 h2 e1 hat:도사관:k zs
+C02 w1 T1 pin:i hat:도사관:k d4 t4 zl
+C05 s1 K2 cr:i d2 zG
+C05_n2 v2 K1 pin:j e2 zG
+C06m_n1 s1 K1 cr:o d2 zF
+C07 h2 U2/bR e1 zs
+C08 s2 U3/bR d2 zf
+C09 s2 K2 cr:o d3 zF
+C10_n16 s0 e0 zf
+B09_n5 x zF
+B12_n2 s2 K2 e2 zg
+B12_n3 w1 K2 cr:o e1 zG
+B17_tmp1 s1 d2 hat:머리두건:n zg
+B18_tmp1 o1 t2 M3 pin:n e1
+B27_n8 c2 t1 K2/bR pin:n e1
+C08_n1 h2 U2/bR bd:b e2 ^ zs
+C10_n6 w1 K1 pin:r e1
+C10_o2 w2 K2 pin:n e2 ^ zf
+C11m_o2 c2 t2 K1 hat:면사립 zG
+C13_n12 h1 e2 hat:머리두건:k ^ zm
+C13_n17 s2 K2 pin:n d1 zf
+C13_tmp1 v3 d3 zF
+C13f_tmp1 h2 t2 al4/W K1 ^
+C14m_o5 s1 e1 hat:머리두건:k zf
+C15 s2 U3/r d2 ^
+C16f_n4 c2 t3 O4/r
+C16f_tmp1 r2 t2 K3/k pin:k n1
+C16f_tmp2 s1 n3 pin:k
+C17m_tmp1 s2 q3/k t1
+C18 s1 K2/n e1 t1 zg
+C19 s1 K1 hat:관모:k zG
+C20 s1 e0 hat:관모:k
+C20_n1 s1 e1 hat:관모:k zG
+C20_o1 s1 e0 hat:관모:k zm
+C21 s1 e1 hat:관모:k zG
+C26m_s4 s1 e0 hat:머리두건:W zl
+C27 h2 d3 ^ fl:r
+C27f c2 d4 ^ fl:r
+C29 s2 K2/rR e2 zf
+C29_n2 v1 K1 e1 zm
+C29_n4 s2 K2/wR e2 ^ zm
+C29_n5 h1 K2/wR e2 zf
+C29_o1 h2 d2 bd:rR ^ zs
+C29_s4 h1 e1 zF
+C29f_tmp1 o1 K3 pin:n e1 t1
+D12_n2 o1 K2 e1 ^ zm
+D12_n5 s1 K2 pin:n e1 zg
+D13_n1 s1 e1 hat:문사건:k zG
+D13_s3 h2 d2 ^ zG
+D14 s1 e0 hat:문사건:k zG
+D14_n3 h1 K2 bd:kR e1 ^ zs
+E02 h2 e2 hat:수건:w ^ zf
+E02_n1 h2 K1 e2 bd:gR zf
+E02_n3 h1 K3 e2 bd:gR zF
+E03_n1 s1 K1 hat:수건:n zm
+E03_n3 o2 t3 M4 fl:r ~
+E05 s1 e2 hat:머리두건:n zG
+E06 h1 e1 hat:관모:k
+E06_n3 s1 e1 hat:투구 zF
+E06_n4 h2 e1 ^
+E06_s3 s1 e1 hat:관모:k zF
+F_gaibang_1f_tmp1 o2 t2 M3/wR n2 ^
+F_gaibang_1m_tmp1 h1 M2/w e2 ^ zs
+F_gaibang_1m_tmp2 h3 M3/w e2 ^ zf
+F_gaibang_2m_tmp1 h1 M2/w e2 ^ zl
+F_shaolin_3m_n1 x zl
+G01 s1 B3 cr:o pin:o dg:b n2
+G02 w1 B4 cr:o pin:o dg:b n1
+G03 c1 t1 B4 cr:o pin:o dg:j n2
+G04 r1 t1 B3 cr:o pin:o dg:j
+G06 l2 t2 B5 cr:o fl:o dg:o n2
+G08 r2 t4 B4 pin:o dg:o d3
+G09 c1 t1 B4 cr:o pin:o dg:o n3
+G10 l1 t2 B3 cr:o pin:o dg:o n2
+G11 r1 n2 hat:머릿수건:w
+G12 l2 t1 n1 hat:머릿수건:i
+G13 s1 n2 hat:관모:k
+G18 c1 t2 B4 cr:i pin:o dg:r n2
+K_sect_dgm_n1 s2 K2/g d2 t1
+K_sect_elm_n1 s2 K2/n d4 zl
+K_sect_g1f_n2 s1 K3 pin:v e0
+K_sect_g1f_n3 c2 e3
+K_sect_g1m_2 h1 K2/bR e2 ^ zF
+K_sect_g1m_n2 s1 K3 pin:r e0 zG
+K_sect_g1m_n3 v3 K2/bR d1 zF
+K_sect_kf b3 Y1/g ^
+K_sect_kf_n1 c1 t2 O5/vR
+K_sect_kf_n2 c2 t2 al4
+K_sect_km_3_s2 h2 t1 U5/g
+K_sect_km_n1 s1 K3/b e2
+K_sect_km_n2 b2 e2 ^
+K_sect_km_s2 xs S2 ^
+M13 s2 K2 cr:i pin:i d3 ^ zl
+M14 s2 K2 cr:o e1 zG
+M20 h3 d1 bd:rR ^ zG
+M26 s1 d3 hat:문사건:k zl
+N08 s1 e0 hat:투구 zG
+N11 s1 e2 hat:머리두건:r zG
+N12 s1 e0 hat:관모:k

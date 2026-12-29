@@ -7,10 +7,10 @@
   "counts": {
     "archive": 20,
     "asset": 2320,
-    "code": 279,
+    "code": 280,
     "configuration": 38,
     "data": 667,
-    "document": 207,
+    "document": 208,
     "entrypoint": 15,
     "skill": 4,
     "tool": 354
@@ -11584,9 +11584,9 @@
     {
       "path": "art/piece_data.js",
       "category": "asset",
-      "bytes": 441172,
+      "bytes": 300581,
       "domains": [],
-      "sha256": "b8cc653c1dd72cdcd3a1e56ca6be3cf53ac6f7777344bd9fc378ca46b69e274d",
+      "sha256": "9dd5551e358fb8e0b3159d71b555ebbecb2d4a88052433f1c695df86cf1fdc36",
       "lines": 963,
       "summary": "tools/assets/build_pieces.cjs가 만든다. 손으로 고치지 않는다",
       "registrations": []
@@ -28810,6 +28810,24 @@
       ]
     },
     {
+      "path": "docs/design/world/v4-piece-style.md",
+      "category": "document",
+      "bytes": 3548,
+      "domains": [],
+      "sha256": "c08c8c3f1313b0ee495f435bd395b116d903c31f3a4f6f3e83d4679339782bb1",
+      "lines": 36,
+      "title": "인물 말의 생김새 규칙",
+      "summary": "1. **몸은 하나다.** 주연의 몸은 모두 같은 원뿔이다. 아래가 넓고 위가 좁으며 허리도 가슴도 다리도 없다. 성별과 체격은 몸으로 가르지 않는다.",
+      "role": "design-reference",
+      "headings": [
+        "인물 말의 생김새 규칙",
+        "뽑아낸 규칙",
+        "우리 것으로 바꾼 점",
+        "한 사람을 만드는 차례",
+        "자료"
+      ]
+    },
+    {
       "path": "docs/design/world/village.md",
       "category": "document",
       "bytes": 6525,
@@ -34530,10 +34548,10 @@
     {
       "path": "tools/assets/build_pieces.cjs",
       "category": "tool",
-      "bytes": 3062,
+      "bytes": 4452,
       "domains": [],
-      "sha256": "1ae86bdfb1dfa1e365d3add42afb62c99a2311f47703809cec82900a18aedecd",
-      "lines": 14,
+      "sha256": "79afb75875d967fd965c37e58020842321596d02b977a9ad02a41b1d463a193e",
+      "lines": 19,
       "summary": "인물 말의 자료를 굽는다: 그림 설명 글 + 그림에서 뽑은 색 + 직접 적은 것 → art/piece_data.js 새 그림을 넣은 뒤: python3 tools/assets/piece_color.py <id 목록.json> <색.json> 으로 색을 뽑고 --colors <색.json> 을 준다. 이미 뽑은 색은 pie",
       "registrations": []
     },
@@ -38625,12 +38643,22 @@
       ]
     },
     {
+      "path": "ui/piece_carve.js",
+      "category": "code",
+      "bytes": 7275,
+      "domains": [],
+      "sha256": "e27d446c3810309bc80a7217ac2acb67b6764dcb85321ca01e3ea9918c660b68",
+      "lines": 52,
+      "summary": "한 사람씩 깎은 주연 말. ui/pieces.js 다음에 읽는다. 만드는 규칙은 docs/design/world/v4-piece-style.md 몸: 흰 저고리, 진홍 깃 두 줄, 넓은 허리띠, 짙은 바지와 신",
+      "registrations": []
+    },
+    {
       "path": "ui/pieces.js",
       "category": "code",
-      "bytes": 97793,
+      "bytes": 89914,
       "domains": [],
-      "sha256": "5fe4fc90c8ac8780cfc23336becee4da0bd99eacd1886f117caacf802584a297",
-      "lines": 350,
+      "sha256": "fea6a1ee79bceac84cba74ac9b3e6b62bd8cc4d0b677fa68407f221745626bd6",
+      "lines": 299,
       "summary": "인물 말. 원뿔 몸통, 둥근 머리, 각진 머리카락을 짜 맞춘 입체를 지도와 같은 눈높이(서른 도)로 그려 캔버스로 돌려준다. 키 1이 사람의 키다. x 오른쪽, y 위, z 앞. PIECES.sprite(이름, 도는 각, 크기) → { c, ox, oy, k }",
       "registrations": []
     },
