@@ -1372,7 +1372,7 @@ RR==aa
 m.==.F
 BB==Qm`);
 
-// ── 관아. 고을의 크기와 이름에 따라 다르다. 이름이 없는 고을은 끝의 여섯 가지에서 고른다 ──
+// ── 관아. 북경의 황궁만 따로 짓는다 ──
 Y('beijing', '금 적 붉 돌', '2222211110000000', `
 hh.t.NNNNN.t.kk
 hh...NNNNN...kk
@@ -1390,113 +1390,17 @@ hhh.i=====i.kkk
 LL.F.=====.F.LL
 LL...GGGGG...LL
 t....=====....t`);
-Y('changan', '녹 회 붉 돌', '1111000000', `
-hh.MMMMM.kk
-hh.MMMMM.kk
-...F.=.F...
-LL.....=.LL
-ll.HHHHH.ll
-R..HHHHH..j
-R...i=i...E
-kkk..=..hhh
-QQ.s.=.s.BB
-_...GGG....`);
-Y('kaifeng', '청 회 나 돌', '0', `
-hh.MMMM.kk
-hh.MMMM.kk
-..s..=.s..
-E.HHHHHH.R
-..HHHHHH.R
-kkk..=..RR
-j.n.F=F..u
-QQ..GGG.BB`);
-Y('luoyang', '녹 회 붉 돌', '1100000', `
-kk.HHHH.t
-kk.HHHH..
-...i=i.hh
-RR.LLL.hh
-.j..=..hh
-kkk.=.s..
-_t.GGG.t_`);
-Y('nanjing', '금 흑 붉 돌', '11110000', `
-p.HHHHH.p
-hhHHHHHkk
-hh.F=F.kk
-~~.i=i.~~
-~~~++~~~~
-R.kkkkk.B
-..s..=s.B
-_t..GGG.t`);
-Y('chengdu', '녹 갈 나 대', '0', `
-b.HHHH.bb
-kkHHHH.O.
-kk..=.~~b
-R.hhh~~~.
-R..u=.~ll
-_b.GG..b_`);
-Y('hangzhou', '회 청 흰 돌', '0', `
-wLL.HHH.
-~LL.HHH.
-~~~.=.kk
-~O~+=.kk
-~~w.=.RR
-_w..GG.w`);
-Y('suzhou', '회 옥 흰 돌', '0', `
-hhh.HHH
-c.~.HHH
-.~~+.=R
-kk~w.=R
-kk...GG`);
-Y('guangzhou', '적 녹 나 돌', '0', `
-t.HHH.BB
-hhHHH.BB
-hh..=..j
-Rk..=.Zj
-Rk.GG..t`);
-Y('wuchang', '흑 적 나 돌', '0', `
-LLL.HHH
-LLL.HHH
-s.F.=.k
-RR.i=.k
-..GG..t`);
-Y('yangzhou', '회 금 흰 돌', '0', `
-HHH.j.BB
-HHH.j.BB
-.=.i.~~w
-k=.R~~~.
-kGG.R.Ow`);
-Y('v1', '회 갈 나 돌', '0', `
-k.HHH.k
-k.HHH.k
-R..=..j
-_t.GG.t`);
-Y('v2', '녹 회 나 돌', '0', `
-HHHH.R
-HHHH.R
-.=.hhh
-sGGs.u`);
-Y('v3', '흑 회 붉 돌', '0', `
-hh.t.B
-HHH..B
-HHH=kk
-R..=.E
-_n.GG.`);
-Y('v4', '갈 회 흙 돌', '0', `
-B.HHH
-R.HHH
-u.=.Q
-F.g.F`);
-Y('v5', '청 갈 흰 돌', '0', `
-~w.HHH
-~~.HHH
-kk.=.R
-k..=.R
-_.GG.t`);
-Y('v6', '회 흙 흙 흙', '0', `
-RR.HHH
-J..HHH
-d.F=.k
-d.gg.k`);
+// 나머지 고을의 관아는 관청의 짜임 하나로 짓는다(2026-12-29 사용자: 「관아가 왜 이렇게 장원이 생기고」)
+//   갖출 것: 바깥담 한가운데의 대문 → 앞마당(마구간, 곳간) → 담으로 가른 중문 → 넓은 뜰과 양옆 행랑(아전들이 일한다) → 본청 → 맨 뒤 안채와 작은 뜰. 대문부터 안채까지 돌길이 한 줄로 이어지고 좌우가 맞는다
+//   고을마다 다른 것: 지붕빛, 크기, 뜰에 세운 것, 안채 곁의 나무. 못과 정자는 두지 않는다
+const LOOK = { changan: '녹 회 붉 돌', kaifeng: '청 회 붉 돌', luoyang: '녹 회 붉 돌', nanjing: '금 흑 붉 돌', chengdu: '녹 갈 나 돌', hangzhou: '회 청 흰 돌', suzhou: '회 옥 흰 돌', guangzhou: '적 녹 나 돌', wuchang: '흑 적 나 돌', yangzhou: '회 금 흰 돌' }, REST = ['회 갈 나 돌', '녹 회 나 돌', '흑 회 붉 돌', '갈 회 흰 돌', '청 갈 흰 돌'], HALL = {
+  '큰 도시': ['1..hhhhhhh..2', '3..hhhhhhh..3', '......=......', 'kk.MMMMMMM.kk', 'kk.MMMMMMM.kk', 'kk.MMMMMMM.kk', 'kk....=....kk', 'kk.4..=..4.kk', 'kk....=....kk', '......=......', 'BB..j.=....QQ,g', 'BB....=....QQ', '5.....=.....5', '....GGGGG....'],
+  도시: ['1..hhhhh..2', '3..hhhhh..3', '.....=.....', 'kk.MMMMM.kk', 'kk.MMMMM.kk', 'kk...=...kk', 'kk.4.=.4.kk', '.....=.....', 'BB...=...QQ,g', '5....=....5', '....GGG....'],
+  '작은 도시': ['1.hhhhh.2', '....=....', 'k.HHHHH.k', 'k.HHHHH.k', 'k...=...k', 'k.4.=.4.k', '3...=...3', '5..GGG..5'],
+}, OFFICE = new Map();
+D.office = (id, size) => { if (D.YAMEN[id]) return D.YAMEN[id]; const key = id + '|' + size; if (OFFICE.has(key)) return OFFICE.get(key); let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const p = (s, n) => s[(h >>> n) % s.length], T = { 1: p('tcmp', 1), 2: p('ctpm', 3), 3: p('c.b.', 5), 4: p('isni', 7), 5: p('tFsp', 9) }, src = HALL[size] || HALL['작은 도시'], iw = [], w = src[0].length;
+  const rows = src.map((r, b) => { const [q, g] = r.split(','); if (g) /* 중문 양옆으로 담을 친다. 가운데 세 칸은 문이다 */ for (let a = 0; a < w; a++) if (a !== w >> 1) iw.push([a, b, 'n']); return q.slice(0, w).replace(/[1-5]/g, c => T[c]); });
+  const o = { id, k: '관아', office: true, iw, iwk: '돌', z: '', zz: null, halls: null, rows }; [o.c1, o.c2, o.wall, o.fence] = (LOOK[id] || p(REST, 11)).split(' '); OFFICE.set(key, o); return o; };
 
 // ── 내가 세운 곳. 커질수록 다음 것으로 바뀐다 ──
 D.MINE = [['초 갈 흙 나무', `

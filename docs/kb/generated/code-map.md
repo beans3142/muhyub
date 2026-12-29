@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `fbdc53b025950203c5d96369dcd49b5e17c03d5e5c179ce3a6227a1c565ad063`
+런타임 지문: `d7c7543b82d593a8f94d893b8d0be72b063d6f5396dd89ae9ce5388a1adde2a2`
 
 ## 도메인별 핵심 경로
 
@@ -1366,12 +1366,12 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #772 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #795 |
 | [ui/tileband.js](../../../ui/tileband.js) | 95 | v2/index.html #789 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 576 | v2/index.html #792 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 603 | v2/index.html #792 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #788 |
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 69 | v2/index.html #785 |
-| [ui/tilehall.js](../../../ui/tilehall.js) | 195 | v2/index.html #787 |
+| [ui/tilehall.js](../../../ui/tilehall.js) | 199 | v2/index.html #787 |
 | [ui/tilekit.js](../../../ui/tilekit.js) | 142 | v2/index.html #784 |
-| [ui/tileland.js](../../../ui/tileland.js) | 74 | v2/index.html #793 |
+| [ui/tileland.js](../../../ui/tileland.js) | 85 | v2/index.html #793 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #791 |
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #790 |
 | [ui/tileview.js](../../../ui/tileview.js) | 154 | v2/index.html #794 |
@@ -1492,7 +1492,7 @@ base: `(없음)`
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #743 |
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
-| [v4/cast.js](../../../v4/cast.js) | 31 | 직접 src 목록 없음 |
+| [v4/cast.js](../../../v4/cast.js) | 34 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/flow.js](../../../v4/flow.js) | 188 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
@@ -1501,7 +1501,7 @@ base: `(없음)`
 | [v4/ride.js](../../../v4/ride.js) | 31 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 105 | 직접 src 목록 없음 |
-| [v4/talk.js](../../../v4/talk.js) | 152 | 직접 src 목록 없음 |
+| [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 100 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 32 | 직접 src 목록 없음 |
 
@@ -2160,8 +2160,8 @@ base: `(없음)`
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #557 |
 | [v2/data/spawn.js](../../../v2/data/spawn.js) | 122 | v2/index.html #611 |
 | [v2/data/tales.js](../../../v2/data/tales.js) | 180 | v2/index.html #606 |
-| [v2/data/tilesect.js](../../../v2/data/tilesect.js) | 1527 | v2/index.html #774 |
-| [v2/data/tilesite.js](../../../v2/data/tilesite.js) | 80 | v2/index.html #783 |
+| [v2/data/tilesect.js](../../../v2/data/tilesect.js) | 1431 | v2/index.html #774 |
+| [v2/data/tilesite.js](../../../v2/data/tilesite.js) | 81 | v2/index.html #783 |
 | [v2/data/townyear.js](../../../v2/data/townyear.js) | 500 | v2/index.html #600 |
 | [v2/data/turning.js](../../../v2/data/turning.js) | 259 | v2/index.html #442 |
 | [v2/data/units.js](../../../v2/data/units.js) | 285 | v2/index.html #775 |
@@ -2349,7 +2349,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 41 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 59 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |

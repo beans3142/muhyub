@@ -1,0 +1,50 @@
+// 문을 지키는 사람들(설계: docs/design/world/v4-map-walk.md 「문을 지키는 사람들」). 관아와 옥의 포졸, 성문의 병졸, 문파의 문지기, 전장과 부잣집의 호위, 밤길의 순라꾼.
+//  V4.guard.fill(P, o, g, taken)  고을이 열릴 때 세운다(v4/town.js)    step(dt)  한 장면마다    talk(P, m)  말을 건다    pass(P)  막힌 곳에 들어섰으면 돌려세운다(v4/flow.js)
+// 자리는 지도의 문에서 정한다. 자리와 얼굴은 해시로 정하며 엔진의 난수를 쓰지 않는다.
+(function (G) {
+'use strict';
+/* global npcFace */
+const LIFE = G.LIFE, V4 = G.V4 = G.V4 || {}, W = V4.guard = { on: [] }, S = () => V4.stage, F = () => V4.folk, T = () => V4.town, H = k => LIFE.LAND.hash(k);
+// 얼굴. 벼슬아치 옷을 입은 그림은 문 앞에 세우지 않는다
+const FACE = { 포졸: ['C19', 'E06', 'C19f', 'E06_n2'], 병졸: ['B24', 'N08', 'B25'], 호위: ['C28_n8', 'C29_n5', 'C29_n4', 'C28_n6'] };
+const KIND = { 관아: ['포졸', '관아 문지기'], 옥: ['포졸', '옥지기'], 성문: ['병졸', '성문 병졸'], 전장: ['호위', '호위무사'], 부자: ['호위', '호위무사'], 문파: ['', '문지기'], 순라: ['포졸', '순라꾼'] };
+const NEED = /전장$|표국$|경매장|상회/, night = () => { const h = F().hour; return h < 6 || h > 20.5; };
+let o = null, g = null, P0 = null, cells = [], calm = 0;
+const one = (P, k, c, salt, x = {}) => { const [f, n] = KIND[k], L = f ? FACE[f].filter(id => (G.PIECE_DATA || {})[id]) : [], fac = x.fid && LIFE.facDef(x.fid); let id = L.length ? L[Math.floor(H(P.seed + o.id + k + salt) * L.length) % L.length] : ''; if (x.not === id && L.length > 1) id = L[(L.indexOf(id) + 1) % L.length];
+  if (!id) { const l = F().pool().mart; id = l[Math.floor(H(P.seed + o.id + salt) * l.length)]; if (fac) try { const u = npcFace({ name: '문지기' + salt, role: '문지기', sex: 'm', age: 28, rels: [], keeper: true, fid: x.fid }, P, { out: true }); if ((G.PIECE_DATA || {})[u]) id = u; } catch (e) { /* 그 문파의 얼굴이 없으면 지나는 무사의 얼굴 */ } }
+  const q = (G.PORTRAIT_META || {})[id] || {}, m = S().add({ id, x: c[0] + .5, y: c[1] + .5, cm: V4.cast.cm(id, { age: q.age, sex: q.sex, name: k + salt }), kind: 'guard', guard: k, n: n, fix: 1, yaw: x.yaw == null ? .6 : x.yaw }); m.key = 'guard' + k + salt; m.plan = []; m.spot = x.spot || null; m.fid = x.fid || ''; W.on.push(m); F().on.push(m); if (k !== '순라') { cells.push(c); g.solid[c[0] * g.n + c[1]] = 1; } return m; };
+// 문에서 바깥쪽을 보고 양옆에 선다. 드나드는 칸은 비워 둔다. 골목이 좁아 지키는 사람이 길을 막게 되는 곳에는 세우지 않는다
+const beside = (P, k, out, dir, gap, n, salt, x) => { const [a, b] = out, side = dir[0] ? [0, 1] : [1, 0]; let k9 = 0, last = ''; for (const s of [1, -1]) { if (k9 >= n) break; for (const d of gap) { const c = [a + side[0] * s * d, b + side[1] * s * d], q = o.at(...c), f = [c[0] + dir[0], c[1] + dir[1]]; if (!q || q.t === '집터' || !g.ok(...c) || !g.ok(...f) || !g.ok(a + dir[0], b + dir[1]) || q.h !== o.at(a, b).h || cells.some(z => z[0] === c[0] && z[1] === c[1])) continue; const m = one(P, k, c, salt + s, Object.assign({ not: last, yaw: Math.atan2(dir[1], dir[0]) }, x)); last = m.id; k9++; break; } } return k9; };
+const doorDir = (sp, d) => d[1] >= sp.j + sp.d ? [0, 1] : d[0] >= sp.i + sp.w ? [1, 0] : d[1] < sp.j ? [0, -1] : [-1, 0];
+W.fill = (P, o1, g1) => { for (const c of cells) if (g) g.solid[c[0] * g.n + c[1]] = 0; cells = []; W.on = []; o = o1; g = g1; P0 = P; W.said = 0; T().watch = null; if (o.road || P.jail || P.captivity || !o.size) return; const lost = LIFE.FRONT && LIFE.FRONT.at(P, P.place); if (lost && /넘어감|눌러앉음/.test(lost.st)) return;
+  for (const s of o.spots) { const c0 = o.at(s.i, s.j) || {}; if (c0.dead || !s.door) continue; const dir = doorDir(s, s.door); if (s.kind === 'y') beside(P, '관아', s.door, dir, [2, 1], 2, 'y', { spot: s }); else if (s.kind === 's' && s.n === '옥') beside(P, '옥', s.door, dir, [1], 1, 'j', { spot: s }); else if (s.kind === 's' && NEED.test(s.n)) beside(P, '전장', s.door, dir, [1], 1, s.n + s.i, { spot: s }); else if (s.kind === 'f' && s.w > 9) beside(P, '문파', s.door, dir, [2, 1, 3], 2, s.id, { spot: s, fid: s.id.slice(2) }); }
+  // 성문은 안쪽에 선다. 성벽 두께를 지나 처음 설 수 있는 칸이다
+  for (const d of o.doors || []) if (d.gate && (o.at(...d.gate) || {}).gate) { const v = { w: [1, 0], e: [-1, 0], n: [0, 1], s: [0, -1] }[d.s], p = d.gate; for (let t = 1; t < 7; t++) { const c = [p[0] + v[0] * t, p[1] + v[1] * t], q = o.at(...c), sd = v[0] ? [0, 1] : [1, 0]; if (!q || !q.in || !g.ok(...c) || ![1, -1].some(s => g.ok(c[0] + sd[0] * 2 * s, c[1] + sd[1] * 2 * s))) continue; if (beside(P, '성문', c, v, [2, 3, 1], 2, d.s, {})) break; } }
+  // 부촌의 큰 집 몇은 호위를 둔다. 여덟 집을 넘기지 않는다
+  let n = 0; for (const h of F().homes()) { if (n > 7) break; if (h.rank !== 'rich' || !/^(겹마당집|ㅁ자집)$/.test(h.n) || H(P.seed + h.k + '호위') > .3) continue; const q = S().door(h.k); if (!q) continue; n += beside(P, '부자', q.out, [q.out[0] - q.in[0], q.out[1] - q.in[1]], [1], 1, h.k, {}); }
+  // 순라꾼 둘이 함께 돈다. 낮에는 보이지 않는다
+  const c = S().me ? [S().me.x, S().me.y] : o.hub, at = g.near(Math.round(c[0]) + 8, Math.round(c[1]) + 6, 12) || o.hub; const a = one(P, '순라', at, 1), b = one(P, '순라', at, 2, { not: a.id }); a.watch = b.watch = 1; b.y += .8; for (const m of [a, b]) { m.dim = night() ? 1 : .001; m.sp = 1.7; m.lead = a; } T().watch = a; W.t = 0; };
+// 순라는 내 둘레의 큰길을 골라 돈다. 고을이 넓어 온 고을을 돌리면 밤새 한 번도 못 본다
+W.step = dt => { if (!o || !P0 || o.road || S().plan() !== o) return; const st = S(), me = st.me; if (!me) return; const on = night(); calm = Math.max(0, calm - dt); for (const m of W.on) if (m.watch) m.dim = on ? 1 : .001; const [a, b] = W.on.filter(m => m.watch); if (!a || !b) return; if (!on) { W.said = 0; return; } if (st.near(b, a) > 2.2 && !b.path) st.walk(b, [a.x, a.y], { stop: 1.1, run: 1.3 }); if ((W.t -= dt) > 0 || a.busy || a.path) return; W.t = 3 + Math.random() * 4;
+  if (st.near(a, me) > 34) { const c = g.near(me.x + (Math.random() < .5 ? 15 : -15), me.y + (Math.random() < .5 ? 13 : -13), 8); if (c) for (const m of [a, b]) { st.halt(m); m.x = c[0] + .5; m.y = c[1] + .5; m.z = g.z(m.x, m.y); m.a = 0; } }
+  if (st.near(a, me) < 4 && !W.said && !covered()) { W.said = 1; st.face(a, me); say(a, lines('순라', P0.age < 13 ? '아이' : '처음')); a.rest = 5; W.t = 6; return; }
+  for (let t = 0; t < 8; t++) { const x = Math.floor(me.x + Math.random() * 26 - 13), y = Math.floor(me.y + Math.random() * 26 - 13), c = o.at(x, y); if (c && c.t === '길' && g.ok(x, y) && st.walk(a, [x + .5, y + .5])) break; } };
+const covered = () => V4.flow && V4.flow.covered && V4.flow.covered();
+const L9 = new Map(), lines = (k, w) => { const l = ((G.V4_GUARD || {})[k] || {})[w] || []; if (!l.length) return ''; const n = (L9.get(k + w) || 0); L9.set(k + w, n + 1); return l[(n + Math.floor(H((P0 ? P0.seed : 1) + k + w) * l.length)) % l.length]; };
+const say = (m, t) => { if (!t) return; m.bark = null; T().put(m, t, 2600 + t.length * 95, 'say'); };
+// 말을 건다. 처음은 자리에 맞는 말, 그다음은 귀찮아하는 말, 그 뒤로는 짧게 끊는다
+const heard = new WeakMap(); W.talk = (P, m) => { const k = m.guard, n = (heard.get(m) || 0) + 1, D = (G.V4_GUARD || {})[k] || {}; heard.set(m, n); m.rest = 8; const mine = k === '문파' && P.member && P.member.fid === m.fid; say(m, lines(k, mine ? '식구' : P.age < 13 && D.아이 && n === 1 ? '아이' : night() && D.밤 && n === 1 ? '밤' : n === 1 ? '처음' : n === 2 && D.다시 ? '다시' : '끝')); };
+W.bark = m => night() && !m.watch ? '' : lines(m.guard, '혼잣말');
+// 관아는 밤에, 옥은 언제나 막는다. 지키는 사람이 없으면(난리에 비었으면) 아무도 막지 않는다. 막는 대신 문 앞으로 돌려세운다
+W.pass = P => { if (!o || o.road || calm || S().plan() !== o) return false; const me = S().me, c = me && o.at(Math.floor(me.x), Math.floor(me.y)), s = c && c.own; if (!s || !s.door || !(s.kind === 'y' ? night() : s.n === '옥')) return false; const m = W.on.find(q => q.spot === s); if (!m) return false; calm = 2.5; const over = me.jump || Date.now() - (V4.flow.hopT || 0) < 1500, d = s.door, dir = doorDir(s, d); S().halt(me); const back = () => { me.jump = null; const f = [d[0] + dir[0] * 2, d[1] + dir[1] * 2], to = g.ok(...f) ? f : d; S().walk(me, [to[0] + .5, to[1] + .5], { run: 1.4 }); }; back(); S().face(m, me); say(m, lines(s.kind === 'y' ? '관아' : '옥', over ? '담' : '막음')); if (over) V4.flow.tell('담을 넘다가 붙들려 문밖으로 끌려 나왔다.', 2600); return true; };
+// 말(docs/rules/dialogue.md). 하는 일에서 나오는 말만 한다. 어른에게는 하오체, 아이에게는 반말
+G.V4_GUARD = {
+  관아: { 처음: ['억울한 일이 있으면 아침에 소장을 써 오시오. 말로는 안 받소.', '지금은 재판 중이오. 앞마당까지만 들어가시오.', '소장을 내러 왔소? 곧장 가서 가운데 문 앞에 줄을 서시오.'], 다시: ['그건 안에 있는 서리에게 물으시오. 나는 문만 지키오.', '소장이 없으면 줄을 서도 돌려보내오.'], 끝: ['볼일이 없으면 비켜 서시오. 문이 막히오.'], 밤: ['문 닫았소. 급한 일이면 순라꾼에게 말하시오.'], 아이: ['여기서 뛰면 안 된다. 저쪽 골목에 가서 놀아라.', '길을 잃었느냐? 집이 어느 쪽인지 말해 봐라.'], 막음: ['멈추시오! 밤에는 아무도 못 들어가오.'], 담: ['거기 서라! 관아 담을 넘다니 제정신이냐!'], 혼잣말: ['교대할 사람이 왜 안 오지?', '줄을 서시오. 한 사람씩 들어가시오.'] },
+  옥: { 처음: ['면회는 안 되오. 옷이나 음식은 나한테 맡기시오.', '안에 아는 사람이 있소? 이름을 대면 있는지는 말해 주겠소.'], 다시: ['맡긴 음식은 내가 먼저 살피고 넣어 주오. 줄칼을 숨겨 오는 사람이 있어서 그렇소.'], 끝: ['더 할 말 없소. 돌아가시오.'], 아이: ['여긴 아이가 올 데가 아니다. 어서 집에 가라.'], 막음: ['거기까지요. 이 문으로는 못 들어가오.'], 담: ['옥에 제 발로 들어오는 놈은 처음 본다. 썩 나가라!'], 혼잣말: ['안에서 떠들지 마라!'] },
+  성문: { 처음: ['짐은 풀어서 보여 주시오. 소금은 따로 세를 내야 하오.', '해가 지면 문을 닫소. 나갔다가 늦으면 밖에서 자야 하오.', '수레는 왼쪽, 사람은 오른쪽이오.'], 다시: ['요즘 산길에 도적이 있다 하오. 여럿이 모여서 가시오.'], 끝: ['뒷사람이 기다리오. 어서 지나가시오.'], 밤: ['지금은 못 나가오. 날이 밝으면 열어 주겠소.'], 아이: ['혼자 성 밖에 나가면 안 된다. 어른하고 같이 오너라.'], 혼잣말: ['거기 수레! 덮개를 걷으시오!', '밀지 마시오. 한 사람씩 지나가시오.'] },
+  전장: { 처음: ['물건을 맡기러 왔소, 찾으러 왔소? 찾으러 왔으면 문서를 꺼내 놓으시오.', '들어가려거든 허리에 찬 것은 내가 맡겠소. 나갈 때 돌려주오.'], 다시: ['어젯밤에 뒷담에서 발자국이 나왔소. 그래서 오늘은 다들 날이 서 있소.'], 끝: ['문 앞에 오래 서 있지 마시오. 주인이 싫어하오.'], 밤: ['오늘 장사는 끝났소. 내일 오시오.'], 아이: ['돈 세는 데서 놀면 도둑으로 몰린다. 저리 가라.'], 혼잣말: ['그 궤짝은 둘이서 드시오. 떨어뜨리면 큰일이오.'] },
+  부자: { 처음: ['주인어른을 뵙기로 했소? 이름을 대면 안에 전하겠소.', '구걸하러 온 거면 뒷문으로 가시오. 부엌에서 밥은 주오.'], 다시: ['약속이 없으면 나도 못 들여보내오. 전에 한 번 들였다가 내가 혼났소.'], 끝: ['문 앞은 비워 주시오. 곧 가마가 나오오.'], 밤: ['주인어른은 주무시오. 내일 다시 오시오.'], 아이: ['공이 담을 넘어갔느냐? 기다려라, 내가 찾아다 주마.'], 혼잣말: ['아침부터 서 있었더니 발이 시리네.', '오늘은 손님이 많군.'] },
+  문파: { 처음: ['어디서 오셨소? 안에 전할 테니 이름과 용건을 말해 주시오.', '제자가 되려고 왔소? 봄에 뽑으니 그때 다시 오시오.'], 다시: ['싸움을 걸러 온 거면 이름을 적고 기다리시오. 먼저 온 사람이 있소.'], 끝: ['더 볼일이 없으면 길을 비켜 주시오.'], 밤: ['밤에는 손님을 받지 않소. 객잔에서 묵고 아침에 오시오.'], 아이: ['무공을 배우고 싶으냐? 밥부터 잘 먹고 키가 크거든 와라.'], 식구: ['다녀왔나? 저녁 점호 전에 들어왔으니 됐네.', '들어가게. 사형들이 연무장에 모여 있네.'], 혼잣말: ['거기, 계단에 앉지 마시오.'] },
+  순라: { 처음: ['잠깐 서시오. 이 밤에 어디를 가시오?', '등불도 없이 다니시오? 도둑으로 알 뻔했소.'], 다시: ['저쪽 골목은 어두우니 큰길로 가시오.'], 끝: ['어서 들어가시오. 우리도 한 바퀴 더 돌아야 하오.'], 아이: ['이 밤에 혼자 나왔느냐? 부모가 찾기 전에 어서 들어가라.'], 혼잣말: ['불조심하시오! 문단속하시오!', '저 집은 아직 불을 안 껐군.'] },
+};
+})(typeof window !== 'undefined' ? window : globalThis);
