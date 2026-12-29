@@ -6,14 +6,14 @@
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
-    "asset": 2333,
+    "asset": 2334,
     "code": 279,
     "configuration": 38,
     "data": 667,
     "document": 207,
     "entrypoint": 15,
     "skill": 4,
-    "tool": 351
+    "tool": 354
   },
   "domains": [
     {
@@ -11622,6 +11622,16 @@
       "category": "asset",
       "bytes": 54242,
       "domains": []
+    },
+    {
+      "path": "art/piece_data.js",
+      "category": "asset",
+      "bytes": 443411,
+      "domains": [],
+      "sha256": "f91010442e25daeafd5808aa8cd3e623fe62d893128d5508c109d419933f2d91",
+      "lines": 981,
+      "summary": "tools/assets/build_pieces.cjs가 만든다. 손으로 고치지 않는다",
+      "registrations": []
     },
     {
       "path": "art/portrait_meta.js",
@@ -34601,6 +34611,16 @@
       "registrations": []
     },
     {
+      "path": "tools/assets/build_pieces.cjs",
+      "category": "tool",
+      "bytes": 3062,
+      "domains": [],
+      "sha256": "1ae86bdfb1dfa1e365d3add42afb62c99a2311f47703809cec82900a18aedecd",
+      "lines": 14,
+      "summary": "인물 말의 자료를 굽는다: 그림 설명 글 + 그림에서 뽑은 색 + 직접 적은 것 → art/piece_data.js 새 그림을 넣은 뒤: python3 tools/assets/piece_color.py <id 목록.json> <색.json> 으로 색을 뽑고 --colors <색.json> 을 준다. 이미 뽑은 색은 pie",
+      "registrations": []
+    },
+    {
       "path": "tools/assets/build_player_art.py",
       "category": "tool",
       "bytes": 5352,
@@ -34805,13 +34825,31 @@
       "registrations": []
     },
     {
+      "path": "tools/assets/piece_colors.json",
+      "category": "tool",
+      "bytes": 132138,
+      "domains": [],
+      "sha256": "e32c52e12e26a472df46fe2a72cc56a438437eb9cba369260e367d3271291dc1",
+      "lines": 980
+    },
+    {
+      "path": "tools/assets/piece_named.js",
+      "category": "tool",
+      "bytes": 50178,
+      "domains": [],
+      "sha256": "29a8bdcf42bb163c41957a11dad90357d44eb37afc2a12b3e6ed2c956b97788e",
+      "lines": 146,
+      "summary": "설명 글이 없는 그림: 그림을 직접 보고 적은 말의 특징. 주연은 바탕(전성기) 한 벌에 나이대마다 달라지는 것만 덧적는다 방소연: 주막집 딸",
+      "registrations": []
+    },
+    {
       "path": "tools/assets/piece_spec.js",
       "category": "tool",
-      "bytes": 25565,
+      "bytes": 37893,
       "domains": [],
-      "sha256": "9a6701d40ea63df12e56a1bad457a5cd5d7bf364a0ada5555c4f5fc69465dc0d",
-      "lines": 92,
-      "summary": "그림의 설명 글과 뽑은 색으로 말의 특징을 적는다. SPEC(글, 표, 색) → PIECES가 읽는 특징 이름 바로 앞의 색 낱말만 읽는다. 없으면 그림의 색이나 기본색",
+      "sha256": "28ddb73570e0914ab857419d01514a5e7f51a54b78580a567598dcfb4bba61c2",
+      "lines": 124,
+      "summary": "그림의 설명 글과 뽑은 색으로 말의 특징을 적는다. SPEC(글, 표, 색) → PIECES가 읽는 특징",
       "registrations": []
     },
     {
@@ -38672,10 +38710,10 @@
     {
       "path": "ui/pieces.js",
       "category": "code",
-      "bytes": 62963,
+      "bytes": 67072,
       "domains": [],
-      "sha256": "9ba39dca0e94c1d698f8ce4ff795eb2981192439f79df370cef3e7b951a5f1c6",
-      "lines": 241,
+      "sha256": "96abdafec6c0a36a85eaeb0b25262ce52309fc738ffd80747d5028ca38eb093f",
+      "lines": 250,
       "summary": "인물 말. 원뿔 몸통, 둥근 머리, 각진 머리카락을 짜 맞춘 입체를 지도와 같은 눈높이(서른 도)로 그려 캔버스로 돌려준다. 키 1이 사람의 키다. x 오른쪽, y 위, z 앞. PIECES.sprite(이름, 도는 각, 크기) → { c, ox, oy, k }",
       "registrations": []
     },

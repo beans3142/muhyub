@@ -1340,7 +1340,7 @@ base: `(없음)`
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #764 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #758 |
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #765 |
-| [ui/pieces.js](../../../ui/pieces.js) | 241 | 직접 src 목록 없음 |
+| [ui/pieces.js](../../../ui/pieces.js) | 250 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #907 |
 | [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #911 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #755 |
@@ -2156,6 +2156,7 @@ base: `(없음)`
 | [tools/assets/art_matte.py](../../../tools/assets/art_matte.py) | 28 | 직접 src 목록 없음 |
 | [tools/assets/art_roster.py](../../../tools/assets/art_roster.py) | 151 | 직접 src 목록 없음 |
 | [tools/assets/bg_clean.py](../../../tools/assets/bg_clean.py) | 31 | 직접 src 목록 없음 |
+| [tools/assets/build_pieces.cjs](../../../tools/assets/build_pieces.cjs) | 14 | 직접 src 목록 없음 |
 | [tools/assets/build_player_art.py](../../../tools/assets/build_player_art.py) | 86 | 직접 src 목록 없음 |
 | [tools/assets/cast_map.py](../../../tools/assets/cast_map.py) | 46 | 직접 src 목록 없음 |
 | [tools/assets/gen_art_index.js](../../../tools/assets/gen_art_index.js) | 46 | 직접 src 목록 없음 |
@@ -2176,7 +2177,9 @@ base: `(없음)`
 | [tools/assets/med_anchors.py](../../../tools/assets/med_anchors.py) | 43 | 직접 src 목록 없음 |
 | [tools/assets/palette_swap.py](../../../tools/assets/palette_swap.py) | 128 | 직접 src 목록 없음 |
 | [tools/assets/piece_color.py](../../../tools/assets/piece_color.py) | 38 | 직접 src 목록 없음 |
-| [tools/assets/piece_spec.js](../../../tools/assets/piece_spec.js) | 92 | 직접 src 목록 없음 |
+| [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 980 | 직접 src 목록 없음 |
+| [tools/assets/piece_named.js](../../../tools/assets/piece_named.js) | 146 | 직접 src 목록 없음 |
+| [tools/assets/piece_spec.js](../../../tools/assets/piece_spec.js) | 124 | 직접 src 목록 없음 |
 | [tools/assets/style_sheet.py](../../../tools/assets/style_sheet.py) | 11 | 직접 src 목록 없음 |
 | [tools/assets/train_clean.py](../../../tools/assets/train_clean.py) | 24 | 직접 src 목록 없음 |
 | [tools/audits/audit_arts.js](../../../tools/audits/audit_arts.js) | 46 | 직접 src 목록 없음 |

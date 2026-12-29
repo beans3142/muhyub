@@ -1,0 +1,14 @@
+// 인물 말의 자료를 굽는다: 그림 설명 글 + 그림에서 뽑은 색 + 직접 적은 것 → art/piece_data.js
+// 새 그림을 넣은 뒤: python3 tools/assets/piece_color.py <id 목록.json> <색.json> 으로 색을 뽑고 --colors <색.json> 을 준다. 이미 뽑은 색은 piece_colors.json에 남는다
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), rd = f => fs.readFileSync(path.join(R, f), 'utf8');
+global.window = global; for (const f of ['piece_named.js', 'piece_spec.js']) (0, eval)(rd('tools/assets/' + f));
+const meta = JSON.parse(rd('art/portrait_meta.js').replace(/^[\s\S]*?=\s*/, '').trim().replace(/;$/, '')), CF = path.join(__dirname, 'piece_colors.json'), col = fs.existsSync(CF) ? JSON.parse(fs.readFileSync(CF)) : {};
+const add = process.argv.indexOf('--colors'); if (add > 0) { Object.assign(col, JSON.parse(fs.readFileSync(process.argv[add + 1]))); fs.writeFileSync(CF, '{\n' + Object.keys(col).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(col[k])).join(',\n') + '\n}\n'); }
+const txt = {}; for (const f of fs.readdirSync(path.join(R, 'art')).filter(f => /^roster.*\.json$/.test(f)).sort().concat('prompts-v2-cast.json')) for (const e of JSON.parse(rd('art/' + f))) if (e && (e.prompt || '').length > 200) { const m = e.prompt.match(/Character \((.*?)\):\s*([\s\S]*)$/); txt[e.id] = (m ? m[2] : e.prompt.slice(-500)).trim(); }
+const ids = fs.readdirSync(path.join(R, 'art/chars')).filter(f => f.endsWith('.png') && !f.startsWith('SIL')).map(f => f.slice(0, -4)).sort(), out = {}, bad = [];
+for (const id of ids) { if (!NAMED[id] && !(txt[id] && col[id])) { bad.push(id); continue; } const d = SPEC(txt[id] || '', Object.assign({}, meta[id], { id }), col[id] || {}), o = {}; for (const k of Object.keys(d)) { let v = d[k]; if (v == null || v === 0 || v === '' || Array.isArray(v) && !v.length || typeof v === 'number' && isNaN(v)) continue; if (typeof v === 'number') v = Math.round(v * 1000) / 1000; o[k] = v; } if ((d.open === 0)) o.open = 0; out[id] = o; }
+fs.writeFileSync(path.join(R, 'art/piece_data.js'), '// tools/assets/build_pieces.cjs가 만든다. 손으로 고치지 않는다\nwindow.PIECE_DATA = {\n' + Object.keys(out).map(k => JSON.stringify(k) + ':' + JSON.stringify(out[k])).join(',\n') + '\n};\n');
+// 서로 너무 닮은 말: 눈·체형·머리·쓰개·옷본·색 갈래가 모두 같은 것
+const sig = d => [d.eye, d.body, d.hair, d.bangT, d.knot && d.knotT || d.up || (d.long ? 'L' : '') || (d.braid ? 'B' : '') || (d.tail ? 'T' : '') || (d.bald ? 'X' : ''), d.hat || '', d.cut, d.main, (d.beard || [])[2] || d.mo || '', d.brow2].join('|'), G = {}; for (const k in out) (G[sig(out[k])] = G[sig(out[k])] || []).push(k);
+const base = k => k.replace(/_(s\d|n\d+|[a-z]+\d?|\d)$/, ''), tw = Object.values(G).filter(l => l.length > 1 && new Set(l.map(base)).size > 1);
+console.log('말', Object.keys(out).length, '| 못 만든 것', bad.length, bad.slice(0, 12).join(' '), '| 닮은 묶음', tw.length, tw.slice(0, 20).map(l => l.join('=')).join('  '));
