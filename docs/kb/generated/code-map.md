@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `6e9f5812fc6c8a2992857bc8c9ff28e151374284de02d97c8392f8e30ccc7534`
+런타임 지문: `3eb3c07737f29ed8a2143cf2d23d436ce84fa29cd8d65591ec4fd3f4ce541882`
 
 ## 도메인별 핵심 경로
 
@@ -1497,7 +1497,7 @@ base: `(없음)`
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #915 |
 | [v4/cast.js](../../../v4/cast.js) | 36 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 188 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 201 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 37 | 직접 src 목록 없음 |
@@ -1513,7 +1513,7 @@ base: `(없음)`
 | [v4/stage.js](../../../v4/stage.js) | 110 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 106 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 46 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 78 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 31 | 직접 src 목록 없음 |
 
