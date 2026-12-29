@@ -7645,7 +7645,7 @@ window.PORTRAIT_META = {
   "cm": 164,
   "build": "slim",
   "fh": 0.97,
-  "hx": 0.64
+  "hx": 0.632
  },
  "B09_n1": {
   "age": 61,
@@ -10149,7 +10149,7 @@ window.PORTRAIT_META = {
   "cm": 156,
   "build": "normal",
   "fh": 0.986,
-  "hx": 0.596
+  "hx": 0.606
  },
  "P_fbF_3_gisaeng": {
   "age": 45,
@@ -11435,8 +11435,7 @@ window.PORTRAIT_META = {
   "line": "V2_dangsomi",
   "cm": 162,
   "build": "normal",
-  "fh": 0.978,
-  "hx": 0.216
+  "fh": 0.962
  },
  "V2_dangsomi": {
   "age": 32,
@@ -11758,8 +11757,7 @@ window.PORTRAIT_META = {
   "line": "V2_macheolgu",
   "cm": 172,
   "build": "sturdy",
-  "fh": 0.967,
-  "hx": 0.291
+  "fh": 0.967
  },
  "V2_docheongha_s0": {
   "age": 8,
@@ -11783,7 +11781,8 @@ window.PORTRAIT_META = {
   "line": "V2_docheongha",
   "cm": 180,
   "build": "normal",
-  "fh": 0.971
+  "fh": 0.971,
+  "hx": 0.598
  },
  "V2_docheongha_s3": {
   "age": 48,

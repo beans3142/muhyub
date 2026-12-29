@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d567797e666cde7642a3a4f69fa55410d9afc0f81dc004843ee0c0f251d6308e`
+런타임 지문: `5d4cca3793a7bf6746bca484b1fc8faed3d6e3f12791442ac38cac92345d0540`
 
 ## 도메인별 핵심 경로
 
@@ -1340,7 +1340,7 @@ base: `(없음)`
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #764 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #758 |
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #765 |
-| [ui/pieces.js](../../../ui/pieces.js) | 250 | 직접 src 목록 없음 |
+| [ui/pieces.js](../../../ui/pieces.js) | 350 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #907 |
 | [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #911 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #755 |
@@ -2178,7 +2178,7 @@ base: `(없음)`
 | [tools/assets/palette_swap.py](../../../tools/assets/palette_swap.py) | 128 | 직접 src 목록 없음 |
 | [tools/assets/piece_color.py](../../../tools/assets/piece_color.py) | 38 | 직접 src 목록 없음 |
 | [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 980 | 직접 src 목록 없음 |
-| [tools/assets/piece_named.js](../../../tools/assets/piece_named.js) | 146 | 직접 src 목록 없음 |
+| [tools/assets/piece_named.js](../../../tools/assets/piece_named.js) | 167 | 직접 src 목록 없음 |
 | [tools/assets/piece_spec.js](../../../tools/assets/piece_spec.js) | 124 | 직접 src 목록 없음 |
 | [tools/assets/style_sheet.py](../../../tools/assets/style_sheet.py) | 11 | 직접 src 목록 없음 |
 | [tools/assets/train_clean.py](../../../tools/assets/train_clean.py) | 24 | 직접 src 목록 없음 |
