@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `120b7e9c55eb006875a9f1b817493f728f128b568dddb51e67af3b2ce48d877e`
+런타임 지문: `aa8e7e37077288e358d60ddfd89621087d14d87c9eeeebc08adf7d96a734be48`
 
 ## 도메인별 핵심 경로
 
@@ -1492,8 +1492,8 @@ base: `(없음)`
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #743 |
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
 | [v4/cast.js](../../../v4/cast.js) | 23 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 159 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 37 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 160 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 40 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 51 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 36 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
