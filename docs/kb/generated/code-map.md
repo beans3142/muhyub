@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `aa8e7e37077288e358d60ddfd89621087d14d87c9eeeebc08adf7d96a734be48`
+런타임 지문: `d79b78126a3d4e9300d11db4a02a4a58c3868e98d1a3dfd188539b2b5951eee2`
 
 ## 도메인별 핵심 경로
 
@@ -1356,8 +1356,9 @@ base: `(없음)`
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #764 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #758 |
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #765 |
-| [ui/piece_carve.js](../../../ui/piece_carve.js) | 52 | 직접 src 목록 없음 |
-| [ui/pieces.js](../../../ui/pieces.js) | 299 | 직접 src 목록 없음 |
+| [ui/piece_carve.js](../../../ui/piece_carve.js) | 58 | 직접 src 목록 없음 |
+| [ui/piece_leads.js](../../../ui/piece_leads.js) | 209 | 직접 src 목록 없음 |
+| [ui/pieces.js](../../../ui/pieces.js) | 304 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #907 |
 | [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #911 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #755 |
@@ -1491,7 +1492,8 @@ base: `(없음)`
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #743 |
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
-| [v4/cast.js](../../../v4/cast.js) | 23 | 직접 src 목록 없음 |
+| [v4/cast.js](../../../v4/cast.js) | 31 | 직접 src 목록 없음 |
+| [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/flow.js](../../../v4/flow.js) | 160 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 40 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 51 | 직접 src 목록 없음 |
@@ -2206,7 +2208,7 @@ base: `(없음)`
 | [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 980 | 직접 src 목록 없음 |
 | [tools/assets/piece_hair.js](../../../tools/assets/piece_hair.js) | 25 | 직접 src 목록 없음 |
 | [tools/assets/piece_hair.txt](../../../tools/assets/piece_hair.txt) | 223 | 직접 src 목록 없음 |
-| [tools/assets/piece_named.js](../../../tools/assets/piece_named.js) | 167 | 직접 src 목록 없음 |
+| [tools/assets/piece_named.js](../../../tools/assets/piece_named.js) | 179 | 직접 src 목록 없음 |
 | [tools/assets/piece_spec.js](../../../tools/assets/piece_spec.js) | 124 | 직접 src 목록 없음 |
 | [tools/assets/style_sheet.py](../../../tools/assets/style_sheet.py) | 11 | 직접 src 목록 없음 |
 | [tools/assets/train_clean.py](../../../tools/assets/train_clean.py) | 24 | 직접 src 목록 없음 |

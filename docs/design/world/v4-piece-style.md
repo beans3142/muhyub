@@ -21,7 +21,7 @@
 - **걷는다.** 다리가 엇갈리고, 몸이 조금 들썩이며, 긴 머리가 한 박자 늦게 따라온다. 한 걸음은 여덟 그림이다.
 - 옷은 무협 옷이다. 여민 깃, 넓은 허리띠, 갈라진 겉자락처럼 그 사람 그림에서 온 것만 쓴다.
 
-깎는 자료는 `ui/piece_carve.js`, 부품(`shell` 머리 껍데기, `fold` 가닥, `pleat` 치마)과 다리, 눈, 걸음은 `ui/pieces.js`에 있다.
+깎는 자료는 위소청이 `ui/piece_carve.js`, 나머지 주연 열여덟 사람이 `ui/piece_leads.js`다. 머리와 옷을 따로 깎아 두어, 다른 옷이나 나이의 그림은 `wig`로 머리만 빌려 쓰거나(`tools/assets/piece_named.js`의 `WIG`) 옷까지 그대로 입는다(`piece_leads.js`의 `AGE`). 그리는 일은 `v4/cast_worker.js`가 뒤편에서 한다. 부품(`shell` 머리 껍데기, `fold` 가닥, `pleat` 치마)과 다리, 눈, 걸음은 `ui/pieces.js`에 있다.
 
 ## 한 사람을 만드는 차례
 
