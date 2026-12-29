@@ -36,7 +36,7 @@ WM.castleForms = Object.keys(SH);
 const PLAN = { 1: [[.7], [.4]], 2: [[.82, .5], [.45, .34]], 3: [[.63, .455, .3], [.45, .365, .275]], 4: [[.87, .7, .535, .37], [.455, .405, .35, .29]] };
 const CC = new Map();
 WM.castle = (f, z, M) => {
-  if (WM.isManor(f)) return WM.manor(f, z, M);
+  if (WM.isManor(f)) return WM.manor(f, z, M); if (f.fort && WM.KEEPS && WM.KEEPS[f.fort]) return WM.keep(f, z, M);
   const g = f.g || WM.grade(f), D = G.CITYWALL, dep = !f.fort && M && M.P && M.P.v2 && G.LIFE.CHART ? G.LIFE.CHART.depth(M.P, f) : 5, RU = M && M.P && G.LIFE.RUIN ? f.fort ? G.LIFE.RUIN.town(M.P, f.fort) : G.LIFE.RUIN.fac(M.P, f.id) : null, key = [f.id, z.box.map(n2).join(), dep, RU ? RU.s : '', WM.isLite()].join('|'); if (CC.has(key)) return CC.get(key);
   const [x0, x1, y0, y1] = z.box, W = x1 - x0, T = y1 - y0, N = f.fort ? 3 : Math.min(3, Math.max(1, g - 1 + (W > 8 ? 1 : 0))), [F, HW] = PLAN[N], form = (D.TERR || {})[f.id] || WM.castleForms[Math.floor(H(f.id + '단꼴') * WM.castleForms.length)], o = f.o || B.recipe(f), rf = B._.RF[o.r] || B._.RF.청, own = (D.HALL || {})[f.id], L = f.L || WM.hallsOf(f), cx = (x0 + x1) / 2, mainW = W * [.42, .4, .34, .3, .29][g - 1] /* 본전 하나가 성을 다 차지하지 않는다. 여러 채가 모여서 커 보여야 한다 */, stone = { 흑: '#8f8a8c', 적: '#c9b39a', 짚: '#d2bd92', 갈: '#c4b092', 설: '#d6dfe2' }[o.r] || '#cbc4b3', topC = mix(stone, '#fff8e6', .5), lawn = mix(form === '겹단' || form === '팔각' ? '#d9cfae' : '#c2cb94', stone, .28);
   const Z = F.map((_, i) => W * [.055, .112, .175, .245][i] * (N < 3 ? 1.3 : 1)), fy = F.map(v => y0 + v * T), off = F.map((_, i) => 0), back = i => y0 + T * (.03 + i * .012), items = [], halls = [], add = (y, a) => items.push([y, a]);
