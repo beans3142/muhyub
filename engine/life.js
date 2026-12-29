@@ -6186,7 +6186,7 @@ function recover(P, months = 0) {
     const rest = P.hurt >= 3 ? Math.max(1, restMul(P)) : restMul(P); /* 목숨이 위태로운 몸은 무엇을 하겠다고 정했든 대부분 누워 지낸다 */
     // 어린 몸은 빨리 아문다: 회복 수련이 없어도 어른 보통만큼은 친다. 열 살 아래 두 배, 열다섯 아래 1.7배, 스물 아래 1.3배(2026-12-03 사용자 지적)
     const young = P.age < 10 ? 2 : P.age < 15 ? 1.7 : P.age < 20 ? 1.3 : 1, rec = P.age < 20 ? Math.max(100, baseOf(P, '회복')) : baseOf(P, '회복');
-    const rate = months * slow * (0.5 + rec / 400) * (P.career === 'doctor' ? 1.2 : 1) * rest * young * (LIFE.CF ? LIFE.CF.mul(P, 'heal') : 1) * (LIFE.EST && P.force && P.place === P.force.home && LIFE.EST.sum(P, 'heal') ? 1.25 : 1); // 내 터의 약당
+    const rate = months * slow * (0.5 + rec / 400) * (P.career === 'doctor' ? 1.2 : 1) * rest * young * (LIFE.CF ? LIFE.CF.mul(P, 'heal') : 1) * (LIFE.EST && P.force && P.place === P.force.home && LIFE.EST.sum(P, 'heal') ? 1.25 : 1) * (LIFE.OWN && P.own ? LIFE.OWN.mul(P, 'heal') : 1); // 내 터의 약당, 내 집의 약방
     // 덜 나은 몸으로 무리하면 상처가 도진다
     if (rest < 1 && P.age >= 15 && (PLAN_ALIAS[P.plan] || P.plan) !== '수련' && P.wActM !== P.year * 12 + P.month) for (const w of P.wounds) if (w.lv >= 2 && P.R() < 0.04 * months) { const add = 2 + Math.floor(P.R() * 3); w.left += add; w.total += add; { const wh = `${w.part ? w.part + '의 ' : ''}${w.k === '내상' ? '내상이' : w.k === '병' ? '병이' : '상처가'}`, ad = monthsWord(add); say(P, fresh(P, 'woundAct', [`덜 나은 몸으로 무리하다 ${wh} 도졌다. 낫는 날이 ${ad} 더 멀어졌다.`, `괜찮다 싶어 일을 서둘렀더니 ${wh} 다시 말썽이다. ${ad} 더 누워 지내야 한다.`, `${P.plan === '생업' ? '일터에서' : '길에서'} 몸을 너무 썼다. 밤새 ${wh} 쑤셨다. 낫는 날이 ${ad} 늦어졌다.`]), 'ng', P.month); } }
     for (const w of P.wounds.slice()) {
