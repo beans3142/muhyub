@@ -83,8 +83,10 @@ const over = (c, v) => { V4.town.lamps(v); hail(c, v); const E = F.ev, m = E && 
 
 // ---------- 사람 ----------
 // 가까이 선 사람에게 말을 거는 키(E). 누구에게 거는지 발치에 보인다
-const speak = () => { const m = V4.town.near(); if (!m) return tell('말을 걸 사람이 곁에 없다.', 1400); F.hintTalk = 1; if (m.shop) enterTrade(P_(), m.shop); else onFolk(m, false); };
-const hail = (c, v) => { if (cur || F.ev || !F.free || covered()) return; const m = V4.town.near(); if (!m || m.say) return; const [X, Y] = S.spot(m), r = S.view().el.getBoundingClientRect(), x = X - r.left, y = Y - r.top + 20, t = m.shop ? '물건을 본다' : m.stall ? '들른다' : '말을 건다'; c.font = '600 13px "Gowun Batang",serif'; const w = c.measureText(t).width + 38; c.fillStyle = 'rgba(36,27,18,.86)'; c.beginPath(); c.roundRect(x - w / 2, y - 12, w, 24, 5); c.fill(); c.fillStyle = '#fbeecb'; c.beginPath(); c.roundRect(x - w / 2 + 5, y - 8, 17, 16, 3); c.fill(); c.fillStyle = '#2b2218'; c.fillText('E', x - w / 2 + 13.5, y + 1); c.fillStyle = '#fbeecb'; c.fillText(t, x + 11, y + 1); };
+// 대문 바로 앞에 서면 곁의 사람보다 문이 먼저다
+const atGate = m => { const q = V4.town.gate(); return q && (!m || S.near(m, S.me) > 1.3) ? q : null; };
+const speak = () => { const m = V4.town.near(), q = atGate(m); if (q) { F.hintTalk = 1; return V4.town.knock(P_(), q.k); } if (!m) return tell('말을 걸 사람이 곁에 없다.', 1400); F.hintTalk = 1; if (m.shop) enterTrade(P_(), m.shop); else onFolk(m, false); };
+const hail = (c, v) => { if (cur || F.ev || !F.free || covered()) return; const m = V4.town.near(), q9 = atGate(m); if (!q9 && (!m || m.say) || q9 && S.folk.some(f => f.say && S.near(f, S.me) < 2.2)) return; const [X, Y] = S.spot(q9 ? S.me : m), r = S.view().el.getBoundingClientRect(), x = X - r.left, y = Y - r.top + 20, t = q9 ? q9.open ? '주인을 부른다' : '문을 두드린다' : m.shop ? '물건을 본다' : m.stall ? '들른다' : '말을 건다'; c.font = '600 13px "Gowun Batang",serif'; const w = c.measureText(t).width + 38; c.fillStyle = 'rgba(36,27,18,.86)'; c.beginPath(); c.roundRect(x - w / 2, y - 12, w, 24, 5); c.fill(); c.fillStyle = '#fbeecb'; c.beginPath(); c.roundRect(x - w / 2 + 5, y - 8, 17, 16, 3); c.fill(); c.fillStyle = '#2b2218'; c.fillText('E', x - w / 2 + 13.5, y + 1); c.fillStyle = '#fbeecb'; c.fillText(t, x + 11, y + 1); };
 V4.town.quiet(() => !!cur || !!F.ev || covered());
 // 그 사람 앞까지 가서 한다. 이미 곁이면 바로 한다
 const reach = (m, f, run) => { const on = () => { S.face(S.me, m); S.face(m, S.me); f(); }; if (S.near(S.me, m) < 1.8 || !S.walk(S.me, [m.x, m.y], { stop: 1.3, run: run || 1, done: on })) on(); };
