@@ -28846,10 +28846,10 @@
     {
       "path": "docs/design/world/v4-map-walk.md",
       "category": "document",
-      "bytes": 6193,
+      "bytes": 7502,
       "domains": [],
-      "sha256": "3c16c22735af95c4f63b9b46f39318e9604f102184fbf749531869af97f13845",
-      "lines": 76,
+      "sha256": "14300d8c6665bd51fd3c0c14f84a7258bd7dfe535b0dccbacbe52288e4ea26ee",
+      "lines": 93,
       "title": "v4: 지도 위에서 걸어 다니며 사는 화면",
       "summary": "2026-12-29 사용자 요청. 상태: 아이디어를 잡는 중이다. 사용자가 확인하기 전에는 구현하지 않는다. 구현은 `claude/v4-map-walk` 가지에서 한다.",
       "role": "design-reference",
