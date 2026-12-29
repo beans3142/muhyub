@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3eb3c07737f29ed8a2143cf2d23d436ce84fa29cd8d65591ec4fd3f4ce541882`
+런타임 지문: `fbbe86940224301a911058f54d24895bb649b939a5aa023e344a41f2ff05ffec`
 
 ## 도메인별 핵심 경로
 
@@ -1491,13 +1491,13 @@ base: `(없음)`
 | [v2/market.js](../../../v2/market.js) | 133 | v2/index.html #806 |
 | [v2/outing.js](../../../v2/outing.js) | 273 | v2/index.html #807 |
 | [v2/recap.js](../../../v2/recap.js) | 380 | v2/index.html #914 |
-| [v2/scenetalk.js](../../../v2/scenetalk.js) | 67 | v2/index.html #805 |
+| [v2/scenetalk.js](../../../v2/scenetalk.js) | 68 | v2/index.html #805 |
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #745 |
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #915 |
 | [v4/cast.js](../../../v4/cast.js) | 36 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 201 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 202 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 37 | 직접 src 목록 없음 |
@@ -1510,10 +1510,10 @@ base: `(없음)`
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 110 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 114 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 106 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 78 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 109 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 83 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 31 | 직접 src 목록 없음 |
 

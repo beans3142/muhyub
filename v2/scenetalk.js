@@ -12,6 +12,7 @@ const len = b => String(b.t || '').length;
 T.pages = function (beats, narrow) {
   const cap = narrow ? 118 : 190, qmax = narrow ? 2 : 3, out = []; let pg = null, bg = null;
   const open = () => { pg = { items: [], n: 0, q: 0, bg }; out.push(pg); };
+  if (G.V4 && G.V4.beat) { for (const b of beats) { if (b.bg) { bg = b.bg; continue; } if (!b.t) continue; const l = b.who ? [b.t] : String(b.t).split(/(?<=[.!?…])\s+/).reduce((a, x) => { if (a.length && (a[a.length - 1] + x).length <= 34) a[a.length - 1] += ' ' + x; else a.push(x); return a; }, []); for (const t of l) { open(); pg.items.push(Object.assign({}, b, { t })); pg.n = t.length; pg.q = b.who ? 1 : 0; } } if (!out.length) open(); return out; } // v4: 말 하나, 몸짓 하나가 한 장(v2/index.html BEAT)
   for (const b of beats) {
     if (b.bg) { bg = b.bg; pg = null; continue; } if (!b.t) continue;
     const w = len(b) + (b.who ? 14 : 0);
