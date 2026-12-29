@@ -173,7 +173,9 @@ GO.month = function* (P) { // 달마다 한 걸음(engine/life.js year). 길이 
 };
 // 갈아타는 자리의 한 줄
 const OFF = { boat: '배에서 내려', horse: '말을 돌려주고', camel: '낙타를 돌려주고', cart: '마차를 보내고', cara: '상단과 헤어져', light: '경공을 거두고', walk: '' }, ON = { boat: '배를 탔다', horse: '말을 빌렸다', camel: '낙타를 빌렸다', cart: '마차를 빌렸다', cara: '상단에 끼었다', light: '산등성이로 올랐다', walk: '걷기 시작했다' };
-const turnLine = (P, id, a, b) => `${nm(id)}에서 ${OFF[a] ? OFF[a] + ' ' : ''}${ON[b]}.`;
+// 내 말로 가는 길에는 빌리고 돌려주는 일이 없다(steed.js)
+const mine = (P, m) => { const s = P.steed; return s && s.with && (m === 'horse' || m === 'cart' && s.cart) ? s.n : ''; };
+const turnLine = (P, id, a, b) => { const x = mine(P, a), y = mine(P, b), off = x ? (y ? '' : `${x}에서 내려`) : OFF[a], on = y ? (b === 'cart' ? `${y}에게 수레를 메웠다` : `${y} 등에 올랐다`) : ON[b]; return `${nm(id)}에서 ${off ? off + ' ' : ''}${on}.`; };
 // 지금 있는 고을에서 남은 길을 다시 짠다. 쓰지 않은 삯은 여섯 푼만 돌려받는다
 function change(P, X, o, why) {
   const left = X.paid * (X.visit ? 0.5 : 1) * Math.max(0, 1 - X.tm[X.k] / Math.max(0.01, X.T)) * 0.6, keep = X.visit ? X.paid * 0.5 : 0; P.wealth += left; const pl = o.ids ? GO.own(P, o.ids, o.by, { with: X.with }) : W.best(P, X.to, o.k || 'mid', { with: X.with, ban: o.ban }); if (!pl || pl.none || pl.short || pl.ids[0] !== P.place) { P.wealth -= left; return null; }

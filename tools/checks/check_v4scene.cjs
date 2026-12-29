@@ -10,7 +10,7 @@ const list = [...fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').match
 const bad = [], say = (id, m) => bad.push(`${id}: ${m}`), SC = V4.scene, LV = LIFE.LEV, BY = {};
 for (const f of fs.readdirSync(path.join(root, 'v4/scenes'))) if (!list.includes('v4/scenes/' + f)) say(f, 'v4/index.html에 실리지 않았다');
 // 자리 낱말은 v4/flow.js의 spotFor가 아는 것만
-const SPOT = /^(집|객잔|약방|책방|장터|문파|연무장|비무대|관아|절|마을|성문|산길|물가|들|길거리)$/, STAT = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품 풍모'.split(' '));
+const SPOT = /^(집|객잔|약방|책방|장터|문파|연무장|비무대|관아|절|마을|성문|산길|물가|들|길거리|뒷문|전당포)$/, STAT = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품 풍모'.split(' '));
 const src = list.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n'), bgs = new Set(fs.readdirSync(path.join(root, 'art/bg')).map(f => f.replace(/\..*$/, '')));
 for (const s of SC.list) { if (BY[s.id]) say(s.id, '이름이 겹친다'); BY[s.id] = s; }
 for (const s of SC.list) {

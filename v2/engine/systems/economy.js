@@ -67,6 +67,12 @@ function inner(P, sh) { const i = I(); return sh.who.trust >= 2 || !bad(P) && kn
 ECON.inner = inner;
 
 const FAC_STORE = { sect: f => f.rel === '불' ? '약왕원과 병기고' : f.rel === '도' ? '단방과 병기고' : '약당과 병기고', clan: () => '가문의 창고', demon: () => '교의 내고', gang: () => '방의 창고', bandit: () => '산채 곳간', escort: () => '표국 창고', guard: () => '군기고', league: () => '맹의 군수고', assassin: () => '막의 곳간', info: () => '분타 뒷방' };
+// 흑점의 자리(v4). 간판이 없으므로 말을 듣고 찾아간 사람만 안다. 뒷일을 하는 세력에 몸담았거나 흑점과 오래 거래해 이름이 통하면 어느 고을에서든 안다
+const DARK = ['bandit', 'info', 'assassin', 'gang', 'demon'];
+ECON.den = {
+  at: P => ((st(P).den = st(P).den || {})), learn: (P, at) => { const d = ECON.den.at(P); if (at && d[at] !== 1) d[at] = 1; }, shut: (P, at) => { ECON.den.at(P)[at] = 0; },
+  knows: (P, at, lad) => { const d = (P.econ || {}).den || {}; return d[at] === 0 ? false : d[at] === 1 || DARK.includes(lad) || !!(P.econ && P.econ.black && LIFE.contactOf && LIFE.contactOf(P, 'black').t >= 2); },
+};
 function shops(P) {
   const e = st(P), i = I(), at = ECON.town(P), out = [], f = facOf(P), lad = f && f.lad;
   if (f && FAC_STORE[lad] && !['객경', '고용'].includes(P.member.kind) && !(P.flags.expelled === f.id)) out.push({ k: '창고', n: FAC_STORE[lad](f), key: 'fac:' + f.id, who: ECON.keeper(P, 'fac:' + f.id, '창고'), sign: '값 대신 공적 장부를 편다.', open: true });
@@ -80,7 +86,7 @@ function shops(P) {
     if ((e.ban || {})[h.id] >= P.year) { s.open = false; s.why = '내 이름을 듣고 점원이 장부를 폈다. 갚지 않은 돈이 있는 사람에게는 문을 열지 말라고 적혀 있었다.'; } }
   if (p.t === '성' && rr() < 0.6) add('헌책방', '헌책방', '책보다 먼지가 먼저 나온다.');
   if (p.t === '성' && rr() < 0.35) add('골동품점', '골동품점', '진열장 유리마다 손자국 하나 없다.'.replace('유리', '칸'));
-  if (p.t === '성' && P.age >= 15 && !['guard', 'league'].includes(lad) && (['bandit', 'info', 'assassin', 'gang', 'demon'].includes(lad) || P.align <= -20 || known(P) >= 2 || bad(P) >= 1 || (P.knownBackers || []).length || e.black)) add('흑점', '간판 없는 집', '골목 끝 두부 가게 뒷문이다. 두부는 팔지 않는다.');
+  if (p.t === '성' && P.age >= 15 && !['guard', 'league'].includes(lad) && (P.walks ? ECON.den.knows(P, at, lad) : DARK.includes(lad) || P.align <= -20 || known(P) >= 2 || bad(P) >= 1 || (P.knownBackers || []).length || e.black)) add('흑점', '간판 없는 집', '골목 끝 두부 가게 뒷문이다. 두부는 팔지 않는다.');
   if (LIFE.BIG && LIFE.BIG.has(at) && (known(P) >= 3 || P.wealth >= 15000) && rr() < 0.5) add('경매', '가을 경매', '초대장을 내밀자 문지기가 등불을 들어 얼굴을 비춘다.');
   return { at, r, list: out };
 }

@@ -34,7 +34,17 @@ function moneyExact(n) {
   return man.toLocaleString('ko-KR') + '만' + (remainder ? ' ' + remainder.toLocaleString('ko-KR') : '') + '냥';
 }
 const NATIVE = ['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], TENS = ['스무', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], SINO = ['', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+// v4는 값을 치르며 사는 판이라 어림이 아니라 열 문까지 말한다(2026-12-29 사용자: 금액은 정확해야 한다). v4/haggle.js가 LIFE.FINE을 켠다. v2의 글은 그대로다
+const TENS1 = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], ONES1 = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
+const sino = n => { let t = ''; for (const [u, w] of [[1000, '천'], [100, '백'], [10, '십'], [1, '']]) { const k = Math.floor(n / u) % 10; if (k) t += (k > 1 || u === 1 ? SINO[k - 1] || '일' : '') + w; } return t; };
+function moneyFine(n) {
+  const c = Math.max(0, Math.round((n || 0) * 100)), s = Math.floor(c / 100), r = (c % 100) * 10, man = Math.floor(s / 10000), low = s % 10000, mun = r ? `${sino(r)} 문` : '';
+  if (!s) return mun ? `동전 ${mun}` : '한 푼도 없음';
+  const big = s < 100 ? (s === 20 ? '스무' : TENS1[Math.floor(s / 10)] + ONES1[s % 10]) : (man ? (man > 1 ? sino(man) : '') + '만' + (low ? ' ' : '') : '') + sino(low);
+  return `${big} 냥${mun ? ' ' + mun : ''}`;
+}
 function money(n) {
+  if (LIFE.FINE) return moneyFine(n);
   n = Math.max(0, n || 0);
   if (n < 0.05) return '푼돈'; if (n < 0.3) return '동전 몇 푼'; if (n < 0.95) return '한 냥이 채 안 되는 돈';
   if (n < 10.5) return NATIVE[Math.max(1, Math.round(n)) - 1] + ' 냥';

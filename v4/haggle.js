@@ -5,9 +5,8 @@
 (function (G) {
 'use strict';
 const V4 = G.V4 = G.V4 || {}, A = V4.haggle = { open: false }, I = () => LIFE._in, H = k => LIFE.LAND.hash(k), money = c => A.word(c), J = (w, p) => I().J(w, p), has = (P, n) => P.traits.some(t => t.n === n);
-// 흥정하는 동안에는 어림이 아니라 한 냥, 열 문까지 말한다. 그래야 얼마나 내렸는지 들린다
-const ONE = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], TEN = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], SI = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], sino = n => { let t = ''; for (const [u, w] of [[1000, '천'], [100, '백'], [10, '십'], [1, '']]) { const k = Math.floor(n / u) % 10; if (k) t += (k > 1 || u === 1 ? SI[k] : '') + w; } return t; };
-A.word = c => { if (c < 1) return `동전 ${sino(Math.max(1, Math.round(c * 100)) * 10)} 문`; if (c < 100) { const n = Math.floor(c + .02), r = Math.round((c - n) * 10); return (n === 20 ? '스무' : TEN[Math.floor(n / 10)] + ONE[n % 10]) + ' 냥' + (n < 10 && r > 0 && r < 10 ? ` ${sino(r * 100)} 문` : ''); } return c < 10000 ? `${sino(Math.round(c))} 냥` : LIFE.money(c); };
+// v4에서는 돈을 늘 정확한 금액으로 말한다(engine/life.js moneyFine)
+LIFE.FINE = true; A.word = c => LIFE.money(c);
 // 특성의 흥정 몫. 엔진의 판정이 읽는 칸(check.흥정)을 그대로 읽고, 말이 서툰 특성은 깎인다
 const knack = P => P.traits.reduce((n, t) => { const c = (t.fx || {}).check || {}; return n + (+c.흥정 || 0) + (c.흥정 ? 0 : (+c.장사 || 0) * .5); }, 0) + (has(P, '말재주') ? 8 : 0) + (P.career === 'merchant' ? 12 : 0);
 const st = (P, k) => ((P.st || {})[k] || 40) - 45;
@@ -37,7 +36,7 @@ A.run = async (P, o) => {
   const s = { v: v9, kind: o.kind || '물건', price: o.price, floor: o.price * (.7 - bold + H(seed + '바닥') * .12), first: o.price, trust: o.trust || 0, flaws: (o.flaws || ALL[o.kind] || ALL.물건).slice().sort((a, b) => H(seed + a[0]) - H(seed + b[0])), used: {}, turn: 0, wait: 3 + (o.trust >= 3 ? 1 : 0), left: 1 };
   const say = (t, dir) => ({ who: who.name, lead: 1, t, dir }), mine = t => ({ who: P.name, me: 1, t }), act = t => ({ t }), snap = LIFE.snapshot(P), seg = q => Object.assign({ id: 'v4:haggle', ev: o.key, title: o.title || `${o.n} 흥정`, npc: who, here: 1 }, q);
   let beats = [].concat((o.open || []).map(t => typeof t === 'string' ? say(t) : t), say(`${J(o.n, '은는')} ${money(s.price)}${T3('이오', '이에요', '이야')}.`)), first = true, mad = false; A.open = true;
-  try { for (;;) { const l = mad || s.turn > 4 ? [] : MOVES.filter(m => m.on(P, s)), opt = l.sort((a, b) => H(seed + s.turn + a.k) - H(seed + s.turn + b.k)).slice(0, 4), can = (P.wealth || 0) >= s.price, yes = o.buy ? (can ? [`${money(s.price)}에 산다`] : []) : [`“${money(s.price)}이면 됐습니다.”`], opts = opt.map(m => m.t(P, s)).concat(yes, '오늘은 그만둔다');
+  try { for (;;) { const l = mad || s.turn > 4 ? [] : MOVES.filter(m => m.on(P, s)), opt = l.sort((a, b) => H(seed + s.turn + a.k) - H(seed + s.turn + b.k)).slice(0, 4), can = (P.wealth || 0) >= s.price, yes = o.buy ? (can ? [`${money(s.price)}에 산다`] : []) : [P.age < 14 ? `“그럼 ${money(s.price)}에 주세요.”` : `“${money(s.price)}이면 됐습니다.”`], opts = opt.map(m => m.t(P, s)).concat(yes, '오늘은 그만둔다');
     const v = await G.InTalk.play(seg({ beats, opts, first }), P, { snap }); first = false; if (v == null) return { price: s.price, out: 'keep', mad };
     if (v >= opt.length) { const buy = v < opt.length + yes.length, c9 = P.v4n = P.v4n || {}, cut = s.price < s.first * .97; if (buy && cut) { c9.cut = (c9.cut || 0) + 1; }
       await G.InTalk.play(seg({ beats: buy ? [say(o.buy ? '좋소. 셈은 끝났소.' : T3('좋소. 그 값에 드리겠소.', '좋아요. 그 값에 드릴게요.', '그래, 그 값에 가져가.'))] : [say(T3('생각이 바뀌면 다시 오시오. 그때까지 있을지는 모르겠소.', '생각이 바뀌면 다시 오세요. 그때까지 있을지는 몰라요.', '생각이 바뀌면 다시 와. 그때까지 있을지는 몰라.'))], opts: null, end: true }), P, { snap });
