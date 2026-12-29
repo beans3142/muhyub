@@ -45,6 +45,8 @@
   {"run": "check_buildart.cjs", "sec": 29},
   {"run": "check_estate.cjs", "sec": 4},
   {"run": "check_homemap.cjs --part=0/2", "sec": 26},
+  {"run": "check_tilecity.cjs --part=0/2", "sec": 26},
+  {"run": "check_tilecity.cjs --part=1/2", "sec": 26},
   {"run": "check_homemap.cjs --part=1/2", "sec": 29},
   {"run": "check_journey.cjs", "sec": 8},
   {"run": "check_local.cjs", "sec": 7},

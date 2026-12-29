@@ -21,6 +21,16 @@ function stageOpen(P, M) {
   const inn = !!(window.HMAP && window.HMAP.can(P)), s = M.sight, reg = !s || P.age >= 12 && s[0].r >= 28; // 천하는 아는 땅이 한 지역보다 넓을 때 연다
   return { home: inn, vil: inn, town: true, reg, all: !s || reg && WMAP.sightBox(M, 1.4).W > 210 };
 }
+// ---------- 칸 지도(2026-12-29 사용자: 「칸 베이스가 좋아보이는데」) ----------
+// 집·마을·고을은 칸으로 지은 도시(ui/tilecity.js, ui/tileview.js) 하나를 당기고 미는 것이다. 지역과 천하는 ui/worldmap.js가 그대로 그린다. 길 위에 있거나 캔버스가 없으면 앞의 그림을 쓴다
+const tileOf = id => !!(window.TILEVIEW && window.TILEVIEW.can() && L.LAND && L.LAND.map().at[id]), tileOn = P => !P.road && tileOf(P.place), CITY = { home: 1, vil: 1, town: 1 };
+const tileOpen = (P, M, id) => { const p = window.PLACES2[id]; return tileOf(id) && (id === P.place ? !P.road : WMAP.sees(M, p.x, p.y) && !(L.CHART && P.v2 && L.CHART.hid(P).includes(id))); };
+const tileNear = (P, M, x, y, W) => { let b = null; for (const p of M.places) { const d = Math.hypot(p.x - x, p.y - y); if (d < W * .42 && (!b || d < b[0]) && tileOpen(P, M, p.id)) b = [d, p.id]; } return b && b[1]; };
+function tileMount(host, P, M, o) { // o: { id, stage, side 옆 판인가, onOut, onPick, onStage }
+  const mine = o.id === P.place, D = mine && window.HMAP && window.HMAP.can(P) ? window.HMAP.data(P, M) : null, f = mapFace(P), nm = n => typeof unkName === 'function' && unkName(n.name) ? '???' : n.name;
+  const faces = D ? D.faces.slice(0, 2).map(x => ({ n: nm(x.n), html: f(x.n) })).concat({ n: '나', me: 1, html: f({ me: true }) }, D.faces.slice(2, 4).map(x => ({ n: nm(x.n), html: f(x.n) }))) : null, near = D ? D.things.filter(t => t.who).map(t => t.n) : [];
+  return window.TILEVIEW.mount(host, { P, id: o.id, at: o.stage, wheel: o.side ? 'side' : true, touch: !o.side, faces, near, onOut: o.onOut, onStage: o.onStage, onWay: o.onWay, onPick: o.onPick });
+}
 function stageOf(P, M) { // 처음 열 때의 단계
   const o = stageOpen(P, M), lv = L.rangeLevel ? L.rangeLevel(P) : 1, w = P.age < 10 ? 'home' : P.age < 13 ? 'vil' : lv >= 3 ? 'all' : lv >= 1 ? 'reg' : 'town'; let i = STAGE.findIndex(x => x[0] === w);
   if (!o[w]) { let j = i; while (j > 0 && !o[STAGE[j][0]]) j--; if (!o[STAGE[j][0]]) { j = i; while (j < 4 && !o[STAGE[j][0]]) j++; } i = j; } return STAGE[i][0];
@@ -36,6 +46,7 @@ function mapView(P, o = {}) {
   const marked = M.places.filter(p => p.mark && p.id !== M.here).sort((a, b) => dist(a) - dist(b));
   M.marked = marked;
   M.P = P; const as = o.aspect || 1.45, st = o.stage || stageOf(P, M), inn = st === 'home' || st === 'vil';
+  if (CITY[st] && tileOn(P)) return { M, here, sel, facs: [], marked, stage: st, tile: P.place, svg: '' };
   if (inn) { const D = window.HMAP.data(P, M); return { M, D, here, sel, facs: [], marked, stage: st, svg: window.HMAP.render(D, { box: o.box || window.HMAP.box(D, st, as), face: mapFace(P) }) }; }
   const box = o.box || stageBox(M, as, st);
   const facs = mapFacList(M).map(f => Object.assign({ color: WMAP.color(f, o.view || 'land') }, f));
@@ -165,12 +176,12 @@ const mapAspect = () => { const w = $('pane') ? $('pane').clientWidth : 0; retur
 function tMap() {
   const P = P_(), M0 = L.mapData(P), key = `${P.seed}|${P.place}|${P.name}|${!!P.road}`; if (!viewsOf(M0).some(x => x[0] === tabView)) tabView = 'land';
   const op = stageOpen(P, M0), auto = stageOf(P, M0); if (tabKey !== key || tabStage && !op[tabStage]) { tabStage = null; tabBox = null; tabKey = key; } if (tMap.auto !== auto) { if (tMap.auto) { tabStage = null; tabBox = null; } tMap.auto = auto; } // 자라서 단계가 넓어지면 지도도 따라 넓어진다
-  const stg = tabStage || auto, inn = stg === 'home' || stg === 'vil', V = mapView(P, { stage: stg, box: tabBox, sel: mapSel, aspect: mapAspect(), view: tabView }), M = V.M, sel = V.sel; mapTabMounted.V = V;
+  const stg = tabStage || auto, inn = stg === 'home' || stg === 'vil' || CITY[stg] && tileOn(P), V = mapView(P, { stage: stg, box: tabBox, sel: mapSel, aspect: mapAspect(), view: tabView }), M = V.M, sel = V.sel; mapTabMounted.V = V;
   const hold = L.GO.hold(P), goBtn = p => hold && p !== sel ? '' : WAY.placeBtn(P, p.id);
   const own = sel && sel.own && M.facs[sel.own];
   return `${WAY.strip(P, { quiet: true })}<div class="mp-bar"><b>지금 ${esc(L.atText(P))}</b><span class="mut">· 활동 범위 ${M.range}${rangeWhy(P)}</span><span style="margin-left:auto"></span><button class="mini ghost" id="bigMapBtn" title="지도를 화면 가득 연다">크게</button></div>
     ${stageBar(P, M, stg, 'mp-stg')}${inn ? '' : `<div class="mp-views">${viewsOf(M).map(([k, n]) => `<button class="${tabView === k ? 'on' : ''}" data-tv="${k}">${n}</button>`).join('')}</div>`}
-    <div class="mp">${V.svg}<div class="mp-zoom"><button type="button" data-mz="in" aria-label="가까이">＋</button><button type="button" data-mz="out" aria-label="멀리">－</button></div></div>${inn || tabView === 'land' ? '' : mapLegend(P, V, false, tabView)}
+    <div class="mp${V.tile ? ' tile' : ''}">${V.svg}<div class="mp-zoom"><button type="button" data-mz="in" aria-label="가까이">＋</button><button type="button" data-mz="out" aria-label="멀리">－</button></div></div>${inn || tabView === 'land' ? '' : mapLegend(P, V, false, tabView)}
     ${sel && sel.id !== M.here ? `<div class="pend" style="background:#fff;border-color:var(--line)"><b>${esc(sel.n)}</b> <span class="mut">${esc(sel.r)} · ${PLACE_T[sel.t] || ''}</span>${own ? `<div>· ${esc(own.n)}의 땅${own.goal && (!L.CHART || !P.v2 || L.CHART.open(P, sel.id)) ? ` — ${esc(own.goal)}` : ''}</div>` : '<div class="mut">· 쥔 세력이 없다</div>'}${markLines(sel, true)}<div class="mp-go">${goBtn(sel)}</div>${WAY.then(P, sel.id)}${goPlan(P, sel.id)}${(l => l.length ? `<div class="h5">이곳의 인연</div>${more(l.map(x => whoRow(P, M, x)), 5, '나머지 사람')}` : '')((M.people || []).filter(x => x.at === sel.id))}</div>` : ''}
     ${(inn || tabView === 'land') && !(sel && sel.id !== M.here) ? zoneCard(P) : ''}${(M.people || []).length ? whoList(P, M) : ''}<div class="h5">볼일 있는 곳</div>${V.marked.map(p => Object.assign({}, p, { mark: p.mark.filter(m => m.k !== '인연') })).filter(p => p.mark.length).map(p => `<div class="mrow" data-p="${p.id}"><div><b>${esc(p.n)}</b> <span class="mut">${esc(p.r)}</span><small>${p.mark.map(m => `${esc(m.k)}: ${esc(m.t)}`).join(' · ')}</small></div>${goBtn(p)}</div>${goPlan(P, p.id)}`).join('') || '<span class="mut">없다.</span>'}${mapSites(V)}${!inn && tabView === 'land' ? `<details class="h5d"><summary class="h5">그림의 뜻</summary>${mapLegend(P, V, false, tabView)}</details>` : ''}`; // 고른 고을과 사람이 그림 바로 아래에 온다
 }
@@ -178,8 +189,15 @@ function tMap() {
 function mapTabMounted() {
   const host = $('pane').querySelector('.mp'); if (!host || !window.WMAP) return;
   const V = mapTabMounted.V, P = P_(), M = V.M, step = k => { if (!stageOpen(P, M)[k]) return false; tabStage = k; tabBox = null; pane(); }, view = b => { tabBox = b; tabStage = stageAt(M, b.W, V.D); $('pane').querySelectorAll('.mp-stg [data-st]').forEach(x => x.classList.toggle('on', x.dataset.st === tabStage)); };
+  if (V.tile) { // 탭 안의 칸 지도. 다시 그려도 보던 자리를 잃지 않게 단계를 바꿀 때만 화면을 새로 잡는다
+    const mark = k => { if (tabStage !== k) { tabStage = k; mapTabMounted.kept = k; } $('pane').querySelectorAll('.mp-stg [data-st]').forEach(x => x.classList.toggle('on', x.dataset.st === k)); };
+    const go = k => { if (!stageOpen(P, M)[k]) return; if (CITY[k]) { T.stage(k); mark(k); } else step(k); }, T = mapTabMounted.T = tileMount(host, P, M, { id: V.tile, side: true, stage: mapTabMounted.kept === V.stage && mapTabMounted.at === V.tile ? null : V.stage, onStage: mark, onOut: () => step('reg'), onWay: id => { mapSel = id; pane(); }, onPick: r => { const id = r.ward ? 'w:' + r.ward.id : r.spot && r.spot.id; if (!id || !/^[fvwl]:/.test(id)) return; mapSel = null; if (P.age >= 6) WAY.pickSpot(id); if (/^[vw]:/.test(id)) zoneSel = id.slice(2); mapTabMounted.say = r.text; pane(); } });
+    mapTabMounted.at = V.tile; mapTabMounted.kept = V.stage; if (mapTabMounted.say) { T.el.querySelector('.tv-say').textContent = mapTabMounted.say; mapTabMounted.say = ''; }
+    zoneBind($('pane')); $('pane').querySelectorAll('[data-mz]').forEach(b => b.onclick = () => T.zoom(b.dataset.mz === 'in' ? 1.5 : 1 / 1.5)); $('pane').querySelectorAll('.mp-stg [data-st]').forEach(b => b.onclick = () => go(b.dataset.st)); $('pane').querySelectorAll('.wrow[data-who]').forEach(b => b.onclick = () => { mapSel = b.dataset.who; pane(); $('pane').scrollTop = 0; }); return;
+  }
+  mapTabMounted.kept = null;
   if (V.D) window.HMAP.mount(host, { D: V.D, wheel: 'side', touch: false, onView: view, onOut: () => step('town'), onSpot: id => { mapSel = null; if (P.age >= 6) WAY.pickSpot(id); if (/^[vw]:/.test(id)) zoneSel = id.slice(2); pane(); } });
-  else { WMAP.mount(host, { M, zoom: true, wheel: 'side', touch: false, onView: view, inner: homeAt(P), onIn: () => step('vil') }); bindInfl($('pane'), host); } zoneBind($('pane'));
+  else { WMAP.mount(host, { M, zoom: true, wheel: 'side', touch: false, onView: view, inner: homeAt(P), onIn: () => step(tileOn(P) ? 'town' : 'vil') }); bindInfl($('pane'), host); } zoneBind($('pane'));
   $('pane').querySelectorAll('[data-mz]').forEach(b => b.onclick = () => { const z = host.querySelector('svg')._pz; if (z) z.zoom(b.dataset.mz === 'in' ? 1 / 1.5 : 1.5); });
   $('pane').querySelectorAll('.mp-stg [data-st]').forEach(b => b.onclick = () => step(b.dataset.st));
   $('pane').querySelectorAll('.wrow[data-who]').forEach(b => b.onclick = () => { mapSel = b.dataset.who; pane(); $('pane').scrollTop = 0; });
@@ -188,6 +206,7 @@ function mapTabMounted() {
 }
 
 // ---------- 큰 지도 ----------
+let bigCity = null; // 큰 지도에서 열어 본 다른 고을. 없으면 내가 있는 고을이다
 let bigView = 'land', bigYear = null, bigTab = 'who'; // bigTab: 옆 판의 갈래. who 인연, at 고른 고을, news 소식, key 그림의 뜻(세력 보기에서는 세력)
 function closeBigMap() { const el = document.getElementById('bigmap'); if (el) el.remove(); pane(); }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('load', () => setTimeout(() => window.WMAP && WMAP.warm && WMAP.warm(), 2500));
@@ -201,15 +220,15 @@ function openBigMap() {
     <div class="bm-zoom"><button data-z="in" title="가까이" aria-label="가까이">＋</button><button data-z="out" title="멀리" aria-label="멀리">－</button><button data-z="me" title="내가 있는 곳으로">나</button></div>
     <div class="bm-time"></div><div class="bm-hint"></div></div><div class="bm-side"></div></div>`;
   el.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { bigView = b.dataset.bv; bigTab = bigView === 'land' || bigView === 'bond' ? 'who' : 'key'; el.querySelectorAll('[data-bv]').forEach(x => x.classList.toggle('on', x === b)); bigTime(); bigDraw(bigView === 'bond' ? 'bond' : undefined); bigSide(); });
-  const zoom = f => { const s = el.querySelector('.bm-svg svg'); if (s && s._pz) s._pz.zoom(f); };
+  const zoom = f => { if (bigDraw.T) return bigDraw.T.zoom(1 / f); const s = el.querySelector('.bm-svg svg'); if (s && s._pz) s._pz.zoom(f); };
   el.querySelector('[data-z="in"]').onclick = () => zoom(1 / 1.5);
   el.querySelector('[data-z="out"]').onclick = () => zoom(1.5);
-  el.querySelector('[data-z="me"]').onclick = () => bigStep(bigDraw.stage || stageOf(P, M));
-  el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => bigStep(b.dataset.st));
+  el.querySelector('[data-z="me"]').onclick = () => { bigCity = null; bigStep(bigDraw.stage || stageOf(P, M)); };
+  el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { if (b.dataset.st !== 'town') bigCity = null; bigStep(b.dataset.st); });
   el.onclick = e => { if (e.target === el) closeBigMap(); };
-  bigDraw.stage = null; bigTab = 'who'; bigStep(tabStage && stageOpen(P, M)[tabStage] ? tabStage : stageOf(P, M)); // 내 나이와 힘에 맞는 넓이로 연다
+  bigDraw.stage = null; bigCity = null; bigDraw.T = null; bigTab = 'who'; bigStep(tabStage && stageOpen(P, M)[tabStage] ? tabStage : stageOf(P, M)); // 내 나이와 힘에 맞는 넓이로 연다
 }
-function bigStep(k) { const P = P_(), M = L.mapData(P); if (!stageOpen(P, M)[k]) return false; const was = bigDraw.D; bigDraw(k); if (!!was !== !!bigDraw.D) bigTab = bigDraw.D && L.ZONE ? 'zone' : (M.people || []).length ? 'who' : 'at'; bigTime(); bigSide(); }
+function bigStep(k) { const P = P_(), M = L.mapData(P); if (!stageOpen(P, M)[k]) return false; const was = bigDraw.D; bigDraw(k); if (!!was !== !!bigDraw.D) bigTab = bigDraw.D && L.ZONE && !bigCity ? 'zone' : (M.people || []).length ? 'who' : 'at'; bigTime(); bigSide(); }
 // 단계마다의 넓이. 바닷가에 살면 반이 바다가 되지 않게, 보이는 고을 쪽으로 화면을 조금 민다
 function stageBox(M, as, st, px) { // px: 지도가 차지하는 너비. 「고을」에서는 성벽 안이 풀려 보일 만큼 당긴다
   if (st === 'bond') { const l = (M.people || []).map(x => window.PLACES2[x.at]).concat(M.places.find(p => p.id === M.here)).filter(q => WMAP.sees(M, q.x, q.y)), X = l.map(q => q.x), Y = l.map(q => q.y), w0 = Math.max(...X) - Math.min(...X), h0 = Math.max(...Y) - Math.min(...Y), W = Math.max(50, w0 * 1.3 + 16, (h0 * 1.4 + 20) * as); return { x0: (Math.min(...X) + Math.max(...X) - W) / 2, y0: (Math.min(...Y) + Math.max(...Y)) / 2 - W / as * 0.52, W, H: W / as }; } // 아는 사람이 모두 들어오게
@@ -222,18 +241,24 @@ function stageBox(M, as, st, px) { // px: 지도가 차지하는 너비. 「고�
 }
 // fit: 단계의 이름(STAGE), 'sel' 고른 고을, 없으면 지금 보는 범위를 그대로 둔다
 function bigDraw(fit) {
-  const el = document.getElementById('bigmap'); if (!el) return;
-  const P = P_(), host = el.querySelector('.bm-svg'), r = host.getBoundingClientRect(), old = host.querySelector('svg'), M = L.mapData(P), as = r.width / r.height, was = !!bigDraw.D;
+  const el = document.getElementById('bigmap'); if (!el) return; if (!fit && bigDraw.T && bigDraw.T.view) return; // 칸 지도는 옆 판만 다시 그리면 된다
+  const from = bigDraw.T && bigDraw.T.o ? bigDraw.T.o.id : null, P = P_(), host = el.querySelector('.bm-svg'), r = host.getBoundingClientRect(), old = host.querySelector('svg'), M = L.mapData(P), as = r.width / r.height, was = !!bigDraw.D;
   M.P = P; M.marked = M.places.filter(p => p.mark && p.id !== M.here); if (!old && !fit || fit && fit !== 'sel' && fit !== 'bond' && !stageOpen(P, M)[fit]) fit = stageOf(P, M); if (!fit && was && !window.HMAP.can(P)) fit = 'town';
   const cur = () => { const v = old.viewBox.baseVal; return { x0: v.x, y0: v.y, W: v.width, H: v.height }; }, inn = fit ? fit === 'home' || fit === 'vil' : was, mark = k => { bigDraw.stage = k; el.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('on', b.dataset.st === k)); };
   el.classList.toggle('inn', inn); const hint = el.querySelector('.bm-hint'), why = L.SPHERE && P.v2 && L.SPHERE.why(P); if (hint) hint.textContent = inn ? '더 밀면 고을 지도로 넘어간다' : M.trod ? `${why || (M.sight ? '아직 제 고을 둘레만 안다' : '천하의 이름은 다 들었다')}. 걸어 본 길과 지도를 사 둔 지방만 안개가 걷힌다` : '바퀴나 두 손가락으로 당기고 끌어서 옮긴다';
   const spot = id => { mapSel = P.place; bigTab = 'at'; if (P.age >= 6) WAY.pickSpot(id); bigDraw(); bigSide(); const c = document.querySelector('#bigmap .wy-loc .zc-d'); if (c) c.scrollIntoView({ block: 'nearest' }); };
+  { const id = fit === 'sel' ? null : bigCity && fit === 'town' ? bigCity : P.place; // 집·마을·고을은 칸 지도다
+    if (bigDraw.T) { bigDraw.T.stop(); bigDraw.T = null; } el.classList.remove('tile');
+    if (fit && CITY[fit] && (id === P.place ? tileOn(P) : tileOpen(P, M, id))) { if (id === P.place) bigCity = null; el.classList.add('inn', 'tile'); host.innerHTML = ''; bigDraw.owners = null; bigDraw.M = M; bigDraw.D = { tile: id }; if (hint) hint.textContent = '';
+      bigDraw.T = tileMount(host, P, M, { id, stage: fit, onStage: k => mark(id === P.place ? k : 'town'), onOut: () => { const u = window.PLACES2[id], w = stageOpen(P, M).reg ? 'reg' : 'town', b = stageBox(M, as, w === 'reg' ? 'reg' : 'town', r.width); bigDraw.D = null; bigDraw.out = { x0: u.x - b.W * .3, y0: u.y - b.H * .3, W: b.W * .6, H: b.H * .6 }; bigCity = null; bigDraw('out'); bigTime(); bigSide(); }, onWay: to => { mapSel = to; bigTab = 'at'; bigSide(); }, onPick: q => { if (id !== P.place) return; const k = q.ward ? 'w:' + q.ward.id : q.spot && q.spot.id; if (!k || !/^[fvwl]:/.test(k)) return; mapSel = P.place; bigTab = 'at'; if (P.age >= 6) WAY.pickSpot(k); bigSide(); const c = document.querySelector('#bigmap .wy-loc .zc-d'); if (c) c.scrollIntoView({ block: 'nearest' }); } }); return; } }
+  if (fit === 'out') { fit = null; host.innerHTML = ''; }
   if (inn) { const D = window.HMAP.data(P, M), box = fit ? window.HMAP.box(D, fit, as) : cur(); bigDraw.owners = null; bigDraw.M = M; bigDraw.D = D; host.innerHTML = window.HMAP.render(D, { box, face: mapFace(P) }); window.HMAP.mount(host, { D, onView: b => mark(stageAt(M, b.W, D)), onOut: () => bigStep('town'), onSpot: spot }); return mark(fit || stageAt(M, box.W, D)); }
-  bigDraw.D = null; let box; if (fit === 'sel') { const v = old && !was ? old.viewBox.baseVal.width : 150, q = window.PLACES2[mapSel], W = Math.max(40, Math.min(v, 150)), H = W / as; box = { x0: q.x - W / 2, y0: q.y - H / 2, W, H }; } else box = fit ? stageBox(M, as, fit, r.width) : cur();
+  bigDraw.D = null; let box; if (fit === 'sel') { const v = old && !was ? old.viewBox.baseVal.width : 150, q = window.PLACES2[mapSel], W = Math.max(40, Math.min(v, 150)), H = W / as; box = { x0: q.x - W / 2, y0: q.y - H / 2, W, H }; } else box = bigDraw.out || (fit ? stageBox(M, as, fit, r.width) : cur()); bigDraw.out = null; void from;
   let owners = null;
   if (bigYear != null) { owners = L.mapOwnersAt(P, bigYear) || null; if (owners) for (const id of new Set(Object.values(owners))) if (!M.facs[id]) { const f = L.mapFacInfo(P, id); if (f) M.facs[id] = f; } }
   host.innerHTML = WMAP.render(M, { box, view: bigView, sel: mapSel, owners, deep: true, face: mapFace(P), home: homeAt(P) });
-  WMAP.mount(host, { M, zoom: true, inner: homeAt(P), onIn: () => bigStep('vil'), onView: b => mark(stageAt(M, b.W)), onPick: id => { mapSel = id; bigTab = 'at'; bigDraw(); bigSide(); }, onSpot: spot }); mark(fit && fit !== 'sel' && fit !== 'bond' ? fit : stageAt(M, box.W));
+  const inCity = v => { const id = tileNear(P, M, v.x0 + v.W / 2, v.y0 + v.H / 2, v.W); if (!id) return false; bigCity = id === P.place ? null : id; mapSel = id; bigTab = 'at'; bigDraw('town'); bigTime(); bigSide(); return true; };
+  WMAP.mount(host, { M, zoom: true, min: tileOn(P) ? 30 : 0, inner: homeAt(P), onEnd: inCity, onIn: () => bigStep('vil'), onView: b => mark(stageAt(M, b.W)), onPick: id => { mapSel = id; bigTab = 'at'; bigDraw(); bigSide(); }, onSpot: spot }); mark(fit && fit !== 'sel' && fit !== 'bond' ? fit : stageAt(M, box.W));
   bigDraw.owners = owners; bigDraw.M = M;
 }
 // 연대 막대: 다섯 해마다 남긴 판도
