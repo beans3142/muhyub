@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `16a516ed6a3cb636f64dd8f2d0fbab84cdb9406bcf32b50d9f66409c092dbf42`
+런타임 지문: `fbdc53b025950203c5d96369dcd49b5e17c03d5e5c179ce3a6227a1c565ad063`
 
 ## 도메인별 핵심 경로
 
@@ -1366,12 +1366,12 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #772 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #795 |
 | [ui/tileband.js](../../../ui/tileband.js) | 95 | v2/index.html #789 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 571 | v2/index.html #792 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 576 | v2/index.html #792 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #788 |
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 69 | v2/index.html #785 |
 | [ui/tilehall.js](../../../ui/tilehall.js) | 195 | v2/index.html #787 |
-| [ui/tilekit.js](../../../ui/tilekit.js) | 141 | v2/index.html #784 |
-| [ui/tileland.js](../../../ui/tileland.js) | 62 | v2/index.html #793 |
+| [ui/tilekit.js](../../../ui/tilekit.js) | 142 | v2/index.html #784 |
+| [ui/tileland.js](../../../ui/tileland.js) | 74 | v2/index.html #793 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #791 |
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #790 |
 | [ui/tileview.js](../../../ui/tileview.js) | 154 | v2/index.html #794 |
@@ -1502,7 +1502,7 @@ base: `(없음)`
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 105 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 152 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 98 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 100 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 32 | 직접 src 목록 없음 |
 
 ## 데이터
