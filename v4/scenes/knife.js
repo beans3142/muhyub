@@ -16,7 +16,7 @@ const CAST = {
   삼득: P => ({ name: '삼득', role: P.age < 13 ? '이웃 아이' : '짐꾼', sex: 'm', born: P.year - P.age - 3, realm: 0, face: P.age < 13 ? 'A02' : null }),
   아순: P => ({ name: '아순', role: P.age < 15 ? '이웃 아이' : '이웃', sex: 'f', born: P.year - P.age + 2, realm: 0, face: P.age < 13 ? 'A05_n1' : null }),
   목수: P => ({ name: '곽 목수', role: '목수', sex: 'm', born: P.year - P.age - 56, realm: 0, face: 'B09_n3' }),
-  문출: P => ({ name: '문출', role: '돌아온 병졸', sex: 'm', born: P.year - P.age - 9, realm: 0 }),
+  문출: P => ({ name: '문출', role: '돌아온 병졸', sex: 'm', born: P.year - P.age - 9, realm: 0, face: 'D14_n3' }),
 }, KIN = { 아버지: '아버지' };
 const here = P => (P.v4home0 = P.v4home0 || P.place) === P.place && !P.member && HOMES.includes(LIFE.KIDFIT ? LIFE.KIDFIT.where(P) : null);
 const dad = P => !!SC.kin(P, '아버지'), rich = P => (P.wealth || 0) >= 12, arms = P => P.scn && P.scn.arms, take = (s, a) => { s.P.scn.arms = a; s.tag('내칼'); s.tag(a); }, base = { of: 'knife', cast: CAST, kin: KIN };
@@ -323,7 +323,7 @@ tale({ id: 'knife4', n: '봇짐을 진 삼득이', at: '집', off: 3, months: 5,
 // 5 ─ 돌아온 형제. 넷째 장면에서 한 일이 그때의 물건과 함께 돌아온다
 tale({ id: 'knife5', n: '돌아온 형제', at: '집', off: 4, months: 8, rate: .35, need: 1, call: '낯익은 사람이 우리 집 앞에서 서성인다', word: '다가간다', men: ['삼득', '문출'], bark: [[0, '형, 이 집이야. 여기 맞아.'], [1, '골목이 이렇게 좁았나.']], ok: P => SC.since(P, 'knife4') >= 30 && SC.out(P, 'knife4') !== '놓침' && P.age <= 40 && (P.v4home0 || P.place) === P.place && !(LIFE.gateIn && LIFE.gateIn(P)), miss: '삼득이가 형을 데리고 돌아왔다고 했다. 우리 집에도 들렀는데 내가 없었다고 한다.' }, function* (s) {
   const P = s.P; const r = yield* s.talk({ id: 'knife5', t: '돌아온 형제', bg: 'village', play: `
-우리 집 앞에 두 사내가 서 있었다. 하나는 삼득이였다. 다른 하나는 왼쪽 소매가 비어 있었다.
+우리 집 앞에 두 사내가 서 있었다. 하나는 삼득이였다. 다른 하나는 왼쪽 다리를 절었다.
 삼득: 나 왔다. 우리 형이야. 드디어 찾았다.
 [돌봄,돌봄칼] 문출(고개를 숙이며): 어머니께 다 들었소. 내가 할 일을 그대가 해 주었더군.
 [길잡이] 문출(고개를 숙이며): 그대가 알려 준 주막에서 동생이 나를 찾았소.
@@ -333,7 +333,7 @@ tale({ id: 'knife5', n: '돌아온 형제', at: '집', off: 4, months: 8, rate: 
 [준칼] 삼득: 어릴 때 빌린 칼 기억나? 형이 오면 돌려준다고 했지. 오늘이 그날이다.
 [이은칼] 문출이가 이어 붙인 나무 칼을 내려다보았다. 이은 솜씨가 저보다 낫다며 웃었다.
 [못이은칼] 문출이가 부러진 나무 칼에 감긴 끈을 만졌다. 이걸 누가 감았느냐고 묻고는 한참 웃었다.
-문출: 한 손으로도 나무는 깎을 수 있소. 이 골목에 목수 가게를 내려는데 어떻게 보시오?
+문출: 다리는 절어도 손은 멀쩡하오. 이 골목에 목수 가게를 내려는데 어떻게 보시오?
 * 첫 손님이 되겠다고 하고 그 자리에서 문짝을 맡긴다 -> 손님
 * [밑천] 가게 얻을 돈을 빌려준다 -> 밑천
 * 전쟁터에서 무엇을 보았는지 묻는다 -> 싸움
@@ -352,7 +352,7 @@ tale({ id: 'knife5', n: '돌아온 형제', at: '집', off: 4, months: 8, rate: 
 ~ bond+20 gold-6 align+4 out:밑천
 -> 끝
 # 싸움
-문출(빈 소매를 만지며): 앞줄은 밥을 먼저 줬소. 왜 그런지는 사흘 만에 알았소.
+문출(저는 다리를 주무르며): 앞줄은 밥을 먼저 줬소. 왜 그런지는 사흘 만에 알았소.
 문출은 더 말하지 않았다. 대신 적의 창이 어느 높이로 들어오는지를 막대기로 보여 주었다. 삼득이는 그 이야기를 처음 듣는 얼굴이었다.
 ~ bond+10 grow:수읽기 out:싸움
 -> 끝

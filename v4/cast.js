@@ -2,13 +2,15 @@
 //  V4.cast.key(그림 이름) → 말 이름   V4.cast.get(말, 도는 각, 크기, 걸음) → { c, ox, oy, k } | null(아직)   V4.cast.work(남은 시간)
 (function (G) {
 'use strict';
-/* global PIECES, PIECE_DATA, PAL, HAIR, SKIN, artFile, heightScale, figFit */
+/* global keyPal, PIECES, PIECE_DATA, PAL, HAIR, SKIN, artFile, heightScale, figFit */
 const V4 = G.V4 = G.V4 || {}, C = V4.cast = {}, TAU = Math.PI * 2, W = () => G.PIECES.WHO, D = () => G.PIECE_DATA || {};
 // 그림에 색을 입힌 이름(C07~wudang+hs)은 말에도 같은 색을 입힌다
 const made = new Map();
+// 옷을 갈아입히라고 바탕색(파랑, 초록)으로 그린 그림은 사람마다 옷 색을 골라 입힌다. 색이 이미 붙은 이름은 그대로 둔다(ui/core.js keyPal)
+C.dress = (id, salt, rank) => id && !String(id).includes('~') ? keyPal(id, salt || id, rank === 'poor' || rank == null ? 0 : 1) : id;
 const base = f => { if (W()[f]) return f; if (D()[f]) { W()[f] = D()[f]; return f; } let q = f; while (/_/.test(q)) { q = q.replace(/_[^_]*$/, ''); if (W()[q] || D()[q]) return base(q); } return null; };
 const ANY = { m: ['C08', 'C07', 'C05', 'A05'], f: ['C08f', 'C07f', 'C05f', 'A05f'] };
-C.key = (id, sex) => { if (!id) return C.key(sex === 'f' ? 'C08f' : 'C08'); if (made.has(id)) return made.get(id); const [f, pal] = String(id).split('~'); let b = base(f); if (!b) b = ANY[sex === 'f' || /f(_|$)/.test(f) ? 'f' : 'm'].map(base).find(Boolean) || Object.keys(W())[0]; let k = b; if (pal) { const t = pal.split('+'), p = t.map(x => PAL[x]).find(Boolean), h = t.map(x => HAIR[x]).find(Boolean), s = t.map(x => SKIN[x]).find(Boolean); if (p || h || s) { k = b + '~' + pal; if (!W()[k]) { let d = W()[b]; if (p) d = G.PIECES.dye(d, p); else d = Object.assign({}, d); if (h) d.hair = '#' + h.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); if (s && d.skin) d.skin = '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(d.skin.slice(i, i + 2), 16) * s[2])).toString(16).padStart(2, '0')).join(''); W()[k] = d; } } } made.set(id, k); return k; };
+C.key = (id, sex) => { if (!id) return C.key(sex === 'f' ? 'C08f' : 'C08'); if (made.has(id)) return made.get(id); const [f, pal] = String(C.dress(id)).split('~'); let b = base(f); if (!b) b = ANY[sex === 'f' || /f(_|$)/.test(f) ? 'f' : 'm'].map(base).find(Boolean) || Object.keys(W())[0]; let k = b; if (pal) { const t = pal.split('+'), p = t.map(x => PAL[x]).find(Boolean), h = t.map(x => HAIR[x]).find(Boolean), s = t.map(x => SKIN[x]).find(Boolean); if (p || h || s) { k = b + '~' + pal; if (!W()[k]) { let d = W()[b]; if (p) d = G.PIECES.dye(d, p); else d = Object.assign({}, d); if (h) d.hair = '#' + h.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); if (s && d.skin) d.skin = '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(d.skin.slice(i, i + 2), 16) * s[2])).toString(16).padStart(2, '0')).join(''); W()[k] = d; } } } made.set(id, k); return k; };
 // 옷 한 벌을 갈아입힌다(무복, 평상복, 비단옷, 야행복, 혼례복)
 C.wear = (id, name, o) => { const b = C.key(id), k = b + '^' + name + JSON.stringify(o || ''); if (!W()[k]) W()[k] = G.PIECES.wear(W()[b], name, o); return k; };
 // 허리에 찬 것만 바꾼다. 나무 칼은 자루와 날이 모두 나무 빛이다
