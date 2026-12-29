@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `0c7b083eef5e7cf225a80c1c60965951c24d4109f46ebe6d69f2b81208004e02`
+런타임 지문: `e422068f80ca77f4ab7cfa0ec812fdb4cfd2405910310748c0f76442371cef33`
 
 ## 도메인별 핵심 경로
 
@@ -1366,7 +1366,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #772 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #795 |
 | [ui/tileband.js](../../../ui/tileband.js) | 95 | v2/index.html #789 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 477 | v2/index.html #792 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 490 | v2/index.html #792 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #788 |
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 69 | v2/index.html #785 |
 | [ui/tilehall.js](../../../ui/tilehall.js) | 195 | v2/index.html #787 |
