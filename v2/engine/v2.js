@@ -715,6 +715,7 @@ function v2PlayerYear(P, put, closed) {
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) { const t = '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.'; if ((mo0 || 1) >= 8) i.say(P, t, 'world', 8); else P.v2.newsQ.push({ y: P.year, mo: 8, t }); } }
   else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
+  if (yongbongYear(P.year) && !warOn(X) && G.YB && G.YB.repNews && P.v2.ybNews !== P.year) { P.v2.ybNews = P.year; const t = P.age >= 12 && (mo0 || 1) <= 5 ? G.YB.repNews(P) : ''; if (t) P.v2.newsQ.push({ y: P.year, mo: 5, t }); } // 문파마다 대표를 뽑는다(yongbong.js Y.reps)
   // 역사 대회의 소식과 개인 출전을 구분한다. 출전자는 동일한 예선을 치른다.
   if(now.some(f=>BIG_ID[f.id]?.tourney)&&LIFE.TOURNAMENT.eligibility(P,'천하').ok&&P.v2.txY!==P.year){P.v2.txY=P.year;P.v2.queue.push({k:'tianxia',y:P.year,mo:8})}
   // 전선 가까운 땅의 양민(2026-12-10 사용자: 양민도 전선에서 멀지 않으면 살기 힘들다). 무림의 칼이 아니어도 전쟁은 마을로 온다

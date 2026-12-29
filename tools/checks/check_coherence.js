@@ -20,7 +20,7 @@ const RECRUIT_RE = /영입|초빙|객경|식객|사람이 왔다|입문 시험|�
 
 const M = { hookMade: {}, hookPaid: {}, abShown: 0, abUsed: {}, fightAsks: 0, deadKin: 0, deadKinLives: 0, lotJoin: 0, sagaLives: 0, teach: {}, orgSeen: 0, orgFar: 0, careerYears2: 0, careerEv: 0, tier: {}, discEv: 0, lives: 0, years: 0, offers: 0, badSide: 0, badRank: 0, seekOld: 0, seekAll: 0, visits: 0, visitEmpty: 0, fac: {}, facLife: [], topShare: [], npcOver: 0, npcSeen: 0, careerLines: 0, careerYears: 0, scope: {}, disciple: 0, sub: 0, lvYears: [0, 0, 0, 0], lvScope: [0, 0, 0, 0], p16: { localsMade: 0, met: 0, reuse: 0, closed: 0, opened: 0, feuds: 0, pasts: 0, secrets: 0, witness: 0, shadeLives: 0, exposedLives: 0, daehyup: 0, gongjeok: 0, maskEnd: 0, unmaskEnd: 0, react: 0, leadClash: 0, deadWho: 0, deadLine: 0, introDup: 0, lives30: 0 } };
 const S = { leadClash: [], deadWho: [], deadLine: [], introDup: [], deadKin: [], lotJoin: [], orgFar: [], badSide: [], badRank: [], seekOld: [], visitEmpty: [], npcOver: [] };
-const samp = (k, s) => { if (S[k].length < 6) S[k].push(s); };
+const samp = (k, s) => { if (S[k].length < (k === 'deadLine' ? 20 : 6)) S[k].push(s); };
 // 역할 이름이 말하는 위상의 끝(이보다 높으면 어색하다)
 const ROLE_CAP = [[/무관 관주/, 3], [/무관|동네|마을|골목|서당|장터/, 2], [/표사|쟁자수|졸개|왈패|포쾌/, 2], [/표두|두목|관주|조장/, 3]];
 const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
@@ -151,4 +151,5 @@ console.log(`죽은 부모가 산 사람처럼 나오는 줄 ${M.deadKin} (${M.d
   console.log(`[p16] 사연이 붙은 인물 ${q.pasts} (생당 ${(q.pasts / M.lives).toFixed(2)}), 드러난 숨은 사정(인물·우두머리) ${q.secrets}, 목격자 ${q.witness}, 경지 체감 ${q.react}`);
   console.log(`[p16] 남몰래 한 일이 있는 생 ${q.shadeLives} (${pc(q.shadeLives, M.lives)}, 30세 넘긴 생 ${q.lives30}), 드러난 생 ${q.exposedLives}, 대협 ${q.daehyup}, 무림공적 ${q.gongjeok}, 엔딩 가면을 쓴 대협 ${q.maskEnd}·가면이 벗겨진 자 ${q.unmaskEnd}`);
   console.log(`[p16] 어긋남: 같은 세력 다른 우두머리 ${q.leadClash}, 죽은 사람이 사건에 나옴 ${q.deadWho}, 죽은 사람이 산 사람처럼 나오는 줄 ${q.deadLine}, 같은 세력 소개 두 번 ${q.introDup}`); }
+if (!SAMPLES) for (const s of S.deadLine) console.log('걸림 죽은 사람: ' + s); // 어느 줄인지 검사 결과에 바로 보인다
 if (SAMPLES) for (const k of Object.keys(S)) { console.log(`\n[${k}]`); for (const s of S[k]) console.log('  ' + s); }
