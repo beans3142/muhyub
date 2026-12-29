@@ -47,3 +47,7 @@
 - 순수 기반 모듈은 engine/core/에 두고 도메인·UI에 대한 역참조를 금지한다. 난수, 저장 상태, 로드 순서를 바꿀 때 check_random.cjs와 관련 회귀 검사를 거친다.
 - 검사는 한 기계에서 한꺼번에 `tools/lib/slots.js`의 한도까지만 돈다. 검사 안에서 다른 검사를 띄울 때는 `cp.execFile`이나 `spawn`이 아니라 `slots.run`을 쓴다. 셸에서 여럿 띄우는 것은 `.claude/hooks/check_jobs.cjs`가 막는다. 막히면 우회하지 말고 이어서 돌리거나 `node tools/checks/regress.js --only 이름`을 쓴다.
 - 회귀 실행기의 결과는 보존하며 공유 체크아웃에서 artifacts를 git checkout/reset으로 되돌리지 않는다. 폐기된 이미지 생성 자동화는 활성 저장소 밖 로컬 보관소에 둔다.
+
+# v4를 끝났다고 말하기 전에
+
+- v4(`v4/`)를 만지는 일은 [v4 마감표](docs/design/world/v4-done.md)를 보고 한다. 칸은 돌린 명령이나 본 화면이 있을 때만 채우고, 빈칸이 있으면 완성이라 하지 않는다. 보고할 때 빈칸을 먼저 말한다.

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8d5628f5c22c265e678bcbf942837fd264cb0a5f33ff85478fa4d6ee23c1e157`
+런타임 지문: `cbcc8c92b1660edae7d7d0311e3c150bb0cd95703e229121357a91347c64a954`
 
 ## 도메인별 핵심 경로
 
@@ -1498,6 +1498,7 @@ base: `(없음)`
 | [v4/folk.js](../../../v4/folk.js) | 52 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 36 | 직접 src 목록 없음 |
+| [v4/ride.js](../../../v4/ride.js) | 31 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 69 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 14 | 직접 src 목록 없음 |
@@ -2408,7 +2409,7 @@ base: `(없음)`
 | [tools/lib/life_lint.js](../../../tools/lib/life_lint.js) | 59 | 직접 src 목록 없음 |
 | [tools/lib/slots.js](../../../tools/lib/slots.js) | 36 | 직접 src 목록 없음 |
 | [tools/lib/split.cjs](../../../tools/lib/split.cjs) | 39 | 직접 src 목록 없음 |
-| [tools/maintenance/build_site.py](../../../tools/maintenance/build_site.py) | 65 | 직접 src 목록 없음 |
+| [tools/maintenance/build_site.py](../../../tools/maintenance/build_site.py) | 68 | 직접 src 목록 없음 |
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/maintenance/stamp.js](../../../tools/maintenance/stamp.js) | 12 | 직접 src 목록 없음 |

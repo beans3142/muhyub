@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = {'index.html', 'v3.html', '.nojekyll'}
-DIRS = ('art/', 'data/', 'engine/', 'ui/', 'v2/')
+DIRS = ('art/', 'data/', 'engine/', 'ui/', 'v2/', 'v4/')
 
 
 def wanted(p):
@@ -33,6 +33,9 @@ def missing(out):
         refs = re.findall(r'url\(["\']?([^"\')]+)', text)
         if f.suffix == '.html':
             refs += re.findall(r'<(?:script|img|link|a|source)\b[^>]*?\s(?:src|href)="([^"]+)"', text)
+        added = re.search(r'const add = \[([^\]]*)\]', text)  # v4/index.html은 스크립트로 파일을 덧붙인다
+        if added:
+            refs += re.findall(r"'([^']+)'", added[1])
         for ref in refs:
             url = urlsplit(ref)
             if url.scheme or url.netloc or not url.path or url.path.startswith('/') or re.search(r'[$`{+<]', ref):
