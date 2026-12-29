@@ -10,7 +10,7 @@ body.v4 #life .story{position:absolute;inset:0;z-index:5;background:none!importa
 body.v4 #life.v4-busy .story,body.v4 #life .story:has(#stage.history-open){visibility:visible;pointer-events:auto;background:linear-gradient(180deg,rgba(30,22,14,.38),rgba(30,22,14,.18) 40%,rgba(30,22,14,.5))!important}
 body.v4 #life .story:not(:has(#stage.history-open)) #shead{background:none!important;border:0!important;box-shadow:none!important;color:#fff4dc;text-shadow:0 1px 4px #000a}body.v4 #life .story:not(:has(#stage.history-open)) #shead *{color:inherit}body.v4 #life .story #shead{padding-left:270px;padding-right:430px}
 body.v4 #life .story:not(:has(#stage.history-open)) #shead .age,body.v4 #life .story:not(:has(#stage.history-open)) #shead .at,body.v4 #life .story #shead .era{display:none}
-body.v4 #life .story:not(:has(#stage.history-open)) #shead #historyToggle{background:rgba(36,27,18,.72);border:1px solid #cdb58a;color:#fbeecb;text-shadow:none}
+body.v4 #life .story:not(:has(#stage.history-open)) #shead #historyToggle{background:rgba(36,27,18,.72)!important;border:1px solid #cdb58a!important;color:#fbeecb!important;text-shadow:none}
 body.v4 #stage:not(.cine-on):not(.history-open){background:none!important}
 body.v4 #outGo,body.v4 #outWhy{display:none!important}
 #v4hud{position:absolute;inset:0;z-index:20;pointer-events:none;font-family:"Gowun Batang",serif}#v4hud button{pointer-events:auto;font-family:inherit;cursor:pointer}

@@ -4,7 +4,7 @@
 (function (G) {
 'use strict';
 const V4 = G.V4 = G.V4 || {}, R0 = V4.road = {}, N = 84, LV = 18; let memo = null;
-R0.key = (P, V) => [V.ids.join('>'), V.back ? 1 : 0, P.year, P.month, P.seed].join('|');
+R0.key = (P, V) => [V.ids.join('>'), V.back ? 1 : 0, V.way, P.year, P.month, P.seed].join('|');
 R0.plan = (P, V) => { const key = R0.key(P, V); if (memo && memo.key === key) return memo; const K = G.TILEKIT, { iso, hash, rng, noise, clamp } = K, A = LIFE.LAND, at0 = V.place, to = V.next || V.to, id = V.at / Math.max(1, V.d) > .5 ? to : at0, p = G.PLACES2[id], bio = A.biome(id), B = G.LAND.BIOME[bio] || { ter: [] }, up = String(bio), ter = B.ter || [], q = Math.floor((((P.month || 1) + 10) % 12) / 3), cold = ter.includes('눈') || ter.includes('얼음') || /눈|얼음|고원/.test(up), dry = /사막|초원|모래/.test(up + ter.join()), look = { q, cold, snow: q === 3 && (cold || p.y < 235 && !dry) || /얼음/.test(up) };
   const R = rng('길|' + key), T = K.make(R, look), pick = T.pick, g = Array.from({ length: N }, () => Array.from({ length: N }, () => ({ t: '풀', h: 0 }))), at = (i, j) => g[i] && g[i][j], hillish = /산|숲|협곡|고원/.test(up + ter.join()), wet = /물|강|호수|늪|바다|수향/.test(up + ter.join()), boat = V.way === 'boat';
   // 길. 왼쪽 위에서 들어와 오른쪽 아래로 나간다. 굽이는 달마다 다르다
