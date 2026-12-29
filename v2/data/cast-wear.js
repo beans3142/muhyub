@@ -22,6 +22,7 @@ const EV = {
 const HOME = set('talk_spouse home_roof home_absent spar_love drink_one drunk confide_slow confide_kill come_sick come_sick2 come_idle come_guard come_guard_ask sprout crush entrust master');
 const W = 'V2_wisocheong', S = 'V2_dangsomi', D = 'V2_dangseol';
 const PICK = {
+  pr_namgung_rin(x) { return x.stage === 2 && (x.war || x.lethal) ? 'V2_namgungrin_war' : null; },
   // 1511년 내문에 들어 빙백신공을 배우고부터 머리가 하얗게 센다(v2/data/leads.js). 그 전에는 검은 머리
   pr_seol_harin(x) { return x.stage === 1 && x.year >= 1511 ? 'V2_seolharin_s1_white' : null; },
   위소청(x) {

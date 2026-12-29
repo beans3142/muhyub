@@ -3,6 +3,7 @@
   const cast = G.V2_CAST_PORTRAITS;
   // 인물별 바탕색·장식색·문양. 같은 문파도 각 인물의 병기와 성격을 따라 달리한다.
   const rows = [
+    ['소연비', 'flame', '#42272b', '#edc4b5'], ['하소매', 'plum', '#572f41', '#f2c0ce'],
     ['진무량', 'plum', '#302538', '#dbc3d9'], ['독고무', 'saber', '#3b3027', '#ddbd7d'],
     ['혁무진', 'flame', '#241b28', '#e08088'], ['석진', 'bamboo', '#293b31', '#b9cd99'],
     ['제갈용', 'fan', '#26363a', '#c5d5c5'], ['신도겸', 'fan', '#252a38', '#a7b8d5'],
@@ -63,6 +64,7 @@
     if (wear) return wear;
     // 미완성 단계는 직전 완성 초상. 어린 시절 그림이 없으면 첫 완성 초상을 쓴다.
     const ready = c.stages.filter(([k]) => k <= stage);
+    if (!ready.length) return originalFace(n, P); // 승인된 어린 판이 없을 때 어른 얼굴을 아이에게 쓰지 않는다.
     return (ready.length ? ready[ready.length - 1] : c.stages[0])[1];
   };
   G.V2_CAST_UI = { themes, name };

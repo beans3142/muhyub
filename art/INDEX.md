@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 791장 중 479장 있음.
+전체 784장 중 472장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (91/92)
 
@@ -649,17 +649,17 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (182/182)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (175/175)
 
 원본 `art/roster_v2cast.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| V2_wisocheong_s0 | ver 2 주연 위소청 · 어린 시절 ·  | 11 | 여 | 있음 |
-| V2_wisocheong_s1 | ver 2 주연 위소청 · 후기지수 ·  | 20 | 여 | 있음 |
-| V2_wisocheong | ver 2 주연 위소청 · 전성기(일대제자) ·  | 33 | 여 | 있음 |
-| V2_wisocheong_s3 | 위소청 · 중년 ·  | 50 | 여 | 있음 |
-| V2_wisocheong_s4 | 위소청 · 노년 ·  | 68 | 여 | 있음 |
+| V2_wisocheong_s0 | 위소청 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_wisocheong_s1 | 위소청 소년기 ·  | 17 | 여 | 있음 |
+| V2_wisocheong | 위소청 전쟁 ·  | 28 | 여 | 있음 |
+| V2_wisocheong_s3 | 위소청 중년 ·  | 50 | 여 | 있음 |
+| V2_wisocheong_s4 | 위소청 노년 ·  | 68 | 여 | 있음 |
 | V2_namgunghyeon_s0 | ver 2 주연 남궁현 · 어린 시절 ·  | 11 | 남 | 있음 |
 | V2_namgunghyeon_s1 | ver 2 주연 남궁현 · 후기지수 ·  | 20 | 남 | 있음 |
 | V2_namgunghyeon | ver 2 주연 남궁현 · 전성기(일대제자) ·  | 33 | 남 | 있음 |
@@ -686,9 +686,7 @@
 | V2_sindogyeom | 신도겸 3_prime ·  | 30 | 남 | 있음 |
 | V2_sindogyeom_s3 | 신도겸 4_middle ·  | 48 | 남 | 있음 |
 | V2_sindogyeom_s4 | 신도겸 5_old ·  | 68 | 남 | 있음 |
-| V2_seolbinghwa | 설빙화 3_prime ·  | 30 | 여 | 있음 |
-| V2_seolbinghwa_s3 | 설빙화 4_middle ·  | 48 | 여 | 있음 |
-| V2_seolbinghwa_s4 | 설빙화 5_old ·  | 68 | 여 | 있음 |
+| V2_seolbinghwa | 설빙화 궁주기 · 1496년 · 서른여덟 ·  | 38 | 여 | 있음 |
 | V2_widam_s0 | 위담 1_child ·  | 12 | 남 | 있음 |
 | V2_widam_s1 | 위담 2_rising ·  | 20 | 남 | 있음 |
 | V2_widam | 위담 3_prime ·  | 30 | 남 | 있음 |
@@ -701,21 +699,21 @@
 | V2_hwangboyeol | 황보열 3_prime ·  | 30 | 남 | 있음 |
 | V2_hwangboyeol_s3 | 황보열 4_middle ·  | 48 | 남 | 있음 |
 | V2_hwangboyeol_s4 | 황보열 5_old ·  | 68 | 남 | 있음 |
-| V2_gongsoncheok_s0 | 공손척 1_child ·  | 12 | 남 | 있음 |
-| V2_gongsoncheok_s1 | 공손척 2_rising ·  | 20 | 남 | 있음 |
-| V2_gongsoncheok | 공손척 3_prime ·  | 30 | 남 | 있음 |
-| V2_gongsoncheok_s3 | 공손척 4_middle ·  | 48 | 남 | 있음 |
-| V2_gongsoncheok_s4 | 공손척 5_old ·  | 68 | 남 | 있음 |
-| V2_takbaljeong_s0 | 탁발정 1_child ·  | 12 | 남 | 있음 |
-| V2_takbaljeong_s1 | 탁발정 2_rising ·  | 20 | 남 | 있음 |
-| V2_takbaljeong | 탁발정 3_prime ·  | 30 | 남 | 있음 |
-| V2_takbaljeong_s3 | 탁발정 4_middle ·  | 48 | 남 | 있음 |
-| V2_takbaljeong_s4 | 탁발정 5_old ·  | 68 | 남 | 있음 |
-| V2_dangseol_s0 | 당설 1_child ·  | 8 | 여 | 있음 |
-| V2_dangseol_s1 | 당설 2_rising ·  | 20 | 여 | 있음 |
-| V2_dangseol | 당설 3_prime ·  | 32 | 여 | 있음 |
-| V2_dangseol_s3 | 당설 4_middle ·  | 48 | 여 | 있음 |
-| V2_dangseol_s4 | 당설 5_old ·  | 70 | 여 | 있음 |
+| V2_gongsoncheok_s0 | 공손척 어린 시절 ·  | 8 | 남 | 있음 |
+| V2_gongsoncheok_s1 | 공손척 소년기 ·  | 17 | 남 | 있음 |
+| V2_gongsoncheok | 공손척 승인 활동기 ·  | 25 | 남 | 있음 |
+| V2_gongsoncheok_s3 | 공손척 중년기 ·  | 48 | 남 | 있음 |
+| V2_gongsoncheok_s4 | 공손척 노년기 ·  | 70 | 남 | 있음 |
+| V2_takbaljeong_s0 | 탁발정 어린 시절 ·  | 8 | 남 | 있음 |
+| V2_takbaljeong_s1 | 탁발정 소년기 ·  | 17 | 남 | 있음 |
+| V2_takbaljeong | 탁발정 승인 활동기 ·  | 20 | 남 | 있음 |
+| V2_takbaljeong_s3 | 탁발정 중년기 ·  | 48 | 남 | 있음 |
+| V2_takbaljeong_s4 | 탁발정 노년기 ·  | 70 | 남 | 있음 |
+| V2_dangseol_s0 | 당설 s0 ·  | 8 | 여 | 있음 |
+| V2_dangseol_s1 | 당설 s1 ·  | 17 | 여 | 있음 |
+| V2_dangseol | 당설  ·  | 28 | 여 | 있음 |
+| V2_dangseol_s3 | 당설 s3 ·  | 48 | 여 | 있음 |
+| V2_dangseol_s4 | 당설 s4 ·  | 70 | 여 | 있음 |
 | V2_noecheonbung_s0 | 뇌천붕 · 어린 시절 ·  | 12 | 남 | 있음 |
 | V2_noecheonbung_s1 | 뇌천붕 · 소년기 ·  | 20 | 남 | 있음 |
 | V2_noecheonbung | 뇌천붕 · 전성기 ·  | 30 | 남 | 있음 |
@@ -736,31 +734,23 @@
 | V2_danmokhwi | 단목휘 3_prime ·  | 30 | 남 | 있음 |
 | V2_danmokhwi_s3 | 단목휘 4_middle ·  | 49 | 남 | 있음 |
 | V2_danmokhwi_s4 | 단목휘 5_old ·  | 69 | 남 | 있음 |
-| V2_dangsomi_s0 | 당소미 1_child ·  | 8 | 여 | 있음 |
-| V2_dangsomi_s1 | 당소미 2_rising ·  | 20 | 여 | 있음 |
-| V2_dangsomi | 당소미 · 전성기 ·  | 32 | 여 | 있음 |
-| V2_dangsomi_s3 | 당소미 4_middle ·  | 48 | 여 | 있음 |
-| V2_dangsomi_s4 | 당소미 · 노년 ·  | 70 | 여 | 있음 |
+| V2_dangsomi_s0 | 당소미 s0 ·  | 8 | 여 | 있음 |
+| V2_dangsomi_s1 | 당소미 s1 ·  | 17 | 여 | 있음 |
+| V2_dangsomi | 당소미 전성기 ·  | 32 | 여 | 있음 |
+| V2_dangsomi_s3 | 당소미 s3 ·  | 48 | 여 | 있음 |
+| V2_dangsomi_s4 | 당소미 노년 ·  | 70 | 여 | 있음 |
 | V2_seolharin_s0 | 설하린 · 어린 시절 ·  | 8 | 여 | 있음 |
 | V2_seolharin_s1 | 설하린 · 소년기 ·  | 17 | 여 | 있음 |
 | V2_seolharin_s1_white | 설하린 · 빙백신공을 배운 뒤 ·  | 20 | 여 | 있음 |
 | V2_seolharin | 설하린 · 전성기 ·  | 28 | 여 | 있음 |
 | V2_seolharin_s3 | 설하린 · 중년 ·  | 48 | 여 | 있음 |
 | V2_seolharin_s4 | 설하린 · 노년 ·  | 70 | 여 | 있음 |
-| V2_gwakeunseol_s0 | 곽은설 1_child ·  | 8 | 여 | 있음 |
-| V2_gwakeunseol_s1 | 곽은설 2_rising ·  | 17 | 여 | 있음 |
-| V2_gwakeunseol | 곽은설 3_prime ·  | 28 | 여 | 있음 |
-| V2_gwakeunseol_s3 | 곽은설 4_middle ·  | 48 | 여 | 있음 |
-| V2_gwakeunseol_s4 | 곽은설 5_old ·  | 70 | 여 | 있음 |
+| V2_gwakeunseol | 곽은설 전성기 ·  | 28 | 여 | 있음 |
 | V2_gangsoeo_s0 | 강소어 · 어린 시절 ·  | 8 | 여 | 있음 |
 | V2_gangsoeo_s1 | 강소어 · 소년기 ·  | 17 | 여 | 있음 |
 | V2_gangsoeo | 강소어 · 전성기 ·  | 28 | 여 | 있음 |
 | V2_gangsoeo_s3 | 강소어 · 중년 ·  | 48 | 여 | 있음 |
-| V2_bangsoyeon_s0 | 방소연 1_child ·  | 8 | 여 | 있음 |
-| V2_bangsoyeon_s1 | 방소연 2_rising ·  | 17 | 여 | 있음 |
-| V2_bangsoyeon | 방소연 3_prime ·  | 28 | 여 | 있음 |
-| V2_bangsoyeon_s3 | 방소연 4_middle ·  | 48 | 여 | 있음 |
-| V2_bangsoyeon_s4 | 방소연 5_old ·  | 70 | 여 | 있음 |
+| V2_bangsoyeon | 방소연 전성기 ·  | 28 | 여 | 있음 |
 | V2_yeonseojin_s0 | 연서진 1_child ·  | 8 | 남 | 있음 |
 | V2_yeonseojin_s1 | 연서진 2_rising ·  | 17 | 남 | 있음 |
 | V2_yeonseojin | 연서진 3_prime ·  | 28 | 남 | 있음 |
@@ -775,21 +765,17 @@
 | V2_wonji | 원지 3_prime ·  | 28 | 남 | 있음 |
 | V2_wonji_s3 | 원지 4_middle ·  | 48 | 남 | 있음 |
 | V2_wonji_s4 | 원지 5_old ·  | 70 | 남 | 있음 |
-| V2_yeonbihong_s0 | 연비홍 1_child ·  | 8 | 여 | 있음 |
-| V2_yeonbihong_s1 | 연비홍 2_rising ·  | 17 | 여 | 있음 |
-| V2_yeonbihong | 연비홍 3_prime ·  | 28 | 여 | 있음 |
-| V2_yeonbihong_s3 | 연비홍 4_middle ·  | 48 | 여 | 있음 |
-| V2_yeonbihong_s4 | 연비홍 5_old ·  | 70 | 여 | 있음 |
-| V2_namgungrin_s0 | 남궁린 1_child ·  | 8 | 여 | 있음 |
-| V2_namgungrin_s1 | 남궁린 2_rising ·  | 17 | 여 | 있음 |
-| V2_namgungrin | 남궁린 3_prime ·  | 28 | 여 | 있음 |
-| V2_namgungrin_s3 | 남궁린 4_middle ·  | 48 | 여 | 있음 |
-| V2_namgungrin_s4 | 남궁린 5_old ·  | 70 | 여 | 있음 |
-| V2_macheolgu_s0 | 마철구 1_child ·  | 8 | 남 | 있음 |
-| V2_macheolgu_s1 | 마철구 2_rising ·  | 17 | 남 | 있음 |
-| V2_macheolgu | 마철구 3_prime ·  | 28 | 남 | 있음 |
-| V2_macheolgu_s3 | 마철구 4_middle ·  | 48 | 남 | 있음 |
-| V2_macheolgu_s4 | 마철구 5_old ·  | 70 | 남 | 있음 |
+| V2_yeonbihong_s0 | 연비홍 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_yeonbihong_s1 | 연비홍 소년기 ·  | 17 | 여 | 있음 |
+| V2_yeonbihong | 연비홍 승인 활동기 ·  | 19 | 여 | 있음 |
+| V2_yeonbihong_s3 | 연비홍 중년기 ·  | 48 | 여 | 있음 |
+| V2_yeonbihong_s4 | 연비홍 노년기 ·  | 60 | 여 | 있음 |
+| V2_namgungrin_s0 | 남궁린 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_namgungrin_s1 | 남궁린 소년기 ·  | 17 | 여 | 있음 |
+| V2_namgungrin | 남궁린 전성기 ·  | 28 | 여 | 있음 |
+| V2_namgungrin_s3 | 남궁린 중년기 ·  | 48 | 여 | 있음 |
+| V2_namgungrin_s4 | 남궁린 노년기 ·  | 70 | 여 | 있음 |
+| V2_macheolgu | 마철구 전성기 ·  | 28 | 남 | 있음 |
 | V2_docheongha_s0 | 도청하 · 어린 시절 ·  | 8 | 남 | 있음 |
 | V2_docheongha_s1 | 도청하 · 소년기 ·  | 17 | 남 | 있음 |
 | V2_docheongha | 도청하 · 전성기 ·  | 28 | 남 | 있음 |
@@ -806,37 +792,44 @@
 | V2_namgungseah | 남궁세아 3_prime ·  | 28 | 여 | 있음 |
 | V2_namgungseah_s3 | 남궁세아 4_middle ·  | 48 | 여 | 있음 |
 | V2_namgungseah_s4 | 남궁세아 5_old ·  | 70 | 여 | 있음 |
-| V2_yayulcho_s0 | 야율초 1_child ·  | 8 | 남 | 있음 |
-| V2_yayulcho_s1 | 야율초 2_rising ·  | 17 | 남 | 있음 |
-| V2_yayulcho | 야율초 3_prime ·  | 28 | 남 | 있음 |
-| V2_yayulcho_s3 | 야율초 4_middle ·  | 48 | 남 | 있음 |
-| V2_yayulcho_s4 | 야율초 5_old ·  | 70 | 남 | 있음 |
+| V2_yayulcho | 야율초 전성기 ·  | 28 | 남 | 있음 |
 | V2_yeomsohwa_s0 | 염소화 · 어린 시절 ·  | 8 | 여 | 있음 |
 | V2_yeomsohwa_s1 | 염소화 · 소년기 ·  | 17 | 여 | 있음 |
 | V2_yeomsohwa | 염소화 · 전성기 ·  | 28 | 여 | 있음 |
 | V2_yeomsohwa_s3 | 염소화 · 중년 ·  | 48 | 여 | 있음 |
 | V2_yeomsohwa_s4 | 염소화 · 노년 ·  | 70 | 여 | 있음 |
-| V2_wisocheong_s1_daily | 위소청 · 후기지수 평상복 ·  | 17 | 여 | 있음 |
-| V2_wisocheong_daily | 위소청 · 전성기 평상복 ·  | 28 | 여 | 있음 |
-| V2_wisocheong_farm | 위소청 · 화산에 오르기 전 농가 ·  | 10 | 여 | 있음 |
-| V2_wisocheong_tianshan | 위소청 · 천산에서 돌아온 차림 ·  | 24 | 여 | 있음 |
-| V2_wisocheong_league2 | 위소청 · 맹주 정복 뒤 ·  | 52 | 여 | 있음 |
-| V2_wisocheong_league | 위소청 · 맹주 정복 ·  | 42 | 여 | 있음 |
-| V2_wisocheong_wed1 | 위소청 · 혼례복 이른 나이 ·  | 21 | 여 | 있음 |
-| V2_wisocheong_wed | 위소청 · 혼례복 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_silk | 당소미 · 석류자주 비단 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_red | 당소미 · 붉은 겉옷 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_teal | 당소미 · 청록 긴 옷 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_ochre | 당소미 · 황토 저고리 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_navy | 당소미 · 남색 활동복 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_outing | 당소미 · 청록 나들이 ·  | 28 | 여 | 있음 |
-| V2_dangsomi_plum | 당소미 · 자두빛 저고리 ·  | 20 | 여 | 있음 |
-| V2_dangsomi_war | 당소미 · 전장 ·  | 26 | 여 | 있음 |
-| V2_dangsomi_wed | 당소미 · 혼례복 ·  | 28 | 여 | 있음 |
-| V2_dangseol_silk | 당설 · 살구 비단 ·  | 28 | 여 | 있음 |
-| V2_dangseol_clinic | 당설 · 진료 ·  | 28 | 여 | 있음 |
-| V2_dangseol_league | 당설 · 무림맹 의약당 ·  | 28 | 여 | 있음 |
-| V2_dangseol_war | 당설 · 전장 ·  | 28 | 여 | 있음 |
+| V2_wisocheong_s1_daily | 위소청 후기지수 평상복 ·  | 17 | 여 | 있음 |
+| V2_wisocheong_daily | 위소청 전성기 평상복 ·  | 28 | 여 | 있음 |
+| V2_wisocheong_farm | 위소청 화산에 오르기 전 농가 ·  | 10 | 여 | 있음 |
+| V2_wisocheong_tianshan | 위소청 천산에서 돌아온 차림 ·  | 24 | 여 | 있음 |
+| V2_wisocheong_league2 | 위소청 맹주 정복 뒤 ·  | 52 | 여 | 있음 |
+| V2_wisocheong_league | 위소청 맹주 정복 ·  | 42 | 여 | 있음 |
+| V2_wisocheong_wed1 | 위소청 혼례복 이른 나이 ·  | 21 | 여 | 있음 |
+| V2_wisocheong_wed | 위소청 혼례복 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_silk | 당소미 석류자주 비단 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_red | 당소미 붉은 겉옷 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_teal | 당소미 청록 긴 옷 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_ochre | 당소미 황토 저고리 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_navy | 당소미 남색 활동복 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_outing | 당소미 청록 나들이 ·  | 28 | 여 | 있음 |
+| V2_dangsomi_plum | 당소미 자두빛 저고리 ·  | 20 | 여 | 있음 |
+| V2_dangsomi_war | 당소미 전장 ·  | 26 | 여 | 있음 |
+| V2_dangsomi_wed | 당소미 혼례복 ·  | 28 | 여 | 있음 |
+| V2_dangseol_silk | 당설 살구 비단 ·  | 28 | 여 | 있음 |
+| V2_dangseol_clinic | 당설 진료 ·  | 28 | 여 | 있음 |
+| V2_dangseol_league | 당설 무림맹 의약당 ·  | 28 | 여 | 있음 |
+| V2_dangseol_war | 당설 전장 ·  | 28 | 여 | 있음 |
+| V2_namgungrin_war | 남궁린 전성기 전쟁 ·  | 28 | 여 | 있음 |
+| V2_soyeonbi | 소연비 승인 활동기 ·  | 24 | 여 | 있음 |
+| V2_hasomae | 하소매 승인 활동기 ·  | 21 | 여 | 있음 |
+| V2_soyeonbi_s0 | 소연비 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_soyeonbi_s1 | 소연비 소년기 ·  | 17 | 여 | 있음 |
+| V2_soyeonbi_s3 | 소연비 중년기 ·  | 48 | 여 | 있음 |
+| V2_soyeonbi_s4 | 소연비 노년기 ·  | 70 | 여 | 있음 |
+| V2_hasomae_s0 | 하소매 어린 시절 ·  | 8 | 여 | 있음 |
+| V2_hasomae_s1 | 하소매 소년기 ·  | 17 | 여 | 있음 |
+| V2_hasomae_s3 | 하소매 중년기 ·  | 48 | 여 | 있음 |
+| V2_hasomae_s4 | 하소매 노년기 ·  | 70 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

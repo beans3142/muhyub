@@ -1,41 +1,47 @@
 [
  {
   "id": "V2_wisocheong_s0",
-  "ko": "ver 2 주연 위소청 · 어린 시절",
-  "age": 11,
+  "ko": "위소청 어린 시절",
+  "age": 8,
   "sex": "female",
-  "src": "_workspace/cast_growth/wisocheong/1_child.png"
+  "src": "_workspace/portrait_inventory/confirmed/위소청_01_어린시절_수련복.png",
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "srcSha256": "4384937ef3a7bdab9763a4ea99bce32836bed0509d61e77a51ddec1b08811c72"
  },
  {
   "id": "V2_wisocheong_s1",
-  "ko": "ver 2 주연 위소청 · 후기지수",
-  "age": 20,
+  "ko": "위소청 소년기",
+  "age": 17,
   "sex": "female",
-  "src": "_workspace/cast_growth/wisocheong/2_rising.png"
+  "src": "_workspace/portrait_inventory/confirmed/위소청_09_소년기_대제자복.png",
+  "prompt": "사용자 선택 초상 · 소년기",
+  "srcSha256": "b19aeb6641b607e2554305cbb100cf211e78c59bf1ffd9742bd17b76590c06d0"
  },
  {
   "id": "V2_wisocheong",
-  "ko": "ver 2 주연 위소청 · 전성기(일대제자)",
-  "age": 33,
+  "ko": "위소청 전쟁",
+  "age": 28,
   "sex": "female",
-  "src": "_workspace/cast_growth/wisocheong/3_prime.png"
+  "src": "_workspace/portrait_inventory/confirmed/위소청_14_전쟁_갑옷.png",
+  "prompt": "사용자 선택 초상 · 전쟁",
+  "srcSha256": "15145a1cac5f9da2ffb71a3c89584d43b1086a27d9a8ca840f3df5e7ea4a2598"
  },
  {
   "id": "V2_wisocheong_s3",
-  "ko": "위소청 · 중년",
+  "ko": "위소청 중년",
   "age": 50,
   "sex": "female",
   "src": "_workspace/portrait_inventory/confirmed/위소청_06_중년기_새그림.png",
-  "prompt": "2026-12-27 user adopted: 위소청 6 중년기 · 새그림",
+  "prompt": "사용자 선택 초상 · 중년",
   "srcSha256": "1dda4acf1b078ec9f5ffbcc0faad755303e42d8894864f9cd2c3c0782641c226"
  },
  {
   "id": "V2_wisocheong_s4",
-  "ko": "위소청 · 노년",
+  "ko": "위소청 노년",
   "age": 68,
   "sex": "female",
   "src": "_workspace/portrait_inventory/confirmed/위소청_08_노년기_새그림.png",
-  "prompt": "2026-12-27 user adopted: 위소청 8 노년기 · 새그림",
+  "prompt": "사용자 선택 초상 · 노년",
   "srcSha256": "06e54ea7b4694f75f7c49cd2ed6bc67e210775adcdbdcd4a6c705d22254c8f33"
  },
  {
@@ -222,24 +228,12 @@
  },
  {
   "id": "V2_seolbinghwa",
-  "ko": "설빙화 3_prime",
-  "age": 30,
+  "ko": "설빙화 궁주기 · 1496년 · 서른여덟",
+  "age": 38,
   "sex": "female",
-  "prompt": "Imported completed portrait: 설빙화, 3_prime"
- },
- {
-  "id": "V2_seolbinghwa_s3",
-  "ko": "설빙화 4_middle",
-  "age": 48,
-  "sex": "female",
-  "prompt": "Imported completed portrait: 설빙화, 4_middle"
- },
- {
-  "id": "V2_seolbinghwa_s4",
-  "ko": "설빙화 5_old",
-  "age": 68,
-  "sex": "female",
-  "prompt": "Imported completed portrait: 설빙화, 5_old"
+  "prompt": "사용자 선택 초상 · 궁주기 · 1496년 · 서른여덟",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/설빙화_궁주기_A_승인.png",
+  "srcSha256": "438865f60015139a0ca9e8d5e1391aea99a7f07a4f9a22bc43fc2d898762da59"
  },
  {
   "id": "V2_widam_s0",
@@ -327,113 +321,138 @@
  },
  {
   "id": "V2_gongsoncheok_s0",
-  "ko": "공손척 1_child",
-  "age": 12,
+  "ko": "공손척 어린 시절",
+  "age": 8,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 1_child"
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/공손척_어린 시절.png",
+  "srcSha256": "4f11613dd70b9450ce9be7b58d090eca6b705487752ec1affecc8bb5429b9d96"
  },
  {
   "id": "V2_gongsoncheok_s1",
-  "ko": "공손척 2_rising",
-  "age": 20,
+  "ko": "공손척 소년기",
+  "age": 17,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 2_rising"
+  "prompt": "사용자 선택 초상 · 소년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/공손척_소년기.png",
+  "srcSha256": "e0765959081a338b9c28ceaca23186e181934f23a717bbaa4a8ae03a5790492c"
  },
  {
   "id": "V2_gongsoncheok",
-  "ko": "공손척 3_prime",
-  "age": 30,
+  "ko": "공손척 승인 활동기",
+  "age": 25,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 3_prime"
+  "prompt": "사용자 선택 초상 · 승인 활동기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/공손척_청년기_A_승인.png",
+  "srcSha256": "e4f4af5fadad44dd6cbe2b712360cc8942fc08fbc532ccef4db7a4fa5c7569bf"
  },
  {
   "id": "V2_gongsoncheok_s3",
-  "ko": "공손척 4_middle",
+  "ko": "공손척 중년기",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 4_middle"
+  "prompt": "사용자 선택 초상 · 중년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/공손척_중년기.png",
+  "srcSha256": "f9918050a85df0ca9c6d9015bf26d51f6df5923532add6933b450cf901bc1ac5"
  },
  {
   "id": "V2_gongsoncheok_s4",
-  "ko": "공손척 5_old",
-  "age": 68,
+  "ko": "공손척 노년기",
+  "age": 70,
   "sex": "male",
-  "prompt": "Imported completed portrait: 공손척, 5_old"
+  "prompt": "사용자 선택 초상 · 노년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/공손척_노년기.png",
+  "srcSha256": "3d979bff62e9c2d42ac4b8aa6d51c5647d107ed942f16b1ef45439575927b499"
  },
  {
   "id": "V2_takbaljeong_s0",
-  "ko": "탁발정 1_child",
-  "age": 12,
+  "ko": "탁발정 어린 시절",
+  "age": 8,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 1_child"
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/탁발정_어린 시절.png",
+  "srcSha256": "f02c6cd211f5a689c467114e59a7b9e954e328a0580267400b969b6d49afe00b"
  },
  {
   "id": "V2_takbaljeong_s1",
-  "ko": "탁발정 2_rising",
-  "age": 20,
+  "ko": "탁발정 소년기",
+  "age": 17,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 2_rising"
+  "prompt": "사용자 선택 초상 · 소년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/탁발정_소년기.png",
+  "srcSha256": "c3baf6bf8f3a7918579f6d6f8dbb62a7613f67a82453618a47b178d16f68ac37"
  },
  {
   "id": "V2_takbaljeong",
-  "ko": "탁발정 3_prime",
-  "age": 30,
+  "ko": "탁발정 승인 활동기",
+  "age": 20,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 3_prime"
+  "prompt": "사용자 선택 초상 · 승인 활동기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/탁발정_청년기_A_승인.png",
+  "srcSha256": "51506b5d65ae107d228b10c9b8048b25fd82bed49915f5b2423baf2fe2b2274b"
  },
  {
   "id": "V2_takbaljeong_s3",
-  "ko": "탁발정 4_middle",
+  "ko": "탁발정 중년기",
   "age": 48,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 4_middle"
+  "prompt": "사용자 선택 초상 · 중년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/탁발정_중년기.png",
+  "srcSha256": "d29a6b81a32434836e590e7fdb4bcdf8aab8202a55649dc5308e66a1ba379744"
  },
  {
   "id": "V2_takbaljeong_s4",
-  "ko": "탁발정 5_old",
-  "age": 68,
+  "ko": "탁발정 노년기",
+  "age": 70,
   "sex": "male",
-  "prompt": "Imported completed portrait: 탁발정, 5_old"
+  "prompt": "사용자 선택 초상 · 노년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/탁발정_노년기.png",
+  "srcSha256": "76b5f0494a00d705eca040156b15b2e69c25924c30b3759bb9e1ae8b6f227a7d"
  },
  {
   "id": "V2_dangseol_s0",
-  "ko": "당설 1_child",
+  "ko": "당설 s0",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_8.png"
+  "prompt": "사용자 선택 초상 · s0",
+  "src": "_workspace/portrait_inventory/confirmed/당설_01_어린시절.png",
+  "srcSha256": "dfb46b227b96f0f409afa3fd34acd919083c560bd612e0394d8affefbe42044d"
  },
  {
   "id": "V2_dangseol_s1",
-  "ko": "당설 2_rising",
-  "age": 20,
+  "ko": "당설 s1",
+  "age": 17,
   "sex": "female",
-  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_17.png"
+  "prompt": "사용자 선택 초상 · s1",
+  "src": "_workspace/portrait_inventory/confirmed/당설_02_소년기.png",
+  "srcSha256": "294a00c575e0eede07191bb8e1bc75dc4b76afacf09227027f4c442876af795c"
  },
  {
   "id": "V2_dangseol",
-  "ko": "당설 3_prime",
-  "age": 32,
+  "ko": "당설 ",
+  "age": 28,
   "sex": "female",
-  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_28.png"
+  "prompt": "사용자 선택 초상 · ",
+  "src": "_workspace/portrait_inventory/confirmed/당설_03_전성기.png",
+  "srcSha256": "800a0a1ce923b8e151ac6497ff377774894e0e2e4f7e91001eb783e40be36cae"
  },
  {
   "id": "V2_dangseol_s3",
-  "ko": "당설 4_middle",
+  "ko": "당설 s3",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_48.png"
+  "prompt": "사용자 선택 초상 · s3",
+  "src": "_workspace/portrait_inventory/confirmed/당설_05_중년기.png",
+  "srcSha256": "6f6cbeeb01f10eb714547366e64dc8489115dd23d21b914532abdc20e3f76768"
  },
  {
   "id": "V2_dangseol_s4",
-  "ko": "당설 5_old",
+  "ko": "당설 s4",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-17 redo_1216 skill version, user approved. _workspace/cast_growth/redo_1216/cut/skill_seol_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/skill_seol_70.png"
+  "prompt": "사용자 선택 초상 · s4",
+  "src": "_workspace/portrait_inventory/confirmed/당설_06_노년기.png",
+  "srcSha256": "9dd981d891abf89b30de7650b99753ad81738772438ad6411024b9c5f7f3317b"
  },
  {
   "id": "V2_noecheonbung_s0",
@@ -590,43 +609,46 @@
  },
  {
   "id": "V2_dangsomi_s0",
-  "ko": "당소미 1_child",
+  "ko": "당소미 s0",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-15 new 당소미 set (approved style anchor, approved_refs/somi_new_strip.png)",
-  "src": "_workspace/cast_growth/dangsomi/approved_new/N_somi_0.png"
+  "prompt": "사용자 선택 초상 · s0",
+  "src": "_workspace/portrait_inventory/confirmed/당소미_01_어린시절.png",
+  "srcSha256": "ce2c088fe6fb0ecabfc9cfcd25d627910a15d554c60bdaec51256f830f61177e"
  },
  {
   "id": "V2_dangsomi_s1",
-  "ko": "당소미 2_rising",
-  "age": 20,
+  "ko": "당소미 s1",
+  "age": 17,
   "sex": "female",
-  "prompt": "2026-12-15 new 당소미 set (approved style anchor, approved_refs/somi_new_strip.png)",
-  "src": "_workspace/cast_growth/dangsomi/approved_new/N_somi_1.png"
+  "prompt": "사용자 선택 초상 · s1",
+  "src": "_workspace/portrait_inventory/confirmed/당소미_02_소년기.png",
+  "srcSha256": "039eb5ff2c65c586bf49801de4dfdba9fbe02c77a62465f9dc05344e48e2760b"
  },
  {
   "id": "V2_dangsomi",
-  "ko": "당소미 · 전성기",
+  "ko": "당소미 전성기",
   "age": 32,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 3 전성기",
+  "prompt": "사용자 선택 초상 · 전성기",
   "src": "_workspace/portrait_inventory/confirmed/당소미_03_전성기.png",
   "srcSha256": "08a24166ff8ac0c485565856a7b911e059c07c36c2cd6d6cd861ed6718bc0d8d"
  },
  {
   "id": "V2_dangsomi_s3",
-  "ko": "당소미 4_middle",
+  "ko": "당소미 s3",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-15 new 당소미 set (approved style anchor, approved_refs/somi_new_strip.png)",
-  "src": "_workspace/cast_growth/dangsomi/approved_new/V_somi_3.png"
+  "prompt": "사용자 선택 초상 · s3",
+  "src": "_workspace/portrait_inventory/confirmed/당소미_04_중년기.png",
+  "srcSha256": "071ac8f1a253b4a5462c53fba9c2e19148f87f74c8b5b8362cc091d81a1fcf5c"
  },
  {
   "id": "V2_dangsomi_s4",
-  "ko": "당소미 · 노년",
+  "ko": "당소미 노년",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 5 노년기",
+  "prompt": "사용자 선택 초상 · 노년",
   "src": "_workspace/portrait_inventory/confirmed/당소미_05_노년기.png",
   "srcSha256": "3feacefeaba85733f00baa98a3a2a1baea0649896427e220f14021ce0d8ca37b"
  },
@@ -686,44 +708,13 @@
   "prompt": "2026-12-28 새 초상 (검수 전)"
  },
  {
-  "id": "V2_gwakeunseol_s0",
-  "ko": "곽은설 1_child",
-  "age": 8,
-  "sex": "female",
-  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_8.png"
- },
- {
-  "id": "V2_gwakeunseol_s1",
-  "ko": "곽은설 2_rising",
-  "age": 17,
-  "sex": "female",
-  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_17.png"
- },
- {
   "id": "V2_gwakeunseol",
-  "ko": "곽은설 3_prime",
+  "ko": "곽은설 전성기",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_28.png"
- },
- {
-  "id": "V2_gwakeunseol_s3",
-  "ko": "곽은설 4_middle",
-  "age": 48,
-  "sex": "female",
-  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_48.png"
- },
- {
-  "id": "V2_gwakeunseol_s4",
-  "ko": "곽은설 5_old",
-  "age": 70,
-  "sex": "female",
-  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_70.png"
+  "prompt": "사용자 선택 초상 · 전성기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/곽은설_전성기_승인.png",
+  "srcSha256": "e4c4dc62d0a7e27351c971c9ba05e4a5b96a145c41d42c8f76e5fd0af3ca5793"
  },
  {
   "id": "V2_gangsoeo_s0",
@@ -762,44 +753,13 @@
   "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
-  "id": "V2_bangsoyeon_s0",
-  "ko": "방소연 1_child",
-  "age": 8,
-  "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bang_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bang_8.png"
- },
- {
-  "id": "V2_bangsoyeon_s1",
-  "ko": "방소연 2_rising",
-  "age": 17,
-  "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bang_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bang_17.png"
- },
- {
   "id": "V2_bangsoyeon",
-  "ko": "방소연 3_prime",
+  "ko": "방소연 전성기",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bang_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bang_28.png"
- },
- {
-  "id": "V2_bangsoyeon_s3",
-  "ko": "방소연 4_middle",
-  "age": 48,
-  "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bang_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bang_48.png"
- },
- {
-  "id": "V2_bangsoyeon_s4",
-  "ko": "방소연 5_old",
-  "age": 70,
-  "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bang_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bang_70.png"
+  "prompt": "사용자 선택 초상 · 전성기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/방소연_전성기_C_승인.png",
+  "srcSha256": "2592a3ee2c470948be9c9a9a372406ae8d872c4b14167dcb1362e237a43b7515"
  },
  {
   "id": "V2_yeonseojin_s0",
@@ -915,123 +875,102 @@
  },
  {
   "id": "V2_yeonbihong_s0",
-  "ko": "연비홍 1_child",
+  "ko": "연비홍 어린 시절",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bihong_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bihong_8.png"
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/연비홍_어린 시절_B기준.png",
+  "srcSha256": "0aa76c9ae12f00a9ea9dfc4f4502faa91c6bcc6f66df794f7e9b524a55db9e7b"
  },
  {
   "id": "V2_yeonbihong_s1",
-  "ko": "연비홍 2_rising",
+  "ko": "연비홍 소년기",
   "age": 17,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bihong_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bihong_17.png"
+  "prompt": "사용자 선택 초상 · 소년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/연비홍_소년기_B기준.png",
+  "srcSha256": "7be4d4af06547a71395ba78cac382fbe44b4c58708808e2c369d84110c2022f1"
  },
  {
   "id": "V2_yeonbihong",
-  "ko": "연비홍 3_prime",
-  "age": 28,
+  "ko": "연비홍 승인 활동기",
+  "age": 19,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bihong_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bihong_28.png"
+  "prompt": "사용자 선택 초상 · 승인 활동기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/연비홍_청년기_B_승인.png",
+  "srcSha256": "cbf95221073ccf2b9bd4236d674c225194a0808c9ed5a9bed79dc8c24c08aa1b"
  },
  {
   "id": "V2_yeonbihong_s3",
-  "ko": "연비홍 4_middle",
+  "ko": "연비홍 중년기",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bihong_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bihong_48.png"
+  "prompt": "사용자 선택 초상 · 중년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/연비홍_중년기_B기준.png",
+  "srcSha256": "e72459a11039c146d963e5215b05a62ac6c459a13c460da3bf85c0c55058b406"
  },
  {
   "id": "V2_yeonbihong_s4",
-  "ko": "연비홍 5_old",
-  "age": 70,
+  "ko": "연비홍 노년기",
+  "age": 60,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_bihong_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_bihong_70.png"
+  "prompt": "사용자 선택 초상 · 노년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/연비홍_노년기_B_연륜수정.png",
+  "srcSha256": "f8e6ec15932169f2d7703a8aa480ff043df5d89974fa29accd982c516d2e534e"
  },
  {
   "id": "V2_namgungrin_s0",
-  "ko": "남궁린 1_child",
+  "ko": "남궁린 어린 시절",
   "age": 8,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 s6_skill version, user approved. _workspace/cast_growth/redo_1216/cut/s6_skill_rin_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s6_skill_rin_8.png"
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/남궁린_어린 시절_A_승인.png",
+  "srcSha256": "a86206319120fcd039c8a7712acb43130d18980778100ec0367b36f196de3a44"
  },
  {
   "id": "V2_namgungrin_s1",
-  "ko": "남궁린 2_rising",
+  "ko": "남궁린 소년기",
   "age": 17,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 s6_skill version, user approved. _workspace/cast_growth/redo_1216/cut/s6_skill_rin_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s6_skill_rin_17.png"
+  "prompt": "사용자 선택 초상 · 소년기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/남궁린_소년기_A_승인.png",
+  "srcSha256": "4eb298fa5ad2763b911dada0dc6e8602fb7c2ad5768667022344eb80a8395c2c"
  },
  {
   "id": "V2_namgungrin",
-  "ko": "남궁린 3_prime",
+  "ko": "남궁린 전성기",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 s6_skill version, user approved. _workspace/cast_growth/redo_1216/cut/s6_skill_rin_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s6_skill_rin_28.png"
+  "prompt": "사용자 선택 초상 · 전성기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/남궁린_전성기_승인.png",
+  "srcSha256": "61117d22f1d46fba73f23d429b17e16c24069b18b857c7247333d17a10e10ec5"
  },
  {
   "id": "V2_namgungrin_s3",
-  "ko": "남궁린 4_middle",
+  "ko": "남궁린 중년기",
   "age": 48,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 s6_skill version, user approved. _workspace/cast_growth/redo_1216/cut/s6_skill_rin_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s6_skill_rin_48.png"
+  "prompt": "사용자 선택 초상 · 중년기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/남궁린_중년기_승인.png",
+  "srcSha256": "63ef501fca4c858d899e7178a0aae4c069aabe433db96bff8cb9a94e1ae45fde"
  },
  {
   "id": "V2_namgungrin_s4",
-  "ko": "남궁린 5_old",
+  "ko": "남궁린 노년기",
   "age": 70,
   "sex": "female",
-  "prompt": "2026-12-20 redo_1216 s6_skill version, user approved. _workspace/cast_growth/redo_1216/cut/s6_skill_rin_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s6_skill_rin_70.png"
- },
- {
-  "id": "V2_macheolgu_s0",
-  "ko": "마철구 1_child",
-  "age": 8,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_8.png"
- },
- {
-  "id": "V2_macheolgu_s1",
-  "ko": "마철구 2_rising",
-  "age": 17,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_17.png"
+  "prompt": "사용자 선택 초상 · 노년기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/남궁린_노년기_승인.png",
+  "srcSha256": "d6f6cd70174a05cf1deeba6eae505b84c473b76df9fa998fee2240dcea6f532e"
  },
  {
   "id": "V2_macheolgu",
-  "ko": "마철구 3_prime",
+  "ko": "마철구 전성기",
   "age": 28,
   "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_28.png"
- },
- {
-  "id": "V2_macheolgu_s3",
-  "ko": "마철구 4_middle",
-  "age": 48,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_48.png"
- },
- {
-  "id": "V2_macheolgu_s4",
-  "ko": "마철구 5_old",
-  "age": 70,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cheolgu_70.png"
+  "prompt": "사용자 선택 초상 · 전성기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/마철구_전성기_A_승인.png",
+  "srcSha256": "7a7b3ba2966b4c3aa56c14b1cddeebcc7faa0d71f411b18a0c7a6747aa53a1ba"
  },
  {
   "id": "V2_docheongha_s0",
@@ -1167,44 +1106,13 @@
   "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_seah_70.png"
  },
  {
-  "id": "V2_yayulcho_s0",
-  "ko": "야율초 1_child",
-  "age": 8,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cho_8.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cho_8.png"
- },
- {
-  "id": "V2_yayulcho_s1",
-  "ko": "야율초 2_rising",
-  "age": 17,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cho_17.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cho_17.png"
- },
- {
   "id": "V2_yayulcho",
-  "ko": "야율초 3_prime",
+  "ko": "야율초 전성기",
   "age": 28,
   "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cho_28.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cho_28.png"
- },
- {
-  "id": "V2_yayulcho_s3",
-  "ko": "야율초 4_middle",
-  "age": 48,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cho_48.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cho_48.png"
- },
- {
-  "id": "V2_yayulcho_s4",
-  "ko": "야율초 5_old",
-  "age": 70,
-  "sex": "male",
-  "prompt": "2026-12-20 redo_1216 round 7 skill version (user: 개성을 살려 전부 완성·매핑, 검수는 나중에). _workspace/cast_growth/redo_1216/cut/s7_skill_cho_70.png",
-  "src": "_workspace/cast_growth/redo_1216/cut/s7_skill_cho_70.png"
+  "prompt": "사용자 선택 초상 · 전성기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/야율초_전성기_B_승인.png",
+  "srcSha256": "1f6a8eb768f77d9aa14f1710f72e5e58110f38300771b6d903241a2b3acee6d1"
  },
  {
   "id": "V2_yeomsohwa_s0",
@@ -1253,212 +1161,312 @@
  },
  {
   "id": "V2_wisocheong_s1_daily",
-  "ko": "위소청 · 후기지수 평상복",
+  "ko": "위소청 후기지수 평상복",
   "age": 17,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 2 소년기 · 평상복",
+  "prompt": "사용자 선택 초상 · 후기지수 평상복",
   "src": "_workspace/portrait_inventory/confirmed/위소청_02_소년기_평상복.png",
   "srcSha256": "b88455834d5299c8b2f638e4719345a2026974951463b00380cd347af5ee06c0",
   "variantOf": "V2_wisocheong_s1"
  },
  {
   "id": "V2_wisocheong_daily",
-  "ko": "위소청 · 전성기 평상복",
+  "ko": "위소청 전성기 평상복",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 3 전성기 · 평상복",
+  "prompt": "사용자 선택 초상 · 전성기 평상복",
   "src": "_workspace/portrait_inventory/confirmed/위소청_03_전성기_평상복.png",
   "srcSha256": "9a6be5f5af8e03f34f6bcf7a84b9c4b71c86a1347a9235c8b15b8fce92821fb1",
   "variantOf": "V2_wisocheong"
  },
  {
   "id": "V2_wisocheong_farm",
-  "ko": "위소청 · 화산에 오르기 전 농가",
+  "ko": "위소청 화산에 오르기 전 농가",
   "age": 10,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 10 어린시절 · 농가",
+  "prompt": "사용자 선택 초상 · 화산에 오르기 전 농가",
   "src": "_workspace/portrait_inventory/confirmed/위소청_10_어린시절_농가.png",
   "srcSha256": "57bf0672ff7d053d964e1f44d0ad59490ca6b1e6754bca7826b214a1a887161b",
   "variantOf": "V2_wisocheong_s0"
  },
  {
   "id": "V2_wisocheong_tianshan",
-  "ko": "위소청 · 천산에서 돌아온 차림",
+  "ko": "위소청 천산에서 돌아온 차림",
   "age": 24,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 11 천산토벌이후",
+  "prompt": "사용자 선택 초상 · 천산에서 돌아온 차림",
   "src": "_workspace/portrait_inventory/confirmed/위소청_11_천산토벌이후.png",
   "srcSha256": "130a1cf4a02e86f48f68021537902e1a93c59e0ba6d145b15129d76a54705ac1",
   "variantOf": "V2_wisocheong"
  },
  {
   "id": "V2_wisocheong_league2",
-  "ko": "위소청 · 맹주 정복 뒤",
+  "ko": "위소청 맹주 정복 뒤",
   "age": 52,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 12 맹주정복 · 흰금",
+  "prompt": "사용자 선택 초상 · 맹주 정복 뒤",
   "src": "_workspace/portrait_inventory/confirmed/위소청_12_맹주정복_흰금.png",
   "srcSha256": "01931b17eead2106144417725316d78d83595be5def632f5ccb25a2b2faff9a7",
   "variantOf": "V2_wisocheong_s3"
  },
  {
   "id": "V2_wisocheong_league",
-  "ko": "위소청 · 맹주 정복",
+  "ko": "위소청 맹주 정복",
   "age": 42,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 13 맹주정복 · 얼굴수정",
+  "prompt": "사용자 선택 초상 · 맹주 정복",
   "src": "_workspace/portrait_inventory/confirmed/위소청_13_맹주정복_얼굴수정.png",
   "srcSha256": "f68e846b919d3a4e0cfd68be35325edce0428e3204fa59bf3189c141b42c681f",
   "variantOf": "V2_wisocheong"
  },
  {
   "id": "V2_wisocheong_wed1",
-  "ko": "위소청 · 혼례복 이른 나이",
+  "ko": "위소청 혼례복 이른 나이",
   "age": 21,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 16 혼례복 · 초기청년기",
+  "prompt": "사용자 선택 초상 · 혼례복 이른 나이",
   "src": "_workspace/portrait_inventory/confirmed/위소청_16_혼례복_초기청년기.png",
   "srcSha256": "08de555c7aaedc570cc0175eb805c1a91b16057a4a5ce74e962e04c62b68e8c8",
   "variantOf": "V2_wisocheong_s1"
  },
  {
   "id": "V2_wisocheong_wed",
-  "ko": "위소청 · 혼례복",
+  "ko": "위소청 혼례복",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 위소청 17 혼례복 · 전성기",
+  "prompt": "사용자 선택 초상 · 혼례복",
   "src": "_workspace/portrait_inventory/confirmed/위소청_17_혼례복_전성기.png",
   "srcSha256": "eed96f8fd94254c4ef5a59936ea2fcc927d8642c4ea7d9c12afbe1e684e2eede",
   "variantOf": "V2_wisocheong"
  },
  {
   "id": "V2_dangsomi_silk",
-  "ko": "당소미 · 석류자주 비단",
+  "ko": "당소미 석류자주 비단",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 6 석류자주비단과숄",
+  "prompt": "사용자 선택 초상 · 석류자주 비단",
   "src": "_workspace/portrait_inventory/confirmed/당소미_06_석류자주비단과숄.png",
   "srcSha256": "2de77e61402ea90039c48a3fe5e89decefe96a56a8098885e0f33249140a8859",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_red",
-  "ko": "당소미 · 붉은 겉옷",
+  "ko": "당소미 붉은 겉옷",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 8 붉은재킷 · 배경없는판",
+  "prompt": "사용자 선택 초상 · 붉은 겉옷",
   "src": "_workspace/portrait_inventory/confirmed/당소미_08_붉은재킷_배경없는판.png",
   "srcSha256": "06fa90a7f378ae93d5238f86cfc5dfb367a47a7cb8e96409d88bef877566a944",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_teal",
-  "ko": "당소미 · 청록 긴 옷",
+  "ko": "당소미 청록 긴 옷",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 9 청록긴치파오",
+  "prompt": "사용자 선택 초상 · 청록 긴 옷",
   "src": "_workspace/portrait_inventory/confirmed/당소미_09_청록긴치파오.png",
   "srcSha256": "65ff5140c01a6d75597d7931f030b852644d121d2fa51e62375f44c3d8e1f16a",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_ochre",
-  "ko": "당소미 · 황토 저고리",
+  "ko": "당소미 황토 저고리",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 11 황토저고리 · 생머리",
+  "prompt": "사용자 선택 초상 · 황토 저고리",
   "src": "_workspace/portrait_inventory/confirmed/당소미_11_황토저고리_생머리.png",
   "srcSha256": "27bd83e8a6b635cfaaa43e9289c957f3546dabe1d502407c8d8961311b1d69f3",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_navy",
-  "ko": "당소미 · 남색 활동복",
+  "ko": "당소미 남색 활동복",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 12 남색활동복 · 포니테일",
+  "prompt": "사용자 선택 초상 · 남색 활동복",
   "src": "_workspace/portrait_inventory/confirmed/당소미_12_남색활동복_포니테일.png",
   "srcSha256": "1310ca789569805af41ba75cbf9aab8bcab7abccd4348cc73c274bca39915c21",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_outing",
-  "ko": "당소미 · 청록 나들이",
+  "ko": "당소미 청록 나들이",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 13 청록나들이",
+  "prompt": "사용자 선택 초상 · 청록 나들이",
   "src": "_workspace/portrait_inventory/confirmed/당소미_13_청록나들이.png",
   "srcSha256": "e764c152b7042cb010ede0bdd61bf7df830ac8137b060e5afc34fbd0012fc0b8",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_plum",
-  "ko": "당소미 · 자두빛 저고리",
+  "ko": "당소미 자두빛 저고리",
   "age": 20,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 18 담위의발 · 자주색탈출복",
+  "prompt": "사용자 선택 초상 · 자두빛 저고리",
   "src": "_workspace/portrait_inventory/confirmed/당소미_18_담위의발_자주색탈출복.png",
   "srcSha256": "48bab102cf8eb2e6d78134c0e27fcc2e81b94835257e1dc1ce25e5a6ed151ed3",
   "variantOf": "V2_dangsomi_s1"
  },
  {
   "id": "V2_dangsomi_war",
-  "ko": "당소미 · 전장",
+  "ko": "당소미 전장",
   "age": 26,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 20 전쟁 · 대사용",
+  "prompt": "사용자 선택 초상 · 전장",
   "src": "_workspace/portrait_inventory/confirmed/당소미_20_전쟁_대사용.png",
   "srcSha256": "9db613d31bf4f67544622a13fda2da773311a0891d97b46dde47308a8b555696",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangsomi_wed",
-  "ko": "당소미 · 혼례복",
+  "ko": "당소미 혼례복",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당소미 21 혼례복 · 전성기",
+  "prompt": "사용자 선택 초상 · 혼례복",
   "src": "_workspace/portrait_inventory/confirmed/당소미_21_혼례복_전성기.png",
   "srcSha256": "ce517030a02f57362433e3ddcb15dccac5fd1eff2eba19d19bc0a320e7846631",
   "variantOf": "V2_dangsomi"
  },
  {
   "id": "V2_dangseol_silk",
-  "ko": "당설 · 살구 비단",
+  "ko": "당설 살구 비단",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당설 9 살구비단자수",
+  "prompt": "사용자 선택 초상 · 살구 비단",
   "src": "_workspace/portrait_inventory/confirmed/당설_09_살구비단자수.png",
   "srcSha256": "f8a010b96dcb586b7f32331e3f0dbd36980fa2c37f1d05135df85a163c200dbd",
   "variantOf": "V2_dangseol"
  },
  {
   "id": "V2_dangseol_clinic",
-  "ko": "당설 · 진료",
+  "ko": "당설 진료",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당설 16 진료·조제",
+  "prompt": "사용자 선택 초상 · 진료",
   "src": "_workspace/portrait_inventory/confirmed/당설_16_진료·조제.png",
   "srcSha256": "22a918a482e7a6496e738c91dd28e102ad8e0a5edba55148286fb9ba232121f1",
   "variantOf": "V2_dangseol"
  },
  {
   "id": "V2_dangseol_league",
-  "ko": "당설 · 무림맹 의약당",
+  "ko": "당설 무림맹 의약당",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당설 17 무림맹의약당 · 흰금",
+  "prompt": "사용자 선택 초상 · 무림맹 의약당",
   "src": "_workspace/portrait_inventory/confirmed/당설_17_무림맹의약당_흰금.png",
   "srcSha256": "c4c2a73033ae1af2f4729ad20d3241a0eb0f0fadbac33c830580c6ef61b19e13",
   "variantOf": "V2_dangseol"
  },
  {
   "id": "V2_dangseol_war",
-  "ko": "당설 · 전장",
+  "ko": "당설 전장",
   "age": 28,
   "sex": "female",
-  "prompt": "2026-12-27 user adopted: 당설 18 전쟁복",
+  "prompt": "사용자 선택 초상 · 전장",
   "src": "_workspace/portrait_inventory/confirmed/당설_18_전쟁복.png",
   "srcSha256": "2205b9741243dbf3990612d820cd4a4e82bc448ac693632c52081d54b699dbc9",
   "variantOf": "V2_dangseol"
+ },
+ {
+  "id": "V2_namgungrin_war",
+  "ko": "남궁린 전성기 전쟁",
+  "age": 28,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 전성기 전쟁",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/남궁린_전성기 전쟁_승인.png",
+  "srcSha256": "a6375d5fce8675c7f1f7011f2de33c86af5bb089e0e525bf924f2993d9c73f90",
+  "variantOf": "V2_namgungrin"
+ },
+ {
+  "id": "V2_soyeonbi",
+  "ko": "소연비 승인 활동기",
+  "age": 24,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 승인 활동기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/소연비_청년기_C_승인.png",
+  "srcSha256": "58e9b8c3d5e0056a4c526f2812d30c968d4fb86fc1a1afe563df1231f6297fca"
+ },
+ {
+  "id": "V2_hasomae",
+  "ko": "하소매 승인 활동기",
+  "age": 21,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 승인 활동기",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/하소매_청년기_B_승인.png",
+  "srcSha256": "b40cb763b34f6c130c5c29361d0882c9d3f58046ad94dea7b2491c5262aec185"
+ },
+ {
+  "id": "V2_soyeonbi_s0",
+  "ko": "소연비 어린 시절",
+  "age": 8,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/소연비_어린 시절.png",
+  "srcSha256": "0543f64fb28eef3432f2646b173be655a22567300edc37d4f08ff61c36bb0f86"
+ },
+ {
+  "id": "V2_soyeonbi_s1",
+  "ko": "소연비 소년기",
+  "age": 17,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 소년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/소연비_소년기.png",
+  "srcSha256": "02f2d744ad6d19998ff267c1b08ff08dfdbdabd3a1cb3ebf7919116cdc746887"
+ },
+ {
+  "id": "V2_soyeonbi_s3",
+  "ko": "소연비 중년기",
+  "age": 48,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 중년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/소연비_중년기_이동안.png",
+  "srcSha256": "4b5ad763019ed46391925f7f138a0c8e7db36b3b30d5cf01994cb3657efe6759"
+ },
+ {
+  "id": "V2_soyeonbi_s4",
+  "ko": "소연비 노년기",
+  "age": 70,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 노년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/소연비_노년기_복식구분수정.png",
+  "srcSha256": "5e569c3e31f57ab36f25d5d724da60876ce7a6c89aa7bc3f5ceedc55cfc7da09"
+ },
+ {
+  "id": "V2_hasomae_s0",
+  "ko": "하소매 어린 시절",
+  "age": 8,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 어린 시절",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/하소매_어린 시절_입문전수정.png",
+  "srcSha256": "7a930bd67058152bbee384bcdfeaad1eff8f074cdd25a4840ced7e1a4ad27168"
+ },
+ {
+  "id": "V2_hasomae_s1",
+  "ko": "하소매 소년기",
+  "age": 17,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 소년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/하소매_소년기.png",
+  "srcSha256": "1e984c2ec7c801282f5b89ffdf36ba7f8e3c00dfe87be13edcf1c15cce718406"
+ },
+ {
+  "id": "V2_hasomae_s3",
+  "ko": "하소매 중년기",
+  "age": 48,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 중년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/하소매_중년기.png",
+  "srcSha256": "c8f5c91cd974f0a7e55774ecd3b0ac10fa33479cfb90bd01ce66def1faa5e1b2"
+ },
+ {
+  "id": "V2_hasomae_s4",
+  "ko": "하소매 노년기",
+  "age": 70,
+  "sex": "female",
+  "prompt": "사용자 선택 초상 · 노년기",
+  "src": "_workspace/peer_five_20261228_r2/ages/candidates/하소매_노년기.png",
+  "srcSha256": "85ae323333f704e2522af7c7cc3eb1b2754b5e4ee0db9896bfbb06a5685b7935"
  }
 ]
