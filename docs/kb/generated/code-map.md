@@ -1337,6 +1337,7 @@ base: `(없음)`
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #763 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #757 |
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #764 |
+| [ui/pieces.js](../../../ui/pieces.js) | 221 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #904 |
 | [ui/resume.js](../../../ui/resume.js) | 176 | v2/index.html #908 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #754 |
@@ -2168,6 +2169,8 @@ base: `(없음)`
 | [tools/assets/measure_heads.py](../../../tools/assets/measure_heads.py) | 58 | 직접 src 목록 없음 |
 | [tools/assets/med_anchors.py](../../../tools/assets/med_anchors.py) | 43 | 직접 src 목록 없음 |
 | [tools/assets/palette_swap.py](../../../tools/assets/palette_swap.py) | 128 | 직접 src 목록 없음 |
+| [tools/assets/piece_color.py](../../../tools/assets/piece_color.py) | 38 | 직접 src 목록 없음 |
+| [tools/assets/piece_spec.js](../../../tools/assets/piece_spec.js) | 92 | 직접 src 목록 없음 |
 | [tools/assets/style_sheet.py](../../../tools/assets/style_sheet.py) | 11 | 직접 src 목록 없음 |
 | [tools/assets/train_clean.py](../../../tools/assets/train_clean.py) | 24 | 직접 src 목록 없음 |
 | [tools/audits/audit_arts.js](../../../tools/audits/audit_arts.js) | 46 | 직접 src 목록 없음 |

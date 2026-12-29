@@ -7,13 +7,13 @@
   "counts": {
     "archive": 20,
     "asset": 2333,
-    "code": 276,
+    "code": 277,
     "configuration": 38,
     "data": 666,
     "document": 207,
     "entrypoint": 15,
     "skill": 4,
-    "tool": 347
+    "tool": 349
   },
   "domains": [
     {
@@ -28846,19 +28846,22 @@
     {
       "path": "docs/design/world/v4-map-walk.md",
       "category": "document",
-      "bytes": 5706,
+      "bytes": 9526,
       "domains": [],
-      "sha256": "6108183f9c019c82231ba4542808e3b44027743097119266606f4eef02c01fce",
-      "lines": 73,
+      "sha256": "7b6f0b9b9dbf0aa9357f7139987cb79bcc30edabbd4880b9256de36af3eccebc",
+      "lines": 112,
       "title": "v4: 지도 위에서 걸어 다니며 사는 화면",
-      "summary": "2026-12-29 사용자 요청. 상태: 으뜸 규칙이 정해졌다. 나머지는 잡는 중이고, 사용자가 말하기 전에는 구현하지 않는다. 구현은 `claude/v4-map-walk` 가지에서 한다.",
+      "summary": "2026-12-29 사용자 요청. 상태: 으뜸 규칙, 움직이는 사람들, 길잡이, 사건의 네 꼴이 정해졌다. 마지막 목표는 v4로 태어나서 엔딩까지 한 생을 사는 것이다. 구현은 `claude/v4-map-walk` 가지에서 한다.",
       "role": "design-reference",
       "headings": [
         "v4: 지도 위에서 걸어 다니며 사는 화면",
         "으뜸 규칙 (사용자 확인)",
+        "움직이는 사람들 (사용자 확인)",
+        "길잡이 (사용자 확인)",
+        "사건의 네 꼴 (사용자 확인)",
         "시간을 넘기는 사람",
         "제안 (아직 확정 아님)",
-        "첫 판 (제안)",
+        "순서",
         "지킬 것",
         "두 작업의 경계"
       ]
@@ -34773,6 +34776,26 @@
       "registrations": []
     },
     {
+      "path": "tools/assets/piece_color.py",
+      "category": "tool",
+      "bytes": 2880,
+      "domains": [],
+      "sha256": "13666fd6ed29341c21b73bd1d49c593337c0d5ed646ad26b53b56615a3274db8",
+      "lines": 38,
+      "summary": "그림에서 머리, 살, 옷 색을 뽑는다. 자리는 몸 높이로 잰다",
+      "registrations": []
+    },
+    {
+      "path": "tools/assets/piece_spec.js",
+      "category": "tool",
+      "bytes": 25565,
+      "domains": [],
+      "sha256": "9a6701d40ea63df12e56a1bad457a5cd5d7bf364a0ada5555c4f5fc69465dc0d",
+      "lines": 92,
+      "summary": "그림의 설명 글과 뽑은 색으로 말의 특징을 적는다. SPEC(글, 표, 색) → PIECES가 읽는 특징 이름 바로 앞의 색 낱말만 읽는다. 없으면 그림의 색이나 기본색",
+      "registrations": []
+    },
+    {
       "path": "tools/assets/style_sheet.py",
       "category": "tool",
       "bytes": 583,
@@ -38606,6 +38629,16 @@
           "order": 764
         }
       ]
+    },
+    {
+      "path": "ui/pieces.js",
+      "category": "code",
+      "bytes": 55608,
+      "domains": [],
+      "sha256": "faf4894c5c94ddd0ae3645534ba01d8656d4aa60eac6913da57dae0124738bda",
+      "lines": 221,
+      "summary": "인물 말. 원뿔 몸통, 둥근 머리, 각진 머리카락을 짜 맞춘 입체를 지도와 같은 눈높이(서른 도)로 그려 캔버스로 돌려준다. 키 1이 사람의 키다. x 오른쪽, y 위, z 앞. PIECES.sprite(이름, 도는 각, 크기) → { c, ox, oy, k }",
+      "registrations": []
     },
     {
       "path": "ui/relationships.js",
