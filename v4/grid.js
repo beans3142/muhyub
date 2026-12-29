@@ -1,6 +1,6 @@
 // v4 걷기의 바닥(설계: docs/design/world/v4-map-walk.md). 칸 지도(ui/tilecity.js)의 판을 읽어 어디를 걸을 수 있고 어느 길로 가는지 정한다. 화면은 모른다.
 //  V4.grid(o) → { ok(i, j) 설 수 있는 칸인가, z(x, y) 발밑 높이, path([x, y], [x, y], { hop }) → [[x, y, 담인가]], near(i, j) 가장 가까운 설 수 있는 칸, door(spot) 그 자리의 문 앞 칸 }
-// 집과 물과 성벽은 막힌다. 낮은 울타리는 사립문이 있는 것으로 본다. 담은 막지 않되 아주 멀리 돌아가는 값으로 친다. 그래서 문이 있으면 문으로 가고, 문이 없거나 마음먹으면(hop) 넘는다.
+// 집과 물과 성벽은 막힌다. 낮은 울타리는 사립문이 있는 것으로 보되, 축대 위의 난간(b.rail)은 막힌 것으로 친다. 담은 막지 않되 아주 멀리 돌아가는 값으로 친다. 그래서 문이 있으면 문으로 가고, 문이 없거나 마음먹으면(hop) 넘는다.
 (function (G) {
 'use strict';
 const V4 = G.V4 = G.V4 || {}, LV = 18;
@@ -11,7 +11,7 @@ V4.grid = o => {
   const open = c => { const w = c && c.own; if (!w || !w.m || !w.m.rows) return false; return true; };
   for (const q of o.list || []) { if (q.c) continue; const b = q.b, w = b[2] - b[0], d = b[3] - b[1], h = b[5] - b[4]; if (h < 9) continue;
     if (w > .42 && d > .42) { if (h < 9 && w * d < 1) continue; for (let i = Math.max(0, Math.floor(b[0])); i < Math.min(n, b[2]); i++) for (let j = Math.max(0, Math.floor(b[1])); j < Math.min(n, b[3]); j++) { const a = (Math.min(b[2], i + 1) - Math.max(b[0], i)) * (Math.min(b[3], j + 1) - Math.max(b[1], j)); if (a < .3) continue; const c = o.at(i, j), s = c && c.own; if (c && c.gate) continue; if (open(c)) { const ch = (s.m.rows[j - s.j] || '')[i - s.i]; if (ch && /[Gga]/.test(ch)) continue; } solid[i * n + j] = 1; } }
-    else if (Math.max(w, d) > .7 && h >= 14) { const v = w < d; if (v) { const i = Math.round((b[0] + b[2]) / 2) - 1; for (let j = Math.floor(b[1] + .3); j < b[3] - .3; j++) if (i >= 0 && i < n && j >= 0 && j < n) wall[i * n + j] |= 1; } else { const j = Math.round((b[1] + b[3]) / 2) - 1; for (let i = Math.floor(b[0] + .3); i < b[2] - .3; i++) if (i >= 0 && i < n && j >= 0 && j < n) wall[i * n + j] |= 2; } } }
+    else if (Math.max(w, d) > .7 && (h >= 14 || b.rail)) { const v = w < d; if (v) { const i = Math.round((b[0] + b[2]) / 2) - 1; for (let j = Math.floor(b[1] + .3); j < b[3] - .3; j++) if (i >= 0 && i < n && j >= 0 && j < n) wall[i * n + j] |= 1; } else { const j = Math.round((b[1] + b[3]) / 2) - 1; for (let i = Math.floor(b[0] + .3); i < b[2] - .3; i++) if (i >= 0 && i < n && j >= 0 && j < n) wall[i * n + j] |= 2; } } }
   const cost = (i, j) => { const c = o.at(i, j); if (!c || c.t === '집터' || solid[i * n + j]) return 0; const w = WALK[c.t]; if (!w) return 0; if (c.mz) { const s = Math.max(...c.mz) - Math.min(...c.mz); return o.alp ? 2.4 + s / 10 : s > 90 ? 0 : 2.4 + s / 12; } return w; };
   const zc = (i, j, u, v) => { const c = o.at(i, j); if (!c) return 0; if (c.mz) { const m = c.mz; return (m[0] * (1 - u) + m[1] * u) * (1 - v) + (m[3] * (1 - u) + m[2] * u) * v; } let z = c.h * LV; if (c.up) z += c.up * LV * (c.upr ? v : 1 - v); else if (c.upi) z += c.upi * LV * (c.upr ? u : 1 - u); return z; };
   const z = (x, y) => { const i = Math.max(0, Math.min(n - 1, Math.floor(x))), j = Math.max(0, Math.min(n - 1, Math.floor(y))); return zc(i, j, x - i, y - j); };
