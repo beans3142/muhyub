@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `2f12634cc0c0b85a24a5418c8f83cfbcf626775c29078b98a75ec92729732cf8`
+런타임 지문: `d2a2adc745d85bb34966267a4f0be62530f81f8c5bd615961ad8d52a79062965`
 
 ## 도메인별 핵심 경로
 
@@ -1377,15 +1377,15 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #775 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #806 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #792 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 778 | v2/index.html #803 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 797 | v2/index.html #803 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #797 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 89 | v2/index.html #795 |
-| [ui/tilegates.js](../../../ui/tilegates.js) | 34 | v2/index.html #800 |
+| [ui/tilegates.js](../../../ui/tilegates.js) | 38 | v2/index.html #800 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #791 |
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 69 | v2/index.html #788 |
 | [ui/tilehall.js](../../../ui/tilehall.js) | 199 | v2/index.html #790 |
 | [ui/tilehong.js](../../../ui/tilehong.js) | 40 | v2/index.html #794 |
-| [ui/tilekit.js](../../../ui/tilekit.js) | 161 | v2/index.html #787 |
+| [ui/tilekit.js](../../../ui/tilekit.js) | 163 | v2/index.html #787 |
 | [ui/tilelair.js](../../../ui/tilelair.js) | 86 | v2/index.html #799 |
 | [ui/tileland.js](../../../ui/tileland.js) | 94 | v2/index.html #804 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #802 |
@@ -2068,7 +2068,7 @@ base: `(없음)`
 | [v2/data/fall_sits.js](../../../v2/data/fall_sits.js) | 1798 | v2/index.html #603 |
 | [v2/data/fall_sits_sama.js](../../../v2/data/fall_sits_sama.js) | 522 | v2/index.html #604 |
 | [v2/data/favor.js](../../../v2/data/favor.js) | 217 | v2/index.html #549 |
-| [v2/data/forts.js](../../../v2/data/forts.js) | 325 | v2/index.html #780 |
+| [v2/data/forts.js](../../../v2/data/forts.js) | 329 | v2/index.html #780 |
 | [v2/data/front.js](../../../v2/data/front.js) | 54 | v2/index.html #441 |
 | [v2/data/front_sits.js](../../../v2/data/front_sits.js) | 1009 | v2/index.html #602 |
 | [v2/data/goods.js](../../../v2/data/goods.js) | 188 | v2/index.html #543 |
