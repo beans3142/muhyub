@@ -14,7 +14,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 0. `node tools/qa/qa.cjs`부터 돌린다. 화면 없이 고치기 전 코드와 지금 코드의 장면을 모두 글로 펴서 견주고, 바뀐 파일에 걸리는 검사만 돌린다. `artifacts/qa/index.html` 한 장에 새로 생긴 걸림, FIX(전과 뒤), NEW(전체 글)가 모인다. 배포한 뒤에 무엇이 바뀌었는지 볼 때는 `--base <앞 배포 커밋>`, 낱말로 장면을 찾아 읽을 때는 `--read <낱말>`, 글만 빨리 볼 때는 `--fast`.
 1. 새 글을 [시나리오 규칙](../../docs/rules/scenario.md) 4절의 물음으로 한 번 읽는다.
 2. 검사: `node tools/checks/check_rules.cjs`, `node tools/checks/check_self.cjs`, 이번에 만든 검사와 바꾼 파일에 걸리는 검사. 무거운 검사는 한 번에 둘까지만 돌린다. 전체 묶음은 배포 전에 GitHub가 돌리므로 개발 PC에서 여러 묶음을 함께 돌리지 않는다(2026-12-28 PC가 멈췄다).
-3. 바뀐 화면을 넓은 화면과 폰 너비로 띄워 본다. 콘솔 오류가 없어야 한다.
+3. 바뀐 화면을 컴퓨터 화면으로 띄워 본다. 콘솔 오류가 없어야 한다.
 4. `node tools/maintenance/stamp.js`, 그다음 `python tools/build_knowledge_base.py`와 `--check`. main을 합치는 중이면 충돌을 풀어 `git add`한 뒤에 만든다.
 
 ## 2. 올리기
@@ -31,7 +31,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 - 바뀐 파일과 그 파일이 하는 일 한 줄씩
 - 읽을 규칙: `docs/rules/scenario.md`, `docs/rules/dialogue.md`, `docs/rules/choices.md`
 - 먼저 읽을 것: `node tools/qa/qa.cjs --base <앞 배포 커밋> --fast`가 만든 `artifacts/qa/index.html`. 바뀐 글은 여기서 다 읽고, 화면은 그림이나 배치가 걸릴 때만 연다
-- 장면을 바로 여는 법: `node tools/qa/qa_scene.cjs <장면,장면…>`. 조건이 맞는 해까지 빨리 살고 거기서 실제 화면을 연다. `--set`으로 처지를, `--pick`으로 고를 길을, `--phone`으로 폰 너비를 정한다. 글과 화면은 `artifacts/qa-scene/index.html`에 모인다
+- 장면을 바로 여는 법: `node tools/qa/qa_scene.cjs <장면,장면…>`. 조건이 맞는 해까지 빨리 살고 거기서 실제 화면을 연다. `--set`으로 처지를, `--pick`으로 고를 길을 정한다. 글과 화면은 `artifacts/qa-scene/index.html`에 모인다
 - 생을 돌리는 법: 이번에 만든 읽기 도구(`tools/read_*.cjs`)와 명령
 - 읽을 양: 처지가 다른 생 넷 이상, 새 장면은 모든 갈래
 - 고치지 말고 찾기만 하라는 말
