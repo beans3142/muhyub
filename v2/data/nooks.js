@@ -2,7 +2,7 @@
 //   정원: 한 줄에 한 칸씩 그린 뜰과 그 위에 놓는 물건 '이름 너비x깊이@옆,뒤'. 물건의 그림은 ui/tilenook.js. 곳마다 따로 짠다. 한 곳의 뜰을 다른 곳에 옮겨 쓰지 않는다
 //     ~ 물  : 돌길  , 풀밭  그밖의 글자는 v2/data/tilesect.js 머리말과 같다. 담 1이면 뜰을 담으로 두르고 앞을 튼다
 //     물에 뜨는 것(무지개다리 연밭 물정자 돌배 징검돌 잉어)은 ~ 위에만 놓는다. 자리가 모자라면 다음 뜰(작은 것)을 쓴다. 넓은 집은 서로 다른 뜰을 둘까지 둔다
-//   굴: 산비탈에 낸 폐관동과 참회동. [이름, 그림, 너비, 깊이, 하는 일]. 산을 깎아 터를 내지 않고 비탈이 솟는 자리에 문만 낸다
+//   굴: 산비탈에 낸 폐관동과 참회동. [이름, 그림, 너비, 깊이, 하는 일, 딸린 봉우리(없으면 본산)]. 산을 깎아 터를 내지 않고 비탈이 솟는 자리에 문만 낸다
 //   석실: 세가의 담 안에 둔 폐관 자리. [그림, 너비, 깊이, 하는 일]
 (G => { const N = G.NOOKS = { YARD: {}, CAVE: {}, ROOM: {} };
 const read = (t, wall) => { const l = t.trim().split('\n').map(s => s.trim()), rows = l.filter(s => !s.includes('@')), it = l.filter(s => s.includes('@')).join(' ').split(/\s+/).filter(Boolean).map(s => { const m = s.match(/^([가-힣]+)(\d+)x(\d+)@(\d+),(\d+)$/); if (!m) throw new Error('뜰: ' + s); return { n: m[1], w: +m[2], d: +m[3], x: +m[4], y: +m[5] }; }); return { rows, it, w: rows[0].length, d: rows.length, wall }; };
@@ -381,10 +381,10 @@ yard('jiuhua', 0, `
 ,:,
 연밭2x1@0,0`);
 // ── 산비탈의 굴 ──
-const cave = (id, ...l) => { N.CAVE[id] = l.map(s => { const [n, g, z, d] = s.split('|'), [w, h] = z.split('x').map(Number); return { n, g, w, d: h, say: d }; }); };
+const cave = (id, ...l) => { N.CAVE[id] = l.map(s => { const [n, g, z, d, at] = s.split('|'), [w, h] = z.split('x').map(Number); return { n, g, w, d: h, say: d, at }; }); };
 cave('shaolin', '달마동|달마동굴|4x3|늙은 스님 둘이 벽을 보고 앉아 있다', '참회동|소림참회굴|6x3|계율을 어긴 제자가 벽을 보며 날을 채운다');
 cave('wudang', '폐관동|무당폐관굴|4x3|둥근 돌문을 닫고 들어가면 안에서 열 때까지 아무도 부르지 않는다');
-cave('huashan', '참회동|화산참회굴|4x3|벼랑 끝에 갈라진 틈이다. 벌을 받는 제자가 혼자 검을 돌아본다');
+cave('huashan', '참회동|화산참회굴|4x3|벼랑 끝에 갈라진 틈이다. 벌을 받는 제자가 혼자 검을 돌아본다|조양봉');
 cave('emei', '참회동|아미참회굴|4x3|덩굴 뒤의 굴이다. 향 하나가 다 탈 때까지 앉는다');
 cave('kunlun', '얼음 석실|곤륜얼음실|4x3|숨이 어는 방이다. 찬 기운을 다스리려는 이가 들어간다');
 cave('qingcheng', '대숲 석실|청성대숲실|4x3|대발을 내리면 폐관 중이라는 뜻이다');

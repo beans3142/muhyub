@@ -49,7 +49,7 @@ put('huashan', `장로원|장|장로들이 모여 문파의 큰일을 정한다|
 낙안대|대|화산검단의 다섯 대 가운데 하나다|후산
 조양대|대|화산검단의 다섯 대 가운데 하나다|후산
 연화대|대|화산검단의 다섯 대 가운데 하나다|후산
-옥녀대|대|화산검단의 다섯 대 가운데 하나다|옥녀봉
+옥녀대|대|화산검단의 다섯 대 가운데 하나다|후산
 운대대|대|화산검단의 다섯 대 가운데 하나다|후산
 설매헌|숙|일대제자의 처소다. 마당마다 제 손으로 심은 매화가 한 그루씩 있다|연화봉
 한매관|숙|이대제자의 숙소다. 매화검수 선발을 앞둔 사람은 문에 붉은 끈을 묶는다|후산
@@ -316,5 +316,9 @@ put('beijing', `내각|책|대학사들이 상소를 읽고 답을 적는다
 장인 공방|공|궁에서 쓰는 물건을 만든다`);
 // 게임이 쓰는 기관의 갈래를 집의 갈래로 옮긴다
 const MAP = { lib: '서', law: '법', train: '연', pill: '약', out: '객', money: '살', elder: '장', guard: '대', intel: '객', faith: '사' };
-const C1 = new Map(); U.of = f => { if (U.AT[f.id]) return U.AT[f.id]; if (C1.has(f.id)) return C1.get(f.id); const F = G.ORG_FORMS && G.ORG_FORMS[G.orgFormOf(f)], l = (F ? F.inst : []).filter(x => MAP[x.kind] && !/[{]/.test(x.n)).map(x => ({ n: x.n, k: /독방/.test(x.n) ? '독' : MAP[x.kind], d: x.does, at: '' })); C1.set(f.id, l); return l; };
+// 조상과 조사를 모시는 집(2026-12-29 사용자: 「각 문파마다 조사전 이런것도 필요할듯 위패 모셔놓는것도 그렇고 약간 도가 계열은 향같은거 올릴곳도」). 문파와 세가라면 하나씩은 있다. 이미 사당을 둔 곳은 그것을 쓴다
+//  도가 조사전과 분향대, 절 조사당, 세가 가묘, 마교 갈래 교조전, 그 밖의 문파 조사당. 산채와 방파, 표국, 관부에는 두지 않는다
+const SHRINE = f => { const a = U.AT[f.id] || []; if (!/^(sect|clan|demon)$/.test(f.lad || '') || f.id === 'qingcheng' /* 본전이 곧 조사전이다 */ || a.some(u => /조사|가묘|사당|태묘/.test(u.n))) return null; const J = (n, d) => ({ n, k: '사', d, at: f.id === 'huashan' ? '장문대' : '', s: n }); return f.lad === 'clan' ? J('가묘', '대대로 내려온 조상의 위패를 모신다. 명절과 기일에 온 집안이 모인다') : f.rel === '도' ? J('조사전', '문파를 연 조사와 역대 장문인의 위패를 모신다. 초하루와 보름에 향을 올린다') : f.rel === '불' ? J('조사당', '절을 연 조사와 입적한 고승들의 위패를 모신다') : f.lad === 'demon' || f.rel === '마' ? J('교조전', '교를 세운 교조와 역대 교주의 위패를 모신다. 불을 꺼뜨리지 않는다') : J('조사당', '문파를 연 조사와 역대 문주의 위패를 모신다'); };
+const C2 = new Map(); U.of = f => { if (C2.has(f.id)) return C2.get(f.id); const l = of9(f), s = SHRINE(f), r = s ? l.concat(s) : l; C2.set(f.id, r); return r; };
+const C1 = new Map(), of9 = f => { if (U.AT[f.id]) return U.AT[f.id]; if (C1.has(f.id)) return C1.get(f.id); const F = G.ORG_FORMS && G.ORG_FORMS[G.orgFormOf(f)], l = (F ? F.inst : []).filter(x => MAP[x.kind] && !/[{]/.test(x.n)).map(x => ({ n: x.n, k: /독방/.test(x.n) ? '독' : MAP[x.kind], d: x.does, at: '' })); C1.set(f.id, l); return l; };
 })(typeof window !== 'undefined' ? window : globalThis);
