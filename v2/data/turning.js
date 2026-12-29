@@ -11,8 +11,8 @@ W.MARK = {
   river_held: '강소어가 뇌천붕의 배를 물목에서 막기로 했다', river_share: '강소어가 뇌천붕과 물길을 나누기로 했다',
   bang_open: '방소연이 하오문의 빚 문서를 태웠다', bang_keep: '방소연이 하오문의 빚 문서를 쥐고 지부를 묶었다',
   rin_retreat: '남궁린이 아버지의 매수를 장로원에 알려 물러날 길을 얻어 냈다',
-  yeom_seal: '염소화가 봉인 앞을 막아섰다',
-  child_spared: '천산에서 나온 어린 혁천기를 내가 놓아 주었다', child_sold: '천산에서 나온 어린 혁천기를 추격대에 고발했다',
+  yeom_seal: '염소화가 제단 앞을 막아섰다',
+  child_spared: '천산에서 빠져나온 혁천기를 내가 놓아 주었다', child_sold: '천산에서 빠져나온 혁천기를 추격대에 고발했다',
   bihong_stayed: '연비홍이 천산에 가지 않았다', bihong_saw: '연비홍이 천산에서 칼을 멈추고 본 것을 말하기로 했다',
   docks_free: '마철구가 부두 짐꾼들의 품삯을 떼지 않는다는 약조를 받아 냈다',
   cure_open: '하소매와 당천우가 해독약 만드는 법을 고을마다 알렸다', east_open: '조문환이 동창의 청부 장부를 금의위에 넘겼다',
@@ -234,9 +234,9 @@ plus('postwar_trial', { need: { peer: ['pr_yeon_bihong'], mark: ['bihong_saw'] }
 plus('shadow_cult', { need: { peer: ['pr_yayul_cho'] }, ...both('천산이 무너지던 밤 그를 업고 나온 야율초가 여전히 문 앞에 서 있었다.') });
 plus('cult_guerrilla',
   { need: { peer: ['pr_yeon_bihong'] }, ...both('화산에서는 매화검수를 이끄는 연비홍이 맨 앞에서 막았다.') },
-  { need: { peer: ['pr_bang_soyeon'], after: ['haomun_luoyang'] }, ...both('하오문 낙양 지부장 방소연이 습격의 낌새를 미리 알려 상단 여럿이 길을 바꿔 살았다.') },
+  { need: { peer: ['pr_bang_soyeon'], after: ['haomun_luoyang'] }, ...both('하오문의 방소연이 습격의 낌새를 미리 알려 상단 여럿이 길을 바꿔 살았다.') },
   { need: { alive: ['혁천기'], peer: ['pr_yayul_cho'], mark: ['child_spared'] }, ...both('이상하게도 아이가 있는 집과 행랑은 건드리지 않았다. 교주가 그렇게 명했다고 한다.') },
-  { need: { alive: ['혁천기'], mark: ['child_sold'] }, ...both('교가 맨 먼저 친 곳은 스무남은 해 전에 어린 교주를 추격대에 고발한 고을이었다.') });
+  { need: { alive: ['혁천기'], mark: ['child_sold'] }, ...both('교가 맨 먼저 친 곳은 천산이 무너지던 해에 혁천기를 추격대에 고발한 고을이었다.') });
 plus('haomun_split',
   { need: { mark: ['bang_open'] }, swap: true, t: '하오문주 노안석이 후계를 정하지 않고 죽었다. 낙양 지부장 방소연은 본거의 빚 문서를 장터 한가운데서 태웠다. 빚으로 매여 귀 노릇을 하던 기녀와 점소이 수백이 풀려났고, 북경 지부는 동창에 팔 문서가 없어졌다. 풀려난 사람들 가운데 절반이 제 발로 돌아와 방소연을 문주로 세웠다.', hear: '하오문 낙양 지부장 방소연이 본거의 빚 문서를 장터에서 다 태웠다고 한다. 빚에 매인 사람들이 풀려났는데, 절반이 제 발로 돌아와 방소연을 문주로 세웠다는 것이다.' },
   { need: { mark: ['bang_keep'] }, swap: true, t: '하오문주 노안석이 후계를 정하지 않고 죽었다. 낙양 지부장 방소연이 본거의 빚 문서를 쥐고 지부들을 불러 앉혔다. 북경을 뺀 모든 지부가 방소연을 문주로 세웠다.', hear: '하오문주가 죽었는데 하오문은 갈라지지 않았다. 낙양의 방소연이 문서를 쥐고 지부들을 묶어 새 문주가 되었다고 한다. 북경만 떨어져 나갔다.' },
@@ -244,7 +244,6 @@ plus('haomun_split',
 plus('river_head', { need: { peer: ['pr_yuk_sochil'] }, ...both('부총채주에는 함께 토벌을 피해 살아남은 육소칠이 앉았다.') });
 plus('warring_peak', { need: { peer: ['pr_ma_cheolgu'], mark: ['docks_free'] }, ...both('부방주 마철구가 받아 낸 약조로, 흑수방의 부두에서는 짐꾼의 품삯을 떼지 않는다.') },
   { need: { peer: ['pr_gang_soeo'], after: ['river_head'] }, ...both('수로채 총채주 강소어는 싸우지 않고 물길을 내주는 대신 어촌의 그물에는 손대지 않는다는 말을 받아 냈다.') });
-plus('cult_14', { need: { after: ['seal_kept'] }, swap: true, t: '늙은 혁천기가 비무 끝에 제자 갈문영에게 자리를 내주고 그해에 숨을 거두었다. 금지된 마공은 끝내 봉인된 채로 넘어갔다.', hear: '교주 혁천기가 제자 갈문영에게 비무로 자리를 내주고 죽었다.' });
 
 plus('cult_guerrilla',
   { need: { peer: ['pr_ha_somae'], mark: ['cure_open'], after: ['yakdang', 'tang_head'] }, ...both('교의 독은 예전만큼 사람을 죽이지 못했다. 의약당주 하소매가 해독약 만드는 법을 고을마다 미리 알리고, 당가 가주 당천우가 집안의 비방을 풀어 준 덕이다.') },

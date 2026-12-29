@@ -31,14 +31,14 @@ const NORTH = ['shaolin', 'huashan', 'zhongnan', 'gaibang', 'taishanp', 'peng', 
 function frontOf(X, fid, y) {
   const F = X.firedSet || {}, demon = fid === 'demon';
   if (on(F, 'war1', 'tianshan_raid', 'luoyang_truce') && (demon || NORTH.includes(fid)) && F.war1 <= y) {
-    if (demon) return F.tongguan_fall == null ? 'lanzhou' : F.counter_1526 != null && F.tongguan_lost == null ? 'changan' : 'tongguan';
+    const hot = LIFE.FRONT && F.tongguan_fall == null && LIFE.FRONT.hot(X); if (demon) return hot || F.tongguan_fall == null ? hot || 'lanzhou' : F.counter_1526 != null && F.tongguan_lost == null ? 'changan' : 'tongguan';
     return F.tongguan_fall == null ? 'changan' : F.counter_1526 != null && F.tongguan_lost == null ? 'tongguan' : 'hangu';
   }
   if (on(F, 'sado_war', 'sado_truce')) { if (RIVER.includes(fid) || SOUTH.includes(fid)) return 'wuchang'; if (['tang', 'v2_xuelang'].includes(fid)) return 'chongqing'; }
   if (demon && on(F, 'yeolsa_war', 'yeolsa_surrender')) return 'turfan';
   if (demon && on(F, 'potala_war', 'potala_fall')) return 'xizang';
   if (demon && on(F, 'bingung_war', 'war1', 'saeoe_leave')) return 'beihai';
-  if (on(F, 'war2', 'beimang_truce')) { if (demon) return 'hangu'; if (NORTH.includes(fid) || SOUTH.includes(fid)) return F.league_18 != null ? 'jingzhou' : 'luoyang'; }
+  if (on(F, 'night_out', 'fall_out')) { if (demon) return 'hangu'; if (NORTH.includes(fid) || SOUTH.includes(fid)) return F.night_held != null ? 'luoyang' : 'songshan'; }
   return null;
 }
 R.front = (P, fid) => { const X = P.world && P.world.v2; return X ? frontOf(X, fid, P.year) : null; };
@@ -108,7 +108,7 @@ R.mine = function (P) {
 // 세력의 범위. 명망이 큰 문파일수록 먼 곳 일에도 사람을 보낸다. 거기에 해마다 바뀌는 넷을 곱한다: 세계 모의가 이미 굴리는 힘(pow)과 처지(state), 수장의 경지, 화경 고수의 수, 지난 전쟁의 승패
 // [큰 사건, 넓어지는 쪽, 줄어드는 쪽]. 열다섯 해에 걸쳐 옅어진다
 const RESULT = [['yeolsa_surrender', ['demon'], ['v2_yeolsa']], ['potala_fall', ['demon'], ['potala']], ['tongguan_fall', ['demon'], ['huashan', 'zhongnan']], ['sado_truce', SOUTH.concat('tang'), RIVER.concat('v2_xuelang')], ['luoyang_truce', ['league', 'shaolin', 'huashan', 'gaibang'], ['demon']],
-  ['sado_split', ['heishui', 'tiexue', 'v2_xuelang'], ['sado']], ['warring_peak', ['heishui'], ['sado', 'tiexue']], ['sapae', ['sado', 'tiexue'], ['heishui']], ['beimang_truce', ['league', 'huashan', 'wudang'], ['demon']]];
+  ['sado_split', ['heishui', 'tiexue', 'v2_xuelang'], ['sado']], ['warring_peak', ['heishui'], ['sado', 'tiexue']], ['sapae', ['sado', 'tiexue'], ['heishui']], ['end_both', ['league', 'shaolin', 'wudang'], ['demon']], ['end_demon', ['league', 'shaolin', 'wudang'], ['demon']]];
 const STATE = { 몰락: 0.6, 봉문: 0.4, 멸문: 0, 잠적: 0.3 };
 function facMul(P, f) {
   const w = P.world, X = w.v2, x = w.F && w.F[f.id], y = P.year; if (!x) return 1; if (!x.alive) return 0;

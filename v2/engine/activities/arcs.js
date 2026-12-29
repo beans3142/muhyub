@@ -107,7 +107,8 @@ function eligible(P, X, a) {
   const st = P.v2.arc = P.v2.arc || {};
   if (st[a.id] != null) return false;
   const y = P.year, age = P.age;
-  if (a.y && (y < a.y[0] || y > a.y[1])) return false;
+  if (LIFE.FALL && !LIFE.FALL.sceneOk(X, a)) return false;
+  const sh = LIFE.FRONT ? LIFE.FRONT.shift(X, a) : 0; if (a.y && (y < a.y[0] + sh || y > a.y[1] + sh)) return false; // 큰 사건이 밀리면 딸린 장면도 밀린다
   if (a.after) for (const id of [].concat(a.after)) { if (!fired(X, id)) return false; const fy = firedY(X, id); if (a.gap && fy != null && (y - fy < a.gap[0] || y - fy > a.gap[1])) return false; }
   // 같은 해에 큰 사건이 여럿이다(2026-12-13 연표 당김: 총공세 논쟁과 단천협이 한 해). 막는 사건이 올해 이 장면의 달보다 늦은 철에 일어나면 아직 일어나지 않은 것으로 본다
   if (a.before && fired(X, a.before)) { const f = X.fired.find(x => x.id === a.before); if (!(f && f.y === y && [3, 6, 9, 11][f.s || 0] > planMo(P, X, a))) return false; }
@@ -211,7 +212,7 @@ V2.arcScene = function* (P, q, mo) {
   const drop = why => { delete P.v2.arc[a.id]; (P.v2.arcDrop = P.v2.arcDrop || []).push({ id: a.id, y: P.year, why }); };
   if (!whoOk(P, a, true) || P.jail || P.captivity) return drop('who');
   // 그 해를 넘겨 밀린 장면은 버린다(2026-12-13 QA: 전선에 나가 있던 1509년의 원정대 차출이 1511년에 나왔다). 이미 전쟁 연계로 전선에 있는 몸에는 차출·소집 장면을 꺼내지 않는다
-  if (P.year > a.y[1]) return drop('late');
+  if (P.year > a.y[1] + (LIFE.FRONT ? LIFE.FRONT.shift(X, a) : 0)) return drop('late');
   if (a.notAtFront && P.chain && P.chain.id === 'war') return drop('front');
   // 전조는 그 일이 벌어진 뒤에 꺼내지 않는다
   // 큰 사건은 해 머리에 한꺼번에 적힌다. 올해 이 달보다 늦은 철의 일이면 아직 벌어지지 않은 것이다(2026-12-27: 「빈 깃발」과 「총공세 명단」이 같은 해 단천협 때문에 늘 접혔다)

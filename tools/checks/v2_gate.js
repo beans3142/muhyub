@@ -91,29 +91,52 @@ function checkLife(P, asks) {
     for (const [pid, l] of Object.entries(byName)) if (l.length > 1 && !V2.SEAT_SHARE_OK(pid, l)) fail('G2b', seed, `${y} ${pid}가 ${l.join(', ')}의 수장`);
   }
   const passive = !X.broken.length;
+  // 천산이 무너진 뒤의 세상은 새 연표를 따른다(v2/data/fall.js). 자리와 죽음은 고수가 사라지고 문파가 꺾이는 데 따라 달라지므로 문서의 해와 견주지 않고, 까닭이 적혔는지와 사건이 제 때 안에 났는지만 본다. 승계와 갈래는 check_fall.cjs가 본다
+  const FA = LIFE.FALL, FY = FA && FA.on(X) ? X.firedSet.tianshan_raid : null;
   // 또래가 앉는 자리와 또래가 하는 일은 그 사람이 살아 있어야 난다(v2/data/turning.js). 조건이 안 맞아 빠진 것은 실패가 아니다. 조건이 맞는데 빠지면 실패다
   const peerDead = (id, y) => { const q = X.people[id]; return !q || (q.diedY != null && q.diedY <= y) || !!q.turned; }, peerGone = (name, y) => { const q = V2.PEERS.find(p => p.name === name); return !!q && peerDead(q.id, y); };
   const excused = b => { const n = b.need || {}; return (n.peer || []).some(id => peerDead(id, b.y)) || /경지 모자람$/.test((X.skipped[b.id] || {}).why || '') || (n.mark || []).some(k => !X.mark || X.mark[k] == null) || (n.nomark || []).some(k => X.mark && X.mark[k] != null) || (n.unless || []).some(id => X.firedSet[id] != null) || (n.after || []).some(id => { const a = V2.W.BIG.find(x => x.id === id); return X.firedSet[id] == null && a && excused(a); }); };
+  // 전쟁에서 몸을 못 쓰게 다쳐 화경에 오르지 못한 후계는 앉지 못하고 앞사람이 자리를 지킨다(v2/engine/v2.js seatFor)
+  const maimed = (name, y, fid) => (X.held || {})[y + fid] === name;
   if (passive) {
     for (const [y, want] of Object.entries(V2.SEAT_CHECK)) {
-      const got = (X.seatLog || {})[y]; if (!got) continue;
-      for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if ((!s || s.name !== name) && !peerGone(name, +y) && !/경지 모자람$/.test((X.skipped[fid + '_head'] || {}).why || '')) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
+      const got = (X.seatLog || {})[y]; if (!got || FY != null && +y > FY) continue;
+      for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if ((!s || s.name !== name) && !peerGone(name, +y) && !maimed(name, y, fid) && !/경지 모자람$/.test((X.skipped[fid + '_head'] || {}).why || '')) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
     }
-    for (const p of PEOPLE) { const q = X.people[p.id]; if (!q || p.died == null) continue; if (q.diedY != null && q.diedY !== p.died && q.diedY <= P.year) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}`); if (q.diedY == null && p.died < P.year) fail('G2d', seed, `${p.name}: ${p.died}년에 죽지 않았다`); }
+    // 1차 무림대전에 매인 죽음은 문서의 해가 아니라 그 사건을 따라간다(docs/rules/world.md의 표). 늙어 죽는 해는 문서 그대로다
+    for (const p of PEOPLE) { const q = X.people[p.id]; if (!q || p.died == null) continue;
+      if (p.tie && LIFE.FRONT.CHAIN.has(p.tie)) { const e = V2.W.BIG.find(b => b.id === p.tie), f = X.firedSet[p.tie];
+        if (f == null) { if (q.diedY != null && q.diedY < p.died) fail('G2d', seed, `${p.name}: ${p.tie}가 나지 않았는데 ${q.diedY}년에 먼저 죽었다`); }
+        else { const want = p.died - (e.y0 || e.y) + f; if (q.diedY != null ? q.diedY !== want : want < P.year) fail('G2d', seed, `${p.name}: ${p.tie}(${f}년)를 따르면 ${want}, 실제 ${q.diedY}`); }
+        continue; }
+      if (FY != null && q.diedY != null && q.diedY > FY && q.diedY < p.died) { if (!q.cause) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}, 까닭 없음`); continue; }
+      if (q.diedY != null && q.diedY !== p.died && q.diedY <= P.year) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}`); if (q.diedY == null && p.died < P.year) fail('G2d', seed, `${p.name}: ${p.died}년에 죽지 않았다`); }
   }
 
   // ---- G3 스토리 ----
   const fired = X.fired; // [{id, y}]
   if (passive) {
     const byId = {}; for (const f of fired) byId[f.id] = f.y;
+    // 1차 무림대전에 매인 사건은 조건이 차야 난다. 늦거나 빠졌으면 까닭이 기록에 있어야 한다. 그 밖의 사건은 문서의 해 그대로다
+    const gate = ((X.fr || {}).gate) || {}, held = id => { const e = V2.W.BIG.find(b => b.id === id); return !!e && LIFE.FRONT.CHAIN.has(id) && ((gate[id] || {}).n > 0 || [].concat((e.need || {}).after || []).some(held)); };
+    // 첫 대전이 다르게 끝나 앞 사건이 없으면 뒤 시대의 사건도 나지 않는다. 뿌리까지 거슬러 까닭이 있는지 본다
+    const cut = id => { const e = V2.W.BIG.find(b => b.id === id); return !!e && !!(X.skipped[id] || {}).why && (LIFE.FRONT.CHAIN.has(id) || ((e.need || {}).after || []).some(a => X.firedSet[a] == null && cut(a))); };
     for (const b of V2.W.BIG) {
       if (b.y > P.year || b.y < 1490) continue;
-      if (byId[b.id] == null) { if (!excused(b)) fail('G3a', seed, `빠짐: ${b.y} ${b.id} (${(X.skipped[b.id] || {}).why || '까닭 없음'})`); }
-      else if (byId[b.id] !== b.y) fail('G3a', seed, `해 다름: ${b.id} 문서 ${b.y}, 실제 ${byId[b.id]}`);
+      if (b.only === 'fall' && FY == null) { if (byId[b.id] != null) fail('G3a', seed, `천산이 서 있는데 남: ${b.id}`); continue; }
+      if (LIFE.FRONT.CHAIN.has(b.id)) { const y = byId[b.id];
+        if (y == null) { if (!(X.skipped[b.id] || {}).why && P.year > b.y + 12) fail('G3a', seed, `까닭 없이 빠짐: ${b.y} ${b.id}`); }
+        else if (y < b.y) fail('G3a', seed, `앞당겨짐: ${b.id} 문서 ${b.y}, 실제 ${y}`);
+        else if (y > b.y && !held(b.id)) fail('G3a', seed, `까닭 없이 밀림: ${b.id} 문서 ${b.y}, 실제 ${y}`);
+        continue; }
+      if (FY != null && b.y > FY) { const y = byId[b.id], f = b.fall || b; if (y != null ? y < f.y || !b.late && y > (f.till || f.y) : !(X.skipped[b.id] || {}).why && P.year > Math.max(b.y, f.till || f.y) && FA.shape(X, b, true) && FA.shape(X, b)) fail('G3a', seed, `새 연표: ${b.id} ${f.y}~${f.till || f.y}, 실제 ${y == null ? '까닭 없이 빠짐' : y}`); continue; }
+      if (byId[b.id] == null && (cut(b.id) || excused(b))) continue;
+      if (byId[b.id] == null) fail('G3a', seed, `빠짐: ${b.y} ${b.id} (${(X.skipped[b.id] || {}).why || '까닭 없음'})`);
+      else if (byId[b.id] < b.y || byId[b.id] > (b.till || b.y)) fail('G3a', seed, `해 다름: ${b.id} 문서 ${b.y}, 실제 ${byId[b.id]}`);
     }
     for (let i = 1; i < fired.length; i++) if (fired[i].y < fired[i - 1].y) fail('G3a', seed, `순서: ${fired[i - 1].id} 뒤에 ${fired[i].id}`);
   }
-  for (const fid of V2.NO_FALL) for (const [y, st] of Object.entries(X.stateLog || {})) if (st[fid] === '멸문') fail('G3b', seed, `${y} ${fid} 멸문`);
+  for (const fid of V2.NO_FALL) for (const [y, st] of Object.entries(X.stateLog || {})) if (st[fid] === '멸문' && !(FY != null && X.firedSet.night_out != null && +y >= X.firedSet.night_out)) fail('G3b', seed, `${y} ${fid} 멸문`);
   { const g = ['p_jin_muryang', 'p_dokgo_mu', 'p_hyeok_mujin'].map(id => X.people[id] || {}); const mutual = g.filter(x => x.cause === 'mutual'); if (mutual.length && (mutual.length !== 3 || new Set(g.map(x => x.diedY)).size !== 1)) fail('G3c', seed, `삼신 ${g.map(x => (x.name || '') + ':' + x.diedY + ':' + x.cause).join(' / ')}`); }
   const firedY = {}; for (const f of fired) firedY[f.id] = f.y;
   for (const h of P.v2.heard) if (firedY[h.id] == null || h.y < firedY[h.id]) fail('G3d', seed, `${h.y}년에 ${h.id}를 들었는데 사건은 ${firedY[h.id] ?? '없음'}`);

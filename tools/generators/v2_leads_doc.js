@@ -57,6 +57,7 @@ function person(id) {
     o.push('- 주력: ' + (a.core || []).join(', ') + (a.inner ? ` · 심법 ${a.inner}` : '') + (a.step ? ` · 경공 ${a.step}` : ''));
     if (a.weapon) o.push('- 병기: ' + a.weapon);
     if (a.realms && a.realms.length) o.push('- 경지: ' + a.realms.map(r => `${r[0]} ${r[1]}`).join(' → '));
+    if (a.veil) o.push('- 감추는 힘: ' + a.veil);
     if (a.learned) o.push('- 얻은 길: ' + a.learned);
     if (a.style) o.push('- 싸움 버릇: ' + a.style);
     if (a.weak) o.push('- 약점: ' + a.weak);

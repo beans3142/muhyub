@@ -84,9 +84,11 @@ DIR.far = function (P, p = 0.5) {
 };
 DIR.talks = P => P.age < 10 ? (P.year % 2 ? 1 : 0) : P.age < 15 || P.age >= 50 ? 1 : P.R() < 0.15 ? 2 : 1;
 DIR.threads = P => { const r = P.R(); return P.age < 15 ? (r < 0.8 ? 1 : 0) : P.age < 30 ? (r < 0.3 ? 2 : r < 0.9 ? 1 : 0) : P.age < 50 ? (r < 0.1 ? 2 : r < 0.75 ? 1 : 0) : r < 0.6 ? 1 : 0; };
-const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'heir', 'season', 'ybtie', 'vil', 'part']);
+const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'mind', 'heir', 'season', 'ybtie', 'vil', 'part']);
 // 이어지는 이야기인가. 클수록 먼저 남는다
 const weigh = function (P, q) {
+  if (q.main) return 9; // 이 시대의 큰 줄기(v2/engine/world/fall.js)
+  if (q.k === 'mind') return 9; // 낌새를 이미 보였다. 몇 해에 한 번이다(v2/engine/systems/mind.js)
   if (q.ord || q.part || q.k === 'part' || q.k === 'vil') return 9; // 뒷이야기, 이별과 재회, 귀향
   if (q.k === 'hear') { const s = (G.HEAR || []).find(x => x.id === q.id) || {}; return s.home ? 9 : s.sit || s.march ? 5 : 2; }
   if (q.k === 'arc') { const r = LIFE.V2 && LIFE.V2.arcRank ? LIFE.V2.arcRank(q.id) : G.V2 && G.V2.arcRank ? G.V2.arcRank(q.id) : 0; return r >= 4 || G.V2 && G.V2.arcCamp && G.V2.arcCamp(q.id) ? 9 : 3 + r / 10; }

@@ -17,7 +17,7 @@ const BY = {}, PEER = new Set(); for (const p of G.V2_PEOPLE || []) if (!BY[p.id
 const alive = (P, p) => { const X = P.world.v2, q = X.people && X.people[p.id]; return p.born <= P.year && !(q && q.diedY != null) && (PEER.has(p.id) || !!q) && !(p.died && P.year >= p.died); };
 const realmOf = (P, p) => (PEER.has(p.id) ? V2.peerRealm(p, P.year) : V2.realmAt(p, P.year)) || 0;
 const side = p => { const f = p.fid && LIFE.facDef(p.fid); return !f ? '중' : f.t === '관' ? '중' : f.t; };
-const war = P => { const f = P.world.v2.firedSet || {}, on = (a, b) => f[a] != null && f[b] == null; return on('war1', 'luoyang_truce') || on('war2', 'beimang_truce') || on('sado_war', 'sado_truce'); };
+const war = P => { const f = P.world.v2.firedSet || {}, on = (a, b) => f[a] != null && f[b] == null; return on('war1', 'luoyang_truce') || on('night_out', 'fall_out') || on('sado_war', 'sado_truce'); };
 const known = (P, id) => (P.bonds || []).some(b => b.v2id === id);
 const myFid = P => P.member && !P.flags.ronin ? P.member.fid : null;
 const words = (P, p) => { const f = p.fid && LIFE.facDef(p.fid), pl = G.PLACES2[R.seat(p.id, P.year, P)], ep = V2.epAt ? V2.epAt(p, P.year) : p.ep; return { who: p.name, ep: ep ? `${ep} ${p.name}` : p.name, org: f ? f.n : '떠돌이 무인', seat: String(V2.seatAt ? V2.seatAt(p, P.year, '고수') : p.seat || '고수').split(/[.,(]/)[0].trim(), town: pl ? pl.n : '먼 고을', where: (G.PLACES2[P.place] || {}).n || '이 고을' }; };

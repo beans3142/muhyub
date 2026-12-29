@@ -6,8 +6,8 @@
 const LIFE = G.LIFE; if (!LIFE) return;
 const AW = LIFE.AW = { YEARS: 10, K: 5 };
 const at = (X, ...ids) => { const l = ids.map(k => X.firedSet[k]).filter(y => y != null); return l.length ? Math.min(...l) : null; };
-// 세상이 큰 전쟁 중인가. 1차는 낙양 휴전, 2차는 끝맺는 사건까지다
-AW.on = X => !!X && !!X.firedSet && ((at(X, 'war1', 'war1_alt') != null && at(X, 'luoyang_truce', 'truce_alt') == null) || (at(X, 'war2') != null && at(X, 'beimang_truce') == null));
+// 세상이 큰 전쟁 중인가. 1차는 낙양 휴전, 2차는 맹의 밤부터 결전까지다(v2/data/fall.js)
+AW.on = X => !!X && !!X.firedSet && ((at(X, 'war1', 'war1_alt') != null && at(X, 'luoyang_truce', 'truce_alt') == null) || (at(X, 'night_out') != null && at(X, 'fall_out') == null));
 // 해마다 한 번 부른다(engine/life.js practiceYear). 전쟁 중이면 그해 목숨을 걸고 싸웠는지 적고, 전쟁이 끝난 뒤면 익히는 빠르기의 곱을 돌려준다
 AW.year = function (P) {
   const X = P.world && P.world.v2; if (!X || !X.firedSet) return 1;

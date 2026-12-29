@@ -81,8 +81,12 @@
 | design-reference | [docs/design/systems/v3-repertoire.md](../../../docs/design/systems/v3-repertoire.md) | 대응 층: 사건마다 뉘앙스가 다른 수 여럿 | — |
 | design-reference | [docs/design/systems/when.md](../../../docs/design/systems/when.md) | 사건이 오는 때와 곳 | — |
 | design-reference | [docs/design/systems/전투-수치-정리.md](../../../docs/design/systems/%EC%A0%84%ED%88%AC-%EC%88%98%EC%B9%98-%EC%A0%95%EB%A6%AC.md) | 싸움 수치·세부 스탯·특성·무공·깨달음 정리 (2026-12-07 기준 코드) | — |
+| design-reference | [docs/design/world/README.md](../../../docs/design/world/README.md) | 세계 설계 지도 | world |
+| design-reference | [docs/design/world/era-1504-1533.md](../../../docs/design/world/era-1504-1533.md) | 새외 정복부터 2차 무림대전까지 (1504~1533) | world |
 | design-reference | [docs/design/world/journey.md](../../../docs/design/world/journey.md) | 길과 이동, 찾아가기 | life |
 | design-reference | [docs/design/world/land.md](../../../docs/design/world/land.md) | 땅과 고을에서 나는 이야기 | life |
+| design-reference | [docs/design/world/minds-and-sects.md](../../../docs/design/world/minds-and-sects.md) | 사람의 판단과 문파의 한살이 | world |
+| design-reference | [docs/design/world/murim-fall.md](../../../docs/design/world/murim-fall.md) | 무림의 멸망과 항쟁: 2차 무림대전 (1517~1533) | world |
 | design-reference | [docs/design/world/my-hall.md](../../../docs/design/world/my-hall.md) | 내가 세운 세력의 터와 건물 | — |
 | design-reference | [docs/design/world/neighborhood.md](../../../docs/design/world/neighborhood.md) | 생활권과 오가는 삶 | — |
 | design-reference | [docs/design/world/v2-cast-150.md](../../../docs/design/world/v2-cast-150.md) | ver 2 주요 등장인물: 1490~1639년 | world |
@@ -108,6 +112,7 @@
 | design-reference | [docs/design/world/v3-world-tech.md](../../../docs/design/world/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
 | design-reference | [docs/design/world/v4-map-walk.md](../../../docs/design/world/v4-map-walk.md) | v4: 지도 위에서 걸어 다니며 사는 화면 | — |
 | design-reference | [docs/design/world/village.md](../../../docs/design/world/village.md) | 난 마을과 행동 반경, 주인공의 속 | — |
+| design-reference | [docs/design/world/war-minds.md](../../../docs/design/world/war-minds.md) | 전쟁을 움직이는 사람들 | world |
 | design-reference | [docs/ev-ledger/README.md](../../../docs/ev-ledger/README.md) | 사건 정리 대장 | — |
 | knowledge | [docs/kb/architecture.md](../../../docs/kb/architecture.md) | 실행 구조 | core |
 | knowledge | [docs/kb/assets-and-ui.md](../../../docs/kb/assets-and-ui.md) | 화면과 자산 | — |
@@ -190,6 +195,7 @@
 | evidence | [docs/qa/reviews/tang-event-review.md](../../../docs/qa/reviews/tang-event-review.md) | 당가 사건과 삶의 연결 — 수정 및 QA | — |
 | evidence | [docs/qa/reviews/v3-audit.md](../../../docs/qa/reviews/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
 | research | [docs/research/killstar-research.md](../../../docs/research/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
+| research | [docs/research/npc-ai-games.md](../../../docs/research/npc-ai-games.md) | 사람이 스스로 움직이는 게임들 | — |
 | research | [docs/research/research-community.md](../../../docs/research/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |
 | research | [docs/research/v2-genre-research.md](../../../docs/research/v2-genre-research.md) | v2-genre-research.md | — |
 | research | [docs/research/무협-클리셰-사전.md](../../../docs/research/%EB%AC%B4%ED%98%91-%ED%81%B4%EB%A6%AC%EC%85%B0-%EC%82%AC%EC%A0%84.md) | 무협 클리셰 사전: 새 사건을 쓸 때 꺼내 보는 장면 재료 | events |
@@ -199,13 +205,19 @@
 | contract | [docs/rules/combat.md](../../../docs/rules/combat.md) | 전투 규칙 | — |
 | contract | [docs/rules/dialogue.md](../../../docs/rules/dialogue.md) | 대사 규칙 | — |
 | contract | [docs/rules/events.md](../../../docs/rules/events.md) | 사건 규칙 | — |
+| contract | [docs/rules/force.md](../../../docs/rules/force.md) | 세력의 판단 규칙 | world |
 | contract | [docs/rules/intro.md](../../../docs/rules/intro.md) | 소개 규칙 | — |
+| contract | [docs/rules/news.md](../../../docs/rules/news.md) | 소식 규칙 | world |
+| contract | [docs/rules/people.md](../../../docs/rules/people.md) | 사람의 판단 규칙 | world |
 | contract | [docs/rules/place.md](../../../docs/rules/place.md) | 장소 규칙 | — |
 | contract | [docs/rules/repository.md](../../../docs/rules/repository.md) | 저장소 구조 및 변경 승인 규칙 | core |
 | contract | [docs/rules/results.md](../../../docs/rules/results.md) | 결과 규칙 | — |
 | contract | [docs/rules/scenario.md](../../../docs/rules/scenario.md) | 시나리오 규칙 | — |
+| contract | [docs/rules/sect.md](../../../docs/rules/sect.md) | 문파의 한살이 규칙 | world |
 | contract | [docs/rules/small.md](../../../docs/rules/small.md) | 작은 일 규칙 | — |
+| contract | [docs/rules/town.md](../../../docs/rules/town.md) | 고을이 넘어가는 과정 규칙 | world |
 | contract | [docs/rules/traits.md](../../../docs/rules/traits.md) | 특성 규칙 | — |
+| contract | [docs/rules/world.md](../../../docs/rules/world.md) | 움직이는 세계 규칙 | world |
 | contract | [docs/rules/서사-작법.md](../../../docs/rules/%EC%84%9C%EC%82%AC-%EC%9E%91%EB%B2%95.md) | 서사 작법: 사건과 결과를 이야기로 쓰는 법 | events |
 | historical-plan | [docs/superpowers/plans/2026-12-03-realm-mastery.md](../../../docs/superpowers/plans/2026-12-03-realm-mastery.md) | 경지 숙련과 생사경 구현 계획 | — |
 | historical-plan | [docs/superpowers/plans/2026-12-11-combat-status.md](../../../docs/superpowers/plans/2026-12-11-combat-status.md) | 전투 상태이상·복합 상성 구현 계획 | — |

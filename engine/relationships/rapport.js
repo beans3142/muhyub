@@ -843,6 +843,7 @@ RP.visitNow = function* (P) {
   const n = P.bonds.find(b => b.id === id), foe = n && RP.canFace(P, n); if (!n || !(foe || RP.canVisit(P, n)) || !RP.visitsLeft(P)) return;
   if (LIFE.PART && (yield* LIFE.PART.visit(P, n))) { S(P).nVisit++; return; } // 산을 내려간 사람을 찾아간 날(v2/engine/activities/partings.js)
   const give = !foe && !P.auto && P.rpGive && P.rpGive.n === n.id ? P.rpGive.it : null; P.rpGive = null; // 소지품에서 줄 것을 골라 나선 걸음. 무엇을 하러 왔는지 다시 묻지 않는다
+  if (!give && !foe && LIFE.WILL && (yield* LIFE.WILL.visit(P, n))) { S(P).nVisit++; return; } // 낌새를 보고 먼저 물으러 갔다(v2/engine/systems/mind.js)
   if (!give && LIFE.LEV && (yield* LIFE.LEV.visit(P, n))) { S(P).nVisit++; return; } // 주연이면 그 사람의 장면이 먼저 열린다(v2/engine/activities/leadev.js)
   const l = (foe ? FOE_ACTS : ACTS).filter(a => a.need(P, n)), lead0 = foe ? null : RP.lead(P, n, '', null, true), hi = !foe && !lead0 && LIFE.NV ? LIFE.NV.greet(P, n) : '', lead = lead0 || (hi ? { pre: '' } : null);
   const grew = LIFE.GROW ? LIFE.GROW.seen(P, n) : ''; // 오랜만에 본 사람이 어떻게 달라졌는가(v2/engine/systems/growth.js)

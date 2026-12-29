@@ -281,7 +281,7 @@ GR.seatOpen = (P, n) => !!(LIFE.hwaOpen && LIFE.hwaOpen(P, n));
 
 // ---------- 나 없는 곳에서 치른 싸움 ----------
 // 편이 전쟁 중이면 전선에 서고, 칼로 먹고사는 사람은 평시에도 싸운다. 사문에 있는 사람은 대개 비무다
-const V2WAR = { 정: ['war1', 'war1_alt', 'kunlun_fall', 'tongguan_fall', 'sado_war', 'yangtze_front', 'dancheon', 'tianshan_raid', 'war2'], 마: ['yeolsa_war', 'potala_war', 'bingung_war', 'war1', 'war1_alt', 'tongguan_lost', 'dancheon', 'tianshan_raid', 'pursuit', 'court_intervenes', 'war2'], 사: ['sado_war', 'dancheon'] };
+const V2WAR = { 정: ['war1', 'war1_alt', 'kunlun_fall', 'tongguan_fall', 'sado_war', 'yangtze_front', 'dancheon', 'tianshan_raid', 'false_retreat', 'night_held', 'night_saved', 'night_slain', 'league_15', 'mixed_band', 'mukyeong_falls', 'end_both', 'end_demon', 'end_blood', 'end_none'], 마: ['yeolsa_war', 'potala_war', 'bingung_war', 'war1', 'war1_alt', 'tongguan_lost', 'dancheon', 'tianshan_raid', 'pursuit', 'court_intervenes', 'night_held', 'night_saved', 'night_slain', 'yueyang_fall', 'league_15', 'mixed_band', 'end_both', 'end_demon', 'end_blood', 'end_none'], 사: ['sado_war', 'dancheon', 'yueyang_fall', 'league_15', 'mixed_band', 'mukyeong_falls', 'end_both', 'end_demon', 'end_blood', 'end_none'] };
 function warOf(ctx, fid, side, y) {
   const f = fid && ctx && ctx.F && ctx.F[fid]; if (f && f.war) return true;
   const X = ctx && ctx.v2; if (!X) return false;

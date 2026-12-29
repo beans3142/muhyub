@@ -4,7 +4,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) vm.runInThisContext(fs.readFileSync(path.join(root, m[1]), 'utf8'), { filename: m[1] });
 LIFE.init();
-const W = V2.W, peers = new Set(V2_PEERS.map(p => p.id || p[0])), ids = new Set(W.BIG.map(b => b.id)), needs = W.BIG.flatMap(b => [b.need || {}].concat((b.plus || []).map(p => p.need || {})));
+const W = V2.W, peers = new Set(V2_PEERS.map(p => p.id || p[0])), ids = new Set(W.BIG.map(b => b.id).concat('night_out', 'fall_out', Object.keys(V2.W.FALL.END).map(k => 'end_' + k))), needs = W.BIG.flatMap(b => [b.need || {}].concat((b.plus || []).map(p => p.need || {})));
 const plays = JSON.stringify([LEAD_EV, LEAD_MINI]);
 for (const k of Object.keys(W.MARK)) { assert(plays.includes('world:' + k), `남기는 장면이 없는 표시 ${k}`); assert(needs.some(n => (n.mark || []).concat(n.nomark || []).includes(k)), `읽는 사건이 없는 표시 ${k}`); }
 for (const n of needs) { for (const p of n.peer || []) assert(peers.has(p), `없는 또래 ${p}`); for (const k of (n.mark || []).concat(n.nomark || [])) assert(W.MARK[k], `없는 표시 ${k}`); for (const a of (n.after || []).concat(n.unless || [])) assert(ids.has(a), `없는 사건 ${a}`); }
@@ -18,19 +18,20 @@ const go = (P, to) => { while (P.world.year <= to) WORLDSIM.step(P.world); retur
 const KEEP = ['pr_gang_soeo', 'pr_bang_soyeon', 'pr_yeom_sohwa', 'pr_namgung_rin', 'pr_yeon_bihong', 'pr_yayul_cho'], seeds = [];
 for (let s = 1; s <= 60 && seeds.length < 3; s++) { const X = go(life(s * 7919), 1562); if (KEEP.every(id => X.people[id].diedY == null || X.people[id].diedY >= 1562)) seeds.push(s * 7919); }
 assert(seeds.length, '견줄 생이 없다');
-const branch = (seed, marks) => { const P = life(seed), X = P.world.v2; for (const [k, y] of marks) { go(P, y); (X.mark = X.mark || {})[k] = y; } go(P, 1572); return { X, w: P.world, has: id => X.firedSet[id] != null, plus: id => ((X.fired.find(f => f.id === id) || {}).plus || []).length }; };
+// 손을 안 대면 무림이 무너져 뒷일을 볼 세상이 없다. 둘 다 막아 낸 세상에서 표시만 달리해 견준다(무너지는 쪽은 check_fall.cjs가 본다)
+const branch = (seed, marks) => { const P = life(seed), X = P.world.v2; Object.assign(LIFE.FALL.st(X), { fill: 1, mole: 1, trust: 1, blood: 1 }); for (const [k, y] of marks) { go(P, y); (X.mark = X.mark || {})[k] = y; } go(P, 1572); return { X, w: P.world, has: id => X.firedSet[id] != null, plus: id => ((X.fired.find(f => f.id === id) || {}).plus || []).length }; };
 for (const seed of seeds) {
-  const a = branch(seed, []), hold = branch(seed, [['rin_retreat', 1515], ['bihong_saw', 1516], ['child_spared', 1517], ['bang_open', 1540], ['yeom_seal', 1551], ['river_held', 1561]]), share = branch(seed, [['river_share', 1560]]);
-  assert(a.has('warring_peak') && a.has('seal_broken') && !a.has('river_holds') && !a.has('seal_kept'), `${seed}: 표시가 없는데 역사가 바뀌었다`);
+  const a = branch(seed, []), hold = branch(seed, [['rin_retreat', 1515], ['bihong_saw', 1516], ['child_spared', 1517], ['bang_open', 1525], ['yeom_seal', 1525], ['river_held', 1561]]), share = branch(seed, [['river_share', 1560]]);
+  assert(a.has('warring_peak') && !a.has('river_holds') && !a.has('seal_kept'), `${seed}: 표시가 없는데 역사가 바뀌었다`);
   assert(hold.has('river_holds') && !hold.has('warring_peak'), `${seed}: 물목을 막았는데 장강이 넘어갔다`);
   assert(share.has('river_shares') && !share.has('warring_peak'), `${seed}: 물길을 나눴는데 장강이 넘어갔다`);
-  assert(hold.has('seal_kept') && !hold.has('seal_broken') && !hold.has('sacrifice'), `${seed}: 봉인을 지켰는데 마공이 풀렸다`);
+  assert(hold.has('seal_kept'), `${seed}: 제단 앞을 막았는데 세계에 남지 않았다`);
   assert(a.X.people.혜명.diedY === 1516 && hold.X.people.혜명.diedY > 1516, `${seed}: 물러날 길이 혜명을 살리지 못했다`);
   for (const id of ['haomun_split', 'postwar_trial']) assert(hold.plus(id) > a.plus(id), `${seed}: ${id}에 고른 몫이 붙지 않았다`);
   assert.notEqual(a.w.owner.yichang, hold.w.owner.yichang, `${seed}: 의창의 임자가 그대로다`);
 }
 // 실제로 장면을 골라 본다: 강소어 삼협 어귀에서 물길을 나눈다
-{ const P = life(seeds[0]); go(P, 1560); Object.assign(P, { auto: false, alive: true, year: 1560, age: 70, month: 5 }); LIFE._curP = P; P.card = P.card || { lines: [] }; P.R = P.R || Math.random;
+{ const P = life(seeds[0]); Object.assign(LIFE.FALL.st(P.world.v2), { fill: 1, mole: 1, trust: 1, blood: 1 }); go(P, 1560); Object.assign(P, { auto: false, alive: true, year: 1560, age: 70, month: 5 }); LIFE._curP = P; P.card = P.card || { lines: [] }; P.R = P.R || Math.random;
   Object.assign(V2.meetPeer(P, LIFE.LEV.PERSON.pr_gang_soeo, '아는 사람'), { bond: 40 });
   const e = LEAD_EV.pr_gang_soeo.find(x => x.id === 'mulmok'), g = LIFE.LEV.play(P, 'pr_gang_soeo', e, 5); let r = g.next(), k = 0;
   while (!r.done && k++ < 200) { const os = r.value && (r.value.talk ? r.value.talk.opts : r.value.options), i = (os || []).findIndex(o => /나눠/.test(JSON.stringify(o))); r = g.next(os && os.length ? Math.max(0, i) : null); }

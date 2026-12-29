@@ -29,7 +29,7 @@ if (!N) {
     const pre = { main_flags_after: 'mf_', main_pot_after: 'mp_', main_split: 'mt_', main_grain_after: 'mr_', main_tooth_after: 'ms_', main_council: 'mt_' }[id];
     for (const fl of [null, ...all.filter(k => pre && k.startsWith(pre))]) for (const rank of [1, 5]) for (let t = 0; t < (pre ? 18 : 70); t++) {
       const P = copy(BORN[t] = BORN[t] || born(100 + t));
-      P.year = a.y[0]; P.age = 30; P.realm = 4; P.wealth = 400; P.member = { fid: FID[id], rank, kind: '문도', since: 1500 }; P.flags = {}; P.career = JOB[id] || null; P.rung = 2; P.chain = null; P.jail = null; P.captivity = null; P.v2.af = {};
+      P.year = Math.max(a.y[0], ...V2_WORLD.BIG.filter(b => [].concat(a.after || []).includes(b.id)).map(b => b.y)); /* 앞선 큰 사건이 난 해부터 연다. 사건이 늦어지면 장면도 따라간다(front.js FR.shift) */ P.age = 30; P.realm = 4; P.wealth = 400; P.member = { fid: FID[id], rank, kind: '문도', since: 1500 }; P.flags = {}; P.career = JOB[id] || null; P.rung = 2; P.chain = null; P.jail = null; P.captivity = null; P.v2.af = {};
       for (const k of a.need || []) P.v2.af[k] = 1510; if (fl) P.v2.af[fl] = 1510;
       const X = P.world.v2; X.fired = V2_WORLD.BIG.filter(b => b.y <= P.year && !/_alt$/.test(b.id) && b.id !== a.before).map(b => ({ id: b.id, y: b.y, s: b.s })); X.firedSet = Object.fromEntries(X.fired.map(f => [f.id, f.y]));
       if (a.npc.keep) P.v2.keep = fl === 'mt_new' ? { [a.npc.keep]: Object.assign(LIFE._in.makeNpc(P, '막내', [-1, 0]), { alive: false }) } : { [a.npc.keep]: LIFE._in.makeNpc(P, '사람', [-1, 0]) };

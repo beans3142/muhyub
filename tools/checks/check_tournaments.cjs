@@ -276,11 +276,11 @@ test('절정 기준만큼 강한 일류는 예외 자격을 얻고, 모자라면
  const P=hero(3),old=T.power;try{T.power=()=>LIFE.BASEV[4];assert(T.eligibility(P,'용봉','main').ok);T.power=()=>LIFE.BASEV[4]-1;assert(!T.eligibility(P,'용봉','main').ok)}finally{T.power=old}
 });
 test('비무 살인은 우승과 입상 보상 없이 실격된다',()=>{const P=hero(),old=LIFE._in.fight;try{LIFE._in.fight=function*(p){p.deeds.비무살인=(p.deeds.비무살인||0)+1;return{win:true}};const r=finish(T.run(P,'용봉'));assert.equal(r.result,'실격');assert(!r.enteredMain);assert(!P.ach.has('용봉지회 우승'))}finally{LIFE._in.fight=old}});
-test('1538년 실제 연간 계획이 천하 출전으로 연결되고 중복·전년도 이월을 막는다',()=>{
- const P=hero(6);P.year=1538;P.age=48;P.v2.setup=true;P.v2.planY=null;P.world.v2.fired.push({id:'tourney_1538',y:1538,s:2});
+test('첫 천하제일무림대회의 해에 실제 연간 계획이 천하 출전으로 연결되고 중복·전년도 이월을 막는다',()=>{
+ const P=hero(6);P.year=1518;P.age=28;P.v2.setup=true;P.v2.planY=null;P.world.v2.firedSet.tourney_first=1518;
  LIFE.D.plan(P,()=>{},false,{cnt:{}});assert.equal(P.v2.queue.filter(q=>q.k==='tianxia').length,1);
  LIFE.D.plan(P,()=>{},false,{cnt:{}});assert.equal(P.v2.queue.filter(q=>q.k==='tianxia').length,1);
- P.year=1539;P.v2.planY=null;LIFE.D.plan(P,()=>{},false,{cnt:{}});assert(!P.v2.queue.some(q=>q.k==='tianxia'&&q.y===1538));
+ P.year=1519;P.v2.planY=null;LIFE.D.plan(P,()=>{},false,{cnt:{}});assert(!P.v2.queue.some(q=>q.k==='tianxia'&&q.y===1518));
 });
 test('NPC도 진영·연령·포로 조건을 충족해야 본선 후보가 된다',()=>{
  const n={name:'검사',realm:5,age:24,alive:true,t:'중'};

@@ -67,6 +67,7 @@ W.kindOf = (id, h) => { const e = h && tags(id + '/' + h) || tags(id), t = tplOf
 W.cur = function (P) {
   const S = LIFE.srcOf ? LIFE.srcOf(P) : []; let r = null, id = null, key = null;
   for (const x of S) { if (!r && (r = ruleOf(x))) key = x; if (/^tplb?:/.test(x)) id = x.slice(x.indexOf(':') + 1); }
+  if (P._mainScene && r) r = Object.assign({}, r, { lane: '뒤', urgent: true }); // 이 시대의 큰 줄기(queueRule의 q.main과 같은 뜻)
   if (S.some(x => x === 'ACT.run') && LAST && LAST.P === P) id = LAST.id;
   const k = id && W.kindOf(id); if (!r && !k) return null;
   return { key: id ? (LAST && LAST.id === id ? 'act:' : 'tpl:') + id : key, lane: r ? r.lane : W.mine(P, k) ? '벌' : '옴', kind: k || r.kind, tier: r ? r.tier : 2, urgent: !!(r && r.urgent) };
@@ -105,6 +106,7 @@ W.queueRule = function (P, q) {
   if (q.k === 'side') { if (q.news) r.urgent = true; else if (q.part) { r.lane = '뒤'; r.kind = '벗'; r.keep = 3; } }
   else if (q.k === 'arc') { const A = G.V2 && G.V2.arcRank ? G.V2.arcRank(q.id) : 0; if (A >= 4 || G.V2 && G.V2.arcCamp && G.V2.arcCamp(q.id)) r.urgent = true; }
   else if (q.k === 'lead') { const e = ((G.LEAD_EV || {})[q.id] || []).find(x => x.id === q.ev) || {}, at = seatOf(P, q.id), far = LIFE.VIL ? LIFE.VIL.far(P) : 20; if (e.dead || q.ord) r.urgent = true; else if (at && !['home', 'front', 'letter'].includes(e.at) && !e.reg && LIFE.REACH.dist(P.place, at) > Math.max(far, 0.5)) r.kind = '먼벗'; }
+  else if (q.main) { r.lane = '뒤'; r.urgent = true; } // 이 시대의 큰 줄기. 처지는 낼 때 이미 보았다(v2/engine/world/fall.js okFor)
   else if (q.k === 'hear') { const s = (G.HEAR || []).find(x => x.id === q.id) || {}; if (s.home) { r.lane = '뒤'; r.kind = '집안'; r.keep = 2; } else if (s.march) r.urgent = true; else if (s.order && LIFE.indoors && LIFE.indoors(P) || q.order) r.kind = '소속'; r.at = q.at && q.at.town; }
   else if (q.k === 'boon') { if (q.s !== 'hear') { r.lane = '뒤'; r.keep = 2; } if (q.order) r.kind = '소속'; }
   return r;

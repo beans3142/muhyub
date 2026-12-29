@@ -61,6 +61,7 @@ function pull(P) {
   let a = 0.6 + fs(P) * 0.35 + Math.min(0.6, lands(P) * 0.12) + Math.min(0.5, liveV(P).length * 0.12) + (tr >= f.men * 3 ? 0.25 : tr <= 0 ? -0.35 : 0) + ((f.mood ?? 60) - 60) / 60 + (P.realm >= 6 ? 0.3 : 0);
   if (f.maKnown && side(P) !== '마') a -= 0.4;
   if (P.flags.gongjeok) a -= 0.3;
+  if (LIFE.SECTS) a *= LIFE.SECTS.pull(P); // 가르칠 사람 수와 내 몸(v2/engine/world/house.js)
   return clamp(a, 0.15, 3);
 }
 FR.pull = pull;

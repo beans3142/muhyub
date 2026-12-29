@@ -50,7 +50,7 @@ T.play = async function (seg, P, o = {}) {
   if (!seg.opts && !beats.some(b => b.t)) { if (beats.length) S.held = beats; if (seg.end) end(); return null; }
   const pages = T.pages(beats, NARROW()), deltas = seg.end ? L.diff(P, S.snap) : [], npc = seg.npc;
   const q = { ask: seg.title, text: beats.filter(b => b.t).map(b => b.who ? `“${b.t}”` : esc(b.t)).join(' '), options: seg.opts ? seg.opts.map(t => [t, '']) : [['계속', '']], who: npc || undefined, month: P.month, step: S.n ? 1 : 0,
-    _evId: seg.id, _ev: seg.ev, lead: S.pick ? { pick: S.pick, lines: [{ t: '' }] } : null, _talk: { pages, bg: S.bg, cont: !seg.opts, hid: S.hid, tales: deltas.length ? talesHTML(talesOf({ lines: beats.filter(b => b.t), deltas, notes: [] })) : '' } };
+    where: seg.at && G.PLACES2 && PLACES2[seg.at] ? `${PLACES2[seg.at].r} · ${PLACES2[seg.at].n}` : undefined, _evId: seg.id, _ev: seg.ev, lead: S.pick ? { pick: S.pick, lines: [{ t: '' }] } : null, _talk: { pages, bg: S.bg, cont: !seg.opts, hid: S.hid, tales: deltas.length ? talesHTML(talesOf({ lines: beats.filter(b => b.t), deltas, notes: [] })) : '' } };
   const dg = !S.n && !S.nested && !(cur && cur.type === 'res') ? stretchDigest(P, P.month) : null, face = npc ? npcFace(npc, P, seg) : null; S.n++;
   const v = await new Promise(res => {
     const open = () => { cur = { type: 'ask', q, face, gap: null }; lastAskQ = q; askSpk = null; stick = true; pickResolve = x => { pickResolve = null; cur = null; $('decision').className = 'hide'; res(x); }; draw(); };

@@ -1,12 +1,12 @@
 // 땅에서 난 이야기 검사(2026-12-26): 대본 갈래, 배경 그림, 숫자, 이름 자리, 결말의 뒷일, 선택지 수, 땅의 자료. node tools/checks/check_land.cjs
 global.window = global; const fs = require('fs'), path = require('path'), bad = [];
 for (const m of fs.readFileSync('v2/index.html', 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.resolve(m[1]));
-LIFE.init(); const LV = LIFE.LEV, A = LIFE.LAND, bg = b => !b || fs.existsSync(`art/bg/${b}.webp`), V = 'me man v gate town w ruin head hold good help up fac site own by gang riv army where to from a b'.split(' ');
+LIFE.init(); const LV = LIFE.LEV, A = LIFE.LAND, bg = b => !b || fs.existsSync(`art/bg/${b}.webp`), V = 'me man v gate town w ruin head hold good help up fac site own by gang riv army where to from a b foe need next house from boss first t up seen nm two why side hid our king'.split(' ');
 const digit = t => /[0-9]/.test(t), names = (id, t) => { for (const m of String(t).matchAll(/\{([a-z]+)(?::[가-힣]+)?\}/g)) if (!V.includes(m[1])) bad.push(`${id} 모르는 이름 자리 ${m[0]}`); if (digit(t)) bad.push(`${id} 숫자: ${t.slice(0, 40)}`); };
 const seen = new Set(), homes = {};
 for (const s of G_HEAR()) {
   if (seen.has(s.id)) bad.push(s.id + ' 두 번'); seen.add(s.id); if (!bg(s.bg)) bad.push(`${s.id} 배경 ${s.bg}`); if (s.home) homes[s.home] = (homes[s.home] || 0) + 1; names(s.id, s.t);
-  if (!s.home && !s.march && !s.by && !s.site && !s.free && !s.sit) bad.push(s.id + ' 날 자리가 없다'); if (s.site && !LAND.SITE[s.site]) bad.push(`${s.id} 없는 자리 ${s.site}`); if (s.free && !LAND.FREE[s.free]) bad.push(`${s.id} 없는 땅 ${s.free}`);
+  if (!s.home && !s.march && !s.by && !s.site && !s.free && !s.sit && !s.front && !s.house && !s.news && !s.fall) bad.push(s.id + ' 날 자리가 없다'); if (s.site && !LAND.SITE[s.site]) bad.push(`${s.id} 없는 자리 ${s.site}`); if (s.free && !LAND.FREE[s.free]) bad.push(`${s.id} 없는 땅 ${s.free}`);
   for (const k in s.by || {}) if (k !== '빈자리' && !LAND.DWELL[k]) bad.push(`${s.id} 없는 임자 ${k}`);
   const outs = new Set();
   for (const k of ['hear', 'go', 'deep']) { if (!s[k]) continue; let r; try { r = LV.parse({ id: s.id + k, play: s[k] }); } catch (e) { bad.push(`${s.id} ${k} ${e.message}`); continue; }
@@ -15,6 +15,7 @@ for (const s of G_HEAR()) {
     for (const l in lab) if (!used.has(l)) bad.push(`${s.id} ${k} 닿지 않는 갈래 ${l}`); }
   const o = [...outs].map(x => x.split(':')[1]).filter(x => !['감', '맡김', '흘림', '깊이'].includes(x));
   for (const x in s.end || {}) { if (!o.includes(x)) bad.push(`${s.id} 오지 않는 결말 ${x}`); if (s.end[x][2]) names(s.id, s.end[x][2]); } for (const x of s.clear || []) if (!o.includes(x)) bad.push(`${s.id} 오지 않는 비움 ${x}`);
+  if (s.front || s.house || s.news) { for (const x of o) if (!(s.fix || {})[x] || !(s.end || {})[x]) bad.push(`${s.id} 고을에 남지 않는 결말 ${x}`); for (const x in s.fix) if (x !== '흘림' && !o.includes(x)) bad.push(`${s.id} 오지 않는 결말 ${x}`); }
   if (s.sit) { const S = globalThis.TOWN_SIT[s.sit]; if (!S) bad.push(`${s.id} 없는 사정 ${s.sit}`); for (const x of o) if (!(s.fix || {})[x] || !(s.end || {})[x]) bad.push(`${s.id} 땅에 남지 않는 결말 ${x}`); for (const x in s.fix) if (!o.includes(x)) bad.push(`${s.id} 오지 않는 결말 ${x}`); }
   if (s.home && o.some(x => !s.end[x])) bad.push(`${s.id} 뒷일 없는 결말 ${o.filter(x => !s.end[x])}`);
   if (outs.has('hear:맡김') && !s.sent) bad.push(s.id + ' 맡긴 뒷일이 없다'); if (outs.has('hear:감') && !s.go) bad.push(s.id + ' 가 볼 자리가 없다');

@@ -9,7 +9,7 @@ LIFE.init();
 const N = +(process.argv[2] || 80), starts = V2.START_IDS;
 if (process.argv.includes('--long')) { const o = LIFE.AF.save; LIFE.AF.save = function (P) { return P.age < 60 ? true : o.apply(this, arguments); }; }
 
-const KEY = ['war1', 'tongguan_fall', 'sado_war', 'dancheon', 'tianshan_raid', 'court_intervenes', 'tourney_1538'];
+const KEY = ['war1', 'tongguan_fall', 'sado_war', 'dancheon', 'tianshan_raid', 'court_intervenes', 'tourney_first'];
 const ev = {}, by = {}, alive1520 = {}, broken = {};
 for (let i = 0; i < N; i++) {
   const start = starts[i % starts.length], P = V2.create({ seed: 7700 + i * 7919, start }); P.auto = true;

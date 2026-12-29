@@ -12,9 +12,11 @@ G.RUIN = {
     { ev: 'kunlun_fall', fac: ['kunlun', 'v2_jishi'] },
     { ev: 'tongguan_fall', town: ['tongguan'], vil: true },
     { ev: 'sado_war', town: ['wuchang'], vil: true },
-    { ev: 'tianshan_raid', realm: ['tianshan'], fac: ['demon'], end: 'beimang_truce' },
+    { ev: 'tianshan_raid', realm: ['tianshan'], fac: ['demon'], end: 'empty_throne' },
     { ev: 'pursuit', town: [], vil: ['lanzhou', 'xining'] },
-    { ev: 'war2', town: ['luoyang'] },
+    { ev: 'night_slain', town: ['luoyang'] },
+    { ev: 'night_saved', town: ['luoyang'] },
+    { ev: 'yueyang_fall', town: ['yuezhou'], vil: true },
     // 십만대산 토벌은 아직 이야기에 없다. 이 이름으로 사건을 만들면 산이 불탄다
     { ev: 'shiwan_raid', realm: ['shiwan'] },
   ],

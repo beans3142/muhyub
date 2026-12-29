@@ -50,7 +50,18 @@
         "v2/data/relations.js"
       ],
       "documents": [
+        "docs/rules/world.md",
+        "docs/rules/people.md",
+        "docs/rules/news.md",
+        "docs/rules/force.md",
+        "docs/rules/town.md",
+        "docs/rules/sect.md",
+        "docs/design/world/README.md",
         "docs/design/world/v2-world-150.md",
+        "docs/design/world/era-1504-1533.md",
+        "docs/design/world/war-minds.md",
+        "docs/design/world/minds-and-sects.md",
+        "docs/design/world/murim-fall.md",
         "docs/design/world/v2-forces.md",
         "docs/design/world/v2-cast-150.md",
         "docs/design/world/v2-lives.md",
