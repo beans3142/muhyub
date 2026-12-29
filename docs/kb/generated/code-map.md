@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `13a575a8900d65f828ca5deb2514b26f06ea41c479075016ae0ce508312dde0f`
+런타임 지문: `c106cf0e9e06781384d7c7078fea6da9003ef433b6da5858a7f06dea4279e1b9`
 
 ## 도메인별 핵심 경로
 
@@ -1366,7 +1366,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #772 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #795 |
 | [ui/tileband.js](../../../ui/tileband.js) | 95 | v2/index.html #789 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 490 | v2/index.html #792 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 498 | v2/index.html #792 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #788 |
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 69 | v2/index.html #785 |
 | [ui/tilehall.js](../../../ui/tilehall.js) | 195 | v2/index.html #787 |
@@ -1494,16 +1494,16 @@ base: `(없음)`
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
 | [v4/cast.js](../../../v4/cast.js) | 31 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 183 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 186 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 36 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 31 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 73 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 84 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 108 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 93 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 29 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 32 | 직접 src 목록 없음 |
 
 ## 데이터
 

@@ -27,3 +27,6 @@ body.v4 #outGo,body.v4 #outWhy{display:none!important}
 @media(prefers-reduced-motion:reduce){#v4veil,#v4sky,body.v4 #life .info{transition:none}}
 /* 자동은 화면 오른쪽 위에서 고른다. 서랍 안의 같은 단추는 감추고, 업적 알림은 서랍을 열어도 글을 가리지 않는다 */
 body.v4 #autoT{display:none!important}
+
+.v4-old{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+#v4turn{position:absolute;right:16px;top:62px;display:flex;gap:6px}#v4turn button{width:40px;height:40px;border:1px solid #b79a6a;border-radius:8px;background:rgba(255,250,240,.94);color:#4a291a;display:grid;place-items:center;padding:0}#v4turn button:hover{background:#f3e3bd}#life.v4-busy #v4turn{display:none}

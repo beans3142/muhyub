@@ -6,7 +6,7 @@
 const V4 = G.V4 = G.V4 || {}, R = V4.ride = { up: { horse: .5, camel: .66, cart: .42, boat: .06 }, lane: { boat: 8 } };
 const INK = '#4a3220', TONE = { horse: ['#8a5a35', '#6f4527', '#3a2618'], camel: ['#c39a62', '#a67f4a', '#6b4d2b'] };
 // 가는 쪽. 멈추면 마지막으로 가던 쪽을 본다
-const way = m => { const s = Math.sin(m.yaw), k = Math.cos(m.yaw); if (Math.abs(s) > .12) m.rx = s > 0 ? 1 : -1; m.ry = k >= -.05 ? 1 : -1; return [m.rx || 1, m.ry]; };
+const way = m => { const y9 = m.face9 == null ? m.yaw : m.face9 /* 화면에서 본 쪽 */, s = Math.sin(y9), k = Math.cos(y9); if (Math.abs(s) > .12) m.rx = s > 0 ? 1 : -1; m.ry = k >= -.05 ? 1 : -1; return [m.rx || 1, m.ry]; };
 const set = (c, m, X, Y, h) => { const [a, b] = way(m), u = h / 100; c.save(); c.transform(a * u, b * .42 * u, 0, u, X, Y); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 3.2; };
 const blob = (c, p, f) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) c.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); c.closePath(); c.fillStyle = f; c.fill(); c.stroke(); };
 const leg = (c, x, y, l, a, w, f) => { const kx = x + Math.sin(a) * l * .5, ky = y + Math.cos(a) * l * .5, b = a * .3 - (a > 0 ? 0 : .35 * -a), ex = kx + Math.sin(b) * l * .5, ey = ky + Math.cos(b) * l * .5; for (const [s, k] of [[INK, w + 5], [f, w]]) { c.strokeStyle = s; c.lineWidth = k; c.beginPath(); c.moveTo(x, y); c.lineTo(kx, ky); c.lineTo(ex, ey); c.stroke(); } c.strokeStyle = INK; c.lineWidth = 3.2; };
