@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d3c8c3cb0f18e9715298baa30942eb86c7fb4e76930c650e516b6b60d9cd6a47`
+런타임 지문: `6e9f5812fc6c8a2992857bc8c9ff28e151374284de02d97c8392f8e30ccc7534`
 
 ## 도메인별 핵심 경로
 
@@ -1509,6 +1509,7 @@ base: `(없음)`
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 371 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
+| [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 110 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 106 | 직접 src 목록 없음 |
