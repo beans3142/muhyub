@@ -929,6 +929,7 @@ phase마다 배포하고 [배포 QA 절차](../../../skills/muhyub-deploy-qa/SKI
 | 파일 | 하는 일 |
 | --- | --- |
 | `ui/tilekit.js` | 그림 조각: 전각, 탑, 초가, 성벽, 나무, 사람, 좌판 |
+| `ui/tilewreck.js` | 난리 그림: 타는 집, 반쯤 탄 집, 다 탄 터, 무너진 집, 다시 짓는 집, 허물어진 성벽, 탄 나무 |
 | `ui/tilecity.js` | 고을 자료로 칸 도시를 짓는다. `TILECITY.plan(P, 고을)` |
 | `ui/tileview.js` | 화면: 끌기, 당기기, 누르기, 안개, 이름표, 얼굴 |
 | `v2/data/tilesect.js` | 문파·세가·관문·관아의 배치도. 하나씩 손으로 짠다 |
@@ -940,3 +941,4 @@ phase마다 배포하고 [배포 QA 절차](../../../skills/muhyub-deploy-qa/SKI
 - 지역 지도에서 고을 가까이 끝까지 당기면 그 고을이 열린다. 다 밀면 지역으로 돌아간다. 가 보지 않은 고을은 안개다.
 - 길 위에 있거나 캔버스가 없는 곳에서는 앞의 그림(`ui/homemap.js`, `ui/worldmap.js`)을 쓴다.
 - 검사는 `tools/checks/check_tilecity.cjs`다.
+- 난리는 `LIFE.RUIN`이 정한 해를 따라 바뀐다. 첫해는 타는 불, 이듬해는 불씨와 재, 그 뒤 몇 해는 무너진 집과 풀, 다음은 새 기둥이다. 불은 동네째로 번져 성한 동네도 남는다.
