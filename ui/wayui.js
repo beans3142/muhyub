@@ -69,6 +69,14 @@ W.spots = function (P, o = {}) { // o.skip: 약도가 이미 보여 주는 갈�
   const groups = KIND.filter(([k]) => k !== o.skip).map(([k, n]) => [n, l.filter(s => s.k === k), k]).filter(x => x[1].length).map(([n, a, k]) => `<div class="wy-grp"><span>${n}</span><div>${a.map(s => chip(s, spot === s.id, 'spot')).join('')}</div></div>${sel && sel.k === k ? card : ''}`).join(''); // 카드는 고른 갈래 바로 밑에 편다
   return `<div class="wy-loc"><div class="h5">이 고을에서 갈 곳</div>${load ? `<p class="wy-note">${esc(J(load.g, '을를'))} 한 짐 지고 있다. ${esc(load.from)}에서 산 것이다.</p>` : ''}${groups}</div>`;
 };
+// 지도에서 누른 자리에 뜨는 표(ui/tileview.js). k는 'p:고을'이거나 고을 안의 곳(LIFE.LOC). 갈 수 없는 곳이면 까닭을 적는다
+W.pop = function (P, k) {
+  if (k.startsWith('p:')) { const to = k.slice(2), p = PLACES2[to]; if (!p || to === P.place) return ''; const head = `<b>${esc(p.n)}</b> <span class="mut">${esc(p.r)}</span>`;
+    if (P.age < 6) return head + '<p class="wy-no l">아직 혼자 나가기에는 어리다.</p>'; if (P.pendingTravel === to && !(P.pendingHow || {}).visit) return `${head}<div class="wy-go"><span class="wy-note">곧 떠난다.</span><button type="button" class="wy-l" data-way="cancel">그만둔다</button></div>`;
+    const why = GO().why(P, to); return why ? `${head}<p class="wy-no l">${esc(why)}</p>` : `${head}<div class="wy-ps">${GO().plans(P, to, {}).map(x => `<button type="button" class="wy-p" data-way="go" data-how="${x.ks[0]}" data-to="${to}"><b>${esc(NM(x.ks) || '떠난다')}</b><span>${esc(x.mo < 1 && x.by.every(m => m === 'walk') ? '걸어서' : LIFE.WAYS.say(x))}</span><em>${dur(x, null)}<i>${purse(x)}</i></em></button>`).join('')}</div>`; }
+  const LC = L.LOC, s = LC && !P.road && LC.spot(P, k); if (!s) return ''; if (P.age < 6) return `<b>${esc(s.n)}</b><p class="wy-no l">아직 혼자 나가기에는 어리다.</p>`; const f = LC.famWord(P, s);
+  return `<b>${esc(s.n)}</b> <span class="mut">${esc(s.sub)} · ${dayWord(s)} 길${f ? ` · ${esc(f)}` : ''}</span>${W.go(P, s)}`;
+};
 W.then = function (P, to) { // 다른 고을 카드: 닿은 뒤 그 안에서 들를 곳
   const LC = L.LOC; if (!LC || to === P.place) return ''; const l = LC.spots(P, to); if (!l.length || GO().why(P, to)) return ''; const pend = P.pendingTravel === to && !(P.pendingHow || {}).visit, on = pend ? (P.pendingHow || {}).then : then && then.to === to ? then.id : null, s = l.find(x => x.id === on);
   return `<div class="wy-loc"><div class="wy-grp"><span>닿은 뒤 들를 곳</span><div>${l.map(x => chip(x, x.id === on, 'then').replace('data-way', `data-to="${to}" data-way`)).join('')}</div></div>${s && s.k === '문파' ? face(s) : ''}${s ? `<p class="wy-note">${esc(J(nm(to), '으로'))} 간 다음 ${dayWord(s)}${esc(J(dayWord(s), '을를').slice(dayWord(s).length))} 더 가 ${esc(s.n)}까지 간다.${pend ? '' : ' 가는 방법은 「떠난다」에서 고른다.'}</p>` : ''}</div>`;
@@ -95,8 +103,8 @@ W.after = w => bigAfter(w); // 큰 지도(ui/mapui.js)
 W.gone = () => redraw('visit'); // 다른 화면에서 찾아가기로 했을 때(ui/bagui.js)
 const redraw = w => { if ((w === 'go' || w === 'visit') && isMobile() && tab !== STORY_TAB) { if (W.after) W.after(w); return setTab(STORY_TAB); }
   if (document.activeElement && document.activeElement.blur && /INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); pane(); tabs(); if (!cur) story(); if (W.after) W.after(w);
-  if (w === 'spot') document.querySelectorAll('#pane .wy-loc .zc-d, #bigmap .wy-loc .zc-d').forEach(x => x.scrollIntoView({ block: 'nearest' }));
-  if (w === 'open' && open) document.querySelectorAll('#pane .wy-plan, #bigmap .wy-plan').forEach(x => x.scrollIntoView({ block: 'nearest' })); }; // 맨 아래 줄에서 펴도 길 고르기가 보인다
+  if (w === 'spot') document.querySelectorAll('#pane .wy-loc .zc-d, #bigmap .wy-loc .zc-d').forEach(x => BOOK.show(x));
+  if (w === 'open' && open) document.querySelectorAll('#pane .wy-plan, #bigmap .wy-plan').forEach(x => BOOK.show(x)); }; // 맨 아래 줄에서 펴도 길 고르기가 보인다
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-way]'); if (!b || typeof Game === 'undefined' || !Game.P) return; e.preventDefault(); e.stopPropagation();
   const P = Game.P, w = b.dataset.way, id = b.dataset.n;

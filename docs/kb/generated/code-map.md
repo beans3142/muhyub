@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `215f375a7227dc12b8ae538b70eff22d87449531155b76bc806a3698c9fd392b`
+런타임 지문: `369224bba9fc31da76fe216c6af22fc69ca59fabc33bf26c23b2ef9a971a7260`
 
 ## 도메인별 핵심 경로
 
@@ -1043,129 +1043,146 @@ base: `../`
 | 772 | [ui/suburb.js](../../../ui/suburb.js) |
 | 773 | [ui/villageart.js](../../../ui/villageart.js) |
 | 774 | [v2/data/tilesect.js](../../../v2/data/tilesect.js) |
-| 775 | [v2/data/tilesite.js](../../../v2/data/tilesite.js) |
-| 776 | [ui/tilekit.js](../../../ui/tilekit.js) |
-| 777 | [ui/tilewreck.js](../../../ui/tilewreck.js) |
-| 778 | [ui/tilecity.js](../../../ui/tilecity.js) |
-| 779 | [ui/tileview.js](../../../ui/tileview.js) |
-| 780 | [ui/mapui.js](../../../ui/mapui.js) |
-| 781 | [ui/mapmoment.js](../../../ui/mapmoment.js) |
-| 782 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) |
-| 783 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) |
-| 784 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) |
-| 785 | [v2/leadtalk.js](../../../v2/leadtalk.js) |
-| 786 | [v2/scenetalk.js](../../../v2/scenetalk.js) |
-| 787 | [v2/market.js](../../../v2/market.js) |
-| 788 | [v2/outing.js](../../../v2/outing.js) |
-| 789 | [v2/chapter.js](../../../v2/chapter.js) |
-| 790 | [v2/annals.js](../../../v2/annals.js) |
-| 791 | [data/say/dajeong.js](../../../data/say/dajeong.js) |
-| 792 | [data/say/dangcha.js](../../../data/say/dangcha.js) |
-| 793 | [data/say/gojip.js](../../../data/say/gojip.js) |
-| 794 | [data/say/habit_eye.js](../../../data/say/habit_eye.js) |
-| 795 | [data/say/heoyeong.js](../../../data/say/heoyeong.js) |
-| 796 | [data/say/jitgut.js](../../../data/say/jitgut.js) |
-| 797 | [data/say/naeng.js](../../../data/say/naeng.js) |
-| 798 | [data/say/neugeut.js](../../../data/say/neugeut.js) |
-| 799 | [data/say/old.js](../../../data/say/old.js) |
-| 800 | [data/say/old2.js](../../../data/say/old2.js) |
-| 801 | [data/say/old3.js](../../../data/say/old3.js) |
-| 802 | [data/say/old4.js](../../../data/say/old4.js) |
-| 803 | [data/say/old5.js](../../../data/say/old5.js) |
-| 804 | [data/say/old6.js](../../../data/say/old6.js) |
-| 805 | [data/say/plain.js](../../../data/say/plain.js) |
-| 806 | [data/say/now.js](../../../data/say/now.js) |
-| 807 | [data/say/deep.js](../../../data/say/deep.js) |
-| 808 | [data/say/old7.js](../../../data/say/old7.js) |
-| 809 | [data/say/sem.js](../../../data/say/sem.js) |
-| 810 | [data/say/spar_foe.js](../../../data/say/spar_foe.js) |
-| 811 | [data/say/suda.js](../../../data/say/suda.js) |
-| 812 | [data/say/ttukttuk.js](../../../data/say/ttukttuk.js) |
-| 813 | [data/say/uiri.js](../../../data/say/uiri.js) |
-| 814 | [data/say/work.js](../../../data/say/work.js) |
-| 815 | [data/say/yeorim.js](../../../data/say/yeorim.js) |
-| 816 | [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) |
-| 817 | [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) |
-| 818 | [data/say/chat_warm.js](../../../data/say/chat_warm.js) |
-| 819 | [data/say/chat_loud.js](../../../data/say/chat_loud.js) |
-| 820 | [data/say/chat_quiet.js](../../../data/say/chat_quiet.js) |
-| 821 | [data/say/chat_master.js](../../../data/say/chat_master.js) |
-| 822 | [data/say/chat_event.js](../../../data/say/chat_event.js) |
-| 823 | [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) |
-| 824 | [data/situ_traits.js](../../../data/situ_traits.js) |
-| 825 | [engine/events/situ.js](../../../engine/events/situ.js) |
-| 826 | [data/draw_weight.js](../../../data/draw_weight.js) |
-| 827 | [engine/events/pool.js](../../../engine/events/pool.js) |
-| 828 | [engine/events/draw.js](../../../engine/events/draw.js) |
-| 829 | [data/draw/first.js](../../../data/draw/first.js) |
-| 830 | [data/draw/w1_band.js](../../../data/draw/w1_band.js) |
-| 831 | [data/draw/w1_friend.js](../../../data/draw/w1_friend.js) |
-| 832 | [data/draw/w1_hurt.js](../../../data/draw/w1_hurt.js) |
-| 833 | [data/draw/w1_kin.js](../../../data/draw/w1_kin.js) |
-| 834 | [data/draw/w1_master.js](../../../data/draw/w1_master.js) |
-| 835 | [data/draw/w1_men.js](../../../data/draw/w1_men.js) |
-| 836 | [data/draw/w1_offer.js](../../../data/draw/w1_offer.js) |
-| 837 | [data/draw/w1_past.js](../../../data/draw/w1_past.js) |
-| 838 | [data/draw/w1_road.js](../../../data/draw/w1_road.js) |
-| 839 | [data/draw/w1_spare.js](../../../data/draw/w1_spare.js) |
-| 840 | [data/draw/w1_wall.js](../../../data/draw/w1_wall.js) |
-| 841 | [data/draw/w1_war.js](../../../data/draw/w1_war.js) |
-| 842 | [data/draw/w2_bd.js](../../../data/draw/w2_bd.js) |
-| 843 | [data/draw/w2_elixir.js](../../../data/draw/w2_elixir.js) |
-| 844 | [data/draw/w2_kid.js](../../../data/draw/w2_kid.js) |
-| 845 | [data/draw/w2_kin.js](../../../data/draw/w2_kin.js) |
-| 846 | [data/draw/w2_ln.js](../../../data/draw/w2_ln.js) |
-| 847 | [data/draw/w2_lova.js](../../../data/draw/w2_lova.js) |
-| 848 | [data/draw/w2_lovb.js](../../../data/draw/w2_lovb.js) |
-| 849 | [data/draw/w2_md.js](../../../data/draw/w2_md.js) |
-| 850 | [data/draw/w2_mentor.js](../../../data/draw/w2_mentor.js) |
-| 851 | [data/draw/w2_road.js](../../../data/draw/w2_road.js) |
-| 852 | [data/draw/w2_spare.js](../../../data/draw/w2_spare.js) |
-| 853 | [data/draw/w2_war.js](../../../data/draw/w2_war.js) |
-| 854 | [data/draw/w2_world.js](../../../data/draw/w2_world.js) |
-| 855 | [data/draw/w3_band.js](../../../data/draw/w3_band.js) |
-| 856 | [data/draw/w3_book.js](../../../data/draw/w3_book.js) |
-| 857 | [data/draw/w3_disciple.js](../../../data/draw/w3_disciple.js) |
-| 858 | [data/draw/w3_kin.js](../../../data/draw/w3_kin.js) |
-| 859 | [data/draw/w3_love.js](../../../data/draw/w3_love.js) |
-| 860 | [data/draw/w3_master.js](../../../data/draw/w3_master.js) |
-| 861 | [data/draw/w3_md.js](../../../data/draw/w3_md.js) |
-| 862 | [data/draw/w3_road.js](../../../data/draw/w3_road.js) |
-| 863 | [data/draw/w3_war.js](../../../data/draw/w3_war.js) |
-| 864 | [data/draw/w3_world.js](../../../data/draw/w3_world.js) |
-| 865 | [data/draw/w4_band.js](../../../data/draw/w4_band.js) |
-| 866 | [data/draw/w4_blade.js](../../../data/draw/w4_blade.js) |
-| 867 | [data/draw/w4_clan.js](../../../data/draw/w4_clan.js) |
-| 868 | [data/draw/w4_demon.js](../../../data/draw/w4_demon.js) |
-| 869 | [data/draw/w4_kin.js](../../../data/draw/w4_kin.js) |
-| 870 | [data/draw/w4_love.js](../../../data/draw/w4_love.js) |
-| 871 | [data/draw/w4_master.js](../../../data/draw/w4_master.js) |
-| 872 | [data/draw/w4_road.js](../../../data/draw/w4_road.js) |
-| 873 | [data/draw/w5_start.js](../../../data/draw/w5_start.js) |
-| 874 | [data/draw/w5_a.js](../../../data/draw/w5_a.js) |
-| 875 | [data/draw/w5_b.js](../../../data/draw/w5_b.js) |
-| 876 | [data/draw/w5_c.js](../../../data/draw/w5_c.js) |
-| 877 | [data/draw/w5_d.js](../../../data/draw/w5_d.js) |
-| 878 | [data/draw/w5_e.js](../../../data/draw/w5_e.js) |
-| 879 | [data/draw/w5_f.js](../../../data/draw/w5_f.js) |
-| 880 | [data/draw/w5_g.js](../../../data/draw/w5_g.js) |
-| 881 | [data/draw/w5_h.js](../../../data/draw/w5_h.js) |
-| 882 | [data/draw/w6_a.js](../../../data/draw/w6_a.js) |
-| 883 | [data/draw/w6_b.js](../../../data/draw/w6_b.js) |
-| 884 | [data/draw/e1_a.js](../../../data/draw/e1_a.js) |
-| 885 | [data/draw/e1_b.js](../../../data/draw/e1_b.js) |
-| 886 | [data/draw/e2_01.js](../../../data/draw/e2_01.js) |
-| 887 | [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) |
-| 888 | [engine/relationships/abode.js](../../../engine/relationships/abode.js) |
-| 889 | [ui/wayui.js](../../../ui/wayui.js) |
-| 890 | [ui/relationships.js](../../../ui/relationships.js) |
-| 891 | [ui/bagui.js](../../../ui/bagui.js) |
-| 892 | [ui/statuses.js](../../../ui/statuses.js) |
-| 893 | [ui/cutscenes.js](../../../ui/cutscenes.js) |
-| 894 | [ui/resume.js](../../../ui/resume.js) |
-| 895 | [v2/recap.js](../../../v2/recap.js) |
-| 896 | [v2/ui.js](../../../v2/ui.js) |
-| 897 | [v2/codex.js](../../../v2/codex.js) |
+| 775 | [v2/data/units.js](../../../v2/data/units.js) |
+| 776 | [v2/data/ranges.js](../../../v2/data/ranges.js) |
+| 777 | [v2/data/forts.js](../../../v2/data/forts.js) |
+| 778 | [v2/data/manors.js](../../../v2/data/manors.js) |
+| 779 | [v2/data/halls.js](../../../v2/data/halls.js) |
+| 780 | [v2/data/camps.js](../../../v2/data/camps.js) |
+| 781 | [v2/data/gyo.js](../../../v2/data/gyo.js) |
+| 782 | [v2/data/nooks.js](../../../v2/data/nooks.js) |
+| 783 | [v2/data/tilesite.js](../../../v2/data/tilesite.js) |
+| 784 | [ui/tilekit.js](../../../ui/tilekit.js) |
+| 785 | [ui/tilegreen.js](../../../ui/tilegreen.js) |
+| 786 | [ui/tilewreck.js](../../../ui/tilewreck.js) |
+| 787 | [ui/tilehall.js](../../../ui/tilehall.js) |
+| 788 | [ui/tilegrand.js](../../../ui/tilegrand.js) |
+| 789 | [ui/tileband.js](../../../ui/tileband.js) |
+| 790 | [ui/tilesmall.js](../../../ui/tilesmall.js) |
+| 791 | [ui/tilenook.js](../../../ui/tilenook.js) |
+| 792 | [ui/tilecity.js](../../../ui/tilecity.js) |
+| 793 | [ui/tileland.js](../../../ui/tileland.js) |
+| 794 | [ui/tileview.js](../../../ui/tileview.js) |
+| 795 | [ui/tilealp.js](../../../ui/tilealp.js) |
+| 796 | [ui/book.js](../../../ui/book.js) |
+| 797 | [ui/mapui.js](../../../ui/mapui.js) |
+| 798 | [ui/mapmoment.js](../../../ui/mapmoment.js) |
+| 799 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) |
+| 800 | [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) |
+| 801 | [v2/cast-visuals.js](../../../v2/cast-visuals.js) |
+| 802 | [v2/leadtalk.js](../../../v2/leadtalk.js) |
+| 803 | [v2/scenetalk.js](../../../v2/scenetalk.js) |
+| 804 | [v2/market.js](../../../v2/market.js) |
+| 805 | [v2/outing.js](../../../v2/outing.js) |
+| 806 | [v2/chapter.js](../../../v2/chapter.js) |
+| 807 | [v2/annals.js](../../../v2/annals.js) |
+| 808 | [data/say/dajeong.js](../../../data/say/dajeong.js) |
+| 809 | [data/say/dangcha.js](../../../data/say/dangcha.js) |
+| 810 | [data/say/gojip.js](../../../data/say/gojip.js) |
+| 811 | [data/say/habit_eye.js](../../../data/say/habit_eye.js) |
+| 812 | [data/say/heoyeong.js](../../../data/say/heoyeong.js) |
+| 813 | [data/say/jitgut.js](../../../data/say/jitgut.js) |
+| 814 | [data/say/naeng.js](../../../data/say/naeng.js) |
+| 815 | [data/say/neugeut.js](../../../data/say/neugeut.js) |
+| 816 | [data/say/old.js](../../../data/say/old.js) |
+| 817 | [data/say/old2.js](../../../data/say/old2.js) |
+| 818 | [data/say/old3.js](../../../data/say/old3.js) |
+| 819 | [data/say/old4.js](../../../data/say/old4.js) |
+| 820 | [data/say/old5.js](../../../data/say/old5.js) |
+| 821 | [data/say/old6.js](../../../data/say/old6.js) |
+| 822 | [data/say/plain.js](../../../data/say/plain.js) |
+| 823 | [data/say/now.js](../../../data/say/now.js) |
+| 824 | [data/say/deep.js](../../../data/say/deep.js) |
+| 825 | [data/say/old7.js](../../../data/say/old7.js) |
+| 826 | [data/say/sem.js](../../../data/say/sem.js) |
+| 827 | [data/say/spar_foe.js](../../../data/say/spar_foe.js) |
+| 828 | [data/say/suda.js](../../../data/say/suda.js) |
+| 829 | [data/say/ttukttuk.js](../../../data/say/ttukttuk.js) |
+| 830 | [data/say/uiri.js](../../../data/say/uiri.js) |
+| 831 | [data/say/work.js](../../../data/say/work.js) |
+| 832 | [data/say/yeorim.js](../../../data/say/yeorim.js) |
+| 833 | [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) |
+| 834 | [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) |
+| 835 | [data/say/chat_warm.js](../../../data/say/chat_warm.js) |
+| 836 | [data/say/chat_loud.js](../../../data/say/chat_loud.js) |
+| 837 | [data/say/chat_quiet.js](../../../data/say/chat_quiet.js) |
+| 838 | [data/say/chat_master.js](../../../data/say/chat_master.js) |
+| 839 | [data/say/chat_event.js](../../../data/say/chat_event.js) |
+| 840 | [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) |
+| 841 | [data/situ_traits.js](../../../data/situ_traits.js) |
+| 842 | [engine/events/situ.js](../../../engine/events/situ.js) |
+| 843 | [data/draw_weight.js](../../../data/draw_weight.js) |
+| 844 | [engine/events/pool.js](../../../engine/events/pool.js) |
+| 845 | [engine/events/draw.js](../../../engine/events/draw.js) |
+| 846 | [data/draw/first.js](../../../data/draw/first.js) |
+| 847 | [data/draw/w1_band.js](../../../data/draw/w1_band.js) |
+| 848 | [data/draw/w1_friend.js](../../../data/draw/w1_friend.js) |
+| 849 | [data/draw/w1_hurt.js](../../../data/draw/w1_hurt.js) |
+| 850 | [data/draw/w1_kin.js](../../../data/draw/w1_kin.js) |
+| 851 | [data/draw/w1_master.js](../../../data/draw/w1_master.js) |
+| 852 | [data/draw/w1_men.js](../../../data/draw/w1_men.js) |
+| 853 | [data/draw/w1_offer.js](../../../data/draw/w1_offer.js) |
+| 854 | [data/draw/w1_past.js](../../../data/draw/w1_past.js) |
+| 855 | [data/draw/w1_road.js](../../../data/draw/w1_road.js) |
+| 856 | [data/draw/w1_spare.js](../../../data/draw/w1_spare.js) |
+| 857 | [data/draw/w1_wall.js](../../../data/draw/w1_wall.js) |
+| 858 | [data/draw/w1_war.js](../../../data/draw/w1_war.js) |
+| 859 | [data/draw/w2_bd.js](../../../data/draw/w2_bd.js) |
+| 860 | [data/draw/w2_elixir.js](../../../data/draw/w2_elixir.js) |
+| 861 | [data/draw/w2_kid.js](../../../data/draw/w2_kid.js) |
+| 862 | [data/draw/w2_kin.js](../../../data/draw/w2_kin.js) |
+| 863 | [data/draw/w2_ln.js](../../../data/draw/w2_ln.js) |
+| 864 | [data/draw/w2_lova.js](../../../data/draw/w2_lova.js) |
+| 865 | [data/draw/w2_lovb.js](../../../data/draw/w2_lovb.js) |
+| 866 | [data/draw/w2_md.js](../../../data/draw/w2_md.js) |
+| 867 | [data/draw/w2_mentor.js](../../../data/draw/w2_mentor.js) |
+| 868 | [data/draw/w2_road.js](../../../data/draw/w2_road.js) |
+| 869 | [data/draw/w2_spare.js](../../../data/draw/w2_spare.js) |
+| 870 | [data/draw/w2_war.js](../../../data/draw/w2_war.js) |
+| 871 | [data/draw/w2_world.js](../../../data/draw/w2_world.js) |
+| 872 | [data/draw/w3_band.js](../../../data/draw/w3_band.js) |
+| 873 | [data/draw/w3_book.js](../../../data/draw/w3_book.js) |
+| 874 | [data/draw/w3_disciple.js](../../../data/draw/w3_disciple.js) |
+| 875 | [data/draw/w3_kin.js](../../../data/draw/w3_kin.js) |
+| 876 | [data/draw/w3_love.js](../../../data/draw/w3_love.js) |
+| 877 | [data/draw/w3_master.js](../../../data/draw/w3_master.js) |
+| 878 | [data/draw/w3_md.js](../../../data/draw/w3_md.js) |
+| 879 | [data/draw/w3_road.js](../../../data/draw/w3_road.js) |
+| 880 | [data/draw/w3_war.js](../../../data/draw/w3_war.js) |
+| 881 | [data/draw/w3_world.js](../../../data/draw/w3_world.js) |
+| 882 | [data/draw/w4_band.js](../../../data/draw/w4_band.js) |
+| 883 | [data/draw/w4_blade.js](../../../data/draw/w4_blade.js) |
+| 884 | [data/draw/w4_clan.js](../../../data/draw/w4_clan.js) |
+| 885 | [data/draw/w4_demon.js](../../../data/draw/w4_demon.js) |
+| 886 | [data/draw/w4_kin.js](../../../data/draw/w4_kin.js) |
+| 887 | [data/draw/w4_love.js](../../../data/draw/w4_love.js) |
+| 888 | [data/draw/w4_master.js](../../../data/draw/w4_master.js) |
+| 889 | [data/draw/w4_road.js](../../../data/draw/w4_road.js) |
+| 890 | [data/draw/w5_start.js](../../../data/draw/w5_start.js) |
+| 891 | [data/draw/w5_a.js](../../../data/draw/w5_a.js) |
+| 892 | [data/draw/w5_b.js](../../../data/draw/w5_b.js) |
+| 893 | [data/draw/w5_c.js](../../../data/draw/w5_c.js) |
+| 894 | [data/draw/w5_d.js](../../../data/draw/w5_d.js) |
+| 895 | [data/draw/w5_e.js](../../../data/draw/w5_e.js) |
+| 896 | [data/draw/w5_f.js](../../../data/draw/w5_f.js) |
+| 897 | [data/draw/w5_g.js](../../../data/draw/w5_g.js) |
+| 898 | [data/draw/w5_h.js](../../../data/draw/w5_h.js) |
+| 899 | [data/draw/w6_a.js](../../../data/draw/w6_a.js) |
+| 900 | [data/draw/w6_b.js](../../../data/draw/w6_b.js) |
+| 901 | [data/draw/e1_a.js](../../../data/draw/e1_a.js) |
+| 902 | [data/draw/e1_b.js](../../../data/draw/e1_b.js) |
+| 903 | [data/draw/e2_01.js](../../../data/draw/e2_01.js) |
+| 904 | [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) |
+| 905 | [engine/relationships/abode.js](../../../engine/relationships/abode.js) |
+| 906 | [ui/wayui.js](../../../ui/wayui.js) |
+| 907 | [ui/relationships.js](../../../ui/relationships.js) |
+| 908 | [ui/bagui.js](../../../ui/bagui.js) |
+| 909 | [ui/statuses.js](../../../ui/statuses.js) |
+| 910 | [ui/cutscenes.js](../../../ui/cutscenes.js) |
+| 911 | [ui/resume.js](../../../ui/resume.js) |
+| 912 | [v2/recap.js](../../../v2/recap.js) |
+| 913 | [v2/ui.js](../../../v2/ui.js) |
+| 914 | [v2/codex.js](../../../v2/codex.js) |
 
 ### v3.html
 
@@ -1219,7 +1236,7 @@ base: `(없음)`
 | [engine/events/depth.js](../../../engine/events/depth.js) | 1510 | v2/index.html #258 |
 | [engine/events/director.js](../../../engine/events/director.js) | 199 | v2/index.html #298 |
 | [engine/events/door.js](../../../engine/events/door.js) | 31 | v2/index.html #176 |
-| [engine/events/draw.js](../../../engine/events/draw.js) | 229 | v2/index.html #828 |
+| [engine/events/draw.js](../../../engine/events/draw.js) | 229 | v2/index.html #845 |
 | [engine/events/edge.js](../../../engine/events/edge.js) | 550 | v2/index.html #252 |
 | [engine/events/editorial.js](../../../engine/events/editorial.js) | 67 | v2/index.html #424 |
 | [engine/events/evledger.js](../../../engine/events/evledger.js) | 19 | v2/index.html #185 |
@@ -1237,14 +1254,14 @@ base: `(없음)`
 | [engine/events/peril.js](../../../engine/events/peril.js) | 120 | v2/index.html #296 |
 | [engine/events/planpath.js](../../../engine/events/planpath.js) | 201 | v2/index.html #352 |
 | [engine/events/plight.js](../../../engine/events/plight.js) | 115 | v2/index.html #346 |
-| [engine/events/pool.js](../../../engine/events/pool.js) | 75 | v2/index.html #827 |
+| [engine/events/pool.js](../../../engine/events/pool.js) | 75 | v2/index.html #844 |
 | [engine/events/reader.js](../../../engine/events/reader.js) | 379 | v2/index.html #245 |
 | [engine/events/record.js](../../../engine/events/record.js) | 68 | v2/index.html #680 |
 | [engine/events/scene.js](../../../engine/events/scene.js) | 733 | v2/index.html #247 |
 | [engine/events/scout.js](../../../engine/events/scout.js) | 133 | v2/index.html #283 |
 | [engine/events/selfact.js](../../../engine/events/selfact.js) | 173 | v2/index.html #739 |
 | [engine/events/selfback.js](../../../engine/events/selfback.js) | 61 | v2/index.html #742 |
-| [engine/events/situ.js](../../../engine/events/situ.js) | 107 | v2/index.html #825 |
+| [engine/events/situ.js](../../../engine/events/situ.js) | 107 | v2/index.html #842 |
 | [engine/events/small.js](../../../engine/events/small.js) | 37 | v2/index.html #681 |
 | [engine/events/stakes.js](../../../engine/events/stakes.js) | 321 | v2/index.html #255 |
 | [engine/events/stance.js](../../../engine/events/stance.js) | 658 | v2/index.html #345 |
@@ -1264,7 +1281,7 @@ base: `(없음)`
 | [engine/organizations/sect.js](../../../engine/organizations/sect.js) | 348 | v2/index.html #276 |
 | [engine/organizations/sectyear.js](../../../engine/organizations/sectyear.js) | 154 | v2/index.html #257 |
 | [engine/organizations/society.js](../../../engine/organizations/society.js) | 440 | v2/index.html #274 |
-| [engine/relationships/abode.js](../../../engine/relationships/abode.js) | 152 | v2/index.html #888 |
+| [engine/relationships/abode.js](../../../engine/relationships/abode.js) | 152 | v2/index.html #905 |
 | [engine/relationships/bondev.js](../../../engine/relationships/bondev.js) | 687 | v2/index.html #275 |
 | [engine/relationships/circle.js](../../../engine/relationships/circle.js) | 383 | v2/index.html #282 |
 | [engine/relationships/consent.js](../../../engine/relationships/consent.js) | 145 | v2/index.html #678 |
@@ -1273,9 +1290,9 @@ base: `(없음)`
 | [engine/relationships/known.js](../../../engine/relationships/known.js) | 87 | v2/index.html #740 |
 | [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 118 | v2/index.html #280 |
 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v2/index.html #281 |
-| [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 132 | v2/index.html #823 |
-| [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) | 69 | v2/index.html #816 |
-| [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) | 303 | v2/index.html #817 |
+| [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 132 | v2/index.html #840 |
+| [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) | 69 | v2/index.html #833 |
+| [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) | 303 | v2/index.html #834 |
 | [engine/relationships/persona.js](../../../engine/relationships/persona.js) | 85 | v2/index.html #163 |
 | [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) | 1014 | v2/index.html #284 |
 | [engine/relationships/relationships.js](../../../engine/relationships/relationships.js) | 333 | v2/index.html #432 |
@@ -1297,9 +1314,10 @@ base: `(없음)`
 | [engine/world/worldgen.js](../../../engine/world/worldgen.js) | 936 | v2/index.html #161 |
 | [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 324 | v2/index.html #164 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #746 |
-| [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #891 |
+| [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #908 |
 | [ui/bake.js](../../../ui/bake.js) | 27 | v2/index.html #762 |
 | [ui/birdview.js](../../../ui/birdview.js) | 21 | v2/index.html #752 |
+| [ui/book.js](../../../ui/book.js) | 22 | v2/index.html #796 |
 | [ui/buildart.js](../../../ui/buildart.js) | 312 | v2/index.html #753 |
 | [ui/castleart.js](../../../ui/castleart.js) | 89 | v2/index.html #770 |
 | [ui/cityart.js](../../../ui/cityart.js) | 65 | v2/index.html #756 |
@@ -1308,7 +1326,7 @@ base: `(없음)`
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #768 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #766 |
 | [ui/core.js](../../../ui/core.js) | 1996 | v2/index.html #748 |
-| [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #893 |
+| [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #910 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #759 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #767 |
 | [ui/hallart.js](../../../ui/hallart.js) | 69 | v2/index.html #754 |
@@ -1316,31 +1334,39 @@ base: `(없음)`
 | [ui/landart.js](../../../ui/landart.js) | 123 | v2/index.html #763 |
 | [ui/legacyui.js](../../../ui/legacyui.js) | 28 | v2/index.html #749 |
 | [ui/manorart.js](../../../ui/manorart.js) | 150 | v2/index.html #769 |
-| [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #781 |
+| [ui/mapmoment.js](../../../ui/mapmoment.js) | 132 | v2/index.html #798 |
 | [ui/mapscene.js](../../../ui/mapscene.js) | 117 | v2/index.html #761 |
-| [ui/mapui.js](../../../ui/mapui.js) | 300 | v2/index.html #780 |
+| [ui/mapui.js](../../../ui/mapui.js) | 288 | v2/index.html #797 |
 | [ui/massif.js](../../../ui/massif.js) | 115 | v2/index.html #764 |
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #758 |
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #765 |
-| [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #890 |
-| [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #894 |
+| [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #907 |
+| [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #911 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #755 |
-| [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #892 |
+| [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #909 |
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #772 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 179 | v2/index.html #778 |
-| [ui/tilekit.js](../../../ui/tilekit.js) | 84 | v2/index.html #776 |
-| [ui/tileview.js](../../../ui/tileview.js) | 72 | v2/index.html #779 |
-| [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #777 |
+| [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #795 |
+| [ui/tileband.js](../../../ui/tileband.js) | 95 | v2/index.html #789 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 461 | v2/index.html #792 |
+| [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #788 |
+| [ui/tilegreen.js](../../../ui/tilegreen.js) | 69 | v2/index.html #785 |
+| [ui/tilehall.js](../../../ui/tilehall.js) | 195 | v2/index.html #787 |
+| [ui/tilekit.js](../../../ui/tilekit.js) | 141 | v2/index.html #784 |
+| [ui/tileland.js](../../../ui/tileland.js) | 52 | v2/index.html #793 |
+| [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #791 |
+| [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #790 |
+| [ui/tileview.js](../../../ui/tileview.js) | 150 | v2/index.html #794 |
+| [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #786 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #747 |
 | [ui/villageart.js](../../../ui/villageart.js) | 76 | v2/index.html #773 |
-| [ui/wayui.js](../../../ui/wayui.js) | 174 | v2/index.html #889 |
+| [ui/wayui.js](../../../ui/wayui.js) | 182 | v2/index.html #906 |
 | [ui/worldmap.js](../../../ui/worldmap.js) | 579 | v2/index.html #751 |
-| [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #790 |
+| [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #807 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
-| [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #784 |
-| [v2/chapter.js](../../../v2/chapter.js) | 46 | v2/index.html #789 |
+| [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #801 |
+| [v2/chapter.js](../../../v2/chapter.js) | 46 | v2/index.html #806 |
 | [v2/codex.css](../../../v2/codex.css) | 25 | 직접 src 목록 없음 |
-| [v2/codex.js](../../../v2/codex.js) | 84 | v2/index.html #897 |
+| [v2/codex.js](../../../v2/codex.js) | 84 | v2/index.html #914 |
 | [v2/combat/chronicle/chronicle.css](../../../v2/combat/chronicle/chronicle.css) | 146 | 직접 src 목록 없음 |
 | [v2/combat/chronicle/chronicle.js](../../../v2/combat/chronicle/chronicle.js) | 651 | 직접 src 목록 없음 |
 | [v2/combat/cooldown/breath.css](../../../v2/combat/cooldown/breath.css) | 101 | 직접 src 목록 없음 |
@@ -1439,14 +1465,14 @@ base: `(없음)`
 | [v2/engine/world/townyear.js](../../../v2/engine/world/townyear.js) | 119 | v2/index.html #630 |
 | [v2/engine/world/village.js](../../../v2/engine/world/village.js) | 209 | v2/index.html #613 |
 | [v2/engine/world/ways.js](../../../v2/engine/world/ways.js) | 124 | v2/index.html #651 |
-| [v2/leadtalk.js](../../../v2/leadtalk.js) | 118 | v2/index.html #785 |
-| [v2/market.js](../../../v2/market.js) | 133 | v2/index.html #787 |
-| [v2/outing.js](../../../v2/outing.js) | 273 | v2/index.html #788 |
-| [v2/recap.js](../../../v2/recap.js) | 380 | v2/index.html #895 |
-| [v2/scenetalk.js](../../../v2/scenetalk.js) | 67 | v2/index.html #786 |
+| [v2/leadtalk.js](../../../v2/leadtalk.js) | 118 | v2/index.html #802 |
+| [v2/market.js](../../../v2/market.js) | 133 | v2/index.html #804 |
+| [v2/outing.js](../../../v2/outing.js) | 273 | v2/index.html #805 |
+| [v2/recap.js](../../../v2/recap.js) | 380 | v2/index.html #912 |
+| [v2/scenetalk.js](../../../v2/scenetalk.js) | 67 | v2/index.html #803 |
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #743 |
-| [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #896 |
+| [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
 
 ## 데이터
 
@@ -1536,9 +1562,9 @@ base: `(없음)`
 | [data/clichebook.js](../../../data/clichebook.js) | 210 | v2/index.html #108 |
 | [data/crossbook.js](../../../data/crossbook.js) | 108 | v2/index.html #124 |
 | [data/depthbook.js](../../../data/depthbook.js) | 185 | v2/index.html #119 |
-| [data/draw/e1_a.js](../../../data/draw/e1_a.js) | 1053 | v2/index.html #884 |
-| [data/draw/e1_b.js](../../../data/draw/e1_b.js) | 86 | v2/index.html #885 |
-| [data/draw/e2_01.js](../../../data/draw/e2_01.js) | 9475 | v2/index.html #886 |
+| [data/draw/e1_a.js](../../../data/draw/e1_a.js) | 1053 | v2/index.html #901 |
+| [data/draw/e1_b.js](../../../data/draw/e1_b.js) | 86 | v2/index.html #902 |
+| [data/draw/e2_01.js](../../../data/draw/e2_01.js) | 9475 | v2/index.html #903 |
 | [data/draw/e2_02.js](../../../data/draw/e2_02.js) | 11166 | v2/index.html #697 |
 | [data/draw/e2_03.js](../../../data/draw/e2_03.js) | 5515 | v2/index.html #698 |
 | [data/draw/e2_04.js](../../../data/draw/e2_04.js) | 6016 | v2/index.html #699 |
@@ -1556,63 +1582,63 @@ base: `(없음)`
 | [data/draw/e2_16.js](../../../data/draw/e2_16.js) | 8781 | v2/index.html #711 |
 | [data/draw/e3_palace.js](../../../data/draw/e3_palace.js) | 67 | v2/index.html #712 |
 | [data/draw/e3_rest.js](../../../data/draw/e3_rest.js) | 171 | v2/index.html #713 |
-| [data/draw/first.js](../../../data/draw/first.js) | 1059 | v2/index.html #829 |
-| [data/draw/w1_band.js](../../../data/draw/w1_band.js) | 2011 | v2/index.html #830 |
-| [data/draw/w1_friend.js](../../../data/draw/w1_friend.js) | 1701 | v2/index.html #831 |
-| [data/draw/w1_hurt.js](../../../data/draw/w1_hurt.js) | 2073 | v2/index.html #832 |
-| [data/draw/w1_kin.js](../../../data/draw/w1_kin.js) | 1439 | v2/index.html #833 |
-| [data/draw/w1_master.js](../../../data/draw/w1_master.js) | 1644 | v2/index.html #834 |
-| [data/draw/w1_men.js](../../../data/draw/w1_men.js) | 1998 | v2/index.html #835 |
-| [data/draw/w1_offer.js](../../../data/draw/w1_offer.js) | 2615 | v2/index.html #836 |
-| [data/draw/w1_past.js](../../../data/draw/w1_past.js) | 1673 | v2/index.html #837 |
-| [data/draw/w1_road.js](../../../data/draw/w1_road.js) | 1904 | v2/index.html #838 |
-| [data/draw/w1_spare.js](../../../data/draw/w1_spare.js) | 2302 | v2/index.html #839 |
-| [data/draw/w1_wall.js](../../../data/draw/w1_wall.js) | 2367 | v2/index.html #840 |
-| [data/draw/w1_war.js](../../../data/draw/w1_war.js) | 1473 | v2/index.html #841 |
-| [data/draw/w2_bd.js](../../../data/draw/w2_bd.js) | 2444 | v2/index.html #842 |
-| [data/draw/w2_elixir.js](../../../data/draw/w2_elixir.js) | 2986 | v2/index.html #843 |
-| [data/draw/w2_kid.js](../../../data/draw/w2_kid.js) | 2547 | v2/index.html #844 |
-| [data/draw/w2_kin.js](../../../data/draw/w2_kin.js) | 2321 | v2/index.html #845 |
-| [data/draw/w2_ln.js](../../../data/draw/w2_ln.js) | 2966 | v2/index.html #846 |
-| [data/draw/w2_lova.js](../../../data/draw/w2_lova.js) | 2732 | v2/index.html #847 |
-| [data/draw/w2_lovb.js](../../../data/draw/w2_lovb.js) | 2233 | v2/index.html #848 |
-| [data/draw/w2_md.js](../../../data/draw/w2_md.js) | 2528 | v2/index.html #849 |
-| [data/draw/w2_mentor.js](../../../data/draw/w2_mentor.js) | 2449 | v2/index.html #850 |
-| [data/draw/w2_road.js](../../../data/draw/w2_road.js) | 2655 | v2/index.html #851 |
-| [data/draw/w2_spare.js](../../../data/draw/w2_spare.js) | 2757 | v2/index.html #852 |
-| [data/draw/w2_war.js](../../../data/draw/w2_war.js) | 2064 | v2/index.html #853 |
-| [data/draw/w2_world.js](../../../data/draw/w2_world.js) | 2866 | v2/index.html #854 |
-| [data/draw/w3_band.js](../../../data/draw/w3_band.js) | 2403 | v2/index.html #855 |
-| [data/draw/w3_book.js](../../../data/draw/w3_book.js) | 2015 | v2/index.html #856 |
-| [data/draw/w3_disciple.js](../../../data/draw/w3_disciple.js) | 2257 | v2/index.html #857 |
-| [data/draw/w3_kin.js](../../../data/draw/w3_kin.js) | 2032 | v2/index.html #858 |
-| [data/draw/w3_love.js](../../../data/draw/w3_love.js) | 2009 | v2/index.html #859 |
-| [data/draw/w3_master.js](../../../data/draw/w3_master.js) | 2610 | v2/index.html #860 |
-| [data/draw/w3_md.js](../../../data/draw/w3_md.js) | 2505 | v2/index.html #861 |
-| [data/draw/w3_road.js](../../../data/draw/w3_road.js) | 2438 | v2/index.html #862 |
-| [data/draw/w3_war.js](../../../data/draw/w3_war.js) | 2199 | v2/index.html #863 |
-| [data/draw/w3_world.js](../../../data/draw/w3_world.js) | 2255 | v2/index.html #864 |
-| [data/draw/w4_band.js](../../../data/draw/w4_band.js) | 2435 | v2/index.html #865 |
-| [data/draw/w4_blade.js](../../../data/draw/w4_blade.js) | 2092 | v2/index.html #866 |
-| [data/draw/w4_clan.js](../../../data/draw/w4_clan.js) | 2563 | v2/index.html #867 |
-| [data/draw/w4_demon.js](../../../data/draw/w4_demon.js) | 2237 | v2/index.html #868 |
-| [data/draw/w4_kin.js](../../../data/draw/w4_kin.js) | 2108 | v2/index.html #869 |
-| [data/draw/w4_love.js](../../../data/draw/w4_love.js) | 2490 | v2/index.html #870 |
-| [data/draw/w4_master.js](../../../data/draw/w4_master.js) | 1993 | v2/index.html #871 |
-| [data/draw/w4_road.js](../../../data/draw/w4_road.js) | 2851 | v2/index.html #872 |
-| [data/draw/w5_a.js](../../../data/draw/w5_a.js) | 1629 | v2/index.html #874 |
-| [data/draw/w5_b.js](../../../data/draw/w5_b.js) | 1052 | v2/index.html #875 |
-| [data/draw/w5_c.js](../../../data/draw/w5_c.js) | 1440 | v2/index.html #876 |
-| [data/draw/w5_d.js](../../../data/draw/w5_d.js) | 1185 | v2/index.html #877 |
-| [data/draw/w5_e.js](../../../data/draw/w5_e.js) | 1407 | v2/index.html #878 |
-| [data/draw/w5_f.js](../../../data/draw/w5_f.js) | 1511 | v2/index.html #879 |
-| [data/draw/w5_g.js](../../../data/draw/w5_g.js) | 1406 | v2/index.html #880 |
-| [data/draw/w5_h.js](../../../data/draw/w5_h.js) | 1212 | v2/index.html #881 |
-| [data/draw/w5_start.js](../../../data/draw/w5_start.js) | 797 | v2/index.html #873 |
-| [data/draw/w6_a.js](../../../data/draw/w6_a.js) | 1267 | v2/index.html #882 |
-| [data/draw/w6_b.js](../../../data/draw/w6_b.js) | 1191 | v2/index.html #883 |
-| [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) | 2 | v2/index.html #887 |
-| [data/draw_weight.js](../../../data/draw_weight.js) | 298 | v2/index.html #826 |
+| [data/draw/first.js](../../../data/draw/first.js) | 1059 | v2/index.html #846 |
+| [data/draw/w1_band.js](../../../data/draw/w1_band.js) | 2011 | v2/index.html #847 |
+| [data/draw/w1_friend.js](../../../data/draw/w1_friend.js) | 1701 | v2/index.html #848 |
+| [data/draw/w1_hurt.js](../../../data/draw/w1_hurt.js) | 2073 | v2/index.html #849 |
+| [data/draw/w1_kin.js](../../../data/draw/w1_kin.js) | 1439 | v2/index.html #850 |
+| [data/draw/w1_master.js](../../../data/draw/w1_master.js) | 1644 | v2/index.html #851 |
+| [data/draw/w1_men.js](../../../data/draw/w1_men.js) | 1998 | v2/index.html #852 |
+| [data/draw/w1_offer.js](../../../data/draw/w1_offer.js) | 2615 | v2/index.html #853 |
+| [data/draw/w1_past.js](../../../data/draw/w1_past.js) | 1673 | v2/index.html #854 |
+| [data/draw/w1_road.js](../../../data/draw/w1_road.js) | 1904 | v2/index.html #855 |
+| [data/draw/w1_spare.js](../../../data/draw/w1_spare.js) | 2302 | v2/index.html #856 |
+| [data/draw/w1_wall.js](../../../data/draw/w1_wall.js) | 2367 | v2/index.html #857 |
+| [data/draw/w1_war.js](../../../data/draw/w1_war.js) | 1473 | v2/index.html #858 |
+| [data/draw/w2_bd.js](../../../data/draw/w2_bd.js) | 2444 | v2/index.html #859 |
+| [data/draw/w2_elixir.js](../../../data/draw/w2_elixir.js) | 2986 | v2/index.html #860 |
+| [data/draw/w2_kid.js](../../../data/draw/w2_kid.js) | 2547 | v2/index.html #861 |
+| [data/draw/w2_kin.js](../../../data/draw/w2_kin.js) | 2321 | v2/index.html #862 |
+| [data/draw/w2_ln.js](../../../data/draw/w2_ln.js) | 2966 | v2/index.html #863 |
+| [data/draw/w2_lova.js](../../../data/draw/w2_lova.js) | 2732 | v2/index.html #864 |
+| [data/draw/w2_lovb.js](../../../data/draw/w2_lovb.js) | 2233 | v2/index.html #865 |
+| [data/draw/w2_md.js](../../../data/draw/w2_md.js) | 2528 | v2/index.html #866 |
+| [data/draw/w2_mentor.js](../../../data/draw/w2_mentor.js) | 2449 | v2/index.html #867 |
+| [data/draw/w2_road.js](../../../data/draw/w2_road.js) | 2655 | v2/index.html #868 |
+| [data/draw/w2_spare.js](../../../data/draw/w2_spare.js) | 2757 | v2/index.html #869 |
+| [data/draw/w2_war.js](../../../data/draw/w2_war.js) | 2064 | v2/index.html #870 |
+| [data/draw/w2_world.js](../../../data/draw/w2_world.js) | 2866 | v2/index.html #871 |
+| [data/draw/w3_band.js](../../../data/draw/w3_band.js) | 2403 | v2/index.html #872 |
+| [data/draw/w3_book.js](../../../data/draw/w3_book.js) | 2015 | v2/index.html #873 |
+| [data/draw/w3_disciple.js](../../../data/draw/w3_disciple.js) | 2257 | v2/index.html #874 |
+| [data/draw/w3_kin.js](../../../data/draw/w3_kin.js) | 2032 | v2/index.html #875 |
+| [data/draw/w3_love.js](../../../data/draw/w3_love.js) | 2009 | v2/index.html #876 |
+| [data/draw/w3_master.js](../../../data/draw/w3_master.js) | 2610 | v2/index.html #877 |
+| [data/draw/w3_md.js](../../../data/draw/w3_md.js) | 2505 | v2/index.html #878 |
+| [data/draw/w3_road.js](../../../data/draw/w3_road.js) | 2438 | v2/index.html #879 |
+| [data/draw/w3_war.js](../../../data/draw/w3_war.js) | 2199 | v2/index.html #880 |
+| [data/draw/w3_world.js](../../../data/draw/w3_world.js) | 2255 | v2/index.html #881 |
+| [data/draw/w4_band.js](../../../data/draw/w4_band.js) | 2435 | v2/index.html #882 |
+| [data/draw/w4_blade.js](../../../data/draw/w4_blade.js) | 2092 | v2/index.html #883 |
+| [data/draw/w4_clan.js](../../../data/draw/w4_clan.js) | 2563 | v2/index.html #884 |
+| [data/draw/w4_demon.js](../../../data/draw/w4_demon.js) | 2237 | v2/index.html #885 |
+| [data/draw/w4_kin.js](../../../data/draw/w4_kin.js) | 2108 | v2/index.html #886 |
+| [data/draw/w4_love.js](../../../data/draw/w4_love.js) | 2490 | v2/index.html #887 |
+| [data/draw/w4_master.js](../../../data/draw/w4_master.js) | 1993 | v2/index.html #888 |
+| [data/draw/w4_road.js](../../../data/draw/w4_road.js) | 2851 | v2/index.html #889 |
+| [data/draw/w5_a.js](../../../data/draw/w5_a.js) | 1629 | v2/index.html #891 |
+| [data/draw/w5_b.js](../../../data/draw/w5_b.js) | 1052 | v2/index.html #892 |
+| [data/draw/w5_c.js](../../../data/draw/w5_c.js) | 1440 | v2/index.html #893 |
+| [data/draw/w5_d.js](../../../data/draw/w5_d.js) | 1185 | v2/index.html #894 |
+| [data/draw/w5_e.js](../../../data/draw/w5_e.js) | 1407 | v2/index.html #895 |
+| [data/draw/w5_f.js](../../../data/draw/w5_f.js) | 1511 | v2/index.html #896 |
+| [data/draw/w5_g.js](../../../data/draw/w5_g.js) | 1406 | v2/index.html #897 |
+| [data/draw/w5_h.js](../../../data/draw/w5_h.js) | 1212 | v2/index.html #898 |
+| [data/draw/w5_start.js](../../../data/draw/w5_start.js) | 797 | v2/index.html #890 |
+| [data/draw/w6_a.js](../../../data/draw/w6_a.js) | 1267 | v2/index.html #899 |
+| [data/draw/w6_b.js](../../../data/draw/w6_b.js) | 1191 | v2/index.html #900 |
+| [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) | 2 | v2/index.html #904 |
+| [data/draw_weight.js](../../../data/draw_weight.js) | 298 | v2/index.html #843 |
 | [data/dutybook.js](../../../data/dutybook.js) | 87 | v2/index.html #39 |
 | [data/eventbook.js](../../../data/eventbook.js) | 394 | v2/index.html #34 |
 | [data/events.js](../../../data/events.js) | 95 | v2/index.html #151 |
@@ -1833,36 +1859,36 @@ base: `(없음)`
 | [data/sagabook2.js](../../../data/sagabook2.js) | 96 | v2/index.html #29 |
 | [data/sapabook.js](../../../data/sapabook.js) | 248 | v2/index.html #113 |
 | [data/sapabook_dark.js](../../../data/sapabook_dark.js) | 204 | v2/index.html #114 |
-| [data/say/chat_event.js](../../../data/say/chat_event.js) | 299 | v2/index.html #822 |
-| [data/say/chat_loud.js](../../../data/say/chat_loud.js) | 356 | v2/index.html #819 |
-| [data/say/chat_master.js](../../../data/say/chat_master.js) | 206 | v2/index.html #821 |
-| [data/say/chat_quiet.js](../../../data/say/chat_quiet.js) | 326 | v2/index.html #820 |
-| [data/say/chat_warm.js](../../../data/say/chat_warm.js) | 443 | v2/index.html #818 |
-| [data/say/dajeong.js](../../../data/say/dajeong.js) | 177 | v2/index.html #791 |
-| [data/say/dangcha.js](../../../data/say/dangcha.js) | 146 | v2/index.html #792 |
-| [data/say/deep.js](../../../data/say/deep.js) | 361 | v2/index.html #807 |
-| [data/say/gojip.js](../../../data/say/gojip.js) | 142 | v2/index.html #793 |
-| [data/say/habit_eye.js](../../../data/say/habit_eye.js) | 95 | v2/index.html #794 |
-| [data/say/heoyeong.js](../../../data/say/heoyeong.js) | 137 | v2/index.html #795 |
-| [data/say/jitgut.js](../../../data/say/jitgut.js) | 144 | v2/index.html #796 |
-| [data/say/naeng.js](../../../data/say/naeng.js) | 144 | v2/index.html #797 |
-| [data/say/neugeut.js](../../../data/say/neugeut.js) | 147 | v2/index.html #798 |
-| [data/say/now.js](../../../data/say/now.js) | 69 | v2/index.html #806 |
-| [data/say/old.js](../../../data/say/old.js) | 458 | v2/index.html #799 |
-| [data/say/old2.js](../../../data/say/old2.js) | 150 | v2/index.html #800 |
-| [data/say/old3.js](../../../data/say/old3.js) | 68 | v2/index.html #801 |
-| [data/say/old4.js](../../../data/say/old4.js) | 114 | v2/index.html #802 |
-| [data/say/old5.js](../../../data/say/old5.js) | 199 | v2/index.html #803 |
-| [data/say/old6.js](../../../data/say/old6.js) | 116 | v2/index.html #804 |
-| [data/say/old7.js](../../../data/say/old7.js) | 283 | v2/index.html #808 |
-| [data/say/plain.js](../../../data/say/plain.js) | 267 | v2/index.html #805 |
-| [data/say/sem.js](../../../data/say/sem.js) | 141 | v2/index.html #809 |
-| [data/say/spar_foe.js](../../../data/say/spar_foe.js) | 97 | v2/index.html #810 |
-| [data/say/suda.js](../../../data/say/suda.js) | 150 | v2/index.html #811 |
-| [data/say/ttukttuk.js](../../../data/say/ttukttuk.js) | 149 | v2/index.html #812 |
-| [data/say/uiri.js](../../../data/say/uiri.js) | 137 | v2/index.html #813 |
-| [data/say/work.js](../../../data/say/work.js) | 75 | v2/index.html #814 |
-| [data/say/yeorim.js](../../../data/say/yeorim.js) | 139 | v2/index.html #815 |
+| [data/say/chat_event.js](../../../data/say/chat_event.js) | 299 | v2/index.html #839 |
+| [data/say/chat_loud.js](../../../data/say/chat_loud.js) | 356 | v2/index.html #836 |
+| [data/say/chat_master.js](../../../data/say/chat_master.js) | 206 | v2/index.html #838 |
+| [data/say/chat_quiet.js](../../../data/say/chat_quiet.js) | 326 | v2/index.html #837 |
+| [data/say/chat_warm.js](../../../data/say/chat_warm.js) | 443 | v2/index.html #835 |
+| [data/say/dajeong.js](../../../data/say/dajeong.js) | 177 | v2/index.html #808 |
+| [data/say/dangcha.js](../../../data/say/dangcha.js) | 146 | v2/index.html #809 |
+| [data/say/deep.js](../../../data/say/deep.js) | 361 | v2/index.html #824 |
+| [data/say/gojip.js](../../../data/say/gojip.js) | 142 | v2/index.html #810 |
+| [data/say/habit_eye.js](../../../data/say/habit_eye.js) | 95 | v2/index.html #811 |
+| [data/say/heoyeong.js](../../../data/say/heoyeong.js) | 137 | v2/index.html #812 |
+| [data/say/jitgut.js](../../../data/say/jitgut.js) | 144 | v2/index.html #813 |
+| [data/say/naeng.js](../../../data/say/naeng.js) | 144 | v2/index.html #814 |
+| [data/say/neugeut.js](../../../data/say/neugeut.js) | 147 | v2/index.html #815 |
+| [data/say/now.js](../../../data/say/now.js) | 69 | v2/index.html #823 |
+| [data/say/old.js](../../../data/say/old.js) | 458 | v2/index.html #816 |
+| [data/say/old2.js](../../../data/say/old2.js) | 150 | v2/index.html #817 |
+| [data/say/old3.js](../../../data/say/old3.js) | 68 | v2/index.html #818 |
+| [data/say/old4.js](../../../data/say/old4.js) | 114 | v2/index.html #819 |
+| [data/say/old5.js](../../../data/say/old5.js) | 199 | v2/index.html #820 |
+| [data/say/old6.js](../../../data/say/old6.js) | 116 | v2/index.html #821 |
+| [data/say/old7.js](../../../data/say/old7.js) | 283 | v2/index.html #825 |
+| [data/say/plain.js](../../../data/say/plain.js) | 267 | v2/index.html #822 |
+| [data/say/sem.js](../../../data/say/sem.js) | 141 | v2/index.html #826 |
+| [data/say/spar_foe.js](../../../data/say/spar_foe.js) | 97 | v2/index.html #827 |
+| [data/say/suda.js](../../../data/say/suda.js) | 150 | v2/index.html #828 |
+| [data/say/ttukttuk.js](../../../data/say/ttukttuk.js) | 149 | v2/index.html #829 |
+| [data/say/uiri.js](../../../data/say/uiri.js) | 137 | v2/index.html #830 |
+| [data/say/work.js](../../../data/say/work.js) | 75 | v2/index.html #831 |
+| [data/say/yeorim.js](../../../data/say/yeorim.js) | 139 | v2/index.html #832 |
 | [data/scenebad1.js](../../../data/scenebad1.js) | 181 | v2/index.html #341 |
 | [data/scenebad2.js](../../../data/scenebad2.js) | 183 | v2/index.html #342 |
 | [data/scenebad3.js](../../../data/scenebad3.js) | 179 | v2/index.html #343 |
@@ -1894,7 +1920,7 @@ base: `(없음)`
 | [data/sectoutcomes.js](../../../data/sectoutcomes.js) | 110 | v2/index.html #91 |
 | [data/sglines.js](../../../data/sglines.js) | 24 | v2/index.html #22 |
 | [data/signature.js](../../../data/signature.js) | 115 | v2/index.html #23 |
-| [data/situ_traits.js](../../../data/situ_traits.js) | 96 | v2/index.html #824 |
+| [data/situ_traits.js](../../../data/situ_traits.js) | 96 | v2/index.html #841 |
 | [data/situations.js](../../../data/situations.js) | 258 | v2/index.html #116 |
 | [data/spiritbook.js](../../../data/spiritbook.js) | 188 | v2/index.html #38 |
 | [data/standbook.js](../../../data/standbook.js) | 118 | v2/index.html #123 |
@@ -1959,9 +1985,9 @@ base: `(없음)`
 | [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 991 | v2/index.html #616 |
 | [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 674 | v2/index.html #617 |
 | [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 518 | v2/index.html #619 |
-| [v2/data/camps.js](../../../v2/data/camps.js) | 645 | v2/index.html #448 |
-| [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 902 | v2/index.html #782 |
-| [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 68 | v2/index.html #783 |
+| [v2/data/camps.js](../../../v2/data/camps.js) | 99 | v2/index.html #448, v2/index.html #780 |
+| [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 902 | v2/index.html #799 |
+| [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 68 | v2/index.html #800 |
 | [v2/data/chapters.js](../../../v2/data/chapters.js) | 83 | v2/index.html #452 |
 | [v2/data/citywall.js](../../../v2/data/citywall.js) | 77 | v2/index.html #525 |
 | [v2/data/compound.js](../../../v2/data/compound.js) | 43 | v2/index.html #528 |
@@ -1975,9 +2001,11 @@ base: `(없음)`
 | [v2/data/fall_sits.js](../../../v2/data/fall_sits.js) | 1798 | v2/index.html #602 |
 | [v2/data/fall_sits_sama.js](../../../v2/data/fall_sits_sama.js) | 522 | v2/index.html #603 |
 | [v2/data/favor.js](../../../v2/data/favor.js) | 217 | v2/index.html #549 |
+| [v2/data/forts.js](../../../v2/data/forts.js) | 329 | v2/index.html #777 |
 | [v2/data/front.js](../../../v2/data/front.js) | 54 | v2/index.html #441 |
 | [v2/data/front_sits.js](../../../v2/data/front_sits.js) | 1009 | v2/index.html #601 |
 | [v2/data/goods.js](../../../v2/data/goods.js) | 188 | v2/index.html #543 |
+| [v2/data/gyo.js](../../../v2/data/gyo.js) | 92 | v2/index.html #781 |
 | [v2/data/hall/bingung.js](../../../v2/data/hall/bingung.js) | 133 | v2/index.html #575 |
 | [v2/data/hall/common.js](../../../v2/data/hall/common.js) | 612 | v2/index.html #580 |
 | [v2/data/hall/demon.js](../../../v2/data/hall/demon.js) | 140 | v2/index.html #571 |
@@ -1992,6 +2020,7 @@ base: `(없음)`
 | [v2/data/hall/shaolin.js](../../../v2/data/hall/shaolin.js) | 155 | v2/index.html #568 |
 | [v2/data/hall/tang.js](../../../v2/data/hall/tang.js) | 127 | v2/index.html #570 |
 | [v2/data/hall/tiejian.js](../../../v2/data/hall/tiejian.js) | 126 | v2/index.html #579 |
+| [v2/data/halls.js](../../../v2/data/halls.js) | 715 | v2/index.html #779 |
 | [v2/data/hear/home_a.js](../../../v2/data/hear/home_a.js) | 261 | v2/index.html #588 |
 | [v2/data/hear/home_b.js](../../../v2/data/hear/home_b.js) | 248 | v2/index.html #589 |
 | [v2/data/hear/home_c.js](../../../v2/data/hear/home_c.js) | 242 | v2/index.html #590 |
@@ -2066,18 +2095,21 @@ base: `(없음)`
 | [v2/data/leadmini6.js](../../../v2/data/leadmini6.js) | 992 | v2/index.html #473 |
 | [v2/data/leads.js](../../../v2/data/leads.js) | 10436 | v2/index.html #437 |
 | [v2/data/local.js](../../../v2/data/local.js) | 182 | v2/index.html #548 |
+| [v2/data/manors.js](../../../v2/data/manors.js) | 91 | v2/index.html #778 |
 | [v2/data/massif.js](../../../v2/data/massif.js) | 20 | v2/index.html #523 |
 | [v2/data/milk.js](../../../v2/data/milk.js) | 156 | v2/index.html #624 |
 | [v2/data/mind.js](../../../v2/data/mind.js) | 53 | v2/index.html #635 |
 | [v2/data/mind_deeds.js](../../../v2/data/mind_deeds.js) | 945 | v2/index.html #636 |
 | [v2/data/mind_homes.js](../../../v2/data/mind_homes.js) | 1113 | v2/index.html #637 |
 | [v2/data/mind_roam.js](../../../v2/data/mind_roam.js) | 229 | v2/index.html #638 |
+| [v2/data/nooks.js](../../../v2/data/nooks.js) | 418 | v2/index.html #782 |
 | [v2/data/outing.js](../../../v2/data/outing.js) | 137 | v2/index.html #547 |
 | [v2/data/partings.js](../../../v2/data/partings.js) | 1978 | v2/index.html #553 |
 | [v2/data/peaks.js](../../../v2/data/peaks.js) | 285 | v2/index.html #526 |
 | [v2/data/peers.js](../../../v2/data/peers.js) | 130 | v2/index.html #438 |
 | [v2/data/people.js](../../../v2/data/people.js) | 231 | v2/index.html #436 |
 | [v2/data/pill_envy.js](../../../v2/data/pill_envy.js) | 97 | v2/index.html #642 |
+| [v2/data/ranges.js](../../../v2/data/ranges.js) | 308 | v2/index.html #776 |
 | [v2/data/relations.js](../../../v2/data/relations.js) | 125 | v2/index.html #444 |
 | [v2/data/ruin.js](../../../v2/data/ruin.js) | 29 | v2/index.html #524 |
 | [v2/data/scenery.js](../../../v2/data/scenery.js) | 63 | v2/index.html #527 |
@@ -2097,10 +2129,11 @@ base: `(없음)`
 | [v2/data/side/tomb.js](../../../v2/data/side/tomb.js) | 566 | v2/index.html #557 |
 | [v2/data/spawn.js](../../../v2/data/spawn.js) | 122 | v2/index.html #611 |
 | [v2/data/tales.js](../../../v2/data/tales.js) | 180 | v2/index.html #606 |
-| [v2/data/tilesect.js](../../../v2/data/tilesect.js) | 1341 | v2/index.html #774 |
-| [v2/data/tilesite.js](../../../v2/data/tilesite.js) | 80 | v2/index.html #775 |
+| [v2/data/tilesect.js](../../../v2/data/tilesect.js) | 1527 | v2/index.html #774 |
+| [v2/data/tilesite.js](../../../v2/data/tilesite.js) | 80 | v2/index.html #783 |
 | [v2/data/townyear.js](../../../v2/data/townyear.js) | 500 | v2/index.html #600 |
 | [v2/data/turning.js](../../../v2/data/turning.js) | 259 | v2/index.html #442 |
+| [v2/data/units.js](../../../v2/data/units.js) | 285 | v2/index.html #775 |
 | [v2/data/village.js](../../../v2/data/village.js) | 148 | v2/index.html #607 |
 | [v2/data/village/a.js](../../../v2/data/village/a.js) | 322 | v2/index.html #608 |
 | [v2/data/village/b.js](../../../v2/data/village/b.js) | 315 | v2/index.html #609 |
@@ -2278,7 +2311,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 27 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 41 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
