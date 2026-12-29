@@ -12,11 +12,11 @@ F.AIM = [
   { id: 'longyou', n: '난주와 서녕', by: 'demon', on: 'turn_east', war: ['war1', 'war1_alt'], towns: ['lanzhou', 'xining', 'ningxia', 'helan'] },
   { id: 'shaanxi', n: '섬서', by: 'demon', on: 'war1', late: 2, towns: ['fengxiang', 'weishui', 'changan', 'taibaishan', 'yulin', 'yanan', 'hanzhong'] },
   { id: 'river', n: '장강', by: 'sado', on: 'war1', war: ['sado_war'], off: 'sado_truce', towns: ['jingzhou:heishui', 'yichang:heishui', 'nanchang:river', 'guazhou:river', 'anqing:heisha', 'zigong:v2_xuelang', 'jiading:v2_xuelang'] },
-  { id: 'second', n: '서쪽 길', by: 'demon', on: 'war2', off: 'beimang_truce', towns: ['tianshan', 'kashi', 'bosi', 'liusha', 'turfan', 'hami', 'huoyan', 'dunhuang', 'yumen', 'jiayu', 'zhangye', 'wuwei', 'qilian', 'lanzhou', 'ningxia', 'fengxiang', 'weishui', 'changan', 'tongguan', 'hangu'] },
+  { id: 'second', n: '서쪽 길', by: 'demon', on: 'night_out', off: 'fall_out', towns: ['tianshan', 'kashi', 'bosi', 'liusha', 'turfan', 'hami', 'huoyan', 'dunhuang', 'yumen', 'jiayu', 'zhangye', 'wuwei', 'qilian', 'lanzhou', 'ningxia', 'fengxiang', 'weishui', 'changan', 'tongguan', 'hangu'] },
 ];
 // 큰 사건이 곧 그 고을의 함락인 것, 그리고 옛 임자가 한꺼번에 돌아오는 것
 F.FALL = { kongtong_siege: ['kongtong'], kunlun_fall: ['kunlun'], tongguan_fall: ['tongguan'], tongguan_lost: ['tongguan'] };
-F.BACK = { counter_1526: ['tongguan', 'changan', 'weishui', 'taibaishan', 'yanan', 'hanzhong'], tianshan_raid: '*demon', truce_alt: '*demon', beimang_truce: '*demon', sado_truce: '*sado' };
+F.BACK = { counter_1526: ['tongguan', 'changan', 'weishui', 'taibaishan', 'yanan', 'hanzhong'], tianshan_raid: '*demon', truce_alt: '*demon', end_both: '*demon', end_demon: '*demon', end_headless: '*demon', sado_truce: '*sado' };
 F.CLEAR = { counter_1526: ['tongguan'], sado_truce: 1 };
 F.GATE = {
   war1: { wait: 8, why: '하서회랑에 발판이 없다', test: f => f.count('hexi', 1) >= 3 },

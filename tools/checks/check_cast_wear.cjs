@@ -20,7 +20,7 @@ for (const id of IDS) {
   const p = LV.PERSON[id], hit = got[id] = new Map(), list = [null].concat(LEAD_EV[id], LEAD_BIT[id], LEAD_TOPIC[id]);
   for (let y = p.born + 6; y <= p.born + 78; y++) for (const war of [false, true]) for (const fid of [null, 'tang']) for (const lover of [false, true]) for (const e of list) {
     if (e) { const [a, b] = yearOf(e); if (y < a || y > b) continue; if (war && !e.war && e.at !== 'front') continue; }
-    const firedSet = {}; for (const [k, v] of [['tianshan_raid', 1517], ['league_15', 1533], ['league_16', 1566]]) if (y >= v) firedSet[k] = v;
+    const firedSet = {}; for (const [k, v] of [['tianshan_raid', 1517], ['league_15', 1530], ['league_16', 1566]]) if (y >= v) firedSet[k] = v;
     const P = { v2: {}, year: y, bonds: [], chain: war ? { id: 'war' } : null, member: fid ? { fid } : null, world: { v2: { firedSet, people: {} } } }, n = { name: p.name, v2id: id, age: y - p.born, rels: lover ? ['정인'] : [], bond: 10 };
     for (const q of e ? [{ id, ev: e.id }] : [null, { out: true }, { lethal: true }]) {
       const art = npcFace(n, P, q), suf = art.slice(PRE[id].length), age = y - p.born; assert.ok(art.startsWith(PRE[id]) && OK[id].includes(suf), `${id} ${e && e.id} ${age}세: ${art}`);

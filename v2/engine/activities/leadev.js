@@ -63,8 +63,9 @@ function ok(P, id, e, how, n) {
   if (e.first ? (how === 'visit' || s.met[id] != null || (n && (n.bond || 0) >= 25)) : !n && !e.any) return false;
   if (!e.dead && !alive(P, id)) return false;
   if (gone(P, e)) return false;
-  const late = LIFE.FRONT && e.after && P.world && P.world.v2 ? LIFE.FRONT.late(P.world.v2, e) : 0; // 앞 사건이 밀렸으면 장면의 때도 함께 밀린다
-  if (!inR(P.age - late, e.age) || !inR(la - late, e.la) || !inR(P.year - late, e.y)) return false;
+  const X = P.world && P.world.v2, FL = LIFE.FALL; if (FL && X && !FL.sceneOk(X, e)) return false;
+  const late = FL && e.fy && FL.on(X) ? e.fy[0] - e.y[0] : LIFE.FRONT && e.after && X ? LIFE.FRONT.late(X, e) : 0; // fy: 천산이 무너진 세상에서의 해(v2/data/fall.js). // 앞 사건이 밀렸으면 장면의 때도 함께 밀린다
+  if (!inR(P.age - late, e.age) || !inR(la - late, e.la) || !(FL && e.fy && FL.on(X) ? inR(P.year, e.fy) : inR(P.year - late, e.y))) return false;
   if (!e.first && n && !inR(n.bond || 0, e.bond || (e.foe ? [-100, 0] : e.dead ? [25, 100] : [-15, 100]))) return false;
   if (e.sex && P.sex !== e.sex) return false;
   if (P.jail || P.captivity || (P.closed && (how === 'year' || how === 'ord'))) return false;
@@ -518,7 +519,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
   let hid = !!(n && c.e && c.e.first === true && out.some(b => (b.k === 'nar' || b.k === 'say') && b.t.includes(n.name)));
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
-  const seg = (opts, end) => { const q = { id, ev, title, full, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null, go: opts ? opts.map(o => o.to) : null /* 갈래 이름(engine/events/selfact.js) */ }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
+  const seg = (opts, end) => { const q = { id, ev, title, full, at: c.at || null, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null, go: opts ? opts.map(o => o.to) : null /* 갈래 이름(engine/events/selfact.js) */ }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     let x = out[k++];
@@ -556,8 +557,8 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
   return picks;
 }
 // 주연 이야기가 아닌 자리(용봉지회)도 같은 대본으로 돌린다. vars는 글에 넣을 이름({foe}…), tags는 조건으로 쓸 낱말. 대본이 ~ out:낱말 로 남긴 결말을 돌려준다
-LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {}, full = null, call = null } = {}) {
-  const c = ctx(P, n && n.v2id && PERSON[n.v2id] ? n.v2id : null, n); Object.assign(c, { e, vars, tags: new Set(tags), ckMod, fightOpt, dBond: 0, call });
+LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {}, full = null, call = null, at = null /* 장면이 벌어지는 고을. 사는 곳과 다를 때 */, vil = null /* 「! 흉적」으로 싸우는 상대 */ } = {}) {
+  const c = ctx(P, n && n.v2id && PERSON[n.v2id] ? n.v2id : null, n); Object.assign(c, { e, vars, tags: new Set(tags), ckMod, fightOpt, dBond: 0, call, at, vil });
   yield* run(P, c, e, { id: 'scene', ev: e.id, title: fill(c, e.t), bg: e.bg, full: full == null ? !!e.full : full });
   return c.dead ? '죽음' : c.out || null;
 };

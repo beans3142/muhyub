@@ -8,11 +8,14 @@
 const LIFE = G.LIFE, V2 = G.V2; if (!LIFE || !V2) return;
 const CH = G.V2_CHAPTERS || [], I = () => LIFE._in;
 const CHAP = LIFE.CHAP = { LIST: CH };
-CHAP.at = (y, mo) => { let k = 0; for (let i = 0; i < CH.length; i++) if (y > CH[i].y || (y === CH[i].y && (!CH[i].mo || (mo || 1) >= CH[i].mo))) k = i; return k; };
+// 이 생의 장 차례. 천산이 무너진 세상에서는 「재 위의 강호」 다음이 다르다
+const CUT = CH.findIndex(c => c.id === 'ashes') + 1, FALLEN = CH.slice(0, CUT).concat(G.V2_CHAPTERS_FALL || []);
+CHAP.of = P => LIFE.FALL && P && P.world && LIFE.FALL.on(P.world.v2) ? FALLEN : CH;
+CHAP.at = (y, mo, l = CH) => { let k = 0; for (let i = 0; i < l.length; i++) if (y > l[i].y || (y === l[i].y && (!l[i].mo || (mo || 1) >= l[i].mo))) k = i; return k; };
 const X = P => P.world && P.world.v2;
 // 올해의 큰 사건은 해 첫머리에 한꺼번에 불린다. 그 철이 지났을 때만 일어난 것으로 본다
 const happened = (P, id) => { const x = X(P), f = x && x.fired.find(e => e.id === id); return !!f && (f.y < P.year || (f.y === P.year && [3, 6, 9, 11][f.s || 0] <= (P.month || 1))); };
-CHAP.world = (P, c) => { const side = V2.mySide ? V2.mySide(P) : null; const w = c.world.find(e => (!e.side || e.side === side) && (!e.if || e.if.every(id => happened(P, id)))); return w ? w.t : ''; };
+CHAP.world = (P, c) => { const side = V2.mySide ? V2.mySide(P) : null; const w = c.world.find(e => (!e.side || e.side === side) && (!e.if || e.if.every(id => happened(P, id))) && (!e.fa || e.fa.every(c => LIFE.FALL.is(X(P), c)))); return w ? w.t : ''; };
 
 // ---------- 내가 어디에 서 있는가 ----------
 const AGE = a => a < 10 ? '어린아이다.' : a < 16 ? '아직 다 자라지 않았다.' : a < 20 ? '스무 살이 채 안 되었다.' : a < 25 ? '스물을 갓 넘겼다.' : a < 30 ? '서른이 멀지 않다.' : a < 40 ? '서른 줄에 들었다.' : a < 50 ? '마흔 줄에 들었다.' : a < 60 ? '쉰 줄에 들었다.' : a < 70 ? '예순을 넘겼다.' : a < 80 ? '일흔을 넘겼다.' : '나보다 늙은 사람을 찾기 어려운 나이다.';
@@ -80,11 +83,11 @@ CHAP.recap = function (P, a, b) { // 나이 a 이상 b 이하
 function close(P, lastAge) { const c = P.v2.chap, e = c && c.log[c.log.length - 1]; if (!e || e.lines) return e || null; e.lines = CHAP.recap(P, e.age, lastAge); return e; }
 CHAP.turn = function (P) { // 지금 낼 장이 있으면 조각을, 없으면 null을 준다
   if (!P || !P.v2 || !P.alive || !CH.length) return null;
-  const c = P.v2.chap = P.v2.chap || { i: -1, log: [] }, k = CHAP.at(P.year, P.month); if (k <= c.i) return null;
+  const c = P.v2.chap = P.v2.chap || { i: -1, log: [] }, CL = CHAP.of(P), k = CHAP.at(P.year, P.month, CL); if (k <= c.i) return null;
   if (c.i >= 0 && (P.closed || P.plan === '폐관')) return null; // 문을 닫고 있는 동안에는 세상이 바뀐 것을 모른다. 나온 날 쌓인 소식과 함께 안다(v2/engine/systems/inner.js)
-  const before = c.i < 0 ? null : close(P, P.month > 1 ? P.age : P.age - 1), d = CH[k], me = CHAP.me(P), world = CHAP.world(P, d);
+  const before = c.i < 0 ? null : close(P, P.month > 1 ? P.age : P.age - 1), d = CL[k], me = CHAP.me(P), world = CHAP.world(P, d);
   c.i = k; c.log.push({ id: d.id, n: d.n, no: d.no, y: P.year, age: P.age, me, lines: null });
-  I().say(P, `${d.no} 「${d.n}」. ${world}`, 'world', P.month || 1);
+  I().say(P, `\u2063${d.no} 「${d.n}」. ${world}` /* 세상 이야기라 내 소속의 말로 바꾸지 않는다 */, 'world', P.month || 1);
   return { id: d.id, no: d.no, n: d.n, world, me, past: before && before.lines.length ? { n: before.n, lines: before.lines } : null };
 };
 const run0 = LIFE.run;

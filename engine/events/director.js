@@ -87,6 +87,7 @@ DIR.threads = P => { const r = P.R(); return P.age < 15 ? (r < 0.8 ? 1 : 0) : P.
 const LOOSE = new Set(['lead', 'bit', 'arc', 'contact', 'cross', 'boon', 'hear', 'hall', 'mind', 'heir', 'season', 'ybtie', 'vil', 'part']);
 // 이어지는 이야기인가. 클수록 먼저 남는다
 const weigh = function (P, q) {
+  if (q.main) return 9; // 이 시대의 큰 줄기(v2/engine/world/fall.js)
   if (q.k === 'mind') return 9; // 낌새를 이미 보였다. 몇 해에 한 번이다(v2/engine/systems/mind.js)
   if (q.ord || q.part || q.k === 'part' || q.k === 'vil') return 9; // 뒷이야기, 이별과 재회, 귀향
   if (q.k === 'hear') { const s = (G.HEAR || []).find(x => x.id === q.id) || {}; return s.home ? 9 : s.sit || s.march ? 5 : 2; }

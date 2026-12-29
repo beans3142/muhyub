@@ -46,10 +46,11 @@ AIM.set = function (P, id) {
 };
 const end = (P, ok) => { const a = P.v2.aim; if (!a) return; (P.v2.aimLog = P.v2.aimLog || []).push({ id: a.id, t: a.t, y: P.year, age: P.age, ch: a.ch, ok }); P.v2.aim = null; };
 const busy = P => !P.alive || P.age < 16 || P.captivity || P.jail || (P.chain && !P.chain.paused);
-const left = P => { const c = G.V2_CHAPTERS || [], i = P.v2.chap ? P.v2.chap.i : -1; return i >= 0 && c[i + 1] ? c[i + 1].y - P.year : 99; };
+const chaps = P => LIFE.CHAP && LIFE.CHAP.of ? LIFE.CHAP.of(P) : G.V2_CHAPTERS || [];
+const left = P => { const c = chaps(P), i = P.v2.chap ? P.v2.chap.i : -1; return i >= 0 && c[i + 1] ? c[i + 1].y - P.year : 99; };
 function* askAim(P) {
   const l = AIM.list(P); if (l.length < 2) return;
-  const c = (G.V2_CHAPTERS || [])[P.v2.chap.i], log = P.v2.aimLog || [], last = log[log.length - 1], f = last && !last.ok, won = last && last.ok && last.y === P.year;
+  const c = chaps(P)[P.v2.chap.i], log = P.v2.aimLog || [], last = log[log.length - 1], f = last && !last.ok, won = last && last.ok && last.y === P.year;
   const text = won ? '바라던 것 하나를 이루고 나니 손이 허전했다. 다음에는 무엇을 바라고 살지 생각했다.'
     : `${f ? `지난 시절에 마음먹은 일은 이루지 못했다. ` : ''}${P.age < 20 ? '어른들은 이제 네 앞가림은 네가 하라고 했다.' : P.age < 45 ? '세상이 바뀌는데 남들 가는 대로 떠밀려 살고 싶지 않았다.' : '남은 해가 많지 않으니 이것저것 다 쥘 수는 없었다.'} 이 시절에 꼭 이룰 일 하나를 정하기로 했다.`;
   const opts = l.map(k => { const d = DEF[k]; return [d.t(P, d.n ? d.n(P) : null), d.h(P), 'fore']; }); opts.push(['정해 두지 않고 닥치는 대로 산다', '하던 대로 지낸다', 'fore']);

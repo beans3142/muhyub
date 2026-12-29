@@ -41,8 +41,8 @@ let BIGID = null;
 const bigOf = id => { if (!BIGID) { BIGID = {}; for (const b of (V() && V().W && V().W.BIG) || []) BIGID[b.id] = b; } return BIGID[id]; };
 const myFid = P => P.member ? P.member.fid : P.origin && P.origin.f || null;
 // 이름난 고수: 그해 살아 있고 경지가 min 이상인 사람. 경지, 칭호(존>왕), 화경에 먼저 든 순
-// 칭호를 받기 전이라도 오존십왕(v2/data/world.js W.TITLES_1538)에 오를 사람들은 그 세대에서 먼저 꼽힌다
-const fameRank = p => { const l = (V() && V().W && V().W.TITLES_1538) || []; const k = l.findIndex(x => x[1] === p.name); return k < 0 ? 99 : k; };
+// 칭호를 받기 전이라도 오존십왕(v2/data/world.js W.TITLES)에 오를 사람들은 그 세대에서 먼저 꼽힌다
+const fameRank = p => { const l = (V() && V().W && V().W.TITLES) || []; const k = l.findIndex(x => x[1] === p.name); return k < 0 ? 99 : k; };
 A.greats = (P, o = {}) => PEOPLE2().filter(p => aliveV(P, p) && rAt(P, p) >= (o.min || 6) && P.year - p.born <= (o.maxAge || 85)
   && ['정', '사', '마', '중'].includes(facT(p.fid)) /* 관아·금의위 사람은 강호의 천하제일을 다투지 않는다 */ && !(o.fid && p.fid !== o.fid) && !(o.notFid && p.fid === o.notFid) && !(o.jeong && facT(p.fid) !== '정') && !(o.noMa && facT(p.fid) === '마'))
   .sort((a, b) => rAt(P, b) - rAt(P, a) || tRank(titleOf(P, b)) - tRank(titleOf(P, a)) || fameRank(a) - fameRank(b) || (a.hwa || 9999) - (b.hwa || 9999));

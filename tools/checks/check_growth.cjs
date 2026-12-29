@@ -102,7 +102,7 @@ for (let i = 0; i < N; i++) {
     r = g.next(a); }
   lives++; LIFE._curP = P;
   for (const n of P.bonds) { if (n.beast || n.legend || !(n.realm > 0)) continue; people++; const b = n.age < 20 ? '스물 전' : n.age < 30 ? '이십대' : n.age < 45 ? '서른~마흔넷' : n.age < 60 ? '마흔다섯~쉰아홉' : '예순 이상'; if (!n.v2id) (age[b] = age[b] || []).push(n.realm * 3 + (n.stage || 0)); if (process.env.WHO && n.age < 30 && n.realm >= 4) console.log(`  ${n.name} ${n.age} ${nm(n.realm * 3 + (n.stage || 0))} ${n.v2id || ''} ${n.role} ${n.fid || ''} 재질 ${n.tal} 오른 해 ${n.gr && n.gr.up} 만난 해 ${n.met} 올해 ${P.year} 까닭 ${n.gr && n.gr.why || ''}`); if (n.gr && n.gr.log && n.gr.log.length) rises++;
-    if (n.realm >= 7) { const p = n.v2id && V2.person(n.v2id); if (!p || V2.designAt(p, P.year) < 21) { badH++; console.log(`  설계에 없는 현경: ${n.name} ${n.role} ${n.title || ''} 생 ${i} ${P.year}`); } } }
+    if (n.realm >= 7) { const p = n.v2id && V2.person(n.v2id); if (p && p.name === '혁천기' && LIFE.FALL.on(P.world.v2)) continue; /* 산 사람들의 내공을 받아 현경에 오른다(v2/data/fall.js의 RISE) */ if (!p || V2.designAt(p, P.year) < 21) { badH++; console.log(`  설계에 없는 현경: ${n.name} ${n.role} ${n.title || ''} 생 ${i} ${P.year}`); } } }
   if (P.world.v2 && P.year <= 1560) for (const p of V2_PEOPLE) { const x = P.world.v2.people[p.id]; if (/장로/.test(p.seat || '') && x && x.diedY == null && P.year - p.born >= 48 && P.year - p.born <= 75) elders.push(V2.realmAt(p, P.year) * 3 + V2.stageAt(p, P.year)); }
   // 세계만 더 굴린다: 주인공이 없어도 세계의 사람은 자란다
   const ctx = P.world; while (ctx.year < 1560) { WORLDSIM.step(ctx); P.year = ctx.year; snap(P, P.year); } P.year = ctx.year; cells(ctx, ctx.year);

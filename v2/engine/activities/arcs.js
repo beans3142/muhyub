@@ -107,6 +107,7 @@ function eligible(P, X, a) {
   const st = P.v2.arc = P.v2.arc || {};
   if (st[a.id] != null) return false;
   const y = P.year, age = P.age;
+  if (LIFE.FALL && !LIFE.FALL.sceneOk(X, a)) return false;
   const sh = LIFE.FRONT ? LIFE.FRONT.shift(X, a) : 0; if (a.y && (y < a.y[0] + sh || y > a.y[1] + sh)) return false; // 큰 사건이 밀리면 딸린 장면도 밀린다
   if (a.after) for (const id of [].concat(a.after)) { if (!fired(X, id)) return false; const fy = firedY(X, id); if (a.gap && fy != null && (y - fy < a.gap[0] || y - fy > a.gap[1])) return false; }
   // 같은 해에 큰 사건이 여럿이다(2026-12-13 연표 당김: 총공세 논쟁과 단천협이 한 해). 막는 사건이 올해 이 장면의 달보다 늦은 철에 일어나면 아직 일어나지 않은 것으로 본다

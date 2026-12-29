@@ -22,7 +22,6 @@ W.LAND = {
     { on: 'tianshan_raid', lose: { demon: '*' }, take: { league: ['tianshan'] } },
     { on: 'truce_alt', lose: { demon: ['tongguan', 'fengxiang', 'yulin', 'changan', 'weishui', 'taibaishan', 'yanan', 'hanzhong', 'lanzhou', 'ningxia', 'helan', 'kongtong', 'kunlun', 'xining'] } },
     { on: 'warring_peak', take: { heishui: ['jingzhou', 'yichang'] } }, { on: 'sapae', take: { sado: ['changde', 'hongjiang'] } },
-    { on: 'beimang_truce', lose: { demon: '*' }, take: { demon: ['tianshan', 'kashi', 'bosi', 'liusha'] } },
   ],
 };
 // 편마다 마을에 서는 것이 다르다(v2/engine/world/land.js A.seed). 그 편이 쥔 고을의 마을에서 더하고 빼는 몫
