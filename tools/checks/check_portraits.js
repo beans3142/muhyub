@@ -29,12 +29,19 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12)/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
 // 2026-12-29 호위·문지기·그림자 호위 자리: 문파·세가의 호위와 문지기는 제 세력 색을 칠한 전용 그림, 여느 제자는 그 그림을 받지 않는다
 { const pic = o => String(runRaw(`npcFaceOnce(${JSON.stringify(o)}, null)`)), POST = /^(K_sect_(hw|gt)[mf]|HW_|GT_|SH_)/;
-  for (const fid of ['huashan', 'wudang', 'namgung', 'tang']) for (const [role, re, sex, age] of [['호위무사', /^K_sect_hwm1~/, 'm', 28], ['호위무사', /^K_sect_hwf1~/, 'f', 27], ['호위대장', /^K_sect_hwm2~/, 'm', 47], ['호위무사', /^K_sect_hwf2~/, 'f', 44], ['산문 문지기', /^K_sect_gtm1~/, 'm', 30]]) assert.match(pic({ name: '위무', role, fid, sex, age, realm: 2, martial: true }), re, `${fid} ${role} ${sex}${age}`);
+  for (const fid of ['huashan', 'wudang', 'namgung', 'tang']) for (const [role, re, sex, age] of [['호위무사', /^K_sect_hwm[1345]~/, 'm', 28], ['호위무사', /^K_sect_hwf[134]~/, 'f', 27], ['호위대장', /^K_sect_hwm[27]~/, 'm', 47], ['호위무사', /^K_sect_hwf[245]~/, 'f', 44], ['산문 문지기', /^K_sect_gtm1~/, 'm', 30]]) assert.match(pic({ name: '위무', role, fid, sex, age, realm: 2, martial: true }), re, `${fid} ${role} ${sex}${age}`);
+  for (const [role, id, sex, age, fid] of [['산문 문지기', 'K_sect_gtf1~wudang', 'f', 28, 'wudang'], ['산문 문지기', 'K_sect_gtm2~wudang', 'm', 62, 'wudang'], ['그림자 호위', 'SH_m1', 'm', 26, 'tang'], ['그림자 무사', 'SH_f1', 'f', 24, null], ['암위대장', 'SH_m2', 'm', 48, 'namgung'], ['그림자 호위', 'SH_f2', 'f', 45, null], ['상단 호위', /^HW_m[134]$/, 'm', 34, null], ['상단 호위', 'HW_f1', 'f', 30, null], ['늙은 호위무사', 'HW_m2', 'm', 64, null], ['장원 문지기', 'GT_m1', 'm', 56, null], ['부잣집 문지기', 'GT_m2', 'm', 23, null], ['기루 문지기', 'GT_m3', 'm', 34, null], ['성문 문지기', 'GT_m4', 'm', 38, null]]) assert.match(pic({ name: '위무', role, fid, sex, age, realm: 1, martial: true }), id instanceof RegExp ? id : new RegExp(`^${id}$`), `${role} ${sex}${age}`);
+  // 세력과 옷: 동영 사람은 동영 차림, 물길의 수적은 산적 털옷을 입지 않고, 소림은 황토 승복 하나, 여느 사람은 동영 그림을 받지 않는다
+  for (const sex of ['m', 'f']) for (const age of [22, 40, 50]) for (let i = 0; i < 8; i++) { const o = { name: `세${i}`, sex, age, realm: 2, martial: true };
+    assert.match(pic({ ...o, role: '낭인', fid: 'dongying' }), /^Z_dongying_/, `동영 ${sex}${age}`);
+    assert(!/^(Z_dongying|Z_black_[123]|C15|C15f|C15_n1|C13f_s4)(~|$)/.test(pic({ ...o, role: '졸개', fid: 'river' })), `수적 ${sex}${age}`);
+    assert(!/^(N07|M17|C22)(~|$)/.test(pic({ ...o, role: '제자', fid: 'shaolin' })), `소림 ${sex}${age}`);
+    assert(!/^Z_dongying/.test(pic({ ...o, role: '떠돌이 무사' })), `떠돌이 ${sex}${age}`); }
   for (const role of ['이대제자', '무사', '당주', '사형', '검객', '장로']) for (const fid of ['huashan', 'namgung', null]) for (const sex of ['m', 'f']) for (const age of [27, 46, 61]) for (let i = 0; i < 6; i++) assert(!POST.test(pic({ name: `여느${i}`, role, fid, sex, age, realm: 2, martial: true })), `${role}가 호위·문지기 그림을 받았다`); }
 // 2026-12-26 사람과 그림의 짝: 규칙이 지켜졌는지가 아니라, 그 역할의 사람이 그 일로 보이는 그림을 받는지 본다
 // 맞는 그림이 없으면 남의 옷 대신 검은 실루엣(2026-12-26). 맞는 그림이 있는 사람은 실루엣이 되지 않는다
 { const pic = o => run(`npcFaceOnce(${JSON.stringify(o)}, null)`);
-  assert.equal(pic({ name: '가', role: '탁발 나온 어린 스님', sex: 'm', age: 8, realm: 0 }), 'SIL_m0', '어린 스님 그림이 없으면 실루엣');
+  assert.match(pic({ name: '가', role: '탁발 나온 어린 스님', sex: 'm', age: 8, realm: 0 }), /^Z_monk_7~/, '어린 스님은 동자승 그림');
   for (const [role, sex, age] of [['농부', 'm', 40], ['이웃 처녀', 'f', 20], ['떠돌이 무사', 'm', 30], ['객잔 주인', 'm', 50], ['마을 노인', 'm', 88]]) for (let i = 0; i < 8; i++) assert(!/^SIL_/.test(pic({ name: `실${i}`, role, sex, age, realm: 0 })), `${role} ${age}: 맞는 그림이 있는데 실루엣`);
   for (let i = 0; i < 12; i++) assert(!/^A18/.test(pic({ name: `화${i}`, role: '화산의 나무꾼', sex: 'f', age: 39, realm: 0 })), '나무꾼 여인이 비단옷'); }
 { const M = runRaw('PORTRAIT_META'), pic = o => { const id = run(`npcFaceOnce(${JSON.stringify(o)}, null)`); return id ? String(id).split('~')[0] : null; }, bad = [];

@@ -237,6 +237,8 @@ const OWN_ART = { beast: ['C27', 'C27f', 'C26m_n4'], bingung: ['C25f_n2'] };
 const MONK_BAND = new Set(['C23_2', 'C23_3']); // C23·C23f는 주황 천이 살색과 겹쳐 색을 바꾸면 얼룩진다. 소림만 쓴다
 // 열 살 아래 문파 아이가 입는 그림: 무복과 똑같은 두 키 색 옷(웃옷 파랑, 띠·바지 초록)을 입은 성한 차림의 꼬마(2026-12-24). 누더기·맨발 그림은 뺀다
 const SECT_TOT = { m: ['A02_2', 'A02_n1'], f: ['A05_n1', 'A05_2', 'A05_3'] };
+// 절의 아이는 머리 깎은 동자승이 섞인다(2026-12-29)
+const TEMPLE_TOT = { m: ['Z_monk_7', ...SECT_TOT.m], f: ['Z_monk_8', ...SECT_TOT.f] };
 const isTot = id => SECT_TOT.m.includes(artFile(id || '')) || SECT_TOT.f.includes(artFile(id || ''));
 const facWear = (f, id) => {
   const k = artFile(id), m = window.PORTRAIT_META && PORTRAIT_META[k]; if (!m) return false;
@@ -628,7 +630,7 @@ const roleCore = r => { r = String(r || '').replace(/형제자매/g, '형제').r
 // 역할이 콕 집는 그림: 맞으면 덤을 준다
 const PREF_PIC = [[/포졸|포쾌|옥졸|나졸/, ['C19', 'C19f', 'E06', 'E06_n1', 'E06_n2']], [/관주/, ['D07']], [/탐관|지현|현령|원님/, ['C21', 'C21_s2', 'C21f', 'A21', 'N12']], [/포두|포교/, ['E06', 'E06_s3']], [/백호|천호|군 장수|^장수$|장군|군관/, ['B24', 'B24_s2', 'B24_s4', 'B25', 'N08', 'N11']],
   [/라마|포달랍|천축/, ['M21', 'M09', 'C26m_n1', 'C26m_n3']], [/초원|달단|몽골/, ['C25', 'C25f']], [/서역|파사|색목|오아시스/, ['C26', 'C26m', 'C26m_s4', 'M12']],
-  [/은거/, ['D03', 'D04']], [/이장|촌장/, ['E01', 'E01_s3', 'E03_n1']], [/집사|청지기|사자$/, ['D14', 'D14_s2', 'C05_s2']], [/중매/, ['E03']], [/하오문/, ['E05']], [/흑점|장물|도박장|고리대금|거간/, ['D12']], [/장터|채소|나물/, ['G11']], [/금의위/, ['C20', 'C20f']], [/마님|안주인/, ['G03', 'G04']]];
+  [/은거/, ['D03', 'D04']], [/이장|촌장/, ['E01', 'E01_s3', 'E03_n1', 'Z_village', 'Z_village_5b']], [/집사|청지기|사자$/, ['D14', 'D14_s2', 'C05_s2']], [/중매/, ['E03']], [/하오문/, ['E05']], [/흑점|장물|도박장|고리대금|거간/, ['D12']], [/장터|채소|나물/, ['G11']], [/금의위/, ['C20', 'C20f']], [/마님|안주인/, ['G03', 'G04']]];
 function npcClasses(n, P, age) {
   const w = {}, put = (c, v) => { w[c] = Math.max(w[c] || 0, v); };
   // 정체를 숨긴 사람은 소속만 감춘다. 이름표가 「길에서 만난 무인」이면 소속 표시 없는 무인 차림이고(전에는 주판 든 장사꾼·낚시꾼 그림이었다, 2026-12-24), 그 밖에는 평민 차림
@@ -667,7 +669,7 @@ function npcClasses(n, P, age) {
 // 아버지·외삼촌·옛 동무가 모두 그 얼굴로 나왔다(생 135번에 601번, 2026-12-24)
 const PLAIN_FOLK = new WeakSet();
 // 2026-12-26 눈으로 다시 가름: 붓·주판·열쇠 꾸러미·약통을 든 그림(선비 B22, 장사꾼 C18·B12, 집사 D14_n4, 서리 E03_n1, 의녀 B28)은 빼고, 손에 든 것이 살림살이거나 없는 그림만 남겼다
-const PLAIN_PIC = new Set('A23_n2 A23_n3 A23_n4 A23_n5 A23_n6 A26_n3 A26_n4 A26_n5 E01_n4 E01_n5 E01_n6 E04_n5 E04_n6 B07 B07_s2 C28_2 C28_3 D14_n3 A23_n1 N02 E01_s3 E01_n1 E01_n3 E01 E01_n2 B13_n8 G12 G11 B02_n3 B02_s4 B01_s2 E02_s2 B01 E02_n2 B02_s2 B02_n1 B02_n2 B02_n4 E02_n1 B01_s4'.split(' '));
+const PLAIN_PIC = new Set('Z_village_1 Z_village_2 Z_village_3 Z_village_5b Z_farm_1 Z_farm_2 Z_farm_3 Z_farm_4 Z_farm_5 Z_porter_1 Z_porter_2 Z_craft_1 Z_craft_3 Z_craft_4 A23_n2 A23_n3 A23_n4 A23_n5 A23_n6 A26_n3 A26_n4 A26_n5 E01_n4 E01_n5 E01_n6 E04_n5 E04_n6 B07 B07_s2 C28_2 C28_3 D14_n3 A23_n1 N02 E01_s3 E01_n1 E01_n3 E01 E01_n2 B13_n8 G12 G11 B02_n3 B02_s4 B01_s2 E02_s2 B01 E02_n2 B02_s2 B02_n1 B02_n2 B02_n4 E02_n1 B01_s4'.split(' '));
 // 하는 일이 뻔히 보이는 물건을 든 평민 그림: 그 일을 하는 사람에게만 제값을 주고 나머지에게는 뒤로 민다. off가 큰 음식 그림은 아예 쓰지 않는다
 const JOB_PIC = [
   { ids: 'A08_2 A08_2_s2 A23 A29_n1', re: /객잔|주막|숙수|점소이|주루|술집|주모|국밥|찻집|어멈|만두|요리|하녀|부엌/, car: /cook/, home: true, off: 99 },
@@ -695,7 +697,7 @@ const jobHit = (k, n) => { const j = JOB_OF.get(artFile(k)); return !!j && (j.re
 const jobOff = (k, n, age) => { const j = JOB_OF.get(artFile(k)); if (!j || jobHit(k, n)) return 0;
   if (j.home && n.sex === 'f' && age >= 26 && (n.family || /모$|머니|아낙|어미|과부|할미|노파/.test(n.role || ''))) return 0; return age < 16 && j.off < 99 && (!n.fid || n.family) ? Math.min(j.home ? 1 : 3, j.off) : j.off; }; // 빨래는 어느 집 딸아이나 돕는다
 // 관부 그림 가운데 붓을 쥔 벼슬아치 차림. 지현이 포두 옷을, 백호가 부채 든 문관 옷을 입지 않게 가른다
-const CIVIL_GOV = new Set(['A21', 'B24_n3', 'B26', 'C19f_n1', 'C21', 'C21f', 'C21_s2', 'N12']);
+const CIVIL_GOV = new Set(['Z_gov_2', 'Z_gov_3', 'Z_gov_5', 'A21', 'B24_n3', 'B26', 'C19f_n1', 'C21', 'C21f', 'C21_s2', 'N12']);
 const CIVIL_GOV_ROLE = /지현|현령|원님|탐관|나리|관리|관원|어사|대신|(?<!터줏)대감|사신|서리|아전|시관|학관|세리|지부|태감|환관|내관/, ARMS_GOV_ROLE = /장수|백호|천호|장군|군관|병사|병졸|군졸|포두|포졸|포쾌|포교|나졸|관병|옥졸|옥리|순라|교두|교관|군호|친병|소기|진무|지휘|토벌/;
 // 고장 차림이 뚜렷한 새외 그림은 그 고장 사람에게만
 // 창·활을 든 졸병 그림은 장수와 천호에게 주지 않는다
@@ -709,8 +711,12 @@ const ONLY_PIC = {
   B30_n1: [/하오문|정보|거간|객잔|주루|주막|찻집/, 'haomun'], // 찻쟁반 든 하오문 여인
   D14_n1: [/하인|하녀|시녀|시동|심부름|찻|객잔|주막|가솔|종$/, null], // 찻쟁반 든 계집아이가 맹의 전령으로 나왔다
   G08: [/기루|기방|기녀|요녀|색공|미인계|포주/, null], D12_n3: [/장물|전당|골동|감정|흑점|고리대금|거간/, 'heidian'] };
-const LAND_PIC = { C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
-const landOk = (k, n) => { const o = ONLY_PIC[k]; if (o && !o[0].test(n.role || '') && !(o[1] && n.fid === o[1])) return false; if (/의승$|라마/.test(n.role || '') && (PORTRAIT_META[k] || {}).cls === 'foreign' && !/^(M21|C26m_n1)$/.test(k)) return false; /* 새외 승려는 승려 차림만 */ const l = LAND_PIC[k]; return !l || n.fid === l[0] || l[1].test(n.role || ''); };
+// 털옷 입은 산사람 차림은 산채와 마적에게만. 물길의 수적과 왜의 낭인에게는 안 맞는다
+const HILL = [['nokrim', 'mazei'], /산적|녹림|산채|채주|마적|두목|산길|흑도/, true]; // 셋째 칸: 다른 세력 사람은 역할 이름이 맞아도 안 된다
+const DONGYING = [['dongying', 'dongyingro'], /동영|왜구|왜인|사무라이/];
+const LAND_PIC = { Z_black_1: HILL, Z_black_2: HILL, Z_black_3: HILL, C15: HILL, C15f: HILL, C15_n1: HILL, C13f_s4: HILL, Z_dongying_1: DONGYING, Z_dongying_2: DONGYING, Z_dongying_3: DONGYING, Z_black_5: ['', /마적|초원|북방|달단|몽골|변방/], Z_black_4: [['river', 'haisha'], /수적|수로|수채|해적|강패|뱃길/], C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
+const landOk = (k, n) => { const o = ONLY_PIC[k]; if (o && !o[0].test(n.role || '') && !(o[1] && n.fid === o[1])) return false; if (/의승$|라마/.test(n.role || '') && (PORTRAIT_META[k] || {}).cls === 'foreign' && !/^(M21|C26m_n1)$/.test(k)) return false; /* 새외 승려는 승려 차림만 */ const l = LAND_PIC[k]; return !l || onLand(l, n) || !(l[2] && n.fid) && l[1].test(n.role || ''); };
+const onLand = (l, n) => !!n.fid && [].concat(l[0]).includes(n.fid);
 // 맞는 그림이 다 나와서 남은 것이 남의 일감을 든 그림뿐이면, 나이가 가까운 수수한 평민 차림에서 사람마다 하나
 // 앓는 사람·상을 당한 사람에게 일감 든 그림·웃는 그림은 쓰지 않는다(원장 L-A449)
 const moodOk = (k, n) => { const tg = (PORTRAIT_META[k] || {}).tag || [], r = n.role || ''; if (/앓|병든|병자|환자|누운|죽어 가|기침|열병/.test(r) && (tg.includes('tool') || tg.includes('smile') || JOB_OF.has(artFile(k)))) return false; if (/잃은|상주|과부|홀로 남|곡하/.test(r) && tg.includes('smile')) return false; return !tg.includes('gat') && !tg.includes('baby'); };
@@ -724,17 +730,26 @@ const RETIRED = new Set(['B32_2', 'B32_3', 'C23f', 'C10f_n8']); // C10f_n8은 �
 // K_sect_hw·gt는 키 색 옷이라 문파·세가 색으로 칠한다. HW 상단 호위, GT_m1·m2 부잣집, GT_m3 기루·노름방, GT_m4 관아·성문, SH 그림자 호위
 const POST_PIC = /^(K_sect_(hw|gt)[mf]|HW_|GT_|SH_)/;
 const POST_PALS = ['c_slate', 'c_indigo', 'c_brown', 'c_teal'];
+// 동영 사람은 나이가 조금 멀어도 제 고장 차림이 먼저다. 털옷 두른 산적 그림이 왜의 검객으로 나오던 것(2026-12-29)
+function dongyingPic(n, P) {
+  if (!['dongying', 'dongyingro'].includes(n.fid) || n.family || n.disguise) return null;
+  const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', gap = k => Math.abs(PORTRAIT_META[k].age - age);
+  const k = age >= 16 && Object.keys(window.PORTRAIT_META || {}).filter(x => /^Z_dongying_/.test(x) && hasArt(x) && PORTRAIT_META[x].sex === sex && gap(x) <= 25).sort((a, b) => gap(a) - gap(b))[0];
+  return k || null;
+}
 function postPic(n, P) {
   const role = roleCore(n.role), age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm';
   if (n.family || n.disguise || age < 16) return null;
-  const shade = /그림자 (?:호위|무사)|암위|은신 ?호위/.test(role), gate = /문지기|수문장|수문 무사/.test(role), guard = /호위/.test(role) && !/집사/.test(role);
+  const shade = /그림자 (?:호위|무사)|암위|은신 ?호위/.test(role), gate = /문지기|수문장|수문 무사/.test(role) && !/수문지기/.test(role), guard = /호위/.test(role) && !/집사/.test(role);
   if (!shade && !gate && !guard) return null;
   const f = n.fid && L.facDef(n.fid), keyed = !!f && KID_SECT(f) && f.rel !== '불';
   // 소림·개방·마교·관부처럼 전용 복장이 있는 세력은 제 옷을 입는다. 그림자 호위의 야행의만 어느 세력에서나 같다
   if (f && !keyed && !shade && !['merchants', 'escortunion'].includes(f.id)) return null;
-  const want = shade ? /^SH_/ : gate ? (keyed ? /^K_sect_gt/ : /기루|기방|노름|도박|주루/.test(role) ? /^GT_m3$/ : /관아|성문|관문|현청|부청|수문/.test(role) ? /^GT_m4$/ : /^GT_m[12]$/) : keyed ? /^K_sect_hw/ : /상단|표행|상행/.test(role) || f ? /^HW_[mf]1$/ : /^(K_sect_hw|HW_m2)/;
+  const want = shade ? /^SH_/ : gate ? (keyed ? /^K_sect_gt/ : /기루|기방|노름|도박|주루/.test(role) ? /^GT_m3$/ : /관아|관사|성문|관문|현청|부청|수문/.test(role) ? /^GT_m4$/ : /^GT_m[12]$/) : keyed ? /^K_sect_hw/ : /상단|표행|상행/.test(role) || f ? /^HW_(m1|f1|m3|m4)$/ : /^(K_sect_hw|HW_m2)/;
   const gap = k => Math.abs(PORTRAIT_META[k].age - age), all = Object.keys(window.PORTRAIT_META || {}).filter(k => want.test(k) && hasArt(k) && PORTRAIT_META[k].sex === sex && gap(k) <= 18);
-  const free = FIT_AVOID ? all.filter(k => !FIT_AVOID.has(k)) : all, l = (free.length ? free : all).sort((a, b) => gap(a) - gap(b) || (a < b ? -1 : 1)), k = l[0];
+  const free = FIT_AVOID ? all.filter(k => !FIT_AVOID.has(k)) : all, l0 = free.length ? free : all, least = Math.min(...l0.map(gap)),
+    // 나이가 비슷한 그림이 여럿이면 사람마다 하나로 정한다(그림을 더 넣어도 이미 뽑힌 사람의 그림은 거의 그대로)
+    lot = k => { const h = hashStr((n.name || role) + '|post|' + k); return Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; }, k = l0.filter(x => gap(x) <= Math.max(6, least + 3)).sort((a, b) => lot(b) - lot(a) || (a < b ? -1 : 1))[0];
   if (!k) return null;
   return !/^K_sect/.test(k) ? k : keyed ? facPaint(f, k) : k + '~' + POST_PALS[hashStr((n.name || role) + '|post') % POST_PALS.length];
 }
@@ -745,7 +760,7 @@ let FIT_AVOID = null, FIT_WIDE = 10; // FIT_WIDE: 다른 그림을 찾을 때 �
 let FIT_PREV = null;
 const graphScore = (prev, k, age) => { const g = window.FACE_GRAPH && FACE_GRAPH[prev], m = PORTRAIT_META[k], l = g && m && g[faceStage(age)] && g[faceStage(age)][m.cls]; if (!l) return 0; for (let i = 0; i < l.length; i += 2) if (l[i] === k) return l[i + 1]; return 0; };
 // 손에 먹을 것·쟁반·주전자를 든 그림(2026-12-16 사용자: 만두 든 놈이 싸움 상대로 계속 나온다). 무공을 하는 사람·싸움 상대에게는 쓰지 않는다. 같은 줄기(meta.line)의 성장판도 같은 물건을 든다
-const PROP_LINE = new Set(['A08_2', 'A01', 'A03_3', 'K_sect_km_2', 'B13_n7', 'B13_n5', 'D14_n1', 'B30_n1', 'E05_n3', 'A29_n1', 'A23', 'A07_n1']);
+const PROP_LINE = new Set(['Z_inn_2', 'Z_civ_14', 'Z_shady_6', 'Z_shady_4', 'A08_2', 'A01', 'A03_3', 'K_sect_km_2', 'B13_n7', 'B13_n5', 'D14_n1', 'B30_n1', 'E05_n3', 'A29_n1', 'A23', 'A07_n1']);
 // 옛 전설 인물 그림(N·M) 가운데 부류가 없는 것은 그 사람만의 얼굴이다. 부류를 붙인 것(tools/assets/gen_portrait_meta.js LEGEND_NPC)은 여느 그림처럼 고른다
 const legendArt = id => /^[NM]\d/.test(id || '') && !((window.PORTRAIT_META || {})[artFile(id)] || {}).cls;
 const propArt = k => { const m = window.PORTRAIT_META && PORTRAIT_META[artFile(k || '')]; return !!m && (PROP_LINE.has(m.line || '') || PROP_LINE.has(artFile(k).replace(/_s\d$/, ''))); };
@@ -760,7 +775,7 @@ const facKid = (n, P) => {
   if (!f || age >= 16 || KID_SECT(f) || !(f.id === 'gaibang' || f.id === 'shaolin' || f.lad === 'guard')) return null;
   const young = age < 10, pal = f.id === 'gaibang' ? 'e_poor' : f.id === 'shaolin' ? 'f_ochre' : 'f_crimson';
   const list = f.id === 'gaibang' ? (young ? { m: ['A01'], f: ['A04'] } : { m: ['A07_n1'], f: ['A10'] })[sex]
-    : young ? SECT_TOT[sex] : f.id === 'shaolin' && sex === 'm' ? ['F_shaolin_0m', 'F_shaolin_0m_n1', 'F_shaolin_0m_n2'] : PIC_POOL().filter(k => /^K_sect_k/.test(k) && PORTRAIT_META[k].sex === sex);
+    : young ? (f.id === 'shaolin' ? TEMPLE_TOT : SECT_TOT)[sex] : f.id === 'shaolin' && sex === 'm' ? ['F_shaolin_0m', 'F_shaolin_0m_n1', 'F_shaolin_0m_n2'] : PIC_POOL().filter(k => /^K_sect_k/.test(k) && PORTRAIT_META[k].sex === sex);
   const l = list.filter(k => hasArt(k)), free = l.filter(k => !(FIT_AVOID && FIT_AVOID.has(k))), pool = free.length ? free : l; if (!pool.length) return null;
   const hv = hashStr((n.name || n.role) + '|kid'), id = pool[((hv ^ (hv >>> 13)) >>> 0) % pool.length];
   return PORTRAIT_META[id].pal || /^K_sect/.test(id) ? id + '~' + pal : id;
@@ -788,7 +803,7 @@ function fitFace0(n, P, cand, leadOk) {
   const nf = n.fid && !n.disguise && !/복면/.test(role) && L.facDef(n.fid), worn = nf && !!w[FAC_CLS(nf)] && (!n.family || n.kinFac) ? nf : null, keyed = worn && KID_SECT(worn);
   // 열 살 아래 문파 아이는 제 나이 꼬마 그림 가운데서. 한 생에 아이가 많아 다 쓰였으면 아래에서 열 살 무렵 무복 그림을 고른다
   if (keyed && sectKid(age, n.fid)) {
-    const hv = hashStr((n.name || role) + '|tot'), tot = SECT_TOT[sex].filter(k => hasArt(k) && !(FIT_AVOID && FIT_AVOID.has(k)));
+    const hv = hashStr((n.name || role) + '|tot'), tot = (worn.rel === '불' ? TEMPLE_TOT : SECT_TOT)[sex].filter(k => hasArt(k) && !(FIT_AVOID && FIT_AVOID.has(k)));
     if (tot.length) { const out = tot[((hv ^ (hv >>> 13)) >>> 0) % tot.length]; if (!FIT_AVOID) fitCache.set(key, out); return out; }
   }
   // 평민에게 함께 쓰는 생업 차림도 나이가 가까울 때만(스물여덟 사내에게 열일곱 얼굴이 가지 않게)
@@ -797,6 +812,8 @@ function fitFace0(n, P, cand, leadOk) {
   for (const k of PIC_POOL()) {
     const m = PORTRAIT_META[k];
     if (keyed && !facWear(worn, k)) continue;
+    // 소림은 황토 승복 하나로 맞춘다. 색을 못 바꾸는 흰 장삼(N07)과 회색 승복(M17·C22)이 섞여 나왔다(2026-12-29)
+    if (n.fid === 'shaolin' && !n.disguise && m.cls === 'monk' && !m.pal && !/^F_shaolin/.test(k) && !MONK_BAND.has(k)) continue;
     // 무림맹 수장 옷(C09)은 무림맹 사람에게만
     if (/^C09f?$/.test(k) && n.fid !== 'league' && (n.fid || !/맹주|장문/.test(n.role || '') || /젊은/.test(n.role || ''))) continue;
     if (m.sex !== sex || faceStage(m.age) !== stA || !(w[m.cls] > 0 || folk && PLAIN_PIC.has(k) && toolOk(k, n) && ageNear(m))) continue;
@@ -805,7 +822,7 @@ function fitFace0(n, P, cand, leadOk) {
     const off = keyed ? 0 : jobOff(k, n, age); if (off >= 99 || !landOk(k, n)) continue;
     // 다른 세력 전용 그림(F_소속_…)은 그 소속 사람에게만
     // (소림 승복 F_shaolin은 다른 절의 승려에게도 쓴다. 승복은 절마다 크게 다르지 않다)
-    const own = n.fid && k.startsWith(`F_${n.fid}_`);
+    const own = n.fid && (k.startsWith(`F_${n.fid}_`) || n.fid === 'gaibang' && /^Z_beggar_/.test(k));
     if (/^F_/.test(k) && !own && m.cls !== 'monk' && !(/^F_gaibang_1[mf]_tmp1$/.test(k) && /거지|걸인|구걸|동냥/.test(n.role || ''))) continue; // 중년 거지는 누더기 그림이 이것뿐이다
     // 키 색 무복(K_sect_…)은 그 색을 가진 정파·도가 문파 사람에게만. 소속이 없거나 절·새외·사파 사람이 입으면 문파 색이 안 칠해져 가슴 표식이 흰 네모로 남는다
     if (/^K_sect/.test(k)) { const kf = n.fid && L.facDef(n.fid); if (!kf || !(KID_SECT(kf) || kf.id === 'shaolin' && m.sex === 'f')) continue;
@@ -832,7 +849,7 @@ function fitFace0(n, P, cand, leadOk) {
     if (m.cls === 'gov' && (CIVIL_GOV_ROLE.test(core) && !CIVIL_GOV.has(k) || (ARMS_GOV_ROLE.test(core) || n.fid && !n.family && !CIVIL_GOV_ROLE.test(core)) && CIVIL_GOV.has(k))) s -= 20; // 금의위의 「같은 패」가 붓 쥔 문관으로 나왔다
     if (SOLDIER_PIC.has(k) && GENERAL_ROLE.test(core)) s -= 30;
     if (own) s += 30;
-    if (n.fid && LAND_PIC[k] && LAND_PIC[k][0] === n.fid) s += 25; // 야수궁·빙궁만의 옷
+    if (n.fid && LAND_PIC[k] && onLand(LAND_PIC[k], n)) s += 25; // 야수궁·빙궁만의 옷
     // 우두머리 그림은 우두머리에게만(늙은 채주 그림이 강론하는 장로로 나오던 문제)
     if (m.lead && !boss && !leadOk) continue;
     // 우두머리 역할은 역할 규칙이 졸개 그림을 골랐어도 같은 부류의 우두머리 그림이 이긴다(후보 덤 25보다 크게). 15일 때 운림검관 문주가 중년 무인(C07) 그림으로 나왔다(2026-12-09)
@@ -1020,7 +1037,7 @@ function npcFaceOnce(n, P) {
   n = kinFid(withFid(roleSex(n), P), P);
   const id0 = npcFace0(n, P); if (!id0 || id0[0] === 'N' || id0[0] === 'M') return id0;
   const kid = facKid(n, P); if (kid) return kid;
-  const post = postPic(n, P); if (post) return post;
+  const post = postPic(n, P) || dongyingPic(n, P); if (post) return post;
   // 맞는 부류 그림이 키 색 무복뿐이라 걸러졌으면(사파 곡·새외 문파) 역할 규칙이 고른 그림을 그대로 쓴다
   let id = nearJob(n, P, fitFace(n, P, id0)) || (/^K_sect|^F_/.test(id0) ? null : (jobOff(id0, n, npcAge(n, P)) || (PORTRAIT_META[artFile(id0)] && !moodOk(artFile(id0), n))) ? plainPic(n, P) || id0 : id0);
   id = orSil(id, n, P); if (!id || isSil(id)) return id || null;
