@@ -9,7 +9,7 @@ T.kind = t => t.mz ? 'g' : t.lawn ? 'g' : KIND[t.t] || 'x';
 // 풀빛은 칸마다 튀지 않고 넓게 번진다
 T.tone = (a, b, i, j) => { const n = noise(i / 7, j / 7, '풀빛') * .86 + noise(i / 3, j / 3, '잔풀') * .14, u = Math.round(clamp((n - .22) * 1.8, 0, 1) * 24) / 24; return K.hex(mix3(sh(a, .955), sh(b, 1.02), u)); };
 // 물에서 뭍까지의 거리. 고을마다 한 번만 잰다
-T.water = (d, pond, snow) => { const u = clamp(d / 5, 0, 1); return snow ? mix3('#d6e8ea', '#a9cdd6', u) : mix3(pond ? '#9fcbb8' : '#9ccfc6', pond ? '#6fb0a8' : '#5b9fab', u); };
+T.water = (d, pond, snow) => { const u = clamp(d / 5, 0, 1); return snow ? mix3('#d6e8ea', '#a9cdd6', u) : mix3(pond ? '#a6d1bd' : '#a4d5cb', pond ? '#559a97' : '#4a8fa0', u); };
 T.deep = o => { if (o.dp9) return o.dp9; const N = o.n, g = o.g, D = new Uint8Array((N + 1) * (N + 1)).fill(9), M = N + 1, Q = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const k = T.kind(g[i][j]); if (k !== 'w' && k !== 'b') for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const q = (i + a) * M + j + b; if (D[q]) { D[q] = 0; Q.push(q); } } }
   for (let h = 0; h < Q.length; h++) { const q = Q[h], i = Math.floor(q / M), j = q % M; if (D[q] >= 6) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x > N || y > N) continue; const w = x * M + y; if (D[w] > D[q] + 1) { D[w] = D[q] + 1; Q.push(w); } } } return o.dp9 = D; };
 // 칸 안의 굽은 모양. off(a, b)는 그쪽 이웃이 다른 땅인가를 말한다. all은 둘레 전체, cut은 다른 땅과 맞닿은 선들이다

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `9fcc584ebbfb51730d992981ca93cc2554ec97866493efb84f9395f0924bd4e2`
+런타임 지문: `0d5899364d3c353d609f7237109ad0d84d9d273b7b055c83d62aa18569c0e225`
 
 ## 도메인별 핵심 경로
 
@@ -1508,10 +1508,11 @@ base: `(없음)`
 | [v4/scene.js](../../../v4/scene.js) | 56 | 직접 src 목록 없음 |
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 371 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 105 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 107 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 105 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 45 | 직접 src 목록 없음 |
+| [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 
 ## 데이터
 
