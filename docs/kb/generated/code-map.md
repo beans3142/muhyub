@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d79b78126a3d4e9300d11db4a02a4a58c3868e98d1a3dfd188539b2b5951eee2`
+런타임 지문: `a01f1c96f8bc7b0816ea15370661e8589d7f697a5eeb1099cd03a4ba773d66b0`
 
 ## 도메인별 핵심 경로
 
@@ -1494,14 +1494,14 @@ base: `(없음)`
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
 | [v4/cast.js](../../../v4/cast.js) | 31 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 160 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 40 | 직접 src 목록 없음 |
-| [v4/forms.js](../../../v4/forms.js) | 51 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 165 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 50 | 직접 src 목록 없음 |
+| [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 36 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 67 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 14 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 26 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 28 | 직접 src 목록 없음 |
 
 ## 데이터
 
