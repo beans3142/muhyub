@@ -26,6 +26,7 @@ const fit = g => (((G.V2_LEADS || {})[g.p.id] || {}).traits || {}).born ? G.V2_L
 const star = g => ((G.V2_LEADS || {})[g.p.id] || {}).tier === '주연' && facT(g.p) !== '관'; // 관부의 곽은설은 대회장을 지켜보러 온다
 const luck = (P, id) => { let h = P.seed | 0; for (const c of id + P.year) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
 const worth = (P, g) => g.cell + ((g.p.talent || 88) - 80) / 6 + fit(g) + (star(g) ? 99 : 0) + luck(P, g.p.id);
+Y.able = able; // v4/hong.js가 맹문 앞에 지금 살아 있는 후기지수를 세울 때 읽는다
 Y.reps = function (P) {
   const X = P.world.v2, all = X.ybReps = X.ybReps || {}; if (all[P.year]) return all[P.year];
   const by = {}, r = all[P.year] = { rep: {}, aide: [] };

@@ -7,7 +7,7 @@ const S = G.TILESITE = {}, D = (near, names, look, ...maps) => { const [c1, c2, 
 D('길', '객잔', '갈 회 나', 'LLh/qCu', 'LL/kQ', 'hLL/h.q', 'kkL/C.L');
 D('길', '찻집', '녹 초 나', 'LO', 'Hc/.b', 'U./.w');
 D('장', '주루', '적 갈 붉', 'LLq/LL.', 'LL/LL/q.');
-D('뒷', '기루', '자 적 붉', 'LLLq/c~~k/q~~k', 'kLL/cLL/q.q', 'LL.LL/q~+~q');
+D('등', '기루', '자 적 붉', 'LLLq/c~~k/q~~k', 'kLL/cLL/q.q', 'LL.LL/q~+~q');
 D('뒷', '도박장', '흑 회 검', 'HHj/q.k', 'kHH/.q.', 'RH/.H');
 D('뒷', '귀시', '흑 자 검', 'XqX/Z.Z', 'nZq/X.Z');
 D('뒷', '빈민굴', '초 초 흙', 'XxX/.eX/x.u', 'xX.x/X.y./.xXx', 'XX/xe/jX');

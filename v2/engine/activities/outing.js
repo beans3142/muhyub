@@ -37,7 +37,7 @@ OUT.why = function (P) {
   if (P.chain && !P.chain.paused) return S.chain;
   if ((P.hurt || 0) >= 3 || (P.brink && P.brink.open)) return S.hurt;
   if (LIFE.LOVE && LIFE.LOVE.heavy && LIFE.LOVE.heavy(P)) return S.preg;
-  if (year(P).q[season(P)]) return S.season;
+  if (!P.outIn && year(P).q[season(P)]) return S.season; // outIn: 제 발로 걸어 들어간 술자리(v4). 문 앞까지 왔으니 철마다 한 번이라는 셈을 하지 않는다
   return '';
 };
 OUT.word = P => T.word[kindOf(P)] || T.word.특수;
@@ -52,7 +52,7 @@ OUT.places = function (P) {
   if (shops.length && P.age >= 8) add('shops');
   if (bound(P)) { if (I().heartArt(P) && !P.flags.crippled) add('breath'); add('range', { n: '연무장 과녁', d: '연무장 끝에 과녁이 서 있다. 손끝과 눈을 볼 수 있다.' }); return out; }
   if (kid) { add('tale'); add('candy'); add('toho'); if (P.age >= 10) add('shrine'); return out; }
-  add('inn');
+  add('inn'); if (P.walks && PLACE.gibang && ((G.LAND || {}).PLEASURE || []).includes(town(P))) add('gibang'); if (P.walks && town(P) === 'luoyang' && !(LIFE.FA && P.world && P.world.v2 && ['멸문', '준멸문'].includes((P.world.v2.state || {}).league))) add('gunyeong'); // 홍등 거리의 기루. 제 발로 다니는 판에서만
   const dark = ['gang', 'bandit', 'info', 'assassin'].includes(lad) || P.align <= -20;
   if (tk === '성' || tk === '물' || tk === '관문' || dark) { if (monk(P)) add('den', { open: false, why: '문 앞에서 발이 멎었다. 계를 받은 몸으로 넘을 문턱이 아니다.' }); else add('den'); }
   if (I().heartArt(P) && !P.flags.crippled) add('breath');
@@ -65,7 +65,7 @@ OUT.places = function (P) {
 // ---------- 한 번의 나들이 ----------
 OUT.go = function* (P) {
   P.outWant = false; const why = OUT.why(P); if (why) { say(P, why, 'muted'); return; }
-  const o = year(P); o.q[season(P)] = 1; o.n++; LIFE._curP = P;
+  const o = year(P), in9 = P.outIn; P.outIn = 0; if (!in9) o.q[season(P)] = 1; o.n++; LIFE._curP = P;
   const kind = kindOf(P), tn = (P2()[town(P)] || {}).n || '', did = [];
   let note = fresh(P, 'arr' + kind, T.arrive[kind] || T.arrive.특수), guard = 0, first = note;
   while (P.alive && guard++ < 24) {
@@ -78,7 +78,7 @@ OUT.go = function* (P) {
     did.push(pl.id); note = (yield* PLACE[pl.id](P)) || '';
   }
   if (P.alive && did.length && !P.jail && !P.captivity) say(P, fresh(P, 'back', T.back), 'muted');
-  else if (!did.length) { o.q[season(P)] = 0; o.n--; } // 문 앞에서 돌아섰으면 나선 것으로 치지 않는다
+  else if (!did.length) { if (!in9) o.q[season(P)] = 0; o.n--; } // 문 앞에서 돌아섰으면 나선 것으로 치지 않는다
 };
 const noteView = function* (n, lines) { yield { outing: { view: 'note', n, lines: [].concat(lines).filter(Boolean) } }; };
 
@@ -97,31 +97,37 @@ function innTalks(P) {
   return out;
 }
 const friendsHere = P => (P.bonds || []).filter(n => n.alive !== false && !n.far && !n.captive && (n.rels || []).some(r => r === '벗' || r === '의형제') && LIFE.RP && LIFE.RP.canVisit(P, n) && LIFE.RP.visitsLeft(P) && (!n.home || n.home === P.place || n.home === town(P))).slice(0, 2);
-PLACE.inn = function* (P) {
-  const i = I(), o = st(P), kp = LIFE.ECON.keeper(P, town(P), '객잔'), who = { name: kp.name, role: '객잔 주인', sex: kp.sex, age: P.year - kp.born, keeper: true };
-  if (kp.role !== '객잔 주인') kp.role = '객잔 주인';
-  let line = kp.deal > 2 ? T.inn.hi[3] : pick(P, T.inn.hi.slice(0, 3)), guard = 0, sat = false, spent = false; kp.deal++;
-  say(P, `${(P2()[town(P)] || {}).n || '고을'}의 객잔에 들어가 앉았다.`, 'muted');
+PLACE.inn = P => tavern(P, T.inn, '객잔', '객잔 주인');
+PLACE.gibang = P => tavern(P, T.gibang, '기루', '기루 행수');
+PLACE.gunyeong = P => tavern(P, T.gunyeong, '군영루', '군영루 주인');
+// 객잔과 기루는 같은 고리로 돈다. 다른 것은 글과 주인, 그리고 그 집에서만 하는 일(D.own: [이름, 덧말, 값, 한 해에 한 번인가, 자라는 것, 겪은 일])이다
+const tavern = function* (P, D, K, role9) {
+  const i = I(), o = st(P), kp = LIFE.ECON.keeper(P, town(P), K, K === '기루' ? { sex: 'f' } : {}), who = { name: kp.name, role: role9, sex: kp.sex, age: P.year - kp.born, keeper: true };
+  if (kp.role !== role9) kp.role = role9;
+  let line = kp.deal > 2 ? D.hi[3] : pick(P, D.hi.slice(0, 3)), guard = 0, sat = false, spent = false; const did9 = new Set(); kp.deal++;
+  say(P, `${(P2()[town(P)] || {}).n || '고을'}의 ${D.sit || '객잔에 들어가 앉았다'}.`, 'muted');
   while (P.alive && guard++ < 12) {
     const talks = innTalks(P), fr = friendsHere(P), acts = [];
-    if (P.age >= 15 && o.job !== P.year) acts.push({ id: 'job', t: T.inn.job[0], h: T.inn.job[1] });
-    fr.forEach((n, k) => acts.push({ id: 'drink' + k, t: T.inn.drink[0].replace('{n|과와}', i.J(n.name, '과와')), h: T.inn.drink[1] }));
-    if (!sat) acts.push({ id: 'alone', t: T.inn.alone[0], h: T.inn.alone[1] });
-    const res = yield { outing: { view: 'inn', who, line, purse: i.money(P.wealth), talks: talks.map(x => ({ i: x.i, who: x.who, t: x.t })), quiet: talks.length ? '' : pick(P, T.inn.none), acts } };
+    if (D.job && P.age >= 15 && o.job !== P.year) acts.push({ id: 'job', t: D.job[0], h: D.job[1] });
+    fr.forEach((n, k) => acts.push({ id: 'drink' + k, t: D.drink[0].replace('{n|과와}', i.J(n.name, '과와')), h: D.drink[1] }));
+    for (const [id, x] of Object.entries(D.own || {})) if (P.wealth >= x[2] && !did9.has(id) && !(x[3] && (o.own || {})[id] === P.year)) acts.push({ id: 'own' + id, t: x[0], h: `${x[1]} ${i.J(i.money(x[2]), '이가')} 든다.` });
+    if (!sat) acts.push({ id: 'alone', t: D.alone[0], h: D.alone[1] });
+    const res = yield { outing: { view: 'inn', bg: D.bg, n: D.sign, who, line, purse: i.money(P.wealth), talks: talks.map(x => ({ i: x.i, who: x.who, t: x.t })), quiet: talks.length ? '' : pick(P, D.none), acts } };
     if (!res) break;
     if (res.a === 'talk') { const x = talks.find(y => y.i === res.i); if (!x) continue; x.r.heard = P.year; P.rumorQueue.splice(P.rumorQueue.indexOf(x.r), 1); x.r.month = P.month || 1;
       const L0 = lineCount(P), g = i.rumorHear(P, x.r); let asked = false, r = g.next(); while (!r.done) { asked = true; r = g.next(yield r.value); }
       if (!P.alive || (P.chain && !P.chain.paused)) return '';
-      if (asked) { line = '"그 말을 따라갈 셈이오? 조심하시오."'; continue; }
+      if (asked) { line = D.out ? D.out[2] : '"그 말을 따라갈 셈이오? 조심하시오."'; continue; }
       // 산문에 매인 몸처럼 듣기만 하는 때는 물음이 서지 않는다. 적힌 줄을 그대로 보여 준다
-      const heard = lastLines(P, L0); if (heard.length) yield* noteView('객잔', heard); line = '"듣고 흘리는 것도 재주요. 한 잔 더 하겠소?"'; continue; }
+      const heard = lastLines(P, L0); if (heard.length) yield* noteView(K, heard); line = D.out ? D.out[0] : '"듣고 흘리는 것도 재주요. 한 잔 더 하겠소?"'; continue; }
     if (res.a !== 'act') break;
-    if (res.id === 'job') { o.job = P.year; const L0 = lineCount(P); yield* i.proposalYear(P, true); if (!P.alive) return ''; if (lineCount(P) === L0) line = T.inn.jobNone; else return ''; continue; }
+    if (res.id === 'job') { o.job = P.year; const L0 = lineCount(P); yield* i.proposalYear(P, true); if (!P.alive) return ''; if (lineCount(P) === L0) line = D.jobNone; else return ''; continue; }
     if (/^drink/.test(res.id)) { const n = fr[+res.id.slice(5)]; if (!n) continue; P.rpWant = n.id; yield* LIFE.RP.visitNow(P); if (!P.alive) return ''; spent = true; return ''; }
-    if (res.id === 'alone') { sat = true; if (!spent && P.wealth >= 0.05) { P.wealth = Math.max(0, P.wealth - 0.05); spent = true; } const t = fresh(P, 'chat', T.inn.chatter); say(P, t, 'muted'); line = talks.length ? '"저쪽 상에서 하는 말이나 들어 보시오. 나는 못 들은 것으로 하겠소."' : '"요즘은 조용하오. 다음 장에나 새 말이 돌 것이오."';
-      yield* noteView('객잔', [t]); continue; }
+    if (/^own/.test(res.id)) { const id = res.id.slice(3), x = (D.own || {})[id]; if (!x || P.wealth < x[2]) continue; did9.add(id); spent = true; P.wealth = Math.max(0, P.wealth - x[2]); if (x[3]) (o.own = o.own || {})[id] = P.year; for (const s in x[4]) i.grow(P, s, x[4][s]); const t = fresh(P, 'own' + id, x[5]); say(P, t, 'muted'); yield* noteView(K, [t]); line = x[6] || line; continue; }
+    if (res.id === 'alone') { sat = true; if (!spent && P.wealth >= 0.05) { P.wealth = Math.max(0, P.wealth - 0.05); spent = true; } const t = fresh(P, 'chat', D.chatter); say(P, t, 'muted'); line = D.out ? D.out[talks.length ? 0 : 1] : talks.length ? '"저쪽 상에서 하는 말이나 들어 보시오. 나는 못 들은 것으로 하겠소."' : '"요즘은 조용하오. 다음 장에나 새 말이 돌 것이오."';
+      yield* noteView(K, [t]); continue; }
   }
-  return fresh(P, 'bill', T.inn.bill);
+  return fresh(P, 'bill', D.bill);
 };
 const lastLines = (P, from) => ((P.log && P.log[P.log.length - 1] || {}).lines || []).slice(from).map(l => String(l.t).replace(/<[^>]+>/g, ''));
 const lineCount = P => ((P.log && P.log[P.log.length - 1] || {}).lines || []).length;

@@ -51,7 +51,7 @@ const ROLE = { 장터: ['좌판 할멈', '떠돌이 잡화상', '난전 주인']
 ECON.keeper = function (P, place, k, o = {}) {
   const e = st(P), key = place + ':' + k; let x = e.keep[key];
   if (x && x.died && x.died <= P.year) x = null;
-  if (!x) { const r = rngOf(P.seed + key + ((e.keep[key] || {}).no || 0)), role = pick(r, ROLE[k] || ['가게 주인']), sex = /할멈/.test(role) ? 'f' : k === '흑점' || k === '철방' ? (r() < 0.12 ? 'f' : 'm') : r() < 0.35 ? 'f' : 'm', old = e.keep[key];
+  if (!x) { const r = rngOf(P.seed + key + ((e.keep[key] || {}).no || 0)), role = pick(r, ROLE[k] || ['가게 주인']), sex = o.sex || /할멈/.test(role) ? o.sex || 'f' : k === '흑점' || k === '철방' ? (r() < 0.12 ? 'f' : 'm') : r() < 0.35 ? 'f' : 'm', old = e.keep[key];
     const age = /할멈/.test(role) ? 62 : 32 + Math.floor(r() * 24); let name = G.NAMER.person(r, { sex, surname: q => pick(q, SUR), style: 'keeper' });
     const h = k === '창고' && facOf(P); if (h && h.rel === '불') name = G.NAMER.dharma(r, '불');
     if (o.who) name = o.who[0];

@@ -120,7 +120,7 @@ function hide() { if (answer) answer(null); const x = el; el = null; seen = null
 // 배경은 있는 그림 가운데서 고른다. 장이 서는 고을은 장터 그림, 그 밖은 본 화면과 같은 땅
 const HUB = { 성: 'market', 진: 'market', 산: 'market', 물: 'market3' };
 function setBg(P, m) {
-  const small = !['성', '물'].includes(lastKind), id = m.view === 'hub' ? HUB[m.kind] : m.view === 'inn' ? (small ? 'inn2' : 'inn3') : m.view === 'dice' ? 'inn_night' : m.view === 'breath' ? 'manor3' : m.view === 'range' ? (m.kind === 'toho' ? 'market2' : 'sect') : null;
+  const small = !['성', '물'].includes(lastKind), id = m.view === 'hub' ? HUB[m.kind] : m.view === 'inn' ? m.bg || (small ? 'inn2' : 'inn3') : m.view === 'dice' ? 'inn_night' : m.view === 'breath' ? 'manor3' : m.view === 'range' ? (m.kind === 'toho' ? 'market2' : 'sect') : null;
   if (!id && m.view === 'note' && q('.ot-bg').style.backgroundImage) return; // 종이는 방금 있던 자리 위에 놓인다
   const f = id && G.BG_FILES && BG_FILES.has(id) ? id : bgOf(P, null); q('.ot-bg').style.backgroundImage = f ? `url(art/bg/${f}.webp)` : '';
 }
@@ -143,7 +143,7 @@ VIEW.hub = (P, m, send) => {
 };
 VIEW.inn = (P, m, send) => {
   person(P, m.who, m.line);
-  q('.ot-main').innerHTML = head('객잔', m) + `<div class="ot-list"><div class="ot-lab">귀에 들리는 말</div>${m.talks.length ? m.talks.map((x, k) => `<button type="button" class="ot-row talk" data-i="${x.i}" style="animation-delay:${k * 50}ms"><small>${esc(x.who)}</small>${esc(x.t)}</button>`).join('') : `<p class="ot-quiet">${esc(m.quiet)}</p>`}${m.acts.length ? '<div class="ot-lab" style="margin-top:12px">할 일</div>' : ''}${m.acts.map(x => `<button type="button" class="ot-row" data-act="${esc(x.id)}">${esc(x.t)}<small>${esc(x.h)}</small></button>`).join('')}</div>` + foot('일어난다');
+  q('.ot-main').innerHTML = head(m.n || '객잔', m) + `<div class="ot-list"><div class="ot-lab">귀에 들리는 말</div>${m.talks.length ? m.talks.map((x, k) => `<button type="button" class="ot-row talk" data-i="${x.i}" style="animation-delay:${k * 50}ms"><small>${esc(x.who)}</small>${esc(x.t)}</button>`).join('') : `<p class="ot-quiet">${esc(m.quiet)}</p>`}${m.acts.length ? '<div class="ot-lab" style="margin-top:12px">할 일</div>' : ''}${m.acts.map(x => `<button type="button" class="ot-row" data-act="${esc(x.id)}">${esc(x.t)}<small>${esc(x.h)}</small></button>`).join('')}</div>` + foot('일어난다');
   each('[data-i]', b => b.onclick = () => send({ a: 'talk', i: +b.dataset.i })); each('[data-act]', b => b.onclick = () => send({ a: 'act', id: b.dataset.act }));
 };
 // 눈은 점으로만 보인다. 자리는 아홉 칸 가운데 어디에 찍히는가
