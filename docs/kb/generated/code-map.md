@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `369224bba9fc31da76fe216c6af22fc69ca59fabc33bf26c23b2ef9a971a7260`
+런타임 지문: `d567797e666cde7642a3a4f69fa55410d9afc0f81dc004843ee0c0f251d6308e`
 
 ## 도메인별 핵심 경로
 
@@ -1363,7 +1363,7 @@ base: `(없음)`
 | [ui/worldmap.js](../../../ui/worldmap.js) | 579 | v2/index.html #751 |
 | [v2/annals.js](../../../v2/annals.js) | 26 | v2/index.html #807 |
 | [v2/cast-visuals.css](../../../v2/cast-visuals.css) | 28 | 직접 src 목록 없음 |
-| [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 69 | v2/index.html #801 |
+| [v2/cast-visuals.js](../../../v2/cast-visuals.js) | 71 | v2/index.html #801 |
 | [v2/chapter.js](../../../v2/chapter.js) | 46 | v2/index.html #806 |
 | [v2/codex.css](../../../v2/codex.css) | 25 | 직접 src 목록 없음 |
 | [v2/codex.js](../../../v2/codex.js) | 84 | v2/index.html #914 |
@@ -1986,8 +1986,8 @@ base: `(없음)`
 | [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 674 | v2/index.html #617 |
 | [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 518 | v2/index.html #619 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 99 | v2/index.html #448, v2/index.html #780 |
-| [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 902 | v2/index.html #799 |
-| [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 68 | v2/index.html #800 |
+| [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 884 | v2/index.html #799 |
+| [v2/data/cast-wear.js](../../../v2/data/cast-wear.js) | 69 | v2/index.html #800 |
 | [v2/data/chapters.js](../../../v2/data/chapters.js) | 83 | v2/index.html #452 |
 | [v2/data/citywall.js](../../../v2/data/citywall.js) | 77 | v2/index.html #525 |
 | [v2/data/compound.js](../../../v2/data/compound.js) | 43 | v2/index.html #528 |
@@ -2223,7 +2223,7 @@ base: `(없음)`
 | [tools/checks/check_bout_status.cjs](../../../tools/checks/check_bout_status.cjs) | 149 | 직접 src 목록 없음 |
 | [tools/checks/check_buildart.cjs](../../../tools/checks/check_buildart.cjs) | 94 | 직접 src 목록 없음 |
 | [tools/checks/check_calling.cjs](../../../tools/checks/check_calling.cjs) | 43 | 직접 src 목록 없음 |
-| [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 54 | 직접 src 목록 없음 |
+| [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 131 | 직접 src 목록 없음 |
 | [tools/checks/check_coherence.js](../../../tools/checks/check_coherence.js) | 155 | 직접 src 목록 없음 |

@@ -8,8 +8,8 @@ ctx.window = ctx;
 vm.createContext(ctx);
 for (const f of ['v2/data/cast-portraits.js', 'v2/data/cast-wear.js', 'v2/cast-visuals.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
 const ui = ctx.V2_CAST_UI;
-assert.equal(Object.keys(ctx.V2_CAST_PORTRAITS).length, 37);
-assert.equal(Object.keys(ui.themes).length, 37);
+assert.equal(Object.keys(ctx.V2_CAST_PORTRAITS).length, 39);
+assert.equal(Object.keys(ui.themes).length, 39);
 const p = { v2: {}, year: 1513, bonds: [] };
 assert.equal(ctx.npcFace({ name: '당소미', v2id: 'pr_dang_somi' }, p), 'V2_dangsomi_s1');
 assert.equal(ctx.npcFace({ name: '위소청' }, { ...p, year: 1505 }), 'V2_wisocheong_s0');
@@ -44,11 +44,15 @@ for (const [name, c] of Object.entries(ctx.V2_CAST_PORTRAITS)) {
     images++;
   }
 }
-assert.equal(people, 37);
-assert.equal(images, 160); // 강소어는 노년 그림이 아직 없어 중년 그림이 뜬다
+assert.equal(people, 39);
+assert.equal(images, 152); // 새 성장판 둘을 연결하고 승인 얼굴과 다른 옛 성장판은 제거했다.
 assert.equal(ctx.npcFace({ name: '강소어' }, { ...p, year: 1562 }), 'V2_gangsoeo_s3');
 // 설하린은 1511년 내문에 들어 빙백신공을 배우고부터 머리가 희다
 assert.equal(ctx.npcFace({ name: '설하린' }, { ...p, year: 1510 }), 'V2_seolharin_s1');
 assert.equal(ctx.npcFace({ name: '설하린' }, { ...p, year: 1511 }), 'V2_seolharin_s1_white');
 assert.equal(ctx.npcFace({ name: '설하린' }, { ...p, year: 1520 }), 'V2_seolharin');
-console.log(`cast visuals passed: 37 themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
+assert.equal(ctx.npcFace({name:'소연비',v2id:'pr_so_yeonbi'}, {...p,year:1539}), 'V2_soyeonbi_s3');
+assert.equal(ctx.npcFace({name:'하소매',v2id:'pr_ha_somae'}, {...p,year:1502}), 'V2_hasomae_s0');
+assert.equal(ctx.npcFace({name:'곽은설'}, {...p,year:ctx.V2_CAST_PORTRAITS['곽은설'].born+8}), 'ordinary');
+assert.equal(ctx.npcFace({name:'남궁린'}, {...p,year:1524}, {lethal:true}), 'V2_namgungrin_war');
+console.log(`cast visuals passed: ${people} themes, ${people} illustrated leads, ${images} complete image pairs; ages, partial sets, peers, disguises, v1 fallback`);
