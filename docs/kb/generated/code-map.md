@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e87e4d375d366625864e570eadd3a70cb13ae2ff44a0c562cc087a135df735dd`
+런타임 지문: `2f12634cc0c0b85a24a5418c8f83cfbcf626775c29078b98a75ec92729732cf8`
 
 ## 도메인별 핵심 경로
 
@@ -1377,7 +1377,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #775 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #806 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #792 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 768 | v2/index.html #803 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 778 | v2/index.html #803 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #797 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 89 | v2/index.html #795 |
 | [ui/tilegates.js](../../../ui/tilegates.js) | 34 | v2/index.html #800 |
@@ -1392,7 +1392,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #793 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #801 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 256 | v2/index.html #796 |
-| [ui/tileview.js](../../../ui/tileview.js) | 185 | v2/index.html #805 |
+| [ui/tileview.js](../../../ui/tileview.js) | 187 | v2/index.html #805 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #798 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #750 |
@@ -2068,7 +2068,7 @@ base: `(없음)`
 | [v2/data/fall_sits.js](../../../v2/data/fall_sits.js) | 1798 | v2/index.html #603 |
 | [v2/data/fall_sits_sama.js](../../../v2/data/fall_sits_sama.js) | 522 | v2/index.html #604 |
 | [v2/data/favor.js](../../../v2/data/favor.js) | 217 | v2/index.html #549 |
-| [v2/data/forts.js](../../../v2/data/forts.js) | 322 | v2/index.html #780 |
+| [v2/data/forts.js](../../../v2/data/forts.js) | 325 | v2/index.html #780 |
 | [v2/data/front.js](../../../v2/data/front.js) | 54 | v2/index.html #441 |
 | [v2/data/front_sits.js](../../../v2/data/front_sits.js) | 1009 | v2/index.html #602 |
 | [v2/data/goods.js](../../../v2/data/goods.js) | 188 | v2/index.html #543 |
@@ -2177,7 +2177,7 @@ base: `(없음)`
 | [v2/data/peers.js](../../../v2/data/peers.js) | 130 | v2/index.html #438 |
 | [v2/data/people.js](../../../v2/data/people.js) | 231 | v2/index.html #436 |
 | [v2/data/pill_envy.js](../../../v2/data/pill_envy.js) | 97 | v2/index.html #643 |
-| [v2/data/ranges.js](../../../v2/data/ranges.js) | 305 | v2/index.html #779 |
+| [v2/data/ranges.js](../../../v2/data/ranges.js) | 310 | v2/index.html #779 |
 | [v2/data/relations.js](../../../v2/data/relations.js) | 125 | v2/index.html #444 |
 | [v2/data/ruin.js](../../../v2/data/ruin.js) | 29 | v2/index.html #524 |
 | [v2/data/scenery.js](../../../v2/data/scenery.js) | 63 | v2/index.html #527 |
