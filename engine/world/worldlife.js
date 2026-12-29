@@ -167,6 +167,8 @@ WGL.face = function (P, pid, rel) {
   const i = I(), w = P.world, p = WG().person(w, pid); if (!p || p.dead) return null;
   // 사건 창에서 얼굴만 보였던 사람(WGL.look)은 같은 얼굴로 만난다
   let n = (P.bonds || []).find(x => x.wp === pid) || (P.wgLook && P.wgLook[pid]);
+  // 같은 곳의 같은 이름은 같은 사람이다. 장문인은 입문할 때 세계의 이름만 받고 고리(wp)가 없어서, 한 문파에 같은 이름의 문주가 둘 생겼고 하나가 죽은 뒤에도 다른 하나가 가르쳤다(2026-12-29 회귀: 철검문 호연웅)
+  if (!n) { n = (P.bonds || []).find(x => x.wp == null && !x.v2id && x.alive !== false && x.name === p.n && x.fid != null && x.fid === p.fid); if (n) n.wp = pid; }
   if (!n) {
     const f = w.F[p.fid], fd = i.facDef(p.fid);
     if ((P.bonds || []).some(x => x.name === p.n && x.wp !== pid && x.alive === false)) return null; // 같은 이름의 죽은 인연이 있으면 이 얼굴로는 만나지 않는다(죽은 사람이 돌아온 것으로 읽힌다)

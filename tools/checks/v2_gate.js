@@ -136,7 +136,9 @@ function checkLife(P, asks) {
     }
     for (let i = 1; i < fired.length; i++) if (fired[i].y < fired[i - 1].y) fail('G3a', seed, `순서: ${fired[i - 1].id} 뒤에 ${fired[i].id}`);
   }
-  for (const fid of V2.NO_FALL) for (const [y, st] of Object.entries(X.stateLog || {})) if (st[fid] === '멸문' && !(FY != null && X.firedSet.night_out != null && +y >= X.firedSet.night_out)) fail('G3b', seed, `${y} ${fid} 멸문`);
+  // 천산이 무너진 뒤에는 맹의 밤부터, 혁천기를 일찍 끝내 맹의 밤이 오지 않은 세상에서는 교가 끝난 해부터 멸문이 맞다(docs/design/world/murim-fall.md 「일찍 끝내는 길」)
+  const FELL = X.firedSet.night_out ?? ((X.fa || {}).end === 'headless' ? X.firedSet.fall_out : null);
+  for (const fid of V2.NO_FALL) for (const [y, st] of Object.entries(X.stateLog || {})) if (st[fid] === '멸문' && !(FY != null && FELL != null && +y >= FELL)) fail('G3b', seed, `${y} ${fid} 멸문`);
   { const g = ['p_jin_muryang', 'p_dokgo_mu', 'p_hyeok_mujin'].map(id => X.people[id] || {}); const mutual = g.filter(x => x.cause === 'mutual'); if (mutual.length && (mutual.length !== 3 || new Set(g.map(x => x.diedY)).size !== 1)) fail('G3c', seed, `삼신 ${g.map(x => (x.name || '') + ':' + x.diedY + ':' + x.cause).join(' / ')}`); }
   const firedY = {}; for (const f of fired) firedY[f.id] = f.y;
   for (const h of P.v2.heard) if (firedY[h.id] == null || h.y < firedY[h.id]) fail('G3d', seed, `${h.y}년에 ${h.id}를 들었는데 사건은 ${firedY[h.id] ?? '없음'}`);

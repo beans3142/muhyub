@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `cbcc8c92b1660edae7d7d0311e3c150bb0cd95703e229121357a91347c64a954`
+런타임 지문: `5f55a2b5427ffed642fe377b6327c6063b3bcc6f9ebefca06d0295eec4252596`
 
 ## 도메인별 핵심 경로
 
@@ -1328,7 +1328,7 @@ base: `(없음)`
 | [engine/world/v3core.js](../../../engine/world/v3core.js) | 346 | v2/index.html #431 |
 | [engine/world/worldevents.js](../../../engine/world/worldevents.js) | 321 | v2/index.html #165 |
 | [engine/world/worldgen.js](../../../engine/world/worldgen.js) | 936 | v2/index.html #161 |
-| [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 324 | v2/index.html #164 |
+| [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 326 | v2/index.html #164 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #746 |
 | [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #908 |
 | [ui/bake.js](../../../ui/bake.js) | 27 | v2/index.html #762 |
@@ -1494,7 +1494,7 @@ base: `(없음)`
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
 | [v4/cast.js](../../../v4/cast.js) | 31 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 171 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 173 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 52 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 36 | 직접 src 목록 없음 |
@@ -2368,7 +2368,7 @@ base: `(없음)`
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
 | [tools/checks/suite.json](../../../tools/checks/suite.json) | 131 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 672 | 직접 src 목록 없음 |
-| [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 179 | 직접 src 목록 없음 |
+| [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 181 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
 | [tools/checks/worldmap_check.js](../../../tools/checks/worldmap_check.js) | 42 | 직접 src 목록 없음 |
 | [tools/generators/gen_arts.js](../../../tools/generators/gen_arts.js) | 503 | 직접 src 목록 없음 |
