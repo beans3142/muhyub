@@ -895,7 +895,7 @@ Y.eF..C
 _J.g.YY`);
 
 // ── 흑도와 관부 ──
-F('nokrim', '갈 초 흙 나무', '44332211000', `
+F('nokrim', '갈 초 흙 목책', '44332211000', `
 _J.MMMM.J_
 ...MMMM..p
 BB..==..hh
@@ -907,7 +907,7 @@ aaaa==dddd
 X.X.==.X.X
 p.yy==CC.p
 _J.JggJ.J_`);
-F('river', '갈 청 나 나무', '1110000', `
+F('river', '갈 청 나 목책', '1110000', `
 _J.MMMM.BB
 hh.MMMM.BB
 hh..=...j.
@@ -927,7 +927,7 @@ qBB.LL.q
 Z.ZqZ.Z.
 kk....hh
 _r.g.r._`);
-F('haisha', '청 갈 나 나무', '0', `
+F('haisha', '청 갈 나 목책', '0', `
 BB.HHH.J
 BB.HHH..
 jjj...hh

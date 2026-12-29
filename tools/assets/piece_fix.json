@@ -1,0 +1,16 @@
+{
+"HW_m1":{"main":"#5a5240","trim":"#3c3629","under":"#5a5240"},
+"HW_m2":{"main":"#3a3b45","trim":"#2b2c35","under":"#33343d","belt":"#3d4a72","held":null,"arms":["#4a3a34","#a9a294",0,0,0]},
+"HW_m4":{"main":"#7c5c40","fur":"#cdbfa4","belt":"#8a3a36"},
+"SH_f2":{"hs":"o2 t2 e1 ^ bd:k","hat":null},
+"Z_hunt_2":{"main":"#5f6b42","trim":"#414a2e","hair":"#2f2a2b","hat":null,"scape":null,"furvest":null,"fur":null,"vestc":"#6e4a34","belt":"#6b4a35","pants":"#6f5c4c","held":[{"n":"활","back":1}],"hs":"c1 t2 ar3/r ^"},
+"Z_dongying_1":{"hs":"h2 t2 U2 ^"},
+"Z_mart_3":{"main":"#3d4a5e","trim":"#2c3646","under":"#3d4a5e"},
+"Z_mart_1":{"scarf":"#a58c6c","arms":null,"held":[{"n":"봉","back":0}]},
+"Z_shadow_1":{"hat":null,"scape":null,"main":"#4a3f3a","trim":"#2b2726","under":"#2f2b2d","hs":"o2 t1 e1 ^"},
+"Z_civ_7":{"main":"#a08c70","trim":"#7d6b54","belt":"#7d6b54","skirt":"#4e5a72"},
+"Z_civ_5":{"main":"#9b8768","trim":"#75654d","belt":"#75654d"},
+"Z_farm_1":{"main":"#4d5a44"},
+"Z_shady_4":{"hat":"건","hatc":"#b8862e","main":"#7c4632"},
+"GT_m3":{"hs":"xs U1"}
+}
