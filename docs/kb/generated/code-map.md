@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3df3bdf6e88d015628a4556f8fdf8f1a763ebb0df8123e5f02e4201781b3af91`
+런타임 지문: `05770c085bb998f73f50da003ea05776ca72f29787b9d495a573234dbedb0d08`
 
 ## 도메인별 핵심 경로
 
@@ -1344,7 +1344,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #771 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #792 |
 | [ui/tileband.js](../../../ui/tileband.js) | 95 | v2/index.html #787 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 436 | v2/index.html #790 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 453 | v2/index.html #790 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #786 |
 | [ui/tilehall.js](../../../ui/tilehall.js) | 195 | v2/index.html #785 |
 | [ui/tilekit.js](../../../ui/tilekit.js) | 141 | v2/index.html #783 |
@@ -2303,7 +2303,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 37 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
