@@ -720,7 +720,25 @@ const TOOL_PIC = new Set('B07 B07_s2 B01 B01_s2 B01_s4 E02_s2 E02_n1 E02_n2 B02_
 const toolOk = (k, n) => !TOOL_PIC.has(k) || !/무당|방사|심부름|수령|이장/.test(n.role || '') && /이웃|동네|마을|고을|촌|농|장정|건넛집|옆집/.test(n.role || '');
 // 흰 도복 차림이라 어느 자리에도 안 맞는 그림(2026-12-25 사용자)
 const RETIRED = new Set(['B32_2', 'B32_3', 'C23f', 'C10f_n8']); // C10f_n8은 근육질 사내로 보인다 // C23f는 여자라 적혔지만 민머리의 근육질 사내로 보인다(2026-12-26)
-const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k) && !RETIRED.has(k)));
+// 호위·문지기·그림자 호위 전용 그림(art/roster_post.json, 2026-12-29 사용자: 자리 신설). 여느 사람의 후보에는 들어가지 않고 postPic만 고른다
+// K_sect_hw·gt는 키 색 옷이라 문파·세가 색으로 칠한다. HW 상단 호위, GT_m1·m2 부잣집, GT_m3 기루·노름방, GT_m4 관아·성문, SH 그림자 호위
+const POST_PIC = /^(K_sect_(hw|gt)[mf]|HW_|GT_|SH_)/;
+const POST_PALS = ['c_slate', 'c_indigo', 'c_brown', 'c_teal'];
+function postPic(n, P) {
+  const role = roleCore(n.role), age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm';
+  if (n.family || n.disguise || age < 16) return null;
+  const shade = /그림자 (?:호위|무사)|암위|은신 ?호위/.test(role), gate = /문지기|수문장|수문 무사/.test(role), guard = /호위/.test(role) && !/집사/.test(role);
+  if (!shade && !gate && !guard) return null;
+  const f = n.fid && L.facDef(n.fid), keyed = !!f && KID_SECT(f) && f.rel !== '불';
+  // 소림·개방·마교·관부처럼 전용 복장이 있는 세력은 제 옷을 입는다. 그림자 호위의 야행의만 어느 세력에서나 같다
+  if (f && !keyed && !shade && !['merchants', 'escortunion'].includes(f.id)) return null;
+  const want = shade ? /^SH_/ : gate ? (keyed ? /^K_sect_gt/ : /기루|기방|노름|도박|주루/.test(role) ? /^GT_m3$/ : /관아|성문|관문|현청|부청|수문/.test(role) ? /^GT_m4$/ : /^GT_m[12]$/) : keyed ? /^K_sect_hw/ : /상단|표행|상행/.test(role) || f ? /^HW_[mf]1$/ : /^(K_sect_hw|HW_m2)/;
+  const gap = k => Math.abs(PORTRAIT_META[k].age - age), all = Object.keys(window.PORTRAIT_META || {}).filter(k => want.test(k) && hasArt(k) && PORTRAIT_META[k].sex === sex && gap(k) <= 18);
+  const free = FIT_AVOID ? all.filter(k => !FIT_AVOID.has(k)) : all, l = (free.length ? free : all).sort((a, b) => gap(a) - gap(b) || (a < b ? -1 : 1)), k = l[0];
+  if (!k) return null;
+  return !/^K_sect/.test(k) ? k : keyed ? facPaint(f, k) : k + '~' + POST_PALS[hashStr((n.name || role) + '|post') % POST_PALS.length];
+}
+const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && hasArt(k) && !RETIRED.has(k) && !POST_PIC.test(k)));
 const fitCache = new Map();
 let FIT_AVOID = null, FIT_WIDE = 10; // FIT_WIDE: 다른 그림을 찾을 때 봐주는 점수 폭
 // 이 사람이 전에 쓰던 그림(나이 단계가 바뀌어 다시 고를 때만). 맞는 그림 여럿 중 성장 그래프(art/face_graph.js)에서 그 얼굴과 가장 닮은 것을 고른다
@@ -1002,6 +1020,7 @@ function npcFaceOnce(n, P) {
   n = kinFid(withFid(roleSex(n), P), P);
   const id0 = npcFace0(n, P); if (!id0 || id0[0] === 'N' || id0[0] === 'M') return id0;
   const kid = facKid(n, P); if (kid) return kid;
+  const post = postPic(n, P); if (post) return post;
   // 맞는 부류 그림이 키 색 무복뿐이라 걸러졌으면(사파 곡·새외 문파) 역할 규칙이 고른 그림을 그대로 쓴다
   let id = nearJob(n, P, fitFace(n, P, id0)) || (/^K_sect|^F_/.test(id0) ? null : (jobOff(id0, n, npcAge(n, P)) || (PORTRAIT_META[artFile(id0)] && !moodOk(artFile(id0), n))) ? plainPic(n, P) || id0 : id0);
   id = orSil(id, n, P); if (!id || isSil(id)) return id || null;

@@ -3,16 +3,19 @@
 // 자리는 지도의 문에서 정한다. 자리와 얼굴은 해시로 정하며 엔진의 난수를 쓰지 않는다.
 (function (G) {
 'use strict';
-/* global npcFace */
+/* global npcFace, postPic */
 const LIFE = G.LIFE, V4 = G.V4 = G.V4 || {}, W = V4.guard = { on: [] }, S = () => V4.stage, F = () => V4.folk, T = () => V4.town, H = k => LIFE.LAND.hash(k);
 // 얼굴. 벼슬아치 옷을 입은 그림은 문 앞에 세우지 않는다
 const FACE = { 포졸: ['C19', 'E06', 'C19f', 'E06_n2'], 병졸: ['B24', 'N08', 'B25'], 호위: ['C28_n8', 'C29_n5', 'C29_n4', 'C28_n6'] };
 const KIND = { 관아: ['포졸', '관아 문지기'], 옥: ['포졸', '옥지기'], 성문: ['병졸', '성문 병졸'], 전장: ['호위', '호위무사'], 부자: ['호위', '호위무사'], 우리집: ['호위', '우리 집 호위'], 문파: ['', '문지기'], 순라: ['포졸', '순라꾼'] };
+const ROLE = { 관아: '관아 문지기', 옥: '관아 문지기', 성문: '성문 문지기', 전장: '상단 호위', 부자: '호위무사', 우리집: '호위무사', 문파: '산문 문지기' };
 const NEED = /전장$|표국$|경매장|상회/, night = () => { const h = F().hour; return h < 6 || h > 20.5; };
 let o = null, g = null, P0 = null, cells = [], calm = 0;
 const one = (P, k, c, salt, x = {}) => { const [f, n] = KIND[k], L = f ? FACE[f].filter(id => (G.PIECE_DATA || {})[id]) : [], fac = x.fid && LIFE.facDef(x.fid); let id = L.length ? L[Math.floor(H(P.seed + o.id + k + salt) * L.length) % L.length] : ''; if (x.not === id && L.length > 1) id = L[(L.indexOf(id) + 1) % L.length];
+  // 이 자리 전용 그림이 있으면 그것을 쓴다(ui/core.js postPic, art/roster_post.json). 문파 사람은 제 세력 색으로 칠해진다. 아직 없는 그림이면 위에서 고른 얼굴이 선다
+  { const u = H(P.seed + (o ? o.id : '') + k + salt + '나이'), w = H(k + salt + '남녀') < (k === '부자' || k === '우리집' ? .34 : 0), role = ROLE[k]; let v = ''; try { v = role && postPic({ name: k + salt, role, sex: w ? 'f' : 'm', age: u < .6 ? 27 : 46, rels: [], keeper: true, fid: x.fid || undefined }, P) || ''; } catch (e) { /* 그림이 없으면 그대로 둔다 */ } if (v && v !== x.not) id = v; }
   if (!id) { const l = F().pool().mart; id = l[Math.floor(H(P.seed + o.id + salt) * l.length)]; if (fac) try { const u = npcFace({ name: '문지기' + salt, role: '문지기', sex: 'm', age: 28, rels: [], keeper: true, fid: x.fid }, P, { out: true }); if ((G.PIECE_DATA || {})[u]) id = u; } catch (e) { /* 그 문파의 얼굴이 없으면 지나는 무사의 얼굴 */ } }
-  const q = (G.PORTRAIT_META || {})[id] || {}, m = S().add({ id, x: c[0] + .5, y: c[1] + .5, cm: V4.cast.cm(id, { age: q.age, sex: q.sex, name: k + salt }), kind: 'guard', guard: k, n: n, fix: 1, yaw: x.yaw == null ? .6 : x.yaw }); m.key = 'guard' + k + salt; m.plan = []; m.spot = x.spot || null; m.fid = x.fid || ''; W.on.push(m); F().on.push(m); if (k !== '순라') { cells.push(c); g.solid[c[0] * g.n + c[1]] = 1; } return m; };
+  const q = (G.PORTRAIT_META || {})[String(id).split('~')[0]] || {}, m = S().add({ id, x: c[0] + .5, y: c[1] + .5, cm: V4.cast.cm(id, { age: q.age, sex: q.sex, name: k + salt }), kind: 'guard', guard: k, n: n, fix: 1, yaw: x.yaw == null ? .6 : x.yaw }); m.key = 'guard' + k + salt; m.plan = []; m.spot = x.spot || null; m.fid = x.fid || ''; W.on.push(m); F().on.push(m); if (k !== '순라') { cells.push(c); g.solid[c[0] * g.n + c[1]] = 1; } return m; };
 // 문에서 바깥쪽을 보고 양옆에 선다. 드나드는 칸은 비워 둔다. 골목이 좁아 지키는 사람이 길을 막게 되는 곳에는 세우지 않는다
 const beside = (P, k, out, dir, gap, n, salt, x) => { const [a, b] = out, side = dir[0] ? [0, 1] : [1, 0]; let k9 = 0, last = ''; for (const s of [1, -1]) { if (k9 >= n) break; for (const d of gap) { const c = [a + side[0] * s * d, b + side[1] * s * d], q = o.at(...c), f = [c[0] + dir[0], c[1] + dir[1]]; if (!q || q.t === '집터' || !g.ok(...c) || !g.ok(...f) || !g.ok(a + dir[0], b + dir[1]) || q.h !== o.at(a, b).h || cells.some(z => z[0] === c[0] && z[1] === c[1])) continue; const m = one(P, k, c, salt + s, Object.assign({ not: last, yaw: Math.atan2(dir[1], dir[0]) }, x)); last = m.id; k9++; break; } } return k9; };
 const doorDir = (sp, d) => d[1] >= sp.j + sp.d ? [0, 1] : d[0] >= sp.i + sp.w ? [1, 0] : d[1] < sp.j ? [0, -1] : [-1, 0];
