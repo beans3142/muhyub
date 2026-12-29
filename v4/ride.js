@@ -1,16 +1,17 @@
 // 길 위의 탈것(말 · 낙타 · 마차 · 배). 말(체스말) 뒤나 앞에 그린다. 무엇을 타는지는 엔진의 길(P.trip.way, v2/data/ways.js)이 정하고 v4/flow.js가 m.ride에 적는다
 //  V4.ride.back(c, m, X, Y, h) 사람보다 먼저 그릴 것 · V4.ride.front(...) 사람 위에 그릴 것 · V4.ride.up[종류] 사람이 올라앉는 높이(키의 배수)
+// 고을 안(m.pack)에서는 덜 눕힌다. 선 말이 치켜 선 것처럼 보였다
 // 길은 화면에서 비스듬히 뻗으므로 옆모습을 그 기울기만큼 눕혀 그린다. 칸 지도의 집들과 같은 먹선과 두 톤으로 칠한다
 (function (G) {
 'use strict';
 const V4 = G.V4 = G.V4 || {}, R = V4.ride = { up: { horse: .5, camel: .66, cart: .42, boat: .06 }, lane: { boat: 8 } };
-const INK = '#4a3220', TONE = { horse: ['#8a5a35', '#6f4527', '#3a2618'], camel: ['#c39a62', '#a67f4a', '#6b4d2b'] };
+const INK = '#4a3220', TONE = { horse: ['#8a5a35', '#6f4527', '#3a2618'], camel: ['#c39a62', '#a67f4a', '#6b4d2b'] }, COAT = [TONE.horse, ['#4b4348', '#37323a', '#221d22'], ['#e9e2d4', '#cfc6b5', '#a99d8a'], ['#a3a19c', '#86847f', '#55524e'], ['#c79a55', '#a87e40', '#5d4222']]; /* 내 말의 털빛은 m.coat */
 // 가는 쪽. 멈추면 마지막으로 가던 쪽을 본다
 const way = m => { const y9 = m.face9 == null ? m.yaw : m.face9 /* 화면에서 본 쪽 */, s = Math.sin(y9), k = Math.cos(y9); if (Math.abs(s) > .12) m.rx = s > 0 ? 1 : -1; m.ry = k >= -.05 ? 1 : -1; return [m.rx || 1, m.ry]; };
-const set = (c, m, X, Y, h) => { const [a, b] = way(m), u = h / 100; c.save(); c.transform(a * u, b * .42 * u, 0, u, X, Y); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 3.2; };
+const set = (c, m, X, Y, h) => { const [a, b] = way(m), u = h / 100; c.save(); c.transform(a * u, b * (m.pack ? .2 : .42) * u, 0, u, X, Y); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 3.2; };
 const blob = (c, p, f) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) c.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); c.closePath(); c.fillStyle = f; c.fill(); c.stroke(); };
 const leg = (c, x, y, l, a, w, f) => { const kx = x + Math.sin(a) * l * .5, ky = y + Math.cos(a) * l * .5, b = a * .3 - (a > 0 ? 0 : .35 * -a), ex = kx + Math.sin(b) * l * .5, ey = ky + Math.cos(b) * l * .5; for (const [s, k] of [[INK, w + 5], [f, w]]) { c.strokeStyle = s; c.lineWidth = k; c.beginPath(); c.moveTo(x, y); c.lineTo(kx, ky); c.lineTo(ex, ey); c.stroke(); } c.strokeStyle = INK; c.lineWidth = 3.2; };
-const beast = (c, m, kind, dx = 0) => { const [A, B, D] = TONE[kind], t = m.path || m.push && !m.idle ? m.ph / 8 * Math.PI * 2 : null, s = k => t == null ? 0 : Math.sin(t + k) * .5, tall = kind === 'camel' ? 12 : 0, y = -52 - tall, bob = t == null ? 0 : Math.sin(t * 2) * 1.4; c.save(); c.translate(dx, bob);
+const beast = (c, m, kind, dx = 0) => { const [A, B, D] = kind === 'horse' && COAT[m.coat] || TONE[kind], t = m.path || m.push && !m.idle ? m.ph / 8 * Math.PI * 2 : null, s = k => t == null ? 0 : Math.sin(t + k) * .5, tall = kind === 'camel' ? 12 : 0, y = -52 - tall, bob = t == null ? 0 : Math.sin(t * 2) * 1.4; c.save(); c.translate(dx, bob);
   leg(c, 34, y + 12, 38 + tall, s(0), 7, B); leg(c, -34, y + 12, 38 + tall, s(3.1), 8, B);
   c.beginPath(); c.moveTo(-46, y - 8); c.quadraticCurveTo(-66, y + 2, -60, y + 34); c.quadraticCurveTo(-52, y + 20, -44, y + 6); c.fillStyle = D; c.fill(); c.stroke();
   if (kind === 'camel') { blob(c, [38, y + 8, 62, y + 14, 66, y - 22, 66, y - 34, 74, y - 34, 90, y - 34, 90, y - 26, 88, y - 20, 76, y - 20, 78, y + 22, 40, y + 22], A); blob(c, [-48, y, -44, y - 14, -28, y - 14, -20, y - 40, -8, y - 14, 0, y - 10, 8, y - 14, 20, y - 38, 30, y - 12, 50, y - 8, 48, y + 10, 40, y + 24, 0, y + 24, -46, y + 24, -48, y], A); }

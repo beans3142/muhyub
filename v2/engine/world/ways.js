@@ -23,7 +23,9 @@ const t = id => place(id).t, r = id => place(id).r;
 const hill = (a, b) => t(a) === '산' || t(b) === '산' || ROUGH.has(a) || ROUGH.has(b), sand = (a, b) => SAND.includes(r(a)) || SAND.includes(r(b));
 W.water = (a, b) => net().water[a + '|' + b] || null;
 // 그 고을에서 탈것을 구할 수 있는가
-const has = (id, m) => { const T = t(id), town = A.isTown(id), v = place(id).v || 1; return m === 'walk' || m === 'light' ? true : m === 'boat' ? true : m === 'horse' ? town && (v >= 2 || T === '관문' || D.TRADE.includes(id)) : m === 'camel' ? (town || T === '새외') && (SAND.includes(r(id)) || r(id) === '감숙') : m === 'cart' ? T === '성' || D.TRADE.includes(id) : D.TRADE.includes(id) || T === '관문' || T === '산' && net().high.has(id) || T === '성' && v >= 2 || T === '새외' && SAND.includes(r(id)); };
+const has = (id, m, c) => { if (c && c.own && (m === 'horse' || m === 'cart' && c.own.cart)) return true; /* 내 말은 어디서든 탄다 */ const T = t(id), town = A.isTown(id), v = place(id).v || 1; return m === 'walk' || m === 'light' ? true : m === 'boat' ? true : m === 'horse' ? town && (v >= 2 || T === '관문' || D.TRADE.includes(id)) : m === 'camel' ? (town || T === '새외') && (SAND.includes(r(id)) || r(id) === '감숙') : m === 'cart' ? T === '성' || D.TRADE.includes(id) : D.TRADE.includes(id) || T === '관문' || T === '산' && net().high.has(id) || T === '성' && v >= 2 || T === '새외' && SAND.includes(r(id)); };
+
+W.has = has;
 
 // ---------- 떠나는 사람의 형편 ----------
 W.light = function (P) { // 몸을 가볍게 하는 무공. 멀리는 못 간다
@@ -34,7 +36,8 @@ W.light = function (P) { // 몸을 가볍게 하는 무공. 멀리는 못 간다
 };
 W.ctx = function (P, o = {}) {
   const L = W.light(P), w = (o.with || []).map(id => P.bonds.find(b => b.id === id)).filter(Boolean), weak = w.some(n => n.age < 12 || n.age > 66 || (n.hurt || 0) >= 1), foot = FOOT * (1 + 0.1 * Math.max(0, (P.realm || 0) - 1));
-  return { foot: w.length ? Math.min(foot, FOOT * 1.1) : foot, slow: ((P.hurt || 0) >= 1 || P.age < 15 || P.age > 66 || weak) ? 0.8 : 1, ail: (P.hurt || 0) >= 1 || P.age > 66 || weak, mo: P.month || 1, n: w.length, kid: P.age < 13, strong: P.realm >= 2,
+  const sd = P.steed && LIFE.STEED && LIFE.STEED.here(P) ? P.steed : null;
+  return { own: sd && { v: LIFE.STEED.GRADE[sd.g].v, cart: !!sd.cart, k: sd.g + (sd.cart ? 'c' : '') }, foot: w.length ? Math.min(foot, FOOT * 1.1) : foot, slow: ((P.hurt || 0) >= 1 || P.age < 15 || P.age > 66 || weak) ? 0.8 : 1, ail: (P.hurt || 0) >= 1 || P.age > 66 || weak, mo: P.month || 1, n: w.length, kid: P.age < 13, strong: P.realm >= 2,
     light: L.why ? null : w.length ? null : L, lightWhy: L.why || (w.length ? '함께 가는 이가 따라오지 못한다' : ''), ban: new Set(o.ban || []), known: P.wanted ? '쫓기는 몸은 받아 주지 않는다' : '' };
 };
 // 한 구간을 그 방법으로 갈 때 드는 달과 돈. 못 가면 null
@@ -43,14 +46,14 @@ W.step = function (c, a, b, m) {
   if (m === 'boat') { if (!w || w.ice && w.ice.includes(c.mo)) return null; v = w.k === '바다' ? (c.mo === 7 || c.mo === 8 ? 48 : 84) : w.k === '운하' ? 50 : w.down ? 80 : 34; if (w.k === '바다') cost *= 1.6; else if (!w.down) cost *= 1.4; }
   else if (!N.land[k]) return null;
   else if (m === 'walk') v = c.foot * c.slow * (S ? 0.75 : 1) * (H ? 0.92 : 1);
-  else if (m === 'horse') { if (S || c.kid) return null; v = H ? Math.min(c.foot * c.slow, 44) : FOOT * X.v * (c.slow < 1 ? 0.88 : 1); if (SOUTH.includes(r(a))) cost *= 1.4; }
+  else if (m === 'horse') { if (S || c.kid) return null; v = H ? Math.min(c.foot * c.slow, 44) : FOOT * X.v * (c.slow < 1 ? 0.88 : 1) * (c.own ? c.own.v : 1); if (c.own) cost *= 0.35; if (SOUTH.includes(r(a))) cost *= 1.4; }
   else if (m === 'camel') { if (!S) return null; v = FOOT * X.v; }
-  else if (m === 'cart') { if (H || S) return null; v = FOOT * X.v; }
+  else if (m === 'cart') { if (H || S) return null; v = FOOT * X.v; if (c.own && c.own.cart) cost *= 0.3; }
   else if (m === 'cara') { if (!N.main.has(k) || c.kid || c.known) return null; v = FOOT * X.v * (S ? 1.15 : 1); if (c.strong) cost = 0; }
   else if (m === 'light') { if (!c.light) return null; v = FOOT * c.light.v * (S ? 0.8 : 1); }
   if (S && (m === 'walk' || m === 'camel')) cost *= 1.6; return { t: d / v, c: cost * (1 + 0.7 * c.n), d };
 };
-const enter = m => ({ t: m === 'walk' || m === 'light' ? 0 : M[m].wait || 0.05, c: M[m].hire });
+const enter = (m, o) => o && (m === 'horse' || m === 'cart' && o.cart) ? { t: 0, c: 0 } : ({ t: m === 'walk' || m === 'light' ? 0 : M[m].wait || 0.05, c: M[m].hire });
 
 // ---------- 길 찾기 ----------
 // 무엇을 아끼는가. mid는 고르지 않은 사람의 길
@@ -58,22 +61,22 @@ const WANT = { fast: { t: 1, c: 0.006, p: 0.02 }, cheap: { t: 0.25, c: 0.12, p: 
 const memo = new Map();
 function heap() { const h = []; return { get n() { return h.length; }, put(k, v) { let i = h.length; h.push([k, v]); while (i) { const p = i - 1 >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }, pop() { const o = h[0], e = h.pop(); if (h.length) { h[0] = e; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= h.length) break; if (c + 1 < h.length && h[c + 1][0] < h[c][0]) c++; if (h[i][0] <= h[c][0]) break; [h[c], h[i]] = [h[i], h[c]]; i = c; } } return o; } }; }
 function seek(c, from, w, key) { // 한 곳에서 모든 곳까지
-  const k = [from, key, c.foot, c.slow, c.mo, c.n, c.kid, c.strong, c.known, [...c.ban].join()].join('/'); if (memo.has(k)) return memo.get(k); if (memo.size > 60) memo.clear();
+  const k = [from, key, c.foot, c.slow, c.mo, c.n, c.kid, c.strong, c.known, c.own ? c.own.k : '', [...c.ban].join()].join('/'); if (memo.has(k)) return memo.get(k); if (memo.size > 60) memo.clear();
   const best = {}, back = {}, done = new Set(), q = heap(), s0 = from + '/-'; best[s0] = 0; q.put(0, s0); const val = (x, m) => x.t * w.t + x.c * w.c + x.t * M[m].pain * w.p;
   while (q.n) { const [g, s] = q.pop(); if (done.has(s)) continue; done.add(s); const [a, m0] = s.split('/');
-    for (const b of net().near[a] || []) for (const m of MODES) { if (m !== m0 && !has(a, m)) continue; const x = W.step(c, a, b, m); if (!x) continue; const e = m === m0 ? { t: 0, c: 0 } : enter(m), z = g + val(x, m) + val(e, m) + (m === m0 ? 0 : 0.02), n = b + '/' + m; if (best[n] == null || z < best[n] - 1e-9) { best[n] = z; back[n] = s; q.put(z, n); } } }
+    for (const b of net().near[a] || []) for (const m of MODES) { if (m !== m0 && !has(a, m, c)) continue; const x = W.step(c, a, b, m); if (!x) continue; const e = m === m0 ? { t: 0, c: 0 } : enter(m, c.own), z = g + val(x, m) + val(e, m) + (m === m0 ? 0 : 0.02), n = b + '/' + m; if (best[n] == null || z < best[n] - 1e-9) { best[n] = z; back[n] = s; q.put(z, n); } } }
   const T = { best, back }; memo.set(k, T); return T;
 }
 function trace(T, to) { let e = null; for (const m of MODES) { const n = to + '/' + m; if (T.best[n] != null && (e == null || T.best[n] < T.best[e])) e = n; } if (!e) return null; const ids = [], by = []; while (e) { const [a, m] = e.split('/'); ids.unshift(a); if (T.back[e]) by.unshift(m); e = T.back[e]; } return { ids, by }; }
 // 짜 놓은 것을 말이 되게 고친다. 그 자리에서 구할 수 없는 탈것, 지나지 못하는 땅은 걷기나 배로 바꾼다
 W.fit = function (c, ids, by) {
   const out = []; let cur = '-', left = c.light ? c.light.range : 0;
-  for (let i = 1; i < ids.length; i++) { const a = ids[i - 1], b = ids[i], ok = m => m && (m === cur || has(a, m)) && (m !== 'light' || left >= R.dist(a, b)) && W.step(c, a, b, m), m = [by[i - 1], by[i - 1] === 'horse' ? 'camel' : by[i - 1] === 'camel' ? 'horse' : null, cur === 'light' ? null : cur, 'walk', 'boat', 'camel'].find(x => x !== '-' && ok(x)); if (!m) return null; if (m === 'light') left -= R.dist(a, b); out.push(m); cur = m; }
+  for (let i = 1; i < ids.length; i++) { const a = ids[i - 1], b = ids[i], ok = m => m && (m === cur || has(a, m, c)) && (m !== 'light' || left >= R.dist(a, b)) && W.step(c, a, b, m), m = [by[i - 1], by[i - 1] === 'horse' ? 'camel' : by[i - 1] === 'camel' ? 'horse' : null, cur === 'light' ? null : cur, 'walk', 'boat', 'camel'].find(x => x !== '-' && ok(x)); if (!m) return null; if (m === 'light') left -= R.dist(a, b); out.push(m); cur = m; }
   return out;
 };
 W.sum = function (c, ids, by) { // 달과 돈, 구간
   const cum = [0], tm = [0], legs = []; let T = 0, cost = 0, pain = 0, idle = 0;
-  for (let i = 1; i < ids.length; i++) { const m = by[i - 1], x = W.step(c, ids[i - 1], ids[i], m); if (!x) return null; let g = legs[legs.length - 1]; if (!g || g.m !== m) { const e = enter(m); T += e.t; cost += e.c * (m === 'horse' || m === 'camel' ? 1 + c.n : 1); legs.push(g = { m, a: ids[i - 1], i: i - 1, d: 0, t: e.t, c: e.c }); } T += x.t; cost += x.c; pain += x.t * M[m].pain; idle += x.t * M[m].idle; g.b = ids[i]; g.j = i; g.d += x.d; g.t += x.t; g.c += x.c; cum.push(cum[i - 1] + x.d); tm.push(T); }
+  for (let i = 1; i < ids.length; i++) { const m = by[i - 1], x = W.step(c, ids[i - 1], ids[i], m); if (!x) return null; let g = legs[legs.length - 1]; if (!g || g.m !== m) { const e = enter(m, c.own); T += e.t; cost += e.c * (m === 'horse' || m === 'camel' ? 1 + c.n : 1); legs.push(g = { m, a: ids[i - 1], i: i - 1, d: 0, t: e.t, c: e.c }); } T += x.t; cost += x.c; pain += x.t * M[m].pain; idle += x.t * M[m].idle; g.b = ids[i]; g.j = i; g.d += x.d; g.t += x.t; g.c += x.c; cum.push(cum[i - 1] + x.d); tm.push(T); }
   return { ids, by, cum, tm, d: cum[cum.length - 1], T, cost, pain, idle, legs };
 };
 const score = (s, w) => s.T * w.t + s.cost * w.c + s.pain * w.p;
@@ -114,7 +117,7 @@ W.can = function (P, ids, i, j, m, o = {}) {
   const c = W.ctx(P, o); if (m === 'light') { if (c.lightWhy) return c.lightWhy; let d = 0; for (let k = i; k < j; k++) d += R.dist(ids[k], ids[k + 1]); if (d > c.light.range) return '이 거리는 경공으로 한 번에 못 간다'; }
   for (let k = i; k < j; k++) { const a = ids[k], b = ids[k + 1]; if (W.step(c, a, b, m)) continue; const w = W.water(a, b);
     if (m === 'boat') return !w ? '물길이 없다' : '물이 얼어 배가 못 다닌다'; if (!net().land[a + '|' + b]) return '뭍길이 없다'; if (m === 'cart') return sand(a, b) ? '모래에 바퀴가 빠진다' : `${hill(a, a) ? nm(a) : nm(b)} 쪽은 마차가 못 넘는다`; if (m === 'horse') return c.kid ? '아직 말을 못 탄다' : '모래땅은 말이 못 견딘다'; if (m === 'camel') return '모래땅이 아니다'; if (m === 'cara') return c.known || (c.kid ? '아이는 받아 주지 않는다' : '이 길로 가는 상단이 없다'); return '지금은 안 된다'; }
-  if (!has(ids[i], m)) return m === 'horse' ? `${nm(ids[i])}에는 빌릴 말이 없다` : m === 'cart' ? `${nm(ids[i])}에는 마차가 없다` : m === 'cara' ? `${nm(ids[i])}에서 떠나는 상단이 없다` : `${nm(ids[i])}에서는 구하지 못한다`; return null;
+  if (!has(ids[i], m, c)) return m === 'horse' ? `${nm(ids[i])}에는 빌릴 말이 없다` : m === 'cart' ? `${nm(ids[i])}에는 마차가 없다` : m === 'cara' ? `${nm(ids[i])}에서 떠나는 상단이 없다` : `${nm(ids[i])}에서는 구하지 못한다`; return null;
 };
 // 말로 풀기: 배로 이릉까지, 거기서 말을 타고
 W.say = function (x) { // 짧게 갈아타는 대목은 빼고 적는다

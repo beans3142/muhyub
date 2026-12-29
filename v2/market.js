@@ -75,7 +75,7 @@ function ensure() {
 function close() { const x = el; el = null; cancel = null; tab = 'buy'; shopKey = ''; picked = null; if (x) { x.classList.remove('on'); setTimeout(() => x.remove(), 320); } }
 function setBg(P, id) { const f = G.BG_FILES && BG_FILES.has(id) ? id : bgOf(P, null); q('.mk-bg').style.backgroundImage = f ? `url(art/bg/${f}.webp)` : ''; }
 function person(P, n, line) {
-  const id = n ? npcFace(n, P, { out: true }) : ''; const f = q('.mk-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
+  const id = n ? n.look || npcFace(n, P, { out: true }) : ''; /* look: v4에서 지도에 선 주인의 얼굴 */ const f = q('.mk-fig'); if (f.dataset.id !== String(id)) { f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; }
   q('.mk-name').innerHTML = n ? V2_CAST_UI.name(n.name, false) : ''; q('.mk-say').style.display = line ? '' : 'none';
   // 따옴표로만 된 말은 이름판이 대신하므로 떼고 보인다
   const m = String(line || '').match(/^"([^"]*)"$/); q('.mk-say p').textContent = m ? m[1] : line || '';
