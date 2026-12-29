@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5d4cca3793a7bf6746bca484b1fc8faed3d6e3f12791442ac38cac92345d0540`
+런타임 지문: `120b7e9c55eb006875a9f1b817493f728f128b568dddb51e67af3b2ce48d877e`
 
 ## 도메인별 핵심 경로
 
@@ -244,6 +244,22 @@
 | tools | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) |
 | tools | [tools/assets/gen_art_index.js](../../../tools/assets/gen_art_index.js) |
 | tools | [tools/assets/gen_portrait_meta.js](../../../tools/assets/gen_portrait_meta.js) |
+
+### 지도 위에서 사는 화면(v4)
+
+| 종류 | 경로 |
+| --- | --- |
+| sources | [v4/flow.js](../../../v4/flow.js) |
+| sources | [v4/stage.js](../../../v4/stage.js) |
+| sources | [v4/grid.js](../../../v4/grid.js) |
+| sources | [v4/forms.js](../../../v4/forms.js) |
+| sources | [v4/folk.js](../../../v4/folk.js) |
+| sources | [v4/road.js](../../../v4/road.js) |
+| sources | [v4/cast.js](../../../v4/cast.js) |
+| sources | [ui/pieces.js](../../../ui/pieces.js) |
+| documents | [docs/design/world/v4-map-walk.md](../../../docs/design/world/v4-map-walk.md) |
+| documents | [docs/design/world/v4-forms.md](../../../docs/design/world/v4-forms.md) |
+| tools | [tools/metrics/v4_forms.cjs](../../../tools/metrics/v4_forms.cjs) |
 
 ## 진입점별 실제 스크립트 순서
 
@@ -1357,7 +1373,7 @@ base: `(없음)`
 | [ui/tileland.js](../../../ui/tileland.js) | 52 | v2/index.html #793 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #791 |
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #790 |
-| [ui/tileview.js](../../../ui/tileview.js) | 150 | v2/index.html #794 |
+| [ui/tileview.js](../../../ui/tileview.js) | 152 | v2/index.html #794 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #786 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #747 |
 | [ui/villageart.js](../../../ui/villageart.js) | 76 | v2/index.html #773 |
@@ -1423,12 +1439,12 @@ base: `(없음)`
 | [v2/engine/activities/leadborn.js](../../../v2/engine/activities/leadborn.js) | 81 | v2/index.html #458 |
 | [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 565 | v2/index.html #537 |
 | [v2/engine/activities/milk.js](../../../v2/engine/activities/milk.js) | 69 | v2/index.html #627 |
-| [v2/engine/activities/outing.js](../../../v2/engine/activities/outing.js) | 236 | v2/index.html #551 |
+| [v2/engine/activities/outing.js](../../../v2/engine/activities/outing.js) | 244 | v2/index.html #551 |
 | [v2/engine/activities/partings.js](../../../v2/engine/activities/partings.js) | 200 | v2/index.html #554 |
 | [v2/engine/activities/pill_envy.js](../../../v2/engine/activities/pill_envy.js) | 44 | v2/index.html #643 |
 | [v2/engine/activities/side.js](../../../v2/engine/activities/side.js) | 79 | v2/index.html #582 |
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #467 |
-| [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 349 | v2/index.html #649 |
+| [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 360 | v2/index.html #649 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #545 |
 | [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 498 | v2/index.html #546 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #552 |
@@ -1439,7 +1455,7 @@ base: `(없음)`
 | [v2/engine/systems/mentor.js](../../../v2/engine/systems/mentor.js) | 239 | v2/index.html #463 |
 | [v2/engine/systems/mind.js](../../../v2/engine/systems/mind.js) | 168 | v2/index.html #639 |
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #745 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1409 | v2/index.html #454 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1410 | v2/index.html #454 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #459 |
 | [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 112 | v2/index.html #655 |
 | [v2/engine/world/contact.js](../../../v2/engine/world/contact.js) | 136 | v2/index.html #586 |
@@ -1450,9 +1466,9 @@ base: `(없음)`
 | [v2/engine/world/ground.js](../../../v2/engine/world/ground.js) | 61 | v2/index.html #535 |
 | [v2/engine/world/hall.js](../../../v2/engine/world/hall.js) | 71 | v2/index.html #583 |
 | [v2/engine/world/house.js](../../../v2/engine/world/house.js) | 103 | v2/index.html #632 |
-| [v2/engine/world/journey.js](../../../v2/engine/world/journey.js) | 216 | v2/index.html #652 |
+| [v2/engine/world/journey.js](../../../v2/engine/world/journey.js) | 218 | v2/index.html #652 |
 | [v2/engine/world/land.js](../../../v2/engine/world/land.js) | 191 | v2/index.html #532 |
-| [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 245 | v2/index.html #654 |
+| [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 253 | v2/index.html #654 |
 | [v2/engine/world/ordeal.js](../../../v2/engine/world/ordeal.js) | 75 | v2/index.html #538 |
 | [v2/engine/world/reach.js](../../../v2/engine/world/reach.js) | 232 | v2/index.html #531 |
 | [v2/engine/world/ruin.js](../../../v2/engine/world/ruin.js) | 27 | v2/index.html #656 |
@@ -1475,6 +1491,15 @@ base: `(없음)`
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #743 |
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #913 |
+| [v4/cast.js](../../../v4/cast.js) | 23 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 159 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 37 | 직접 src 목록 없음 |
+| [v4/forms.js](../../../v4/forms.js) | 51 | 직접 src 목록 없음 |
+| [v4/grid.js](../../../v4/grid.js) | 36 | 직접 src 목록 없음 |
+| [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 67 | 직접 src 목록 없음 |
+| [v4/talk.js](../../../v4/talk.js) | 14 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 26 | 직접 src 목록 없음 |
 
 ## 데이터
 
@@ -2096,7 +2121,7 @@ base: `(없음)`
 | [v2/data/leadmini5.js](../../../v2/data/leadmini5.js) | 620 | v2/index.html #472 |
 | [v2/data/leadmini6.js](../../../v2/data/leadmini6.js) | 992 | v2/index.html #473 |
 | [v2/data/leads.js](../../../v2/data/leads.js) | 10436 | v2/index.html #437 |
-| [v2/data/local.js](../../../v2/data/local.js) | 182 | v2/index.html #548 |
+| [v2/data/local.js](../../../v2/data/local.js) | 183 | v2/index.html #548 |
 | [v2/data/manors.js](../../../v2/data/manors.js) | 91 | v2/index.html #778 |
 | [v2/data/massif.js](../../../v2/data/massif.js) | 20 | v2/index.html #523 |
 | [v2/data/milk.js](../../../v2/data/milk.js) | 156 | v2/index.html #624 |
@@ -2105,7 +2130,7 @@ base: `(없음)`
 | [v2/data/mind_homes.js](../../../v2/data/mind_homes.js) | 1113 | v2/index.html #637 |
 | [v2/data/mind_roam.js](../../../v2/data/mind_roam.js) | 229 | v2/index.html #638 |
 | [v2/data/nooks.js](../../../v2/data/nooks.js) | 418 | v2/index.html #782 |
-| [v2/data/outing.js](../../../v2/data/outing.js) | 137 | v2/index.html #547 |
+| [v2/data/outing.js](../../../v2/data/outing.js) | 142 | v2/index.html #547 |
 | [v2/data/partings.js](../../../v2/data/partings.js) | 1978 | v2/index.html #553 |
 | [v2/data/peaks.js](../../../v2/data/peaks.js) | 285 | v2/index.html #526 |
 | [v2/data/peers.js](../../../v2/data/peers.js) | 130 | v2/index.html #438 |
@@ -2143,7 +2168,7 @@ base: `(없음)`
 | [v2/data/ways.js](../../../v2/data/ways.js) | 48 | v2/index.html #521 |
 | [v2/data/where.js](../../../v2/data/where.js) | 35 | v2/index.html #599 |
 | [v2/data/world.js](../../../v2/data/world.js) | 207 | v2/index.html #439 |
-| [v2/data/yongbong.js](../../../v2/data/yongbong.js) | 1384 | v2/index.html #646 |
+| [v2/data/yongbong.js](../../../v2/data/yongbong.js) | 1394 | v2/index.html #646 |
 | [v2/data/yongbong_days.js](../../../v2/data/yongbong_days.js) | 1705 | v2/index.html #647 |
 | [v2/data/yongbong_leads.js](../../../v2/data/yongbong_leads.js) | 374 | v2/index.html #648 |
 | [v2/data/zone.js](../../../v2/data/zone.js) | 25 | v2/index.html #530 |
@@ -2179,6 +2204,8 @@ base: `(없음)`
 | [tools/assets/palette_swap.py](../../../tools/assets/palette_swap.py) | 128 | 직접 src 목록 없음 |
 | [tools/assets/piece_color.py](../../../tools/assets/piece_color.py) | 38 | 직접 src 목록 없음 |
 | [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 980 | 직접 src 목록 없음 |
+| [tools/assets/piece_hair.js](../../../tools/assets/piece_hair.js) | 25 | 직접 src 목록 없음 |
+| [tools/assets/piece_hair.txt](../../../tools/assets/piece_hair.txt) | 223 | 직접 src 목록 없음 |
 | [tools/assets/piece_named.js](../../../tools/assets/piece_named.js) | 167 | 직접 src 목록 없음 |
 | [tools/assets/piece_spec.js](../../../tools/assets/piece_spec.js) | 124 | 직접 src 목록 없음 |
 | [tools/assets/style_sheet.py](../../../tools/assets/style_sheet.py) | 11 | 직접 src 목록 없음 |
@@ -2418,6 +2445,7 @@ base: `(없음)`
 | [tools/metrics/v2_mainstream.js](../../../tools/metrics/v2_mainstream.js) | 30 | 직접 src 목록 없음 |
 | [tools/metrics/v2_realm_curve.js](../../../tools/metrics/v2_realm_curve.js) | 78 | 직접 src 목록 없음 |
 | [tools/metrics/v3_metrics.js](../../../tools/metrics/v3_metrics.js) | 44 | 직접 src 목록 없음 |
+| [tools/metrics/v4_forms.cjs](../../../tools/metrics/v4_forms.cjs) | 14 | 직접 src 목록 없음 |
 | [tools/metrics/world_variety.js](../../../tools/metrics/world_variety.js) | 24 | 직접 src 목록 없음 |
 | [tools/qa/build_current_qa_report.py](../../../tools/qa/build_current_qa_report.py) | 46 | 직접 src 목록 없음 |
 | [tools/qa/build_realm_qa.py](../../../tools/qa/build_realm_qa.py) | 22 | 직접 src 목록 없음 |

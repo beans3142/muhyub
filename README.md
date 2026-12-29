@@ -18,6 +18,8 @@ python -m http.server 8886 --bind 127.0.0.1
 
 게임: <http://127.0.0.1:8886/v2/index.html> (루트 `index.html`은 이 화면으로 넘긴다)
 
+지도 위를 걸어 다니며 사는 새 화면(v4)은 <http://127.0.0.1:8886/v4/index.html>이다. 엔진과 글은 v2와 하나이고, 다 될 때까지 v2가 기본 화면이다. 설계는 [지도 위에서 사는 화면](docs/design/world/v4-map-walk.md)에 있다.
+
 2026-12-22부터 v2가 기본 화면이다. <https://daehoon.games/muhyub/>는 <https://daehoon.games/muhyub/v2/index.html>로 넘어간다. v1 화면은 2026-12-28에 지웠다(원본은 Git 기록에 있다). 공용 엔진만 굴리는 도구는 `tools/lib/base_scripts.html`의 스크립트 목록을 읽는다. `v3.html`은 루트로 보내는 호환 진입점이다. 배포 전 캐시 버전은 `node tools/maintenance/stamp.js`가 `v2/index.html`에 새로 붙인다.
 
 ## 수정 시작점

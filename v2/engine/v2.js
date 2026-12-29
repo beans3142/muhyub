@@ -752,7 +752,7 @@ function v2PlayerYear(P, put, closed) {
   if (V2.startOf(P).entry && !P.member && P.age >= 12 && P.age <= 16 && !P.v2.entered && !P.v2.queue.some(q => q.k === 'il_entry')) P.v2.queue.push({ k: 'il_entry', y: P.year, mo: 4 });
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) { const t = '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.'; if ((mo0 || 1) >= 8) i.say(P, t, 'world', 8); else P.v2.newsQ.push({ y: P.year, mo: 8, t }); } }
-  else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
+  else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: G.YB.calls(P) ? 3 : 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
   if (yongbongYear(P.year) && !warOn(X) && G.YB && G.YB.repNews && P.v2.ybNews !== P.year) { P.v2.ybNews = P.year; const t = P.age >= 12 && (mo0 || 1) <= 5 ? G.YB.repNews(P) : ''; if (t) P.v2.newsQ.push({ y: P.year, mo: 5, t }); } // 문파마다 대표를 뽑는다(yongbong.js Y.reps)
   // 역사 대회의 소식과 개인 출전을 구분한다. 출전자는 동일한 예선을 치른다.
   if(LIFE.FALL&&LIFE.FALL.cup(X,P.year)&&(P.v2.txY==null||P.year-P.v2.txY>=4)&&LIFE.TOURNAMENT.eligibility(P,'천하').ok&&P.v2.txY!==P.year){P.v2.txY=P.year;P.v2.queue.push({k:'tianxia',y:P.year,mo:8})}
@@ -1193,6 +1193,7 @@ function tournamentPool(P, kind) {
 }
 function* yongbong(P, mo) {
   P.month=mo;
+  if(yield*G.YB.bid(P,mo))return null; // 제 발로 가는 판(v4)에서는 봄에 기별만 온다
   const s=yield*G.YB.run(P); // v2/engine/activities/yongbong.js
   if(LIFE.ARC&&LIFE.ARC.onTour)LIFE.ARC.onTour(P,s);
   const X=P.world.v2;X.yongbong=X.yongbong||{};X.yongbong[P.year]=s.result==='우승'?P.name:'개최';return s;

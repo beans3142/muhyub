@@ -107,9 +107,11 @@ Y.run = function* (P) {
     yield* scr(P, use(V, done.h_follow ? Y.home.filter(h => h.if === '수행' && h.id !== 'h_follow' && (h.id !== 'h_follow5' || nf >= 3)) : Y.home.filter(h => h.id === 'h_follow')), { vars: { elder }, tags: V.tags });
     s.result = '수행'; s.phase = '종료'; return s;
   }
-  // 참가할지는 내가 정한다
-  const nth = V.nth = P.flags.ybCount = (P.flags.ybCount || 0) + 1;
-  if (!P.auto) {
+  // 참가할지는 내가 정한다. 제 발로 가는 판에서는 봄에 이미 정했다
+  const nth = V.nth = P.flags.ybCount = (P.flags.ybCount || 0) + 1, go = P.flags.ybGo; P.flags.ybGo = null;
+  if (go && !P.auto) {
+    if (P.place !== 'luoyang' || P.road || go.y !== P.year || (P.month || 8) > 9) { P.flags.ybCount--; s.result = '불참'; s.reason = '늦음'; s.phase = '종료'; log(P.place === 'luoyang' && !P.road ? Y.late.there : Y.late.away, 'ng'); return s; }
+  } else if (!P.auto) {
     const why = nth > 1 ? '낙양에서 다시 용봉지회가 열린다. 지난번에 본 얼굴들도 올 것이다. 이번에도 가겠는가?' : '올가을 낙양에서 용봉지회가 열린다. 서른이 안 된 젊은 무인들이 며칠을 같이 묵으며 겨루고 사귀는 자리다. 가겠는가?';
     const a = yield { ask: '용봉지회', noVar: true, notice: true, text: (st === '문중' ? `${i.J(elder, '이가')} 나를 불렀다. ` : '') + why, month: P.month, options: [['낙양으로 간다', '가을 한 철을 쓴다'], ['올해는 가지 않는다', '하던 일을 한다']] };
     if (a === 1) { P.flags.ybCount--; s.result = '불참'; return s; }
@@ -126,11 +128,20 @@ Y.run = function* (P) {
   mates(V, rep); yield* road(V);
 
   // 낙양에 머무는 동안은 있는 곳이 낙양이다(비무 배경, 화면 머리말). 떠날 때 되돌린다
-  const from = [P.place, P.region]; V.home = () => { [P.place, P.region] = from; }; P.place = 'luoyang'; P.region = (G.PLACES2.luoyang || {}).r || P.region;
+  const from = go && go.y === P.year && go.from || [P.place, P.region]; V.home = () => { [P.place, P.region] = from; }; P.place = 'luoyang'; P.region = (G.PLACES2.luoyang || {}).r || P.region;
   try { yield* stay(V, log); } finally { if (P.alive) V.home(); }
   if (!P.alive || s.result === '실격') return s;
   yield* homeward(V);
   return s;
+};
+// 제 발로 가는 판(P.walks는 v4/flow.js가 건다). 봄에 기별이 오고, 팔월까지 낙양에 닿아 있어야 나갈 수 있다. 늦으면 그해는 끝이다
+Y.calls = P => !!P.walks && !P.auto && Y.standing(P) !== '수행';
+Y.going = P => P.flags.ybGo && P.flags.ybGo.y === P.year ? P.flags.ybGo : null; // 가기로 한 해인가. 길(journey.js)과 화면이 묻는다
+Y.bid = function* (P, mo) { // 봄의 기별. 물었으면 참
+  if (!Y.calls(P) || mo >= 8 || Y.going(P)) return false; const i = I(), st = Y.standing(P), again = (P.flags.ybCount || 0) > 0;
+  const a = yield { ask: '용봉지회', noVar: true, notice: true, text: (st === '문중' ? `${i.J(elderOf(P), '이가')} 나를 불렀다. ` : '') + (again ? Y.bidText.again : Y.bidText.first), month: mo, options: [['가겠다고 한다', '팔월 전에 낙양에 닿아야 한다'], ['올해는 가지 않는다', '하던 일을 한다']] };
+  if (a === 1) return true;
+  P.flags.ybGo = { y: P.year, from: [P.place, P.region] }; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: 8 }); i.say(P, P.place === 'luoyang' ? Y.bidText.home : Y.bidText.go, 'path', mo); return true;
 };
 function* stay(V, log) {
   const { P, s, all, done, elder } = V, i = I();

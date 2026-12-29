@@ -21,7 +21,7 @@ const pick = (P, l) => l[Math.floor(P.R() * l.length)];
 const fresh = (P, k, l) => (LIFE.fresh ? LIFE.fresh(P, 'out:' + k, l) : pick(P, l));
 const say = (P, t, cls) => I().say(P, t, cls || 'act', P.month || 1);
 const town = P => (LIFE.ECON && LIFE.ECON.town(P)) || P.place;
-const bound = P => !!(LIFE.boundWhy && LIFE.boundWhy(P)); // 사문의 명 없이는 산문을 나서지 못하는 몸: 경내만 돈다
+const bound = P => !P.sneak && !!(LIFE.boundWhy && LIFE.boundWhy(P)); // 사문의 명 없이는 산문을 나서지 못하는 몸: 경내만 돈다
 const kindOf = P => { const p = P2()[P.place] || {}, t = P2()[town(P)] || p; return bound(P) ? '문안' : p.t === '산' ? '산' : t.t || '특수'; };
 const facOf = P => P.member && I().facDef(P.member.fid);
 const monk = P => { const f = facOf(P); return !!(f && f.rel === '불' && P.member.kind !== '속가'); };
@@ -232,5 +232,13 @@ OUT.forced = function (P, r) { const R0 = G.RUMORS[r.kind]; if (!R0 || (R0.grade
 OUT.hint = function (P) { const o = st(P); if (o.hintY === P.year || P.age < 15 || OUT.why(P)) return; if ((P.rumorQueue || []).some(r => RUMOR_OPEN(r) && !OUT.forced(P, r))) { o.hintY = P.year; say(P, '객잔에 새 소문이 돈다고 한다. 가서 들어 보면 무슨 일인지 알 수 있겠다.', 'rumor'); } };
 
 const wrap = (name, fn) => function* (P) { const n = LIFE.srcPush(P, name); try { return yield* fn.apply(this, arguments); } finally { LIFE.srcPop(P, n); } };
+// 사문의 명 없이 몰래 나선 걸음(P.sneak는 v4/flow.js가 건다). 막지 않고, 들키면 벌을 받는다
+OUT.canSneak = P => !!(P && P.member && P.age >= 8 && LIFE.boundWhy && LIFE.boundWhy(P)) && !OUT.why(P);
+const plain0 = OUT.go; OUT.go = function* (P) {
+  if (!P.sneak || !LIFE.boundWhy || !LIFE.boundWhy(P)) { P.sneak = 0; return yield* plain0(P); }
+  const n0 = st(P).n; try { yield* plain0(P); } finally { P.sneak = 0; } if (!P.alive || P.jail || P.captivity || !P.member || st(P).n <= n0) return;
+  const r = I().check(P, '순발', 42, P.realm * 4, '몰래 나들이'); if (r.ok) { say(P, fresh(P, 'sneakOk', T.sneak.ok), 'muted'); return; }
+  P.merit = Math.max(0, (P.merit || 0) - 12); I().repAdd(P, P.member.fid, -6, true); say(P, fresh(P, 'sneakNo', T.sneak.no), 'ng');
+};
 OUT.go = wrap('OUT.go', OUT.go);
 })(typeof window !== 'undefined' ? window : globalThis);

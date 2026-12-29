@@ -45,6 +45,7 @@ GO.hold = function (P) { // 어디로든 먼 길을 못 나서는 까닭(내 쪽
   if (P.chain && !P.chain.paused) return '벌여 둔 일이 끝나야 떠날 수 있다';
   if (P.hurt >= 2) return SCALE.다친몸;
   if (LIFE.BG && LIFE.BG.heavy && LIFE.BG.heavy(P)) return '홀몸이 아니라 먼 길은 해산 뒤로 미룬다';
+  const bid = G.YB && G.YB.going && G.YB.going(P); if (bid) return null; // 용봉지회에 가겠다고 한 해에는 사문도 맡은 자리도 길을 막지 않는다
   const b = LIFE.boundWhy && LIFE.boundWhy(P); if (b) return b;
   if (LIFE.CONT && LIFE.CONT.canDepart && !LIFE.CONT.canDepart(P)) return '지금 맡은 자리를 비울 수 없다';
   return null;
@@ -52,6 +53,7 @@ GO.hold = function (P) { // 어디로든 먼 길을 못 나서는 까닭(내 쪽
 GO.why = function (P, to) { // 못 가는 까닭. 갈 수 있으면 null
   if (!P || !place(to)) return '모르는 곳이다'; if (to === P.place && !P.road) return '지금 있는 곳이다';
   const h = GO.hold(P); if (h) return h;
+  if (to === 'luoyang' && G.YB && G.YB.going && G.YB.going(P)) return null;
   const near = GO.path(P.place, to).d <= NEAR;
   if (near && P.age >= 10 && (!(LIFE.VIL && LIFE.VIL.scale) || LIFE.VIL.scale(P).k === 2 && LIFE.VIL.scale(P).why === '나이') && !alone(P) && elder(P)) return null; // 어른과 함께면 이웃 고을까지
   if (LIFE.VIL && LIFE.VIL.scale) { const s = LIFE.VIL.scale(P), w = String(s.why || '').replace(/ /g, ''); if (s.k < 3 || s.k < 4 && !near) return SCALE[w] || (w === '산문' ? '사문의 명 없이 산문을 나서지 못한다' : near ? '아직 혼자 고을을 나설 나이가 아니다' : '아직 혼자 먼 길을 나설 나이가 아니다'); }
