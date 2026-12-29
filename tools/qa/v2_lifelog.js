@@ -1,7 +1,7 @@
 // 출신마다 한 생을 끝까지 돌려 사람이 읽을 기록(.txt)을 남긴다(2026-12-15 사용자: 플레이 가능한 모든 삶을 QA).
 // 기록은 게임의 「기록 내보내기」와 같은 꼴이고, 갈림길마다 [ask] 본문·[opts] 고를 수 있던 길·[trace] 사건 출처와 그때의 상태를 붙인다.
 // 고르기는 자동 진행 규칙(LIFE.autoPick)이다. 사람 플레이가 아니므로 결과를 플레이 감상으로 읽지 않는다.
-// 실행: node tools/qa/v2_lifelog.js [출력 폴더] [시드] [--long]   (--long은 예순 전에 죽지 않게 해 후반을 본다)
+// 실행: node tools/qa/v2_lifelog.js [출력 폴더] [시드] [--long] [--part=0/3]   (--long은 예순 전에 죽지 않게 해 후반을 본다)
 global.window = global;
 const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
@@ -13,8 +13,9 @@ fs.mkdirSync(out, { recursive: true });
 const plain = s => String(s || '').replace(/<div class="sense">/g, ' (').replace(/<\/div>/g, ') ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const R = LIFE.REALMS;
 const snap = P => { const m = P.member, f = m && LIFE.facDef(m.fid); return `${R[P.realm]}${['초입', '완숙', '극'][P.stage || 0] || ''} 내공${Math.round(P.qi || 0)} 깨달음${P.enl || 0} 명성${Math.round(P.fame || 0)} 악명${Math.round(P.infamy || 0)} ${f ? f.n + '·' + (m.kind || '') + (m.rank != null ? '·' + m.rank : '') : '무소속'}(${LIFE.sideOf ? LIFE.sideOf(P) : ''})`; };
-const sum = [];
+const sum = [], [PART, OF] = (args.find(a => /^--part=/.test(a)) || '--part=0/1').slice(7).split('/').map(Number); // --part: 출신을 나눠 그 몫만 돈다
 V2.START_IDS.forEach((st, i) => {
+  if (i % OF !== PART) return;
   const P = V2.create({ seed: seed0 + i * 7919, start: st }); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), k = 0; const asks = {};
   while (!r.done && k++ < 200000) { const v = r.value; let a = null;

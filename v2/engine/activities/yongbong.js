@@ -16,8 +16,42 @@ const stepOf = (p, y) => { const c = LIFE.GROW ? LIFE.GROW.cellOf(LIFE._curP, p.
 const facT = p => { const f = p.fid && I().facDef(p.fid); return f ? f.t : '중'; };
 const pickR = (P, l) => l[Math.floor(P.R() * l.length)];
 
+// 문파마다 대표를 뽑는다(2026-12-29 사용자: 억지로 만나는 게 아니라 자연스럽게 대표로 선정되고 와야 한다).
+// 주연은 그 문파에서 가장 뛰어난 후기지수라 언제나 먼저 뽑힌다. 남는 자리를 나머지가 실력, 재능, 타고난 몸과 성정으로 다툰다. 다음 차례 하나는 수행으로 따라가 비무대에는 서지 않는다.
+// 떠도는 사람은 제 발로 오고, 관부 사람은 하나만 비무에 나가고 나머지는 대회장을 지킨다. 한 번 뽑은 명단은 세계에 적어 두고 그해 내내 쓴다
+const SEATS = f => (f.prestige || 0) >= 3 ? 3 : (f.prestige || 0) >= 2 ? 2 : 1;
+// 장로들은 지금의 무공만 보지 않는다(2026-12-29 사용자). 타고난 지체는 아직 덜 여물었어도 먼저 눈에 들고, 큰 자리에서 물러서지 않는 성정을 높이 치고, 문파의 이름을 맡기기 어려운 성정은 뒤로 미룬다
+const FIT = [[/지체$|^선골$/, 5], [/검재|도재|창재|권재|천재|재능$|싸움 감각|천생신력|^불연$|^도골$/, 2], [/승부욕|호승심|대담함|호방함|집념|꺾이지 않는 고집|흔들리지 않는 손/, 1], [/시기심|속을 알 수 없음|성급함|불같음|술을 좋아함/, -1]];
+const fit = g => (((G.V2_LEADS || {})[g.p.id] || {}).traits || {}).born ? G.V2_LEADS[g.p.id].traits.born.reduce((a, t) => a + ((FIT.find(f => f[0].test(t)) || [0, 0])[1]), 0) : 0;
+const star = g => ((G.V2_LEADS || {})[g.p.id] || {}).tier === '주연' && facT(g.p) !== '관'; // 관부의 곽은설은 대회장을 지켜보러 온다
+const luck = (P, id) => { let h = P.seed | 0; for (const c of id + P.year) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+const worth = (P, g) => g.cell + ((g.p.talent || 88) - 80) / 6 + fit(g) + (star(g) ? 99 : 0) + luck(P, g.p.id);
+Y.reps = function (P) {
+  const X = P.world.v2, all = X.ybReps = X.ybReps || {}; if (all[P.year]) return all[P.year];
+  const by = {}, r = all[P.year] = { rep: {}, aide: [] };
+  for (const g of able(P)) if (g.p.fid && !g.p.ronin) (by[g.p.fid] = by[g.p.fid] || []).push(g);
+  const my = Y.standing(P) === '문중' ? P.member.fid : null; // 내가 나가면 우리 문파의 한 자리는 내 것이다
+  for (const fid in by) {
+    const f = I().facDef(fid); if (!f) continue;
+    const w = g => worth(P, g), l = by[fid].filter(g => g.p.name !== P.name).sort((a, b) => w(b) - w(a)), n = Math.max(SEATS(f) - (my === fid ? 1 : 0), l.filter(star).length);
+    r.rep[fid] = l.slice(0, n).map(g => g.p.id); r.aide.push(...l.slice(n, f.t === '관' ? 99 : n + 1).map(g => g.p.id));
+  }
+  return r;
+};
+// 대표가 정해졌다는 소문. 우리 문파가 먼저고, 나머지는 이름난 후기지수를 보내는 곳부터
+Y.repNews = function (P) {
+  const r = Y.reps(P), i = I(), nm = {}; for (const p of PEERS.concat(PEOPLE)) nm[p.id] = p.name;
+  const mine = P.member && P.member.fid, top = Object.fromEntries(able(P).map(g => [g.p.id, g.cell])), f = Object.keys(r.rep).filter(k => r.rep[k].length).sort((a, b) => (b === mine) - (a === mine) || r.rep[b].filter(id => star({ p: NAMED[nm[id]] })).length - r.rep[a].filter(id => star({ p: NAMED[nm[id]] })).length || (I().facDef(b).prestige || 0) - (I().facDef(a).prestige || 0) || (top[r.rep[b][0]] || 0) - (top[r.rep[a][0]] || 0)).slice(0, 5);
+  if (!f.length) return '';
+  return `올가을 낙양의 용봉지회에 나갈 대표들이 정해졌다. ${f.map(k => `${i.J(i.facDef(k).n, '은는')} ${r.rep[k].map((id, j, l) => j < l.length - 1 ? i.J(nm[id], '과와') : i.J(nm[id], '을를')).join(' ')} 보낸다`).join('. ')}고 했다.`.replace(/보낸다\. /g, '보내고, ');
+};
 // 그해 대회장에 온 이름난 후기지수
 function guests(P) {
+  const r = Y.reps(P), rep = new Set(Object.values(r.rep).flat()), aide = new Set(r.aide);
+  return able(P).filter(g => !g.p.fid || g.p.ronin || rep.has(g.p.id) || aide.has(g.p.id)).map(g => Object.assign(g, { aide: aide.has(g.p.id) }));
+}
+// 나갈 나이와 실력이 되는 사람
+function able(P) {
   const X = P.world.v2, out = [], seen = new Set();
   for (const p of PEERS.concat(PEOPLE)) {
     const age = P.year - p.born, q = X.people[p.id];
@@ -49,7 +83,7 @@ const known = (P, nm) => !!bondBy(P, nm);
 function dress(P, e) {
   const need = e.need || (e.who ? [e.who] : []), all = need.every(nm => known(P, nm));
   const f = t => String(t || '').replace(/^(\s*(?:\[[^\]]+\]\s*)?)\?([가-힣]+)/gm, (m, a, nm) => a + (known(P, nm) ? nm : '???')).replace(/<([^<>|]*)\|([^<>|]*)>/g, (m, a, b) => need.filter(nm => a.includes(nm)).every(nm => known(P, nm)) && need.some(nm => a.includes(nm)) ? a : b);
-  return { e: Object.assign({}, e, { play: f(e.play), hint: f(e.hint) }), tag: need.length ? (all ? '앎' : '모름') : null };
+  return { e: Object.assign({}, e, { play: f(e.play), hint: f(e.hint) }), tag: need.length ? [all ? '앎' : '모름'].concat(need.filter(nm => !known(P, nm)).map(nm => '첫' + nm)) : null };
 }
 const inY = (P, y) => !y || P.year >= y[0] && P.year <= y[1];
 
@@ -83,7 +117,7 @@ Y.run = function* (P) {
 
   // 1. 누구의 이름으로, 누구와 가는가
   let rep = null;
-  if (st === '문중') { const g = all.find(g => g.p.fid === P.member.fid && g.realm >= 2 && Math.abs(g.realm - P.realm) <= 1); if (g) rep = npcOf(P, g, '아는 사람'); }
+  if (st === '문중') { const g = all.find(g => g.p.fid === P.member.fid && !g.aide && g.realm >= 2 && Math.abs(g.realm - P.realm) <= 1); if (g) rep = npcOf(P, g, '아는 사람'); }
   const call = rep && !done.call_rep ? Y.call.find(c => c.id === 'call_rep') : use(V, Y.call.filter(c => c.if !== '동행' && (c.if || '홀로') === st && inY(P, c.y) && (!c.again || nth >= (c.min || 2))));
   done[call.id] = P.year;
   const how = yield* scr(P, call, { n: call.if === '동행' ? rep : null, vars: { elder, rep: rep ? rep.name : '' }, tags: V.tags });
@@ -123,6 +157,7 @@ function* stay(V, log) {
   // 4. 낮의 자리와 본선
   yield* day(V, !pass); if (!P.alive) return s; settle(V);
   const field = lineup(P, all); s.field = field.map(g => ({ id: g.p.id, name: g.p.name, realm: g.realm, age: g.age }));
+  const big = field.filter(g => g.p.fid && i.facDef(g.p.fid)).sort((a, b) => star(b) - star(a)); if (big.length > 1) log(`명부에는 ${big.slice(0, 7).map(g => `${i.facDef(g.p.fid).n}의 ${g.p.name}`).join(', ')} 같은 이름이 올라 있었다.`, 'world');
   if (pass) { yield* bouts(V, field, log); if (!P.alive || s.result === '실격') return s; }
   if (!V.second) { yield* day(V, true); if (!P.alive) return s; }
   s.phase = '종료';
@@ -303,7 +338,7 @@ Y.slot = function* (P, q, mo) {
   tie.visit = P.year; yield* scr(P, Object.assign({}, Y.call_on, { bg: Y.at_bg[q.who] || 'town' }), { n, vars: { n: n.name, go, at: t.at[0], hi: t.at[1] }, tags: P.member ? ['문중'] : [] });
 };
 // 이립 전 정파 최고 후기지수가 모이는 자리다. 본선은 일류 극부터, 우승을 다투는 사람은 절정 극에서 초절정 초입이다(2026-12-26 사용자). 전쟁 뒤처럼 사람이 모자란 해에만 그 아래가 메운다
-function lineup(P, all) { const l = all.filter(g => g.p.name !== P.name); return l.filter(g => g.cell >= 11).concat(l.filter(g => g.cell < 11)).slice(0, 15); }
+function lineup(P, all) { const l = all.filter(g => g.p.name !== P.name && !g.aide); const by = l.slice().sort((a, b) => worth(P, b) - worth(P, a)), in15 = new Set(by.filter(g => g.cell >= 11).concat(by.filter(g => g.cell < 11)).slice(0, 15)); return l.filter(g => in15.has(g)); } // 누가 오르는가는 대표를 뽑는 눈과 같고, 서는 차례는 실력 순이다
 function foeFor(P, field, round, met) {
   const free = field.filter(g => !met.has(g.p.name)), other = free.filter(g => !(P.member && g.p.fid === P.member.fid)), l = round >= 8 && other.length ? other : free;
   const [a, b] = { 16: [0.5, 1], 8: [0.25, 0.7], 4: [0.05, 0.4], 2: [0, 0.18] }[round];

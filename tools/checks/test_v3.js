@@ -572,6 +572,7 @@ ok('public particle API keeps the original implementation', L.josa === L._in.J);
   ok('life_lint 회상은 통과', c.dead.length === 0, JSON.stringify(c.dead));
   const kin = d => lintLines(['머리', d, '어머니가 웃었다.']).dead.length;
   ok('life_lint 내 어머니의 죽음은 잡고 남의 어머니의 죽음은 넘긴다', kin('[big] 어머니가 돌아가셨다.') === 1 && kin('[bond] 설이 엄마의 어머니가 돌아가셨다.') === 0);
+  ok('life_lint 남이 말로 전한 제 어머니의 죽음은 넘긴다', kin('[ng] 허소가 말했다. "강에서 어머니가 돌아가셨습니다."') === 0);
   ok('life_lint 먼저 떠난 사람을 떠올리는 줄은 통과', lintLines(['머리', '[big] 구슬이 끝내 세상을 떠났다.', '먼저 떠난 구슬이 웃었을 자리였다.']).dead.length === 0);
   ok('life_lint 상처 겹침 잡음', lintLines(['머리', '[pick] ▸ 친다', '[ng] 얼굴에 상처를 입었다.', '[ng] 내상을 입었다. 피가 넘어온다.']).hurt2.length === 1);
   ok('life_lint 다른 일의 상처는 통과', lintLines(['머리', '[ng] 얼굴에 상처를 입었다.', '[pick] ▸ 맞춰 본다', '[ng] 등에 상처를 입었다.']).hurt2.length === 0);
@@ -643,7 +644,7 @@ function lives() {
   const { lintLines } = require('../lib/life_lint.js');
   const runs = args.includes('--quick') ? [['1215']] : [['1215'], ['2026', '--long']];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'muhyub-v3-'));
-  const kids = runs.map(async r => { const out = path.join(dir, r.join('_')), { err, se } = await require('../lib/slots.js').run(path.join(root, 'tools', 'qa', 'v2_lifelog.js'), [out, ...r], { timeout: 900000 }); return { r, out, err, se }; });
+  const kids = runs.map(async r => { const out = path.join(dir, r.join('_')), rs = await Promise.all([0, 1, 2].map(k => require('../lib/slots.js').run(path.join(root, 'tools', 'qa', 'v2_lifelog.js'), [out, ...r, `--part=${k}/3`], { timeout: 900000 }))), { err, se } = rs.find(x => x.err) || rs[0]; return { r, out, err, se }; });
   return Promise.all(kids).then(rs => {
     for (const { r, out, err, se } of rs) {
       ok(`생 기록이 끝까지 돎 (${r.join(' ')})`, !err, err && String(se || err).split('\n').slice(0, 4).join(' | '));

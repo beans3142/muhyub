@@ -19,10 +19,11 @@ const gen = P => (P.member && P.member.gen) || 3;
 // 한 자리를 맡을 사람. 나이가 맞고 살아 있고 나와 남다른 사이가 아닌 첫 사람을 쓴다. 이미 아는 사람이면 그 인연을 그대로 쓴다
 const NEAR = ['배우자', '정인', '혼약', '마음에 둔 사람', '원수', '제자', '스승'];
 const bondOf = (P, d) => d.v2id && (P.bonds || []).find(b => b.v2id === d.v2id) || null;
+const spared = (P, d) => { const q = d.v2id && P.world && P.world.v2 && P.world.v2.people[d.v2id]; return !!(q && q.alt != null); }; // 문서의 끝을 넘겨 산 사람은 자리를 지킨다(v2/data/turning.js spare)
 function castOf(P, s, slot) {
   const l = (H.cast[s.fid] || {})[slot] || [];
   for (const d of l) {
-    const a = P.year - d.born; if (a < d.age[0] || a > d.age[1] || d.till && P.year >= d.till) continue;
+    const a = P.year - d.born; if (a < d.age[0] || a > d.age[1] || d.till && P.year >= d.till && !spared(P, d)) continue;
     if ((d.kin || d.jr || d.gen === gen(P)) && a >= P.age) continue; // 나를 사형이라고 부를 사람은 나보다 어려야 한다
     const b = bondOf(P, d); if (b && (b.alive === false || b.gone || b.captive || (b.rels || []).some(r => NEAR.includes(r)))) continue;
     if (d.v2id && !LV.ctx(P, d.v2id, b).aliveP(d.v2id)) continue;

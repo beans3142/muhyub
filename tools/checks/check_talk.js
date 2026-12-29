@@ -15,7 +15,9 @@ const ODD = [
   [/빚쟁이|도적|산적|자객|흉적/, /고마웠다|반갑소|보고 싶었/],
   [/숨을 거두|임종|위독|시신/, /오랜만|반갑|얼굴이 좋아/],
 ];
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 31000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const g = LIFE.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 100000) {
@@ -35,6 +37,7 @@ for (let i = 0; i < N; i++) {
     r = g.next(a);
   }
 }
+({ withNpc, quoted } = split.join({ withNpc, quoted, lines, miss, odd }));
 const top = [...lines.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
 const out = {
   lives: N, withNpc, quotedPct: +(quoted / Math.max(1, withNpc) * 100).toFixed(1), uniqueLines: lines.size,

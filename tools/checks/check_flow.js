@@ -34,7 +34,9 @@ const RULES = [
 ];
 const M = { cross: 0, crossLives: 0, picks: {}, blocked: {}, joins: 0, lives: 0, years: 0, asks: 0, branchAsks: 0, odd: {}, kinds: {}, chosen: {}, srcSeen: {}, paths: {}, pathSet: {} };
 const S = {}; const samp = (k, s) => { (S[k] = S[k] || []); if (S[k].length < 6) S[k].push(s); };
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 7000 + i * 7919, start: V2.START_IDS[i % V2.START_IDS.length] }); P.auto = true;
   const R = P.R, persona = PERSONA[Math.floor(R() * PERSONA.length)];
   const gen = LIFE.run(P); let r = gen.next(), g = 0, seenLines = 0, lastCard = null;
@@ -72,6 +74,7 @@ for (let i = 0; i < N; i++) {
   M.pathSet[key] = (M.pathSet[key] || 0) + 1;
   M.paths[steps.length] = (M.paths[steps.length] || 0) + 1;
 }
+split.join({ M, S });
 const pc = (a, b) => (100 * a / Math.max(1, b)).toFixed(1) + '%';
 console.log(`${M.lives}생, 산 햇수 ${M.years}, 갈림길 ${M.branchAsks} (해당 ${(M.branchAsks / M.years).toFixed(2)}개/년)`);
 console.log(`어긋난 분기: ${JSON.stringify(M.odd)} (합 ${Object.values(M.odd).reduce((a, b) => a + b, 0)})`);

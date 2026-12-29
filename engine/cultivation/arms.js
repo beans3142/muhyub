@@ -190,7 +190,8 @@ W.basicFor = function (P, role) {
 W.drill = function (P, g, amt, npc) {
   if (!G_WORD[g]) g = G_WORD[focusOf(P)] ? focusOf(P) : '권'; /* 심법처럼 병기 갈래가 아닌 것이 넘어오면 「undefined 솜씨」가 찍혔다 */ if (!P.wpnFocus && !I().mainArt(P)) P.wpnFocus = g;
   raise(P, g, amt, true);
-  I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${G_WORD[g]} 솜씨가 달라졌다.`, 'art');
+  if (npc && npc.name && npc.alive === false) I().say(P, `${npc.name}에게 배운 수를 처음부터 되짚었다. 살아 있을 때 들은 말이 이제야 손에 들어왔다. ${G_WORD[g]} 솜씨가 달라졌다.`, 'art'); // 죽은 사람이 다시 와서 가르치지 않는다
+  else I().say(P, `${npc && npc.name ? I().J(npc.name, '이가') + ' ' : ''}몇 수를 짚어 주었다. 무공 한 권을 통째로 배운 것은 아니지만 ${G_WORD[g]} 솜씨가 달라졌다.`, 'art');
 };
 
 // ---------- 사건 효과 art: 의 문 ----------

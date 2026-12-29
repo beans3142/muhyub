@@ -106,7 +106,11 @@ const lag = (X, id) => { const e = BIGS[id]; if (!e || !CHAIN.has(id) || X.skipp
 FR.dueQ = (X, e) => q0(e) + (CHAIN.has(e.id) ? lag(X, e.id) : 0);
 FR.due = (X, e) => Math.floor(FR.dueQ(X, e) / 4); FR.dueS = (X, e) => FR.dueQ(X, e) % 4;
 // 이 철에 볼 사건인가. 앞 사건이 기다리는 중이면 함께 기다린다
-FR.open = (X, e, y, s) => { const n = y * 4 + s; if (!CHAIN.has(e.id)) return q0(e) === n; if (FR.dueQ(X, e) > n) return false; if (((e.need || {}).after || []).some(id => FR.pending(X, id))) { st(X).gate[e.id] = Object.assign({ n: 0 }, st(X).gate[e.id], { lag: n - q0(e) + 1 }); return false; } return true; };
+// 전쟁 뒤의 사건(1518년)은 정해진 휴전이 나지 않게 되면 대신 날 휴전을 기다린다(v2/data/world.js W.INSTEAD). 끝내 없으면 나지 않는다
+const later = (X, e) => e.y >= WAR1 && X.year <= 1545 && (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && ((e.need || {}).after || []).some(id => X.skipped[id] && (W.INSTEAD || {})[id] && !fired(X, W.INSTEAD[id]) && !(id === 'luoyang_truce' && fired(X, 'dancheon')));
+// 앞 사건이 연표보다 늦게 난 해의 수. 그 사건 뒤에 붙은 주연 장면의 때를 그만큼 늦춘다
+FR.late = (X, a) => Math.max(0, ...[].concat(a.after || []).map(id => BIGS[id] && CHAIN.has(id) && fired(X, id) ? X.firedSet[id] - BIGS[id].y : 0));
+FR.open = (X, e, y, s) => { const n = y * 4 + s; if (!CHAIN.has(e.id)) return q0(e) === n; if (FR.dueQ(X, e) > n) return false; if (((e.need || {}).after || []).some(id => FR.pending(X, id)) || later(X, e)) { st(X).gate[e.id] = Object.assign({ n: 0 }, st(X).gate[e.id], { lag: n - q0(e) + 1 }); return false; } return true; };
 // 'go' 난다 · 'wait' 다음 철을 기다린다 · 까닭(글) 끝내 나지 않는다
 FR.gate = function (ctx, e) {
   const X = ctx.v2, S = st(X), g = D.GATE[e.id]; if (!g || !LIFE.LAND || !CHAIN.has(e.id)) return 'go';

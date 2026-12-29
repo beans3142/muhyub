@@ -11,11 +11,14 @@ const L = global.LIFE; L.init();
 const N = +(process.argv[2] || 30); // 열두 생은 은신이나 비밀 같은 드문 판정이 한 번도 안 열리는 때가 있어 수가 열씩 출렁였다(2026-12-28)
 const seenCk = new Map();
 L.ckSpy = (stat, label) => { const k = `${stat || ''}\u0001${label || ''}`; seenCk.set(k, (seenCk.get(k) || 0) + 1); };
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 4242 + i * 131, start: V2.START_IDS[(i) % V2.START_IDS.length] }); P.auto = true;
   const g = L.run(P); let r = g.next(), k = 0;
   while (!r.done && k++ < 3e5) { let a; if (r.value && r.value.ask) a = Math.floor(P.R() * r.value.options.length); r = g.next(a); }
 }
+split.join({ seenCk });
 L.ckSpy = null;
 const opened = [...seenCk.keys()].map(k => k.split('\u0001'));
 const src = fs.readdirSync(path.join(R, 'engine'), {recursive:true, withFileTypes:true}).filter(e => e.isFile() && e.name.endsWith('.js')).map(e => fs.readFileSync(path.join(e.parentPath || e.path, e.name), 'utf8')).join('\n') + fs.readFileSync(path.join(R, 'data', 'traitbook.js'), 'utf8'); // 특성 이름으로 여는 사건(traitbook)도 읽는 곳이다

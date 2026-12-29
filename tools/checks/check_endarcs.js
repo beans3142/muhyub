@@ -27,7 +27,9 @@ for (const d of LIFE.ARC.defs) for (const st of d.stages) for (const ch of [st.c
 for (const d of LIFE.ARC.defs) for (const st of d.stages) { if (st.near) errs.push(`문턱이 남은 단계: ${d.id}/${st.k}`); if (!st.cause && !st.act) errs.push(`까닭이 없는 단계: ${d.id}/${st.k}`); }
 // 2)·3) 생
 let lives = 0, arcs = 0;
+const split = require('../lib/split.cjs'); // 생을 나눠 돌리고 합쳐서 판정한다
 for (const st of V2.START_IDS) for (let s = 1; s <= N; s++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: s * 104729 + 7, start: st }); P.auto = true;
   const startLeader = P.flags.leader;
   const g = LIFE.run(P); let r = g.next(), k = 0;
@@ -64,7 +66,7 @@ function setup(P, id, k, alt) {
   return LIFE.C.start(P, alt || d.stages[k].chain, Object.assign({ arcId: id, arcSt: k, cause: s.st % 2 ? 'me' : 'foe' }, id === 'hermit' && k === 2 ? { trouble: P.R() < 0.5 ? 'war' : 'sect' } : {}));
 }
 const RUNS = []; for (const d of LIFE.ARC.defs) for (let k = 0; k < d.stages.length; k++) for (const alt of [null].concat(d.stages[k].alt || [])) RUNS.push([d, k, alt]);
-for (const [d, k, alt] of RUNS) for (let s = 1; s <= (d.id === 'hermit' ? 12 : 3); s++) { // 은거는 마흔까지 살아남은 생에서만 띄울 수 있어 시드를 더 쓴다
+for (const [d, k, alt] of RUNS.filter(() => split.turn())) for (let s = 1; s <= (d.id === 'hermit' ? 12 : 3); s++) { // 은거는 마흔까지 살아남은 생에서만 띄울 수 있어 시드를 더 쓴다
   if ((forced[`${d.id}/${d.stages[k].k}${alt ? '/' + alt : ''}`] || 0) >= 3) break; // 단계마다 세 번 띄웠으면 넉넉하다
   if (d.id === 'unify' || d.id === 'found') continue; // 일통·개파는 정벌·세력 상태가 있어야 하므로 자연 생에서만 본다
   const P = V2.create({ seed: s * 7349 + k * 31 + d.id.length, start: d.id === 'seat' ? 'shaolin' : 'jeong' }); P.auto = true;
@@ -86,6 +88,7 @@ for (const [d, k, alt] of RUNS) for (let s = 1; s <= (d.id === 'hermit' ? 12 : 3
   const st = P.arcs[d.id], e = st && d.endOf(P, st);
   if (e && /\d|undefined|null/.test(e[1] + e[2])) errs.push(`강제 ${key}: 결말 글 ${e[1]} ${e[2]}`);
 }
+({ lives, arcs } = split.join({ errs, lives, arcs, forced }));
 console.log('강제로 띄운 단계', Object.entries(forced).map(([k, v]) => `${k} ${v}`).join(' · '));
 for (const d of LIFE.ARC.defs) for (const st of d.stages) if (!['unify', 'seat', 'found'].includes(d.id) && !forced[`${d.id}/${st.k}`]) errs.push(`강제 실행에서 한 번도 뜨지 않은 단계: ${d.id}/${st.k}`);
 console.log(`생 ${lives} · 시나리오가 붙은 생 ${arcs} · 장면 ${arcChains.length}`);

@@ -15,14 +15,16 @@
 - 사용자 요청: 검사가 너무 오래 걸린다. 쓸데없이 긴 것은 없애거나 나란히 돌린다. 지금까지 된 것만 먼저 배포하고 나머지는 할 일로 남긴다.
 - 엔진: 땅의 겹(`v2/engine/world/land.js`)·범위·성장·세계 모의에서 해마다 되풀이하던 셈을 줄였다. 고치기 전과 열두 생을 견주어 결과가 같고, 생을 돌리는 시간이 21%쯤 줄었다.
 - 같은 씨앗의 생을 다시 키우던 검사는 `tools/lib/life_copy.cjs`로 한 번만 키우고 베껴 쓴다. `check_lead_events`는 네 조각에 조각마다 7분 넘게 걸리던 것이 통째로 50초다. 대본마다 새로 키우던 사람은 스물네 명을 돌려 쓴다.
-- `check_story`는 천 명에서 삼백 명으로 줄였다. `check_endarcs`는 단계마다 세 번 띄우면 멈춘다. `check_fight_realm`·`v2_gate`·`check_worldevents`·`worldgen_check`·`check_growth`는 조각으로 나눴다.
+- `check_story`는 천 명에서 삼백 명으로 줄였다. `check_endarcs`는 단계마다 세 번 띄우면 멈춘다. `check_fight_realm`·`check_worldevents`·`worldgen_check`는 조각으로 나눴고, `v2_gate`는 스스로 나눠 돌린 뒤 합쳐서 판정한다. `v2_gate`와 `check_growth`의 비율 기준은 조각마다 따로 보면 표본이 적어 걸리므로 나눌 때 반드시 합쳐서 본다.
 - 한꺼번에 도는 수(`tools/lib/slots.js`): GitHub와 클라우드 세션은 넷, 개발 PC는 그대로 둘이다.
 
 할 일
 
-- [ ] `tools/checks/suite.json`의 `sec`를 GitHub에서 잰 시간으로 맞춘다. 어림이 틀려 몫이 고르지 않다(`check_story`는 188로 적혀 있었는데 781초가 걸렸다).
-- [ ] 아직 긴 검사를 더 줄이거나 나눈다. 넷을 함께 돌린 클라우드 세션에서 `check_endarcs` 286초, `check_fight_realm --part 2/2` 245초, `test_v3` 192초, `check_flow` 185초, `check_coherence` 171초, `check_circle` 169초였다. `check_flow`와 `check_coherence`는 합계에 한도를 걸므로 조각을 나누면 합쳐서 견주어야 한다. `test_v3`는 `tools/qa/v2_lifelog.js`가 열두 출신을 차례로 도는 것을 나누면 된다.
-- [ ] 줄이고 나눈 검사가 GitHub에서 모두 통과하는지, 배포까지 몇 분 걸리는지 확인한다. 고치기 전에는 가장 느린 몫이 14분쯤이었다.
+- [x] 생을 여럿 도는 검사는 `tools/lib/split.cjs`로 나눠 함께 돌리고 합친 뒤에 판정한다(`check_coherence`·`check_flow`·`check_bonds_view`·`check_trait_keys`·`check_talk`·`check_fit_events`·`check_fight_realm`·`check_endarcs`). 한 번에 돌린 것과 견주어 센 값이 같다. `check_coherence`만 아래의 까닭으로 한 생이 다르다.
+- [x] `sec`는 `node tools/checks/regress.js --retime 기록파일…`로 GitHub 기록에서 옮겨 적는다. GitHub의 몫은 여덟에서 열둘로 늘렸다.
+- [x] `check_growth`·`check_worldevents`·`check_mentor`·`check_economy`·`check_circle`도 같은 도구로 나눴다. 센 값은 한 번에 돌린 것과 같다. 다만 `check_mentor`는 난수의 차례가 달라 도는 횟수가 조금 다르고, `check_worldevents`는 앞 생에 나온 사건을 피해 고르는 검사라 48생에 나오는 사건이 142종에서 140종으로 줄었다.
+- [x] 앞에 돌린 생이 뒤의 생을 바꾸던 것을 고쳤다. `V2.create`가 생마다 `G.ORIGINS`에 덧붙인 출신(집안 생업을 얹은 것)이 남아, 새로 만나는 사람의 집안을 뽑는 목록(`engine/life.js` `fleshOut`)이 생을 거듭할수록 길어졌다. 덧붙인 것에 `made`를 달고 뽑을 때 뺀다. `check_life_order.cjs`가 혼자 돌린 생과 이어 돌린 생의 기록이 같은지 본다.
+- [x] 줄이고 나눈 검사가 GitHub에서 모두 통과한다(`b1cd6315`). 올린 때부터 배포까지 8분쯤이다. 고치기 전에는 가장 느린 몫만 14분쯤이었다.
 
 ## 2026-12-28 · 단천협과 공청석유, 어린 시절 지도 확대, 산문에 매인 상대 (배포)
 

@@ -9,7 +9,7 @@ LIFE.init();
 const T = LIFE.TAG, OUT = 'docs/kb/generated/traits.json', args = process.argv.slice(2);
 const seen = new Map();
 for (const k of Object.keys(globalThis).filter(k => /^TRAITS/.test(k) && k !== 'TRAITS_RETIRED' && Array.isArray(globalThis[k]))) for (const t of globalThis[k]) if (t && t.n && !seen.has(t.n)) seen.set(t.n, t);
-const files = []; ['data', 'engine', 'v2/data', 'v2/engine', 'v2/combat/engine'].forEach(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = d + '/' + e.name; if (e.isDirectory()) walk(p); else if (/\.js$/.test(p) && !/^data\/(traits|trait_|latent)/.test(p)) files.push([p, fs.readFileSync(p, 'utf8')]); } });
+const files = []; ['data', 'engine', 'v2/data', 'v2/engine', 'v2/combat/engine'].forEach(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)) /* 폴더를 읽는 순서가 Windows와 Linux에서 다르다 */) { const p = d + '/' + e.name; if (e.isDirectory()) walk(p); else if (/\.js$/.test(p) && !/^data\/(traits|trait_|latent)/.test(p)) files.push([p, fs.readFileSync(p, 'utf8')]); } });
 // 이름을 따옴표로 적었거나 표의 이름으로 쓴 자리. 한 번에 훑어 이름마다 파일을 모은다
 const at = new Map();
 for (const [p, s] of files) for (const m of s.matchAll(/['"`]([가-힣][가-힣 ·]*)['"`]|(?:^|[{,\s])([가-힣]+):/gm)) { const n = m[1] || m[2]; if (seen.has(n)) (at.get(n) || at.set(n, new Set()).get(n)).add(p); }

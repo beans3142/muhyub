@@ -7,7 +7,8 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), path = re
 const html = fs.readFileSync(path.join(root, 'v2', 'index.html'), 'utf8');
 for (const m of html.matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) require(path.join(root, m[1]));
 LIFE.init();
-const GR = LIFE.GROW, N = +(process.argv[2] || 24), [PART, OF] = (process.argv[3] || '1/1').split('/').map(Number);
+const GR = LIFE.GROW, N = +(process.argv[2] || 24);
+const split = require('../lib/split.cjs'); // ④의 생을 나눠 돌리고 합쳐서 판정한다. 나눠 도는 몫은 ①~③을 건너뛴다
 const RN = ['범인', '삼류', '이류', '일류', '절정', '초절정', '화경', '현경'], SN = ['초입', '완숙', '극'], nm = c => `${RN[Math.floor(c / 3)]} ${SN[c % 3]}`;
 const med = l => l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)], pct = x => `${Math.round(x * 100)}%`.padStart(4), fail = [];
 const need = (ok, t) => { console.log(`${ok ? '통과' : '실패'} ${t}`); if (!ok) fail.push(t); };
@@ -27,7 +28,7 @@ function raise(fid, size, seed, o = {}) {
 // 그 나이대에 그 자리에 앉는 사람: 자랄수록 남는 사람이 적다(산을 내려가고, 생업을 찾고, 죽는다). 남는 것은 위쪽이다
 const seatOf = (h, ages, keep, skip = 0) => ages.flatMap(a => { const l = h[a].slice().sort((x, y) => y - x); return l.slice(Math.floor(l.length * skip), Math.max(1, Math.floor(l.length * keep))); });
 const line = (t, l) => console.log(`  ${t.padEnd(16)} 가운데 ${nm(med(l)).padEnd(7)} | ${RN.map((r, i) => [r, share(l, c => Math.floor(c / 3) === i)]).filter(x => x[1] >= 0.005).map(([r, v]) => `${r}${pct(v)}`).join(' ')}`);
-if (PART === 1) {
+if (!split.child) {
   console.log('① 규칙만으로 자란 문파');
   const T = {}, near = (l, want, w, t) => need(Math.abs(med(l) - want) <= w, `${t}: 가운데 ${nm(med(l))} (문서 ${nm(want)}, 폭 ${w})`);
   for (const [k, fid] of [['구파', 'huashan'], ['중형', null], ['사파', null]]) {
@@ -83,16 +84,17 @@ if (PART === 1) {
   need(R.every((x, i) => !i || avg(x[1][45]) > avg(R[i - 1][1][45]) + 0.6), '재질이 좋을수록 앞선다');
 }
 
-console.log(`④ 실제 생 ${N}판${OF > 1 ? ` (${PART}/${OF})` : ''}`);
+if (!split.child) console.log(`④ 실제 생 ${N}판`);
 const age = {}, dev = [], hyeon = new Set(), diff = { 겪음: [], 안겪음: [] }; const MARK = [1490, 1511, 1515, 1525, 1538], SNAP = Object.fromEntries(MARK.map(y => [y, { n: 0, side: {}, seat: {}, el: {}, hy: 0, who: {} }]));
 const snap = (P, y) => { const s = SNAP[y], X = P.world.v2; if (!s || s.done === P) return; s.done = P; s.n++; LIFE._curP = P;
   for (const p of V2_PEOPLE) { const r = X.people[p.id]; if (!r || r.diedY != null || p.born > y - 15) continue; const c = GR.cellOf(P, p.id, y), f = LIFE.facDef(p.fid), sd = p.side || (f && f.t) || '없음', se = String(p.seat || ''); if (c < 18) continue; if (c >= 21) { s.hy++; continue; }
-    const q = s.side[sd] = s.side[sd] || [0, 0, 0]; q[c - 18]++; const cur = X.seat[p.fid] && X.seat[p.fid].pid === p.id, k = cur ? '수장' : /태상|원로|전대/.test(se) ? '태상·원로' : /장로/.test(se) ? '장로' : /당주|단주|각주|전주|궁주|호법|좌사|우사/.test(se) ? '당주·단주' : '그 밖';
+    const q = s.side[sd] = s.side[sd] || { 0: 0, 1: 0, 2: 0 } /* 배열은 합칠 때 이어 붙으므로 열쇠로 센다 */; q[c - 18]++; const cur = X.seat[p.fid] && X.seat[p.fid].pid === p.id, k = cur ? '수장' : /태상|원로|전대/.test(se) ? '태상·원로' : /장로/.test(se) ? '장로' : /당주|단주|각주|전주|궁주|호법|좌사|우사/.test(se) ? '당주·단주' : '그 밖';
     if (c === 20 && sd === '정') s.seat[k] = (s.seat[k] || 0) + 1; if (c === 20) s.who[p.name] = (s.who[p.name] || 0) + 1;
     const t = f && SEAT_REALMS.tierOf(f); if (k === '장로' && ['nine', 'nineTop', 'clan5', 'big'].includes(t)) s.el[f.n] = (s.el[f.n] || 0) + 1; } };
 let lives = 0, own = { n: 0, h: 0, y: 0 }, badH = 0, elders = [], rises = 0, people = 0; const HY = new Set();
 const cells = (ctx, y) => { for (const p of V2_PEOPLE) { const r = ctx.v2.people[p.id]; if (!r || r.diedY != null || p.born > y - 15) continue; const D = V2.designAt(p, y); if (D > 0 && r.gr && r.gr.c != null) dev.push(GR.cellAt(ctx.v2, p.id, y) - D); if (D >= 21) hyeon.add(`${p.name}`); } };
-for (let i = PART - 1; i < N; i += OF) {
+for (let i = 0; i < N; i++) {
+  if (!split.turn()) continue;
   const P = V2.create({ seed: 4100 + i * 7919, start: V2.START_IDS[i % 12] }); P.auto = true; const g = LIFE.run(P); let r = g.next(), k = 0, old = false;
   while (!r.done && k++ < 80000) { const v = r.value; let a = null; if (v && v.ask && !v.input) a = LIFE.autoPick(P, v.options || [], P.R);
     if (!old && P.age === 20 && i % 4 === 0) { old = true; for (const n of P.bonds) delete n.gr; for (const id in P.world.v2.people) delete P.world.v2.people[id].gr; } // ⑤ 옛 저장
@@ -106,8 +108,10 @@ for (let i = PART - 1; i < N; i += OF) {
   const ctx = P.world; while (ctx.year < 1560) { WORLDSIM.step(ctx); P.year = ctx.year; snap(P, P.year); } P.year = ctx.year; cells(ctx, ctx.year);
   for (const q of V2_PEERS) { const s = ctx.v2.people[q.id]; if (s && s.gr && s.gr.c != null && s.diedY == null && !/^없음/.test(q.art || '')) { const c = s.gr.c, a = 1560 - q.born, f = (s.gr.log || []).length; diff[f >= 2 ? '겪음' : '안겪음'].push(c); own.n++; if (c >= 18) { own.h++; if (a < 40) own.y++; } } }
 }
+for (const y of MARK) delete SNAP[y].done;
+({ lives, badH, rises, people } = split.join({ lives, badH, rises, people, age, dev, hyeon, diff, SNAP, own, elders }));
 console.log('⑥ 세계의 화경(이름난 사람, 한 생 평균. 초입/완숙/극)');
-for (const y of MARK) { const s = SNAP[y], v = x => (x / s.n).toFixed(1); if (!s.n) continue; const sm = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${k} ${v(x)}`).join(' '); console.log(`  ${y} (${s.n}생) ${['정', '사', '마'].map(k => `${k}파 ${(s.side[k] || [0, 0, 0]).map(v).join('/')}`).join(' · ')} · 현경 ${v(s.hy)}\n    정파의 극: ${sm(s.seat) || '없음'}\n    화경 장로: ${sm(s.el) || '없음'}`); }
+for (const y of MARK) { const s = SNAP[y], v = x => (x / s.n).toFixed(1); if (!s.n) continue; const sm = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${k} ${v(x)}`).join(' '); console.log(`  ${y} (${s.n}생) ${['정', '사', '마'].map(k => `${k}파 ${Object.values(s.side[k] || [0, 0, 0]).map(v).join('/')}`).join(' · ')} · 현경 ${v(s.hy)}\n    정파의 극: ${sm(s.seat) || '없음'}\n    화경 장로: ${sm(s.el) || '없음'}`); }
 need(MARK.every(y => SNAP[y].hy <= 3 * SNAP[y].n), '현경은 한 해에 셋을 넘지 않는다');
 for (const b of ['스물 전', '이십대', '서른~마흔넷', '마흔다섯~쉰아홉', '예순 이상']) if (age[b]) line(b, age[b]);
 console.log(`  표가 있는 사람이 설계에서 벗어난 폭: 가장 뒤 ${Math.min(...dev).toFixed(1)}칸, 가장 앞 ${Math.max(...dev).toFixed(1)}칸, 한 칸 넘게 벗어난 사람 ${pct(share(dev, d => Math.abs(d) >= 1))}, 반 칸 넘게 ${pct(share(dev, d => Math.abs(d) >= 0.5))} (${dev.length}명)`);
