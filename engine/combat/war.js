@@ -94,7 +94,7 @@ const KIND = { 정면: '힘으로 오는 수', 기습: '몸을 숨기는 수', �
 const EQN = ['허술함', '보통', '정예', '정병'], EQK = [0.85, 1, 1.15, 1.3];
 W.EQN = EQN;
 // 무리 한 사람의 값: 경지 눈금(life.js BASEV)을 로그로 잇는다
-const BV = [10, 60, 300, 2000, 15000, 150000, 2000000, 30000000, 500000000];
+const BV = LIFE.BASEV;
 const lv = a => { a = clamp(a, 0, 8); const f = Math.floor(a), c = Math.min(8, f + 1); return Math.log(BV[f]) + (a - f) * (Math.log(BV[c]) - Math.log(BV[f])); };
 
 // ---------- 보급 ----------

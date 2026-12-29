@@ -49,7 +49,7 @@ T.mate = (P, key, o = {}) => {
 const you = (n, f) => !!n && f(n);
 const C = T.COND = {
   성함: P => !(P.hurt > 0), 다침: P => (P.hurt || 0) >= 1, 크게다침: P => (P.hurt || 0) >= 2,
-  무공: P => (P.realm || 0) >= 1, 고수: P => (P.realm || 0) >= 5, 무공없음: P => !(P.realm > 0),
+  무공: P => (P.realm || 0) >= 1, 고수: P => (P.realm || 0) >= 5, 화경: P => (P.realm || 0) >= 6, 현경: P => (P.realm || 0) >= 7, 무공없음: P => !(P.realm > 0),
   무명: P => stage(P.fame) <= 0 && stage(P.infamy) <= 0, 이름남: P => stage(P.fame) >= 2, 알려짐: P => stage(P.fame) >= 3, 악명: P => (P.infamy || 0) > (P.fame || 0) && stage(P.infamy) >= 1, 별호: P => !!P.epithet,
   빈털터리: P => (P.wealth || 0) < 5, 가난: P => (P.wealth || 0) < 15, 부자: P => (P.wealth || 0) >= 300, 큰부자: P => (P.wealth || 0) >= 1500,
   자리없음: P => T.me(P).자리 === 0, 말단: P => T.me(P).자리 === 1, 가운데자리: P => T.me(P).자리 === 2, 윗자리: P => T.me(P).자리 >= 3, 우두머리: P => T.me(P).자리 === 4, 문파: P => !!P.member, 떠돎: P => !P.member && !P.force, 문주: P => !!P.force, 수하있음: P => T.me(P).수하 >= 3,

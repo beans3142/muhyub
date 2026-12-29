@@ -189,7 +189,7 @@ SC.dono = function* (P, n, opts, res, p) {
 };
 const aheadUs = (m, us, few) => { const t = us ? ahead(m).replace('내가', '우리가') : ahead(m); return few && m >= 0.5 ? (us ? '머릿수는 적어도 기세는 우리 쪽이다' : '혼자지만 기세는 내 쪽이다') : t; }; /* 머릿수가 적은데 '확실히 앞선다'만 쓰면 모순으로 읽힌다(2026-12-08 QA: '우리 6명, 저쪽 7명. 우리가 확실히 앞선다') */
 const ahead = m => m >= 1.5 ? '내가 확실히 앞선다' : m >= 0.5 ? '내가 조금 앞선다' : m > -0.5 ? '아직 어느 쪽으로도 기울지 않았다' : m > -1.5 ? '조금씩 밀린다' : '크게 밀린다';
-function trueP(P, n, opts) { const i = I(); return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P) * (LIFE.MAD ? LIFE.MAD.fightMul(P, opts || {}) : 1) * (LIFE.AF ? LIFE.AF.sceneMul(P, n) : 1), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); } // 광기·입마 배율(engine/cultivation/madness.js)도 장면의 흐름에 싣는다. 마지막 판정은 fight가 다시 곱한다
+function trueP(P, n, opts) { const i = I(); if (LIFE.hyeonWall(P, n)) return 0; return i.winP(P, LIFE.wuwei(P) * SC.myoriMul(P) * (LIFE.MAD ? LIFE.MAD.fightMul(P, opts || {}) : 1) * (LIFE.AF ? LIFE.AF.sceneMul(P, n) : 1), i.npcWuwei(n), 1, 1, Math.max(P.realm, n.realm)); } // 광기·입마 배율(engine/cultivation/madness.js)도 장면의 흐름에 싣는다. 마지막 판정은 fight가 다시 곱한다
 const roll = (P, p, bonus) => (P.R() < Math.min(0.95, Math.max(0.05, p + bonus)) ? 1 : -1);
 
 

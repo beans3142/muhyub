@@ -141,7 +141,7 @@ function pay(P, amount) {
 const REALMS = ['범인', '삼류', '이류', '일류', '절정', '초절정', '화경', '현경', '생사경'];
 const MULT = [1, 1, 1.5, 2, 3, 5, 8, 15, 30];
 // 24단계(사용자 요청 2026-12-02): 범인 10 → 현경 억 단위. 경지 사이 간격을 크게 벌렸다(이웃 경지 6·5·6.7·7.5·10·13·15·17배)
-const BASEV = [10, 60, 300, 2000, 15000, 150000, 2000000, 30000000, 500000000];
+const BASEV = [10, 60, 300, 2000, 15000, 150000, 2000000, 15400000, 500000000]; // 현경 3000만 → 1540만(2026-12-29): 보통 현경 초입이 보통 화경 극 다섯의 합과 같게 맞춘 값이다. check_hyeongyeong.cjs가 본다
 const KQ = [1, 1, 1, 1, 0.95, 0.9, 0.85, 0.8, 0.7], KO = [1, 1, 1, 0.9, 0.8, 0.7, 0.5, 0.35, 0.2];
 // 간격이 벌어진 만큼 기울기를 낮춰, 한 경지 위와의 승산은 예전보다 조금 낮은 정도로 맞췄다(예전 기울기와 승산 보존 기울기의 가운데)
 const SLOPE = [2, 1.77, 1.73, 1.97, 2.36, 2.72, 3.38, 4.36, 5.45];
@@ -172,6 +172,11 @@ LIFE.enlName = P => {
 const ENL_LINE = ['', '같은 초식을 수없이 펼치다 손이 멈췄다. 초식마다 왜 그렇게 움직이는지가 처음으로 보였다.', '초식의 모양이 아니라 그 뜻이 손에 잡혔다. 뜻이 같으면 모양을 바꿔 펼쳐도 될 것 같다.', '따로 배운 무공들이 한 줄기로 이어졌다. 검과 장과 보법이 서로 다른 말이 아니었다.', '안의 기운과 밖의 몸이 따로 놀지 않는다. 숨 한 번에 초식이 저절로 따라 나온다.', '상대가 칼을 들기 전에 그 마음이 먼저 보였다. 보이는 것과 보이지 않는 것의 경계가 흐려졌다.'];
 const STAGES = ['초입', '완숙', '극'];
 const STAGE_K = [1, 1.35, 1.7];
+// 현경(2026-12-29 사용자): 화경 극 다섯이 현경 초입 하나, 화경 극 스물이 현경 완숙 하나와 맞먹는다. 극은 정해 준 말이 없어 완숙의 갑절로 둔다
+const HYEON_K = [1, 4, 8], stageK = (r, s) => r === 7 ? HYEON_K[s] : STAGE_K[s];
+// 혼자서는 현경만 현경을 이긴다. 어떤 뒤집기·돈오·특성도 이 벽을 넘지 못한다. 돈오로 그 자리에서 현경에 들면 벽도 없다
+const hyeonWall = (P, n) => !!n && !n.beast && (n.realm || 0) >= 7 && P.realm < 7;
+LIFE.stageK = stageK; LIFE.hyeonWall = hyeonWall;
 // 스탯 18 (1단계 2-1): [이름, 그릇]. 그릇 '근오'는 (근골+오성)/2
 const BRANCH = {
   힘: [['근력', '근골'], ['근질', '근골'], ['발경', '근골']],
@@ -1067,7 +1072,7 @@ LIFE.realmWall = realmWall;
 function wuwei(P, state = 1) {
   const bare = Math.max(3, (branchBase(P, '힘') + branchBase(P, '속도')) / 20);
   if (P.realm === 0 && !P.arts.length) { if (state === 1) delete P._ww; return bare; }
-  const st = STAGE_K[P.stage];
+  const st = P.realm === 7 ? 1 : STAGE_K[P.stage]; // 현경의 단계는 벽(realmWall) 밖에서 곱한다
   let ng = Math.max(P.realm <= 3 ? 1 : 0.6, Math.pow(Math.max(0.5, effQi(P)) / REQQI[P.realm], 0.4)); // 34단계: 위는 열어 둔다(경지의 벽이 로그로 누른다) // 삼류~일류는 내공이 경지의 조건이 아니다(경지 세 축). 모자란 내공이 힘을 깎지 않고, 넘치는 내공만 더한다
   if (LIFE.AF) ng = LIFE.AF.ngTerm(P, ng); // 타구봉법·밀종대수인의 고유 효과
   if (LIFE.TF && LIFE.TF.special(P, '내공 봉인')) ng = 0.6; // 금제: 내공이 봉인되어 쌓인 만큼 쓰지 못한다
@@ -1082,7 +1087,7 @@ function wuwei(P, state = 1) {
   const mh = muhak(P), wm = Math.min(woundMul(P),LIFE.STA?LIFE.STA.legacyMul(P):1), my = LIFE.SC ? LIFE.SC.myoriMul(P) : 1, eg = LIFE.EG ? LIFE.EG.mulP(P) : 1;
   const q = st * mh * ng * Math.pow(nae, KQ[P.realm]) * Math.pow(ext, KO[P.realm]) * my * eg, sq = realmWall(P.realm, q) / q;
   const hard = LIFE.EG ? LIFE.EG.hardMul(P.realm, LIFE.EG.hardP(P)) : 1; // 외공의 극한: 내공 없이도 절정의 무인과 맞선다(engine/events/edge.js)
-  const v = BASEV[P.realm] * q * sq * wm * hard;
+  const v = BASEV[P.realm] * q * sq * wm * hard * (P.realm === 7 ? stageK(7, P.stage) : 1);
   if (state === 1) P._ww = { base: BASEV[P.realm], st, mh, ng, nae: Math.pow(nae, KQ[P.realm]), ext: Math.pow(ext, KO[P.realm]), body, wm, my, eg, sq, hard }; // 전투력 내역(engine/combat/power.js) // 경지 밖의 강함: 극한의 외공·깊은 내공·신검합일·신공(engine/events/edge.js)
   return P.realm === 0 ? Math.max(bare * Math.min(woundMul(P),LIFE.STA?LIFE.STA.legacyMul(P):1), v) : v; // 범인은 맨몸 힘이 바닥이다(무공을 막 배운 범인이 0이 되지 않게)
 }
@@ -1500,7 +1505,7 @@ const NPC_CAL = [1, 0.32, 0.64, 1.6, 1.17, 0.38, 1, 1, 1]; // 화경 위는 나�
 function npcWuwei(n, state = 1) {
   if (n.realm === 0) return 6 + n.qiK * 4;
   const mu = TECH[n.g] * Math.pow(n.sung / 12, 1.4) * (n.sung >= 12 ? 1.15 : 1) * (LIFE.WORTH ? LIFE.WORTH.npcK(n) : 1);
-  return NPC_CAL[Math.min(8, n.realm)] * BASEV[n.realm] * STAGE_K[n.stage] * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) * LIFE.EG.hardMul(n.realm, LIFE.EG.hardN(n)) : 1) * (LIFE.BORN ? LIFE.BORN.pow(LIFE._curP, n) : 1) * npcSeason(n) * (LIFE.GROW && LIFE.GROW.hurtMul ? LIFE.GROW.hurtMul(LIFE._curP, n) * (LIFE.GROW.gotMul ? LIFE.GROW.gotMul(LIFE._curP, n) : 1) : 1) /* 다친 몸과 살면서 얻은 특성(v2/engine/systems/growth.js) */ * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/cultivation/arms.js)
+  return NPC_CAL[Math.min(8, n.realm)] * BASEV[n.realm] * stageK(n.realm, n.stage) * mu * clamp(n.qiK, 0.6, 2.5) * Math.pow(0.8 + 0.0005 * n.real, KQ[n.realm]) * state * (LIFE.EG ? LIFE.EG.mulN(n) * LIFE.EG.hardMul(n.realm, LIFE.EG.hardN(n)) : 1) * (LIFE.BORN ? LIFE.BORN.pow(LIFE._curP, n) : 1) * npcSeason(n) * (LIFE.GROW && LIFE.GROW.hurtMul ? LIFE.GROW.hurtMul(LIFE._curP, n) * (LIFE.GROW.gotMul ? LIFE.GROW.gotMul(LIFE._curP, n) : 1) : 1) /* 다친 몸과 살면서 얻은 특성(v2/engine/systems/growth.js) */ * (LIFE.W && LIFE.W.npcMul ? LIFE.W.npcMul(n) : 1); // NPC 병기술(engine/cultivation/arms.js)
 }
 // 절정 위의 NPC가 쌓은 묘리(2026-12-15 감사: 같은 경지 싸움에서 절정 100%·초절정 97%를 이겼다. 나는 묘리·경지 밖의 힘으로 두 배 반을 더 받는데
 // NPC에게는 그 몫이 없었다). 경지가 높고 나이가 들수록 그 경지에서 오래 버틴 사람이다. 고유한 강함(edge)은 그 위에 따로 곱한다
@@ -1559,6 +1564,7 @@ LIFE.foeLine = foeLine;
 function guessP(P, n, per) {
   if (per.know == null) return null;
   const guess = Object.assign({}, n, { realm: per.know, stage: 1, g: COMMON_GRADE[per.know], sung: 9, qiK: 1, edge: n.edgeSeen ? n.edge : null });
+  if (hyeonWall(P, guess)) return 0;
   const p0 = winP(P, wuwei(P), npcWuwei(guess), 1); return Number.isFinite(p0) ? p0 : 0.5; // 무공 정보가 덜 찬 인연(귀띔용)도 멈추지 않게(2026-12-04 시뮬 TypeError)
 }
 function guessOdds(P, n, per) {
@@ -1570,12 +1576,14 @@ function guessOdds(P, n, per) {
 }
 // 뒤집기의 몫: 실전 감각·결단·투지. 경지가 위인 상대에게는 한 경지마다 3분의 1로 준다(2026-12-09: 경지 차이와 무관하게 열에 하나 넘게 뒤집혀 삼류가 초절정을 이겼다)
 function reverseP(P, n, res, rsv = 0) {
+  if (hyeonWall(P, n)) return 0;
   const up = Math.max(0, (n.realm || 0) - P.realm);
   return Math.min(0.4, (LIFE.T ? LIFE.T.reversal(P) : 0) + 0.03 + P.real / 1000 * 0.08 + (res === '사생결단' ? 0.06 : res === '동귀어진' ? 0.14 : 0) + rsv / 400 + (up ? 0.02 : 0)) * Math.pow(0.33, up);
 }
 // 측정용: 자동 싸움의 바탕 승산과 뒤집기를 합친 이길 몫(부작용 없음). tools/checks/check_fight_realm.js
 LIFE.duelOdds = function (P, n) {
   const a = wuwei(P) * (1 + clamp((P.real - (n.real ?? 300)) / 1000, -0.25, 0.25));
+  if (hyeonWall(P, n)) return 0;
   let p = winP(P, a, npcWuwei(n), 1, 1, Math.max(P.realm, n.realm));
   p = clamp(p * (1 + clamp(statMod(P, '반응') / 200, -0.1, 0.1)), 0, 1);
   return p + (1 - p) * reverseP(P, n, '평상', 0);
@@ -1706,10 +1714,11 @@ function* fight(P, n, opts = {}) {
   // 몰래 받은 절학: 목숨이 걸린 자리에서는 숨길 까닭이 없다(2026-12-09 사용자)
   const secA = !kid && P.arts.find(a => a.secret && !a.exposed);
   if (secA && opts.lethal) { p = clamp(p + 0.06, 0, 0.97); if (!opts.quiet) say(P, `숨겨 온 「${secA.def.n}」의 구결을 끌어올렸다. 여기서 아끼다가는 죽는다.`, 'big'); }
+  const wall = hyeonWall(P, n); if (wall) p = 0; // 돈오까지 지난 뒤에 본다
   // 손으로 겨루는 판(v2/combat, 2026-12-11): 화면이 판을 받아 주면 한 수씩 주고받아 결과 단계를 정한다. 판정기는 위에서 구한 승산 p를 바탕으로 맞춰져 있다.
   // 자동 진행·조용한 싸움·아이 주먹다짐·짐승은 예전처럼 굴림으로 정한다. 화면이 없으면(시뮬레이션) 아무것도 돌려주지 않아 굴림으로 간다
   let played = null, boutSpec = null;
-  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && (opts.spar || (p > (opts.lethal ? 0.015 : 0.06) && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
+  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && !wall && (opts.spar || (p > (opts.lethal ? 0.015 : 0.06) && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
     const boutContext = { power: clamp((a / Math.max(.01, wuwei(P) * sMul)) * m * (opts.pMul || 1) * (afx ? afx.a : 1), .4, 2.5), foePower: afx ? afx.b : 1, guard: res === '신중' ? .05 : res === '동귀어진' ? -.08 : res === '사생결단' ? -.03 : 0, cost: res === '동귀어진' ? 1.5 : res === '사생결단' ? 1.25 : 1, variance: clamp(.2 / (tilt * (afx ? afx.tilt : 1)),.1,.4) };
     boutSpec = LIFE.BOUT.specFromGame(LIFE,P,n,Object.assign({},opts,{boutContext,qiStart:qiS}),p);
     { // 지면 죽는가를 판에 들어가기 전에 굴려 둔다. 판의 끝 글(「죽었다」)과 이 생의 결말이 같게(2026-12-15 사용자)
@@ -1731,7 +1740,7 @@ function* fight(P, n, opts = {}) {
   if (!played && stage === '대패' && P.real > 500 && P.R() < Math.min(0.25, (P.real - 500) / 2000)) stage = '패';
   // 뒤집기: 지던 싸움을 실전 감각·결단(사생결단·동귀어진)·투지로 뒤집는다
   let reversal = false;
-  if ((stage === '패' || stage === '대패') && !opts.noReverse && !played) {
+  if ((stage === '패' || stage === '대패') && !opts.noReverse && !wall && !played) {
     const rv = reverseP(P, n, res, rsv);
     if (P.R() < rv) { reversal = true; stage = '신승'; say(P, pk(P, ['패색이 짙던 순간, 상대가 내민 한 수의 빈틈이 보였다. 몸이 먼저 움직였다.', '쓰러지기 직전 버티고 버틴 끝에 상대의 숨이 먼저 흐트러졌다.', opts.spar ? '물러서던 발을 멈추고 한 수를 끝까지 펼쳤다. 판이 뒤집혔다.' : '목숨을 내건 한 수가 통했다. 판이 뒤집혔다.']), 'big'); }
   }
@@ -1788,7 +1797,7 @@ function* fight(P, n, opts = {}) {
     else if (hit) hurtMe(P, 1, { kind: '외상', why: stage === '신승' ? `${J(n.name, '을를')} 간신히 이기며 칼을 맞았다` : `${J(n.name, '과와')} 싸우다 스쳤다` });
     if (res === '동귀어진' && win && !opts.subdued && (!played || played.mutual)) { hurtMe(P, 2, { why: '동귀어진의 수로 이긴 대가', maim: true }); if (P.R() < 0.3) die(P, '상대와 함께 쓰러졌다', 'combat'); }
     // 지면 달아날 틈을 본다(1단계 6-4 도주). 경지가 낮을수록 어렵다
-    const fled = !!(played && played.fled) || (!played && !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15 + (afx ? afx.flee : 0), '진 자리에서 몸을 뺀다 · 도주 · 도망').ok);
+    const fled = !!(played && played.fled) || (!played && !win && P.realm >= 7 && (n.realm || 0) < 7) /* 달아나는 현경은 현경이 아니면 막지 못한다 */ || (!played && !win && P.realm >= n.realm - 1 && check(P, '순발', 55, P.real / 50 + (P.realm - n.realm) * 15 - (wall ? 15 : 0) /* 화경이라도 현경 앞에서는 잠깐 버티는 것도 겨우다 */ + (afx ? afx.flee : 0), '진 자리에서 몸을 뺀다 · 도주 · 도망').ok);
     if (fled) say(P, LIFE.D ? LIFE.D.vary(P, '빠짐', '틈을 보아 몸을 뺐다.') : '틈을 보아 몸을 뺐다.', 'muted');
     const ally = !win && !fled && opts.lethal && !(played && played.dead) && relPeople(P, ['의형제', '벗']).find(b => (b.rels.includes('의형제') || b.bond >= 50) && P.R() < 0.25);
     if (ally) { say(P, `쓰러지려는 찰나 ${J(ally.name, '이가')} 달려와 막아섰다.`, 'big'); ally.bond += 10; addAch(P, '생사지교'); }
@@ -6648,6 +6657,7 @@ const GAP_TAUGHT = ['{who}가 소매만 털어 내 칼을 받아 냈다. 겨룬 
 // 화경은 장문·태상장로·가주·호법·은거한 고수급만. 나머지 사람은 아무리 커도 초절정까지다. 이름난 전설(legend)은 기록대로 둔다
 function realmCap(P, n) {
   if (!n || n.legend) return 8;
+  if (n.v2id && P.world && P.world.v2 && LIFE.GROW && LIFE.GROW.cellAt(P.world.v2, n.v2id, P.year) >= 21) return 7; // 세계가 현경으로 정한 사람은 나이와 직책으로 깎지 않는다(혁천기가 서른여덟이라 초절정으로 내려가 있었다)
   // 2026-12-09 QA: 동네 아이(골목대장·또래·동무)가 이류 솜씨로 「아직 멀었다, 바탕은 있구나」 하던 것. 아이는 아이의 경지다
   if (/아이$|꼬마|동무|또래|소년|소녀|골목대장/.test(n.role || '') && (n.age == null || n.age < 16)) return (n.age || 10) >= 13 ? 1 : 0;
   // 자리가 경지를 따라간다: 화경·현경에 이른 사람은 그 자리(seatLv)에 앉는다. 자리 없이 그 경지인 사람은 없다
@@ -8215,7 +8225,7 @@ function npcLife(P, n) {
     if (n.realm === 5 && n.gr && n.gr.hwa) { delete n.gr.hwa; seatUp(P, n, 6); } // 싸움이나 가르침으로 벽을 넘은 사람도 자리와 함께 화경이 된다. 현경은 설계된 절대고수뿐이다
   }
   // 큰 싸움의 시대에는 고수끼리 맞부딪쳐 함께 쓰러지기도 한다(동귀어진). 그렇게 고수의 수가 다시 줄어든다
-  if (n.alive && n.realm >= 6 && P.era && Math.max(P.era.dz.war || 0, P.era.dz.demon || 0) >= 0.5 && P.R() < 0.06) {
+  if (n.alive && n.realm >= 6 && !v2Stays(P, n) && P.era && Math.max(P.era.dz.war || 0, P.era.dz.demon || 0) >= 0.5 && P.R() < 0.06) {
     n.alive = false; n.died = P.year;
     say(P, `소식: ${n.rels[0] ? kinWord(P, n) + ' ' : ''}${J(n.name, '이가')} ${P.era.label}에 적의 절정 고수와 맞부딪쳐 함께 쓰러졌다. 동귀어진이었다.`, 'bond');
     return;
@@ -8227,7 +8237,7 @@ function npcLife(P, n) {
   if (!n.married && n.age >= 20 && n.age <= 40 && !n.rels.some(r => r === '정인' || r === '배우자' || r === '마음에 둔 사람') && P.R() < 0.07) { n.married = P.year; if (n.bond >= 30 && !n.v2id) newsOf(P, n, '혼례를 올렸다. 청첩장이 왔다.'); }
   // 곤경: 가까운 사람이면 도움을 청한다(bondOffers)
   if (!n.trouble && P.age >= 15 && (n.age || 20) >= 15 && n.bond >= 25 && n.rels.some(r => ['벗', '의형제', '제자', '스승', '은인'].includes(r)) && P.R() < 0.04) n.trouble = { y: P.year, k: pk(P, ['원수에게 쫓긴다', '빚에 몰렸다', '누명을 썼다', '문파에서 쫓겨날 처지다', '식솔이 납치되었다']) };
-  if (n.trouble && P.year - n.trouble.y > 2) { if (P.R() < 0.4) { n.alive = false; say(P, troubleEnd(n), 'ng'); } n.trouble = null; n.bond -= 10; }
+  if (n.trouble && P.year - n.trouble.y > 2) { if (P.R() < 0.4 && !v2Stays(P, n)) { n.alive = false; say(P, troubleEnd(n), 'ng'); } n.trouble = null; n.bond -= 10; }
   // 원수의 원한은 대를 잇는다
   if (n.rels.includes('원수') && !n.alive) n.heir = true;
 }
@@ -8436,13 +8446,14 @@ function bondOffers(P) {
   }
   return out;
 }
+const v2Stays = (P, n) => !!(n.v2id && G.V2 && G.V2.stays && G.V2.stays(P, n)); // 이름난 사람은 까닭 없는 죽음에 뽑히지 않는다(v2/engine/v2.js)
 function* npcYear(P) {
   P.news = 0;
   sectPeers(P);
   for (const n of P.bonds) {
     if (!n.alive) continue;
     n.age = (n.age ?? P.age) + (n.ageY != null && P.year > n.ageY ? P.year - n.ageY : 1); n.ageY = P.year; /* 폐관·떠돌이로 건너뛴 해도 나이에 넣는다(2026-12-08 QA: 스물에 오빠였던 형제가 서른둘에 남동생) */
-    const q = n.sideId && P.year - (n.met ?? P.year) < 15 ? 0 /* 뒷이야기가 남은 사이드 스토리의 사람은 말없이 죽지 않는다. 죽은 뒤에 부탁을 하러 오던 일이 있었다 */ : n.folk && P.age < 15 ? 0 /* 어린 날의 이웃은 그 어린 날이 끝날 때까지 산다 */ : 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
+    const q = n.sideId && P.year - (n.met ?? P.year) < 15 ? 0 /* 뒷이야기가 남은 사이드 스토리의 사람은 말없이 죽지 않는다. 죽은 뒤에 부탁을 하러 오던 일이 있었다 */ : v2Stays(P, n) ? 0 : n.folk && P.age < 15 ? 0 /* 어린 날의 이웃은 그 어린 날이 끝날 때까지 산다 */ : 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
     if (P.R() < q) {
       n.alive = false;
       const close = n.bond >= 30 || n.rels.some(r => ['스승', '배우자', '의형제', '제자', '정인'].includes(r));

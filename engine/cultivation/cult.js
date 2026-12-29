@@ -424,6 +424,7 @@ function* gwanEnd(P, f, how) {
   if (k === 'first' ? P.R() < 0.6 : rank === 3 ? P.R() < 0.2 : false) yield* mentor(P, f, k === 'first' ? '마도관 수석' : '마도관 다섯 단');
 }
 
+const stays = (P, b) => !!(b.v2id && G.V2 && G.V2.stays && G.V2.stays(P, b)); // 이름난 사람은 이름 없는 동료의 죽음에 뽑히지 않는다
 // 전면전의 사석대: 아랫자리 교도는 맨 앞줄에 선다. 교는 앞줄이 몇이나 죽는지 세지 않는다
 function* sasuk(P, f, st) {
   const i = I(), J = i.J; CU.stats.sasuk++;
@@ -433,7 +434,7 @@ function* sasuk(P, f, st) {
   const res = yield* i.squadFight(P, 10, g); if (!P.alive) return;
   const fell = 15 + Math.floor(P.R() * 15);
   i.say(P, `앞줄 서른 가운데 돌아온 것은 ${30 - fell}이었다. 정예들은 우리가 연 길로 들어가 공을 세웠다. 죽은 자의 이름을 묻는 사람은 없었다.`, res.win ? 'muted' : 'ng', P.month);
-  const co = P.bonds.filter(b => b.alive && !b.gone && !b.captive && b.rels.some(r => ['동료', '벗'].includes(r)) && b.fid === f.id);
+  const co = P.bonds.filter(b => b.alive && !b.gone && !b.captive && b.rels.some(r => ['동료', '벗'].includes(r)) && b.fid === f.id && !stays(P, b));
   if (co.length && P.R() < 0.5) { const b = pk(P, co); b.alive = false; b.died = P.year; i.say(P, `${J(b.name, '은는')} 돌아오지 못했다. 그의 칼은 다음 날 다른 교도에게 넘어갔다.`, 'ng', P.month); }
   if (res.win) { P.merit += 12; P.kills = (P.kills || 0) + 1 + Math.floor(P.R() * 3); if (P.cult.sasuk && P.R() < 0.4) { P.cult.sasuk = 0; i.say(P, '살아 돌아온 앞줄 몇이 뒷줄로 옮겨졌다. 나도 그중 하나였다.', 'ok', P.month); } }
 }

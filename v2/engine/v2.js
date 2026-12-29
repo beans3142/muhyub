@@ -338,7 +338,8 @@ const WAR_RISK = [ // [사건 id, 편, 나이 하한, 확률]
   ['dancheon', '정', 30, 0.35], ['dancheon', '마', 30, 0.35], ['dancheon', '사', 30, 0.2], ['dancheon', '정', 20, 0.1], ['dancheon', '마', 20, 0.1],
   ['tianshan_raid', '마', 10, 0.3], ['tianshan_raid', '정', 20, 0.06], ['pursuit', '마', 20, 0.1], ['court_intervenes', '마', 20, 0.05],
   ['night_slain', '정', 20, 0.06], ['night_saved', '정', 20, 0.03], ['yueyang_fall', '사', 20, 0.08], ['end_none', '정', 20, 0.15], ['end_none', '사', 20, 0.15], ['end_blood', '정', 20, 0.15], ['end_blood', '사', 20, 0.12],
-  ['end_both', '정', 20, 0.04], ['end_both', '사', 20, 0.04], ['end_both', '마', 20, 0.15], ['end_demon', '정', 20, 0.05], ['end_demon', '사', 20, 0.05], ['end_demon', '마', 20, 0.15],
+  ['rout', '정', 20, 0.04], ['rout', '사', 20, 0.04], ['rout', '마', 20, 0.15], ['end_back', '정', 20, 0.15], ['end_back', '사', 20, 0.15],
+  ['end_turned', '정', 20, 0.03], ['end_turned', '사', 20, 0.03], ['end_turned', '마', 20, 0.06],
 ];
 // 이름난 사람은 제 역할을 할 때까지 산다(2026-12-29 사용자: 영향력이 있고 만날 수 있어야 한다). 전에는 야율초·염소화가 서른 생 가운데 스물넷 넘게 1517년 전에 죽어 그 뒤 이야기가 없었다. 죽을 수는 있다
 const LEAD_LIFE = { 주연: { war: 0.2, sick: 0.3, late: 9 }, 조연: { war: 0.5, sick: 0.4, late: 7 } };
@@ -408,6 +409,8 @@ function killP(ctx, pid, y, cause) {
   const nm = (G.NAMED || []).find(n => n.v2id === pid); if (nm) nm.died = y;
   return true;
 }
+// 이름난 사람의 생사는 세계가 정한다. 내 인연이 되었다고 이름 없는 동료의 죽음에 뽑히지 않는다(2026-12-29: 여덟 생 가운데 셋에서 혁천기가 앞줄에 섰다가 죽어 그 뒤 전쟁이 없었다). 내가 고른 일로 죽는 것은 그대로다. 늙은 뒤에는 누구나 죽는다
+V2.stays = (P, n) => { const X = P && P.world && P.world.v2, q = X && n && n.v2id && X.people[n.v2id]; return !!q && q.diedY == null && (n.age || 0) < 60 + 3 * (n.realm || 0) && (!!BY_ID[n.v2id] || !!(W.FALL && W.FALL.HEIR.includes(n.v2id))); };
 V2.kill = function (P, pid, cause) { const w = P.world; if (!w || !w.v2) return; if (killP(w, pid, P.year, cause || 'player')) w.v2.broken.push({ y: P.year, k: 'kill', pid }); };
 function setOwner(ctx, place, fid) {
   const prev = ctx.owner[place]; if (prev === fid) return;
@@ -494,6 +497,7 @@ function v2Year(ctx, y) {
 // 수장: 문서의 계승을 따르되 사람이 먼저 죽으면 다음 사람이 앞당겨 잇고, 문서가 비우면 그 세력의 가장 강한 사람이 앉는다
 function seatFor(ctx, fid, y, taken) {
   const X = ctx.v2, list = W.SEATS[fid], cur = X.seat[fid];
+  { const h = (X.heir || {})[fid], P = X.P; if (h && h.me && P && P.alive && P.member && P.member.fid === fid && P.flags.leader === fid) return { name: P.name, pid: null, me: true, age: P.age, until: y + 60 }; if (h && h.me && P) delete X.heir[fid]; } // 내가 앉은 자리(v2/engine/world/fall.js FA.crown)
   if (X.state[fid] === '멸문' && y > 1517 && ['league', 'demon'].includes(fid)) return null; // 무너진 맹과 교에는 자리가 없다
   if (fid === 'demon' && alive(X, '혁무진') && y > 1489) return { name: '혁무진', pid: BY_NAME.혁무진.id, byDoc: true }; // 살아 있는 교주를 두고 자리가 비지 않는다
   { // 사건으로 이은 자리(v2/data/fall.js). 그 뒤에 문서가 정한 다음 사람이 있으면 그에게 넘어간다

@@ -1,6 +1,7 @@
 // 천산이 무너진 뒤의 세상(2026-12-29). 자료 v2/data/fall.js, 장면 v2/data/fall_sits.js, 설계 docs/design/world/murim-fall.md, 검사 tools/checks/check_fall.cjs
 //  X.fa { fill 혁천기를 덜 채운 몫 · mole 맹 안의 줄을 끊은 몫 · trust 문파 사이의 믿음 · blood 혈교를 줄인 몫(모두 0~1, 막는 쪽으로 쌓인다)
-//         hunt [{ y, n, out }] · guard { 이름: 지켜 주는 해 } · keep { 문파: 지킨 해 } · fell { 문파: 꺾인 해 } · ev { 사건: 글 } · night held|saved|slain · end both|demon|blood|none|headless · await 내가 끼어 판가름을 기다리는 것 · log 까닭 }
+//         trail 달아난 혁천기를 여럿이 몰아붙인 몫 · early 강해지기 전에 내가 그를 끝낸 해
+//         hunt [{ y, n, out }] · guard { 이름: 지켜 주는 해 } · keep { 문파: 지킨 해 } · fell { 문파: 꺾인 해 } · ev { 사건: 글 } · night held|saved|slain · flee 결전에서 이겼으나 혁천기가 달아난 해 · slain 내가 그를 끝낸 해 · end both|demon|back(놓쳐서 채우고 돌아왔다)|blood|none|headless|turned(교의 사람인 내가 혁천기를 꺾고 교주가 되었다) · await 내가 끼어 판가름을 기다리는 것 · log 까닭 }
 //  손대지 않은 세상은 늘 무너진다. 내가 한 일은 내 크기만큼(FR.weight) 쌓이고, 맹의 밤과 결전이 그것을 읽는다
 (function (G) {
 'use strict';
@@ -21,7 +22,7 @@ FA.val = function (X, k) {
 };
 FA.is = function (X, c) {
   const m = /^([a-z]+)(>=|<|:)(.+)$/.exec(c); if (!m) throw Error('무너진 세상의 조건: ' + c); const [, k, op, v] = m;
-  if (k === 'hunted') return st(X).hunt.filter(h => h.out === '사라짐').length >= +v; if (k === 'night') return v.split('|').includes(st(X).night); if (k === 'end') return v.split('|').includes(st(X).end);
+  if (k === 'hunted') return st(X).hunt.filter(h => h.out === '사라짐').length >= +v; if (k === 'night') return v.split('|').includes(st(X).night); if (k === 'end') return v.split('|').includes(st(X).end); if (k === 'flee') return st(X).flee != null && !st(X).end; if (k === 'gone') return !V2.alive(X, '혁천기') && st(X).flee == null;
   if (!AX.includes(k)) throw Error('무너진 세상의 조건: ' + c); return op === '<' ? FA.val(X, k) < +v : FA.val(X, k) >= +v;
 };
 FA.world = X => { const e = X && X.fa && X.fa.end; return e ? D.END[e].world : null; }; // saved | doom | null 아직
@@ -62,7 +63,7 @@ function people(ctx) {
 // ---------- 사냥 ----------
 // 다음에 노리는 사람. 세계마다 차례가 조금씩 바뀐다
 FA.order = X => D.HUNT.map(h => ({ y: Math.max(1522, Math.min(1533, Math.round(h[0] + (rnd(X, '차례|' + h[1]) - 0.5) * 2.4))), h })).sort((a, b) => a.y - b.y);
-FA.next = (X, y) => FA.order(X).filter(x => x.y === y && V2.alive(X, x.h[1])).map(x => x.h[1]);
+FA.next = (X, y) => !V2.alive(X, '혁천기') ? [] : FA.order(X).filter(x => x.y === y && V2.alive(X, x.h[1])).map(x => x.h[1]);
 const put = (ctx, id, o, s) => { const X = ctx.v2; st(X).ev[id] = { id, at: o.at, t: o.t, hear: o.hear, to: o.to }; V2.fire(ctx, Object.assign({ id, s }, o), X.year); };
 FA.ev = (X, id) => X.fa && X.fa.ev[id] || null;
 function hunt(ctx, s) {
@@ -85,11 +86,23 @@ function fall1(ctx, s) {
 const NIGHT_AT = 'luoyang';
 FA.night = X => { const n = ['fill', 'mole', 'trust'].filter(k => FA.val(X, k) >= 0.5).length; return n >= 3 ? 'held' : n ? 'saved' : 'slain'; };
 // 교를 이기는 데 드는 것은 덜 채워진 혁천기와 하나가 된 사람들이다. 맹을 지켜 냈으면 조금 낫다
-FA.last = X => { const f = st(X), v = FA.val(X, 'fill') * 0.4 + FA.val(X, 'trust') * 0.4 + FA.val(X, 'mole') * 0.2 + (f.night === 'held' ? 0.08 : f.night === 'saved' ? 0.03 : 0), blood = !V2.alive(X, '묵영'); return v >= 0.5 ? (blood ? 'both' : 'demon') : blood ? 'blood' : 'none'; };
+// 힘의 셈(2026-12-29 사용자): 화경 극 하나를 1로 센다. 현경 초입은 다섯, 완숙은 스물이다. 많이 막아 덜 채워진 혁천기는 초입에 머문다
+const UNIT = c => c >= 23 ? 40 : c === 22 ? 20 : c === 21 ? 5 : c >= 18 ? [1 / 1.7, 1.35 / 1.7, 1][c - 18] : 0;
+FA.unit = UNIT;
+FA.foe = X => UNIT(FA.val(X, 'fill') >= 0.5 ? 21 : 22);
+// 들판에 함께 서는 힘. 정파와 사파의 화경에 나를 더한다. 서로 믿는 만큼만 한꺼번에 나선다
+FA.might = X => { let u = 0; for (const id in X.people) { const q = X.people[id], p = NAME[id] || PID[id]; if (!p || q.diedY != null || p.fid && !(FDEF[p.fid] && ['정', '사'].includes(FDEF[p.fid].t))) continue; if (/마|새외|관/.test(p.side || '')) continue; u += UNIT(GR.cellAt(X, id, X.year)); } const P = X.P; if (P && P.alive && P.realm >= 6 && !(P.member && P.member.fid === 'demon')) u += UNIT(P.realm * 3 + (P.stage || 0)); return u * (0.5 + 0.5 * Math.max(0, Math.min(1, FA.val(X, 'trust')))); };
+FA.last = X => { const f = st(X), v = FA.val(X, 'fill') * 0.4 + FA.val(X, 'trust') * 0.4 + FA.val(X, 'mole') * 0.2 + (f.night === 'held' ? 0.08 : f.night === 'saved' ? 0.03 : 0), blood = !V2.alive(X, '묵영'); return v >= 0.5 && FA.might(X) >= FA.foe(X) ? (blood ? 'both' : 'demon') : blood ? 'blood' : 'none'; };
+// 달아난 혁천기를 끝내는 길은 둘이다(2026-12-29 사용자): 여럿이 함께 막고 추격까지 해낸다, 또는 현경인 내가 꺾는다. 혈교가 남았는지는 상관없다. 몰아붙인 몫(trail)과 서로 믿는 만큼(trust)이 추격을 정한다
+FA.press = X => Math.max(0, st(X).trail || 0) + FA.val(X, 'trust') * 0.5 + FA.val(X, 'fill') * 0.2;
+FA.caught = X => { const f = st(X), gone = !V2.alive(X, '묵영'); return f.slain || !V2.alive(X, '혁천기') || FA.press(X) >= 0.55 ? (gone ? 'both' : 'demon') : 'back'; };
 function judge(ctx, what, s) {
   const X = ctx.v2, f = st(X); f.await = null;
   if (what === 'night') { const r = f.night = FA.night(X), o = D.NIGHT[r]; put(ctx, 'night_' + r, Object.assign({ at: NIGHT_AT, to: ['all'] }, o), s); X.firedSet.night_out = X.year; return r; }
-  const r = f.end = V2.alive(X, '혁천기') ? FA.last(X) : 'headless', o = D.END[r]; put(ctx, 'end_' + r, { at: o.at, to: ['all'], state: o.state, kill: o.kill, t: o.t, hear: o.hear }, s); X.firedSet.fall_out = X.year; if (o.world === 'doom') doom(ctx); return r;
+  let r = what === 'chase' ? FA.caught(X) : f.turned && V2.alive(X, '혁천기') ? 'turned' : V2.alive(X, '혁천기') ? FA.last(X) : 'headless';
+  // 결전에서 이겨도 끝이 아니다. 혁천기는 달아나고, 두 해 안에 끝내지 못하면 다시 채우고 돌아온다(2026-12-29 사용자)
+  if (what === 'end' && (r === 'both' || r === 'demon')) { f.flee = X.year; f.said = D.ROUT; f.saidId = 'rout'; put(ctx, 'rout', D.ROUT, s); X.firedSet.fall_out = X.year; return 'rout'; }
+  const o = D.END[r], t = f.slain && o.me || o.t; f.end = r; f.said = { t }; f.saidId = 'end_' + r; put(ctx, 'end_' + r, { at: o.at, to: ['all'], state: o.state, kill: o.kill, t, hear: o.hear }, s); X.firedSet.fall_out = X.firedSet.fall_out || X.year; if (o.world === 'doom') doom(ctx); return r;
 }
 FA.judge = judge;
 const mine = (X, id) => ['demon', 'league', 'sado'].includes(id) || !FDEF[id] || !['정', '사'].includes(FDEF[id].t);
@@ -107,7 +120,8 @@ const part = X => { const P = X.P; return !!P && P.alive && !P.auto0 && !P.jail 
 FA.season = function (ctx, s) {
   const X = ctx.v2, y = X.year; if (!FA.on(X) || y < 1518) return; const f = st(X);
   if (s === 0) { if (f.await) judge(ctx, f.await, 0); people(ctx); after(ctx); }
-  if (f.end) return; if (s === 2) hunt(ctx, s);
+  if (f.end) return; if (f.flee) { if (s === 2 && y > f.flee + 1 /* 쫓는 해를 한 해 둔다. 그사이 마을이 비고 소굴을 끊을 수 있다 */ && !f.await) { if (scene(X, 'chase')) f.await = 'chase'; else judge(ctx, 'chase', s); } return; }
+  if (s === 2) hunt(ctx, s);
   if (!f.night && s === 3 && y >= 1529 && fired(X, 'shadow_cult') && fired(X, 'blood_cult') && V2.alive(X, '혁천기')) { if (scene(X, 'night')) f.await = 'night'; else judge(ctx, 'night', s); }
   if (f.night) fall1(ctx, s);
   if (y >= 1533 && s === 2 && !f.await) { if (f.night && V2.alive(X, '혁천기') && scene(X, 'end')) f.await = 'end'; else judge(ctx, 'end', s); }
@@ -117,7 +131,7 @@ FA.season = function (ctx, s) {
 // 한 해에 하나. 내 처지와 사는 데에 맞는 것을 고른다. 줄기가 이미 있으면 양보한다(P.v2.queue)
 const side = P => V2.mySide ? V2.mySide(P) : null, dist = (a, b) => LIFE.REACH.dist(a, b);
 const doneY = (P, id) => (P.v2.hear && P.v2.hear.done || {})[id];
-function scene(X, big) { const P = X.P; return part(X) ? S.find(s => s.fall.big === big && doneY(P, s.id) == null && okFor(P, X, s)) || null : null; }
+function scene(X, big) { const P = X.P; if (!part(X)) return null; const l = S.filter(s => s.fall.big === big && doneY(P, s.id) == null && okFor(P, X, s)); return l.find(s => s.fall.side) || l[0] || null; } // 내 편만의 자리가 있으면 그것이 먼저다
 function okFor(P, X, s) {
   const F = s.fall, m = side(P); if (F.side && !F.side.includes(m || '없음') || F.notSide && F.notSide.includes(m)) return false; if (F.need && !F.need.every(k => fired(X, k)) || F.unless && F.unless.some(k => fired(X, k))) return false; if (F.is && !F.is.every(c => FA.is(X, c))) return false;
   if (F.after && !F.after.some(([id, o]) => doneY(P, id) != null && st(X).mine.some(q => q.id === id && (!o || [].concat(o).includes(q.out))))) return false; // 앞에서 겪은 일의 뒷일
@@ -133,21 +147,28 @@ FA.scenes = function (P) {
 };
 const queue = (P, s, at, mo) => { const X = P.world.v2, V = A.map().at[at].vil, nx = FA.next(X, P.year + 1)[0], n = nx && NAME[nx], F = P.member && FDEF[P.member.fid]; P.v2.queue.push({ k: 'hear', id: s.id, at: { town: at, vil: V[Math.floor(A.hash(`${P.seed}|${s.id}|마을`) * V.length)], truth: null }, vars: { king: n ? `${X.titles[n.id] ? X.titles[n.id] + ' ' : ''}${nx}` : '늙은 고수', our: F ? F.n : '우리' }, tags: tags(P, X), as: s.as, y: P.year, mo, main: s.fall.big ? 2 : 1 /* 이 시대의 큰 줄기다. 다른 줄기보다 먼저 온다(v2.js v2Slot, director.js weigh, when.js queueRule) */ }); if (s.fall.hunt && nx) st(X).aim = nx; };
 // 이 세상의 형편을 대본이 읽는 낱말로
-const tags = (P, X) => { const f = st(X), l = []; for (const k of AX) if (FA.val(X, k) >= 0.35) l.push({ fill: '덜채움', mole: '줄끊김', trust: '믿음', blood: '혈교줄음' }[k]); if (f.night) l.push({ held: '맹지킴', saved: '맹잃음', slain: '맹잃음' }[f.night]); for (const q of f.mine) l.push(q.id + ':' + q.out); if (P.member && X.fa.fell[P.member.fid] != null) l.push('산문잃음'); return l; };
+const tags = (P, X) => { const f = st(X), l = []; for (const k of AX) if (FA.val(X, k) >= 0.35) l.push({ fill: '덜채움', mole: '줄끊김', trust: '믿음', blood: '혈교줄음' }[k]); if ((f.trail || 0) >= 0.12) l.push('몰아붙임'); if (f.night) l.push({ held: '맹지킴', saved: '맹잃음', slain: '맹잃음' }[f.night]); for (const q of f.mine) l.push(q.id + ':' + q.out); if (P.member && X.fa.fell[P.member.fid] != null) l.push('산문잃음'); if (P.member && P.member.fid === 'sado') l.push('련사람'); if (P.flags.leader === 'sado') l.push('내가련주'); if (P.flags.leader === 'demon') l.push('내가교주'); return l; };
 FA.year = function (P) {
   const X = P.world && P.world.v2; if (!P.v2 || !P.alive || !X || !FA.on(X) || P.year < 1518) return; const f = st(X);
-  if (f.await) { const s = scene(X, f.await), at = A.map().at.luoyang ? 'luoyang' : P.place; if (s && !P.v2.queue.some(q => q.k === 'hear' && q.id === s.id)) { P.v2.queue = P.v2.queue.filter(q => !['hear', 'side'].includes(q.k) || q.y !== P.year); queue(P, s, at, f.await === 'night' ? 11 : 9); } return; }
+  if (f.await) { const s = scene(X, f.await), at0 = s && s.fall.at ? s.fall.at[0] : 'luoyang', at = A.map().at[at0] ? at0 : P.place; if (s && !P.v2.queue.some(q => q.k === 'hear' && q.id === s.id)) { P.v2.queue = P.v2.queue.filter(q => !['hear', 'side'].includes(q.k) || q.y !== P.year); queue(P, s, at, f.await === 'night' ? 11 : 9); } return; }
   P.v2.queue = P.v2.queue.filter(q => !(q.main && q.y < P.year)); // 해를 넘긴 일은 접고 올해 형편으로 다시 고른다
   if (P.age < 15 || P.captivity || P.jail || P.closed || P.v2.queue.some(q => q.main) || LIFE.DIR && ['chain', 'side'].includes(LIFE.DIR.tale(P))) return;
-  const l = FA.scenes(P), h = k => A.hash(`${X.seed}|${P.seed}|${P.year}|무너짐|${k}`); if (!l.length || h('올까') > 0.6) return; let r = h('무엇') * l.reduce((a, x) => a + x.w, 0), hit = l[0]; for (const x of l) if ((r -= x.w) < 0) { hit = x; break; }
+  const l = FA.scenes(P), h = k => A.hash(`${X.seed}|${P.seed}|${P.year}|무너짐|${k}`); if (!l.length || !(f.flee && !f.end) && h('올까') > 0.6) return; let r = h('무엇') * l.reduce((a, x) => a + x.w, 0), hit = l[0]; for (const x of l) if ((r -= x.w) < 0) { hit = x; break; }
   queue(P, hit.s, hit.at, Math.min(12, Math.max((P.month || 1) + 1, 2 + Math.floor(h('달') * 9))));
+};
+// 내가 그 세력의 수장이 된다. 세계의 자리표에도 내 이름이 오르고, 문서가 정한 다음 사람보다 앞선다(v2/engine/v2.js seatFor)
+FA.crown = function (P, fid) {
+  const X = P.world && P.world.v2, m = P.member, F = FDEF[fid]; if (!X || !m || m.fid !== fid || P.flags.leader === fid) return false; const lad = I().ladderOf(F), top = lad.length - 1, n = String(lad[top]).split('·')[0];
+  m.rank = top; m.rankY = P.year; P.flags.leader = fid; (X.heir = X.heir || {})[fid] = { name: P.name, y: P.year, me: true }; X.seat[fid] = { name: P.name, pid: null, me: true, age: P.age, from: P.year, until: P.year + 60 };
+  I().addAch(P, '수장의 자리'); P.events.push(`${P.age}세에 ${F.n}의 ${JO(n, '이가')} 되었다`); return true;
 };
 // 장면의 결말이 세상에 남는다. fix { 결말: { fall:{ 몫 }, guard: 1 노려지는 고수를 지킨다, keep: 1 내 문파를 지킨다 } }
 FA.done = function (P, s, out) {
   const X = P.world && P.world.v2; if (!X || !FA.on(X)) return; const f = st(X), x = (s.fix || {})[out] || {}, w = FR.weight(P); f.mine.push({ y: P.year, id: s.id, out });
-  for (const k in x.fall || {}) { f[k] = Math.max(-0.3, Math.min(1, f[k] + x.fall[k] * w)); f.log.push({ y: P.year, id: s.id, out, k, n: +(x.fall[k] * w).toFixed(3) }); }
+  for (const k in x.fall || {}) { f[k] = Math.max(-0.3, Math.min(1, (f[k] || 0) + x.fall[k] * w)); f.log.push({ y: P.year, id: s.id, out, k, n: +(x.fall[k] * w).toFixed(3) }); }
+  if (x.bait && f.aim) f.guard[f.aim] = -1; if (x.crown) FA.crown(P, x.crown); if (x.turn) f.turned = P.year; if (x.slay && V2.alive(X, '혁천기')) { f.slain = P.year; if (f.flee == null) { f.early = P.year; put(P.world, 'slain_early', D.EARLY, 2); P.v2.heard.push({ id: 'slain_early', y: P.year, how: 'present' }); I().say(P, '\u2063' + D.EARLY.t, 'big', P.month); } }
   if (x.guard && f.aim) f.guard[f.aim] = 0.35 + 0.6 * w; if (x.keep && P.member && FDEF[P.member.fid]) f.keep[P.member.fid] = P.year;
   if (x.eye) FR.seen(P, 'demon', x.eye);
-  if (s.fall.big && f.await === s.fall.big) { const r = judge(P.world, s.fall.big, s.fall.big === 'night' ? 3 : 2), o = (s.fall.big === 'night' ? D.NIGHT : D.END)[r]; if (P.alive) { P.v2.heard.push({ id: (s.fall.big === 'night' ? 'night_' : 'end_') + r, y: P.year, how: 'present' }); I().say(P, '\u2063' + o.t, 'big', P.month); } }
+  if (s.fall.big && f.await === s.fall.big) { const r = judge(P.world, s.fall.big, s.fall.big === 'night' ? 3 : 2), night = s.fall.big === 'night', o = night ? D.NIGHT[r] : f.said; if (P.alive) { P.v2.heard.push({ id: night ? 'night_' + r : f.saidId, y: P.year, how: 'present' }); I().say(P, '\u2063' + o.t, 'big', P.month); } }
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -138,11 +138,14 @@
     } catch (e) { console.warn('이어하기 저장 실패', e); }
   };
   R.peek = async function () { try { const d = await kvGet('life'); return d && d.meta && d.meta.v === VERSION ? d.meta : null; } catch (e) { return null; } };
+  // 담아 둔 뒤에 이름이 바뀐 특성을 새 이름으로 읽는다(data/traits_tune.js TRAIT_RENAME)
+  const renamed = pack => { let s = JSON.stringify(pack), hit = false; for (const [a, b] of Object.entries(root.TRAIT_RENAME || {})) if (s.includes(a)) { s = s.split(a).join(b); hit = true; } return hit ? JSON.parse(s) : pack; };
+  R._renamed = renamed;
   R.load = async function () {
     const d = await kvGet('life'); if (!d || !d.meta || d.meta.v !== VERSION) return null;
     R.prime(); // 되살린 생이 다시 담길 때 쓸 전역 표의 자리를, 생이 표를 건드리기 전에 잡는다
     tablesPut(d.tables);
-    const P = decode(d.pack);
+    const P = decode(renamed(d.pack));
     if (root.LIFE && root.LIFE.revive) root.LIFE.revive(P);
     return { P, meta: d.meta };
   };

@@ -39,7 +39,7 @@ const GUIDE_FREE = 8, ALONE = 0.42;
 const apF = v => Math.pow(clamp(v, 20, 110) / 60, 1.35);
 const artF = g => 0.86 + 0.055 * clamp(g || 0, 0, 5);
 // 특성이 성장에 싣는 힘 [내공, 깨달음, 몸]. 이름에 든 말로 읽는다
-const TRAIT = [[/천무지체/, [1.5, 1.6, 1.5]], [/검골|마왕|패왕|뇌령|천살성/, [1.15, 1.2, 1.25]], [/태음|극음|극양|화행|정정|백독/, [1.3, 1.1, 1.05]], [/금강지체|천생신력|외가의 재능/, [1, 1, 1.3]], [/절맥/, [0.6, 1.1, 0.85]],
+const TRAIT = [[/천무지체/, [1.5, 1.6, 1.5]], [/검골|마령지체|패왕|뇌령|천살성/, [1.15, 1.2, 1.25]], [/태음|극음|극양|화행|정정|백독/, [1.3, 1.1, 1.05]], [/금강지체|천생신력|외가의 재능/, [1, 1, 1.3]], [/절맥/, [0.6, 1.1, 0.85]],
   [/오성 천재|^천재$/, [1.05, 1.3, 1]], [/검재|도재|권재|창재|암기의 재능|독공의 재능|싸움 감각/, [1, 1.12, 1.04]], [/무골|근골/, [1, 1, 1.12]], [/근면|꾸준|끈기|집념/, [1.1, 1.08, 1.08]], [/게으|나태/, [0.8, 0.85, 0.8]], [/술고래|주당|주색/, [0.9, 0.94, 0.94]], [/풍류/, [0.85, 0.9, 0.9]], [/승부욕|호승심/, [1, 1.06, 1.06]], [/내가의 재능/, [1.15, 1.05, 1]], [/도골|불연|선골/, [1.08, 1.08, 1]], [/홀로 닦는 버릇/, [1.06, 1.04, 1]], [/허약|병약|잔병치레/, [0.92, 1, 0.8]]];
 const traitF = (n, id) => { const r = [1, 1, 1]; for (const t of n.traits || []) { const nm = typeof t === 'string' ? t : t && t.n; if (!nm) continue; for (const [re, v] of TRAIT) if (re.test(nm)) { const d = id && LIFE.BORN ? LIFE.BORN.deg(id, nm) : 1; for (let i = 0; i < 3; i++) r[i] *= 1 + (v[i] - 1) * d; break; } } return r.map(v => clamp(v, 0.5, 1.9)); };
 const isLate = n => (n.traits || []).some(t => (typeof t === 'string' ? t : t && t.n) === '대기만성');
@@ -281,7 +281,7 @@ GR.seatOpen = (P, n) => !!(LIFE.hwaOpen && LIFE.hwaOpen(P, n));
 
 // ---------- 나 없는 곳에서 치른 싸움 ----------
 // 편이 전쟁 중이면 전선에 서고, 칼로 먹고사는 사람은 평시에도 싸운다. 사문에 있는 사람은 대개 비무다
-const V2WAR = { 정: ['war1', 'war1_alt', 'kunlun_fall', 'tongguan_fall', 'sado_war', 'yangtze_front', 'dancheon', 'tianshan_raid', 'false_retreat', 'night_held', 'night_saved', 'night_slain', 'league_15', 'mixed_band', 'mukyeong_falls', 'end_both', 'end_demon', 'end_blood', 'end_none'], 마: ['yeolsa_war', 'potala_war', 'bingung_war', 'war1', 'war1_alt', 'tongguan_lost', 'dancheon', 'tianshan_raid', 'pursuit', 'court_intervenes', 'night_held', 'night_saved', 'night_slain', 'yueyang_fall', 'league_15', 'mixed_band', 'end_both', 'end_demon', 'end_blood', 'end_none'], 사: ['sado_war', 'dancheon', 'yueyang_fall', 'league_15', 'mixed_band', 'mukyeong_falls', 'end_both', 'end_demon', 'end_blood', 'end_none'] };
+const V2WAR = { 정: ['war1', 'war1_alt', 'kunlun_fall', 'tongguan_fall', 'sado_war', 'yangtze_front', 'dancheon', 'tianshan_raid', 'false_retreat', 'night_held', 'night_saved', 'night_slain', 'league_15', 'mixed_band', 'mukyeong_falls', 'rout', 'end_back', 'end_both', 'end_demon', 'end_blood', 'end_none', 'end_turned'], 마: ['yeolsa_war', 'potala_war', 'bingung_war', 'war1', 'war1_alt', 'tongguan_lost', 'dancheon', 'tianshan_raid', 'pursuit', 'court_intervenes', 'night_held', 'night_saved', 'night_slain', 'yueyang_fall', 'league_15', 'mixed_band', 'rout', 'end_back', 'end_both', 'end_demon', 'end_blood', 'end_none', 'end_turned'], 사: ['sado_war', 'dancheon', 'yueyang_fall', 'league_15', 'mixed_band', 'mukyeong_falls', 'rout', 'end_back', 'end_both', 'end_demon', 'end_blood', 'end_none', 'end_turned'] };
 function warOf(ctx, fid, side, y) {
   const f = fid && ctx && ctx.F && ctx.F[fid]; if (f && f.war) return true;
   const X = ctx && ctx.v2; if (!X) return false;
