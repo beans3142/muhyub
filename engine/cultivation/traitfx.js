@@ -36,7 +36,7 @@ TF.mastery = (P, def) => {
   }
   return Math.round(v);
 };
-// 주화입마 배율: 경계선 지능(×0.7), 정정·패왕·마왕지체가 맞지 않는 편의 무공을 주무공·심법으로 쓸 때(×3)
+// 주화입마 배율: 경계선 지능(×0.7), 정정·패왕·마령지체가 맞지 않는 편의 무공을 주무공·심법으로 쓸 때(×3)
 TF.devMul = P => {
   let m = TF.mul(P, '주화입마 확률');
   const risk = I().fxAll(P, 'artRisk'); if (!risk.length) return m;

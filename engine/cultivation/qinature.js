@@ -81,5 +81,5 @@ QN.say = function (P, n, q) {
 // 기를 쓰는 고수(절정 위)가 여럿이면 머릿수가 경지를 메운다. 둘이 짜면 한 경지 위의 초입과 비긴다. 강기를 못 쓰는 사람은 몇이 모여도 한 경지까지다. 삼화취정에 이르지 못한 무리의 이야기이고, 그 아래의 머릿수는 예전 셈 그대로다
 QN.crowdStep = (r, men) => r < 4 || men < 2 ? 0 : Math.min(r === 4 ? 1 : 1.4, 0.88 * Math.pow(Math.log2(men), 0.45));
 // 그 무리가 한 사람이라면 얼마만 한 무위인가. 보통 고수의 무위(EG.typ)를 경지 사이로 이어 읽는다
-QN.crowdPow = (avg, men) => { const r = Math.min(7, Math.floor((avg || 0) + 0.05)), s = QN.crowdStep(r, men), t = LIFE.EG && LIFE.EG.typ; if (!s || !t) return 0; const up = k => t(Math.min(8, k + 1)) / t(Math.min(8, k)); return t(r) * Math.pow(up(r), Math.min(1, s)) * Math.pow(up(r + 1), Math.max(0, s - 1)); };
+QN.crowdPow = (avg, men) => { const r = Math.min(7, Math.floor((avg || 0) + 0.05)), s = QN.crowdStep(r, men), t = LIFE.EG && LIFE.EG.typ; if (!s || !t) return 0; if (r === 6) return t(6) * men; /* 화경은 사람 수만큼만 더한다. 극 다섯이 현경 초입 하나, 스물이 완숙 하나다(2026-12-29 사용자) */ const up = k => t(Math.min(8, k + 1)) / t(Math.min(8, k)); return t(r) * Math.pow(up(r), Math.min(1, s)) * Math.pow(up(r + 1), Math.max(0, s - 1)); };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -40,6 +40,8 @@
   {"run": "check_front.cjs", "sec": 25},
   {"run": "check_fall.cjs", "sec": 60},
   {"run": "check_fall_sits.cjs", "sec": 14},
+  {"run": "check_hyeongyeong.cjs", "sec": 12},
+  {"run": "check_sole_art.cjs", "sec": 12},
   {"run": "check_fall_life.cjs", "sec": 15},
   {"run": "check_frontev.cjs", "sec": 25},
   {"run": "check_house.cjs --world", "sec": 12},

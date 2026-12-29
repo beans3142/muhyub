@@ -279,9 +279,10 @@ function familyNext(P) {
   const i = I(), fid = P.member.fid, f = i.facDef(fid); if (!f || P.realm < 3 || P.flags.famY > P.year - 5 || P.R() > 0.25) return;
   const have = P.arts.filter(a => !a.lock && isSg(a.def) && a.def.f === fid && i.s12(a) >= 4); if (!have.length) return;
   const own = new Set(P.arts.map(a => a.def.n)), heldL = new Set(P.arts.filter(a => a.def.f === fid && inLine(a.def)).map(a => BRK(a.def.k))), line = lineOf(fid);
+  const may = d => i.gIdx(d.g) < 4 || !LIFE.T || LIFE.T.artSeat(P, f, d); // 신공은 일인전승이라 이을 사람에게만 내려온다(engine/cultivation/talent.js)
   // 일맥 표의 갈래 가운데 아직 쥐지 못한 것(심 → 초식 → 보 순)
-  const next = line ? ['심', '초', '보', '체'].map(l => line.br[l]).filter(Boolean).map(n => G.ARTS.find(d => d.n === n)).find(d => d && !own.has(d.n) && !heldL.has(BRK(d.k)) && (f.t === '마' || !(d.tg || []).includes('마공')))
-    : G.ARTS.find(d => isSg(d) && d.f === fid && !own.has(d.n) && !heldL.has(BRK(d.k)));
+  const next = line ? ['심', '초', '보', '체'].map(l => line.br[l]).filter(Boolean).map(n => G.ARTS.find(d => d.n === n)).find(d => d && !own.has(d.n) && !heldL.has(BRK(d.k)) && may(d) && (f.t === '마' || !(d.tg || []).includes('마공')))
+    : G.ARTS.find(d => isSg(d) && d.f === fid && !own.has(d.n) && !heldL.has(BRK(d.k)) && may(d));
   if (!next) return;
   P.flags.famY = P.year;
   const h = have[0].def.n, fm = EG.family(P, have[0].def);
@@ -334,10 +335,11 @@ function axisInsight(P, fo) {
 
 // ---------- 신공을 얻는 길과 장로의 손자 ----------
 const lowTal = P => ((P.apt.근골 ?? 50) + (P.apt.오성 ?? 50)) / 2 < 60;
-function sgPool(fid, prefer) {
+function sgPool(P, fid, prefer) {
   // 싸움에 실리는 것(공격 무공·심법)만. 잡술·경공 비급은 몰아줘도 칼끝의 격이 달라지지 않는다
   const all = G.ARTS.filter(d => isSg(d) && !(d.tg || []).includes('마공') && ((d.roles || [d.role]).includes('공격') || d.k === '심법'));
-  let l = all.filter(d => d.f === fid);
+  const f = I().facDef(fid), sole = f && LIFE.T && LIFE.T.soleHeir(P, f);
+  let l = all.filter(d => d.f === fid && (!LIFE.T || LIFE.T.artTier(d) !== 'one' || sole)); // 일인전승은 이을 사람이 아니면 몰아줄 수 없다
   if (!l.length) l = all.filter(d => d.f === 'free');
   const pick = l.filter(d => (prefer || []).includes(d.k));
   return pick.length ? pick : l;
@@ -345,7 +347,7 @@ function sgPool(fid, prefer) {
 function homeFid(P) { const o = P.origin || {}; return (o.join || [])[0] || o.f; }
 function canHeir(P) {
   if (P.flags.sgGift || !LIFE.T || !LIFE.T.isHeir(P) || !P.member || P.member.fid !== homeFid(P)) return false;
-  return lowTal(P) && P.age >= 13 && P.age <= 24 && P.realm >= 1 && sgPool(P.member.fid).some(d => !P.arts.some(a => a.def.n === d.n));
+  return lowTal(P) && P.age >= 13 && P.age <= 24 && P.realm >= 1 && sgPool(P, P.member.fid).some(d => !P.arts.some(a => a.def.n === d.n));
 }
 function canMaster(P) {
   const t = P.teacher;
@@ -457,7 +459,7 @@ function* heirGift(P) {
   const i = I(), f = i.facDef(P.member.fid), o = P.origin || {};
   const clan = f.lad === 'clan', hall = clan ? '가문 어른들의 회의' : '장로 회의', peer = clan ? '사촌' : '사형';
   const who = /손주|손녀|조부/.test(o.n || '') ? '할아버지' : /가주|소가주|문주|장문인|교주/.test(o.n || '') ? '아버지' : '집안 어른';
-  const own = new Set(P.arts.map(a => a.def.n)), def = sgPool(f.id, ['심법', '검', '도', '장', '권', '봉', '창']).find(d => !own.has(d.n));
+  const own = new Set(P.arts.map(a => a.def.n)), def = sgPool(P, f.id, ['심법', '검', '도', '장', '권', '봉', '창']).find(d => !own.has(d.n));
   if (!def) return;
   P.flags.sgGift = 'pending';
   const g = gWord(def.g);
@@ -486,7 +488,7 @@ function* heirGift(P) {
 function* masterGift(P) {
   const i = I(), t = P.teacher;
   const fid = t.fid || (P.member && P.member.fid);
-  const own = new Set(P.arts.map(a => a.def.n)), def = sgPool(fid, ['심법', '검', '도', '장', '권']).find(d => !own.has(d.n));
+  const own = new Set(P.arts.map(a => a.def.n)), def = sgPool(P, fid, ['심법', '검', '도', '장', '권']).find(d => !own.has(d.n));
   if (!def) { P.flags.sgGift = 'none'; return; }
   P.flags.sgGift = 'master';
   const g = gWord(def.g), up = i.REALMS[Math.min(8, P.realm + 1)];
@@ -511,7 +513,7 @@ function* masterGift(P) {
 function* elderGrandson(P) {
   const i = I(), f = i.facDef(P.member.fid);
   P.flags.sgRival = P.year;
-  const def = i.pk(P, sgPool(f.id, ['검', '도', '장', '권', '봉', '창', '심법']));
+  const def = i.pk(P, sgPool(P, f.id, ['검', '도', '장', '권', '봉', '창', '심법']));
   if (!def) return;
   const g = gWord(def.g);
   const elder = i.makeNpc(P, '장로', [0, 0], { band: [4, 6], sex: 'm' }); elder.org = f.n; elder.fid = f.id;

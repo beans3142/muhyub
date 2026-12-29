@@ -57,12 +57,22 @@ T.houseKid = (P, n) => {
 // 진산 절학(신공·절세)을 받을 자리: 장문인, 그 문파 장문 혈통의 후계, 일대제자 가운데 대표(장로의 친전·진산으로 초절정 이상).
 // 삼대제자가 맥락 없이 자하신공 시험을 보던 일(2026-12-09 사용자: 대표 절기는 보통 일인전승급)을 막는다. T.isHeir는 본가 문파가 없는 집안 출신을 어디서나 후계로 쳐서 여기서는 쓰지 않는다
 // 무공마다 받을 자리(2026-12-09 사용자: 화산만이 아니라 모든 문파·세가·마교에). 데이터 등급은 문파마다 들쭉날쭉하니(이십사수매화검법은 「신공」, 자하신공도 「신공」) 등급이 아니라 갈래로 나눈다.
-//  · 진산 심공(core): 절세·신공 등급의 심법과 그 문파 수장만 쓰는 독문 보법(천마군림보) — 장문인·장문인의 친전제자·장문 혈통의 후계(세가는 가주·소가주, 마교는 교주·교주 혈통)
-//  · 대표 무공(sig): 그 밖의 절세·신공(이십사수매화검법·태극혜검·창궁무애검법 같은 것) — 문파는 일대제자부터, 세가는 직계 자제가 일류에 오르면, 마교·개방·혈교는 당주급 이상
-//  · 수장 전승(one): 수장 한 사람에게만 내려가는 것(개방의 타구봉법·항룡십팔장) — 수장과 정해진 후계만
+//  · 진산 심공(core): 절세 등급의 심법 — 장문인·장문인의 친전제자·장문 혈통의 후계(세가는 가주·소가주, 마교는 교주·교주 혈통)
+//  · 대표 무공(sig): 그 밖의 절세와 함께 배우는 신공(이십사수매화검법·창궁무애검법 같은 것) — 문파는 일대제자부터, 세가는 직계 자제가 일류에 오르면, 마교·개방·혈교는 당주급 이상
+//  · 일인전승(one): 한 대에 한 사람에게만 내려가는 것(거의 모든 신공과 항룡십팔장) — 수장과 정해진 후계만
 //  · 상승: 문파는 진산제자·친전·이대 이상, 세가는 직계, 그 밖은 내원(rank 2) 이상
-const ART_ONE = ['타구봉법', '항룡십팔장'], ART_CORE_MOVE = ['천마군림보'];
-T.artTier = d => { const gi = I().gIdx(d.g); if (gi < 4) return gi === 3 ? 'high' : 'low'; if (ART_ONE.includes(d.n)) return 'one'; return (d.k === '심법' || d.role === '심법' || ART_CORE_MOVE.includes(d.n)) ? 'core' : 'sig'; };
+// 2026-12-29 사용자: 신공류는 대부분 일인전승이다. 신공 등급은 수장이 정해진 후계 한 사람에게만 내린다(one).
+// 온 문파의 정예가 함께 배우는 대표 무공과 집안 직계가 함께 배우는 가전 무공(ART_SHARED)만 예외다
+const ART_ONE = ['항룡십팔장'], ART_SHARED = ['이십사수매화검법', '운룡대팔식', '창궁무애검법', '오호단문도'];
+// 이 문파의 신공을 이을 한 사람인가: 수장이거나, 정해진 후계(대제자·소가주·후개 …)이거나, 사문이 후계로 품은 천무지체
+// 천마신공은 혁무진이 손자 혁천기에게 이미 내렸다. 그가 살아 있으면 소교주라도 받지 못한다
+T.soleHeir = (P, f) => {
+  if (P.flags.leader === f.id) return true;
+  if (f.lad === 'demon') { const X = P.world && P.world.v2, h = LIFE.HEIR; return !!(h && h.is(P)) && !(X && G.V2 && G.V2.alive && G.V2.alive(X, '혁천기')); }
+  if (T.prodBacked(P, f)) return true;
+  return LIFE.HEIR ? LIFE.HEIR.is(P) : f.lad === 'sect' ? !!(P.flags.daeje && P.flags.daeje.me) : bloodOf(P, f) && T.isHeir(P);
+};
+T.artTier = d => { const gi = I().gIdx(d.g); if (gi < 4) return gi === 3 ? 'high' : 'low'; if (ART_ONE.includes(d.n) || (gi === 5 && !ART_SHARED.includes(d.n))) return 'one'; return (d.k === '심법' || d.role === '심법') ? 'core' : 'sig'; };
 function bloodOf(P, f) { const o = P.origin || {}, home = (o.join || [])[0] || o.f; return home === f.id; }
 T.artSeat = (P, f, d) => {
   const m = P.member; if (!m || !f || !d) return false;
@@ -75,7 +85,7 @@ T.artSeat = (P, f, d) => {
   const heirBlood = (bloodOf(P, f) && T.isHeir(P)) || T.prodBacked(P, f); // 사문이 알아본 천무지체는 후계처럼 절학을 받는다
   const headDisciple = I().relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|가주|교주|방주|궁주|문주|곡주|성주/.test(t.role || ''));
   const lad = f.lad;
-  if (tier === 'one') return heirBlood && lad !== 'sect' ? true : false;
+  if (tier === 'one') return T.soleHeir(P, f);
   if (tier === 'core') return heirBlood || ((m.gen || 3) === 1 && headDisciple) || (lad !== 'sect' && headDisciple && (m.rank || 0) >= 3);
   if (lad === 'sect') { if (tier === 'sig') return (m.gen || 3) === 1 || heirBlood || ((m.rank || 0) >= 3 && (['친전제자', '직전제자', '진산제자'].includes(m.disc) || !!m.elderEye)); return (m.rank || 0) >= 3 || (m.gen || 3) <= 2 || ['친전제자', '직전제자', '진산제자'].includes(m.disc); }
   if (lad === 'clan') { const born = m.kind === '직계' || m.born || bloodOf(P, f); if (tier === 'sig') return born && (P.realm >= 3 || heirBlood); return born || (m.rank || 0) >= 3; }
@@ -805,7 +815,7 @@ function* sectYear(P, cnt) {
   // 자리는 받을 핏줄·사승인데 경지가 아직 못 미칠 때만. 가르치는 사람이 서두를 까닭이 있어야 한다: 늙었거나, 집안이 기울었거나, 후계를 두고 다툼이 있거나
   if (!m.secretY && P.age >= 12 && P.age <= 30 && P.realm >= 1 && curr.length) {
     const heir = f.lad === 'clan' ? bloodOf(P, f) && T.isHeir(P) : X.relPeople(P, ['스승']).some(t => t.alive !== false && (t.fid === f.id || t.org === f.n) && /장문|문주|가주/.test(t.role || ''));
-    const cand = heir && curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && X.gIdx(d.g) >= 4 && !P.arts.some(a => a.def.n === d.n) && ['sig', 'core', 'one'].includes(T.artTier(d)) && !T.artSeat(P, f, d))[0];
+    const cand = heir && curr.map(n => G.ARTS.find(a => a.n === n)).filter(d => d && X.gIdx(d.g) >= 4 && !P.arts.some(a => a.def.n === d.n) && ['sig', 'core', 'one'].includes(T.artTier(d)) && (T.artTier(d) !== 'one' || T.soleHeir(P, f)) && !T.artSeat(P, f, d))[0];
     let who = cand && X.relPeople(P, f.lad === 'clan' ? ['아버지', '조부모', '어머니'] : ['스승']).find(t => t.alive !== false && (t.realm || 0) >= 3);
     // 집안 어른이 그 구결을 쥘 경지가 아니면 나를 미는 집안 장로가 가르친다
     if (cand && !who && f.lad === 'clan') { who = m.backer || (m.backer = X.makeNpc(P, `${f.n}의 장로`, [0, 0], { fac: f, seated: true, keep: true })); who.org = f.n; who.fid = f.id; { const sur = f.n.replace(/세가$|가$/, ''); if (sur && sur.length <= 2 && !who.name.startsWith(sur)) { who.surname = sur; LIFE.resur(P, who, sur); } } if (who.age == null || who.age < 55) who.age = 58 + Math.floor(P.R() * 20); }

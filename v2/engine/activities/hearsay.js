@@ -72,8 +72,10 @@ function person(P, s, k, L) { // k: man 말하는 사람, foe 마주 서는 사�
 }
 const obj = (s, k) => s['_' + k] || (s['_' + k] = { id: s.id + ':' + k, t: s.t, play: s[k], bg: s.bg ? s.bg : null, pool: s.front || s.house || s.news || s.fall ? 1 : 0 /* 길이 넷보다 많으면 처지로 여는 길과 물러설 길을 섞어 뽑는다 */ });
 const bgOf = (P, s, L, k) => k !== 'hear' && L.w ? D.WILD[A.map().wild[L.w].kind].bg : s.bg || (L.vil ? A.vil(P, L.vil).bg : null);
-// 대본의 「! 흉적」이 부르는 상대. 자료의 vil: [신분, 이름, 경지, 나이, 그림]. 싸움이 없는 대본이면 만들지 않는다
-function foeOf(P, s, k) { const v = s.vil; if (!v || !/^!\s*(흉적|함께)/m.test(s[k] || '')) return null; const n = I().makeNpc(P, v[0], [0, 0], { name: v[1], sex: 'm', age: v[3], martial: true }); return Object.assign(n, { name: v[1], realm: v[2], martial: true, fid: null, title: null, face: v[4] }); }
+// 대본의 「! 흉적」이 부르는 상대. 자료의 vil: [신분, 이름, 경지, 나이, 그림, 남다른 힘]. 남다른 힘은 만들어 놓은 상대에 덮어쓴다(예: { v2id, stage: 0 } 이름난 사람 본인이고 초입만큼 싸운다). 싸움이 없는 대본이면 만들지 않는다
+function foeOf(P, s, k) { const v = s.vil; if (!v || !/^!\s*(흉적|함께)/m.test(s[k] || '')) return null; const n = I().makeNpc(P, v[0], [0, 0], { name: v[1], sex: 'm', age: v[3], martial: true }); return Object.assign(n, { name: v[1], realm: v[2], martial: true, fid: null, title: null, face: v[4] }, v[5] || {}, (v[5] || {}).now ? nowOf(P, v[5].v2id) : {}); }
+// 그해의 경지로 선다(vil의 now: 1). 세계가 자라게 한 사람은 해마다 세다
+const nowOf = (P, id) => { const c = LIFE.GROW.cellAt(P.world && P.world.v2, id, P.year); return { realm: Math.floor(c / 3), stage: c % 3 }; };
 const play = function* (P, s, L, k, n) { const e = Object.assign({}, obj(s, k), { bg: bgOf(P, s, L, k) }); return yield* LV.script(P, e, Object.assign({ n, vars: L.vars, tags: L.tags, at: L.town && L.town !== P.place ? L.town : null, vil: foeOf(P, s, k) }, s.rough && k !== 'hear' ? { fightOpt: { spar: false } } : {})); };
 
 H.open = (P, s) => okStory(P, s, st(P)) && !busy(P); // 고을의 사정이 장면을 내도 되나(v2/engine/world/townyear.js)

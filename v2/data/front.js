@@ -16,7 +16,7 @@ F.AIM = [
 ];
 // 큰 사건이 곧 그 고을의 함락인 것, 그리고 옛 임자가 한꺼번에 돌아오는 것
 F.FALL = { kongtong_siege: ['kongtong'], kunlun_fall: ['kunlun'], tongguan_fall: ['tongguan'], tongguan_lost: ['tongguan'] };
-F.BACK = { counter_1526: ['tongguan', 'changan', 'weishui', 'taibaishan', 'yanan', 'hanzhong'], tianshan_raid: '*demon', truce_alt: '*demon', end_both: '*demon', end_demon: '*demon', end_headless: '*demon', sado_truce: '*sado' };
+F.BACK = { counter_1526: ['tongguan', 'changan', 'weishui', 'taibaishan', 'yanan', 'hanzhong'], tianshan_raid: '*demon', truce_alt: '*demon', rout: '*demon', end_both: '*demon', end_demon: '*demon', end_headless: '*demon', end_turned: '*demon', sado_truce: '*sado' };
 F.CLEAR = { counter_1526: ['tongguan'], sado_truce: 1 };
 F.GATE = {
   war1: { wait: 8, why: '하서회랑에 발판이 없다', test: f => f.count('hexi', 1) >= 3 },

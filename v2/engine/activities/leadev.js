@@ -508,7 +508,7 @@ LV.wedding = function* (P, n) {
 // 후보가 자리보다 많을 때(e.pool): 물러설 길 하나, 누구나 할 수 있는 길 하나, 내 처지로 열린 길 하나를 먼저 세우고 나머지는 나다운 것부터 뽑는다(engine/events/pool.js)
 const EXITS = ['거절', '남음'];
 function drawn(P, c, ev, all, cap) {
-  const h = o => LIFE.SITU.hash(`${P.seed || P.name}|${ev}|${o.to}`), mine = all.filter(o => o.cond).sort((a, b) => h(b) - h(a))[0];
+  const h = o => LIFE.SITU.hash(`${P.seed || P.name}|${ev}|${o.to}`), tied = o => /(^|[,&])(fs_[a-z_]+:|련사람|내가련주|내가교주)/.test(o.cond || ''), mine = all.filter(tied)[0] /* 앞에서 겪은 일이나 내 자리로 열린 길은 빠지지 않는다 */ || all.filter(o => o.cond).sort((a, b) => h(b) - h(a))[0];
   const got = LIFE.POOL.choose(P, c.n, 'pool:' + ev, all.map(o => { const t = fill(c, o.t), out = EXITS.includes(o.to); return { id: o.to, t, k: out ? '거절' : LIFE.POOL.kindOf(t), loose: true, base: !o.cond, core: out || o === mine, w: o.cond ? 1.7 : 1 }; }), { max: cap });
   return got.length >= 2 ? got.map(x => all[x.i]) : all.slice(0, cap);
 }
