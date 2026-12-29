@@ -414,6 +414,7 @@ const callOf = c => { const f = (G.LEAD_CALL || {})[c.id]; return f ? f(c) : myN
 // 소리마디에 받침이 없으면 「이」가 줄어드는 말끝(이랑·이고·이네·이에요)까지
 const JX = (w, j) => { const m = /^이(랑|고|고요|네|네요|에요|죠)$/.exec(j); if (!m) { if (/^(도|만|의|에게|한테|까지|부터|처럼|보다|하고)$/.test(j)) return w + j; /* 받침을 가리지 않는 조사 */ if (!JOSA[j]) throw Error('대본의 조사: ' + j); return J(w, j); } const open = J(w, '이가').endsWith('가'); return w + (open ? (m[1] === '에요' ? '예요' : m[1]) : j); };
 function fill(c, t) {
+  if (String(t).includes(' ‖ ')) t = String(t).split(' ‖ ')[c.tags && c.tags.has('높임') ? 1 : 0]; // 낮춤 ‖ 높임. 나를 높이는 사람이면 뒤의 것을 말한다(v2/data/mind_deeds.js)
   const V = { me: myName(c.P), call: callOf(c), fac: c.fac, force: c.force }; Object.assign(V, c.vars);
   return String(t).replace(/\{([a-z]+)(?::([가-힣]+))?\}/g, (m, k, j) => { if (V[k] == null) throw Error('대본의 이름 자리: ' + m); return j ? JX(V[k], j) : V[k]; }).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (c.fem ? b : a));
 }
@@ -499,6 +500,13 @@ LV.wedding = function* (P, n) {
   if (DEPTH.get(P)) { WED.set(P, n); return; }
   if (ok(P, id, e, 'wedding', n)) yield* LV.play(P, id, e, P.month);
 };
+// 후보가 자리보다 많을 때(e.pool): 물러설 길 하나, 누구나 할 수 있는 길 하나, 내 처지로 열린 길 하나를 먼저 세우고 나머지는 나다운 것부터 뽑는다(engine/events/pool.js)
+const EXITS = ['거절', '남음'];
+function drawn(P, c, ev, all, cap) {
+  const h = o => LIFE.SITU.hash(`${P.seed || P.name}|${ev}|${o.to}`), mine = all.filter(o => o.cond).sort((a, b) => h(b) - h(a))[0];
+  const got = LIFE.POOL.choose(P, c.n, 'pool:' + ev, all.map(o => { const t = fill(c, o.t), out = EXITS.includes(o.to); return { id: o.to, t, k: out ? '거절' : LIFE.POOL.kindOf(t), loose: true, base: !o.cond, core: out || o === mine, w: o.cond ? 1.7 : 1 }; }), { max: cap });
+  return got.length >= 2 ? got.map(x => all[x.i]) : all.slice(0, cap);
+}
 function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, full = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
   const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); if (P.auto || P.quietSkip && !full) return; const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, c.e && c.e.small ? 'bond' : 'big');
@@ -532,7 +540,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       delete P._sceneBg; c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
-      const os = x.opts.filter(o => !o.cond || test(c, o.cond)).slice(0, full ? 6 : 4); /* 전체 화면은 여섯까지(docs/rules/README.md C8) */ if (!os.length) continue;
+      const cap = full ? 6 : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8) */, all = x.opts.filter(o => !o.cond || test(c, o.cond)), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.slice(0, cap); if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');

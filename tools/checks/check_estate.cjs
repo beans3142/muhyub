@@ -3,7 +3,7 @@
 // ① 건물마다 그림이 있고 글에 아라비아 숫자가 없다 ② 먼저 지을 것이 저보다 앞서 지을 수 있다 ③ 갈래, 크기, 터마다 그림이 온전하고 크기가 다르면 그림이 다르다
 // ④ 짓기: 돈이 나가고, 때가 되면 서고, 힘이 붙고, 두 번 짓지 못한다 ⑤ 터를 묻는 여름과 옛 저장 ⑥ 다음 대에 건물이 넘어간다 ⑦ 남의 문파의 크기 말
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..'); global.window = global;
-for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || m[1] === 'ui/buildart.js') require(path.join(root, m[1]));
+for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || m[1] === 'ui/birdview.js' || m[1] === 'ui/buildart.js') require(path.join(root, m[1]));
 LIFE.init(); let ok = 0, bad = 0; const yes = (c, m) => { if (c) ok++; else if (++bad < 30) console.log('  ✗ ' + m); }; const E = LIFE.EST, D = ESTATE, arts = new Set(BLD.mineArts()), clean = (t, w) => yes(typeof t === 'string' && t && !/[0-9]|undefined|NaN/.test(t), `${w}: ${t}`);
 for (const [k, l] of Object.entries(D.KIND)) { yes(LIFE.FORCE_TIERS[k], `${k}의 크기 이름이 없다`); yes(new Set(l.map(d => d.k)).size === l.length, `${k}에 같은 이름의 건물`);
   for (const d of l) { yes(arts.has(d.art), `${k} ${d.k}: 그림이 없다 ${d.art}`); clean(d.d, `${k} ${d.k}`); clean(d.done, `${k} ${d.k}`); yes(d.c > 0 && d.y > 0 && d.t >= 0 && d.t < 5, `${k} ${d.k}: 값이 이상하다`); if (d.need) { const n = l.find(x => x.k === d.need); yes(n && n.t <= d.t, `${k} ${d.k}: 먼저 지을 ${d.need}`); } }

@@ -31,7 +31,7 @@ const NORTH = ['shaolin', 'huashan', 'zhongnan', 'gaibang', 'taishanp', 'peng', 
 function frontOf(X, fid, y) {
   const F = X.firedSet || {}, demon = fid === 'demon';
   if (on(F, 'war1', 'tianshan_raid', 'luoyang_truce') && (demon || NORTH.includes(fid)) && F.war1 <= y) {
-    if (demon) return F.tongguan_fall == null ? 'lanzhou' : F.counter_1526 != null && F.tongguan_lost == null ? 'changan' : 'tongguan';
+    const hot = LIFE.FRONT && F.tongguan_fall == null && LIFE.FRONT.hot(X); if (demon) return hot || F.tongguan_fall == null ? hot || 'lanzhou' : F.counter_1526 != null && F.tongguan_lost == null ? 'changan' : 'tongguan';
     return F.tongguan_fall == null ? 'changan' : F.counter_1526 != null && F.tongguan_lost == null ? 'tongguan' : 'hangu';
   }
   if (on(F, 'sado_war', 'sado_truce')) { if (RIVER.includes(fid) || SOUTH.includes(fid)) return 'wuchang'; if (['tang', 'v2_xuelang'].includes(fid)) return 'chongqing'; }

@@ -96,15 +96,31 @@ function checkLife(P, asks) {
       const got = (X.seatLog || {})[y]; if (!got) continue;
       for (const [fid, name] of Object.entries(want)) { const s = got[fid]; if (!s || s.name !== name) fail('G2c', seed, `${y} ${fid}: 문서 ${name}, 실제 ${s ? s.name : '없음'}`); }
     }
-    for (const p of PEOPLE) { const q = X.people[p.id]; if (!q || p.died == null) continue; if (q.diedY != null && q.diedY !== p.died && q.diedY <= P.year) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}`); if (q.diedY == null && p.died < P.year) fail('G2d', seed, `${p.name}: ${p.died}년에 죽지 않았다`); }
+    // 1차 무림대전에 매인 죽음은 문서의 해가 아니라 그 사건을 따라간다(docs/rules/world.md의 표). 늙어 죽는 해는 문서 그대로다
+    for (const p of PEOPLE) { const q = X.people[p.id]; if (!q || p.died == null) continue;
+      if (p.tie && LIFE.FRONT.CHAIN.has(p.tie)) { const e = V2.BIG.find(b => b.id === p.tie), f = X.firedSet[p.tie];
+        if (f == null) { if (q.diedY != null && q.diedY < p.died) fail('G2d', seed, `${p.name}: ${p.tie}가 나지 않았는데 ${q.diedY}년에 먼저 죽었다`); }
+        else { const want = p.died - (e.y0 || e.y) + f; if (q.diedY != null ? q.diedY !== want : want < P.year) fail('G2d', seed, `${p.name}: ${p.tie}(${f}년)를 따르면 ${want}, 실제 ${q.diedY}`); }
+        continue; }
+      if (q.diedY != null && q.diedY !== p.died && q.diedY <= P.year) fail('G2d', seed, `${p.name}: 문서 ${p.died}, 실제 ${q.diedY}`); if (q.diedY == null && p.died < P.year) fail('G2d', seed, `${p.name}: ${p.died}년에 죽지 않았다`); }
   }
 
   // ---- G3 스토리 ----
   const fired = X.fired; // [{id, y}]
   if (passive) {
     const byId = {}; for (const f of fired) byId[f.id] = f.y;
+    // 1차 무림대전에 매인 사건은 조건이 차야 난다. 늦거나 빠졌으면 까닭이 기록에 있어야 한다. 그 밖의 사건은 문서의 해 그대로다
+    const gate = ((X.fr || {}).gate) || {}, held = id => { const e = V2.BIG.find(b => b.id === id); return !!e && LIFE.FRONT.CHAIN.has(id) && ((gate[id] || {}).n > 0 || [].concat((e.need || {}).after || []).some(held)); };
+    // 첫 대전이 다르게 끝나 앞 사건이 없으면 뒤 시대의 사건도 나지 않는다. 뿌리까지 거슬러 까닭이 있는지 본다
+    const cut = id => { const e = V2.BIG.find(b => b.id === id); return !!e && !!(X.skipped[id] || {}).why && (LIFE.FRONT.CHAIN.has(id) || ((e.need || {}).after || []).some(a => X.firedSet[a] == null && cut(a))); };
     for (const b of V2.BIG) {
       if (b.y > P.year || b.y < 1490) continue;
+      if (LIFE.FRONT.CHAIN.has(b.id)) { const y = byId[b.id];
+        if (y == null) { if (!(X.skipped[b.id] || {}).why && P.year > b.y + 12) fail('G3a', seed, `까닭 없이 빠짐: ${b.y} ${b.id}`); }
+        else if (y < b.y) fail('G3a', seed, `앞당겨짐: ${b.id} 문서 ${b.y}, 실제 ${y}`);
+        else if (y > b.y && !held(b.id)) fail('G3a', seed, `까닭 없이 밀림: ${b.id} 문서 ${b.y}, 실제 ${y}`);
+        continue; }
+      if (byId[b.id] == null && cut(b.id)) continue;
       if (byId[b.id] == null) fail('G3a', seed, `빠짐: ${b.y} ${b.id}`);
       else if (byId[b.id] !== b.y) fail('G3a', seed, `해 다름: ${b.id} 문서 ${b.y}, 실제 ${byId[b.id]}`);
     }

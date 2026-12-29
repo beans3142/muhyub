@@ -76,10 +76,13 @@ W.HEAD_RE = /^(장문인|방장|방주|가주|문주|궁주|곡주|장주|총표
 W.SHARE_OK = [['league', 'gaibang'], ['league', 'huashan'], ['league', 'namgung'], ['league', 'zhuge'], ['league', 'wudang'], ['sado', 'tiexue']];
 
 // ---- 큰 사건 ----
+// y0 장면들이 적힌 옛 연표의 해(y와 다를 때만. v2/engine/world/front.js FR.shift가 장면을 함께 옮긴다)
 // y 해, s 계절(0 봄 1 여름 2 가을 3 겨울), at 곳, t 세상에 남는 한 줄, hear 주인공이 듣는 말
 // need 성립 조건: alive 살아 있어야 할 사람, fac 서 있어야 할 세력, after 먼저 일어났어야 할 사건
 // to 누구에게 닿나: all 천하, 정·사·마·관·새외 그 편, region 그 지방(성 이름)
 // war [가, 나, 'start'|'end'], state {세력: 상태}, owner {곳: 세력}, order 그 편 소속에게 내리는 명(war면 싸움터로 간다)
+// 정해진 사건이 끝내 나지 않았을 때 대신 난 것으로 치는 사건(v2/engine/v2.js ALT). 뒤 시대의 사건이 앞을 물을 때 쓴다
+W.INSTEAD = { luoyang_truce: 'truce_alt', sado_truce: 'truce_alt' };
 W.BIG = [
   { id: 'yongbong_rule', y: 1490, s: 1, at: 'luoyang', need: { alive: ['석진'] }, to: ['정'], t: '맹주 석진이 용봉지회를 삼 년마다 여는 정례로 삼았다. 젊은 세대를 묶으려는 것이다.', hear: '맹주 석진이 삼 년마다 낙양에서 용봉지회를 열기로 했다는 방이 붙었다. 젊은 고수들을 한자리에 모은다는 것이다.' },
   { id: 'makyusan_rumor', y: 1494, s: 2, at: 'diancang', need: { alive: ['막유산', '석진'] }, to: ['정'], t: '점창파 대장로 막유산이 속가 제자 자리를 돈으로 판다는 소문이 돌았다. 맹의 장로원은 덮었다.', hear: '점창파 대장로 막유산이 속가 제자 자리를 돈으로 판다는 소문이 돌았다. 맹의 장로원은 그 말을 덮었다고 한다.' },
@@ -98,11 +101,11 @@ W.BIG = [
   { id: 'bingung_war', y: 1510, s: 2, at: 'beihai', need: { alive: ['설무광'], fac: ['demon', 'bingung'], after: ['bingung_succession'] }, to: ['마', '새외'], war: ['demon', 'bingung', 'start'], kill: ['냉월'], order: { side: '마', txt: '교가 북쪽 초원을 건너 북해빙궁을 친다. 쫓겨났던 설무광이 길잡이다.' }, t: '쫓겨났던 설무광을 길잡이로 교가 북해빙궁을 쳤다.', hear: '교가 북쪽 초원을 건너 북해빙궁을 친다고 한다. 빙궁에서 쫓겨난 자가 길을 안내한다는 말도 있다.' },
   { id: 'turn_east', y: 1511, s: 2, at: 'tianshan', need: { alive: ['혁무진', '신도겸'], fac: ['demon'] }, to: ['마', '감숙'], t: '총군사 신도겸이 빙궁이 떨어지기를 기다리지 말자고 했고 혁무진이 받아들였다. 교가 동쪽으로 돌아섰다. 감숙 경계 문파들이 잇따라 습격당했다.', hear: '감숙 경계의 문파들이 잇따라 습격당했다. 교가 동쪽으로 돌아섰다는 말이 돈다.' },
   { id: 'war1', y: 1512, s: 0, at: 'lanzhou', need: { alive: ['혁무진'], fac: ['demon', 'league'], after: ['turn_east'] }, to: ['all'], war: ['demon', 'league', 'start'], order: { side: ['정', '마'], txt: '광명좌사 하후원평이 이끄는 교의 선봉이 감숙을 쳤다. 정마대전이다.' }, kill: ['전구'], t: '광명좌사 하후원평이 이끄는 교의 선봉이 감숙을 쳤다. 정마대전이 시작되었다.', hear: '교가 감숙을 쳤다. 정마대전이 시작되었다.' },
-  { id: 'kongtong_siege', y: 1512, s: 2, at: 'kongtong', need: { after: ['war1'], fac: ['kongtong'] }, to: ['정', '마', '감숙', '섬서'], state: { kongtong: '준멸문', v2_jincheng: '준멸문' }, t: '공동파와 금성검문이 본산을 지키며 교의 길을 막았다. 장문과 장로 대부분이 죽고 제자들이 흩어졌다.', hear: '공동파가 본산을 지키다 거의 멸문했다고 한다. 장문 추백이 본산과 함께 죽었다.' },
-  { id: 'kunlun_fall', y: 1513, s: 0, at: 'kunlun', need: { after: ['war1'], fac: ['kunlun'] }, to: ['정', '마', '청해'], state: { kunlun: '준멸문', v2_jishi: '준멸문' }, t: '곤륜파와 적석문이 교를 막다 거의 멸문했다. 그 사이 정파가 병력을 모았다.', hear: '곤륜파 장문 적송자가 본산에서 죽었다고 한다. 곤륜이 번 시간 동안 정파가 병력을 모은다.' },
-  { id: 'tongguan_fall', y: 1513, s: 2, at: 'tongguan', need: { after: ['war1'], fac: ['demon'] }, to: ['all'], owner: { tongguan: 'demon' }, t: '교가 섬서를 가로질러 동관에 닿았다. 동관을 쥔 쪽이 낙양을 넘본다.', hear: '교가 동관에 닿았다. 동관 너머가 낙양이다.' },
-  { id: 'sword_god', y: 1514, s: 0, at: 'tongguan', need: { alive: ['진무량', '혁무진'], after: ['tongguan_fall'] }, to: ['all'], t: '검신 진무량이 화산을 내려와 동관 앞에서 마신과 마주 섰다. 둘은 싸우지 않았다. 그날부터 전선이 굳었다.', hear: '검신이 화산을 내려와 동관 앞에서 마신과 마주 섰다고 한다. 칼은 오가지 않았다. 그날부터 전선이 굳었다.' },
-  { id: 'muster_scandal', y: 1514, s: 1, at: 'diancang', need: { alive: ['막유산'], after: ['war1'] }, to: ['정'], kill: ['송백'], t: '세가들이 출병을 미루고, 점창의 막유산이 맡은 병력을 본산 경비로 빼돌렸다. 그 빈자리에서 젊은이들이 죽었다.', hear: '점창의 막유산이 맡은 병력을 본산 경비로 빼돌렸다. 빈 전선에서 젊은 제자들이 죽었다고 한다.' },
+  { id: 'kongtong_siege', y: 1514, y0: 1512, s: 0, at: 'kongtong', need: { after: ['war1'], fac: ['kongtong'] }, to: ['정', '마', '감숙', '섬서'], state: { kongtong: '준멸문', v2_jincheng: '준멸문' }, t: '공동파와 금성검문이 본산을 지키며 교의 길을 막았다. 장문과 장로 대부분이 죽고 제자들이 흩어졌다.', hear: '공동파가 본산을 지키다 거의 멸문했다고 한다. 장문 추백이 본산과 함께 죽었다.' },
+  { id: 'kunlun_fall', y: 1514, y0: 1513, s: 0, at: 'kunlun', need: { after: ['war1'], fac: ['kunlun'] }, to: ['정', '마', '청해'], state: { kunlun: '준멸문', v2_jishi: '준멸문' }, t: '곤륜파와 적석문이 교를 막다 거의 멸문했다. 그 사이 정파가 병력을 모았다.', hear: '곤륜파 장문 적송자가 본산에서 죽었다고 한다. 곤륜이 번 시간 동안 정파가 병력을 모은다.' },
+  { id: 'tongguan_fall', y: 1514, y0: 1513, s: 2, at: 'tongguan', need: { after: ['war1'], fac: ['demon'] }, to: ['all'], owner: { tongguan: 'demon' }, t: '교가 섬서를 가로질러 동관에 닿았다. 동관을 쥔 쪽이 낙양을 넘본다.', hear: '교가 동관에 닿았다. 동관 너머가 낙양이다.' },
+  { id: 'sword_god', y: 1514, s: 3, at: 'tongguan', need: { alive: ['진무량', '혁무진'], after: ['tongguan_fall'] }, to: ['all'], t: '검신 진무량이 화산을 내려와 동관 앞에서 마신과 마주 섰다. 둘은 싸우지 않았다. 그날부터 전선이 굳었다.', hear: '검신이 화산을 내려와 동관 앞에서 마신과 마주 섰다고 한다. 칼은 오가지 않았다. 그날부터 전선이 굳었다.' },
+  { id: 'muster_scandal', y: 1514, s: 2, at: 'diancang', need: { alive: ['막유산'], after: ['war1'] }, to: ['정'], kill: ['송백'], t: '세가들이 출병을 미루고, 점창의 막유산이 맡은 병력을 본산 경비로 빼돌렸다. 그 빈자리에서 젊은이들이 죽었다.', hear: '점창의 막유산이 맡은 병력을 본산 경비로 빼돌렸다. 빈 전선에서 젊은 제자들이 죽었다고 한다.' },
   { id: 'truce_broken', y: 1514, s: 3, at: 'luoyang', need: { alive: ['사공량', '혁무진'], after: ['war1'] }, to: ['all'], kill: ['사공량'], t: '낙양의 휴전 협상에서 교 사절단의 사공량이 정파 사신을 죽였다. 혁무진은 사공량을 직접 처단했지만 협상은 깨졌다.', hear: '낙양 휴전 협상이 피로 깨졌다. 교의 혈영대주가 정파 사신을 죽였고, 교주가 그 자리에서 그를 베었다고 한다.' },
   { id: 'counter_1526', y: 1515, s: 0, at: 'tongguan', need: { alive: ['제갈용'], after: ['tongguan_fall'] }, to: ['all'], owner: { tongguan: 'league' }, kill: ['정소'], t: '총군사 제갈용의 계책으로 정파가 동관을 되찾고 교를 섬서 서쪽으로 밀어냈다.', hear: '정파가 동관을 되찾았다. 전쟁이 시작된 뒤 처음 이긴 싸움이다.' },
   { id: 'sado_war', y: 1515, s: 1, at: 'wuchang', need: { alive: ['독고무'], fac: ['sado'], after: ['counter_1526'] }, to: ['all'], war: ['sado', 'league', 'start'], order: { side: ['정', '사'], txt: '사도련이 칼을 들었다. 흑수방, 철혈방, 혈랑문을 앞세워 호북과 강남의 정파를 친다.' }, t: '정파가 교를 밀어내기 시작하자 도신이 칼을 들었다. 사도련이 호북과 강남의 정파를 쳤다.', hear: '사도련이 정파를 쳤다. 썩은 정파를 척결한다는 명분이다. 하오문이 막유산의 매관과 출병 파동을 퍼뜨렸다.' },
@@ -125,7 +128,7 @@ W.BIG = [
   { id: 'sado_split', y: 1535, s: 1, at: 'yuezhou', need: { after: ['sado_truce'], fac: ['sado'] }, to: ['all'], t: '흑수방, 철혈방, 혈랑문이 사도련에서 독립했다. 련은 반으로 줄었다. 사파 춘추전국이 시작되었다.', hear: '흑수방과 철혈방과 혈랑문이 사도련을 떠났다. 사파 춘추전국이다.' },
   { id: 'shadow_cult', y: 1536, s: 2, at: 'tianshan', need: { alive: ['혁천기'], after: ['tianshan_raid'] }, to: ['마'], t: '혁무진의 손자 혁천기가 천산의 생존자들을 모아 십삼대 교주에 올랐다. 본거지는 아무도 모른다.', hear: '혁무진의 손자 혁천기가 살아남은 이들을 모아 교주가 되었다. 교는 이제 뒤에서 싸운다.' },
   { id: 'tourney_1538', y: 1538, s: 2, at: 'luoyang', need: { after: ['luoyang_truce'] }, to: ['all'], tourney: true, t: '낙양에서 첫 천하제일무림대회가 열려 오존십왕이 세워졌다. 강호는 이때부터를 부흥기라 부른다.', hear: '낙양에서 첫 천하제일무림대회가 열렸다. 다섯 존과 열 왕이 섰다.' },
-  { id: 'sado_3', y: 1545, s: 1, at: 'yuezhou', need: { alive: ['공손척'], after: ['sado_truce'] }, to: ['사'], t: '위담이 단천협의 상처로 죽고 공손척이 사도련 삼대 련주가 되었다.', hear: '사도련주 위담이 죽고 군사 공손척이 련을 이었다.' },
+  { id: 'sado_3', y: 1545, s: 1, at: 'yuezhou', need: { alive: ['공손척'], after: ['sado_truce', 'dancheon'] }, to: ['사'], t: '위담이 단천협의 상처로 죽고 공손척이 사도련 삼대 련주가 되었다.', hear: '사도련주 위담이 죽고 군사 공손척이 련을 이었다.' },
   // 1545년 뒤는 요약으로 굴린다(phase 1 설계 범위 밖)
   { id: 'cult_guerrilla', y: 1548, s: 1, at: 'changan', need: { after: ['shadow_cult'] }, to: ['정'], t: '숨은 교가 천산 원정에 나갔던 문파의 지부와 순찰대, 상단을 치고 빠지기 시작했다.', hear: '정체 모를 자들이 정파 지부와 상단을 치고 사라진다. 천산 원정에 나갔던 문파의 것만 노린다.' },
   { id: 'seal_broken', y: 1552, s: 2, at: 'tianshan', need: { alive: ['혁천기'] }, to: ['마'], t: '혁천기가 교가 금하던 마공의 봉인을 풀었다.', hear: '교주가 금지된 마공의 봉인을 풀었다.' },

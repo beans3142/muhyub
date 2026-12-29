@@ -258,6 +258,7 @@ V2.realmAt = realmAt;
 // 죽음이 매인 사건(자연사·병사·입적은 매이지 않는다)
 function deathTie(p) {
   if (p.died == null) return null;
+  if (['kongtong', 'v2_jincheng'].includes(p.fid) && p.died === 1512) return 'kongtong_siege'; if (['kunlun', 'v2_jishi'].includes(p.fid) && p.died === 1513) return 'kunlun_fall'; // 산문이 무너지는 날에 매인 죽음
   if (['진무량', '독고무', '혁무진'].includes(p.name)) return 'dancheon';
   if (/자연사|병사|입적|행방불명/.test(p.end || '') && !/단천협|천산/.test(p.end || '')) return null;
   // 1516년에는 단천협(가을)과 천산 토벌(겨울)이 함께 있다. 끝 글로 가른다. 단천협의 상처로 이듬해 죽은 사람도 단천협에 매인다
@@ -267,6 +268,8 @@ function deathTie(p) {
   return null;
 }
 for (const p of PEOPLE) p.tie = deathTie(p);
+// 매인 사건이 밀리면 죽음도 그만큼 밀린다
+const dieBase = 1516, dieY = (X, p) => p.died == null ? null : p.died + (p.tie && LIFE.FRONT && LIFE.FRONT.CHAIN.has(p.tie) ? LIFE.FRONT.docLag(X, p.tie) : 0);
 const causeOf = p => /단천협|삼신단천/.test(p.end || '') ? 'dancheon' : /자연사|병사|입적/.test(p.end || '') ? 'old' : p.tie || 'old';
 
 // ---------- 큰 사건 ----------
@@ -304,6 +307,7 @@ V2WS.step = function (ctx) {
   try { V1WS.step(ctx); } finally { ctx.list = all.concat(ctx.list.filter(f => !all.includes(f))); G.ANCHORS = keepA; }
   scrubNames(ctx, y);
   v2Year(ctx, y);
+  if (LIFE.SECTS) LIFE.SECTS.step(ctx); // 작은 문파의 한살이(v2/engine/world/house.js)
   if (LIFE.GROW) LIFE.GROW.world(ctx, y); // 세계의 사람도 한 해를 산다(v2/engine/systems/growth.js)
 };
 for (const k of ['snapshot', 'addFaction', 'subjugate', 'crush', 'hero']) V2WS[k] = function (ctx, ...a) { return V1WS[k](ctx, ...a); };
@@ -365,7 +369,9 @@ function condFail(ctx, e) {
   const X = ctx.v2, n = e.need || {};
   for (const nm of n.alive || []) if (!alive(X, nm)) return `${nm} 없음`;
   for (const id of n.fac || []) { const f = ctx.F[id]; if (!f || !f.alive || X.state[id] === '멸문') return `${id} 없음`; }
-  for (const id of n.after || []) if (X.firedSet[id] == null) return `${id} 먼저 없음`;
+  // 대신 난 휴전도 휴전이다. 다만 첫 대전 안의 사건은 제 앞 사건만 본다(v2/data/world.js W.INSTEAD)
+  const sub = LIFE.FRONT && LIFE.FRONT.CHAIN.has(e.id) ? {} : W.INSTEAD || {};
+  for (const id of n.after || []) if (X.firedSet[id] == null && X.firedSet[sub[id]] == null) return `${id} 먼저 없음`;
   for (const id of n.unless || []) if (X.firedSet[id] != null) return `${id} 이미 있음`;
   return null;
 }
@@ -386,6 +392,7 @@ function landSync(ctx) {
   const X = ctx.v2, T = W.LAND; if (!X || !T) return; const own = {}, was = X.landWas = X.landWas || {}, my = X.P && X.P.force && X.P.force.wid;
   const take = o => { for (const f in o || {}) if (ctx.F[f] && ctx.F[f].alive && ctx.F[f].state !== '멸문') for (const p of o[f]) own[p] = f; };
   take(T.base); for (const s of T.step) if (X.firedSet[s.on] != null) { for (const f in s.lose || {}) for (const p in own) if (own[p] === f && (s.lose[f] === '*' || s.lose[f].includes(p))) delete own[p]; take(s.take); }
+  const fr = LIFE.FRONT ? LIFE.FRONT.own(X) : {}; for (const p in fr) if (ctx.F[fr[p]] && ctx.F[fr[p]].alive) own[p] = fr[p]; // 판세에서 넘어간 고을
   for (const p of Object.keys(Object.assign({}, was, own))) { const now = ctx.owner[p] || null; if (my && now === my) continue;
     if (own[p]) { if (!(p in was)) was[p] = now; if (now !== own[p]) setOwner(ctx, p, own[p]); }
     else { const y0 = T.base.v2_yeolsa.includes(p) ? 'v2_yeolsa' : was[p], back = y0 && ctx.F[y0] && ctx.F[y0].alive ? y0 : null; /* 오아시스 도시는 교가 물러나면 열사궁에 돌아간다 */ if (now && now !== back && ctx.F[now]) ctx.F[now].places = ctx.F[now].places.filter(x => x !== p); if (back) setOwner(ctx, p, back); else delete ctx.owner[p]; delete was[p]; } }
@@ -396,7 +403,7 @@ function fire(ctx, e, y) {
   for (const nm of e.kill || []) { const p = BY_NAME[nm]; if (p) killP(ctx, p.id, y, e.id); }
   if (e.gods) {
     for (const nm of ['진무량', '독고무', '혁무진']) killP(ctx, BY_NAME[nm].id, y, 'mutual');
-    for (const p of PEOPLE) if (p.died === y && p.tie === 'dancheon' && X.people[p.id].diedY == null) killP(ctx, p.id, y, 'dancheon');
+    for (const p of PEOPLE) if (dieY(X, p) === y && p.tie === 'dancheon' && X.people[p.id].diedY == null) killP(ctx, p.id, y, 'dancheon');
   }
   if (e.war) {
     const [a, b, k] = e.war, A = ctx.F[a], B = ctx.F[b];
@@ -407,13 +414,13 @@ function fire(ctx, e, y) {
   for (const [pl, fid] of Object.entries(e.owner || {})) setOwner(ctx, pl, fid);
   for (const [fid, n] of Object.entries(e.rename || {})) { const f = ctx.F[fid]; if (f) f.n = n; if (FDEF[fid]) FDEF[fid].n = n; }
   if (e.tourney && y === 1538) for (const [t, nm] of W.TITLES_1538) if (alive(X, nm)) X.titles[BY_NAME[nm].id] = t;
-  X.fired.push({ id: e.id, y, s: e.s }); X.firedSet[e.id] = y;
+  X.fired.push({ id: e.id, y, s: e.s }); X.firedSet[e.id] = y; if (LIFE.FRONT) LIFE.FRONT.fired(ctx, e.id);
   ctx.ev.push({ y, k: 'v2', id: e.id, t: e.t });
 }
 // 규칙으로 생기는 사건: 문서의 흐름이 끊겼을 때 사람과 세력이 스스로 움직인다
 const ALT = [
   // 교주가 혁무진이 아니어도 교는 언젠가 나온다(무림일통과 살기)
-  { id: 'war1_alt', from: 1513, to: 1560, p: 0.12, need: c => !c.v2.firedSet.war1 && c.F.demon && c.F.demon.alive && !c.F.demon.war,
+  { id: 'war1_alt', from: 1513, to: 1560, p: 0.12, need: c => !c.v2.firedSet.war1 && !(LIFE.FRONT && LIFE.FRONT.pending(c.v2, 'war1')) && c.F.demon && c.F.demon.alive && !c.F.demon.war,
     fx: (ctx, y) => fire(ctx, { id: 'war1_alt', s: 1, war: ['demon', 'league', 'start'], t: `${ctx.F.demon.leader ? ctx.F.demon.leader.name + '이 이끄는 ' : ''}천마신교가 감숙을 쳤다. 정마대전이 시작되었다.` }, y) },
   // 삼신이 한자리에 모이지 못하면 결판이 나지 않는다. 지친 세 세력을 관이 멈춘다
   { id: 'truce_alt', from: 1517, to: 1545, p: 0.35, need: c => (c.v2.firedSet.war1 != null || c.v2.firedSet.war1_alt != null) && !c.v2.firedSet.dancheon && !c.v2.firedSet.luoyang_truce && c.F.demon && c.F.demon.war,
@@ -422,21 +429,23 @@ const ALT = [
 function v2Year(ctx, y) {
   const X = ctx.v2; X.year = y;
   // 큰 사건(계절 순)
+  // 철마다 세 세력이 정하고(v2/engine/world/front.js) 그 철의 큰 사건이 난다. 전쟁에 매인 사건은 조건이 차야 나고, 앞 사건이 밀리면 함께 밀린다
+  const FR = LIFE.FRONT; for (let s = 0; s < 4; s++) { if (FR) FR.season(ctx, s);
   for (const e of BIG) {
-    if (e.y !== y || X.firedSet[e.id] != null || X.skipped[e.id]) continue;
-    const why = condFail(ctx, e);
+    if (X.firedSet[e.id] != null || X.skipped[e.id] || !(FR ? FR.open(X, e, y, s) : e.y === y && (e.s || 0) === s)) continue;
+    const why = condFail(ctx, e) || (FR && (g => g === 'go' ? null : g)(FR.gate(ctx, e))); if (why === 'wait') continue;
     if (why) { X.skipped[e.id] = { y, why }; ctx.ev.push({ y, k: 'v2skip', id: e.id, t: '' }); continue; }
     if (X.hold && X.hold[e.id]) continue; // 주인공이 그 자리에 있어 판가름을 기다린다
-    fire(ctx, e, y);
-  }
+    fire(ctx, (e.s || 0) === s ? e : Object.assign({}, e, { s }), y);
+  } }
   for (const a of ALT) if (y >= a.from && y <= a.to && X.firedSet[a.id] == null && a.need(ctx) && hfrac(X.seed, y, strHash(a.id)) < a.p) a.fx(ctx, y);
   // 문서의 죽음
   for (const p of PEOPLE) {
     const q = X.people[p.id]; if (q.diedY != null || p.born > y) continue;
     if (q.alt != null) { if (y >= q.alt) killP(ctx, p.id, y, 'old'); continue; }
-    if (p.died == null || p.died !== y) continue;
+    const tied = p.tie && FR && FR.CHAIN.has(p.tie), dy = dieY(X, p); if (dy == null || (tied && FR.pending(X, p.tie)) || (tied && X.skipped[p.tie] ? dy > y : dy !== y)) continue;
     if (p.tie && X.firedSet[p.tie] == null && !(p.tie === 'war1' && X.firedSet.war1_alt != null)) { q.alt = Math.min(p.born + 100, Math.max(y + 3, p.born + 78 + Math.floor(hfrac(X.seed, p.born, strHash(p.id)) * 16))); continue; }
-    if (p.tie === 'dancheon' && p.died > 1516 && X.firedSet.dancheon == null) { q.alt = y + 5; continue; }
+    if (p.tie === 'dancheon' && dy > dieBase && X.firedSet.dancheon == null) { q.alt = y + 5; continue; }
     killP(ctx, p.id, y, causeOf(p));
   }
   // 전쟁 중인 세력은 힘이 빠진다
@@ -661,7 +670,7 @@ function v2PlayerYear(P, put, closed) {
   // 「천기를 읽음」은 이듬해 큰 사건의 기미를 한 해 먼저 읽는다. 무엇이 일어날지는 말하지 않고 어느 땅인지만 짚는다(원장 L-A387)
   if (P.age >= 10 && i.hasTrait && i.hasTrait(P, '천기를 읽음') && P.v2.omenY !== P.year) {
     P.v2.omenY = P.year;
-    const sd = mySide(P), nx = BIG.find(e => e.y === P.year + 1 && X.firedSet[e.id] == null && !X.skipped[e.id] && !condFail(w, e) && ((e.to || []).includes('all') || (sd && (e.to || []).includes(sd)) || (e.to || []).includes(P.region)));
+    const sd = mySide(P), nx = BIG.find(e => (LIFE.FRONT ? LIFE.FRONT.due(X, e) : e.y) === P.year + 1 && X.firedSet[e.id] == null && !X.skipped[e.id] && !condFail(w, e) && ((e.to || []).includes('all') || (sd && (e.to || []).includes(sd)) || (e.to || []).includes(P.region)));
     const pl = nx && G.PLACES2[nx.at];
     if (pl) i.say(P, pl.r === P.region ? '별자리가 어지럽게 기울었다. 이듬해 내가 사는 이 땅에 큰일이 닥칠 것 같다.' : `별자리가 ${pl.r} 쪽으로 어지럽게 기울었다. 이듬해 그쪽에 큰일이 일 것 같다.`, 'world', mo0 || 1);
   }
@@ -672,9 +681,13 @@ function v2PlayerYear(P, put, closed) {
   if (LIFE.LEV) LIFE.LEV.year(P); // 주연 사건(v2/engine/activities/leadev.js)
   if (LIFE.SIDE) LIFE.SIDE.year(P, X); // 사이드 스토리(v2/engine/activities/side.js)
   if (LIFE.HALL) LIFE.HALL.year(P); // 산문으로 들어온 일(v2/engine/world/hall.js)
+  if (LIFE.WILL) LIFE.WILL.year(P); // 사람의 판단(v2/engine/systems/mind.js)
   if (LIFE.SEASON) LIFE.SEASON.year(P); // 산문의 여름과 겨울(v2/engine/world/season.js)
   if (LIFE.CONTACT) LIFE.CONTACT.year(P); // 지역 사람과의 접점(v2/engine/world/contact.js)
   if (LIFE.SPHERE) LIFE.SPHERE.year(P); // 아는 세상이 넓어지는 때(v2/engine/world/sphere.js)
+  if (LIFE.FRONT) LIFE.FRONT.year(P); // 판세의 소문과 고을이 넘어가는 동안의 일(v2/engine/world/front.js, frontev.js). 다른 고을 일보다 먼저 자리를 잡는다
+  if (LIFE.TALE) LIFE.TALE.year(P); // 내가 한 일의 소식(v2/engine/world/tales.js)
+  if (LIFE.SECTS) LIFE.SECTS.year(P); // 작은 문파의 소문과 내 문파의 일(v2/engine/world/house.js)
   if (LIFE.TOWN) LIFE.TOWN.year(P); // 고을의 사정(v2/engine/world/townyear.js)
   if (LIFE.ZONE) LIFE.ZONE.year(P); // 우리 동네(v2/engine/world/settle.js)
   if (LIFE.BOON) LIFE.BOON.year(P); // 산에서 나는 약과 짐승(v2/engine/activities/boon.js)
@@ -764,7 +777,7 @@ function* v2Slot(P, mo) {
   const doorOnly = !!(P.closed || P.plan === '폐관');
   // 도는 이야기에 얹히는 줄기는 하나까지다(이어지는 이야기는 동시에 두 줄기). 연계 이야기에는 원정의 명과 그 연계에서 처음 만난 서브 스토리 하나, 사이드 스토리의 앞뒤 한 달에는 명만 온다
   // 사이드 스토리가 있는 해의 나머지 달에는 주연·서브 스토리의 장면이 하나만 온다. 못 온 것은 이듬해에 다시 본다
-  const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
+  const THREAD = ['lead', 'bit', 'arc', 'contact', 'hear', 'vil', 'part', 'heir', 'hall', 'mind', 'cross', 'boon'], tale = LIFE.DIR && LIFE.DIR.tale(P), side = tale === 'side', full = tale === 'year' && P.v2.withY === P.year, arcOver = q => onChain && q.k === 'arc' && P.chain.withY === P.year && P.chain.with !== q.id;
   const due = P.v2.queue.filter(q => q.y <= P.year && q.mo <= mo && (!onChain || chainOkQ(q)) && !arcOver(q) && !(full && THREAD.includes(q.k) && !q.ord) && (!side || q.k === 'order' || q.k === 'milk' || q.k === 'side' || q.k === 'yongbong' || q.k === 'tianxia') && (!doorOnly || q.k === 'order') && (!LIFE.WHEN || LIFE.WHEN.due(P, q)) /* 처지에 맞지 않는 일은 그 달에 열지 않고 묵힌다(engine/events/when.js) */);
   if (!due.length) return;
   due.sort((x, y) => x.y - y.y || x.mo - y.mo);
@@ -792,6 +805,7 @@ function* v2Slot(P, mo) {
   else if (q.k === 'cross' && LIFE.CROSS) yield* LIFE.CROSS.scene(P, q, mo); // 제 일을 하던 인연과 길에서 마주친다(v2/engine/activities/crossing.js)
   else if (q.k === 'side' && LIFE.SIDE) yield* LIFE.SIDE.scene(P, q, mo);
   else if (q.k === 'hall' && LIFE.HALL) yield* LIFE.HALL.scene(P, q, mo);
+  else if (q.k === 'mind' && LIFE.WILL) yield* LIFE.WILL.scene(P, q, mo); // 동문이 제 바람으로 거는 일, 강호 한 바퀴(v2/engine/systems/mind.js)
   else if (q.k === 'season' && LIFE.SEASON) yield* LIFE.SEASON.scene(P, q, mo);
   else if (q.k === 'ybtie') yield* G.YB.slot(P, q, mo); // 용봉지회에서 안면을 튼 사람의 편지와 방문
   else if (q.k === 'contact' && LIFE.CONTACT) yield* LIFE.CONTACT.scene(P, q, mo);
@@ -909,8 +923,8 @@ function warFront(P, e) {
   P.chain.v.sworn = P.member && !P.flags.ronin ? 1 : 0;
   // 전선의 싸움은 세계의 그 전쟁이 끝나는 철을 넘지 않는다(2026-12-13 연표 당김: 다섯 해 전쟁인데 1515년에 나간 진이 1520년까지 이어졌다)
   const endId = WAR_END[e.id], be = endId && BIG_ID[endId];
-  if (be) P.chain.v.wEnd = be.y * 12 + W.SEASON_MONTH[be.s || 0];
-  if (be && P.chain.v.t0 != null) P.chain.v.len = Math.max(2, Math.min(P.chain.v.len || 99, be.y * 12 + W.SEASON_MONTH[be.s || 0] - P.chain.v.t0));
+  const beY = be ? LIFE.FRONT ? LIFE.FRONT.due(P.world.v2, be) : be.y : 0, beS = be ? LIFE.FRONT ? LIFE.FRONT.dueS(P.world.v2, be) : be.s || 0 : 0; if (be) P.chain.v.wEnd = beY * 12 + W.SEASON_MONTH[beS];
+  if (be && P.chain.v.t0 != null) P.chain.v.len = Math.max(2, Math.min(P.chain.v.len || 99, beY * 12 + W.SEASON_MONTH[beS] - P.chain.v.t0));
   const l = FRONT[e.id]; if (!l) return;
   P.chain.v.front = P.chain.v.where = l[(P.seed + P.year) % l.length];
 }
@@ -1324,7 +1338,7 @@ G.WORLDSIM = V2WS;
 // ---------- 검사기(tools/checks/v2_gate.js)가 보는 것 ----------
 V2.GONE_NAMES = W.GONE_NAMES;
 V2.PEERS = PEERS;
-V2.PEOPLE = PEOPLE.map(p => ({ id: p.id, name: p.name, born: p.born, died: p.died }));
+V2.PEOPLE = PEOPLE.map(p => ({ id: p.id, name: p.name, born: p.born, died: p.died, tie: p.tie }));
 V2.START_HOME = Object.fromEntries(W.START_IDS.map(k => [k, [W.STARTS[k].home]]));
 V2.SEAT_CHECK = (() => {
   const out = {};
@@ -1335,7 +1349,7 @@ V2.SEAT_CHECK = (() => {
   return out;
 })();
 V2.SEAT_SHARE_OK = (pid, fids) => fids.length === 2 && W.SHARE_OK.some(([a, b]) => fids.includes(a) && fids.includes(b));
-V2.BIG = BIG.map(b => ({ id: b.id, y: b.y }));
+V2.BIG = BIG.map(b => ({ id: b.id, y: b.y, y0: b.y0, need: b.need }));
 V2.NO_FALL = ['league', 'sado', 'demon'];
 V2.BY_NAME = BY_NAME; V2.BY_ID = BY_ID; V2.W = W;
 })(typeof window !== 'undefined' ? window : globalThis);

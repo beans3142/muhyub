@@ -86,9 +86,11 @@ Object.assign(C, {
   의술앎: P => Math.max((P.skill && P.skill.doctor) || 0, (P.skill && P.skill.herb) || 0) >= 100 || C.나의술(P), 글앎: P => !C.나까막눈(P) && (C.나글눈(P) || safe(() => I().baseOf(P, '학식'), 0) >= 55), 경공앎: P => (P.arts || []).some(a => !a.lock && a.def && /^(경공|신법|보법)$/.test(a.def.k)),
 });
 // 조건 하나. !는 아닐 때, A/B는 어느 하나, 돈:30은 그만큼 가졌을 때, 나이:15-30, 경지:3-, 지방:강남/하남, 바이옴:사막/초원, 편:정/사/마/없음, 고장:쇠_고장, 크기:큰_도시/도시, 속성:나루/장터, 동네:빈촌/부촌, 하는일:수련/평소
-T.known = t => { t = t.replace(/^!/, ''); return /^(돈|나이|경지|지방|바이옴|편|고장|크기|속성|동네|하는일|결|특|병기|직업|지님|다친곳):./.test(t) || !t.includes(':') && t.split('/').every(k => !!C[k]); };
+const MIX = /\/[가-힣]+:/;
+T.known = t => { t = t.replace(/^!/, ''); if (MIX.test(t)) return t.split('/').every(T.known); return /^(돈|나이|경지|지방|바이옴|편|고장|크기|속성|동네|하는일|결|특|병기|직업|지님|다친곳):./.test(t) || !t.includes(':') && t.split('/').every(k => !!C[k]); };
 T.is = (P, t, n) => {
   if (t[0] === '!') return !T.is(P, t.slice(1), n);
+  if (MIX.test(t)) return t.split('/').some(k => T.is(P, k, n)); // 「나손재주꾼/직업:장인」처럼 섞어 쓴 것. 뒤쪽 낱말에 콜론이 있으면 하나씩 본다
   const m = t.match(/^(돈|나이|경지|지방|바이옴|편|고장|크기|속성|동네|하는일|결|특|병기|직업|지님|다친곳):(.+)$/);
   if (m) { if (/^(돈|나이|경지)$/.test(m[1])) { const v = m[1] === '돈' ? P.wealth || 0 : m[1] === '나이' ? P.age : P.realm || 0, [a, b] = m[2].split('-'); return v >= +a && (b === undefined ? m[1] === '돈' || v === +a : b === '' || v <= +b); }
     if (m[1] === '특') { const s = names(P); return m[2].split('/').some(x => s.has(x.replace(/_/g, ' '))); }

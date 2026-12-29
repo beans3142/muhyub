@@ -21,7 +21,7 @@
 
 ## 상세 설계와 자료
 
-- `design/world/`: 세계·지형·인물·세력
+- `design/world/`: 세계·지형·인물·세력([세계 설계 지도](design/world/README.md))
 - `design/systems/`: 성장·경지·생업·상태·무공
 - `design/story/`: 사건·대사·주연·서사
 - `design/combat/`: 전투 설계
