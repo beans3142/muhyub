@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f065847d599694b2cb83c795441f649bbbee56332bbfe811c4f0867b2cb46f7e`
+런타임 지문: `ab2161b2f8542aa84014606b64157c028bc3ad6d873c080caee6ee2edfb29966`
 
 ## 도메인별 핵심 경로
 
@@ -1355,7 +1355,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #775 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #772 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #770 |
-| [ui/core.js](../../../ui/core.js) | 2032 | v2/index.html #752 |
+| [ui/core.js](../../../ui/core.js) | 2043 | v2/index.html #752 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #924 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #763 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #771 |
@@ -2274,7 +2274,7 @@ base: `(없음)`
 | [tools/assets/med_anchors.py](../../../tools/assets/med_anchors.py) | 43 | 직접 src 목록 없음 |
 | [tools/assets/palette_swap.py](../../../tools/assets/palette_swap.py) | 128 | 직접 src 목록 없음 |
 | [tools/assets/piece_color.py](../../../tools/assets/piece_color.py) | 38 | 직접 src 목록 없음 |
-| [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 1113 | 직접 src 목록 없음 |
+| [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 1141 | 직접 src 목록 없음 |
 | [tools/assets/piece_fix.json](../../../tools/assets/piece_fix.json) | 16 | 직접 src 목록 없음 |
 | [tools/assets/piece_hair.js](../../../tools/assets/piece_hair.js) | 25 | 직접 src 목록 없음 |
 | [tools/assets/piece_hair.txt](../../../tools/assets/piece_hair.txt) | 223 | 직접 src 목록 없음 |
