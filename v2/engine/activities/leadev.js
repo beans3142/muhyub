@@ -522,7 +522,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
   let hid = !!(n && c.e && c.e.first === true && out.some(b => (b.k === 'nar' || b.k === 'say') && b.t.includes(n.name)));
-  const veil = c.e && c.e.v4 ? LV.veil(P, out) : null; // v4의 장면은 거기 나오는 사람 모두에게 같은 규칙을 댄다
+  const veil = c.e && c.e.v4 ? LV.veil(P, out, c.e) : null; // v4의 장면은 거기 나오는 사람 모두에게 같은 규칙을 댄다
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
   const seg = (opts, end) => { const q = { id, ev, title, full, at: c.at || null, npc: n, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null, go: opts ? opts.map(o => o.to) : null /* 갈래 이름(engine/events/selfact.js) */ }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
@@ -550,7 +550,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       delete P._sceneBg; c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
-      const cap = full ? 6 : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8) */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trim6(all, cap) : all.slice(0, cap); if (!os.length) continue;
+      const out9 = x.opts.filter(o => !o.cond).pop(), cap = full ? 6 : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8) */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || o === out9 /* 물러설 길은 늘 열어 둔다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trim6(all, cap) : all.slice(0, cap); if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
@@ -563,7 +563,11 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
 }
 // 아직 모르는 사람의 이름은 글이나 말에 그 이름이 나올 때까지 ???로 둔다(docs/rules/README.md C4). 한 번 안 이름은 다음 장면에도 이어진다(P.scn.know). 대본 어디에도 이름을 밝히는 곳이 없으면(「국수 할멈」처럼 부르는 말뿐이면) 가리지 않는다
 LV.names = nm => { const w = nm.split(' '), l = [nm]; if (w.length === 2) { if (w[0].length === 1) l.push(w[0] + '가요', w[0] + '가라', w[0] + '가네', w[0] + '씨', w[0] + ' 씨'); } else if (nm.length === 3) l.push(nm.slice(1)); return l; };
-LV.veil = (P, out) => { const T = P.scn = P.scn || { done: {}, live: null, tags: [], last: 0 }, know = T.know = T.know || [], said = out.filter(b => b.k === 'nar' || b.k === 'say').map(b => b.t).join('\n'), who = [...new Set(out.filter(b => b.k === 'say').map(b => b.who))].filter(w => w !== '나' && w !== '???' && !/^\{/.test(w) && !/^(아버지|어머니)$/.test(w) && LV.names(w).some(x => said.includes(x)));
+// 부르는 말뿐인 사람(좌판 주인, 서고 지기)은 가릴 이름이 없다. 부름글이 이름을 부르면 나도 아는 사람이다
+LV.calls = (w, e) => / (할멈|주인|지기)$/.test(w) || !!(e && e.call) && LV.names(w).some(x => e.call.includes(x));
+// 서술이 이름을 먼저 부르면 나는 그 사람을 알고 있던 것이다(「연두가 내 어깨를 건드렸다」). 이름을 밝히는 서술(「연두의 아버지 여 씨였다」)만 소개로 친다. 낯선 사람은 제 입으로 이름을 대게 쓴다
+const knownBy = (out, w) => { const l = LV.names(w), has = t => l.some(x => t.includes(x)), intro = t => l.some(x => new RegExp(x + '(이었|였|이라|라고|라는|이다|다\\.)').test(t)); let trunk = false, seg = null, told = false; for (const b of out) { if (b.k === 'label') { if (seg === null) trunk = told; seg = b; told = trunk; continue; } if ((b.k !== 'nar' && b.k !== 'say') || told || !has(b.t)) continue; if (b.k === 'nar' && !intro(b.t)) return true; told = true; } return false; };
+LV.veil = (P, out, e) => { const T = P.scn = P.scn || { done: {}, live: null, tags: [], last: 0 }, know = T.know = T.know || [], said = out.filter(b => b.k === 'nar' || b.k === 'say').map(b => b.t).join('\n'), who = [...new Set(out.filter(b => b.k === 'say').map(b => b.who))].filter(w => w !== '나' && w !== '???' && !/^\{/.test(w) && !/^(아버지|어머니)$/.test(w) && LV.names(w).some(x => said.includes(x)) && !LV.calls(w, e) && !knownBy(out, w));
   return { hear: t => { for (const w of who) if (!know.includes(w) && LV.names(w).some(x => t.includes(x))) know.push(w); }, hid: w => who.includes(w) && !know.includes(w) && !((LIFE.SIDE && LIFE.SIDE.byName(P, w) || {}).rels || []).length /* 이미 아는 사이 */ }; };
 // 주연 이야기가 아닌 자리(용봉지회)도 같은 대본으로 돌린다. vars는 글에 넣을 이름({foe}…), tags는 조건으로 쓸 낱말. 대본이 ~ out:낱말 로 남긴 결말을 돌려준다
 LV.script = function* (P, e, { n = null, vars = {}, tags = [], ckMod = 0, fightOpt = {}, full = null, call = null, at = null /* 장면이 벌어지는 고을. 사는 곳과 다를 때 */, vil = null /* 「! 흉적」으로 싸우는 상대 */ } = {}) {

@@ -6870,7 +6870,7 @@ function* gateYear(P) {
         if (ch === 0) {
           const r = check(P, '의지', V.dc, (head.bond || 0) / 10, '조르기');
           if (r.ok) { go = true; say(P, `사흘을 밥상머리에서 졸랐다. 나흘째 아침 ${hw}${J(hw, '이가').slice(-1)} 한숨을 쉬었다. "…그렇게 가고 싶으면 가 봐라. 대신 내가 데려다준다."`, 'path', P.month); }
-          else say(P, `열흘을 졸랐지만 ${hw}${J(hw, '은는').slice(-1)} 끝내 고개를 젓지 않았다. 산문이 열리는 날, 마당에 앉아 ${atText({ place: f.at })} 쪽 하늘만 보았다.`, 'ng', P.month);
+          else say(P, `열흘을 졸랐지만 ${hw}${J(hw, '은는').slice(-1)} 끝내 고개를 끄덕이지 않았다. 산문이 열리는 날, 마당에 앉아 ${atText({ place: f.at })} 쪽 하늘만 보았다.`, 'ng', P.month);
         } else if (canSneak && ch === 1) { go = true; sneak = true; }
         else say(P, `${J(f.n, '이가')} 산문을 크게 연다는 소식이 왔지만 ${hw}의 말을 따라 집에 남았다.`, 'path', P.month);
       } else if (ch !== 0) say(P, `${J(f.n, '이가')} 산문을 크게 연다는 소식이 왔지만 집에 남았다.`, 'path', P.month);
