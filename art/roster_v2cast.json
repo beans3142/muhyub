@@ -708,13 +708,44 @@
   "prompt": "2026-12-28 새 초상 (검수 전)"
  },
  {
+  "id": "V2_gwakeunseol_s0",
+  "ko": "곽은설 1_child",
+  "age": 8,
+  "sex": "female",
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_8.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_8.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s1",
+  "ko": "곽은설 2_rising",
+  "age": 17,
+  "sex": "female",
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_17.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_17.png"
+ },
+ {
   "id": "V2_gwakeunseol",
-  "ko": "곽은설 전성기",
+  "ko": "곽은설 3_prime",
   "age": 28,
   "sex": "female",
-  "prompt": "사용자 선택 초상 · 전성기",
-  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/곽은설_전성기_승인.png",
-  "srcSha256": "e4c4dc62d0a7e27351c971c9ba05e4a5b96a145c41d42c8f76e5fd0af3ca5793"
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_28.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_28.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s3",
+  "ko": "곽은설 4_middle",
+  "age": 48,
+  "sex": "female",
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_48.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_48.png"
+ },
+ {
+  "id": "V2_gwakeunseol_s4",
+  "ko": "곽은설 5_old",
+  "age": 70,
+  "sex": "female",
+  "prompt": "2026-12-17 redo_1216 mq version, user approved. _workspace/cast_growth/redo_1216/cut/mq_eunseol_70.png",
+  "src": "_workspace/cast_growth/redo_1216/cut/mq_eunseol_70.png"
  },
  {
   "id": "V2_gangsoeo_s0",
@@ -1468,5 +1499,32 @@
   "prompt": "사용자 선택 초상 · 노년기",
   "src": "_workspace/peer_five_20261228_r2/ages/candidates/하소매_노년기.png",
   "srcSha256": "85ae323333f704e2522af7c7cc3eb1b2754b5e4ee0db9896bfbb06a5685b7935"
+ },
+ {
+  "id": "V2_dangcheonu",
+  "ko": "당천우 · 전성기",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-30 새 초상 (승인)",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/당천우_활동기_A_승인.png",
+  "srcSha256": "aebf808f2499d9b71ff52965392de1067f7bbc487a33d9dca6b9bc26e4335537"
+ },
+ {
+  "id": "V2_jomunhwan",
+  "ko": "조문환 · 전성기",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-30 새 초상 (승인)",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/조문환_활동기_B_승인.png",
+  "srcSha256": "ab3cac0c6a88bbdaa85014b85742a763ff8c568f2fa45c9542f12194da6b1224"
+ },
+ {
+  "id": "V2_sookran",
+  "ko": "소옥란 · 전성기",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-30 새 초상 (승인)",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/소옥란_활동기_C_승인.png",
+  "srcSha256": "6168d80c574c5bcb94e1ad61cf229ad7eaf5cb6f5d6e0b71906d41c051690023"
  }
 ]

@@ -593,7 +593,7 @@ const ROLE_FIX = [
   [/^심부름꾼$/, { steward: 28, civ: 8 }],
   [/(?:산적|도적)이 된/, { black: 30 }],
   [/서리$|아전$|세리$/, { scholar: 30, gov: 14, civ: 6 }], // 흉배 달린 고관 옷을 입고 나왔다(2026-12-26)
-  [/동자승|사미승/, { monk: 30 }], [/^교위$/, { gov: 30 }], [/셈꾼/, { merchant: 28 }],
+  [/동자승|사미승/, { monk: 30 }], [/^교위$|역졸|관선 수군/, { gov: 30 }], [/셈꾼/, { merchant: 28 }],
   [/의 (?:옛 )?원수$|쫓아온 자$|해친 자$|쫓는 자$|칼 찬|칼을 알아본/, { mart: 25 }], // 「사공정의 옛 원수」가 뱃사공으로 나왔다
   [/^약방 주인$/, { med: 26, merchant: 24 }], // 가게를 보는 사람이 약초 바구니와 낫을 들고 나왔다(2026-12-26)
   [/대장장이$/, { smith: 30, civ: 2 }], [/마부$/, { porter: 26, civ: 6 }], [/객잔 점원/, { inn: 28, civ: 4 }],
@@ -669,7 +669,7 @@ function npcClasses(n, P, age) {
 // 아버지·외삼촌·옛 동무가 모두 그 얼굴로 나왔다(생 135번에 601번, 2026-12-24)
 const PLAIN_FOLK = new WeakSet();
 // 2026-12-26 눈으로 다시 가름: 붓·주판·열쇠 꾸러미·약통을 든 그림(선비 B22, 장사꾼 C18·B12, 집사 D14_n4, 서리 E03_n1, 의녀 B28)은 빼고, 손에 든 것이 살림살이거나 없는 그림만 남겼다
-const PLAIN_PIC = new Set('Z_village_1 Z_village_2 Z_village_3 Z_village_5b Z_farm_1 Z_farm_2 Z_farm_3 Z_farm_4 Z_farm_5 Z_porter_1 Z_porter_2 Z_craft_1 Z_craft_3 Z_craft_4 A23_n2 A23_n3 A23_n4 A23_n5 A23_n6 A26_n3 A26_n4 A26_n5 E01_n4 E01_n5 E01_n6 E04_n5 E04_n6 B07 B07_s2 C28_2 C28_3 D14_n3 A23_n1 N02 E01_s3 E01_n1 E01_n3 E01 E01_n2 B13_n8 G12 G11 B02_n3 B02_s4 B01_s2 E02_s2 B01 E02_n2 B02_s2 B02_n1 B02_n2 B02_n4 E02_n1 B01_s4'.split(' '));
+const PLAIN_PIC = new Set('Z_village_1 Z_village_2 Z_village_3 Z_village_5b Z_farm_1 Z_farm_2 Z_farm_3 Z_farm_4 Z_farm_5 Z_farm_6 Z_farm_7 Z_farm_8 Z_porter_1 Z_porter_2 Z_craft_1 Z_craft_3 Z_craft_4 A23_n2 A23_n3 A23_n4 A23_n5 A23_n6 A26_n3 A26_n4 A26_n5 E01_n4 E01_n5 E01_n6 E04_n5 E04_n6 B07 B07_s2 C28_2 C28_3 D14_n3 A23_n1 N02 E01_s3 E01_n1 E01_n3 E01 E01_n2 B13_n8 G12 G11 B02_n3 B02_s4 B01_s2 E02_s2 B01 E02_n2 B02_s2 B02_n1 B02_n2 B02_n4 E02_n1 B01_s4'.split(' '));
 // 하는 일이 뻔히 보이는 물건을 든 평민 그림: 그 일을 하는 사람에게만 제값을 주고 나머지에게는 뒤로 민다. off가 큰 음식 그림은 아예 쓰지 않는다
 const JOB_PIC = [
   { ids: 'A08_2 A08_2_s2 A23 A29_n1', re: /객잔|주막|숙수|점소이|주루|술집|주모|국밥|찻집|어멈|만두|요리|하녀|부엌/, car: /cook/, home: true, off: 99 },
@@ -697,14 +697,21 @@ const jobHit = (k, n) => { const j = JOB_OF.get(artFile(k)); return !!j && (j.re
 const jobOff = (k, n, age) => { const j = JOB_OF.get(artFile(k)); if (!j || jobHit(k, n)) return 0;
   if (j.home && n.sex === 'f' && age >= 26 && (n.family || /모$|머니|아낙|어미|과부|할미|노파/.test(n.role || ''))) return 0; return age < 16 && j.off < 99 && (!n.fid || n.family) ? Math.min(j.home ? 1 : 3, j.off) : j.off; }; // 빨래는 어느 집 딸아이나 돕는다
 // 관부 그림 가운데 붓을 쥔 벼슬아치 차림. 지현이 포두 옷을, 백호가 부채 든 문관 옷을 입지 않게 가른다
-const CIVIL_GOV = new Set(['Z_gov_2', 'Z_gov_3', 'Z_gov_5', 'A21', 'B24_n3', 'B26', 'C19f_n1', 'C21', 'C21f', 'C21_s2', 'N12']);
+const CIVIL_GOV = new Set(['Z_gov_2', 'Z_gov_3', 'Z_gov_5', 'A21', 'B24_n3', 'B26', 'C19f_n1', 'C21', 'C21f', 'C21_s2', 'N12', 'Z_gov_13', 'Z_gov_14', 'Z_gov_18']);
 const CIVIL_GOV_ROLE = /지현|현령|원님|탐관|나리|관리|관원|어사|대신|(?<!터줏)대감|사신|서리|아전|시관|학관|세리|지부|태감|환관|내관/, ARMS_GOV_ROLE = /장수|백호|천호|장군|군관|병사|병졸|군졸|포두|포졸|포쾌|포교|나졸|관병|옥졸|옥리|순라|교두|교관|군호|친병|소기|진무|지휘|토벌/;
 // 고장 차림이 뚜렷한 새외 그림은 그 고장 사람에게만
 // 창·활을 든 졸병 그림은 장수와 천호에게 주지 않는다
-const SOLDIER_PIC = new Set(['B24_s2', 'B25', 'E06_n2', 'E06_n3', 'E06_n4']), GENERAL_ROLE = /(^|의 |토벌 |관군 |수군 )장수$|장군|천호|도독|지휘사/;
+const SOLDIER_PIC = new Set(['B24_s2', 'B25', 'E06_n2', 'E06_n3', 'E06_n4', 'Z_gov_10', 'Z_gov_11', 'Z_gov_12', 'Z_gov_19']), GENERAL_ROLE = /(^|의 |토벌 |관군 |수군 )장수$|장군|천호|도독|지휘사/;
 // 그 자리 사람에게만 어울리는 그림: 어깨를 드러낸 고운 장삼(G08)은 산채 여인이 아니라 기루 사람, 감정하는 노인(D12_n3)은 장물과 골동품을 보는 사람
 const COURTESAN = [/기루|기녀|기생|기방|포주|무희|퇴기|교방/, null], ABACUS = [/총관|집사|청지기|마름|행수|상단|장부|서기|주인/, null];
 const ONLY_PIC = {
+  // 관부의 아랫사람(2026-12-30). 손에 든 것과 옷이 하는 일을 말하므로 그 일을 하는 사람에게만
+  ...Object.fromEntries(['Z_gov_6', 'Z_gov_7', 'Z_gov_8'].map(k => [k, [/포졸|포쾌|포교|나졸|순라|순검|관아 사람|관아의 사람/, null]])),
+  ...Object.fromEntries(['Z_gov_9', 'Z_gov_17'].map(k => [k, [/옥졸|옥리|옥지기|간수|옥을 지키/, null]])),
+  ...Object.fromEntries(['Z_gov_10', 'Z_gov_12'].map(k => [k, [/군졸|병졸|병사|관병|관군|창병|노병|수졸|군호|수비/, null]])),
+  Z_gov_11: [/수군|수병|조운/, null], Z_gov_13: [/서리|아전|서기|관아의 글/, null], Z_gov_14: [/세리|아전|서리/, null], Z_gov_15: [/역졸|파발|역참/, null],
+  Z_gov_16: [/관비|하녀|여종|시녀|심부름/, null], Z_gov_18: [/지현|현령|원님|사또|수령/, null],
+  Z_gov_19: [/군관|백호|소기|교관|교두|무관|수비/, null], Z_gov_20: [/금의위|교위|친병|천호부/, 'jinyiwei'],
   // 기녀 차림은 기루 사람에게만. 맹인 악사와 광대패 꼭두쇠가 술병 든 기녀로 나왔다(2026-12-28)
   ...Object.fromEntries('B18 B18_n2 G05 G06 G14 G14_s3 G15 G15_s3 G16 G23 G26 G27'.split(' ').map(k => [k, COURTESAN])),
   ...Object.fromEntries('C05_s2 C05_s3 D14_n5'.split(' ').map(k => [k, ABACUS])), // 주판과 장부를 찬 총관. 세가 공자와 가주에게 갔다
@@ -714,7 +721,9 @@ const ONLY_PIC = {
 // 털옷 입은 산사람 차림은 산채와 마적에게만. 물길의 수적과 왜의 낭인에게는 안 맞는다
 const HILL = [['nokrim', 'mazei'], /산적|녹림|산채|채주|마적|두목|산길|흑도/, true]; // 셋째 칸: 다른 세력 사람은 역할 이름이 맞아도 안 된다
 const DONGYING = [['dongying', 'dongyingro'], /동영|왜구|왜인|사무라이/];
-const LAND_PIC = { Z_black_1: HILL, Z_black_2: HILL, Z_black_3: HILL, C15: HILL, C15f: HILL, C15_n1: HILL, C13f_s4: HILL, Z_dongying_1: DONGYING, Z_dongying_2: DONGYING, Z_dongying_3: DONGYING, Z_black_5: ['', /마적|초원|북방|달단|몽골|변방/], Z_black_4: [['river', 'haisha'], /수적|수로|수채|해적|강패|뱃길/], C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
+// 2026-12-30 마적(초원 말 도적)과 수적(강 도적) 차림. 저마다 제 땅 사람에게만
+const RAIDER = ['mazei', /마적|초원|북방|달단|몽골|변방/], WATER = [['river', 'haisha'], /수적|수로|수채|해적|강패|뱃길/];
+const LAND_PIC = { ...Object.fromEntries([6, 7, 8, 9, 10, 11, 12].map(i => ['Z_black_' + i, RAIDER])), ...Object.fromEntries([13, 14, 15, 16, 17, 18].map(i => ['Z_black_' + i, WATER])), Z_black_1: HILL, Z_black_2: HILL, Z_black_3: HILL, C15: HILL, C15f: HILL, C15_n1: HILL, C13f_s4: HILL, Z_dongying_1: DONGYING, Z_dongying_2: DONGYING, Z_dongying_3: DONGYING, Z_dongying_4: DONGYING, Z_dongying_5: DONGYING, Z_black_5: RAIDER, Z_black_4: WATER, C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
 const landOk = (k, n) => { const o = ONLY_PIC[k]; if (o && !o[0].test(n.role || '') && !(o[1] && n.fid === o[1])) return false; if (/의승$|라마/.test(n.role || '') && (PORTRAIT_META[k] || {}).cls === 'foreign' && !/^(M21|C26m_n1)$/.test(k)) return false; /* 새외 승려는 승려 차림만 */ const l = LAND_PIC[k]; return !l || onLand(l, n) || !(l[2] && n.fid) && l[1].test(n.role || ''); };
 const onLand = (l, n) => !!n.fid && [].concat(l[0]).includes(n.fid);
 // 맞는 그림이 다 나와서 남은 것이 남의 일감을 든 그림뿐이면, 나이가 가까운 수수한 평민 차림에서 사람마다 하나
@@ -843,6 +852,8 @@ function fitFace0(n, P, cand, leadOk) {
     if (w[m.cls] >= maxW - 10 && m0 && m.cls === m0.cls && !m.lead === !m0.lead && faceStage(m.age) === faceStage(m0.age) && (m.wb == null || m0.wb == null || m.wb === m0.wb) && (m0.wb == null || m0.wb === wb)) s += 25;
     // 새 얼굴 그림(_n1, _n2)도 바탕 그림과 같은 덤(도박장 주인·촌장에 새 그림이 안 나오던 문제)
     if (pref.has(k.replace(/_\d$/, '')) || pref.has(k.replace(/_n\d+$/, ''))) s += 20;
+    // 그 일을 하는 모습으로 그린 관부 아랫사람(열쇠 든 옥졸, 몽둥이 든 포졸)도 같은 덤. 없으면 옛 포졸 두 장이 자리를 다 차지했다(2026-12-30)
+    else if (/^Z_gov_(6|7|9|17|18|20)$/.test(k)) s += 20; else if (k === 'Z_gov_19') s += 15; else if (k === 'Z_gov_16') s += 10;
     // 여느 마을 사람에게 함께 쓰는 생업 차림도 평민 그림과 같은 덤을 받는다. 하는 일이 정해진 사람은 빼고(소년 점소이가 왈패 아이 그림을 받았다, 2026-12-28)
     if (plain && m.cls !== 'civ' && m0 && m0.cls === 'civ' && w.civ >= maxW - 10 || job && m0 && m0.cls !== 'civ') s += 25;
     if (m.cls === 'civ' && m.wb !== 0 && m.age >= 16 && /거지|걸인|구걸|동냥/.test(core)) s -= 24; // 마흔 줄 거지가 새장 든 부자와 배부른 상인으로 나왔다

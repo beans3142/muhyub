@@ -761,8 +761,24 @@ window.V2_CAST_PORTRAITS = {
     "sex": "f",
     "stages": [
       [
+        0,
+        "V2_gwakeunseol_s0"
+      ],
+      [
+        1,
+        "V2_gwakeunseol_s1"
+      ],
+      [
         2,
         "V2_gwakeunseol"
+      ],
+      [
+        3,
+        "V2_gwakeunseol_s3"
+      ],
+      [
+        4,
+        "V2_gwakeunseol_s4"
       ]
     ]
   },
@@ -878,6 +894,39 @@ window.V2_CAST_PORTRAITS = {
       [
         4,
         "V2_hasomae_s4"
+      ]
+    ]
+  },
+  "당천우": {
+    "id": "pr_dang_cheonu",
+    "born": 1489,
+    "sex": "m",
+    "stages": [
+      [
+        2,
+        "V2_dangcheonu"
+      ]
+    ]
+  },
+  "조문환": {
+    "id": "pr_jo_munhwan",
+    "born": 1490,
+    "sex": "m",
+    "stages": [
+      [
+        2,
+        "V2_jomunhwan"
+      ]
+    ]
+  },
+  "소옥란": {
+    "id": "pr_so_okran",
+    "born": 1491,
+    "sex": "f",
+    "stages": [
+      [
+        2,
+        "V2_sookran"
       ]
     ]
   }

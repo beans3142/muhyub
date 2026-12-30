@@ -53,5 +53,13 @@
 "Z_porter_1":{"main":"#a89474","trim":"#7d6b54"},
 "Z_merchant_3":{"skirt":"#33443f"},
 "Z_craft_3":{"main":"#4c4a4e","trim":"#38363a"},
-"Z_village_1":{"main":"#4c494c","trim":"#38363a"}
+"Z_village_1":{"main":"#4c494c","trim":"#38363a"},
+"Z_black_11":{"hat":"머리두건","hatc":"#5a4438","furvest":"#b8a58c","main":"#4a3a34"},
+"Z_black_12":{"furvest":"#c2b196"},
+"Z_black_6":{"furvest":"#b8a78e"},
+"Z_black_14":{"hat":"머리두건","hatc":"#4f6b66"},
+"Z_black_16":{"hat":"띠","hatc":"#5f4a40"},
+"Z_gov_10":{"hat":"삿갓","strawc":"#6a5044"},
+"Z_gov_11":{"hat":"머리두건","hatc":"#333c55","beard":null},
+"V2_jomunhwan":{"hat":"문사건","hatc":"#2b2629"}
 }
