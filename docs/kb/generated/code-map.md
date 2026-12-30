@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `2c1e3bd1e577067eb0d54d9cf432b47f4759782a2cf2057b5d7d195d685d37fa`
+런타임 지문: `7f593f71c2ed8be9de620cbf7e9d22ca4cbeef1b3e9f07757ea5ea35cf8811e1`
 
 ## 도메인별 핵심 경로
 
@@ -1528,11 +1528,13 @@ base: `(없음)`
 | [v4/hong.js](../../../v4/hong.js) | 63 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
+| [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
 | [v4/scene.js](../../../v4/scene.js) | 71 | 직접 src 목록 없음 |
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 371 | 직접 src 목록 없음 |
 | [v4/scenes/jade.js](../../../v4/scenes/jade.js) | 292 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
+| [v4/scenes/ring.js](../../../v4/scenes/ring.js) | 230 | 직접 src 목록 없음 |
 | [v4/scenes/road_men.js](../../../v4/scenes/road_men.js) | 146 | 직접 src 목록 없음 |
 | [v4/scenes/shoe.js](../../../v4/scenes/shoe.js) | 284 | 직접 src 목록 없음 |
 | [v4/scenes/street.js](../../../v4/scenes/street.js) | 249 | 직접 src 목록 없음 |

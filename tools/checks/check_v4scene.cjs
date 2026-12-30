@@ -12,7 +12,7 @@ for (const f of fs.readdirSync(path.join(root, 'v4/scenes'))) if (!list.includes
 // Game은 window에 달려 있지 않다. G.Game으로만 물으면 늘 거짓이라 그 아래가 조용히 돌지 않는다(2026-12-29 장면 곁의 말과 길잡이가 그래서 멎어 있었다)
 for (const f of fs.readdirSync(path.join(root, 'v4')).filter(f => /\.js$/.test(f))) if (/(?:G|window)\.Game\s*&&\s*Game\b/.test(fs.readFileSync(path.join(root, 'v4', f), 'utf8'))) say(f, 'G.Game으로 물으면 늘 거짓이다. typeof Game으로 묻는다');
 // 지도 위의 사람이 하는 말에도 숫자가 없어야 한다
-for (const f of ['band.js', 'vendor.js', 'sect_say.js', 'guard.js', 'hong.js']) for (const m of fs.readFileSync(path.join(root, 'v4', f), 'utf8').matchAll(/'([^'\n(){}=;]*[가-힣][^'\n(){}=;]*)'/g)) if (/[0-9]/.test(m[1]) && / /.test(m[1])) say(f, `말에 숫자: ${m[1].slice(0, 40)}`);
+for (const f of ['band.js', 'vendor.js', 'sect_say.js', 'guard.js', 'hong.js', 'ring.js']) for (const m of fs.readFileSync(path.join(root, 'v4', f), 'utf8').matchAll(/'([^'\n(){}=;]*[가-힣][^'\n(){}=;]*)'/g)) if (/[0-9]/.test(m[1]) && / /.test(m[1])) say(f, `말에 숫자: ${m[1].slice(0, 40)}`);
 // 자리 낱말은 v4/flow.js의 spotFor가 아는 것만
 const SPOT = /^(집|객잔|약방|책방|장터|문파|연무장|비무대|관아|절|마을|성문|산길|물가|들|길거리|뒷문|전당포)$/, STAT = new Set('근력 근질 발경 순발 지속 반응 체력 강골 회복 정교 유연 수읽기 이해 지략 학식 정신력 의지 성품 풍모'.split(' '));
 const src = list.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n'), bgs = new Set(fs.readdirSync(path.join(root, 'art/bg')).map(f => f.replace(/\..*$/, '')));
@@ -27,7 +27,7 @@ LV.script = function* (P, e, o) { const at = cur.id; if (!seen.has(e.play)) { se
     const go = g => { if (g && g !== '끝' && r.label[g] == null) say(at, `갈래가 없다: ${g}`); if (g) used.add(g); }, used = new Set(); if (!bgs.has(e.bg)) say(at, `배경 그림이 없다: ${e.bg}`);
     r.out.forEach(x => { [x.to, x.no, x.die].forEach(go); if (x.k === 'ask') { asks++; const base = x.opts.filter(q => !q.cond).length; if (base < 4 || x.opts.length > 7) say(at, `늘 뜨는 선택지 ${base}개, 모두 ${x.opts.length}개`); for (const q of x.opts) { go(q.to); go(q.no); if (q.ck && !q.no) say(at, `실패 갈래가 없다: ${q.t}`); if (q.ck && !STAT.has(q.ck[0])) say(at, `모르는 판정: ${q.ck[0]}`); if (/[0-9]/.test(q.t)) say(at, `선택지에 숫자: ${q.t}`); } }
       if ((x.k === 'nar' || x.k === 'say') && /[0-9~]|^\*|->/.test(x.t)) say(at, `글에 기호나 숫자: ${x.t.slice(0, 40)}`);
-      if (x.k === 'say' && !['나', '???'].includes(x.who) && !(cur.cast || {})[x.who] && !(cur.kin || {})[x.who] && !Object.values(cur.cast || {}).some(f => (typeof f === 'function' ? f(P) : f).name === x.who)) say(at, `모르는 사람이 말한다: ${x.who}`); });
+      if (x.k === 'say' && !['나', '???', '{foe}' /* 그때 맞서는 사람 */].includes(x.who) && !(cur.cast || {})[x.who] && !(cur.kin || {})[x.who] && !Object.values(cur.cast || {}).some(f => (typeof f === 'function' ? f(P) : f).name === x.who)) say(at, `모르는 사람이 말한다: ${x.who}`); });
     r.out.forEach((x, i) => { if (x.k === 'label' && !used.has(x.n)) { const p = r.out[i - 1]; if (p && (p.k === 'ask' || p.k === 'go' && !p.cond)) say(at, `닿지 않는 갈래: ${x.n}`); } });
     for (const m of e.play.matchAll(/grow:([가-힣]+)/g)) if (!STAT.has(m[1])) say(at, `없는 능력치: ${m[1]}`);
     // 조건 낱말은 대본이 켜는 이름표이거나 부를 때 넘기는 낱말이어야 한다
