@@ -23,14 +23,14 @@ const CAST = {
 const REG = {
   철우: { 첫: '웃통을 벗은 사내가 계단을 두 단씩 밟고 올라왔다. 판자가 울렸다.\n철우: 부두에서 짐 지는 철우요. 이기면 구경꾼들이 술을 사 준다기에 왔소. 칼은 없으니 주먹으로 하겠소.', 이긴: '철우: 지난번에는 배를 맞고 사흘 동안 짐을 못 졌소. 오늘은 배에 힘을 주고 있겠소.', 진: '철우: 또 왔소? 지난번에 술 석 잔 얻어먹었소. 고마웠소.',
     짐: '철우가 엉덩방아를 찧고 앉아서 숨을 골랐다.\n철우: 가마니 석 장을 한꺼번에 받은 것 같소. 어디서 그런 힘이 나오?', 이김: '철우가 나를 번쩍 들어 계단 아래에 내려놓았다. 던지지는 않았다.\n철우: 미안하오. 힘 조절이 잘 안 되오. 어디 부러진 데는 없소?' },
-  구대식: { 첫: '구경꾼 사이에서 표사 하나가 등을 떠밀려 나왔다. 동료들이 뒤에서 이름을 불러 댔다.\n구대식: 표사 구대식이오. 다음 표행이 열흘 뒤라 몸이 굳어서 왔소. 얼굴만 때리지 마시오. 표주가 싫어하오.', 이긴: '구대식: 지난번에 지고 나서 그 수를 표행 내내 생각했소. 오늘은 안 당하오.', 진: '구대식: 지난번 그 사람이군. 표행 다녀오는 동안 많이 늘었소?',
+  구대식: { 첫: '구경꾼 사이에서 표사 하나가 등을 떠밀려 나왔다. 동료들이 뒤에서 이름을 불러 댔다.\n구대식: 표사 구대식이오. 다음 표행이 열흘 뒤라 몸이 굳어서 왔소. 얼굴은 때리지 마시오. 표주가 싫어하오.', 이긴: '구대식: 지난번에 지고 나서 그 수를 표행 내내 생각했소. 오늘은 안 당하오.', 진: '구대식: 지난번 그 사람이군. 표행 다녀오는 동안 많이 늘었소?',
     짐: '구대식: 졌소. 산길에서 만났으면 짐을 버리고 갔을 거요.\n아래에서 동료들이 웃었다. 구대식은 칼집으로 그쪽을 가리키며 내려갔다.', 이김: '구대식이 칼을 거두고 내 발을 가리켰다.\n구대식: 칠 때마다 오른발이 먼저 나오오. 도적들은 그것부터 보오. 고치시오.' },
   여진창: { 첫: '긴 창을 든 사내가 계단 앞에서 창집을 벗겼다. 창끝에는 천을 두껍게 감아 놓았다.\n여진창: 여진창이오. 창 쓰는 사람을 찾는 데가 있을까 해서 왔소. 저 아래에 표국 사람이 와 있으니 오래 버텨 주면 고맙겠소.', 이긴: '여진창: 그쪽한테 진 날 표국에서 나를 데려갔소. 끝까지 버티는 걸 봤다면서. 오늘은 이겨 보려고 왔소.', 진: '여진창: 오늘은 창 자루를 한 뼘 잘랐소. 지난번에는 좁아서 불편했거든.',
     짐: '여진창이 창을 세우고 무릎을 폈다.\n여진창: 창 안으로 들어올 줄은 몰랐소. 보통은 거기서 다들 멈추는데.', 이김: '창 자루가 내 목 옆에서 멈췄다.\n여진창: 옆으로 피하지 말고 앞으로 들어와야 하오. 창은 가까우면 막대기요.' },
   소하진: { 첫: '긴 머리의 여자가 물 마시던 호리병을 계단에 내려놓고 올라왔다. 구경석 뒤쪽이 조용해졌다.\n소하진: 소하진. 품을 팔아요. 비싼 편이에요. 오늘은 공짜로 보여 주는 거니까 잘 봐 두세요.', 이긴: '소하진: 그쪽한테 지고 나서 내 값이 내렸어요. 오늘 도로 올려야겠어요.', 진: '소하진: 또 그쪽이네요. 지난번에 보고 간 상단에서 나를 썼어요. 고맙다는 말은 할게요.',
     짐: '소하진이 떨어진 검을 발끝으로 차 올려 손에 쥐었다.\n소하진: 졌어요. 돈 받고 하는 일이었으면 벌써 달아났을 거예요.', 이김: '언제 뒤로 왔는지 몰랐다. 칼등이 내 어깨를 한 번 두드렸다.\n소하진: 검을 보지 말고 내 어깨를 봐요. 거짓말은 검이 하지 어깨는 못 해요.' },
   '방 타주': { 첫: '술마당에서 배 나온 거지가 만두를 입에 물고 걸어왔다. 거지들이 길을 텄다.\n방 타주: 개방 낙양 분타의 방가요. 이긴 사람이 진 사람에게 밥을 사는 걸로 합시다. 나는 져도 배가 부르고 이겨도 이름이 나거든.', 이긴: '방 타주: 지난번에 얻어먹은 양고기가 자꾸 생각나서 왔소. 그런데 오늘은 이길 거요. 체면이 있어서.', 진: '방 타주: 지난번에 국수 산 돈이 아까워서 왔소. 오늘은 져 드릴 생각이 없지만 배는 고프오.',
-    짐: '방 타주가 배를 두드리며 앉아 버렸다.\n방 타주: 졌소, 졌어. 양고기로 합시다. 젊은 사람이 아끼면 못쓰오.', 이김: '지팡이가 내 발목을 걸었다. 하늘이 보였다.\n방 타주: 발밑을 안 보는군. 거지들은 땅만 보고 다니거든. 국수는 내가 사리다.' },
+    짐: '방 타주가 배를 두드리며 앉아 버렸다.\n방 타주: 졌소, 졌어. 양고기로 합시다. 이긴 사람이 밥값을 아끼면 못쓰오.', 이김: '지팡이가 내 발목을 걸었다. 하늘이 보였다.\n방 타주: 발밑을 안 보는군. 거지들은 땅만 보고 다니거든. 국수는 내가 사리다.' },
   묵운: { 첫: '해진 목도리를 두른 검객이 소리 없이 올라왔다. 왼쪽 눈썹에 오래된 흉터가 있었다.\n묵운: 묵운이오. 사람을 찾소. 내 스승을 벤 자는 왼쪽 아래에서 위로 베는 버릇이 있소. 그래서 비무대를 돌아다니오. 당신은 아닌 것 같지만 보아야겠소.', 이긴: '묵운: 아직 못 찾았소. 당신 손은 이미 보았으니 오늘은 그냥 배우러 왔소.', 진: '묵운: 남쪽에서 하나를 만났는데 그 사람도 아니었소. 당신은 그사이 달라졌소?',
     짐: '묵운이 검을 거꾸로 쥐고 고개를 숙였다.\n묵운: 당신은 아니오. 다행이오. 이길 수 없었을 테니까.', 이김: '묵운의 검이 내 옷깃 앞에서 멈췄다. 그는 내가 디뎠던 자리를 한참 보았다.\n묵운: 당신은 아니오. 베기 전에 숨을 멈추는 버릇을 버리시오. 언제 칠지 다 들리오.' },
   '곡 노인': { 첫: '약초 바구니를 멘 노인이 올라왔다. 구경꾼들이 웃다가, 노인이 판자를 밟는 소리가 나지 않는 것을 알고 웃음을 그쳤다.\n곡 노인: 곡가 늙은이요. 약재상이 문을 늦게 연다기에 기다리는 중이오. 바구니는 메고 하겠소. 쏟아지면 손자가 울거든.', 이긴: '곡 노인: 지난번에 약초를 반이나 쏟았소. 오늘은 바구니를 내려놓고 하겠소.', 진: '곡 노인: 약재상이 또 문을 안 열었소. 그 집은 늘 그러오.',
@@ -56,6 +56,7 @@ const AGAIN2 = [['{foe:은는} 무기를 내리고 손을 들었다. 이번에�
 
 const mine = P => { const T = SC.st(P); return T.ring = T.ring || { last: -99, win: 0, lose: 0, best: 0, foes: {} }; }; R.of = mine;
 // 이 나이에 이 경지로 비무대에 설 만한 사람. [이름표, 이름, 경지, 후기지수]
+const DRY = /^(shaolin|wudang|emei|gaibang)$/, BARE = /^(shaolin|gaibang)$/; /* 계율로 술을 멀리하거나 술값이 없는 사람, 검을 차지 않는 사람 */
 const line = P => { const f = P.member && P.member.fid, dead = n => (P.bonds || []).some(b => b.name === n && b.alive === false), l = Object.keys(REG).filter(k => !dead(k) && !(LIFE.SIDE.byName(P, k) || {}).dead).map(k => { const n = LIFE.SIDE.byName(P, k), d = CAST[k](P); return { k, n: k, realm: d.realm, age: n ? P.year - (n.born || P.year - n.age) : P.year - d.born }; }).filter(q => q.age < 74);
   const T = SC.st(P).ring, all = G.YB && G.YB.able ? G.YB.able(P).filter(q => q.p.fid && q.p.fid !== f && (LIFE.facDef(q.p.fid) || {}).t === '정' && q.p.name !== P.name && !(P.spouse && P.spouse.name === q.p.name)) : []; for (const q of all) l.push({ p: q, n: q.p.name, realm: q.realm, age: q.age, sex: q.p.sex }); return l; }; R.line = line;
 // 바라는 경지에 가장 가까운 사람. 한 번 붙은 사람은 그날 다시 부르지 않는다
@@ -65,7 +66,7 @@ const count = (l, k) => l[k % l.length], fame = (P, realm, k) => Math.round([0, 
 
 // 비무 한 판. 돌아오는 값: '이김' | '짐' | '죽임' | ''
 const bout = function* (s, q, o) {
-  const P = s.P, M = mine(P), n = npc(P, SC.ringScene, q), rec = M.foes[n.name] = M.foes[n.name] || { w: 0, l: 0, n: 0, last: '' }, h = Math.floor(LIFE.LAND.hash(`${P.seed}|비무대말|${n.name}`) * 97), f = n.fid && LIFE.facDef(n.fid), D = q.k ? REG[q.k] : null, L = D ? null : count(PEER[n.sex === 'f' ? 'f' : 'm'], h); if (q.k) n.realm = Math.max(n.realm || 0, q.realm);
+  const P = s.P, M = mine(P), n = npc(P, SC.ringScene, q), rec = M.foes[n.name] = M.foes[n.name] || { w: 0, l: 0, n: 0, last: '' }, h = Math.floor(LIFE.LAND.hash(`${P.seed}|비무대말|${n.name}`) * 97), f = n.fid && LIFE.facDef(n.fid), D = q.k ? REG[q.k] : null, L = D ? null : count(PEER[n.sex === 'f' ? 'f' : 'm'].filter((_, i) => n.sex === 'f' || !(i === 1 && DRY.test(n.fid)) && !(i === 2 && BARE.test(n.fid))), h); if (q.k) n.realm = Math.max(n.realm || 0, q.realm);
   const lost = rec.last === '짐'; let a, b, c; if (rec.n >= 2) { a = count(AGAIN, h + rec.n); b = count(AGAIN2[0], h + rec.n); c = count(AGAIN2[1], h + rec.n); } else { a = !rec.n ? D ? D.첫 : L[0] : D ? lost ? D.진 : D.이긴 : `{foe:이가} 다시 올라왔다.\n${PEER2[n.sex === 'f' ? 'f' : 'm'][lost ? 1 : 0]}`; if (!rec.n) { b = D ? D.짐 : L[1]; c = D ? D.이김 : L[2]; } else { /* 같은 말을 두 번 하지 않는다 */ b = !lost ? count(AGAIN2[0], h) : D ? D.짐 : L[1]; c = lost ? count(AGAIN2[1], h) : D ? D.이김 : L[2]; } }
   const k0 = P.deeds && P.deeds.비무살인 || 0; rec.n++;
   const r = yield* s.talk({ id: 'ring_bout', t: '비무', bg: 'temple2', play: `${o.pre || ''}${a}\n! 비무 -> 이김 / 짐\n# 이김\n${b}\n~ out:이김 bond+5 grow:수읽기\n-> 끝\n# 짐\n${c}\n~ out:짐 bond+4 grow:수읽기` }, null, [], { foe: n.name, fac: f ? f.n : '강호의' }, { n });
@@ -167,7 +168,7 @@ R.scene = SC.ringScene = SC.add({ id: 'ring', cast: CAST, part: 1, band: '비무
 * 어디서 졌는지 {foe}에게 묻는다 -> 물음
 * 두 손을 모으고 먼저 내려간다 -> 인사
 * 판자가 미끄러웠다고 한다 -> 핑계
-* 진 사람이 술을 산다며 {foe:을를} 술마당으로 데려간다 -> 술
+* 진 사람이 {cup:을를} 산다며 {foe:을를} 술마당으로 데려간다 -> 술
 * 한 판만 더 하자고 한다 -> 더
 # 물음
 {foe:이가} 계단에 서서 방금 그 자리를 다시 해 보였다. 나는 두 번째에야 어디서 몸이 열렸는지 알았다.
@@ -183,13 +184,13 @@ R.scene = SC.ringScene = SC.add({ id: 'ring', cast: CAST, part: 1, band: '비무
 ~ fame-30 out:핑계
 -> 끝
 # 술
-{foe:이가} 술잔을 받고 아까 그 수를 젓가락으로 상 위에 그렸다. 술이 떨어질 때까지 이야기가 이어졌다.
+{foe:이가} 잔을 받고 아까 그 수를 젓가락으로 상 위에 그렸다. {cup:이가} 떨어질 때까지 이야기가 이어졌다.
 ~ gold-1 know+1 out:술
 -> 끝
 # 더
 서란: 규칙이 있어요. 진 사람은 오늘 다시 못 올라와요. 다음 철에 오세요.
 {foe:이가} 그때 보자며 손을 흔들었다.
-~ grow:의지 out:더` }, '서란', [st.bet ? '내기' : '', st.row ? '연승' : ''].filter(Boolean), { foe }); if (a === '핑계') M.lame = (M.lame || 0) + 1; const n9 = LIFE.SIDE.byName(P, foe) || (P.bonds || []).find(b => b.name === foe); if (n9 && (a === '술' || a === '물음')) LIFE.SIDE.meet(P, n9, '비무 상대', a === '술' ? 6 : 3); return '짐'; }
+~ grow:의지 out:더` }, '서란', [st.bet ? '내기' : '', st.row ? '연승' : ''].filter(Boolean), { foe, cup: q.p && DRY.test(q.p.fid) && q.p.fid !== 'gaibang' ? '차' : '술' }); if (a === '핑계') M.lame = (M.lame || 0) + 1; const n9 = LIFE.SIDE.byName(P, foe) || (P.bonds || []).find(b => b.name === foe); if (n9 && (a === '술' || a === '물음')) LIFE.SIDE.meet(P, n9, '비무 상대', a === '술' ? 6 : 3); return '짐'; }
     st.row++; M.best = Math.max(M.best, st.row); M.end = '이김'; const hurt = (P.hurt || 0) >= 2, nx = hurt || st.row >= 4 ? null : pick(P, Math.min(want + st.row, P.realm + 1), met, st.row >= 2);
     const a = yield* s.talk({ id: 'ring_won', t: '비무대', bg: 'temple2', play: `
 ${count(NEXT, M.n + st.row)}

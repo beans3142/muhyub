@@ -74,7 +74,7 @@ function show(P, b) {
   const box = q('.lt-box'); box.classList.toggle('nar', !b.who);
   q('.lt-name').innerHTML = b.who ? V2_CAST_UI.name(b.who, b.me) : ''; q('.lt-dir').textContent = b.dir || ''; q('.lt-t').textContent = b.t;
   if (b.lead) q('.lt-you').classList.remove('away');
-  stage(!b.who ? null : b.lead ? 'you' : b.me ? 'me' : b.who); hist.push(b); return true;
+  stage(!b.who ? null : b.lead ? 'you' : b.me ? 'me' : b.nm || b.who); hist.push(b); return true;
 }
 function you0() { q('.lt-you').classList.add('away'); }
 // 한 조각을 보이고, 고를 것이 있으면 고른 번호를, 없으면 null을 돌려준다

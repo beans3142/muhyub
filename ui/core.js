@@ -1681,7 +1681,7 @@ function spkSubject(sent, ctx) {
     // 「옥학 진인이」: 띄어 쓴 도호·법명 뒤 호칭만 주어로 잡혀 이름 칸이 「진인」이 되던 것(2026-12-14 사용자). 앞 낱말이 이름이면 붙여서 한 사람으로 본다
     if (r && /^(진인|도장|도사|대사|선사|사태|스님|신니|노사)$/.test(r) && /^[가-힣]{1,4}$/.test(prev) && !SPK_ROLES.includes(prev) && !/(의|와|과|한|던|은|는|을|를)$/.test(prev)) r = prev + ' ' + r;
     // 「아낙 하나가」: 수를 세는 말이 주어면 앞 낱말이 그 사람이다
-    if (r === undefined && /^(하나|둘|셋|한 명|몇)(가|이)$/.test(w) && spkIsRole(prev, ctx)) r = prev === '사람' ? '누군가' : prev;
+    if (r === undefined && /^(하나|둘|셋|한 명|몇)(가|이)$/.test(w) && (spkIsRole(prev, ctx) || /^[가-힣]+(인|장이|쟁이|꾼|지기)$/.test(prev) /* 「구경 온 기예인 하나가」: 표에 없는 생업도 사람이다. 놓치면 앞 문장의 사형제들이 말한 것이 된다 */)) r = prev === '사람' ? '누군가' : prev;
     // 「우두머리 장석이」: 직함 뒤에 이름이 오면 그 직함은 이 사람이다
     if (r && r !== '나' && prev && prev !== r && SPK_ROLES.includes(prev) && (ctx.names || []).includes(r)) (ctx.alias || (ctx.alias = {}))[prev] = r;
     // 주어가 아니어도 이름이나 호칭이 나오면 기억해 둔다(「할머니를 따라」 뒤의 「그가」)

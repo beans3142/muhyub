@@ -134,7 +134,7 @@ G.ACTS_TEXT.comingOfAge = P => {
   const bk = G.LIFE.ACT && G.LIFE.ACT.bucket ? G.LIFE.ACT.bucket(P) : '';
   const crowd = f && f.t === '마' ? '교도들이' : '사형제들이';
   let who;
-  if (bk === 'monk') who = `${tea ? i.J(tea.name, '이가') : '사문의 큰스님 한 분이'} 깎은 머리를 손바닥으로 한 번 쓸어 주었다. "이제부터 네가 짓는 업은 네가 진다."`;
+  if (bk === 'monk' && G.LIFE.ordained(P)) who = `${tea ? i.J(tea.name, '이가') : '사문의 큰스님 한 분이'} 깎은 머리를 손바닥으로 한 번 쓸어 주었다. "이제부터 네가 짓는 업은 네가 진다."`;
   else if (bk === 'clan' && (dad || mom)) who = `사당 앞에서 ${i.J((dad || mom).name, '이가')} ${tie}. 집안 어른들이 둘러서서 보았다. "이제 네 이름 뒤에 가문이 따라 붙는다."`;
   else if (bk === 'clan') who = `사당 앞에서 ${f.n}의 어른 한 분이 ${tie}. 아무도 내 부모 이야기는 꺼내지 않았다.`;
   else if (f && tea) who = `${i.J(tea.name, '이가')} ${tie}. "이제부터 네 칼끝이 닿는 곳은 네가 책임진다."`;

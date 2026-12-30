@@ -32,7 +32,7 @@ const lim = (l, n) => l.slice(0, n);
 
 // 길. 가까운 고을은 이웃부터, 먼 데는 내 집과 산문과 걸어 본 고을을 보인다. 경공이 닿는 거리면 그 빠르기를 함께 적는다
 const BY = { walk: '걸어서', horse: '말로', cart: '마차로', boat: '배로', cara: '상단과', camel: '낙타로', light: '경공으로' }, how = x => { const d = {}; for (const g of x.legs || []) d[g.m] = (d[g.m] || 0) + g.d; const k = Object.keys(d).sort((a, b) => d[b] - d[a]); return BY[k[0]] || BY.walk; };
-const DAY = ['하루', '하루', '이틀', '사흘', '나흘', '닷새', '엿새', '이레', '여드레', '아흐레', '열흘'], days = x => { const n = Math.round((x.T || 0) * 30); return (x.mo >= 1 ? LIFE.GO.word(x.mo) : n <= 10 ? DAY[Math.max(1, n)] : n < 18 ? '보름' : n < 25 ? '스무 날' : '한 달') + ' 길'; };
+const DAY = ['하루', '하루', '이틀', '사흘', '나흘', '닷새', '엿새', '이레', '여드레', '아흐레', '열흘'], days = x => { const n = x.mo < 1 ? Math.max(1, Math.round((x.T || 0) * 4)) /* 달을 쓰지 않는 이웃 고을은 하루에서 사흘 길이다 */ : Math.round((x.T || 0) * 30); return (x.mo >= 1 ? LIFE.GO.word(x.mo) : n <= 10 ? DAY[Math.max(1, n)] : n < 18 ? '보름' : n < 25 ? '스무 날' : '한 달') + ' 길'; };
 let far9 = ['', null]; const roads = (P, K) => { const key = [P.seed, P.year, P.month, P.place, P.arts.length, P.realm, P.steed && P.steed.at, Math.round(P.wealth), P.hurt || 0, (P.qi || 0) > (P.capa || 1) * .25].join(); if (far9[0] === key) return far9[1];
   const G9 = LIFE.GO, all = Object.keys(G.PLACES2).filter(id => id !== P.place && !G9.why(P, id)).map(id => ({ id, d: G9.path(P.place, id).d })).sort((a, b) => a.d - b.d), mine = [P.member && K.seat, typeof P.home === 'string' && P.home, P.force && P.force.home].filter(Boolean);
   // 돈 들이지 않고 더 빨리 닿으면(내 경공, 내 말) 그 길을, 삯을 치러 달이 줄면 가진 돈이 넉넉할 때만 그 길을 권한다

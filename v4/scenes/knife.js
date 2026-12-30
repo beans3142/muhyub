@@ -7,11 +7,11 @@
 //  장면         1 골목(칼 없는 아이는 병졸) 2 첫 칼(집안 형편마다 다르게 얻는다) 3 부러진 칼(형의 일을 안다) 4 떠나는 삼득(어머니를 부탁받는다) 5 돌아온 형제(부탁의 값이 돌아온다)
 //  맺음         어머니를 돌본 사람은 문출이 깎은 새 칼을 받고 두 형제를 얻는다. 못 돌본 사람은 삼득이의 서운한 인사를 듣는다. 물러난 사람에게도 돌아온 소식은 닿는다
 //  본편과 닿는 곳 변방의 싸움이 고을의 장정을 데려간 뒷일이다. 전쟁을 골목에 남은 아이의 눈으로 겪는다
-//  조건         대문을 나서 동네 아이들과 놀 수 있는 처지(장터, 마을, 물가, 비단 가게, 부두, 군호). 산채, 세가, 사문의 아이에게는 이런 골목이 없다
+//  조건         대문을 나서 동네 아이들과 놀 수 있는 처지(장터, 마을, 물가, 비단 가게, 부두, 군호). 산채와 세가의 아이에게는 이런 골목이 없다. 산문 아래 마을(화산, 소림)의 아이도 문파에 들기 전에는 골목에서 만난다
 (function (G) {
 'use strict';
 const V4 = G.V4, LIFE = G.LIFE; if (!V4 || !V4.scene || !LIFE) return;
-const SC = V4.scene, HOMES = [null, '장터', '마을', '물가', '비단', '부두', '군호'];
+const SC = V4.scene, HOMES = [null, '장터', '마을', '물가', '비단', '부두', '군호', '사문' /* 산문 아래 마을. 아직 문파에 들지 않은 아이는 그 마을 골목에서 논다 */];
 const CAST = {
   삼득: P => ({ name: '삼득', role: P.age < 13 ? '이웃 아이' : '짐꾼', sex: 'm', born: P.year - P.age - 3, realm: 0, face: P.age < 13 ? 'A02' : null }),
   아순: P => ({ name: '아순', role: P.age < 15 ? '이웃 아이' : '이웃', sex: 'f', born: P.year - P.age + 2, realm: 0, face: P.age < 13 ? 'A05_n1' : null }),
@@ -82,7 +82,8 @@ tale({ id: 'knife1', n: '칼 없는 병졸', at: '집', off: 5, months: 8, rate:
 });
 
 // 2 ─ 새로 아는 것: 칼은 저절로 생기지 않는다. 걸린 것: 어떤 칼을 어떻게 얻나. 형편마다 다른 사람이 다른 칼을 준다
-const next = P => SC.since(P, 'knife1') >= 1 && SC.out(P, 'knife1') !== '놓침' && !arms(P) && !['knife2a', 'knife2b', 'knife2c'].some(k => SC.since(P, k) >= 0) && P.age <= 11 && here(P);
+const armed = P => [].concat(P.bag || [], P.items || []).some(x => /목검|나무 ?칼|죽도/.test(x && (x.n || x.name) || '')) || (P.log || []).some(c => c.lines.some(l => /(목검|나무칼|나무 칼)[을를]? ?(깎아|주|받|쥐여|얻)/.test(l.t || ''))); // 본편에서 이미 나무 칼을 얻은 아이
+const next = P => SC.since(P, 'knife1') >= 1 && SC.out(P, 'knife1') !== '놓침' && !arms(P) && !armed(P) && !['knife2a', 'knife2b', 'knife2c'].some(k => SC.since(P, k) >= 0) && P.age <= 11 && here(P);
 tale({ id: 'knife2a', n: '아버지가 사 온 목검', at: '집', off: 2, months: 9, rate: .9, need: 1, call: '장에 다녀온 아버지가 집 앞에서 나를 찾는다', word: '달려간다', men: ['아버지'], ok: P => next(P) && dad(P) && rich(P), miss: '아버지가 장에서 사 온 보자기는 벽장에 들어갔다. 무엇이 들었는지 끝내 묻지 못했다.' }, function* (s) {
   const r = yield* s.talk({ id: 'knife2a', t: '아버지가 사 온 목검', bg: 'village', play: `
 집 앞에서 아버지가 나를 불렀다. 장에서 막 돌아온 길이었고 손에 긴 보자기를 들고 있었다.

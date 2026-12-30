@@ -1545,6 +1545,7 @@ function perceive(P, n) {
   if (n.realm >= 7 && P.realm < n.realm) return out(`평범해 보이는 ${who}`, 'unknown', null);
   /* 「하문원을 해친 자」처럼 사람 이름을 품은 이름 앞에 경지 말을 바로 붙이면 그 사람에게 붙은 말로 읽힌다(2026-12-16 정독: 「무공을 모르는 하문원을 해친 자」). 쉼표로 끊는다 */
   const pre = a => /[을를] 해친 자|[을를] [^ ]+ 자$/.test(who) ? `${a}, ${who}` : `${a} ${who}`;
+  if (diff < 0 && (n.rels || []).some(r => /^(아버지|어머니|형제자매|배우자|자식|조부모)$/.test(r))) return out(who, 'unknown', null); /* 한집에서 자란 식구를 「기척이 묘한 사람」이라 하지 않는다 */
   if (n.realm === 0 && diff >= 1) return out(pre(martialRole ? '아직 내공이 얕은' : '무공을 모르는'), 'exact', 0); /* 칼을 들고 초식을 쓰는 무인을 「무공을 모르는」이라 하지 않는다 */
   if (diff >= 2) return out(pre(`${REALMS[n.realm]}${n.realm >= 4 ? ' ' + STAGES[n.stage] : ''}의`), 'exact', n.realm);
   if (diff === 1 || (diff === 0 && read >= 120)) return out(pre(`${REALMS[n.realm]}`), 'realm', n.realm);
@@ -6831,7 +6832,7 @@ function* gateYear(P) {
       const rival = makeNpc(P, '또래 아이', [0, 0]); rival.realm = 0;
       // 어떤 곳인지 들려준다(2026-12-02): 누가 소식을 전했는지, 무엇으로 이름났는지, 들어가면 무엇을 지켜야 하는지, 얼마나 먼지
       const me = G.PLACES2[P.place], to = G.PLACES2[f.at], far = me && to ? Math.hypot(me.x - to.x, me.y - to.y) : 300;
-      const road = far >= 250 ? '천 리 길' : far >= 120 ? '보름 길' : '닷새 길', art = ((f.style || {}).fixed || []).slice().sort((x, y) => (y[2] === '절세') - (x[2] === '절세'))[0];
+      const way = LIFE.WAYS && me && to ? LIFE.WAYS.best(P, f.at, 'mid', {}) : null, mo = way ? way.mo : far >= 120 ? 1 : 0, /* 길의 길이는 길 판(v2/engine/world/ways.js)과 같은 셈으로 말한다 */ span = mo < 1 ? '며칠' : mo < 2 ? '한 달' : mo < 12 ? '몇 달' : '한 해', road = `${span} 길`, art = ((f.style || {}).fixed || []).slice().sort((x, y) => (y[2] === '절세') - (x[2] === '절세'))[0];
       const side = f.t === '정' ? '정파' : f.t === '사' ? '사파' : f.t === '마' ? '마도' : '중립';
       const dad = relPeople(P, ['아버지'])[0];
       const intro = [`<b>${f.n}</b>${J(f.n, '이가').slice(-1)} 십수 년 만에 산문을 크게 연다는 소식이 ${dad && dad.alive ? `왔다. 아버지 ${J(dad.name, '이가')} 장터에서 듣고 와 저녁상에서 꺼낸 이야기였다` : '장터 방에 붙었다'}.`,
@@ -6841,11 +6842,11 @@ function* gateYear(P) {
         `${atText({ place: f.at })}까지 ${road}. 천하의 아이들이 몰려든다고 한다.`].filter(Boolean).join(' ');
       // 아이가 길을 나서려면 부모의 허락과 길 위의 날수가 있다(2026-12-04 플레이 QA: 일곱 살이 부모 말 없이 천 리 길을 떠나 그 달에 시험을 봤다).
       // 부모의 성격(temper)이 여기서 드러난다: 허락하는지, 누가 따라나서는지
-      const days = far >= 250 ? 40 : far >= 120 ? 15 : 5, gone = days >= 40 ? '한 달 남짓' : days >= 15 ? '보름' : '닷새', poor = (P.origin.wealth || 0) === 0;
+      const days = far >= 250 ? 40 : far >= 120 ? 15 : 5, gone = span, poor = (P.origin.wealth || 0) === 0;
       const mom = relPeople(P, ['어머니'])[0], kin = [dad, mom].filter(x => x && x.alive && !x.apart && !x.captive), head = P.age < 15 ? kin[0] : null;
       const hw = head && kinWord(P, head), tp = (head && head.temper) || '';
       // 허락(yes)·반대(no)와 그 말. 반대면 조를 때 얼마나 버티는지(dc)
-      const V = !head ? null : /겁이 많다/.test(tp) ? { no: 1, dc: 75, s: `${hw}${J(hw, '은는').slice(-1)} 숟가락을 내려놓았다. "${days >= 15 ? '그 먼 길을' : '그 길을'} 어린 것 혼자 어찌 보내느냐. 도적이라도 만나면 어쩌려고." 그 뒤로 그 이야기는 꺼내지도 못하게 했다.` }
+      const V = !head ? null : /겁이 많다/.test(tp) ? { no: 1, dc: 75, s: `${hw}${J(hw, '은는').slice(-1)} 숟가락을 내려놓았다. "${mo >= 1 ? '그 먼 길을' : '그 길을'} 어린 것 혼자 어찌 보내느냐. 도적이라도 만나면 어쩌려고." 그 뒤로 그 이야기는 꺼내지도 못하게 했다.` }
         : /고집이 세다/.test(tp) ? (P.R() < 0.5 ? { no: 1, dc: 80, s: `"안 된다." ${hw}${J(hw, '은는').slice(-1)} 한마디로 잘랐다. "농사꾼 자식이 무슨 무공이냐." 한번 안 된다고 하면 끝까지 안 되는 사람이다.` } : { s: `${hw}${J(hw, '은는').slice(-1)} 한마디로 정했다. "가거라. 가서 떨어지면 두말 말고 돌아와 일해라."` })
         : /셈이 밝다/.test(tp) ? (poor && days >= 15 ? { no: 1, dc: 65, s: `${hw}${J(hw, '이가').slice(-1)} 손가락을 꼽았다. "${gone} 길이면 노자만 해도 한 해 양식이다. 붙는다는 보장도 없고." 고개를 저었다.` } : { s: `${hw}${J(hw, '이가').slice(-1)} 한참 셈을 하더니 고개를 끄덕였다. "붙기만 하면 평생 밥걱정은 없겠지. 노자는 내가 대마."` })
         : /부지런하기로/.test(tp) ? { no: 1, dc: 60, s: `"${P.month >= 8 && P.month <= 10 ? '가을걷이가 코앞인데' : '일손이 모자란데'} 놀러 갈 생각부터 하느냐." ${hw}${J(hw, '은는').slice(-1)} 날이 밝기도 전에 밭으로 나갔다.` }
@@ -6856,9 +6857,9 @@ function* gateYear(P) {
         : /술을 좋아한다/.test(tp) ? { s: `${hw}${J(hw, '이가').slice(-1)} 막걸리 사발을 비우며 웃었다. "우리 집에서 무림 고수가 나오겠구먼." 다음 날 술이 깨서도 말을 물리지 않았다.` }
         : { s: `${hw}${J(hw, '이가').slice(-1)} 한참 생각하더니 고개를 끄덕였다. "한번 가 보거라."` };
       // 데려다줄 사람: 허락한 부모가 길이 멀거나 아이가 어리면 따라나선다. 부모가 없으면 그쪽으로 가는 장사꾼 행렬에 낀다
-      const along = V && !V.no && (V.go || P.age < 12 || days >= 15) ? head : null;
+      const along = V && !V.no && (V.go || P.age < 12 || mo >= 1) ? head : null;
       const alone = !head && P.age < 12;
-      const intro2 = intro + (V ? ' ' + V.s : '') + (days >= 15 ? ` 가는 데만 ${gone}이 걸린다.` : '');
+      const intro2 = intro + (V ? ' ' + V.s : '') + (mo >= 1 ? ` 가는 데만 ${J(gone, '이가')} 걸린다.` : '');
       const goHint = `${gone} 길${along ? `, ${hw}${J(hw, '이가').slice(-1)} 데려다준다` : alone ? ', 장사꾼 행렬에 끼어 간다' : ''}. 근골·오성·심성 세 관문, 경쟁이 거세다`;
       const canSneak = P.age >= 10 && days < 40; // 열 살 아래이거나 천 리 길이면 몰래 나설 수 없다
       const opts = V && V.no ? [[`${hw}${J(hw, '을를').slice(-1)} 조른다`, `의지를 본다. ${/겁이 많다|고집이 세다/.test(tp) ? '좀처럼 꺾이지 않을 사람이다' : '사정을 알아주면 꺾인다'}`], ...(canSneak ? [['몰래 집을 나선다', `혼자 ${gone} 길. 돌아오면 혼이 난다`]] : []), ['말을 듣고 집에 남는다', '']]
@@ -6876,7 +6877,7 @@ function* gateYear(P) {
       else go = true;
       if (go) {
         const with_ = sneak ? null : along || (V && V.no ? head : null);
-        const m1 = Math.min(12, P.month + (days >= 15 ? 1 : 0)); // 길 위에서 보낸 날만큼 시험 날이 늦다
+        const m1 = Math.min(12, P.month + mo); // 길 위에서 보낸 날만큼 시험 날이 늦다
         say(P, sneak ? `▸ 새벽에 봇짐 하나만 들고 몰래 집을 나섰다. ${J(gone, '을를')} 걸어 ${atText({ place: f.at })}에 닿았다. 발바닥이 다 부르텄다. 산문 앞에는 아이들이 구름처럼 모였다.`
           : `▸ ${with_ ? `${J(hw, '과와')} 함께` : alone ? '그쪽으로 가는 장사꾼 행렬에 끼어' : '혼자'} ${J(gone, '을를')} 걸어 ${atText({ place: f.at })}에 닿았다. 산문 앞에는 아이들이 구름처럼 모였다.`, 'pick', m1);
         const a = check(P, '자질:근골', 65, 0, '입문'), b = a.ok && check(P, '자질:오성', 65, 0, '입문'), c = b && b.ok && check(P, '자질:심성', 55, 0, '입문');
@@ -6889,9 +6890,9 @@ function* gateYear(P) {
           say(P, [`첫 관문은 돌짐을 지고 돌계단 천 칸을 오르는 일이었다. 중턱에서 다리가 풀려 주저앉았다. 감독하던 ${J(who, '이가')} 명부에서 내 이름 위에 붓으로 줄을 그었다.`,
             `몸의 관문은 넘었다. 둘째 관문에서 늙은 ${J(who, '이가')} 초식 하나를 세 번 보여 주고 따라 하라 했다. 세 번을 보고도 손발이 따로 놀았다. ${J(who, '은는')} 말없이 다음 아이를 불렀다.`,
             `두 관문을 넘었다. 마지막은 향 한 대가 다 탈 때까지 꿇어앉아 있는 일이었다. 향이 반쯤 탔을 때 저린 다리를 못 이겨 몸을 틀었다. 그것으로 끝이었다.`][gate] + ' 다음 산문은 십수 년 뒤에나 열린다.', 'ng', m1);
-          const back = Math.min(12, m1 + (days >= 15 ? 1 : 0));
+          const back = Math.min(12, m1 + mo);
           if (sneak && head) { head.bond = (head.bond || 0) - 15; say(P, `${J(gone, '을를')} 걸어 집에 돌아왔다. ${/불같이|고집|부지런/.test(tp) ? `${hw}${J(hw, '이가').slice(-1)} 회초리를 꺾어 왔다. 종아리에 붉은 줄이 열 개 그어졌다.` : `${hw}${J(hw, '은는').slice(-1)} 나를 보자마자 끌어안았다. 그러고는 한참을 말이 없었다.`}`, 'bond', back); }
-          else if (days >= 15) say(P, `${with_ ? `${J(hw, '과와')} 함께 ` : ''}${gone} 길을 되짚어 집에 돌아왔다. ${with_ ? `돌아오는 길 내내 ${hw}${J(hw, '은는').slice(-1)} 아무것도 묻지 않았다.` : ''}`, 'muted', back);
+          else if (mo >= 1) say(P, `${with_ ? `${J(hw, '과와')} 함께 ` : ''}${gone} 길을 되짚어 집에 돌아왔다. ${with_ ? `돌아오는 길 내내 ${hw}${J(hw, '은는').slice(-1)} 아무것도 묻지 않았다.` : ''}`, 'muted', back);
         }
       }
       return;

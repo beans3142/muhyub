@@ -30,6 +30,18 @@ const DEF = AIM.DEF = {
   force: { w0: () => 4, can: P => !!P.force, n: P => P.force.name, t: (P, n) => `${J(n, '을를')} 이 시절 끝까지 지켜 낸다`, h: () => '밖으로 나서기보다 안을 다진다', s: () => ({}), lost: P => !P.force, hold: true, near: () => '깃발이 서 있다', ok: (P, a) => `${a.n}의 깃발은 한 번도 내려오지 않았다. 천이 바래 새로 물을 들였다.`, plan: '세력 운영' },
 };
 const word = (P, a) => a.t;
+// 고른 그날 무엇부터 했는가. 고른 보람이 다음 장까지 안 보이면 선택이 허공에 뜬다
+const GO = {
+  seat: (P, n) => `${n} 자리에 오른 사람들이 무엇을 했는지 꼽아 보았다. 이튿날부터 남들이 미루는 일을 먼저 맡았다.`,
+  realm: () => '아침 수련을 반 시진 앞당겼다. 바깥일 부탁은 하나씩 물렸다.',
+  art: (P, n) => `「${n}」의 첫 동작부터 다시 섰다. 다른 무공의 책은 끈으로 묶어 시렁에 올렸다.`,
+  foe: (P, n) => `${n}의 이름을 종이에 적었다가 태웠다. 지금 어디에 있는지부터 알아보기로 했다.`,
+  wed: () => '옷을 한 벌 새로 지었다. 사람들이 모이는 자리에 얼굴을 내밀기로 했다.',
+  pupil: () => '아이들이 노는 마당을 지날 때 걸음이 느려졌다. 넘어지고도 다시 일어나는 아이가 있는지 보았다.',
+  kin: () => '문단속부터 다시 했다. 먼 길을 나설 일이 생기면 한 번 더 생각하기로 했다.',
+  purse: () => '돈이 새는 데를 적어 보았다. 생각보다 많았다. 품삯이 나오는 일은 마다하지 않기로 했다.',
+  force: (P, n) => `${n}의 곳간과 담부터 돌아보았다. 고칠 데를 하나씩 적었다.`,
+};
 AIM.now = P => P && P.v2 && P.v2.aim || null;
 AIM.view = P => { const a = AIM.now(P); if (!a) return null; const d = DEF[a.id]; let n = ''; try { n = d.near ? d.near(P, a) : ''; } catch (e) { n = ''; } return { t: a.t, near: n }; };
 // 고를 뜻 셋. 앞 시절에 못 이룬 것이 아직 되는 일이면 맨 앞에 온다
@@ -58,6 +70,7 @@ function* askAim(P) {
   const ch = yield { ask: '이 시절에 이룰 일', sys: 1, fork: 3, noVar: true, keepTalk: true, _menu: 1, text, options: opts };
   const k = Number.isInteger(ch) ? l[ch] : null; I().say(P, text, 'act', P.month); I().say(P, `▸ ${opts[k ? ch : l.length][0]}`, 'pick', P.month);
   if (k) AIM.set(P, k); else P.v2.aimSkip = P.v2.chap.i;
+  I().say(P, k ? GO[k](P, P.v2.aim.n || '') : '아무것도 정하지 않기로 했다. 내일 할 일은 내일 생각하기로 하고 등불을 껐다.', 'act', P.month);
 }
 // 달마다 본다: 이루었는가, 틀어졌는가, 새로 고를 때인가
 AIM.step = function* (P) {

@@ -199,7 +199,7 @@ LIFE.asCue = function (P, n, line, ctxText) {
   const s = String(line || '').trim();
   if (!s || !n || !n.name) return line;
   if (plain(ctxText).replace(/<div class="sense">[\s\S]*$/, '').length > 420) return '';
-  if (!s.startsWith(n.name)) return line;
+  if (!s.startsWith(n.name)) return /^["“]/.test(s) ? `<i class="say-by" data-by="${n.name.replace(/"/g, '')}"></i>${s}` : line; // 말만 온 한마디는 앞 문장의 다른 사람(기둥에 묶은 훈장)이 한 말로 읽힌다
   const rest = s.slice(n.name.length).replace(/^(이|가|께서)\s+/, '');
   const m = rest.match(/^(.*?)\s*(말했다|입을 열었다|입을 뗐다|말을 꺼냈다|물었다|웃었다|외쳤다|소리쳤다|속삭였다|중얼거렸다|덧붙였다|귓속말했다)\.\s*((?:["“][^"”]+["”]\s*)+)$/s);
   if (!m) return line;

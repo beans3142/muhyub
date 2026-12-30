@@ -13,14 +13,14 @@ const V4 = G.V4, LIFE = G.LIFE; if (!V4 || !V4.scene || !LIFE) return;
 const SC = V4.scene, CAST = {
   한필: P => ({ name: '한필', role: '관아 곳간을 맡은 서리', sex: 'm', born: P.year - 58, realm: 0, face: 'E01' }),
   연이: P => ({ name: '연이', role: '한필의 딸', sex: 'f', born: P.year - 21, realm: 0, face: 'Z_civ_9' }),
-  '좌 반두': P => ({ name: '좌 반두', role: '포졸들을 이끄는 반두', sex: 'm', born: P.year - 45, realm: 2, face: 'E06_n1' }),
+  '좌 반두': P => ({ name: '좌 반두', role: '포졸들을 이끄는 반두', sex: 'm', born: P.year - 45, realm: 2, face: 'E06_n2' }),
 }, base = { of: 'rope', cast: CAST, office: 1 }, tale = (e, play) => SC.add(Object.assign({}, base, e, { *play(s) { return yield* play(s); } }));
 const inOffice = P => /^(military|official)$/.test(P.career || '') || !!(P.member && (LIFE.facDef(P.member.fid) || {}).lad === 'guard');
 
 tale({ id: 'rope1', n: '사흘', at: '마을', months: 5, call: '묶어 오라는 사람의 집에 잔치 멍석이 깔려 있다', word: '사립문을 두드린다', men: ['한필', '연이'], bark: [[0, '멍석은 저쪽까지 깔아라. 사돈네가 스무 명이야.'], [1, '아버지, 앉아 계세요. 제가 할게요.']],
   miss: '다른 포졸이 곳간 서리 한필을 묶어 갔다. 혼례를 하루 앞둔 날이었다고 했다.', ok: P => P.age >= 19 && P.age <= 55 && inOffice(P) }, function* (s) {
   const P = s.P, r = yield* s.talk({ id: 'rope1', t: '사흘', bg: 'town', play: `
-좌 반두가 포승 한 타래를 던져 주었다. 곳간 서리 한필을 묶어 오라고 했다. 세은 스무 냥이 비었다는 것이었다.
+좌 반두가 포승 한 타래를 들고 찾아왔다. 곳간 서리 한필을 묶어 와야 하는데 사람이 모자란다고 했다. 세은 스무 냥이 비었다는 것이었다. 내가 가기로 했다.
 한필의 집 마당에는 잔치 멍석이 깔려 있었다. 한필은 내 허리의 포승을 보고 사립문을 뒤로 당겨 닫았다.
 한필: 은은 내가 꺼냈소. 그건 맞소. 도망도 안 가오.
 한필: 사흘 뒤가 딸 혼례요. 혼례만 보고 내 발로 관아에 가겠소. 사흘만 주시오.

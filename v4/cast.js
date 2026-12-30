@@ -17,6 +17,7 @@ C.wear = (id, name, o) => { const b = C.key(id), k = b + '^' + name + JSON.strin
 C.over = (k, name, o) => { const n = k + '^' + name + JSON.stringify(o || ''); if (!W()[k]) return k; if (!W()[n]) W()[n] = G.PIECES.wear(W()[k], name, o); return n; };
 // 허리에 찬 것만 바꾼다. 나무 칼은 자루와 날이 모두 나무 빛이다
 const ARMS = { 산칼: ['#a9703f', '#6b2f22', 0, 0, 0], 깎은칼: ['#b98a58', '#8a5f38', 0, 0, 0], 막대기: ['#7a5a3c', '#7a5a3c', 0, 0, 0] };
+C.armed = k => !!(W()[k] && W()[k].arms);
 C.arm = (k, a) => { const n = k + '^' + a; if (!W()[n] && ARMS[a]) W()[n] = Object.assign({}, W()[k], { arms: ARMS[a] }); return W()[n] ? n : k; };
 // 만들어 둔 그림. 한 장에 몇 밀리초가 드니 화면이 바라는 것을 줄 세워 두고 쉬는 틈에 만든다. 아직 없으면 가장 가까운 것을 준다
 const S = new Map(), Q = new Map(), used = new Map(); let tick = 0;

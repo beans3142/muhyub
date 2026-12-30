@@ -4,7 +4,7 @@
 const T = G.DRAW_TEXT = G.DRAW_TEXT || [], DO = G.DRAW_DO = G.DRAW_DO || {};
 const L = G.LIFE, I = () => L._in, h = s => L.SITU.hash(s), is = (n, ...l) => !!n && (n.rels || []).some(r => l.includes(r));
 // 장면에 잠깐 서는 사람을 세울 때 생의 난수를 쓰지 않는다(같은 씨앗의 생이 달라지지 않게)
-const extra = (P, role, o) => { const r = P.R; let k = 0; P.R = () => h(`${P.seed || P.name}|${P.year}|${role}|${k++}`); try { return I().makeNpc(P, role, [0, 0], Object.assign({ _reg: 1, band: [0, 0], martial: false }, o)); } finally { P.R = r; } };
+const extra = (P, role, o, same) => { const r = P.R; let k = 0; P.R = () => h(`${P.seed || P.name}|${same || P.year}|${role}|${k++}`); /* same: 해가 바뀌어도 같은 사람 */ try { return I().makeNpc(P, role, [0, 0], Object.assign({ _reg: 1, band: [0, 0], martial: false }, o)); } finally { P.R = r; } };
 const main = (id, k, w) => { const A = (G.ACTS || {})[id], q = A && A.happen.find(x => x.id === k); if (q) q.main = w; };
 
 // ═════════ 벽 앞에서(data/act_wall.js px_wall) ═════════
@@ -1075,21 +1075,21 @@ const trialPrep = c => {
   const P = c.P, a = c.a = c.a || {}, tool = !a.f, tk = tool ? tick2++ : 0, B = P.bonds || [], kin = r => B.find(n => n.alive !== false && !n.gone && !n.captive && !n.missing && is(n, r));
   if (tool && !P.origin) P.origin = { wealth: 1 };
   if (tool) for (let i = 0; i < tk % 7; i++) L.NV.rnd(P); // 점검 도구가 값 없이 부를 때만: 부를 때마다 다른 처지가 되게 한다
-  a.sa = a.sa || {}; const s = extra(P, '산문에서 온 제자', a.f && a.f.rel === '불' ? { sex: /^(emei|hengshanN)$/.test(a.f.id || a.sa.fid) ? 'f' : 'm' } : {}); s.age = 21; c.cast.s = s; a.절집 = tool ? tk % 3 === 1 : !!a.f && a.f.rel === '불'; c.label.s = a.절집 ? '젊은 스님' : '젊은 무인'; c.label.fac = a.f ? a.f.n : '청성파';
+  a.sa = a.sa || {}; const bul = !!a.f && a.f.rel === '불', s = extra(P, bul ? '산문에서 온 스님' : '산문에서 온 제자', bul ? { sex: /^(emei|hengshanN)$/.test(a.f.id || a.sa.fid) ? 'f' : 'm' } : {}, a.sa.fid || 'x'); s.age = 21; /* 이듬해 다시 오는 사람은 작년의 그 사람이다 */ c.cast.s = s; a.절집 = tool ? tk % 3 === 1 : !!a.f && a.f.rel === '불'; c.label.s = a.절집 ? '젊은 스님' : '젊은 무인'; c.label.fac = a.f ? a.f.n : '청성파';
   const dad = kin('아버지'), mom = kin('어머니'), p = tool ? (tk % 4 === 3 ? null : extra(P, '이웃', {})) : dad && mom ? (h(`${P.seed}|${P.year}|마중`) < 0.5 ? mom : dad) : dad || mom; c.cast.p = p || extra(P, '이웃 할머니', { sex: 'f' }); c.label.p = p ? (tool ? tk % 2 : p === dad) ? '아버지' : '어머니' : '옆집 할머니'; if (!p) c.cast.p.age = 68;
-  a.고아 = !p; a.눈 = tool ? tk % 2 === 0 : c.mo === 'eye'; a.재시험 = tool ? tk % 5 === 1 : !!(a.sa && a.sa.again); const w = P.origin ? P.origin.wealth : 1; a.가난집 = tool ? tk % 5 === 2 : w === 0; a.부잣집 = tool ? tk % 5 === 3 : w >= 3; a.미룸 = tool ? !a.재시험 : !a.재시험 && P.age <= 11;
+  a.고아 = !p; a.눈 = tool ? tk % 2 === 0 : c.mo === 'eye'; a.재시험 = tool ? tk % 5 === 1 : !!(a.sa && a.sa.again); a.미룬해 = tool ? tk % 5 === 4 : !!(a.sa && a.sa.waited); a.또봄 = a.재시험 || a.미룬해; const w = P.origin ? P.origin.wealth : 1; a.가난집 = tool ? tk % 5 === 2 : w === 0; a.부잣집 = tool ? tk % 5 === 3 : w >= 3; a.미룸 = tool ? !a.또봄 : !a.또봄 && P.age <= 11;
   Object.defineProperty(c, '_old', { configurable: true, get() { return this._ways0 || TESTS; }, set(v) { this._ways0 = (v || []).concat(TESTS); } });
 };
-const ease = n => function* (c) { c.a.plus = (c.a.plus || 0) + n; }, later = function* (c) { c.P.flags.sectAt = Object.assign({}, c.a.sa, { age: c.P.age + 1, again: true }); };
+const ease = n => function* (c) { c.a.plus = (c.a.plus || 0) + n; }, later = function* (c) { c.P.flags.sectAt = Object.assign({}, c.a.sa, { age: c.P.age + 1, again: true }); }, wait = function* (c) { c.P.flags.sectAt = Object.assign({}, c.a.sa, { age: c.P.age + 1, waited: true }); }; // 한 해 미룬 아이(waited)와 떨어졌다가 다시 온 아이(again)는 다르다. 미룬 아이는 작년의 시험장을 모른다
 const vow = v => function* (c) { const i = I(), P = c.P; P.flags.entryVow = v; i.say(P, `그해 ${i.SEASON(P.month || 3)}, ${c.a.f.n}의 산문을 넘었다.`, 'big'); i.join(P, c.a.sa.fid, '', c.a.sa.rank, null, '정식'); };
 const lay = function* (c) { if (c.ok) I().join(c.P, c.a.sa.fid, '', 0, null, '속가'); };
-DO['px_trial/gate'] = { prep: trialPrep, e2: ease(2), e3: ease(3), e4: ease(4), e6: ease(6), later, lay, kin: vow('kin'), name: vow('name'), wrong: vow('wrong'), none: vow('none') };
+DO['px_trial/gate'] = { prep: trialPrep, e2: ease(2), e3: ease(3), e4: ease(4), e6: ease(6), later, wait, lay, kin: vow('kin'), name: vow('name'), wrong: vow('wrong'), none: vow('none') };
 T.push(`
 === px_trial/gate | s
 @판 보통
 @판 가난 [값:가난집]
 @판 부자 [값:부잣집]
-@판 또왔음 [값:재시험 !값:고아]
+@판 또왔음 [값:또봄 !값:고아]
 @판 고아 [값:고아 !값:없음]
 여는
 칸! 소식
@@ -1128,7 +1128,8 @@ T.push(`
 [판:또왔음] 서술: 작년에 왔던 {s|이가} 올해도 마을에 찾아왔다. {fac}에서 제자로 받을 아이들을 찾는 사람이다. {s|이가} 나를 보고 눈을 크게 떴다.
 + s: =어, 작년 그 아이네? 키가 많이 컸다.
 + 나: =한 뼘 컸어요. 문에다 금 그어 놨어요.
-+ s: =올해도 시험은 똑같아. 사흘 동안 물지게를 지고 산을 오르내리는 거야. 붙으면 산에서 살면서 무공을 배운다. 다시 해 볼래?
++ [!값:미룬해] s: =올해도 시험은 똑같아. 사흘 동안 물지게를 지고 산을 오르내리는 거야. 붙으면 산에서 살면서 무공을 배운다. 다시 해 볼래?
++ [값:미룬해] s: =약속대로 왔다. 사흘 동안 물지게를 지고 산을 오르내리는 시험이야. 붙으면 산에서 살면서 무공을 배운다. 이번에는 갈래?
 + 서술: 내 뒤에서 {p|이가} 물었다.
 + p: =올해가 마지막이라고 했지. 어떻게 할 거야?
 [판:고아] 서술: 마을에 {s|이가} 찾아왔다. {fac}에서 제자로 받을 아이들을 찾는다고 했다. {s|이가} 혼자 마당을 쓸고 있던 나에게 물었다.
@@ -1147,11 +1148,15 @@ T.push(`
 + 나: =사흘이라면서요. 사흘은 있다 올 거예요.
 + p: =…붙으면 안 오는 거지.
 + 서술: 그 생각은 못 했다. 그날 밤에는 {p} 옆에서 잤다. 보름 뒤 나는 보따리를 메고 산으로 갔다.
-[판:또왔음] 나: =당연히 가죠. 작년에 어디서 넘어졌는지도 다 기억해요.
-+ s: =그래? 어디였는데?
-+ 나: =셋째 고개 이끼 낀 돌이요.
-+ s: =올해도 거기서 여럿 넘어질 거야. 너는 조심해.
-+ 서술: 보름 뒤 나는 작년과 같은 보따리를 메고 산으로 갔다. 이번에는 신발 바닥에 새끼줄을 감았다.
+[판:또왔음] 나: =당연히 가죠.
++ [!값:미룬해] 나: =작년에 어디서 넘어졌는지도 다 기억해요.
++ [!값:미룬해] s: =그래? 어디였는데?
++ [!값:미룬해] 나: =셋째 고개 이끼 낀 돌이요.
++ [!값:미룬해] s: =올해도 거기서 여럿 넘어질 거야. 너는 조심해.
++ [!값:미룬해] 서술: 보름 뒤 나는 작년과 같은 보따리를 메고 산으로 갔다. 이번에는 신발 바닥에 새끼줄을 감았다.
++ [값:미룬해] 나: =밥을 날마다 두 그릇씩 먹었어요. 그만큼 컸어요.
++ [값:미룬해] s: =한 해 기다린 보람이 있네. 보름 뒤에 산문 앞에서 보자.
++ [값:미룬해] 서술: 보름 뒤 나는 보따리를 메고 산으로 갔다. {p|이가} 새 짚신을 두 켤레 넣어 주었다.
 값 bond+0
 이음 시험
 길 home [!값:가난집] <거절> *기본 {제자가 되지 않는다}
@@ -1174,7 +1179,7 @@ T.push(`
 + 서술: {s|이가} 떠난 뒤에 나는 이튿날부터 새벽에 일어나 물을 길었다. 장날이면 {p|이가} 꼭 내 몫의 엿을 사 왔다.
 값 grow:성품:0.06
 길 late [값:미룸] <미루기> {내년에 시험을 본다}
-일 later
+일 wait
 말 한 해만 더 있다가 내년에 가겠다고 한다
 칸! 내년
 나: =내년에 가면 안 돼요? 아직 키가 작아서요.
@@ -1355,7 +1360,7 @@ s(보따리를 고쳐 메며 물었다.): =이제 다음 마을로 가야 하거
 + p: =내려와. 떨어져. 저녁 먹자.
 값 grow:성품:0.02
 길 dlate [값:미룸] <미루기> {내년에 시험을 본다}
-일 later
+일 wait
 말 내년에 다시 와 달라고 부탁한다
 칸! 내년
 나: =내년에도 와요?
