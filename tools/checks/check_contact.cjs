@@ -24,7 +24,7 @@ if (!lives.length) bad['돌릴 생이 없다'] = 1;
 // 녹림에서 시작해도 그사이 산채를 나오는 생이 있다. 녹림의 길을 지나가 보도록 한 사람은 녹림에 둔다
 if (lives.length && !lives.some(P => P.member && P.member.fid === 'nokrim')) lives[lives.length - 1].member = { fid: 'nokrim', rank: 1, kind: '정식', since: lives[lives.length - 1].year - 3 };
 let runs = 0;
-for (let k = 0; lives.length && Date.now() - t0 < limit; k++) {
+for (let k = 0; lives.length && (Date.now() - t0 < limit || runs < 4000 /* 다른 검사와 함께 돌면 같은 시간에 훨씬 덜 돌아 드문 갈래를 못 지나간다 */); k++) {
   const e = list[k % list.length], P = lives[k % lives.length]; P.auto = false; P.realm = 2 + pick(4); P.hurt = Math.random() < 0.3 ? 1 : 0; P.wounds = []; P.chain = null; P.wealth = pick(300); P.infamy = Math.random() < 0.4 ? 3000 : 0; P.fame = Math.random() < 0.5 ? 9000 : 100; P.traits = P.traits.filter(t => !t._chk); if (Math.random() < 0.3) P.traits.push({ n: '주당', _chk: true }); P.alive = true;
   const f0 = P.force; if (Math.random() < 0.3 && !P.force) P.force = { name: '새벽문', tier: 1 };
   if (P.v2.lv && P.v2.lv.flag) delete P.v2.lv.flag.null; // 앞 대본이 남긴 표시
