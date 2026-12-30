@@ -6,7 +6,7 @@ globalThis.window = globalThis; { let z = 20261229; Math.random = () => { z = (M
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) run(m[1]);
 LIFE.init(); G.V4 = { town: { shops: [1, 2, 3, 4] } };
-const list = [...fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/scenes?(?:\/\w+)?\.js)'/g)].map(m => m[1]); run('v4/hands.js'); const none = list.filter(f => { const n = G.V4.scene ? V4.scene.list.length : 0; run(f); return f.includes('/scenes/') && V4.scene.list.length === n; });
+const list = [...fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/scenes?(?:\/\w+)?\.js)'/g)].map(m => m[1]); run('v4/garb.js'); run('v4/hands.js'); const none = list.filter(f => { const n = G.V4.scene ? V4.scene.list.length : 0; run(f); return f.includes('/scenes/') && V4.scene.list.length === n; });
 const bad = [], say = (id, m) => bad.push(`${id}: ${m}`), SC = V4.scene, LV = LIFE.LEV, BY = {};
 for (const f of fs.readdirSync(path.join(root, 'v4/scenes'))) if (!list.includes('v4/scenes/' + f)) say(f, 'v4/index.html에 실리지 않았다');
 for (const f of none) say(f, '장면이 하나도 실리지 않았다. 앞서 있어야 할 파일을 못 읽어 조용히 넘어간 것이다');

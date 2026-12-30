@@ -114,7 +114,7 @@ Y.run = function* (P) {
   // 참가할지는 내가 정한다. 제 발로 가는 판에서는 봄에 이미 정했다
   const nth = V.nth = P.flags.ybCount = (P.flags.ybCount || 0) + 1, go = P.flags.ybGo; P.flags.ybGo = null;
   if (go && !P.auto) {
-    if (P.place !== 'luoyang' || P.road || go.y !== P.year || (P.month || 8) > 9) { P.flags.ybCount--; s.result = '불참'; s.reason = '늦음'; s.phase = '종료'; log(P.place === 'luoyang' && !P.road ? Y.late.there : Y.late.away, 'ng'); return s; }
+    if (P.place !== 'luoyang' || P.road || go.y !== P.year || (P.month || 8) > (go.near ? 10 : 9)) { P.flags.ybCount--; s.result = '불참'; s.reason = '늦음'; s.phase = '종료'; log(P.place === 'luoyang' && !P.road ? Y.late.there : Y.late.away, 'ng'); return s; }
   } else if (!P.auto) {
     const why = nth > 1 ? '낙양에서 다시 용봉지회가 열린다. 지난번에 본 얼굴들도 올 것이다. 이번에도 가겠는가?' : '올가을 낙양에서 용봉지회가 열린다. 서른이 안 된 젊은 무인들이 며칠을 같이 묵으며 겨루고 사귀는 자리다. 가겠는가?';
     const a = yield { ask: '용봉지회', noVar: true, notice: true, text: (st === '문중' ? `${i.J(elder, '이가')} 나를 불렀다. ` : '') + why, month: P.month, options: [['낙양으로 간다', '가을 한 철을 쓴다'], ['올해는 가지 않는다', '하던 일을 한다']] };
@@ -141,6 +141,7 @@ Y.run = function* (P) {
 // 제 발로 가는 판(P.walks는 v4/flow.js가 건다). 봄에 기별이 오고, 팔월까지 낙양에 닿아 있어야 나갈 수 있다. 늦으면 그해는 끝이다
 Y.calls = P => !!P.walks && !P.auto && Y.standing(P) !== '수행';
 Y.going = P => P.flags.ybGo && P.flags.ybGo.y === P.year ? P.flags.ybGo : null; // 가기로 한 해인가. 길(journey.js)과 화면이 묻는다
+Y.near = (P, mo) => { const g = Y.going(P); if (mo !== 8 || !g) return false; const X = P.road, W = LIFE.GO, ok = X ? X.to === 'luoyang' && !X.back : P.pendingTravel === 'luoyang'; if (!ok) return false; const pl = W.plan(P, 'luoyang'); if (!pl || pl.mo > 1) return false; g.near = 1; return true; }; // 길이 며칠 늦어 팔월에 걸렸다. 한 달 안에 닿을 거리면 명부를 닫지 않고 기다린다
 Y.bid = function* (P, mo) { // 봄의 기별. 물었으면 참
   if (!Y.calls(P) || mo >= 8 || Y.going(P)) return false; const i = I(), st = Y.standing(P), again = (P.flags.ybCount || 0) > 0;
   const a = yield { ask: '용봉지회', noVar: true, notice: true, text: (st === '문중' ? `${i.J(elderOf(P), '이가')} 나를 불렀다. ` : '') + (again ? Y.bidText.again : Y.bidText.first), month: mo, options: [['가겠다고 한다', '팔월 전에 낙양에 닿아야 한다'], ['올해는 가지 않는다', '하던 일을 한다']] };

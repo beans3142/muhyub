@@ -197,7 +197,7 @@ LOC.enter = (P, f) => enter(P, f);
 function about(P, f) { const w = P.world && P.world.F && P.world.F[f.id], h = w && w.leader && w.leader.name, t = (LIFE.ED && LIFE.ED.headTitle && LIFE.ED.headTitle(f)) || '우두머리', l = []; if (f.d) l.push(`${J(f.n, '을를')} 두고 하는 말이었다. ${String(f.d).replace(/[.]?$/, '.')}`); if (h) l.push(`지금 ${J(t, '은는')} ${h}라고 했다.`.replace(/라고 했다/, J(h, '이다').slice(h.length, -1) + '라고 했다')); if ((f.rules || []).length) l.push(`안에서 가장 무겁게 여기는 것은 「${f.rules[0]}」라고 했다.`); return l; }
 function gateActs(P, s) {
   const f = s.v, i = I(), X = T.gate, g = G0(P, f), out = [], mk1 = (id, v, run) => out.push({ id, t: fill(X.act[id][0], v || {}), d: fill(X.act[id][1], v || {}), run }), rep = v => i.repAdd(P, f.id, v), tell = (t, v, c) => say(P, fill(t, v || {}), c), pr = f.prestige || 1;
-  const peek = () => f.lad !== 'beggar' && P.age >= 8 && P.member?.kind !== '정식' && !(g.peek > P.year - 3) && (P.align < 0 || cold(P, f) || P.age < 15) && mk1('peek', {}, function* () { g.peek = P.year; const r = i.check(P, '순발', 45 + pr * 8, P.realm * 5, '월담'); if (r.ok) { grow(P, '이해', 0.02); grow(P, '수읽기', 0.01); tell(X.did.peekOk, {}, 'ok'); } else { rep(-20); if (P.R() < 0.3) i.hurtMe(P, 1, { why: '담에서 떨어졌다' }); tell((X.did.peekNoBy || {})[f.lad] || X.did.peekNo, {}, 'ng'); } });
+  const peek = () => f.lad !== 'beggar' && P.age >= 8 && P.member?.kind !== '정식' && !(g.peek > P.year - 3) && (LOC.over === s.id || P.align < 0 || cold(P, f) || P.age < 15) && mk1('peek', {}, function* () { g.peek = P.year; const r = i.check(P, '순발', 45 + pr * 8, P.realm * 5, '월담'); if (r.ok) { grow(P, '이해', 0.02); grow(P, '수읽기', 0.01); tell(X.did.peekOk, {}, 'ok'); } else { rep(-20); if (P.R() < 0.3) i.hurtMe(P, 1, { why: '담에서 떨어졌다' }); tell((X.did.peekNoBy || {})[f.lad] || X.did.peekNo, {}, 'ng'); } });
   // 쳐들어간다(제 발로 가는 판에서만. P.walks는 v4/flow.js가 건다). 문지기를 넘으면 안마당에서 무엇을 할지 고른다
   const raid = () => P.walks && P.age >= 16 && P.realm >= 2 && (P.hurt || 0) < 1 && !(P.member && P.member.fid === f.id) && !(g.raid > P.year - 5) && ['sect', 'clan', 'gang', 'escort'].includes(f.lad) && mk1('raid', {}, function* () {
     g.raid = P.year; rep(-60); const man = (r, b) => { const n = i.makeNpc(P, `${f.n}의 ${r}`, [-1, 1], { fac: f, band: b }); n.fid = f.id; n.org = f.n; return n; }, a = yield* i.fightAsk(P, man('문지기', [Math.max(1, P.realm - 2), Math.max(1, P.realm - 1)]), `${f.n}의 대문`, {});
@@ -219,7 +219,7 @@ function gateActs(P, s) {
     const own = (id, run) => { if (!(g[id] === P.year)) mk1(id, {}, function* () { g[id] = P.year; run(); tell(pick(P, id, X.did[id])); }); };
     if (f.lad !== 'beggar') own('watch', () => { grow(P, '수읽기', 0.008); rep(1); }); own('greet', () => { grow(P, '의지', 0.008); rep(2); }); if (P.age >= 13) own('serve', () => { grow(P, '지략', 0.008); rep(1); }); return out.slice(0, 5); }
   const c = clamp(P.wealth * 0.1, 3, 60); if (P.age >= 13 && P.wealth >= c && !(g.gift === P.year)) mk1('gift', { pay: won(c) }, function* () { g.gift = P.year; pay(P, -c); rep(6); tell(pick(P, 'gift' + f.lad, (X.did.giftBy || {})[f.lad] || X.did.gift)); });
-  if (!(g.see === P.year)) mk1('see', {}, function* () { g.see = P.year; rep(1); grow(P, '이해', 0.009); say(P, pick(P, 'see' + f.lad, (X.did.seeBy || {})[f.lad] || X.did.see)); }); { const l = about(P, f), n = g.ask || 0; if (n < l.length) mk1('ask', {}, function* () { g.ask = n + 1; grow(P, '이해', 0.006); tell(`${X.did.talk} ${l[n]}`); }); } peek(); out.splice(5); raid(); return out;
+  if (!(g.see === P.year)) mk1('see', {}, function* () { g.see = P.year; rep(1); grow(P, '이해', 0.009); say(P, pick(P, 'see' + f.lad, (X.did.seeBy || {})[f.lad] || X.did.see)); }); { const l = about(P, f), n = g.ask || 0; if (n < l.length) mk1('ask', {}, function* () { g.ask = n + 1; grow(P, '이해', 0.006); tell(`${X.did.talk} ${l[n]}`); }); } peek(); if (LOC.over === s.id) { const k = out.findIndex(x => x.id === 'peek'); if (k > 0) out.unshift(...out.splice(k, 1)); } /* 담을 넘어 이미 안에 선 몸(v4/flow.js trespass)이면 엿보기가 잘려 나가지 않는다 */ out.splice(5); raid(); return out;
 }
 LOC.acts = (P, s) => s.k === '문파' ? gateActs(P, s) : acts(P, s);
 const HOLD = P => !P.alive || P.jail || P.captivity || (P.chain && !P.chain.paused) || (P.hurt || 0) >= 3 || P.road;
@@ -228,6 +228,7 @@ const famLine = (P, s) => { const f = LOC.fam(P, s), who = st(P).friend && st(P)
 const gangAt = f => T.gate.gang[Math.floor(hash(f.id + '문') * T.gate.gang.length)];
 const sight = (P, s, F) => s.k === '문파' ? (cold(P, s.v) ? T.gate.cold : P.member && P.member.fid === s.v.id ? T.gate.did.mineAt[s.v.lad] || T.gate.did.mineAt.sect : (P.sex === 'f' && T.gate.lookF[s.v.id] || T.gate.look[s.v.id] || s.v.lad === 'gang' && gangAt(s.v) || T.gate.lad[s.v.lad] || T.gate.lad.sect) + ((e, r) => e && e.fee && P.wealth < e.fee ? ' ' + fill(T.gate.poor, { pay: won(e.fee) }) : P.age >= 15 && r > 0 && !P.member ? ' ' + T.gate.high : '')(enter(P, s.v), P.realm - Math.min(5, 2 + (s.v.prestige || 1)))) : s.k === '외딴집' ? `${J(s.v.say || (D.LONE[s.n] || {}).say || s.n, '이다')}.${F ? '' : ` ${famLine(P, s)}.`}` : `${s.k === '마을' ? `${(D.TEMPER[s.v.temper] || {}).say || s.n}이다.` : `${s.v.live}${J(s.v.live, '이가').slice(s.v.live.length)} 사는 동네다.`}${F ? '' : ` ${famLine(P, s)}.`}`;
 LOC.visit = function* (P, s, way) {
+  if (LOC.over === s.id) { const q = LOC.acts(P, s).find(x => x.id === 'peek'); LOC.over = null; if (q) { say(P, '뒷담 위로 몸을 올렸다. 안에서 기합 소리가 났다.'); yield* q.run(P); return ['peek']; } } // 담을 넘어 들어온 몸은 대문을 두드리지 않는다(v4/flow.js trespass)
   const w = way || LOC.ways(P, s)[0] || { k: 'walk', acts: 2, cost: 0, day: T.day[s.day] }, k = w.k === 'ride' ? 'ride' : P.age < 10 ? 'kid' : w.k === 'walk' && s.day === 0 ? 'near' : w.k; if (w.cost) pay(P, -w.cost); let left = w.acts || 2, note = fill(pick(P, 'come' + k, T.come[k]), { n: s.n, day: w.day || T.day[s.day] }), did = []; say(P, note);
   const F = favorOf(P, s), first = sight(P, s, F) + (F ? ` ${F.f.say}` : ''), isNew = !st(P).seen[s.id]; st(P).seen[s.id] = (st(P).seen[s.id] || 0) + 1; if (F) st(P).fav[F.key] = 1; if (s.k !== '문파' && fam(P, s) >= 0) famUp(P, s, 0.5);
   while (left > 0 && !HOLD(P)) {
@@ -239,7 +240,7 @@ LOC.visit = function* (P, s, way) {
 LOC.stats = {};
 LOC.go = function* (P, to) {
   const s = LOC.spot(P, to.id), why = to.k === 'ride' ? (s ? '' : T.why.gone) : LOC.why(P, s); if (why) { say(P, s ? `${J(s.n, '으로')} 가려던 걸음은 미루었다. ${/[.]$/.test(why) ? why : why + '.'}` : `${why}.`, 'muted'); return; }
-  OUT.use(P); LIFE._curP = P; const w = LOC.ways(P, s); yield* LOC.visit(P, s, to.k === 'ride' ? { k: 'ride', acts: 2, cost: 0, day: T.day[Math.max(1, s.day)] } : w.find(x => x.k === to.k) || w[0]);
+  OUT.use(P); LIFE._curP = P; const w = LOC.ways(P, s); LOC.over = to.over ? s.id : null; yield* LOC.visit(P, s, to.k === 'ride' ? { k: 'ride', acts: 2, cost: 0, day: T.day[Math.max(1, s.day)] } : w.find(x => x.k === to.k) || w[0]);
 };
 // 나들이 화면에서도 간다: 가까운 곳 다섯을 골라 준다
 OUT.at.near = function* (P) {

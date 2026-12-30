@@ -1196,6 +1196,7 @@ function tournamentPool(P, kind) {
 function* yongbong(P, mo) {
   P.month=mo;
   if(yield*G.YB.bid(P,mo))return null; // 제 발로 가는 판(v4)에서는 봄에 기별만 온다
+  if(G.YB.near(P,mo)){P.v2.queue.push({k:'yongbong',y:P.year,mo:mo+1});return null;} // 낙양으로 가는 길 위에서 팔월을 맞았다. 다음 달까지 기다린다
   const s=yield*G.YB.run(P); // v2/engine/activities/yongbong.js
   if(LIFE.ARC&&LIFE.ARC.onTour)LIFE.ARC.onTour(P,s);
   const X=P.world.v2;X.yongbong=X.yongbong||{};X.yongbong[P.year]=s.result==='우승'?P.name:'개최';return s;

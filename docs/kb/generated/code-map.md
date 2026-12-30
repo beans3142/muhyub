@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `9e92d0efe6ca26ed515ac14b0de8e898c3063c8df241083ff06685b36fa1fd79`
+런타임 지문: `79673decd4375e050cbaac434fcb2e6d5440627aff4d246381fbdaeef05dd379`
 
 ## 도메인별 핵심 경로
 
@@ -1380,7 +1380,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #776 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #809 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #793 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 816 | v2/index.html #806 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 818 | v2/index.html #806 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #798 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 105 | v2/index.html #796 |
 | [ui/tilegates.js](../../../ui/tilegates.js) | 38 | v2/index.html #802 |
@@ -1469,7 +1469,7 @@ base: `(없음)`
 | [v2/engine/activities/pill_envy.js](../../../v2/engine/activities/pill_envy.js) | 44 | v2/index.html #644 |
 | [v2/engine/activities/side.js](../../../v2/engine/activities/side.js) | 79 | v2/index.html #583 |
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #467 |
-| [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 364 | v2/index.html #650 |
+| [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 365 | v2/index.html #650 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #545 |
 | [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 505 | v2/index.html #546 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #553 |
@@ -1480,7 +1480,7 @@ base: `(없음)`
 | [v2/engine/systems/mentor.js](../../../v2/engine/systems/mentor.js) | 239 | v2/index.html #463 |
 | [v2/engine/systems/mind.js](../../../v2/engine/systems/mind.js) | 168 | v2/index.html #640 |
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #749 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1412 | v2/index.html #454 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1413 | v2/index.html #454 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #459 |
 | [v2/engine/world/awol.js](../../../v2/engine/world/awol.js) | 77 | v2/index.html #654 |
 | [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 112 | v2/index.html #659 |
@@ -1495,7 +1495,7 @@ base: `(없음)`
 | [v2/engine/world/house.js](../../../v2/engine/world/house.js) | 103 | v2/index.html #633 |
 | [v2/engine/world/journey.js](../../../v2/engine/world/journey.js) | 220 | v2/index.html #653 |
 | [v2/engine/world/land.js](../../../v2/engine/world/land.js) | 191 | v2/index.html #532 |
-| [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 253 | v2/index.html #658 |
+| [v2/engine/world/local.js](../../../v2/engine/world/local.js) | 254 | v2/index.html #658 |
 | [v2/engine/world/ordeal.js](../../../v2/engine/world/ordeal.js) | 75 | v2/index.html #538 |
 | [v2/engine/world/reach.js](../../../v2/engine/world/reach.js) | 232 | v2/index.html #531 |
 | [v2/engine/world/ruin.js](../../../v2/engine/world/ruin.js) | 27 | v2/index.html #660 |
@@ -1524,8 +1524,8 @@ base: `(없음)`
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 64 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 93 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 293 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 72 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 295 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 80 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |

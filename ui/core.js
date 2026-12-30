@@ -1814,8 +1814,8 @@ function hiText(html) {
   const m = new Map(hiTerms());
   for (const n of hiNames) m.set(n, 'n');
   if (!m.size) return html;
-  const re = new RegExp([...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  return String(html || '').split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(re, w => `<b class="hi-${m.get(w)}${m.get(w) === 'n' && hiMood.get(w) ? ' hi-' + hiMood.get(w) : ''}">${w}</b>`)).join('');
+  const re = new RegExp('(?<![가-힣])(?:' + [...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g'); // 낱말 가운데는 칠하지 않는다. 「천강북두진」의 강북이 땅 이름으로 칠해졌다
+  return String(html || '').split(/(<[^>]+>|「[^」<]*」)/).map(s => s[0] === '<' || s[0] === '「' && !m.has(s.slice(1, -1)) /* 무공과 특성의 이름은 통째로만 칠한다 */ ? s : s.replace(re, w => `<b class="hi-${m.get(w)}${m.get(w) === 'n' && hiMood.get(w) ? ' hi-' + hiMood.get(w) : ''}">${w}</b>`)).join('');
 }
 
 // ---------- 진행 ----------
