@@ -10,7 +10,7 @@
 | 성장·전투·관계·문파·생업별 수정 위치 | [도메인 지도](systems.md) |
 | 연표, 사건 틀, 사슬, 원정, 단서와 후속 처리 | [세계와 사건](world-and-events.md) |
 | 초상 선택, 생성 파일, UI와 저장 기록 | [화면과 자산](assets-and-ui.md) |
-| 어떤 변경에 어떤 검사를 쓰는가 | [검증과 배포](testing-release.md) |
+| 어떤 변경에 어떤 검사를 쓰는가 | [검증과 배포](testing-release.md), 오래 걸리는 것은 [로컬 검사](local-tests.md) |
 | 무엇이 정본이고 무엇을 재생성하는가 | [유지보수 규칙](maintenance.md) |
 | 이번 구조화의 결정과 대안 | [결정 기록](decisions.md) |
 | Codex·Claude 공통 작업 절차 | [스킬 지도](skills.md) |

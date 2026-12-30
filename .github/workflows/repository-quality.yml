@@ -1,6 +1,6 @@
 name: Repository quality
 # main에 올리면 검사를 돌리고, 검사가 모두 통과한 뒤에만 사이트를 내보낸다.
-# 검사 목록은 tools/checks/suite.json에 있다.
+# 검사 목록은 tools/checks/suite.json에 있다. 여기서는 서른 초 안에 끝나는 것만 돌린다. 오래 걸리는 것은 로컬에서 돌린다(docs/kb/local-tests.md).
 on:
   pull_request:
   push:
@@ -24,11 +24,11 @@ jobs:
       - run: python tools/build_knowledge_base.py --check
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] # 한 계정에서 함께 도는 일은 스물까지다
+        shard: [1, 2, 3]
     steps:
       - id: checkout # 저장소를 받다가 멈춘 채 시간을 다 쓴 적이 있다(2026-12-28). 오래 걸리면 끊고 한 번 더 받는다
         uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node tools/checks/regress.js --shard ${{ matrix.shard }}/12
+      - run: node tools/checks/regress.js --quick --shard ${{ matrix.shard }}/3
   deploy:
     needs: checks
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -1,10 +1,12 @@
-// 검사 묶음 실행기. 배포 전에 GitHub가 이것을 돌리고, 하나라도 실패하면 배포하지 않는다(.github/workflows/repository-quality.yml).
+// 검사 묶음 실행기. 빠른 검사와 오래 걸리는 검사로 나눈다(2026-12-30 사용자: 오래 걸리는 검사와 E2E는 로컬에서만).
+//  --quick  어림 시간이 서른 초를 넘지 않는 것. GitHub가 배포 전에 이것만 돌리고, 하나라도 실패하면 배포하지 않는다(.github/workflows/repository-quality.yml)
+//  --slow   나머지. GitHub에서는 돌지 않는다. 올리기 전에 로컬에서 돌린다. 무엇을 고쳤을 때 무엇을 돌리는지는 docs/kb/local-tests.md에 있다
 // 무엇을 돌리는지는 tools/checks/suite.json 하나가 정한다.
 //  - run    돌릴 명령. limits는 출력에서 센 수의 한도, must는 출력에 꼭 있어야 하는 글, sec은 어림 시간이다.
 //  - paused 잠시 쉬는 검사. 까닭(why)이 없으면 실패한다. 돌릴 때마다 무엇이 쉬는지 보여 준다.
 //  - tools/checks에 있는데 suite.json에 없는 검사는 실패로 친다. 만들어 놓고 안 돌리는 검사를 막는다.
 // 「알려진 실패」는 두지 않는다. 고치거나, 까닭을 적고 쉬게 하거나, 지운다.
-// 실행: node tools/checks/regress.js [--shard 1/6] [--only 낱말] [--list]
+// 실행: node tools/checks/regress.js [--quick | --slow] [--shard 1/6] [--only 낱말] [--list]
 // 어림 시간 맞추기: 「통과 …(N초)」 줄이 든 GitHub 기록을 넣으면 suite.json의 sec을 잰 값으로 고친다. node tools/checks/regress.js --retime 기록파일…
 //   스스로 여럿을 띄우는 검사는 띄운 것들이 돈 시간의 합으로 적는다
 const fs = require('node:fs'), path = require('node:path');
@@ -22,6 +24,7 @@ if (args[0] === '--retime') {
   fs.writeFileSync(at, s); JSON.parse(s); console.log(`어림 시간 ${n}개를 고쳤다`); process.exit(0);
 }
 let list = suite.checks.slice().sort((a, b) => (b.sec || 5) - (a.sec || 5));
+const SLOW = 30; if (args.includes('--quick')) list = list.filter(c => (c.sec || 5) <= SLOW); else if (args.includes('--slow')) list = list.filter(c => (c.sec || 5) > SLOW);
 if (opt('--shard')) { // 긴 것부터 가장 한가한 몫에 넣는다
   const [k, n] = opt('--shard').split('/').map(Number); if (!(n >= 1 && k >= 1 && k <= n)) throw Error('--shard는 1/6 꼴이다');
   const bins = Array.from({ length: n }, () => ({ t: 0, l: [] })); for (const c of list) { const b = bins.reduce((x, y) => y.t < x.t ? y : x); b.t += c.sec || 5; b.l.push(c); } list = bins[k - 1].l;

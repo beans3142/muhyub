@@ -123,6 +123,7 @@
 | knowledge | [docs/kb/glossary.md](../../../docs/kb/glossary.md) | 코드 용어 | — |
 | knowledge | [docs/kb/index.md](../../../docs/kb/index.md) | 프로젝트 지식 베이스 | — |
 | knowledge | [docs/kb/known-gaps.md](../../../docs/kb/known-gaps.md) | 확인된 한계와 충돌 | — |
+| knowledge | [docs/kb/local-tests.md](../../../docs/kb/local-tests.md) | 로컬에서만 돌리는 검사 | — |
 | knowledge | [docs/kb/maintenance.md](../../../docs/kb/maintenance.md) | KB 유지보수 | — |
 | knowledge | [docs/kb/skills.md](../../../docs/kb/skills.md) | Codex·Claude 공통 스킬 | — |
 | knowledge | [docs/kb/systems.md](../../../docs/kb/systems.md) | 도메인별 코드 지도 | — |

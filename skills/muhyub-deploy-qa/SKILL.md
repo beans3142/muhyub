@@ -13,7 +13,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 
 0. `node tools/qa/qa.cjs`부터 돌린다. 화면 없이 고치기 전 코드와 지금 코드의 장면을 모두 글로 펴서 견주고, 바뀐 파일에 걸리는 검사만 돌린다. `artifacts/qa/index.html` 한 장에 새로 생긴 걸림, FIX(전과 뒤), NEW(전체 글)가 모인다. 배포한 뒤에 무엇이 바뀌었는지 볼 때는 `--base <앞 배포 커밋>`, 낱말로 장면을 찾아 읽을 때는 `--read <낱말>`, 글만 빨리 볼 때는 `--fast`.
 1. 새 글을 [시나리오 규칙](../../docs/rules/scenario.md) 4절의 물음으로 한 번 읽는다.
-2. 검사: `node tools/checks/check_rules.cjs`, `node tools/checks/check_self.cjs`, 이번에 만든 검사와 바꾼 파일에 걸리는 검사. 무거운 검사는 한 번에 둘까지만 돌린다. 전체 묶음은 배포 전에 GitHub가 돌리므로 개발 PC에서 여러 묶음을 함께 돌리지 않는다(2026-12-28 PC가 멈췄다).
+2. 검사: `node tools/checks/check_rules.cjs`, `node tools/checks/check_self.cjs`, 이번에 만든 검사와 바꾼 파일에 걸리는 검사. 무거운 검사는 한 번에 둘까지만 돌린다. GitHub는 서른 초 안에 끝나는 검사만 돌린다. 오래 걸리는 검사는 GitHub이 잡아 주지 않으므로, 고친 것에 걸리는 것을 [로컬 검사 표](../../docs/kb/local-tests.md)에서 찾아 올리기 전에 돌린다. 여러 묶음을 함께 띄우지 않는다(2026-12-28 PC가 멈췄다).
 3. 바뀐 화면을 컴퓨터 화면으로 띄워 본다. 콘솔 오류가 없어야 한다.
 4. `node tools/maintenance/stamp.js`, 그다음 `python tools/build_knowledge_base.py`와 `--check`. main을 합치는 중이면 충돌을 풀어 `git add`한 뒤에 만든다.
 
@@ -21,7 +21,7 @@ description: Deploy one finished phase of the Muhyub game, confirm the live site
 
 1. 작업 브랜치에 커밋하고 올린다.
 2. `git fetch origin main` 뒤 `main`이 앞서 있으면 합치고 1절의 검사를 다시 돈다.
-3. `git push origin HEAD:main`. GitHub가 검사를 모두 통과시킨 뒤에만 사이트가 바뀐다. 실패하면 `gh run view --log-failed`로 까닭을 보고 고친다.
+3. `git push origin HEAD:main`. GitHub가 빠른 검사를 모두 통과시킨 뒤에만 사이트가 바뀐다. 실패하면 `gh run view --log-failed`로 까닭을 보고 고친다.
 4. GitHub의 `Repository quality`가 통과했는지 먼저 본다. 하나라도 실패하면 배포되지 않고 옛 판이 남는다. 그다음 라이브 확인: `https://daehoon.games/muhyub/v2/index.html`에 이번에 새로 넣은 스크립트 이름과 새 `?v=`가 있는지, 그 스크립트를 받아 새 글 한 줄이 들어 있는지 본다. 몇 분 걸린다.
 
 ## 3. QA 서브에이전트에게 줄 것

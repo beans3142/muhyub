@@ -29,4 +29,4 @@ node tools/checks/check_startup.js
 - simulations/: 시뮬레이션 및 반복 실험.
 - generators/: 게임 데이터·설계 표·프롬프트의 텍스트 생성. 폐기된 이미지 생성기는 저장소 밖 로컬 보관소에 보관한다.
 - tools/build_knowledge_base.py만 공통 지침에 명시된 루트 진입점으로 유지한다.
-- 배포 전 검사는 `node tools/checks/regress.js`다. 목록과 한도는 `tools/checks/suite.json`에 있고, `tools/checks`에 새 검사를 만들면 여기에 올려야 한다. 올리지 않으면 묶음 전체가 실패한다. GitHub가 같은 묶음을 돌리고 하나라도 실패하면 사이트를 내보내지 않는다. 「알려진 실패」는 두지 않는다. 쉬게 하려면 `paused`에 까닭을 적는다. 시험 삼아 돌릴 때는 `ci/`로 시작하는 가지에 올린다.
+- 배포 전 검사는 `node tools/checks/regress.js`다. 목록과 한도는 `tools/checks/suite.json`에 있고, `tools/checks`에 새 검사를 만들면 여기에 올려야 한다. 올리지 않으면 묶음 전체가 실패한다. GitHub는 그 가운데 빠른 것(`--quick`)만 돌리고 하나라도 실패하면 사이트를 내보내지 않는다. 오래 걸리는 것(`--slow`)은 로컬에서 돌린다(`docs/kb/local-tests.md`). 「알려진 실패」는 두지 않는다. 쉬게 하려면 `paused`에 까닭을 적는다. 시험 삼아 돌릴 때는 `ci/`로 시작하는 가지에 올린다.

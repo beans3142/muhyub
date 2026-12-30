@@ -21,7 +21,7 @@ QA 보고 방식의 정본은 [QA 보고서 작성 규칙](../qa-report-workflow
 
 ## 배포 경로
 
-`beans3142/muhyub`의 main 푸시로 GitHub Pages 배포가 진행되는 것은 2026-12-14 배포 작업에서 확인했다. 2026-12-28부터 `.github/workflows/repository-quality.yml`이 배포한다. `tools/checks/suite.json`의 검사가 모두 통과해야 배포 작업이 돌고, 하나라도 실패하면 사이트는 앞 판 그대로 남는다. 문서 목록 검사(documents)는 따로 돌며 배포를 막지 않는다. main에 올리기 전에 시험하려면 `ci/`로 시작하는 가지에 올린다.
+`beans3142/muhyub`의 main 푸시로 GitHub Pages 배포가 진행되는 것은 2026-12-14 배포 작업에서 확인했다. 2026-12-28부터 `.github/workflows/repository-quality.yml`이 배포한다. `tools/checks/suite.json` 가운데 빠른 검사가 모두 통과해야 배포 작업이 돈다. 2026-12-30부터 서른 초를 넘는 검사와 E2E는 [로컬에서만](local-tests.md) 돌린다. 하나라도 실패하면 사이트는 앞 판 그대로 남는다. 문서 목록 검사(documents)는 따로 돌며 배포를 막지 않는다. main에 올리기 전에 시험하려면 `ci/`로 시작하는 가지에 올린다.
 
 푸시 성공 → 해당 커밋의 Pages 작업 성공 → 실서비스가 새 진입 HTML과 변경 파일을 제공함을 각각 확인한다. `https://daehoon.games/muhyub/v2/index.html`은 확인된 명시적 경로다. 2026-12-22부터 루트 `/muhyub/`는 이 v2 화면으로 넘기고, v1 화면은 2026-12-28에 지웠다. 2026-12-14 검증 당시 도메인의 `/muhyub/v2/` 디렉터리 주소는 404였으므로 같은 경로라고 가정하지 않는다.
 
