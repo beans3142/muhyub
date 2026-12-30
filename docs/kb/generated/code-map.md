@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `7d03c5373fd6d2ad9f2ba040e4bfb0d38c4b5b672e59944e9a5813c217769817`
+런타임 지문: `9eb87c0101176deab93850a161ac5cfd4ce9bae5b9f479f1153cfb7418b412f1`
 
 ## 도메인별 핵심 경로
 
@@ -1392,7 +1392,7 @@ base: `(없음)`
 | [ui/tilelair.js](../../../ui/tilelair.js) | 86 | v2/index.html #800 |
 | [ui/tileland.js](../../../ui/tileland.js) | 94 | v2/index.html #807 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #804 |
-| [ui/tilesapa.js](../../../ui/tilesapa.js) | 76 | v2/index.html #801 |
+| [ui/tilesapa.js](../../../ui/tilesapa.js) | 87 | v2/index.html #801 |
 | [ui/tileshrine.js](../../../ui/tileshrine.js) | 30 | v2/index.html #805 |
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #794 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #803 |
@@ -1536,7 +1536,7 @@ base: `(없음)`
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
-| [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
+| [v4/road.js](../../../v4/road.js) | 34 | 직접 src 목록 없음 |
 | [v4/scene.js](../../../v4/scene.js) | 78 | 직접 src 목록 없음 |
 | [v4/scenes/board.js](../../../v4/scenes/board.js) | 158 | 직접 src 목록 없음 |
 | [v4/scenes/flag.js](../../../v4/scenes/flag.js) | 170 | 직접 src 목록 없음 |
