@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `6bd15a640576ef41e7f1de79246bf27a09d158ffa7b0925da844a57a7808114b`
+런타임 지문: `35136b24a0bf95331ef03ee5c04f06bbf6575a739ffd3dfa278a89f8b4db09ae`
 
 ## 도메인별 핵심 경로
 
@@ -1380,7 +1380,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #776 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #809 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #793 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 823 | v2/index.html #806 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 828 | v2/index.html #806 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #798 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 105 | v2/index.html #796 |
 | [ui/tilegates.js](../../../ui/tilegates.js) | 38 | v2/index.html #802 |
@@ -1559,7 +1559,7 @@ base: `(없음)`
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 93 | 직접 src 목록 없음 |
 | [v4/sect_say.js](../../../v4/sect_say.js) | 196 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 134 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 138 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 162 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
@@ -2116,7 +2116,7 @@ base: `(없음)`
 | [v2/data/hall/shaolin.js](../../../v2/data/hall/shaolin.js) | 155 | v2/index.html #569 |
 | [v2/data/hall/tang.js](../../../v2/data/hall/tang.js) | 127 | v2/index.html #571 |
 | [v2/data/hall/tiejian.js](../../../v2/data/hall/tiejian.js) | 126 | v2/index.html #580 |
-| [v2/data/halls.js](../../../v2/data/halls.js) | 734 | v2/index.html #783 |
+| [v2/data/halls.js](../../../v2/data/halls.js) | 746 | v2/index.html #783 |
 | [v2/data/hear/home_a.js](../../../v2/data/hear/home_a.js) | 261 | v2/index.html #589 |
 | [v2/data/hear/home_b.js](../../../v2/data/hear/home_b.js) | 248 | v2/index.html #590 |
 | [v2/data/hear/home_c.js](../../../v2/data/hear/home_c.js) | 242 | v2/index.html #591 |
