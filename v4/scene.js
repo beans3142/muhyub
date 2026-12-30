@@ -21,7 +21,7 @@ if (LIFE.SIDE) { const b0 = LIFE.SIDE.byName; LIFE.SIDE.byName = (P, nm) => b0(P
 const busy = P => !P.alive || P.age < 6 || P.road || P.jail || P.captivity || P.closed || P.pendingTravel || P.rpWant || (P.hurt || 0) >= 3 || P.chain && !P.chain.paused || P.plan === '폐관' || LIFE.FRONT && LIFE.FRONT.at(P, P.place);
 SC.live = P => { const l = st(P).live; return l ? BY[l.id] : null; }; const both = P => { const l = st(P).live; return l ? [l.id, ...(l.or || [])].map(k => BY[k]).filter(Boolean) : []; };
 const pass = (P, s) => { st(P).done[s.id] = { mo: now(P), out: '놓침' }; };
-SC.month = P => { const T = st(P), t = now(P); if (T.live) { const s = BY[T.live.id]; if (!s || P.place !== T.live.place || t > T.live.till) { const was = T.live; const l9 = both(P); T.live = null; if (s) { l9.forEach(q => pass(P, q)); if (s.miss && was.place === P.place) LIFE._in.say(P, s.miss, 'bond', P.month); } } else return null; }
+SC.month = P => { const T = st(P), t = now(P); V4.garb.month(P); if (T.live) { const s = BY[T.live.id]; if (!s || P.place !== T.live.place || t > T.live.till) { const was = T.live; const l9 = both(P); T.live = null; if (s) { l9.forEach(q => pass(P, q)); if (s.miss && was.place === P.place) LIFE._in.say(P, s.miss, 'bond', P.month); } } else return null; }
   if (busy(P) || t - (T.last || 0) < 3) return null; const l = SC.list.filter(s => !s.part && !T.done[s.id] && s.ok(P, SC)); if (!l.length) return null; const s = l.sort((a, b) => (b.need ? 1 : 0) - (a.need ? 1 : 0) || H(P, a.id) - H(P, b.id))[0]; if (H(P, s.id + '|' + t) > (s.rate || .5)) return null; T.live = { id: s.id, or: s.or || [], place: P.place, mo: t, till: t + (s.months || 6) }; SC.fresh = true; return s; };
 // 다니던 무리와 마주쳐 그 자리에서 여는 장면(v4/band.js). 달마다 고르는 장면과 따로 돌고, 기다리던 장면은 그대로 둔다. band: '순찰'|'흑도'|'녹림'  after 끝난 뒤 '달아난다'  again 다시 열릴 때까지의 달
 SC.can = (P, s) => { const d = st(P).done[s.id]; return (!d || s.again && now(P) - d.mo >= s.again) && !busy9(P) && s.ok(P, SC); }; const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
@@ -74,5 +74,5 @@ SC.enter = m0 => { const P = Game.P; if (!SC.here(P) || !men.length) return; con
 // 막대에 뜨는 할 일. 두 곳에 함께 섰으면 단추가 둘이고, 어느 쪽으로 걸어가는지가 고르는 일이다
 SC.goal = P => { const s = SC.here(P); if (!s || !men.length) return null; const l = both(P), to = q => ({ c: () => { const m = men.find(z => z.scn === q); return m && [m.guide ? m.guide[0] : m.x, m.guide ? m.guide[1] : m.y, 1.6]; }, m: () => men.find(z => z.scn === q) }); return Object.assign({ k: 'z' + key9(P), t: l.length > 1 ? s.fork || `${l[0].call}. ${l[1].call}` : s.call, b: s.go || (s.guide ? '따라간다' : '가 본다'), quiet: 1, alt: l[1] ? Object.assign({ b: l[1].go || '저쪽으로 간다' }, to(l[1])) : null }, to(s)); };
 // 허리에 찬 나무 칼은 버리거나 떠날 때까지 말에도 보인다
-SC.dress = (P, k) => { const a = P.scn && P.scn.arms && P.age < 16 ? P.scn.arms : null; return a ? V4.cast.arm(k, a) : k; };
+SC.dress = (P, k0) => { const k = V4.garb.me(P, k0), a = P.scn && P.scn.arms && P.age < 16 ? P.scn.arms : null; return a ? V4.cast.arm(k, a) : k; };
 })(typeof window !== 'undefined' ? window : globalThis);
