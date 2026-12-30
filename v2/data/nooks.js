@@ -8,7 +8,17 @@
 const read = (t, wall) => { const l = t.trim().split('\n').map(s => s.trim()), rows = l.filter(s => !s.includes('@')), it = l.filter(s => s.includes('@')).join(' ').split(/\s+/).filter(Boolean).map(s => { const m = s.match(/^([가-힣]+)(\d+)x(\d+)@(\d+),(\d+)$/); if (!m) throw new Error('뜰: ' + s); return { n: m[1], w: +m[2], d: +m[3], x: +m[4], y: +m[5] }; }); return { rows, it, w: rows[0].length, d: rows.length, wall }; };
 const yard = (id, wall, ...t) => { N.YARD[id] = t.map(s => read(s, wall)); };
 // ── 큰 세가 ──
+// 첫 뜰은 설계도(v2/data/manors.js)의 「큰뜰」 자리에 들어가는 큰 정원이다. 못과 섬, 다리와 회랑, 가산과 화단을 돌길이 한 바퀴 돌아 잇는다
 yard('namgung', 1, `
+p,m,::::::::::::,m,p,w
+,,~~~~~~~~~~~~,,,:::::
+::~~~~~~~~~~~~~,,:c.c:
+,:~~~~~~~~~~~~~~,:.c.:
+,:~~~~~~~~~~~~~~::c.c:
+,:,~~~~~~~~~~~~,,:::::
+b:,,,~~~~~~~~,,,,:c.c:
+bb:::::::::::::::::,,p
+무지개다리3x1@2,3 물정자3x3@6,2 징검돌3x1@9,3 연밭2x1@11,1 연밭2x1@4,1 잉어1x1@9,5 돌배2x1@12,4 태호석1x1@16,1 태호석1x1@15,6`, `
 p,~~~~~~~,,p
 ,~~~~~~~~~,,
 :~~~~~~~~~::
