@@ -43,7 +43,21 @@ const steps = (c, x, y, w, z, h, col = STONE, run = .9) => { const n = Math.max(
 const flame = (c, X, Y, h) => K.flame ? K.flame(c, X, Y, h, .3) : 0;
 // 뿔. p에서 d 쪽으로 휘어 솟는다
 const horn = (c, p, d, L, h, w, col) => { c.beginPath(); c.moveTo(p[0] - d * w * .3, p[1]); c.quadraticCurveTo(p[0] + d * L * 1.25, p[1] - h * .1, p[0] + d * L, p[1] - h); c.quadraticCurveTo(p[0] + d * L * .62, p[1] - h * .34, p[0] - d * w, p[1] - w * .7); c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 1; c.strokeStyle = INK; c.stroke(); };
-const crag = (c, s, X, Y, r, z, h, col, snow, k = 0) => { const L = iso(X - r, Y + r, z), S = iso(X + r, Y + r, z), E = iso(X + r, Y - r, z), t = up(iso(X, Y, z), h), a = mix(L, t, .55 + .1 * k), b = mix(E, t, .6); a[0] -= r * 5; b[0] += r * 4; const m = mix(S, t, .5); m[0] += r * 6 * (k - .5); poly(c, [L, a, t, m, S], col, .8); poly(c, [S, m, t, b, E], sh(col, .72), .8); if (snow) poly(c, [t, mix(t, a, .5), mix(t, m, .34), mix(t, b, .46)], '#eef3f4', 0); if (s > .7) line(c, [[mix(L, S, .5), mix(a, m, .5)], [mix(S, E, .5), mix(m, b, .5)]], .7, sh(col, .55)); };
+// 바위 봉우리. 네모뿔이면 장난감처럼 보인다. 여러 모로 깎인 결을 층층이 쌓아 위로 갈수록 들쭉날쭉 좁아지게 세운다
+const crag = (c, s, X, Y, r, z, h, col, snow, k = 0) => {
+  const key = '바위' + (r * 10 | 0) + '|' + (h | 0) + '|' + k, n = h > 70 ? 14 : 10, m = Math.max(3, Math.min(9, Math.round(h / 24))), H9 = (a, b) => hash(key + a + '|' + b), lx = (H9('쏠림', 1) - .5) * r * .5, ly = (H9('쏠림', 2) - .5) * r * .4;
+  const ridge = Array.from({ length: n }, (_, a) => .8 + H9('골', a) * .36), step = Array.from({ length: n }, (_, a) => .25 + H9('턱', a) * .45);
+  const R9 = (a, u) => { const f = step[a], q = Math.pow(1 - u, .62) * .86 + (u < f ? .14 : .02) * (1 - u); return r * 1.08 * ridge[a] * q * (.94 + H9(a, Math.round(u * m)) * .12) + (u < 1 ? r * .05 : 0); };
+  const at = (a, l) => { const u = l / m, t = (a + .5 * (l % 2) * .4) / n * TAU, q = R9(a % n, u); return iso(X + lx * u * u + Math.cos(t) * q, Y + ly * u * u + Math.sin(t) * q, z + h * (u + (l && l < m ? (H9('높', a % n + l * 31) - .5) * .5 / m : 0) - (l === m ? H9('끝', a % n) * .07 : 0))); };
+  const P = Array.from({ length: n }, (_, a) => Array.from({ length: m + 1 }, (_, l) => at(a, l))), order = Array.from({ length: n }, (_, a) => a).sort((a, b) => Math.sin((a + .5) / n * TAU + Math.PI / 4) - Math.sin((b + .5) / n * TAU + Math.PI / 4));
+  for (const a of order) { const t = (a + .5) / n * TAU, b = (a + 1) % n; if (Math.cos(t) + Math.sin(t) < -.35) continue; const lit = .98 + (Math.sin(t) - Math.cos(t)) * .18 + (H9('빛', a) - .5) * .1;
+    for (let l = 0; l < m; l++) { const f = sh(col, lit * (.9 + l / m * .16 + (H9(a, '층' + l) - .5) * .07)); poly(c, [P[a][l], P[a][l + 1], P[b][l + 1], P[b][l]], f, .6, f); }
+    if (snow) poly(c, [P[a][m - 1], P[a][m], P[b][m], mix(P[b][m - 1], P[b][m], .4)], sh('#eef3f4', .84 + lit * .16), 0);
+    if (s > .5) { const ln = P[a].slice(0, m).filter((_, l) => l === 0 || H9(a, '금' + l) > .24); if (H9(a, '금') > .35) line(c, [ln], .8, sh(col, .56)); }
+    if (!snow && s > .5) for (let l = 1; l < m; l++) if (H9(a, '풀' + l) > .8) { const q = mix(P[a][l], P[b][l], .5), w = 5 + H9(a, '떨기' + l) * 6; c.beginPath(); c.ellipse(q[0], q[1], w, w * .42, 0, 0, TAU); c.fillStyle = l % 2 ? '#7f9a58' : '#6e8a4e'; c.fill(); }
+  }
+  poly(c, P.map(q => q[m]), snow ? '#f3f6f6' : sh(col, 1.12), .5, sh(col, .8));
+};
 const pine = (c, X, Y, h) => { line(c, [[[X, Y], [X + 2, Y - h * .6]]], 2.4, '#6b4a33'); for (const [a, b, r] of [[-4, .5, 7], [6, .66, 7], [1, .9, 6]]) disc(c, X + a, Y - h * b, r, r * .5, '#53794f', .6); };
 const sword = (c, X, Y, h, col, hilt = '#7a5a28', w = 4) => { poly(c, [[X - w, Y - h * .66], [X - w * .8, Y], [X, Y + 3], [X, Y - h * .66]], sh(col, 1.18), .8); poly(c, [[X, Y - h * .66], [X, Y + 3], [X + w * .8, Y], [X + w, Y - h * .66]], sh(col, .82), .8); poly(c, [[X - w * 2.6, Y - h * .66], [X + w * 2.6, Y - h * .66], [X + w * 2, Y - h * .7], [X - w * 2, Y - h * .7]], hilt, .9); poly(c, [[X - w * .5, Y - h * .7], [X + w * .5, Y - h * .7], [X + w * .5, Y - h * .94], [X - w * .5, Y - h * .94]], sh(hilt, .75), .8); disc(c, X, Y - h * .96, w * .9, w * .9, hilt, .8); };
 const banner = (c, X, Y, h, col, mark) => { line(c, [[[X, Y], [X, Y - h]]], 1.8, DARK); line(c, [[[X, Y - h + 2], [X + 9, Y - h + 6]]], 1.4, DARK); poly(c, [[X + 1, Y - h + 3], [X + 9, Y - h + 7], [X + 9, Y - h * .3 + 3], [X + 5, Y - h * .3 - 2], [X + 1, Y - h * .3 - 1]], col, .8); if (mark) disc(c, X + 5, Y - h * .66, 2.4, 2.8, mark); };

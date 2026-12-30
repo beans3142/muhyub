@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `868ea8aec6d241d9070ce12aad3e2774612aecb97d455f990f44437ed08773f3`
+런타임 지문: `581e40cd9704793bde25aa9426e948e54d536fa0b2d17ffd40355e06ac2349b4`
 
 ## 도메인별 핵심 경로
 
@@ -1386,9 +1386,9 @@ base: `(없음)`
 | [ui/tilegates.js](../../../ui/tilegates.js) | 38 | v2/index.html #802 |
 | [ui/tilegrand.js](../../../ui/tilegrand.js) | 118 | v2/index.html #792 |
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 100 | v2/index.html #789 |
-| [ui/tilehall.js](../../../ui/tilehall.js) | 200 | v2/index.html #791 |
+| [ui/tilehall.js](../../../ui/tilehall.js) | 214 | v2/index.html #791 |
 | [ui/tilehong.js](../../../ui/tilehong.js) | 40 | v2/index.html #795 |
-| [ui/tilekit.js](../../../ui/tilekit.js) | 182 | v2/index.html #788 |
+| [ui/tilekit.js](../../../ui/tilekit.js) | 184 | v2/index.html #788 |
 | [ui/tilelair.js](../../../ui/tilelair.js) | 86 | v2/index.html #800 |
 | [ui/tileland.js](../../../ui/tileland.js) | 94 | v2/index.html #807 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #804 |
@@ -1397,7 +1397,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #794 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #803 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 258 | v2/index.html #797 |
-| [ui/tileview.js](../../../ui/tileview.js) | 209 | v2/index.html #808 |
+| [ui/tileview.js](../../../ui/tileview.js) | 210 | v2/index.html #808 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #790 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #799 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #751 |
@@ -2418,7 +2418,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 111 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 113 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
