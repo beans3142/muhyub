@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `d81f71b5185b2d338bb91acb619dab37bb177c238b22680d979edf80de8cf6c2`
+런타임 지문: `5abac3372039a652e1b10153f28dca92f7fabe8d571b77dc81c635cba970eaf6`
 
 ## 도메인별 핵심 경로
 
@@ -2441,6 +2441,7 @@ base: `(없음)`
 | [tools/checks/check_when.cjs](../../../tools/checks/check_when.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_when_words.cjs](../../../tools/checks/check_when_words.cjs) | 9 | 직접 src 목록 없음 |
 | [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 94 | 직접 src 목록 없음 |
+| [tools/checks/check_yardgates.cjs](../../../tools/checks/check_yardgates.cjs) | 12 | 직접 src 목록 없음 |
 | [tools/checks/check_yards.cjs](../../../tools/checks/check_yards.cjs) | 20 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 37 | 직접 src 목록 없음 |
 | [tools/checks/check_zone.cjs](../../../tools/checks/check_zone.cjs) | 34 | 직접 src 목록 없음 |
@@ -2448,7 +2449,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 71 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 138 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 139 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 672 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 181 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
