@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `addfc586fd26f5c7e66649e0679668d26883ea0ec824062be3b8e1c4094a8747`
+런타임 지문: `f21896d3422963c2c523707f62e48137f37f89b13b13f930cdc5bb3b7dc7bd61`
 
 ## 도메인별 핵심 경로
 
@@ -1553,12 +1553,12 @@ base: `(없음)`
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 91 | 직접 src 목록 없음 |
-| [v4/sect_say.js](../../../v4/sect_say.js) | 151 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 124 | 직접 src 목록 없음 |
+| [v4/sect_say.js](../../../v4/sect_say.js) | 190 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 126 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
-| [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
+| [v4/talk.js](../../../v4/talk.js) | 155 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 114 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 120 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 90 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
@@ -2416,6 +2416,7 @@ base: `(없음)`
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
 | [tools/checks/check_trifle.cjs](../../../tools/checks/check_trifle.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_turning.cjs](../../../tools/checks/check_turning.cjs) | 39 | 직접 src 목록 없음 |
+| [tools/checks/check_v4say.cjs](../../../tools/checks/check_v4say.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 62 | 직접 src 목록 없음 |
 | [tools/checks/check_v4seat.cjs](../../../tools/checks/check_v4seat.cjs) | 14 | 직접 src 목록 없음 |
 | [tools/checks/check_village.cjs](../../../tools/checks/check_village.cjs) | 27 | 직접 src 목록 없음 |
