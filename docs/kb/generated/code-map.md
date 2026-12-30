@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `7f593f71c2ed8be9de620cbf7e9d22ca4cbeef1b3e9f07757ea5ea35cf8811e1`
+런타임 지문: `6c25769ded40061a8fb30931feeff757a1413d952dab2cf5007230ea51af6f53`
 
 ## 도메인별 핵심 경로
 
@@ -1518,10 +1518,10 @@ base: `(없음)`
 | [v4/band.js](../../../v4/band.js) | 71 | 직접 src 목록 없음 |
 | [v4/cast.js](../../../v4/cast.js) | 36 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 223 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 225 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
-| [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
+| [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 38 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 57 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
@@ -1530,14 +1530,18 @@ base: `(없음)`
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
-| [v4/scene.js](../../../v4/scene.js) | 71 | 직접 src 목록 없음 |
+| [v4/scene.js](../../../v4/scene.js) | 73 | 직접 src 목록 없음 |
+| [v4/scenes/board.js](../../../v4/scenes/board.js) | 134 | 직접 src 목록 없음 |
+| [v4/scenes/gate.js](../../../v4/scenes/gate.js) | 152 | 직접 src 목록 없음 |
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 371 | 직접 src 목록 없음 |
 | [v4/scenes/jade.js](../../../v4/scenes/jade.js) | 292 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
+| [v4/scenes/name.js](../../../v4/scenes/name.js) | 145 | 직접 src 목록 없음 |
 | [v4/scenes/ring.js](../../../v4/scenes/ring.js) | 230 | 직접 src 목록 없음 |
 | [v4/scenes/road_men.js](../../../v4/scenes/road_men.js) | 146 | 직접 src 목록 없음 |
 | [v4/scenes/shoe.js](../../../v4/scenes/shoe.js) | 284 | 직접 src 목록 없음 |
 | [v4/scenes/street.js](../../../v4/scenes/street.js) | 249 | 직접 src 목록 없음 |
+| [v4/scenes/tab.js](../../../v4/scenes/tab.js) | 169 | 직접 src 목록 없음 |
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 87 | 직접 src 목록 없음 |
