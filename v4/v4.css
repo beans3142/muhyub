@@ -45,6 +45,7 @@ body.v4 #life .story:not(:has(#stage.history-open)) #shead{background:none!impor
 body.v4 #life .story:not(:has(#stage.history-open)) #shead .age,body.v4 #life .story:not(:has(#stage.history-open)) #shead .at,body.v4 #life .story #shead .era{display:none}
 body.v4 #life .story:not(:has(#stage.history-open)) #shead #historyToggle{background:var(--lq)!important;border:1px solid var(--gl2)!important;border-radius:0!important;color:var(--tx)!important;text-shadow:none;margin-left:auto}
 body.v4 #stage:not(.cine-on):not(.history-open){background:none!important}
+body.v4 #life .story.v4-front.v4-front:not(:has(#stage.history-open)){background:var(--front) center 70%/cover!important}
 body.v4 #outGo,body.v4 #outWhy{display:none!important}
 @media(prefers-reduced-motion:reduce){#v4veil,#v4sky,body.v4 #life .info{transition:none}#v4bar.ev,#v4here.open .card{animation:none}}
 /* 자동은 화면 오른쪽 위에서 고른다. 서랍 안의 같은 단추는 감추고, 업적 알림은 서랍을 열어도 글을 가리지 않는다 */

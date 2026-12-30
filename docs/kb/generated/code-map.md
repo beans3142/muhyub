@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `eaa5816523eb55c1b1d4a5fec02c82472793ba32bcf66bb440d40543a556676f`
+런타임 지문: `addfc586fd26f5c7e66649e0679668d26883ea0ec824062be3b8e1c4094a8747`
 
 ## 도메인별 핵심 경로
 
@@ -1394,7 +1394,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #793 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #801 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 256 | v2/index.html #796 |
-| [ui/tileview.js](../../../ui/tileview.js) | 206 | v2/index.html #806 |
+| [ui/tileview.js](../../../ui/tileview.js) | 208 | v2/index.html #806 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #798 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #750 |
@@ -1520,7 +1520,7 @@ base: `(없음)`
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 64 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 93 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 244 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 248 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
@@ -1558,8 +1558,8 @@ base: `(없음)`
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 112 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 89 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 114 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 90 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 31 | 직접 src 목록 없음 |
