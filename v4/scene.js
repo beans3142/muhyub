@@ -22,9 +22,11 @@ const busy = P => !P.alive || P.age < 6 || P.road || P.jail || P.captivity || P.
 SC.live = P => { const l = st(P).live; return l ? BY[l.id] : null; }; const both = P => { const l = st(P).live; return l ? [l.id, ...(l.or || [])].map(k => BY[k]).filter(Boolean) : []; };
 const pass = (P, s) => { st(P).done[s.id] = { mo: now(P), out: '놓침' }; };
 SC.month = P => { const T = st(P), t = now(P); V4.garb.month(P); if (T.live) { const s = BY[T.live.id]; if (!s || P.place !== T.live.place || t > T.live.till) { const was = T.live; const l9 = both(P); T.live = null; if (s) { l9.forEach(q => pass(P, q)); if (s.miss && was.place === P.place) LIFE._in.say(P, s.miss, 'bond', P.month); } } else return null; }
-  if (busy(P) || t - (T.last || 0) < 3) return null; const l = SC.list.filter(s => !s.part && !T.done[s.id] && s.ok(P, SC)); if (!l.length) return null; const s = l.sort((a, b) => (b.need ? 1 : 0) - (a.need ? 1 : 0) || H(P, a.id) - H(P, b.id))[0]; if (H(P, s.id + '|' + t) > (s.rate || .5)) return null; T.live = { id: s.id, or: s.or || [], place: P.place, mo: t, till: t + (s.months || 6) }; SC.fresh = true; return s; };
+  if (busy(P) || t - (T.last || 0) < 3) return null; const l = SC.list.filter(s => !s.part && !T.done[s.id] && bound9(P, s) && s.ok(P, SC)); if (!l.length) return null; const s = l.sort((a, b) => (b.need ? 1 : 0) - (a.need ? 1 : 0) || H(P, a.id) - H(P, b.id))[0]; if (H(P, s.id + '|' + t) > (s.rate || .5)) return null; T.live = { id: s.id, or: s.or || [], place: P.place, mo: t, till: t + (s.months || 6) }; SC.fresh = true; return s; };
 // 다니던 무리와 마주쳐 그 자리에서 여는 장면(v4/band.js). 달마다 고르는 장면과 따로 돌고, 기다리던 장면은 그대로 둔다. band: '순찰'|'흑도'|'녹림'  after 끝난 뒤 '달아난다'  again 다시 열릴 때까지의 달
-SC.can = (P, s) => { const d = st(P).done[s.id]; return (!d || s.again && now(P) - d.mo >= s.again) && !busy9(P) && s.ok(P, SC); }; const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
+SC.can = (P, s) => { const d = st(P).done[s.id]; return (!d || s.again && now(P) - d.mo >= s.again) && !busy9(P) && bound9(P, s) && s.ok(P, SC); };
+// 산채에 잡혀 자라는 아이에게는 집 앞 골목도 이웃도 없다. 집에서 여는 이야기는 산을 내려온 뒤에야 온다(2026-12-30)
+const bound9 = (P, s) => !(P.lot && P.lot.k === '산채' && s.at === '집'); const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
 SC.start = (id, o = {}) => { if (!BY[id]) return false; SC.job = { id, done: o.done, vars: o.vars || {} }; F().settle('scene'); return true; };
 // 도는 동안은 이미 그 사람 앞에 서 있다. flow.js(fresh9)가 이 장면을 지도에 한 번 더 놓지 않는다
 const facing = function* (P, it) { SC.playing = P; try { return yield* it; } finally { SC.playing = null; } };

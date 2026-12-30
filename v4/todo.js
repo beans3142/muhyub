@@ -40,11 +40,11 @@ let far9 = ['', null]; const roads = (P, K) => { const key = [P.seed, P.year, P.
   const pick = new Set(), take = l => l.filter(x => !pick.has(x.id) && pick.add(x.id)).map(tell), own = take(all.filter(x => mine.includes(x.id))), L9 = LIFE.WAYS.light(P), leap = L9 && !L9.why ? L9.range : 0, by = take(lim(all.filter(x => !pick.has(x.id)), leap ? 4 : own.length ? 5 : 6)), run = take(lim(leap ? all.filter(x => !pick.has(x.id) && x.d <= Math.min(leap, 110)).sort((a, b) => (G.PLACES2[b.id].v || 1) - (G.PLACES2[a.id].v || 1) || a.d - b.d) : [], 4)), been = take(lim(all.filter(x => !pick.has(x.id) && K.trod(x.id)), 3)); far9 = [key, { own, by, run, been }]; return far9[1]; };
 
 const TABS = [['now', '지금'], ['art', '수련'], ['road', '길'], ['folk', '사람'], ['shop', '들를 곳'], ['news', '소식과 일']];
-const build = (P, K) => { const r = K.rest, stay = r || K.lodge, to = r ? '' : stay ? WAYTO[stay] : '', cell = r === 'cell', bound = cell || !!P.captivity, T = arts(P), me = K.me, out = {}, B = { now: [], art: [], road: [], folk: [], shop: [], news: [] }, put = (k, t, f, o) => B[k].push(Object.assign({ t, f }, o)), head = (k, h) => B[k].push({ h });
+const build = (P, K) => { const r = K.rest, stay = r || K.lodge, den = stay === 'home' && P.lot && /^(산채|채주)$/.test(P.lot.k), to = r ? '' : den ? '산채로 가서' : stay ? WAYTO[stay] : '', cell = r === 'cell', bound = cell || !!P.captivity, T = arts(P), me = K.me, out = {}, B = { now: [], art: [], road: [], folk: [], shop: [], news: [] }, put = (k, t, f, o) => B[k].push(Object.assign({ t, f }, o)), head = (k, h) => B[k].push({ h });
   // 지금
   if (K.scenes.length) { head('now', '눈앞의 일'); for (const g of K.scenes) put('now', g.b, g.f, { s: g.t, tall: 1 }); }
   if (K.by.length) { head('now', '곁에서'); for (const x of K.by) put('now', x.t, x.f, { s: x.s }); }
-  if (stay) { head('now', cell ? '갇힌 채' : r === 'camp' ? '불을 피우고' : r === 'any' ? '여기서' : `${AT[stay]}에서`); for (const [a, t] of stay === 'camp' ? DUR.filter(x => x[0] !== 'season') : DUR) put('now', `${t} 지낸다`, () => K.stay(a), { s: to, on: a === K.last }); }
+  if (stay) { head('now', cell ? '갇힌 채' : r === 'camp' ? '불을 피우고' : r === 'any' ? '여기서' : `${den ? '산채' : AT[stay]}에서`); for (const [a, t] of stay === 'camp' ? DUR.filter(x => x[0] !== 'season') : DUR) put('now', `${t} 지낸다`, () => K.stay(a), { s: to, on: a === K.last }); }
   // 수련
   if (stay && K.breath) { head('art', '기운'); put('art', '운기조식을 한다', K.breath.why ? null : K.sit, { s: K.breath.why || to || '한나절', no: !!K.breath.why }); }
   if (stay && T.length) { head('art', '무공'); for (const a of T) put('art', `「${a.def.n}」에 매달린다`, null, { to: 'on:' + a.def.n, s: a === main(P) ? '으뜸으로 쓴다' : '' }); }

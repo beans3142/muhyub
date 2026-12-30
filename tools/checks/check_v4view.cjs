@@ -17,5 +17,7 @@ sv.listen(0, '127.0.0.1', async () => {
     await roll(-120, 14); await wait(1300); must(await W() < w0, `휠을 올리면 가까워진다: ${Math.round(await W())}`);
     // 배율마다 내 말과 남의 말이 화면에서 충분히 큰가(어른 키로 잰다)
     for (const [w, me, he] of [[150, 140, 130], [240, 95, 90], [600, 52, 46], [1200, 52, 46], [3000, 36, 30]]) { await p.evaluate(w => V4.stage.width(w), w); const h = await p.evaluate(() => { const S = V4.stage, k = S.me.cm, t = q => S.spot(Object.assign({}, S.me, q))[2]; const r = [t({ cm: 168 }), t({ cm: 168, me: 0 })]; S.me.cm = k; return r; }); must(h[0] >= me && h[1] >= he, `너비 ${w}: 나 ${Math.round(h[0])}점, 남 ${Math.round(h[1])}점`); }
+    // 어느 틈에 Space를 눌러도 세월이 표시 없이 서지 않는다. 옛 화면의 멈춤 글쇠로 새던 결함(2026-12-30)
+    { let stuck = 0; for (let i = 0; i < 40; i++) { await p.keyboard.press('Space'); await wait(230 + i % 5 * 170); if (await p.evaluate(() => Game.paused && !document.querySelector('dialog[open]'))) stuck++; } must(!stuck, `Space를 마흔 번 눌러도 세월이 멈춘 채 남지 않는다: ${stuck}`); }
   } catch (e) { bad.push(e.message.slice(0, 300)); }
   await b.close(); sv.close(); bad.forEach(x => console.log('걸림 ' + x)); console.log(bad.length ? `걸린 곳 ${bad.length}` : '걸린 곳 없음'); process.exit(bad.length ? 1 : 0); });

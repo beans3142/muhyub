@@ -127,7 +127,7 @@ const tavern = function* (P, D, K, role9) {
     if (res.id === 'alone') { sat = true; if (!spent && P.wealth >= 0.05) { P.wealth = Math.max(0, P.wealth - 0.05); spent = true; } const t = fresh(P, 'chat', D.chatter); say(P, t, 'muted'); line = D.out ? D.out[talks.length ? 0 : 1] : talks.length ? '"저쪽 상에서 하는 말이나 들어 보시오. 나는 못 들은 것으로 하겠소."' : '"요즘은 조용하오. 다음 장에나 새 말이 돌 것이오."';
       yield* noteView(K, [t]); continue; }
   }
-  return fresh(P, 'bill', D.bill);
+  const bill = fresh(P, 'bill', D.bill); return spent || sat ? bill : '자리에서 일어나 밖으로 나왔다.'; // 시킨 것이 없으면 값을 치렀다고 하지 않는다
 };
 const lastLines = (P, from) => ((P.log && P.log[P.log.length - 1] || {}).lines || []).slice(from).map(l => String(l.t).replace(/<[^>]+>/g, ''));
 const lineCount = P => ((P.log && P.log[P.log.length - 1] || {}).lines || []).length;
