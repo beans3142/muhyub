@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `447ea85f374a18663c2fc58b38d68a47e823eeb9d8cd837fe727337ea9a17748`
+런타임 지문: `eaa5816523eb55c1b1d4a5fec02c82472793ba32bcf66bb440d40543a556676f`
 
 ## 도메인별 핵심 경로
 
@@ -1394,7 +1394,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #793 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #801 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 256 | v2/index.html #796 |
-| [ui/tileview.js](../../../ui/tileview.js) | 196 | v2/index.html #806 |
+| [ui/tileview.js](../../../ui/tileview.js) | 206 | v2/index.html #806 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #798 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #750 |
@@ -1547,14 +1547,14 @@ base: `(없음)`
 | [v4/scenes/rope.js](../../../v4/scenes/rope.js) | 171 | 직접 src 목록 없음 |
 | [v4/scenes/shoe.js](../../../v4/scenes/shoe.js) | 284 | 직접 src 목록 없음 |
 | [v4/scenes/sticks.js](../../../v4/scenes/sticks.js) | 204 | 직접 src 목록 없음 |
-| [v4/scenes/street.js](../../../v4/scenes/street.js) | 258 | 직접 src 목록 없음 |
+| [v4/scenes/street.js](../../../v4/scenes/street.js) | 270 | 직접 src 목록 없음 |
 | [v4/scenes/tab.js](../../../v4/scenes/tab.js) | 169 | 직접 src 목록 없음 |
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 91 | 직접 src 목록 없음 |
 | [v4/sect_say.js](../../../v4/sect_say.js) | 151 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 120 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 124 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
@@ -2410,7 +2410,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 109 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 111 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
