@@ -30,7 +30,7 @@ C.work = ms => { if (crew.length) crew.forEach((c, i) => { while (c.n < 2) { con
   else { const t = performance.now(); let n = 0; while (Q.size && (!n || performance.now() - t < ms)) { const b = next(), [, who, i, h, g] = b[1]; let s = null; try { s = G.PIECES.bake(who, i / 16 * TAU, h, g); } catch (e) { console.warn(e); } keep(b[0], s); n++; } }
   // 오래 안 나온 사람의 그림은 버린다
   if (used.size > 70) for (const [who] of [...used].sort((a, b) => a[1] - b[1]).slice(0, 25)) { used.delete(who); G.PIECES.clear(who); if (crew.length) crew[mine(who)].w.postMessage({ drop: who }); for (const M of [S, Q, fly]) for (const k of [...M.keys()]) if (k.startsWith(who + '|')) { M.delete(k); /* 닫지 않는다. 화면의 말이 아직 그 그림을 쥐고 있을 수 있다(닫으면 그 프레임의 그리기가 멈춘다) */ } } return Q.size + fly.size; };
-C.idle = () => !Q.size && !fly.size; C.count = () => [S.size, Q.size + fly.size];
+C.idle = () => !Q.size && !fly.size; C.count = () => [S.size, Q.size + fly.size]; C.mem = () => { let n = 0; for (const s of S.values()) if (s) n += s.c.width * s.c.height * 4; return n / 1048576; };
 // 사람의 키(센티미터). 그림마다 정해 둔 키를 그대로 쓴다(ui/core.js heightScale)
 C.cm = (id, o) => { try { const f = figFit(id, o.age), h = heightScale(id, o.tr || o.traits, o.age, o.sex, o.key || o.uid || o.name || id) * f.fh * 170; return Math.max(60, Math.min(205, h || 165)); } catch (e) { return 165; } };
 })(window);

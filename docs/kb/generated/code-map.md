@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `a61742ebf3d6f4dfd2307187a4676b0261d51f9209c56c5b9fa52dfb3fa1647f`
+런타임 지문: `99b184e24194d493824cfc018ca21e00d77a1a50440c12a0ad6f2bb740c39906`
 
 ## 도메인별 핵심 경로
 
@@ -1296,7 +1296,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #736 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #680 |
-| [engine/life.js](../../../engine/life.js) | 11305 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11313 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1370,7 +1370,7 @@ base: `(없음)`
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #768 |
 | [ui/piece_carve.js](../../../ui/piece_carve.js) | 58 | 직접 src 목록 없음 |
 | [ui/piece_leads.js](../../../ui/piece_leads.js) | 209 | 직접 src 목록 없음 |
-| [ui/pieces.js](../../../ui/pieces.js) | 304 | 직접 src 목록 없음 |
+| [ui/pieces.js](../../../ui/pieces.js) | 314 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #919 |
 | [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #923 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #758 |
@@ -1394,7 +1394,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #793 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #801 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 256 | v2/index.html #796 |
-| [ui/tileview.js](../../../ui/tileview.js) | 189 | v2/index.html #806 |
+| [ui/tileview.js](../../../ui/tileview.js) | 191 | v2/index.html #806 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #798 |
 | [ui/triset.js](../../../ui/triset.js) | 7 | v2/index.html #750 |
@@ -1520,11 +1520,11 @@ base: `(없음)`
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 64 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 93 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 228 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 232 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
-| [v4/grid.js](../../../v4/grid.js) | 40 | 직접 src 목록 없음 |
+| [v4/grid.js](../../../v4/grid.js) | 44 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 57 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
 | [v4/hong.js](../../../v4/hong.js) | 71 | 직접 src 목록 없음 |
@@ -1532,7 +1532,7 @@ base: `(없음)`
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
-| [v4/scene.js](../../../v4/scene.js) | 71 | 직접 src 목록 없음 |
+| [v4/scene.js](../../../v4/scene.js) | 76 | 직접 src 목록 없음 |
 | [v4/scenes/board.js](../../../v4/scenes/board.js) | 134 | 직접 src 목록 없음 |
 | [v4/scenes/flag.js](../../../v4/scenes/flag.js) | 167 | 직접 src 목록 없음 |
 | [v4/scenes/gate.js](../../../v4/scenes/gate.js) | 152 | 직접 src 목록 없음 |
@@ -1550,8 +1550,8 @@ base: `(없음)`
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
-| [v4/sect.js](../../../v4/sect.js) | 87 | 직접 src 목록 없음 |
-| [v4/sect_say.js](../../../v4/sect_say.js) | 140 | 직접 src 목록 없음 |
+| [v4/sect.js](../../../v4/sect.js) | 89 | 직접 src 목록 없음 |
+| [v4/sect_say.js](../../../v4/sect_say.js) | 151 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 120 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |

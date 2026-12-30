@@ -1,5 +1,5 @@
 // v4 걷기의 바닥(설계: docs/design/world/v4-map-walk.md). 칸 지도(ui/tilecity.js)의 판을 읽어 어디를 걸을 수 있고 어느 길로 가는지 정한다. 화면은 모른다.
-//  V4.grid(o) → { ok(i, j) 설 수 있는 칸인가, z(x, y) 발밑 높이, path([x, y], [x, y], { hop }) → [[x, y, 담인가]], near(i, j) 가장 가까운 설 수 있는 칸, door(spot) 그 자리의 문 앞 칸 }
+//  V4.grid(o) → { ok(i, j) 설 수 있는 칸인가, z(x, y) 발밑 높이, path([x, y], [x, y], { hop }) → [[x, y, 담인가]], span(A, B) 걸어가는 길이, near(i, j) 가장 가까운 설 수 있는 칸, door(spot) 그 자리의 문 앞 칸 }
 // 집과 물과 성벽은 막힌다. 낮은 울타리는 사립문이 있는 것으로 보되, 축대 위의 난간(b.rail)은 막힌 것으로 친다. 담은 막지 않되 아주 멀리 돌아가는 값으로 친다. 그래서 문이 있으면 문으로 가고, 문이 없거나 마음먹으면(hop) 넘는다.
 (function (G) {
 'use strict';
@@ -35,6 +35,10 @@ V4.grid = o => {
   // 큰길에서 걸어 닿는 칸. 집 사이에 갇힌 마당을 문 앞으로 삼으면 그 집에 아무도 들어가지 못한다(2026-12-30: 객잔·나루터·대장간 여럿이 그랬다)
   let rc = null; const linked = (i, j) => { if (!o.hub || n > 400) return true; if (!rc) { rc = new Uint8Array(n * n); const h = near(o.hub[0], o.hub[1]); if (h) { const q = [h[0] * n + h[1]]; rc[q[0]] = 1; for (let k = 0; k < q.length; k++) { const x = Math.floor(q[k] / n), y = q[k] % n; for (const [a, b] of D8) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u >= n || v >= n || rc[u * n + v] || a && b && (!ok(u, y) || !ok(x, v)) || !step(x, y, u, v, false, false)) continue; rc[u * n + v] = 1; q.push(u * n + v); } } } } return !!rc[i * n + j]; };
   const door = s => { const c = s.door ? near(s.door[0], s.door[1]) : near(s.i + (s.w || 1) / 2, s.j + (s.d || 1) + .2); if (!c || linked(c[0], c[1])) return c; const w = s.w || 1, d = s.d || 1; let best = null; for (let i = s.i - 12; i < s.i + w + 12; i++) for (let j = s.j - 12; j < s.j + d + 12; j++) { if (!ok(i, j) || !linked(i, j)) continue; const a = Math.max(s.i - i, i - s.i - w + 1, 0), b = Math.max(s.j - j, j - s.j - d + 1, 0), v = Math.hypot(a, b) + (o.at(i, j).t === '길' ? 0 : .6) + Math.hypot(i - c[0], j - c[1]) * .05; if (!best || v < best[0]) best = [v, i, j]; } return best ? [best[1], best[2]] : c; };
-  return o.v4g = { n, ok, z, path, near, door, linked, cost, crossed, wall, solid, pass };
+  // 고을을 나서고 들어서는 자리. 호수와 강가에서는 끝 칸 곁의 섬이나 끊긴 뭍이 아니라, 걸어서 닿는 가장 가까운 칸이다
+  const exit = d => { const x = Math.max(3, Math.min(n - 4, Math.floor(d.end[0]))), y = Math.max(3, Math.min(n - 4, Math.floor(d.end[1]))), c = near(x, y, 24); if (c && linked(c[0], c[1])) return c; for (let r = 1; r < n; r++) { let best = null; for (let a = -r; a <= r; a++) for (const [i, j] of [[x + a, y - r], [x + a, y + r], [x - r, y + a], [x + r, y + a]]) { if (i < 0 || j < 0 || i >= n || j >= n || !ok(i, j) || !linked(i, j)) continue; const v = Math.hypot(i - x, j - y); if (!best || v < best[0]) best = [v, i, j]; } if (best) return [best[1], best[2]]; } return c; };
+  // 길의 실제 길이. path는 꺾이는 점만 주므로 점의 수로 재면 담을 빙 돌아가는 길도 짧아 보인다
+  const span = (A, B) => { const p = path(A, B); if (!p || !p.length) return 1e9; let d = 0, a = A; for (const q of p) { d += Math.hypot(q[0] - a[0], q[1] - a[1]); a = q; } return d; };
+  return o.v4g = { span, exit, n, ok, z, path, near, door, linked, step, cost, crossed, wall, solid, pass };
 };
 })(typeof window !== 'undefined' ? window : globalThis);

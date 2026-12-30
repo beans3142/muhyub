@@ -9063,7 +9063,14 @@ function soloMonth(P) {
   else if (P.career && sl.includes('생업')) { P.wealth += 1; say(P, '따로 나서지 않고 하던 벌이를 이었다.', 'muted', P.month); }
   else say(P, '따로 나서지 않고 조용히 한 달을 보냈다.', 'muted', P.month);
 }
-function* opportunity(P, withTravel) {
+// 한 칸만 여는 판. 고르지 않고 일어서도 달이 가지 않는다
+const PAGE = { 소속: ['소속의 일', '윗자리에 앉은 사람들이 찻잔을 앞에 두고 둘러앉았다.'], 나: ['내 일', '해야지 하고 미뤄 둔 일들을 꼽아 보았다.'], 세상: ['바깥일', '옆자리에서 오가는 말에 귀를 기울였다.'] };
+function* onePage(P, k, l) {
+  if (!l.length) { say(P, k === '소속' ? '지금은 따로 의논할 일이 없었다.' : k === '나' ? '당장 손댈 일은 떠오르지 않았다.' : '오늘은 귀담아들을 이야기가 없었다.', 'muted', P.month); return; }
+  const c = yield { ask: PAGE[k][0], due: true, text: PAGE[k][1], month: P.month, options: l.map(o => [o.n, o.hint || '']).concat([['다음에 한다', '']]) };
+  if (c >= l.length) return; say(P, `▸ ${l[c].n}`, 'pick', P.month); yield* l[c].go();
+}
+function* opportunity(P, withTravel, only) { // only: 네 칸 가운데 한 칸만 연다. v4에서는 저절로 뜨지 않고 그 일을 볼 자리에 가서 내가 연다(v4/scene.js SC.board)
   if (P.age < 10 || P.plan === '폐관') return; // 문을 걸어 잠근 해에는 바깥일을 고르지 않는다
   if (LIFE.CULT && LIFE.CULT.inGwan && LIFE.CULT.inGwan(P)) return; // 마도관 관생은 담 밖의 일을 고르지 않는다. 다섯 해 동안 죽을 자리는 시험이다(2026-12-10)
   P.actUsed = P.actUsed || {};
@@ -9084,14 +9091,15 @@ function* opportunity(P, withTravel) {
   if (LIFE.W) LIFE.W.filterOffers(P, pool);
   // 소속에 몸담은 사람은 고를 일이 없는 달에도 가끔 소속의 하루가 지나간다(2026-12-02)
   const rt = LIFE.E && LIFE.E.routineName && LIFE.E.routineName(P);
-  if (!pool.length) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
+  if (!pool.length && !only) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
   // 여러 갈래에서 모인 일을 섞어 넷만 보인다
   // 특성으로 막히는 일(겁이 많으면 도장 깨기 못 함 등)은 미리 빼고 센다. 물음 감싸개가 나중에 빼면 머리말의 「세 가지」에 둘만 보였다(2026-12-15 감사)
   if (LIFE.traitBlocked) for (let j = pool.length - 1; j >= 0; j--) if (LIFE.traitBlocked(P, pool[j].n)) pool.splice(j, 1);
-  if (!pool.length) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
+  if (!pool.length && !only) { if (rt && P.R() < 0.35) yield* LIFE.E.routine(P); return; }
   // 행동판(v3 설계 4장): 사람·소속·나·세상 네 칸. 칸을 고르면 그 칸의 일 가운데 넷까지 보인다. 사람 칸은 사람을 고른 뒤 그 관계의 동사가 붙는다(engine/organizations/board.js)
   if (rt) for (let j = pool.length - 1; j >= 0; j--) if (pool[j].n === rt[0]) pool.splice(j, 1); // 소속의 일과는 늘 맨 끝 「하던 대로」 자리에 있다. 같은 일이 칸 안에 한 번 더 들어가 머리말 개수가 어긋나던 것(2026-12-16)
   const grp = { 사람: [], 소속: [], 나: [], 세상: [] }; for (const x of pool) (grp[x._g] || grp.세상).push(x);
+  if (only) { yield* onePage(P, only, grp[only].reverse().slice(0, 5)); return; }
   // 사람 칸: 닿는 사람마다 한 줄. 고르면 그 관계의 동사 표가 열린다(engine/organizations/board.js → engine/relationships/rapport.js ACTS)
   if (LIFE.BOARD && P.age >= 12) for (const n of LIFE.BOARD.people(P).slice(0, 3)) grp.사람.unshift({ n: LIFE.BOARD.label(P, n), hint: LIFE.REL && LIFE.REL.attitude ? LIFE.REL.attitude(P, n) : '', go: function* () { P.rpWant = n.id; yield* LIFE.RP.visitNow(P); } });
   const CAT = [['사람', '사람을 찾는다'], ['소속', '소속의 일을 본다'], ['나', '내 일을 돌본다'], ['세상', '바깥일에 나선다']], cats = CAT.filter(([k]) => grp[k].length);
@@ -9408,7 +9416,7 @@ function conquestOffers(P) {
     } else if (!P.flags.unified) say(P, `큰 세력 가운데 ${J(C.name, '을를')} 따르는 곳: ${U.won.concat(U.allied).map(id => facDef(id).n).join(', ') || '아직 없다'}. ${(r => r <= 0 ? '천하가 내 깃발 아래 모였다.' : r <= 3 ? '천하가 거의 손에 들어왔다.' : r <= 7 ? '절반은 넘었다. 아직 버티는 곳이 많다.' : '일통은 아직 멀다.')(12 - unifyPts(P))}${greatLeft.length ? ` 아직 고개를 숙이지 않은 천하 대문파: ${greatLeft.map(x => x.n).join(', ')}.` : ''}${U.coal ? ` 반${C.name} 연합이 서 있는 한 일통은 없다.` : ''}`, 'muted', P.month);
   } }];
 }
-LIFE.conquestOffers = conquestOffers;
+LIFE.conquestOffers = conquestOffers; LIFE.board = opportunity;
 // ---------- 견제(2026-12-03): 대의명분, 반(反) 연합, 먼저 쳐들어오는 세력 ----------
 // 내 깃발이 커질수록 남은 큰 세력들이 겁을 먹는다. 명분 없는 싸움과 악명은 그 겁을 키운다.
 // 겁이 쌓이면 서로 손을 잡아 연합을 만들고, 연합이 서 있는 동안에는 일통을 선포할 수 없다. 겁이 크면 먼저 쳐들어온다.
