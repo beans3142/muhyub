@@ -19,7 +19,7 @@ const src = list.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n'
 for (const s of SC.list) { if (BY[s.id]) say(s.id, '이름이 겹친다'); BY[s.id] = s; }
 for (const s of SC.list) {
   if (!SPOT.test(s.at || '')) say(s.id, `모르는 자리: ${s.at}`); if (!s.call || !s.word) say(s.id, '부르는 글이 없다'); if (!(s.men || []).length) say(s.id, '서 있을 사람이 없다'); if ((!s.part || s.band) && !s.ok) say(s.id, '열리는 조건이 없다'); if (!s.part && !s.miss) say(s.id, '지나쳤을 때의 글이 없다');
-  for (const m of s.men || []) if (!(s.cast || {})[m] && !(s.kin || {})[m]) say(s.id, `모르는 사람: ${m}`); if (s.guide && !s.men.includes(s.guide)) say(s.id, '앞장설 사람이 서 있지 않다');
+  for (const m of s.men || []) if (!(s.cast || {})[m] && !(s.kin || {})[m]) say(s.id, `모르는 사람: ${m}`); if (s.pool && !/^(kid|man|woman|old|mart|monk|poor)$/.test(s.pool)) say(s.id, `모르는 구경꾼 무리: ${s.pool}`); /* v4/folk.js pool. 틀리면 지도가 그 자리에서 멈춘다 */ if (s.guide && !s.men.includes(s.guide)) say(s.id, '앞장설 사람이 서 있지 않다');
   for (const b of s.bark || []) if (!s.men[b[0]]) say(s.id, `말할 사람이 없는 말: ${b[1]}`); for (const t of [s.call, s.word, s.miss, s.fork, s.go, ...(s.bark || []).map(b => b[1])]) if (/[0-9]/.test(t || '')) say(s.id, `글에 숫자: ${t}`); }
 // 실제로 돌리며 대본을 하나하나 살핀다
 const seen = new Map(), shown = {}, outs = {}; let asks = 0, runs = 0; const s0 = LV.script;

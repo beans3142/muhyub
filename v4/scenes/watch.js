@@ -228,7 +228,7 @@ tale({ id: 'watch3', part: 1, n: '아침의 물음', at: '문파', call: '한 �
 // 4 ─ 새로 아는 것: 딱따기를 배운 사람이 피난길을 이끈다. 걸린 것: 안개 속에 갇힌 사람들
 tale({ id: 'watch4', n: '안개 속의 딱따기', at: '성문', night: 1, months: 5, rate: .35, need: 1, call: '성문 밖 어둠 속에서 딱따기 소리가 두 번 난다', word: '소리 나는 쪽으로 간다', men: ['도경'], crowd: 4, bark: [[0, '두 번이면 와도 된다. 세 번이면 엎드려라.']],
   ok: P => SC.since(P, 'watch3') >= 84 && SC.out(P, 'watch3') !== '놓침' && P.age >= 23 && P.age <= 42 && free(P), miss: '밤에 성문 밖에서 딱따기 소리가 났다고 했다. 산길을 넘던 사람들 가운데 몇이 돌아오지 못했다.' }, function* (s) {
-  const P = s.P, r = yield* s.talk({ id: 'watch4', t: '안개 속의 딱따기', bg: 'pass_night', play: `
+  const P = s.P, r = yield* s.talk({ id: 'watch4', t: '안개 속의 딱따기', bg: 'town3_night', play: `
 밤늦게 성문을 지나는데 어둠 속에서 딱따기 소리가 두 번 났다. 산문에서 듣던 그 소리였다. 피난 보따리를 멘 사람들 앞에 도경이 서 있었다.
 [야경살림&!야경부름] 도경: 두 번 치고 온 보람이 있군. 네가 그날 아침 세워 준 목숨이다.
 [야경살림&야경부름] 도경: 그날 밤에는 나를 쫓게 하더니 이튿날에는 석 노인을 감쌌다지. 둘 다 기억하고 있다.
@@ -288,7 +288,7 @@ tale({ id: 'watch4', n: '안개 속의 딱따기', at: '성문', night: 1, month
 // 5 ─ 맺음
 tale({ id: 'watch5', n: '빈 초소', at: '성문', months: 9, rate: .4, need: 1, call: '성문 옆 작은 초소에서 누가 딱따기를 깎고 있다', word: '들여다본다', men: ['도경'], crowd: 2, pool: 'kid', bark: [[0, '두 번. 천천히. 그래, 자는 사람이 놀라지 않게.']],
   ok: P => SC.since(P, 'watch4') >= 18 && SC.out(P, 'watch4') !== '놓침' && P.age <= 60 && free(P), miss: '성문 옆 초소에 새 야경꾼이 왔다. 밤마다 두 번씩 치는 소리가 고르다고들 했다.' }, function* (s) {
-  const P = s.P, r = yield* s.talk({ id: 'watch5', t: '빈 초소', bg: 'pass', play: `
+  const P = s.P, r = yield* s.talk({ id: 'watch5', t: '빈 초소', bg: 'town3', play: `
 성문 옆 초소에서 도경이 나무를 깎아 딱따기를 만들고 있었다. 아이 둘이 옆에서 다 만든 것을 두드려 보고 있었다.
 [야경넘음] 도경: 그날 넘은 사람들이 이 고을에 자리를 잡았어. 밤에 돌 사람이 있어야 잔다고 해서 내가 맡았다.
 [야경끊김] 도경: 그날 넷을 잃었다. 그 뒤로 고개는 안 넘는다. 이 고을에서 밤만 돈다.

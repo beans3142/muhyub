@@ -290,7 +290,7 @@ tale({ id: 'wall3c', part: 1, n: '쌀자루 표', at: '장터', call: '봉 씨�
 // 4 ─ 새로 아는 것: 묵이는 이제 시키는 글을 쓴다. 우물에 독이 있다는 방은 거짓이다. 걸린 것: 강 건너 마을
 tale({ id: 'wall4', n: '성문의 방', at: '성문', months: 5, rate: .4, need: 1, call: '성문에 새 방이 붙었다. 획 끝이 두 갈래로 갈라져 있다', word: '방 앞에 선 사람을 부른다', props: { 묵이: '벽보' }, men: ['묵이', '조 대주'], crowd: 3, bark: [[1, '풀이 마를 때까지 지켜라. 뜯는 놈은 잡아 오고.'], [0, '예. 알겠습니다.']],
   ok: P => SC.since(P, 'wall3c') >= 72 && SC.out(P, 'wall3c') !== '놓침' && P.age >= 17 && P.age <= 32 && free(P), miss: '성문에 붙은 방을 보고 사람들이 강 건너 마을에 불을 질렀다. 나중에 우물에는 독이 없었다는 말이 돌았다.' }, function* (s) {
-  const P = s.P, side = P.member && G.V2 && V2.mySide ? V2.mySide(P) : null, sa = side === '사' || side === '마', r = yield* s.talk({ id: 'wall4', t: '성문의 방', bg: 'pass', play: `
+  const P = s.P, side = P.member && G.V2 && V2.mySide ? V2.mySide(P) : null, sa = side === '사' || side === '마', r = yield* s.talk({ id: 'wall4', t: '성문의 방', bg: 'town3', play: `
 성문을 지나는데 새로 붙은 방의 글씨가 눈에 걸렸다. 획 끝이 두 갈래로 갈라져 있었다. 방 앞에 선 글쟁이는 어른이 된 묵이였다.
 방에는 강 건너 마을 사람들이 사파와 짜고 우물에 독을 풀었다고 적혀 있었다. 무림맹 지부의 도장이 찍혀 있었다.
 묵이(목소리를 낮추며): 너구나. 그때처럼 물어봐 줘. 이거 맞는 말이냐고.
@@ -361,7 +361,7 @@ tale({ id: 'wall4', n: '성문의 방', at: '성문', months: 5, rate: .4, need:
   s.tag(r === '막음' ? '방막음' : r === '늦음' ? '방늦음' : '방외면'); const M = s.who('묵이'); LIFE.SIDE.meet(P, M, r === '지나감' ? '아는 사람' : '벗', 0); M.far = true; return r; });
 
 // 5 ─ 맺음. 붓이 내 손에 온다
-tale({ id: 'wall5', n: '붓 한 자루', at: '책방', months: 9, rate: .4, need: 1, call: '책방 앞에서 낯익은 사람이 아이들에게 글을 가르친다', word: '들러 본다', props: { 묵이: '헌책방' }, men: ['묵이'], crowd: 3, pool: 'child', bark: [[0, '쓰기 전에 먼저 뭘 하라고 했지? 그래, 물어보는 거다.']],
+tale({ id: 'wall5', n: '붓 한 자루', at: '책방', months: 9, rate: .4, need: 1, call: '책방 앞에서 낯익은 사람이 아이들에게 글을 가르친다', word: '들러 본다', props: { 묵이: '헌책방' }, men: ['묵이'], crowd: 3, pool: 'kid', bark: [[0, '쓰기 전에 먼저 뭘 하라고 했지? 그래, 물어보는 거다.']],
   ok: P => SC.since(P, 'wall4') >= 18 && SC.out(P, 'wall4') !== '놓침' && P.age <= 48 && free(P), miss: '저자에 아이들에게 글을 가르치는 책방이 생겼다. 주인은 끝이 갈라진 붓을 벽에 걸어 두었다고 한다.' }, function* (s) {
   const P = s.P, r = yield* s.talk({ id: 'wall5', t: '붓 한 자루', bg: 'town', play: `
 책방 앞 좌판에서 묵이가 아이 셋에게 글을 가르치고 있었다. 나를 보고 붓을 내려놓았다.
