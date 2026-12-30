@@ -19,7 +19,7 @@ EYE = {'A14_n1': 0.57, 'A12_3': 0.43, 'B01': 0.46, 'B03': 0.49, 'B09': 0.44, 'B0
        'C15_n1': 0.5, 'C15_s4': 0.52, 'C15f': 0.5, 'C26m_n1': 0.48, 'C28_n8': 0.55, 'D03': 0.36,
        'D03_n2': 0.53, 'D13_s3': 0.5, 'E02_n1': 0.47, 'E02_n2': 0.42, 'G24': 0.45, 'P_fbE_3_rich': 0.4,
        'P_fbF_3_gisaeng': 0.55, 'V2_danmokhwi_s1': 0.65, 'V2_guyangcheok_s3': 0.42, 'V2_jegalyong_s4': 0.56,
-       'V2_docheongha_s3': 0.49, 'V2_noecheonbung': 0.5, 'V2_noecheonbung_s3': 0.53, 'V2_macheolgu': 0.57, 'V2_macheolgu_s1': 0.57, 'V2_macheolgu_s3': 0.53, 'V2_maeunhak_s3': 0.5, 
+       'V2_docheongha_s3': 0.49, 'V2_noecheonbung': 0.5, 'V2_noecheonbung_s3': 0.53, 'V2_macheolgu': 0.45, 'V2_sookran': 0.46, 'B27_n11': 0.45, 'V2_maeunhak_s3': 0.5,
        'V2_seokjin_s3': 0.42, 'V2_sindogyeom_s1': 0.5}
 
 
