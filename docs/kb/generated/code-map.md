@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `420c141ba804f250e92ae96bc816d08407ac5bb0665ff5a88d6de90263aa83ec`
+런타임 지문: `2c1e3bd1e577067eb0d54d9cf432b47f4759782a2cf2057b5d7d195d685d37fa`
 
 ## 도메인별 핵심 경로
 
@@ -1515,9 +1515,10 @@ base: `(없음)`
 | [v2/skillfx.js](../../../v2/skillfx.js) | 350 | v2/index.html #2 |
 | [v2/ui-pre.js](../../../v2/ui-pre.js) | 11 | v2/index.html #746 |
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #925 |
+| [v4/band.js](../../../v4/band.js) | 71 | 직접 src 목록 없음 |
 | [v4/cast.js](../../../v4/cast.js) | 36 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 222 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 223 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 52 | 직접 src 목록 없음 |
@@ -1528,18 +1529,24 @@ base: `(없음)`
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 32 | 직접 src 목록 없음 |
-| [v4/scene.js](../../../v4/scene.js) | 64 | 직접 src 목록 없음 |
+| [v4/scene.js](../../../v4/scene.js) | 71 | 직접 src 목록 없음 |
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 371 | 직접 src 목록 없음 |
 | [v4/scenes/jade.js](../../../v4/scenes/jade.js) | 292 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
+| [v4/scenes/road_men.js](../../../v4/scenes/road_men.js) | 146 | 직접 src 목록 없음 |
 | [v4/scenes/shoe.js](../../../v4/scenes/shoe.js) | 284 | 직접 src 목록 없음 |
+| [v4/scenes/street.js](../../../v4/scenes/street.js) | 249 | 직접 src 목록 없음 |
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 117 | 직접 src 목록 없음 |
+| [v4/sect.js](../../../v4/sect.js) | 87 | 직접 src 목록 없음 |
+| [v4/sect_say.js](../../../v4/sect_say.js) | 140 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 118 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
+| [v4/things.js](../../../v4/things.js) | 12 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 111 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 84 | 직접 src 목록 없음 |
+| [v4/vendor.js](../../../v4/vendor.js) | 36 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 31 | 직접 src 목록 없음 |
 
@@ -2395,7 +2402,7 @@ base: `(없음)`
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
 | [tools/checks/check_trifle.cjs](../../../tools/checks/check_trifle.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_turning.cjs](../../../tools/checks/check_turning.cjs) | 39 | 직접 src 목록 없음 |
-| [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 41 | 직접 src 목록 없음 |
+| [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_village.cjs](../../../tools/checks/check_village.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_war.js](../../../tools/checks/check_war.js) | 70 | 직접 src 목록 없음 |
 | [tools/checks/check_war_seats.cjs](../../../tools/checks/check_war_seats.cjs) | 39 | 직접 src 목록 없음 |
