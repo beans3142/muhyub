@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `828e4862f254d527cd6a18b596c9d889c44f264ab73be15715f1de89536608d5`
+런타임 지문: `d4925ac9e9cfc37fe38e1a04e4f98c0eb58cdfee48eb20c384e109fd3d160185`
 
 ## 도메인별 핵심 경로
 
@@ -1454,7 +1454,7 @@ base: `(없음)`
 | [v2/engine/activities/aim.js](../../../v2/engine/activities/aim.js) | 90 | v2/index.html #662 |
 | [v2/engine/activities/arcs.js](../../../v2/engine/activities/arcs.js) | 329 | v2/index.html #455 |
 | [v2/engine/activities/boon.js](../../../v2/engine/activities/boon.js) | 188 | v2/index.html #627 |
-| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 128 | v2/index.html #622 |
+| [v2/engine/activities/calling.js](../../../v2/engine/activities/calling.js) | 129 | v2/index.html #622 |
 | [v2/engine/activities/chapters.js](../../../v2/engine/activities/chapters.js) | 104 | v2/index.html #661 |
 | [v2/engine/activities/compfx.js](../../../v2/engine/activities/compfx.js) | 40 | v2/index.html #540 |
 | [v2/engine/activities/crossing.js](../../../v2/engine/activities/crossing.js) | 57 | v2/index.html #542 |
@@ -2330,7 +2330,7 @@ base: `(없음)`
 | [tools/checks/check_cast_visuals.cjs](../../../tools/checks/check_cast_visuals.cjs) | 58 | 직접 src 목록 없음 |
 | [tools/checks/check_cast_wear.cjs](../../../tools/checks/check_cast_wear.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_circle.js](../../../tools/checks/check_circle.js) | 131 | 직접 src 목록 없음 |
-| [tools/checks/check_coherence.js](../../../tools/checks/check_coherence.js) | 155 | 직접 src 목록 없음 |
+| [tools/checks/check_coherence.js](../../../tools/checks/check_coherence.js) | 156 | 직접 src 목록 없음 |
 | [tools/checks/check_combat_moves.cjs](../../../tools/checks/check_combat_moves.cjs) | 68 | 직접 src 목록 없음 |
 | [tools/checks/check_come.cjs](../../../tools/checks/check_come.cjs) | 26 | 직접 src 목록 없음 |
 | [tools/checks/check_contact.cjs](../../../tools/checks/check_contact.cjs) | 42 | 직접 src 목록 없음 |

@@ -34,6 +34,7 @@ LV.TEST = Object.assign(LV.TEST || {}, {
   결말: (c, _a, _b, s) => { const [k, v] = s.split('='); return st(c.P).out[c.call + ':' + k] === v; },
 });
 LV.COND.독 = c => !!(LIFE.POISON && LIFE.POISON.knows && LIFE.POISON.knows(c.P)) || C.skill(c.P, 'herb') >= 200 && !!C.flag(c.P, '독배움');
+LV.COND.의술스승계심 = c => !(c.P.bonds || []).some(b => b.alive === false && (b.rels || []).includes('의술 스승')); // 죽은 스승이 나를 보내지 않는다
 LV.COND.업없음 = c => !c.P.career && !c.P.member && !c.P.force; LV.COND.직업 = c => !!c.P.career && !c.P.member && !c.P.force; LV.COND.부모 = c => (c.P.bonds || []).some(b => b.alive !== false && (b.rels || []).some(r => r === '아버지' || r === '어머니'));
 C.flag = (P, k) => !!(((P.v2.lv || {}).flag || {})['null'] || {})[k];
 C.fx = function (P, c, l) {

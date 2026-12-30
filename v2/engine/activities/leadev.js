@@ -140,7 +140,7 @@ LV.scene = function* (P, q, mo) {
   const n0 = bondOf(P, q.id), way = e.dead ? 'near' : modeOf(P, q.id, e, n0);
   if (!ok(P, q.id, e, e.dead ? 'dead' : e.ord ? 'ord' : 'year', n0) || !way) return;
   if (way !== 'near') LIFE.REACH.noteTrip(P, q.id, way);
-  yield* LV.play(P, q.id, e, mo, way !== 'near' ? LIFE.REACH.tripLine(P, q.id, way) : LIFE.VIL && e.first ? LIFE.VIL.leadLine(P, q.id, e) : null);
+  yield* LV.play(P, q.id, e, mo, e.dead && deadY(P, q.id) < P.year ? `지난해 ${J(n0 && n0.name || PERSON[q.id].name, '이가')} 떠나던 무렵의 일이다.` /* 해 끝에 죽은 사람의 장면은 이듬해에 온다. 지금 일처럼 읽히지 않게 밝힌다 */ : way !== 'near' ? LIFE.REACH.tripLine(P, q.id, way) : LIFE.VIL && e.first ? LIFE.VIL.leadLine(P, q.id, e) : null);
 };
 // 찾아가기. 차례: 만나 주는가(문턱) → 무거운 말감 → 남은 장면 → 가벼운 말감. 셋 다 없으면 false를 돌려주어 보통의 찾아가기 차림이 이어진다(engine/relationships/rapport.js visitNow)
 // 말감은 한 생에 한 번씩만 꺼낸다. 최근의 큰 일이 먼저 나오도록 무게(w)로 고른다

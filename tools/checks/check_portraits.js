@@ -381,7 +381,7 @@ console.log('scene word and item picture checks passed');
     if (m && age >= 16 && !/^P_/.test(b) && Math.abs(m.age - age) > 20) bad.add(`${f.id} ${who} ${age}: 그림 나이 ${m.age} ${id}`);
   };
   // 무복을 입을 부류인데 색이 정해지지 않은 세력이 없어야 한다. v2 세계에만 있는 세력도 본다(2026-12-24: 열여섯 곳이 빠져 도사 옷·세가 비단옷이 나왔다)
-  const FC = runRaw('FAC_CLS'), v2src = fs.readFileSync(path.join(root, 'v2/data/world.js'), 'utf8'), v2f = [...v2src.matchAll(/\{ id: '(\w+)', n: '([^']+)', cat: '([^']*)', t: '([^']*)', rel: '([^']*)', lad: '(\w+)'/g)].map(m => ({ id: m[1], n: m[2], cat: m[3], t: m[4], rel: m[5], lad: m[6] }));
+  const FC = runRaw('FAC_CLS'), v2src = fs.readFileSync(path.join(root, 'v2/data/world.js'), 'utf8'), v2f = [...v2src.matchAll(/\{ id: '(\w+)',(?: hand: '[^']*',)? n: '([^']+)', cat: '([^']*)', t: '([^']*)', rel: '([^']*)', lad: '(\w+)'/g)].map(m => ({ id: m[1], n: m[2], cat: m[3], t: m[4], rel: m[5], lad: m[6] }));
   assert.ok(v2f.length > 10, 'v2 세력 목록을 읽었다: ' + v2f.length);
   assert.deepEqual([...runRaw('FACTIONS'), ...v2f].filter(f => !SP[f.id] && ['sect', 'clan', 'monk', 'med', 'foreign'].includes(FC(f)) && f.id !== 'shaolin').map(f => f.id + ' ' + f.n), [], '색을 정하지 않은 문파');
   for (const id of Object.keys(SP)) {
