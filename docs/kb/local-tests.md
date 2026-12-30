@@ -22,6 +22,7 @@ GitHub의 초록 표시는 빠른 검사만 통과했다는 뜻이다. 오래 �
 |---|---|
 | v4 장면(`v4/scenes/`) | `check_v4scene.cjs 24` |
 | v4에서 사람이 서는 자리, 걷기 | `check_v4seat.cjs --part=0/3`, `1/3`, `2/3` |
+| v4의 배율, 말 크기와 빛(`v4/stage.js`, `ui/pieces.js`) | `check_v4view.cjs` (브라우저를 띄운다) |
 | 칸 지도(`ui/tilecity.js`, `ui/tilekit.js`, `ui/tilestuff.js`) | `check_tilecity.cjs --part=0/4`부터 `3/4`까지 |
 | 경제, 물건, 가게 | `check_economy.cjs` |
 | 특성 | `check_trait_keys.js 30` |

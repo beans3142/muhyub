@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+// v4의 배율과 말 크기를 진짜 브라우저에서 본다(로컬 전용). 2026-12-30 사용자: 「줌 관련해서도 신경쓰고 기껏 만든 저 체스말 잘 보이게」
+// 그날 휠을 굴려도 배율이 그대로였다. 나를 따라가는 눈이 다음 장면에서 옛 배율로 되돌리고 있었는데, 아무 검사도 휠을 굴려 보지 않아 몰랐다.
+// node tools/checks/check_v4view.cjs
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http'), root = path.join(__dirname, '..', '..'), bad = [], MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const sv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+sv.listen(0, '127.0.0.1', async () => {
+  const b = await require('playwright').chromium.launch({ args: ['--no-proxy-server'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } }); p.on('pageerror', e => bad.push('오류 ' + e.message.slice(0, 160)));
+  const wait = ms => p.waitForTimeout(ms), W = () => p.evaluate(() => V4.stage.width()), must = (ok, t) => { console.log((ok ? '  맞음 ' : '  틀림 ') + t); if (!ok) bad.push(t); };
+  try {
+    await p.goto(`http://127.0.0.1:${sv.address().port}/v4/index.html`); await p.waitForFunction(() => typeof startLife === 'function' && window.V4 && V4.flow, null, { timeout: 60000 }); await wait(500);
+    await p.evaluate(() => startLife({ start: 'il', seed: 5 })); await p.waitForFunction(() => V4.stage.on && V4.stage.me && V4.stage.view(), null, { timeout: 60000 }); await wait(1500);
+    const roll = (dy, n, x = 800, y = 450) => p.evaluate(async ([dy, n, x, y]) => { const e = V4.stage.view().el; for (let i = 0; i < n; i++) { e.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: x, clientY: y, bubbles: true, cancelable: true })); await new Promise(r => setTimeout(r, 30)); } }, [dy, n, x, y]);
+    const w0 = await W(); await roll(120, 4); await wait(1300); const w1 = await W(); must(w1 > w0 * 1.5, `휠을 내리면 멀어진다: ${Math.round(w0)} → ${Math.round(w1)}`);
+    await wait(900); must(Math.abs(await W() - w1) < 2, '멀어진 배율이 그대로 남는다'); const c = await p.evaluate(() => { const [x, y] = V4.stage.spot(V4.stage.me); return [x, y]; }); must(Math.abs(c[0] - 800) < 90 && Math.abs(c[1] - 450) < 90, '당기고 미는 동안에도 내가 한가운데 있다');
+    await roll(-120, 14); await wait(1300); must(await W() < w0, `휠을 올리면 가까워진다: ${Math.round(await W())}`);
+    // 배율마다 내 말과 남의 말이 화면에서 충분히 큰가(어른 키로 잰다)
+    for (const [w, me, he] of [[150, 140, 130], [240, 95, 90], [600, 52, 46], [1200, 52, 46], [3000, 36, 30]]) { await p.evaluate(w => V4.stage.width(w), w); const h = await p.evaluate(() => { const S = V4.stage, k = S.me.cm, t = q => S.spot(Object.assign({}, S.me, q))[2]; const r = [t({ cm: 168 }), t({ cm: 168, me: 0 })]; S.me.cm = k; return r; }); must(h[0] >= me && h[1] >= he, `너비 ${w}: 나 ${Math.round(h[0])}점, 남 ${Math.round(h[1])}점`); }
+  } catch (e) { bad.push(e.message.slice(0, 300)); }
+  await b.close(); sv.close(); bad.forEach(x => console.log('걸림 ' + x)); console.log(bad.length ? `걸린 곳 ${bad.length}` : '걸린 곳 없음'); process.exit(bad.length ? 1 : 0); });
