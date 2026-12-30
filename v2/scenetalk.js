@@ -24,7 +24,7 @@ T.pages = function (beats, narrow) {
   if (!out.length) { open(); }
   return out;
 };
-const nameOf = b => b.me ? '나' : b.lead && S && S.npc ? S.npc.name : b.who;
+const nameOf = b => b.me ? '나' : b.lead && S && S.npc ? S.npc.name : b.nm || b.who; // 이름을 가려도 그림은 그 사람이다(leadev.js nm)
 T.html = function (P, q, k) {
   const pg = q._talk.pages[k], seq = [], per = {}; let last = null, h = '';
   for (const b of pg.items) {

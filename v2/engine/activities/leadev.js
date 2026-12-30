@@ -509,8 +509,11 @@ LV.wedding = function* (P, n) {
 const EXITS = ['거절', '남음'];
 // 고르면 내 은이 나가는 길은 그만한 은이 있을 때만 뜬다(v4의 장면). 값은 그 갈래에 적힌 gold-로 안다. 판정에 져서 빼앗기는 값은 여기 들지 않는다
 function costOf(c, out, label, to) { let n = 0; for (let k = (label[to] == null ? out.length : label[to]) + 1; k < out.length && out[k].k !== 'label'; k++) if (out[k].k === 'fx' && out[k].fx.gold < 0 && (!out[k].cond || test(c, out[k].cond))) n -= out[k].fx.gold; return n; }
-// v4의 장면에서 선택지가 넘치면 뒤에서부터 자르지 않는다. 내 처지 때문에 생긴 선택지와 맨 끝의 물러설 길은 남기고, 누구에게나 뜨는 것 가운데 뒤엣것부터 뺀다
-function trim6(all, cap) { const l = all.slice(), plain = l.filter(o => !o.cond), keep = plain[plain.length - 1]; for (let i = l.length - 1; i > 0 && l.length > cap; i--) if (!l[i].cond && l[i] !== keep) l.splice(i, 1); return l.slice(0, cap); }
+// v4의 장면은 후보가 열이 넘어도 된다. 그 가운데 넷을 내 처지와 상대의 상태로 무게를 달아 뽑는다(engine/events/pool.js). 맨 끝의 물러설 길은 늘 남고 비슷한 결은 둘까지다. 고른 적 있는 길은 다음에 덜 나온다
+function trimTo(P, c, ev, all, cap, out9) {
+  const got = LIFE.POOL.choose(P, c.n, 'v4:' + ev, all.map(o => { const t = fill(c, o.t); return { id: o.to, t, k: o === out9 ? '거절' : LIFE.POOL.kindOf(t), loose: true, base: !o.cond, core: o === out9, w: o.cond ? 2.2 : 1 }; }), { max: cap });
+  return got.length >= 2 ? got.map(x => all[x.i]) : all.slice(0, cap);
+}
 function drawn(P, c, ev, all, cap) {
   const h = o => LIFE.SITU.hash(`${P.seed || P.name}|${ev}|${o.to}`), tied = o => /(^|[,&])(fs_[a-z_]+:|련사람|내가련주|내가교주)/.test(o.cond || ''), mine = all.filter(tied)[0] /* 앞에서 겪은 일이나 내 자리로 열린 길은 빠지지 않는다 */ || all.filter(o => o.cond).sort((a, b) => h(b) - h(a))[0];
   const got = LIFE.POOL.choose(P, c.n, 'pool:' + ev, all.map(o => { const t = fill(c, o.t), out = EXITS.includes(o.to); return { id: o.to, t, k: out ? '거절' : LIFE.POOL.kindOf(t), loose: true, base: !o.cond, core: out || o === mine, w: o.cond ? 1.7 : 1 }; }), { max: cap });
@@ -550,7 +553,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       delete P._sceneBg; c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
-      const out9 = x.opts.filter(o => !o.cond).pop(), cap = full ? 6 : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8) */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || o === out9 /* 물러설 길은 늘 열어 둔다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trim6(all, cap) : all.slice(0, cap); if (!os.length) continue;
+      const out9 = x.opts.filter(o => !o.cond).pop(), cap = full ? Math.min(6, LIFE.POOL ? LIFE.POOL.MAX : 6) : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8). v4는 언제나 넷까지 */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || o === out9 /* 물러설 길은 늘 열어 둔다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trimTo(P, c, ev, all, cap, out9) : all.slice(0, cap); if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
       if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');

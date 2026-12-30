@@ -225,7 +225,7 @@ V2.arcScene = function* (P, q, mo) {
   if (a.on) a.on(P, c); // 장면이 세상 일을 내 처지(식구·집)에 먼저 내린다(원장 L-A260)
   let opts = (a.opts || []).filter(o => !o.if || o.if(P, c));
   // 후보가 여섯을 넘으면 여섯만 보인다. 물러설 길(must)은 늘, 내 처지로 열린 길(if)은 먼저 남긴다
-  if (a.pool && opts.length > 6) { const w = new Map(opts.map(o => [o, o.must ? 9 : P.R() + (o.if ? 0.6 : 0)])), keep = new Set(opts.slice().sort((x, y) => w.get(y) - w.get(x)).slice(0, 6)); opts = opts.filter(o => keep.has(o)); }
+  const six = LIFE.POOL ? LIFE.POOL.MAX : 6; if (a.pool && opts.length > six) { const w = new Map(opts.map(o => [o, o.must ? 9 : P.R() + (o.if ? 0.6 : 0)])), keep = new Set(opts.slice().sort((x, y) => w.get(y) - w.get(x)).slice(0, six)); opts = opts.filter(o => keep.has(o)); }
   const lead = lines(a.lead, P, c);
   for (const l of lead) i.say(P, l, 'big', mo);
   const text = txt(a.text, P, c);

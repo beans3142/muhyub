@@ -192,7 +192,7 @@ T.minor = function* (P) {
   if (z) { M[d.id] = { y: P.year, o: was && was.o, ok: was ? was.ok : 0, no: ((was && was.no) || []).concat(z.why) }; if (z.fx) yield* I().applyFx(P, z.fx, null, null); if (LIFE.ML) LIFE.ML.add(P, { k: '일', t: z.t, w: 6, tri: z.why, self: 1 }); return; }
   if (M.ask != null && P.year - M.ask < 3) return; M.ask = P.year; // 직접 고르는 작은 사건은 세 해에 한 번을 넘지 않는다
   const n = I().makeNpc(P, d.who[0], [d.who[1] || 0, d.who[1] || 0], d.who[2] ? { sex: d.who[2] } : {}); n.name = d.who[0]; // 모르는 사람이다
-  const ks = Object.keys(d.o).filter(k => !d.o[k].if || d.o[k].if(P)).slice(0, 6), i = yield { stake: 1, ask: d.n, text: d.s, options: ks.map(k => [d.o[k].t, '']), at: d.at, month: mo, npc: { name: n.name, role: n.role }, who: n, keepTalk: true, noVar: true, small: 1 };
+  const ks = Object.keys(d.o).filter(k => !d.o[k].if || d.o[k].if(P)).slice(0, LIFE.POOL ? LIFE.POOL.MAX : 6), i = yield { stake: 1, ask: d.n, text: d.s, options: ks.map(k => [d.o[k].t, '']), at: d.at, month: mo, npc: { name: n.name, role: n.role }, who: n, keepTalk: true, noVar: true, small: 1 };
   const k = ks[Number.isInteger(i) && ks[i] ? i : 0], o = d.o[k]; I().say(P, d.s, '', mo); I().say(P, `▸ ${o.t}`, 'pick', mo);
   const ok = !o.c || I().check(P, o.c[0], o.c[1], 0, d.n).ok, r = ok ? o.ok : o.bad; I().say(P, r.t, ok ? 'ok' : 'ng', mo);
   M[d.id] = { y: P.year, o: k, ok: ok ? 1 : 0, no: (was && was.no) || [] }; if (r.fx && r.fx.length) yield* I().applyFx(P, r.fx, null, null);

@@ -26,13 +26,13 @@ N.sects = P => { const F = (P.world && P.world.F) || {}; return G.FACTIONS.filte
 N.ways = function (P) {
   const sp = P.v2.sp || {}, rel = (P.relics || []).map(i => LIFE.PAST && LIFE.PAST.relic(i)).filter(Boolean).map(x => x.call), sc = w => { if (!w) return 0; let n = hash(`${P.seed}|${w.k}`) * 1.2; const x = w.w || {}; for (const k of ['근골', '오성', '심성', '기연', '풍모']) if (x[k]) n += (P.apt[k] - x[k]) / 25; if (x.work && x.work.includes(sp.work)) n += 1.6; if (x.call && x.call.some(c => rel.includes(c))) n += 5; if (w.c && w.c === P.flags.homeCareer) n -= 3; return n; };
   const sect = N.sects(P), pickS = sect.length ? sect[Math.floor(hash(`${P.seed}|산문`) * sect.length)] : null, stay = S.WAYS[0], l = S.WAYS.slice(1).filter(w => (w.k !== 'sect' || pickS) && !(w.c === 'scholar' && LIFE.TF && LIFE.TF.banned(P, '학자')) && (!w.c || w.c !== P.flags.homeCareer)).map(w => [sc(w), w]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
-  const top = l.filter(w => w.k !== 'sect').slice(0, 4), out = [stay, ...top]; if (pickS) out.push(S.WAYS.find(w => w.k === 'sect')); return { l: out.slice(0, 6), sect: pickS };
+  const top = l.filter(w => w.k !== 'sect').slice(0, 4), out = [stay, ...top]; if (pickS) out.push(S.WAYS.find(w => w.k === 'sect')); const n9 = LIFE.POOL ? LIFE.POOL.MAX : 6; if (out.length > n9) out.splice(n9 - (pickS ? 1 : 0), out.length - n9); /* 나다운 차례로 섰으니 뒤에서 덜되 산문 길은 남긴다. v4는 넷이다 */ return { l: out, sect: pickS };
 };
 N.cross = function* (P, mo) {
   const i = I(), sp = P.v2.sp; P.v2.crossed = P.year; if (!sp || P.member || P.career || P.jail || P.captivity || P.flags.leftHome) return;
   const W = N.ways(P), city = cityOf(P), cn = place(city).n, f = W.sect, open = S.CROSS[sp.work] || S.CROSS[''], word = t => t.replace(/\{f\}/g, f ? f.n : '').replace(/\{t\}/g, cn);
   const o = W.l.map(w => [word(w.t), word(w.h), { k: w.k === 'stay' ? '지키기' : '나서기' }]);
-  const n = P.auto ? (P.R() < 0.45 ? 0 : Math.floor(P.R() * o.length)) : yield { ask: '앞길을 정하는 날', text: open, month: mo, major: true, noVar: true, pool: 6, options: o };
+  const n = P.auto ? (P.R() < 0.45 ? 0 : Math.floor(P.R() * o.length)) : yield { ask: '앞길을 정하는 날', text: open, month: mo, major: true, noVar: true, pool: LIFE.POOL ? LIFE.POOL.MAX : 6, options: o };
   const w = W.l[n] || W.l[0]; if (!P.auto) i.say(P, `▸ ${word(w.t)}`, 'pick', mo); P.v2.way = w.k;
   if (w.k === 'stay') { i.say(P, w.say, 'path', mo); const c = P.flags.homeCareer; if (c) { P.skill[c] = Math.min(1000, (P.skill[c] || 0) + 25); } for (const b of i.familyOf(P)) if (b.alive !== false) b.bond = Math.min(100, (b.bond || 0) + 4); return; }
   if (w.k === 'sect') { if (LIFE.VIL) yield* LIFE.VIL.leave(P, '입문', f.n); if (!P.alive) return; const ok = i.check(P, P.apt.근골 >= P.apt.오성 ? '체력' : '이해', 46, 0, '입문 시험').ok; if (ok) { i.join(P, f.id, '입문 시험을 치르고 '); return; }

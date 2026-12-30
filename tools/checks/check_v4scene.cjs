@@ -5,7 +5,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), root = pat
 globalThis.window = globalThis; { let z = 20261229; Math.random = () => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return z / 4294967296; }; }
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) run(m[1]);
-LIFE.init(); G.V4 = { town: { shops: [1, 2, 3, 4] } };
+LIFE.init(); LIFE.POOL.MAX = 4; LIFE.POOL.SAME = 2; /* v4/flow.js와 같다 */ G.V4 = { town: { shops: [1, 2, 3, 4] } };
 const list = [...fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/scenes?(?:\/\w+)?\.js)'/g)].map(m => m[1]); run('v4/garb.js'); run('v4/hands.js'); const none = list.filter(f => { const n = G.V4.scene ? V4.scene.list.length : 0; run(f); return f.includes('/scenes/') && V4.scene.list.length === n; });
 const bad = [], say = (id, m) => bad.push(`${id}: ${m}`), SC = V4.scene, LV = LIFE.LEV, BY = {};
 for (const f of fs.readdirSync(path.join(root, 'v4/scenes'))) if (!list.includes('v4/scenes/' + f)) say(f, 'v4/index.html에 실리지 않았다');
@@ -29,7 +29,7 @@ for (const s of SC.list) {
 const seen = new Map(), shown = {}, outs = {}; let asks = 0, runs = 0; const s0 = LV.script;
 LV.script = function* (P, e, o) { const at = cur.id; if (!seen.has(e.play)) { seen.set(e.play, at); let r; try { r = LV.parse(e); } catch (x) { say(at, x.message); throw x; }
     const go = g => { if (g && g !== '끝' && r.label[g] == null) say(at, `갈래가 없다: ${g}`); if (g) used.add(g); }, used = new Set(); if (!bgs.has(e.bg)) say(at, `배경 그림이 없다: ${e.bg}`);
-    r.out.forEach(x => { [x.to, x.no, x.die].forEach(go); if (x.k === 'ask') { asks++; const base = x.opts.filter(q => !q.cond).length; if (base < 4 || x.opts.length > 7) say(at, `늘 뜨는 선택지 ${base}개, 모두 ${x.opts.length}개`); for (const q of x.opts) { go(q.to); go(q.no); if (q.ck && !q.no) say(at, `실패 갈래가 없다: ${q.t}`); if (q.ck && !STAT.has(q.ck[0])) say(at, `모르는 판정: ${q.ck[0]}`); if (/[0-9]/.test(q.t)) say(at, `선택지에 숫자: ${q.t}`); } }
+    r.out.forEach(x => { [x.to, x.no, x.die].forEach(go); if (x.k === 'ask') { asks++; const base = x.opts.filter(q => !q.cond).length; if (base < 4) say(at, `늘 뜨는 선택지 ${base}개, 모두 ${x.opts.length}개`); for (const q of x.opts) { go(q.to); go(q.no); if (q.ck && !q.no) say(at, `실패 갈래가 없다: ${q.t}`); if (q.ck && !STAT.has(q.ck[0])) say(at, `모르는 판정: ${q.ck[0]}`); if (/[0-9]/.test(q.t)) say(at, `선택지에 숫자: ${q.t}`); } }
       if ((x.k === 'nar' || x.k === 'say') && /[0-9~]|^\*|->/.test(x.t)) say(at, `글에 기호나 숫자: ${x.t.slice(0, 40)}`);
       if (x.k === 'say' && !['나', '???', '{foe}' /* 그때 맞서는 사람 */].includes(x.who) && !(cur.cast || {})[x.who] && !(cur.kin || {})[x.who] && !Object.values(cur.cast || {}).some(f => (typeof f === 'function' ? f(P) : f).name === x.who)) say(at, `모르는 사람이 말한다: ${x.who}`); });
     r.out.forEach((x, i) => { if (x.k === 'label' && !used.has(x.n)) { const p = r.out[i - 1]; if (p && (p.k === 'ask' || p.k === 'go' && !p.cond)) say(at, `닿지 않는 갈래: ${x.n}`); } });
