@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f21896d3422963c2c523707f62e48137f37f89b13b13f930cdc5bb3b7dc7bd61`
+런타임 지문: `5f2d1ba38bfd8874c6833677a52c580a4a9ae77dd3994537d910d07bdb81ebf6`
 
 ## 도메인별 핵심 경로
 
@@ -1525,7 +1525,7 @@ base: `(없음)`
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 44 | 직접 src 목록 없음 |
-| [v4/guard.js](../../../v4/guard.js) | 57 | 직접 src 목록 없음 |
+| [v4/guard.js](../../../v4/guard.js) | 60 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
 | [v4/hands.js](../../../v4/hands.js) | 118 | 직접 src 목록 없음 |
 | [v4/hong.js](../../../v4/hong.js) | 71 | 직접 src 목록 없음 |
@@ -1558,7 +1558,7 @@ base: `(없음)`
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 155 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 120 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 122 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 90 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
