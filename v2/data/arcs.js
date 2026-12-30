@@ -143,7 +143,7 @@ add({ id: 'bingung_winter', of: 'bingung_war', sub: '여파', title: '포위된 
     { t: '내 몫을 이웃 아이에게 넘긴다', h: '배를 곯는다', fx: { align: 4, hurt: [1, '병', '포위된 겨울의 굶주림'] }, out: ['겨울 한 철을 죽으로 났다. 봄에 그 아이가 언 강에서 잡은 물고기를 들고 왔다.'] },
     { t: '얼음 바다로 나가 고기를 잡는다', h: '위험하지만 몫을 늘린다', fx: { grow: { 체력: 0.02, 근력: 0.02 }, gold: 60 }, out: ['얼음에 구멍을 뚫고 하루를 기다렸다. 큰 놈이 걸렸다. 반은 팔고 반은 마을에 돌렸다.'] },
   ] });
-add({ id: 'bingung_free', of: 'saeoe_leave', sub: '여파', rank: 3, title: '길잡이의 끝', y: [1517, 1518], after: 'saeoe_leave', age: [10, 90], who: { start: ['bingung'], fid: ['bingung'] }, ok: (P, X) => { const q = X.people && X.people['설무광']; return !!q && q.diedY === P.year; } /* 처단하는 자리다. 그해가 지나면 이미 끝난 일이다 */,
+add({ id: 'bingung_free', of: 'saeoe_leave', sub: '여파', rank: 3, title: '길잡이의 끝', y: [1517, 1518], after: 'saeoe_leave', age: [10, 90], who: { start: ['bingung'], fid: ['bingung'] }, ok: (P, X) => { const q = X.people && X.people['설무광']; return !(q && q.diedY != null && q.diedY < P.year); } /* 처단하는 자리다. 그해가 지나면 이미 끝난 일이다 */,
   lead: '천산이 무너졌다는 소식이 닿자 초원의 교 병력이 하룻밤 새 물러났다. 남은 것은 길잡이 하나였다.',
   text: '빙궁 앞마당에 설무광이 무릎 꿇려 있었다. 궁주 설빙화가 처단을 명했다. 마을 사람들이 모였다.',
   opts: [
