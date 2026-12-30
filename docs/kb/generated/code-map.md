@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `48d37f4830b6f92a121e83be9cdd476138f1cfbb260813efedd6bb1885136a12`
+런타임 지문: `421a0f34b31df22fe7a7ca0cb37e465526c5ad0742e46caca82149a8a7a9eca5`
 
 ## 도메인별 핵심 경로
 
@@ -1378,7 +1378,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #775 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #807 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #792 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 794 | v2/index.html #804 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 799 | v2/index.html #804 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #797 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 105 | v2/index.html #795 |
 | [ui/tilegates.js](../../../ui/tilegates.js) | 38 | v2/index.html #800 |
@@ -1386,7 +1386,7 @@ base: `(없음)`
 | [ui/tilegreen.js](../../../ui/tilegreen.js) | 100 | v2/index.html #788 |
 | [ui/tilehall.js](../../../ui/tilehall.js) | 200 | v2/index.html #790 |
 | [ui/tilehong.js](../../../ui/tilehong.js) | 40 | v2/index.html #794 |
-| [ui/tilekit.js](../../../ui/tilekit.js) | 166 | v2/index.html #787 |
+| [ui/tilekit.js](../../../ui/tilekit.js) | 168 | v2/index.html #787 |
 | [ui/tilelair.js](../../../ui/tilelair.js) | 86 | v2/index.html #799 |
 | [ui/tileland.js](../../../ui/tileland.js) | 94 | v2/index.html #805 |
 | [ui/tilenook.js](../../../ui/tilenook.js) | 68 | v2/index.html #802 |
@@ -1520,14 +1520,14 @@ base: `(없음)`
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 64 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 93 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 248 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 280 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 44 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 60 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
-| [v4/hands.js](../../../v4/hands.js) | 118 | 직접 src 목록 없음 |
+| [v4/hands.js](../../../v4/hands.js) | 120 | 직접 src 목록 없음 |
 | [v4/hong.js](../../../v4/hong.js) | 71 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
@@ -1558,8 +1558,9 @@ base: `(없음)`
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 155 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
+| [v4/todo.js](../../../v4/todo.js) | 69 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 122 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 90 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 93 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 31 | 직접 src 목록 없음 |
