@@ -2,7 +2,9 @@
 // [지붕빛 곁지붕빛 벽빛 담, 배치…]. 배치는 한 줄에 하나이고 빗금이 줄을 가른다. near: 어디에 붙어 서나(장 한복판, 길, 뒷골목, 물가, 담 곁, 성 밖, 산)
 (function (G) {
 'use strict';
-const S = G.TILESITE = {}, D = (near, names, look, ...maps) => { const [c1, c2, wall, fence] = look.split(' '); for (const n of names.split(',')) S[n] = { near, c1, c2, wall, fence: fence || '', maps: maps.map(m => m.split('/')) }; };
+// '$이름WxD'로 시작하면 그림 한 채(ui/tilesapa.js)를 뒤에 앉히고, 빗금 뒤의 줄은 그 앞마당이다
+const draw = m => { const l = m.split('/'), q = l[0].match(/^\$([가-힣]+)(\d+)x(\d+)$/); if (!q) return l; const w = +q[2], d = +q[3], r = [...Array(d).fill('$'.repeat(w)), ...l.slice(1).map(t => t.padEnd(w, '.').slice(0, w))]; r.things = [{ n: q[1], x: 0, y: 0, w, d }]; return r; };
+const S = G.TILESITE = {}, D = (near, names, look, ...maps) => { const [c1, c2, wall, fence] = look.split(' '); for (const n of names.split(',')) S[n] = { near, c1, c2, wall, fence: fence || '', maps: maps.map(draw) }; };
 // 먹고 자고 노는 곳
 D('길', '객잔', '갈 회 나', 'LLh/qCu', 'LL/kQ', 'hLL/h.q', 'kkL/C.L');
 D('길', '찻집', '녹 초 나', 'LO', 'Hc/.b', 'U./.w');
@@ -10,9 +12,9 @@ D('장', '주루', '적 갈 붉', 'LLq/LL.', 'LL/LL/q.');
 D('등', '기루', '자 적 붉', 'LLLq/c~~k/q~~k', 'kLL/cLL/q.q', 'LL.LL/q~+~q');
 D('뒷', '도박장', '흑 회 검', 'HHj/q.k', 'kHH/.q.', 'RH/.H');
 D('뒷', '귀시', '흑 자 검', 'XqX/Z.Z', 'nZq/X.Z');
-D('뒷', '빈민굴', '초 초 흙', 'XxX/.eX/x.u', 'xX.x/X.y./.xXx', 'XX/xe/jX');
+D('뒷', '빈민굴', '초 초 흙', '$판잣더미3x3/xeX/.ju', 'xX.x/X.y./.xXx', '$판잣더미4x3/X.ex');
 D('길', '극단 마당', '적 금 붉', 'OOF/aaa/aaa', 'FHH/.aa');
-D('길', '고개 주막', '초 갈 흙', 'xHF/j.C', 'HH/je');
+D('길', '고개 주막', '초 갈 흙', '$고개주막4x3/C.e.', '$고개주막5x3/..e.C');
 // 사고파는 곳
 D('장', '전장', '금 회 흰 돌', 'HH/HH/s.', 'RHH/.HH');
 D('장', '전당포', '회 갈 나', 'HB', 'BH/j.');
