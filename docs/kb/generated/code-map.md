@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `6132665f481fe0d4570223553cb68bd704453e6139fba884b5ae3a14dc12c7db`
+런타임 지문: `129a7187ba273c287f79ae0c8c88f48cb6b377c9cc28326bf28ac45d1917b4b4`
 
 ## 도메인별 핵심 경로
 
@@ -1523,7 +1523,7 @@ base: `(없음)`
 | [v4/fauna.js](../../../v4/fauna.js) | 64 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 93 | 직접 src 목록 없음 |
 | [v4/flow.js](../../../v4/flow.js) | 290 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 72 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 44 | 직접 src 목록 없음 |
