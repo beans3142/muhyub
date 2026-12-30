@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5f2d1ba38bfd8874c6833677a52c580a4a9ae77dd3994537d910d07bdb81ebf6`
+런타임 지문: `48d37f4830b6f92a121e83be9cdd476138f1cfbb260813efedd6bb1885136a12`
 
 ## 도메인별 핵심 경로
 
@@ -2545,6 +2545,7 @@ base: `(없음)`
 | [tools/qa/editorial_extract.py](../../../tools/qa/editorial_extract.py) | 20 | 직접 src 목록 없음 |
 | [tools/qa/life_titles_report.py](../../../tools/qa/life_titles_report.py) | 36 | 직접 src 목록 없음 |
 | [tools/qa/measure_reach.cjs](../../../tools/qa/measure_reach.cjs) | 39 | 직접 src 목록 없음 |
+| [tools/qa/measure_tilepad.cjs](../../../tools/qa/measure_tilepad.cjs) | 8 | 직접 src 목록 없음 |
 | [tools/qa/origins_qa_report.py](../../../tools/qa/origins_qa_report.py) | 182 | 직접 src 목록 없음 |
 | [tools/qa/origins_review_digest.py](../../../tools/qa/origins_review_digest.py) | 16 | 직접 src 목록 없음 |
 | [tools/qa/overhaul_drive.cjs](../../../tools/qa/overhaul_drive.cjs) | 106 | 직접 src 목록 없음 |
