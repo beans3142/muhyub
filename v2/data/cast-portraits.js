@@ -94,6 +94,10 @@ window.V2_CAST_PORTRAITS = {
       [
         2,
         "V2_seolbinghwa"
+      ],
+      [
+        3,
+        "V2_seolbinghwa_s3"
       ]
     ]
   },
@@ -685,8 +689,24 @@ window.V2_CAST_PORTRAITS = {
     "sex": "m",
     "stages": [
       [
+        0,
+        "V2_macheolgu_s0"
+      ],
+      [
+        1,
+        "V2_macheolgu_s1"
+      ],
+      [
         2,
         "V2_macheolgu"
+      ],
+      [
+        3,
+        "V2_macheolgu_s3"
+      ],
+      [
+        4,
+        "V2_macheolgu_s4"
       ]
     ]
   },
@@ -723,8 +743,20 @@ window.V2_CAST_PORTRAITS = {
     "sex": "m",
     "stages": [
       [
+        0,
+        "V2_yayulcho_s0"
+      ],
+      [
         2,
         "V2_yayulcho"
+      ],
+      [
+        3,
+        "V2_yayulcho_s3"
+      ],
+      [
+        4,
+        "V2_yayulcho_s4"
       ]
     ]
   },
@@ -802,17 +834,6 @@ window.V2_CAST_PORTRAITS = {
       [
         3,
         "V2_gangsoeo_s3"
-      ]
-    ]
-  },
-  "방소연": {
-    "id": "pr_bang_soyeon",
-    "born": 1490,
-    "sex": "f",
-    "stages": [
-      [
-        2,
-        "V2_bangsoyeon"
       ]
     ]
   },
@@ -927,6 +948,99 @@ window.V2_CAST_PORTRAITS = {
       [
         2,
         "V2_sookran"
+      ]
+    ]
+  },
+  "묘청": {
+    "id": "pr_myocheong",
+    "born": 1490,
+    "sex": "f",
+    "stages": [
+      [
+        2,
+        "V2_myocheong"
+      ]
+    ]
+  },
+  "송명한": {
+    "id": "pr_song_myeonghan",
+    "born": 1490,
+    "sex": "m",
+    "stages": [
+      [
+        2,
+        "V2_songmyeonghan"
+      ]
+    ]
+  },
+  "옥소연": {
+    "id": "pr_ok_soyeon",
+    "born": 1493,
+    "sex": "f",
+    "stages": [
+      [
+        2,
+        "V2_oksoyeon"
+      ]
+    ]
+  },
+  "저웅": {
+    "id": "저웅",
+    "born": 1449,
+    "sex": "m",
+    "stages": [
+      [
+        3,
+        "V2_jeoung"
+      ],
+      [
+        4,
+        "V2_jeoung"
+      ]
+    ]
+  },
+  "저호": {
+    "id": "저호",
+    "born": 1449,
+    "sex": "m",
+    "stages": [
+      [
+        3,
+        "V2_jeoho"
+      ],
+      [
+        4,
+        "V2_jeoho"
+      ]
+    ]
+  },
+  "필혁": {
+    "id": "필혁",
+    "born": 1445,
+    "sex": "m",
+    "stages": [
+      [
+        3,
+        "V2_pilhyeok"
+      ],
+      [
+        4,
+        "V2_pilhyeok"
+      ]
+    ]
+  },
+  "채련": {
+    "id": "채련",
+    "born": 1424,
+    "sex": "f",
+    "stages": [
+      [
+        3,
+        "V2_chaeryeon"
+      ],
+      [
+        4,
+        "V2_chaeryeon"
       ]
     ]
   }

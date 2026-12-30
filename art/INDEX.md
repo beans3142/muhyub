@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 791장 중 479장 있음.
+전체 806장 중 494장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (91/92)
 
@@ -649,7 +649,7 @@
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
 
-## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (182/182)
+## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (197/197)
 
 원본 `art/roster_v2cast.json`
 
@@ -665,6 +665,7 @@
 | V2_namgunghyeon | ver 2 주연 남궁현 · 전성기(일대제자) ·  | 33 | 남 | 있음 |
 | V2_namgunghyeon_s3 | ver 2 주연 남궁현 · 중년(장로·가주·교주) ·  | 50 | 남 | 있음 |
 | V2_namgunghyeon_s4 | ver 2 주연 남궁현 · 노년 ·  | 68 | 남 | 있음 |
+| V2_namgunghyeon_daily | 남궁현 · 평소 ·  | 28 | 남 | 있음 |
 | V2_hyeokcheongi_s0 | ver 2 주연 혁천기 · 어린 시절 ·  | 11 | 남 | 있음 |
 | V2_hyeokcheongi_s1 | ver 2 주연 혁천기 · 후기지수 ·  | 20 | 남 | 있음 |
 | V2_hyeokcheongi | ver 2 주연 혁천기 · 전성기(일대제자) ·  | 33 | 남 | 있음 |
@@ -687,6 +688,7 @@
 | V2_sindogyeom_s3 | 신도겸 4_middle ·  | 48 | 남 | 있음 |
 | V2_sindogyeom_s4 | 신도겸 5_old ·  | 68 | 남 | 있음 |
 | V2_seolbinghwa | 설빙화 궁주기 · 1496년 · 서른여덟 ·  | 38 | 여 | 있음 |
+| V2_seolbinghwa_s3 | 설빙화 · 빙궁을 되찾은 궁주 ·  | 60 | 여 | 있음 |
 | V2_widam_s0 | 위담 1_child ·  | 12 | 남 | 있음 |
 | V2_widam_s1 | 위담 2_rising ·  | 20 | 남 | 있음 |
 | V2_widam | 위담 3_prime ·  | 30 | 남 | 있음 |
@@ -754,7 +756,6 @@
 | V2_gangsoeo_s1 | 강소어 · 소년기 ·  | 17 | 여 | 있음 |
 | V2_gangsoeo | 강소어 · 전성기 ·  | 28 | 여 | 있음 |
 | V2_gangsoeo_s3 | 강소어 · 중년 ·  | 48 | 여 | 있음 |
-| V2_bangsoyeon | 방소연 전성기 ·  | 28 | 여 | 있음 |
 | V2_yeonseojin_s0 | 연서진 1_child ·  | 8 | 남 | 있음 |
 | V2_yeonseojin_s1 | 연서진 2_rising ·  | 17 | 남 | 있음 |
 | V2_yeonseojin | 연서진 3_prime ·  | 28 | 남 | 있음 |
@@ -780,6 +781,10 @@
 | V2_namgungrin_s3 | 남궁린 중년기 ·  | 48 | 여 | 있음 |
 | V2_namgungrin_s4 | 남궁린 노년기 ·  | 70 | 여 | 있음 |
 | V2_macheolgu | 마철구 전성기 ·  | 28 | 남 | 있음 |
+| V2_macheolgu_s0 | 마철구 · 어린 시절 ·  | 8 | 남 | 있음 |
+| V2_macheolgu_s1 | 마철구 · 소년기 ·  | 17 | 남 | 있음 |
+| V2_macheolgu_s3 | 마철구 · 중년 ·  | 48 | 남 | 있음 |
+| V2_macheolgu_s4 | 마철구 · 노년 ·  | 70 | 남 | 있음 |
 | V2_docheongha_s0 | 도청하 · 어린 시절 ·  | 8 | 남 | 있음 |
 | V2_docheongha_s1 | 도청하 · 소년기 ·  | 17 | 남 | 있음 |
 | V2_docheongha | 도청하 · 전성기 ·  | 28 | 남 | 있음 |
@@ -797,6 +802,9 @@
 | V2_namgungseah_s3 | 남궁세아 4_middle ·  | 48 | 여 | 있음 |
 | V2_namgungseah_s4 | 남궁세아 5_old ·  | 70 | 여 | 있음 |
 | V2_yayulcho | 야율초 전성기 ·  | 28 | 남 | 있음 |
+| V2_yayulcho_s0 | 야율초 · 어린 시절 ·  | 8 | 남 | 있음 |
+| V2_yayulcho_s3 | 야율초 · 중년 ·  | 48 | 남 | 있음 |
+| V2_yayulcho_s4 | 야율초 · 노년 ·  | 70 | 남 | 있음 |
 | V2_yeomsohwa_s0 | 염소화 · 어린 시절 ·  | 8 | 여 | 있음 |
 | V2_yeomsohwa_s1 | 염소화 · 소년기 ·  | 17 | 여 | 있음 |
 | V2_yeomsohwa | 염소화 · 전성기 ·  | 28 | 여 | 있음 |
@@ -837,6 +845,13 @@
 | V2_dangcheonu | 당천우 · 전성기 ·  | 28 | 남 | 있음 |
 | V2_jomunhwan | 조문환 · 전성기 ·  | 28 | 남 | 있음 |
 | V2_sookran | 소옥란 · 전성기 ·  | 28 | 여 | 있음 |
+| V2_jeoung | 저웅 · 철혈방주 ·  | 62 | 남 | 있음 |
+| V2_jeoho | 저호 · 철혈방 부방주 ·  | 62 | 남 | 있음 |
+| V2_pilhyeok | 필혁 · 혈랑문주 ·  | 60 | 남 | 있음 |
+| V2_chaeryeon | 채련 · 흑사방주 ·  | 66 | 여 | 있음 |
+| V2_myocheong | 묘청 · 전성기 ·  | 28 | 여 | 있음 |
+| V2_songmyeonghan | 송명한 · 전성기 ·  | 28 | 남 | 있음 |
+| V2_oksoyeon | 옥소연 · 전성기 ·  | 28 | 여 | 있음 |
 
 ## 2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)
 

@@ -15,20 +15,20 @@ for (const s of W.LAND.step) { assert(ids.has(s.on) || /_alt$/.test(s.on), `땅:
 const life = seed => { const P = V2.create({ seed, start: 'il', sex: 'm' }); P.auto = true; LIFE.run(P).next(); return P; };
 const go = (P, to) => { while (P.world.year <= to) WORLDSIM.step(P.world); return P.world.v2; };
 // 또래가 먼저 죽지 않는 생에서 표시의 앞뒤를 견준다
-const KEEP = ['pr_gang_soeo', 'pr_bang_soyeon', 'pr_yeom_sohwa', 'pr_namgung_rin', 'pr_yeon_bihong', 'pr_yayul_cho'], seeds = [];
+const KEEP = ['pr_gang_soeo', 'pr_yeom_sohwa', 'pr_namgung_rin', 'pr_yeon_bihong', 'pr_yayul_cho'], seeds = [];
 for (let s = 1; s <= 60 && seeds.length < 3; s++) { const X = go(life(s * 7919), 1562); if (KEEP.every(id => X.people[id].diedY == null || X.people[id].diedY >= 1562)) seeds.push(s * 7919); }
 assert(seeds.length, '견줄 생이 없다');
 // 손을 안 대면 무림이 무너져 뒷일을 볼 세상이 없다. 둘 다 막아 낸 세상에서 표시만 달리해 견준다(무너지는 쪽은 check_fall.cjs가 본다)
 const branch = (seed, marks) => { const P = life(seed), X = P.world.v2; Object.assign(LIFE.FALL.st(X), { fill: 1, mole: 1, trust: 1, blood: 1 }); for (const [k, y] of marks) { go(P, y); (X.mark = X.mark || {})[k] = y; } go(P, 1572); return { X, w: P.world, has: id => X.firedSet[id] != null, plus: id => ((X.fired.find(f => f.id === id) || {}).plus || []).length }; };
 for (const seed of seeds) {
-  const a = branch(seed, []), hold = branch(seed, [['rin_retreat', 1515], ['bihong_saw', 1516], ['child_spared', 1517], ['bang_open', 1525], ['yeom_seal', 1525], ['river_held', 1561]]), share = branch(seed, [['river_share', 1560]]);
+  const a = branch(seed, []), hold = branch(seed, [['rin_retreat', 1515], ['bihong_saw', 1516], ['child_spared', 1517], ['yeom_seal', 1525], ['river_held', 1561]]), share = branch(seed, [['river_share', 1560]]);
   assert(a.has('warring_peak') && !a.has('river_holds') && !a.has('seal_kept'), `${seed}: 표시가 없는데 역사가 바뀌었다`);
   assert(hold.has('river_holds') && !hold.has('warring_peak'), `${seed}: 물목을 막았는데 장강이 넘어갔다`);
   assert(share.has('river_shares') && !share.has('warring_peak'), `${seed}: 물길을 나눴는데 장강이 넘어갔다`);
   assert(hold.has('seal_kept'), `${seed}: 제단 앞을 막았는데 세계에 남지 않았다`);
   // 단천협의 싸움이 나는 해는 생마다 한두 해 흔들린다. 그 싸움이 난 해를 읽어 견준다
   const lost = a.X.firedSet.dancheon; assert(lost != null && a.X.people.혜명.diedY === lost && hold.X.people.혜명.diedY > lost, `${seed}: 물러날 길이 혜명을 살리지 못했다`);
-  for (const id of ['haomun_split', 'postwar_trial']) assert(hold.plus(id) > a.plus(id), `${seed}: ${id}에 고른 몫이 붙지 않았다`);
+  for (const id of ['postwar_trial']) assert(hold.plus(id) > a.plus(id), `${seed}: ${id}에 고른 몫이 붙지 않았다`);
   assert.notEqual(a.w.owner.yichang, hold.w.owner.yichang, `${seed}: 의창의 임자가 그대로다`);
 }
 // 실제로 장면을 골라 본다: 강소어 삼협 어귀에서 물길을 나눈다

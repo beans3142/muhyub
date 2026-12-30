@@ -1295,5 +1295,14 @@
   "sex": "male",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head and below the feet, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Realistic adult proportions, about 7.5 heads tall, small head, correct hands with five fingers. This is a supporting character: a natural, attractive, characterful face (not ugly, not a caricature) with the specific features described, so different characters are easy to tell apart. Modest clothing, chest fully covered. Ancient Chinese wuxia setting; no Japanese or modern items. Character (a man): a low-ranking guardsman of the imperial guard in Ming-dynasty China (금의위 교위), 26: well-built, plain oval face, narrow single-lidded eyes, clean-shaven, black gauze cap. A straight-backed saber in a black sheath at the belt, arms hanging. Outfit: plain dark red round-collar robe without embroidery, black leather belt, black boots. Plain worn clothes in muted natural colors, no ornaments, no patterns, no flashy accessories, no dramatic action. EXPRESSION AND POSE: blank everyday face, mouth closed, NOT smiling, no smirk, no grin, no confident look; simply standing there like an ordinary citizen, not posing for the viewer.",
   "src": "_workspace/npc_1230/gen2/Z_gov_20.png"
+ },
+ {
+  "id": "Z_monk_9",
+  "ko": "아미파 무사",
+  "age": 26,
+  "sex": "female",
+  "prompt": "Single full-body standing character illustration for a wuxia life-simulation game, Korean murim webtoon style, transparent background. Character (a woman): a sword-bearing warrior nun of a Buddhist women's sect of Mount Emei, 26: lean and upright, plain oval face, narrow steady eyes, hair hidden under a pale grey cloth cap. Outfit: dark purple robe with pale lilac trim and lotus embroidery, wide pale sash, baggy trousers and wrapped boots, brown prayer beads on the right wrist, a straight sword in a purple sheath. EXPRESSION AND POSE: serious, one open palm held out.",
+  "src": "Codex 2026-12-29",
+  "srcSha256": "4705396ea826141a0a232690efce07ec63155e438da95aa5c72fd0de8f6cee20"
  }
 ]

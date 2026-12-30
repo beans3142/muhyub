@@ -233,7 +233,7 @@ const LEADER_ART = f => f.lad === 'demon' ? 'leader_demon' : f.lad === 'league' 
 // 나머지는 집안 형편(출신 재산 0 가난, 1~2 평민, 3 이상 부잣집). 10세 아래는 그림이 없어 NPC 규칙
 const KID_SECT = f => !!SECT_PAL[f.id];
 // 키 색 무복 세력 사람이 입어도 되는 그림: 문파 무복(K_sect), 그 부류의 키 색 그림(승려·의원·방파 왈패·무인), 띠 색을 돌릴 수 있는 승복(MONK_BAND), 그 세력만의 전용 그림(OWN_ART)
-const OWN_ART = { beast: ['C27', 'C27f', 'C26m_n4'], bingung: ['C25f_n2'] };
+const OWN_ART = { beast: ['C27', 'C27f', 'C26m_n4'], bingung: ['C25f_n2'], emei: ['Z_monk_9'] };
 const MONK_BAND = new Set(['C23_2', 'C23_3']); // C23·C23f는 주황 천이 살색과 겹쳐 색을 바꾸면 얼룩진다. 소림만 쓴다
 // 열 살 아래 문파 아이가 입는 그림: 무복과 똑같은 두 키 색 옷(웃옷 파랑, 띠·바지 초록)을 입은 성한 차림의 꼬마(2026-12-24). 누더기·맨발 그림은 뺀다
 const SECT_TOT = { m: ['A02_2', 'A02_n1'], f: ['A05_n1', 'A05_2', 'A05_3'] };
@@ -645,7 +645,7 @@ function npcClasses(n, P, age) {
   const martialRole = Object.keys(w).some(c => MARTIAL_CLS.has(c));
   const f = n.fid && L.facDef(n.fid), own = f && ((LADDERS[f.lad] || []).some(x => x === role || x.split(/[\/·]/).includes(role)) || KID_SECT(f) && ofFac(f, n.role) || f.lad === 'sect' && !n.family && n.org === f.n && !/하인|머슴|일꾼|부엌|숙수|소작|마부|수레|청지기|의원|상인|행수|임자|손님|노비|시종|품꾼/.test(role)), fc = (!n.family || n.kinFac) && f && !(n.family && n.sex === 'f' && FAC_CLS(f) === 'gov') /* 금의위 집 어머니가 갑주와 관복을 입고 나왔다 */ && (own || PEER_ROLE.test(role) || martialRole || n.realm >= 1 && !TRADE_ROLE.test(role)) ? FAC_CLS(f) : null; // own: 그 세력 직위 이름 그대로인 사람(세가 직계 자제·방계·가솔, 방파 방도)은 무공을 익히기 전이라도 세력 사람이다
   // 소속이 있으면 소속의 부류가 먼저다: 소림 사형은 정파 무복(sect)이 아니라 승복, 흑도 사형은 흑도 차림
-  if (fc) { for (const c of MARTIAL_CLS) if (c !== fc && w[c]) w[c] = c === 'mart' && !['monk', 'tao', 'gov', 'med', 'foreign', 'demon'].includes(fc) ? Math.min(w[c], 8) : 0; put(fc, 40); if (OWN_ART[f.id]) put('foreign', 40); if (f.id === 'shaolin' && n.sex === 'f') put('sect', 36); /* 절의 여자는 머리 기른 속가제자가 섞인다 */ if (KID_SECT(f)) { put('sect', f.rel !== '불' ? 30 : n.sex === 'f' ? 39 : 34); /* 비구니 그림은 나이마다 한 장이라 절의 여자는 머리 기른 속가제자와 섞는다 */ put('mart', 12); if (f.lad === 'gang') put('black', 38); if (MED_FAC.has(f.id)) put('med', 42); }
+  if (fc) { for (const c of MARTIAL_CLS) if (c !== fc && w[c]) w[c] = c === 'mart' && !['monk', 'tao', 'gov', 'med', 'foreign', 'demon'].includes(fc) ? Math.min(w[c], 8) : 0; put(fc, 40); if (OWN_ART[f.id] && f.rel !== '불') put('foreign', 40); if (f.id === 'shaolin' && n.sex === 'f') put('sect', 36); /* 절의 여자는 머리 기른 속가제자가 섞인다 */ if (KID_SECT(f)) { put('sect', f.rel !== '불' ? 30 : n.sex === 'f' ? 39 : 34); /* 비구니 그림은 나이마다 한 장이라 절의 여자는 머리 기른 속가제자와 섞는다 */ put('mart', 12); if (f.lad === 'gang') put('black', 38); if (MED_FAC.has(f.id)) put('med', 42); }
     // 절에 딸린 집안의 공자·규수와 속가제자는 머리 기른 속가 사람이다. 삭발한 승려 그림이 나왔다
     if (f.rel === '불' && /공자|규수|자제|도령|아가씨|소저|속가/.test(n.role || '')) { w.monk = 0; put(KID_SECT(f) ? 'sect' : 'mart', 40); }
     if (['shady', 'merchant', 'smith'].includes(fc)) { put('merchant', 14); if (fc !== 'smith') put('inn', 12); put('civ', 10); w.mart = 0; }
@@ -705,6 +705,7 @@ const SOLDIER_PIC = new Set(['B24_s2', 'B25', 'E06_n2', 'E06_n3', 'E06_n4', 'Z_g
 // 그 자리 사람에게만 어울리는 그림: 어깨를 드러낸 고운 장삼(G08)은 산채 여인이 아니라 기루 사람, 감정하는 노인(D12_n3)은 장물과 골동품을 보는 사람
 const COURTESAN = [/기루|기녀|기생|기방|포주|무희|퇴기|교방/, null], ABACUS = [/총관|집사|청지기|마름|행수|상단|장부|서기|주인/, null];
 const ONLY_PIC = {
+  Z_monk_9: [/아미/, 'emei'], // 보라 승복에 검을 찬 아미파 무사(2026-12-31)
   // 관부의 아랫사람(2026-12-30). 손에 든 것과 옷이 하는 일을 말하므로 그 일을 하는 사람에게만
   ...Object.fromEntries(['Z_gov_6', 'Z_gov_7', 'Z_gov_8'].map(k => [k, [/포졸|포쾌|포교|나졸|순라|순검|관아 사람|관아의 사람/, null]])),
   ...Object.fromEntries(['Z_gov_9', 'Z_gov_17'].map(k => [k, [/옥졸|옥리|옥지기|간수|옥을 지키/, null]])),

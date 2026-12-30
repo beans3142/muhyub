@@ -129,7 +129,6 @@
 | knowledge | [docs/kb/systems.md](../../../docs/kb/systems.md) | 도메인별 코드 지도 | — |
 | knowledge | [docs/kb/testing-release.md](../../../docs/kb/testing-release.md) | 검증과 배포 | — |
 | knowledge | [docs/kb/world-and-events.md](../../../docs/kb/world-and-events.md) | 세계와 사건 | — |
-| design-reference | [docs/leads/bangsoyeon.md](../../../docs/leads/bangsoyeon.md) | 방소연 바탕 | — |
 | design-reference | [docs/leads/dangseol.md](../../../docs/leads/dangseol.md) | 당설 (1500~1574, 사천당가) | — |
 | design-reference | [docs/leads/dangsomi.md](../../../docs/leads/dangsomi.md) | 당소미 바탕 | — |
 | design-reference | [docs/leads/docheongha.md](../../../docs/leads/docheongha.md) | 도청하 바탕 | — |

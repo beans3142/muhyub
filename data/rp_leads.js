@@ -15,7 +15,7 @@ const 진 = who('진무량'), 독 = who('독고무'), 혁 = who('혁무진'), �
   구 = who('구양척'), 원 = who('원각'), 천 = who('혁천기'), 갈 = who('갈문영'), 단 = who('단목휘'), 연 = who('연서진'), 매 = who('매운학'), 소 = who('혁소운'),
   도청 = who('pr_do_cheongha', '도청하'), 비홍 = who('pr_yeon_bihong', '연비홍'), 린 = who('pr_namgung_rin', '남궁린'), 소미 = who('pr_dang_somi', '당소미'),
   원지 = who('pr_wonji', '원지'), 철구 = who('pr_ma_cheolgu', '마철구'), 소화 = who('pr_yeom_sohwa', '염소화'), 야율 = who('pr_yayul_cho', '야율초'),
-  하린 = who('pr_seol_harin', '설하린'), 은설 = who('pr_gwak_eunseol', '곽은설'), 소어 = who('pr_gang_soeo', '강소어'), 소연 = who('pr_bang_soyeon', '방소연');
+  하린 = who('pr_seol_harin', '설하린'), 은설 = who('pr_gwak_eunseol', '곽은설'), 소어 = who('pr_gang_soeo', '강소어');
 
 R.leads = (R.leads || []).concat([
   // ===== 진무량: 칼을 아끼는 늙은 검신. 짧게 답하고, 싫으면 「그만」 =====
@@ -639,25 +639,6 @@ R.leads = (R.leads || []).concat([
     ok: ['{n|은는} 노를 놓고 크게 웃었다. "물 위에서는 내 말이 법이라고 했지? 좋아. 혼인."', '강 한가운데서 그는 강물 한 바가지를 내 머리에 부었다. "이게 우리 법식이야. 젖는 건 각오하랬잖아." 뭍에 내리자 그는 아무 일 없었다는 얼굴을 했다. 귀만 빨갰다.'],
     fx: { bond: 20 }, route: 'own' },
 
-  // ===== 방소연: 장터 끝 주막. 「밥은 먹고 다녀요?」 =====
-  { id: 'L_bs_pay', fam: '거래', label: '밀린 외상을 제때 다 갚는다', hint: '제때 갚는 손님', when: 소연, fit: 1.3,
-    ok: ['{n|은는} 장부를 펴서 내 이름 옆을 붓으로 쭉 그었다. 그 붓질이 유난히 시원했다.', '"제때 갚는 손님은 국에 고기 한 점 더예요." 그날 내 국그릇에는 정말로 고기가 한 점 더 있었다.'],
-    fx: { money: -0.3, bond: 15 }, route: 'own' },
-  { id: 'L_bs_broth', fam: '묻기', label: '육수를 어떻게 우리는지 묻는다', hint: '잘 우린 육수', when: 소연, fit: 1.2,
-    ok: ['"그건 비밀이에요." {n|은는} 그렇게 말해 놓고 다 알려 주었다. 뼈를 하룻밤 찬물에 담가 피를 빼는 것부터.', '"부지런하면 맛이 나요. 맛이 안 나면 아직 덜 부지런한 거고." 그는 국자로 솥을 저으며 웃었다.'],
-    fx: { bond: 12 }, route: 'own' },
-  { id: 'L_bs_blade', fam: '위압', label: '주막 안에서 칼을 뽑아 든다', hint: '그 집 상이 다 부서진다', when: and(소연, c => c.realm >= 1), fit: 0.8,
-    ok: ['칼이 반도 나오기 전에 국자가 내 손등을 때렸다.', '"여기선 칼 내려놔요. 우리 집 상 다 부서져." {n|은는} 국자를 든 채 나를 노려보았다. 주막 안 손님들이 웃음을 참느라 어깨를 떨었다.'],
-    fx: { bond: -10, fame: -1 }, route: 'own' },
-  { id: 'L_bs_son', fam: '위로', label: '아들이 무림에 들까 걱정하는 말을 듣는다', hint: '그가 두려워하는 것', when: and(소연, c => c.bond >= 10 && c.nAge >= 25), fit: 1.1,
-    ok: ['{n|은는} 행주를 쥔 채 앉았다. "그 애가 요즘 칼 쓰는 사람들을 따라다녀요."', '"무공을 배우면 굶지는 않겠죠. 근데 무인은 밥을 먹다가도 나가잖아요. 안 돌아오고." 그는 그 말을 하고 벌떡 일어나 다시 솥 앞으로 갔다.'],
-    fx: { bond: 15 }, route: 'own' },
-  { id: 'L_bs_winter', fam: '캐묻기', special: true, label: '그 겨울 죽값 빚을 누가 갚았냐 묻는다', hint: '홀로 갚은 빚', when: and(소연, c => close(60)(c) && yr(c) >= 1517), fit: 1.4,
-    ok: ['"다들 갚았죠." {n|은는} 행주질을 멈추지 않았다.', '"…다들 사정이 있잖아요. 굶던 사람한테 외상값 받으러 가는 건 좀." 그는 장부를 덮었다. 몇 장은 붓 자국 없이 깨끗했다. "밥은 먹고 다녀요? 그거나 대답해요."'],
-    fx: { bond: 18, hook: '연', p: 0.35 }, route: 'own' },
-  { id: 'L_bs_credit', fam: '거래', special: true, label: '외상을 두 번째로 지겠다고 버틴다', hint: '외상은 한 번이에요', when: and(소연, c => c.wealth < 2), fit: 1.2,
-    ok: ['"외상은 한 번이에요. 한 번." {n|은는} 손가락 하나를 내 코앞에 세웠다.', '내가 버티자 그는 한숨을 쉬고 부엌을 가리켰다. "그럼 설거지 해요. 오늘 밤 내내." 새벽닭이 울 때까지 그릇을 닦았다. 나올 때 주먹밥 두 개가 손에 쥐여 있었다.'],
-    fx: { bond: 10, fame: -1 }, route: 'own' },
 
   // ===== 사이가 멀거나 틀어졌을 때만 열리는 수: 그 사람에게 다시 다가가는 그 사람다운 길 =====
   { id: 'L_dg_ledgerline', fam: '조건', label: '지난 셈을 장부째 들고 가 맞춰 보자 한다', hint: '틀어진 셈을 다시 맞춘다', when: and(독, c => c.bond < 30), fit: 1.1,
@@ -699,9 +680,6 @@ R.leads = (R.leads || []).concat([
   { id: 'L_yh_tally', fam: '조건', label: '빚진 것을 적어 두고 반드시 갚겠다 한다', hint: '적어 둬, 받을 거니까', when: and(소화, c => c.bond < 30), fit: 1,
     ok: ['{n|은는} 품에서 작은 치부첩을 꺼냈다. 이름이 빼곡했다. 받을 것과 줄 것이 나란히 적혀 있었다.', '그는 내 이름을 새로 적었다. "적었어. 받을 거니까. 갚으면 지워 줄게. 지워진 이름은 몇 안 돼."'],
     fx: { bond: 12, hook: '연', p: 0.25 }, route: 'own' },
-  { id: 'L_bs_dish', fam: '몸낮춤', label: '팔을 걷고 주막 설거지를 거든다', hint: '부지런하면 굶지 않는다', when: and(소연, c => c.bond < 30), fit: 1,
-    ok: ['손님이 다 빠질 때까지 그릇을 닦았다. {n|은는} 처음엔 못 본 척했다.', '마지막 그릇을 엎어 놓자 그가 국 한 그릇을 내밀었다. "부지런하네요. 밥은 먹고 다녀요? 이거 먹고 가요."'],
-    fx: { bond: 15 }, route: 'own' },
 
   // ===== 겨루는 도중(비무 한복판): 그 사람의 말버릇과 믿음을 건드리는 한마디. 겨룸은 바탕 싸움 길로 이어진다 =====
   { id: 'L_cb_cheolgu', fam: '농', label: '아우들이 보는데 형님 체면 서겠냐 한다', hint: '부두 사내의 체면', when: 철구, kinds: ['contest'], fit: 1.3,
@@ -729,7 +707,7 @@ R.leads = (R.leads || []).concat([
     no: '{n|은는} 내 말을 듣는 사이 내 손목을 쳤다. "남의 손목을 보다 제 손목을 놓쳤다." 칼이 흔들렸다.', fx: { bond: 10 }, nofx: { hurt: 1 }, route: 'fight' },
 ]);
 // 열다섯 아래의 나에게는 술·돈·칼부림·캐묻기 수를 닫는다. 아이도 할 수 있는 일(차, 장작, 냄새 내기, 별 보기…)만 남긴다
-const KID_OK = new Set(['L_jm_why', 'L_jm_tea', 'L_hm_snow', 'L_smh_breath', 'L_smh_ink', 'L_hb_rice', 'L_ws_noodle', 'L_ds_pulse', 'L_wk_kids', 'L_gm_sweet', 'L_gm_play', 'L_dc_wrist', 'L_dc_jujube', 'L_dc_dawn', 'L_sm_smell', 'L_sm_prank', 'L_wj_wood', 'L_wj_bell', 'L_mc_jump', 'L_yy_hawk', 'L_sh_fish', 'L_sh_stars', 'L_sh_hole', 'L_ge_words', 'L_gso_row', 'L_gso_sea', 'L_bs_broth', 'L_bs_dish', 'L_tb_piggy', 'L_hs_dawn', 'L_mu_more', 'L_mu_tea', 'L_wd_wait', 'L_yb_name', 'L_sj_beggar']);
+const KID_OK = new Set(['L_jm_why', 'L_jm_tea', 'L_hm_snow', 'L_smh_breath', 'L_smh_ink', 'L_hb_rice', 'L_ws_noodle', 'L_ds_pulse', 'L_wk_kids', 'L_gm_sweet', 'L_gm_play', 'L_dc_wrist', 'L_dc_jujube', 'L_dc_dawn', 'L_sm_smell', 'L_sm_prank', 'L_wj_wood', 'L_wj_bell', 'L_mc_jump', 'L_yy_hawk', 'L_sh_fish', 'L_sh_stars', 'L_sh_hole', 'L_ge_words', 'L_gso_row', 'L_gso_sea', 'L_tb_piggy', 'L_hs_dawn', 'L_mu_more', 'L_mu_tea', 'L_wd_wait', 'L_yb_name', 'L_sj_beggar']);
 for (const x of R.leads) if (/^L_/.test(x.id) && !KID_OK.has(x.id) && !x._kid) { const w = x.when; x._kid = 1; x.when = c => !c.kid && (!w || w(c)); }
 
 // 어느 장면에 뜨는가: 주연 수는 상대가 그 사람이면 어느 갈래에서나 붙으므로, 수마다 말이 되는 갈래(kinds)를 단다.
@@ -745,7 +723,7 @@ const KMAP = {
   // 겨루기·수련을 청하는 수(이미 겨루는 중인 비무에는 뜨지 않는다)
   SPAR: ['L_jm_sheathe', 'L_ws_again', 'L_nh_duel', 'L_gy_bite', 'L_yb_spar', 'L_nr_duel', 'L_yh_fight', 'L_mu_more', 'L_dc_wrist', 'L_smh_breath', 'L_hc_qi', 'L_ds_myPoison', 'L_sh_ice', 'L_hm_seat', 'L_cb_none'],
   // 상대를 건드리는 말·흥정(부탁·제안·시비 장면에서도 말이 된다)
-  PROVOKE: ['L_jm_league', 'L_jm_bait', 'L_dg_peng', 'L_sj_cloak', 'L_sb_plead', 'L_sb_debt', 'L_hb_bribe', 'L_gs_blade', 'L_nh_father', 'L_nh_praise', 'L_nc_fare', 'L_gy_back', 'L_wk_wait', 'L_gm_line', 'L_dm_blood', 'L_mu_lie', 'L_hs_heaven', 'L_dc_line', 'L_yb_grand', 'L_nr_man', 'L_sm_green', 'L_wj_excuse', 'L_mc_preach', 'L_yh_blood', 'L_yy_mimic', 'L_sh_south', 'L_gso_cargo', 'L_bs_blade', 'L_bs_credit', 'L_bs_pay', 'L_wk_decide'],
+  PROVOKE: ['L_jm_league', 'L_jm_bait', 'L_dg_peng', 'L_sj_cloak', 'L_sb_plead', 'L_sb_debt', 'L_hb_bribe', 'L_gs_blade', 'L_nh_father', 'L_nh_praise', 'L_nc_fare', 'L_gy_back', 'L_wk_wait', 'L_gm_line', 'L_dm_blood', 'L_mu_lie', 'L_hs_heaven', 'L_dc_line', 'L_yb_grand', 'L_nr_man', 'L_sm_green', 'L_wj_excuse', 'L_mc_preach', 'L_yh_blood', 'L_yy_mimic', 'L_sh_south', 'L_gso_cargo', 'L_wk_decide'],
   FOE: ['L_nh_foe', 'L_gy_foe', 'L_gy_howl'],
 };
 const KIND_OF = {};

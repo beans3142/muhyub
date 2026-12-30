@@ -22,6 +22,8 @@ const EV = {
 const HOME = set('talk_spouse home_roof home_absent spar_love drink_one drunk confide_slow confide_kill come_sick come_sick2 come_idle come_guard come_guard_ask sprout crush entrust master');
 const W = 'V2_wisocheong', S = 'V2_dangsomi', D = 'V2_dangseol';
 const PICK = {
+  // 2026-12-31 승인된 새 그림이 평소 모습이다. 번개를 두른 그림은 싸움과 전장에서만
+  남궁현(x) { return x.stage === 2 && !x.war && !x.lethal ? 'V2_namgunghyeon_daily' : null; },
   pr_namgung_rin(x) { return x.stage === 2 && (x.war || x.lethal) ? 'V2_namgungrin_war' : null; },
   // 1511년 내문에 들어 빙백신공을 배우고부터 머리가 하얗게 센다(v2/data/leads.js). 그 전에는 검은 머리
   pr_seol_harin(x) { return x.stage === 1 && x.year >= 1511 ? 'V2_seolharin_s1_white' : null; },
