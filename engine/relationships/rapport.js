@@ -240,7 +240,7 @@ function ensureCast(P) {
   if (!sectLife(P) || P.age < 9 || !I().settledIn(P)) return;
   const f = myFac(P), i = I();
   const l = sibs(P);
-  if (l.length < 2 && P.R() < 0.7) {
+  if (l.length < 2 && P.age <= 60 /* 사형제는 함께 자란 사람이다. 백서른 살에 새 사저가 생기고, 바닥난 도호를 죽은 동문에게서 도로 가져왔다(2026-12-30) */ && P.R() < 0.7) {
     const older = P.R() < 0.55, fem = P.R() < 0.35;
     const rel = older ? (fem ? '사저' : '사형') : (fem ? '사매' : '사제');
     const n = i.makeNpc(P, rel, older ? [0, 1] : [-1, 0], { martial: true });

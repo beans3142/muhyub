@@ -153,7 +153,7 @@ FA.year = function (P) {
   if (f.await) { const s = scene(X, f.await), at0 = s && s.fall.at ? s.fall.at[0] : 'luoyang', at = A.map().at[at0] ? at0 : P.place; if (s && !P.v2.queue.some(q => q.k === 'hear' && q.id === s.id)) { P.v2.queue = P.v2.queue.filter(q => !['hear', 'side'].includes(q.k) || q.y !== P.year); queue(P, s, at, f.await === 'night' ? 11 : 9); } return; }
   P.v2.queue = P.v2.queue.filter(q => !(q.main && q.y < P.year)); // 해를 넘긴 일은 접고 올해 형편으로 다시 고른다
   if (P.age < 15 || P.captivity || P.jail || P.closed || P.v2.queue.some(q => q.main) || LIFE.DIR && ['chain', 'side'].includes(LIFE.DIR.tale(P))) return;
-  const l = FA.scenes(P), h = k => A.hash(`${X.seed}|${P.seed}|${P.year}|무너짐|${k}`); if (!l.length || !(f.flee && !f.end) && h('올까') > 0.6) return; let r = h('무엇') * l.reduce((a, x) => a + x.w, 0), hit = l[0]; for (const x of l) if ((r -= x.w) < 0) { hit = x; break; }
+  const l = FA.scenes(P), h = k => A.hash(`${X.seed}|${P.seed}|${P.year}|무너짐|${k}`); const quiet = P.year - Math.max(1517, ...f.mine.map(q => q.y)) >= 3; if (!l.length || !(f.flee && !f.end) && !quiet /* 산문에 매인 몸에게는 올 수 있는 일이 드물다. 세 해 넘게 조용했으면 운으로 건너뛰지 않는다. 열한 해 동안 아무 일도 닿지 않은 화산 제자가 있었다(2026-12-30) */ && h('올까') > 0.6) return; let r = h('무엇') * l.reduce((a, x) => a + x.w, 0), hit = l[0]; for (const x of l) if ((r -= x.w) < 0) { hit = x; break; }
   queue(P, hit.s, hit.at, Math.min(12, Math.max((P.month || 1) + 1, 2 + Math.floor(h('달') * 9))));
 };
 // 내가 그 세력의 수장이 된다. 세계의 자리표에도 내 이름이 오르고, 문서가 정한 다음 사람보다 앞선다(v2/engine/v2.js seatFor)

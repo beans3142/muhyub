@@ -26,7 +26,8 @@ for (const seed of seeds) {
   assert(hold.has('river_holds') && !hold.has('warring_peak'), `${seed}: 물목을 막았는데 장강이 넘어갔다`);
   assert(share.has('river_shares') && !share.has('warring_peak'), `${seed}: 물길을 나눴는데 장강이 넘어갔다`);
   assert(hold.has('seal_kept'), `${seed}: 제단 앞을 막았는데 세계에 남지 않았다`);
-  assert(a.X.people.혜명.diedY === 1516 && hold.X.people.혜명.diedY > 1516, `${seed}: 물러날 길이 혜명을 살리지 못했다`);
+  // 단천협의 싸움이 나는 해는 생마다 한두 해 흔들린다. 그 싸움이 난 해를 읽어 견준다
+  const lost = a.X.firedSet.dancheon; assert(lost != null && a.X.people.혜명.diedY === lost && hold.X.people.혜명.diedY > lost, `${seed}: 물러날 길이 혜명을 살리지 못했다`);
   for (const id of ['haomun_split', 'postwar_trial']) assert(hold.plus(id) > a.plus(id), `${seed}: ${id}에 고른 몫이 붙지 않았다`);
   assert.notEqual(a.w.owner.yichang, hold.w.owner.yichang, `${seed}: 의창의 임자가 그대로다`);
 }

@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `421a0f34b31df22fe7a7ca0cb37e465526c5ad0742e46caca82149a8a7a9eca5`
+런타임 지문: `e95fe79712b7b73485d92d593952e6fba2b9acd4275bee8791a6cfc6d1bfade6`
 
 ## 도메인별 핵심 경로
 
@@ -1378,7 +1378,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #775 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 82 | v2/index.html #807 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #792 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 799 | v2/index.html #804 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 801 | v2/index.html #804 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #797 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 105 | v2/index.html #795 |
 | [ui/tilegates.js](../../../ui/tilegates.js) | 38 | v2/index.html #800 |
@@ -1393,7 +1393,7 @@ base: `(없음)`
 | [ui/tileshrine.js](../../../ui/tileshrine.js) | 30 | v2/index.html #803 |
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #793 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #801 |
-| [ui/tilestuff.js](../../../ui/tilestuff.js) | 256 | v2/index.html #796 |
+| [ui/tilestuff.js](../../../ui/tilestuff.js) | 258 | v2/index.html #796 |
 | [ui/tileview.js](../../../ui/tileview.js) | 208 | v2/index.html #806 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #798 |
@@ -2416,7 +2416,7 @@ base: `(없음)`
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
 | [tools/checks/check_trifle.cjs](../../../tools/checks/check_trifle.cjs) | 24 | 직접 src 목록 없음 |
-| [tools/checks/check_turning.cjs](../../../tools/checks/check_turning.cjs) | 39 | 직접 src 목록 없음 |
+| [tools/checks/check_turning.cjs](../../../tools/checks/check_turning.cjs) | 40 | 직접 src 목록 없음 |
 | [tools/checks/check_v4say.cjs](../../../tools/checks/check_v4say.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 62 | 직접 src 목록 없음 |
 | [tools/checks/check_v4seat.cjs](../../../tools/checks/check_v4seat.cjs) | 14 | 직접 src 목록 없음 |
