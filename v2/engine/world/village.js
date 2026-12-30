@@ -183,7 +183,7 @@ V.move = function* (P, kind) { // 집을 잃고 옮긴다(engine/life.js localCr
 // ---------- 돌아온 날 ----------
 const BIG = P => (P.fame || 0) >= 2000 || P.realm >= 5;
 function back(P, s) {
-  if (P.age < 11 || !free(P) || P.hurt >= 2 || P.v2.queue.some(q => q.k === 'vil') || s.back.length >= 4) return; const last = s.back.length ? s.back[s.back.length - 1] : s.left.y, gap = P.year - last; if (gap < (s.back.length ? 8 : 4)) return;
+  if (P.age < 11 || !P.member && P.place === town(s.born) /* 이미 고향에 와 산다 */ || !free(P) || P.hurt >= 2 || P.v2.queue.some(q => q.k === 'vil') || s.back.length >= 4) return; const last = s.back.length ? s.back[s.back.length - 1] : s.left.y, gap = P.year - last; if (gap < (s.back.length ? 8 : 4)) return;
   const d = R.dist(P.place, town(s.born)), inn = LIFE.indoors && LIFE.indoors(P); if (P.age < 15 && (d > 60 || !(P.bonds || []).some(b => (has(b, '아버지') || has(b, '어머니')) && b.alive !== false && b.home === P.place))) return;
   const p = d <= NEXT ? 0.4 : d <= 70 ? 0.2 : 0.1; if (P.R() >= p * (inn ? 0.6 : 1) * (P.age < 15 ? 0.6 : 1) + (gap > 14 ? 0.1 : 0)) return;
   P.v2.queue.push({ k: 'vil', y: P.year, mo: 3 + Math.floor(P.R() * 8) });

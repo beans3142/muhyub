@@ -48,7 +48,7 @@ W.plan = function (P, to, n) {
 W.swap = P => { const X = P.road; if (!X || open !== 'r:' || X.back) return ''; return `<div class="wy-plan road"><p>${esc(nm(P.place))}에서 ${esc(nm(X.to))}까지 남은 길. 바꾸면 다음 달부터 따른다. 쓰지 않은 삯은 절반 넘게 돌려받는다.</p>${sheet(P, X.to, null, true)}</div>`; };
 W.placeBtn = function (P, to) { // 지도의 고을 카드
   if (to === P.place && !P.road) return '<span class="wy-no">지금 있는 곳</span>'; if (P.pendingTravel === to && !(P.pendingHow || {}).visit) return `<button type="button" class="wy-b on" data-way="cancel">그만둔다<small>곧 떠난다</small></button>`;
-  const why = GO().why(P, to); if (why) return `<span class="wy-no">${esc(why)}</span>`; const pl = GO().plan(P, to), k = 'p:' + to; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">떠난다<small>${pl.mo < 1 ? '며칠 길' : pl.word}</small></button>`;
+  const why = GO().why(P, to); if (why) return `<span class="wy-no">${esc(why)}</span>${G.V4 && L.AWOL && L.AWOL.can(P) ? '<button type="button" class="wy-b far" data-way="awol">몰래 나선다<small>돌아오면 벌을 받는다</small></button>' : ''}`; const pl = GO().plan(P, to), k = 'p:' + to; return `<button type="button" class="wy-b far${open === k ? ' on' : ''}" data-way="open" data-k="${k}" aria-expanded="${open === k}">떠난다<small>${pl.mo < 1 ? '며칠 길' : pl.word}</small></button>`;
 };
 // ---------- 지역 안에서 오가기(v2/engine/world/local.js LIFE.LOC) ----------
 // W.spots(P)  지금 있는 고을에서 갈 수 있는 곳과 고른 곳의 카드. W.then(P, to)  다른 고을로 떠나며 닿은 뒤 들를 곳을 미리 고른다
@@ -121,6 +121,7 @@ document.addEventListener('click', e => {
   else if (w === 'leg' && ed) { const c = cuts(ed); ed.cut = c.slice(1, -1); for (let i = +b.dataset.i; i < +b.dataset.j; i++) ed.by[i] = b.dataset.m; ed.pick = null; }
   else if (w === 'cut' && ed) ed.pick = ed.pick === +b.dataset.i ? null : +b.dataset.i;
   else if (w === 'cutat' && ed) { ed.cut = cuts(ed).slice(1, -1).concat(+b.dataset.i); ed.pick = null; }
+  else if (w === 'awol') L.AWOL.go(P);
   else if (w === 'cancel') GO().cancel(P);
   else if (w === 'back' || w === 'stay') GO().turn(P, w);
   else if (w === 'skip') Game.roadSkip = true;

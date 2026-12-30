@@ -515,11 +515,12 @@
         "몸통",
       strength = clamp(e.dmg * 4, 0.15, 1.2) * ratio;
     const set = (k, m = 1, t = 60, pt = null) =>
+      (pt && (e.wpart = pt), /* 피가 흐르는 자리. 글이 이 자리를 말한다 */
       add(B, d, k, strength * m, t, pt, ev, {
         sourceRealm: a.realm,
         source: a.id,
         known: true,
-      });
+      }));
     if (
       contact &&
       (fx.includes("중독") || fx.includes("中毒")) &&

@@ -112,7 +112,7 @@ const COND = [
 // 어린아이는 붙지 않는다(세 살에 「천리마」, 다섯 살에 「천근역사」가 붙었다)
 const COND_ST = { 천근역사: '근력', 철근: '근질', 질풍: '순발', 천리마: '지속', 신속: '반응', 철인: '체력', 육감: '수읽기', 연체: '유연', 박학: '학식' };
 const fell = (P, n, s) => { const at = (P.flags.condAt || {})[n]; return at != null ? (P.st[s] || 0) < at * 0.8 : I().baseOf(P, s) < 130 && P.realm < 2; };
-const lettered = P => { const o = P.origin || {}; return o.career === 'scholar' || (o.wealth || 0) >= 3 || /세가|학자|선비|서원|글방|훈장|관리|역관/.test(o.n || ''); };
+const lettered = P => { const o = P.origin || {}; if (P.member && /^(sect|clan)$/.test((I().facDef(P.member.fid) || {}).lad)) return true; /* 산문과 세가의 제자는 경전과 구결로 글을 뗀다 */ return o.career === 'scholar' || (o.wealth || 0) >= 3 || /세가|학자|선비|서원|글방|훈장|관리|역관/.test(o.n || ''); };
 const poorKid = P => (P.origin || {}).wealth <= 1 && !(P.origin || {}).martial;
 const COND_WHY = {
   천근역사: '맨손으로 수레를 들어 올렸다. 사람들이 천근역사라 불렀다.', 철근: '근육이 쇠줄처럼 단단해졌다.', 질풍: '발이 바람보다 먼저 나간다.', 천리마: '하루 종일 달려도 숨이 차지 않는다.',

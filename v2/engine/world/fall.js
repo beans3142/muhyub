@@ -136,7 +136,7 @@ function okFor(P, X, s) {
   const F = s.fall, m = side(P); if (F.side && !F.side.includes(m || '없음') || F.notSide && F.notSide.includes(m)) return false; if (F.need && !F.need.every(k => fired(X, k)) || F.unless && F.unless.some(k => fired(X, k))) return false; if (F.is && !F.is.every(c => FA.is(X, c))) return false;
   if (F.after && !F.after.some(([id, o]) => doneY(P, id) != null && st(X).mine.some(q => q.id === id && (!o || [].concat(o).includes(q.out))))) return false; // 앞에서 겪은 일의 뒷일
   if (F.alive && !F.alive.every(n => NAME[n] ? V2.alive(X, n) : (X.people[n] || {}).diedY == null) || F.who && !F.who(P, X)) return false;
-  return F.big ? P.age >= 16 : !!H && (H.open(P, s) || !!(s.inn && LIFE.indoors(P) && H.open(P, Object.assign({}, s, { order: true }))));
+  return F.big ? P.age >= 16 : !!H && (H.open(P, s) || !!(s.inn && LIFE.indoors(P) && H.open(P, Object.assign({}, s, { comes: true }))));
 }
 FA.scenes = function (P) {
   const X = P.world && P.world.v2, y = P.year; if (!X || !FA.on(X) || !A.map().at[P.place]) return []; const inn = LIFE.indoors(P), l = [];

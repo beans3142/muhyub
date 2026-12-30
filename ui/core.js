@@ -523,7 +523,7 @@ const ROLE_CLS = [
   [/마교|혈교|교단|전도사|마도관|사교|천마|교주|마두|배교|마인|교도(?! 마을| 가족)|형당의|^교의 |성화각|혈영대|귀영궁/, { demon: 30 }],
   // 소속 칸이 빈 새외 사람. 전에는 새외 그림 열네 장이 한 번도 안 나오고 서역 고수가 중원 무인 옷을 입었다(2026-12-24)
   [/서역|천축|새외|포달랍|라마|달단|몽골|초원|오아시스|색목|파사(?!국 상)/, { foreign: 36 }],
-  [/행려승|행각승|탁발승|떠돌이 중|비구(?!니)|화상(?!을|이 |에)|노승|사미/, { monk: 30 }], // 행각승이 주판 든 상인 그림으로 나왔다(원장 L-A448)
+  [/행려승|행각승|탁발승|떠돌이 중|비구(?!니)|(?<!잡)화상(?!을|이 |에)|노승|사미/, { monk: 30 }], // 행각승이 주판 든 상인 그림으로 나왔다(원장 L-A448)
   [/흑의인|검은 옷의|얼굴을 가린/, { shadow: 26 }],
   [/(흑수|철혈|해사|철갑|혈수|흑사|혈살)방|귀도문|오독문|만사곡|무뢰배|모병꾼|행동대장/, { black: 26 }],
   [/자객|살수|암살|복면|살문|추살|첩자|밀정|암영/, { shadow: 30, black: 10 }],
@@ -866,8 +866,8 @@ function fitFace0(n, P, cand, leadOk) {
     // 그림에 그려진 것(art/portrait_meta.js tag)과 사람의 처지를 견준다(원장 L-A448·L-A449·L-A459)
     { const tg = m.tag || [];
       if (tg.includes('gat')) s -= 30; // 조선 갓은 중원의 서생·관리 누구에게도 맞지 않는다. 다른 그림이 없을 때만
-      if (/스님|행각승|비구|화상|선사|대사$|노승|승려|사미/.test(core) && !tg.includes('shaved') && m.cls !== 'monk') s -= 35; // 중은 머리를 깎았다(행각승에 상투)
-      if (tg.includes('shaved') && !/스님|행각승|비구|승|화상|선사|대사|소림|아이|꼬마/.test(core) && m.age >= 16 && m.cls !== 'monk') s -= 8;
+      if (/스님|행각승|비구|(?<!잡)화상|선사|대사$|노승|승려|사미/.test(core) && !tg.includes('shaved') && m.cls !== 'monk') s -= 35; // 중은 머리를 깎았다(행각승에 상투)
+      if (tg.includes('shaved') && !/스님|행각승|비구|승|(?<!잡)화상|선사|대사|소림|아이|꼬마/.test(core) && m.age >= 16 && m.cls !== 'monk') s -= 8;
       if (tg.includes('baby') && !/어미|어머니|아낙|누이|언니|과부|유모/.test(core)) s -= 35; // 한 사람 자리에 아기까지 둘이 그려진 그림
       if (/앓|병든|병자|환자|누운|죽어 가|기침|열병/.test(core)) { if (tg.includes('sick')) s += 20; if (tg.includes('tool') || JOB_OF.has(artFile(k))) s -= 45; if (tg.includes('smile')) s -= 30; } // 앓는 사람이 광주리를 들고 웃던 것
       if (/묶인|포박|끌려|잡혀 온|볼모/.test(core) && tg.includes('bound')) s += 15;
@@ -948,7 +948,7 @@ function npcFace(n, P) {
     const far15 = id => { const mm = window.PORTRAIT_META && PORTRAIT_META[artFile(id)]; return !!mm && age >= 16 && faceStage(mm.age) !== st && Math.abs(mm.age - age) > 15; };
     const near = id => { const mm = window.PORTRAIT_META && PORTRAIT_META[artFile(id)]; return mm && mm.sex === sex && Math.abs(mm.age - age) <= (age < 16 ? 3 : 10) && (mm.age < 16) === (age < 16); };
     // 처지가 바뀌어 지금 부류와 동떨어진 그림(문파에 든 동무가 아직 평민 옷)은 붙들지 않고 다시 고른다(2026-12-15 QA: 화산 삼대제자가 평상복). 지금 으뜸 부류의 절반에 못 미치면 다시
-    const mm0 = !legendArt(m.id) && !/^P_/.test(m.id || '') && window.PORTRAIT_META && PORTRAIT_META[artFile(m.id || '')], cw0 = mm0 && mm0.cls ? npcClasses(n, P, age) : null, top0 = cw0 && Object.keys(cw0).sort((a, b) => cw0[b] - cw0[a])[0], mf0 = whole && mm0 ? misfit(m.id, nw, P) : '', off = isSil(m.id) || mf0 && mf0 !== 'age' && (mf0 === 'wear' || mf0 === 'sex' || m.st !== st) || cw0 && !(n.family && !n.fid) && MARTIAL_CLS.has(top0) && !MARTIAL_CLS.has(mm0.cls) && (cw0[mm0.cls] || 0) * 2 < cw0[top0];
+    const mm0 = !legendArt(m.id) && !/^P_/.test(m.id || '') && window.PORTRAIT_META && PORTRAIT_META[artFile(m.id || '')], cw0 = mm0 && mm0.cls ? npcClasses(n, P, age) : null, top0 = cw0 && Object.keys(cw0).sort((a, b) => cw0[b] - cw0[a])[0], mf0 = whole && mm0 ? misfit(m.id, nw, P) : '', off = isSil(m.id) || whole && n.family && mm0 && mm0.wb === 2 && personWb(n, P) < 2 /* 이름만으로 먼저 고른 귀부인 그림을 네 냥 가진 집 어머니가 붙들고 있었다(2026-12-30) */ || mf0 && mf0 !== 'age' && (mf0 === 'wear' || mf0 === 'sex' || m.st !== st) || cw0 && !(n.family && !n.fid) && MARTIAL_CLS.has(top0) && !MARTIAL_CLS.has(mm0.cls) && (cw0[mm0.cls] || 0) * 2 < cw0[top0];
     if (m.id && !off && !badWear(m.id) && !(fightish(n) && propArt(m.id)) && (legendArt(m.id) || compatibleArt(artFile(m.id), age, sex) || near(m.id) || ((m.held || !m.weak) && m.st === st && m.sex === sex && !far15(m.id)))) { /* 온전한 사람으로 본 그림은 그 나이 단계 안에서는 그림의 나이 폭을 넘어도 붙든다(2026-12-15 검사: 서른여섯에 고른 얼굴이 쉰둘에 다른 사람으로) */ if (!compatibleArt(artFile(m.id), age, sex) && !legendArt(m.id)) { memo.set(n.name, { ...m, weak: false, sex, st, held: true }); return m.id; } if (m.weak || m.st !== st) memo.set(n.name, { ...m, weak: false, sex, st }); return m.id; }
   }
   // 나이 단계가 바뀐 사람은 전에 쓰던 그림의 다른 나이 판(B01_s2 → B01, C29 → C29_s4)이 있으면 그것으로 늙힌다. 다른 사람 얼굴로 바뀌지 않게(2026-12-08)
@@ -1922,8 +1922,8 @@ const Game = {
         // 아무것도 바뀌지 않았어도 사건이 끝났으면 끝맺는 한 줄을 띄운다. 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
-          const qHead = sameHead(q.text);
-          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(qHead && plain(l.t).length > 60 && sameHead(l.t) === qHead));
+          const qHeads = [q.text, q._text0].map(sameHead).filter(Boolean);
+          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(plain(l.t).length > 60 && qHeads.includes(sameHead(l.t))));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           if (q.notice || (talked && !lines.length && (talked === 1 || !deltas.length)) /* 바뀐 것은 장면의 끝 장에서 이미 보았다 */ || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다

@@ -243,7 +243,7 @@ function boundWhy(P) {
   if (P.member && P.flags.jinsan && P.flags.jinsan > P.year) return '진산제자 수련 중이라 산문을 나서지 못한다';
   const m = P.member; if (!m || m.kind !== '정식' || m.disc === '속가제자' || P.flags.ronin || P.captivity) return null;
   const f = facDef(m.fid); if (!f || f.lad !== 'sect') return null;
-  if (P.flags.roamUntil > P.year) return null;
+  if (P.flags.roamUntil > P.year || P.flags.awol) return null; /* awol: 명을 어기고 나선 몸(v2/engine/world/awol.js) */
   return P.age < 20 ? `${GEN_NAME[genOf(m)]}는 사문의 명 없이 산문 밖으로 나가지 못한다` : null;
 }
 LIFE.boundWhy = boundWhy; LIFE.orgBound = P => orgBound(P);
@@ -268,7 +268,7 @@ LIFE.ordained = function (P) {
 // 궁에 들어 환관이 된 몸: 그만두고 나와도 혼담·정인·자식이 없다
 LIFE.palaceBody = P => !!P && (P.career === 'eunuch' || !!(P.flags && P.flags.eu_body));
 // 산문 안에 사는 정식 제자(나이 무관). 명을 받아 나가 있는 동안은 아니다
-function settledIn(P) { const m = P.member; if (!m || m.kind !== '정식' || m.disc === '속가제자' || P.flags.ronin || P.captivity || P.flags.roamUntil > P.year) return false; const f = facDef(m.fid); return !!f && f.lad === 'sect'; }
+function settledIn(P) { const m = P.member; if (!m || m.kind !== '정식' || m.disc === '속가제자' || P.flags.ronin || P.captivity || P.flags.roamUntil > P.year || P.flags.awol) return false; const f = facDef(m.fid); return !!f && f.lad === 'sect'; }
 // 문파마다 서고 이름이 다르다(2026-12-02). 절은 장경각, 도관은 장서각, 그 밖은 저마다의 이름. 조사가 붙지 않게 모두 받침으로 끝난다
 const ARCH = { wudang: '태청각', huashan: '자하각', kunlun: '옥허각', quanzhen: '중양각', emei: '금정각', diancang: '창산각', hainan: '해천각', jiange: '검경각', taibai: '검경각', xueshan: '설령각', bingung: '빙백각', beast: '수혼각', wudu: '만독각', yaowang: '약경각', shenyi: '의경각', tang: '독경각', namgung: '창궁각', demon: '천마각', mingjiao: '광명각', riyue: '광명각', blood: '혈경각', gaibang: '전공각', taiyanggong: '태양각', nanhaisun: '태양각' };
 function archOf(f) { if (!f) return '장경각'; return ARCH[f.id] || (f.rel === '불' ? '장경각' : f.lad === 'clan' ? '가전 서각' : f.rel === '도' ? '장서각' : ['demon', 'shadow'].includes(f.lad) ? '비경각' : ARCH_LAD[LIFE.V3 ? LIFE.V3.kindOf(f) : ''] || '비전각'); }
@@ -317,7 +317,7 @@ function planSlots(P) { const k = PLAN_ALIAS[P.plan] || P.plan; return (PLANS[k]
 const CHILD_ROLE = { '옆집 아이': '어릴 적 동무', '동네 골목대장': '어릴 적 골목대장', '골목대장 아이': '어릴 적 골목대장', '거지 아이': '어릴 적 장터 아이', '소매치기 아이': '어릴 적 장터 아이', '이웃 아이': '어릴 적 이웃', '지주 댁 아들': '어릴 적 글동무', '눈먼 아이': '어릴 적 동무', '줄 타는 아이': '줄 타는 재인' };
 // 문파 사람이 대회나 심부름으로 다른 고을에 갔다가 그대로 눌러사는 일이 있었다(2026-12-27 검수: 열네 살에 간 고을에서 스물일곱 해). 볼일이 없으면 해가 바뀔 때 본거지로 돌아온다
 function sectReturn(P) {
-  const m = P.member; if (!P.v2 || !m || P.age < 8 || P.flags.ronin || m.disc === '속가제자' || ['객경', '속가'].includes(m.kind) || P.captivity || P.jail || P.closed || P.road || P.plan === '폐관' || (P.chain && !P.chain.paused) || P.flags.roamUntil > P.year || P.flags.quiet || P.flags.retired) return;
+  const m = P.member; if (!P.v2 || !m || P.age < 8 || P.flags.awol /* 명을 어기고 나선 몸은 제 발로 돌아온다 */ || P.flags.ronin || m.disc === '속가제자' || ['객경', '속가'].includes(m.kind) || P.captivity || P.jail || P.closed || P.road || P.plan === '폐관' || (P.chain && !P.chain.paused) || P.flags.roamUntil > P.year || P.flags.quiet || P.flags.retired) return;
   const f = facDef(m.fid), at = f && f.at, w = P.world && P.world.F && P.world.F[m.fid];
   if (!at || !G.PLACES2[at] || P.place === at || !(P.movedY < P.year) || (w && (w.alive === false || ['멸문', '잠적'].includes(w.state)))) return;
   if (P.flags.awayTil > P.year || (P.home === P.place && regionOf(at) === P.region)) return; // 집을 나온 해, 본거지 곁의 고을에 식구와 사는 사람
@@ -1774,6 +1774,8 @@ function* fight(P, n, opts = {}) {
   if (played && stage === '무승부') n.drawnY = P.year;
   // 돈오하고도 진 까닭은 「졌다」 줄보다 먼저(2026-12-16 정독: 「크게 졌다」 → 「달아났다」 → 「깨달음이 한 박자 늦었다」 순으로 거꾸로 읽혔다)
   if ((stage === '패' || stage === '대패') && opts._dono && !played) say(P, pk(P, [`벽은 넘었지만 몸이 따라오지 못했다. 터진 기운을 다 다스리기 전에 ${J(n.name, '이가')} 다시 밀고 들어왔다.`, `깨달음이 한 박자 늦었다. ${J(n.name, '은는')} 그 틈을 놓치지 않았다.`]), 'ng');
+  // 판을 펴지도 못하고 끝난 싸움은 그 까닭을 말한다(2026-12-30 플레이 QA: 「맞서 싸운다」를 골랐는데 싸움 없이 졌다고만 나왔다)
+  if (!played && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !opts.spar && p <= 0.06 && /패/.test(stage)) say(P, ['맞설 수 있는 상대가 아니었다. 몇 수 버티지도 못했다.', '손을 섞어 보기도 전에 승부가 났다. 처음부터 상대가 되지 않았다.', '첫 수를 막은 팔이 그대로 밀렸다. 두 번째 수는 보이지도 않았다.'][P.year % 3], 'ng');
   // 승패를 한 줄로 남긴다(9-57): 결과 카드가 이 줄을 보여 준다
   if (!opts.quiet) say(P, `${opts.spar || !/승/.test(stage) || stage === '무승부' ? J(n.name, '과와') + (opts.spar ? '의 겨룸에서' : '의 싸움에서') : J(n.name, '과와') + ' 싸워'} ${{ /* 「싸워 졌다」는 말이 안 된다. 진 싸움·비긴 싸움은 「과의 싸움에서」(2026-12-16 1배 QA) */ /* 「겨뤄 졌다」는 입음으로 읽혔다 */ 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '끝내 승부를 가르지 못했다' }[stage]}.`, stage === '패' || stage === '대패' ? 'ng' : 'ok');
   // 손으로 겨룬 판의 상처·깨달음은 승패 줄 다음에 적는다(2026-12-15 정독: 「왼다리에 상처가 남았다」가 승패보다 먼저 나왔다)
@@ -2459,6 +2461,8 @@ function join(P, fid, how, rank = 0, disc, kind) {
   // 입문하면 그 자리의 무공 하나(심법 먼저)
   const a = P.member.kind === '객경' && P.realm >= 6 ? null : factionArt(P, fid, accessGrade(P)); if (a) learn(P, a, '입문하며 전수받았다');
   else if (rough && !P.arts.some(x => (x.def.roles || [x.def.role]).includes('공격'))) roughBasic(P, f);
+  // 제 무공이 적혀 있지 않은 검문·권문도 들어온 날 제 갈래의 첫 무공은 가르친다. 검문 제자가 저자에서 배운 봉술만 두 해를 휘둘렀다(2026-12-30)
+  else if (f.hand && P.member.kind !== '객경' && !P.arts.some(x => x.def.k === f.hand)) { const d = (f.hand === '검' ? ['삼재검법', '칠성검법'] : ['장권', '오행권']).map(n => (G.ARTS || []).find(x => x.n === n)).find(Boolean); if (d) { learn(P, d, '입문하며 기초부터 배웠다'); P.useArt = P.arts.find(x => x.def === d) || P.useArt; } }
   if (P.plan !== '무학 정진' && P.age < 40) P.plan = '무학 정진';
 }
 function factionAlive(P, fid) { if (!P.world) { const f = facDef(fid); return !f.from || f.from[0] <= P.year; } const f = P.world.F[fid]; return f && f.alive; }
@@ -4883,7 +4887,7 @@ function* applyFx(P, list, npc, t) {
       LIFE.D.kidBody(P, 0.06);
     }
     else if ((m = e.match(/^art:(.+)$/))) { if (!(LIFE.W && LIFE.W.eventArt(P, m[1], npc, t, list))) { P._artTpl = t; try { giveArt(P, m[1], npc, '전수받았다'); } finally { P._artTpl = null; } } } // 25단계: 처음 본 사람이 무공을 통째로 넘기지 않는다
-    else if ((m = e.match(/^manual:(.+)$/))) { const g = m[1] === '완본' ? '절세' : m[1], dc = 50 + gIdx(g) * 8; if (check(P, '학식', dc).ok) giveArt(P, g, null, '비급으로 익히기 시작했다'); else { const gi = g === '다음 등급' ? Math.min(5, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + 1) : Math.max(0, gIdx(g)); say(P, '비급을 얻었지만 당장은 해독하지 못했다.', 'ng'); stashBook(P, pickArtDef(P, gi, null), dc, '사건'); } }
+    else if ((m = e.match(/^manual:(.+)$/))) { const g = m[1] === '완본' ? '절세' : m[1], dc = 50 + gIdx(g) * 8; if (check(P, '학식', dc).ok) giveArt(P, g, null, '비급으로 익히기 시작했다'); else { const gi = g === '다음 등급' ? Math.min(5, (mainArt(P) ? gIdx(mainArt(P).def.g) : 0) + 1) : Math.max(0, gIdx(g)); say(P, '비급을 손에 넣었다. 앞부분은 따라 할 수 있어도 끝까지 익히기에는 아직 이르다.', 'ng'); stashBook(P, pickArtDef(P, gi, null), dc, '사건'); } }
     else if ((m = e.match(/^pill:([^:]+)(?::(.+))?$/))) {if(LIFE.FOUNDATION&&!LIFE.FOUNDATION.hasDan(P))keepPill(P,m[1],'이번 일',`약은 함부로 삼키지 않고 싸 두었다. 먼저 운기와 약성을 배워야 한다.`,null,m[2]);else yield* eatPill(P,m[1],m[2]?{name:m[2]}:{});} // pill:등급:이름 — 캐 온 영초는 그 이름 그대로 먹는다(원장 L-A388)
     else if ((m = e.match(/^qi\+(\d+)$/))) { P.pqi += +m[1]; say(P, +m[1] >= 20 ? '몸 안에 기운이 차올랐다. 다스려 녹이면 내공이 될 것이다.' : '몸 안에 기운이 조금 고였다.'); }
     else if ((m = e.match(/^weapon:(.+)$/))) { const lv = { 명병: 1, 보검: 2, 신병이기: 3 }[m[1]] || 1; if (lv > P.weapon) { P.weapon = lv; say(P, `${J(m[1], '을를')} 손에 넣었다.`, 'big'); } }
@@ -4972,7 +4976,7 @@ function stashBook(P, def, dc, from) {
   P.books = P.books || [];
   if (P.books.some(b => b.def.n === def.n) || P.arts.some(a => a.def.n === def.n)) return;
   P.books.push({ def, dc, tries: 0, from, year: P.year });
-  say(P, `『${def.n}』(${def.g} ${def.k}) 비급을 품에 넣었다. 지금은 해독하지 못했지만 버리지 않았다.`, 'art');
+  say(P, `『${def.n}』(${def.g} ${def.k}) 비급을 품에 넣었다. 막힌 대목은 두고두고 다시 펴 보기로 했다.`, 'art');
 }
 LIFE.stashBook = stashBook;
 function bookYear(P, cnt) {
@@ -5177,7 +5181,7 @@ function* milkYear(P) {
 // 스승의 내력(원장 L-I117): 문파 밖에서 만난 스승(P.teacher가 내 사문 사람이 아님)에게 숨은 지난날이 세 해에 걸쳐 드러난다. 한 생에 한 스승만
 function* masterPastYear(P) {
   const m = P.teacher; if (P.auto || !m || m.alive === false || m.gone || !LIFE.ACT || !LIFE.ACT.def('px_master_past')) return;
-  if (P.member && m.fid && m.fid === P.member.fid) return;
+  if (m.fid) return; // 어느 문파 사람인지 이미 아는 스승은 내력을 숨긴 도망자가 아니다(2026-12-30 플레이 QA: 화산파 당주가 다른 문파에 쫓겼다)
   let st = P.flags.mpast;
   if (!st) { if (P.age < 13 || P.R() >= 0.25 || !(P.flags.everTaught < P.year)) return;
     const olds = (G.FACTIONS || []).filter(f => f.lad === 'sect' && f.t === '정' && f.rel !== '불' && !(P.member && P.member.fid === f.id));
@@ -10465,6 +10469,7 @@ function* year(P) {
       if (!P.alive) return;
     }
     if (P.road && LIFE.GO) { LIFE.GO.count(P); yield* LIFE.GO.month(P); P.month = Math.max(P.month || 1, mo); if (!P.alive) return; } // 길 위의 한 달(v2/engine/world/journey.js)
+    if (P.flags.awol && LIFE.AWOL) { yield* LIFE.AWOL.month(P); if (!P.alive) return; }
     let away = away0(); // 연계 이야기를 따라가거나 갇힌 동안에는 길 떠남·수소문·소문 쫓기가 기다린다
     if (P.pendingTravel && !away && !shut() && !(LIFE.BG ? LIFE.BG.heavy(P) : LIFE.LOVE && LIFE.LOVE.heavy(P))) { yield* (LIFE.GO ? LIFE.GO.start(P) : travelStep(P)); if (!P.alive) return; away = away0(); } // 배가 부르면 먼 길은 해산 뒤로 미룬다(2026-12-09)
     if (!shut() && !away) { yield* DIR.gate(P, leadStep(P)); if (!P.alive) return; }

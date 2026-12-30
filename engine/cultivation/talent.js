@@ -614,7 +614,7 @@ function* scoutYear(P) {
   const heard = isProd(tal);
   const yy = tal && tal.fx.scoutYY;
   // 내 편과 칼을 맞대는 세력의 사람은 사부로 찾아오지 않는다(마교 아이를 금의위 도지휘사가 공공연히 거두던 것, 원장 L-A424)
-  const sideFit = fid => !fid || !X.sideOk || X.sideOk(P, X.facDef(fid));
+  const sideFit = fid => fid !== P.flags.leftSect && (!fid || !X.sideOk || X.sideOk(P, X.facDef(fid))); // 내가 나온 문파의 사람이 처음 보는 제자처럼 거두러 오지도 않는다
   const mk = () => {
     const fac = (tal && tal.fx.scoutFac) || (yy && YY_FAC[yy]);
     if (fac) {

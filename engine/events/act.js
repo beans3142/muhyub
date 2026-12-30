@@ -70,9 +70,11 @@ function beat(ctx, b, st) {
     head = who === 'me' ? (ask ? '내가 물었다. ' : '내가 말했다. ') : ctx.label[who] ? `${I().J(ctx.label[who], '이가')} ${ask ? '물었다' : '말했다'}. ` : '';
   }
   st.prev = who; st.seen.add(who); st.talk = st.talk.filter(x => x !== who).concat(who).slice(-2);
-  noteSaid(ctx, who, slots(ctx, t));
+  // 말 속의 말은 홑따옴표로 적는다. 겹치면 화면이 어디까지가 말인지 잃는다(‘’기를 배에 모으고… 하고 깨졌다, 2026-12-30 플레이 QA)
+  const said9 = slots(ctx, t).replace(/["“]([^"“”]*)["”]/g, '‘$1’').replace(/["“”]/g, '');
+  noteSaid(ctx, who, said9);
   // 남의 말에는 보이지 않는 표식(U+2060)을 붙여 화면이 내 말과 남의 말을 가른다
-  return `${head}"${who === 'me' ? '' : '\u2060'}${slots(ctx, t)}"`;
+  return `${head}"${who === 'me' ? '' : '\u2060'}${said9}"`;
 }
 // 말한 사람(ctx.spoke)을 남긴다: 갈림길 화면이 그 사람들을 장면에 세우고 대사에 이름표를 붙인다(q.people)
 S.render = (ctx, beats) => { const st = { prev: null, talk: [], nar: '', seen: new Set() }; let out = [].concat(typeof beats === 'function' ? beats(ctx) : beats || []).map(b => beat(ctx, b, st)).filter(Boolean).join(' '); if (ctx.fix) out = ctx.fix(out); ctx.spoke = [...st.seen].filter(k => k !== 'me'); if (ctx._draw && L.DRAW && out) { L.DRAW.own.push(out); if (L.DRAW.own.length > 30) L.DRAW.own.shift(); } return out; };

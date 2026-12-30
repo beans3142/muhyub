@@ -58,7 +58,7 @@ function ensure() {
   document.body.append(el); requestAnimationFrame(() => el && el.classList.add('on'));
 }
 function close() { const x = el; el = null; if (tab) { tab.remove(); tab = null; } if (!x) return; x.style.pointerEvents = 'none'; /* 닫히는 동안 다시 눌리면 새로 열린 장면이 닫혔다(2026-12-27) */ x.classList.remove('on'); setTimeout(() => x.remove(), 350); }
-function setBg(P, k) { const id = k && G.BG_FILES && BG_FILES.has(k) ? k : k && G.BG_FILES && BG_FILES.has(k.replace(/_night$/, '')) ? k.replace(/_night$/, '') : bgOf(P, null); q('.lt-bg').style.backgroundImage = id ? `url(art/bg/${id}.webp)` : ''; }
+let bg0; function setBg(P, k) { bg0 = k; const id = k && G.BG_FILES && BG_FILES.has(k) ? k : k && G.BG_FILES && BG_FILES.has(k.replace(/_night$/, '')) ? k.replace(/_night$/, '') : bgOf(P, null); q('.lt-bg').style.backgroundImage = id ? `url(art/bg/${id}.webp)` : ''; }
 function put(sel, id) { const f = q(sel); if (f.dataset.id === String(id)) return; f.dataset.id = id; f.innerHTML = id ? imgTag(id, '', true) : ''; if (id && window.CODEX) CODEX.see(id); }
 function stage(who) { // who: 'you' | 'me' | 다른 사람 이름 | null 서술
   const you = q('.lt-you'), me = q('.lt-me'), oth = q('.lt-oth');
@@ -79,8 +79,8 @@ function show(P, b) {
 function you0() { q('.lt-you').classList.add('away'); }
 // 한 조각을 보이고, 고를 것이 있으면 고른 번호를, 없으면 null을 돌려준다
 function play(seg, P) {
-  ensure(); const L0 = seg0 = seg;
-  if (seg.first) { if (seg.npc) { const fid = npcFace(seg.npc, P, seg); put('.lt-you', fid); if (window.CODEX) CODEX.see(fid, seg.npc.name, seg.npc.role); if (seg.here) q('.lt-you').classList.remove('away'); } else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, seg.bg); if (!q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
+  const mid = !el && !seg.first; ensure(); const L0 = seg0 = seg; // 이야기 가운데 싸움이 끼면 창이 닫혔다 새로 열린다. 그림과 사람도 다시 세운다(2026-12-30 플레이 QA: 까만 화면)
+  if (seg.first || mid) { if (seg.npc) { const fid = npcFace(seg.npc, P, seg); put('.lt-you', fid); if (window.CODEX) CODEX.see(fid, seg.npc.name, seg.npc.role); if (seg.here || mid) q('.lt-you').classList.remove('away'); } else { put('.lt-you', ''); you0(); } put('.lt-me', portrait(P)); setBg(P, mid ? bg0 : seg.bg); if (!mid && !q('.lt-title')) { const t = document.createElement('div'); t.className = 'lt-title'; t.textContent = seg.title; el.append(t); setTimeout(() => t.remove(), 3100); } }
   if (seg.bond) { const w = document.createElement('div'); w.className = seg.bond > 0 ? 'warm' : 'cold'; el.append(w); setTimeout(() => w.remove(), 1600); }
   return new Promise(res => {
     let i = -1, asking = false, t0 = Date.now();

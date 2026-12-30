@@ -69,7 +69,7 @@ R.label = function(P,n) {
   if (n.alive === false) return R.deathKnown(P,n) ? '고인' : '그 뒤의 소식은 아직 모른다';
   if (['hostile','disown'].includes(n.cut?.m) || has(n,['원수','숙적'])) return '풀리지 않은 원한이 있다';
   if (e.some(x=>x.k==='confide')) return '속을 털어놓은 적이 있다';
-  if (k < 2) return '잠깐 마주쳤다';
+  if (k < 2) return has(n, ['벗', '정인', '의형제', '배우자']) || (n.bond || 0) >= 35 ? '가까이 지낸 사이' : '잠깐 마주쳤다';
   if (k>=4 && (n.bond||0)>=40) return '말을 편히 나누는 사이';
   if ((n.bond || 0) >= 60 && (n.mem?.length || 0) + e.length >= 3) return '여러 일을 함께 겪었다';
   return n.far ? '한동안 만나지 못했다' : '서로 알아 가는 중이다';

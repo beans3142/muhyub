@@ -35,7 +35,7 @@ let wTap = null; const again = id => { const t = performance.now(), y = wTap && 
 function tileMount(host, P, M, o) { // o: { id, stage, side 옆 판인가, onOut, onPick, onStage }
   const mine = o.id === P.place, D = mine && window.HMAP && window.HMAP.can(P) ? window.HMAP.data(P, M) : null, f = mapFace(P), nm = n => typeof unkName === 'function' && unkName(n.name) ? '???' : n.name;
   const faces = D ? D.faces.slice(0, 2).map(x => ({ n: nm(x.n), html: f(x.n) })).concat({ n: '나', me: 1, html: f({ me: true }) }, D.faces.slice(2, 4).map(x => ({ n: nm(x.n), html: f(x.n) }))) : null, near = D ? D.things.filter(t => t.who).map(t => t.n) : [];
-  const open = () => window.TILEVIEW.mount(host, { P, id: o.id, at: o.stage, wheel: o.side ? 'side' : true, touch: !o.side, faces, near, onOut: o.onOut, onStage: o.onStage, onWay: o.onWay, onPick: o.onPick, onShut: () => { mapPop = null; } }), back = T => { if (mapPop && mapPop.id === o.id) popOn(T, P, mapPop.k, mapPop.at); return T; };
+  const open = () => window.TILEVIEW.mount(host, { P, id: o.id, meAt: herePos(P, o.id), fog: window.V4 && window.V4.flow && window.V4.flow.fogOf ? window.V4.flow.fogOf(P) : null /* 걸어서 걷어 낸 안개는 큰 지도에서도 걷혀 있다 */, at: o.stage, wheel: o.side ? 'side' : true, touch: !o.side, faces, near, onOut: o.onOut, onStage: o.onStage, onWay: o.onWay, onPick: o.onPick, onShut: () => { mapPop = null; } }), back = T => { if (mapPop && mapPop.id === o.id) popOn(T, P, mapPop.k, mapPop.at); return T; };
   if (window.TILECITY.ready(P, o.id)) return back(open());
   // 고을을 아직 다 못 지었으면 화면을 멈추지 않고 지으면서 기다린다. 그사이 누른 단계는 지도가 열릴 때 따른다
   const el = document.createElement('div'); el.className = 'tv-wait'; el.innerHTML = '<p role="status">지도를 펴고 있다</p><div class="tv-say"></div>'; el.querySelector('p').style.cssText = 'position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:16px;color:#6b5236'; el.style.cssText = 'position:absolute;inset:0;background:#efe6cf;border-radius:inherit'; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.append(el);
@@ -53,6 +53,8 @@ const stageAt = (M, W, D) => D ? (W < D.R[0] * 1.5 ? 'home' : 'vil') : W < 78 ? 
 const stageBar = (P, M, on, cls) => { const o = stageOpen(P, M); return `<div class="${cls} stg" role="group" aria-label="보는 넓이">${STAGE.map(([k, n]) => `<button type="button" class="${k === on ? 'on' : ''}" data-st="${k}"${o[k] ? '' : ` disabled title="${k === 'home' || k === 'vil' ? '길 위에서는 볼 수 없다' : '아직 거기까지는 모른다. 자라고 강해지면 열린다'}"`}>${n}</button>`).join('')}</div>`; };
 const homeAt = P => { if (!window.HMAP || !window.HMAP.can(P)) return null; const z = L.ZONE.home(P), v = L.ZONE.at(z, z.me), p = window.PLACES2[P.place]; return z.k === '마을' && v ? { id: v.id, x: v.x, y: v.y, n: z.stay ? v.n : '' } : { x: p.x, y: p.y }; };
 // 지도에 서는 얼굴: 나와 아는 사람(LIFE.mapData의 people)
+// 걸어 다니는 화면(v4)에서는 집이 아니라 지금 선 자리를 「나」로 짚는다
+const herePos = (P, id) => { const s = window.V4 && window.V4.stage, o = s && s.on && s.me && s.plan(); return o && !o.road && o.id === id ? { i: s.me.x, j: s.me.y, z: s.grid().z(s.me.x, s.me.y) } : null; };
 const mapFace = P => n => { try { return imgTag(n.me ? portrait(P) : npcFace(n, P)); } catch (e) { return ''; } };
 function mapView(P, o = {}) {
   const M = L.mapData(P), here = M.places.find(p => p.id === M.here), sel = o.sel ? M.places.find(p => p.id === o.sel) : null;
@@ -210,7 +212,7 @@ function openBigMap() {
   const zoom = f => { if (bigDraw.T) return bigDraw.T.zoom(1 / f); const s = el.querySelector('.bm-svg svg'); if (s && s._pz) s._pz.zoom(f); };
   el.querySelector('[data-z="in"]').onclick = () => zoom(1 / 1.5);
   el.querySelector('[data-z="out"]').onclick = () => zoom(1.5);
-  el.querySelector('[data-z="me"]').onclick = () => { bigCity = null; bigStep(bigDraw.stage || stageOf(P, M)); };
+  el.querySelector('[data-z="me"]').onclick = () => { bigCity = null; const s9 = bigDraw.stage || stageOf(P, M); bigStep(s9 === 'home' && herePos(P, P.place) ? 'vil' : s9); };
   el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { if (b.dataset.st !== 'town') bigCity = null; bigStep(b.dataset.st); });
   el.onclick = e => { if (e.target === el) closeBigMap(); };
   bigDraw.stage = null; bigCity = null; bigDraw.T = null; bigTab = 'who'; bigStep(tabStage && stageOpen(P, M)[tabStage] ? tabStage : stageOf(P, M)); // 내 나이와 힘에 맞는 넓이로 연다

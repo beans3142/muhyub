@@ -18,7 +18,7 @@ const dead = (P, ...r) => (P.bonds || []).filter(b => b.alive === false && b.nam
 // ---------- 처지 ----------
 function ctx(P, o = {}) {
   const d = dead(P, '형제자매').concat(dead(P, '의형제'), dead(P, '아버지', '어머니'))[0], name = d ? has(d, '아버지') ? '아버지' : has(d, '어머니') ? '어머니' : d.name : null, home = P.birthHome || P.home;
-  const c = Object.assign({ dead: name, poor: (P.wealth || 0) < 20, town: G.INNER_TOWN[home] || null }, o); c.near = !!(o.at && home && LIFE.REACH.dist(o.at, home) <= 20); return c;
+  const c = Object.assign({ dead: name, poor: (P.wealth || 0) < 20, town: G.INNER_TOWN[home] || null }, o); c.been = !!P.flags.leftSect; /* 그 산문에 이미 살아 본 사람은 궁금해서 떠난다고 하지 않는다 */ c.near = !!(o.at && home && LIFE.REACH.dist(o.at, home) <= 20); return c;
 }
 const vars = (c, n) => ({ dead: c.dead || '', town: c.town || '', n: n ? n.name : '', w: c.w || '', gate: c.gate || '', k: c.k || '' });
 function* ask(P, key, c, n, mo) {
@@ -56,7 +56,7 @@ N.year = function (P) {
   const fid = m ? m.fid : null, t = P.teacher && P.teacher.alive !== false ? P.teacher : null, sp = P.spouse && P.spouse.alive !== false ? P.spouse : null;
   // 새로 닿은 갈림길
   if (fid && fid !== e.fid && P.age >= 9 && !s.why.문) Q(P, { s: 'why', w: '문' });
-  if (t && t.id !== e.tid && P.age >= 8) { if (!t._disc && !m && P.age >= 8 /* 문파 없는 스승도 묻는다: 따라갈지, 남을지 */) Q(P, { s: 'disc', id: t.id }); if (!s.why.스승) Q(P, { s: 'why', w: '스승', id: t.id }); }
+  if (t && t.id !== e.tid && P.age >= 8) { if (!t._disc && !m && !(t.fid && t.fid === P.flags.leftSect) /* 내가 나온 문파의 스승은 이름을 올리겠느냐고 다시 묻지 않는다 */ && P.age >= 8 /* 문파 없는 스승도 묻는다: 따라갈지, 남을지 */) Q(P, { s: 'disc', id: t.id }); if (!s.why.스승) Q(P, { s: 'why', w: '스승', id: t.id }); }
   if (sp && sp.id !== e.sp && !s.why.혼인 && P.age >= 16) P.v2.queue.push({ k: 'inner', s: 'why', w: '혼인', id: sp.id, y: P.year, mo: 12 });
   if ((P.kills || 0) > 0 && !e.kills && !s.why.첫칼 && P.age >= 13) Q(P, { s: 'why', w: '첫칼' });
   const c = fid !== e.fid && crossOf(P); if (c) { c.n._cross = P.year; Q(P, { s: 'cross', id: c.n.id }); }

@@ -4,7 +4,9 @@
 'use strict';
 const I = () => G.LIFE._in, A = () => G.LIFE.ACT, X = G.ACTS = G.ACTS || {};
 // '@키(앞 지문) 말'은 그 사람의 말, 나머지는 지문. 함수는 그때의 처지(c)를 보고 글을 준다
-const bt = s => { const m = typeof s === 'string' && s.match(/^@(\w+)(?:\(([^)]*)\))? ([\s\S]+)$/); return m ? [m[1], m[2] || '', m[3]] : s; };
+// 「(작게)」처럼 끝맺지 않은 몸짓은 「누가 작게 말했다.」로 잇는다. 그대로 두면 서술 끝에 조각으로 남는다
+const act1 = (k, d) => !d ? '' : /[.!?…]$/.test(d.trim()) || /\{/.test(d) ? d : `${k === 'me' ? '내가' : `{${k}|이가}`} ${d.trim()} 말했다.`;
+const bt = s => { const m = typeof s === 'string' && s.match(/^@(\w+)(?:\(([^)]*)\))? ([\s\S]+)$/); return m ? [m[1], act1(m[1], m[2]), m[3]] : s; };
 const val = (v, c) => typeof v === 'function' ? v(c) : v;
 const beats = (c, l) => l.flatMap(b => val(b, c)).filter(Boolean).map(bt);
 // 결과: R 좋게, N 나쁘게, M 덤덤하게. .to(다음 대목) .fight(상대, 옵션, 이김, 짐, 물러섬) .on(누구의 정이 움직이나)

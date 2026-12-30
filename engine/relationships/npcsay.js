@@ -86,7 +86,7 @@ const liveB = (P, ...l) => (P.bonds || []).some(b => b.alive !== false && has(b,
 // 말 속의 사람이 살아 있어야 한다: 동문이 말하는 사부, 형제가 말하는 부모
 NV.about = (c, t) => !(/사부님/.test(t) && /^(?:윗동문|아랫동문|동문|동료|벗|맞수)$/.test(c.sai) && !(liveB(c.P, '사부', '스승') || c.P.member && !anyB(c.P, '사부', '스승')))
   && !(c.sai === '형제' && (/부모님|두 분/.test(t) && !liveB(c.P, '아버지', '어머니') || /아버지/.test(t) && !liveB(c.P, '아버지') || /어머니/.test(t) && !liveB(c.P, '어머니')));
-NV.guard = (c, t) => NV.about(c, t) && !(DRINK.test(t) && (c.P.age < 16 || c.na < 16 || c.monk || c.sameSect && PS.monk(Object.assign({ role: '제자' }, { fid: c.P.member.fid, rels: [] })) && /술|안주|고기/.test(t))) && !(MARTIAL.test(t) && !((c.P.realm || 0) >= 1 && (c.n.realm || 0) >= 1)) && !(COLD.test(t) && c.mo > 2 && c.mo < 11) && !(HOT.test(t) && (c.mo < 5 || c.mo > 9));
+NV.guard = (c, t) => NV.about(c, t) && !(DRINK.test(t) && (c.P.age < 16 || c.na < 16 || c.monk || c.sameSect && PS.monk(Object.assign({ role: '제자' }, { fid: c.P.member.fid, rels: [] })) && /술|안주|고기/.test(t))) && !(MARTIAL.test(t) && !((c.P.realm || 0) >= 1 && (c.n.realm || 0) >= 1)) && !(/업어 줘/.test(t) && c.na >= c.P.age) /* 손위가 어린 동생에게 업어 달라지 않는다 */ && !(/있는 쪽에/.test(t) && c.n.home === c.P.place) /* 한 고을에 살면 그쪽 소식이라 하지 않는다 */ && !(COLD.test(t) && c.mo > 2 && c.mo < 11) && !(HOT.test(t) && (c.mo < 5 || c.mo > 9));
 const POL = r => r === 'haeyo' || r === 'hapsyo';
 function fits(c, u, slot) {
   const h = u.h; if (slot && !(h.자리 || ['마주침']).includes(slot)) return false;

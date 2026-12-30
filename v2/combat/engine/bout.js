@@ -4246,7 +4246,7 @@
       steps: step / 12,
       // 예전 판이 쓰지 않던 스탯(p36 8절). 바탕 70을 보통으로 본다
       mind: Object.fromEntries(Object.entries({ brawn: "근질", last: "지속", mend: "회복", grasp: "이해", plot: "지략", calm: "정신력", will: "의지" }).map(([k, st]) => [k, S0[st] > 0 ? clamp(0.5 * lg(S0[st] / 70), -0.5, 0.6) : 0])),
-      n: P.name || "나",
+      n: P.dharma || P.name || "나",
       realm: P.realm,
       stage: P.stage,
       rk: `${rk}${["초입", "완숙", "극"][P.stage] ? " " + ["초입", "완숙", "극"][P.stage] : ""}`,

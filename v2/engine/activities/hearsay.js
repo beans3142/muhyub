@@ -32,7 +32,7 @@ function spots(P, s) { // 이 이야기가 날 수 있는 자리 [{town, vil, w,
 }
 const pickT = (P, s, k) => { if (!s.truth) return null; const l = s.truth, sum = l.reduce((a, x) => a + x[1], 0); let r = A.hash(`${(P.world.v2 && P.world.v2.seed) || P.seed}|${s.id}|${k}|속`) * sum; for (const x of l) if ((r -= x[1]) < 0) return x[0]; return l[0][0]; };
 H.spots = spots;
-const okStory = (P, s, T) => T.done[s.id] == null && s.tier <= H.tier(P) && !(s.max && (P.realm > s.max)) && P.age >= (s.age || 15) && (!s.min || P.realm >= s.min) && (!LIFE.indoors(P) || s.order && ordered(P)) && (!s.if || s.if(P));
+const okStory = (P, s, T) => T.done[s.id] == null && s.tier <= H.tier(P) && !(s.max && (P.realm > s.max)) && P.age >= (s.age || 15) && (!s.min || P.realm >= s.min) && (!LIFE.indoors(P) || s.comes || s.order && ordered(P)) && (!s.if || s.if(P));
 
 // 같은 해에 다른 줄의 일이 있으면 두 달 넘게 벌려 놓는다
 H.month = function (P, last) { const m0 = Math.max(P.month || 1, 2), used = P.v2.queue.filter(q => q.y === P.year && q.mo).map(q => q.mo), all = []; for (let m = m0; m <= last; m++) all.push(m); const ok = all.filter(m => used.every(u => Math.abs(u - m) >= 2)), l = ok.length ? ok : all; return l.length ? l[Math.floor(P.R() * l.length)] : last; };
@@ -110,7 +110,7 @@ function after(P, T) {
 // ---------- 고향의 큰 사정: 한 생에 하나. 아이 적에 겪고 어른이 되어 뒷일을 듣는다 ----------
 // 난 마을의 일이 먼저다. 산문에 든 아이는 산문에서 겪는 대본(hear)으로, 마을 아이는 마을에서 겪는 대본(kid)으로 온다
 H.home = function (P) {
-  const at = P.birthHome || P.home, l0 = H.list.filter(s => s.home === at && (s.inn || !LIFE.indoors(P))), V = LIFE.VIL && LIFE.VIL.st(P), M = A.map().at[at], k = V && V.born && M ? M.vil.indexOf(V.born) : -1, l1 = l0.filter(s => (s.vil || 0) === k), l = l1.length ? l1 : l0; if (!l.length) return null;
+  const at = P.birthHome || P.home, l0 = H.list.filter(s => s.home === at && (s.inn || !LIFE.indoors(P)) && !(s.name && (P.bonds || []).some(b => b.name === s.name)) /* 이미 아는 이름이 처음 보는 사람으로 나오지 않게 */), V = LIFE.VIL && LIFE.VIL.st(P), M = A.map().at[at], k = V && V.born && M ? M.vil.indexOf(V.born) : -1, l1 = l0.filter(s => (s.vil || 0) === k), l = l1.length ? l1 : l0; if (!l.length) return null;
   return l[Math.floor(A.hash(`${(P.world.v2 && P.world.v2.seed) || P.seed}|고향|${P.seed}`) * l.length)];
 };
 function childhood(P, T) {

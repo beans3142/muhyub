@@ -46,6 +46,7 @@
   const withMates = (P, l, fb) => { const J = I().J; if (!l.length) return fb; return l.length > 1 ? `${l[0].name}·${J(l[1].name, '과와')}` : J(l[0].name, '과와'); };
   TR.scene = function (P) {
     if (!TR.on(P)) return null;
+    if ((P.hurt || 0) >= 2) return { key: 'mind', art: null, label: '몸조리', line: P.hurt >= 3 ? '자리에 누워 숨만 고른다. 뒤척일 때마다 상처가 당긴다.' : '무리한 동작은 접어 두고 앉아서 숨을 고른다. 상처가 아물기를 기다린다.' }; // 크게 다친 몸으로 보법을 밟지 않는다
     const a = focus(P), n = a ? `「${a.def.n}」` : '배운 수';
     const J = I().J, at = where(P);
     if (P.plan === '폐관') return { key: 'seclude', keys: TR.al(P) === 'ma' ? ['seclude_ma', 'seclude'] : ['seclude'], art: a, label: '폐관 중', line: `석실 문을 걸었다. ${J(n, '을를')} 처음 구결부터 다시 짚는다.` };
@@ -62,7 +63,7 @@
     if (P.member && P.age > 13 && el && m % 4 === 1) return { key: 'practice', keys: keys('practice', al), art: a, label: '어른 곁에서', line: `${J(el.name, '이가')} 지나가다 걸음을 멈췄다. ${J(n, '을를')} 한 번 펴 보라더니 손목 각도를 고쳐 준다.` };
     if (!P.member && teacher(P) && m % 3 === 0) return { key: 'master', keys: ['master'], art: a, label: '스승 곁에서', line: `스승이 팔꿈치를 받쳐 자세를 고쳐 준다. ${J(n, '을를')} 처음부터 다시 편다.` };
     if (P.member && m % 4 === 2) { const ms = two(P, pp.mates); return { key: 'practice', keys: keys('practice', al), art: a, label: '함께 수련', line: ms.length ? `${J(ms[0].name, '과와')} 마주 서서 ${J(n, '을를')} 맞춰 본다. 한쪽이 틀리면 다른 쪽이 먼저 안다.` : `${MATE[al]} 줄지어 서서 ${J(n, '을를')} 맞춰 본다.` }; }
-    const L = { sword: `${at}에서 ${J(n, '을를')} 천천히 펼친다. 칼끝이 한 자리에 멈춘다.`, blade: `${at}에서 ${J(n, '을를')} 내리친다. 숨과 칼이 함께 떨어진다.`, fist: `${at}에서 ${J(n, '을를')} 되풀이한다. 주먹보다 발이 먼저 자리를 잡는다.`, hidden: `${at} 끝 볏짚 표적에 ${J(n, '을를')} 던진다. 손목보다 숨을 먼저 고른다.`, foot: `${at}을 돌며 ${J(n, '을를')} 밟는다. 발자국이 점점 얕아진다.`, mind: `가부좌를 틀고 ${J(n, '을를')} 돌린다. 기운이 한 바퀴씩 길을 낸다.`, staff: `${at}에서 ${J(n, '을를')} 휘두른다. 자루 끝이 바람을 가른다.`, poison: '' };
+    const L = { sword: `${at}에서 ${J(n, '을를')} 천천히 펼친다. 칼끝이 한 자리에 멈춘다.`, blade: `${at}에서 ${J(n, '을를')} 내리친다. 숨과 칼이 함께 떨어진다.`, fist: `${at}에서 ${J(n, '을를')} 되풀이한다. 주먹보다 발이 먼저 자리를 잡는다.`, hidden: `${at} 끝 볏짚 표적에 ${J(n, '을를')} 던진다. 손목보다 숨을 먼저 고른다.`, foot: `${J(at, '을를')} 돌며 ${J(n, '을를')} 밟는다. 발자국이 점점 얕아진다.`, mind: `가부좌를 틀고 ${J(n, '을를')} 돌린다. 기운이 한 바퀴씩 길을 낸다.`, staff: `${at}에서 ${J(n, '을를')} 휘두른다. 자루 끝이 바람을 가른다.`, poison: '' };
     return { key: k, art: a, label: '수련 중', line: L[k] || `${at}에서 ${J(n, '을를')} 익힌다.` };
   };
 

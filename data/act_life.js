@@ -165,7 +165,7 @@ G.ACTS.lf_village_master = {
     const i = I(), Ah = A();
     const keys = Object.keys(WANDER), k = keys[Math.floor(P.R() * keys.length)], W = WANDER[k];
     const m = i.makeNpc(P, '떠돌이 무인', [2, 3], { sex: W.sex });
-    m.age = W.age[0] + Math.floor(P.R() * (W.age[1] - W.age[0] + 1)); m.born = P.year - m.age; m.title = W.role;
+    m.age = W.age[0] + Math.floor(P.R() * (W.age[1] - W.age[0] + 1)); m.born = P.year - m.age; m.title = m.role = W.role; // 얼굴도 직업을 보고 고른다. 행각승이 술 든 무사 그림으로 나왔다
     i.meet(P, m, '아는 사람');
     const dad = Ah.kin(P, '아버지'), mom = Ah.kin(P, '어머니');
     return { age: P.age, sex: P.sex, k, W, T: Ah.temper(P), dad, mom, bone: apt(P, '근골'), wit: apt(P, '오성'), kind: st(P, '성품'), sharp: st(P, '수읽기'),
