@@ -32,7 +32,9 @@ V4.grid = o => {
     if (!hit && !op.part) return null; const out = []; for (let q = hit ? E : bd[1]; q >= 0; q = fr[q]) { const i = Math.floor(q / n), j = q % n, p = fr[q]; out.push([i + .5, j + .5, p >= 0 && step(Math.floor(p / n), p % n, i, j, false, all) - cost(i, j, all) >= 40 ? 1 : 0]); } out.reverse(); out.hit = hit;
     // 곧은 길은 가운뎃점을 덜어 말이 뚝뚝 꺾이지 않는다
     for (let k = out.length - 2; k > 0; k--) { const [a, b, c] = [out[k - 1], out[k], out[k + 1]]; if (!b[2] && !c[2] && Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) < 1e-6) { const q = o.at(Math.floor(b[0]), Math.floor(b[1])); if (!q.mz && !q.up && !q.upi) out.splice(k, 1); } } return out; };
-  const door = s => { if (s.door) return near(s.door[0], s.door[1]); return near(s.i + (s.w || 1) / 2, s.j + (s.d || 1) + .2); };
-  return o.v4g = { n, ok, z, path, near, door, cost, crossed, wall, solid, pass };
+  // 큰길에서 걸어 닿는 칸. 집 사이에 갇힌 마당을 문 앞으로 삼으면 그 집에 아무도 들어가지 못한다(2026-12-30: 객잔·나루터·대장간 여럿이 그랬다)
+  let rc = null; const linked = (i, j) => { if (!o.hub || n > 400) return true; if (!rc) { rc = new Uint8Array(n * n); const h = near(o.hub[0], o.hub[1]); if (h) { const q = [h[0] * n + h[1]]; rc[q[0]] = 1; for (let k = 0; k < q.length; k++) { const x = Math.floor(q[k] / n), y = q[k] % n; for (const [a, b] of D8) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u >= n || v >= n || rc[u * n + v] || a && b && (!ok(u, y) || !ok(x, v)) || !step(x, y, u, v, false, false)) continue; rc[u * n + v] = 1; q.push(u * n + v); } } } } return !!rc[i * n + j]; };
+  const door = s => { const c = s.door ? near(s.door[0], s.door[1]) : near(s.i + (s.w || 1) / 2, s.j + (s.d || 1) + .2); if (!c || linked(c[0], c[1])) return c; const w = s.w || 1, d = s.d || 1; let best = null; for (let i = s.i - 12; i < s.i + w + 12; i++) for (let j = s.j - 12; j < s.j + d + 12; j++) { if (!ok(i, j) || !linked(i, j)) continue; const a = Math.max(s.i - i, i - s.i - w + 1, 0), b = Math.max(s.j - j, j - s.j - d + 1, 0), v = Math.hypot(a, b) + (o.at(i, j).t === '길' ? 0 : .6) + Math.hypot(i - c[0], j - c[1]) * .05; if (!best || v < best[0]) best = [v, i, j]; } return best ? [best[1], best[2]] : c; };
+  return o.v4g = { n, ok, z, path, near, door, linked, cost, crossed, wall, solid, pass };
 };
 })(typeof window !== 'undefined' ? window : globalThis);

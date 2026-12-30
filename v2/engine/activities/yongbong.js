@@ -68,7 +68,10 @@ const FORMAL = n => !Y.casual.includes(n);
 
 // ---------- 나가는 자격과 처지 ----------
 // 일류부터 이름을 올린다. 이류라도 이름난 문파의 제자면 사형들의 짐을 들고 따라가 어울리고 배운다
+// 제 발로 가는 판에서는 사파에 몸담은 사람과 악명이 앞선 사람을 명부에 올리지 않는다(2026-12-30 사용자). 소속 없는 낭인은 받는다
+Y.barred = P => { if (!P.walks) return null; const f = P.member && I().facDef(P.member.fid); return f && /^[사암마]$/.test(f.t) ? '사파' : LIFE.renown(P).face === '악명' ? '악명' : null; };
 Y.standing = function (P) {
+  if (Y.barred(P)) return null;
   const f = P.member && I().facDef(P.member.fid), t = f && f.t, big = !!f && SIDE_OK.includes(t) && (f.prestige || 0) >= 1;
   if (T.eligibility(P, '용봉').ok) return t === '사' || t === '암' ? '사파' : big ? '문중' : '홀로';
   if (P.realm === 2 && f && f.lad === 'sect' && big && P.age >= 15 && P.age <= 24 && !P.jail && !P.captivity && !(P.hurt >= 2) && !P.flags.quiet && !P.flags.crippled) return '수행';
@@ -90,7 +93,7 @@ const inY = (P, y) => !y || P.year >= y[0] && P.year <= y[1];
 
 // ---------- 한 번의 용봉지회 ----------
 Y.run = function* (P) {
-  const i = I(), st = Y.standing(P); if (!st) return { result: '접수 불가' };
+  const i = I(), st = Y.standing(P); if (!st) { const w = Y.barred(P); if (Y.going(P)) { P.flags.ybGo = null; const at = P.place === 'luoyang' && !P.road; i.say(P, w ? at ? Y.barText.door[w] : Y.late.away : at ? Y.barText.unfit : Y.late.away, 'ng', P.month); } return { result: '접수 불가' }; }
   const s = { kind: '용봉', name: '용봉지회', year: P.year, phase: '접수', qualifiers: [], matches: [], log: [], enteredMain: false, place: null, result: '진행 중', invited: false };
   P.tournaments = P.tournaments || {}; if (P.tournaments[`${P.year}:용봉`]) return P.tournaments[`${P.year}:용봉`];
   P.tournaments[`${P.year}:용봉`] = s;

@@ -753,6 +753,7 @@ function v2PlayerYear(P, put, closed) {
   // 정마대전 동안(교의 침공부터 휴전까지)은 맹이 용봉지회를 열지 않는다
   if (yongbongYear(P.year) && warOn(X)) { if (yongbongOk(P)) { const t = '전란 탓에 올해 용봉지회는 열리지 않았다. 나갈 나이의 사형제들은 대회장 대신 전선으로 갔다.'; if ((mo0 || 1) >= 8) i.say(P, t, 'world', 8); else P.v2.newsQ.push({ y: P.year, mo: 8, t }); } }
   else if (yongbongYear(P.year) && yongbongOk(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.queue.push({ k: 'yongbong', y: P.year, mo: G.YB.calls(P) ? 3 : 8 }); } // 한 해에 한 번만(2026-12-10 QA: 같은 해 대회가 두 번 찍혔다)
+  else if (yongbongYear(P.year) && P.age >= 15 && P.age <= 29 && P.realm >= 3 && G.YB && G.YB.barred(P) && P.v2.ybY !== P.year) { P.v2.ybY = P.year; P.v2.newsQ.push({ y: P.year, mo: 3, t: G.YB.barText.news[G.YB.barred(P)] }); } // 나갈 나이와 실력이어도 막히는 사람에게는 까닭이 들린다
   if (yongbongYear(P.year) && !warOn(X) && G.YB && G.YB.repNews && P.v2.ybNews !== P.year) { P.v2.ybNews = P.year; const t = P.age >= 12 && (mo0 || 1) <= 5 ? G.YB.repNews(P) : ''; if (t) P.v2.newsQ.push({ y: P.year, mo: 5, t }); } // 문파마다 대표를 뽑는다(yongbong.js Y.reps)
   // 역사 대회의 소식과 개인 출전을 구분한다. 출전자는 동일한 예선을 치른다.
   if(LIFE.FALL&&LIFE.FALL.cup(X,P.year)&&(P.v2.txY==null||P.year-P.v2.txY>=4)&&LIFE.TOURNAMENT.eligibility(P,'천하').ok&&P.v2.txY!==P.year){P.v2.txY=P.year;P.v2.queue.push({k:'tianxia',y:P.year,mo:8})}
@@ -813,6 +814,7 @@ function startSetup(P) {
 const warLate = X => X.firedSet.night_out != null && X.firedSet.fall_out == null; // 맹의 밤부터 결전까지(v2/engine/world/fall.js)
 const warOn = X => (X.firedSet.war1 != null || X.firedSet.war1_alt != null) && X.firedSet.luoyang_truce == null && X.firedSet.truce_alt == null || warLate(X);
 const yongbongYear = y => y >= 1490 && (y - 1490) % 3 === 0 && y <= 1604 && !(LIFE._curP && LIFE._curP.world && LIFE._curP.world.v2 && LIFE.FALL && LIFE.FALL.noLeague(LIFE._curP.world.v2, y)); // 맹이 무너진 해에는 열 사람이 없다
+V2.ybOpen = P => !!(P.world && P.world.v2) && yongbongYear(P.year) && !warOn(P.world.v2); // 올해 용봉지회가 열리는가. 지도(v4/hong.js)가 묻는다
 function yongbongOk(P) { return !!(G.YB && G.YB.standing && G.YB.standing(P)); }
 
 // 달의 칸: 명, 그 자리, 일반 출신의 문, 용봉지회
