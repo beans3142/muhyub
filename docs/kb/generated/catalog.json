@@ -38154,10 +38154,10 @@
     {
       "path": "tools/checks/suite.json",
       "category": "tool",
-      "bytes": 6629,
+      "bytes": 6880,
       "domains": [],
-      "sha256": "e35e08695c3a9f22e267258996aabd8cc163178cd7d6259ca00152f68c2392c8",
-      "lines": 131
+      "sha256": "a9b4ff7b1e67406a444b1250ac21da7ffb5845ced9c59b74dcc8f835246e06e1",
+      "lines": 136
     },
     {
       "path": "tools/checks/test_v3.js",
