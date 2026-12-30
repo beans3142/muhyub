@@ -16,7 +16,7 @@ const PITCH = ['주인이 고향으로 내려가서 급하게 내놓았소. 지�
 W.bark = m => ['집 구하시오? 안을 보여 주겠소.', '이 집은 어제도 두 사람이 보고 갔소.', '문서는 깨끗하오. 빚도 안 걸려 있소.'][Math.floor(Math.random() * 3)];
 // ---------- 우리 집 ----------
 W.here = P => { const o = S().plan(), me = S().me; if (!O() || !o || o.road || !me || !O().of(P, P.place)) return false; const c = o.at(Math.floor(me.x), Math.floor(me.y)); return !!(c && c.own && c.own.mine); };
-W.turn = P => { if (!O() || !O().turn(P)) return false; return true; };
+W.turn = P => { if (V4.hands) V4.hands.turn(P); /* 텃밭 */ if (!O() || !O().turn(P)) return false; return true; };
 W.own = P => O() && O().of(P, P.place);
 // ---------- 화면 ----------
 // 집을 위에서 내려다본 배치도. 채는 지붕빛으로 칠하고, 빈터는 누를 수 있는 자리로 둔다

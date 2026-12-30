@@ -1,6 +1,6 @@
 // 길가의 물건 곁에서 일하는 사람. 국수멜대에는 국수를 삶는 사람이, 그물틀에는 그물을 깁는 사람이 있다. 물건은 ui/tilestuff.js가 놓고 여기서는 임자를 세운다
 //  말을 걸면 제 일 이야기를 하고, 파는 사람에게는 한 번 더 말을 걸면 산다. 값은 정확한 문(은 한 냥 = 천 문)이다
-//  V4.vendor.step(dt)  talk(P,m)  bark(m)  jobs 물건 → 임자
+//  V4.vendor.step(dt)  talk(P,m)  buy(P,m)  bark(m)  jobs 물건 → 임자
 (function (G) {
 'use strict';
 const V4 = G.V4, N = V4.vendor = { on: [] }, S = () => V4.stage, F = () => V4.folk, T = () => V4.town, H = k => LIFE.LAND.hash(k);
@@ -32,5 +32,7 @@ const turn = {}, next = (k, l) => { turn[k] = turn[k] == null ? Math.floor(Math.
 N.bark = m => performance.now() < sayT ? '' : (sayT = performance.now() + 7000, next(m.vend.key, m.vend.job.say));
 // 점은 내 사정을 보고 말한다
 const fate = P => { const l = []; if ((P.hurt || 0) > 0) l.push('몸에 금이 가 있소. 이달에는 칼 잡지 말고 누워 있으시오.'); if ((P.wealth || 0) < 1) l.push('빈 그릇이 나왔소. 빈 그릇이 제일 먼저 차는 법이오.'); if ((P.wealth || 0) > 50) l.push('그릇이 넘치오. 넘치는 그릇 밑에는 손 벌린 사람이 모이니 문단속하시오.'); if ((P.bonds || []).some(n => n.alive !== false && (n.bond || 0) < -30)) l.push('등 뒤에 서 있는 사람이 하나 있소. 얼굴은 당신이 벌써 아는 얼굴이오.'); if ((P.bonds || []).some(n => n.alive !== false && (n.bond || 0) > 60)) l.push('당신을 기다리는 사람이 있소. 오래 기다리게 하지 마시오.'); if (P.member) l.push('지붕이 큰 집에 사는구려. 큰 지붕은 비를 막아 주지만 무너지면 크게 다치오.'); if (V4.scene.here(P)) l.push('이 고을에서 당신한테 할 말이 있는 사람이 있소. 오늘 돌아다니다 보면 만날 거요.'); if (!l.length) l.push('산가지가 가지런하오. 이런 날은 아무 일도 없소. 아무 일 없는 날이 제일 귀한 날이오.'); return next('점' + P.seed, l); };
-N.talk = (P, m) => { const b = m.vend, j = b.job, st = S(), kid = P.age < 13, u = j.buy, price = u && (kid ? Math.ceil(u[1] / 2) : u[1]); let t; if (u && b.ready > performance.now() && !(kid && !u[2])) { b.ready = 0; m.ask = null; if ((P.wealth || 0) * 1000 < price) t = '돈이 모자라네. 다음에 오시오.'; else { P.wealth = Math.round((P.wealth - price / 1000) * 1000) / 1000; if (u[2]) { V4.flow.tell(kid ? u[3] : u[2]); t = kid ? '천천히 먹어라.' : '또 오시오.'; } else t = fate(P); } } else { t = kid ? j.kid : next(b.key + '말', j.talk); if (u && !(kid && !u[2])) { b.ready = performance.now() + 9000; m.ask = u[0]; setTimeout(() => { if (b.ready && b.ready <= performance.now()) { b.ready = 0; m.ask = null; } }, 9100); } } st.face(m, st.me); T().put(m, t, 2600 + t.length * 95, 'say'); };
+// 산다. 값은 아이에게 반이다. 말을 거듭 걸거나 좌판을 살피다가 산다(v4/hands.js)
+N.buy = (P, m) => { const b = m.vend, st = S(), kid = P.age < 13, u = b.job.buy, price = kid ? Math.ceil(u[1] / 2) : u[1]; let t; b.ready = 0; m.ask = null; if ((P.wealth || 0) * 1000 < price) t = '돈이 모자라네. 다음에 오시오.'; else { P.wealth = Math.round((P.wealth - price / 1000) * 1000) / 1000; if (u[2]) { V4.flow.tell(kid ? u[3] : u[2]); t = kid ? '천천히 먹어라.' : '또 오시오.'; } else t = fate(P); } st.face(m, st.me); T().put(m, t, 2600 + t.length * 95, 'say'); };
+N.talk = (P, m) => { const b = m.vend, j = b.job, st = S(), kid = P.age < 13, u = j.buy; let t; if (u && b.ready > performance.now() && !(kid && !u[2])) return N.buy(P, m); else { t = V4.hands && V4.hands.missed(P, b.q) || (kid ? j.kid : next(b.key + '말', j.talk)); if (u && !(kid && !u[2])) { b.ready = performance.now() + 9000; m.ask = u[0]; setTimeout(() => { if (b.ready && b.ready <= performance.now()) { b.ready = 0; m.ask = null; } }, 9100); } } st.face(m, st.me); T().put(m, t, 2600 + t.length * 95, 'say'); };
 })(window);

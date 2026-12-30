@@ -13,14 +13,17 @@ const CAST = {
   왕개: P => ({ name: '왕개', role: '흑도 패의 우두머리', sex: 'm', born: P.year - 44, realm: 1, face: 'C13_n3' }),
   모칠: P => ({ name: '모칠', role: '흑도 패의 막내', sex: 'm', born: P.year - 22, realm: 0, face: 'C13_n10' }),
   '국수 할멈': P => ({ name: '국수 할멈', role: '좌판에서 국수를 파는 사람', sex: 'f', born: P.year - 66, realm: 0, face: 'A28_n1' }),
-}, base = { of: 'street', cast: CAST, part: 1, at: '길거리', miss: '' }, tale = (e, play) => SC.add(Object.assign({}, base, e, { *play(s) { return yield* play(s); } })), on = P => [P.member ? '소속' : '', (P.realm || 0) >= 1 ? '무공' : ''].filter(Boolean);
+}, base = { of: 'street', cast: CAST, part: 1, at: '길거리', miss: '' }, tale = (e, play) => SC.add(Object.assign({}, base, e, { *play(s) { return yield* play(s); } })), hot = P => LIFE.BAG ? LIFE.BAG.list(P, x => x.hot) : [], on = P => [P.member ? '소속' : '', (P.realm || 0) >= 1 ? '무공' : ''].filter(Boolean);
 
 // 1 ─ 새로 아는 것: 지붕으로 드는 도둑이 있다. 걸린 것: 내가 그 도둑으로 몰린다
 tale({ id: 'patrol1', band: '순찰', n: '거기 서시오', call: '순찰 도는 포졸들이 길을 막고 선다', word: '선다', men: ['하 반두'], ok: P => P.age >= 15 }, function* (s) {
-  const P = s.P, why = (V4.band && V4.band.why) || ['지붕', '밤', '악명'][P.seed % 3], r = yield* s.talk({ id: 'patrol1', t: '거기 서시오', bg: 'town', play: `
+  const P = s.P, why = (V4.band && V4.band.why) || ['지붕', '밤', '악명', '손버릇', '전력', '뛰기'][P.seed % 6], r = yield* s.talk({ id: 'patrol1', t: '거기 서시오', bg: 'town', play: `
 포졸 셋이 앞뒤를 막고 섰다. 수염이 짧은 우두머리가 육모 방망이로 내 소매를 가리켰다.
 [지붕] ???: 지붕에는 왜 올라갔소? 사흘 사이에 이 골목에서 세 집이 털렸소. 셋 다 지붕으로 들었소.
 [밤] ???: 이 밤에 왜 뛰시오? 사흘 사이에 이 골목에서 세 집이 털렸소. 다 이맘때였소.
+[손버릇] ???: 저자 사람 셋이 같은 얼굴을 말했소. 지나가고 나면 꼭 하나씩 빈다고. 그게 당신이오.
+[전력] ???: 저번에 부르는데도 달아났던 사람 맞지요. 오늘은 앞뒤로 서 있으니 뛰지 마시오.
+[뛰기] ???: 왜 뛰시오? 사흘 사이에 이 골목에서 세 집이 털렸소. 뛰는 사람은 다 세우고 있소.
 [악명] ???: 이 고을에서 당신 이야기를 좋게 하는 사람을 못 봤소. 사흘 사이에 세 집이 털렸으니 묻지 않을 수가 없소.
 하 반두: 나는 관아의 반두 하가요. 품에 든 것을 꺼내 보이시오. 훔친 것이 없으면 바로 보내 주겠소.
 * 소매와 품을 뒤집어 다 보여 준다 -> 뒤짐
@@ -30,9 +33,15 @@ tale({ id: 'patrol1', band: '순찰', n: '거기 서시오', call: '순찰 도�
 * 포졸 하나의 손에 은자를 쥐여 준다 -> 은자
 * 앞을 막은 포졸을 밀치고 달아난다 (순발 55) -> 달아남 / 붙잡힘
 # 뒤짐
+[장물] -> 장물
 동전 몇 닢과 먹다 만 떡이 나왔다. 포졸 하나가 떡을 뒤집어 보다가 반두에게 눈총을 받았다.
 하 반두: 됐소. 붙잡아서 미안하오. 밤에 지붕에서 기와 소리가 나거든 관아로 와 주시오.
 ~ grow:성품 out:풀림
+-> 끝
+# 장물
+포졸이 내 짐에서 물건을 꺼내 하나씩 돌바닥에 놓았다. 반두는 그 가운데 임자가 찾는 것만 골라냈다.
+하 반두: 이건 임자가 따로 있소. 순순히 보여 주었으니 물건만 돌려놓겠소. 다음에는 나도 이렇게 못 하오.
+~ infamy+2 grow:의지 flag:장물들킴 out:장물
 -> 끝
 # 둘러댐
 하 반두: 약방은 저쪽 모퉁이요. 문을 닫았으면 뒷문을 두드리시오. 내가 보냈다고 하면 열어 줄 거요.
@@ -68,7 +77,7 @@ tale({ id: 'patrol1', band: '순찰', n: '거기 서시오', call: '순찰 도�
 # 붙잡힘
 발목에 줄이 걸렸다. 돌길에 무릎이 먼저 닿았다. 포졸들이 품을 뒤졌지만 훔친 것은 없었다.
 하 반두: 아무것도 없으면서 왜 뛰었소? 무릎이나 닦으시오.
-~ hurt:1 grow:의지 flag:검문들통 out:풀림`}, '하 반두', [why].concat(on(P)));
+~ hurt:1 grow:의지 flag:검문들통 out:풀림`}, '하 반두', [why, hot(P).length ? '장물' : ''].filter(Boolean).concat(on(P)));
   LIFE.SIDE.meet(P, s.who('하 반두'), '아는 사람', 0); return r; });
 
 // 2 ─ 새로 아는 것: 왕개 패의 막내 모칠은 억지로 따라다닌다. 걸린 것: 할멈의 좌판

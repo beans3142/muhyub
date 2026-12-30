@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `989483aec2f6a27139d93b1c9df3bbeeb381be2abcd33dd6daca776a9f7bf27e`
+런타임 지문: `447ea85f374a18663c2fc58b38d68a47e823eeb9d8cd837fe727337ea9a17748`
 
 ## 도메인별 핵심 경로
 
@@ -1520,13 +1520,14 @@ base: `(없음)`
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 64 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 93 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 232 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 244 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 66 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 64 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 44 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 57 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
+| [v4/hands.js](../../../v4/hands.js) | 118 | 직접 src 목록 없음 |
 | [v4/hong.js](../../../v4/hong.js) | 71 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
@@ -1536,6 +1537,7 @@ base: `(없음)`
 | [v4/scenes/board.js](../../../v4/scenes/board.js) | 134 | 직접 src 목록 없음 |
 | [v4/scenes/flag.js](../../../v4/scenes/flag.js) | 167 | 직접 src 목록 없음 |
 | [v4/scenes/gate.js](../../../v4/scenes/gate.js) | 152 | 직접 src 목록 없음 |
+| [v4/scenes/hands.js](../../../v4/scenes/hands.js) | 246 | 직접 src 목록 없음 |
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 371 | 직접 src 목록 없음 |
 | [v4/scenes/jade.js](../../../v4/scenes/jade.js) | 292 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 374 | 직접 src 목록 없음 |
@@ -1545,20 +1547,20 @@ base: `(없음)`
 | [v4/scenes/rope.js](../../../v4/scenes/rope.js) | 171 | 직접 src 목록 없음 |
 | [v4/scenes/shoe.js](../../../v4/scenes/shoe.js) | 284 | 직접 src 목록 없음 |
 | [v4/scenes/sticks.js](../../../v4/scenes/sticks.js) | 204 | 직접 src 목록 없음 |
-| [v4/scenes/street.js](../../../v4/scenes/street.js) | 249 | 직접 src 목록 없음 |
+| [v4/scenes/street.js](../../../v4/scenes/street.js) | 258 | 직접 src 목록 없음 |
 | [v4/scenes/tab.js](../../../v4/scenes/tab.js) | 169 | 직접 src 목록 없음 |
 | [v4/scenes/wall.js](../../../v4/scenes/wall.js) | 411 | 직접 src 목록 없음 |
 | [v4/scenes/watch.js](../../../v4/scenes/watch.js) | 334 | 직접 src 목록 없음 |
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
-| [v4/sect.js](../../../v4/sect.js) | 89 | 직접 src 목록 없음 |
+| [v4/sect.js](../../../v4/sect.js) | 91 | 직접 src 목록 없음 |
 | [v4/sect_say.js](../../../v4/sect_say.js) | 151 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 120 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 151 | 직접 src 목록 없음 |
-| [v4/things.js](../../../v4/things.js) | 12 | 직접 src 목록 없음 |
+| [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 112 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 84 | 직접 src 목록 없음 |
-| [v4/vendor.js](../../../v4/vendor.js) | 36 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 89 | 직접 src 목록 없음 |
+| [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 12 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 31 | 직접 src 목록 없음 |
 
@@ -2414,7 +2416,7 @@ base: `(없음)`
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
 | [tools/checks/check_trifle.cjs](../../../tools/checks/check_trifle.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_turning.cjs](../../../tools/checks/check_turning.cjs) | 39 | 직접 src 목록 없음 |
-| [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 58 | 직접 src 목록 없음 |
+| [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 62 | 직접 src 목록 없음 |
 | [tools/checks/check_v4seat.cjs](../../../tools/checks/check_v4seat.cjs) | 14 | 직접 src 목록 없음 |
 | [tools/checks/check_village.cjs](../../../tools/checks/check_village.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_war.js](../../../tools/checks/check_war.js) | 70 | 직접 src 목록 없음 |
