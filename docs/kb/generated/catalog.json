@@ -38853,6 +38853,16 @@
       "registrations": []
     },
     {
+      "path": "tools/checks/check_yardgates.cjs",
+      "category": "tool",
+      "bytes": 2331,
+      "domains": [],
+      "sha256": "0d9260f9cde05ee534b8eda6bc8162f9780d17ea1fd01919ac8521bde8cf446b",
+      "lines": 12,
+      "summary": "!/usr/bin/env node 안담의 문은 실제로 걸어서 지나간다(2026-12-30 배포 뒤 QA: 그림은 열린 문인데 걷기 판에는 담으로 적혀, 글쇠로는 어느 문도 지나지 못했다) check_yards.cjs는 배치도만 본다. 여기서는 지도를 실제로 짓고 v4/grid.js의 한 걸음 값을 문마다 잰다. 고을 이름",
+      "registrations": []
+    },
+    {
       "path": "tools/checks/check_yards.cjs",
       "category": "tool",
       "bytes": 4357,
@@ -38923,10 +38933,10 @@
     {
       "path": "tools/checks/suite.json",
       "category": "tool",
-      "bytes": 6963,
+      "bytes": 7008,
       "domains": [],
-      "sha256": "08a629961a955be47ed0de2655fbaa39699fa644c204cfd4b6c80b4bc2387bb0",
-      "lines": 138
+      "sha256": "d4e85ba7e0fc64824ffd179c7e10838cfb0fab7538d4a4f5f0ba4848f4d8fd3e",
+      "lines": 139
     },
     {
       "path": "tools/checks/test_v3.js",
@@ -41284,9 +41294,9 @@
     {
       "path": "ui/tilecity.js",
       "category": "code",
-      "bytes": 431219,
+      "bytes": 431231,
       "domains": [],
-      "sha256": "51636d8254e8103b1a3e6a2152c4ec196ba370946a2252ce5da690c2499bc038",
+      "sha256": "68701825a39986ccd3e4e3ac4643d09cefebea6e81481fb730758736f239d069",
       "lines": 923,
       "summary": "칸 지도(2026-12-29 사용자가 고른 시안 ④ 「칸 베이스가 좋아보이는데」). 고을 하나를 칸으로 짓는다. 그림 조각은 ui/tilekit.js, 문파 배치도는 v2/data/tilesect.js, 가게는 v2/data/tilesite.js, 화면은 ui/tileview.js다. TILECITY.plan(P, id)",
       "registrations": [],
@@ -41428,9 +41438,9 @@
     {
       "path": "ui/tilekit.js",
       "category": "code",
-      "bytes": 83473,
+      "bytes": 83506,
       "domains": [],
-      "sha256": "b210b3939b389cc84290362f473ecb83e2d3101b21cd18cf1a0066c345c4cc83",
+      "sha256": "6c9dbb7fc4491cd97af275822d2316a7a523aede16fbdd61e75aec63fe034c19",
       "lines": 210,
       "summary": "칸 지도의 그림 조각(2026-12-29 사용자가 고른 시안 ④). 칸 하나는 가로 64 세로 32의 마름모이고, 한 층의 높이는 LV다. 화면의 점이 아니라 칸의 자리로 부른다. 조각은 모두 K.make()가 돌려주는 그릇(it)에 담긴다. 담긴 것은 { b: [x0, y0, x1, y1, z0, z1], f(c, s)",
       "registrations": [],
@@ -46904,11 +46914,11 @@
     {
       "path": "v4/grid.js",
       "category": "code",
-      "bytes": 13309,
+      "bytes": 13390,
       "domains": [
         "v4"
       ],
-      "sha256": "b2822a2636a41a8d8018fd073f4e71b0e1db7dd2c7deb133f145d2bcd7f53173",
+      "sha256": "048a599758cbcb823fd65724c0fcee26a2ed8c9b71f96c59710d2a57ff202218",
       "lines": 46,
       "summary": "v4 걷기의 바닥(설계: docs/design/world/v4-map-walk.md). 칸 지도(ui/tilecity.js)의 판을 읽어 어디를 걸을 수 있고 어느 길로 가는지 정한다. 화면은 모른다. V4.grid(o) → { ok(i, j) 설 수 있는 칸인가, z(x, y) 발밑 높이, path([x, y], [x,",
       "registrations": []

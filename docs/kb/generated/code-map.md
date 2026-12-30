@@ -2436,6 +2436,7 @@ base: `(없음)`
 | [tools/checks/check_when.cjs](../../../tools/checks/check_when.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_when_words.cjs](../../../tools/checks/check_when_words.cjs) | 9 | 직접 src 목록 없음 |
 | [tools/checks/check_worldevents.js](../../../tools/checks/check_worldevents.js) | 94 | 직접 src 목록 없음 |
+| [tools/checks/check_yardgates.cjs](../../../tools/checks/check_yardgates.cjs) | 12 | 직접 src 목록 없음 |
 | [tools/checks/check_yards.cjs](../../../tools/checks/check_yards.cjs) | 20 | 직접 src 목록 없음 |
 | [tools/checks/check_young.cjs](../../../tools/checks/check_young.cjs) | 37 | 직접 src 목록 없음 |
 | [tools/checks/check_zone.cjs](../../../tools/checks/check_zone.cjs) | 34 | 직접 src 목록 없음 |
@@ -2443,7 +2444,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 71 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 138 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 139 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 672 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 181 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
