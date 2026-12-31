@@ -1,972 +1,1695 @@
 {
  "A01_n1": {
-  "from": "A01_n1"
+  "from": "A01_n1",
+  "stages": [
+   "child"
+  ]
  },
  "A04_n1": {
-  "from": "A04_n1"
+  "from": "A04_n1",
+  "stages": [
+   "child"
+  ]
  },
  "A07_n1": {
-  "from": "A07_n1"
+  "from": "A07_n1",
+  "stages": [
+   "teen"
+  ]
  },
  "A11_n2": {
-  "from": "A11_n2"
+  "from": "A11_n2",
+  "stages": [
+   "young"
+  ]
  },
  "A13": {
-  "from": "A13"
+  "from": "A13",
+  "stages": [
+   "young"
+  ]
  },
  "A13_2": {
-  "from": "A13_2"
+  "from": "A13_2",
+  "stages": [
+   "young"
+  ]
  },
  "A13_n1": {
-  "from": "A13_n1"
+  "from": "A13_n1",
+  "stages": [
+   "young"
+  ]
  },
  "A14": {
-  "from": "A14"
+  "from": "A14",
+  "stages": [
+   "young"
+  ]
  },
  "A14_n1": {
-  "from": "A14_n1"
+  "from": "A14_n1",
+  "stages": [
+   "young"
+  ]
  },
  "A15": {
-  "from": "A15"
+  "from": "A15",
+  "stages": [
+   "young"
+  ]
  },
  "A15_n1": {
-  "from": "A15_n1"
- },
- "A16": {
-  "from": "A16"
+  "from": "A15_n1",
+  "stages": [
+   "young"
+  ]
  },
  "A16_2": {
-  "from": "A16_2"
- },
- "A17": {
-  "from": "A17"
+  "from": "A16_2",
+  "stages": [
+   "young"
+  ]
  },
  "A17_3": {
-  "from": "A17_3"
+  "from": "A17_3",
+  "stages": [
+   "young"
+  ]
  },
  "A18": {
-  "from": "A18"
+  "from": "A18",
+  "stages": [
+   "young"
+  ]
  },
  "A18_2": {
-  "from": "A18_2"
+  "from": "A18_2",
+  "stages": [
+   "young"
+  ]
  },
  "A18_3": {
-  "from": "A18_3"
- },
- "A20": {
-  "from": "A20"
- },
- "A22": {
-  "from": "A22"
- },
- "A23": {
-  "from": "A23"
+  "from": "A18_3",
+  "stages": [
+   "middle"
+  ]
  },
  "A23_n1": {
-  "from": "A23_n1"
+  "from": "A23_n1",
+  "stages": [
+   "young"
+  ]
  },
  "A23_n2": {
-  "from": "A23_n2"
+  "from": "A23_n2",
+  "stages": [
+   "middle"
+  ]
  },
  "A23_n3": {
-  "from": "A23_n3"
+  "from": "A23_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "A23_n4": {
-  "from": "A23_n4"
+  "from": "A23_n4",
+  "stages": [
+   "middle"
+  ]
  },
  "A23_n5": {
-  "from": "A23_n5"
+  "from": "A23_n5",
+  "stages": [
+   "middle"
+  ]
  },
  "A23_n6": {
-  "from": "A23_n6"
+  "from": "A23_n6",
+  "stages": [
+   "middle"
+  ]
  },
  "A24": {
-  "from": "A24"
+  "from": "A24",
+  "stages": [
+   "middle"
+  ]
  },
  "A24_n1": {
-  "from": "A24_n1"
+  "from": "A24_n1",
+  "stages": [
+   "young"
+  ]
  },
  "A27_n1": {
-  "from": "A27_n1"
+  "from": "A27_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "B01_s2": {
-  "from": "B01_s2"
+  "from": "B01_s2",
+  "stages": [
+   "young",
+   "old"
+  ]
  },
  "B02_n1": {
-  "from": "B02_n1"
+  "from": "B02_n1",
+  "stages": [
+   "young"
+  ]
  },
  "B07_s2": {
-  "from": "B07_s2"
+  "from": "B07_s2",
+  "stages": [
+   "young"
+  ]
  },
  "B09_n1": {
-  "from": "B09_n1"
+  "from": "B09_n1",
+  "stages": [
+   "old"
+  ]
  },
  "B09_n4": {
-  "from": "B09_n4"
+  "from": "B09_n4",
+  "stages": [
+   "old"
+  ]
  },
  "B09_n5": {
-  "from": "B09_n5"
+  "from": "B09_n5",
+  "stages": [
+   "old"
+  ]
  },
  "B10": {
-  "from": "B10"
+  "from": "B10",
+  "stages": [
+   "young"
+  ]
  },
  "B11_n1": {
-  "from": "B11_n1"
+  "from": "B11_n1",
+  "stages": [
+   "young"
+  ]
  },
  "B11_n2": {
-  "from": "B11_n2"
+  "from": "B11_n2",
+  "stages": [
+   "middle"
+  ]
  },
  "B11_n3": {
-  "from": "B11_n3"
+  "from": "B11_n3",
+  "stages": [
+   "old"
+  ]
  },
  "B11_n4": {
-  "from": "B11_n4"
+  "from": "B11_n4",
+  "stages": [
+   "old"
+  ]
  },
  "B11_n5": {
-  "from": "B11_n5"
+  "from": "B11_n5",
+  "stages": [
+   "middle"
+  ]
  },
  "B12_n1": {
-  "from": "B12_n1"
+  "from": "B12_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "B12_n2": {
-  "from": "B12_n2"
+  "from": "B12_n2",
+  "stages": [
+   "middle"
+  ]
  },
  "B12_n4": {
-  "from": "B12_n4"
+  "from": "B12_n4",
+  "stages": [
+   "middle"
+  ]
  },
  "B13_n1": {
-  "from": "B13_n1"
+  "from": "B13_n1",
+  "stages": [
+   "young"
+  ]
  },
  "B13_n2": {
-  "from": "B13_n2"
+  "from": "B13_n2",
+  "stages": [
+   "middle"
+  ]
  },
  "B13_n3": {
-  "from": "B13_n3"
+  "from": "B13_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "B13_n7": {
-  "from": "B13_n7"
+  "from": "B13_n7",
+  "stages": [
+   "old"
+  ]
  },
  "B13_n9": {
-  "from": "B13_n9"
+  "from": "B13_n9",
+  "stages": [
+   "middle"
+  ]
  },
  "B13_s2": {
-  "from": "B13_s2"
+  "from": "B13_s2",
+  "stages": [
+   "young"
+  ]
  },
  "B14_n1": {
-  "from": "B14_n1"
+  "from": "B14_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "B24_n2": {
-  "from": "B24_n2"
+  "from": "B24_n2",
+  "stages": [
+   "old"
+  ]
  },
  "B24_n3": {
-  "from": "B24_n3"
+  "from": "B24_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "B25": {
-  "from": "B25"
+  "from": "B25",
+  "stages": [
+   "young"
+  ]
  },
  "B32_n1": {
-  "from": "B32_n1"
+  "from": "B32_n1",
+  "stages": [
+   "young"
+  ]
  },
  "C07_n1": {
-  "from": "C07_n1"
+  "from": "C07_n1",
+  "stages": [
+   "young"
+  ]
  },
  "C07_n2": {
-  "from": "C07_n2"
+  "from": "C07_n2",
+  "stages": [
+   "young"
+  ]
  },
  "C07_n3": {
-  "from": "C07_n3"
+  "from": "C07_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "C07_n4": {
-  "from": "C07_n4"
+  "from": "C07_n4",
+  "stages": [
+   "young"
+  ]
  },
  "C07_n5": {
-  "from": "C07_n5"
+  "from": "C07_n5",
+  "stages": [
+   "middle"
+  ]
  },
  "C07_n6": {
-  "from": "C07_n6"
+  "from": "C07_n6",
+  "stages": [
+   "young"
+  ]
  },
  "C07_n7": {
-  "from": "C07_n7"
+  "from": "C07_n7",
+  "stages": [
+   "young"
+  ]
  },
  "C07_n8": {
-  "from": "C07_n8"
+  "from": "C07_n8",
+  "stages": [
+   "young"
+  ]
  },
  "C13_n11": {
-  "from": "C13_n11"
+  "from": "C13_n11",
+  "stages": [
+   "young"
+  ]
  },
  "C13_n12": {
-  "from": "C13_n12"
+  "from": "C13_n12",
+  "stages": [
+   "young"
+  ]
  },
  "C13_n13": {
-  "from": "C13_n13"
+  "from": "C13_n13",
+  "stages": [
+   "old"
+  ]
  },
  "C13_n17": {
-  "from": "C13_n17"
+  "from": "C13_n17",
+  "stages": [
+   "middle"
+  ]
  },
  "C13_n18": {
-  "from": "C13_n18"
+  "from": "C13_n18",
+  "stages": [
+   "middle"
+  ]
  },
  "C13_n19": {
-  "from": "C13_n19"
+  "from": "C13_n19",
+  "stages": [
+   "young"
+  ]
  },
  "C13_n20": {
-  "from": "C13_n20"
+  "from": "C13_n20",
+  "stages": [
+   "young"
+  ]
  },
  "C13_n3": {
-  "from": "C13_n3"
+  "from": "C13_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "C13_n8": {
-  "from": "C13_n8"
+  "from": "C13_n8",
+  "stages": [
+   "middle"
+  ]
  },
  "C13f_n1": {
-  "from": "C13f_n1"
+  "from": "C13f_n1",
+  "stages": [
+   "old"
+  ]
  },
  "C13f_n2": {
-  "from": "C13f_n2"
+  "from": "C13f_n2",
+  "stages": [
+   "young"
+  ]
  },
  "C13f_n3": {
-  "from": "C13f_n3"
+  "from": "C13f_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "C13f_n4": {
-  "from": "C13f_n4"
+  "from": "C13f_n4",
+  "stages": [
+   "young"
+  ]
  },
  "C14_o1": {
-  "from": "C14_o1"
+  "from": "C14_o1",
+  "stages": [
+   "middle"
+  ]
  },
  "C14m_n1": {
-  "from": "C14m_n1"
+  "from": "C14m_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "C14m_o4": {
-  "from": "C14m_o4"
+  "from": "C14m_o4",
+  "stages": [
+   "old"
+  ]
  },
  "C14m_o5": {
-  "from": "C14m_o5"
+  "from": "C14m_o5",
+  "stages": [
+   "old"
+  ]
  },
  "C18": {
-  "from": "C18"
+  "from": "C18",
+  "stages": [
+   "middle"
+  ]
  },
  "C18f": {
-  "from": "C18f"
+  "from": "C18f",
+  "stages": [
+   "old"
+  ]
  },
  "C19": {
-  "from": "C19"
+  "from": "C19",
+  "stages": [
+   "young"
+  ]
  },
  "C19f": {
-  "from": "C19f"
+  "from": "C19f",
+  "stages": [
+   "middle"
+  ]
  },
  "C19f_n1": {
-  "from": "C19f_n1"
+  "from": "C19f_n1",
+  "stages": [
+   "old"
+  ]
  },
  "C20": {
-  "from": "C20"
+  "from": "C20",
+  "stages": [
+   "young"
+  ]
  },
  "C20f": {
-  "from": "C20f"
- },
- "D01": {
-  "from": "D01"
+  "from": "C20f",
+  "stages": [
+   "middle"
+  ]
  },
  "D01_n1": {
-  "from": "D01_n1"
+  "from": "D01_n1",
+  "stages": [
+   "young"
+  ]
  },
  "D02": {
-  "from": "D02"
+  "from": "D02",
+  "stages": [
+   "young"
+  ]
  },
  "D02_n1": {
-  "from": "D02_n1"
+  "from": "D02_n1",
+  "stages": [
+   "old"
+  ]
  },
  "D03_n1": {
-  "from": "D03_n1"
+  "from": "D03_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "D03_n2": {
-  "from": "D03_n2"
+  "from": "D03_n2",
+  "stages": [
+   "old"
+  ]
  },
  "D03_n3": {
-  "from": "D03_n3"
+  "from": "D03_n3",
+  "stages": [
+   "old"
+  ]
  },
  "D04_n1": {
-  "from": "D04_n1"
+  "from": "D04_n1",
+  "stages": [
+   "old"
+  ]
  },
  "D04_n2": {
-  "from": "D04_n2"
+  "from": "D04_n2",
+  "stages": [
+   "old"
+  ]
  },
  "D05": {
-  "from": "D05"
+  "from": "D05",
+  "stages": [
+   "young"
+  ]
  },
  "D06": {
-  "from": "D06"
+  "from": "D06",
+  "stages": [
+   "young"
+  ]
  },
  "D14_n2": {
-  "from": "D14_n2"
+  "from": "D14_n2",
+  "stages": [
+   "young"
+  ]
  },
  "D14_n3": {
-  "from": "D14_n3"
+  "from": "D14_n3",
+  "stages": [
+   "young"
+  ]
  },
  "D14_n4": {
-  "from": "D14_n4"
+  "from": "D14_n4",
+  "stages": [
+   "middle"
+  ]
  },
  "D14_n5": {
-  "from": "D14_n5"
+  "from": "D14_n5",
+  "stages": [
+   "middle"
+  ]
  },
  "D14_n6": {
-  "from": "D14_n6"
+  "from": "D14_n6",
+  "stages": [
+   "middle"
+  ]
  },
  "D14_n7": {
-  "from": "D14_n7"
+  "from": "D14_n7",
+  "stages": [
+   "young"
+  ]
  },
  "E01_n2": {
-  "from": "E01_n2"
+  "from": "E01_n2",
+  "stages": [
+   "old"
+  ]
  },
  "E01_n3": {
-  "from": "E01_n3"
+  "from": "E01_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "E01_n5": {
-  "from": "E01_n5"
- },
- "E01_s3": {
-  "from": "E01_s3"
+  "from": "E01_n5",
+  "stages": [
+   "old"
+  ]
  },
  "E03": {
-  "from": "E03"
+  "from": "E03",
+  "stages": [
+   "middle"
+  ]
  },
  "E03_n1": {
-  "from": "E03_n1"
+  "from": "E03_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "E03_n2": {
-  "from": "E03_n2"
+  "from": "E03_n2",
+  "stages": [
+   "young"
+  ]
  },
  "E05_n3": {
-  "from": "E05_n3"
+  "from": "E05_n3",
+  "stages": [
+   "young"
+  ]
  },
  "E06_n1": {
-  "from": "E06_n1"
+  "from": "E06_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "E06_n2": {
-  "from": "E06_n2"
+  "from": "E06_n2",
+  "stages": [
+   "middle"
+  ]
  },
  "E06_n3": {
-  "from": "E06_n3"
+  "from": "E06_n3",
+  "stages": [
+   "middle"
+  ]
  },
  "E06_n4": {
-  "from": "E06_n4"
+  "from": "E06_n4",
+  "stages": [
+   "young"
+  ]
  },
  "G03": {
-  "from": "G03"
+  "from": "G03",
+  "stages": [
+   "middle"
+  ]
  },
  "G11": {
-  "from": "G11"
+  "from": "G11",
+  "stages": [
+   "middle"
+  ]
  },
  "G12": {
-  "from": "G12"
+  "from": "G12",
+  "stages": [
+   "young"
+  ]
  },
  "G20": {
-  "from": "G20"
+  "from": "G20",
+  "stages": [
+   "young"
+  ]
  },
  "G21": {
-  "from": "G21"
+  "from": "G21",
+  "stages": [
+   "young"
+  ]
  },
  "GT_m1": {
-  "from": "GT_m1"
+  "from": "GT_m1",
+  "stages": [
+   "old"
+  ]
  },
  "GT_m2": {
-  "from": "GT_m2"
+  "from": "GT_m2",
+  "stages": [
+   "young"
+  ]
  },
  "GT_m3": {
-  "from": "GT_m3"
+  "from": "GT_m3",
+  "stages": [
+   "young"
+  ]
  },
  "GT_m4": {
-  "from": "GT_m4"
+  "from": "GT_m4",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_dgf": {
-  "from": "K_sect_dgf"
+  "from": "K_sect_dgf",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_dgf_2": {
-  "from": "K_sect_dgf_2"
+  "from": "K_sect_dgf_2",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_dgf_n1": {
-  "from": "K_sect_dgf_n1"
+  "from": "K_sect_dgf_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_dgm": {
-  "from": "K_sect_dgm"
+  "from": "K_sect_dgm",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_dgm_3": {
-  "from": "K_sect_dgm_3"
+  "from": "K_sect_dgm_3",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_dgm_n1": {
-  "from": "K_sect_dgm_n1"
+  "from": "K_sect_dgm_n1",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_elf": {
-  "from": "K_sect_elf"
+  "from": "K_sect_elf",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_elf_2": {
-  "from": "K_sect_elf_2"
+  "from": "K_sect_elf_2",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_elm": {
-  "from": "K_sect_elm"
+  "from": "K_sect_elm",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_elm_2": {
-  "from": "K_sect_elm_2"
+  "from": "K_sect_elm_2",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_elm_3": {
-  "from": "K_sect_elm_3"
+  "from": "K_sect_elm_3",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_elm_5": {
-  "from": "K_sect_elm_5"
+  "from": "K_sect_elm_5",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_elz1": {
-  "from": "K_sect_elz1"
+  "from": "K_sect_elz1",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_g1m": {
-  "from": "K_sect_g1m"
+  "from": "K_sect_g1m",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_g1m_2": {
-  "from": "K_sect_g1m_2"
+  "from": "K_sect_g1m_2",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_g2f_6": {
-  "from": "K_sect_g2f_6"
+  "from": "K_sect_g2f_6",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_g2m_5": {
-  "from": "K_sect_g2m_5"
+  "from": "K_sect_g2m_5",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_gtf1": {
-  "from": "K_sect_gtf1"
+  "from": "K_sect_gtf1",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_gtm1": {
-  "from": "K_sect_gtm1"
+  "from": "K_sect_gtm1",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_gtm2": {
-  "from": "K_sect_gtm2"
+  "from": "K_sect_gtm2",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_hwf1": {
-  "from": "K_sect_hwf1"
+  "from": "K_sect_hwf1",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwf2": {
-  "from": "K_sect_hwf2"
+  "from": "K_sect_hwf2",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_hwf3": {
-  "from": "K_sect_hwf3"
+  "from": "K_sect_hwf3",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwf4": {
-  "from": "K_sect_hwf4"
+  "from": "K_sect_hwf4",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwf5": {
-  "from": "K_sect_hwf5"
+  "from": "K_sect_hwf5",
+  "stages": [
+   "old"
+  ]
  },
  "K_sect_hwm1": {
-  "from": "K_sect_hwm1"
+  "from": "K_sect_hwm1",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwm2": {
-  "from": "K_sect_hwm2"
+  "from": "K_sect_hwm2",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_hwm3": {
-  "from": "K_sect_hwm3"
+  "from": "K_sect_hwm3",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwm4": {
-  "from": "K_sect_hwm4"
+  "from": "K_sect_hwm4",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwm5": {
-  "from": "K_sect_hwm5"
+  "from": "K_sect_hwm5",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_hwm7": {
-  "from": "K_sect_hwm7"
+  "from": "K_sect_hwm7",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_kf_2": {
-  "from": "K_sect_kf_2"
+  "from": "K_sect_kf_2",
+  "stages": [
+   "teen"
+  ]
  },
  "K_sect_km_s2": {
-  "from": "K_sect_km_s2"
+  "from": "K_sect_km_s2",
+  "stages": [
+   "young"
+  ]
  },
  "K_sect_zaf1": {
-  "from": "K_sect_zaf1"
+  "from": "K_sect_zaf1",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_zam1": {
-  "from": "K_sect_zam1"
+  "from": "K_sect_zam1",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_zam2": {
-  "from": "K_sect_zam2"
+  "from": "K_sect_zam2",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_zam3": {
-  "from": "K_sect_zam3"
+  "from": "K_sect_zam3",
+  "stages": [
+   "middle"
+  ]
  },
  "K_sect_zam4": {
-  "from": "K_sect_zam4"
+  "from": "K_sect_zam4",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_beggar_1": {
-  "from": "Z_beggar_1"
+  "from": "Z_beggar_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_beggar_2": {
-  "from": "Z_beggar_2"
+  "from": "Z_beggar_2",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_beggar_3": {
-  "from": "Z_beggar_3"
+  "from": "Z_beggar_3",
+  "stages": [
+   "old"
+  ]
  },
  "Z_beggar_4": {
-  "from": "Z_beggar_4"
+  "from": "Z_beggar_4",
+  "stages": [
+   "young"
+  ]
  },
  "Z_beggar_5": {
-  "from": "Z_beggar_5"
+  "from": "Z_beggar_5",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_beggar_6": {
-  "from": "Z_beggar_6"
+  "from": "Z_beggar_6",
+  "stages": [
+   "old"
+  ]
  },
  "Z_beggar_7": {
-  "from": "Z_beggar_7"
+  "from": "Z_beggar_7",
+  "stages": [
+   "young"
+  ]
  },
  "Z_beggar_8": {
-  "from": "Z_beggar_8"
+  "from": "Z_beggar_8",
+  "stages": [
+   "old"
+  ]
  },
  "Z_black_1": {
-  "from": "Z_black_1"
+  "from": "Z_black_1",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_black_10": {
-  "from": "Z_black_10"
+  "from": "Z_black_10",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_11": {
-  "from": "Z_black_11"
+  "from": "Z_black_11",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_12": {
-  "from": "Z_black_12"
+  "from": "Z_black_12",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_black_13": {
-  "from": "Z_black_13"
+  "from": "Z_black_13",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_14": {
-  "from": "Z_black_14"
+  "from": "Z_black_14",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_15": {
-  "from": "Z_black_15"
+  "from": "Z_black_15",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_16": {
-  "from": "Z_black_16"
+  "from": "Z_black_16",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_17": {
-  "from": "Z_black_17"
+  "from": "Z_black_17",
+  "stages": [
+   "old"
+  ]
  },
  "Z_black_18": {
-  "from": "Z_black_18"
+  "from": "Z_black_18",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_black_19": {
-  "from": "Z_black_19"
+  "from": "Z_black_19",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_2": {
-  "from": "Z_black_2"
+  "from": "Z_black_2",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_20": {
-  "from": "Z_black_20"
+  "from": "Z_black_20",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_21": {
-  "from": "Z_black_21"
+  "from": "Z_black_21",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_22": {
-  "from": "Z_black_22"
+  "from": "Z_black_22",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_23": {
-  "from": "Z_black_23"
+  "from": "Z_black_23",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_3": {
-  "from": "Z_black_3"
+  "from": "Z_black_3",
+  "stages": [
+   "old"
+  ]
  },
  "Z_black_4": {
-  "from": "Z_black_4"
+  "from": "Z_black_4",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_5": {
-  "from": "Z_black_5"
+  "from": "Z_black_5",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_6": {
-  "from": "Z_black_6"
+  "from": "Z_black_6",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_7": {
-  "from": "Z_black_7"
+  "from": "Z_black_7",
+  "stages": [
+   "young"
+  ]
  },
  "Z_black_8": {
-  "from": "Z_black_8"
+  "from": "Z_black_8",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_black_9": {
-  "from": "Z_black_9"
+  "from": "Z_black_9",
+  "stages": [
+   "old"
+  ]
  },
  "Z_civ_1": {
-  "from": "Z_civ_1"
+  "from": "Z_civ_1",
+  "stages": [
+   "old"
+  ]
  },
  "Z_civ_10": {
-  "from": "Z_civ_10"
+  "from": "Z_civ_10",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_civ_11": {
-  "from": "Z_civ_11"
+  "from": "Z_civ_11",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_civ_14": {
-  "from": "Z_civ_14"
+  "from": "Z_civ_14",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_civ_15": {
-  "from": "Z_civ_15"
+  "from": "Z_civ_15",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_civ_3": {
-  "from": "Z_civ_3"
+  "from": "Z_civ_3",
+  "stages": [
+   "old"
+  ]
  },
  "Z_civ_37": {
-  "from": "Z_civ_37"
+  "from": "Z_civ_37",
+  "stages": [
+   "young"
+  ]
  },
  "Z_civ_4": {
-  "from": "Z_civ_4"
+  "from": "Z_civ_4",
+  "stages": [
+   "old"
+  ]
  },
  "Z_civ_47": {
-  "from": "Z_civ_47"
+  "from": "Z_civ_47",
+  "stages": [
+   "young"
+  ]
  },
  "Z_civ_51": {
-  "from": "Z_civ_51"
+  "from": "Z_civ_51",
+  "stages": [
+   "young"
+  ]
  },
  "Z_civ_54": {
-  "from": "Z_civ_54"
+  "from": "Z_civ_54",
+  "stages": [
+   "young"
+  ]
  },
  "Z_civ_7": {
-  "from": "Z_civ_7"
+  "from": "Z_civ_7",
+  "stages": [
+   "young"
+  ]
  },
  "Z_civ_8": {
-  "from": "Z_civ_8"
+  "from": "Z_civ_8",
+  "stages": [
+   "young"
+  ]
  },
  "Z_civ_9": {
-  "from": "Z_civ_9"
+  "from": "Z_civ_9",
+  "stages": [
+   "young"
+  ]
  },
  "Z_craft_1": {
-  "from": "Z_craft_1"
- },
- "Z_craft_2": {
-  "from": "Z_craft_2"
+  "from": "Z_craft_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_craft_3": {
-  "from": "Z_craft_3"
+  "from": "Z_craft_3",
+  "stages": [
+   "young"
+  ]
  },
  "Z_craft_4": {
-  "from": "Z_craft_4"
+  "from": "Z_craft_4",
+  "stages": [
+   "old"
+  ]
  },
  "Z_craft_5": {
-  "from": "Z_craft_5"
+  "from": "Z_craft_5",
+  "stages": [
+   "young"
+  ]
  },
  "Z_farm_1": {
-  "from": "Z_farm_1"
- },
- "Z_farm_2": {
-  "from": "Z_farm_2"
- },
- "Z_farm_3": {
-  "from": "Z_farm_3"
+  "from": "Z_farm_1",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_farm_4": {
-  "from": "Z_farm_4"
- },
- "Z_farm_5": {
-  "from": "Z_farm_5"
+  "from": "Z_farm_4",
+  "stages": [
+   "young"
+  ]
  },
  "Z_farm_6": {
-  "from": "Z_farm_6"
- },
- "Z_farm_7": {
-  "from": "Z_farm_7"
+  "from": "Z_farm_6",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_farm_8": {
-  "from": "Z_farm_8"
+  "from": "Z_farm_8",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_fish_1": {
-  "from": "Z_fish_1"
- },
- "Z_fish_3": {
-  "from": "Z_fish_3"
+  "from": "Z_fish_1",
+  "stages": [
+   "old"
+  ]
  },
  "Z_fish_4": {
-  "from": "Z_fish_4"
+  "from": "Z_fish_4",
+  "stages": [
+   "young"
+  ]
  },
  "Z_fish_5": {
-  "from": "Z_fish_5"
+  "from": "Z_fish_5",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_gov_10": {
-  "from": "Z_gov_10"
+  "from": "Z_gov_10",
+  "stages": [
+   "young"
+  ]
  },
  "Z_gov_11": {
-  "from": "Z_gov_11"
+  "from": "Z_gov_11",
+  "stages": [
+   "young"
+  ]
  },
  "Z_gov_15": {
-  "from": "Z_gov_15"
+  "from": "Z_gov_15",
+  "stages": [
+   "young"
+  ]
  },
  "Z_gov_18": {
-  "from": "Z_gov_18"
+  "from": "Z_gov_18",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_gov_19": {
-  "from": "Z_gov_19"
+  "from": "Z_gov_19",
+  "stages": [
+   "young"
+  ]
  },
  "Z_gov_6": {
-  "from": "Z_gov_6"
+  "from": "Z_gov_6",
+  "stages": [
+   "young"
+  ]
  },
  "Z_gov_7": {
-  "from": "Z_gov_7"
+  "from": "Z_gov_7",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_gov_9": {
-  "from": "Z_gov_9"
+  "from": "Z_gov_9",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_herb_2": {
-  "from": "Z_herb_2"
+  "from": "Z_herb_2",
+  "stages": [
+   "old"
+  ]
  },
  "Z_hunt_2": {
-  "from": "Z_hunt_2"
+  "from": "Z_hunt_2",
+  "stages": [
+   "young"
+  ]
  },
  "Z_inn_1": {
-  "from": "Z_inn_1"
+  "from": "Z_inn_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_inn_2": {
-  "from": "Z_inn_2"
+  "from": "Z_inn_2",
+  "stages": [
+   "old"
+  ]
  },
  "Z_inn_3": {
-  "from": "Z_inn_3"
+  "from": "Z_inn_3",
+  "stages": [
+   "old"
+  ]
  },
  "Z_mart_1": {
-  "from": "Z_mart_1"
+  "from": "Z_mart_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_mart_2": {
-  "from": "Z_mart_2"
+  "from": "Z_mart_2",
+  "stages": [
+   "young"
+  ]
  },
  "Z_mart_3": {
-  "from": "Z_mart_3"
+  "from": "Z_mart_3",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_mart_4": {
-  "from": "Z_mart_4"
+  "from": "Z_mart_4",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_mart_5": {
-  "from": "Z_mart_5"
+  "from": "Z_mart_5",
+  "stages": [
+   "young"
+  ]
  },
  "Z_med_1": {
-  "from": "Z_med_1"
+  "from": "Z_med_1",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_med_2": {
-  "from": "Z_med_2"
+  "from": "Z_med_2",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_med_3": {
-  "from": "Z_med_3"
+  "from": "Z_med_3",
+  "stages": [
+   "young"
+  ]
  },
  "Z_merchant_1": {
-  "from": "Z_merchant_1"
+  "from": "Z_merchant_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_merchant_2": {
-  "from": "Z_merchant_2"
+  "from": "Z_merchant_2",
+  "stages": [
+   "young"
+  ]
  },
  "Z_merchant_3": {
-  "from": "Z_merchant_3"
+  "from": "Z_merchant_3",
+  "stages": [
+   "old"
+  ]
  },
  "Z_merchant_4": {
-  "from": "Z_merchant_4"
+  "from": "Z_merchant_4",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_merchant_5": {
-  "from": "Z_merchant_5"
+  "from": "Z_merchant_5",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_merchant_6": {
-  "from": "Z_merchant_6"
+  "from": "Z_merchant_6",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_merchant_7": {
-  "from": "Z_merchant_7"
+  "from": "Z_merchant_7",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_merchant_8": {
-  "from": "Z_merchant_8"
- },
- "Z_porter_1": {
-  "from": "Z_porter_1"
- },
- "Z_porter_2": {
-  "from": "Z_porter_2"
+  "from": "Z_merchant_8",
+  "stages": [
+   "old"
+  ]
  },
  "Z_shady_1": {
-  "from": "Z_shady_1"
+  "from": "Z_shady_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_shady_4": {
-  "from": "Z_shady_4"
+  "from": "Z_shady_4",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_shady_5": {
-  "from": "Z_shady_5"
+  "from": "Z_shady_5",
+  "stages": [
+   "old"
+  ]
  },
  "Z_shady_7": {
-  "from": "Z_shady_7"
+  "from": "Z_shady_7",
+  "stages": [
+   "teen"
+  ]
  },
  "Z_smith_1": {
-  "from": "Z_smith_1"
+  "from": "Z_smith_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_smith_2": {
-  "from": "Z_smith_2"
- },
- "Z_smith_3": {
-  "from": "Z_smith_3"
+  "from": "Z_smith_2",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_steward_1": {
-  "from": "Z_steward_1"
+  "from": "Z_steward_1",
+  "stages": [
+   "young"
+  ]
  },
  "Z_steward_2": {
-  "from": "Z_steward_2"
+  "from": "Z_steward_2",
+  "stages": [
+   "middle"
+  ]
  },
  "Z_village_1": {
-  "from": "Z_village_1"
+  "from": "Z_village_1",
+  "stages": [
+   "old"
+  ]
  },
  "Z_village_2": {
-  "from": "Z_village_2"
+  "from": "Z_village_2",
+  "stages": [
+   "old"
+  ]
  },
  "Z_village_3": {
-  "from": "Z_village_3"
+  "from": "Z_village_3",
+  "stages": [
+   "old"
+  ]
  },
  "Z_village_4": {
-  "from": "Z_village_4"
+  "from": "Z_village_4",
+  "stages": [
+   "old"
+  ]
  },
  "Z_village_5b": {
-  "from": "Z_village_5b"
+  "from": "Z_village_5b",
+  "stages": [
+   "old"
+  ]
  },
  "Z_village_6": {
-  "from": "Z_village_6"
+  "from": "Z_village_6",
+  "stages": [
+   "old"
+  ]
  },
  "dgf_2": {
-  "from": "K_sect_dgf_2"
- },
- "dgf_3_kick": {
-  "from": "K_sect_dgf_3",
-  "weapon": "kick"
- },
- "dgf_spear": {
-  "from": "K_sect_dgf",
-  "weapon": "spear"
+  "from": "K_sect_dgf_2",
+  "stages": [
+   "young"
+  ]
  },
  "dgm": {
-  "from": "K_sect_dgm"
+  "from": "K_sect_dgm",
+  "stages": [
+   "middle"
+  ]
  },
  "dgm_2": {
-  "from": "K_sect_dgm_2"
- },
- "dgm_3_saber": {
-  "from": "K_sect_dgm_3",
-  "weapon": "saber"
- },
- "dgm_5_sword": {
-  "from": "K_sect_dgm_5",
-  "weapon": "sword"
+  "from": "K_sect_dgm_2",
+  "stages": [
+   "young"
+  ]
  },
  "g1f": {
-  "from": "K_sect_g1f"
+  "from": "K_sect_g1f",
+  "stages": [
+   "middle"
+  ]
  },
  "g1f_2": {
-  "from": "K_sect_g1f_2"
+  "from": "K_sect_g1f_2",
+  "stages": [
+   "middle"
+  ]
  },
  "g1f_4": {
-  "from": "K_sect_g1f_4"
- },
- "g1f_n4_sword": {
-  "from": "K_sect_g1f_n4",
-  "weapon": "sword"
+  "from": "K_sect_g1f_4",
+  "stages": [
+   "young"
+  ]
  },
  "g1m": {
-  "from": "K_sect_g1m"
+  "from": "K_sect_g1m",
+  "stages": [
+   "middle"
+  ]
  },
  "g1m_2": {
-  "from": "K_sect_g1m_2"
- },
- "g1m_3_staff": {
-  "from": "K_sect_g1m_3",
-  "weapon": "staff"
+  "from": "K_sect_g1m_2",
+  "stages": [
+   "middle"
+  ]
  },
  "g1m_4": {
-  "from": "K_sect_g1m_4"
+  "from": "K_sect_g1m_4",
+  "stages": [
+   "young"
+  ]
  },
  "g2f": {
-  "from": "K_sect_g2f"
+  "from": "K_sect_g2f",
+  "stages": [
+   "young"
+  ]
  },
  "g2f_2": {
-  "from": "K_sect_g2f_2"
- },
- "g2f_3_sword": {
-  "from": "K_sect_g2f_3",
-  "weapon": "sword"
+  "from": "K_sect_g2f_2",
+  "stages": [
+   "young"
+  ]
  },
  "g2f_4": {
-  "from": "K_sect_g2f_4"
+  "from": "K_sect_g2f_4",
+  "stages": [
+   "young"
+  ]
  },
  "g2f_n1": {
-  "from": "K_sect_g2f_n1"
+  "from": "K_sect_g2f_n1",
+  "stages": [
+   "young"
+  ]
  },
  "g2m": {
-  "from": "K_sect_g2m"
- },
- "g2m_2_saber": {
-  "from": "K_sect_g2m_2",
-  "weapon": "saber"
- },
- "g2m_3_spear": {
-  "from": "K_sect_g2m_3",
-  "weapon": "spear"
+  "from": "K_sect_g2m",
+  "stages": [
+   "young"
+  ]
  },
  "g2m_4": {
-  "from": "K_sect_g2m_4"
- },
- "g2m_6_sword": {
-  "from": "K_sect_g2m_6",
-  "weapon": "sword"
- },
- "g2m_7_sword": {
-  "from": "K_sect_g2m_7",
-  "weapon": "sword"
- },
- "g2m_n1_staff": {
-  "from": "K_sect_g2m_n1",
-  "weapon": "staff"
+  "from": "K_sect_g2m_4",
+  "stages": [
+   "young"
+  ]
  },
  "g3f": {
-  "from": "K_sect_g3f"
+  "from": "K_sect_g3f",
+  "stages": [
+   "young"
+  ]
  },
  "g3f_2": {
-  "from": "K_sect_g3f_2"
- },
- "g3f_3_sword": {
-  "from": "K_sect_g3f_3",
-  "weapon": "sword"
- },
- "g3f_4_spear": {
-  "from": "K_sect_g3f_4",
-  "weapon": "spear"
- },
- "g3f_5_kick": {
-  "from": "K_sect_g3f_5",
-  "weapon": "kick"
+  "from": "K_sect_g3f_2",
+  "stages": [
+   "young"
+  ]
  },
  "g3f_6": {
-  "from": "K_sect_g3f_6"
- },
- "g3f_6_sword": {
   "from": "K_sect_g3f_6",
-  "weapon": "sword"
- },
- "g3f_n1_saber": {
-  "from": "K_sect_g3f_n1",
-  "weapon": "saber"
+  "stages": [
+   "young"
+  ]
  },
  "g3m": {
-  "from": "K_sect_g3m"
+  "from": "K_sect_g3m",
+  "stages": [
+   "young"
+  ]
  },
  "g3m_2": {
-  "from": "K_sect_g3m_2"
+  "from": "K_sect_g3m_2",
+  "stages": [
+   "young"
+  ]
  },
  "g3m_3": {
-  "from": "K_sect_g3m_3"
+  "from": "K_sect_g3m_3",
+  "stages": [
+   "young"
+  ]
  },
  "g3m_4": {
-  "from": "K_sect_g3m_4"
- },
- "g3m_5_sword": {
-  "from": "K_sect_g3m_5",
-  "weapon": "sword"
+  "from": "K_sect_g3m_4",
+  "stages": [
+   "young"
+  ]
  },
  "g3m_6": {
-  "from": "K_sect_g3m_6"
+  "from": "K_sect_g3m_6",
+  "stages": [
+   "young"
+  ]
  },
  "g3m_7": {
-  "from": "K_sect_g3m_7"
- },
- "g3m_8_sword": {
-  "from": "K_sect_g3m_8",
-  "weapon": "sword"
+  "from": "K_sect_g3m_7",
+  "stages": [
+   "young"
+  ]
  },
  "kf": {
-  "from": "K_sect_kf"
+  "from": "K_sect_kf",
+  "stages": [
+   "teen"
+  ]
  },
  "km_4": {
-  "from": "K_sect_km_4"
+  "from": "K_sect_km_4",
+  "stages": [
+   "teen"
+  ]
  }
 }

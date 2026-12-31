@@ -20,7 +20,7 @@
 | A04 | 6 | f | civ | thin | 유년·여·빈천 | 소년·소녀 civ: C03_n2 0.95 |
 | A04_2 | 11 | f | civ | dark tall thin | 동생 업은 가난한 집 계집아이 | 청년 civ: A16 0.95; black: Z_black_10 0.36; clan: C06_n1 0.45 |
 | A04_3 | 4 | f | civ | fat | 가난한 집 계집아이 | 소년·소녀 civ: C03_n2 0.95; sect: K_sect_g3f_n1 0.29 |
-| A04_n1 | 8 | f | civ | roundface smile thin | 나물 바구니 든 가난한 집 계집아이 | 소년·소녀 civ: A10_3 0.95; sect: K_sect_kf_n3 0.35 |
+| A04_n1 | 8 | f | civ | roundface smile thin | 나물 바구니 든 가난한 집 계집아이 | 소년·소녀 civ: A10_3 0.95; sect: K_sect_kf_n3 0.36 |
 | A05 | 6 | f | civ | fat smile | 유년·여·평민 | 소년·소녀 civ: A11 0.95; sect: K_sect_g3f_n1 0.37 |
 | A05_2 | 6 | f | civ | braid fat smile | 평민 집 계집아이 | 소년·소녀 civ: A11_2 0.95; sect: K_sect_g3f_n1 0.34 |
 | A05_3 | 9 | f | civ | braid scowl | 물통 든 평민 집 계집아이 | 소년·소녀 civ: Z_civ_11 0.95; escort: Z_escort_1 0.30 |
@@ -585,7 +585,7 @@
 | G09 | 50 | f | black | fat scowl | 녹림 산채 여채주 여 중년 | 노년 civ: A30_n1 0.32; gov: C21f 0.37 |
 | G10 | 40 | f | black | scowl | 흑도 방파 여두목 여 중년 | 노년 gov: C19f_n1 0.35 |
 | G11 | 36 | f | merchant | fat scar smile | 장터 채소장수 아낙 여 중년 | 노년 civ: Z_civ_3 0.95; shady: D12_n4 0.34; mart: D04_n2 0.30 |
-| G12 | 30 | f | farm | scar smile | 농가 아낙 여 중년 | 중년 civ: A22 0.30; shadow: C16f_n3 0.29; clan: M24 0.30; mart: M22 0.31 |
+| G12 | 30 | f | farm | scar smile | 농가 아낙 여 중년 | 중년 civ: A22 0.30; shadow: C16f_n3 0.29; clan: M24 0.30; mart: M22 0.30 |
 | G13 | 33 | f | court | fat scowl | 궁중 상궁·관아 여관 여 중년 | 중년 civ: G03 0.51; black: G09 0.49; sect: K_sect_g1f 0.29; clan: C04f_n2 0.43 |
 | G14 | 26 | f | artist | bun smile tall | 기루 기녀 여 청년 | 중년 shadow: C16f_n3 0.41; sect: K_sect_zaf1 0.30; gov: Z_gov_17 0.42 |
 | G14_s3 | 26 | f | artist | bun tall | 기루 행수 여 중년 | 중년 shadow: C17_o2 0.37; sect: K_sect_zaf1 0.41; clan: C06 0.39; escort: C29f_n1 0.25 |

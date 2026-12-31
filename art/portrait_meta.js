@@ -334,7 +334,7 @@ window.PORTRAIT_META = {
   "cm": 165,
   "build": "heavy",
   "fh": 0.988,
-  "hx": 0.341
+  "hx": 0.33
  },
  "A28": {
   "age": 68,
@@ -1121,6 +1121,16535 @@ window.PORTRAIT_META = {
   "build": "sturdy",
   "fh": 0.986,
   "g": 0
+ },
+ "K_sect_dgf_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "of": "K_sect_dgf",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "K_sect_dgf_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "of": "K_sect_dgf",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "K_sect_dgf_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "of": "K_sect_dgf",
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_dgf_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgf",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "K_sect_dgf_2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "K_sect_dgf_2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "K_sect_dgf_2_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.963,
+  "g": 1
+ },
+ "K_sect_dgf_2_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.961
+ },
+ "K_sect_dgf_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_dgf_n1",
+  "cls": "sect",
+  "of": "K_sect_dgf_n1",
+  "mood": "sly",
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "K_sect_dgf_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_dgf_n1",
+  "cls": "sect",
+  "of": "K_sect_dgf_n1",
+  "mood": "sly",
+  "cm": 145,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "K_sect_dgf_n1_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "K_sect_dgf_n1",
+  "cls": "sect",
+  "of": "K_sect_dgf_n1",
+  "mood": "sly",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.962
+ },
+ "K_sect_dgf_n1_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "K_sect_dgf_n1",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgf_n1",
+  "mood": "sly",
+  "cm": 157,
+  "build": "heavy",
+  "fh": 0.962
+ },
+ "K_sect_dgm_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 132,
+  "build": "heavy",
+  "fh": 0.949
+ },
+ "K_sect_dgm_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 152,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "K_sect_dgm_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 174,
+  "build": "heavy",
+  "fh": 0.936
+ },
+ "K_sect_dgm_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 173,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "K_sect_dgm_3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.936
+ },
+ "K_sect_dgm_3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "K_sect_dgm_3_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "K_sect_dgm_3_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "K_sect_dgm_n1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_dgm_n1",
+  "cls": "sect",
+  "of": "K_sect_dgm_n1",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "K_sect_dgm_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_dgm_n1",
+  "cls": "sect",
+  "of": "K_sect_dgm_n1",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "K_sect_dgm_n1_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_dgm_n1",
+  "cls": "sect",
+  "of": "K_sect_dgm_n1",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 172,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "K_sect_dgm_n1_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_dgm_n1",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgm_n1",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "K_sect_elf_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_elf",
+  "cls": "sect",
+  "of": "K_sect_elf",
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_elf_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_elf",
+  "cls": "sect",
+  "of": "K_sect_elf",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_elf_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "K_sect_elf",
+  "cls": "sect",
+  "of": "K_sect_elf",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_elf_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "K_sect_elf",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_elf",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "K_sect_elf_2_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_elf_2",
+  "cls": "sect",
+  "of": "K_sect_elf_2",
+  "mood": "cold",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "K_sect_elf_2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_elf_2",
+  "cls": "sect",
+  "of": "K_sect_elf_2",
+  "mood": "cold",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_elf_2_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "K_sect_elf_2",
+  "cls": "sect",
+  "of": "K_sect_elf_2",
+  "mood": "cold",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "K_sect_elf_2_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "K_sect_elf_2",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_elf_2",
+  "mood": "cold",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "K_sect_elm_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_elm",
+  "cls": "sect",
+  "of": "K_sect_elm",
+  "mood": "cold",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "K_sect_elm_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_elm",
+  "cls": "sect",
+  "of": "K_sect_elm",
+  "mood": "cold",
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.937
+ },
+ "K_sect_elm_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_elm",
+  "cls": "sect",
+  "of": "K_sect_elm",
+  "mood": "cold",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.942
+ },
+ "K_sect_elm_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_elm",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_elm",
+  "mood": "cold",
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.94
+ },
+ "K_sect_elm_2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_elm_2",
+  "cls": "sect",
+  "of": "K_sect_elm_2",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "K_sect_elm_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_elm_2",
+  "cls": "sect",
+  "of": "K_sect_elm_2",
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.935
+ },
+ "K_sect_elm_2_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_elm_2",
+  "cls": "sect",
+  "of": "K_sect_elm_2",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.942,
+  "g": 1
+ },
+ "K_sect_elm_2_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "K_sect_elm_2",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_elm_2",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.943,
+  "g": 1
+ },
+ "K_sect_elm_3_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_elm_3",
+  "cls": "sect",
+  "of": "K_sect_elm_3",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.943
+ },
+ "K_sect_elm_3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_elm_3",
+  "cls": "sect",
+  "of": "K_sect_elm_3",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 149,
+  "build": "heavy",
+  "fh": 0.939
+ },
+ "K_sect_elm_3_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_elm_3",
+  "cls": "sect",
+  "of": "K_sect_elm_3",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.942
+ },
+ "K_sect_elm_3_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "K_sect_elm_3",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_elm_3",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 166,
+  "build": "heavy",
+  "fh": 0.94
+ },
+ "K_sect_elm_5_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_elm_5",
+  "cls": "sect",
+  "of": "K_sect_elm_5",
+  "mood": "cold",
+  "cm": 120,
+  "build": "slim",
+  "fh": 0.94,
+  "tw": "K_sect_elm_2_s0"
+ },
+ "K_sect_elm_5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_elm_5",
+  "cls": "sect",
+  "of": "K_sect_elm_5",
+  "mood": "cold",
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.935,
+  "tw": "K_sect_elm_2_s1"
+ },
+ "K_sect_elm_5_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_elm_5",
+  "cls": "sect",
+  "of": "K_sect_elm_5",
+  "mood": "cold",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.946,
+  "hx": 0.608,
+  "tw": "K_sect_elm_2_s2"
+ },
+ "K_sect_elm_5_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "K_sect_elm_5",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_elm_5",
+  "mood": "cold",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.947,
+  "tw": "K_sect_elm_2_s3"
+ },
+ "K_sect_elz1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_elz1",
+  "cls": "sect",
+  "of": "K_sect_elz1",
+  "mood": "cold",
+  "cm": 131,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_elz1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_elz1",
+  "cls": "sect",
+  "of": "K_sect_elz1",
+  "mood": "cold",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "K_sect_elz1_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "K_sect_elz1",
+  "cls": "sect",
+  "of": "K_sect_elz1",
+  "mood": "cold",
+  "cm": 179,
+  "build": "normal",
+  "fh": 0.932,
+  "g": 1
+ },
+ "K_sect_elz1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_elz1",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_elz1",
+  "mood": "cold",
+  "cm": 177,
+  "build": "normal",
+  "fh": 0.936,
+  "g": 1
+ },
+ "K_sect_g1m_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_g1m_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_g1m_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "K_sect_g1m_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "K_sect_g1m_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.941
+ },
+ "K_sect_g1m_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.95
+ },
+ "K_sect_g1m_2_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.946,
+  "hx": 0.866
+ },
+ "K_sect_g1m_2_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "K_sect_g2f_6_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_g2f_6",
+  "pal": "civ",
+  "cls": "sect",
+  "only": 1,
+  "of": "K_sect_g2f_6",
+  "mood": "cold",
+  "cm": 131,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "K_sect_g2f_6_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g2f_6",
+  "pal": "civ",
+  "cls": "sect",
+  "of": "K_sect_g2f_6",
+  "mood": "cold",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "K_sect_g2f_6_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "K_sect_g2f_6",
+  "pal": "civ",
+  "cls": "sect",
+  "of": "K_sect_g2f_6",
+  "mood": "cold",
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.961,
+  "g": 1
+ },
+ "K_sect_g2f_6_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "K_sect_g2f_6",
+  "pal": "civ",
+  "cls": "sect",
+  "of": "K_sect_g2f_6",
+  "mood": "cold",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.961
+ },
+ "K_sect_g2m_5_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_g2m_5",
+  "cls": "sect",
+  "of": "K_sect_g2m_5",
+  "mood": "calm",
+  "cm": 129,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "K_sect_g2m_5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g2m_5",
+  "cls": "sect",
+  "of": "K_sect_g2m_5",
+  "mood": "calm",
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "K_sect_g2m_5_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "K_sect_g2m_5",
+  "cls": "sect",
+  "of": "K_sect_g2m_5",
+  "mood": "calm",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g2m_5_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "K_sect_g2m_5",
+  "cls": "sect",
+  "of": "K_sect_g2m_5",
+  "mood": "calm",
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "K_sect_gtf1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_gtf1",
+  "cls": "sect",
+  "of": "K_sect_gtf1",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "K_sect_gtf1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_gtf1",
+  "cls": "sect",
+  "of": "K_sect_gtf1",
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "K_sect_gtf1_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "K_sect_gtf1",
+  "cls": "sect",
+  "of": "K_sect_gtf1",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.959,
+  "g": 1
+ },
+ "K_sect_gtf1_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "K_sect_gtf1",
+  "cls": "sect",
+  "of": "K_sect_gtf1",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "K_sect_gtm1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_gtm1",
+  "cls": "sect",
+  "of": "K_sect_gtm1",
+  "cm": 122,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "K_sect_gtm1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_gtm1",
+  "cls": "sect",
+  "of": "K_sect_gtm1",
+  "cm": 152,
+  "build": "sturdy",
+  "fh": 0.893
+ },
+ "K_sect_gtm1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_gtm1",
+  "cls": "sect",
+  "of": "K_sect_gtm1",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.888,
+  "g": 1
+ },
+ "K_sect_gtm1_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "K_sect_gtm1",
+  "cls": "sect",
+  "of": "K_sect_gtm1",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "K_sect_gtm2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_gtm2",
+  "cls": "sect",
+  "of": "K_sect_gtm2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 124,
+  "build": "slim",
+  "fh": 0.945,
+  "hx": 0.597
+ },
+ "K_sect_gtm2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "K_sect_gtm2",
+  "cls": "sect",
+  "of": "K_sect_gtm2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "K_sect_gtm2_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "K_sect_gtm2",
+  "cls": "sect",
+  "of": "K_sect_gtm2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.953,
+  "g": 1
+ },
+ "K_sect_gtm2_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_gtm2",
+  "cls": "sect",
+  "of": "K_sect_gtm2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.953,
+  "g": 1
+ },
+ "K_sect_hwf1_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_hwf1",
+  "cls": "sect",
+  "of": "K_sect_hwf1",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_hwf1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_hwf1",
+  "cls": "sect",
+  "of": "K_sect_hwf1",
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_hwf1_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "K_sect_hwf1",
+  "cls": "sect",
+  "of": "K_sect_hwf1",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.961,
+  "g": 1
+ },
+ "K_sect_hwf1_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "K_sect_hwf1",
+  "cls": "sect",
+  "of": "K_sect_hwf1",
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "K_sect_hwf2_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_hwf2",
+  "cls": "sect",
+  "of": "K_sect_hwf2",
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "K_sect_hwf2_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_hwf2",
+  "cls": "sect",
+  "of": "K_sect_hwf2",
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_hwf2_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "K_sect_hwf2",
+  "cls": "sect",
+  "of": "K_sect_hwf2",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.953,
+  "g": 1
+ },
+ "K_sect_hwf2_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "K_sect_hwf2",
+  "cls": "sect",
+  "of": "K_sect_hwf2",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "K_sect_hwf3_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_hwf3",
+  "cls": "sect",
+  "of": "K_sect_hwf3",
+  "cm": 132,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "K_sect_hwf3_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_hwf3",
+  "cls": "sect",
+  "of": "K_sect_hwf3",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "K_sect_hwf3_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "K_sect_hwf3",
+  "cls": "sect",
+  "of": "K_sect_hwf3",
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.958,
+  "g": 1
+ },
+ "K_sect_hwf3_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "K_sect_hwf3",
+  "cls": "sect",
+  "of": "K_sect_hwf3",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_hwf4_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_hwf4",
+  "cls": "sect",
+  "of": "K_sect_hwf4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 124,
+  "build": "sturdy",
+  "fh": 0.945,
+  "hx": 0.606
+ },
+ "K_sect_hwf4_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_hwf4",
+  "cls": "sect",
+  "of": "K_sect_hwf4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 152,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "K_sect_hwf4_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_hwf4",
+  "cls": "sect",
+  "of": "K_sect_hwf4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.952,
+  "g": 1
+ },
+ "K_sect_hwf4_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "K_sect_hwf4",
+  "cls": "sect",
+  "of": "K_sect_hwf4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "K_sect_hwf5_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_hwf5",
+  "cls": "sect",
+  "of": "K_sect_hwf5",
+  "cm": 132,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "K_sect_hwf5_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_hwf5",
+  "cls": "sect",
+  "of": "K_sect_hwf5",
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "K_sect_hwf5_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "K_sect_hwf5",
+  "cls": "sect",
+  "of": "K_sect_hwf5",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "K_sect_hwf5_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "K_sect_hwf5",
+  "cls": "sect",
+  "of": "K_sect_hwf5",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "K_sect_hwm1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_hwm1",
+  "cls": "sect",
+  "of": "K_sect_hwm1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 130,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "K_sect_hwm1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_hwm1",
+  "cls": "sect",
+  "of": "K_sect_hwm1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.956,
+  "hx": 0.16
+ },
+ "K_sect_hwm1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_hwm1",
+  "cls": "sect",
+  "of": "K_sect_hwm1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 176,
+  "build": "normal",
+  "fh": 0.947,
+  "g": 1
+ },
+ "K_sect_hwm1_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "K_sect_hwm1",
+  "cls": "sect",
+  "of": "K_sect_hwm1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 173,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_hwm2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_hwm2",
+  "cls": "sect",
+  "of": "K_sect_hwm2",
+  "mood": "calm",
+  "cm": 135,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "K_sect_hwm2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "K_sect_hwm2",
+  "cls": "sect",
+  "of": "K_sect_hwm2",
+  "mood": "calm",
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "K_sect_hwm2_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_hwm2",
+  "cls": "sect",
+  "of": "K_sect_hwm2",
+  "mood": "calm",
+  "cm": 175,
+  "build": "sturdy",
+  "fh": 0.942,
+  "g": 1
+ },
+ "K_sect_hwm2_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "K_sect_hwm2",
+  "cls": "sect",
+  "of": "K_sect_hwm2",
+  "mood": "calm",
+  "cm": 174,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "K_sect_hwm3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_hwm3",
+  "cls": "sect",
+  "of": "K_sect_hwm3",
+  "mood": "warm",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "K_sect_hwm3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "K_sect_hwm3",
+  "cls": "sect",
+  "of": "K_sect_hwm3",
+  "mood": "warm",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "K_sect_hwm3_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_hwm3",
+  "cls": "sect",
+  "of": "K_sect_hwm3",
+  "mood": "warm",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.942,
+  "g": 1
+ },
+ "K_sect_hwm3_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "K_sect_hwm3",
+  "cls": "sect",
+  "of": "K_sect_hwm3",
+  "mood": "warm",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_hwm4_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_hwm4",
+  "cls": "sect",
+  "of": "K_sect_hwm4",
+  "mood": "warm",
+  "cm": 137,
+  "build": "heavy",
+  "fh": 0.946
+ },
+ "K_sect_hwm4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_hwm4",
+  "cls": "sect",
+  "of": "K_sect_hwm4",
+  "mood": "warm",
+  "cm": 157,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "K_sect_hwm4_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_hwm4",
+  "cls": "sect",
+  "of": "K_sect_hwm4",
+  "mood": "warm",
+  "cm": 187,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "K_sect_hwm4_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "K_sect_hwm4",
+  "cls": "sect",
+  "of": "K_sect_hwm4",
+  "mood": "warm",
+  "cm": 181,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "K_sect_hwm5_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_hwm5",
+  "cls": "sect",
+  "of": "K_sect_hwm5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "K_sect_hwm5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_hwm5",
+  "cls": "sect",
+  "of": "K_sect_hwm5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "K_sect_hwm5_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_hwm5",
+  "cls": "sect",
+  "of": "K_sect_hwm5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 181,
+  "build": "normal",
+  "fh": 0.956,
+  "g": 0
+ },
+ "K_sect_hwm5_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_hwm5",
+  "cls": "sect",
+  "of": "K_sect_hwm5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 181,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "K_sect_hwm7_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_hwm7",
+  "cls": "sect",
+  "of": "K_sect_hwm7",
+  "cm": 123,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "K_sect_hwm7_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_hwm7",
+  "cls": "sect",
+  "of": "K_sect_hwm7",
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "K_sect_hwm7_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_hwm7",
+  "cls": "sect",
+  "of": "K_sect_hwm7",
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "K_sect_hwm7_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_hwm7",
+  "cls": "sect",
+  "of": "K_sect_hwm7",
+  "cm": 174,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "K_sect_kf_2_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_kf_2",
+  "cls": "sect",
+  "of": "K_sect_kf_2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 130,
+  "build": "slim",
+  "fh": 0.931
+ },
+ "K_sect_kf_2_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "K_sect_kf_2",
+  "cls": "sect",
+  "of": "K_sect_kf_2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "K_sect_kf_2_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "K_sect_kf_2",
+  "cls": "sect",
+  "of": "K_sect_kf_2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "K_sect_kf_2_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "K_sect_kf_2",
+  "cls": "sect",
+  "of": "K_sect_kf_2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.937
+ },
+ "K_sect_km_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_km",
+  "cls": "sect",
+  "of": "K_sect_km_s2",
+  "cm": 125,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "K_sect_km_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_km",
+  "cls": "sect",
+  "of": "K_sect_km_s2",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_km_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "K_sect_km",
+  "cls": "sect",
+  "of": "K_sect_km_s2",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.957,
+  "g": 3
+ },
+ "K_sect_km_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "K_sect_km",
+  "cls": "sect",
+  "of": "K_sect_km_s2",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "K_sect_zaf1_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_zaf1",
+  "cls": "sect",
+  "of": "K_sect_zaf1",
+  "cm": 134,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "K_sect_zaf1_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_zaf1",
+  "cls": "sect",
+  "of": "K_sect_zaf1",
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "K_sect_zaf1_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "K_sect_zaf1",
+  "cls": "sect",
+  "of": "K_sect_zaf1",
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.961,
+  "g": 1
+ },
+ "K_sect_zaf1_s4": {
+  "age": 66,
+  "sex": "f",
+  "line": "K_sect_zaf1",
+  "cls": "sect",
+  "of": "K_sect_zaf1",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "K_sect_zam1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_zam1",
+  "cls": "sect",
+  "of": "K_sect_zam1",
+  "cm": 133,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "K_sect_zam1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_zam1",
+  "cls": "sect",
+  "of": "K_sect_zam1",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "K_sect_zam1_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "K_sect_zam1",
+  "cls": "sect",
+  "of": "K_sect_zam1",
+  "cm": 176,
+  "build": "normal",
+  "fh": 0.943,
+  "g": 0
+ },
+ "K_sect_zam1_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "K_sect_zam1",
+  "cls": "sect",
+  "of": "K_sect_zam1",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.943
+ },
+ "K_sect_zam2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_zam2",
+  "cls": "sect",
+  "of": "K_sect_zam2",
+  "cm": 122,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "K_sect_zam2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "K_sect_zam2",
+  "cls": "sect",
+  "of": "K_sect_zam2",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.938
+ },
+ "K_sect_zam2_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_zam2",
+  "cls": "sect",
+  "of": "K_sect_zam2",
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.946,
+  "g": 1
+ },
+ "K_sect_zam2_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_zam2",
+  "cls": "sect",
+  "of": "K_sect_zam2",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "K_sect_zam3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_zam3",
+  "cls": "sect",
+  "of": "K_sect_zam3",
+  "mood": "cold",
+  "cm": 130,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "K_sect_zam3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_zam3",
+  "cls": "sect",
+  "of": "K_sect_zam3",
+  "mood": "cold",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "K_sect_zam3_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_zam3",
+  "cls": "sect",
+  "of": "K_sect_zam3",
+  "mood": "cold",
+  "cm": 177,
+  "build": "normal",
+  "fh": 0.945,
+  "g": 1
+ },
+ "K_sect_zam3_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "K_sect_zam3",
+  "cls": "sect",
+  "of": "K_sect_zam3",
+  "mood": "cold",
+  "cm": 173,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "K_sect_zam4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_zam4",
+  "cls": "sect",
+  "of": "K_sect_zam4",
+  "cm": 117,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "K_sect_zam4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_zam4",
+  "cls": "sect",
+  "of": "K_sect_zam4",
+  "cm": 140,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "K_sect_zam4_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "K_sect_zam4",
+  "cls": "sect",
+  "of": "K_sect_zam4",
+  "cm": 164,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "K_sect_zam4_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_zam4",
+  "cls": "sect",
+  "of": "K_sect_zam4",
+  "cm": 165,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "Z_beggar_1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_beggar_1",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "Z_beggar_1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_beggar_1",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "Z_beggar_1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "Z_beggar_1",
+  "cls": "beggar",
+  "of": "Z_beggar_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.954,
+  "g": 1
+ },
+ "Z_beggar_1_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_beggar_1",
+  "cls": "beggar",
+  "of": "Z_beggar_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_beggar_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_beggar_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 125,
+  "build": "heavy",
+  "fh": 0.935
+ },
+ "Z_beggar_2_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_beggar_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "heavy",
+  "fh": 0.948
+ },
+ "Z_beggar_2_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "Z_beggar_2",
+  "cls": "beggar",
+  "of": "Z_beggar_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "heavy",
+  "fh": 0.948
+ },
+ "Z_beggar_2_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_beggar_2",
+  "cls": "beggar",
+  "elder": true,
+  "of": "Z_beggar_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 166,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "Z_beggar_3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_beggar_3",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_3",
+  "mood": "sly",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "Z_beggar_3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_beggar_3",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_3",
+  "mood": "sly",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "Z_beggar_3_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "Z_beggar_3",
+  "cls": "beggar",
+  "of": "Z_beggar_3",
+  "mood": "sly",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.954,
+  "g": 3
+ },
+ "Z_beggar_3_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_beggar_3",
+  "cls": "beggar",
+  "officer": true,
+  "of": "Z_beggar_3",
+  "mood": "sly",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.957,
+  "g": 3
+ },
+ "Z_beggar_4_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_beggar_4",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 124,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "Z_beggar_4_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_beggar_4",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "Z_beggar_4_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "Z_beggar_4",
+  "cls": "beggar",
+  "of": "Z_beggar_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "Z_beggar_4_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "Z_beggar_4",
+  "cls": "beggar",
+  "of": "Z_beggar_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "Z_beggar_5_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_beggar_5",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "Z_beggar_5_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_beggar_5",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "Z_beggar_5_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "Z_beggar_5",
+  "cls": "beggar",
+  "of": "Z_beggar_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_beggar_5_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "Z_beggar_5",
+  "cls": "beggar",
+  "of": "Z_beggar_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_beggar_6_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_beggar_6",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_6",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "Z_beggar_6_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_beggar_6",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_6",
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_beggar_6_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_beggar_6",
+  "cls": "beggar",
+  "of": "Z_beggar_6",
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "Z_beggar_6_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "Z_beggar_6",
+  "cls": "beggar",
+  "officer": true,
+  "of": "Z_beggar_6",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "Z_beggar_7_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_beggar_7",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_7",
+  "mood": "proud",
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.939
+ },
+ "Z_beggar_7_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_beggar_7",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_7",
+  "mood": "proud",
+  "cm": 156,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "Z_beggar_7_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "Z_beggar_7",
+  "cls": "beggar",
+  "of": "Z_beggar_7",
+  "mood": "proud",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "Z_beggar_7_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "Z_beggar_7",
+  "cls": "beggar",
+  "of": "Z_beggar_7",
+  "mood": "proud",
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.952
+ },
+ "Z_beggar_8_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_beggar_8",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_8",
+  "mood": "calm",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_beggar_8_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_beggar_8",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_beggar_8",
+  "mood": "calm",
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "Z_beggar_8_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "Z_beggar_8",
+  "cls": "beggar",
+  "of": "Z_beggar_8",
+  "mood": "calm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "Z_beggar_8_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_beggar_8",
+  "cls": "beggar",
+  "officer": true,
+  "of": "Z_beggar_8",
+  "mood": "calm",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "Z_black_1_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_black_1",
+  "cls": "black",
+  "of": "Z_black_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 131,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_black_1_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_black_1",
+  "cls": "black",
+  "of": "Z_black_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.961
+ },
+ "Z_black_1_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "Z_black_1",
+  "cls": "black",
+  "of": "Z_black_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "Z_black_1_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "Z_black_1",
+  "cls": "black",
+  "of": "Z_black_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "Z_black_10_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_black_10",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_10",
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "Z_black_10_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_black_10",
+  "cls": "black",
+  "of": "Z_black_10",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "Z_black_10_s3": {
+  "age": 47,
+  "sex": "f",
+  "line": "Z_black_10",
+  "cls": "black",
+  "of": "Z_black_10",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.961
+ },
+ "Z_black_10_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "Z_black_10",
+  "cls": "black",
+  "of": "Z_black_10",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "Z_black_11_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_black_11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_11",
+  "mood": "cold",
+  "cm": 119,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_black_11_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_black_11",
+  "cls": "black",
+  "of": "Z_black_11",
+  "mood": "cold",
+  "cm": 144,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_black_11_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_black_11",
+  "cls": "black",
+  "of": "Z_black_11",
+  "mood": "cold",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_black_11_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "Z_black_11",
+  "cls": "black",
+  "of": "Z_black_11",
+  "mood": "cold",
+  "cm": 156,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_black_12_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_12",
+  "cls": "black",
+  "of": "Z_black_12",
+  "cm": 125,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "Z_black_12_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "Z_black_12",
+  "cls": "black",
+  "of": "Z_black_12",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.955,
+  "hx": 0.306
+ },
+ "Z_black_12_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_black_12",
+  "cls": "black",
+  "of": "Z_black_12",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "Z_black_12_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_black_12",
+  "cls": "black",
+  "of": "Z_black_12",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "Z_black_13_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_13",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_13",
+  "cm": 131,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_black_13_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_13",
+  "cls": "black",
+  "of": "Z_black_13",
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.942,
+  "hx": 0.645
+ },
+ "Z_black_13_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_black_13",
+  "cls": "black",
+  "of": "Z_black_13",
+  "cm": 173,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_black_13_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_black_13",
+  "cls": "black",
+  "of": "Z_black_13",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.943,
+  "hx": 0.617
+ },
+ "Z_black_14_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_14",
+  "cm": 122,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "Z_black_14_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_black_14",
+  "cls": "black",
+  "of": "Z_black_14",
+  "cm": 140,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "Z_black_14_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "Z_black_14",
+  "cls": "black",
+  "of": "Z_black_14",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.965,
+  "g": 3
+ },
+ "Z_black_14_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_black_14",
+  "cls": "black",
+  "of": "Z_black_14",
+  "cm": 165,
+  "build": "heavy",
+  "fh": 0.96
+ },
+ "Z_black_15_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_15",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_15",
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "Z_black_15_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_black_15",
+  "cls": "black",
+  "of": "Z_black_15",
+  "cm": 142,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "Z_black_15_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "Z_black_15",
+  "cls": "black",
+  "of": "Z_black_15",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.953,
+  "g": 1
+ },
+ "Z_black_15_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_black_15",
+  "cls": "black",
+  "of": "Z_black_15",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "Z_black_16_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_black_16",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_16",
+  "mood": "calm",
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_black_16_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_black_16",
+  "cls": "black",
+  "of": "Z_black_16",
+  "mood": "calm",
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "Z_black_16_s2": {
+  "age": 27,
+  "sex": "f",
+  "line": "Z_black_16",
+  "cls": "black",
+  "of": "Z_black_16",
+  "mood": "calm",
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "Z_black_16_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "Z_black_16",
+  "cls": "black",
+  "of": "Z_black_16",
+  "mood": "calm",
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.965
+ },
+ "Z_black_17_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_black_17",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_17",
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "Z_black_17_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_black_17",
+  "cls": "black",
+  "of": "Z_black_17",
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.961
+ },
+ "Z_black_17_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_black_17",
+  "cls": "black",
+  "of": "Z_black_17",
+  "cm": 159,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_black_17_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "Z_black_17",
+  "cls": "black",
+  "of": "Z_black_17",
+  "cm": 160,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "Z_black_18_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_18",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_black_18",
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.941
+ },
+ "Z_black_18_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "Z_black_18",
+  "cls": "black",
+  "of": "Z_black_18",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "Z_black_18_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "Z_black_18",
+  "cls": "black",
+  "of": "Z_black_18",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "Z_black_18_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_black_18",
+  "cls": "black",
+  "of": "Z_black_18",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "Z_black_19_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_19",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_19",
+  "mood": "cold",
+  "cm": 129,
+  "build": "sturdy",
+  "fh": 0.937
+ },
+ "Z_black_19_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_19",
+  "pal": "civ",
+  "cls": "black",
+  "of": "Z_black_19",
+  "mood": "cold",
+  "cm": 154,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "Z_black_19_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "Z_black_19",
+  "pal": "civ",
+  "cls": "black",
+  "of": "Z_black_19",
+  "mood": "cold",
+  "cm": 174,
+  "build": "sturdy",
+  "fh": 0.948,
+  "hx": 0.252,
+  "g": 3
+ },
+ "Z_black_19_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "Z_black_19",
+  "pal": "civ",
+  "cls": "black",
+  "of": "Z_black_19",
+  "mood": "cold",
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "Z_black_2_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_black_2",
+  "cls": "black",
+  "of": "Z_black_2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.941
+ },
+ "Z_black_2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_black_2",
+  "cls": "black",
+  "of": "Z_black_2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "Z_black_2_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "Z_black_2",
+  "cls": "black",
+  "of": "Z_black_2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.954,
+  "g": 1
+ },
+ "Z_black_2_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "Z_black_2",
+  "cls": "black",
+  "elder": true,
+  "of": "Z_black_2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 160,
+  "build": "sturdy",
+  "fh": 0.952
+ },
+ "Z_black_20_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_20",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_20",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 135,
+  "build": "sturdy",
+  "fh": 0.925
+ },
+ "Z_black_20_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_20",
+  "cls": "black",
+  "of": "Z_black_20",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "Z_black_20_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "Z_black_20",
+  "cls": "black",
+  "of": "Z_black_20",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 177,
+  "build": "sturdy",
+  "fh": 0.95,
+  "hx": 0.802
+ },
+ "Z_black_20_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_black_20",
+  "cls": "black",
+  "of": "Z_black_20",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 177,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "Z_black_21_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_21",
+  "cls": "civ",
+  "wb": 1,
+  "only": 1,
+  "of": "Z_black_21",
+  "mood": "sly",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_black_21_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_black_21",
+  "cls": "black",
+  "of": "Z_black_21",
+  "mood": "sly",
+  "cm": 142,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "Z_black_21_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "Z_black_21",
+  "cls": "black",
+  "of": "Z_black_21",
+  "mood": "sly",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.944,
+  "g": 3
+ },
+ "Z_black_21_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "Z_black_21",
+  "cls": "black",
+  "of": "Z_black_21",
+  "mood": "sly",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "Z_black_22_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_22",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_22",
+  "mood": "cold",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.941,
+  "hx": 0.615
+ },
+ "Z_black_22_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_22",
+  "cls": "black",
+  "of": "Z_black_22",
+  "mood": "cold",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.943
+ },
+ "Z_black_22_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_black_22",
+  "cls": "black",
+  "of": "Z_black_22",
+  "mood": "cold",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_black_22_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_black_22",
+  "cls": "black",
+  "of": "Z_black_22",
+  "mood": "cold",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_black_23_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_23",
+  "cls": "black",
+  "of": "Z_black_23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 134,
+  "build": "heavy",
+  "fh": 0.936
+ },
+ "Z_black_23_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_black_23",
+  "cls": "black",
+  "of": "Z_black_23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "Z_black_23_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "Z_black_23",
+  "cls": "black",
+  "of": "Z_black_23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 183,
+  "build": "heavy",
+  "fh": 0.95
+ },
+ "Z_black_23_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "Z_black_23",
+  "cls": "black",
+  "elder": true,
+  "of": "Z_black_23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 178,
+  "build": "heavy",
+  "fh": 0.948
+ },
+ "Z_black_3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_3",
+  "cls": "black",
+  "of": "Z_black_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 134,
+  "build": "heavy",
+  "fh": 0.936
+ },
+ "Z_black_3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_black_3",
+  "cls": "black",
+  "of": "Z_black_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 160,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "Z_black_3_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "Z_black_3",
+  "cls": "black",
+  "of": "Z_black_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 177,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "Z_black_3_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_black_3",
+  "cls": "black",
+  "lead": true,
+  "of": "Z_black_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 178,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "Z_black_4_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_4",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "Z_black_4_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_4",
+  "cls": "black",
+  "of": "Z_black_4",
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "Z_black_4_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "Z_black_4",
+  "cls": "black",
+  "of": "Z_black_4",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.958,
+  "g": 1
+ },
+ "Z_black_4_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_black_4",
+  "cls": "black",
+  "of": "Z_black_4",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_black_5_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_black_5",
+  "cls": "black",
+  "of": "Z_black_5",
+  "mood": "cold",
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "Z_black_5_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_black_5",
+  "cls": "black",
+  "of": "Z_black_5",
+  "mood": "cold",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.909
+ },
+ "Z_black_5_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "Z_black_5",
+  "cls": "black",
+  "of": "Z_black_5",
+  "mood": "cold",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.915
+ },
+ "Z_black_5_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "Z_black_5",
+  "cls": "black",
+  "of": "Z_black_5",
+  "mood": "cold",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.911
+ },
+ "Z_black_6_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_black_6",
+  "cls": "black",
+  "of": "Z_black_6",
+  "cm": 124,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "Z_black_6_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_6",
+  "cls": "black",
+  "of": "Z_black_6",
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "Z_black_6_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_black_6",
+  "cls": "black",
+  "of": "Z_black_6",
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.958,
+  "hx": 0.725,
+  "g": 1
+ },
+ "Z_black_6_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_black_6",
+  "cls": "black",
+  "of": "Z_black_6",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.953,
+  "hx": 0.7
+ },
+ "Z_black_7_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_black_7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_7",
+  "cm": 118,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "Z_black_7_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_7",
+  "cls": "black",
+  "of": "Z_black_7",
+  "cm": 146,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "Z_black_7_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "Z_black_7",
+  "cls": "black",
+  "of": "Z_black_7",
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_black_7_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_black_7",
+  "cls": "black",
+  "of": "Z_black_7",
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_black_8_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_black_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_black_8",
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "Z_black_8_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_8",
+  "cls": "black",
+  "of": "Z_black_8",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.945
+ },
+ "Z_black_8_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_black_8",
+  "cls": "black",
+  "of": "Z_black_8",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "Z_black_8_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_black_8",
+  "cls": "black",
+  "of": "Z_black_8",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "Z_black_9_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_black_9",
+  "cls": "black",
+  "of": "Z_black_9",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "Z_black_9_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_black_9",
+  "cls": "black",
+  "of": "Z_black_9",
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.916
+ },
+ "Z_black_9_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "Z_black_9",
+  "cls": "black",
+  "of": "Z_black_9",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.919
+ },
+ "Z_black_9_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_black_9",
+  "cls": "black",
+  "of": "Z_black_9",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.92
+ },
+ "Z_civ_1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_civ_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_1",
+  "mood": "proud",
+  "cm": 127,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "Z_civ_1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_civ_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_1",
+  "mood": "proud",
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_civ_1_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_civ_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_1",
+  "mood": "proud",
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_civ_1_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "Z_civ_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_1",
+  "mood": "proud",
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_civ_10_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_civ_10",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_10",
+  "cm": 129,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "Z_civ_10_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_civ_10",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_10",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_civ_10_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "Z_civ_10",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_10",
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_civ_10_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "Z_civ_10",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_10",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_civ_11_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_civ_11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_11",
+  "cm": 117,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_civ_11_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_civ_11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_11",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.966
+ },
+ "Z_civ_11_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_civ_11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_11",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "Z_civ_11_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "Z_civ_11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_11",
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "Z_civ_14_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_civ_14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_14",
+  "cm": 123,
+  "build": "heavy",
+  "fh": 0.949
+ },
+ "Z_civ_14_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_civ_14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_14",
+  "cm": 166,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "Z_civ_14_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_civ_14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_14",
+  "cm": 166,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "Z_civ_14_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "Z_civ_14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_14",
+  "cm": 163,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "Z_civ_15_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_civ_15",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_15",
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "Z_civ_15_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "Z_civ_15",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_15",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "Z_civ_15_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_civ_15",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_15",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "Z_civ_15_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "Z_civ_15",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_15",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_civ_3_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_civ_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_3",
+  "mood": "warm",
+  "cm": 124,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "Z_civ_3_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_civ_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_3",
+  "mood": "warm",
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_civ_3_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_civ_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_3",
+  "mood": "warm",
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_civ_3_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "Z_civ_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_3",
+  "mood": "warm",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "Z_civ_37_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_civ_37",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_37",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_civ_37_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_civ_37",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_37",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_civ_37_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_civ_37",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_37",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1
+ },
+ "Z_civ_37_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "Z_civ_37",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_37",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_civ_4_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_civ_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_4",
+  "mood": "cold",
+  "cm": 119,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "Z_civ_4_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_civ_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_4",
+  "mood": "cold",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.96,
+  "hx": 0.615
+ },
+ "Z_civ_4_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_civ_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_4",
+  "mood": "cold",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.963,
+  "hx": 0.631
+ },
+ "Z_civ_4_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "Z_civ_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_4",
+  "mood": "cold",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "Z_civ_47_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_civ_47",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_47",
+  "mood": "cold",
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.938
+ },
+ "Z_civ_47_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_civ_47",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_47",
+  "mood": "cold",
+  "cm": 151,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "Z_civ_47_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_civ_47",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_47",
+  "mood": "cold",
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "Z_civ_47_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_civ_47",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_47",
+  "mood": "cold",
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "Z_civ_51_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_civ_51",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_51",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 117,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "Z_civ_51_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_civ_51",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_51",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "Z_civ_51_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_civ_51",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_51",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "Z_civ_51_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_civ_51",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_51",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "Z_civ_54_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_civ_54",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_54",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_civ_54_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_civ_54",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_54",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_civ_54_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_civ_54",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_54",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.961
+ },
+ "Z_civ_54_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_civ_54",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_civ_54",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "Z_civ_7_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_civ_7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_7",
+  "mood": "warm",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "Z_civ_7_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_civ_7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_7",
+  "mood": "warm",
+  "cm": 142,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_civ_7_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_civ_7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_7",
+  "mood": "warm",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "Z_civ_7_s4": {
+  "age": 66,
+  "sex": "f",
+  "line": "Z_civ_7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_7",
+  "mood": "warm",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.959,
+  "hx": 0.594
+ },
+ "Z_civ_8_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_civ_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_8",
+  "cm": 135,
+  "build": "slim",
+  "fh": 0.938
+ },
+ "Z_civ_8_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_civ_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_8",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "Z_civ_8_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "Z_civ_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_8",
+  "cm": 177,
+  "build": "slim",
+  "fh": 0.956,
+  "g": 1
+ },
+ "Z_civ_8_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_civ_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_8",
+  "cm": 174,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "Z_civ_9_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_civ_9",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_9",
+  "mood": "shy",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "Z_civ_9_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_civ_9",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_9",
+  "mood": "shy",
+  "cm": 142,
+  "build": "normal",
+  "fh": 0.961
+ },
+ "Z_civ_9_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "Z_civ_9",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_9",
+  "mood": "shy",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.962,
+  "g": 1
+ },
+ "Z_civ_9_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "Z_civ_9",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_civ_9",
+  "mood": "shy",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.964
+ },
+ "Z_craft_1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_craft_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_craft_1",
+  "mood": "calm",
+  "cm": 126,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "Z_craft_1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_craft_1",
+  "cls": "craft",
+  "of": "Z_craft_1",
+  "mood": "calm",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_craft_1_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "Z_craft_1",
+  "cls": "craft",
+  "of": "Z_craft_1",
+  "mood": "calm",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.962
+ },
+ "Z_craft_1_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "Z_craft_1",
+  "cls": "craft",
+  "of": "Z_craft_1",
+  "mood": "calm",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.962
+ },
+ "Z_craft_2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_craft_2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_craft_2",
+  "mood": "warm",
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "Z_craft_2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_craft_2",
+  "pal": "civ",
+  "cls": "craft",
+  "of": "Z_craft_2",
+  "mood": "warm",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "Z_craft_2_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "Z_craft_2",
+  "pal": "civ",
+  "cls": "craft",
+  "of": "Z_craft_2",
+  "mood": "warm",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "Z_craft_2_s3_b": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_craft_2",
+  "pal": "civ",
+  "cls": "craft",
+  "of": "Z_craft_2",
+  "mood": "warm",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.953,
+  "tw": "Z_craft_2"
+ },
+ "Z_craft_2_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_craft_2",
+  "pal": "civ",
+  "cls": "craft",
+  "of": "Z_craft_2",
+  "mood": "warm",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "Z_craft_3_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_craft_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_craft_3",
+  "mood": "calm",
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.949
+ },
+ "Z_craft_3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_craft_3",
+  "cls": "craft",
+  "of": "Z_craft_3",
+  "mood": "calm",
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_craft_3_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_craft_3",
+  "cls": "craft",
+  "of": "Z_craft_3",
+  "mood": "calm",
+  "cm": 172,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_craft_3_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_craft_3",
+  "cls": "craft",
+  "of": "Z_craft_3",
+  "mood": "calm",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "Z_craft_4_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_craft_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_craft_4",
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "Z_craft_4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_craft_4",
+  "cls": "craft",
+  "of": "Z_craft_4",
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "Z_craft_4_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "Z_craft_4",
+  "cls": "craft",
+  "of": "Z_craft_4",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "Z_craft_4_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "Z_craft_4",
+  "cls": "craft",
+  "of": "Z_craft_4",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "Z_craft_5_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_craft_5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_craft_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 134,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "Z_craft_5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_craft_5",
+  "cls": "craft",
+  "of": "Z_craft_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.954,
+  "hx": 0.597
+ },
+ "Z_craft_5_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_craft_5",
+  "cls": "craft",
+  "of": "Z_craft_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 176,
+  "build": "slim",
+  "fh": 0.957,
+  "g": 3
+ },
+ "Z_craft_5_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_craft_5",
+  "cls": "craft",
+  "of": "Z_craft_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "Z_farm_1_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_farm_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_1",
+  "mood": "calm",
+  "cm": 130,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "Z_farm_1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_farm_1",
+  "cls": "farm",
+  "of": "Z_farm_1",
+  "mood": "calm",
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.963,
+  "hx": 0.595
+ },
+ "Z_farm_1_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "Z_farm_1",
+  "cls": "farm",
+  "of": "Z_farm_1",
+  "mood": "calm",
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.964
+ },
+ "Z_farm_1_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "Z_farm_1",
+  "cls": "farm",
+  "of": "Z_farm_1",
+  "mood": "calm",
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.962
+ },
+ "Z_farm_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_farm_2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_2",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "Z_farm_2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_farm_2",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_2",
+  "cm": 156,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "Z_farm_2_s2_b": {
+  "age": 22,
+  "sex": "m",
+  "line": "Z_farm_2",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_2",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.953,
+  "tw": "Z_farm_2"
+ },
+ "Z_farm_2_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_farm_2",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_2",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "Z_farm_2_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_farm_2",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_2",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.956
+ },
+ "Z_farm_3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_farm_3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_3",
+  "mood": "calm",
+  "cm": 123,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_farm_3_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_farm_3",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_3",
+  "mood": "calm",
+  "cm": 141,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "Z_farm_3_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_farm_3",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_3",
+  "mood": "calm",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_farm_3_s3_b": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_farm_3",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_3",
+  "mood": "calm",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.956,
+  "tw": "Z_farm_3"
+ },
+ "Z_farm_3_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "Z_farm_3",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_3",
+  "mood": "calm",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_farm_4_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_farm_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_4",
+  "mood": "shy",
+  "cm": 119,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "Z_farm_4_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_farm_4",
+  "cls": "farm",
+  "of": "Z_farm_4",
+  "mood": "shy",
+  "cm": 146,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "Z_farm_4_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "Z_farm_4",
+  "cls": "farm",
+  "of": "Z_farm_4",
+  "mood": "shy",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.967
+ },
+ "Z_farm_4_s4": {
+  "age": 66,
+  "sex": "f",
+  "line": "Z_farm_4",
+  "cls": "farm",
+  "of": "Z_farm_4",
+  "mood": "shy",
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "Z_farm_5_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_farm_5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_5",
+  "mood": "calm",
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "Z_farm_5_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_farm_5",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_5",
+  "mood": "calm",
+  "cm": 148,
+  "build": "heavy",
+  "fh": 0.946
+ },
+ "Z_farm_5_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_farm_5",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_5",
+  "mood": "calm",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_farm_5_s3_b": {
+  "age": 46,
+  "sex": "f",
+  "line": "Z_farm_5",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_5",
+  "mood": "calm",
+  "cm": 158,
+  "build": "heavy",
+  "fh": 0.957,
+  "tw": "Z_farm_5"
+ },
+ "Z_farm_5_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "Z_farm_5",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_5",
+  "mood": "calm",
+  "cm": 158,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "Z_farm_6_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_farm_6",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_6",
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "Z_farm_6_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_farm_6",
+  "cls": "farm",
+  "of": "Z_farm_6",
+  "cm": 146,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "Z_farm_6_s2": {
+  "age": 23,
+  "sex": "f",
+  "line": "Z_farm_6",
+  "cls": "farm",
+  "of": "Z_farm_6",
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.96,
+  "g": 1
+ },
+ "Z_farm_6_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "Z_farm_6",
+  "cls": "farm",
+  "of": "Z_farm_6",
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_farm_7_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_farm_7",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_7",
+  "cm": 124,
+  "build": "sturdy",
+  "fh": 0.952
+ },
+ "Z_farm_7_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_farm_7",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_7",
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "Z_farm_7_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_farm_7",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_7",
+  "cm": 154,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_farm_7_s3_b": {
+  "age": 42,
+  "sex": "f",
+  "line": "Z_farm_7",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_7",
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.965,
+  "tw": "Z_farm_7"
+ },
+ "Z_farm_7_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "Z_farm_7",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "Z_farm_7",
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.962
+ },
+ "Z_farm_8_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_farm_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_farm_8",
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_farm_8_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_farm_8",
+  "cls": "farm",
+  "of": "Z_farm_8",
+  "cm": 149,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "Z_farm_8_s2": {
+  "age": 23,
+  "sex": "f",
+  "line": "Z_farm_8",
+  "cls": "farm",
+  "of": "Z_farm_8",
+  "cm": 157,
+  "build": "heavy",
+  "fh": 0.966
+ },
+ "Z_farm_8_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "Z_farm_8",
+  "cls": "farm",
+  "of": "Z_farm_8",
+  "cm": 157,
+  "build": "heavy",
+  "fh": 0.964
+ },
+ "Z_fish_1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_fish_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_fish_1",
+  "cm": 124,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_fish_1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_fish_1",
+  "cls": "fish",
+  "of": "Z_fish_1",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_fish_1_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "Z_fish_1",
+  "cls": "fish",
+  "of": "Z_fish_1",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.952,
+  "g": 1
+ },
+ "Z_fish_1_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_fish_1",
+  "cls": "fish",
+  "of": "Z_fish_1",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.954,
+  "g": 1
+ },
+ "Z_fish_3_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_fish_3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_fish_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "Z_fish_3_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_fish_3",
+  "pal": "civ",
+  "cls": "fish",
+  "of": "Z_fish_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.966
+ },
+ "Z_fish_3_s2_b": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_fish_3",
+  "pal": "civ",
+  "cls": "fish",
+  "of": "Z_fish_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.966,
+  "g": 1,
+  "tw": "Z_fish_3"
+ },
+ "Z_fish_3_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "Z_fish_3",
+  "pal": "civ",
+  "cls": "fish",
+  "of": "Z_fish_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.965,
+  "g": 1
+ },
+ "Z_fish_3_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "Z_fish_3",
+  "pal": "civ",
+  "cls": "fish",
+  "of": "Z_fish_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "Z_fish_4_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_fish_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_fish_4",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.959,
+  "hx": 0.598
+ },
+ "Z_fish_4_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_fish_4",
+  "cls": "fish",
+  "of": "Z_fish_4",
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.964
+ },
+ "Z_fish_4_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "Z_fish_4",
+  "cls": "fish",
+  "of": "Z_fish_4",
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.964,
+  "g": 1
+ },
+ "Z_fish_4_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "Z_fish_4",
+  "cls": "fish",
+  "of": "Z_fish_4",
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.964
+ },
+ "Z_fish_5_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_fish_5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_fish_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 129,
+  "build": "sturdy",
+  "fh": 0.943
+ },
+ "Z_fish_5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_fish_5",
+  "cls": "fish",
+  "of": "Z_fish_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "sturdy",
+  "fh": 0.916
+ },
+ "Z_fish_5_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "Z_fish_5",
+  "cls": "fish",
+  "of": "Z_fish_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.923
+ },
+ "Z_fish_5_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_fish_5",
+  "cls": "fish",
+  "of": "Z_fish_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.921
+ },
+ "Z_gov_10_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_gov_10",
+  "cls": "civ",
+  "wb": 1,
+  "only": 1,
+  "of": "Z_gov_10",
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.938
+ },
+ "Z_gov_10_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_gov_10",
+  "cls": "gov",
+  "of": "Z_gov_10",
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.888
+ },
+ "Z_gov_10_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_gov_10",
+  "cls": "gov",
+  "of": "Z_gov_10",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.913,
+  "g": 1
+ },
+ "Z_gov_10_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_gov_10",
+  "cls": "gov",
+  "of": "Z_gov_10",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.913
+ },
+ "Z_gov_11_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_gov_11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_gov_11",
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "Z_gov_11_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_gov_11",
+  "cls": "gov",
+  "of": "Z_gov_11",
+  "cm": 147,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "Z_gov_11_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_gov_11",
+  "cls": "gov",
+  "of": "Z_gov_11",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_gov_11_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_gov_11",
+  "cls": "gov",
+  "of": "Z_gov_11",
+  "cm": 164,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_gov_15_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_gov_15",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_gov_15",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.938
+ },
+ "Z_gov_15_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_gov_15",
+  "cls": "gov",
+  "of": "Z_gov_15",
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "Z_gov_15_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_gov_15",
+  "cls": "gov",
+  "of": "Z_gov_15",
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.945
+ },
+ "Z_gov_15_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_gov_15",
+  "cls": "gov",
+  "of": "Z_gov_15",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "Z_gov_18_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_gov_18",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_gov_18",
+  "mood": "calm",
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "Z_gov_18_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_gov_18",
+  "cls": "scholar",
+  "of": "Z_gov_18",
+  "mood": "calm",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.906
+ },
+ "Z_gov_18_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_gov_18",
+  "cls": "gov",
+  "of": "Z_gov_18",
+  "mood": "calm",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.911,
+  "g": 1
+ },
+ "Z_gov_18_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_gov_18",
+  "cls": "gov",
+  "of": "Z_gov_18",
+  "mood": "calm",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.907
+ },
+ "Z_gov_19_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_gov_19",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_gov_19",
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "Z_gov_19_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_gov_19",
+  "cls": "gov",
+  "of": "Z_gov_19",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.934
+ },
+ "Z_gov_19_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_gov_19",
+  "cls": "gov",
+  "officer": true,
+  "of": "Z_gov_19",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.94,
+  "g": 1
+ },
+ "Z_gov_19_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_gov_19",
+  "cls": "gov",
+  "elder": true,
+  "of": "Z_gov_19",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.937
+ },
+ "Z_gov_6_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_gov_6",
+  "cls": "civ",
+  "wb": 1,
+  "only": 1,
+  "of": "Z_gov_6",
+  "cm": 130,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "Z_gov_6_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_gov_6",
+  "cls": "gov",
+  "of": "Z_gov_6",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "Z_gov_6_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_gov_6",
+  "cls": "gov",
+  "of": "Z_gov_6",
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.954,
+  "g": 1
+ },
+ "Z_gov_6_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_gov_6",
+  "cls": "gov",
+  "of": "Z_gov_6",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_gov_7_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_gov_7",
+  "cls": "civ",
+  "wb": 1,
+  "only": 1,
+  "of": "Z_gov_7",
+  "cm": 117,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "Z_gov_7_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_gov_7",
+  "cls": "gov",
+  "of": "Z_gov_7",
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.962
+ },
+ "Z_gov_7_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "Z_gov_7",
+  "cls": "gov",
+  "of": "Z_gov_7",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "Z_gov_7_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_gov_7",
+  "cls": "gov",
+  "of": "Z_gov_7",
+  "cm": 162,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_gov_9_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_gov_9",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_gov_9",
+  "cm": 131,
+  "build": "heavy",
+  "fh": 0.943
+ },
+ "Z_gov_9_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_gov_9",
+  "cls": "gov",
+  "of": "Z_gov_9",
+  "cm": 156,
+  "build": "heavy",
+  "fh": 0.94
+ },
+ "Z_gov_9_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "Z_gov_9",
+  "cls": "gov",
+  "of": "Z_gov_9",
+  "cm": 173,
+  "build": "heavy",
+  "fh": 0.941,
+  "g": 1
+ },
+ "Z_gov_9_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_gov_9",
+  "cls": "gov",
+  "of": "Z_gov_9",
+  "cm": 171,
+  "build": "heavy",
+  "fh": 0.943
+ },
+ "Z_herb_2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_herb_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_herb_2",
+  "cm": 122,
+  "build": "sturdy",
+  "fh": 0.955,
+  "hx": 0.644
+ },
+ "Z_herb_2_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_herb_2",
+  "cls": "herb",
+  "of": "Z_herb_2",
+  "cm": 143,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "Z_herb_2_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_herb_2",
+  "cls": "herb",
+  "of": "Z_herb_2",
+  "cm": 154,
+  "build": "sturdy",
+  "fh": 0.964,
+  "g": 1
+ },
+ "Z_herb_2_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "Z_herb_2",
+  "cls": "herb",
+  "of": "Z_herb_2",
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.964,
+  "g": 1
+ },
+ "Z_hunt_2_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_hunt_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_hunt_2",
+  "mood": "cold",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_hunt_2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_hunt_2",
+  "cls": "hunt",
+  "of": "Z_hunt_2",
+  "mood": "cold",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "Z_hunt_2_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_hunt_2",
+  "cls": "hunt",
+  "of": "Z_hunt_2",
+  "mood": "cold",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.954,
+  "g": 1
+ },
+ "Z_hunt_2_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "Z_hunt_2",
+  "cls": "hunt",
+  "of": "Z_hunt_2",
+  "mood": "cold",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_inn_1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_inn_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_inn_1",
+  "mood": "calm",
+  "cm": 117,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_inn_1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_inn_1",
+  "cls": "inn",
+  "of": "Z_inn_1",
+  "mood": "calm",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "Z_inn_1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "Z_inn_1",
+  "cls": "inn",
+  "of": "Z_inn_1",
+  "mood": "calm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_inn_1_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_inn_1",
+  "cls": "inn",
+  "of": "Z_inn_1",
+  "mood": "calm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_inn_2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_inn_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_inn_2",
+  "cm": 127,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "Z_inn_2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_inn_2",
+  "cls": "inn",
+  "of": "Z_inn_2",
+  "cm": 151,
+  "build": "heavy",
+  "fh": 0.962
+ },
+ "Z_inn_2_s2": {
+  "age": 23,
+  "sex": "f",
+  "line": "Z_inn_2",
+  "cls": "inn",
+  "of": "Z_inn_2",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.96
+ },
+ "Z_inn_2_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "Z_inn_2",
+  "cls": "inn",
+  "of": "Z_inn_2",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "Z_inn_3_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_inn_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_inn_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 130,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_inn_3_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_inn_3",
+  "cls": "inn",
+  "of": "Z_inn_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.964
+ },
+ "Z_inn_3_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_inn_3",
+  "cls": "inn",
+  "of": "Z_inn_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.964,
+  "g": 1
+ },
+ "Z_inn_3_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "Z_inn_3",
+  "cls": "inn",
+  "of": "Z_inn_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.966,
+  "g": 1
+ },
+ "Z_mart_1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_mart_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_mart_1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 123,
+  "build": "normal",
+  "fh": 0.943
+ },
+ "Z_mart_1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_mart_1",
+  "cls": "mart",
+  "of": "Z_mart_1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_mart_1_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "Z_mart_1",
+  "cls": "mart",
+  "of": "Z_mart_1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.96,
+  "g": 1
+ },
+ "Z_mart_1_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "Z_mart_1",
+  "cls": "mart",
+  "of": "Z_mart_1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_mart_2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_mart_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_mart_2",
+  "cm": 129,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "Z_mart_2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_mart_2",
+  "cls": "mart",
+  "of": "Z_mart_2",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "Z_mart_2_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_mart_2",
+  "cls": "mart",
+  "of": "Z_mart_2",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.914
+ },
+ "Z_mart_2_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_mart_2",
+  "cls": "mart",
+  "of": "Z_mart_2",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_mart_3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_mart_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_mart_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.933
+ },
+ "Z_mart_3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_mart_3",
+  "cls": "mart",
+  "of": "Z_mart_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "Z_mart_3_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "Z_mart_3",
+  "cls": "mart",
+  "of": "Z_mart_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 173,
+  "build": "normal",
+  "fh": 0.951,
+  "g": 1
+ },
+ "Z_mart_3_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "Z_mart_3",
+  "cls": "mart",
+  "of": "Z_mart_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_mart_4_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_mart_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_mart_4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.939
+ },
+ "Z_mart_4_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "Z_mart_4",
+  "cls": "mart",
+  "of": "Z_mart_4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "Z_mart_4_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_mart_4",
+  "cls": "mart",
+  "of": "Z_mart_4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 163,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "Z_mart_4_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "Z_mart_4",
+  "cls": "mart",
+  "of": "Z_mart_4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 159,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "Z_mart_5_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_mart_5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_mart_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_mart_5_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_mart_5",
+  "cls": "mart",
+  "of": "Z_mart_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 142,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "Z_mart_5_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_mart_5",
+  "cls": "mart",
+  "of": "Z_mart_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1
+ },
+ "Z_mart_5_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "Z_mart_5",
+  "cls": "mart",
+  "of": "Z_mart_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_med_1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_med_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_med_1",
+  "mood": "warm",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_med_1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_med_1",
+  "cls": "med",
+  "of": "Z_med_1",
+  "mood": "warm",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "Z_med_1_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_med_1",
+  "cls": "med",
+  "of": "Z_med_1",
+  "mood": "warm",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.963,
+  "g": 1
+ },
+ "Z_med_1_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "Z_med_1",
+  "cls": "med",
+  "of": "Z_med_1",
+  "mood": "warm",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "Z_med_2_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_med_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_med_2",
+  "cm": 121,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_med_2_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_med_2",
+  "cls": "med",
+  "of": "Z_med_2",
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "Z_med_2_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_med_2",
+  "cls": "med",
+  "of": "Z_med_2",
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_med_2_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "Z_med_2",
+  "cls": "med",
+  "of": "Z_med_2",
+  "cm": 154,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "Z_med_3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_med_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_med_3",
+  "mood": "calm",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_med_3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_med_3",
+  "cls": "med",
+  "of": "Z_med_3",
+  "mood": "calm",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_med_3_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "Z_med_3",
+  "cls": "med",
+  "of": "Z_med_3",
+  "mood": "calm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.953,
+  "g": 1
+ },
+ "Z_med_3_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "Z_med_3",
+  "cls": "med",
+  "of": "Z_med_3",
+  "mood": "calm",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_merchant_1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_merchant_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_1",
+  "mood": "warm",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "Z_merchant_1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_merchant_1",
+  "cls": "merchant",
+  "of": "Z_merchant_1",
+  "mood": "warm",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_merchant_1_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_merchant_1",
+  "cls": "merchant",
+  "of": "Z_merchant_1",
+  "mood": "warm",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.952,
+  "g": 1
+ },
+ "Z_merchant_1_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_merchant_1",
+  "cls": "merchant",
+  "of": "Z_merchant_1",
+  "mood": "warm",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_merchant_2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_merchant_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_2",
+  "mood": "sly",
+  "cm": 129,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "Z_merchant_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_merchant_2",
+  "cls": "merchant",
+  "of": "Z_merchant_2",
+  "mood": "sly",
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "Z_merchant_2_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_merchant_2",
+  "cls": "merchant",
+  "of": "Z_merchant_2",
+  "mood": "sly",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.947,
+  "g": 1
+ },
+ "Z_merchant_2_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_merchant_2",
+  "cls": "merchant",
+  "of": "Z_merchant_2",
+  "mood": "sly",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "Z_merchant_3_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "Z_merchant_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_3",
+  "mood": "sly",
+  "cm": 127,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "Z_merchant_3_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_merchant_3",
+  "cls": "merchant",
+  "of": "Z_merchant_3",
+  "mood": "sly",
+  "cm": 149,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_merchant_3_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_merchant_3",
+  "cls": "merchant",
+  "of": "Z_merchant_3",
+  "mood": "sly",
+  "cm": 158,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_merchant_3_s3": {
+  "age": 47,
+  "sex": "f",
+  "line": "Z_merchant_3",
+  "cls": "merchant",
+  "officer": true,
+  "of": "Z_merchant_3",
+  "mood": "sly",
+  "cm": 159,
+  "build": "heavy",
+  "fh": 0.961
+ },
+ "Z_merchant_4_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_merchant_4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "Z_merchant_4_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_merchant_4",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "Z_merchant_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_merchant_4_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_merchant_4",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "Z_merchant_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_merchant_4_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "Z_merchant_4",
+  "pal": "civ",
+  "cls": "merchant",
+  "elder": true,
+  "of": "Z_merchant_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "Z_merchant_5_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_merchant_5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_5",
+  "mood": "shy",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_merchant_5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_merchant_5",
+  "cls": "merchant",
+  "of": "Z_merchant_5",
+  "mood": "shy",
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "Z_merchant_5_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "Z_merchant_5",
+  "cls": "merchant",
+  "of": "Z_merchant_5",
+  "mood": "shy",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.946,
+  "g": 3
+ },
+ "Z_merchant_5_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_merchant_5",
+  "cls": "merchant",
+  "of": "Z_merchant_5",
+  "mood": "shy",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "Z_merchant_6_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_merchant_6",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_6",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.945
+ },
+ "Z_merchant_6_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_merchant_6",
+  "cls": "merchant",
+  "of": "Z_merchant_6",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "Z_merchant_6_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "Z_merchant_6",
+  "cls": "merchant",
+  "of": "Z_merchant_6",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.955,
+  "g": 3
+ },
+ "Z_merchant_6_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_merchant_6",
+  "cls": "merchant",
+  "of": "Z_merchant_6",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "Z_merchant_7_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_merchant_7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 117,
+  "build": "heavy",
+  "fh": 0.944
+ },
+ "Z_merchant_7_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_merchant_7",
+  "cls": "merchant",
+  "of": "Z_merchant_7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.948
+ },
+ "Z_merchant_7_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "Z_merchant_7",
+  "cls": "merchant",
+  "of": "Z_merchant_7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "Z_merchant_7_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_merchant_7",
+  "cls": "merchant",
+  "of": "Z_merchant_7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "Z_merchant_8_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_merchant_8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_merchant_8",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 131,
+  "build": "normal",
+  "fh": 0.949,
+  "tw": "C18f_s0"
+ },
+ "Z_merchant_8_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_merchant_8",
+  "cls": "merchant",
+  "of": "Z_merchant_8",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.955,
+  "tw": "C18f_s1"
+ },
+ "Z_merchant_8_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_merchant_8",
+  "cls": "merchant",
+  "of": "Z_merchant_8",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.967,
+  "tw": "C18f_s2"
+ },
+ "Z_merchant_8_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_merchant_8",
+  "cls": "merchant",
+  "officer": true,
+  "of": "Z_merchant_8",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.965,
+  "tw": "C18f_s3"
+ },
+ "Z_porter_1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_porter_1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_porter_1",
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "Z_porter_1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_porter_1",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_1",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_porter_1_s2_b": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_porter_1",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_1",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.953,
+  "tw": "Z_porter_1"
+ },
+ "Z_porter_1_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "Z_porter_1",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_1",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "Z_porter_1_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_porter_1",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_1",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "Z_porter_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_porter_2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_porter_2",
+  "cm": 122,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "Z_porter_2_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_porter_2",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_2",
+  "cm": 140,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "Z_porter_2_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_porter_2",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_2",
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.96,
+  "hx": 0.262
+ },
+ "Z_porter_2_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_porter_2",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_2",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "Z_porter_2_s4_b": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_porter_2",
+  "pal": "civ",
+  "cls": "porter",
+  "of": "Z_porter_2",
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.959,
+  "tw": "Z_porter_2"
+ },
+ "Z_shady_1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_shady_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_shady_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "Z_shady_1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_shady_1",
+  "cls": "shady",
+  "of": "Z_shady_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 146,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "Z_shady_1_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_shady_1",
+  "cls": "shady",
+  "of": "Z_shady_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.963,
+  "g": 1
+ },
+ "Z_shady_1_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_shady_1",
+  "cls": "shady",
+  "of": "Z_shady_1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "Z_shady_4_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_shady_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_shady_4",
+  "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 130,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_shady_4_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_shady_4",
+  "cls": "shady",
+  "of": "Z_shady_4",
+  "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.964,
+  "hx": 0.598
+ },
+ "Z_shady_4_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_shady_4",
+  "cls": "shady",
+  "of": "Z_shady_4",
+  "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 156,
+  "build": "sturdy",
+  "fh": 0.964
+ },
+ "Z_shady_4_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "Z_shady_4",
+  "cls": "shady",
+  "of": "Z_shady_4",
+  "mood": "sly",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "Z_shady_5_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_shady_5",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_shady_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "Z_shady_5_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "Z_shady_5",
+  "cls": "shady",
+  "of": "Z_shady_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "Z_shady_5_s2": {
+  "age": 27,
+  "sex": "f",
+  "line": "Z_shady_5",
+  "cls": "shady",
+  "of": "Z_shady_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.96,
+  "g": 3
+ },
+ "Z_shady_5_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "Z_shady_5",
+  "cls": "shady",
+  "of": "Z_shady_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.962,
+  "g": 3
+ },
+ "Z_shady_7_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_shady_7",
+  "cls": "civ",
+  "wb": 0,
+  "of": "Z_shady_7",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.951,
+  "hx": 0.354
+ },
+ "Z_shady_7_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "Z_shady_7",
+  "cls": "shady",
+  "of": "Z_shady_7",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "Z_shady_7_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "Z_shady_7",
+  "cls": "shady",
+  "of": "Z_shady_7",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 172,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "Z_shady_7_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "Z_shady_7",
+  "cls": "shady",
+  "of": "Z_shady_7",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "Z_smith_1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_smith_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_smith_1",
+  "mood": "warm",
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "Z_smith_1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_smith_1",
+  "cls": "smith",
+  "of": "Z_smith_1",
+  "mood": "warm",
+  "cm": 142,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "Z_smith_1_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "Z_smith_1",
+  "cls": "smith",
+  "of": "Z_smith_1",
+  "mood": "warm",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_smith_1_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "Z_smith_1",
+  "cls": "smith",
+  "of": "Z_smith_1",
+  "mood": "warm",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "Z_smith_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_smith_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_smith_2",
+  "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 130,
+  "build": "heavy",
+  "fh": 0.949
+ },
+ "Z_smith_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_smith_2",
+  "cls": "smith",
+  "of": "Z_smith_2",
+  "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 155,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_smith_2_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_smith_2",
+  "cls": "smith",
+  "of": "Z_smith_2",
+  "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 176,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_smith_2_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "Z_smith_2",
+  "cls": "smith",
+  "of": "Z_smith_2",
+  "mood": "cold",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 173,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "Z_smith_3_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "Z_smith_3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_smith_3",
+  "cm": 132,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "Z_smith_3_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "Z_smith_3",
+  "pal": "civ",
+  "cls": "smith",
+  "of": "Z_smith_3",
+  "cm": 147,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_smith_3_s2_b": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_smith_3",
+  "pal": "civ",
+  "cls": "smith",
+  "of": "Z_smith_3",
+  "cm": 160,
+  "build": "sturdy",
+  "fh": 0.959,
+  "tw": "Z_smith_3"
+ },
+ "Z_smith_3_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "Z_smith_3",
+  "pal": "civ",
+  "cls": "smith",
+  "of": "Z_smith_3",
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "Z_smith_3_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "Z_smith_3",
+  "pal": "civ",
+  "cls": "smith",
+  "of": "Z_smith_3",
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "Z_steward_1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_steward_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_steward_1",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_steward_1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_steward_1",
+  "cls": "steward",
+  "of": "Z_steward_1",
+  "cm": 141,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "Z_steward_1_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "Z_steward_1",
+  "cls": "steward",
+  "of": "Z_steward_1",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.957,
+  "g": 1
+ },
+ "Z_steward_1_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "Z_steward_1",
+  "cls": "steward",
+  "of": "Z_steward_1",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_steward_2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_steward_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_steward_2",
+  "mood": "calm",
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "Z_steward_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_steward_2",
+  "cls": "steward",
+  "of": "Z_steward_2",
+  "mood": "calm",
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "Z_steward_2_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_steward_2",
+  "cls": "steward",
+  "of": "Z_steward_2",
+  "mood": "calm",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.963,
+  "g": 1
+ },
+ "Z_steward_2_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "Z_steward_2",
+  "cls": "steward",
+  "of": "Z_steward_2",
+  "mood": "calm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.967
+ },
+ "Z_village_1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_village_1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_village_1",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "Z_village_1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "Z_village_1",
+  "cls": "village",
+  "of": "Z_village_1",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "Z_village_1_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "Z_village_1",
+  "cls": "village",
+  "of": "Z_village_1",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1
+ },
+ "Z_village_1_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_village_1",
+  "cls": "village",
+  "of": "Z_village_1",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1
+ },
+ "Z_village_2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_village_2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_village_2",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "Z_village_2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_village_2",
+  "cls": "village",
+  "of": "Z_village_2",
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.93
+ },
+ "Z_village_2_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "Z_village_2",
+  "cls": "village",
+  "of": "Z_village_2",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.935,
+  "hx": 0.598
+ },
+ "Z_village_2_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_village_2",
+  "cls": "village",
+  "of": "Z_village_2",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.925
+ },
+ "Z_village_3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_village_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_village_3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.946
+ },
+ "Z_village_3_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_village_3",
+  "cls": "village",
+  "of": "Z_village_3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 138,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "Z_village_3_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "Z_village_3",
+  "cls": "village",
+  "of": "Z_village_3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 164,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "Z_village_3_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_village_3",
+  "cls": "village",
+  "of": "Z_village_3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 164,
+  "build": "heavy",
+  "fh": 0.961
+ },
+ "Z_village_4_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "Z_village_4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_village_4",
+  "cm": 131,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "Z_village_4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_village_4",
+  "cls": "village",
+  "of": "Z_village_4",
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "Z_village_4_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "Z_village_4",
+  "cls": "village",
+  "of": "Z_village_4",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.946,
+  "g": 1
+ },
+ "Z_village_4_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "Z_village_4",
+  "cls": "village",
+  "of": "Z_village_4",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.945,
+  "g": 1
+ },
+ "Z_village_5b_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_village_5b",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_village_5b",
+  "cm": 118,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "Z_village_5b_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "Z_village_5b",
+  "cls": "village",
+  "of": "Z_village_5b",
+  "cm": 142,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "Z_village_5b_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "Z_village_5b",
+  "cls": "village",
+  "of": "Z_village_5b",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "Z_village_5b_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "Z_village_5b",
+  "cls": "village",
+  "of": "Z_village_5b",
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "Z_village_6_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "Z_village_6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "Z_village_6",
+  "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 119,
+  "build": "heavy",
+  "fh": 0.938,
+  "tw": "K_sect_elm_s0"
+ },
+ "Z_village_6_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_village_6",
+  "pal": "civ",
+  "cls": "village",
+  "of": "Z_village_6",
+  "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 153,
+  "build": "heavy",
+  "fh": 0.947,
+  "tw": "K_sect_elm_s1"
+ },
+ "Z_village_6_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "Z_village_6",
+  "pal": "civ",
+  "cls": "village",
+  "of": "Z_village_6",
+  "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.952,
+  "tw": "K_sect_elm_s2"
+ },
+ "Z_village_6_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "Z_village_6",
+  "pal": "civ",
+  "cls": "village",
+  "officer": true,
+  "of": "Z_village_6",
+  "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.95,
+  "tw": "K_sect_elm_s3"
+ },
+ "A01_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "A01_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A01_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "A01_n1_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "A01_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A01_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "A01_n1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "A01_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A01_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "A01_n1_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "A01_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A01_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "A04_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A04_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A04_n1",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "A04_n1_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "A04_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A04_n1",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "A04_n1_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "A04_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A04_n1",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.969
+ },
+ "A04_n1_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "A04_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A04_n1",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "A07_n1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A07_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A07_n1",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 123,
+  "build": "normal",
+  "fh": 0.937
+ },
+ "A07_n1_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "A07_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A07_n1",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "A07_n1_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "A07_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A07_n1",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "A07_n1_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "A07_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A07_n1",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.935
+ },
+ "A11_n2_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "A11_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A11_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 127,
+  "build": "normal",
+  "fh": 0.939
+ },
+ "A11_n2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "A11_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A11_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "A11_n2_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "A11_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A11_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "A11_n2_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "A11_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A11_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "A13_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "A13",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13",
+  "mood": "calm",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.936
+ },
+ "A13_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "A13",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13",
+  "mood": "calm",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "A13_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "A13",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13",
+  "mood": "calm",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.951,
+  "g": 3
+ },
+ "A13_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "A13",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13",
+  "mood": "calm",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "A13_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A13_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "A13_2_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "A13_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "A13_2_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "A13_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.951,
+  "g": 1
+ },
+ "A13_2_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "A13_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "A13_n1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A13_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_n1",
+  "mood": "warm",
+  "cm": 123,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "A13_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "A13_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_n1",
+  "mood": "warm",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "A13_n1_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "A13_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_n1",
+  "mood": "warm",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1
+ },
+ "A13_n1_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "A13_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A13_n1",
+  "mood": "warm",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "A14_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "A14_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "A14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "A14_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "A14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "A14_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "A14",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "A14_n1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "A14_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 127,
+  "build": "normal",
+  "fh": 0.94
+ },
+ "A14_n1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "A14_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "A14_n1_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "A14_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.957,
+  "g": 1
+ },
+ "A14_n1_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "A14_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A14_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "A15_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A15",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15",
+  "mood": "proud",
+  "cm": 126,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "A15_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "A15",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15",
+  "mood": "proud",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "A15_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "A15",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15",
+  "mood": "proud",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.953,
+  "g": 0
+ },
+ "A15_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "A15",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15",
+  "mood": "proud",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "A15_n1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "A15_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 117,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "A15_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "A15_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "A15_n1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "A15_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.956,
+  "g": 0
+ },
+ "A15_n1_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "A15_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A15_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "A16_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "A16",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16",
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "A16_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A16",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16",
+  "cm": 142,
+  "build": "slim",
+  "fh": 0.949,
+  "hx": 0.637
+ },
+ "A16_s2_b": {
+  "age": 24,
+  "sex": "f",
+  "line": "A16",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.957,
+  "tw": "A16"
+ },
+ "A16_s3": {
+  "age": 47,
+  "sex": "f",
+  "line": "A16",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "A16_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "A16",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "A16_2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "A16_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "A16_2_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A16_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "A16_2_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "A16_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.96
+ },
+ "A16_2_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "A16_2",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A16_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.96
+ },
+ "A17_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "A17",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17",
+  "cm": 119,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "A17_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "A17",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17",
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "A17_s2_b": {
+  "age": 25,
+  "sex": "f",
+  "line": "A17",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17",
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.962,
+  "g": 1,
+  "tw": "A17"
+ },
+ "A17_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "A17",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.961,
+  "g": 1
+ },
+ "A17_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "A17",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "A17_3_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "A17_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17_3",
+  "mood": "cold",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "A17_3_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A17_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17_3",
+  "mood": "cold",
+  "cm": 146,
+  "build": "sturdy",
+  "fh": 0.962
+ },
+ "A17_3_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "A17_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17_3",
+  "mood": "cold",
+  "cm": 160,
+  "build": "sturdy",
+  "fh": 0.967
+ },
+ "A17_3_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "A17_3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A17_3",
+  "mood": "cold",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.964
+ },
+ "A18_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "A18",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18",
+  "mood": "cold",
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.946
+ },
+ "A18_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "A18",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18",
+  "mood": "cold",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.961
+ },
+ "A18_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "A18",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18",
+  "mood": "cold",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.961,
+  "g": 0
+ },
+ "A18_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "A18",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18",
+  "mood": "cold",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.961
+ },
+ "A18_2_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "A18_2",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_2",
+  "mood": "shy",
+  "cm": 132,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "A18_2_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A18_2",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_2",
+  "mood": "shy",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.961,
+  "hx": 0.615
+ },
+ "A18_2_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "A18_2",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_2",
+  "mood": "shy",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "A18_2_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "A18_2",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_2",
+  "mood": "shy",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "A18_3_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "A18_3",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "A18_3_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A18_3",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.962
+ },
+ "A18_3_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "A18_3",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.963,
+  "g": 3
+ },
+ "A18_3_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "A18_3",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A18_3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "A20_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A20",
+  "mood": "warm",
+  "cm": 123,
+  "build": "heavy",
+  "fh": 0.939
+ },
+ "A20_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "A20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A20",
+  "mood": "warm",
+  "cm": 142,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "A20_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "A20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A20",
+  "mood": "warm",
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "A20_s3_b": {
+  "age": 46,
+  "sex": "m",
+  "line": "A20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A20",
+  "mood": "warm",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.958,
+  "tw": "A20"
+ },
+ "A20_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "A20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A20",
+  "mood": "warm",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "A22_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "A22",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A22",
+  "cm": 132,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "A22_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "A22",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A22",
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.965,
+  "hx": 0.402
+ },
+ "A22_s2": {
+  "age": 27,
+  "sex": "f",
+  "line": "A22",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A22",
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.966
+ },
+ "A22_s3_b": {
+  "age": 45,
+  "sex": "f",
+  "line": "A22",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A22",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.967,
+  "tw": "A22"
+ },
+ "A22_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "A22",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "A22",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.965
+ },
+ "A23_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "A23",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 120,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "A23_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "A23",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "A23_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "A23",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "A23_s3_b": {
+  "age": 44,
+  "sex": "f",
+  "line": "A23",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.96,
+  "tw": "A23"
+ },
+ "A23_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "A23",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "A23_n1_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "A23_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n1",
+  "mood": "warm",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.941,
+  "hx": 0.61
+ },
+ "A23_n1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "A23_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n1",
+  "mood": "warm",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "A23_n1_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "A23_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n1",
+  "mood": "warm",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.959,
+  "g": 1
+ },
+ "A23_n1_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "A23_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n1",
+  "mood": "warm",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "A23_n2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "A23_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n2",
+  "mood": "warm",
+  "cm": 126,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "A23_n2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "A23_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n2",
+  "mood": "warm",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "A23_n2_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "A23_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n2",
+  "mood": "warm",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "A23_n2_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "A23_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n2",
+  "mood": "warm",
+  "cm": 162,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "A23_n3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A23_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n3",
+  "mood": "calm",
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "A23_n3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "A23_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n3",
+  "mood": "calm",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.938
+ },
+ "A23_n3_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "A23_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n3",
+  "mood": "calm",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.945,
+  "g": 1
+ },
+ "A23_n3_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "A23_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n3",
+  "mood": "calm",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.941
+ },
+ "A23_n4_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A23_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 125,
+  "build": "heavy",
+  "fh": 0.946
+ },
+ "A23_n4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "A23_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "heavy",
+  "fh": 0.941
+ },
+ "A23_n4_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "A23_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.939
+ },
+ "A23_n4_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "A23_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.94
+ },
+ "A23_n5_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "A23_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n5",
+  "mood": "shy",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "A23_n5_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "A23_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n5",
+  "mood": "shy",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.945
+ },
+ "A23_n5_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "A23_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n5",
+  "mood": "shy",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.953,
+  "g": 3
+ },
+ "A23_n5_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "A23_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n5",
+  "mood": "shy",
+  "cm": 164,
+  "build": "slim",
+  "fh": 0.948,
+  "hx": 0.402
+ },
+ "A23_n6_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "A23_n6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n6",
+  "mood": "cold",
+  "cm": 123,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "A23_n6_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "A23_n6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n6",
+  "mood": "cold",
+  "cm": 141,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "A23_n6_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "A23_n6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n6",
+  "mood": "cold",
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "A23_n6_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "A23_n6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "A23_n6",
+  "mood": "cold",
+  "cm": 163,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "A24_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "A24",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24",
+  "mood": "cold",
+  "cm": 123,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "A24_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "A24",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24",
+  "mood": "cold",
+  "cm": 144,
+  "build": "heavy",
+  "fh": 0.964
+ },
+ "A24_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "A24",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24",
+  "mood": "cold",
+  "cm": 156,
+  "build": "heavy",
+  "fh": 0.964,
+  "g": 3
+ },
+ "A24_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "A24",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24",
+  "mood": "cold",
+  "cm": 154,
+  "build": "heavy",
+  "fh": 0.966
+ },
+ "A24_n1_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "A24_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "A24_n1_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "A24_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 143,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "A24_n1_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "A24_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.963,
+  "g": 1
+ },
+ "A24_n1_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "A24_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A24_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "A27_n1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "A27_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A27_n1",
+  "mood": "proud",
+  "cm": 131,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "A27_n1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "A27_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A27_n1",
+  "mood": "proud",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.968
+ },
+ "A27_n1_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "A27_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A27_n1",
+  "mood": "proud",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.971
+ },
+ "A27_n1_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "A27_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "A27_n1",
+  "mood": "proud",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.97
+ },
+ "B01_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "B01",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B01_s2",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "B01_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "B01",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "B01_s2",
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "B01_s3_b": {
+  "age": 47,
+  "sex": "m",
+  "line": "B01",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "B01_s2",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.96,
+  "tw": "B01"
+ },
+ "B02_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "B02_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B02_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.96
+ },
+ "B02_n1_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "B02_n1",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "B02_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.966,
+  "hx": 0.41
+ },
+ "B02_n1_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "B02_n1",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "B02_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 160,
+  "build": "normal",
+  "fh": 0.966
+ },
+ "B02_n1_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "B02_n1",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "B02_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.965
+ },
+ "B07_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "B07",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B07_s2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 123,
+  "build": "normal",
+  "fh": 0.938
+ },
+ "B07_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B07",
+  "pal": "civ",
+  "cls": "herb",
+  "of": "B07_s2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "B07_s3_b": {
+  "age": 48,
+  "sex": "m",
+  "line": "B07",
+  "pal": "civ",
+  "cls": "herb",
+  "of": "B07_s2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.962,
+  "tw": "B07"
+ },
+ "B07_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "B07",
+  "pal": "civ",
+  "cls": "herb",
+  "of": "B07_s2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "B09_n1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B09_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B09_n1",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 121,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "B09_n1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B09_n1",
+  "cls": "smith",
+  "of": "B09_n1",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "B09_n1_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "B09_n1",
+  "cls": "smith",
+  "of": "B09_n1",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.956
+ },
+ "B09_n1_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "B09_n1",
+  "cls": "smith",
+  "of": "B09_n1",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "B09_n4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B09_n4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B09_n4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.934
+ },
+ "B09_n4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B09_n4",
+  "cls": "smith",
+  "of": "B09_n4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 143,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "B09_n4_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "B09_n4",
+  "cls": "smith",
+  "of": "B09_n4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.949,
+  "g": 1
+ },
+ "B09_n4_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "B09_n4",
+  "cls": "smith",
+  "of": "B09_n4",
+  "tag": [
+   "scar"
+  ],
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.954,
+  "g": 1
+ },
+ "B09_n5_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B09_n5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B09_n5",
+  "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 120,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "B09_n5_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B09_n5",
+  "cls": "smith",
+  "of": "B09_n5",
+  "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 144,
+  "build": "sturdy",
+  "fh": 0.952
+ },
+ "B09_n5_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "B09_n5",
+  "cls": "smith",
+  "of": "B09_n5",
+  "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.953,
+  "g": 3
+ },
+ "B09_n5_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "B09_n5",
+  "cls": "smith",
+  "of": "B09_n5",
+  "mood": "cold",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.962,
+  "hx": 0.75,
+  "g": 3
+ },
+ "B10_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "B10",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B10",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 124,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "B10_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "B10",
+  "cls": "smith",
+  "of": "B10",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "B10_s3": {
+  "age": 47,
+  "sex": "f",
+  "line": "B10",
+  "cls": "smith",
+  "of": "B10",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "B10_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "B10",
+  "cls": "smith",
+  "of": "B10",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "B11_n1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B11_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B11_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 117,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "B11_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "B11_n1",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "B11_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.963
+ },
+ "B11_n1_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "B11_n1",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "B11_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.968,
+  "g": 1
+ },
+ "B11_n1_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "B11_n1",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "B11_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.965
+ },
+ "B11_n2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "B11_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B11_n2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "B11_n2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B11_n2",
+  "cls": "merchant",
+  "of": "B11_n2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.962
+ },
+ "B11_n2_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "B11_n2",
+  "cls": "merchant",
+  "of": "B11_n2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "B11_n2_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "B11_n2",
+  "cls": "merchant",
+  "of": "B11_n2",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "B11_n3_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B11_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B11_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "B11_n3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "B11_n3",
+  "cls": "merchant",
+  "of": "B11_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "B11_n3_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "B11_n3",
+  "cls": "merchant",
+  "of": "B11_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "B11_n3_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "B11_n3",
+  "cls": "merchant",
+  "of": "B11_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "B11_n4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B11_n4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B11_n4",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 118,
+  "build": "heavy",
+  "fh": 0.947
+ },
+ "B11_n4_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "B11_n4",
+  "cls": "merchant",
+  "of": "B11_n4",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 146,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "B11_n4_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "B11_n4",
+  "cls": "merchant",
+  "of": "B11_n4",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.954,
+  "g": 3
+ },
+ "B11_n4_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "B11_n4",
+  "cls": "merchant",
+  "of": "B11_n4",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.963,
+  "g": 3
+ },
+ "B11_n5_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B11_n5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B11_n5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "B11_n5_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B11_n5",
+  "cls": "merchant",
+  "of": "B11_n5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.966
+ },
+ "B11_n5_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "B11_n5",
+  "cls": "merchant",
+  "of": "B11_n5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.966
+ },
+ "B11_n5_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "B11_n5",
+  "cls": "merchant",
+  "of": "B11_n5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.965
+ },
+ "B12_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "B12_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B12_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "B12_n1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "B12_n1",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "B12_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "B12_n1_s2": {
+  "age": 26,
+  "sex": "f",
+  "line": "B12_n1",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "B12_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.959,
+  "g": 1
+ },
+ "B12_n1_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "B12_n1",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "B12_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.956
+ },
+ "B12_n2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "B12_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B12_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 131,
+  "build": "sturdy",
+  "fh": 0.945
+ },
+ "B12_n2_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B12_n2",
+  "cls": "merchant",
+  "of": "B12_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "B12_n2_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "B12_n2",
+  "cls": "merchant",
+  "of": "B12_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "B12_n2_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "B12_n2",
+  "cls": "merchant",
+  "of": "B12_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "B12_n4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B12_n4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B12_n4",
+  "cm": 118,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "B12_n4_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B12_n4",
+  "cls": "merchant",
+  "of": "B12_n4",
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "B12_n4_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "B12_n4",
+  "cls": "merchant",
+  "of": "B12_n4",
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "B12_n4_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "B12_n4",
+  "cls": "merchant",
+  "of": "B12_n4",
+  "cm": 163,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "B13_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "B13_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B13_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "B13_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "B13_n1",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "B13_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "B13_n1_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "B13_n1",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "B13_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.96,
+  "g": 1
+ },
+ "B13_n1_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "B13_n1",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "B13_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "B13_n2_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "B13_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B13_n2",
+  "mood": "warm",
+  "cm": 127,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "B13_n2_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B13_n2",
+  "cls": "inn",
+  "of": "B13_n2",
+  "mood": "warm",
+  "cm": 141,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "B13_n2_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "B13_n2",
+  "cls": "inn",
+  "of": "B13_n2",
+  "mood": "warm",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.953,
+  "g": 0
+ },
+ "B13_n2_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "B13_n2",
+  "cls": "inn",
+  "of": "B13_n2",
+  "mood": "warm",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "B13_n3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "B13_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B13_n3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "B13_n3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B13_n3",
+  "cls": "inn",
+  "of": "B13_n3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "B13_n3_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "B13_n3",
+  "cls": "inn",
+  "of": "B13_n3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.962,
+  "g": 3
+ },
+ "B13_n3_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "B13_n3",
+  "cls": "inn",
+  "of": "B13_n3",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "B13_n7_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "B13_n7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B13_n7",
+  "mood": "warm",
+  "cm": 130,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "B13_n7_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B13_n7",
+  "cls": "inn",
+  "of": "B13_n7",
+  "mood": "warm",
+  "cm": 144,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "B13_n7_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "B13_n7",
+  "cls": "inn",
+  "of": "B13_n7",
+  "mood": "warm",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.956,
+  "g": 1
+ },
+ "B13_n7_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "B13_n7",
+  "cls": "inn",
+  "of": "B13_n7",
+  "mood": "warm",
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.96,
+  "g": 1
+ },
+ "B13_n9_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B13_n9",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B13_n9",
+  "mood": "sly",
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.936
+ },
+ "B13_n9_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B13_n9",
+  "cls": "inn",
+  "of": "B13_n9",
+  "mood": "sly",
+  "cm": 155,
+  "build": "heavy",
+  "fh": 0.945
+ },
+ "B13_n9_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "B13_n9",
+  "cls": "inn",
+  "of": "B13_n9",
+  "mood": "sly",
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.951,
+  "g": 3
+ },
+ "B13_n9_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "B13_n9",
+  "cls": "inn",
+  "of": "B13_n9",
+  "mood": "sly",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.942
+ },
+ "B13_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B13",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B13_s2",
+  "cm": 119,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "B13_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "B13",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "B13_s2",
+  "cm": 148,
+  "build": "heavy",
+  "fh": 0.96
+ },
+ "B13_s3_b": {
+  "age": 46,
+  "sex": "m",
+  "line": "B13",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "B13_s2",
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.962,
+  "g": 3,
+  "tw": "B13"
+ },
+ "B13_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "B13",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "B13_s2",
+  "cm": 165,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "B14_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "B14_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B14_n1",
+  "mood": "proud",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "B14_n1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "B14_n1",
+  "cls": "inn",
+  "of": "B14_n1",
+  "mood": "proud",
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "B14_n1_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "B14_n1",
+  "cls": "inn",
+  "of": "B14_n1",
+  "mood": "proud",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.958,
+  "g": 1
+ },
+ "B14_n1_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "B14_n1",
+  "cls": "inn",
+  "of": "B14_n1",
+  "mood": "proud",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "B24_n2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "B24_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B24_n2",
+  "cm": 117,
+  "build": "slim",
+  "fh": 0.946
+ },
+ "B24_n2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "B24_n2",
+  "cls": "gov",
+  "of": "B24_n2",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "B24_n2_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "B24_n2",
+  "cls": "gov",
+  "of": "B24_n2",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "B24_n2_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "B24_n2",
+  "cls": "gov",
+  "of": "B24_n2",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "B24_n3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "B24_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B24_n3",
+  "cm": 130,
+  "build": "heavy",
+  "fh": 0.95
+ },
+ "B24_n3_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "B24_n3",
+  "cls": "scholar",
+  "of": "B24_n3",
+  "cm": 144,
+  "build": "heavy",
+  "fh": 0.908
+ },
+ "B24_n3_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "B24_n3",
+  "cls": "gov",
+  "of": "B24_n3",
+  "cm": 172,
+  "build": "heavy",
+  "fh": 0.912,
+  "g": 3
+ },
+ "B24_n3_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "B24_n3",
+  "cls": "gov",
+  "of": "B24_n3",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.922
+ },
+ "B25_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "B25",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B25",
+  "tag": [
+   "scar"
+  ],
+  "cm": 132,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "B25_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "B25",
+  "cls": "gov",
+  "of": "B25",
+  "tag": [
+   "scar"
+  ],
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "B25_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "B25",
+  "cls": "gov",
+  "of": "B25",
+  "tag": [
+   "scar"
+  ],
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "B25_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "B25",
+  "cls": "gov",
+  "of": "B25",
+  "tag": [
+   "scar"
+  ],
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "B32_n1_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "B32_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "B32_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 131,
+  "build": "sturdy",
+  "fh": 0.942
+ },
+ "B32_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "B32_n1",
+  "cls": "mart",
+  "of": "B32_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 146,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "B32_n1_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "B32_n1",
+  "cls": "mart",
+  "of": "B32_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "B32_n1_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "B32_n1",
+  "cls": "mart",
+  "of": "B32_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 154,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "C07_n1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "C07_n1",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n1",
+  "cm": 130,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "C07_n1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C07_n1",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n1",
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "C07_n1_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "C07_n1",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n1",
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "C07_n1_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "C07_n1",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n1",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "C07_n2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "C07_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.939
+ },
+ "C07_n2_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C07_n2",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.94,
+  "hx": 0.596
+ },
+ "C07_n2_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "C07_n2",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "C07_n2_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "C07_n2",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n2",
+  "tag": [
+   "scar"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "C07_n3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C07_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 125,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "C07_n3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C07_n3",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 154,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "C07_n3_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "C07_n3",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "C07_n3_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "C07_n3",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.959
+ },
+ "C07_n4_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "C07_n4",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n4",
+  "mood": "proud",
+  "tag": [
+   "scar"
+  ],
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.946
+ },
+ "C07_n4_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "C07_n4",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n4",
+  "mood": "proud",
+  "tag": [
+   "scar"
+  ],
+  "cm": 142,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "C07_n4_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "C07_n4",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n4",
+  "mood": "proud",
+  "tag": [
+   "scar"
+  ],
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "C07_n4_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "C07_n4",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n4",
+  "mood": "proud",
+  "tag": [
+   "scar"
+  ],
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "C07_n5_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "C07_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n5",
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "C07_n5_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "C07_n5",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n5",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "C07_n5_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "C07_n5",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n5",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "C07_n5_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "C07_n5",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n5",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "C07_n6_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "C07_n6",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n6",
+  "mood": "proud",
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "C07_n6_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "C07_n6",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n6",
+  "mood": "proud",
+  "cm": 146,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "C07_n6_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "C07_n6",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n6",
+  "mood": "proud",
+  "cm": 158,
+  "build": "slim",
+  "fh": 0.956,
+  "g": 1
+ },
+ "C07_n6_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "C07_n6",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n6",
+  "mood": "proud",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "C07_n7_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "C07_n7",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "sturdy",
+  "fh": 0.936
+ },
+ "C07_n7_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C07_n7",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.947,
+  "hx": 0.595
+ },
+ "C07_n7_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "C07_n7",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.948,
+  "g": 0
+ },
+ "C07_n7_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "C07_n7",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "C07_n7",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "C07_n8_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "C07_n8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C07_n8",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "C07_n8_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C07_n8",
+  "cls": "mart",
+  "of": "C07_n8",
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.928
+ },
+ "C07_n8_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "C07_n8",
+  "cls": "mart",
+  "of": "C07_n8",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.929,
+  "hx": 0.33,
+  "g": 1
+ },
+ "C07_n8_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "C07_n8",
+  "cls": "mart",
+  "of": "C07_n8",
+  "cm": 164,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "C13_n11_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C13_n11",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n11",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "C13_n11_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C13_n11",
+  "cls": "black",
+  "of": "C13_n11",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 155,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "C13_n11_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "C13_n11",
+  "cls": "black",
+  "of": "C13_n11",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 172,
+  "build": "heavy",
+  "fh": 0.961,
+  "g": 3
+ },
+ "C13_n11_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "C13_n11",
+  "cls": "black",
+  "of": "C13_n11",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "C13_n12_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C13_n12",
+  "cls": "civ",
+  "wb": 0,
+  "of": "C13_n12",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.947
+ },
+ "C13_n12_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C13_n12",
+  "cls": "black",
+  "of": "C13_n12",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "heavy",
+  "fh": 0.962
+ },
+ "C13_n12_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "C13_n12",
+  "cls": "black",
+  "of": "C13_n12",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 164,
+  "build": "heavy",
+  "fh": 0.96,
+  "hx": 0.182,
+  "g": 3
+ },
+ "C13_n12_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "C13_n12",
+  "cls": "black",
+  "of": "C13_n12",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "C13_n13_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "C13_n13",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n13",
+  "mood": "shy",
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.933
+ },
+ "C13_n13_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "C13_n13",
+  "cls": "black",
+  "of": "C13_n13",
+  "mood": "shy",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "C13_n13_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "C13_n13",
+  "cls": "black",
+  "of": "C13_n13",
+  "mood": "shy",
+  "cm": 172,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "C13_n13_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "C13_n13",
+  "cls": "black",
+  "of": "C13_n13",
+  "mood": "shy",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "C13_n17_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C13_n17",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n17",
+  "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "C13_n17_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "C13_n17",
+  "cls": "black",
+  "of": "C13_n17",
+  "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "C13_n17_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "C13_n17",
+  "cls": "black",
+  "of": "C13_n17",
+  "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 176,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "C13_n17_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "C13_n17",
+  "cls": "black",
+  "of": "C13_n17",
+  "mood": "cold",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 174,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "C13_n18_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "C13_n18",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n18",
+  "mood": "sly",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "C13_n18_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C13_n18",
+  "cls": "black",
+  "of": "C13_n18",
+  "mood": "sly",
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.941
+ },
+ "C13_n18_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "C13_n18",
+  "cls": "black",
+  "of": "C13_n18",
+  "mood": "sly",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.957,
+  "g": 1
+ },
+ "C13_n18_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "C13_n18",
+  "cls": "black",
+  "of": "C13_n18",
+  "mood": "sly",
+  "cm": 164,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "C13_n19_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "C13_n19",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n19",
+  "mood": "sly",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.929
+ },
+ "C13_n19_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C13_n19",
+  "cls": "black",
+  "of": "C13_n19",
+  "mood": "sly",
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "C13_n19_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "C13_n19",
+  "cls": "black",
+  "of": "C13_n19",
+  "mood": "sly",
+  "cm": 174,
+  "build": "normal",
+  "fh": 0.947,
+  "g": 1
+ },
+ "C13_n19_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "C13_n19",
+  "cls": "black",
+  "of": "C13_n19",
+  "mood": "sly",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.945
+ },
+ "C13_n20_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "C13_n20",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n20",
+  "mood": "cold",
+  "cm": 135,
+  "build": "heavy",
+  "fh": 0.942
+ },
+ "C13_n20_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "C13_n20",
+  "cls": "black",
+  "of": "C13_n20",
+  "mood": "cold",
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.954
+ },
+ "C13_n20_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "C13_n20",
+  "cls": "black",
+  "of": "C13_n20",
+  "mood": "cold",
+  "cm": 177,
+  "build": "heavy",
+  "fh": 0.947,
+  "g": 3
+ },
+ "C13_n20_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "C13_n20",
+  "cls": "black",
+  "of": "C13_n20",
+  "mood": "cold",
+  "cm": 174,
+  "build": "heavy",
+  "fh": 0.956
+ },
+ "C13_n3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "C13_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 125,
+  "build": "heavy",
+  "fh": 0.943
+ },
+ "C13_n3_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "C13_n3",
+  "pal": "civ",
+  "cls": "black",
+  "of": "C13_n3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 139,
+  "build": "heavy",
+  "fh": 0.949
+ },
+ "C13_n3_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "C13_n3",
+  "pal": "civ",
+  "cls": "black",
+  "of": "C13_n3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 165,
+  "build": "heavy",
+  "fh": 0.957,
+  "g": 3
+ },
+ "C13_n3_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "C13_n3",
+  "pal": "civ",
+  "cls": "black",
+  "of": "C13_n3",
+  "mood": "warm",
+  "tag": [
+   "shaved",
+   "smile"
+  ],
+  "cm": 160,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "C13_n8_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C13_n8",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13_n8",
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "C13_n8_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "C13_n8",
+  "cls": "black",
+  "of": "C13_n8",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "C13_n8_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "C13_n8",
+  "cls": "black",
+  "of": "C13_n8",
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "C13_n8_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "C13_n8",
+  "cls": "black",
+  "of": "C13_n8",
+  "cm": 162,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "C13f_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "C13f_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13f_n1",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "C13f_n1_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "C13f_n1",
+  "cls": "black",
+  "of": "C13f_n1",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "C13f_n1_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "C13f_n1",
+  "cls": "black",
+  "of": "C13f_n1",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "C13f_n1_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "C13f_n1",
+  "cls": "black",
+  "of": "C13f_n1",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "C13f_n2_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "C13f_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13f_n2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "sturdy",
+  "fh": 0.937
+ },
+ "C13f_n2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "C13f_n2",
+  "cls": "black",
+  "of": "C13f_n2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "C13f_n2_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "C13f_n2",
+  "cls": "black",
+  "of": "C13f_n2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "C13f_n2_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "C13f_n2",
+  "cls": "black",
+  "of": "C13f_n2",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "C13f_n3_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "C13f_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13f_n3",
+  "mood": "sly",
+  "tag": [
+   "scar"
+  ],
+  "cm": 120,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "C13f_n3_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "C13f_n3",
+  "cls": "black",
+  "of": "C13f_n3",
+  "mood": "sly",
+  "tag": [
+   "scar"
+  ],
+  "cm": 147,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "C13f_n3_s2": {
+  "age": 23,
+  "sex": "f",
+  "line": "C13f_n3",
+  "cls": "black",
+  "of": "C13f_n3",
+  "mood": "sly",
+  "tag": [
+   "scar"
+  ],
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.955,
+  "g": 3
+ },
+ "C13f_n3_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "C13f_n3",
+  "cls": "black",
+  "of": "C13f_n3",
+  "mood": "sly",
+  "tag": [
+   "scar"
+  ],
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "C13f_n4_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "C13f_n4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C13f_n4",
+  "mood": "sly",
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "C13f_n4_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "C13f_n4",
+  "cls": "black",
+  "of": "C13f_n4",
+  "mood": "sly",
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "C13f_n4_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "C13f_n4",
+  "cls": "black",
+  "of": "C13f_n4",
+  "mood": "sly",
+  "cm": 160,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "C13f_n4_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "C13f_n4",
+  "cls": "black",
+  "of": "C13f_n4",
+  "mood": "sly",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.951
+ },
+ "C14_o1_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "C14_o1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C14_o1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 119,
+  "build": "slim",
+  "fh": 0.935
+ },
+ "C14_o1_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "C14_o1",
+  "cls": "black",
+  "of": "C14_o1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "C14_o1_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "C14_o1",
+  "cls": "black",
+  "of": "C14_o1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.953,
+  "g": 1
+ },
+ "C14_o1_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "C14_o1",
+  "cls": "black",
+  "elder": true,
+  "of": "C14_o1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "C14m_n1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C14m_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C14m_n1",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 127,
+  "build": "heavy",
+  "fh": 0.94
+ },
+ "C14m_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "C14m_n1",
+  "cls": "black",
+  "of": "C14m_n1",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 151,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "C14m_n1_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "C14m_n1",
+  "cls": "black",
+  "of": "C14m_n1",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 171,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "C14m_n1_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "C14m_n1",
+  "cls": "black",
+  "of": "C14m_n1",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "C14m_o4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "C14m_o4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C14m_o4",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 120,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "C14m_o4_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C14m_o4",
+  "cls": "black",
+  "of": "C14m_o4",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "C14m_o4_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "C14m_o4",
+  "cls": "black",
+  "of": "C14m_o4",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.958,
+  "g": 3
+ },
+ "C14m_o4_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "C14m_o4",
+  "cls": "black",
+  "officer": true,
+  "of": "C14m_o4",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.959,
+  "g": 3
+ },
+ "C14m_o5_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C14m_o5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "C14m_o5",
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "C14m_o5_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C14m_o5",
+  "cls": "black",
+  "of": "C14m_o5",
+  "cm": 155,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "C14m_o5_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "C14m_o5",
+  "cls": "black",
+  "of": "C14m_o5",
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "C14m_o5_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "C14m_o5",
+  "cls": "black",
+  "officer": true,
+  "of": "C14m_o5",
+  "cm": 172,
+  "build": "heavy",
+  "fh": 0.963
+ },
+ "C18_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C18",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C18",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "C18_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "C18",
+  "cls": "merchant",
+  "of": "C18",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "C18_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "C18",
+  "cls": "merchant",
+  "of": "C18",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 172,
+  "build": "normal",
+  "fh": 0.956,
+  "g": 1
+ },
+ "C18_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "C18",
+  "cls": "merchant",
+  "of": "C18",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "C18f_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "C18f",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C18f",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 132,
+  "build": "sturdy",
+  "fh": 0.957
+ },
+ "C18f_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "C18f",
+  "cls": "merchant",
+  "of": "C18f",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "C18f_s2": {
+  "age": 25,
+  "sex": "f",
+  "line": "C18f",
+  "cls": "merchant",
+  "of": "C18f",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 160,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "C18f_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "C18f",
+  "cls": "merchant",
+  "of": "C18f",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.963
+ },
+ "C19_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "C19",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C19",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "C19_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "C19",
+  "cls": "gov",
+  "of": "C19",
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.915
+ },
+ "C19_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "C19",
+  "cls": "gov",
+  "of": "C19",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.918
+ },
+ "C19_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "C19",
+  "cls": "gov",
+  "of": "C19",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.922
+ },
+ "C19f_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "C19f",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C19f",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "C19f_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "C19f",
+  "cls": "gov",
+  "of": "C19f",
+  "cm": 143,
+  "build": "normal",
+  "fh": 0.923
+ },
+ "C19f_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "C19f",
+  "cls": "gov",
+  "of": "C19f",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.906
+ },
+ "C19f_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "C19f",
+  "cls": "gov",
+  "of": "C19f",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.926
+ },
+ "C19f_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "C19f_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C19f_n1",
+  "mood": "cold",
+  "cm": 125,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "C19f_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "C19f_n1",
+  "cls": "steward",
+  "of": "C19f_n1",
+  "mood": "cold",
+  "cm": 144,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "C19f_n1_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "C19f_n1",
+  "cls": "gov",
+  "of": "C19f_n1",
+  "mood": "cold",
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.953,
+  "g": 1
+ },
+ "C19f_n1_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "C19f_n1",
+  "cls": "gov",
+  "of": "C19f_n1",
+  "mood": "cold",
+  "cm": 156,
+  "build": "normal",
+  "fh": 0.967,
+  "g": 1
+ },
+ "C20_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "C20",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C20",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.943
+ },
+ "C20_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "C20",
+  "cls": "gov",
+  "of": "C20",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.913
+ },
+ "C20_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "C20",
+  "cls": "gov",
+  "of": "C20",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.921
+ },
+ "C20_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "C20",
+  "cls": "gov",
+  "of": "C20",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.924
+ },
+ "C20f_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "C20f",
+  "cls": "civ",
+  "wb": 2,
+  "of": "C20f",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.947
+ },
+ "C20f_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "C20f",
+  "cls": "gov",
+  "of": "C20f",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.919
+ },
+ "C20f_s2": {
+  "age": 23,
+  "sex": "f",
+  "line": "C20f",
+  "cls": "gov",
+  "of": "C20f",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.924
+ },
+ "C20f_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "C20f",
+  "cls": "gov",
+  "of": "C20f",
+  "mood": "cold",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.923
+ },
+ "D01_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "D01",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D01",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 124,
+  "build": "slim",
+  "fh": 0.946
+ },
+ "D01_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "D01",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "D01",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "D01_s2_b": {
+  "age": 23,
+  "sex": "m",
+  "line": "D01",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "D01",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.951,
+  "tw": "D01"
+ },
+ "D01_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "D01",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "D01",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "D01_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "D01",
+  "pal": "civ",
+  "cls": "mart",
+  "of": "D01",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "D01_n1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "D01_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D01_n1",
+  "cm": 125,
+  "build": "sturdy",
+  "fh": 0.941
+ },
+ "D01_n1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "D01_n1",
+  "cls": "mart",
+  "of": "D01_n1",
+  "cm": 144,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "D01_n1_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "D01_n1",
+  "cls": "mart",
+  "of": "D01_n1",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "D01_n1_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "D01_n1",
+  "cls": "mart",
+  "of": "D01_n1",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "D02_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "D02",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D02",
+  "tag": [
+   "scar"
+  ],
+  "cm": 130,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "D02_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "D02",
+  "cls": "mart",
+  "of": "D02",
+  "tag": [
+   "scar"
+  ],
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.963
+ },
+ "D02_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "D02",
+  "cls": "mart",
+  "of": "D02",
+  "tag": [
+   "scar"
+  ],
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.957,
+  "g": 1
+ },
+ "D02_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "D02",
+  "cls": "mart",
+  "of": "D02",
+  "tag": [
+   "scar"
+  ],
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "D02_n1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "D02_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D02_n1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.945
+ },
+ "D02_n1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "D02_n1",
+  "cls": "mart",
+  "of": "D02_n1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "D02_n1_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "D02_n1",
+  "cls": "mart",
+  "of": "D02_n1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.94,
+  "g": 1
+ },
+ "D02_n1_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "D02_n1",
+  "cls": "mart",
+  "of": "D02_n1",
+  "tag": [
+   "scar"
+  ],
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.957,
+  "g": 1
+ },
+ "D03_n1_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "D03_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D03_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "D03_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "D03_n1",
+  "cls": "mart",
+  "of": "D03_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 151,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "D03_n1_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "D03_n1",
+  "cls": "mart",
+  "of": "D03_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.96,
+  "g": 1
+ },
+ "D03_n1_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "D03_n1",
+  "cls": "mart",
+  "of": "D03_n1",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "D03_n2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "D03_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D03_n2",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 120,
+  "build": "heavy",
+  "fh": 0.945
+ },
+ "D03_n2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "D03_n2",
+  "cls": "mart",
+  "of": "D03_n2",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 149,
+  "build": "heavy",
+  "fh": 0.85
+ },
+ "D03_n2_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "D03_n2",
+  "cls": "mart",
+  "of": "D03_n2",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 168,
+  "build": "heavy",
+  "fh": 0.878,
+  "g": 3
+ },
+ "D03_n2_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "D03_n2",
+  "cls": "mart",
+  "of": "D03_n2",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 171,
+  "build": "heavy",
+  "fh": 0.884,
+  "g": 3
+ },
+ "D03_n3_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "D03_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D03_n3",
+  "mood": "cold",
+  "cm": 119,
+  "build": "sturdy",
+  "fh": 0.948,
+  "hx": 0.596
+ },
+ "D03_n3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "D03_n3",
+  "cls": "mart",
+  "of": "D03_n3",
+  "mood": "cold",
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.952
+ },
+ "D03_n3_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "D03_n3",
+  "cls": "mart",
+  "of": "D03_n3",
+  "mood": "cold",
+  "cm": 169,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "D03_n3_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "D03_n3",
+  "cls": "mart",
+  "of": "D03_n3",
+  "mood": "cold",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "D04_n1_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "D04_n1",
+  "cls": "civ",
+  "wb": 2,
+  "of": "D04_n1",
+  "mood": "calm",
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "D04_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "D04_n1",
+  "cls": "mart",
+  "of": "D04_n1",
+  "mood": "calm",
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "D04_n1_s2": {
+  "age": 27,
+  "sex": "f",
+  "line": "D04_n1",
+  "cls": "mart",
+  "of": "D04_n1",
+  "mood": "calm",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.964,
+  "g": 1
+ },
+ "D04_n1_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "D04_n1",
+  "cls": "mart",
+  "of": "D04_n1",
+  "mood": "calm",
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.963,
+  "g": 1
+ },
+ "D04_n2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "D04_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D04_n2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 127,
+  "build": "sturdy",
+  "fh": 0.938,
+  "hx": 0.609
+ },
+ "D04_n2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "D04_n2",
+  "cls": "mart",
+  "of": "D04_n2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "D04_n2_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "D04_n2",
+  "cls": "mart",
+  "of": "D04_n2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "D04_n2_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "D04_n2",
+  "cls": "mart",
+  "of": "D04_n2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.956
+ },
+ "D05_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "D05",
+  "cls": "civ",
+  "wb": 2,
+  "of": "D05",
+  "mood": "proud",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 118,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "D05_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "D05",
+  "cls": "mart",
+  "of": "D05",
+  "mood": "proud",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.954,
+  "hx": 0.678
+ },
+ "D05_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "D05",
+  "cls": "mart",
+  "of": "D05",
+  "mood": "proud",
+  "tag": [
+   "scar",
+   "smile",
+   "blade"
+  ],
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.958,
+  "g": 0
+ },
+ "D05_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "D05",
+  "cls": "mart",
+  "of": "D05",
+  "mood": "proud",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 164,
+  "build": "slim",
+  "fh": 0.962
+ },
+ "D06_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "D06",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D06",
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "D06_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "D06",
+  "cls": "mart",
+  "of": "D06",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "D06_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "D06",
+  "cls": "mart",
+  "of": "D06",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.955,
+  "g": 1
+ },
+ "D06_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "D06",
+  "cls": "mart",
+  "of": "D06",
+  "cm": 154,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "D14_n2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "D14_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D14_n2",
+  "mood": "calm",
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "D14_n2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "D14_n2",
+  "cls": "steward",
+  "of": "D14_n2",
+  "mood": "calm",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.924
+ },
+ "D14_n2_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "D14_n2",
+  "cls": "steward",
+  "of": "D14_n2",
+  "mood": "calm",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.922,
+  "g": 0
+ },
+ "D14_n2_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "D14_n2",
+  "cls": "steward",
+  "of": "D14_n2",
+  "mood": "calm",
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.914
+ },
+ "D14_n3_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "D14_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D14_n3",
+  "mood": "cold",
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "D14_n3_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "D14_n3",
+  "cls": "steward",
+  "of": "D14_n3",
+  "mood": "cold",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "D14_n3_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "D14_n3",
+  "cls": "steward",
+  "of": "D14_n3",
+  "mood": "cold",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "D14_n3_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "D14_n3",
+  "cls": "steward",
+  "of": "D14_n3",
+  "mood": "cold",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "D14_n4_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "D14_n4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D14_n4",
+  "mood": "calm",
+  "cm": 131,
+  "build": "slim",
+  "fh": 0.946
+ },
+ "D14_n4_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "D14_n4",
+  "cls": "steward",
+  "of": "D14_n4",
+  "mood": "calm",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "D14_n4_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "D14_n4",
+  "cls": "steward",
+  "of": "D14_n4",
+  "mood": "calm",
+  "cm": 173,
+  "build": "slim",
+  "fh": 0.934,
+  "g": 1
+ },
+ "D14_n4_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "D14_n4",
+  "cls": "steward",
+  "of": "D14_n4",
+  "mood": "calm",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.936
+ },
+ "D14_n5_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "D14_n5",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D14_n5",
+  "mood": "sly",
+  "cm": 131,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "D14_n5_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "D14_n5",
+  "cls": "steward",
+  "of": "D14_n5",
+  "mood": "sly",
+  "cm": 156,
+  "build": "sturdy",
+  "fh": 0.955
+ },
+ "D14_n5_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "D14_n5",
+  "cls": "steward",
+  "of": "D14_n5",
+  "mood": "sly",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.951,
+  "g": 3
+ },
+ "D14_n5_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "D14_n5",
+  "cls": "steward",
+  "of": "D14_n5",
+  "mood": "sly",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "D14_n6_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "D14_n6",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D14_n6",
+  "tag": [
+   "scar"
+  ],
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "D14_n6_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "D14_n6",
+  "cls": "steward",
+  "of": "D14_n6",
+  "tag": [
+   "scar"
+  ],
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "D14_n6_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "D14_n6",
+  "cls": "steward",
+  "of": "D14_n6",
+  "tag": [
+   "scar"
+  ],
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.961
+ },
+ "D14_n6_s4": {
+  "age": 66,
+  "sex": "m",
+  "line": "D14_n6",
+  "cls": "steward",
+  "of": "D14_n6",
+  "tag": [
+   "scar"
+  ],
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "D14_n7_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "D14_n7",
+  "cls": "civ",
+  "wb": 1,
+  "of": "D14_n7",
+  "mood": "warm",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "D14_n7_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "D14_n7",
+  "cls": "steward",
+  "of": "D14_n7",
+  "mood": "warm",
+  "cm": 143,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "D14_n7_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "D14_n7",
+  "cls": "steward",
+  "of": "D14_n7",
+  "mood": "warm",
+  "cm": 170,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "D14_n7_s4": {
+  "age": 69,
+  "sex": "m",
+  "line": "D14_n7",
+  "cls": "steward",
+  "of": "D14_n7",
+  "mood": "warm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "E01_n2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "E01_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E01_n2",
+  "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 118,
+  "build": "heavy",
+  "fh": 0.941
+ },
+ "E01_n2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "E01_n2",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n2",
+  "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 147,
+  "build": "heavy",
+  "fh": 0.907
+ },
+ "E01_n2_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "E01_n2",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n2",
+  "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 169,
+  "build": "heavy",
+  "fh": 0.912
+ },
+ "E01_n2_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "E01_n2",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n2",
+  "mood": "warm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.911
+ },
+ "E01_n3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "E01_n3",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E01_n3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "E01_n3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "E01_n3",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.916
+ },
+ "E01_n3_s2": {
+  "age": 23,
+  "sex": "m",
+  "line": "E01_n3",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 164,
+  "build": "sturdy",
+  "fh": 0.904
+ },
+ "E01_n3_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "E01_n3",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.919
+ },
+ "E01_n5_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "E01_n5",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E01_n5",
+  "mood": "calm",
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "E01_n5_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "E01_n5",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n5",
+  "mood": "calm",
+  "cm": 147,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "E01_n5_s2": {
+  "age": 25,
+  "sex": "m",
+  "line": "E01_n5",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n5",
+  "mood": "calm",
+  "cm": 174,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "E01_n5_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "E01_n5",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_n5",
+  "mood": "calm",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.954
+ },
+ "E01_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "E01",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E01_s3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 121,
+  "build": "sturdy",
+  "fh": 0.939
+ },
+ "E01_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "E01",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_s3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.919
+ },
+ "E01_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "E01",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_s3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.922
+ },
+ "E01_s3_b": {
+  "age": 45,
+  "sex": "m",
+  "line": "E01",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_s3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.918,
+  "tw": "E01_s3"
+ },
+ "E01_s4_b": {
+  "age": 69,
+  "sex": "m",
+  "line": "E01",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E01_s3",
+  "tag": [
+   "gat"
+  ],
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.924,
+  "tw": "E01"
+ },
+ "E03_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "E03",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E03",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.941
+ },
+ "E03_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "E03",
+  "cls": "village",
+  "of": "E03",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "E03_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "E03",
+  "cls": "village",
+  "of": "E03",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "heavy",
+  "fh": 0.953,
+  "g": 3
+ },
+ "E03_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "E03",
+  "cls": "village",
+  "of": "E03",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "E03_n1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "E03_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E03_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "E03_n1_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "E03_n1",
+  "cls": "village",
+  "of": "E03_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "E03_n1_s2": {
+  "age": 24,
+  "sex": "m",
+  "line": "E03_n1",
+  "cls": "village",
+  "of": "E03_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "E03_n1_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "E03_n1",
+  "cls": "village",
+  "of": "E03_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 164,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "E03_n2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "E03_n2",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E03_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.955,
+  "hx": 0.651
+ },
+ "E03_n2_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "E03_n2",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E03_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.957
+ },
+ "E03_n2_s3": {
+  "age": 47,
+  "sex": "f",
+  "line": "E03_n2",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E03_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.962,
+  "g": 1
+ },
+ "E03_n2_s4": {
+  "age": 66,
+  "sex": "f",
+  "line": "E03_n2",
+  "pal": "civ",
+  "cls": "village",
+  "of": "E03_n2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "E05_n3_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "E05_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E05_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "E05_n3_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "E05_n3",
+  "cls": "inn",
+  "of": "E05_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "E05_n3_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "E05_n3",
+  "cls": "inn",
+  "of": "E05_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "E05_n3_s4": {
+  "age": 70,
+  "sex": "f",
+  "line": "E05_n3",
+  "cls": "inn",
+  "of": "E05_n3",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "E06_n1_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "E06_n1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E06_n1",
+  "mood": "cold",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "E06_n1_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "E06_n1",
+  "cls": "gov",
+  "of": "E06_n1",
+  "mood": "cold",
+  "cm": 152,
+  "build": "slim",
+  "fh": 0.915
+ },
+ "E06_n1_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "E06_n1",
+  "cls": "gov",
+  "of": "E06_n1",
+  "mood": "cold",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.908
+ },
+ "E06_n1_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "E06_n1",
+  "cls": "gov",
+  "of": "E06_n1",
+  "mood": "cold",
+  "cm": 164,
+  "build": "slim",
+  "fh": 0.919
+ },
+ "E06_n2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "E06_n2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E06_n2",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 125,
+  "build": "sturdy",
+  "fh": 0.951
+ },
+ "E06_n2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "E06_n2",
+  "cls": "gov",
+  "of": "E06_n2",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 149,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "E06_n2_s2": {
+  "age": 28,
+  "sex": "m",
+  "line": "E06_n2",
+  "cls": "gov",
+  "of": "E06_n2",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.96
+ },
+ "E06_n2_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "E06_n2",
+  "cls": "gov",
+  "of": "E06_n2",
+  "tag": [
+   "shaved",
+   "scar"
+  ],
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "E06_n3_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "E06_n3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E06_n3",
+  "mood": "cold",
+  "cm": 131,
+  "build": "sturdy",
+  "fh": 0.938
+ },
+ "E06_n3_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "E06_n3",
+  "cls": "gov",
+  "of": "E06_n3",
+  "mood": "cold",
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.878
+ },
+ "E06_n3_s2": {
+  "age": 26,
+  "sex": "m",
+  "line": "E06_n3",
+  "cls": "gov",
+  "of": "E06_n3",
+  "mood": "cold",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "E06_n3_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "E06_n3",
+  "cls": "gov",
+  "of": "E06_n3",
+  "mood": "cold",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.939
+ },
+ "E06_n4_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "E06_n4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "E06_n4",
+  "mood": "cold",
+  "cm": 131,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "E06_n4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "E06_n4",
+  "cls": "gov",
+  "of": "E06_n4",
+  "mood": "cold",
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "E06_n4_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "E06_n4",
+  "cls": "gov",
+  "of": "E06_n4",
+  "mood": "cold",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.958,
+  "g": 1
+ },
+ "E06_n4_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "E06_n4",
+  "cls": "gov",
+  "of": "E06_n4",
+  "mood": "cold",
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.959
+ },
+ "G03_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "G03",
+  "cls": "civ",
+  "wb": 2,
+  "of": "G03",
+  "mood": "proud",
+  "cm": 123,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "G03_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "G03",
+  "cls": "civ",
+  "wb": 2,
+  "of": "G03",
+  "mood": "proud",
+  "cm": 147,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "G03_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "G03",
+  "cls": "civ",
+  "wb": 2,
+  "of": "G03",
+  "mood": "proud",
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.958,
+  "g": 0
+ },
+ "G03_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "G03",
+  "cls": "civ",
+  "wb": 2,
+  "of": "G03",
+  "mood": "proud",
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.958
+ },
+ "G11_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "G11",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "G11",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 122,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "G11_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "G11",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "G11",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 146,
+  "build": "sturdy",
+  "fh": 0.964
+ },
+ "G11_s2": {
+  "age": 27,
+  "sex": "f",
+  "line": "G11",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "G11",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.967,
+  "g": 1
+ },
+ "G11_s4": {
+  "age": 63,
+  "sex": "f",
+  "line": "G11",
+  "pal": "civ",
+  "cls": "merchant",
+  "of": "G11",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 153,
+  "build": "sturdy",
+  "fh": 0.965
+ },
+ "G12_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "G12",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "G12",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 123,
+  "build": "normal",
+  "fh": 0.959
+ },
+ "G12_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "G12",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "G12",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 142,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "G12_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "G12",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "G12",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.966,
+  "g": 0
+ },
+ "G12_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "G12",
+  "pal": "civ",
+  "cls": "farm",
+  "of": "G12",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.962
+ },
+ "G20_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "G20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "G20",
+  "mood": "shy",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "G20_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "G20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "G20",
+  "mood": "shy",
+  "cm": 142,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "G20_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "G20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "G20",
+  "mood": "shy",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.957,
+  "g": 1
+ },
+ "G20_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "G20",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "of": "G20",
+  "mood": "shy",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "G21_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "G21",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "of": "G21",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "G21_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "G21",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "G21",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "slim",
+  "fh": 0.964
+ },
+ "G21_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "G21",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "G21",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 161,
+  "build": "slim",
+  "fh": 0.962,
+  "g": 1
+ },
+ "G21_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "G21",
+  "pal": "civ",
+  "cls": "inn",
+  "of": "G21",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.961
+ },
+ "GT_m1_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "GT_m1",
+  "cls": "civ",
+  "wb": 1,
+  "of": "GT_m1",
+  "cm": 119,
+  "build": "heavy",
+  "fh": 0.942
+ },
+ "GT_m1_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "GT_m1",
+  "cls": "steward",
+  "of": "GT_m1",
+  "cm": 137,
+  "build": "heavy",
+  "fh": 0.95
+ },
+ "GT_m1_s2": {
+  "age": 22,
+  "sex": "m",
+  "line": "GT_m1",
+  "cls": "steward",
+  "of": "GT_m1",
+  "cm": 160,
+  "build": "heavy",
+  "fh": 0.962,
+  "hx": 0.129
+ },
+ "GT_m1_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "GT_m1",
+  "cls": "steward",
+  "of": "GT_m1",
+  "cm": 163,
+  "build": "heavy",
+  "fh": 0.964
+ },
+ "GT_m2_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "GT_m2",
+  "cls": "civ",
+  "wb": 1,
+  "of": "GT_m2",
+  "mood": "sly",
+  "cm": 120,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "GT_m2_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "GT_m2",
+  "cls": "steward",
+  "of": "GT_m2",
+  "mood": "sly",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "GT_m2_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "GT_m2",
+  "cls": "steward",
+  "of": "GT_m2",
+  "mood": "sly",
+  "cm": 172,
+  "build": "slim",
+  "fh": 0.942,
+  "g": 0
+ },
+ "GT_m2_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "GT_m2",
+  "cls": "steward",
+  "of": "GT_m2",
+  "mood": "sly",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "GT_m3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "GT_m3",
+  "cls": "civ",
+  "wb": 1,
+  "of": "GT_m3",
+  "cm": 135,
+  "build": "heavy",
+  "fh": 0.948
+ },
+ "GT_m3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "GT_m3",
+  "cls": "black",
+  "of": "GT_m3",
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.952
+ },
+ "GT_m3_s3": {
+  "age": 42,
+  "sex": "m",
+  "line": "GT_m3",
+  "cls": "black",
+  "of": "GT_m3",
+  "cm": 185,
+  "build": "heavy",
+  "fh": 0.95
+ },
+ "GT_m3_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "GT_m3",
+  "cls": "black",
+  "of": "GT_m3",
+  "cm": 183,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "GT_m4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "GT_m4",
+  "cls": "civ",
+  "wb": 1,
+  "of": "GT_m4",
+  "mood": "calm",
+  "cm": 121,
+  "build": "sturdy",
+  "fh": 0.936
+ },
+ "GT_m4_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "GT_m4",
+  "cls": "steward",
+  "of": "GT_m4",
+  "mood": "calm",
+  "cm": 151,
+  "build": "sturdy",
+  "fh": 0.847
+ },
+ "GT_m4_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "GT_m4",
+  "cls": "steward",
+  "of": "GT_m4",
+  "mood": "calm",
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.856
+ },
+ "GT_m4_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "GT_m4",
+  "cls": "steward",
+  "of": "GT_m4",
+  "mood": "calm",
+  "cm": 171,
+  "build": "sturdy",
+  "fh": 0.946
+ },
+ "K_sect_dgf_2_s0_b": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.956,
+  "tw": "K_sect_dgf_2_s0"
+ },
+ "K_sect_dgf_2_s1_b": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.96,
+  "tw": "K_sect_dgf_2_s1"
+ },
+ "K_sect_dgf_2_s3_b": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.962,
+  "g": 1,
+  "tw": "K_sect_dgf_2_s3"
+ },
+ "K_sect_dgf_2_s4_b": {
+  "age": 63,
+  "sex": "f",
+  "line": "K_sect_dgf_2",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgf_2",
+  "mood": "proud",
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.963,
+  "tw": "K_sect_dgf_2_s4"
+ },
+ "K_sect_dgm_s0_b": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 132,
+  "build": "heavy",
+  "fh": 0.949,
+  "tw": "K_sect_dgm_s0"
+ },
+ "K_sect_dgm_s1_b": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 152,
+  "build": "heavy",
+  "fh": 0.952,
+  "tw": "K_sect_dgm_s1"
+ },
+ "K_sect_dgm_s2_b": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 174,
+  "build": "heavy",
+  "fh": 0.953,
+  "tw": "K_sect_dgm_s2"
+ },
+ "K_sect_dgm_s4_b": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_dgm",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgm",
+  "mood": "sly",
+  "cm": 173,
+  "build": "heavy",
+  "fh": 0.955,
+  "tw": "K_sect_dgm_s4"
+ },
+ "K_sect_dgm_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_dgm_2",
+  "cls": "sect",
+  "of": "K_sect_dgm_2",
+  "mood": "calm",
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "K_sect_dgm_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_dgm_2",
+  "cls": "sect",
+  "of": "K_sect_dgm_2",
+  "mood": "calm",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.943
+ },
+ "K_sect_dgm_2_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_dgm_2",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgm_2",
+  "mood": "calm",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.949,
+  "g": 1
+ },
+ "K_sect_dgm_2_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "K_sect_dgm_2",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgm_2",
+  "mood": "calm",
+  "cm": 162,
+  "build": "slim",
+  "fh": 0.946
+ },
+ "K_sect_g1f_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_g1f",
+  "cls": "sect",
+  "of": "K_sect_g1f",
+  "cm": 129,
+  "build": "sturdy",
+  "fh": 0.938
+ },
+ "K_sect_g1f_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g1f",
+  "cls": "sect",
+  "of": "K_sect_g1f",
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.937
+ },
+ "K_sect_g1f_s2": {
+  "age": 22,
+  "sex": "f",
+  "line": "K_sect_g1f",
+  "cls": "sect",
+  "of": "K_sect_g1f",
+  "cm": 154,
+  "build": "sturdy",
+  "fh": 0.944
+ },
+ "K_sect_g1f_s4": {
+  "age": 62,
+  "sex": "f",
+  "line": "K_sect_g1f",
+  "cls": "sect",
+  "of": "K_sect_g1f",
+  "cm": 155,
+  "build": "sturdy",
+  "fh": 0.941
+ },
+ "K_sect_g1f_2_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g1f_2",
+  "cls": "sect",
+  "of": "K_sect_g1f_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_g1f_2_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_g1f_2",
+  "cls": "sect",
+  "of": "K_sect_g1f_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "K_sect_g1f_2_s2": {
+  "age": 24,
+  "sex": "f",
+  "line": "K_sect_g1f_2",
+  "cls": "sect",
+  "of": "K_sect_g1f_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "K_sect_g1f_2_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "K_sect_g1f_2",
+  "cls": "sect",
+  "of": "K_sect_g1f_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "K_sect_g1f_4_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_g1f_4",
+  "cls": "sect",
+  "of": "K_sect_g1f_4",
+  "mood": "cold",
+  "cm": 124,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "K_sect_g1f_4_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_g1f_4",
+  "cls": "sect",
+  "of": "K_sect_g1f_4",
+  "mood": "cold",
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.956
+ },
+ "K_sect_g1f_4_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "K_sect_g1f_4",
+  "cls": "sect",
+  "of": "K_sect_g1f_4",
+  "mood": "cold",
+  "cm": 157,
+  "build": "normal",
+  "fh": 0.962,
+  "g": 1
+ },
+ "K_sect_g1f_4_s4": {
+  "age": 65,
+  "sex": "f",
+  "line": "K_sect_g1f_4",
+  "cls": "sect",
+  "of": "K_sect_g1f_4",
+  "mood": "cold",
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.96
+ },
+ "K_sect_g1m_s0_b": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 121,
+  "build": "slim",
+  "fh": 0.948,
+  "tw": "K_sect_g1m_s0"
+ },
+ "K_sect_g1m_s1_b": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.955,
+  "tw": "K_sect_g1m_s1"
+ },
+ "K_sect_g1m_s2_b": {
+  "age": 24,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.945,
+  "tw": "K_sect_g1m_s2"
+ },
+ "K_sect_g1m_s4_b": {
+  "age": 70,
+  "sex": "m",
+  "line": "K_sect_g1m",
+  "cls": "sect",
+  "of": "K_sect_g1m",
+  "mood": "cold",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.952,
+  "tw": "K_sect_g1m_s4"
+ },
+ "K_sect_g1m_2_s0_b": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.927,
+  "hx": 0.14,
+  "tw": "K_sect_g1m_2_s0"
+ },
+ "K_sect_g1m_2_s1_b": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.94,
+  "tw": "K_sect_g1m_2_s1"
+ },
+ "K_sect_g1m_2_s2_b": {
+  "age": 24,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.942,
+  "tw": "K_sect_g1m_2_s2"
+ },
+ "K_sect_g1m_2_s4_b": {
+  "age": 67,
+  "sex": "m",
+  "line": "K_sect_g1m_2",
+  "cls": "sect",
+  "of": "K_sect_g1m_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.937,
+  "tw": "K_sect_g1m_2_s4"
+ },
+ "K_sect_g1m_4_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g1m_4",
+  "cls": "sect",
+  "of": "K_sect_g1m_4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 128,
+  "build": "sturdy",
+  "fh": 0.947,
+  "hx": 0.162
+ },
+ "K_sect_g1m_4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g1m_4",
+  "cls": "sect",
+  "of": "K_sect_g1m_4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 147,
+  "build": "sturdy",
+  "fh": 0.952
+ },
+ "K_sect_g1m_4_s3": {
+  "age": 47,
+  "sex": "m",
+  "line": "K_sect_g1m_4",
+  "cls": "sect",
+  "of": "K_sect_g1m_4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.943
+ },
+ "K_sect_g1m_4_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "K_sect_g1m_4",
+  "cls": "sect",
+  "of": "K_sect_g1m_4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "K_sect_g2f_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_g2f",
+  "cls": "sect",
+  "of": "K_sect_g2f",
+  "mood": "cold",
+  "tag": [
+   "scar"
+  ],
+  "cm": 126,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_g2f_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_g2f",
+  "cls": "sect",
+  "of": "K_sect_g2f",
+  "mood": "cold",
+  "tag": [
+   "scar"
+  ],
+  "cm": 145,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g2f_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "K_sect_g2f",
+  "cls": "sect",
+  "of": "K_sect_g2f",
+  "mood": "cold",
+  "tag": [
+   "scar"
+  ],
+  "cm": 159,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "K_sect_g2f_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "K_sect_g2f",
+  "cls": "sect",
+  "of": "K_sect_g2f",
+  "mood": "cold",
+  "tag": [
+   "scar"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "K_sect_g2f_2_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_g2f_2",
+  "cls": "sect",
+  "of": "K_sect_g2f_2",
+  "mood": "proud",
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.947,
+  "hx": 0.598
+ },
+ "K_sect_g2f_2_s1": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g2f_2",
+  "cls": "sect",
+  "of": "K_sect_g2f_2",
+  "mood": "proud",
+  "cm": 149,
+  "build": "sturdy",
+  "fh": 0.949
+ },
+ "K_sect_g2f_2_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "K_sect_g2f_2",
+  "cls": "sect",
+  "of": "K_sect_g2f_2",
+  "mood": "proud",
+  "cm": 159,
+  "build": "sturdy",
+  "fh": 0.949,
+  "g": 3
+ },
+ "K_sect_g2f_2_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "K_sect_g2f_2",
+  "cls": "sect",
+  "of": "K_sect_g2f_2",
+  "mood": "proud",
+  "cm": 157,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "K_sect_g2f_4_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_g2f_4",
+  "cls": "sect",
+  "of": "K_sect_g2f_4",
+  "mood": "proud",
+  "cm": 128,
+  "build": "slim",
+  "fh": 0.953
+ },
+ "K_sect_g2f_4_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_g2f_4",
+  "cls": "sect",
+  "of": "K_sect_g2f_4",
+  "mood": "proud",
+  "cm": 144,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_g2f_4_s3": {
+  "age": 44,
+  "sex": "f",
+  "line": "K_sect_g2f_4",
+  "cls": "sect",
+  "of": "K_sect_g2f_4",
+  "mood": "proud",
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.959,
+  "g": 1
+ },
+ "K_sect_g2f_4_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "K_sect_g2f_4",
+  "cls": "sect",
+  "of": "K_sect_g2f_4",
+  "mood": "proud",
+  "cm": 150,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "K_sect_g2f_n1_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_g2f_n1",
+  "cls": "sect",
+  "of": "K_sect_g2f_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.945
+ },
+ "K_sect_g2f_n1_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_g2f_n1",
+  "cls": "sect",
+  "of": "K_sect_g2f_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "K_sect_g2f_n1_s3": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_g2f_n1",
+  "cls": "sect",
+  "of": "K_sect_g2f_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g2f_n1_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "K_sect_g2f_n1",
+  "cls": "sect",
+  "of": "K_sect_g2f_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_g2m_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_g2m",
+  "cls": "sect",
+  "of": "K_sect_g2m",
+  "mood": "calm",
+  "cm": 127,
+  "build": "sturdy",
+  "fh": 0.935
+ },
+ "K_sect_g2m_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g2m",
+  "cls": "sect",
+  "of": "K_sect_g2m",
+  "mood": "calm",
+  "cm": 146,
+  "build": "sturdy",
+  "fh": 0.941
+ },
+ "K_sect_g2m_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_g2m",
+  "cls": "sect",
+  "of": "K_sect_g2m",
+  "mood": "calm",
+  "cm": 168,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "K_sect_g2m_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_g2m",
+  "cls": "sect",
+  "of": "K_sect_g2m",
+  "mood": "calm",
+  "cm": 166,
+  "build": "sturdy",
+  "fh": 0.95
+ },
+ "K_sect_g2m_4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g2m_4",
+  "cls": "sect",
+  "of": "K_sect_g2m_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "heavy",
+  "fh": 0.946
+ },
+ "K_sect_g2m_4_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g2m_4",
+  "cls": "sect",
+  "of": "K_sect_g2m_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 145,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "K_sect_g2m_4_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_g2m_4",
+  "cls": "sect",
+  "of": "K_sect_g2m_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "heavy",
+  "fh": 0.958
+ },
+ "K_sect_g2m_4_s4": {
+  "age": 64,
+  "sex": "m",
+  "line": "K_sect_g2m_4",
+  "cls": "sect",
+  "of": "K_sect_g2m_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "K_sect_g3f_s0": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_g3f",
+  "cls": "sect",
+  "of": "K_sect_g3f",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.932
+ },
+ "K_sect_g3f_s1": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_g3f",
+  "cls": "sect",
+  "of": "K_sect_g3f",
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_g3f_s3": {
+  "age": 46,
+  "sex": "f",
+  "line": "K_sect_g3f",
+  "cls": "sect",
+  "of": "K_sect_g3f",
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.947,
+  "g": 3
+ },
+ "K_sect_g3f_s4": {
+  "age": 68,
+  "sex": "f",
+  "line": "K_sect_g3f",
+  "cls": "sect",
+  "of": "K_sect_g3f",
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.943
+ },
+ "K_sect_g3f_2_s0": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_g3f_2",
+  "cls": "sect",
+  "of": "K_sect_g3f_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 130,
+  "build": "slim",
+  "fh": 0.94
+ },
+ "K_sect_g3f_2_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_g3f_2",
+  "cls": "sect",
+  "of": "K_sect_g3f_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "K_sect_g3f_2_s3": {
+  "age": 48,
+  "sex": "f",
+  "line": "K_sect_g3f_2",
+  "cls": "sect",
+  "of": "K_sect_g3f_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_g3f_2_s4": {
+  "age": 69,
+  "sex": "f",
+  "line": "K_sect_g3f_2",
+  "cls": "sect",
+  "of": "K_sect_g3f_2",
+  "mood": "warm",
+  "tag": [
+   "scar",
+   "smile"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.951,
+  "hx": 0.592
+ },
+ "K_sect_g3f_6_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.951
+ },
+ "K_sect_g3f_6_s1": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "K_sect_g3f_6_s3": {
+  "age": 43,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.958,
+  "g": 1
+ },
+ "K_sect_g3f_6_s4": {
+  "age": 67,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_g3m_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g3m",
+  "cls": "sect",
+  "of": "K_sect_g3m",
+  "mood": "shy",
+  "cm": 122,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "K_sect_g3m_s1": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g3m",
+  "cls": "sect",
+  "of": "K_sect_g3m",
+  "mood": "shy",
+  "cm": 146,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "K_sect_g3m_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_g3m",
+  "cls": "sect",
+  "of": "K_sect_g3m",
+  "mood": "shy",
+  "cm": 174,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g3m_s4": {
+  "age": 67,
+  "sex": "m",
+  "line": "K_sect_g3m",
+  "cls": "sect",
+  "of": "K_sect_g3m",
+  "mood": "shy",
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "K_sect_g3m_2_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g3m_2",
+  "cls": "sect",
+  "of": "K_sect_g3m_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 126,
+  "build": "heavy",
+  "fh": 0.946
+ },
+ "K_sect_g3m_2_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g3m_2",
+  "cls": "sect",
+  "of": "K_sect_g3m_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "heavy",
+  "fh": 0.945
+ },
+ "K_sect_g3m_2_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "K_sect_g3m_2",
+  "cls": "sect",
+  "of": "K_sect_g3m_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.957
+ },
+ "K_sect_g3m_2_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_g3m_2",
+  "cls": "sect",
+  "of": "K_sect_g3m_2",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.955
+ },
+ "K_sect_g3m_3_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g3m_3",
+  "cls": "sect",
+  "of": "K_sect_g3m_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 122,
+  "build": "sturdy",
+  "fh": 0.935
+ },
+ "K_sect_g3m_3_s1": {
+  "age": 14,
+  "sex": "m",
+  "line": "K_sect_g3m_3",
+  "cls": "sect",
+  "of": "K_sect_g3m_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.937
+ },
+ "K_sect_g3m_3_s3": {
+  "age": 44,
+  "sex": "m",
+  "line": "K_sect_g3m_3",
+  "cls": "sect",
+  "of": "K_sect_g3m_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.943
+ },
+ "K_sect_g3m_3_s4": {
+  "age": 68,
+  "sex": "m",
+  "line": "K_sect_g3m_3",
+  "cls": "sect",
+  "of": "K_sect_g3m_3",
+  "tag": [
+   "scar"
+  ],
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.936
+ },
+ "K_sect_g3m_4_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g3m_4",
+  "cls": "sect",
+  "of": "K_sect_g3m_4",
+  "mood": "shy",
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "K_sect_g3m_4_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g3m_4",
+  "cls": "sect",
+  "of": "K_sect_g3m_4",
+  "mood": "shy",
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g3m_4_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_g3m_4",
+  "cls": "sect",
+  "of": "K_sect_g3m_4",
+  "mood": "shy",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.954,
+  "g": 3
+ },
+ "K_sect_g3m_4_s4": {
+  "age": 63,
+  "sex": "m",
+  "line": "K_sect_g3m_4",
+  "cls": "sect",
+  "of": "K_sect_g3m_4",
+  "mood": "shy",
+  "cm": 167,
+  "build": "slim",
+  "fh": 0.96
+ },
+ "K_sect_g3m_6_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g3m_6",
+  "cls": "sect",
+  "of": "K_sect_g3m_6",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "K_sect_g3m_6_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g3m_6",
+  "cls": "sect",
+  "of": "K_sect_g3m_6",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.953
+ },
+ "K_sect_g3m_6_s3": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_g3m_6",
+  "cls": "sect",
+  "of": "K_sect_g3m_6",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 173,
+  "build": "normal",
+  "fh": 0.938,
+  "g": 1
+ },
+ "K_sect_g3m_6_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_g3m_6",
+  "cls": "sect",
+  "of": "K_sect_g3m_6",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.936
+ },
+ "K_sect_g3m_7_s0": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_g3m_7",
+  "cls": "sect",
+  "of": "K_sect_g3m_7",
+  "mood": "cold",
+  "cm": 127,
+  "build": "normal",
+  "fh": 0.942
+ },
+ "K_sect_g3m_7_s1": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g3m_7",
+  "cls": "sect",
+  "of": "K_sect_g3m_7",
+  "mood": "cold",
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "K_sect_g3m_7_s3": {
+  "age": 45,
+  "sex": "m",
+  "line": "K_sect_g3m_7",
+  "cls": "sect",
+  "of": "K_sect_g3m_7",
+  "mood": "cold",
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1
+ },
+ "K_sect_g3m_7_s4": {
+  "age": 65,
+  "sex": "m",
+  "line": "K_sect_g3m_7",
+  "cls": "sect",
+  "of": "K_sect_g3m_7",
+  "mood": "cold",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "K_sect_kf_s0": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_kf",
+  "cls": "sect",
+  "of": "K_sect_kf",
+  "cm": 121,
+  "build": "sturdy",
+  "fh": 0.939
+ },
+ "K_sect_kf_s2": {
+  "age": 28,
+  "sex": "f",
+  "line": "K_sect_kf",
+  "cls": "sect",
+  "of": "K_sect_kf",
+  "cm": 160,
+  "build": "sturdy",
+  "fh": 0.948
+ },
+ "K_sect_kf_s3": {
+  "age": 42,
+  "sex": "f",
+  "line": "K_sect_kf",
+  "cls": "sect",
+  "of": "K_sect_kf",
+  "cm": 160,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "K_sect_kf_s4": {
+  "age": 64,
+  "sex": "f",
+  "line": "K_sect_kf",
+  "cls": "sect",
+  "of": "K_sect_kf",
+  "cm": 158,
+  "build": "sturdy",
+  "fh": 0.947
+ },
+ "K_sect_km_4_s0": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_km_4",
+  "cls": "sect",
+  "of": "K_sect_km_4",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "K_sect_km_4_s2": {
+  "age": 27,
+  "sex": "m",
+  "line": "K_sect_km_4",
+  "cls": "sect",
+  "of": "K_sect_km_4",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.943
+ },
+ "K_sect_km_4_s3": {
+  "age": 46,
+  "sex": "m",
+  "line": "K_sect_km_4",
+  "cls": "sect",
+  "of": "K_sect_km_4",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.941
+ },
+ "K_sect_km_4_s4": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_km_4",
+  "cls": "sect",
+  "of": "K_sect_km_4",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.938
+ },
+ "K_sect_dgf_3_s0_kick": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_dgf_3",
+  "cls": "sect",
+  "of": "K_sect_dgf_3",
+  "mood": "cold",
+  "cm": 129,
+  "build": "slim",
+  "fh": 0.944
+ },
+ "K_sect_dgf_3_s1_kick": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_dgf_3",
+  "cls": "sect",
+  "of": "K_sect_dgf_3",
+  "mood": "cold",
+  "cm": 143,
+  "build": "slim",
+  "fh": 0.951,
+  "hx": 0.636
+ },
+ "K_sect_dgf_3_s2_kick": {
+  "age": 27,
+  "sex": "f",
+  "line": "K_sect_dgf_3",
+  "cls": "sect",
+  "of": "K_sect_dgf_3",
+  "mood": "cold",
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.956
+ },
+ "K_sect_dgf_3_s3_kick": {
+  "age": 46,
+  "sex": "f",
+  "line": "K_sect_dgf_3",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgf_3",
+  "mood": "cold",
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.966
+ },
+ "K_sect_dgf_3_s4_kick": {
+  "age": 67,
+  "sex": "f",
+  "line": "K_sect_dgf_3",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgf_3",
+  "mood": "cold",
+  "cm": 151,
+  "build": "slim",
+  "fh": 0.962,
+  "tw": "K_sect_dgf_3"
+ },
+ "K_sect_dgf_s0_spear": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "of": "K_sect_dgf",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.951,
+  "tw": "K_sect_dgf_s0"
+ },
+ "K_sect_dgf_s1_spear": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "of": "K_sect_dgf",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.879,
+  "tw": "K_sect_dgf_s1"
+ },
+ "K_sect_dgf_s2_spear": {
+  "age": 22,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "of": "K_sect_dgf",
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.894,
+  "tw": "K_sect_dgf_s2"
+ },
+ "K_sect_dgf_s3_spear": {
+  "age": 48,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgf",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.925,
+  "tw": "K_sect_dgf"
+ },
+ "K_sect_dgf_s4_spear": {
+  "age": 62,
+  "sex": "f",
+  "line": "K_sect_dgf",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgf",
+  "cm": 159,
+  "build": "normal",
+  "fh": 0.926,
+  "tw": "K_sect_dgf_s4"
+ },
+ "K_sect_dgm_3_s0_saber": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 126,
+  "build": "sturdy",
+  "fh": 0.938,
+  "tw": "K_sect_dgm_3_s0"
+ },
+ "K_sect_dgm_3_s1_saber": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved",
+   "blade"
+  ],
+  "cm": 150,
+  "build": "sturdy",
+  "fh": 0.94,
+  "tw": "K_sect_dgm_3_s1"
+ },
+ "K_sect_dgm_3_s2_saber": {
+  "age": 28,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved",
+   "blade"
+  ],
+  "cm": 172,
+  "build": "sturdy",
+  "fh": 0.946,
+  "tw": "K_sect_dgm_3_s2"
+ },
+ "K_sect_dgm_3_s3_saber": {
+  "age": 47,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved",
+   "blade"
+  ],
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.945,
+  "tw": "K_sect_dgm_3_s3"
+ },
+ "K_sect_dgm_3_s4_saber": {
+  "age": 70,
+  "sex": "m",
+  "line": "K_sect_dgm_3",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgm_3",
+  "mood": "sly",
+  "tag": [
+   "shaved",
+   "blade"
+  ],
+  "cm": 167,
+  "build": "sturdy",
+  "fh": 0.967,
+  "tw": "K_sect_dgm_3"
+ },
+ "K_sect_dgm_5_s0_sword": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_dgm_5",
+  "cls": "sect",
+  "of": "K_sect_dgm_5",
+  "tag": [
+   "scar"
+  ],
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "K_sect_dgm_5_s1_sword": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_dgm_5",
+  "cls": "sect",
+  "of": "K_sect_dgm_5",
+  "tag": [
+   "scar",
+   "blade"
+  ],
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_dgm_5_s2_sword": {
+  "age": 23,
+  "sex": "m",
+  "line": "K_sect_dgm_5",
+  "cls": "sect",
+  "of": "K_sect_dgm_5",
+  "tag": [
+   "scar"
+  ],
+  "cm": 165,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "K_sect_dgm_5_s3_sword": {
+  "age": 43,
+  "sex": "m",
+  "line": "K_sect_dgm_5",
+  "cls": "sect",
+  "officer": true,
+  "of": "K_sect_dgm_5",
+  "tag": [
+   "scar",
+   "blade"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.959
+ },
+ "K_sect_dgm_5_s4_sword": {
+  "age": 66,
+  "sex": "m",
+  "line": "K_sect_dgm_5",
+  "cls": "sect",
+  "elder": true,
+  "of": "K_sect_dgm_5",
+  "tag": [
+   "scar"
+  ],
+  "cm": 163,
+  "build": "slim",
+  "fh": 0.958,
+  "tw": "K_sect_dgm_5"
+ },
+ "K_sect_g1f_n4_s0_sword": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "of": "K_sect_g1f_n4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 123,
+  "build": "sturdy",
+  "fh": 0.943
+ },
+ "K_sect_g1f_n4_s1_sword": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "of": "K_sect_g1f_n4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "sturdy",
+  "fh": 0.953
+ },
+ "K_sect_g1f_n4_s2_sword": {
+  "age": 26,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "of": "K_sect_g1f_n4",
+  "mood": "proud",
+  "tag": [
+   "smile",
+   "blade"
+  ],
+  "cm": 163,
+  "build": "sturdy",
+  "fh": 0.957,
+  "g": 1
+ },
+ "K_sect_g1f_n4_s3_sword": {
+  "age": 46,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "of": "K_sect_g1f_n4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.957,
+  "g": 1,
+  "tw": "K_sect_g1f_n4"
+ },
+ "K_sect_g1f_n4_s4_sword": {
+  "age": 64,
+  "sex": "f",
+  "line": "K_sect_g1f_n4",
+  "cls": "sect",
+  "of": "K_sect_g1f_n4",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 161,
+  "build": "sturdy",
+  "fh": 0.956
+ },
+ "K_sect_g1m_3_s0_staff": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g1m_3",
+  "cls": "sect",
+  "of": "K_sect_g1m_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 117,
+  "build": "sturdy",
+  "fh": 0.916
+ },
+ "K_sect_g1m_3_s1_staff": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g1m_3",
+  "cls": "sect",
+  "of": "K_sect_g1m_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 145,
+  "build": "sturdy",
+  "fh": 0.938
+ },
+ "K_sect_g1m_3_s2_staff": {
+  "age": 24,
+  "sex": "m",
+  "line": "K_sect_g1m_3",
+  "cls": "sect",
+  "of": "K_sect_g1m_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.943,
+  "g": 3
+ },
+ "K_sect_g1m_3_s3_staff": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_g1m_3",
+  "cls": "sect",
+  "of": "K_sect_g1m_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 165,
+  "build": "sturdy",
+  "fh": 0.945,
+  "g": 3
+ },
+ "K_sect_g1m_3_s4_staff": {
+  "age": 66,
+  "sex": "m",
+  "line": "K_sect_g1m_3",
+  "cls": "sect",
+  "of": "K_sect_g1m_3",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.947,
+  "tw": "K_sect_g1m_3"
+ },
+ "K_sect_g2f_3_s0_sword": {
+  "age": 8,
+  "sex": "f",
+  "line": "K_sect_g2f_3",
+  "cls": "sect",
+  "of": "K_sect_g2f_3",
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.948
+ },
+ "K_sect_g2f_3_s1_sword": {
+  "age": 12,
+  "sex": "f",
+  "line": "K_sect_g2f_3",
+  "cls": "sect",
+  "of": "K_sect_g2f_3",
+  "tag": [
+   "blade"
+  ],
+  "cm": 147,
+  "build": "slim",
+  "fh": 0.933
+ },
+ "K_sect_g2f_3_s2_sword": {
+  "age": 26,
+  "sex": "f",
+  "line": "K_sect_g2f_3",
+  "cls": "sect",
+  "of": "K_sect_g2f_3",
+  "cm": 161,
+  "build": "slim",
+  "fh": 0.959,
+  "g": 1,
+  "tw": "K_sect_g2f_3"
+ },
+ "K_sect_g2f_3_s3_sword": {
+  "age": 48,
+  "sex": "f",
+  "line": "K_sect_g2f_3",
+  "cls": "sect",
+  "of": "K_sect_g2f_3",
+  "tag": [
+   "blade"
+  ],
+  "cm": 159,
+  "build": "slim",
+  "fh": 0.959,
+  "g": 1
+ },
+ "K_sect_g2f_3_s4_sword": {
+  "age": 64,
+  "sex": "f",
+  "line": "K_sect_g2f_3",
+  "cls": "sect",
+  "of": "K_sect_g2f_3",
+  "cm": 159,
+  "build": "slim",
+  "fh": 0.958
+ },
+ "K_sect_g2m_2_s0_saber": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g2m_2",
+  "cls": "sect",
+  "of": "K_sect_g2m_2",
+  "mood": "sly",
+  "cm": 119,
+  "build": "slim",
+  "fh": 0.932
+ },
+ "K_sect_g2m_2_s1_saber": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g2m_2",
+  "cls": "sect",
+  "of": "K_sect_g2m_2",
+  "mood": "sly",
+  "tag": [
+   "blade"
+  ],
+  "cm": 143,
+  "build": "slim",
+  "fh": 0.939
+ },
+ "K_sect_g2m_2_s2_saber": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_g2m_2",
+  "cls": "sect",
+  "of": "K_sect_g2m_2",
+  "mood": "sly",
+  "tag": [
+   "blade"
+  ],
+  "cm": 169,
+  "build": "slim",
+  "fh": 0.942,
+  "g": 3,
+  "tw": "K_sect_g2m_2"
+ },
+ "K_sect_g2m_2_s3_saber": {
+  "age": 44,
+  "sex": "m",
+  "line": "K_sect_g2m_2",
+  "cls": "sect",
+  "of": "K_sect_g2m_2",
+  "mood": "sly",
+  "tag": [
+   "blade"
+  ],
+  "cm": 170,
+  "build": "slim",
+  "fh": 0.946,
+  "g": 3
+ },
+ "K_sect_g2m_2_s4_saber": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_g2m_2",
+  "cls": "sect",
+  "of": "K_sect_g2m_2",
+  "mood": "sly",
+  "tag": [
+   "blade"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "K_sect_g2m_3_s0_spear": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g2m_3",
+  "cls": "sect",
+  "of": "K_sect_g2m_3",
+  "mood": "calm",
+  "cm": 123,
+  "build": "slim",
+  "fh": 0.942
+ },
+ "K_sect_g2m_3_s1_spear": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g2m_3",
+  "cls": "sect",
+  "of": "K_sect_g2m_3",
+  "mood": "calm",
+  "cm": 141,
+  "build": "slim",
+  "fh": 0.935
+ },
+ "K_sect_g2m_3_s2_spear": {
+  "age": 26,
+  "sex": "m",
+  "line": "K_sect_g2m_3",
+  "cls": "sect",
+  "of": "K_sect_g2m_3",
+  "mood": "calm",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.919,
+  "tw": "K_sect_g2m_3"
+ },
+ "K_sect_g2m_3_s3_spear": {
+  "age": 44,
+  "sex": "m",
+  "line": "K_sect_g2m_3",
+  "cls": "sect",
+  "of": "K_sect_g2m_3",
+  "mood": "calm",
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g2m_3_s4_spear": {
+  "age": 68,
+  "sex": "m",
+  "line": "K_sect_g2m_3",
+  "cls": "sect",
+  "of": "K_sect_g2m_3",
+  "mood": "calm",
+  "cm": 163,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "K_sect_g2m_6_s0_sword": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_g2m_6",
+  "cls": "sect",
+  "of": "K_sect_g2m_6",
+  "mood": "calm",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.946
+ },
+ "K_sect_g2m_6_s1_sword": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g2m_6",
+  "cls": "sect",
+  "of": "K_sect_g2m_6",
+  "mood": "calm",
+  "cm": 147,
+  "build": "normal",
+  "fh": 0.955
+ },
+ "K_sect_g2m_6_s2_sword": {
+  "age": 23,
+  "sex": "m",
+  "line": "K_sect_g2m_6",
+  "cls": "sect",
+  "of": "K_sect_g2m_6",
+  "mood": "calm",
+  "tag": [
+   "blade"
+  ],
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.962,
+  "g": 1,
+  "tw": "K_sect_g2m_6"
+ },
+ "K_sect_g2m_6_s3_sword": {
+  "age": 44,
+  "sex": "m",
+  "line": "K_sect_g2m_6",
+  "cls": "sect",
+  "of": "K_sect_g2m_6",
+  "mood": "calm",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.961,
+  "g": 1
+ },
+ "K_sect_g2m_6_s4_sword": {
+  "age": 65,
+  "sex": "m",
+  "line": "K_sect_g2m_6",
+  "cls": "sect",
+  "of": "K_sect_g2m_6",
+  "mood": "calm",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.957
+ },
+ "K_sect_g2m_7_s0_sword": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g2m_7",
+  "cls": "sect",
+  "of": "K_sect_g2m_7",
+  "mood": "calm",
+  "cm": 117,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "K_sect_g2m_7_s1_sword": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g2m_7",
+  "cls": "sect",
+  "of": "K_sect_g2m_7",
+  "mood": "calm",
+  "tag": [
+   "blade"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "K_sect_g2m_7_s2_sword": {
+  "age": 26,
+  "sex": "m",
+  "line": "K_sect_g2m_7",
+  "cls": "sect",
+  "of": "K_sect_g2m_7",
+  "mood": "calm",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.948,
+  "tw": "K_sect_g2m_7"
+ },
+ "K_sect_g2m_7_s3_sword": {
+  "age": 46,
+  "sex": "m",
+  "line": "K_sect_g2m_7",
+  "cls": "sect",
+  "of": "K_sect_g2m_7",
+  "mood": "calm",
+  "tag": [
+   "blade"
+  ],
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.939
+ },
+ "K_sect_g2m_7_s4_sword": {
+  "age": 66,
+  "sex": "m",
+  "line": "K_sect_g2m_7",
+  "cls": "sect",
+  "of": "K_sect_g2m_7",
+  "mood": "calm",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.949
+ },
+ "K_sect_g2m_n1_s0_staff": {
+  "age": 7,
+  "sex": "m",
+  "line": "K_sect_g2m_n1",
+  "cls": "sect",
+  "of": "K_sect_g2m_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "heavy",
+  "fh": 0.94
+ },
+ "K_sect_g2m_n1_s1_staff": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g2m_n1",
+  "cls": "sect",
+  "of": "K_sect_g2m_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 148,
+  "build": "heavy",
+  "fh": 0.944
+ },
+ "K_sect_g2m_n1_s2_staff": {
+  "age": 23,
+  "sex": "m",
+  "line": "K_sect_g2m_n1",
+  "cls": "sect",
+  "of": "K_sect_g2m_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 167,
+  "build": "heavy",
+  "fh": 0.951,
+  "tw": "K_sect_g2m_n1"
+ },
+ "K_sect_g2m_n1_s3_staff": {
+  "age": 44,
+  "sex": "m",
+  "line": "K_sect_g2m_n1",
+  "cls": "sect",
+  "of": "K_sect_g2m_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 170,
+  "build": "heavy",
+  "fh": 0.953
+ },
+ "K_sect_g2m_n1_s4_staff": {
+  "age": 65,
+  "sex": "m",
+  "line": "K_sect_g2m_n1",
+  "cls": "sect",
+  "of": "K_sect_g2m_n1",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 165,
+  "build": "heavy",
+  "fh": 0.951
+ },
+ "K_sect_g3f_3_s0_sword": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g3f_3",
+  "cls": "sect",
+  "of": "K_sect_g3f_3",
+  "mood": "shy",
+  "cm": 119,
+  "build": "slim",
+  "fh": 0.949
+ },
+ "K_sect_g3f_3_s1_sword": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g3f_3",
+  "cls": "sect",
+  "of": "K_sect_g3f_3",
+  "mood": "shy",
+  "cm": 148,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_g3f_3_s2_sword": {
+  "age": 25,
+  "sex": "f",
+  "line": "K_sect_g3f_3",
+  "cls": "sect",
+  "of": "K_sect_g3f_3",
+  "mood": "shy",
+  "tag": [
+   "blade"
+  ],
+  "cm": 156,
+  "build": "slim",
+  "fh": 0.954,
+  "g": 3,
+  "tw": "K_sect_g3f_3"
+ },
+ "K_sect_g3f_3_s3_sword": {
+  "age": 43,
+  "sex": "f",
+  "line": "K_sect_g3f_3",
+  "cls": "sect",
+  "of": "K_sect_g3f_3",
+  "mood": "shy",
+  "cm": 157,
+  "build": "slim",
+  "fh": 0.958,
+  "g": 3
+ },
+ "K_sect_g3f_3_s4_sword": {
+  "age": 66,
+  "sex": "f",
+  "line": "K_sect_g3f_3",
+  "cls": "sect",
+  "of": "K_sect_g3f_3",
+  "mood": "shy",
+  "cm": 151,
+  "build": "slim",
+  "fh": 0.955
+ },
+ "K_sect_g3f_4_s0_spear": {
+  "age": 9,
+  "sex": "f",
+  "line": "K_sect_g3f_4",
+  "cls": "sect",
+  "of": "K_sect_g3f_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 127,
+  "build": "slim",
+  "fh": 0.947
+ },
+ "K_sect_g3f_4_s1_spear": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g3f_4",
+  "cls": "sect",
+  "of": "K_sect_g3f_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 146,
+  "build": "slim",
+  "fh": 0.941
+ },
+ "K_sect_g3f_4_s2_spear": {
+  "age": 23,
+  "sex": "f",
+  "line": "K_sect_g3f_4",
+  "cls": "sect",
+  "of": "K_sect_g3f_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "slim",
+  "fh": 0.938,
+  "g": 1,
+  "tw": "K_sect_g3f_4"
+ },
+ "K_sect_g3f_4_s3_spear": {
+  "age": 43,
+  "sex": "f",
+  "line": "K_sect_g3f_4",
+  "cls": "sect",
+  "of": "K_sect_g3f_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "slim",
+  "fh": 0.918,
+  "g": 1
+ },
+ "K_sect_g3f_4_s4_spear": {
+  "age": 65,
+  "sex": "f",
+  "line": "K_sect_g3f_4",
+  "cls": "sect",
+  "of": "K_sect_g3f_4",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.905
+ },
+ "K_sect_g3f_5_s0_kick": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g3f_5",
+  "cls": "sect",
+  "of": "K_sect_g3f_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.944
+ },
+ "K_sect_g3f_5_s1_kick": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g3f_5",
+  "cls": "sect",
+  "of": "K_sect_g3f_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.953,
+  "hx": 0.6
+ },
+ "K_sect_g3f_5_s2_kick": {
+  "age": 23,
+  "sex": "f",
+  "line": "K_sect_g3f_5",
+  "cls": "sect",
+  "of": "K_sect_g3f_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.951,
+  "g": 1,
+  "tw": "K_sect_g3f_5"
+ },
+ "K_sect_g3f_5_s3_kick": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_g3f_5",
+  "cls": "sect",
+  "of": "K_sect_g3f_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.956,
+  "g": 1
+ },
+ "K_sect_g3f_5_s4_kick": {
+  "age": 66,
+  "sex": "f",
+  "line": "K_sect_g3f_5",
+  "cls": "sect",
+  "of": "K_sect_g3f_5",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 154,
+  "build": "normal",
+  "fh": 0.952
+ },
+ "K_sect_g3f_6_s0_sword": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 119,
+  "build": "normal",
+  "fh": 0.95,
+  "tw": "K_sect_g3f_6_s0"
+ },
+ "K_sect_g3f_6_s1_sword": {
+  "age": 13,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile",
+   "blade"
+  ],
+  "cm": 146,
+  "build": "normal",
+  "fh": 0.956,
+  "tw": "K_sect_g3f_6_s1"
+ },
+ "K_sect_g3f_6_s2_sword": {
+  "age": 28,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.96,
+  "g": 1,
+  "tw": "K_sect_g3f_6"
+ },
+ "K_sect_g3f_6_s3_sword": {
+  "age": 43,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile",
+   "blade"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.961,
+  "g": 1,
+  "tw": "K_sect_g3f_6_s3"
+ },
+ "K_sect_g3f_6_s4_sword": {
+  "age": 67,
+  "sex": "f",
+  "line": "K_sect_g3f_6",
+  "cls": "sect",
+  "of": "K_sect_g3f_6",
+  "mood": "shy",
+  "tag": [
+   "smile"
+  ],
+  "cm": 152,
+  "build": "normal",
+  "fh": 0.959,
+  "tw": "K_sect_g3f_6_s4"
+ },
+ "K_sect_g3f_n1_s0_saber": {
+  "age": 7,
+  "sex": "f",
+  "line": "K_sect_g3f_n1",
+  "cls": "sect",
+  "of": "K_sect_g3f_n1",
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.936
+ },
+ "K_sect_g3f_n1_s1_saber": {
+  "age": 14,
+  "sex": "f",
+  "line": "K_sect_g3f_n1",
+  "cls": "sect",
+  "of": "K_sect_g3f_n1",
+  "tag": [
+   "blade"
+  ],
+  "cm": 150,
+  "build": "normal",
+  "fh": 0.938,
+  "tw": "K_sect_g3f_n1"
+ },
+ "K_sect_g3f_n1_s2_saber": {
+  "age": 24,
+  "sex": "f",
+  "line": "K_sect_g3f_n1",
+  "cls": "sect",
+  "of": "K_sect_g3f_n1",
+  "tag": [
+   "blade"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_g3f_n1_s3_saber": {
+  "age": 45,
+  "sex": "f",
+  "line": "K_sect_g3f_n1",
+  "cls": "sect",
+  "of": "K_sect_g3f_n1",
+  "tag": [
+   "blade"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.95
+ },
+ "K_sect_g3f_n1_s4_saber": {
+  "age": 64,
+  "sex": "f",
+  "line": "K_sect_g3f_n1",
+  "cls": "sect",
+  "of": "K_sect_g3f_n1",
+  "tag": [
+   "blade"
+  ],
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_g3m_5_s0_sword": {
+  "age": 9,
+  "sex": "m",
+  "line": "K_sect_g3m_5",
+  "cls": "sect",
+  "of": "K_sect_g3m_5",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 129,
+  "build": "slim",
+  "fh": 0.95
+ },
+ "K_sect_g3m_5_s1_sword": {
+  "age": 13,
+  "sex": "m",
+  "line": "K_sect_g3m_5",
+  "cls": "sect",
+  "of": "K_sect_g3m_5",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 149,
+  "build": "slim",
+  "fh": 0.954
+ },
+ "K_sect_g3m_5_s2_sword": {
+  "age": 23,
+  "sex": "m",
+  "line": "K_sect_g3m_5",
+  "cls": "sect",
+  "of": "K_sect_g3m_5",
+  "mood": "calm",
+  "tag": [
+   "scar",
+   "blade"
+  ],
+  "cm": 168,
+  "build": "slim",
+  "fh": 0.944,
+  "g": 3,
+  "tw": "K_sect_g3m_5"
+ },
+ "K_sect_g3m_5_s3_sword": {
+  "age": 42,
+  "sex": "m",
+  "line": "K_sect_g3m_5",
+  "cls": "sect",
+  "of": "K_sect_g3m_5",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 171,
+  "build": "slim",
+  "fh": 0.946,
+  "g": 3
+ },
+ "K_sect_g3m_5_s4_sword": {
+  "age": 65,
+  "sex": "m",
+  "line": "K_sect_g3m_5",
+  "cls": "sect",
+  "of": "K_sect_g3m_5",
+  "mood": "calm",
+  "tag": [
+   "scar"
+  ],
+  "cm": 166,
+  "build": "slim",
+  "fh": 0.952
+ },
+ "K_sect_g3m_8_s0_sword": {
+  "age": 8,
+  "sex": "m",
+  "line": "K_sect_g3m_8",
+  "cls": "sect",
+  "of": "K_sect_g3m_8",
+  "mood": "cold",
+  "cm": 126,
+  "build": "normal",
+  "fh": 0.948
+ },
+ "K_sect_g3m_8_s1_sword": {
+  "age": 12,
+  "sex": "m",
+  "line": "K_sect_g3m_8",
+  "cls": "sect",
+  "of": "K_sect_g3m_8",
+  "mood": "cold",
+  "tag": [
+   "blade"
+  ],
+  "cm": 145,
+  "build": "normal",
+  "fh": 0.954
+ },
+ "K_sect_g3m_8_s2_sword": {
+  "age": 25,
+  "sex": "m",
+  "line": "K_sect_g3m_8",
+  "cls": "sect",
+  "of": "K_sect_g3m_8",
+  "mood": "cold",
+  "cm": 172,
+  "build": "normal",
+  "fh": 0.955,
+  "g": 1,
+  "tw": "K_sect_g3m_8"
+ },
+ "K_sect_g3m_8_s3_sword": {
+  "age": 48,
+  "sex": "m",
+  "line": "K_sect_g3m_8",
+  "cls": "sect",
+  "of": "K_sect_g3m_8",
+  "mood": "cold",
+  "tag": [
+   "blade"
+  ],
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.958,
+  "g": 1
+ },
+ "K_sect_g3m_8_s4_sword": {
+  "age": 62,
+  "sex": "m",
+  "line": "K_sect_g3m_8",
+  "cls": "sect",
+  "of": "K_sect_g3m_8",
+  "mood": "cold",
+  "cm": 171,
+  "build": "normal",
+  "fh": 0.957
  },
  "C01f": {
   "age": 17,
@@ -7895,7 +24424,7 @@ window.PORTRAIT_META = {
   "cm": 164,
   "build": "slim",
   "fh": 0.97,
-  "hx": 0.64,
+  "hx": 0.632,
   "g": 1
  },
  "B09_n1": {
@@ -9089,7 +25618,7 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.965,
   "pose": 0.95,
-  "hx": 0.398
+  "hx": 0.394
  },
  "C10f_n8": {
   "age": 28,
@@ -9906,7 +26435,7 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.965,
   "pose": 0.93,
-  "hx": 0.627
+  "hx": 0.651
  },
  "E04_n6": {
   "age": 14,
@@ -10495,7 +27024,7 @@ window.PORTRAIT_META = {
   "cm": 156,
   "build": "normal",
   "fh": 0.986,
-  "hx": 0.596
+  "hx": 0.606
  },
  "P_fbF_3_gisaeng": {
   "age": 45,
@@ -11525,7 +28054,7 @@ window.PORTRAIT_META = {
   "cm": 160,
   "build": "normal",
   "fh": 0.978,
-  "hx": 0.363,
+  "hx": 0.372,
   "g": 0
  },
  "Z_shady_3": {
@@ -12287,7 +28816,7 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.986,
   "pose": 0.93,
-  "hx": 0.657
+  "hx": 0.667
  },
  "Z_civ_6": {
   "age": 57,
@@ -12882,7 +29411,7 @@ window.PORTRAIT_META = {
   "cm": 164,
   "build": "normal",
   "fh": 0.964,
-  "hx": 0.599,
+  "hx": 0.592,
   "g": 0
  },
  "Z_artist_5": {
@@ -13757,7 +30286,7 @@ window.PORTRAIT_META = {
   "cm": 169,
   "build": "sturdy",
   "fh": 0.972,
-  "hx": 0.402,
+  "hx": 0.407,
   "tw": "N06"
  },
  "Z_merchant_7": {
@@ -15432,7 +31961,8 @@ window.PORTRAIT_META = {
   "line": "V2_docheongha",
   "cm": 180,
   "build": "normal",
-  "fh": 0.971
+  "fh": 0.971,
+  "hx": 0.598
  },
  "V2_docheongha_s3": {
   "age": 48,
@@ -16029,7 +32559,7 @@ window.PORTRAIT_META = {
   "cm": 168,
   "build": "normal",
   "fh": 0.975,
-  "hx": 0.67,
+  "hx": 0.617,
   "g": 1
  },
  "A13_3": {
