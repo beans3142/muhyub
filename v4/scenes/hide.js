@@ -23,7 +23,7 @@ const free = P => !(LIFE.gateIn && LIFE.gateIn(P)) && !!((G.PLACES2 || {})[P.pla
 const tale = (e, play) => SC.add(Object.assign({}, base, e, { *play(s) { return yield* play(s); } }));
 
 // 1 ─ 새로 아는 것: 문간방에 숨바꼭질을 아주 잘하는 아이가 산다. 걸린 것: 동무 하나. 끊는 자리: 어디로 찾으러 갈까
-tale({ id: 'hide1', n: '문간방 아이', at: '집', off: 4, months: 8, rate: .55, call: '낯선 아이가 우리 집 담에 붙어 서 있다', word: '말을 건다', men: ['연두'], leave: '달아난다',
+tale({ id: 'hide1', n: '문간방 아이', at: '집', off: 2, months: 8, rate: .55, call: '낯선 아이가 우리 집 담에 붙어 서 있다', word: '말을 건다', men: ['연두'], leave: '달아난다',
   bark: [[0, '여기는 숨을 데가 많네.']], miss: '골목 끝 집 문간방에 이사 온 아이는 며칠 담에 붙어 서 있다가 다른 골목에 가서 놀았다.',
   ok: P => P.age >= 7 && P.age <= 10 && here(P) }, function* (s) {
   const r = yield* s.talk({ id: 'hide1', t: '문간방 아이', bg: 'village', play: `
@@ -134,7 +134,7 @@ tale({ id: 'hide1b', part: 1, n: '파란 천', at: '장터', go: '저자로 간�
   if (r === '의심' || r === '파란손') s.tag('문간사정'); LIFE.SIDE.meet(s.P, s.who('연두'), '벗', 6); return r; });
 
 // 2 ─ 새로 아는 것: 빚쟁이가 이 식구를 쫓는다. 걸린 것: 연두네가 사는 방
-tale({ id: 'hide2', n: '파란 손을 찾는 사람', at: '장터', months: 5, rate: .8, need: 1, call: '낯선 사내가 저자 어귀에서 아이들에게 엿을 보인다', word: '가까이 간다', men: ['맹가'], bark: [[0, '손 파란 사람을 봤으면 말해라. 엿 주마.'], [0, '어린 딸을 데리고 다닌다던데. 못 봤어?']],
+tale({ id: 'hide2', n: '파란 손을 찾는 사람', at: '장터', months: 5, rate: .8, need: 1, call: '낯선 사내가 저자 어귀에서 아이들에게 엿을 나눠 준다', word: '가까이 간다', men: ['맹가'], bark: [[0, '손 파란 사람을 봤으면 말해라. 엿 주마.'], [0, '어린 딸을 데리고 다닌다던데. 못 봤어?']],
   ok: P => SC.since(P, 'hide1') >= 3 && SC.out(P, 'hide1') === '찾기' && P.age <= 12 && here(P), miss: '골목 끝 집 문간방이 하룻밤 사이에 비었다. 문짝은 떨어져 있었고 파란 천 한 조각만 남아 있었다.' }, function* (s) {
   const P = s.P, r = yield* s.talk({ id: 'hide2', t: '파란 손을 찾는 사람', bg: 'market', play: `
 저자 어귀에서 낯선 사내가 아이들에게 엿을 보이며 무언가를 묻고 있었다. 내가 지나가자 앞을 막고 쪼그려 앉았다.

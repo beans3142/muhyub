@@ -4,7 +4,7 @@
 //  장면이 서 있는 동안에는 비나 눈을 멈춘다. 사건의 글은 그날의 하늘을 따로 적기 때문이다
 (G => { 'use strict'; const V4 = G.V4 = G.V4 || {}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, LAND = G.LIFE && G.LIFE.LAND;
   const H = k => LAND.hash(String(k)); let q0 = -1, turn = 0;
-  const W = V4.weather = { force: '', amt: 0, now(P) { const h = V4.folk.hour, q = Math.floor(h / 6); if (q !== q0) { q0 = q; turn++; } const m = P.month || 1, o = V4.stage.plan(), k = [P.seed, P.year, m, turn, '하늘'].join('|'), u = H(k), wind = .35 + H(k + '바람') * .65, dry = /^(서역|대막)$/.test(((G.PLACES2 || {})[P.place] || {}).r), snow = o && o.look && o.look.snow, q9 = m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
+  const W = V4.weather = { force: '', amt: 0, now(P) { const h = V4.folk.hour, q = Math.floor(h / 6); if (q !== q0) { q0 = q; turn++; } const m = G.TILECITY.mon ? G.TILECITY.mon(P) : P.month || 1, o = V4.stage.plan(), k = [P.seed, P.year, m, turn, '하늘'].join('|'), u = H(k), wind = .35 + H(k + '바람') * .65, dry = /^(서역|대막)$/.test(((G.PLACES2 || {})[P.place] || {}).r), snow = o && o.look && o.look.snow, q9 = m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
       if (W.force) return { k: W.force, wind }; const wet = dry ? 0 : snow ? .3 : [.17, .27, .15, .07][q9]; if (u < wet && !(V4.scene && V4.scene.here(P))) return { k: snow ? '눈' : '비', wind }; if (q9 === 0 && !dry && u > .5) return { k: '꽃잎', wind }; if (q9 === 2 && !dry && u > .45) return { k: '낙엽', wind }; return { k: '맑음', wind }; } };
   // ---------- 떨어지는 것들 ----------
   const N = { 비: 330, 눈: 150, 꽃잎: 30, 낙엽: 24 }, SPEED = { 비: 1.55, 눈: .13, 꽃잎: .09, 낙엽: .12 }; let cv = null, c = null, bits = null, kind = '맑음', last = 0, seen = 0, wd = .5, gust = 0;

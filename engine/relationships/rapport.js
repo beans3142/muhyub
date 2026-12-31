@@ -798,12 +798,12 @@ function* doAct(P, n, k, lead0) {
   const gap = P.year - (n.met ?? n.since ?? P.year), lead = lead0 !== undefined ? lead0 : RP.lead(P, n, '', null, true);
   const hi = !lead && !FOE_DO[k] && LIFE.NV ? LIFE.NV.greet(P, n) : ''; if (hi) say(P, `${J(named(n), '을를')} 찾아갔다. ${hi}`, 'bond'); // 그 사람의 성격대로 맞는 첫마디(engine/relationships/npcsay.js). 맞는 말이 없으면 아래의 짧은 첫인사
   const g = !lead && !hi && LIFE.BOARD && !(window.LEAD_SAY || {})[n.v2id] ? LIFE.BOARD.greet(P, n, has(n, FAMW) ? callN(n) : n.name) + ' ' : ''; // 첫인사: 관계 단계 × 성품(v3 설계 5.2)
-  const open = hi ? '' : `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : g}`;
+  const open = hi || P._face9 ? '' : `${J(named(n), '을를')} 찾아갔다. ${lead ? lead.pre : g}`; // 길에서 이미 마주 선 자리(RP.actNow)에서는 찾아갔다고 말하지 않는다
   if (FOE_DO[k]) { yield* FOE_DO[k](P, n); RP.saw(P, n); return; }
   if (LIFE.MT && (yield* LIFE.MT.act(P, n, k))) return; // 아랫사람을 가르치는 일은 지도 비무가 된다(v2/engine/systems/mentor.js)
   if (k === 'talk' && LIFE.CHAT && (yield* LIFE.CHAT.visit(P, n))) { RP.saw(P, n); return; } // 주고받는 일상 대화(engine/relationships/npcchat.js). 맞는 것이 없으면 아래로
   { const V = VISIT[k], arg = { cast: { n }, k, label: { n: has(n, FAMW) ? callN(n) : n.name } }; // 처음 몇 번은 장면으로, 다 본 뒤에는 아래 한 줄로(data/act_deep.js px_visit)
-    if (V && !P.auto && G.ACT_LEFT(P, 'px_visit', arg)) { arg.done = d => V(P, n, d); if (lead) say(P, open.trim(), 'bond'); yield* LIFE.ACT.run(P, { id: 'px_visit', n: '찾아간 자리', arg }, P.month); RP.saw(P, n); return; } }
+    if (V && !P.auto && G.ACT_LEFT(P, 'px_visit', arg)) { arg.done = d => V(P, n, d); if (lead && open.trim()) say(P, open.trim(), 'bond'); yield* LIFE.ACT.run(P, { id: 'px_visit', n: '찾아간 자리', arg }, P.month); RP.saw(P, n); return; } }
   if (REL_ACT[k]) { yield* REL_ACT[k](P, n, open); RP.saw(P, n); return; }
   if (LIFE.REL && k === 'guide') { const text=LIFE.REL.influence(P,n,'practice',2); say(P,`${J(n.name,'과와')} 비무 대신 초식을 천천히 맞춰 보았다. ${text}`,'art'); RP.note(P,n,'taught'); RP.saw(P,n); return; }
   if (LIFE.REL && k === 'talk') { yield* LIFE.REL.conversation(P,n); RP.saw(P,n); return; }
@@ -858,6 +858,12 @@ RP.visitNow = function* (P) {
   (n.log = n.log || []).push(`${P.age}세 · 찾아가다 — ${l[ch].t.slice(0, 12)}`);
   if (LIFE.LEV && !(LIFE.LEV.hasAct && LIFE.LEV.hasAct(P, n, l[ch].k))) yield* LIFE.LEV.hello(P, n); // 주연은 제 말로 맞는다. 고른 일의 자리가 따로 있으면 그 자리가 첫머리다
   yield* doAct(P, n, l[ch].k, lead || null);
+};
+// 걸어 다니는 화면(v4/bond.js)이 말을 걸던 자리에서 바로 여는 일. 할 수 있는 것은 찾아갔을 때와 같고, 한 해 두 번의 찾아가기는 쓰지 않는다
+RP.acts = (P, n) => RP.canFace(P, n) ? FOE_ACTS.filter(a => a.need(P, n)) : RP.canVisit(P, n) ? ACTS.filter(a => a.need(P, n)) : [];
+RP.actNow = function* (P, n, k) {
+  if (!RP.acts(P, n).some(a => a.k === k)) return; LIFE._curP = P; const s = S(P), v = [s.vY, s.vN]; P._face9 = 1;
+  try { yield* doAct(P, n, k, { pre: '' }); } finally { P._face9 = 0; [s.vY, s.vN] = v; }
 };
 // 가끔 먼저 떠오른 사람을 찾아간다
 function* visitAsk(P) {

@@ -471,13 +471,13 @@ const fillN = (n, t) => t.replace(/\{n\|([가-힣]+)\}/g, (m, p) => p === '의' 
 const giftLine = (P, n, k, nat) => { const L = LINES[k], a = L[nat] || L.x || L.중용; return fillN(n, said(P, n, a)); };
 // 가는 길에 살 수 있는 것: 그 고을 장터와 상회의 앞줄
 function onTheWay(P) { const V = shops(P), out = []; for (const sh of V.list) if (['장터', '상회'].includes(sh.k) && sh.open) for (const x of stock(P, V, sh)) if (x.g && !x.empty && !x.room && GD[x.g].use !== 'heal' && x.price <= P.wealth && !['sutdol', 'mukcheol', 'bincheol', 'dansa'].includes(x.g)) out.push({ V, sh, x }); return out.sort((a, b) => a.x.price - b.x.price); }
-ECON.canGift = P => P.wealth >= 0.3 || B.list(P, x => !x.job && !x.worn).length > 0;
+ECON.canGift = (P, hand) => !hand && P.wealth >= 0.3 || B.list(P, x => !x.job && !x.worn).length > 0;
 ECON.gift = function* (P, n, open = '', extra = null) { // extra: 병장기·땅·돈·영약·무공(v2/engine/systems/giving.js). 같은 창에 함께 놓고, 그것을 고르면 그쪽으로 넘긴다
-  const e = st(P), i = I(), nat = LIFE.BOARD ? LIFE.BOARD.nature(n) : '중용', mine = B.list(P, x => !x.job && !x.worn), way = onTheWay(P), pre = P._givePick; let c = null; P._givePick = null;
+  const e = st(P), i = I(), nat = LIFE.BOARD ? LIFE.BOARD.nature(n) : '중용', mine = B.list(P, x => !x.job && !x.worn), way = P._hand9 ? [] /* 얼굴을 맞댄 자리에서는 가진 것만 건넨다(v4/bond.js) */ : onTheWay(P), pre = P._givePick; let c = null; P._givePick = null;
   const seen = new Set(), road = way.filter(w => !seen.has(w.x.g) && seen.add(w.x.g)).filter((w, k, a) => k < 4 || k >= a.length - 4);
   if (extra) for (const x of extra.bag) { const k = mine.findIndex(y => x.src === y.id); if (k >= 0) mine.splice(k, 1); }
   if (!mine.length && !road.length && !extra) { say(P, `${open}빈손으로 온 것이 마음에 걸렸지만 줄 만한 것이 없었다.`, 'muted'); return; }
-  if (!P.auto) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', pick: pre ? 'b' + ((extra && extra.bag.find(x => x.src === pre) || {}).id || pre) : null, title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: (LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
+  if (!P.auto) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', pick: pre ? 'b' + ((extra && extra.bag.find(x => x.src === pre) || {}).id || pre) : null, title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: ((LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 || n.lk9) && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
   if (c && c.a === 'leave') { say(P, `${open}선물은 도로 짐에 넣고 안부만 묻고 왔다.`, 'bond'); return; }
   if (extra && c && c.a === 'bag' && extra.pick[c.id]) return extra.pick[c.id];
   let it = null;
@@ -487,14 +487,14 @@ ECON.gift = function* (P, n, open = '', extra = null) { // extra: 병장기·땅
   // 주연이면 그 사람의 대본이 먼저다(v2/engine/activities/leadev.js). 대본이 없으면 null이 온다
   const item = { id: it.id, g: it.g, n: it.n, tags: it.tags, q: it.q, y: it.y, from: it.from };
   if (LIFE.LEV && LIFE.LEV.gift) { say(P, `${open}${J(it.n, '을를')} 꺼냈다.`, 'bond'); let r = LIFE.LEV.gift(P, n, item); if (r && r.next) r = yield* r; if (r) { if (r !== '거절') { B.take(P, it.id); note(P, n, it); } return r !== '거절'; } open = ''; }
-  const f = ECON.giftFit(P, n, it), last = e.gift[n.id], again = last && last.y === P.year, same = last && last.g === it.g && P.year - last.y <= 3; const give = t => say(P, `${open}${J(it.n, '을를')} 건넸다. ${t}`, 'bond');
-  if (f.heavy && REFUSE[nat] && f.k !== 'like') { n.bond = Math.max(-100, (n.bond || 0) - (nat === '강직' ? 1 : 0)); e.gift[n.id] = { y: P.year, g: it.g }; say(P, `${open}${J(it.n, '을를')} 내밀었다. ${fillN(n, said(P, n, REFUSE[nat]))}`, 'muted'); return; }
+  const f = ECON.giftFit(P, n, it), V9 = P.walks && G.V4 && G.V4.gift /* 걸어서 사는 판은 어울림에 값어치를 곱한다(v4/gift.js) */, last = e.gift[n.id], again = last && last.y === P.year, same = last && last.g === it.g && P.year - last.y <= 3; const give = t => say(P, `${open}${J(it.n, '을를')} 건넸다. ${t}`, 'bond');
+  if (V9 ? REFUSE[nat] && V9.heavy(P, n, it, f) : f.heavy && REFUSE[nat] && f.k !== 'like') { n.bond = Math.max(-100, (n.bond || 0) - (nat === '강직' ? 1 : 0)); e.gift[n.id] = { y: P.year, g: it.g }; say(P, `${open}${J(it.n, '을를')} 내밀었다. ${fillN(n, said(P, n, REFUSE[nat]))}`, 'muted'); return; }
   B.take(P, it.id); note(P, n, it); const hot = it.hot && (n.realm || 0) >= 1 && nat === '강직';
   if (hot) { n.bond = (n.bond || 0) - 6; give(`${J(n.name, '은는')} 끈 안쪽의 도장을 찾아냈다. "이거, 임자 있는 물건이군." 그날은 차도 나오지 않았다.`); e.gift[n.id] = { y: P.year, g: it.g }; return; }
   if (it.fake && (f.s >= 2 || MEDIC.test(n.role || ''))) { give(`${J(n.name, '은는')} 손톱으로 한 번 긁어 보더니 나를 보았다. "속았구먼. 자네가 말고, 자네한테 판 놈이 나쁜 거지." 웃어 주었지만 얼굴이 뜨거웠다.`); e.gift[n.id] = { y: P.year, g: it.g }; i.applyFx && (yield* i.applyFx(P, ['bond+1'], n)); return; }
-  const up = again ? 0 : [0, 0, 2, 4, 8][f.s + 1] - (same ? 2 : 0);
-  give(again ? fillN(n, '"올해만 두 번째요. 이러면 내가 문을 못 열어 주지." {n|은는} 웃었지만 손은 천천히 나왔다.') : same ? fillN(n, `"이거, 저번 것도 아직 있는데." {n|은는} 나란히 놓아 보였다. 정말로 똑같았다.`) : giftLine(P, n, f.k, nat));
-  if (up > 0) yield* i.applyFx(P, ['bond+' + up], n); if (f.k === 'like' && !again && i.know) i.know(P, n);
+  const u9 = V9 && V9.up(P, n, it, f, { again, same }), up = u9 ? u9.v : again ? 0 : [0, 0, 2, 4, 8][f.s + 1] - (same ? 2 : 0), tail = u9 && !again && !same ? V9.tail(P, n, u9, f.k) : '';
+  give(again ? fillN(n, '"올해만 두 번째요. 이러면 내가 문을 못 열어 주지." {n|은는} 웃었지만 손은 천천히 나왔다.') : same ? fillN(n, `"이거, 저번 것도 아직 있는데." {n|은는} 나란히 놓아 보였다. 정말로 똑같았다.`) : u9 && u9.hate ? tail : giftLine(P, n, f.k, nat) + (tail ? ' ' + tail : ''));
+  if (up > 0) yield* i.applyFx(P, ['bond+' + up], n); else if (up < 0) n.bond = Math.max(-100, (n.bond || 0) + up); if (f.k === 'like' && !again && i.know) i.know(P, n); if (u9 && f.k === 'like') n.lk9 = 1; if (u9 && u9.hate) n.ht9 = 1;
   e.gift[n.id] = { y: P.year, g: it.g };
   // 제자가 받은 영약은 그 사람의 몸에 쓰인다
   if (it.pill && (n.rels || []).includes('제자') && LIFE.pillOver(n.realm || 0, it.q) <= 0 && !it.fake && ['중품', '상품', '극품'].includes(it.q) && !n.pillGot && (n.realm || 0) < Math.min(5, P.realm)) { n.pillGot = 1; n.realm = (n.realm || 0) + 1; say(P, `이듬해 봄, ${n.name}의 숨소리가 달라졌다. 문을 두드리지 않아도 마당에 와 있는 줄 알게 되었다.`, 'ok'); }
