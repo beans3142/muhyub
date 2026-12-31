@@ -144,22 +144,70 @@ def prompt(p, hair=None, pose=None):
 
 
 # 이미 있는 사람의 빠진 나이 채우기. 그 사람 그림을 붙이고, 그 나이 자리(at)는 그 그림을 그대로 옮겨 그리게 한다.
-# id: (옷 갈래, 등급, 얼굴, 체격, 성격, at, 다섯 나이의 머리, 자세 번호)
+# id: (옷 갈래와 성별, 등급, 얼굴에서 평생 가는 것, 체격, 사람됨과 버릇, at, 다섯 나이의 투지 어린 자세와 표정)
+# 무인이므로 투지가 보여야 하고, 사람마다 성격과 버릇이 달라야 한다(2026-12-31 사용자). 자세와 표정은 그 사람됨에서 나오게 적는다.
 OLD = {
-    'K_sect_g3m': ('blade_m', '여느', "long narrow face, heavy flat black eyebrows, small tired dark eyes, big protruding ears, freckles and spots on both cheeks, long neck, thin straight downturned mouth", "tall and lanky", "gloomy but diligent", 2,
-                   ["short rough bangs, tiny topknot with a cloth tie", "rough short bangs, small topknot with a cloth tie", "exactly as in the attached picture", "same topknot, receding rough bangs with grey streaks, thin moustache", "thin white topknot, white eyebrows still heavy and flat, sparse white chin beard"], 1),
-    'K_sect_g3f_6': ('blade_f', '고움', "soft oval face, gently drooping dark eyes, thin slightly worried eyebrows, small mouth with a faint sad smile, pale skin", "slim", "gentle, melancholy", 2,
-                     ["two short thin braids, loose side strands", "one shoulder-length braid over the shoulder, loose side strands", "exactly as in the attached picture", "one thick braid over the shoulder with grey streaks", "one thin white braid over the shoulder"], 0),
+    'K_sect_g3m': ('blade_m', '여느', "long narrow face, heavy flat black eyebrows, small tired dark eyes, big protruding ears, freckles on both cheeks, long neck, straight downturned mouth", "tall and lanky",
+                   "never says he is tired; looks sleepy until a fight starts, stubborn as a post", 2,
+                   ["feet planted, small fists clenched at the sides, stubborn pout", "wrapping one wrist tight, jaw set", "as in the attached picture, fists closed, stare hardened", "one fist pressed into the other palm, a flat unimpressed stare", "one hand behind the back, the other open palm forward, one heavy eyebrow raised"]),
+    'K_sect_g3m_2': ('hall_m', '여느', "round full face, eyes that close into slits when he smiles, short flat nose, wide mouth, thick neck", "chubby and strong",
+                     "laughs first and hits hard after; always scratching the back of his head", 2,
+                     ["belly out, both fists up in a playful guard, huge grin with a missing tooth", "scratching the back of the head with one hand, other fist raised, grin", "as in the attached picture without the sword, broad fearless laugh", "slapping his own belly with one hand, other fist on the hip, roaring laugh", "round old man with both sleeves pushed up, fists on the hips, laughing eyes but solid stance"]),
+    'K_sect_g3m_4': ('blade_m', '못생김', "high round forehead, thin receding hairline, very big round staring eyes, crooked front teeth, big ears", "thin and small",
+                     "scared of everything and still never steps back; sweats before every bout", 2,
+                     ["both fists held up too high in front of the chest, wide frightened eyes, teeth clenched, feet not moving back", "knees slightly bent in a guard, sweat drop, teeth clenched", "as in the attached picture without the sword, both fists raised in guard, trembling but glaring", "steady open-hand guard, big eyes now sharp, nervous half grin", "tiny wiry old man in a perfect relaxed open-hand guard, huge sharp eyes, crooked-tooth grin"]),
+    'K_sect_g3f': ('hall_f', '여느', "round wide face, small sharp dark eyes, thick short eyebrows, small flat nose, one thin braid at the neck", "short and solid",
+                   "says little, remembers every loss, trains until dark", 1,
+                   ["chin down, glaring up, fists clenched, scraped knuckles wrapped in cloth", "as in the attached picture without the sword, fists closed, sullen fierce stare", "feet wide, one fist forward at chest height, level burning stare", "arms folded, feet wide, one corner of the mouth raised", "broad small old woman, fists on the hips, sharp small eyes, daring smile"]),
+    'K_sect_g2f_2': ('hall_f', '여느', "tanned round face, thick straight eyebrows, short nose with a small nick, short spiky black hair tied in a stub", "sturdy, broad for a woman",
+                     "hot-headed older sister of the hall, first to step in front of others", 2,
+                     ["one fist raised high, shouting, plaster on the nose", "rolling up one sleeve, challenging grin", "as in the attached picture, fist pressed into palm, unafraid stare", "cracking her knuckles in front of the chest, confident grin, short hair with grey streaks", "short white spiky tied hair, one fist raised, laughing challenge, straight back"]),
+    'K_sect_g3f_2': ('blade_f', '여느', "long oval face, bright narrow eyes, big laughing mouth, high ponytail with messy ends", "lean and quick",
+                     "loves sparring more than food, teases her opponent, cannot stand still", 2,
+                     ["bouncing on her toes, one fist forward, open-mouthed laugh", "beckoning with one hand, other hand on the hip, teasing grin", "as in the attached picture, one hand on the hip, loud fearless laugh", "tightening a wrist wrap, sly smile, ponytail with grey streaks", "lean old woman with a white ponytail, beckoning with two fingers, wide laugh, light on her feet"]),
+    'K_sect_g3m_3': ('hall_m', '여느', "dark tanned skin, square head, very short cropped black hair with a tiny topknot, thick neck, flat broad nose, calm heavy-lidded eyes", "massive shoulders and arms",
+                     "a gentle giant who never raises his voice; carries water for everyone, moves only when he must", 2,
+                     ["big for his age, arms held a little away from the body, serious round face, fists closed", "flexing one forearm and looking at the viewer, shy pride", "as in the attached picture without the sword, fists closed, immovable", "arms folded over a huge chest, calm half smile", "wide old man still like a wall, one open palm raised to say stop, kind eyes"]),
+    'K_sect_g3m_6': ('blade_m', '고움', "clean oval face, bright eyes, straight nose, easy smile, small topknot with loose bangs", "well-proportioned",
+                     "sure he will win, keeps promises, a bit vain about his footwork", 2,
+                     ["one thumb pointing at himself, confident grin", "one fist on the hip, other hand beckoning", "as in the attached picture without the sword, one hand on the hip, confident smile", "one open palm forward in an invitation to spar, calm confident smile", "handsome old man, one hand behind the back, other hand inviting, bright eyes"]),
+    'K_sect_g3m_7': ('blade_m', '여느', "sharp triangular face, burning amber-brown eyes, slanted eyebrows, high ponytail with long side locks", "lean and muscular",
+                     "furious drive, fell once in front of everyone and never forgot it", 2,
+                     ["fists clenched, scowling, small bruise on the cheek", "one fist gripped in the other hand, glaring", "as in the attached picture without the sword, fists closed, burning glare", "feet wide, one fist drawn back at the waist, cold focused glare", "gaunt old man with a white ponytail, one fist at the waist, eyes still burning"]),
+    'K_sect_g2m': ('hall_m', '여느', "square tanned face, thick straight eyebrows, broad nose, firm wide mouth, short topknot", "heavy-boned and solid",
+                   "the one everybody leans on; slow to speak, first to the gate", 2,
+                   ["sturdy boy, arms folded, chin up", "fist pressed into the palm, serious", "as in the attached picture without the sword, one fist closed at the side, steady stare", "hands on the hips, wide stance, steady stare", "broad old man, fist pressed into the palm, warm steady stare"]),
+    'K_sect_g2m_4': ('hall_m', '여느', "wide tanned face, narrow laughing eyes, thick eyebrows, big jaw, broad grin", "wrestler's build",
+                     "loves a good opponent more than winning; cracks his knuckles while talking", 2,
+                     ["cracking tiny knuckles, gap-toothed grin", "one sleeve pushed up, showing an arm muscle, grin", "as in the attached picture, cracking his knuckles, broad grin", "fist pressed into the palm, hearty grin, beard along the jaw", "big-bellied old man cracking his knuckles, delighted grin"]),
+    'K_sect_g2m_6': ('blade_m', '고움', "even friendly face, brown hair in a high topknot, warm eyes, straight eyebrows", "fit",
+                     "polite and stubborn, reads his opponent before moving", 2,
+                     ["arms folded like a grown-up, clever smile", "chin in hand, sizing up the viewer, other fist ready", "as in the attached picture, arms folded, sure smile", "one hand on the sash, other hand open and ready, knowing smile", "arms folded inside wide sleeves, knowing smile, straight back"]),
+    'K_sect_g2f': ('blade_f', '여느', "long narrow face, level cold eyes, thin eyebrows, small tight mouth, neat bun with a cloth tie", "tall and lean",
+                   "strict with herself first; counts breaths before a fight", 2,
+                   ["standing very straight, small fists at the waist, serious", "two fists at the waist in a training stance, stern", "as in the attached picture without the sword, one open palm at the waist, cold focus", "one palm forward at chest height, the other at the waist, stern", "thin upright old woman, one palm forward, unblinking stare"]),
+    'K_sect_g2f_4': ('blade_f', '고움', "oval face, long clear eyes with raised corners, small smile, very long black high ponytail", "slender and strong",
+                     "proud, hates being pitied, always takes the harder task", 2,
+                     ["chin up, one hand on the hip, proud smile", "tying the ponytail tight with both hands behind the head, daring look", "as in the attached picture without the sword, one hand on the hip, proud look", "arms folded, chin up, proud half smile, ponytail with grey streaks", "elegant old woman with a long white ponytail, one hand on the hip, proud bright eyes"]),
+    'K_sect_g2f_n1': ('hall_f', '여느', "freckled tanned face, wide toothy grin, thick eyebrows, wavy brown ponytail", "athletic",
+                      "talks with her hands, laughs at bruises, picks fights with bigger people", 2,
+                      ["both fists on the hips, freckles, missing front tooth, grin", "one fist punching into the open palm, toothy grin", "as in the attached picture, one hand on the hip, toothy grin", "rolling one shoulder with a hand on it, crooked grin, wavy ponytail with grey streaks", "freckled old woman, fist punching into the palm, toothy grin"]),
 }
 
 
 def prompt_old(oid):
-    kind, grade, face, build, mood, at, hair, pose = OLD[oid]
-    t = prompt((kind + '1', grade, face, build, mood), hair, POSE[pose])
+    kind, grade, face, build, mood, at, act = OLD[oid]
+    sex = kind[-1]
+    hair = ["exactly as in the attached picture" if i == at else "the same hairstyle and hairline as in the attached picture, " + w for i, w in enumerate(
+        ["shorter and simpler, as on a small child", "a little shorter and messier", "full and strong", "with grey streaks" + (", stubble, short moustache or beard" if sex == 'm' else ""), "white and thinner"])]
+    t = prompt((kind + '1', grade, face, build, mood), hair, act)
     head = t[:t.index('Generate one wide landscape image.')]
     n = ['first', 'second', 'third', 'fourth', 'fifth'][at]
     return t.replace(head, f"The attached picture is an existing character of ours. Draw THIS SAME PERSON at five ages. The {n} figure (age {STAGES[at][1]}) must be this very person as drawn in the attached picture: same face, same eyes and eyebrows, same hair, same skin tone, same body proportions, same robe; only the weapon is removed. "
-                     "The other four are the same person younger and older: keep the eye shape, eyebrow shape, nose, mouth, ears, face marks and skin tone, and change the skull, cheeks, body and clothes with age. Match the attached picture's line weight, black shadow shapes, cel shading and flat colors exactly. ").replace('the attached sheet shows some', 'the attached picture shows one')
+                     "The other four are the same person younger and older: keep the eye shape, eyebrow shape, nose, mouth, ears, face marks and skin tone, and change the skull, cheeks, body and clothes with age. The 45 year old must look clearly twenty years older than the 25 year old: heavier lids, deep lines from nose to mouth, sagging jaw line, thicker body. "
+                     "FIGHTING SPIRIT: all five are trained martial artists. Eyes are alive and focused, back straight, feet planted wide, weight low, hands ready; nobody looks limp, bored or sad. The spirit fits the age: a child who refuses to lose, a hungry trainee, a fighter in full strength, a hardened veteran, an old master at ease. "
+                     "PERSONALITY: this is one particular human being, not a type. Let the temperament and habit below show in the eyes, the mouth, the shoulders and the hands of every figure, with small lived-in details such as calloused taped knuckles, a cowlick or a crooked grin. "
+                     "Match the attached picture's line weight, black shadow shapes, cel shading and flat colors exactly. ").replace('the attached sheet shows some', 'the attached picture shows one').replace('Hands are empty: at the sides, behind the back, folded in front, on the hip or saluting, as each pose says.', 'Hands are empty and do what each pose says.').replace('Every figure stands upright', 'Wrist wraps are always the same green as the sash, never skin-colored or white. Every figure stands upright')
 
 
 def check():
