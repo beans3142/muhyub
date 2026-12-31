@@ -13779,10 +13779,10 @@
     {
       "path": "art/age_sets/list.json",
       "category": "asset",
-      "bytes": 13018,
+      "bytes": 21024,
       "domains": [],
-      "sha256": "6867882268e046fc32ea558255d1760845e22365dfb111cdde3097814b5d7a6b",
-      "lines": 972
+      "sha256": "fd9101dc7b316d5423598d840946a4a2194a3a91a8332302d2625d7060ef00f5",
+      "lines": 1533
     },
     {
       "path": "art/beasts/bear.webp",
@@ -39456,10 +39456,10 @@
     {
       "path": "docs/assets/person-picture-needs.md",
       "category": "document",
-      "bytes": 17682,
+      "bytes": 18022,
       "domains": [],
-      "sha256": "a892ed3d9174a8b19b67b577cd1c0a1bfbd2cc5cb1251c3e906a93f3baea51b0",
-      "lines": 203,
+      "sha256": "3eec0d8f204842e80d1c1eca47dcf8e5d74a31af7bc8b9e5ead72f8774ea0e84",
+      "lines": 204,
       "title": "뽑아야 할 인물 그림",
       "summary": "맞는 그림이 없는 사람은 남의 옷을 입히지 않고 검은 실루엣(`art/chars/SIL_<성별><0 아이·1 어른·2 노인>.webp`)으로 세운다. 판정은 `ui/core.js`의 `misfit`과 `orSil`이다. 그림을 뽑아 `art/chars`에 넣고 부류를 적으면 실루엣은 저절로 사라진다.",
       "role": "design-reference",
