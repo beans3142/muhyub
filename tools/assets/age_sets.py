@@ -516,7 +516,10 @@ def prompt_grow(oid, m=None):
             # 무엇을 하는 사람인지 나이가 바뀌어도 알아볼 수 있어야 한다(2026-12-31 사용자: 칼 든 사람이 나이마다 딴 물건을 들어 누군지 모르게 됨. 꼭 같을 필요는 없고 고려하라).
             hold = ("a child's hint of that life (a toy, a small helper's version, or empty hands)" if i == 0 else
                     "an older person's version of that life, the tool may be put away or replaced by a cane" if i == 4 else "carrying the same main tool or one that clearly belongs to the same life, in a different way")
-            rows.append(f"({i + 1}) age {ages[i]}: {b}; about {hd} heads tall; hair {hr}; clothes of the same kind as in the attached picture, varied for this age; {hold}; {STANCE[(h >> 3 * i) % len(STANCE)]}.")
+            # 관복·갑옷·병졸 옷은 맡은 일이 있어야 입는다. 아이는 그 집 평상복이다.
+            wear = ("ordinary home clothes of a child in the same colors, no official hat, no badge, no uniform, no armor" if i == 0 and cls in ('gov', 'escort') else
+                    "clothes of the same kind as in the attached picture, varied for this age")
+            rows.append(f"({i + 1}) age {ages[i]}: {b}; about {hd} heads tall; hair {hr}; {wear}; {hold}; {STANCE[(h >> 3 * i) % len(STANCE)]}.")
     old = prompt_old('K_sect_g3m')
     view = old[old.index('FRONT VIEW:'):old.index('NO WEAPONS AND NO PROPS')]
     who = ("a trained martial person at every age: living focused eyes, firm feet, a little fighting spirit. Weapons only if the attached picture shows one, and then only in the grown figures" if fight
@@ -524,7 +527,7 @@ def prompt_grow(oid, m=None):
     return (f"The attached picture is an existing character of ours, a {man} of about {age}. Draw THIS SAME PERSON at five ages in one row, youngest on the left, oldest on the right. The {n} figure must be this very person as drawn. "
             "WHO THEY ARE: read from the attached picture what kind of person this is (their clothes, tool, wear and tear, bearing). From the teenager to the middle-aged adult it must stay readable as that same walk of life; never turn a wanderer with a blade into a shopkeeper, or a farmer into a scholar. Small things may change: pose, wear, a second prop, how the tool is held. "
             "First study the attached face: face shape, eye shape, eyebrows, nose, mouth, ears, skin tone, marks, hairstyle. Keep all of them in the other four figures, only younger or older. The skull, cheeks, body, height and clothes change with age. "
-            "If two neighbouring figures could be swapped, the drawing is wrong. The 14 year old still has a child's face; the 25 year old is a grown adult. A child never has wrinkles, scars, grey hair or a beard. "
+            "If two neighbouring figures could be swapped, the drawing is wrong. The 14 year old still has a child's face; the 25 year old is a grown adult. A child never has wrinkles, scars, grey hair or a beard. The first and second figures never hold a tobacco pipe, wine or a wine cup, even if the attached adult does. "
             "Match the attached picture's line weight, black shadow shapes, cel shading and flat colors exactly. Generate one wide landscape image. Full body from head to feet for each, nothing cropped, feet on one common ground line. Leave a clear strip of empty magenta between every two figures, carried things included. "
             "Plain flat #FF00FF background, no shadow on the ground, no text, no numbers, no frames. " + STYLE +
             f"This is {who}. Ancient Chinese setting, no Japanese, Western or modern items. Modest closed clothing. Temperament: {QUIRK[h % len(QUIRK)]}. "
