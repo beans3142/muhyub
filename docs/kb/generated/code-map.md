@@ -2315,7 +2315,7 @@ base: `(없음)`
 | [tools/assets/import_revived_1231b.py](../../../tools/assets/import_revived_1231b.py) | 168 | 직접 src 목록 없음 |
 | [tools/assets/import_tang_art.cjs](../../../tools/assets/import_tang_art.cjs) | 5 | 직접 src 목록 없음 |
 | [tools/assets/item_sheet.py](../../../tools/assets/item_sheet.py) | 70 | 직접 src 목록 없음 |
-| [tools/assets/key_magenta.py](../../../tools/assets/key_magenta.py) | 27 | 직접 src 목록 없음 |
+| [tools/assets/key_magenta.py](../../../tools/assets/key_magenta.py) | 32 | 직접 src 목록 없음 |
 | [tools/assets/looks_grade.json](../../../tools/assets/looks_grade.json) | 475 | 직접 src 목록 없음 |
 | [tools/assets/make_silhouettes.py](../../../tools/assets/make_silhouettes.py) | 13 | 직접 src 목록 없음 |
 | [tools/assets/measure_figures.py](../../../tools/assets/measure_figures.py) | 39 | 직접 src 목록 없음 |
