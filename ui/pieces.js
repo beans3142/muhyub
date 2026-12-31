@@ -88,7 +88,7 @@ const clamp9 = v => Math.max(0, Math.min(255, v));
 const fair = d => { const s = hex(d.skin || '#efc9a0'), l = (s[0] + s[1] + s[2]) / 765, o = mix(s, [238, 214, 196], d.lash ? .35 : .1).map((v, i) => clamp9(v + (l - .74) * [70, 105, 125][i])); /* 모두를 흰 빛으로 반씩 섞던 때는 피부색이 다 같아 보였다(2026-12-31 사용자). 그림에서 얻은 빛의 차이를 오히려 조금 벌린다 */ return '#' + o.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); };
 // 표정. 점눈 얼굴에만 그린다. d.mood가 없으면 평온이다. 언제 어떤 낯을 하는지는 v4/mood.js가 정한다
 //  x는 눈에서 바깥쪽으로 잰 거리, X는 얼굴 가운데서 잰 거리, y는 높이다. 눈과 눈썹은 brow, 입과 눈물과 땀은 mouth가 그린다
-const FACE = (() => { const arc = (u, v, w, c, t) => Math.abs(u) < w && Math.abs(v - c * (u * u - w * w * .5)) < t * (1 - .45 * (u / w) ** 2), line = (u, v, w, k, t) => Math.abs(u) < w && Math.abs(v - k * u) < t * (1 - .35 * (u / w) ** 2), oval = (u, v, a, b) => Math.hypot(u / a, v / b) < 1, LIP = [122, 52, 48], TONGUE = [222, 116, 108], DROP = [126, 184, 222], SHINE = [250, 247, 240];
+const FACE = (() => { const arc = (u, v, w, c, t) => Math.abs(u) < w && Math.abs(v - c * (u * u - w * w * .5)) < t * (1 - .45 * (u / w) ** 2), line = (u, v, w, k, t) => Math.abs(u) < w && Math.abs(v - k * u) < t * (1 - .35 * (u / w) ** 2), oval = (u, v, a, b) => Math.hypot(u / a, v / b) < 1, LIP = [122, 52, 48], TONGUE = [222, 116, 108], DROP = [126, 184, 222], SHINE = [250, 247, 240], EVIL = [240, 232, 214], DARK = [58, 24, 26];
   const tear = (x, y, cx, cy) => oval(x - cx, y - cy, .05, .06) || y >= cy && y < cy + .15 && Math.abs(x - cx) < .05 * (cy + .15 - y) / .15;
   const EYE = {
     웃음: (x, y, X, e) => arc(x, y + .1, .16, -5, .042) && e,
@@ -104,7 +104,13 @@ const FACE = (() => { const arc = (u, v, w, c, t) => Math.abs(u) < w && Math.abs
     나른: (x, y, X, e) => (Math.abs(x) < .12 && Math.abs(y + .115) < .02 || oval(x, y + .12, .075, .1) && y < -.115) && e,
     온화: (x, y, X, e, b) => arc(x, y + .12, .14, 4, .034) && e || arc(x, y - .06, .14, -2.4, .024) && b,
     근심: (x, y, X, e, b) => oval(x, y + .12, .074, .115) && e || line(x, y - .05, .15, -.42, .034) && b,
-    아픔: (x, y, X, e, b) => { const u = x + .02; return Math.abs(u) < .13 && Math.abs(Math.abs(y + .11) - (u + .13) * .42) < .03 && e || line(x, y - .07, .17, .4, .036) && b; } };
+    아픔: (x, y, X, e, b) => { const u = x + .02; return Math.abs(u) < .13 && Math.abs(Math.abs(y + .11) - (u + .13) * .42) < .03 && e || line(x, y - .07, .17, .4, .036) && b; },
+    // 사악한 낯 다섯(사파, 마교, 흑도, 녹림)
+    비웃음: (x, y, X, e, b) => oval(X - (X > 0 ? 1 : -1) * .4 - .02, y + .13, .09, .1) && y < -.11 + x * .15 && e || line(x, y + .1 - x * .15, .13, 0, .022) && e || (X > 0 ? arc(x, y - .12, .17, -3.4, .046) : line(x, y - .0, .19, .42, .046)) && b,
+    음흉: (x, y, X, e, b) => arc(x, y + .1 - x * .28, .16, -4, .04) && e || line(x, y - .07, .19, .5, .044) && b,
+    살기: (x, y, X, e, b, sk) => { const top = -.035 + x * .42; return oval(x, y + .11, .15, .1) && y < top && (oval(x + .01, y + .115, .034, .045) ? [176, 32, 28] : EVIL) || line(x, y - .035, .21, .46, .062) && b || y > top && y < .5 && sk && sk.map(v => v * (.62 + .38 * Math.min(1, Math.max(0, (y - top) / (.5 - top))))); },
+    광소: (x, y, X, e, b) => { const r = X > 0 ? .135 : .105; return oval(x, y + .09, r, r) && (oval(x + .01, y + .09, .036, .036) ? e : Math.hypot(x, y + .09) > r - .028 ? e : EVIL) || arc(x, y - .16, .17, -3, .04) && b; },
+    냉혹: (x, y, X, e, b) => { const t = -.075 + x * .3; return Math.abs(x) < .15 && Math.abs(y - t) < .024 && e || oval(x, y + .1, .046, .075) && y < t && e || line(x, y - .1, .18, .26, .032) && b; } };
   const MOUTH = {
     웃음: (x, y, X) => Math.abs(X) < .2 && y < -.33 && y > -.33 - .17 * Math.sqrt(1 - (X / .2) ** 2) && (y < -.42 ? TONGUE : LIP),
     화남: (x, y, X) => arc(X, y + .41, .14, -5, .034) && LIP,
@@ -118,11 +124,17 @@ const FACE = (() => { const arc = (u, v, w, c, t) => Math.abs(u) < w && Math.abs
     나른: (x, y, X) => oval(X, y + .42, .04, .03) && LIP,
     온화: (x, y, X) => arc(X, y + .4, .1, 5, .024) && LIP,
     근심: (x, y, X) => arc(X, y + .42, .09, -4, .024) && LIP,
-    아픔: (x, y, X) => Math.abs(X) < .15 && Math.abs(y + .42 - .026 * Math.sin(X * 44)) < .032 && LIP };
+    아픔: (x, y, X) => Math.abs(X) < .15 && Math.abs(y + .42 - .026 * Math.sin(X * 44)) < .032 && LIP,
+    // 한쪽 입꼬리만 올라가고 송곳니가 비친다
+    비웃음: (x, y, X) => { const u = X - .05, m = -.43 + (u > 0 ? u * u * 3.6 : 0); return u > .02 && u < .13 && y < m && y > m - .055 * (1 - u / .13) ? SHINE : u > -.17 && u < .17 && Math.abs(y - m) < .026 && DARK; },
+    음흉: (x, y, X) => { if (Math.abs(X) > .24) return false; const m = -.44 + X * X * 3; return y < m + .055 && y > m - .045 ? Math.abs(y - m - .005) < .032 && Math.abs(X) < .2 && Math.abs(((X + 1.025) % .05) - .025) > .005 ? SHINE : DARK : false; },
+    살기: (x, y, X) => arc(X, y + .43, .15, -3.4, .03) && DARK,
+    광소: (x, y, X) => { if (Math.abs(X) > .25) return false; const t = -.33 + X * X * 1.6, d = -.33 + X * X * 1.6 - .2 * Math.sqrt(1 - (X / .25) ** 2); return y < t && y > d ? y > t - .05 && Math.abs(X) < .2 ? SHINE : y < d + .06 ? TONGUE : DARK : false; },
+    냉혹: (x, y, X) => line(X - .02, y + .42, .13, .1, .02) && DARK };
   return { EYE, MOUTH, names: Object.keys(EYE) }; })();
 // 모두 같은 점눈 둘. 앞머리에 가리지 않는 자리에 찍는다. 안대, 까칠한 턱, 깎은 머리 자국만 사람마다 다르다
 const dotEye = (d, h = {}) => { const sk = hex(d.skin), e = hex(d.eyec || '#2b2326'), girl = d.adultF || d.lash || d.head > 1.05, bl = mix(sk, hex('#d98d80'), girl ? .32 : .12), hc = hex(d.hair || '#2f2a2b'), sc = /^x[st]/.test(h.f || '') && mix(sk, hc, .3), stub = d.stub ? mix(sk, hex(d.stub), .3) : h.z === 's' && mix(sk, hc, .26), fe = FACE.EYE[d.mood], fm = FACE.MOUTH[d.mood], bc = mix(hc, [20, 16, 18], .35), hot = d.mood === '난처함' || d.mood === '웃음';
-  return (X, y, z) => { if (sc && y > (z > 0 ? .5 - X * X * .35 : -.35)) return sc; if (z < .2) return sk; const x = Math.abs(X) - .4; if (fm) { const q = fm(x, y, X); if (q) return q; } if (d.patch && X > 0) { if (Math.hypot(x / .17, (y + .08) / .17) < 1) return [43, 40, 48]; } else if (!d.noeye) { if (d.blind && X > 0) { if (Math.abs(y + .1) < .028 && Math.abs(x) < .1) return e; } else if (fe) { const q = fe(x, y, X, e, bc); if (q) return q; } else if (Math.hypot(x / .078, (y + .1) / .125) < 1) return e; }
+  return (X, y, z) => { if (sc && y > (z > 0 ? .5 - X * X * .35 : -.35)) return sc; if (z < .2) return sk; const x = Math.abs(X) - .4; if (fm) { const q = fm(x, y, X); if (q) return q; } if (d.patch && X > 0) { if (Math.hypot(x / .17, (y + .08) / .17) < 1) return [43, 40, 48]; } else if (!d.noeye) { if (d.blind && X > 0) { if (Math.abs(y + .1) < .028 && Math.abs(x) < .1) return e; } else if (fe) { const q = fe(x, y, X, e, bc, sk); if (q) return q; } else if (Math.hypot(x / .078, (y + .1) / .125) < 1) return e; }
     if (stub && y < -.38 - Math.abs(X) * .05 + (Math.abs(X) > .55 ? .25 : 0) && Math.hypot(X / .2, (y + .5) / .06) > 1) return stub; const q = Math.hypot((x - .19) / .13, (y + .33) / .075); return q < 1 ? mix(hot ? mix(sk, [217, 141, 128], d.mood === '웃음' ? .4 : .6) : bl, sk, q * q) : sk; }; };
 
 // ---------- 머리 ----------
