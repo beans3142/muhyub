@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5792ffa4ee9bafa88b284d90583a8c30f707c3a5b387af44d69fb376a2eef020`
+런타임 지문: `b5a6220910912962ae027939aad0c8107692bdb4596c0ae447edca2173b109b8`
 
 ## 도메인별 핵심 경로
 
@@ -2340,7 +2340,7 @@ base: `(없음)`
 | [tools/assets/measure_heads.py](../../../tools/assets/measure_heads.py) | 58 | 직접 src 목록 없음 |
 | [tools/assets/med_anchors.py](../../../tools/assets/med_anchors.py) | 43 | 직접 src 목록 없음 |
 | [tools/assets/palette_swap.py](../../../tools/assets/palette_swap.py) | 128 | 직접 src 목록 없음 |
-| [tools/assets/piece_age.json](../../../tools/assets/piece_age.json) | 653 | 직접 src 목록 없음 |
+| [tools/assets/piece_age.json](../../../tools/assets/piece_age.json) | 664 | 직접 src 목록 없음 |
 | [tools/assets/piece_color.py](../../../tools/assets/piece_color.py) | 39 | 직접 src 목록 없음 |
 | [tools/assets/piece_colors.json](../../../tools/assets/piece_colors.json) | 3292 | 직접 src 목록 없음 |
 | [tools/assets/piece_fix.json](../../../tools/assets/piece_fix.json) | 95 | 직접 src 목록 없음 |
