@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `7cfb1dc4ab81094730bbdc29496a685aee51d647dc2354e6296b01a5087d1b3d`
+런타임 지문: `5f68087ba4dde6ccb07bb350e761d9cb2e9c7de05f307fb9bf6bec58a5a964ca`
 
 ## 도메인별 핵심 경로
 
@@ -1359,7 +1359,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2100 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2107 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #926 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1556,7 +1556,7 @@ base: `(없음)`
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |
-| [v4/grid.js](../../../v4/grid.js) | 71 | 직접 src 목록 없음 |
+| [v4/grid.js](../../../v4/grid.js) | 73 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 61 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 53 | 직접 src 목록 없음 |
 | [v4/hands.js](../../../v4/hands.js) | 130 | 직접 src 목록 없음 |

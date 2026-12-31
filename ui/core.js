@@ -1807,6 +1807,8 @@ function dlg(html, ctx) {
       let who = ctx.by || ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
       // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
       // 「곽위와 마주 섰다.」처럼 주어 없이 한 사람만 마주한 장면 뒤의 말은 그 사람 말이다
+      // 「"누가 그 책을 찾으라 했소?" 고융은 대답 대신 칼을 뽑았다.」: 말 뒤에 상대가 대꾸하는 몸짓이 오면 그 말은 내 말이다. 고융의 이름패가 붙었다(2026-12-31)
+      if (!who && !consec && answered(tk)) who = '나';
       if (!who && !consec && ctx.sm && !/^(제자|사람|상대|손님|무인|아들|딸)$/.test(ctx.sm)) who = ctx.sm;
       if (!who && !consec && ctx.carry) who = ctx.carry; // 「그녀가 은자를 깨물었다. 이빨 자국이 남았다. "가짜다."」
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
@@ -1848,6 +1850,11 @@ const SAY_NOBODY = /(들|목소리|소리|편지|쪽지|방문|소문)$|^(상대
 // 나이·성별만 말하는 말: 수수한 마을 사람이면 된다
 const SAY_FOLK = /(노인|영감|노파|할멈|할미|할머니|할아버지|아이|꼬마|소년|소녀|사내|사내아이|여인|여자|아낙|아낙네|아주머니|아저씨|아재|처녀|총각|새댁|청년|젊은이|동무|이웃|과부|아비|어미)$/;
 const SAY_SECT = /(장로|장문인|사형|사저|사제|사매|사숙|사백|사고|사조|교두|사범|당주|각주|대주|단주|향주|호법|조장|동문|가주|교주|방주|부교주)$/;
+// 이 대사 바로 뒤에 상대의 대꾸(대답 대신·고개를 끄덕)가 오는가. 장마다 끊어 보이므로 온 글에서 찾는다
+function answered(tk) {
+  if (typeof cur === 'undefined' || !cur) return false; const q = cur.q || {}, r = cur.r || {}, full = plain([q.text, ...(r.lines || []).map(l => l && l.t)].filter(Boolean).join(' ')), s = plain(tk).trim(), i = s.length > 3 ? full.indexOf(s) : -1;
+  return i >= 0 && /^\s*[가-힣]{1,8}(?: [가-힣]{1,6})?[은는이가] (?:대답 대신|대답하지 않|대답을 못|대꾸하지 않|고개를 끄덕)/.test(full.slice(i + s.length));
+}
 function speakerPerson(P, s, pool, person) {
   s = String(s || ''); pool = (pool || []).filter(Boolean); const bs = (P && P.bonds) || [], live = b => b.alive !== false;
   const told = (person || dlg.person || {})[s]; if (told) return told;
