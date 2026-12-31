@@ -63,6 +63,8 @@
   {"run": "check_v4seat.cjs --part=1/3", "sec": 200},
   {"run": "check_v4seat.cjs --part=2/3", "sec": 200},
   {"run": "check_yards.cjs", "sec": 20},
+  {"run": "check_yardgates.cjs", "sec": 20},
+  {"run": "check_rooms.cjs", "sec": 20},
   {"run": "check_tilecity.cjs --part=0/2", "sec": 160},
   {"run": "check_tilecity.cjs --part=1/2", "sec": 160},
   {"run": "check_homemap.cjs --part=1/2", "sec": 29},

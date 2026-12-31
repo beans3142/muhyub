@@ -24,7 +24,7 @@ const STALL = {
 const BULK = /^(상자더미|나무상자|덮은짐|곡식자루|빼앗은짐)$/, BOOK = /책방|서원$|동네서당/, HALL = /장경각|장서|서고|서각|서경대/;
 let o = null, g = null, L = [], cells = [], near0 = null, tick = 0; const chest = [];
 const lair = s => !!s && s.kind === 'x' && G.TILECITY.isLair(s), ours = (P, s) => !!(s && (s.mine || P.lot && lair(s) && /^(산채|채주)$/.test(P.lot.k) || P.member && (s.id === 'f:' + P.member.fid || s.x && s.x.f && s.x.f.id === P.member.fid) || P.member && (LIFE.facDef(P.member.fid) || {}).lad === 'bandit' && lair(s)));
-const put = (k, key, x, y, w, d, e = {}) => { const c = g.stand(x + w / 2, y + d / 2, 2); L.push(Object.assign({ k, key: `${o.id}|${key}`, x, y, w, d, z9: c ? g.z(c[0] + .5, c[1] + .5) : null /* 벼랑 아래에서는 손이 닿지 않는다 */ }, e)); };
+W.ours = ours; const put = (k, key, x, y, w, d, e = {}) => { const c = g.stand(x + w / 2, y + d / 2, 2); L.push(Object.assign({ k, key: `${o.id}|${key}`, x, y, w, d, z9: c ? g.z(c[0] + .5, c[1] + .5) : null /* 벼랑 아래에서는 손이 닿지 않는다 */ }, e)); };
 const fill = P => { for (const c of cells) if (g) g.solid[c[0] * g.n + c[1]] = 0; cells = []; chest.length = 0; L = []; near0 = null; o = S().plan(); g = S().grid(); if (!o || !g || o.road) return;
   for (const q of o.stuff || []) { const c = o.at(Math.floor(q.i), Math.floor(q.j)), w = c && c.own, k = `${q.n}|${q.i.toFixed(1)}|${q.j.toFixed(1)}`, a = [q.i, q.j, q.w, q.d];
     if (lair(w) && BULK.test(q.n)) put('짐', k, ...a, { own: w, n: q.n }); else if (w && /^[fpxm]$/.test(w.kind) && q.n !== '책평상') continue; /* 문파 마당의 채반은 그 문파의 살림이다 */
@@ -103,6 +103,7 @@ const READ = {
 };
 const secret = (P, s) => !!(s.own && s.own.kind === 'f' && !(P.member && s.own.id === 'f:' + P.member.fid));
 const read = (P, k, sly) => { const q = READ[k], z = st(P); if (sly) { const l = W.eyes(sly); if (l.length) { z.read = now(P); return CAUGHT(P, 'hands3', { m: nearest(l), s: sly, cry: '거기 누구십니까?' }); } } z.read = now(P); z.n9 = z.n9 || {}; const n = z.n9[k] = (z.n9[k] || 0) + 1; z.books++; if (n <= q[1].length) { LIFE._in.grow(P, q[0], sly ? .05 : .03); say(P, q[1][n - 1]); } else { LIFE._in.grow(P, q[0], .01); tell('전에 읽은 데를 다시 폈다. 처음 볼 때 지나친 글자가 몇 개 있었다.'); } F().hour = Math.min(23, F().hour + 2); };
+W.page = (P, k) => read(P, k); // 방 안의 책장(v4/room_hold.js)
 W.list = (P, s) => { const l = [], add = (t, f) => l.push({ t, f }), blind = (P.traits || []).some(t => t.n === '문맹'); switch (s.k) {
   case '궤짝': if (rested(P, s.key, 24)) { if (rested(P, s.key + '들킴', 1)) { if (rested(P, s.key + '바늘', 1)) add('바늘로 자물쇠를 딴다', () => crack(P, s, false)); add(s.den ? '자물쇠를 부순다. 소리가 난다' : '자물쇠를 부순다', () => crack(P, s, true)); } } break;
   case '짐': add(s.dock ? '상자 하나를 슬쩍 연다' : '짐을 뒤진다', () => sack(P, s)); break;
