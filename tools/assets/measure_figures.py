@@ -13,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 D = os.path.join(ROOT, 'art', 'chars')
 out = {}
 for f in sorted(os.listdir(D)):
-    if not f.endswith('.png') or f.startswith('_'):
+    if not f.endswith(('.png', '.webp')) or f.startswith('_'):
         continue
     a = np.array(Image.open(os.path.join(D, f)).convert('RGBA'))[:, :, 3] > 40
     rows = np.where(a.any(1))[0]
@@ -33,7 +33,7 @@ for f in sorted(os.listdir(D)):
         if any(e - s >= need and abs((s + e) / 2 - cx) < win + (e - s) / 2 for s, e in zip(st, en)):
             top = y
             break
-    out[f[:-4]] = [a.shape[0], t, top, b]
+    out[os.path.splitext(f)[0]] = [a.shape[0], t, top, b]
 with open(os.path.join(ROOT, 'art', 'figure_bbox.json'), 'w') as fp:
     fp.write('{\n' + ',\n'.join(f'"{k}":{json.dumps(v)}' for k, v in out.items()) + '\n}\n')
 print(len(out), 'pictures measured')

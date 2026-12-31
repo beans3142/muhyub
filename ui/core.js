@@ -1315,7 +1315,9 @@ function auraOf(x, isPlayer) {
 const tangArtRevision=id=>/^V2_(dangsomi|dangseol|wisocheong)(?:_s[0134])?$/.test(artFile(id))?'?v=1227':'';
 const beastPic = id => !!window.BEASTART && BEASTART.is(id);
 const faceSrc = id => beastPic(id) ? BEASTART.src(id) : id ? `art/thumbs/${artFile(id)}.webp${tangArtRevision(id)}` : '';
-const bodySrc = id => beastPic(id) ? BEASTART.src(id) : id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` : '';
+// 전신 그림은 주연(V2_*, M25)만 PNG이고 나머지는 webp다. tools/assets/charfile.py가 같은 규칙으로 저장한다
+const artExt = id => /^(V2_|M25$)/.test(id) ? 'png' : 'webp';
+const bodySrc = id => beastPic(id) ? BEASTART.src(id) : id ? `art/chars/${artFile(id)}.${artExt(artFile(id))}${tangArtRevision(id)}` : '';
 const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
 // 색을 바꾼 그림이 이미 만들어져 있으면 처음부터 그 그림을 쓴다. 다시 그릴 때마다 원본이 잠깐 비쳐 피부·옷색이 깜빡이지 않게
 const imgTag = (id, cls = '', big = false) => { if (!id) return ''; const pal = String(id).split('~')[1], src = big ? bodySrc(id) : faceSrc(id), done = palKnown(pal) && palCache.get(new URL(src, location.href).href + '|' + pal); return `<img class="${cls}" src="${done || src}"${palKnown(pal) && !done ? ` data-pal="${pal}" onload="palSwap(this)"` : ''} onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">`; };

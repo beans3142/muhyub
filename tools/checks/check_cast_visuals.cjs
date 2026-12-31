@@ -39,7 +39,7 @@ let images = 0, people = 0;
 for (const [name, c] of Object.entries(ctx.V2_CAST_PORTRAITS)) {
   if (c.stages.length) people++;
   for (const [, id] of c.stages) {
-    assert.ok(fs.existsSync(path.join(root, 'art/chars', id + '.png')), name + ' body');
+    assert.ok(require('../assets/charfile.cjs').hasChar(id), name + ' body');
     assert.ok(fs.existsSync(path.join(root, 'art/thumbs', id + '.webp')), name + ' thumb');
     images++;
   }

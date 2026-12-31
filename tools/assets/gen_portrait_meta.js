@@ -101,7 +101,7 @@ function clsOf(id) {
 const MOOD = [['sly', /sly|shrewd|cunning|smirk|mischievous|calculating/i], ['cold', /stern|cold|serious|grim|scowl|fierce|cruel|blank/i],
   ['proud', /arrogant|haughty|proud|confident|sneer/i], ['shy', /\bshy|nervous|timid|wary/i], ['warm', /cheerful|smil|grin|kind|gentle|friendly|laugh|bright/i], ['calm', /calm|serene|tired|bored/i]];
 // 그만 쓰는 그림(2026-12-09 사용자: 「위 캐릭터 이미지 그만쓰자 어색함, 이런 캐릭터 더 있는지 점검」). 그림체가 혼자 우스꽝스러운 아이 그림:
-// 이 빠진 채 히죽대거나 일그러진 얼굴. 파일은 art/chars/_<id>.png로 옮겨 두어 목록(gen_art_index)에서도 빠진다
+// 이 빠진 채 히죽대거나 일그러진 얼굴. 파일은 art/chars/_<id>.webp로 옮겨 두어 목록(gen_art_index)에서도 빠진다
 const RETIRED = new Set(['E04_n2', 'A01_2', /* 두 장은 2026-12-31에 Z_shady_7·Z_civ_27로 살렸다 */ 'A02_3', 'A07_2', 'K_sect_km', 'K_sect_km_2',
   // 2026-12-24 사용자: 만두 든 그림 정리. 문파 무복 차림이라 싸우는 사람에게만 가는 옷인데 만두를 먹고 있어 아무에게도 못 준다
   'K_sect_km_2_s2']);

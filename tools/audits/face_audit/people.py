@@ -8,6 +8,6 @@ l = sorted(l.values(), key=str); random.Random(seed).shuffle(l); l = [v for v in
 W, H, N = 135, 235, 14; f = ImageFont.truetype('C:/Windows/Fonts/malgun.ttf', 12)
 im = Image.new('RGB', (W * N, (H + 36) * ((len(l) - 1) // N + 1)), (165, 170, 165)); d = ImageDraw.Draw(im)
 for i, v in enumerate(l):
-    x, y = i % N * W, i // N * (H + 36); a = Image.open(f'art/chars/{v[6]}.png').convert('RGBA'); a = a.crop(a.getbbox()); a.thumbnail((W - 4, H - 4)); im.paste(a, (x + (W - a.width) // 2, y + H - a.height), a)
+    x, y = i % N * W, i // N * (H + 36); a = Image.open(next(p for p in (f'art/chars/{v[6]}.webp', f'art/chars/{v[6]}.png') if os.path.exists(p))).convert('RGBA'); a = a.crop(a.getbbox()); a.thumbnail((W - 4, H - 4)); im.paste(a, (x + (W - a.width) // 2, y + H - a.height), a)
     d.text((x + 2, y + H), v[3][:12], font=f, fill=(0, 0, 0)); d.text((x + 2, y + H + 16), f"{'여' if v[1] == 'f' else '남'}{v[2]} {v[4][:9]}{'가족' if v[5] else ''}", font=f, fill=(90, 0, 0))
 im.save(out, quality=88)

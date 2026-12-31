@@ -15,12 +15,12 @@ const GROUPS = [
   ['roster_v2cast.json', 'ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년)'],
   ['roster_npc2.json', '2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s)'],
 ];
-const has = id => fs.existsSync(path.join(root, 'art', 'chars', id + '.png'));
+const has = require('./charfile.cjs').hasChar;
 const ageOf = r => r.age ?? (Number(((r.prompt || '').split('Character (')[1] || '').match(/(\d{1,3})(?: years old)?(?=\s*[:,]|\s+but)/)?.[1]) || '');
 const sexOf = r => ({ male: '남', female: '여', m: '남', f: '여' })[r.sex] || (/\(a (?:woman|girl)\)/.test(r.prompt || '') ? '여' : /\(a (?:man|boy)\)/.test(r.prompt || '') ? '남' : '');
 const lookOf = r => { const p = r.prompt || ''; const m = p.match(/Character \([^)]*\): ([^:]*)/) || p.match(/Character \([^)]*\)[^:]*: ([^,.]*)/) || p.match(/(?:Background|Scene)[^:]*: ([^,.]*)/i); return m ? m[1].trim() : ''; };
 const out = ['# 초상 그림 목록', '', '`node tools/assets/gen_art_index.js`가 `art/roster*.json`에서 만든다. 손으로 고치지 않는다.', '',
-  '그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.', ''];
+  '그림 파일은 `art/chars/<id>.webp`(전신, 주연 `V2_*`와 `M25`는 `.png`), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.', ''];
 let total = 0, made = 0;
 for (const [file, title] of GROUPS) {
   const p = path.join(root, 'art', file);
@@ -34,7 +34,7 @@ for (const [file, title] of GROUPS) {
 out.splice(6, 0, `전체 ${total}장 중 ${made}장 있음.`, '');
 fs.writeFileSync(path.join(root, 'art', 'INDEX.md'), out.join('\n'));
 // 게임이 쓰는 그림 목록(art/fac_art.js)도 실제 파일로 다시 쓴다. 없는 그림을 고르지 않게 한다
-const ids = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).sort();
+const ids = require('./charfile.cjs').charIds();
 // 물건 그림(art/items/<id>.webp, tools/assets/item_sheet.py)도 같은 파일에 적는다
 const itemDir = path.join(root, 'art', 'items');
 const items = fs.existsSync(itemDir) ? fs.readdirSync(itemDir).filter(f => /\.webp$/.test(f)).map(f => f.slice(0, -5)).sort() : [];

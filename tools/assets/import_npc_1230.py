@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 from scipy import ndimage
+from charfile import save_char
 
 root = Path(__file__).resolve().parents[2]
 src = Path(sys.argv[1])
@@ -32,7 +33,7 @@ for row in rows:
     im = Image.fromarray(a)
     im = ImageOps.expand(im.crop(im.getbbox()), 12, (0, 0, 0, 0))
     im.thumbnail((1254, 1254), Image.Resampling.LANCZOS)
-    im.save(root / 'art/chars' / (row['id'] + '.png'), optimize=True)
+    save_char(im, row['id'])
     left, top, right, bottom = im.getbbox()
     head = im.crop((left, top, right, top + int((bottom - top) * .38)))
     ImageOps.contain(head, (180, 180), Image.Resampling.LANCZOS).save(root / 'art/thumbs' / (row['id'] + '.webp'), quality=90)

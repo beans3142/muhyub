@@ -28,7 +28,7 @@ for (const id of IDS) {
     }
   }
   const none = OK[id].filter(s => !hit.has(s)); assert.deepEqual(none, [], `${id}: 한 번도 안 뜨는 그림`);
-  for (const s of OK[id]) assert.ok(fs.existsSync(path.join(root, 'art/chars', PRE[id] + s + '.png')) && fs.existsSync(path.join(root, 'art/thumbs', PRE[id] + s + '.webp')), PRE[id] + s);
+  for (const s of OK[id]) assert.ok(require('../assets/charfile.cjs').hasChar(PRE[id] + s) && fs.existsSync(path.join(root, 'art/thumbs', PRE[id] + s + '.webp')), PRE[id] + s);
 }
 assert.equal(Object.values(OK).flat().length, 36);
 // 남의 장면에 나온 주연은 그 장면의 옷 표를 쓰지 않는다
