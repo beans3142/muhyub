@@ -19,7 +19,7 @@ DIRS = ('art/', 'data/', 'engine/', 'ui/', 'v2/', 'v4/')
 def wanted(p):
     if p in FILES:
         return True
-    if not p.startswith(DIRS) or p.startswith('art/source/') or p.endswith('.md'):
+    if not p.startswith(DIRS) or p.startswith(('art/source/', 'art/age_sets/')) or p.endswith('.md'):
         return False
     return not (p.startswith('art/') and p.endswith('.json'))
 
