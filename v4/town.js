@@ -78,7 +78,7 @@ T.talk = (P, m) => { if (m.ring9) return V4.ring.talk(P, m); if (m.hong) return 
 // 말을 걸 수 있는 가장 가까운 사람. 두 걸음 안
 // 바로 앞에 선 남의 집 대문. 이미 들여 준 집이면 두드릴 것이 없다
 T.gate = () => { const st = S(), me = st.me; if (!me || !o || !g) return null; const i = Math.floor(me.x), j = Math.floor(me.y); for (const q of [st.door(i + ',' + (j - 1)), st.door((i - 1) + ',' + j)]) if (q && q.k !== 'home' && q.out[0] === i && q.out[1] === j && !g.pass.has(q.k)) return q; return null; };
-T.near = () => { const st = S(), me = st.me; if (!me || !o) return null; let b = null; for (const m of st.folk) { if (!seen(m) || m.thing || m.hid || m.beast && !m.mine || m.kind === 'mate' || m.troop) continue; const d = st.near(m, me) - (m.prop || m.stall ? .5 : 0) - (m.ring9 ? 1.2 : 0) /* 비무대의 서기는 구경꾼보다 먼저 */ - (m.who ? .3 : 0); if (d < 2.7 && (!b || d < b[0])) b = [d, m]; } return b && b[1]; };
+T.near = () => { const st = S(), me = st.me; if (!me || !o) return null; let b = null; for (const m of st.folk) { if (!seen(m) || m.thing || m.hid || m.beast && !m.mine || m.kind === 'mate' || m.troop) continue; const d = st.near(m, me) - (m.prop || m.stall || m.shop || m.ride ? .55 : 0) - (m.ring9 ? 1.2 : 0) /* 비무대의 서기는 구경꾼보다 먼저 */ - (m.who ? .12 : 0) + (m.mate9 ? .35 : 0) /* 늘 곁에 있는 동행이 다른 사람을 가로채지 않는다 */; if (d < .95 && (!b || d < b[0])) b = [d, m]; } return b && b[1]; };
 
 // ---------- 집 ----------
 // 담을 넘어 남의 마당에 내려섰다. 식구가 있으면 나와서 묻고, 나가지 않으면 대문 밖으로 내보낸다. 밤에는 자느라 모를 때가 많다

@@ -446,6 +446,8 @@ function lookAge(P) {
 }
 // 상대는 언제 경지에 올랐는지 모르므로 마흔에 올랐다고 보고 그 뒤 세월만 느리게 센다
 const npcLook = (age, realm) => age == null || !(realm >= 5) || age <= 40 ? age : 40 + (age - 40) * AGE_RATE(realm);
+// 지도 화면의 주인공은 슬픈 밤에도 무서운 자리에도 늘 서 있다. 활짝 웃거나 나무칼을 치켜들거나 큰 몸짓을 하는 그림은 어느 장면에나 맞지 않아 차분한 그림으로 바꾼다(2026-12-31)
+const LOUD_KID = { A01_n1: ['A01'], A02: ['A02_n3', 'A02_2'], A02_n1: ['A02_n3', 'A02_2'], A02_n4: ['A02_n3', 'A02_2'], A02_n2: ['A05_n1', 'A05_3'], A05: ['A05_n1', 'A05_3'], A05_2: ['A05_n1', 'A05_3'], A03_3: ['A03_2'] };
 function portrait(P) {
   const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
   const age = lookAge(P);
@@ -462,13 +464,14 @@ function portrait(P) {
   const outfit = playerArt(age === P.age ? P : Object.assign(Object.create(P), { age }));
   // 피부 톤은 지금 사는 처지를 따라 바뀐다(밭일을 그만두고 글을 읽으면 차츰 희어진다)
   const tone = toneOf(P.career || (P.origin && P.origin.career), '', wb, P.seed);
-  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${P.member ? P.member.fid : ''}|${P._face && propArt(P._face.id) && ((P.realm || 0) > 0 || P.member) ? 'np' : ''}${age >= 16 && age < NEWBIE && P.career && !P.member ? 'y' : ''}`; /* 찜기 든 얼굴로 무공을 시작하면 다시 고른다 */
+  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${P.member ? P.member.fid : ''}|${P._face && propArt(P._face.id) && ((P.realm || 0) > 0 || P.member) ? 'np' : ''}${age >= 16 && age < NEWBIE && P.career && !P.member ? 'y' : ''}${window.V4 && age < 10 ? 'c' : ''}`; /* 찜기 든 얼굴로 무공을 시작하면 다시 고른다 */
   if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, age, P.sex)) {
     // 문파 무복을 입던 어른이 문파를 나오면 같은 얼굴에 옷 색만 바꾼다(경국지색과 같은 규칙). 문파를 옮겨도 얼굴은 그대로 두고 새 문파 색을 칠한다
     const old = P._face && age >= 16 && P._face.reborn === reborn && /^K_sect/.test(P._face.id) && compatibleArt(P._face.id, age, P.sex) ? P._face.id : null, mf = P.member && L.facDef(P.member.fid);
     const worn = old && !outfit && (mf ? KID_SECT(mf) && facWear(mf, old) && facPaint(mf, old) : !P.career && !P.force && P.flags && P.flags.ronin && old.replace(/~[^+]*/, '~' + EX_JEONG_PAL[(P.seed || 0) % EX_JEONG_PAL.length]));
     const kid = age < 16 && mf && facKid({ name: 'P#' + P.seed, sex: P.sex, age, fid: mf.id }, null);
     let id = worn || kid || variant(rawPortrait(age === P.age ? P : Object.assign(Object.create(P), { age })), P.seed, age, tone);
+    if (window.V4 && age < 10 && !worn && !kid) { const b = id.split('~')[0]; if (LOUD_KID[b]) { const l = LOUD_KID[b], v = l[(P.seed || 0) % l.length]; id = id.replace(b, v); } }
     if (mf && !kid) id = noHue(id);
     // 키 색으로 그린 NPC 그림을 주인공이 쓸 때도 칠한다: 문파 무복(K_sect)은 문파 색, 직업·승복 그림(pal)은 사람마다 고른 색(안 칠하면 파랑·초록 키 색이 그대로 보인다)
     if (worn || kid) { /* 이미 칠했다 */ }
@@ -2004,7 +2007,7 @@ const Game = {
           if (q.notice || (talked && !lines.length && (talked === 1 || !deltas.length)) /* 바뀐 것은 장면의 끝 장에서 이미 보았다 */ || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
           { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick', 'bout'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
             if (!this.auto && nextAsk && sameThread(q, r.value) && !/["“]/.test(plain(keep.map(l => l.t).join(' '))) && plain(keep.map(l => l.t).join(' ')).length <= 160) { carry = { snap, pick, lines: keep }; continue; } } // 대사가 섞인 결과는 대사창 그대로 보인다
-          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines, deltas, notes, face, month: q.month, cont: nextAsk, spot: q.at }); // spot: 결과 배경이 갈림길과 같은 자리에 머문다(2026-12-14 명절 잔치 화면 QA: 장원 안뜰이 결과에서 거리로 바뀜). r.at은 v2 화면이 줄 번호로 쓴다
+          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines: P.walks ? allLines(P, from).filter(l => l.cls === 'pick' || lines.includes(l)) : lines /* 지도 화면은 고른 뒤 일어난 일을 적은 줄도 읽힌다(v2/index.html pastPick) */, deltas, notes, face, month: q.month, cont: nextAsk, spot: q.at }); // spot: 결과 배경이 갈림길과 같은 자리에 머문다(2026-12-14 명절 잔치 화면 QA: 장원 안뜰이 결과에서 거리로 바뀜). r.at은 v2 화면이 줄 번호로 쓴다
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
           if (this.run !== run) return;
         }
