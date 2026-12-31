@@ -7789,7 +7789,7 @@ function* meetSomeone(P) {
   if (P.member && P.R() < 0.35) { const mf = facDef(P.member.fid), gate = ['sect', 'clan'].includes(mf.lad); n = makeNpc(P, gate ? (sexW === 'f' ? '사매' : '사형') : (sexW === 'f' ? '같은 패의 여인' : '같은 패의 사내'), [-1, 0]); n.org = mf.n; scene = mf.lad === 'sect' ? ['같은 사문의', '연무장'] : mf.lad === 'clan' ? ['같은 세가의', '연무장'] : mf.lad === 'bandit' ? ['같은 산채의', '산채 마당'] : [`같은 ${mf.n}의`, '거리']; }
   else { scene = pk(P, MEET); n = makeNpc(P, sexW === 'f' ? '아가씨' : '젊은이', [-4, -1]); }
   n.sex = sexW; fleshOut(P, n);
-  const text = `${atText(P, scene[1])}에서 ${scene[0].replace(new RegExp('^' + scene[1] + '에서 '), '')} ${n.sex === 'f' ? '여인' : '사내'} ${n.name}. 자꾸 눈길이 간다.`;
+  const text = `${atText(P, scene[1])}에서 ${scene[0].replace(new RegExp('^' + scene[1] + '에서 '), '')} ${n.sex === 'f' ? '여인' : '사내'} ${J(n.name, '이가')} 눈에 들어왔다. 자꾸 눈길이 간다.`;
   // 2026-12-09 선택지 세분화: 얼굴이 아니어도 말솜씨·글·작은 선물로 다가갈 수 있다(가진 것에 따라)
   const way = [['말을 건다', '풍모', '풍모', 0], ['그냥 지나친다', '', null, 0]];
   if (baseOf(P, '지략') >= 65) way.push(['우스갯소리로 말을 붙인다', '말재주', '지략', 0]);

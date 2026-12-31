@@ -437,12 +437,12 @@ V.hook = function* (P, h, mo) {
     const f = i.facDef(u.fid); if (!f || !i.factionAlive(P, f.id)) return;
     // 등진 뒤 처음 오는 추격에 옛 스승이 살아 있으면 스승이 혼자 온다(원장 L-A326, data/act_after.js)
     { const m = LIFE.masterHunter && LIFE.masterHunter(P, f); if (m) { (P.flags.masterHunted = P.flags.masterHunted || {})[f.id] = P.year; yield* LIFE.ACT.run(P, { id: 'px_master_hunt', n: '옛 스승', arg: { m, f } }, mo); return; } }
-    const text = `${lead} ${f.n}에서 사람이 왔다. ${i.J(n.name, '이가')} 길을 막고 말했다. "사문의 무공을 두고 가라."`;
+    const text = `${lead} ${f.n}에서 사람이 왔다. ${i.J(n.name, '이가')} 길을 막고 말했다. "우리 무공을 두고 가라."`;
     const per = i.perceive(P, n);
     const C = [
       { t: '맞선다', c: '싸움', ok: ['fame+200', 'rep-20'], bad: ['hurt:중상', 'rep-10'], fac: f.id,
         okT: `${i.J(n.name, '이가')} 무릎을 꿇은 채 웃었다. "사문은 사람을 또 보낼 거다." 길에 떨어진 그의 칼자루에 ${f.n}의 표식이 새겨져 있었다.`,
-        badT: `칼이 손에서 튕겨 나갔다. ${i.J(n.name, '이가')} 숨을 고르며 말했다. "오늘은 경고다. 다음엔 사문의 어른이 오신다."` },
+        badT: `칼이 손에서 튕겨 나갔다. ${i.J(n.name, '이가')} 숨을 고르며 말했다. "오늘은 경고다. 다음엔 우리 어른이 직접 오신다."` },
       { t: '떠나온 사문의 무공을 스스로 폐한다', c: '없음', ok: ['rep+30'], seal: 1, fac: f.id },
       { t: '옛정에 호소한다', c: '성품', dc: 60, ok: ['rep+10'], bad: ['hurt:경상'], fac: f.id,
         okT: `산문에서 보낸 첫해, 새벽마다 돌계단을 쓸던 이야기를 꺼냈다. ${i.J(n.name, '이가')} 칼끝을 내리고 오래 말이 없었다. "이번엔 못 찾은 것으로 하겠소." 그는 돌아서서 다시 보지 않았다.`,

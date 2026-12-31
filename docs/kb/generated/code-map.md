@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `0c8ab648dca8878b2dcb7f2b9f92f5312104527f7c4c796afae90f300122ac72`
+런타임 지문: `6f15231c1e005f705ab363bfebde4b4d62579bc5f33a9222006613744f458d25`
 
 ## 도메인별 핵심 경로
 
@@ -1319,7 +1319,7 @@ base: `(없음)`
 | [engine/relationships/consent.js](../../../engine/relationships/consent.js) | 145 | v2/index.html #680 |
 | [engine/relationships/continuity.js](../../../engine/relationships/continuity.js) | 110 | v2/index.html #424 |
 | [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) | 179 | v2/index.html #295 |
-| [engine/relationships/known.js](../../../engine/relationships/known.js) | 92 | v2/index.html #742 |
+| [engine/relationships/known.js](../../../engine/relationships/known.js) | 93 | v2/index.html #742 |
 | [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 161 | v2/index.html #280 |
 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v2/index.html #281 |
 | [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 132 | v2/index.html #856 |
@@ -1484,7 +1484,7 @@ base: `(없음)`
 | [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 581 | v2/index.html #535 |
 | [v2/engine/activities/milk.js](../../../v2/engine/activities/milk.js) | 69 | v2/index.html #626 |
 | [v2/engine/activities/outing.js](../../../v2/engine/activities/outing.js) | 250 | v2/index.html #550 |
-| [v2/engine/activities/partings.js](../../../v2/engine/activities/partings.js) | 201 | v2/index.html #553 |
+| [v2/engine/activities/partings.js](../../../v2/engine/activities/partings.js) | 202 | v2/index.html #553 |
 | [v2/engine/activities/pill_envy.js](../../../v2/engine/activities/pill_envy.js) | 44 | v2/index.html #642 |
 | [v2/engine/activities/side.js](../../../v2/engine/activities/side.js) | 79 | v2/index.html #581 |
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #468 |

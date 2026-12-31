@@ -187,6 +187,7 @@ function* part(P, n, k) {
 function* meet(P, n, vis) {
   const p = n.parted, d = D[p.k].back, side = p.rel === '제자' || DOWN.includes(p.rel) ? 'down' : 'up';
   p.met = P.year; if (LIFE.GROW) LIFE.GROW.mark(P, n);
+  if (!vis && P.walks && p.at && p.at !== P.place && G.PLACES2[p.at]) I().say(P, `볼일이 있어 ${G.PLACES2[p.at].n}까지 먼 길을 갔다.`, '', P.month || 1); // 대동에 살면서 느닷없이 금릉 객잔에 들렀다(2026-12-31 손 플레이)
   const out = yield* LIFE.LEV.script(P, scr(`back_${p.k}_${side}`, d.t, d[side]), { n, vars: varsOf(P, n, p.k), tags: tagsOf(P, n, vis) });
   if (n.alive === false || !P.alive) return; n.met = P.year; n.contact = 'near';
   if (out) p.mark = [...new Set((p.mark || []).concat(out))]; if (out === '도움') p.fort = Math.min(2, p.fort + 1);

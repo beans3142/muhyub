@@ -38,6 +38,7 @@
     // 「서리 김가」「아이 염세표」처럼 하는 일이 바로 앞에 있으면 이름만 뺀다
     t = t.replace(new RegExp(`((?:^|[^가-힣])(?:[가-힣]{0,4})(?:아이|인부|서리|포졸|흉적|도적|상인|장수|무사|무인|노인|사내|여인|일꾼|주인|하인|처녀|총각|맏아들|거지|의원|교도|졸개|사냥꾼|기녀)) ${esc(nm)}(이었다|였다|이|가|은|는|을|를|과|와)?(?=$|[^가-힣]|에게|의|도|만|한테)`, 'g'), (m, w, j) => { const k = bat(w); return w + (!j ? '' : PT[j] ? PT[j][k ? 0 : 1] : k ? '이었다' : '였다'); });
     if (!t.includes(nm)) return t;
+    if (/^(노인|아이|사내|여인|의원)$/.test(st.a)) t = t.replace(new RegExp(`${esc(nm)}(?= ${st.a})`, 'g'), '\u0001').replace(/\u0001 /g, ''); // 「엽산 노인은」의 이름을 가리면 「노인 노인은」이 되었다(2026-12-31)
     return t.replace(re, (m, j) => { if (!j) return st.a; if (PT[j]) return st.a + PT[j][b ? 0 : 1];
       if (j === '으로' || j === '로') return st.a + (b && b !== 8 ? '으로' : '로'); if (/^(이나|나)$/.test(j)) return st.a + (b ? '이나' : '나');
       if (/였다|이었다/.test(j)) return st.a + (b ? '이었다' : '였다'); if (/라$/.test(j)) return st.a + (b ? '이라' : '라'); return st.a + (b ? '이다' : '다'); });
