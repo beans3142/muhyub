@@ -6,10 +6,10 @@
 //          ④ 직책 묶음(수장·장로·관리·승려·도사·산적·노인·아이…)과 그림 묶음이 다름
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const root = path.join(__dirname, '..', '..');
-const ctx = vm.createContext({ console, Set, Map, localStorage: { getItem: () => null, setItem() {} }, document: {} });
+const ctx = vm.createContext({ console, Set, Map, localStorage: { getItem: () => null, setItem() {} }, document: { addEventListener() {} }, addEventListener() {}, location: { hostname: 'check', search: '', href: '' } });
 ctx.window = ctx;
 const html = fs.readFileSync(path.join(root, 'tools', 'lib', 'base_scripts.html'), 'utf8');
-for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
+for (const [, file] of html.matchAll(/<script src="([^"?]+)/g)) if (!/^ui\/(relationships|statuses|cutscenes|account)\.js$/.test(file)) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
 const args = process.argv.slice(2), N = +(args.find(a => /^\d+$/.test(a)) || 60), ROWS = args.includes('--rows');
 // 그림 설명(로스터 ko)
 const desc = {};
