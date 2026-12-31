@@ -979,7 +979,7 @@ function namedStage(id, age) {
 function npcFace(n, P) {
   // 사이드 스토리가 정해 준 얼굴(v2/engine/activities/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
   if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) { const f = n.fid && L.facDef(n.fid); const c = f ? facPaint(f, n.face) : n.face; return c.includes('~') ? c : keyPal(c, n.name || n.role || c, n.wb); } // 키 색 무복이면 그 세력 색을, 키 색 평상복이면 사람마다 다른 옷 색을 입힌다
-  if (n && BEAST_ROLE.test(n.role || '')) return null;
+  if (n && (n.beast || BEAST_ROLE.test(n.role || ''))) { return null; } // 짐승에게 사람 얼굴을 빌려 주지 않는다. v4에서는 지도 위의 그 짐승이 그대로 보인다
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
   // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
   { const nm = (window.NAMED || []).find(x => (x.name === n.name || x.name === n.secular) && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }

@@ -1539,6 +1539,7 @@ function perceive(P, n) {
   const martialRole = n.martial || !kinRole && (n.org || /무사|무인|고수|검객|도객|제자|사[형제저매숙백]|장로|교두|표사|표두|자객|살수|산적|수적|마적|두목|채주|녹림|흑도|왈패|교도|마인|무관|포쾌|금의위|위사|관병|낭인|협객|당주|호법|문도/.test(n.role || ''));
   // 이름 자리에는 이름만, 겉으로 본 솜씨는 따로 된 문장으로(2026-12-24: 「총채주의 사자 아직 내공이 얕아 보이는 녹림의 사자가」). txt는 표·귀띔처럼 한 덩이로 쓰는 자리용이다
   //  who: 문장 속 이름 자리에 넣을 말 · see: 그 뒤에 놓을 문장(없으면 빈 글)
+  if (n.beast) return { txt: n.name, level: 'unknown', know: null, who: n.name, see: (n.realm || 0) > P.realm ? '덩치가 먼저 눈에 들어왔다. 정면으로 받을 몸이 아니었다.' : (n.realm || 0) === P.realm ? '숨소리가 거칠었다. 물러설 생각은 없어 보였다.' : '사나웠지만 움직임은 눈에 읽혔다.' }; // 짐승에게 직함과 경지를 붙이지 않는다
   const out = (txt, level, know) => ({ txt, level, know, who: `${orgName}${n.role || '사람'}${famous ? ` 「${n.epithet}」` : ''}${n.name && n.name !== n.role && !/한 자$/.test(n.role || '') ? ' ' + n.name : ''}`.trim(), see: seeLine(P, n, level, know, martialRole) });
   if (!martialRole && (n.realm || 0) <= 2 && (n.realm || 0) <= P.realm + 1) return out(who, 'exact', n.realm || 0);
   if (P.age < 14 && (n.age == null || n.age < 18)) return out(diff < 0 && n.age != null && n.age >= P.age ? `나보다 덩치가 큰 ${who}` : who, 'unknown', null); // 덩치 비교는 나이를 아는 또래 아이에게만. 어른 산적에게 붙이지 않는다(원장 L-A258)
