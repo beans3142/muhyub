@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `caede941417a713b0f698e1f619e228513ebb30900cd1170b1c5b836fba36e4a`
+런타임 지문: `4c3298b133300522618d91c040874a12e4efc6708632ea6c9c01507b6ee4ba81`
 
 ## 도메인별 핵심 경로
 
@@ -1317,7 +1317,7 @@ base: `(없음)`
 | [engine/relationships/continuity.js](../../../engine/relationships/continuity.js) | 110 | v2/index.html #423 |
 | [engine/relationships/grudge.js](../../../engine/relationships/grudge.js) | 179 | v2/index.html #295 |
 | [engine/relationships/known.js](../../../engine/relationships/known.js) | 87 | v2/index.html #741 |
-| [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 134 | v2/index.html #280 |
+| [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 133 | v2/index.html #280 |
 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v2/index.html #281 |
 | [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 132 | v2/index.html #853 |
 | [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) | 69 | v2/index.html #846 |
