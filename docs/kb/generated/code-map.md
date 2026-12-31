@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `a0ca06aa878731de32260e5624eb03cc301a191f5c0ea304cd9b70d1418dcd24`
+런타임 지문: `2ee40dc25f82ab4b107b32e98bf1315747aba83e1fbc005a8a7f24af6df68fe3`
 
 ## 도메인별 핵심 경로
 
@@ -1357,7 +1357,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2086 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2088 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #925 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1540,7 +1540,7 @@ base: `(없음)`
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
 | [v4/flow.js](../../../v4/flow.js) | 320 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 80 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 76 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |
