@@ -54,10 +54,11 @@ const AGE_FIX = { B32_2: 18, B32_3: 22, C02f: 38, C20: 28, B26: 28, C28: 14, C18
 // ui/core.js는 아는 사람이 나이 단계를 넘거나 길이 바뀌면 같은 line에서 지금 나이·직책에 맞는 마디를 고른다(2026-12-09 사용자 요청: 인물별 성장 그래프, 역변 방지)
 const GROW_LINK = { B07_s3: 'B07' };
 const lineOf = id => GROW_LINK[id] || id.replace(/_s\d(_[a-z]+)?$/, '');
-// 옛 전설 인물(ver 1)의 그림. ver 2에는 그 사람들이 없어 마흔 장이 놀고 있었다. 한 사람만 떠오르는 것(달마 N06·장삼봉 N10·꽃잎 흩날리는 M13·부적 불 M06·법복 M08)만 빼고 부류를 붙여 쓴다(2026-12-24)
+// 옛 전설 인물(ver 1)의 그림. ver 2에는 그 사람들이 없어 마흔 장이 놀고 있었다. 그림 이름표에서 이름과 생몰년을 떼고 마흔한 장 모두 일반 NPC로 쓴다(2026-12-31 사용자). 혁무진(M25)만 주연이라 이름표를 남겼다
 const LEGEND_NPC = { M01: ['mart'], M02: ['black', 'officer'], M03: ['shadow'], M04: ['mart'], M05: ['black', 'officer'], M07: ['monk'], M09: ['foreign'], M10: ['beggar', 'officer'], M11: ['shadow', 'officer'], M12: ['foreign'],
   M14: ['clan', 'lead'], M15: ['shadow', 'officer'], M16: ['mart'], M17: ['monk', 'elder'], M18: ['demon', 'officer'], M19: ['mart'], M20: ['demon', 'officer'], M21: ['foreign'], M22: ['mart'], M23: ['demon', 'officer'], M24: ['clan', 'lead'],
-  M25: ['demon', 'officer'], M26: ['geo'], M28: ['mart'], M29: ['mart'], N02: ['steward'], N03: ['geo'], N04: ['tao', 'elder'], N05: ['monk', 'elder'], N07: ['monk'], N08: ['gov', 'officer'], N09: ['tao'], N11: ['gov', 'officer'], N12: ['gov', 'officer'], N13: ['shadow'] };
+  M25: ['demon', 'officer'], M26: ['geo'], M28: ['mart'], M29: ['mart'], N02: ['steward'], N03: ['geo'], N04: ['tao', 'elder'], N05: ['monk', 'elder'], N07: ['monk'], N08: ['gov', 'officer'], N09: ['tao'], N11: ['gov', 'officer'], N12: ['gov', 'officer'], N13: ['shadow'],
+  N06: ['monk'], N10: ['beggar', 'elder'], M06: ['black'], M08: ['tao', 'elder'], M13: ['mart'] };
 const Z_FIX = { Z_beggar_2: { officer: true }, Z_beggar_3: { elder: true }, Z_beggar_6: { elder: true }, Z_demon_1: { officer: true }, Z_black_2: { officer: true }, Z_black_3: { lead: true },
   Z_merchant_3: { officer: true }, Z_monk_3: { elder: true }, Z_monk_6: { elder: true }, Z_gov_5: { officer: true }, Z_gov_19: { officer: true }, Z_gov_13: { cls: 'scholar' }, Z_gov_14: { cls: 'scholar' }, Z_gov_16: { cls: 'civ', wb: 0 },
   // 2026-12-31 버린 그림에서 살린 것(tools/assets/import_revived_1231.py). fair: 생김새 점수가 이만한 사람에게만 가는 고운 얼굴
@@ -71,8 +72,6 @@ const TWIN = { Z_village_6: 'K_sect_elm', Z_beggar_7: 'M05', K_sect_tsm_3: 'K_se
   K_sect_g2f_5: 'C04f', Z_monk_10: 'N06', Z_gov_22: 'N12', Z_monk_11: 'M07', K_sect_g2m_7: 'K_sect_g2m_2', Z_monk_12: 'C22_n4', Z_civ_52: 'A14_3', Z_gov_23: 'C19f', Z_civ_53: 'A09_3', Z_civ_54: 'A13_3', Z_demon_3: 'C10_n2', Z_gov_24: 'C20f',
   K_sect_elm_5: 'K_sect_elm_2', Z_beggar_8: 'N10', Z_shadow_3: 'N13', Z_mart_5: 'C01f', Z_demon_4: 'C10f_n2', Z_shadow_4: 'C17m', Z_black_23: 'M02', Z_med_3: 'B27_n10', Z_shadow_5: 'C16_n3', Z_merchant_8: 'C18f', K_sect_elm_6: 'N09', Z_gov_25: 'N08',
   K_sect_g2f_6: 'C07f', Z_civ_33: 'A10_2', Z_civ_45: 'A07_n1', Z_civ_46: 'A11_2', Z_civ_47: 'A07_3' };
-// 갓의 챙을 지우고 건으로 고친 그림(tools/assets/fix_era_1490.py). 주문 글에는 아직 갓이 적혀 있다
-const HAT_FIXED = new Set(['E01', 'E01_n1', 'E01_n3', 'E01_s3', 'B22_n3', 'B22_s3']);
 function clsOf(id) {
   if (LEGEND_NPC[id]) { const [cls, seat] = LEGEND_NPC[id]; return { cls, ...(seat ? { [seat]: true } : {}) }; }
   if (CLS_FIX[id]) return CLS_FIX[id];
@@ -162,7 +161,7 @@ for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).s
     const age = AGE_LATE[row.id] ?? AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
     const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|EXPRESSION AND POSE|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
-    const tag = TAGS.filter(([k, re]) => !(k === 'gat' && HAT_FIXED.has(row.id)) && re.test(((row.prompt || '').split('Character')[1] || row.prompt || '').split(/IMPORTANT|EXPRESSION AND POSE/)[0])).map(([k]) => k);
+    const tag = TAGS.filter(([k, re]) => re.test(((row.prompt || '').split('Character')[1] || row.prompt || '').split(/IMPORTANT|EXPRESSION AND POSE/)[0])).map(([k]) => k);
     meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}), ...(tag.length ? { tag } : {}) };
     metaAge[row.id] = age;
     if (row.variantOf) variant[row.id] = row.variantOf;

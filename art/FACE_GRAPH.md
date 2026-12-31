@@ -65,12 +65,12 @@
 | A15_n1 | 24 | m | civ | pale smile topknot | 부잣집 도령 | 중년 civ: A27_n1 0.29; clan: C05_s3 0.30 |
 | A16 | 22 | f | civ | thin | 청년·여·빈천 · 물지게 진 처녀 | 중년 civ: A22 0.95; shady: G08 0.29 |
 | A16_2 | 22 | f | civ | braid longface smile thin | 청년·여·빈천 변형2 | 중년 civ: A22 0.95 |
-| A16_3 | 22 | f | civ | fat ponytail roundface thin | 청년·여·빈천 변형3 | 중년 civ: A22 0.95; black: G09 0.27; shady: Z_shady_3 0.42; sect: K_sect_dgf_n1 0.28; mart: C08f_n1 0.29 |
+| A16_3 | 22 | f | civ | fat ponytail roundface thin | 청년·여·빈천 변형3 | 중년 civ: A22 0.95; black: G09 0.27; shady: Z_shady_3 0.37; sect: K_sect_dgf_n1 0.28; mart: C08f_n1 0.29 |
 | A17 | 22 | f | civ | bun roundface | 청년·여·평민 | 중년 civ: A23 0.95; shadow: C16f_n3 0.27 |
 | A17_2 | 22 | f | civ | narroweyes roundface smile thin | 청년·여·평민 변형2 | 중년 gov: C20f 0.40 |
-| A17_3 | 22 | f | civ | braid fat roundface | 청년·여·평민 변형3 | 중년 civ: A23 0.95; black: G09 0.40; shady: Z_shady_3 0.26; sect: K_sect_dgf_n1 0.32; clan: C04f_n2 0.35 |
+| A17_3 | 22 | f | civ | braid fat roundface | 청년·여·평민 변형3 | 중년 civ: A23 0.95; black: G09 0.40; shady: Z_shady_3 0.27; sect: K_sect_dgf_n1 0.32; clan: C04f_n2 0.35 |
 | A18 | 22 | f | civ | scowl tall | 청년·여·부귀 | 중년 civ: G03 0.95; black: G10 0.36; shadow: C17_o2 0.28; sect: K_sect_hdf_n1 0.30; clan: C06 0.37; escort: C29f_n1 0.34 |
-| A18_2 | 22 | f | civ | fat | 청년·여·부귀 변형2 | 중년 civ: A18_3 0.95; black: G09 0.52; shady: Z_shady_3 0.36; sect: K_sect_g1f 0.32; clan: C04f_n2 0.40 |
+| A18_2 | 22 | f | civ | fat | 청년·여·부귀 변형2 | 중년 civ: A18_3 0.95; black: G09 0.52; shady: Z_shady_3 0.32; sect: K_sect_g1f 0.32; clan: C04f_n2 0.40 |
 | A18_3 | 38 | f | civ | fat narroweyes roundface smile | 청년·여·부귀 변형3 | 노년 civ: A30_n1 0.95; shady: D12_n4 0.27; gov: C21f 0.37 |
 | A19 | 62 | m | civ | buckteeth stubble thin | 장년·남·빈천 · 괭이 짚은 늙은 농부 |   |
 | A20 | 42 | m | civ | beard smile topknot | 장년·남·평민 · 주판 든 장사꾼 | 노년 civ: A27_n2 0.32; sect: K_sect_gtm2 0.36 |
@@ -117,21 +117,21 @@
 | B02_n4 | 66 | f | farm | braid scar tall thin | 농가 할머니 |   |
 | B02_s2 | 22 | f | farm | braid mole | 농부 여 청년 | 중년 sect: K_sect_hwf2 0.28 |
 | B02_s4 | 66 | f | farm | dark scar | 농부·여 노년 |   |
-| B03 | 45 | m | fish | beard narroweyes thin | 어부·남 | 노년 civ: A25 0.33; black: C14m_o5 0.25 |
-| B03_n1 | 45 | m | fish | beard dark longface stubble thin | 어부 | 노년  |
+| B03 | 45 | m | fish | beard narroweyes thin | 어부·남 | 노년 civ: A25 0.33; black: C14m_o5 0.25; mart: M13 0.28 |
+| B03_n1 | 45 | m | fish | beard dark longface stubble thin | 어부 | 노년 mart: M13 0.36 |
 | B03_s2 | 24 | m | fish | messy muscle scar | 사공·어부 남 청년 | 중년 black: C14m_o1 0.35 |
-| B04 | 30 | f | fish | thin | 어부·여 | 중년 civ: A22 0.31; shady: Z_shady_3 0.29; shadow: M15 0.36; sect: K_sect_zaf1 0.27; mart: M22 0.32 |
+| B04 | 30 | f | fish | thin | 어부·여 | 중년 civ: A22 0.31; shadow: M15 0.36; sect: K_sect_zaf1 0.27; mart: M22 0.32 |
 | B05 | 35 | m | hunt | scar tall | 사냥꾼·남 | 노년  |
 | B05_s2 | 23 | m | hunt | thin | 사냥꾼·남 청년 | 중년 black: C14m_o1 0.32; sect: K_sect_hdm_n1 0.29; gov: E06_n1 0.38 |
 | B05_s4 | 64 | m | hunt | beard dark thin | 사냥꾼 남 노년 |   |
 | B06 | 26 | f | hunt | braid | 사냥꾼·여 | 중년 sect: K_sect_hwf2 0.25 |
-| B07 | 42 | m | herb | beard thin | 약초꾼·남 | 노년 civ: A26_n2 0.41; black: C13_s4 0.27; shady: D12_n5 0.26; shadow: C17m_n3 0.25; sect: K_sect_elm_n1 0.39; clan: C05 0.29; mart: M28 0.39; escort: C29_n4 0.31 |
+| B07 | 42 | m | herb | beard thin | 약초꾼·남 | 노년 civ: A26_n2 0.41; black: C13_s4 0.27; shady: D12_n5 0.26; shadow: C17m_n3 0.25; sect: K_sect_elm_n1 0.39; clan: C05 0.29; mart: M13 0.49; escort: C29_n4 0.31 |
 | B07_n1 | 68 | m | herb | beard fat roundface smile | 약방 할아버지 |   |
 | B07_n2 | 74 | m | herb | beard tall thin | 약방 할아버지 |   |
 | B07_n3 | 66 | m | herb | mustache smile thin | 산속 약초꾼 |   |
 | B07_n4 | 70 | m | herb | smile tall thin | 늙은 약초 의원 |   |
 | B07_n5 | 66 | m | herb | beard bun thin | 약방 할아버지 |   |
-| B07_n6 | 46 | m | herb | beard longface thin | 약방 주인 | 노년 civ: A26_n3 0.37; black: C13_s4 0.27; shady: D12_n2 0.28; sect: K_sect_dgm_4 0.32; clan: C05_n2 0.53; mart: M28 0.26; escort: C29_n4 0.50; gov: Z_gov_8 0.35 |
+| B07_n6 | 46 | m | herb | beard longface thin | 약방 주인 | 노년 civ: A26_n3 0.37; black: C13_s4 0.27; shady: D12_n2 0.28; sect: K_sect_dgm_4 0.32; clan: C05_n2 0.53; mart: M13 0.55; escort: C29_n4 0.50; gov: Z_gov_8 0.35 |
 | B07_s2 | 22 | m | herb | dark smile thin | 약초꾼 남 청년 | 중년 civ: A23_n2 0.41; black: C14m_n2 0.36; shady: D12 0.28; sect: K_sect_g1m 0.28; mart: C07_n5 0.29; escort: C29_o1 0.26; gov: E06_n1 0.29 |
 | B07_s3 | 24 | m | herb | beard thin | 약초꾼·약방 남 중년 | 중년 shady: D12 0.32; sect: K_sect_hdm_n1 0.49; clan: M14 0.28; mart: M04 0.26; gov: C20_n1 0.37 |
 | B08 | 18 | f | herb | braid | 약초꾼·여 | 중년 sect: K_sect_hwf2 0.28 |
@@ -146,10 +146,10 @@
 | B10 | 24 | f | smith | muscle smile | 대장장이·여 | 중년 black: Z_black_16 0.49; sect: K_sect_g1f_2 0.29 |
 | B11 | 38 | m | merchant | mustache smile thin | 상인·남 | 노년  |
 | B11_n1 | 25 | m | merchant | smile | 젊은 상인 미남 | 중년  |
-| B11_n2 | 42 | m | merchant | longface smile tall thin | 늙은 거상 | 노년 civ: A26_n2 0.41; black: C15_n2 0.38; shady: D12_n5 0.40; shadow: C17m_n3 0.28; sect: K_sect_elm_2 0.36; clan: C05 0.31; mart: M28 0.29; escort: C29_n4 0.33 |
+| B11_n2 | 42 | m | merchant | longface smile tall thin | 늙은 거상 | 노년 civ: A26_n2 0.41; black: C15_n2 0.38; shady: D12_n5 0.40; shadow: C17m_n3 0.28; sect: K_sect_elm_2 0.36; clan: C05 0.31; mart: M13 0.43; escort: C29_n4 0.33 |
 | B11_n3 | 66 | m | merchant | beard longface smile thin | 늙은 거상 |   |
 | B11_n4 | 62 | m | merchant | bald fat mustache smile thin | 늙은 행수 |   |
-| B11_n5 | 39 | m | merchant | longface mustache narroweyes smile thin | 옷감 파는 상인 | 노년 civ: A26_n2 0.29; shady: D12_n5 0.34; clan: C05_n2 0.28 |
+| B11_n5 | 39 | m | merchant | longface mustache narroweyes smile thin | 옷감 파는 상인 | 노년 civ: A26_n2 0.29; shady: D12_n5 0.34; clan: C05_n2 0.28; mart: M13 0.33 |
 | B11_s3 | 46 | m | merchant | fat mustache thin | 상인·남 중년 | 노년 civ: A27_n2 0.40; black: C15_n1 0.26; sect: K_sect_hdm_n2 0.31; clan: C06m_n1 0.26; gov: B24_s4 0.25 |
 | B11_s4 | 66 | m | merchant | fat muscle mustache thin | 늙은 상인·거상 남 노년 |   |
 | B12 | 45 | f | merchant | bun fat | 상인·여 | 노년 civ: A30_n1 0.44; gov: C21f 0.52 |
@@ -160,8 +160,8 @@
 | B12_s2 | 26 | f | merchant | bun smile | 상인 여 청년 | 중년 shadow: C16f_n3 0.43; sect: K_sect_g1f_2 0.29; clan: C04f_n2 0.40 |
 | B13 | 50 | m | inn | fat smile | 객잔·남 | 노년 civ: A27_n2 0.47; sect: K_sect_hdm_n2 0.34 |
 | B13_n1 | 23 | f | inn | bun smile | 주막 딸·주모 처녀 | 중년 black: G10 0.28; shadow: C16f_n3 0.53; sect: K_sect_hdf_n1 0.27; clan: M24 0.33; gov: Z_gov_17 0.25 |
-| B13_n2 | 42 | m | inn | beard smile tall | 객잔 주인 | 노년 shadow: C17m_n4 0.32; sect: K_sect_elm_n1 0.38; clan: C05_n1 0.28; mart: D05_n1 0.32; escort: C29_n7 0.48 |
-| B13_n3 | 50 | m | inn | bald longface mustache smile tall thin | 객잔 주인 | 노년 civ: A25_n2 0.29; black: C14m_o4 0.36; shady: D12_n2 0.34; shadow: C17m_n1 0.26; sect: K_sect_dgm_4 0.28; clan: C05_n2 0.39; mart: M28 0.26; escort: C29_n4 0.47 |
+| B13_n2 | 42 | m | inn | beard smile tall | 객잔 주인 | 노년 civ: A25_n2 0.26; shadow: C17m_n4 0.32; sect: K_sect_elm_n1 0.38; clan: C05_n1 0.28; mart: D05_n1 0.32; escort: C29_n7 0.48 |
+| B13_n3 | 50 | m | inn | bald longface mustache smile tall thin | 객잔 주인 | 노년 civ: A25_n2 0.47; black: C14m_o4 0.36; shady: D12_n2 0.34; shadow: C17m_n1 0.26; sect: K_sect_dgm_4 0.28; clan: C05_n2 0.39; mart: M28 0.26; escort: C29_n4 0.47 |
 | B13_n4 | 62 | m | inn | bald mustache smile thin topknot | 늙은 객잔 주인 |   |
 | B13_n5 | 68 | m | inn | fat stubble | 객잔 영감 |   |
 | B13_n6 | 58 | m | inn | longface tall thin | 객잔 주인 |   |
@@ -175,7 +175,7 @@
 | B15 | 45 | m | craft | narroweyes | 장인·남 | 노년 civ: A25_n3 0.26 |
 | B15_s2 | 23 | m | craft | dark narroweyes thin | 장인·남 청년 | 중년 black: C14m_n2 0.33; sect: K_sect_hdm_n1 0.25; mart: D03_n1 0.31 |
 | B16 | 28 | f | craft | bun pale thin | 장인·여 | 중년 civ: A22 0.31; shadow: M15 0.42; sect: K_sect_dgf_n1 0.30; clan: M24 0.26; mart: C08f_n1 0.28 |
-| B17 | 25 | m | artist | thin | 예인·남 | 중년  |
+| B17 | 25 | m | artist | thin | 예인·남 | 중년 black: M06 0.28 |
 | B17_tmp1 | 52 | m | artist |  | 떠돌이 악사·중년·남 (임시) | 노년  |
 | B18 | 19 | f | artist | smile | 예인·여 | 중년  |
 | B18_n1 | 24 | f | artist | bun tall | 기루 기녀 | 중년 shadow: C17_o2 0.40; sect: K_sect_hdf_n1 0.52; escort: C29f_n1 0.26 |
@@ -186,12 +186,12 @@
 | B21 | 50 | m | geo | mustache narroweyes thin | 풍수가·남 | 노년 civ: A26_n2 0.39; shady: D12_n5 0.43; mart: M28 0.26 |
 | B21f | 50 | f | geo | bun longface thin | 풍수가·여 | 노년 civ: A30 0.37; shady: Z_shady_5 0.27; sect: K_sect_elf 0.26; clan: C05f 0.26; mart: D04 0.34 |
 | B22 | 30 | m | scholar | beard pale thin | 선비·남 | 중년 civ: A27_n1 0.38; black: Z_dongying_2 0.26; sect: K_sect_hdm_n1 0.44; gov: A21 0.28 |
-| B22_n1 | 38 | m | scholar | beard tall | 서당 훈장 | 노년 shadow: C17m_n4 0.26; sect: K_sect_elm_n1 0.30; escort: C29_n7 0.40 |
+| B22_n1 | 38 | m | scholar | beard tall | 서당 훈장 | 노년 shadow: C17m_n4 0.26; sect: K_sect_elm_n1 0.30; mart: M13 0.29; escort: C29_n7 0.40 |
 | B22_n2 | 72 | m | scholar | beard smile thin | 서원의 늙은 선비 |   |
 | B22_n3 | 23 | m | scholar | pale smile topknot | 젊은 선비 | 중년  |
 | B22_n4 | 48 | m | scholar | beard fat roundface short thin topknot | 서당 훈장 | 노년 civ: A26_n1 0.40; sect: K_sect_hdm 0.34; gov: B24_n2 0.25 |
-| B22_n5 | 44 | m | scholar | longface tall thin topknot | 서당 훈장 | 노년 civ: A26_n2 0.39; black: C13_n13 0.33; shady: D12_n5 0.40; shadow: C17m_n3 0.29; sect: K_sect_elm_2 0.49; clan: C05_n2 0.31; mart: M28 0.28; escort: C29_n4 0.39; gov: B24_n2 0.33 |
-| B22_s3 | 46 | m | scholar | beard scowl thin | 선비·훈장 남 중년 | 노년 gov: Z_gov_8 0.58 |
+| B22_n5 | 44 | m | scholar | longface tall thin topknot | 서당 훈장 | 노년 civ: A26_n2 0.39; black: C13_n13 0.33; shady: D12_n5 0.40; shadow: C17m_n3 0.29; sect: K_sect_elm_2 0.49; clan: C05_n2 0.31; mart: M13 0.47; escort: C29_n4 0.39; gov: B24_n2 0.33 |
+| B22_s3 | 46 | m | scholar | beard scowl thin | 선비·훈장 남 중년 | 노년 black: C13_s4 0.31; clan: C05_n2 0.31; mart: M28 0.26; escort: C29_n4 0.26; gov: Z_gov_8 0.27 |
 | B22_s4 | 68 | m | scholar | beard thin | 늙은 선비·훈장 남 노년 |   |
 | B23 | 28 | f | scholar | bun | 선비·여 | 중년 black: G10 0.28; shadow: M15 0.47; sect: K_sect_hdf_n1 0.39; clan: M24 0.27 |
 | B24 | 38 | m | gov | beard scowl square | 군관·남 | 노년 gov: B24_s4 1.00 |
@@ -214,7 +214,7 @@
 | B27_n7 | 25 | m | med | roundface | 의원 제자 | 중년  |
 | B27_n8 | 26 | m | med | pale smile | 젊은 유의, 약상자를 멘 의원 | 중년  |
 | B27_s2 | 26 | m | med | thin topknot | 의원·약문 제자 남 청년 | 중년 civ: A23_n5 0.44; black: C14m_n2 0.31; shady: D12 0.30; sect: K_sect_hdm_n1 0.39; mart: C07_n5 0.34 |
-| B27_s3 | 44 | m | med | beard thin | 의원·남 중년 | 노년 civ: A26_n2 0.47; black: C14m_o4 0.25; shady: D12_n5 0.33; sect: K_sect_elm_n1 0.40; clan: C05 0.31; mart: M28 0.33; escort: C29_n4 0.30; gov: B24_n2 0.33 |
+| B27_s3 | 44 | m | med | beard thin | 의원·남 중년 | 노년 civ: A26_n2 0.47; black: C14m_o4 0.25; shady: D12_n5 0.33; sect: K_sect_elm_n1 0.40; clan: C05 0.31; mart: M13 0.55; escort: C29_n4 0.30; gov: B24_n2 0.33 |
 | B27_s4 | 68 | m | med | beard smile | 늙은 의원 남 노년 |   |
 | B28 | 32 | f | med | thin | 의원·여 | 중년 shadow: M15 0.38; sect: K_sect_dgf 0.34 |
 | B28_s3 | 46 | f | med | thin | 의원 여 중년 | 노년 civ: E08 0.31; sect: K_sect_elf_n1 0.39; clan: C05f_n1 0.38 |
@@ -225,7 +225,7 @@
 | B30_n1 | 27 | f | shady | bun roundface smile | 하오문 정보원 | 중년 shadow: C16f_n3 0.40; clan: M24 0.25 |
 | B31 | 40 | m | escort | beard muscle | 표사·남 | 노년 black: C15_n1 0.26; sect: K_sect_tsm_n1 0.37; clan: C05_n3 0.32; mart: C09 0.59 |
 | B31_2 | 40 | m | escort | thickbrow topknot | 표사·남 변형2 | 노년 escort: C29_n2 0.95 |
-| B31_3 | 40 | m | escort | bald muscle roundface scar scowl tall thin | 표사·남 변형3 | 노년 black: C15_s4 0.25; sect: K_sect_g1m_3 0.31; mart: D07_n1 0.32; escort: C29_n6 0.95 |
+| B31_3 | 40 | m | escort | bald muscle roundface scar scowl tall thin | 표사·남 변형3 | 노년 civ: A26 0.32; black: C15_s4 0.25; sect: K_sect_g1m_3 0.31; mart: D07_n1 0.32; escort: C29_n6 0.95 |
 | B31_n1 | 44 | m | escort | longface mustache scar tall | 표두 | 노년 mart: D02_n1 0.31; escort: C29_n4 0.95 |
 | B31_n2 | 24 | m | escort | square stubble topknot | 젊은 표사 | 중년 clan: C05_s3 0.36; escort: C29_n5 0.95 |
 | B31_n3 | 22 | m | escort | longface smile | 젊은 표사 | 중년 escort: B31_n1 0.95 |
@@ -267,7 +267,7 @@
 | C05f_n1 | 66 | f | clan | bun thin | 세가의 노부인 |   |
 | C06 | 50 | f | clan | tall | 세가·수장 | 노년 civ: E08 0.30; clan: C05f 0.95 |
 | C06_n1 | 32 | f | clan | bun tall thin | 세가 여가주 | 중년 shadow: M15 0.40; sect: K_sect_hdf_n3 0.34; clan: M24 0.95; mart: C08f_n1 0.29 |
-| C06m | 50 | m | clan | beard tall | 세가·수장·남 | 노년 black: C15_n2 0.26; shady: D12_n5 0.26; shadow: C17m_n4 0.28; sect: K_sect_hdm 0.34; clan: C05 0.95; mart: C09 0.34; escort: C29_n7 0.44; gov: B24_n2 0.45 |
+| C06m | 50 | m | clan | beard tall | 세가·수장·남 | 노년 black: C15_n2 0.26; shady: D12_n5 0.26; shadow: C17m_n4 0.28; sect: K_sect_hdm 0.34; clan: C05 0.95; mart: M13 0.35; escort: C29_n7 0.44; gov: B24_n2 0.45 |
 | C06m_n1 | 56 | m | clan | beard fat muscle scowl square thickbrow | 세가 가주 |   |
 | C07 | 25 | m | mart | beard | 연합·제자 | 중년 sect: K_sect_hdm_n1 0.35; clan: M14 0.30; mart: M01 0.95; escort: C29_n5 0.34; gov: A21 0.40 |
 | C07_n1 | 22 | m | mart | dark muscle topknot | 무가·무관 제자 남 청년 | 중년 civ: A23_n2 0.28; sect: K_sect_g1m 0.38; clan: C05_s3 0.34; mart: C07_n3 0.95 |
@@ -361,13 +361,13 @@
 | C13_n5 | 54 | m | black | fat muscle mustache smile thin | 흑도 중간 간부 남 중년 | 노년 civ: A26_n1 0.41; black: C15_s4 0.41; sect: K_sect_hdm 0.38; clan: C06m_n1 0.33; gov: B24_s4 0.46 |
 | C13_n6 | 23 | f | black | longhair narroweyes | 흑도 여인 | 중년 civ: Z_civ_40 0.26 |
 | C13_n8 | 50 | m | black | eyepatch longface mustache tall thin | 늙은 산적 | 노년 shady: D12_n2 0.37; clan: C05_n2 0.30; mart: M28 0.29; escort: C29_n4 0.43 |
-| C13_n9 | 50 | m | black | bald fat roundface scowl short | 늙은 흑도 두목 | 노년  |
+| C13_n9 | 50 | m | black | bald fat roundface scowl short | 늙은 흑도 두목 | 노년 civ: E07 0.34; sect: K_sect_hdm_n2 0.31 |
 | C13_s4 | 63 | m | black | beard buckteeth narroweyes scar thin | 늙은 흑도 졸개 남 노년 |   |
 | C13_tmp1 | 76 | m | black | smile | 흑도·노년·남 (임시) |   |
 | C13f | 28 | f | black | buckteeth fat messy muscle | 흑도·제자·여 | 중년 civ: A24 0.27; black: C13f_n3 0.95 |
 | C13f_n1 | 58 | f | black | braid scowl smile tall thin | 산채의 늙은 여두목 |   |
 | C13f_n2 | 26 | f | black | braid muscle smile tall | 녹림 여도적, 장신 근육 | 중년 black: C14_o1 0.95; sect: K_sect_g1f_n4 0.62 |
-| C13f_n3 | 41 | f | black | bun fat messy muscle narroweyes roundface scar | 흑도 여무리, 통통 | 노년 black: C13f_s4 0.95 |
+| C13f_n3 | 41 | f | black | bun fat messy muscle narroweyes roundface scar | 흑도 여무리, 통통 | 노년 black: C13f_s4 0.95; shady: D12_n4 0.26 |
 | C13f_n4 | 22 | f | black | dark messy | 젊은 여수적 | 중년 black: C14_o1 0.95 |
 | C13f_n6 | 22 | f | black | smile thin | 독을 쓰는 흑도 여인 | 중년 black: G10 0.95 |
 | C13f_s4 | 62 | f | black | buckteeth dark scar scowl short square | 늙은 산적·흑도 여 노년 |   |
@@ -481,7 +481,7 @@
 | C29f_n1 | 42 | f | escort | tall | 여표두 | 노년 escort: C29f_tmp1 0.95 |
 | C29f_tmp1 | 66 | f | escort |  | 표국·노년·여 (임시) |   |
 | C30 | 36 | f | merchant | smile thin | 생업·수장 · 큰 상단의 여주인 | 노년 civ: A30 0.39; shady: Z_shady_5 0.28 |
-| C30m | 50 | m | merchant | mustache smile thin topknot | 생업·수장·남 · 큰 상단의 주인 | 노년 shady: D12_s4 0.33; shadow: C17m_n3 0.25; gov: B24_n2 0.42 |
+| C30m | 50 | m | merchant | mustache smile thin topknot | 생업·수장·남 · 큰 상단의 주인 | 노년 civ: A26 0.33; shady: D12_s4 0.33; shadow: C17m_n3 0.25; gov: B24_n2 0.42 |
 | D01 | 32 | m | mart | dark longhair scar stubble thin | 낭인 검객·남 | 중년 black: C14m_o1 0.45; shady: E05_n2 0.32; shadow: C17m_n2 0.39; mart: M29 0.95; escort: B31_n1 0.28 |
 | D01_n1 | 22 | m | mart | dark fat roundface topknot | 떠돌이 무인 | 중년 civ: A23_n6 0.39; sect: K_sect_hwm2 0.26; clan: C04_n4 0.30; mart: C07_n3 0.95; gov: E06_s3 0.27 |
 | D02 | 26 | f | mart | longhair scar tall | 여협·여 | 중년 civ: Z_civ_40 0.26; mart: M22 0.95 |
@@ -506,7 +506,7 @@
 | D12_n4 | 64 | f | shady | fat scar smile thin | 늙은 장물아비 |   |
 | D12_n5 | 60 | m | shady | narroweyes tall thin | 빚 장부를 든 전주 |   |
 | D12_s4 | 64 | m | shady | smile thin | 늙은 장물아비·흑점 남 노년 |   |
-| D14 | 38 | m | steward | beard longface | 집사·남 | 노년  |
+| D14 | 38 | m | steward | beard longface | 집사·남 | 노년 mart: M13 0.32 |
 | D14_n1 | 17 | f | steward | braid smile tall thin | 심부름꾼 계집아이 | 중년 sect: K_sect_g1f_n4 0.27 |
 | D14_n2 | 22 | m | steward | thin topknot | 세가 집사 | 중년 civ: A23_n3 0.38; black: C14m_n2 0.30; shady: D12 0.35; sect: K_sect_hdm_n1 0.42; mart: C07_n5 0.31 |
 | D14_n3 | 31 | m | steward | beard muscle | 사자 | 중년 black: C14m_o3 0.33; sect: K_sect_hwm2 0.28; clan: C05_s3 0.47; mart: M04 0.43; escort: C29_n5 0.48; gov: N12 0.29 |
@@ -517,13 +517,13 @@
 | D14_s1 | 12 | m | steward | bald fat short | 심부름꾼 꼬마 소년 | 청년 black: C13_n11 0.56 |
 | D14_s2 | 26 | m | steward | thin topknot | 사자·하인·청지기 남 청년 | 중년 civ: A23_n5 0.40; black: C13_n18 0.31; shady: D12 0.41; sect: K_sect_hdm_n1 0.38; mart: D07 0.27 |
 | E01 | 58 | m | village | longface thin topknot | 마을 촌장·이장 남 |   |
-| E01_n1 | 52 | m | village | beard smile tall | 마을 촌장 | 노년 escort: C29_n7 0.29 |
+| E01_n1 | 52 | m | village | beard smile tall | 마을 촌장 | 노년 escort: C29_n7 0.27 |
 | E01_n2 | 66 | m | village | bald beard fat short smile | 마을 촌장 |   |
-| E01_n3 | 46 | m | village | beard | 마을 이장 | 노년 sect: K_sect_elm_6 0.34 |
+| E01_n3 | 46 | m | village | beard | 마을 이장 | 노년 sect: K_sect_elm_6 0.32; mart: C09 0.26 |
 | E01_n4 | 64 | m | village | beard tall thin topknot | 긴 수염의 촌장 |   |
 | E01_n5 | 58 | m | village | beard muscle square topknot | 어깨 넓은 촌장 |   |
 | E01_n6 | 74 | m | village | smile thin | 지팡이 짚은 마을 할아버지 |   |
-| E01_s3 | 45 | m | village | beard muscle topknot | 마을 촌장·이장 남 중년 | 노년  |
+| E01_s3 | 45 | m | village | beard muscle topknot | 마을 촌장·이장 남 중년 | 노년 clan: C05_n3 0.35; mart: C09 0.34 |
 | E02 | 70 | m | porter | beard buckteeth dark thin | 늙은 나무꾼·짐꾼 남 |   |
 | E02_n1 | 64 | m | porter | beard dark thin | 소작인 늙은이 |   |
 | E02_n2 | 46 | m | porter | beard dark muscle square stubble tall | 늙은 짐꾼 | 노년 sect: K_sect_tsm 0.28; clan: C05_n1 0.35; mart: C09 0.31; escort: C29_s4 0.27 |
@@ -541,13 +541,13 @@
 | E04_n6 | 14 | m | shady | longface narroweyes thin topknot | 심드렁한 장터 소년 | 청년 civ: A13_3 0.28; black: C13_3 0.34; sect: K_sect_g3m_6 0.35; clan: C04_n1 0.29 |
 | E04_s1 | 13 | m | shady | longface messy smile thin | 골목대장·소매치기 소년 | 청년 civ: A13_2 0.33; black: Z_black_13 0.36; shady: E04 1.00; shadow: C16_o1 0.27; gov: Z_gov_19 0.34 |
 | E05 | 48 | m | shady | mustache thin | 하오문 장로 남 | 노년 civ: A26_n2 0.32; black: C15_n2 0.33; shady: D12_s4 0.36; shadow: Z_shadow_2 0.28; mart: M28 0.28 |
-| E05_n1 | 53 | m | shady | bald short smile | 하오문 장로 | 노년 civ: A26 0.40; black: C15_s4 0.32; sect: K_sect_hdm_n2 0.45; escort: C29_n6 0.46; gov: C29_n3 0.36 |
+| E05_n1 | 53 | m | shady | bald short smile | 하오문 장로 | 노년 civ: A25_n3 0.39; black: C15_s4 0.32; sect: K_sect_hdm_n2 0.45; escort: C29_n6 0.46; gov: C29_n3 0.36 |
 | E05_n2 | 36 | m | shady | longhair mustache smile thin | 하오문 정보상 | 노년 black: C15_n2 0.29; shady: D12_s4 0.39 |
-| E05_n3 | 30 | f | inn | bun fat smile | 하오문 찻집 주인 | 중년 civ: A23 0.62; black: G09 0.47; sect: K_sect_g1f 0.29; clan: C04f_n2 0.56 |
+| E05_n3 | 30 | f | inn | bun fat smile | 하오문 찻집 주인 | 중년 civ: A23 0.62; black: G09 0.47; shady: Z_shady_3 0.28; sect: K_sect_g1f 0.29; clan: C04f_n2 0.56 |
 | E05_o1 | 50 | m | shady | mole short | 하오문 분타주 | 노년  |
 | E06 | 31 | m | gov | dark muscle mustache | 포두 남 청년 | 중년 sect: K_sect_g1m 0.28; clan: C05_s3 0.28; mart: C07_n5 0.40; escort: B31_n1 0.32; gov: E06_s3 1.00 |
 | E06_n1 | 45 | m | gov | mustache scowl tall thin | 포쾌 반두 | 노년 shady: D12_n2 0.34; clan: C05_n2 0.26; escort: C29_n4 0.36; gov: B24_n2 0.95 |
-| E06_n2 | 48 | m | gov | bald eyepatch scar stubble thin | 고참 군졸 | 노년 civ: A26_n2 0.28; black: C14m_o4 0.41; shady: D12_n5 0.27; shadow: C17m_n1 0.33; escort: C29_s4 0.30 |
+| E06_n2 | 48 | m | gov | bald eyepatch scar stubble thin | 고참 군졸 | 노년 civ: A25_n2 0.30; black: C14m_o4 0.41; shady: D12_n5 0.27; shadow: C17m_n1 0.33; mart: M13 0.26; escort: C29_s4 0.30 |
 | E06_n3 | 42 | m | gov | beard scowl | 고참 창병 | 노년 mart: D03_n2 0.27; gov: Z_gov_12 0.95 |
 | E06_n4 | 26 | m | gov | muscle tall | 군영 궁수 | 중년 shadow: C17m_n2 0.30; clan: C05_s3 0.29; mart: C07_n5 0.28; escort: C29_n5 0.29; gov: Z_gov_9 0.95 |
 | E06_s3 | 46 | m | gov | beard dark fat | 포두 남 중년 | 노년 civ: A27_n2 0.56; black: C15_n1 0.29; sect: K_sect_hdm 0.25; clan: C06m_n1 0.34; gov: B24_s4 0.26 |
@@ -578,15 +578,15 @@
 | G02 | 40 | f | geo |  | 떠돌이 풍수가·관상쟁이 여 중년 | 노년 sect: K_sect_g1f_n2 0.39; gov: C19f_n1 0.32 |
 | G03 | 50 | f | civ | fat | 부잣집 안방마님 여 중년 | 노년 civ: A30 0.95; gov: C21f 0.39 |
 | G04 | 40 | f | merchant |  | 상단·전장 안주인 여 중년 | 노년 sect: K_sect_g1f_n2 0.35; gov: C19f_n1 0.33 |
-| G05 | 50 | f | artist | fat smile | 기루 행수(주인) 여 중년 | 노년 civ: Z_civ_6 0.48 |
-| G06 | 40 | f | artist | smile | 퇴기·기방 노기 여 중년 | 노년 civ: Z_civ_1 0.28 |
+| G05 | 50 | f | artist | fat smile | 기루 행수(주인) 여 중년 | 노년 civ: Z_civ_6 0.39 |
+| G06 | 40 | f | artist | smile | 퇴기·기방 노기 여 중년 | 노년 civ: A29_n1 0.25; gov: C19f_n1 0.31 |
 | G07 | 42 | f | demon | scowl | 마교 형당 여당주·여호법 여 중년 | 노년 gov: C19f_n1 0.28 |
 | G08 | 36 | f | shady |  | 흑도 요녀 여 중년 | 노년  |
 | G09 | 50 | f | black | fat scowl | 녹림 산채 여채주 여 중년 | 노년 civ: A30_n1 0.32; gov: C21f 0.37 |
 | G10 | 40 | f | black | scowl | 흑도 방파 여두목 여 중년 | 노년 gov: C19f_n1 0.35 |
 | G11 | 36 | f | merchant | fat scar smile | 장터 채소장수 아낙 여 중년 | 노년 civ: Z_civ_3 0.95; shady: D12_n4 0.34; mart: D04_n2 0.30 |
 | G12 | 30 | f | farm | scar smile | 농가 아낙 여 중년 | 중년 civ: A22 0.30; shadow: C16f_n3 0.29; clan: M24 0.30; mart: M22 0.31 |
-| G13 | 33 | f | court | fat scowl | 궁중 상궁·관아 여관 여 중년 | 중년 civ: G03 0.51; black: G09 0.49; shady: Z_shady_3 0.28; sect: K_sect_g1f 0.29; clan: C04f_n2 0.43 |
+| G13 | 33 | f | court | fat scowl | 궁중 상궁·관아 여관 여 중년 | 중년 civ: G03 0.51; black: G09 0.49; sect: K_sect_g1f 0.29; clan: C04f_n2 0.43 |
 | G14 | 26 | f | artist | bun smile tall | 기루 기녀 여 청년 | 중년 shadow: C16f_n3 0.41; sect: K_sect_zaf1 0.30; gov: Z_gov_17 0.42 |
 | G14_s3 | 26 | f | artist | bun tall | 기루 행수 여 중년 | 중년 shadow: C17_o2 0.37; sect: K_sect_zaf1 0.41; clan: C06 0.39; escort: C29f_n1 0.25 |
 | G15 | 22 | f | artist | thin | 기루 기녀 여 청년 | 중년 shadow: M15 0.31; gov: C20f 0.29 |
@@ -686,13 +686,13 @@
 | K_sect_hdf_n2 | 64 | f | sect | bun smile thin | 정파 여장문인, 작은 노파 |   |
 | K_sect_hdf_n3 | 45 | f | sect | muscle tall thin | 정파 문파 장문인 여, 흰머리 한 가닥 · 키 색 무복 | 노년 civ: E08 0.37; sect: K_sect_hdf_n2 0.95 |
 | K_sect_hdm | 58 | m | sect | beard fat mole muscle tall thin | 정파 문파 장문인 남 · 키 색 무복(문파 색으로 칠함 |   |
-| K_sect_hdm_n1 | 52 | m | sect | beard thin | 정파 장문인, 선비형 | 노년 civ: A26_n2 0.32; sect: K_sect_elm_n1 0.95; clan: C05 0.43; mart: M28 0.32; escort: C29_n4 0.41 |
+| K_sect_hdm_n1 | 52 | m | sect | beard thin | 정파 장문인, 선비형 | 노년 civ: A26_n2 0.32; sect: K_sect_elm_n1 0.95; clan: C05 0.43; mart: M13 0.47; escort: C29_n4 0.41 |
 | K_sect_hdm_n2 | 66 | m | sect | bald fat scowl smile | 정파 장문인, 통통한 노인 |   |
 | K_sect_hdm_n3 | 45 | m | sect | beard eyepatch fat muscle scar tall | 정파 장문인, 무골 | 노년 black: C15_n1 0.26; sect: K_sect_hdm 0.95; clan: C05_n3 0.29; mart: D02_n1 0.26; escort: C29_s4 0.41 |
 | K_sect_hwf1 | 26 | f | sect | bun mole | 호위무사·청년·여 | 중년 shadow: M11 0.29; gov: Z_gov_2 0.42 |
 | K_sect_hwf2 | 45 | f | sect | braid tall | 호위무사·중년·여 | 노년  |
 | K_sect_hwf3 | 21 | f | sect | braid | 호위무사·청년·여 2 | 중년 sect: K_sect_hwf2 0.35 |
-| K_sect_hwf4 | 33 | f | sect | muscle ponytail smile tall | 호위무사·청년·여 3 | 중년 black: C13f_n3 0.29 |
+| K_sect_hwf4 | 33 | f | sect | muscle ponytail smile tall | 호위무사·청년·여 3 | 중년  |
 | K_sect_hwf5 | 56 | f | sect | bun thin | 호위무사·노년·여 |   |
 | K_sect_hwm1 | 27 | m | sect | eyepatch ponytail scar tall thin | 호위무사·청년·남 | 중년 black: Z_black_15 0.27; shadow: SH_m2 0.31 |
 | K_sect_hwm2 | 46 | m | sect | beard fat muscle topknot | 호위대장·중년·남 | 노년 civ: A27_n2 0.34; black: Z_dongying_4 0.31; sect: K_sect_hdm 0.28; clan: C06m_n1 0.32; mart: C09 0.30; escort: C29_n1 0.31 |
@@ -725,41 +725,46 @@
 | K_sect_zam2 | 42 | m | sect | beard smile topknot | 문파 사람 | 노년 black: C14m_o5 0.31; sect: K_sect_elm_6 0.25 |
 | K_sect_zam3 | 48 | m | sect | scowl smile tall thin topknot | 문파 사람 | 노년 black: C15_n2 0.28; shady: D12_s4 0.29; sect: K_sect_g1m_n2 0.95 |
 | K_sect_zam4 | 52 | m | sect | beard fat smile | 문파 사람 | 노년 civ: A26_n1 0.61; black: C15_n1 0.35; sect: K_sect_g1m_n3 0.95; clan: C06m_n1 0.33; gov: C29_n3 0.36 |
-| M01 | 50 | m | mart | longface scar tall topknot | 백리항 「일검개천」 (-488~-401) | 노년 escort: C29_n7 0.31 |
-| M02 | 40 | m | black | beard messy muscle smile | 공야무 「철편귀」 (-420~-361) | 노년 black: C15_s4 0.95; clan: C06m_n1 0.36; mart: C09 0.26 |
-| M03 | 24 | f | shadow | bun scowl | 단소아 「월하자」 (-330~-284) | 중년 shadow: C16f_n3 0.28; sect: K_sect_hdf_n1 0.26 |
-| M04 | 45 | m | mart | beard muscle smile topknot | 주가량 「관중대협」 (-160~-92) | 노년 sect: K_sect_tsm 0.38; clan: C05_n3 0.42; mart: D07_s4 0.95 |
-| M05 | 35 | f | black | dark fat muscle scar tall | 위청란 「녹림모」 (2~61) | 노년 civ: A28_n1 0.38; black: C13f_s4 0.95 |
-| M07 | 55 | m | monk | bald scar thickbrow | 혜각 「일지선」 (470~563) |   |
-| M09 | 40 | m | foreign | bald scar scowl | 아수타 「흑수라」 (505~570) | 노년 civ: A25_n3 0.26; black: C14m_o2 0.32 |
-| M10 | 65 | m | beggar | beard fat messy smile thin | 연무백 「취개」 (820~903) |   |
-| M11 | 40 | f | shadow | bun mole pale tall thin | 소교 「무영」 (800~870) | 노년 black: Z_dongying_5 0.25; sect: K_sect_tsf_3 0.29 |
-| M12 | 50 | m | foreign | beard | 아흐람 「불꽃 사제」 (660~731) | 노년 civ: A25 0.31; mart: C09 0.35 |
-| M14 | 45 | m | clan | beard tall | 남궁휘 「창궁일검」 (1135~1210) | 노년 shady: D12_n5 0.30; shadow: C17m_n4 0.32; sect: K_sect_elm_n1 0.33; clan: C05_n3 0.95; mart: D02_n1 0.30; escort: C29_n7 0.45; gov: B24_n2 0.37 |
-| M15 | 45 | f | shadow | bun thin | 당소소 「독봉」 (1085~1150) | 노년 civ: E08 0.30; sect: K_sect_elf 0.29; clan: C05f_n1 0.44 |
-| M16 | 35 | m | mart | messy stubble | 진무결 「무명검」 (1205~1279) | 노년 mart: D03_n3 0.95 |
-| M17 | 60 | f | monk | bald scowl | 정연 사태 (1190~1270) |   |
-| M18 | 50 | m | demon | scowl smile tall thin | 사도천 「혈마」 (1190~1262) | 노년 civ: A26_n2 0.27; black: C15_n2 0.41; shady: D12_n5 0.33; shadow: C17m_n3 0.26 |
-| M19 | 30 | f | mart | bun | 은소한 「청의검」 (1300~1368) | 중년 black: G10 0.25; shadow: M15 0.48; sect: K_sect_hdf_n1 0.45; clan: C04f_n2 0.27; mart: C08f_n1 0.95 |
-| M20 | 45 | m | demon | beard thin | 상관위 「광명좌사」 (1310~1371) | 노년 civ: A25 0.34; black: C15_n2 0.26; shady: D12_s4 0.29; gov: B24_n2 0.30 |
-| M21 | 55 | m | foreign | bald fat muscle roundface scowl | 카르마 「금강법왕」 (1270~1340) |   |
-| M22 | 45 | f | mart | dark scar thin | 방채운 「무쌍검」 (1360~1431) | 노년 civ: A28_n2 0.48; black: C13f_s4 0.33; mart: D04_n1 0.95 |
-| M23 | 50 | m | demon | beard braid fat muscle | 야율홍 「혈수교주」 (1345~1402) | 노년 civ: A27 0.27; black: C15_n1 0.36; clan: C06m_n1 0.40 |
-| M24 | 40 | f | clan | pale smile | 서문란 「귀녀」 (1420~1495) | 노년 clan: C05f_n1 0.95 |
+| M01 | 50 | m | mart | longface scar tall topknot | 눈썹에 흉터가 난 늙은 검객 | 노년 escort: C29_n7 0.31 |
+| M02 | 40 | m | black | beard messy muscle smile | 쇠사슬 채찍을 멘 산적 두령 | 노년 black: C15_s4 0.95; clan: C06m_n1 0.36; mart: C09 0.26 |
+| M03 | 24 | f | shadow | bun scowl | 쌍비수를 든 복면 여자 살수 | 중년 shadow: C16f_n3 0.28; sect: K_sect_hdf_n1 0.26 |
+| M04 | 45 | m | mart | beard muscle smile topknot | 술잔을 든 호탕한 협객 | 노년 sect: K_sect_tsm 0.38; clan: C05_n3 0.42; mart: D07_s4 0.95 |
+| M05 | 35 | f | black | dark fat muscle scar tall | 도끼를 멘 여자 산적 두령 | 노년 civ: A28_n1 0.38; black: C13f_s4 0.95 |
+| M06 | 50 | m | black | beard mustache smile thin | 불붙은 부적을 든 사파 방사 | 노년 civ: A25 0.29 |
+| M07 | 55 | m | monk | bald scar thickbrow | 손가락 하나를 내민 무승 |   |
+| M08 | 60 | f | tao | pale thin | 거울과 먼지떨이를 든 여도사 |   |
+| M09 | 40 | m | foreign | bald scar scowl | 쇠고리를 낀 서역 무승 | 노년 civ: A25_n3 0.26; black: C14m_o2 0.32 |
+| M10 | 65 | m | beggar | beard fat messy smile thin | 술 취한 개방 간부 |   |
+| M11 | 40 | f | shadow | bun mole pale tall thin | 삿갓에 베일을 쓴 여자 살수 간부 | 노년 black: Z_dongying_5 0.25; sect: K_sect_tsf_3 0.29 |
+| M12 | 50 | m | foreign | beard | 불그릇을 든 파사 사제 | 노년 civ: A25 0.31; mart: C09 0.35 |
+| M13 | 60 | m | mart | beard longface thin | 흰 도포를 입은 은거 검객 |   |
+| M14 | 45 | m | clan | beard tall | 부유한 세가 가주 | 노년 shady: D12_n5 0.30; shadow: C17m_n4 0.32; sect: K_sect_elm_n1 0.33; clan: C05_n3 0.95; mart: M13 0.34; escort: C29_n7 0.45; gov: B24_n2 0.37 |
+| M15 | 45 | f | shadow | bun thin | 바늘 부채를 든 여자 살수 간부 | 노년 civ: E08 0.30; sect: K_sect_elf 0.29; clan: C05f_n1 0.44 |
+| M16 | 35 | m | mart | messy stubble | 낡은 옷의 떠돌이 검객 | 노년 mart: D03_n3 0.95 |
+| M17 | 60 | f | monk | bald scowl | 검을 세운 늙은 비구니 |   |
+| M18 | 50 | m | demon | scowl smile tall thin | 핏빛 옷의 마교 간부 | 노년 civ: A26_n2 0.27; black: C15_n2 0.41; shady: D12_n5 0.33; shadow: C17m_n3 0.26 |
+| M19 | 30 | f | mart | bun | 푸른 도포의 여자 검객 | 중년 black: G10 0.25; shadow: M15 0.48; sect: K_sect_hdf_n1 0.45; clan: C04f_n2 0.27; mart: C08f_n1 0.95 |
+| M20 | 45 | m | demon | beard thin | 손에 불을 올린 마교 간부 | 노년 civ: A25 0.34; black: C15_n2 0.26; shady: D12_s4 0.29; mart: M13 0.36; gov: B24_n2 0.30 |
+| M21 | 55 | m | foreign | bald fat muscle roundface scowl | 금강저를 든 라마승 |   |
+| M22 | 45 | f | mart | dark scar thin | 찢긴 갑옷의 여자 노병 | 노년 civ: A28_n2 0.48; black: C13f_s4 0.33; mart: D04_n1 0.95 |
+| M23 | 50 | m | demon | beard braid fat muscle | 털옷을 두른 마교 간부 | 노년 civ: A27 0.27; black: C15_n1 0.36; clan: C06m_n1 0.40 |
+| M24 | 40 | f | clan | pale smile | 쇠부채를 든 세가의 여주인 | 노년 clan: C05f_n1 0.95 |
 | M25 | 45 | m | demon | pale scowl smile tall thin | 혁무진 「천마」 (1452~1521) | 노년 civ: A19 0.25; black: C15_n2 0.32; shadow: C17m_n3 0.25 |
-| M26 | 50 | m | geo | beard | 제갈운 「신산」 (1460~1530) | 노년 civ: A27_n2 0.25; sect: K_sect_elm_6 0.29; mart: C09 0.30 |
-| M28 | 58 | m | mart | thin | 육청 「해검」 (1525~1590) |   |
-| M29 | 35 | m | mart | messy scar scowl thin topknot | 사카키 효에 「귀검」 (1520~1566) | 노년 mart: D02_n1 0.95 |
-| N02 | 35 | m | steward | scowl stubble tall thin topknot | 형가 (-260~-227) | 노년 civ: A26_n2 0.32; black: C13_n13 0.46; shady: D12_n2 0.30; shadow: C17m_n3 0.38; sect: K_sect_elm_2 0.31; clan: C05 0.31; mart: M28 0.27; escort: C29_n7 0.31; gov: B24_n2 0.26 |
-| N03 | 55 | m | geo | fat tall | 서복 (-255~-200) |   |
-| N04 | 70 | m | tao | beard tall thin topknot | 장릉 「천사」 (34~156) |   |
-| N05 | 60 | m | monk | bald beard fat thin | 발타 (440~520) |   |
-| N07 | 45 | m | monk | bald roundface smile stubble | 모자원 (1096~1166) | 노년 black: C14m_o4 0.35; shadow: C17m_n1 0.46; sect: K_sect_tsm_3 0.36; mart: D03 0.27 |
-| N08 | 35 | m | gov | beard scowl square | 악비 (1103~1142) | 노년  |
-| N09 | 55 | m | tao | beard dark thin topknot | 왕중양 (1113~1170) |   |
-| N11 | 40 | m | gov | beard fat muscle scar thickbrow | 주원장 (1328~1398) | 노년 civ: A27_n2 0.39; black: C15_n1 0.62; sect: K_sect_hdm 0.27; clan: C06m_n1 0.55; gov: B24_s4 0.95 |
-| N12 | 35 | m | gov | beard muscle tall | 정화 (1371~1433) | 노년 black: C15_n1 0.36; sect: K_sect_hdm 0.35; clan: C06m_n1 0.35; mart: C09 0.44; gov: B24_s4 0.29 |
-| N13 | 25 | f | shadow | braid bun narroweyes pale thin | 여사낭 (1705~1733) | 중년 shadow: M11 0.30; sect: K_sect_dgf 0.30 |
+| M26 | 50 | m | geo | beard | 깃부채를 든 책사 | 노년 civ: A27_n2 0.25; sect: K_sect_elm_6 0.29; mart: C09 0.30 |
+| M28 | 58 | m | mart | thin | 바닷가의 늙은 검객 |   |
+| M29 | 35 | m | mart | messy scar scowl thin topknot | 왜도를 찬 낭인 | 노년 mart: D02_n1 0.95 |
+| N02 | 35 | m | steward | scowl stubble tall thin topknot | 지도 두루마리를 든 마른 집사 | 노년 civ: A26_n2 0.32; black: C13_n13 0.46; shady: D12_n2 0.30; shadow: C17m_n3 0.38; sect: K_sect_elm_2 0.31; clan: C05 0.31; mart: M28 0.27; escort: C29_n7 0.31; gov: B24_n2 0.26 |
+| N03 | 55 | m | geo | fat tall | 호리병과 죽간을 든 연단 방사 |   |
+| N04 | 70 | m | tao | beard tall thin topknot | 부적과 목검을 든 노도사 |   |
+| N05 | 60 | m | monk | bald beard fat thin | 석장을 짚은 천축 노승 |   |
+| N06 | 60 | m | monk | bald beard dark fat muscle | 짚신을 막대에 건 떠돌이 고승 |   |
+| N07 | 45 | m | monk | bald roundface smile stubble | 흰 연꽃을 든 승려 | 노년 civ: A26 0.35; black: C14m_o4 0.35; shadow: C17m_n1 0.46; sect: K_sect_tsm_3 0.36; mart: D03 0.27 |
+| N08 | 35 | m | gov | beard scowl square | 긴 창을 세운 장수 | 노년  |
+| N09 | 55 | m | tao | beard dark thin topknot | 먼지떨이를 든 도사 |   |
+| N10 | 100 | m | beggar | beard smile tall thin | 장법을 펴는 누더기 노고수 |   |
+| N11 | 40 | m | gov | beard fat muscle scar thickbrow | 붉은 두건을 쓴 험상궂은 군관 | 노년 civ: A27_n2 0.39; black: C15_n1 0.62; sect: K_sect_hdm 0.27; clan: C06m_n1 0.55; gov: B24_s4 0.95 |
+| N12 | 35 | m | gov | beard muscle tall | 해도를 든 관리 | 노년 black: C15_n1 0.36; sect: K_sect_hdm 0.35; clan: C06m_n1 0.35; mart: C09 0.44; gov: B24_s4 0.29 |
+| N13 | 25 | f | shadow | braid bun narroweyes pale thin | 밤옷을 입은 여자 살수 | 중년 shadow: M11 0.30; sect: K_sect_dgf 0.30 |
 | SH_f1 | 24 | f | shadow | braid scar thin | 그림자 호위·청년·여 | 중년  |
 | SH_f2 | 45 | f | shadow | narroweyes thin | 그림자 호위·중년·여 | 노년  |
 | SH_m1 | 26 | m | shadow | pale ponytail scowl | 그림자 호위·청년·남 | 중년  |
@@ -940,7 +945,7 @@
 | Z_monk_10 | 55 | m | monk | bald beard dark scowl | 짚신을 막대에 건 떠돌이 고승 |   |
 | Z_monk_11 | 36 | m | monk | bald scowl | 막대를 짚은 무승 | 노년 civ: Z_civ_23 0.29 |
 | Z_monk_12 | 13 | f | monk | bald | 비질하는 어린 비구니 | 청년  |
-| Z_monk_2 | 45 | m | monk | bald smile tall | 승려 | 노년 black: C14m_o2 0.30; shadow: C17m_n1 0.28 |
+| Z_monk_2 | 45 | m | monk | bald smile tall | 승려 | 노년 civ: A26 0.30; black: C14m_o2 0.30; shadow: C17m_n1 0.28 |
 | Z_monk_3 | 68 | m | monk | bald beard smile thin | 승려 |   |
 | Z_monk_4 | 26 | f | monk | bald mole smile thin | 승려 | 중년  |
 | Z_monk_5 | 44 | f | monk | bald smile | 승려 | 노년  |
@@ -952,12 +957,12 @@
 | Z_porter_2 | 56 | m | porter | beard smile | 짐꾼 |   |
 | Z_shadow_1 | 46 | m | shadow | beard thin | 살수 | 노년 civ: A25 0.28; sect: K_sect_elm_6 0.38 |
 | Z_shadow_2 | 66 | m | shadow | mustache scowl thin | 살수 |   |
-| Z_shadow_3 | 26 | f | shadow | braid bun scowl thin | 단검을 쥔 여살수 | 중년 shady: Z_shady_3 0.28; sect: K_sect_zaf1 0.31 |
+| Z_shadow_3 | 26 | f | shadow | braid bun scowl thin | 단검을 쥔 여살수 | 중년 sect: K_sect_zaf1 0.31 |
 | Z_shadow_4 | 32 | m | shadow | braid scowl | 비수를 두른 살수 | 중년  |
 | Z_shadow_5 | 18 | m | shadow |  | 비수를 쥔 어린 살수 | 중년 gov: Z_gov_18 0.28 |
 | Z_shady_1 | 26 | m | shady | smile thin topknot | 하오문 | 중년 black: Z_black_15 0.28; sect: K_sect_zam3 0.26 |
 | Z_shady_2 | 25 | f | shady | bun smile | 하오문 | 중년 civ: A23 0.26; sect: K_sect_zaf1 0.25; gov: Z_gov_17 0.33 |
-| Z_shady_3 | 43 | f | shady | fat thin | 하오문 | 노년 civ: Z_civ_6 0.28 |
+| Z_shady_3 | 43 | f | shady | fat thin | 하오문 | 노년 shady: D12_n4 0.26 |
 | Z_shady_4 | 50 | f | shady | fat scar smile | 하오문 | 노년 shady: D12_n4 0.30 |
 | Z_shady_5 | 66 | f | shady | bun smile thin | 하오문 |   |
 | Z_shady_6 | 12 | m | shady | bun messy smile thin | 하오문 | 청년 civ: Z_civ_47 0.32 |

@@ -3421,6 +3421,7 @@ window.PORTRAIT_META = {
  "N06": {
   "age": 60,
   "sex": "m",
+  "cls": "monk",
   "tag": [
    "shaved"
   ],
@@ -3465,6 +3466,9 @@ window.PORTRAIT_META = {
  "N10": {
   "age": 100,
   "sex": "m",
+  "cls": "beggar",
+  "elder": true,
+  "mood": "warm",
   "tag": [
    "smile"
   ],
@@ -3572,12 +3576,15 @@ window.PORTRAIT_META = {
  "M06": {
   "age": 50,
   "sex": "m",
+  "cls": "black",
+  "mood": "sly",
   "tag": [
    "smile"
   ],
   "cm": 163,
   "build": "slim",
-  "fh": 0.98
+  "fh": 0.98,
+  "g": 3
  },
  "M07": {
   "age": 55,
@@ -3595,9 +3602,13 @@ window.PORTRAIT_META = {
  "M08": {
   "age": 60,
   "sex": "f",
+  "cls": "tao",
+  "elder": true,
+  "mood": "calm",
   "cm": 154,
   "build": "slim",
-  "fh": 0.99
+  "fh": 0.99,
+  "g": 1
  },
  "M09": {
   "age": 40,
@@ -3653,6 +3664,8 @@ window.PORTRAIT_META = {
  "M13": {
   "age": 60,
   "sex": "m",
+  "cls": "mart",
+  "mood": "calm",
   "cm": 168,
   "build": "slim",
   "fh": 0.967
@@ -4089,6 +4102,7 @@ window.PORTRAIT_META = {
   "cls": "scholar",
   "mood": "calm",
   "tag": [
+   "gat",
    "bound"
   ],
   "cm": 171,
@@ -4837,6 +4851,9 @@ window.PORTRAIT_META = {
   "line": "E01",
   "cls": "village",
   "mood": "calm",
+  "tag": [
+   "gat"
+  ],
   "cm": 171,
   "build": "slim",
   "fh": 0.94
@@ -4890,6 +4907,9 @@ window.PORTRAIT_META = {
   "sex": "m",
   "line": "E01",
   "cls": "village",
+  "tag": [
+   "gat"
+  ],
   "cm": 171,
   "build": "sturdy",
   "fh": 0.939
@@ -6430,6 +6450,9 @@ window.PORTRAIT_META = {
   "line": "E01_n3",
   "pal": "civ",
   "cls": "village",
+  "tag": [
+   "gat"
+  ],
   "cm": 165,
   "build": "sturdy",
   "fh": 0.95
@@ -7529,6 +7552,7 @@ window.PORTRAIT_META = {
   "cls": "scholar",
   "mood": "warm",
   "tag": [
+   "gat",
    "smile"
   ],
   "cm": 168,
@@ -8018,6 +8042,9 @@ window.PORTRAIT_META = {
   "line": "E01_n1",
   "cls": "village",
   "mood": "warm",
+  "tag": [
+   "gat"
+  ],
   "cm": 168,
   "build": "slim",
   "fh": 0.93

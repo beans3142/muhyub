@@ -272,61 +272,61 @@
 | A24_2 | 장년·여·부귀 변형2 · wealthy matron, 42 | 42 | 여 | 없음 |
 | A24_3 | 장년·여·부귀 변형3 · wealthy matron, 42 | 42 | 여 | 없음 |
 
-## 네임드 인물(N 실존·전설, M 창작) (40/49)
+## 옛 인물 그림을 돌려 쓰는 일반 NPC(N, M) (40/49)
 
 원본 `art/roster_named.json`
 
 | id | 설명 | 나이 | 성별 | 그림 |
 |---|---|---|---|---|
-| N01 | 구야자 (-540~-470) · legendary sword smith of the Yue kingdom, about 65 | 65 | 남 | 없음 |
-| N02 | 형가 (-260~-227) · assassin of the late Warring States, about 35 | 35 | 남 | 있음 |
-| N03 | 서복 (-255~-200) · Qin court fangshi alchemist, about 55 | 55 | 남 | 있음 |
-| N04 | 장릉 「천사」 (34~156) · Han-dynasty Taoist patriarch, about 70 | 70 | 남 | 있음 |
-| N05 | 발타 (440~520) · Indian Buddhist monk who opened Shaolin temple, about 60 | 60 | 남 | 있음 |
-| N06 | 달마 (470~536) · Indian Buddhist monk Bodhidharma, about 60 | 60 | 남 | 있음 |
-| N07 | 모자원 (1096~1166) · Song-dynasty Buddhist monk who founded the White Lotus teaching, about 45 | 45 | 남 | 있음 |
-| N08 | 악비 (1103~1142) · Southern Song general, about 35 | 35 | 남 | 있음 |
-| N09 | 왕중양 (1113~1170) · Taoist founder of the Quanzhen school, about 55 | 55 | 남 | 있음 |
-| N10 | 장삼봉 (1247~1417) · Taoist hermit, very old about 100 but upright | 100 | 남 | 있음 |
-| N11 | 주원장 (1328~1398) · rebel general who became the Ming founding emperor, about 40 | 40 | 남 | 있음 |
-| N12 | 정화 (1371~1433) · Ming admiral and eunuch, about 35 | 35 | 남 | 있음 |
-| N13 | 여사낭 (1705~1733) · legendary woman avenger of the Qing era, about 25 | 25 | 여 | 있음 |
-| M01 | 백리항 「일검개천」 (-488~-401) · founding sword master of the Warring States, about 50 | 50 | 남 | 있음 |
-| M02 | 공야무 「철편귀」 (-420~-361) · bandit chief of the Warring States, about 40 | 40 | 남 | 있음 |
-| M03 | 단소아 「월하자」 (-330~-284) · woman assassin of the Warring States, about 24 | 24 | 여 | 있음 |
-| M04 | 주가량 「관중대협」 (-160~-92) · Han-dynasty wandering knight-errant, about 45 | 45 | 남 | 있음 |
-| M05 | 위청란 「녹림모」 (2~61) · woman leader of a peasant bandit army, about 35 | 35 | 여 | 있음 |
-| M06 | 하후담 「흑부」 (150~215) · sinister late-Han sorcerer, about 50 | 50 | 남 | 있음 |
-| M07 | 혜각 「일지선」 (470~563) · first warrior monk of an early temple, about 55 | 55 | 남 | 있음 |
-| M08 | 사마연 「상청선고」 (345~430) · Taoist priestess of the Shangqing lineage, about 60 but youthful | 60 | 여 | 있음 |
-| M09 | 아수타 「흑수라」 (505~570) · expelled Western Regions warrior monk, about 40 | 40 | 남 | 있음 |
-| M10 | 연무백 「취개」 (820~903) · old beggar who gathered the beggars, about 65 | 65 | 남 | 있음 |
-| M11 | 소교 「무영」 (800~870) · Tang-era assassin mistress, about 40 | 40 | 여 | 있음 |
-| M12 | 아흐람 「불꽃 사제」 (660~731) · Persian fire temple priest in Tang Chang-an, about 50 | 50 | 남 | 있음 |
-| M13 | 청허자 「낙화검선」 (1000~1080) · founding Taoist swordsman of a mountain sword sect, about 60 | 60 | 남 | 있음 |
-| M14 | 남궁휘 「창궁일검」 (1135~1210) · founder of a rich sword clan, about 45 | 45 | 남 | 있음 |
-| M15 | 당소소 「독봉」 (1085~1150) · poison and hidden-weapon clan matriarch, about 45 | 45 | 여 | 있음 |
-| M16 | 진무결 「무명검」 (1205~1279) · wandering swordsman who became the first alliance leader, about 35 | 35 | 남 | 있음 |
-| M17 | 정연 사태 (1190~1270) · Buddhist nun founder of a sword sect, about 60 | 60 | 여 | 있음 |
-| M18 | 사도천 「혈마」 (1190~1262) · blood cult master, about 50 | 50 | 남 | 있음 |
-| M19 | 은소한 「청의검」 (1300~1368) · early Taoist sword disciple of a mountain sect, about 30 | 30 | 여 | 있음 |
-| M20 | 상관위 「광명좌사」 (1310~1371) · fire cult envoy and rebel leader, about 45 | 45 | 남 | 있음 |
-| M21 | 카르마 「금강법왕」 (1270~1340) · Tibetan lama warrior favored by the Yuan court, about 55 | 55 | 남 | 있음 |
-| M22 | 방채운 「무쌍검」 (1360~1431) · veteran woman sword elder who led the vanguard against the demon cult, about 45 | 45 | 여 | 있음 |
-| M23 | 야율홍 「혈수교주」 (1345~1402) · Khitan-blooded leader of a demonic cult, about 50 | 50 | 남 | 있음 |
-| M24 | 서문란 「귀녀」 (1420~1495) · mastermind of a secret court society, about 40 | 40 | 여 | 있음 |
+| N01 | 늙은 칼 대장장이 · legendary sword smith of the Yue kingdom, about 65 | 65 | 남 | 없음 |
+| N02 | 지도 두루마리를 든 마른 집사 · assassin of the late Warring States, about 35 | 35 | 남 | 있음 |
+| N03 | 호리병과 죽간을 든 연단 방사 · Qin court fangshi alchemist, about 55 | 55 | 남 | 있음 |
+| N04 | 부적과 목검을 든 노도사 · Han-dynasty Taoist patriarch, about 70 | 70 | 남 | 있음 |
+| N05 | 석장을 짚은 천축 노승 · Indian Buddhist monk who opened Shaolin temple, about 60 | 60 | 남 | 있음 |
+| N06 | 짚신을 막대에 건 떠돌이 고승 · Indian Buddhist monk Bodhidharma, about 60 | 60 | 남 | 있음 |
+| N07 | 흰 연꽃을 든 승려 · Song-dynasty Buddhist monk who founded the White Lotus teaching, about 45 | 45 | 남 | 있음 |
+| N08 | 긴 창을 세운 장수 · Southern Song general, about 35 | 35 | 남 | 있음 |
+| N09 | 먼지떨이를 든 도사 · Taoist founder of the Quanzhen school, about 55 | 55 | 남 | 있음 |
+| N10 | 장법을 펴는 누더기 노고수 · Taoist hermit, very old about 100 but upright | 100 | 남 | 있음 |
+| N11 | 붉은 두건을 쓴 험상궂은 군관 · rebel general who became the Ming founding emperor, about 40 | 40 | 남 | 있음 |
+| N12 | 해도를 든 관리 · Ming admiral and eunuch, about 35 | 35 | 남 | 있음 |
+| N13 | 밤옷을 입은 여자 살수 · legendary woman avenger of the Qing era, about 25 | 25 | 여 | 있음 |
+| M01 | 눈썹에 흉터가 난 늙은 검객 · founding sword master of the Warring States, about 50 | 50 | 남 | 있음 |
+| M02 | 쇠사슬 채찍을 멘 산적 두령 · bandit chief of the Warring States, about 40 | 40 | 남 | 있음 |
+| M03 | 쌍비수를 든 복면 여자 살수 · woman assassin of the Warring States, about 24 | 24 | 여 | 있음 |
+| M04 | 술잔을 든 호탕한 협객 · Han-dynasty wandering knight-errant, about 45 | 45 | 남 | 있음 |
+| M05 | 도끼를 멘 여자 산적 두령 · woman leader of a peasant bandit army, about 35 | 35 | 여 | 있음 |
+| M06 | 불붙은 부적을 든 사파 방사 · sinister late-Han sorcerer, about 50 | 50 | 남 | 있음 |
+| M07 | 손가락 하나를 내민 무승 · first warrior monk of an early temple, about 55 | 55 | 남 | 있음 |
+| M08 | 거울과 먼지떨이를 든 여도사 · Taoist priestess of the Shangqing lineage, about 60 but youthful | 60 | 여 | 있음 |
+| M09 | 쇠고리를 낀 서역 무승 · expelled Western Regions warrior monk, about 40 | 40 | 남 | 있음 |
+| M10 | 술 취한 개방 간부 · old beggar who gathered the beggars, about 65 | 65 | 남 | 있음 |
+| M11 | 삿갓에 베일을 쓴 여자 살수 간부 · Tang-era assassin mistress, about 40 | 40 | 여 | 있음 |
+| M12 | 불그릇을 든 파사 사제 · Persian fire temple priest in Tang Chang-an, about 50 | 50 | 남 | 있음 |
+| M13 | 흰 도포를 입은 은거 검객 · founding Taoist swordsman of a mountain sword sect, about 60 | 60 | 남 | 있음 |
+| M14 | 부유한 세가 가주 · founder of a rich sword clan, about 45 | 45 | 남 | 있음 |
+| M15 | 바늘 부채를 든 여자 살수 간부 · poison and hidden-weapon clan matriarch, about 45 | 45 | 여 | 있음 |
+| M16 | 낡은 옷의 떠돌이 검객 · wandering swordsman who became the first alliance leader, about 35 | 35 | 남 | 있음 |
+| M17 | 검을 세운 늙은 비구니 · Buddhist nun founder of a sword sect, about 60 | 60 | 여 | 있음 |
+| M18 | 핏빛 옷의 마교 간부 · blood cult master, about 50 | 50 | 남 | 있음 |
+| M19 | 푸른 도포의 여자 검객 · early Taoist sword disciple of a mountain sect, about 30 | 30 | 여 | 있음 |
+| M20 | 손에 불을 올린 마교 간부 · fire cult envoy and rebel leader, about 45 | 45 | 남 | 있음 |
+| M21 | 금강저를 든 라마승 · Tibetan lama warrior favored by the Yuan court, about 55 | 55 | 남 | 있음 |
+| M22 | 찢긴 갑옷의 여자 노병 · veteran woman sword elder who led the vanguard against the demon cult, about 45 | 45 | 여 | 있음 |
+| M23 | 털옷을 두른 마교 간부 · Khitan-blooded leader of a demonic cult, about 50 | 50 | 남 | 있음 |
+| M24 | 쇠부채를 든 세가의 여주인 · mastermind of a secret court society, about 40 | 40 | 여 | 있음 |
 | M25 | 혁무진 「천마」 (1452~1521) · self-proclaimed Heavenly Demon who leads the demonic cult, about 45 | 45 | 남 | 있음 |
-| M26 | 제갈운 「신산」 (1460~1530) · strategist of a scholar clan, about 50 | 50 | 남 | 있음 |
-| M27 | 팽소령 「광도녀」 (1470~1538) · blade fighter woman of a saber clan, about 35 | 35 | 여 | 없음 |
-| M28 | 육청 「해검」 (1525~1590) · southern sea sword sect leader who fought pirates, about 45 | 45 | 남 | 있음 |
-| M29 | 사카키 효에 「귀검」 (1520~1566) · Japanese ronin swordsman among coastal pirates, about 35 | 35 | 남 | 있음 |
-| M30 | 혈선고 (1560~1620) · blood cult priestess, about 40 but ageless | 40 | 여 | 없음 |
-| M31 | 혜명 「잿불」 (1650~1728) · warrior monk who escaped a burned temple, about 45 | 45 | 남 | 없음 |
-| M32 | 진소완 「비연」 (1690~1745) · secret society courier woman of the Qing era, about 25 | 25 | 여 | 없음 |
-| M33 | 니오후루 장가 (1660~1733) · Manchu imperial guard commander, about 45 | 45 | 남 | 없음 |
-| M34 | 고연 「만검」 (1775~1840) · last great Taoist sword master at the end of an age, about 60 | 60 | 남 | 없음 |
-| M35 | 선우청 「약선」 (1785~1852) · famous physician woman head of a medical clan, about 50 | 50 | 여 | 없음 |
-| M36 | 마조원 「흑룡」 (1790~1845) · smuggling boss of the late Qing era, about 45 | 45 | 남 | 없음 |
+| M26 | 깃부채를 든 책사 · strategist of a scholar clan, about 50 | 50 | 남 | 있음 |
+| M27 | 큰 칼을 멘 여자 도객 · blade fighter woman of a saber clan, about 35 | 35 | 여 | 없음 |
+| M28 | 바닷가의 늙은 검객 · southern sea sword sect leader who fought pirates, about 45 | 45 | 남 | 있음 |
+| M29 | 왜도를 찬 낭인 · Japanese ronin swordsman among coastal pirates, about 35 | 35 | 남 | 있음 |
+| M30 | 붉은 손톱의 여자 사제 · blood cult priestess, about 40 but ageless | 40 | 여 | 없음 |
+| M31 | 얼굴에 화상을 입은 무승 · warrior monk who escaped a burned temple, about 45 | 45 | 남 | 없음 |
+| M32 | 비도를 든 여자 전령 · secret society courier woman of the Qing era, about 25 | 25 | 여 | 없음 |
+| M33 | 콧수염을 기른 호위 무관 · Manchu imperial guard commander, about 45 | 45 | 남 | 없음 |
+| M34 | 눈이 지친 늙은 도사 검객 · last great Taoist sword master at the end of an age, about 60 | 60 | 남 | 없음 |
+| M35 | 약상자를 멘 여의원 · famous physician woman head of a medical clan, about 50 | 50 | 여 | 없음 |
+| M36 | 검은 비단옷의 밀수꾼 두목 · smuggling boss of the late Qing era, about 45 | 45 | 남 | 없음 |
 
 ## 세력 초상(F_세력_단성별, 단 0 삼대제자·1 일대이대·2 장로·3 수장) (12/72)
 
