@@ -27,13 +27,13 @@ SC.month = P => { const T = st(P), t = now(P); V4.garb.month(P); if (T.live) { c
 SC.can = (P, s) => { const d = st(P).done[s.id]; return (!d || s.again && now(P) - d.mo >= s.again) && !busy9(P) && bound9(P, s) && s.ok(P, SC); };
 // 산채에 잡혀 자라는 아이에게는 집 앞 골목도 이웃도 없다. 집에서 여는 이야기는 산을 내려온 뒤에야 온다(2026-12-30)
 const bound9 = (P, s) => !(P.lot && P.lot.k === '산채' && s.at === '집'); const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
-SC.start = (id, o = {}) => { if (!BY[id]) return false; SC.job = { id, done: o.done, vars: o.vars || {} }; F().settle('scene'); return true; };
+SC.run = (run, done) => { SC.job = { run, done }; F().settle('scene'); return true; }; /* 엔진의 한 자리(선물, 이야깃거리)를 달을 넘기지 않고 연다 */ SC.start = (id, o = {}) => { if (!BY[id]) return false; SC.job = { id, done: o.done, vars: o.vars || {} }; F().settle('scene'); return true; };
 // 도는 동안은 이미 그 사람 앞에 서 있다. flow.js(fresh9)가 이 장면을 지도에 한 번 더 놓지 않는다
 const facing = function* (P, it) { SC.playing = P; try { return yield* it; } finally { SC.playing = null; if (LIFE.ML && !P._self) LIFE.ML.rebase(P); /* 방금 함께 논 아이를 다음 달 기록에서 「새로 알게 되었다」고 했다 */ } };
 // 할 일 판. 엔진의 네 칸 가운데 소속·나·세상을 그 일을 볼 자리에서 연다(v4/flow.js 아래 단추). 한 번 열면 한 철 뒤에 다시 열린다
 SC.canBoard = (P, k) => !busy9(P) && P.age >= (k === '세상' ? 15 : 12) && !(k === '소속' && !P.member && !P.force) && now(P) - ((st(P).board || {})[k] ?? -9) >= 3;
 SC.board = (P, k) => { if (!SC.canBoard(P, k)) return false; SC.job = { board: k }; F().settle('scene'); return true; };
-const jobs = function* (P) { SC.go = false; while (SC.job && P.alive) { const j = SC.job, s = BY[j.id], T = st(P); if (j.board) { SC.job = null; (T.board = T.board || {})[j.board] = now(P); yield* facing(P, LIFE.board(P, j.board === '세상', j.board)); continue; } T.done[s.id] = { mo: now(P), out: '봄' }; const api = kit(P, s, () => {}), out = yield* facing(P, s.play(api, j)); T.done[s.id].out = out || api.out || '봄'; SC.job = null; if (j.done) try { j.done(T.done[s.id].out); } catch (e) { /* 무리가 벌써 흩어졌다 */ } } };
+const jobs = function* (P) { SC.go = false; while (SC.job && P.alive) { const j = SC.job, s = BY[j.id], T = st(P); if (j.run) { SC.job = null; yield* facing(P, j.run(P)); if (j.done) j.done(); continue; } if (j.board) { SC.job = null; (T.board = T.board || {})[j.board] = now(P); yield* facing(P, LIFE.board(P, j.board === '세상', j.board)); continue; } T.done[s.id] = { mo: now(P), out: '봄' }; const api = kit(P, s, () => {}), out = yield* facing(P, s.play(api, j)); T.done[s.id].out = out || api.out || '봄'; SC.job = null; if (j.done) try { j.done(T.done[s.id].out); } catch (e) { /* 무리가 벌써 흩어졌다 */ } } };
 // 지도가 밤이면 장면의 그림도 밤이다
 const DUSK = /^(town[23]?|market[23]?|village[23]?|village_s[23]?|inn[23]?|temple[23]?|sect[23]?|manor[23]?|yamen2?|pass[23]?|mountain[23]?|forest[23]?|river[23]?|gorge2?|gibang2|palace2?)$/, dusk = b => { const h = V4.folk && V4.folk.hour; return h != null && (h >= 19.5 || h < 5) && DUSK.test(b) ? b + '_night' : b; };
 // 장면 그림을 고장에 맞춘다. 성 안에 사는 아이의 집 앞이 초가 농촌으로, 동네 물가가 협곡 나루로 나오던 것(2026-12-30 플레이 QA)

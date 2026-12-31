@@ -31,7 +31,7 @@ T.html = function (P, q, k) {
     if (!b.who) { h += `<span class="vn-dir">${hiText(esc(b.t))}</span>`; last = null; continue; }
     const id = nameOf(b); seq.push(id); const sn = !b.me && LIFE.SIDE && LIFE.SIDE.byName && LIFE.SIDE.byName(P, id), kn = !b.me && PEOPLE[id];
     if (sn) per[id] = sn; else if (kn && !(P.bonds || []).some(x => x.name === id)) per[id] = { name: id, sex: kn.sex, age: P.year - kn.born, v2id: kn.id, fid: kn.fid, role: kn.seat || '' };
-    if (last !== b.who) h += V2_CAST_UI.name(b.who, b.me); last = b.who;
+    if (last !== b.who) h += V2_CAST_UI.name(G.V4 && G.V4.beat && b.who === '???' ? V4.page.stranger(P, nameOf(b)) : b.who, b.me); last = b.who;
     h += `<span class="dq${b.me ? ' me' : ''}" data-spk="${esc(b.who)}"><span class="dqt">${b.dir ? `<span class="vn-tone">(${esc(b.dir)})</span> ` : ''}“${hiText(esc(b.t))}”</span></span>`;
   }
   for (let i = k - 1; i >= 0 && seq.length < 2; i--) for (const b of q._talk.pages[i].items.slice().reverse()) if (b.who && seq.length < 2) seq.unshift(nameOf(b)); // 서술만 있는 장에서도 방금 말한 사람은 그대로 서 있다

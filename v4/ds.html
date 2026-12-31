@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>v4 디자인 견본</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="ds.css">
+<style>body.v4{margin:0;background:#cfc3a4;font-family:var(--serif);color:var(--ik)}main{max-width:1080px;margin:auto;padding:40px 28px 70px}h1{font-size:var(--f6);margin:0 0 6px}h2{font-size:var(--f4);margin:44px 0 14px}p{font-size:var(--f3);line-height:1.7;margin:0 0 10px}.row{display:flex;flex-wrap:wrap;gap:10px}.sw{width:118px;font-size:var(--f1)}.sw i{display:block;height:54px;margin-bottom:5px;border:1px solid var(--gl2)}.bd{margin-top:40px;padding:0 28px 28px}.bd .ds-name{margin-top:-23px}.bd p{margin:14px 0 24px;font-size:var(--f4)}.op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}</style></head>
+<body class="v4"><main><h1>v4 디자인 견본</h1><p>옻칠 판, 금선, 종이, 주칠. 값은 v4/ds.css 한 곳에 있다.</p>
+<h2>색</h2><div class="row" id="c"></div><h2>글자</h2><div id="f"></div>
+<h2>판, 이름패, 고르는 패, 조용한 단추</h2><div class="ds-board bd"><b class="ds-name">이웃집 할머니</b><p>“밥은 먹고 다니니? 들어와서 앉아라.”</p><div class="op"><button class="ds-pick on">대화하기</button><button class="ds-pick">선물하기</button><button class="ds-pick">부탁하기</button><button class="ds-pick" disabled>지금은 고를 수 없는 것</button></div><p></p><button class="ds-quiet">그만 이야기한다</button></div></main>
+<script>
+const C = { lq2: '옻칠', lq3: '옻칠, 밝은 쪽', gl: '금선', gl2: '물러난 금선', gl3: '이름, 강조', tx: '옻칠 위 본문', tx2: '옻칠 위 덧말', pp: '종이', pp2: '밝은 종이', pl: '종이 테두리', ik: '먹', ik2: '옅은 먹', rd: '주칠', rd2: '밝은 주칠' }, F = { f1: '덧말', f2: '작은 글', f3: '본문, 고르는 패', f4: '말, 이름', f5: '제목', f6: '큰 제목' };
+document.getElementById('c').innerHTML = Object.entries(C).map(([k, v]) => `<div class="sw"><i style="background:var(--${k})"></i>${v}<br>--${k}</div>`).join('');
+document.getElementById('f').innerHTML = Object.entries(F).map(([k, v]) => `<p style="font-size:var(--${k});margin:0">${v} --${k}</p>`).join('');
+</script></body></html>

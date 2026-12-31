@@ -6,14 +6,14 @@
 (G => { 'use strict'; const V4 = G.V4 = G.V4 || {}, T = V4.tone = {};
 const meta = m => (G.PORTRAIT_META || {})[String(m.id || '').split('~')[0]] || {}, AGE = { kid: 9, teen: 15, man: 38, woman: 38, old: 68, mart: 32, monk: 40 };
 const H = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
-T.age = m => m.kind === 'kid' ? 9 : m.age || (m.sect && m.sect.age) || meta(m).age || AGE[m.kind] || 38;
+T.age = m => m.who && m.who.age != null ? m.who.age : m.kind === 'kid' ? 9 : m.age || (m.sect && m.sect.age) || meta(m).age || AGE[m.kind] || 38;
 // 내 집안이나 이름이 남보다 위에 있는가. 겉으로 드러나는 것만 본다: 이름난 집의 자식, 큰살림, 벼슬, 허리에 찬 칼과 무위
 T.high = P => { const s = LIFE.SOC && LIFE.SOC.status(P) || ''; if (/관원|황족/.test(s)) return 2; if (LIFE.clanHome && LIFE.clanHome(P) || P.age < 20 && P.house && !P.house.split && P.house.w >= 3000 || (P.wealth || 0) >= 5000 || /사\(士\)/.test(s)) return 1; return P.age >= 16 && (P.realm || 0) >= 2 ? 1 : 0; };
 // 말하는 이가 아랫자리인가. 부잣집 사람, 무인, 관의 사람, 절과 도관의 사람은 남의 집 자식이라고 굽히지 않는다
 T.plain = m => !(m.monk || m.guard || m.sect || m.rank === 'rich' || /^(mart|monk)$/.test(m.kind) || /^(mart|escort|gov|scholar|noble|monk|nun|tao)$/.test(meta(m).cls || ''));
 T.mood = m => { const u = H((m.key || m.name9 || m.id || '') + '성미'); return u < .22 ? '점잖' : u > .8 ? '괄괄' : ''; };
-T.of = (P, m) => { const a = T.age(m), low = T.high(P) > 0 && T.plain(m), mood = T.mood(m); if (P.age < 13) return low && !(a > 57 && mood === '괄괄') ? '귀' : '애'; if (low && !(a > 57 && mood !== '점잖')) return '높'; if (T.high(P) > 1) return '높'; if (P.age < 19 && a >= P.age + 10) return mood === '점잖' ? '평' : '낮'; if (P.age >= a + 25) return '높'; return '평'; };
-// ── 말끝 바꾸기 ── 하오체와 해요체의 말끝은 정해져 있어 그 말끝만 갈아 끼운다. 모르는 말끝은 그대로 둔다. 바뀐 글 전부를 tools/checks/check_tone.cjs가 읽어 본다
+T.of = (P, m) => { if (m.who) { const r = m.who.rels || [], b = m.who.age || 30; /* 아는 사람은 신분보다 사이가 먼저다 */ return P.age < 13 || m.who.family || r.some(x => /^(아버지|어머니|형제자매|친척|배우자|정인|벗|의형제|동무|스승|사형|사저)$/.test(x)) || b >= P.age + 12 ? '애' : '평'; } const a = T.age(m), low = T.high(P) > 0 && T.plain(m), mood = T.mood(m); if (P.age < 13) return low && !(a > 57 && mood === '괄괄') ? '귀' : '애'; if (low && !(a > 57 && mood !== '점잖')) return '높'; if (T.high(P) > 1) return '높'; if (P.age < 19 && a >= P.age + 10) return mood === '점잖' ? '평' : '낮'; if (P.age >= a + 25) return '높'; return '평'; };
+// ── 말끝 바꾸기 ── 하오체와 해요체의 말끝은 정해져 있어 그 말끝만 갈아 끼운다. 모르는 말끝은 그대로 둔다. 바뀐 글 전부를 tools/checks/check_v4talk.cjs가 읽어 본다
 const J = c => { const n = c.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? n % 28 : -1; }, put = (c, f) => String.fromCharCode(c.charCodeAt(0) - J(c) + f);
 const LOW = [[/드시겠소\?/, '들겠나?'], [/시겠소\?/, '겠나?'], [/계시오\?/, '있나?'], [/계시오/, '있게'], [/드시오/, '들게'], [/주무시오/, '자게'], [/말씀하시오/, '말하게'], [/([가-힣])셨소\?/, (a, b) => ({ 보: '봤나?', 오: '왔나?', 드: '들었나?', 하: '했나?', 으: '었나?', 가: '갔나?', 다치: '다쳤나?' }[b] || a)], [/아시오\?/, '아나?'], [/찾으시오\?/, '찾나?'], [/([가-힣])으시오\?/, '$1나?'], [/([가-힣])시오\?/, '$1나?'], [/([가-힣])으시오/, '$1게'], [/마시오/, '말게'], [/([가-힣])시오/, '$1게'], [/([가-힣])소\?/, '$1나?'], [/([가-힣])소/, '$1네']];
 const OPEN = c => J(c) === 0;
