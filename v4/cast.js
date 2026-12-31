@@ -8,7 +8,11 @@ const V4 = G.V4 = G.V4 || {}, C = V4.cast = {}, TAU = Math.PI * 2, W = () => G.P
 const made = new Map(), h9 = s => { let h = 7; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h ^ h >>> 13) >>> 0; };
 // 옷을 갈아입히라고 바탕색(파랑, 초록)으로 그린 그림은 사람마다 옷 색을 골라 입힌다. 색이 이미 붙은 이름은 그대로 둔다(ui/core.js keyPal)
 C.dress = (id, salt, rank) => { if (!id || String(id).includes('~')) return id; const k = keyPal(id, salt || id, rank === 'poor' || rank == null ? 0 : 1); if (k !== id || !/^([ABDE]\d|Z_)/.test(id) || !CIVIL_DYE.has(((G.PORTRAIT_META || {})[id] || {}).cls)) return k; const i = h9((salt || id) + '물') % 4; return i ? id + '~v' + i : id; };
-const base = f => { if (W()[f]) return f; if (D()[f]) { W()[f] = D()[f]; return f; } let q = f; while (/_/.test(q)) { q = q.replace(/_[^_]*$/, ''); if (W()[q] || D()[q]) return base(q); } return null; };
+// 눈동자 빛(2026-12-31 사용자: 「색깔까진 들어가도 될거같은데 갈색이나 빨간색 동공」). 흰자는 없고 점의 빛만 다르다. 한 사람의 나이별 벌은 같은 빛이다
+//  검정과 갈색은 여느 사람에게 고루, 서역 사람은 옅은 갈색, 붉은 눈은 그림이 붉은 사람과 마공이 몸에 밴 마교의 험한 어른 몇
+const EYE = { 검정: '#2b2326', 갈색: '#643a1e', 옅은갈색: '#8a5426', 붉은: '#a81f1b' }, RED = /^(C11|C12|C12f|Z_demon_1)$/, FELL = /^(험상|냉혹|비웃음|음흉|사나움|음침|매서움)$/;
+C.eye = f => { const m = (G.PORTRAIT_META || {})[f] || {}, l = m.line || f, h = h9(l + '눈') % 20; if (RED.test(l) || m.cls === 'demon' && m.age >= 16 && FELL.test((V4.FACES || {})[f]) && h < 9) return '붉은'; return m.cls === 'foreign' ? '옅은갈색' : h < 9 ? '검정' : h < 16 ? '갈색' : '옅은갈색'; };
+const base = f => { if (W()[f]) return f; if (D()[f]) { const d = D()[f]; if (!d.eyec && !d.carve && !d.fine && !d.face && !/^V/.test(f)) d.eyec = EYE[C.eye(f)]; W()[f] = d; return f; } let q = f; while (/_/.test(q)) { q = q.replace(/_[^_]*$/, ''); if (W()[q] || D()[q]) return base(q); } return null; };
 const ANY = { m: ['C08', 'C07', 'C05', 'A05'], f: ['C08f', 'C07f', 'C05f', 'A05f'] };
 C.key = (id, sex) => { if (!id) return C.key(sex === 'f' ? 'C08f' : 'C08'); if (made.has(id)) return made.get(id); const [f, pal] = String(C.dress(id)).split('~'); let b = base(f); if (!b) b = ANY[sex === 'f' || /f(_|$)/.test(f) ? 'f' : 'm'].map(base).find(Boolean) || Object.keys(W())[0]; let k = b; if (pal) { const t = pal.split('+'), p = t.map(x => PAL[x]).find(Boolean), h = t.map(x => HAIR[x]).find(Boolean), s = t.map(x => SKIN[x]).find(Boolean), vr = typeof VAR === 'undefined' ? null : t.map(x => VAR[x]).find(x => x && x.dye != null); if (p || h || s || vr) { k = b + '~' + pal; if (!W()[k]) { let d = W()[b]; if (p) d = G.PIECES.dye(d, p); else if (vr) d = G.PIECES.shadeTo(d, vr); else d = Object.assign({}, d); if (h) d.hair = '#' + h.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); if (s && d.skin) d.skin = '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(d.skin.slice(i, i + 2), 16) * s[2])).toString(16).padStart(2, '0')).join(''); W()[k] = d; } } } made.set(id, k); return k; };
 // 소속의 차림을 입힌다(ui/piece_house.js). o.fid 세력, o.id 그림. 세력을 모르면 그림의 갈래(kin)로 본다. 주연과 이미 입은 말은 그대로 둔다
@@ -21,7 +25,7 @@ C.wear = (id, name, o) => { const b = C.key(id), k = b + '^' + name + JSON.strin
 // 이미 고른 말에 옷만 갈아입힌다(색을 입힌 말도 된다)
 C.over = (k, name, o) => { const n = k + '^' + name + JSON.stringify(o || ''); if (!W()[k]) return k; if (!W()[n]) W()[n] = G.PIECES.wear(W()[k], name, o); return n; };
 // 낯을 바꾼 말(v4/mood.js). 한 사람씩 깎은 얼굴과 복면은 그대로 둔다
-C.mood = (k, n) => { const d = W()[k]; if (!d || d.carve || d.fine || d.face || d.mask || !G.PIECES.FACE.EYE[n]) return k; const q = k + '^낯' + n; if (!W()[q]) W()[q] = Object.assign({}, d, { mood: n, by: undefined }); return q; };
+C.mood = (k, n) => { const d = W()[k]; if (!d || d.carve || d.fine || d.face || d.mask || !G.PIECES.FACE.EYE[String(n).replace('그늘', '')]) return k; const q = k + '^낯' + n; if (!W()[q]) W()[q] = Object.assign({}, d, { mood: n, by: undefined }); return q; };
 // 허리에 찬 것만 바꾼다. 나무 칼은 자루와 날이 모두 나무 빛이다
 const ARMS = { 산칼: ['#a9703f', '#6b2f22', 0, 0, 0], 깎은칼: ['#b98a58', '#8a5f38', 0, 0, 0], 막대기: ['#7a5a3c', '#7a5a3c', 0, 0, 0] };
 C.armed = k => !!(W()[k] && W()[k].arms);

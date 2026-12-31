@@ -500,7 +500,7 @@ ARC.텃세 = function* (P, n, s, mo) {
       const g = grade(check(P, P.R() < 0.5 ? '체력' : '의지', 50, 0, '신고식'));
       if (g === 3) { s.respect = 2; bump(n, 15); say(P, '끝까지 해냈다. 고참 하나가 말없이 내 어깨를 쳤다.', 'ok', mo); }
       else if (g === 2) { s.respect = 1; say(P, '해냈다. 다음 날 온몸이 쑤셔 숟가락을 들지 못했다.', 'muted', mo); }
-      else { s.respect = 0; say(P, '쓰러졌다. 고참들이 웃었다. 그 웃음이 오래 귀에 남았다.', 'ng', mo); hurtMe(P, 1); }
+      else { s.respect = 0; say(P, P.walks ? '끝까지 버티지 못하고 쓰러졌다. 넘어지면서 무릎을 크게 찧어 한동안 절뚝거렸다. 고참들은 일으켜 주지 않고 웃었다.' : '쓰러졌다. 고참들이 웃었다. 그 웃음이 오래 귀에 남았다.', 'ng', mo); hurtMe(P, 1); }
     } else if (c === 1) {
       const g = grade(check(P, '성품', 55, lv * 5, '넉살'));
       if (g >= 2) { s.respect = 1; bump(n, 10); say(P, kid ? '넉살 좋게 받아넘기며 고참들 빨래 바구니부터 냉큼 들고 나섰다. 다들 웃고 말았다. 신고식은 흐지부지되었다.' : '넉살 좋게 받아넘기며 술 한 순배를 돌렸다. 신고식은 흐지부지되었다.', 'ok', mo); if (!kid) P.wealth = Math.max(0, P.wealth - 3); }

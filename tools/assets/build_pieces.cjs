@@ -8,7 +8,7 @@ const GONE = 'eye eyeS iris brow2 browc mouth mouthc lips bangT knot knotS knotT
 const meta = JSON.parse(rd('art/portrait_meta.js').replace(/^[\s\S]*?=\s*/, '').trim().replace(/;$/, '')), CF = path.join(__dirname, 'piece_colors.json'), col = fs.existsSync(CF) ? JSON.parse(fs.readFileSync(CF)) : {};
 const add = process.argv.indexOf('--colors'); if (add > 0) { Object.assign(col, JSON.parse(fs.readFileSync(process.argv[add + 1]))); fs.writeFileSync(CF, '{\n' + Object.keys(col).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(col[k])).join(',\n') + '\n}\n'); }
 const txt = {}; for (const f of fs.readdirSync(path.join(R, 'art')).filter(f => /^roster.*\.json$/.test(f)).sort().concat('prompts-v2-cast.json')) for (const e of JSON.parse(rd('art/' + f))) if (e && (e.prompt || '').length > 200) { const m = e.prompt.match(/Character \((.*?)\):\s*([\s\S]*)$/); txt[e.id] = (m ? m[2] : e.prompt.slice(-500)).trim(); }
-const FIX = JSON.parse(rd('tools/assets/piece_fix.json')); // 설명 글과 그림이 다르거나 글로 읽히지 않는 것. 그림을 보고 적는다
+const nocap = [], FIX = JSON.parse(rd('tools/assets/piece_fix.json')); // 설명 글과 그림이 다르거나 글로 읽히지 않는 것. 그림을 보고 적는다
 // 세력을 모르는 무뢰배의 갈래. 그림에 그려진 차림으로 산·물·초원·저자를 가른다(ui/piece_house.js 차림 이름)
 const kinOf = id => { const m = meta[id] || {}, t = (txt[id] || '').toLowerCase(); if (/^(V|P)/.test(id)) return ''; if (m.cls === 'demon') return '마교'; if (/^(F_gaibang|C03)/.test(id)) return '개방'; if (m.cls !== 'black') return ''; return /river|pirate|water|boat|hook|trident|\boar\b|fishing|\bnet\b/.test(t) ? '수적' : /nomad|steppe|horse|rider|felt/.test(t) ? '마적' : /mountain|bandit|\bfur\b|wolf|bear|tiger|axe|hunter/.test(t) ? '녹림' : /cult|evil|sinister|heretic|poison|assassin/.test(t) ? '사파' : '흑도'; };
 const ids = require('./charfile.cjs').charIds().filter(k => !k.startsWith('SIL')), out = {}, bad = [];
@@ -41,6 +41,9 @@ for (const id in out) { const m = meta[id] || {}, d = out[id]; if (/^(V|P)/.test
   const T = d.hs.split(' ').map((t, i) => i ? t.replace(/^(al|ar|aa|[KFTMBSUHCLOPJnNqa])(\d)(?:\/(\w)(R?))?$/, (z, k, n, c, r) => k + Math.min(6, +n + (/^(al|ar|aa|a|U|H)$/.test(k) ? 0 : 1)) + '/' + (m.age >= 55 && !c ? 'k' : c && c !== 'w' ? c : CORD[(w >> 2) % CORD.length]) + (r || '')) : t); d.hs = T.join(' ');
   if (/^(건|두건|수건|머리두건|머릿수건)$/.test(d.hat || '') && !m.pal && (!d.hatc || Math.max(...rgb(d.hatc)) - Math.min(...rgb(d.hatc)) < 26)) d.hatc = HATS[(w >> 3) % HATS.length];
   d.hs = d.hs.replace(/(hat:(?:건|두건|수건|머리두건|머릿수건)):a/, '$1:' + 'bnkvrg'[(w >> 4) % 6]); }
+// 천 쓰개의 갈래와 빛은 그림에서 재어 눈으로 본 표(piece_hat.json)를 따른다. 빛만 쓰거나 「갈래:빛」으로 쓰고, 「A20_」처럼 밑줄로 끝나면 나이별 벌만이다. 지어낸 빛이면 그림과 말이 다른 사람으로 보인다
+const CAPS = JSON.parse(rd('tools/assets/piece_hat.json'));
+for (const id in out) { const d = out[id], of = (meta[id] || {}).of; if (!/^(건|두건|수건|머리두건|머릿수건)$/.test((/hat:([^:\s]+)/.exec(d.hs || '') || [])[1] || d.hat || '') && !CAPS[id]) continue; const v = CAPS[id] || of && (CAPS[of + '_'] || CAPS[of]) || CAPS[id.replace(/_s\d(_\w+)?$/, '')]; if (!v) { if (!/^V/.test(id)) nocap.push(id); continue; } const [c, k] = v.split(':').reverse(); if (k) d.hat = k; else d.hat = (/hat:([^:\s]+)/.exec(d.hs) || [])[1] || d.hat; d.hatc = c; if (d.hat === '삿갓') d.strawc = c; d.hs = d.hs.split(' ').filter(t => !/^hat:/.test(t)).join(' '); }
 // 같은 사람은 젊은 동안 머리빛이 그대로다(소속 그림의 나이별 벌도)
 for (const id in out) { const m = meta[id] || {}, b = meta[m.of]; if (b && out[m.of] && m.age < 35 && b.age < 35 && out[m.of].hair) out[id].hair = out[m.of].hair; }
 fs.writeFileSync(path.join(R, 'art/piece_data.js'), '// tools/assets/build_pieces.cjs가 만든다. 손으로 고치지 않는다\nwindow.PIECE_DATA = {\n' + Object.keys(out).map(k => JSON.stringify(k) + ':' + JSON.stringify(out[k])).join(',\n') + '\n};\n');

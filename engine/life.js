@@ -3351,7 +3351,8 @@ function* sagaYear(P, now) {
   // 흑도의 이야기(산채의 아이)는 정파·관부에 몸을 담으면 끊긴다(2026-12-03 QA: 남궁세가 사람이 산채 약탈에 끌려 나갔다)
   if (S.def.side === '사' && P.member && ['정', '관'].includes((facDef(P.member.fid) || {}).t)) { S.end = { n: '끊어진 산채의 연', s: `${facDef(P.member.fid).n}에 몸을 담은 뒤로 산채 사람들과는 길이 갈렸다.` }; return; }
   const win = ch.when.age || ch.when.gap || [0, 1], age = ch.when.gap ? P.age - S.lastAge : P.age;
-  if (!now && (age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l && typeof l === 'object' && l.act && LIFE.ACT && LIFE.ACT.def(l.act)) yield* LIFE.ACT.run(P, { id: l.act, n: l.n || S.def.n, arg: { S, ch } }, P.month); else if (typeof l === 'string' && l) say(P, storyText(P, l), 'bond'); } return; } /* 사이 해에 한 줄 대신 장면을 열 수도 있다: idle이 {act}를 돌려주면(원장 L-A313) */ // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
+  const early9 = P.walks && ch.when.from > P.age; /* 걷는 화면에서는 어른의 일에 나이 문턱을 둔다. 여섯 살에 집을 잃은 아이가 열두 살에 원수의 연회에 끼어들었다(2026-12-31 손 플레이) */
+  if (!now && (early9 || age < win[0] || (age < win[1] && P.R() >= 0.45))) { if (S.def.idle) { const l = S.def.idle(P, S, ch); if (l && typeof l === 'object' && l.act && LIFE.ACT && LIFE.ACT.def(l.act)) yield* LIFE.ACT.run(P, { id: l.act, n: l.n || S.def.n, arg: { S, ch } }, P.month); else if (typeof l === 'string' && l) say(P, storyText(P, l), 'bond'); } return; } /* 사이 해에 한 줄 대신 장면을 열 수도 있다: idle이 {act}를 돌려주면(원장 L-A313) */ // 장과 장 사이의 해에도 줄기가 살아 있게 한 줄(원장 L-I100)
   if (P.v2 && !now && ch.when.age && win[1] <= 16 && P.age > win[1] + 2) { if (!S.history.length) P.saga = null; else S.end = { n: '갈림길에서 멈춘 이야기', s: '어린 날의 일은 거기서 더 이어지지 않았다.' }; return; } // 때를 놓친 어린 날의 장은 커서 열지 않는다(2026-12-27 검수: 스물한 살에 「꼬마야」)
   if (S.def.civil && ((orgBound(P) && age < win[1] + 8) || (P.flags.jinsan && P.year < P.flags.jinsan))) return; // 진산제자 수련 중에는 미룬 햇수가 지나도 산문을 나설 수 없다(원장 L-A076) /* 산문에 묶인 몸에게 장사·고을 이야기는 산문을 나설 때까지 미룬다(2026-12-03 QA: 진산제자 수련 중 고향 가게를 열었다) */
   if (ch.need && !ch.need(P, S)) { if (age < win[1]) return; if (ch.miss) { S.chapter = ch.miss; S.lastAge = P.age; return; } }
@@ -7906,7 +7907,7 @@ function* wed(P, n) {
   /* 혼례를 올린 다음 달에 다른 정인과 장을 보고, 이듬해 그 정인과 야반도주(2026-12-17 정독). 혼례로 다른 정인과의 사이는 끝난다 */
   for (const o of P.bonds.filter(b => b !== n && b.alive !== false && (b.rels || []).some(r => ['정인', '혼약'].includes(r)))) { o.rels = o.rels.filter(r => !['정인', '혼약', '마음에 둔 사람'].includes(r)).concat('헤어진 사람'); o.bond = (o.bond || 0) - 30; say(P, `${J(o.name, '은는')} 혼례 소식을 남에게서 들었다. 그 뒤로 다시 나를 찾지 않았다.`, 'muted', P.month); }
   addAch(P, '혼례');
-  if (LIFE.LEV && LIFE.LEV.wedding) yield* LIFE.LEV.wedding(P, n); // 혼례 장면이 따로 있는 주연(v2/data/leadev/*.js의 wedding)
+  const led9 = LIFE.LEV && LIFE.LEV.wedding ? yield* LIFE.LEV.wedding(P, n) : false; if (!led9 && P.walks && !P.auto && P.alive && LIFE.WEDDAY) yield* LIFE.WEDDAY(P, n); /* 걷는 화면의 혼롓날 저녁(v4/bond.js) */ // 혼례 장면이 따로 있는 주연(v2/data/leadev/*.js의 wedding)
 }
 // 중매·세가 혼담은 선을 보는 만남으로 시작한다
 function* matchmaking(P) {

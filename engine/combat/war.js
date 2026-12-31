@@ -167,6 +167,8 @@ function status(B) {
   const s = B.sup, me = B.me, f = B.foe;
   return `<div class="sense">우리 ${LIFE.menWord(me.men)} · 사기가 ${mor2(me.mor)} · 기세 ${B.mom >= 15 ? '우리가 몰아친다' : B.mom > 4 ? '우리 쪽으로 기울었다' : B.mom <= -15 ? '저쪽에 밀린다' : B.mom < -4 ? '저쪽으로 기울었다' : '팽팽하다'} · 장비 ${EQN[me.eq]} · ${supTxt(s)}<br>저쪽 ${LIFE.menWord(f.men)} · 사기가 ${mor2(f.mor)}${f.sup < 1 ? ' · 보급이 끊겼다' : ''}</div>`;
 }
+// 걷는 화면에서는 앞서 읽은 형편을 물을 때마다 되풀이하지 않는다. 눈에 띄게 달라졌을 때만 다시 적는다(2026-12-31 손 플레이: 「우리 열댓 명」이 싸움 앞뒤로 네 번 나왔다)
+const shift9 = B => { const t = status(B); if (B.shown9 === t) return ''; B.shown9 = t; return t; };
 // 무리의 힘(머릿수^0.6 × 경지 값^0.12)과 고수 전력(무위)
 const troops = side => Math.pow(Math.max(1, side.men), 0.6) * Math.exp(lv(side.avg) * 0.12);
 // 고수 전력: 무위 비^0.12, 0.6~1.6배 안에서(주인공의 무위는 같은 경지 상대보다 크게 나와 그대로 두면 대군 싸움을 혼자 정한다)
@@ -288,7 +290,7 @@ W.campaign = function* (P, o) {
   function* ask(title, text, opts, auto) {
     log(text.replace(/<div class="sense">[\s\S]*<\/div>/, '').trim());
     let ch = auto;
-    if (!P.auto) { B.asks++; st.asks++; ch = yield { ask: title, text: text + status(B), who: L, npc: L, month: P.month, options: opts.map(x => [x[0], x[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
+    if (!P.auto) { B.asks++; st.asks++; ch = yield { ask: title, text: text + (P.walks ? shift9(B) : status(B)), who: L, npc: L, month: P.month, options: opts.map(x => [x[0], x[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
     i.say(P, `▸ ${opts[ch][0]}`, 'pick', P.month); return ch;
   }
   // 진중의 일(engine/combat/warlife.js): 주목도·군사·적의 계책이 이 판을 건드린다

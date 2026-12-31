@@ -502,8 +502,8 @@ function* run(P, c, src, o) {
 // 혼례 날의 장면(wedding: true). engine/life.js의 wed가 부른다. 다른 대본 안에서 혼인했으면 그 대본이 끝난 뒤에 잇는다
 LV.wedding = function* (P, n) {
   const id = n && n.v2id, e = P.v2 && id && (EV[id] || []).find(e => e.wedding); if (!e || !P.alive) return;
-  if (DEPTH.get(P)) { WED.set(P, n); return; }
-  if (ok(P, id, e, 'wedding', n)) yield* LV.play(P, id, e, P.month);
+  if (DEPTH.get(P)) { WED.set(P, n); return true; }
+  if (ok(P, id, e, 'wedding', n)) { yield* LV.play(P, id, e, P.month); return true; } // 제 장면이 있었는지를 알린다
 };
 // 후보가 자리보다 많을 때(e.pool): 물러설 길 하나, 누구나 할 수 있는 길 하나, 내 처지로 열린 길 하나를 먼저 세우고 나머지는 나다운 것부터 뽑는다(engine/events/pool.js)
 const EXITS = ['거절', '남음'];

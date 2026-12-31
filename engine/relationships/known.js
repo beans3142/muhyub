@@ -14,7 +14,7 @@
   const NEWS = /^(<b>가까운 일<\/b>|가까운 일|세상|강호 소문|그 철에 들린)/;
   const CALLED = /교류전|비무대회|무림대회|용봉/; // 이름을 불러 세우는 자리
   function look(P, n) {
-    const r = plain(n.role || ''); if (SEEN.test(r)) return r;
+    const r = plain(n.role || ''); if (SEEN.test(r) || P.walks && /의 고수$/.test(r) /* 전장에서 맞선 적장이 「여인」으로만 적혔다(2026-12-31 손 플레이) */) return r;
     const f = n.fid && I().facDef(n.fid), a = n.age == null ? 35 : n.age, w = n.sex === 'f';
     if (f && f.rel === '불') return w ? '비구니' : a >= 55 ? '늙은 스님' : '스님';
     if (f && f.rel === '도') return a >= 55 ? '늙은 도사' : '도사';

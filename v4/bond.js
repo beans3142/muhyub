@@ -128,6 +128,21 @@ const post = (P, m, n) => board(P, m, n, Q(P, n, ['무슨 일을 하면 되겠�
 // 품삯은 달마다 나간다. 석 달을 못 주면 떠난다. 집을 옮기면 함께 옮긴다
 B.month = P => { if (!P || !P.alive) return; for (const n of P.bonds || []) { if (n.nb9) { grow(P, n); } const w = n.post9; if (!w) continue; if (n.alive === false || !mine(n) || n.gone) { n.post9 = null; continue; } if (P.jail || P.captivity) continue; if (P.home && w.at !== P.home && !P.road) { w.at = P.home; n.home = P.home; } if (w.paid === mo(P)) continue; const c = w.paid ? Math.min(6, mo(P) - w.paid) : 1; w.paid = mo(P); const pay = (n.realm ? .3 + n.realm * .15 : .2) * c; if ((P.wealth || 0) >= pay) { P.wealth = Math.round((P.wealth - pay) * 1000) / 1000; w.owe = 0; } else { w.owe = (w.owe || 0) + c; if (w.owe >= 3 && (n.bond || 0) < 75) { n.post9 = null; n.rels = n.rels.filter(r => r !== '수하'); if (!n.rels.length) n.rels.push('아는 사람'); up(P, n, -8); L()._in.say(P, `${J(n.name, '이가')} 짐을 쌌다. 석 달 치 품삯은 나중에 달라고 했다. 받을 생각은 없어 보였다.`, 'ng', P.month); } } } };
 
+// ---------- 혼롓날 저녁 ----------
+// 혼례가 기록 한 줄로 지나갔다(2026-12-31 손 플레이). 제 혼례 장면이 있는 주연(위소청·당소미)이 아니면 여기서 그날 저녁을 고른다
+// 카드 — 자리: 우리 집 마당, 혼롓날 해 진 뒤. 손님이 아직 많다 / 온 까닭: 오늘 혼례를 올렸다 / 바라는 것: 배우자는 온종일 굶었고 손님은 나를 붙잡고 싶어 한다 / 막는 것: 저녁은 하나라 다 할 수 없다 / 고르면: 배우자, 부모, 벗, 이웃 가운데 누구와 가까워지는지가 갈린다 / 뒷일: 배우자의 기억(혼롓날 저녁)
+// 비슷한 것 셋: 집 앞에 모인 손님(아래 feast), 당소미의 「혼례 잔」, 위소청의 「맞절」. 다른 점: 배우자가 누구든 내가 저녁을 누구에게 쓸지 고른다
+L().WEDDAY = function* (P, n) { const i = L()._in, J = i.J, nm = n.name, up = r => (P.bonds || []).find(b => b.alive !== false && !b.apart && !b.missing && (b.rels || []).includes(r)), fa = up('아버지'), ma = up('어머니'), par = [ma && '어머니', fa && '아버지'].filter(Boolean), pal = (P.bonds || []).filter(b => b !== n && b.alive !== false && !b.missing && !b.captive && (b.home == null || b.home === P.place) && (b.rels || []).some(r => /^(벗|의형제)$/.test(r))).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0], far = (o => o.length > 1 ? '부모님' : o[0])((P.bonds || []).filter(b => b.alive !== false && !b.missing && b.apart && /^(아버지|어머니)$/.test((b.rels || []).find(r => /^(아버지|어머니)$/.test(r)) || '')).map(b => b.rels.find(r => /^(아버지|어머니)$/.test(r)))), warm = (b, v) => { if (b) b.bond = Math.min(100, (b.bond || 0) + v); };
+  const text = `해가 졌는데도 마당에는 손님이 가득하다. 사람들은 나를 붙잡고 자꾸 술을 권한다. 방에서 기다리는 ${J(nm, '은는')} 아침부터 아무것도 먹지 못했다. 남은 저녁을 누구와 보낼까.`;
+  const l = [
+    ['국수 한 그릇을 들고 방으로 간다', () => { warm(n, 8); return `부엌에서 국수를 한 그릇 얻어 방으로 들어갔다. ${J(nm, '은는')} 그릇을 보자마자 배고파 죽는 줄 알았다고 했다. 젓가락이 한 벌뿐이라 둘이 번갈아 먹었다. 밖에서 나를 찾는 소리가 났지만 대답하지 않았다.`; }],
+    par.length ? [`${J(par.join('와 '), '을를')} 따로 뵙고 절을 올린다`, () => { warm(fa, 6); warm(ma, 6); warm(n, 3); return `${J(nm, '과와')} 함께 안방에 들어가 절을 올렸다. ${ma ? `어머니는 ${nm}의 손을 잡고 한참 놓지 않았다.` : '아버지는 고개만 끄덕이다가 우리가 나갈 때에야 잘 살라고 했다.'}`; }]
+      : far ? [`같이 있지 못한 ${far}께 둘이서 편지를 쓴다`, () => { warm(n, 6); return `등불 아래 종이를 펴고 혼례를 올렸다고 적었다. ${J(nm, '은는')} 제 이름을 직접 쓰겠다며 붓을 가져갔다. 길이 멀어 못 오신 것을 다 안다고, 봄에 함께 찾아뵙겠다고 덧붙였다.`; }]
+      : ['위패 앞에 가서 둘이 절을 올린다', () => { warm(n, 6); return `손님들 몰래 뒷방에 들어가 위패 앞에 섰다. ${J(nm, '은는')} 내가 시키지 않았는데도 먼저 절을 했다. 그러고는 어떤 분들이셨느냐고 물었다. 나는 생각나는 대로 다 이야기했다.`; }],
+    pal ? [`${J(pal.name, '을를')} 불러 뒷마당에서 한 잔 마신다`, () => { warm(pal, 8); warm(n, 1); return `${J(pal.name, '은는')} 혼인했다고 벗을 잊으면 안 된다며 잔을 채웠다. 석 잔을 마시고 일어섰다. 늦게 방에 들어가니 ${J(nm, '은는')} 기다리다가 앉은 채로 졸고 있었다.`; }]
+      : ['남은 음식을 싸서 못 온 이웃집에 돌린다', () => { warm(n, 4); P.align = (P.align || 0) + 2; return `떡과 고기를 싸 들고 나서자 ${J(nm, '이가')} 등을 들고 따라 나왔다. 앓아누운 노인 집과 아이가 많은 집에 들렀다. 돌아오는 길에는 둘 다 다리가 아팠다.`; }],
+    ['손님마다 찾아가 고맙다고 인사한다', () => { i.addFame(P, 2); warm(n, 1); return `멀리서 온 사람부터 한 사람씩 찾아가 고맙다고 했다. 잘 치른 혼례라는 말이 고을에 돌았다. 마지막 손님을 보내고 방에 들어가니 ${J(nm, '은는')} 앉은 채로 졸고 있었다.`; }]];
+  const mm = P.month, c = yield { ask: '혼롓날', text, month: mm, options: l.map(x => [x[0], '']) }, x = l[c] || l[0]; i.say(P, text, 'big', mm); i.say(P, x[1](), 'bond', mm); L().RP.note(P, n, 'event', { t: '혼롓날 저녁' }); };
 // ---------- 혼롓날 ----------
 // 혼례를 올린 달, 우리 집 앞에 아는 사람과 이웃이 모인다. 저녁까지 머물다 저마다 돌아간다
 const FEAST = ['신부 얼굴 봤어요? 봤어요?', '국수 더 주시오!', '울지 말라니까. 좋은 날에.', '저 집에 이렇게 사람이 많은 건 처음이네.', '한 잔 더! 오늘은 핑계가 있잖소.', '아이고, 언제 저렇게 컸대.'], FEAST2 = ['잘 어울린다!', '오래오래 사시오!', '부럽다, 부러워.'];
