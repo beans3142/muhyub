@@ -13,17 +13,45 @@ const NO_REL = ['원수', '배우자', '스승', '사부', '제자', '가족', '
 
 // 생김새 점수는 이름과 생으로 정해진다. 화면(ui/core.js looksOf)이 얼굴을 고를 때와 사건이 말로 옮길 때가 같은 값을 봐야
 // 고운 얼굴의 사람을 투박하다고 적지 않는다(2026-12-31). 
-// 다섯 등급과 백 명 가운데 몇(2026-12-31 사용자: 고운 사람의 비율을 정하라). [경국지색 96~, 빼어나게 고움 86~95, 고운 편 72~85, 여느 얼굴 32~71, 투박함 15~28]
+// 네 등급과 백 명 가운데 몇(2026-12-31 사용자: 고운 사람의 비율을 정하고 네 단계로 한다). [절색 86~95, 고움 72~85, 여느 32~71, 못생김 15~28]. 경국지색은 주인공의 특성에만 있고 여느 사람에게는 두지 않는다
 // 기루와 궁은 고운 사람을 골라 들이고, 부잣집과 세가의 딸은 가꾸고 자란다
-LK.GRADES = [['경국지색', 96, 99], ['절색', 86, 95], ['고움', 72, 85], ['여느', 32, 71], ['투박', 15, 28]];
-LK.ODDS = { folk: [1, 5, 16, 70, 8], lady: [2, 10, 28, 56, 4], court: [4, 26, 50, 20, 0] };
-LK.kind = n => /기녀|기생|무희|교방|요녀|귀비|후궁|비빈|궁녀|나인/.test(n.role || '') ? 'court' : /규수|아가씨|소저|낭자|영애|귀부인|공자|도련님/.test(n.role || '') ? 'lady' : 'folk';
-LK.grade = l => LK.GRADES.findIndex(g => l >= g[1]) < 0 ? 4 : LK.GRADES.findIndex(g => l >= g[1]);
+LK.GRADES = [['절색', 86, 95], ['고움', 72, 85], ['여느', 32, 71], ['못생김', 15, 28]];
+// 몸담은 곳과 하는 일, 남녀에 따라 다르다. 녹림과 거지는 험한 살림에 못생긴 사람이 훨씬 많고, 정파와 세가는 고운 사람이 조금 많다(2026-12-31 사용자)
+LK.ODDS = {
+  court: { f: [25, 55, 20, 0], m: [12, 40, 44, 4] }, // 기녀·무희·궁중
+  lady: { f: [10, 30, 56, 4], m: [8, 27, 59, 6] }, // 부잣집·세가의 자식
+  clan: { f: [10, 30, 56, 4], m: [7, 25, 62, 6] }, // 세가 사람
+  jeong: { f: [8, 27, 60, 5], m: [5, 20, 68, 7] }, // 정파와 새외 문파
+  sa: { f: [7, 20, 58, 15], m: [3, 11, 64, 22] }, // 사파·방·하오문·흑도
+  ma: { f: [9, 23, 54, 14], m: [4, 15, 59, 22] }, // 마교·암중 세력
+  nok: { f: [3, 11, 58, 28], m: [1, 6, 51, 42] }, // 녹림·수적·마적
+  beg: { f: [2, 9, 60, 29], m: [1, 7, 60, 32] }, // 개방·거지
+  gov: { f: [6, 20, 67, 7], m: [4, 16, 71, 9] }, // 관부
+  folk: { f: [5, 17, 71, 7], m: [3, 13, 74, 10] }, // 여느 백성
+};
+LK.WOMEN = { court: 85, lady: 50, clan: 35, jeong: 30, sa: 22, ma: 28, nok: 8, beg: 15, gov: 8, folk: 18 }; // 남녀가 정해지지 않은 자리에 여자가 설 확률(백 가운데)
+const SHE = { haomun: 45, emei: 90, bingung: 65 }; // 하오문은 기루와 객잔을 끼고, 아미와 빙궁은 여자가 많다
+LK.kind = n => {
+  const r = n.role || '', f = n.fid && LIFE.facDef ? LIFE.facDef(n.fid) : null;
+  if (/기녀|기생|무희|교방|요녀|귀비|후궁|비빈|궁녀|나인/.test(r)) return 'court';
+  if (/규수|아가씨|소저|낭자|영애|귀부인|공자|도련님/.test(r)) return 'lady';
+  if (f && !n.family) {
+    if (f.lad === 'clan') return 'clan'; if (f.lad === 'beggar') return 'beg'; if (f.lad === 'bandit' && f.cat !== '연합') return 'nok'; if (f.t === '관') return 'gov';
+    if (f.t === '마' || f.t === '암' || f.lad === 'shadow' && f.t !== '정') return 'ma'; if (f.t === '사') return 'sa'; if (f.lad === 'sect' || f.lad === 'league' || f.lad === 'escort' || f.lad === 'shadow') return 'jeong';
+  }
+  if (/산적|녹림|수적|마적|해적|산채|수채|채주/.test(r)) return 'nok'; if (/거지|걸인|비렁뱅이/.test(r)) return 'beg';
+  if (/흑도|왈패|건달|파락호|도박장|사파|살수|자객|낭인|밀매/.test(r)) return 'sa'; if (/마교|교도|혈교/.test(r)) return 'ma';
+  if (/포졸|포쾌|포두|군졸|병졸|군관|현령|지현|천호|백호|아전|서리/.test(r)) return 'gov'; if (/제자|장문|협객|여협|검객|문도|사형|사제|사매|사저|비구니|스님/.test(r)) return 'jeong';
+  return 'folk';
+};
+LK.odds = n => LK.ODDS[LK.kind(n)][n.sex === 'f' ? 'f' : 'm'];
+LK.women = (role, f) => (f && SHE[f.id] != null ? SHE[f.id] : LK.WOMEN[LK.kind({ role, fid: f && f.id })]) / 100;
+LK.grade = l => l >= 86 ? 0 : l >= 72 ? 1 : l > 28 ? 2 : 3;
 const roll = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 LK.of = function (P, n) {
   if (typeof n.looks === 'number') return n.looks;
   const s = (P && P.seed || 0) + '|' + (n.name || n.role || ''), r = roll(s + '|a'), q = roll(s + '|b');
-  const odds = LK.ODDS[LK.kind(n)]; let x = r * 100, i = 0; while (i < 4 && x >= odds[i]) x -= odds[i++];
+  const odds = LK.odds(n); let x = r * 100, i = 0; while (i < 3 && x >= odds[i]) x -= odds[i++];
   const [, lo, hi] = LK.GRADES[i]; return lo + Math.floor(q * (hi - lo + 1));
 };
 LK.ensure = function (P, n) {
@@ -33,7 +61,6 @@ LK.ensure = function (P, n) {
 // 생김새를 말로(숫자 대신 느낌)
 LK.word = function (P, n) {
   const l = LK.ensure(P, n), f = n.sex === 'f';
-  if (l >= 96) return f ? '한 번 보면 잊히지 않을 얼굴의' : '그림에서 걸어 나온 듯한';
   if (l >= 86) return f ? '눈을 떼기 어려울 만큼 고운' : '눈이 부실 만큼 훤칠한';
   if (l >= 72) return pk(P, f ? ['고운', '눈매가 맑은', '단정하게 예쁜'] : ['훤칠한', '눈매가 시원한', '이목구비가 반듯한']);
   if (l <= 28) return pk(P, ['투박한 얼굴의', '험상궂은 인상의']);

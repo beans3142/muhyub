@@ -736,6 +736,7 @@ const RAIDER = ['mazei', /마적|초원|북방|달단|몽골|변방/], WATER = [
 const LAND_PIC = { ...Object.fromEntries([6, 7, 8, 9, 10, 11, 12].map(i => ['Z_black_' + i, RAIDER])), ...Object.fromEntries([13, 14, 15, 16, 17, 18].map(i => ['Z_black_' + i, WATER])), Z_black_1: HILL, Z_black_2: HILL, Z_black_3: HILL, C15: HILL, C15f: HILL, C15_n1: HILL, C13f_s4: HILL, Z_dongying_1: DONGYING, Z_dongying_2: DONGYING, Z_dongying_3: DONGYING, Z_dongying_4: DONGYING, Z_dongying_5: DONGYING, Z_black_5: RAIDER, Z_black_4: WATER, C27: ['beast', /남만|묘강|야수/], C27f: ['beast', /남만|묘강|야수/], C26m_n4: ['beast', /남만|묘강|야수/], C25f_n2: ['bingung', /북해|빙궁/], M12: ['', /파사|색목/], M21: ['', /라마|포달랍/] };
 // 고운 얼굴(meta.fair)은 생김새가 그만한 사람에게만 간다(2026-12-31 사용자: 평민 가운데 드물게 섞이게). 생김새 점수는 엔진과 같다(engine/relationships/looks.js)
 const looksOf = (n, P) => L.LK ? L.LK.of(P, n) : 50;
+const gradeOf = (n, P) => L.LK ? L.LK.grade(looksOf(n, P)) : 2, picG = k => PORTRAIT_META[k].g ?? 2; // 0 절색, 1 고움, 2 여느, 3 못생김
 const fairOk = (k, n, P) => { const f = (PORTRAIT_META[k] || {}).fair; return !f || looksOf(n, P) >= f; };
 // 부류가 둘인 그림: 역할이 뒤의 말에 맞으면 앞의 부류로도 본다(마을 늙은이가 은퇴한 고수로, 부잣집 딸이 세가 규수로)
 const HERMIT = /은거|은퇴|전대|노고수|기인|이름을 감춘|칼을 놓은/, LADY = /규수|아가씨|소저|낭자|영애|따님/;
@@ -819,7 +820,7 @@ function fitFace(n, P, cand) {
 }
 function fitFace0(n, P, cand, leadOk) {
   const age = npcAge(n, P), sex = n.sex === 'f' ? 'f' : 'm', role = n.role || '';
-  const wb = personWb(n, P), key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, wb, looksOf(n, P) >= 86 ? 2 : looksOf(n, P) >= 72 ? 1 : 0, cand, FIT_PREV, BOUT_PICK ? 1 : 0, leadOk ? 1 : 0].join('|');
+  const wb = personWb(n, P), key = [n.name, role, age, sex, n.fid, n.realm, n.career, n.temper, n.family ? 1 : 0, n.disguise ? 1 : 0, wb, gradeOf(n, P), cand, FIT_PREV, BOUT_PICK ? 1 : 0, leadOk ? 1 : 0].join('|');
   if (!FIT_AVOID && fitCache.has(key)) return fitCache.get(key);
   const stA = sectKid(age, n.fid) ? 1 : faceStage(age);
   const w = npcClasses(n, P, age), boss = BOSS_ROLE.test(role), elder = ELDER_PIC_ROLE.test(role) || age >= 70;
@@ -923,13 +924,17 @@ function fitFace0(n, P, cand, leadOk) {
   // 넓게 찾을 때 자리 그림(우두머리·원로·간부)을 졸개 그림으로 내리지 않는다. 장로 둘이 한 생에 나오면 둘째 장로가 일대제자 무복(K_sect_g1m)을 입었다(2026-12-09)
   const tier = k => { const m = PORTRAIT_META[k]; return m.lead ? 3 : m.elder ? 2 : m.officer ? 1 : 0; }, top = list.length ? Math.min(1, Math.max(...list.filter(x => x[1] === best).map(x => tier(x[0])))) : 0;
   const near = list.filter(x => x[1] >= best - 2).map(x => x[0]), free = FIT_AVOID && list.filter(x => x[1] >= best - FIT_WIDE && !FIT_AVOID.has(x[0]) && tier(x[0]) >= top && (PORTRAIT_META[x[0]].wb == null || PORTRAIT_META[x[0]].wb === wb)).map(x => x[0]);
-  list = (free && free.length && near.some(k => FIT_AVOID.has(k)) ? free : near).sort();
+  const all = list; list = (free && free.length && near.some(k => FIT_AVOID.has(k)) ? free : near).sort();
+  // 얼굴 등급을 사람에게 맞춘다(2026-12-31). 같은 폭 안에 그 등급이 없으면 폭을 10까지 넓혀 찾고, 그래도 없으면 가장 가까운 등급. 더 고운 쪽보다 덜 고운 쪽을 먼저
+  const kin = list;
+  if (stA >= 2 && list.length) { const g = gradeOf(n, P), hit = l => l.filter(k => picG(k) === g), wide = all.filter(x => x[1] >= best - 10 && tier(x[0]) >= top && !(FIT_AVOID && FIT_AVOID.has(x[0])) && (PORTRAIT_META[x[0]].wb == null || PORTRAIT_META[x[0]].wb === wb)).map(x => x[0]).sort();
+    const d = k => Math.abs(picG(k) - g) + (picG(k) < g ? .5 : 0), lo = Math.min(...list.map(d)); list = [hit(list), hit(wide), list.filter(k => d(k) === lo)].find(l => l.length); }
   // 역할 규칙이 고른 그림이 맞으면 그것(같은 그림의 얼굴 판 고르기는 variant가 한다)
   // FNV 해시의 낮은 비트는 이름 글자에 묶여 있어(아이 형편 %2와 같이 움직임) 섞은 뒤 고른다. 안 섞으면 동무 그림 일부가 전혀 안 나왔다
   const hv = hashStr((n.name || role) + '|fit'), hm = Math.imul(hv ^ (hv >>> 16), 0x45d9f3b) >>> 0;
   let pick = list.length ? list[((hm ^ (hm >>> 13)) >>> 0) % list.length] : null;
   // 나이 단계를 넘은 아는 사람: 맞는 그림 중 전 얼굴과 가장 닮은 것(그래프 점수 0.25 미만이면 닮은 것이 없다고 보고 평소대로)
-  if (FIT_PREV && list.length > 1) { let bs = 0.25; for (const k of list) { const sc = graphScore(FIT_PREV, k, age); if (sc > bs) { bs = sc; pick = k; } } }
+  if (FIT_PREV && kin.length > 1) { let bs = 0.25; for (const k of kin) { const sc = graphScore(FIT_PREV, k, age); if (sc > bs) { bs = sc; pick = k; } } }
   // 뽑힌 그림이 역할 규칙의 그림이면 그 규칙이 붙인 꼬리(옷 색 등)를 그대로 둔다
   // (꼬리를 살리는 것은 역할 규칙의 그림이 이 사람 나이에 맞을 때만. C28(14세)의 얼굴 판 C28_2(17세)가 뽑혔는데 C28을 돌려주어 열여섯 표사가 열네 살 그림으로 나왔다, 2026-12-09)
   const out = !pick ? null : !keyed && c0 && m0 && PORTRAIT_META[pick].cls === m0.cls && faceStage(m0.age) === faceStage(age) && pick.replace(/_\d$/, '') === c0.replace(/_\d$/, '') && !(fightish(n) && propArt(cand)) ? cand : pick; /* 싸움 상대에게 만두 찜기 든 그림(같은 얼굴의 다른 판)을 되돌려주지 않는다 */
