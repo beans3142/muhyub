@@ -6,7 +6,7 @@
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
-    "asset": 2899,
+    "asset": 2925,
     "code": 359,
     "configuration": 38,
     "data": 665,
@@ -4253,6 +4253,164 @@
         "ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (197/197)",
         "2차: 문파 공통 키색 초상(K_sect, 팔레트로 문파색) · 생업 다른 나이(_s) (10/29)"
       ]
+    },
+    {
+      "path": "art/beasts/bear.webp",
+      "category": "asset",
+      "bytes": 81008,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/blood_serpent.webp",
+      "category": "asset",
+      "bytes": 176972,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/blue_phoenix.webp",
+      "category": "asset",
+      "bytes": 191008,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/boar.webp",
+      "category": "asset",
+      "bytes": 143278,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/fox_kit.webp",
+      "category": "asset",
+      "bytes": 77490,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/giant_black_bear.webp",
+      "category": "asset",
+      "bytes": 104564,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/golden_toad.webp",
+      "category": "asset",
+      "bytes": 164658,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/imugi.webp",
+      "category": "asset",
+      "bytes": 191532,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/leopard.webp",
+      "category": "asset",
+      "bytes": 165448,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/list.json",
+      "category": "asset",
+      "bytes": 1468,
+      "domains": [],
+      "sha256": "0ff58f962085e6a284c46379e465012fe1540b2cf45f30a44ed27e0c849cc0c4",
+      "lines": 27
+    },
+    {
+      "path": "art/beasts/moss_python.webp",
+      "category": "asset",
+      "bytes": 208268,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/old_eagle.webp",
+      "category": "asset",
+      "bytes": 179028,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/old_tiger.webp",
+      "category": "asset",
+      "bytes": 182888,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/old_tortoise.webp",
+      "category": "asset",
+      "bytes": 180392,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/one_horn_goat.webp",
+      "category": "asset",
+      "bytes": 91186,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/red_fox.webp",
+      "category": "asset",
+      "bytes": 118860,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/silver_fox.webp",
+      "category": "asset",
+      "bytes": 124564,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/snake.webp",
+      "category": "asset",
+      "bytes": 153236,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/snow_leopard.webp",
+      "category": "asset",
+      "bytes": 157246,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/white_ape.webp",
+      "category": "asset",
+      "bytes": 122700,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/white_falcon.webp",
+      "category": "asset",
+      "bytes": 132158,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/white_snake.webp",
+      "category": "asset",
+      "bytes": 132258,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/white_stag.webp",
+      "category": "asset",
+      "bytes": 77284,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/white_tiger.webp",
+      "category": "asset",
+      "bytes": 155140,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/wolf.webp",
+      "category": "asset",
+      "bytes": 171212,
+      "domains": []
+    },
+    {
+      "path": "art/beasts/wolf_pup.webp",
+      "category": "asset",
+      "bytes": 91698,
+      "domains": []
     },
     {
       "path": "art/bg/battlefield.webp",
