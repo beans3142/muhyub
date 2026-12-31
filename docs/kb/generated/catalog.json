@@ -13,7 +13,7 @@
     "document": 210,
     "entrypoint": 16,
     "skill": 4,
-    "tool": 375
+    "tool": 377
   },
   "domains": [
     {
@@ -38308,6 +38308,26 @@
       "registrations": []
     },
     {
+      "path": "tools/assets/age_sets.py",
+      "category": "tool",
+      "bytes": 16871,
+      "domains": [],
+      "sha256": "e872a0bbadde286bfe5a4f5c3fd6cbae3a46db2c0b4ea14758658955dd6b9db7",
+      "lines": 145,
+      "summary": "",
+      "registrations": []
+    },
+    {
+      "path": "tools/assets/age_split.py",
+      "category": "tool",
+      "bytes": 1474,
+      "domains": [],
+      "sha256": "fea974cf32a1edbf43f373e08ea3d4fc2d5482d8259910513318983661122060",
+      "lines": 39,
+      "summary": "",
+      "registrations": []
+    },
+    {
       "path": "tools/assets/art_matte.py",
       "category": "tool",
       "bytes": 1116,
@@ -40023,9 +40043,9 @@
     {
       "path": "tools/checks/check_scene.js",
       "category": "tool",
-      "bytes": 2035,
+      "bytes": 2039,
       "domains": [],
-      "sha256": "681c15866238c551002d642b29d3554c64049acf7e38c5fa3d8f69407726e6ff",
+      "sha256": "50500363982d1b3656b67de0fb9281b37d7c4bac0fa6f32275dac4823a4594df",
       "lines": 22,
       "summary": "장면은 현재 공개된 기록과 선택지만 보여 주고 인물의 숨은 의도는 읽지 않는다.",
       "registrations": []
