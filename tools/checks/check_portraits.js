@@ -376,7 +376,7 @@ console.log('scene word and item picture checks passed');
   const look = (f, id, age, who) => {
     seen++;
     const [b, rest] = String(id).split('~'), pal = (rest || '').split('+')[0], m = M[b];
-    if ((own[f.id] || []).includes(b)) return;
+    if ((own[f.id] || []).includes(m && m.of || b)) return;
     if (!/^P_/.test(b) && !wear(f, b)) bad.add(`${f.id} ${who} ${age}: 색을 못 바꾸는 옷 ${id}`);
     else if (!/_x_leader_/.test(b) && !PAL[pal] && !BAND[pal]) bad.add(`${f.id} ${who} ${age}: 세력 색이 없음 ${id}`);
     if (m && age < 10 && m.age >= 10) bad.add(`${f.id} ${who} ${age}: 열 살 아래에게 ${m.age}세 그림 ${id}`);
@@ -459,7 +459,7 @@ console.log('2026-12-26 audit regressions passed');
   const pic = n => String(once({ realm: 0, ...n }, P)).split('~')[0], seen = new Set();
   const go = (role, sex, age, x = {}) => { for (let i = 0; i < 150; i++) { const n = { name: '살' + i, role, sex, age, ...x }, id = pic(n); seen.add(id); if (/^Z_civ_2[12]$/.test(id) && of(P, n) < 86 || /^Z_civ_(19|20)$/.test(id) && of(P, n) < 72) bad.push(`${role}: 고운 얼굴 ${id}, 생김새 ${of(P, n)}`); if (/^(Z_artist|Z_court|Z_geo_1|Z_foreign_1|Z_tang_1|Z_civ_27)/.test(id) && !/기녀|귀비|무녀|궁주|어린 제자|거지/.test(role)) bad.push(`${role}: ${id}`); } };
   go('이웃 처녀', 'f', 20); go('마을 아낙', 'f', 27); go('세가의 규수', 'f', 22); go('부잣집 아가씨', 'f', 23); go('기녀', 'f', 18); go('기녀', 'f', 24); { const c = {}; for (let i = 0; i < 200; i++) { const k = pic({ name: '기' + i, role: '기녀', sex: 'f', age: 24 }); c[k] = (c[k] || 0) + 1; } assert(Math.max(...Object.values(c)) < 60, '기녀가 한 얼굴로 몰린다 ' + JSON.stringify(c)); } go('무녀', 'f', 28); go('거지 아이', 'm', 8); go('마을 노인', 'm', 80); go('은거 고수', 'm', 80, { realm: 5 }); go('여협', 'f', 24, { realm: 2 });
-  go('어린 제자', 'f', 7, { fid: 'tang' }); go('궁주', 'f', 50, { fid: 'bingung', realm: 6 }); go('마을 노파', 'f', 75); go('숙수', 'f', 64); go('어촌 여인', 'f', 26); go('동네 골목대장', 'm', 14); go('부잣집 아이', 'f', 7); go('귀비', 'f', 25); go('대장장이', 'm', 66); go('기루 주인', 'f', 38);
+  go('어린 제자', 'f', 7, { fid: 'tang' }); go('궁주', 'f', 50, { fid: 'bingung', realm: 6 }); go('마을 노파', 'f', 75); go('이웃 할머니', 'f', 72); go('숙수', 'f', 64); go('어촌 여인', 'f', 26); go('동네 골목대장', 'm', 14); go('부잣집 아이', 'f', 7); go('귀비', 'f', 25); go('대장장이', 'm', 66); go('기루 주인', 'f', 38);
   assert.deepEqual([...new Set(bad)], [], '살린 그림이 맞지 않는 사람에게 갔다');
   const want = [...[1, 2, 3, 4, 5, 6].map(i => 'Z_artist_' + i), 'Z_court_1', 'Z_geo_1', 'Z_inn_3', 'Z_fish_4', 'Z_foreign_1', ...[19, 20, 21, 22, 23, 24, 25, 26, 27].map(i => 'Z_civ_' + i), 'Z_shady_7', 'Z_tang_1', 'G08', 'B09_s4'];
   assert.deepEqual(want.filter(k => !seen.has(k)), [], '살린 그림이 한 번도 안 나온다'); }

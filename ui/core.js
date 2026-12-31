@@ -911,7 +911,7 @@ function fitFace0(n, P, cand, leadOk) {
     if (m.cls === 'civ' && m.wb !== 0 && m.age >= 16 && /거지|걸인|구걸|동냥/.test(core)) s -= 24; // 마흔 줄 거지가 새장 든 부자와 배부른 상인으로 나왔다
     if (m.cls === 'gov' && (CIVIL_GOV_ROLE.test(core) && !CIVIL_GOV.has(rk) || (ARMS_GOV_ROLE.test(core) || n.fid && !n.family && !CIVIL_GOV_ROLE.test(core)) && CIVIL_GOV.has(rk))) s -= 20; // 금의위의 「같은 패」가 붓 쥔 문관으로 나왔다
     if (SOLDIER_PIC.has(rk) && GENERAL_ROLE.test(core)) s -= 30;
-    if (rk === 'Z_foreign_1' || (rk === 'G08' || rk === 'Z_shady_8') && pref.has(rk)) s += 40; else if (rk === 'Z_inn_3' && pref.has(rk)) s += 5; // 궁주와 루주 자리의 그림, 부엌과 계산대를 보는 할머니
+    if (rk === 'Z_foreign_1' && !pref.has(rk)) s -= 40; else if (rk === 'Z_foreign_1' || (rk === 'G08' || rk === 'Z_shady_8') && pref.has(rk)) s += 40; else if (rk === 'Z_inn_3' && pref.has(rk)) s += 5; // 궁주와 루주 자리의 그림, 부엌과 계산대를 보는 할머니
     if (m.fair && w[m.cls] >= maxW - 10) s += 30; // 고운 사람은 고운 얼굴로
     if (own) s += 30;
     // 옷의 화려함과 세력의 크기: 자수 놓은 옷은 큰 문파와 세가, 민무늬 옷은 작은 문파가 먼저(2026-12-31 사용자)
@@ -1226,7 +1226,7 @@ function rawPortrait(P) {
   if (P.age < 16 && P.member && !/^P_/.test(id || '')) { const f = L.facDef(P.member.fid);
     // 전용 복장 세력(마교·살문·관부 …)의 아이도 그 복장의 아이 그림이 있으면 그것
     if (f && !KID_SECT(f)) { const fit = fitFace({ name: 'P#' + P.seed, role: '어린 제자', sex: P.sex, age: P.age, fid: f.id, realm: 1 }, null, id), m = fit && PORTRAIT_META[artFile(fit)]; if (m && m.cls === FAC_CLS(f)) return fit; }
-    if (f && KID_SECT(f)) { const fit = fitFace({ name: 'P#' + P.seed, role: '어린 제자', sex: P.sex, age: P.age, fid: f.id, realm: 0 }, null, id); if (fit && (/^K_sect/.test(fit) || isTot(fit))) return fit; } }
+    if (f && KID_SECT(f)) { const fit = fitFace({ name: 'P#' + P.seed, role: '어린 제자', sex: P.sex, age: P.age, fid: f.id, realm: 0 }, null, id); if (sectKid(P.age, f.id) && fit && !isTot(fit)) { const l = SECT_TOT[P.sex].filter(hasArt); return l[(P.seed || 0) % l.length]; } /* 절에 맡겨진 아이라도 주인공은 머리를 깎지 않은 속가의 아이다 */ if (fit && (/^K_sect/.test(fit) || isTot(fit))) return fit; } }
   return compatibleArt(id, P.age, P.sex) ? id : civArt(P.age, P.sex, P._wb ?? 1, true); /* 주인공은 먹을 것 든 그림을 쓰지 않는다(2026-12-24) */
 }
 // 나이가 없는 상대는 역할 이름으로 어림한다. 전에는 모두 28세로 쳐서 훈장·집안 어른·표두가 스물두 살 그림으로 나왔다
