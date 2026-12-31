@@ -459,8 +459,8 @@ FOLK = {
 FOLK_KEY = "IMPORTANT two-color rule for recoloring later, even if the attached picture has other colors: the main garment (jacket, robe, vest, skirt) is one flat medium steel-blue (#4A78A8) with only darker and lighter shades of it; the sash, headcloth, hair ribbon and trousers are one flat medium green (#4AA85A) with only darker and lighter shades of it. Aprons and towels are plain cream. Tools, straw, baskets, food, leather and shoes keep their own dull natural colors, never blue or green. No patterns. "
 
 
-# 원본이 키 색 그림이 아니면 색을 바꿀 수 있게 만들지 않고 원본 색을 그대로 쓴다(2026-12-31 사용자).
-OWN_COLOR = "COLORS: keep the exact clothing colors of the attached picture in all five figures: the same cloth, sash, headcloth and shoe colors, muted and flat. Do not recolor anything to blue or green unless the attached picture has it. "
+# 색 교체용 그림으로 만들 필요가 없다(2026-12-31 사용자). 원본 옷 색을 그대로 쓰고, 세력 색을 입어야 하는 문파 옷만 키 색으로 뽑는다.
+OWN_COLOR = "COLORS: keep the exact clothing colors of the attached picture in all five figures: the same cloth, sash, headcloth and shoe colors, muted and flat. "
 
 
 def prompt_folk(oid):
@@ -494,18 +494,6 @@ def meta():
     s = open(os.path.join(os.path.dirname(__file__), '../../art/portrait_meta.js'), encoding='utf8').read()
     i = s.index('PORTRAIT_META')
     return json.JSONDecoder().raw_decode(s[s.index('{', i):])[0]
-
-
-def keyed(oid):
-    """원본이 키 색(파랑 옷, 초록 띠)으로 그린 그림인가. 표시(pal)가 없는 문파 그림도 있어 색을 직접 센다."""
-    import numpy as np
-    from PIL import Image
-    im = Image.open(os.path.join(os.path.dirname(__file__), '../../art/chars', oid + '.png')).convert('RGBA')
-    a = np.asarray(im.resize((im.width // 4, im.height // 4)))
-    v = np.asarray(im.convert('RGB').convert('HSV').resize((im.width // 4, im.height // 4)))[a[..., 3] > 200].astype(int)
-    lit = v[(v[:, 2] > 50)]
-    hue, sat = lit[:, 0] * 360 / 255, lit[:, 1]
-    return ((hue > 200) & (hue < 235) & (sat > 90)).mean() > .08 and ((hue > 95) & (hue < 160) & (sat > 60)).mean() > .08
 
 
 def prompt_grow(oid, m=None):
@@ -542,7 +530,7 @@ def prompt_grow(oid, m=None):
             f"This is {who}. Ancient Chinese setting, no Japanese, Western or modern items. Modest closed clothing. Temperament: {QUIRK[h % len(QUIRK)]}. "
             f"PERSONALITY: one particular human being ({TOUCH[(h >> 7) % len(TOUCH)]}); five different natural expressions. " + view + "Hands are natural with five fingers each, never a single raised finger. " +
             ("At every age one glance must show that this is a girl and then a woman: soft face, longer lashes drawn as one dark line, slim neck, a visible waist under closed modest clothes. " if sex == 'f' else "") +
-            f"The five figures: {' '.join(rows)} " + (FOLK_KEY if keyed(oid) else OWN_COLOR)).strip()
+            f"The five figures: {' '.join(rows)} " + (FOLK_KEY if cls == 'sect' else OWN_COLOR)).strip()
 
 
 def check():

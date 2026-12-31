@@ -2273,8 +2273,8 @@ base: `(없음)`
 | --- | --- | --- |
 | [tools/README.md](../../../tools/README.md) | 32 | 직접 src 목록 없음 |
 | [tools/assets/add_growth_rows.py](../../../tools/assets/add_growth_rows.py) | 26 | 직접 src 목록 없음 |
-| [tools/assets/age_sets.py](../../../tools/assets/age_sets.py) | 238 | 직접 src 목록 없음 |
-| [tools/assets/age_split.py](../../../tools/assets/age_split.py) | 39 | 직접 src 목록 없음 |
+| [tools/assets/age_sets.py](../../../tools/assets/age_sets.py) | 574 | 직접 src 목록 없음 |
+| [tools/assets/age_split.py](../../../tools/assets/age_split.py) | 73 | 직접 src 목록 없음 |
 | [tools/assets/art_matte.py](../../../tools/assets/art_matte.py) | 28 | 직접 src 목록 없음 |
 | [tools/assets/art_roster.py](../../../tools/assets/art_roster.py) | 151 | 직접 src 목록 없음 |
 | [tools/assets/bg_clean.py](../../../tools/assets/bg_clean.py) | 31 | 직접 src 목록 없음 |
