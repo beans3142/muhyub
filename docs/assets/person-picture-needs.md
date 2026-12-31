@@ -189,10 +189,13 @@
 
 ## 뽑아 둔 그림의 자리
 
-다섯 나이 한 벌은 `python3 -I tools/assets/import_age_sets.py`로 `art/chars/`에 옮겨 게임에 이었다(2026-12-31). 어느 사람의 어느 나이인지는 `art/roster_age.json`과 `art/portrait_meta.js`의 `of`와 `line`에 있다.
+다섯 나이 한 벌은 `python3 -I tools/assets/import_age_sets.py`로 `art/chars/`에 옮겨 게임에 이었다(2026-12-31). 모두 504벌, 2042장이다. 어느 사람의 어느 나이인지는 `art/roster_age.json`과 `art/portrait_meta.js`의 `of`와 `line`에 있다.
 
 - 사람은 제 `line` 안에서 늙는다(`ui/core.js` `npcFace`). 원래 있던 나이의 그림은 그대로 두고 빠진 나이만 채웠다.
-- `art/age_sets/`에 남은 것은 원래 그림이 있어 쓰지 않은 나이다. 배포에서는 뺀다(`build_site.py`).
+- `art/age_sets/`에 남은 것은 원래 그림이 있어 쓰지 않은 나이와, 어른인데 머리를 기른 승려 그림 일곱 장이다(`import_age_sets.py`의 `HAIRY`). 배포에서는 뺀다(`build_site.py`).
+- 이미 옮긴 그림을 다시 뽑았으면 같은 이름(`그림이름_나이.webp`)으로 `art/age_sets/`에 넣고 `import_age_sets.py`를 돌린다. 게임 자리의 그림과 섬네일만 새것으로 바뀐다. 2026-12-31에 다시 뽑은 149장 가운데 36장을 이렇게 바꿨고, 78장은 함께 온 새 벌 187명에 들어갔으며, 35장은 원래 그림을 쓰는 나이라 쓰지 않는다.
+- 문파 사람 가운데 두 벌인 사람은 둘째 벌이 옷만 다른 짝(`_b`, `twin`)이 된다.
+- 지도 위 말은 같은 사람의 원래 말에서 물려받고, 나이가 바꾸는 머리(`h`), 수염(`z`), 쓰개, 지팡이만 `tools/assets/piece_age.json`에 그림을 보고 적는다. 적지 않으면 서른다섯을 넘긴 사람의 양갈래와 쌍상투는 틀어 올린다.
 - 문파 옷은 키 색(파랑, 초록)을 세력 색으로 칠한다. 평민의 옷도 사람에 따라 푸른·초록·보랏빛 천을 다른 물감으로 물들인다(`ui/core.js` `varyTag`, `palSwap`). 붉은 천과 갈색 천은 살빛과 맞닿아 얼룩이 지므로 물들이지 않는다. 옅은 천은 둘레의 빛깔을 보고 서서히 섞는다. 지도 위의 말도 같은 색을 입는다(`ui/pieces.js` `shadeTo`).
 ## 전신 그림의 파일 형식
 

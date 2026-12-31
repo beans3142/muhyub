@@ -245,7 +245,7 @@ const rootPic = k => { const m = (window.PORTRAIT_META || {})[k]; return m && m.
 // 절의 아이는 머리 깎은 동자승이 섞인다(2026-12-29)
 // 제 문파 아이만 입는 옷(2026-12-31 당가 계집아이)
 const OWN_TOT = { tang: { f: ['Z_tang_1'] } };
-const TEMPLE_TOT = { m: ['Z_monk_7', ...SECT_TOT.m], f: ['Z_monk_8', ...SECT_TOT.f] };
+const TEMPLE_TOT = Object.fromEntries([['m', ['Z_monk_7', 'Z_monk_1_s0', 'Z_monk_2_s0', 'Z_monk_3_s0']], ['f', ['Z_monk_8', 'Z_monk_4_s0', 'Z_monk_5_s0', 'Z_monk_6_s0', 'Z_monk_12_s0']]].map(([s, l]) => [s, [...Array(Math.ceil(SECT_TOT[s].length / l.length)).fill(l).flat(), ...SECT_TOT[s]]])); // 절반은 승복이다
 const isTot = id => SECT_TOT.m.includes(artFile(id || '')) || SECT_TOT.f.includes(artFile(id || ''));
 const facWear = (f, id) => {
   const k = artFile(id), m = window.PORTRAIT_META && PORTRAIT_META[k]; if (!m) return false;
@@ -804,6 +804,8 @@ function postPic(n, P) {
   return !/^K_sect/.test(k) ? k : keyed ? facPaint(f, k) : k + '~' + POST_PALS[hashStr((n.name || role) + '|post') % POST_PALS.length];
 }
 const PIC_POOL = () => PIC_POOL.l && PIC_POOL.l.length ? PIC_POOL.l : (PIC_POOL.l = Object.keys(window.PORTRAIT_META || {}).filter(k => PORTRAIT_META[k].cls && !PORTRAIT_META[k].only && hasArt(k) && !RETIRED.has(k) && !POST_PIC.test(k)));
+// 성별과 나이 단계로 나눈 묶음. 그림이 삼천 장을 넘어 사람마다 모두 훑으면 느리다. PIC_POOL.l이 바뀌면 다시 나눈다
+const picPart = (sex, st) => { const l = PIC_POOL(); if (picPart.of !== l) { picPart.of = l; picPart.m = {}; for (const k of l) { const m = PORTRAIT_META[k], g = m.sex + faceStage(m.age); (picPart.m[g] || (picPart.m[g] = [])).push(k); } } return picPart.m[sex + st] || []; };
 const fitCache = new Map();
 // 생김새가 거의 같은 그림(meta.tw)은 한 장으로 친다. 한 생에서 이미 쓰는 그림의 쌍둥이까지 피한다
 const withTwins = set => { const T = withTwins.t && withTwins.t.size ? withTwins.t : (withTwins.t = Object.keys(window.PORTRAIT_META || {}).reduce((t, k) => { const w = PORTRAIT_META[k].tw; if (w) t.set(w, [...(t.get(w) || [w]), k]); return t; }, new Map()));
@@ -831,7 +833,7 @@ const facKid = (n, P) => {
   if (!f || age >= 16 || KID_SECT(f) || !(f.id === 'gaibang' || f.id === 'shaolin' || f.lad === 'guard')) return null;
   const young = age < 10, pal = f.id === 'gaibang' ? 'e_poor' : f.id === 'shaolin' ? 'f_ochre' : 'f_crimson';
   const list = f.id === 'gaibang' ? (young ? { m: ['A01', 'Z_civ_27', 'Z_civ_36'], f: ['A04', 'Z_civ_35', 'Z_civ_38'] } : { m: ['A07_n1', 'Z_civ_42', 'Z_civ_50'], f: ['A10', 'Z_civ_33'] })[sex]
-    : young ? (f.id === 'shaolin' ? TEMPLE_TOT : SECT_TOT)[sex] : f.id === 'shaolin' && sex === 'm' ? ['F_shaolin_0m', 'F_shaolin_0m_n1', 'F_shaolin_0m_n2'] : PIC_POOL().filter(k => /^K_sect_k/.test(k) && PORTRAIT_META[k].sex === sex);
+    : young ? (f.id === 'shaolin' ? TEMPLE_TOT : SECT_TOT)[sex] : f.id === 'shaolin' && sex === 'm' ? ['F_shaolin_0m', 'F_shaolin_0m_n1', 'F_shaolin_0m_n2'] : PIC_POOL().filter(k => /^K_sect_/.test(k) && rootPic(k) !== 'K_sect_g2f_6' && PORTRAIT_META[k].sex === sex && PORTRAIT_META[k].age >= 10 && PORTRAIT_META[k].age < 17); // 이름으로만 고르면 늙은 때 그림(_s4)까지 섞인다
   const l = list.filter(k => hasArt(k)), free = l.filter(k => !(FIT_AVOID && FIT_AVOID.has(k))), pool = free.length ? free : l; if (!pool.length) return null;
   const hv = hashStr((n.name || n.role) + '|kid'), id = pool[((hv ^ (hv >>> 13)) >>> 0) % pool.length];
   return PORTRAIT_META[id].pal || /^K_sect/.test(id) ? id + '~' + pal : id;
@@ -865,7 +867,7 @@ function fitFace0(n, P, cand, leadOk) {
   // 평민에게 함께 쓰는 생업 차림도 나이가 가까울 때만(스물여덟 사내에게 열일곱 얼굴이 가지 않게)
   const folk = !/거지|걸인|구걸|동냥/.test(role) && PLAIN_FOLK.has(w) || !/거지|걸인|구걸|동냥/.test(role) && w.civ > 0 && wb !== 2 && !n.disguise && !Object.keys(w).some(c => w[c] > 0 && MARTIAL_CLS.has(c) && w[c] > w.civ), ageNear = m => Math.abs(m.age - age) <= (age < 35 ? 7 : 16), base = m => w[m.cls] || 0;
   let best = -1, list = [];
-  for (const k of PIC_POOL()) {
+  for (const k of picPart(sex, stA)) {
     const m1 = PORTRAIT_META[k], pc = picCls(k, role, w), m = pc !== m1.cls ? { ...m1, cls: pc } : m1;
     if (!fairOk(k, n, P)) continue;
     const rk = rootPic(k);
@@ -931,6 +933,7 @@ function fitFace0(n, P, cand, leadOk) {
     // 그림에 그려진 것(art/portrait_meta.js tag)과 사람의 처지를 견준다(원장 L-A448·L-A449·L-A459)
     { const tg = m.tag || [];
       if (/스님|행각승|비구|(?<!잡)화상|선사|대사$|노승|승려|사미/.test(core) && !tg.includes('shaved') && m.cls !== 'monk') s -= 35; // 중은 머리를 깎았다(행각승에 상투)
+      if (m.cls === 'monk' && age < 16 && !tg.includes('shaved') && k !== 'Z_monk_9' && !/행자/.test(core)) s -= 25; // 머리 기른 절 아이는 아직 스님이 아니라 행자다
       if (tg.includes('shaved') && !/스님|행각승|비구|승|(?<!잡)화상|선사|대사|소림|아이|꼬마/.test(core) && m.age >= 16 && m.age < 60 /* 늙어 벗어진 머리는 중이 아니다 */ && m.cls !== 'monk') s -= 8;
       if (tg.includes('baby') && !/어미|어머니|아낙|누이|언니|과부|유모/.test(core)) s -= 35; // 한 사람 자리에 아기까지 둘이 그려진 그림
       if (/앓|병든|병자|환자|누운|죽어 가|기침|열병/.test(core)) { if (tg.includes('sick')) s += 20; if (tg.includes('tool') || JOB_OF.has(rootPic(artFile(k)))) s -= 45; if (tg.includes('smile')) s -= 30; } // 앓는 사람이 광주리를 들고 웃던 것

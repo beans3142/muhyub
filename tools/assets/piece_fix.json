@@ -1,4 +1,7 @@
 {
+"A27":{"main":"#453a37","trim":"#b8924e","belt":"#8a4a3c","under":"#5c4a48","hem":"#b8924e","cape":"#3a3231","capeTrim":"#a89684","fur":"#a89684"},
+"Z_civ_34":{"main":"#e39c92","trim":"#f4d6cb","belt":"#b14a5c","under":"#d27d77","hem":"#f4d6cb","tails":"#b14a5c"},
+"Z_civ_17":{"main":"#a5767c","trim":"#75575c"},"Z_monk_5":{"held":null},
 "Z_tang_1":{"main":"#3d5443","trim":"#2b3a30","pants":"#3d5443","belt":"#2f2b2d","tails":"#2f2b2d","held":[{"n":"몽둥이","back":0}]},
 "Z_artist_1":{"main":"#8f6aa3","trim":"#6d4a80"},
 "HW_m1":{"main":"#5a5240","trim":"#3c3629","under":"#5a5240"},

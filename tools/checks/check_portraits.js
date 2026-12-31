@@ -41,7 +41,7 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
 // 2026-12-26 사람과 그림의 짝: 규칙이 지켜졌는지가 아니라, 그 역할의 사람이 그 일로 보이는 그림을 받는지 본다
 // 맞는 그림이 없으면 남의 옷 대신 검은 실루엣(2026-12-26). 맞는 그림이 있는 사람은 실루엣이 되지 않는다
 { const pic = o => run(`npcFaceOnce(${JSON.stringify(o)}, null)`);
-  assert.match(pic({ name: '가', role: '탁발 나온 어린 스님', sex: 'm', age: 8, realm: 0 }), /^Z_monk_7~/, '어린 스님은 동자승 그림');
+  for (const name of ['가', '나', '다', '라', '마', '바', '사', '아']) for (const sex of ['m', 'f']) { const v = pic({ name, role: '탁발 나온 어린 스님', sex, age: 8, realm: 0 }), t = runRaw('PORTRAIT_META')[v.split('~')[0]]; assert.ok(t && t.cls === 'monk' && t.age < 11 && (t.tag || []).includes('shaved'), '어린 스님은 머리 깎은 동자승 그림: ' + v); }
   for (const [role, sex, age] of [['농부', 'm', 40], ['이웃 처녀', 'f', 20], ['떠돌이 무사', 'm', 30], ['객잔 주인', 'm', 50], ['마을 노인', 'm', 88]]) for (let i = 0; i < 8; i++) assert(!/^SIL_/.test(pic({ name: `실${i}`, role, sex, age, realm: 0 })), `${role} ${age}: 맞는 그림이 있는데 실루엣`);
   for (let i = 0; i < 12; i++) assert(!/^A18/.test(pic({ name: `화${i}`, role: '화산의 나무꾼', sex: 'f', age: 39, realm: 0 })), '나무꾼 여인이 비단옷'); }
 { const M = runRaw('PORTRAIT_META'), pic = o => { const id = run(`npcFaceOnce(${JSON.stringify(o)}, null)`); return id ? String(id).split('~')[0] : null; }, bad = [];

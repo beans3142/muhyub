@@ -17,7 +17,7 @@ for (const id of ids) { if ((meta[id] || {}).of) continue; if (!NAMED[id] && !(t
 const AGED = JSON.parse(rd('tools/assets/piece_age.json')), KIDDROP = 'held arms dagger armor load small pair beads scars flag kasaya scar tattoo sword blade cross bags stoop glasses blind patch chest cape capeTrim capeY furvest pat gold badge wig wsash quilt epau front buckle tiers coins'.split(' ');
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), far = (a, b) => !a || !b ? 0 : Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
 for (const id of ids) { const m = meta[id]; if (!m || !m.of) continue; const p = out[m.of], c = col[id]; if (!p || !c) { bad.push(id); continue; } const g = AGED[id] || {}, st = m.age < 10 ? 0 : m.age < 16 ? 1 : m.age < 35 ? 2 : m.age < 55 ? 3 : 4, F = m.sex === 'f', d = JSON.parse(JSON.stringify(p)), cp = col[m.of] || {};
-  for (const k of ['beard', 'mo', 'stub', 'nomo', 'me', 'dark', 'adultF', 'bald', 'tuft', 'fringe']) delete d[k]; d.seed = hash(id); d.head = m.age < 8 ? 1.28 : m.age < 13 ? 1.14 : m.age < 16 ? 1.06 : 1; if (F && m.age >= 19) d.adultF = 1;
+  for (const k of ['beard', 'mo', 'stub', 'nomo', 'me', 'dark', 'adultF', 'bald', 'tuft', 'fringe']) delete d[k]; if (st < 4) delete d.brow; if (st < 2 && d.small) d.small = d.small.filter(x => !/곰방대|담뱃대|술/.test(x[0])); if (d.small && !d.small.length) delete d.small; d.seed = hash(id); d.head = m.age < 8 ? 1.28 : m.age < 13 ? 1.14 : m.age < 16 ? 1.06 : 1; if (F && m.age >= 19) d.adultF = 1;
   // 머리빛: 나이에 맞춘다. 타고난 다른 빛(서역·변방)은 쉰까지 그대로 둔다
   const own = p.hair && !(Math.max(...rgb(p.hair)) - Math.min(...rgb(p.hair)) < 14) && Math.max(...rgb(p.hair)) > 70; d.hair = st === 4 ? (g.dark ? '#5a5552' : '#dedbd4') : own ? p.hair : st === 3 ? '#46403f' : '#2f2a2b';
   // 옷: 다섯 나이가 같은 옷이라 원래 색 그대로다. 원래 그림은 색을 못 갈아입는데 새 그림은 갈아입는 벌만 키 색으로 바꾼다
@@ -25,7 +25,9 @@ for (const id of ids) { const m = meta[id]; if (!m || !m.of) continue; const p =
   if (c.skin && far(c.skin, cp.skin) > 40 && !/^G/.test(id)) d.skin = c.skin;
   if (m.pal && /^(머릿수건|머리두건|건|띠)$/.test(d.hat || '')) d.hatc = '#4f9a5c'; // 키 색 벌의 머릿수건은 띠와 같은 초록이다
   let hs = p.hs.split(' ').filter(t => !/^z/.test(t)); if (st < 4 || g.top !== 'v3') { if (/^(x|v3)/.test(hs[0]) && g.top !== 'v3' && g.top !== 'xs') { hs[0] = st < 2 ? 'h1' : 'o1'; if (!hs.some(t => /^[KFTMBSUHCLOPJ]\d/.test(t))) hs.splice(1, 0, 'K2'); if (!hs.some(t => /^[nNqadYe]\w*\d/.test(t))) hs.push('e1'); } } if (g.top === 'v3') hs[0] = 'v3'; if (g.top === 'xs') hs = ['xs'].concat(hs.filter(t => /^(bd|S)/.test(t)));
-  if (g.nohat) { hs = hs.filter(t => !/^(hat|cr):/.test(t)); for (const k of ['hat', 'hatc', 'veilc', 'veil']) delete d[k]; if (!hs.some(t => /^[KFTMBSUHCLOPJ]\d/.test(t))) hs.splice(1, 0, 'K2'); }
+  // 땋아 늘인 양갈래와 쌍상투는 아이 머리다. 서른다섯을 넘기면 틀어 올린다. 그림이 다르면 piece_age.json의 h에 머리 기호를 적는다
+  if (g.h) hs = g.h.split(' ').concat(hs.filter(t => /^(hat|bd|cr):/.test(t))); else if (st >= 3 && hs.some(t => /^(O|P|L|aa|Y)\d/.test(t))) { hs = hs.filter(t => !/^(O|P|L|aa|Y|e|d|n)\d/.test(t)); hs.splice(1, 0, 'K2'); hs.push('e0'); }
+  if (g.nohat) { hs = hs.filter(t => !/^(hat|cr):/.test(t)); for (const k of ['hat', 'hatc', 'veilc', 'veil']) delete d[k]; if (!g.h && !hs.some(t => /^[KFTMBSUHCLOPJ]\d/.test(t))) hs.splice(1, 0, 'K2'); }
   if (st < 2) hs = hs.filter(t => !/^(dg|cr):/.test(t)).map(t => t.replace(/^B\d/, 'K2')); if (g.z) hs.push(g.z === 'mo' ? 'zm' : 'z' + g.z); d.hs = hs.join(' ');
   if (st === 0) { for (const k of KIDDROP) delete d[k]; if (d.cut === '도포') { d.cut = '바지'; d.pants = d.pants || (m.pal || /^K_sect/.test(id) ? '#4a8f58' : d.under || d.trim); d.shoe = d.shoe || '#5e4a3c'; delete d.under; delete d.hem; d.open = 0; } d.coat = Math.max(d.coat || 0, .22); }
   else if (st === 1) for (const k of ['bags', 'stoop', 'scars', 'chest', 'tattoo', 'kasaya', 'cape', 'capeTrim', 'capeY']) delete d[k];

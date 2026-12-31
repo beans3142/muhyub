@@ -24,5 +24,7 @@ for (const n of PH.names) for (let v = 0; v < 3; v++) PH.parts(kit(), PH.dress(b
 // 여느 사람 머리빛
 { const c = {}, l = Object.keys(D).filter(id => (M[id] || {}).cls === 'civ' && M[id].age > 16 && M[id].age < 35 && !/^(V|P)/.test(id)); for (const id of l) c[D[id].hair] = (c[D[id].hair] || 0) + 1; const top = Math.max(...Object.values(c)); if (top > l.length * .3) no(`여느 사람 머리빛이 한 빛에 몰렸다: ${l.length}명 가운데 ${top}`);
   for (const id in M) if (M[id].of && D[id] && D[M[id].of] && M[id].age < 35 && M[M[id].of].age < 35 && D[id].hair !== D[M[id].of].hair) no(`${id}: 같은 사람인데 머리빛이 ${D[M[id].of].hair}에서 ${D[id].hair}로`); }
+// 나이에 안 맞는 머리: 어른의 양갈래, 머리 기른 어른 승려, 젊은 사람의 흰 눈썹
+for (const id in M) { const m = M[id], d = D[id]; if (!m.of || !d) continue; if (m.age >= 35 && /(^| )(O|P|L|aa|Y)\d/.test(d.hs)) no(`${id}: ${m.age}살인데 아이 머리(${d.hs})다`); if (m.cls === 'monk' && m.age >= 16 && !(m.tag || []).includes('shaved') && !/^Z_monk_9/.test(id)) no(`${id}: 어른 승려가 머리를 길렀다`); if (m.age < 55 && d.brow === '#efece6') no(`${id}: 젊은데 눈썹이 희다`); }
 if (bad.length) { console.error('어긋난 것 ' + bad.length + '\n  ' + bad.slice(0, 30).join('\n  ')); process.exit(1); }
 console.log(`소속의 윤곽: 차림 ${PH.names.length}, 세력 ${F.length}, 말 ${Object.keys(D).length}`);
