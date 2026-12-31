@@ -277,6 +277,7 @@ RP.open = function (P, q, taken) {
     let fit = 1; try { fit = Number(val(x.fit, c)) || 1; } catch (e) { fit = 1; } if (/^ev_/.test(x.id)) fit += 0.6; // 그 사건을 보고 쓴 수가 갈래 공통 수(scene 가점)에 밀리지 않게(4차 검수 p20)
     // 최근에 본 수는 조금 뒤로(같은 수가 해마다 같은 자리에 서지 않게)
     if (seen[x.id] === P.year) continue; // 한 해에 같은 수를 두 번 세우지 않는다(전쟁 한 번에 「저쪽 우두머리 얼굴이 보이는 자리에 선다」가 다섯 번 섰다)
+    if (P.walks && LIFE.HEART) fit += LIFE.HEART.fam(P, x.fam); // 내 성정에 맞는 수가 먼저 선다(v4/heart.js)
     const age = P.year - (seen[x.id] || -99); if (age < 3) fit -= 0.6;
     fit += (hash(`${x.id}|${P.year}|${P.month || 0}`) % 100) / 400; // 같은 적합도끼리는 해마다 다르게
     cand.push({ x, label, base, fit });
@@ -322,7 +323,7 @@ RP.open = function (P, q, taken) {
     const mode = modeOf(k); if (!mode) continue;
     if (ls.some(l => RP.same(l, k.label)) || (taken || []).some(x => RP.same(x.label, k.label)) || made.some(m => RP.same(m.label, k.label))) continue; // 같은 뜻의 길은 하나만
     const own = /^ev_/.test(k.x.id);
-    if (!own && (ls.length + made.length >= 3 || made.some(m => !/^rp_ev_/.test(m.id)))) continue; // 어디에나 붙는 수는 고를 것이 모자랄 때 하나까지
+    if (!own && (P.walks && LIFE.HEART ? ls.length + made.length >= 6 || made.filter(m => !/^rp_ev_/.test(m.id)).length >= (LIFE.HEART.fam(P, k.x.fam) ? 2 : 1) : ls.length + made.length >= 3 || made.some(m => !/^rp_ev_/.test(m.id)))) continue; // 어디에나 붙는 수는 고를 것이 모자랄 때 하나까지
     // 바탕이 값을 치르는 물음(_own을 모르는 것)은 조용히 물러서는 길로 닫는다
     const m = mk(c, k.x, k.label, mode === 'end' && !TP && !q._own ? ex.i : k.base, k.fit, mode === 'end'); m.mode = mode; m.own = mode === 'end'; m.soft = mode === 'ask' && !pinned && (k.x.route || 'own') === 'own'; made.push(m); seen[k.x.id] = P.year;
   }
@@ -397,7 +398,7 @@ RP.LISTY = q => { const ask = plain(q.ask), ls = (q.options || []).map(labOf); r
 RP.four = function (P, q, items, isExit0) {
   // 물러서는 길은 앞에 붙은 꼴(「(미안하지만) 거절한다」)과 상관없이 알아보고, 마음·혼인을 묻는 자리에서는 싫다고 할 길이 늘 넷 안에 선다(2026-12-24)
   const love = LIFE.CN && LIFE.CN.isLoveAsk(q.ask), isExit = l0 => { const l = l0.replace(/^\([^)]*\)\s*/, ''); return isExit0(l) || (love && (LIFE.CN.isNo(l) || /집을 나간다|돌아가지 않는다|내려가지 않는다/.test(l))); };
-  const MAXV = 4;
+  const MAXV = LIFE.POOL && LIFE.POOL.SAME ? LIFE.POOL.MAX : 4; // v4는 맞는 길이 있는 만큼 더 세운다(v4/flow.js)
   { const n0 = q._bn == null ? items.length : q._bn, seen = []; items = items.filter(x => { if (x.i >= n0 && seen.some(y => RP.same(y.label, x.label))) return false; seen.push(x); return true; }); } // 덧붙은 길이 이미 선 길과 같은 뜻이면 뺀다
   if (items.length <= MAXV) return items;
   const meta = q._rp || {}, bn = q._bn == null ? items.length : q._bn, H = LIFE.CHX && LIFE.CHX.handOf ? l => LIFE.CHX.handOf({ t: l }) : () => null;

@@ -9,6 +9,8 @@ const now = P => P.year * 12 + (P.month || 1);
 // 아직 더 미룰 수 있는가. 처음 묻는 자리면 d가 없다
 L.can = (P, d) => !!P.walks && !P.auto && ((d && d.n9) || 0) < L.MAX;
 L.put = (P, k, d, months) => { P.later = (P.later || []).filter(x => x.k !== k); P.later.push({ k, at: now(P) + months, d: Object.assign({}, d, { n9: ((d && d.n9) || 0) + 1 }) }); };
+// 「한다 · 사양한다 · 미룬다」에 먼저 묻는 길을 더해 넷으로 세운다. 물으면 대답을 듣고 앞의 둘 가운데서 고른다. 미룰 수 없는 자리는 처음부터 둘이다
+L.more = function* (P, q, label, tell) { if (!P.walks || P.auto || q.options.length !== 3) return yield q; const a = yield Object.assign({}, q, { options: q.options.concat([[label, '', 'fore']]) }); if (a !== 3) return a; return yield Object.assign({}, q, { text: tell, options: q.options.slice(0, 2), keepTalk: true, noVar: true, _menu: 1 }); };
 // 갇혔거나 길 위이거나 크게 다친 동안에는 물으러 오지 않는다
 L.due = P => { if (!P.later || !P.later.length || P.auto || P.jail || P.captivity || P.closed || P.road || P.chain || (P.hurt || 0) >= 3) return null; return P.later.find(x => x.at <= now(P) && L.ask[x.k]) || null; };
 L.run = function* (P, x) { P.later = P.later.filter(y => y !== x); yield* L.ask[x.k](P, x.d); };

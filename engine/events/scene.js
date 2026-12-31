@@ -67,7 +67,7 @@ const HOLD = {
 };
 const AX_KIND = { 정: '중', 기: '수', 신: '변' };
 SC.hold = function* (P) {
-  const i = I(), f = P.flags;
+  const i = I(), f = P.flags, N9 = P.walks ? 4 : 3; // 지도 화면의 선택지는 둘 아니면 넷
   if (P.auto || !P.alive || P.age < 15 || P.realm < 2 || !P.arts.length || (P.hurt || 0) >= 2) return false;
   const first = !f.holdK, second = f.holdK && !f.hold2 && P.realm >= 5 && P.year - (f.holdY || 0) >= 5;
   if (!first && !second) return false;
@@ -79,12 +79,12 @@ SC.hold = function* (P) {
   let ks, text;
   if (first) {
     ks = [kindOfArt(P), AX_KIND[top], '독'];
-    ks = [...new Set(ks)]; for (const x of ['쾌', '변', '수', '중']) if (ks.length < 3 && !ks.includes(x)) ks.push(x);
+    ks = [...new Set(ks)]; for (const x of ['쾌', '변', '수', '중']) if (ks.length < N9 && !ks.includes(x)) ks.push(x);
     const axW = { 정: '몸을 단련하는 쪽', 기: '내공을 쌓는 쪽', 신: '초식의 뜻을 파는 쪽' }[top];
     text = `요즘 수련이 ${axW}으로 기울었다. 「${art}」${jo(art, '을', '를').slice(art.length)} 펼칠 때마다 손에 남는 것이 조금씩 달랐다. 빠르게 닿았던 날, 눌러 이겼던 날, 끝을 바꿔 빠져나간 날, 상대의 버릇을 먼저 본 날. 다 붙들 수는 없다. 하나를 골라 몸에 새겨야 한다.`;
   } else {
     const h = f.holdK;
-    ks = [h].concat(['쾌', '중', '변', '수', '독'].filter(x => x !== h && (P.myori || {})[x]).slice(0, 1)); for (const x of ['독', '변', '쾌', '수', '중']) if (ks.length < 3 && !ks.includes(x)) ks.push(x);
+    ks = [h].concat(['쾌', '중', '변', '수', '독'].filter(x => x !== h && (P.myori || {})[x]).slice(0, 1)); for (const x of ['독', '변', '쾌', '수', '중']) if (ks.length < N9 && !ks.includes(x)) ks.push(x);
     text = `여러 해 ${MYORI[h]}의 이치 하나를 붙들고 왔다. 그 이치가 이제 벽에 닿았다. 같은 자리를 더 파도 손에 잡히는 것이 줄었다. 끝까지 파고들 것인가, 다른 이치에서 길을 찾을 것인가.`;
   }
   const opts = ks.map(k => second && k === f.holdK ? ['붙든 이치를 끝까지 판다', '벽을 뚫으면 크게 깊어질 것 같다. 뚫지 못할 수도 있다', 'fore'] : [HOLD[k][0], HOLD[k][1], 'fore']);

@@ -133,6 +133,7 @@ BR.scene = function* (P) {
     rich ? ['돈을 아끼지 않고 이름난 의원을 부른다', '살림이 헐리지만 빨리 일어난다', 'pay'] : ['빚을 내어 비싼 약을 쓴다', '빨리 일어나지만 빚이 남는다', 'debt'],
     chase ? [`상처를 동여매고 ${foe.name}의 뒤를 쫓는다`, '목숨을 거는 길이다. 다시 지면 일어나지 못한다', 'chase'] : ['의원의 손을 뿌리치고 하던 일로 돌아간다', '목숨을 거는 길이다. 쓰러지면 다시 일어나지 못한다', 'push'],
   ];
+  if (P.walks) opts.splice(2, 0, ['스스로 기운을 돌려 상처를 다스린다', '돈은 들지 않는다. 잘못 돌리면 더 오래 눕는다', 'self']); // 넷째 길(v4: 선택지는 둘 아니면 넷)
   const ch = yield { ask: title, text, month: mo, who: c.n, npc: { name: c.n.name, role: c.n.role }, options: opts.map(x => [x[0], x[1], 'fore']), stake: 4, keepTalk: true, noVar: true, _menu: 1 };
   const k = (opts[ch] || opts[0])[2]; b.open = null; count(BR.stats.pick, k);
   say(P, text, '', mo); say(P, `▸ ${(opts[ch] || opts[0])[0]}`, 'pick', mo);
@@ -142,7 +143,11 @@ BR.scene = function* (P) {
   if (foe && o.type === '싸움') { i.meet(P, foe, '원수'); }
   if (k === 'chase' || k === 'push') { yield* push(P, o, k, foe, mo); return; }
   if (!P.traits.some(t => t.n === '죽다 살아난 몸')) i.gainTrait(P, '죽다 살아난 몸', '죽음의 문턱까지 갔다 돌아왔다.');
-  if (k === 'rest') {
+  if (k === 'self') {
+    const r = i.check(P, '의지', 55, Math.min(20, (P.realm || 0) * 5), '운기');
+    for (const w of P.wounds || []) w.left = Math.max(1, Math.round(w.left * (r.ok ? 0.55 : 1.2)));
+    say(P, r.ok ? '누운 채로 하루에 두 번씩 기운을 돌렸다. 처음에는 배꼽 아래에서 멈추던 기운이 열흘째에는 다친 곳까지 닿았다. 한 달 만에 혼자 마당에 나섰다.' : '기운을 돌리다가 중간에 막혔다. 피를 한 번 토하고 나서야 그만두었다. 의원이 화를 내며 침을 새로 놓았다.', r.ok ? 'ok' : 'ng', mo); rest(P, 1);
+  } else if (k === 'rest') {
     say(P, LIFE.fresh(P, 'brRest', [`누워서 계절이 바뀌는 것을 보았다. 처음 마당에 내려선 날, ${who === '아내' || who === '남편' ? who + '가' : J(who, '이가')} 뒤에서 두 팔을 벌리고 따라왔다. 넘어지지 않았다.`, `손가락부터 하나씩 다시 움직였다. 젓가락을 제대로 쥔 날 ${J(who, '이가')} 고개를 돌리고 부엌으로 나갔다.`, `오래 누웠다. 문밖의 소리로 때를 알았다. 새벽의 물 긷는 소리, 저녁의 솥뚜껑 소리. 그것이 나를 붙들었다.`]), 'ok', mo);
     for (const w of P.wounds || []) w.left = Math.max(2, Math.round(w.left * 0.75)); rest(P, 2);
   } else {

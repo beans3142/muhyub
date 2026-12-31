@@ -191,6 +191,7 @@ function scrubLog(P) {
       l.t = scrubText(l.t);
       if (P.v2) deadNamesake(P, l);
       if (P.v2 && P.v2.dharmaOf && l.cls !== 'world') for (const o in P.v2.dharmaOf) if (l.t.includes(o)) l.t = swapName(l.t, o, P.v2.dharmaOf[o]);
+      if (l.keep) continue; // 방금 고른 길의 결과(v4/four.js tell)는 전에 본 글이어도 지우지 않는다
       if (P.v2 && (!varyLine(P, l) || offCanon(l.t) || dupQ(ls, k))) { ls.splice(k, 1); k--; continue; }
       // 한 생에 같은 문장이 두 번 찍히지 않는다(2026-12-10 사용자: 무의미한 반복이 없어야 한다). 선택 표시와 짧은 줄은 그대로 둔다
       if (P.v2 && l.t.length >= 25 && !/^(▸|고를 수 있던 길|\d+년|【)/.test(l.t)) { const sl = P.v2.seenLine = P.v2.seenLine || {}; const key = l.t.replace(/<[^>]+>/g, '').slice(0, 90); if (sl[key]) { ls.splice(k, 1); k--; continue; } sl[key] = 1; }

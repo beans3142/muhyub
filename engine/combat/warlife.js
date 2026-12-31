@@ -186,9 +186,16 @@ WL.edict = function* (P, S, mo) {
   const fill = t => LIFE.C.fill(P, S, t);
   const text = fill(od.t);
   const opts = [['명을 따른다', od.just ? '군령이다' : '따르면 몸은 무사할지 모르나 이름과 마음에 남는다'], [fill(od.alt), `${od.altC}. 해내면 명도 지키고 사람도 지킨다. 못 해내면 명을 어긴 셈이 된다`], ['거부한다', od.just ? '군령을 어기면 벌을 받는다' : '부당한 명이다. 대신 항명죄를 물을 것이다']];
+  if (P.walks) opts.splice(2, 0, od.just ? ['사람을 더 붙여 달라고 한 뒤 명을 따른다', '풍모. 받아들여지면 단원이 는다'] : ['명을 글로 적어 도장을 찍어 달라고 한다', '풍모. 부당한 명이면 적기를 꺼릴 것이다']); // 넷째 길(v4: 선택지는 둘 아니면 넷)
   const z = od.altC === '풍모' ? pung(P) : zhi(P);
   const auto = od.just ? 0 : z >= 60 ? 1 : good(P) && P.R() < 0.45 ? 2 : 0;
-  const ch = yield* ask(P, `${S.v.hq}의 군령`, text, opts, auto, mo);
+  let ch = yield* ask(P, `${S.v.hq}의 군령`, text, opts, auto, mo);
+  if (P.walks && ch >= 2) { if (ch === 3) ch = 2; else {
+    const r = i.check(P, '풍모', 55, 0, '군령'); st.follow++;
+    if (od.just) { if (r.ok) { v.unit = (v.unit || 0) + 4; say(P, `${J(B.name, '이가')} 잠시 생각하더니 창잡이 넷을 내 단에 붙여 주었다.`, 'ok', mo); } else say(P, `"붙여 줄 사람이 있으면 진작 보냈다." ${J(B.name, '은는')} 고개를 저었다. 있는 사람으로 나섰다.`, 'muted', mo); return yield* obey(P, S, od, mo); }
+    if (r.ok) { st.follow--; P.merit = Math.max(0, (P.merit || 0) - 5); say(P, `${J(B.name, '은는')} 붓을 들었다가 도로 내려놓았다. "이 명은 없던 것으로 하지." 그 뒤로 ${J(B.name, '은는')} 나를 볼 때마다 인상을 썼다.`, 'ok', mo); return { ok: true }; }
+    say(P, `${J(B.name, '이가')} 그 자리에서 명을 적고 도장을 찍었다. "이제 됐나? 가라." 더 버틸 핑계가 없어 명을 따랐다.`, 'ng', mo); return yield* obey(P, S, od, mo);
+  } }
   if (ch === 1) {
     st.trick++;
     const r = i.check(P, od.altC, od.altDc, 0, '군령');
@@ -238,8 +245,13 @@ function* punish(P, S, od, mo, sev) {
   const B = boss(P, S);
   const pal = (P.bonds || []).filter(b => b.alive !== false && !b.captive && (b.bond || 0) >= 50 && (b.realm || 0) >= 4 && !b.family).sort((a, b) => (b.realm || 0) - (a.realm || 0))[0];
   const opts = [['벌을 받아들인다', PUN[sev]], [pal ? `${pal.name}에게 구명을 청한다` : '변명한다', `풍모${pal ? `. ${J(pal.name, '이가')} 나서 준다면 벌이 가벼워진다` : '. 말이 통하면 벌이 가벼워진다'}`], ['밤을 틈타 진을 빠져나간다', '탈주. 사문과 맹에서 쫓기는 몸이 된다']];
+  if (P.walks) opts.splice(2, 0, ['단원들은 빼고 나 혼자 벌을 받겠다고 한다', '내 몸은 더 상하지만 단은 그대로 남는다']);
   const auto = sev >= 4 ? (pung(P) >= 55 || pal ? 1 : 2) : sev >= 3 ? 1 : 0;
-  const ch = yield* ask(P, '항명죄', `군막에 끌려갔다. ${J(B.name, '이가')} 판결을 읽었다. "군령을 어겼으니 ${PUN_V[sev]}에 처한다."`, opts, auto, mo);
+  let ch = yield* ask(P, '항명죄', `군막에 끌려갔다. ${J(B.name, '이가')} 판결을 읽었다. "군령을 어겼으니 ${PUN_V[sev]}에 처한다."`, opts, auto, mo);
+  if (P.walks && ch >= 2) { if (ch === 3) ch = 2; else if (sev >= 4) { say(P, `"어차피 벨 목은 네 목 하나다." ${J(B.name, '은는')} 판결을 바꾸지 않았다.`, 'ng', mo); ch = 0; } else {
+    P.merit = Math.max(0, (P.merit || 0) - 20); i.hurtMe(P, sev >= 2 ? 2 : 1, { why: '단원들 몫까지 곤장을 맞고' }); for (const b of (P.bonds || []).filter(b => b.alive !== false && (b.rels || []).some(r => ['수하', '제자'].includes(r)))) b.bond = Math.min(100, (b.bond || 0) + 6);
+    st.punish[PUN[1]] = (st.punish[PUN[1]] || 0) + 1; say(P, '단원들 몫까지 곤장을 맞았다. 일어나지 못해 업혀 나왔다. 단원들이 밤새 돌아가며 찬물에 적신 수건을 갈아 주었다. 단은 그대로 남았다.', 'ng', mo); return { ok: false };
+  } }
   if (ch === 2) return yield* desert(P, S, mo);
   if (ch === 1) {
     st.plead++;
@@ -325,13 +337,15 @@ WL.marked = function* (P, S, mo) {
 // 4. 그 밖의 진중의 일
 WL.turn = function* (P, S, mo) {
   const i = I(), v = S.v; v.turns = (v.turns || 0) + 1;
+  const w4 = (l, x) => P.walks ? l.concat([x]) : l; // 넷째 길(v4: 선택지는 둘 아니면 넷)
   const ks = ['defect', 'snitch', 'captive', 'credit'].filter(k => !(v.turnSeen || []).includes(k));
   // 적장이 「그대 이름을 들었다」며 겨룸을 청하는 것은 이름이 났거나 이 싸움에서 공을 세운 사람에게만(원장 L-A390)
   const named = v.mercy || v.hero || (i.stageOf && i.stageOf(Math.max(P.fame || 0, P.infamy || 0)) >= 2);
   if (named && S.n.cmdr && S.n.cmdr.alive !== false && !(v.turnSeen || []).includes('feud')) ks.push('feud');
   const k = pk(P, ks); (v.turnSeen = v.turnSeen || []).push(k); WL.stats.turn[k] = (WL.stats.turn[k] || 0) + 1;
   if (k === 'defect') {
-    const ch = yield* ask(P, '밀사', `밤에 ${v.foe}의 밀사가 찾아왔다. "그대 같은 무인이 남의 사석 노릇이나 하다 죽기엔 아깝소. 우리 쪽으로 오면 단 하나를 통째로 맡기겠소."`, [['밀사를 내쫓는다', '의리'], ['받아들이는 척하며 저쪽 사정을 캔다', '지략. 들키면 내 쪽에서 의심받는다'], ['넘어간다', '배신. 지금 진을 버리고 저쪽에 선다']], zhi(P) >= 60 ? 1 : 0, mo);
+    const ch = yield* ask(P, '밀사', `밤에 ${v.foe}의 밀사가 찾아왔다. "그대 같은 무인이 남의 사석 노릇이나 하다 죽기엔 아깝소. 우리 쪽으로 오면 단 하나를 통째로 맡기겠소."`, w4([['밀사를 내쫓는다', '의리'], ['받아들이는 척하며 저쪽 사정을 캔다', '지략. 들키면 내 쪽에서 의심받는다'], ['넘어간다', '배신. 지금 진을 버리고 저쪽에 선다']], ['무엇이 불안해서 나를 부르는지 묻는다', '대답에서 저쪽 사정을 짐작한다']), zhi(P) >= 60 ? 1 : 0, mo);
+    if (ch === 3) { v.score += 1; say(P, `밀사는 웃기만 하다가, 저쪽에 앞장설 무인이 얼마 남지 않았다는 말을 흘렸다. 그러고는 답을 기다리겠다며 돌아갔다. 이튿날 그 말을 군막에 전했다.`, 'muted', mo); return { ok: true }; }
     if (ch === 0) { P.merit = (P.merit || 0) + 3; say(P, '밀사를 묶어 군막에 넘겼다.', 'ok', mo); return { ok: true }; }
     if (ch === 1) { const r = i.check(P, '지략', 55, 0, '밀사'); if (r.ok) { v.score += 2; say(P, '사흘 밤을 밀사와 술을 마셨다. 저쪽 진의 약한 곳 둘을 알아냈다.', 'ok', mo); return { ok: true }; } say(P, '밀사와 만나는 것을 누군가 보았다. 군막에 불려 갔다.', 'ng', mo); return yield* punish(P, S, { just: true, sev: 1 }, mo, 1); }
     // 넘어간다
@@ -346,7 +360,8 @@ WL.turn = function* (P, S, mo) {
     const who = i.makeNpc(P, '단원', [-2, -1]);
     const r = i.check(P, '수읽기', 55, 0, '밀고');
     if (!r.ok) { v.score -= 1; v.unit = Math.max(0, (v.unit || 0) - Math.max(1, Math.round((v.unit || 0) * 0.15))); say(P, `저쪽이 우리 길을 알고 기다리고 있었다. 나중에야 단원 ${J(who.name, '이가')} 저쪽에 길을 팔았다는 것을 알았다. 그는 이미 사라진 뒤였다.`, 'ng', mo); return { ok: false }; }
-    const ch = yield* ask(P, '밀고', `단원 ${J(who.name, '이가')} 밤마다 진 밖으로 나간다. 뒤를 밟아 보니 ${v.foe} 쪽 사람과 만났다.`, [['그 자리에서 잡아 군막에 넘긴다', '공이 된다'], ['모른 척 거짓 길을 흘린다', '지략. 저쪽을 함정으로 끌어들인다'], ['불러서 까닭을 묻는다', '사람을 얻을 수도, 놓칠 수도 있다']], zhi(P) >= 60 ? 1 : 0, mo);
+    const ch = yield* ask(P, '밀고', `단원 ${J(who.name, '이가')} 밤마다 진 밖으로 나간다. 뒤를 밟아 보니 ${v.foe} 쪽 사람과 만났다.`, w4([['그 자리에서 잡아 군막에 넘긴다', '공이 된다'], ['모른 척 거짓 길을 흘린다', '지략. 저쪽을 함정으로 끌어들인다'], ['불러서 까닭을 묻는다', '사람을 얻을 수도, 놓칠 수도 있다']], ['진 밖으로 나가는 길을 막아 둔다', '더는 새어 나가지 않는다. 그 사람은 그대로 남는다']), zhi(P) >= 60 ? 1 : 0, mo);
+    if (ch === 3) { v.unit = Math.max(0, (v.unit || 0) - 1); say(P, `밤번을 두 배로 늘리고 진 뒤의 샛길을 막았다. ${J(who.name, '은는')} 며칠을 서성이다가 고향에 가겠다며 단을 떠났다. 저쪽으로 새는 말은 없어졌다.`, 'muted', mo); return { ok: true }; }
     if (ch === 0) { P.merit = (P.merit || 0) + 5; say(P, `${J(who.name, '을를')} 묶어 군막에 넘겼다. 다음 날 아침 진 앞에 그의 목이 걸렸다.`, 'muted', mo); return { ok: true }; }
     if (ch === 1) { const r2 = i.check(P, '지략', 55, 0, '역이용'); v.score += r2.ok ? 2 : -1; say(P, r2.ok ? '거짓 길을 흘렸다. 저쪽 한 무리가 빈 골짜기로 들어갔다가 우리 화살 아래 쓰러졌다.' : `${J(who.name, '이가')} 눈치를 채고 달아났다. 거짓 길은 쓸모가 없어졌다.`, r2.ok ? 'ok' : 'ng', mo); return { ok: r2.ok }; }
     const r3 = i.check(P, '풍모', 50, 0, '설득');

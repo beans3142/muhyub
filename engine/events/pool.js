@@ -46,7 +46,7 @@ O.choose = function (P, n, key, items, o = {}) {
   const max = o.max || O.MAX, is = memo(P, n), st = NV.st(P), seen = (st.way || (st.way = {}))[key] || {};
   let l = items.map((it, i) => Object.assign({ i, k: it.k }, it)); { const s = l.filter(x => !O.absurd(P, x)); if (s.length >= 2) l = s; }
   for (const x of l) { x.W = (x.w == null ? 1 : x.w) * (x.k ? O.weight(P, n, x.k, is) : 1) * Math.pow(0.5, Math.min(3, seen[x.id] || 0)); if (x.odd) x.W *= O.odd(P, n, is); }
-  const spare = []; const out = [], add = x => { out.push(x); l.splice(l.indexOf(x), 1); if (!x.loose) l = l.filter(y => y.core || y.loose || !(y.k && y.k === x.k)); for (const y of l) if (y.loose && y.k && y.k === x.k) y.W *= 0.35; if (x.odd) l = l.filter(y => !y.odd); const t = O.SAME && O.tone(x.k); if (t && out.filter(y => O.tone(y.k) === t).length >= O.SAME) l = l.filter(y => y.core || O.tone(y.k) !== t || !spare.push(y)); if (O.SAME) l = l.filter(y => y.core || !O.alike(y.t, x.t)); };
+  const left = l.slice(), spare = []; const out = [], add = x => { out.push(x); l.splice(l.indexOf(x), 1); if (!x.loose) l = l.filter(y => y.core || y.loose || !(y.k && y.k === x.k)); for (const y of l) if (y.loose && y.k && y.k === x.k) y.W *= 0.35; if (x.odd) l = l.filter(y => !y.odd); const t = O.SAME && O.tone(x.k); if (t && out.filter(y => O.tone(y.k) === t).length >= O.SAME) l = l.filter(y => y.core || O.tone(y.k) !== t || !spare.push(y)); if (O.SAME) l = l.filter(y => y.core || !O.alike(y.t, x.t)); };
   for (const x of l.filter(x => x.core)) if (l.includes(x)) add(x);
   const best = q => q.slice().sort((a, b) => b.W - a.W || a.i - b.i)[0], ex = best(l.filter(x => EXIT.has(x.k) && !x.odd)); if (ex && !out.some(x => EXIT.has(x.k))) add(ex); // 물러설 길 하나
   for (let k = out.filter(x => x.base).length; k < 2; k++) { const b = best(l.filter(x => x.base && !x.odd)); if (!b) break; add(b); } // 누구나 할 수 있는 길 둘
@@ -57,9 +57,15 @@ O.choose = function (P, n, key, items, o = {}) {
   }
   // 결을 하나씩만 두다가 셋으로 줄면, 글이 비슷하지 않은 것으로 채운다. 물러서는 길은 하나면 된다
   if (O.SAME) for (const y of spare.sort((a, b) => b.W - a.W)) if (out.length < Math.min(4, max) && !out.includes(y) && !EXIT.has(y.k) && !out.some(x => O.alike(x.t, y.t))) out.push(y);
+  if (O.SAME && out.length === 3) { const y = left.filter(y => !out.includes(y) && !EXIT.has(y.k) && !y.odd && !out.some(x => x.t === y.t || O.alike(x.t, y.t))).sort((a, b) => b.W - a.W)[0]; if (y) out.push(y); } // 셋은 세우지 않는다. 결이 겹쳐도 글이 다르면 넷째로 세우고, 그래도 없으면 v4/four.js가 채운다
   out.sort((a, b) => a.i - b.i); if (o.note !== false) { const s = st.way[key] = Object.assign({}, seen); for (const x of out) s[x.id] = (s[x.id] || 0) + 1; }
   return out;
 };
+
+// ---------- 물러설 길과 목록 가려내기 ---------- (v4/four.js가 늘 넷을 채울 때 읽는다)
+const BACK9 = /^←/, plain9 = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ''), lab9 = o => plain9(Array.isArray(o) ? o[0] : o);
+O.back = o => BACK9.test(lab9(o)) || !!L.LATER && lab9(o) === L.LATER.T; // 홀로 남으면 패가 아니라 아래에 조용히 서는 말
+O.list = q => !!(q.sys && !q.fork || q.groups || q.input || L.RPT && q.ask && L.RPT.LISTY(q) && !(q.options || []).some(o => /["“]/.test(lab9(o)))); // 소리 내어 하는 대답은 목록이 아니다
 
 // ---------- 옛 장면(engine/events/act.js)의 선택지도 같은 눈으로 ----------
 // 손으로 쓴 길과 가진 것으로 여는 길(engine/events/means.js)을 모두 한 못에 넣고 여섯까지 뽑는다. 전에는 넷으로 잘랐다

@@ -152,10 +152,11 @@ function* incomeEvent(P, c) {
     else { const tl = (P.flags.incT || {}).cur; P.flags.dirtyDeed = { k, t: tl && tl.t, y: P.year }; /* 흑도의 양심(data/flowbook.js xr_drift_evil)이 짚을 실제 일(원장 L-I137) */ st(P, 4); merit(P, 5); yield* fx(P, ['align-2']); say(P, fresh(P, 'incHard', ['받을 것을 받았다. 등 뒤에서 아무도 말하지 않았다.', '셈은 맞았다. 그 집 아이가 나를 오래 노려보았다.', '위에서는 잘했다고 했다.', '장부의 빈칸이 메워졌다. 돌아오는 길에 아무것도 먹히지 않았다.', '받아 든 것이 생각보다 가벼웠다. 그래도 받았다.']), 'muted'); }
     return;
   }
-  const job = def.job || '세력의 일을 거든다';
-  const ch = yield { ask: def.n || '세력의 돈벌이', text: `${c.f.n}의 밥줄은 ${def.n || '여러 일'}이다. 이번에는 내가 ${jobAdn(job)} 일을 맡았다.`, month: P.month, who: c.h, options: [['성실히 한다', ''], ['요령 있게 빨리 끝낸다', '지략'], ['돈 셈을 따로 챙긴다', '들키면 끝이다']] };
-  say(P, `▸ ${['성실히 한다', '요령 있게 빨리 끝낸다', '돈 셈을 따로 챙긴다'][ch]}`, 'pick'); // 고른 줄은 보인 선택지 그대로(「셈을 따로 챙겼다」로 바뀌어 적혔다)
+  const job = def.job || '세력의 일을 거든다', w9 = P.walks ? [['함께 간 사람들의 짐까지 나누어 든다', '일은 늦어지지만 얼굴을 익힌다']] : []; // 넷째 길(v4: 선택지는 둘 아니면 넷)
+  const ch = yield { ask: def.n || '세력의 돈벌이', text: `${c.f.n}의 밥줄은 ${def.n || '여러 일'}이다. 이번에는 내가 ${jobAdn(job)} 일을 맡았다.`, month: P.month, who: c.h, options: [['성실히 한다', ''], ['요령 있게 빨리 끝낸다', '지략'], ['돈 셈을 따로 챙긴다', '들키면 끝이다']].concat(w9) };
+  say(P, `▸ ${['성실히 한다', '요령 있게 빨리 끝낸다', '돈 셈을 따로 챙긴다', '함께 간 사람들의 짐까지 나누어 든다'][ch]}`, 'pick'); // 고른 줄은 보인 선택지 그대로(「셈을 따로 챙겼다」로 바뀌어 적혔다)
   if (rpOwn(P, ['성실히 한다', '요령 있게 빨리 끝낸다', '돈 셈을 따로 챙긴다'], ch)) return;
+  if (ch === 3) { st(P, 2); merit(P, 3); for (const b of (P.bonds || []).filter(b => b.alive !== false && b.fid === c.f.id).slice(0, 4)) b.bond = Math.min(100, (b.bond || 0) + 4); say(P, '발을 절던 사람의 짐까지 나누어 들었다. 하루 늦게 닿아 싫은 소리를 들었다. 돌아오는 길에는 다들 나를 먼저 불러 밥을 함께 먹었다.', 'bond'); return; }
   if (ch === 0) { st(P, 4); merit(P, 5); say(P, `맡은 일을 마쳤다. 세력이 무엇으로 먹고사는지 조금 알게 되었다.`, 'ok'); }
   else if (ch === 1) { if (ok(P, '지략', 45)) { st(P, 5); merit(P, 6); say(P, '남들 절반 만에 끝냈다. 윗사람이 눈여겨보았다.', 'ok'); } else { st(P, -2); say(P, '서두르다 셈이 틀렸다. 다시 했다.', 'muted'); } }
   else { if (P.R() < 0.35) { st(P, -15); say(P, `셈이 맞지 않는 것을 ${J(c.h.name, '이가')} 알아챘다. 크게 혼이 났고, 한동안 아무도 나에게 돈을 맡기지 않는다.`, 'ng'); } else { P.wealth += 3 + Math.floor(P.R() * 8); say(P, '몇 냥이 주머니에 남았다. 아무도 몰랐다. 아직은.', 'muted'); } }

@@ -520,7 +520,7 @@ function drawn(P, c, ev, all, cap) {
   return got.length >= 2 ? got.map(x => all[x.i]) : all.slice(0, cap);
 }
 function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, full = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
-  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k, sp) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x && sp) x._sp = 1; /* 이름을 앞세운 말. 결과 창이 그 사람의 말로 묶는다 */ if (P.auto || P.quietSkip && !full) return; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
+  const i = I(), n = c.n, { out, label } = P.walks && LIFE.MORE ? LIFE.MORE.of(src) : parse(src), log = (t, k, sp) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x && sp) x._sp = 1; /* 이름을 앞세운 말. 결과 창이 그 사람의 말로 묶는다 */ if (P.auto || P.quietSkip && !full) return; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
@@ -553,9 +553,9 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
       delete P._sceneBg; c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
-      const out9 = x.opts.filter(o => !o.cond).pop(), cap = full ? Math.min(6, LIFE.POOL ? LIFE.POOL.MAX : 6) : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8). v4는 언제나 넷까지 */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || o === out9 /* 물러설 길은 늘 열어 둔다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trimTo(P, c, ev, all, cap, out9) : all.slice(0, cap); if (!os.length) continue;
+      const out9 = x.opts.filter(o => !o.cond).pop(), cap = full ? Math.min(6, LIFE.POOL ? LIFE.POOL.MAX : 6) : LIFE.POOL && LIFE.POOL.SAME ? LIFE.POOL.MAX : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8). v4도 여섯까지 */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || o === out9 /* 물러설 길은 늘 열어 둔다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trimTo(P, c, ev, all, cap, out9) : all.slice(0, cap); if (!os.length) continue;
       let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
-      if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
+      if (a === 'cut') { /* 내 성정대로 해서 장면이 여기서 끝났다(v4/four.js) */ if (P.alive && !P.auto) yield seg(null, true); return picks; } if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
       P._drawn = true; // 대본에는 결과마다 제 글이 있다(engine/cultivation/bodylog.js)
       k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to); P._drawn = false;
