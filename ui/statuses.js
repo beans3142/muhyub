@@ -19,6 +19,8 @@
   const skillWord = (v) => v < 1 ? "아직 모른다" : v < 20 ? "서투르다" : v < 45 ? "손에 익어 간다" : v < 75 ? "능숙하다" : "통달했다";
   const stockWord = (n) => n < 1 ? "없음" : n > 10 ? "넉넉하다" : L.nativeN(n) + " 줌";
   const kindWord = (n) => n < 1 ? "없음" : L.nativeN(n) + " 가지";
+  // 눌러 둔 일이 무엇이고 언제 하는지 그 자리에서 답한다(2026-12-31 플레이 피드백: 두 번 눌러도 결과나 예약 확인이 보이지 않았다)
+  const NEXT9 = (p) => ({ treat: "곧 자리를 잡고 몸을 다스린다. 어디부터 손댈지는 그때 고른다.", collect: "곧 독초를 거두러 나간다.", research: "곧 거둔 것을 펼쳐 놓고 살핀다.", diagnose: "곧 몸을 살핀다." }[String(p).split(":")[1]] || "곧 이 일을 한다.") + (G.V4 ? " 한 달을 머물면 그달에 한다." : "");
   S.symptomsHTML = function (P) {
     S.ensure(P);
     const states = Object.entries(P.statuses).filter(
@@ -48,7 +50,7 @@
           (_, i) => states[i][1].known !== false || states[i][1].onsetDays <= 0,
         )
         .join("") +
-      '<p>원인을 모르는 증상은 감별이 필요하다. 지혈·해독·해혈은 서로 다른 처치다.</p><button data-toxic="diagnose">증상을 살핀다</button><button data-toxic="treat">처치 일정을 잡는다</button></section>'
+      '<p>까닭을 모르는 증상은 먼저 살펴야 한다. 상처와 독과 막힌 혈은 다스리는 법이 서로 다르다.</p><button data-toxic="diagnose">증상을 살핀다</button><button data-toxic="treat">처치한다</button><p role="status" data-toxic-pending>' + (String(P.pending || "").startsWith("toxicology") ? NEXT9(P.pending) : "") + "</p></section>"
     );
   };
   // 독 장부(2026-12-27 개편): 숫자와 「운독·제압」 같은 말 대신, 무엇을 아는지·무엇을 가졌는지·몸에 무엇이 남았는지를 사람 말로 적는다.
@@ -81,7 +83,7 @@
       (t.materials.herb < 1 ? "<p>살펴볼 재료가 없다. 먼저 거두어야 한다.</p>" : "") + "</section>" +
       sec("내가 아는 독", mine, r.samples.length ? "거둔 것 가운데 " + esc(r.samples.filter((s) => /모르는/.test(s.n)).length ? "아직 이름을 모르는 것이 있다" : "이름을 다 적어 두었다") : "") +
       sec("봉해 둔 것", held) +
-      '<p role="status" data-toxic-pending>' + (String(P.pending || "").startsWith("toxicology") ? "다음 일정에 이 일을 넣어 두었다." : "") + "</p>"
+      '<p role="status" data-toxic-pending>' + (String(P.pending || "").startsWith("toxicology") ? NEXT9(P.pending) : "") + "</p>"
     );
   };
   const style = document.createElement("style");
@@ -93,8 +95,14 @@
     if (!b) return;
     const P = G.Game?.P || (typeof Game !== "undefined" ? Game.P : null);
     if (!P) return;
-    P.pending = "toxicology" + (b.dataset.toxic ? ":" + b.dataset.toxic : "");
-    for (const q of document.querySelectorAll("[data-toxic-pending]"))
-      q.textContent = "다음 행동 일정에 넣었다. 진행하면 이 일을 먼저 살핀다.";
+    let told = "";
+    if (b.dataset.toxic === "diagnose" && G.V4) {
+      const f = S.diagnose(P); // 제 몸을 살피는 데는 한 달이 들지 않는다
+      told = f.length ? f.join(", ") + ". 이제 무엇인지 안다." : "아무리 살펴도 무엇인지 모르겠다. 의원에게 보여야 한다.";
+    } else {
+      P.pending = "toxicology" + (b.dataset.toxic ? ":" + b.dataset.toxic : "");
+      told = NEXT9(P.pending);
+    }
+    for (const q of document.querySelectorAll("[data-toxic-pending]")) q.textContent = told;
   });
 })(typeof window !== "undefined" ? window : globalThis);

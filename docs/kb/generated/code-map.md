@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `9f2b220103b5d3124fc9591b249e498982c14b4aa747a81b3819236ee0bb765d`
+런타임 지문: `486b3e756b2634665c90f2ee84f785220527276ad029df8d5ea2503c24773ac8`
 
 ## 도메인별 핵심 경로
 
@@ -1229,7 +1229,7 @@ base: `(없음)`
 | [engine/combat/gauge.js](../../../engine/combat/gauge.js) | 246 | v2/index.html #266 |
 | [engine/combat/killstar.js](../../../engine/combat/killstar.js) | 145 | v2/index.html #243 |
 | [engine/combat/power.js](../../../engine/combat/power.js) | 108 | v2/index.html #267 |
-| [engine/combat/statuses.js](../../../engine/combat/statuses.js) | 1114 | v2/index.html #746 |
+| [engine/combat/statuses.js](../../../engine/combat/statuses.js) | 1115 | v2/index.html #746 |
 | [engine/combat/tournaments.js](../../../engine/combat/tournaments.js) | 471 | v2/index.html #436 |
 | [engine/combat/war.js](../../../engine/combat/war.js) | 541 | v2/index.html #303 |
 | [engine/combat/warlife.js](../../../engine/combat/warlife.js) | 382 | v2/index.html #304 |
@@ -1299,7 +1299,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11322 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11324 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1345,6 +1345,7 @@ base: `(없음)`
 | [engine/world/worldgen.js](../../../engine/world/worldgen.js) | 936 | v2/index.html #161 |
 | [engine/world/worldlife.js](../../../engine/world/worldlife.js) | 326 | v2/index.html #164 |
 | [ui/account.js](../../../ui/account.js) | 124 | v2/index.html #748 |
+| [ui/artbook.js](../../../ui/artbook.js) | 42 | 직접 src 목록 없음 |
 | [ui/bagui.js](../../../ui/bagui.js) | 66 | v2/index.html #923 |
 | [ui/bake.js](../../../ui/bake.js) | 27 | v2/index.html #765 |
 | [ui/beastart.js](../../../ui/beastart.js) | 46 | v2/index.html #750 |
@@ -1386,7 +1387,7 @@ base: `(없음)`
 | [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #926 |
 | [ui/rollbook.js](../../../ui/rollbook.js) | 19 | 직접 src 목록 없음 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #758 |
-| [ui/statuses.js](../../../ui/statuses.js) | 100 | v2/index.html #924 |
+| [ui/statuses.js](../../../ui/statuses.js) | 108 | v2/index.html #924 |
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #775 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 89 | v2/index.html #810 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #792 |
@@ -1432,8 +1433,8 @@ base: `(없음)`
 | [v2/combat/draft/1-ilhap/ilhap.js](../../../v2/combat/draft/1-ilhap/ilhap.js) | 526 | 직접 src 목록 없음 |
 | [v2/combat/draft/2-yeonui/yeonui.css](../../../v2/combat/draft/2-yeonui/yeonui.css) | 114 | 직접 src 목록 없음 |
 | [v2/combat/draft/5-gan/gan.css](../../../v2/combat/draft/5-gan/gan.css) | 160 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 470 | 직접 src 목록 없음 |
-| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 407 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/gan.js](../../../v2/combat/draft/5-gan/gan.js) | 471 | 직접 src 목록 없음 |
+| [v2/combat/draft/5-gan/say.js](../../../v2/combat/draft/5-gan/say.js) | 412 | 직접 src 목록 없음 |
 | [v2/combat/draft/auto.js](../../../v2/combat/draft/auto.js) | 38 | 직접 src 목록 없음 |
 | [v2/combat/draft/blade.js](../../../v2/combat/draft/blade.js) | 206 | 직접 src 목록 없음 |
 | [v2/combat/draft/bout-cast.js](../../../v2/combat/draft/bout-cast.js) | 15 | 직접 src 목록 없음 |
@@ -1441,7 +1442,7 @@ base: `(없음)`
 | [v2/combat/draft/figfit.js](../../../v2/combat/draft/figfit.js) | 46 | 직접 src 목록 없음 |
 | [v2/combat/draft/fx.js](../../../v2/combat/draft/fx.js) | 156 | 직접 src 목록 없음 |
 | [v2/combat/draft/moves.js](../../../v2/combat/draft/moves.js) | 212 | 직접 src 목록 없음 |
-| [v2/combat/draft/status-ui.js](../../../v2/combat/draft/status-ui.js) | 112 | 직접 src 목록 없음 |
+| [v2/combat/draft/status-ui.js](../../../v2/combat/draft/status-ui.js) | 127 | 직접 src 목록 없음 |
 | [v2/combat/draft/strike.js](../../../v2/combat/draft/strike.js) | 181 | 직접 src 목록 없음 |
 | [v2/combat/draft/wake.js](../../../v2/combat/draft/wake.js) | 59 | 직접 src 목록 없음 |
 | [v2/combat/draft/wakefx.js](../../../v2/combat/draft/wakefx.js) | 362 | v2/index.html #1 |
@@ -1451,7 +1452,7 @@ base: `(없음)`
 | [v2/combat/engine/adept.js](../../../v2/combat/engine/adept.js) | 105 | v2/index.html #420 |
 | [v2/combat/engine/affinity.js](../../../v2/combat/engine/affinity.js) | 75 | v2/index.html #419 |
 | [v2/combat/engine/beast.js](../../../v2/combat/engine/beast.js) | 83 | v2/index.html #422 |
-| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4967 | v2/index.html #423 |
+| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4969 | v2/index.html #423 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 907 | v2/index.html #4 |
 | [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) | 237 | v2/index.html #417 |
 | [v2/combat/engine/nature.js](../../../v2/combat/engine/nature.js) | 164 | v2/index.html #421 |
@@ -1485,7 +1486,7 @@ base: `(없음)`
 | [v2/engine/activities/teach.js](../../../v2/engine/activities/teach.js) | 81 | v2/index.html #468 |
 | [v2/engine/activities/yongbong.js](../../../v2/engine/activities/yongbong.js) | 365 | v2/index.html #648 |
 | [v2/engine/systems/bag.js](../../../v2/engine/systems/bag.js) | 120 | v2/index.html #543 |
-| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 505 | v2/index.html #544 |
+| [v2/engine/systems/economy.js](../../../v2/engine/systems/economy.js) | 507 | v2/index.html #544 |
 | [v2/engine/systems/econtale.js](../../../v2/engine/systems/econtale.js) | 50 | v2/index.html #551 |
 | [v2/engine/systems/giving.js](../../../v2/engine/systems/giving.js) | 109 | v2/index.html #466 |
 | [v2/engine/systems/growth.js](../../../v2/engine/systems/growth.js) | 637 | v2/index.html #461 |
@@ -1546,14 +1547,14 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 339 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 342 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |
 | [v4/grid.js](../../../v4/grid.js) | 65 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 61 | 직접 src 목록 없음 |
-| [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
+| [v4/haggle.js](../../../v4/haggle.js) | 53 | 직접 src 목록 없음 |
 | [v4/hands.js](../../../v4/hands.js) | 127 | 직접 src 목록 없음 |
 | [v4/hong.js](../../../v4/hong.js) | 73 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
@@ -1562,6 +1563,7 @@ base: `(없음)`
 | [v4/meet.js](../../../v4/meet.js) | 174 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 37 | 직접 src 목록 없음 |
 | [v4/page.js](../../../v4/page.js) | 29 | 직접 src 목록 없음 |
+| [v4/pass.js](../../../v4/pass.js) | 26 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 34 | 직접 src 목록 없음 |
@@ -1599,7 +1601,7 @@ base: `(없음)`
 | [v4/todo.js](../../../v4/todo.js) | 69 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 124 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 139 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 142 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 29 | 직접 src 목록 없음 |

@@ -7,6 +7,12 @@
 const V4 = G.V4 = G.V4 || {}, A = V4.haggle = { open: false }, I = () => LIFE._in, H = k => LIFE.LAND.hash(k), money = c => A.word(c), J = (w, p) => I().J(w, p), has = (P, n) => P.traits.some(t => t.n === n);
 // v4에서는 돈을 늘 정확한 금액으로 말한다(engine/life.js moneyFine)
 LIFE.FINE = true; A.word = c => LIFE.money(c);
+// 돈의 가장 작은 단위는 냥이다(2026-12-31 사용자). 글 속의 「서른 문」은 어림으로 읽는다. 문(門)과 헷갈리는 한두세네는 돈 이야기일 때만 바꾼다
+const NUM = { 한: 1, 두: 2, 세: 3, 네: 4, 석: 3, 넉: 4, 닷: 5, 엿: 6, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 스무: 20, 스물: 20, 서른: 30, 마흔: 40, 쉰: 50, 예순: 60, 일흔: 70, 여든: 80, 아흔: 90, 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9, 몇: 5, 수: 4 }, WORD = Object.keys(NUM).filter(w => w.length > 1).concat(Object.keys(NUM).filter(w => w.length < 2), ['십', '백', '천']).join('|');
+const count = w => { let sum = 0, k = 0; for (const [q] of w.matchAll(new RegExp(WORD, 'g'))) { const u = q === '십' ? 10 : q === '백' ? 100 : q === '천' ? 1000 : 0; if (u) { sum += (k || 1) * u; k = 0; } else k += NUM[q]; } return sum + k; };
+const COIN = new RegExp(`(동전 |엽전 |돈 |은자 )?(?<![가-힣])((?:${WORD})+) 문(?=이(?:[^가-힣]|오|에|었|면|야|나|라|지|고|요|며|던|다)|을|은|만|도|씩|짜리|에(?:[ ,.]|도)|으로|어치|[ ,.?!"”']|$)(?! (?:앞|밖|안|가|틈|턱|곁|옆|뒤|쪽|위|두드|열|닫))`, 'g'), DOOR = /^(?:이(?:오|에|었|야|라도|면)|씩|짜리|어치|만 | 더 |도 |[.,!?"”]|$)/;
+const pieces = n => n < 10 ? '동전 몇 닢' : n < 60 ? '동전 한 줌' : n < 400 ? '동전 여러 줌' : n < 750 ? '은 반 냥' : n < 950 ? '한 냥이 채 안 되는 돈' : null;
+LIFE.coin = t => typeof t !== 'string' || !t.includes(' 문') ? t : t.replace(COIN, (all, pre, w, at) => { const n = count(w), rest = t.slice(at + all.length); if (!n || n < 5 && !pre && !DOOR.test(rest)) return all; if (n === 1 && /^(?:이라도|도)/.test(rest)) return '동전 한 닢'; return pieces(n) || (pre === '은자 ' ? pre : '') + LIFE.money(Math.round(n / 1000)); });
 // 특성의 흥정 몫. 엔진의 판정이 읽는 칸(check.흥정)을 그대로 읽고, 말이 서툰 특성은 깎인다
 const knack = P => P.traits.reduce((n, t) => { const c = (t.fx || {}).check || {}; return n + (+c.흥정 || 0) + (c.흥정 ? 0 : (+c.장사 || 0) * .5); }, 0) + (has(P, '말재주') ? 8 : 0) + (P.career === 'merchant' ? 12 : 0);
 const st = (P, k) => ((P.st || {})[k] || 40) - 45;

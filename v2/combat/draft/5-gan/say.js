@@ -327,6 +327,7 @@
     function event(e) { const bz = foe().beast && window.BOUT_BEAST, s0 = eventLine(e), s = !bz ? s0 : e.to === 'me' && e.mode && e.at && /^(block|parry|evade)$/.test(e.k) ? bz.clean(s0) : e.k === 'end' ? s0 : BOUT.say(B, e); return s && e.turnover ? `${s} ${e.turnover === 'me' ? turn('to+', ['눌리던 기세가 뒤집혔다.', '이제 내가 몰아칠 차례다.']) : turn('to-', [`${foe().n}에게 기세를 빼앗겼다.`, '쥐고 있던 흐름이 넘어갔다.'])}` : s; }
     function eventLine(e) {
       const f = foe(), n = f.n;
+      if (e.to === 'me' && ['hit', 'break', 'slip', 'counter'].includes(e.k)) log.got = e;
       if (e.to === 'me' && e.fake) log.fooled++;
       if (e.k === 'fall') return '';
       if (e.doom && e.who === 'me') return e.k === 'hit' ? `막지 않았다. 「${e.art}」에 남은 것을 다 실었다. ${n}의 몸 깊이 들어갔다.` : `목숨을 던진 「${e.art}」${bat(e.art) ? '이' : '가'} 빗나갔다. ${J(n, '이', '가')} 몸을 틀었다.`;
@@ -358,7 +359,11 @@
     }
     const spotAt = e => e.at || '몸';
     // 무엇이 승부를 갈랐나. 이 판에서 실제로 일어난 일만 말한다
-    function why(r) {
+    function why(r) { const s = why0(r), f = foe(), lost = /패$/.test(r.stage), h = r.wound || {}, sp = !!B.spec.spar; if (r.fled || !lost && s) return s;
+      const last = log.got, blow = last && last.at ? `${last.art && !/^(평수|기본)/.test(last.art) ? `${J(f.n, '의', '의')} 「${last.art}」` : `${f.n}의 마지막 수`}${bat(last.art && !/^(평수|기본)/.test(last.art) ? last.art : '수') ? '이' : '가'} ${last.at}에 닿았다.` : '';
+      if (!lost) return s; const low = me().sta < .25 ? (sp ? '숨이 차서 더는 받을 수가 없었다.' : '숨이 바닥나 더는 버틸 수 없었다.') : h.lv >= 2 ? `다친 ${J(h.part, '이', '가')} 말을 듣지 않았다.` : ''; return [blow, s || low].filter(Boolean).join(' ');
+    }
+    function why0(r) {
       const f = foe(), win = /승$/.test(r.stage) && r.stage !== '무승부', lost = /패$/.test(r.stage), n = f.n; if (r.fled) return '';
       const gf = Object.keys(log.forms)[0];
       if (win && log.clash === 'win') return '내력을 맞댄 자리에서 이미 기울었다.';

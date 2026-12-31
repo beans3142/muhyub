@@ -287,18 +287,19 @@
       key = P.year + ":" + P.month;
     return !t.work[key] && P.age >= 8 && !P.captivity && !P.jail;
   };
-  const spendWork = (P) => {
+  const DID = { collect: "독초를 거두느라", research: "거둔 것을 살피느라", brew: "독과 약을 빚느라" }, spent = (P) => (DID[S.ensure(P).workDid] || "독을 다루느라") + " 이번 달을 다 썼다. 다음 달에 다시 할 수 있다.";
+  const spendWork = (P, did) => {
     if (!S.canWork(P)) return false;
     const t = S.ensure(P);
-    t.work[P.year + ":" + P.month] = true;
+    t.work[P.year + ":" + P.month] = true; t.workDid = did;
     for (const k of Object.keys(t.work))
       if (+k.split(":")[0] < P.year - 1) delete t.work[k];
     return true;
   };
   S.collect = function (P) {
     const t = S.ensure(P);
-    if (!spendWork(P))
-      return { ok: false, text: "이번 달에는 이미 독학에 시간을 썼다." };
+    if (!spendWork(P, "collect"))
+      return { ok: false, text: spent(P) };
     const skill = S.skill(P, "identify"),
       rng = P.R || Math.random;
     const place = (G.PLACES2?.[P.place]?.n || "") + " " + (P.region || "");
@@ -343,7 +344,7 @@
       C.byPoison.mihun;
     if (t.materials.herb < 1)
       return { ok: false, text: "감별할 약재가 부족하다." };
-    if (!spendWork(P)) return { ok: false, text: "이번 달의 연구는 마쳤다." };
+    if (!spendWork(P, "research")) return { ok: false, text: spent(P) };
     t.materials.herb--;
     const skill = S.skill(P, "identify");
     if (skill + 15 < p.tier * 25)
@@ -385,8 +386,8 @@
     for (const [k, v] of Object.entries(cost))
       if (t.materials[k] < v)
         return { ok: false, text: "조제할 재료가 부족하다." };
-    if (!spendWork(P))
-      return { ok: false, text: "이번 달에는 이미 독학에 시간을 썼다." };
+    if (!spendWork(P, "brew"))
+      return { ok: false, text: spent(P) };
     for (const [k, v] of Object.entries(cost)) t.materials[k] -= v;
     t.stock[id] = (t.stock[id] || 0) + 1;
     t.skill = Math.min(80, t.skill + 0.8);

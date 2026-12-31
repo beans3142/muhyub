@@ -38,10 +38,11 @@ const NATIVE = ['한', '두', '세', '네', '다섯', '여섯', '일곱', '여�
 const TENS1 = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'], ONES1 = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
 const sino = n => { let t = ''; for (const [u, w] of [[1000, '천'], [100, '백'], [10, '십'], [1, '']]) { const k = Math.floor(n / u) % 10; if (k) t += (k > 1 || u === 1 ? SINO[k - 1] || '일' : '') + w; } return t; };
 function moneyFine(n) {
-  const c = Math.max(0, Math.round((n || 0) * 100)), s = Math.floor(c / 100), r = (c % 100) * 10, man = Math.floor(s / 10000), low = s % 10000, mun = r ? `${sino(r)} 문` : '';
-  if (!s) return mun ? `동전 ${mun}` : '한 푼도 없음';
+  // 가장 작은 단위는 냥이다(2026-12-31 사용자: 「최소 단위를 냥으로 쓸거임」). 한 냥이 안 되면 어림으로 말한다
+  n = Math.max(0, n || 0); if (n < .95) return n <= 0 ? '한 푼도 없음' : n < .01 ? '동전 몇 닢' : n < .06 ? '동전 한 줌' : n < .4 ? '동전 여러 줌' : n < .75 ? '은 반 냥' : '한 냥이 채 안 되는 돈';
+  const s = Math.round(n), man = Math.floor(s / 10000), low = s % 10000;
   const big = s < 100 ? (s === 20 ? '스무' : TENS1[Math.floor(s / 10)] + ONES1[s % 10]) : (man ? (man > 1 ? sino(man) : '') + '만' + (low ? ' ' : '') : '') + sino(low);
-  return `${big} 냥${mun ? ' ' + mun : ''}`;
+  return `${big} 냥`;
 }
 function money(n) {
   if (LIFE.FINE) return moneyFine(n);
@@ -297,7 +298,8 @@ function yearFix(P, s) {
 }
 // 이 표가 앞에 붙은 글은 처지를 알고 쓴 대본이다(v2/engine/activities/leadev.js). 제 집 말로 바꾸지 않고 쓴 그대로 둔다
 const OWN = '\u2063';
-function archFix(P, s) { if (typeof s === 'string' && s[0] === OWN) return s.slice(1); s = numFix(yearFix(P, waterFix(P, houseFix(P, armFix(P, s))))); if (LIFE.V3 && typeof s === 'string') s = LIFE.V3.selfWords(P, LIFE.V3.tok(P, s)); /* v3 낱말 사전(engine/world/v3core.js) */ if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; if (/손님으로 묵|남의 (?:장경각|비급각|문파|사문)|다른 문파의|이웃 문파의/.test(s)) return s; /* 남의 서각 이야기에 내 서각 이름을 넣지 않는다(「남의 천마각」, 2026-12-24) */ return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
+function archFix(P, s) { const r = archFix0(P, s); return LIFE.coin ? LIFE.coin(r) : r; } // LIFE.coin은 v4에만 있다(v4/haggle.js): 냥보다 잔 돈을 어림으로 읽는다
+function archFix0(P, s) { if (typeof s === 'string' && s[0] === OWN) return s.slice(1); s = numFix(yearFix(P, waterFix(P, houseFix(P, armFix(P, s))))); if (LIFE.V3 && typeof s === 'string') s = LIFE.V3.selfWords(P, LIFE.V3.tok(P, s)); /* v3 낱말 사전(engine/world/v3core.js) */ if (typeof s === 'string' && P.member && /계율당/.test(s)) { const f0 = facDef(P.member.fid), w = f0 && RULE_HALL[f0.lad]; if (w) s = s.replace(/계율당/g, w); } if (typeof s !== 'string' || !P.member || !/장경각|비급각/.test(s)) return s; if (/손님으로 묵|남의 (?:장경각|비급각|문파|사문)|다른 문파의|이웃 문파의/.test(s)) return s; /* 남의 서각 이야기에 내 서각 이름을 넣지 않는다(「남의 천마각」, 2026-12-24) */ return s.replace(/장경각|비급각/g, archOf(facDef(P.member.fid))); }
 // 내 병기 낱말(2026-12-09 사용자: 소림 제자인데 다 칼이다). 주무공이 칼·검이 아니면 「내 칼」을 내 병기로, 첫머리의 「칼을 뽑아」를 자세로 바꾼다.
 // 주먹·발·손바닥·봉·창은 모두 받침으로 끝나 뒤의 조사를 그대로 쓴다
 function armFix(P, s) {

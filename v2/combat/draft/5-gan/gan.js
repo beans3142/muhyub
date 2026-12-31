@@ -59,6 +59,7 @@ const boutLog = x => { const t = String(x || '').replace(/<[^>]+>/g, ' ').replac
 function lead(text) { boutLog(text); const l = $('#lead'); l.classList.toggle('on', false); void l.offsetWidth; l.textContent = text; if (text) l.classList.add('on'); }
 
 // 싸움 글은 아래 판 한곳에 쌓인다(대개편 5-3): 지난 줄은 흐리게(#told), 방금 일은 또렷이(#tell), 지금 형세(#lead), 내 몸(#breath). 머무는 시간은 글 길이를 따른다
+const waitOr = ms => new Promise(r => { let t = 0; const end = () => { clearTimeout(t); removeEventListener('pointerdown', on, true); removeEventListener('keydown', on, true); r(); }, on = e => { if (e.type === 'keydown' ? !/^(Enter| )$/.test(e.key) || e.repeat : e.target.closest && e.target.closest('button,dialog,a')) return; e.preventDefault(); e.stopPropagation(); end(); }; addEventListener('pointerdown', on, true); addEventListener('keydown', on, true); t = setTimeout(end, ms / (window.BOUT_SPEED || 1)); });
 const readMs = t => Math.max(1500, Math.min(4200, 600 + 70 * String(t || '').length));
 function say(text, at, cls) {
   boutLog(text);
@@ -83,7 +84,7 @@ const kindOf = L => { if (L.tone) return L.tone; const c = L.choice, r = L.react
 async function moment() {
   const S = STEPS[step]; busy = true;
   lead(S.lead); $('#foe').classList.add('near');
-  await wait(1300);
+  await waitOr(Math.min(900, 300 + S.lead.length * 14)); /* 글은 멈춘 뒤에도 그대로 있으니 오래 붙들지 않는다. 눌러서 바로 넘길 수도 있다(2026-12-31: 첫 선택까지 수 초가 걸렸다) */
   document.body.classList.add('frozen');
   const box = $('#glints'), labels = $('#labels'); box.innerHTML = ''; labels.innerHTML = ''; box.classList.remove('aim'); labels.classList.remove('aim'); /* 앞 찰나에서 짚은 채 남은 흐림을 지운다 */
   S.lights.forEach((L, i) => {
@@ -434,7 +435,7 @@ window.BOUT_AUTO_NOW = autoResolve;
     const r = BOUT.result(B), word = r.mutual ? '함께 쓰러졌다' : r.dead ? '죽었다' : { 대승: '크게 이겼다', 승: '이겼다', 신승: '간신히 이겼다', 패: '졌다', 대패: '크게 졌다', 무승부: '승부를 가르지 못했다' }[r.stage];
     document.body.classList.toggle('defend', false); const why = SAY ? SAY.why(r) : ''; lead(`싸움이 끝났다. ${word}.${why ? ' ' + why : ''}`); $('#lead').classList.add('gold');
     window.DONE = true; window.NEXT = null;
-    await wait(LIVE ? 2600 : 3200);
+    await waitOr(Math.max(2600, readMs($('#lead').textContent) + 600));
     if (LIVE) parent.postMessage({ type: 'bout-result', result: Object.assign({}, r, { log: window.BOUT_LOG.slice() }) }, '*'); else location.reload();
   }
   function start(spec) {
@@ -446,7 +447,7 @@ window.BOUT_AUTO_NOW = autoResolve;
     FIT = FIGFIT.of(spec.foes[0]); FIGFIT.ready(img).then(stand);
     if (spec.bg) document.body.style.setProperty('--bgimg', `url(${spec.bg})`);
     breathNow(); lead(spec.line || `${f.n}와 마주 섰다.`.replace(/([가-힣])와 마주/, (s, c) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와') + ' 마주'));
-    setTimeout(loop, Math.max(2200, 1000 + $('#lead').textContent.length * 65) / (window.BOUT_SPEED || 1));
+    waitOr(Math.max(1200, 500 + $('#lead').textContent.length * 45)).then(loop);
   }
   if (LIVE) {
     addEventListener('message', e => { const d = e.data || {}; if (d.type === 'bout-spec' && !B) start(d.spec); });

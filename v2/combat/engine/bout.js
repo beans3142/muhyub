@@ -4500,6 +4500,8 @@
     const trade0 = /살수|자객|포쾌|포졸|관병|금의|동창|산적|도적|수적|두목|채주|마적|해적|의원|상인|표사|아이|제자|사제|사매|사형|사저/.test(n.role || "") || n.beast || (n.age || 30) < 15,
       yields = !!opts.spar && !guide && !teach && !opts.first && !trade0 && /^정/.test(foe.road || "") && r >= Math.max(1, P.realm),
       bear = guide || teach || trade0 ? "" : NT.stance(foe, !!opts.spar, String(foe.n), P.fights || 0, yields);
+    // 처음 겨루는 낯선 이는 누구인지부터 말한다. 도장 깨기에서 관주가 누구인지 싸움이 끝나고야 알았다(2026-12-31 플레이 피드백)
+    const stranger = n.beast || !n.role || (P.bonds || []).includes(n) || /사형|사제|사매|사저|사숙|스승|동문/.test(n.role) || String(foe.n).includes(n.role) ? "" : `${n.age >= 60 ? "머리가 센 " : n.age >= 40 ? "나이 지긋한 " : ""}${n.role} `;
     const stock = Object.assign({}, P.combatItems || {});
     for (const pill of P.pills || [])
       if (["금창약", "해독단", "호심단"].includes(pill.n))
@@ -4538,8 +4540,8 @@
         : n.beast
           ? BEAST.line(foe.n)
         : opts.spar
-          ? `${J(foe.n, "과와")} 마주 섰다.${bear ? " " + bear : ""}`
-          : `${J(foe.n, "이가")} 앞을 막았다.${bear ? " " + bear : ""}`,
+          ? `${stranger}${J(foe.n, "과와")} 마주 섰다.${bear ? " " + bear : ""}`
+          : `${stranger}${J(foe.n, "이가")} 앞을 막았다.${bear ? " " + bear : ""}`,
     };
     // 화면에는 주변의 대표와 현지 무리만 올린다. 전체 병력 수는 기존 전장 엔진이 처리한다.
     const group = (id, name, total, realm, side) => ({

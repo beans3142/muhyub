@@ -132,6 +132,8 @@ function factory(P, sh) {
   const sp = G.SECT_PILL[f.id]; if (m.rank >= 3 || m.disc === '진산제자' || m.disc === '내문제자') { if (sp) out.push({ sectPill: sp, n: sp[0], d: `${f.n} 안에서만 도는 단약이다. 밖에 내다 팔면 벌을 받는다.`, tags: ['영약', '단약', '귀함'], art: f.id === 'tang' ? 'pill_dok' : 'pill_2', qty: 1, merit: 28 }); out.push({ g: 'myeong', qty: 1, merit: 45 }); }
   return out.map((x, i) => Object.assign(x, { i, left: n >= cap ? 0 : 1, room: x.merit >= 20 ? 1 : 0 }));
 }
+// 받아 가고 남은 공. 창고지기가 말로 일러 준다(2026-12-31 플레이 피드백: 얼마나 남았는지 알 수 없었다)
+const leftWord = P => { const v = P.merit || 0; return v < 1 ? '"이제 자네 이름 밑에는 아무것도 없네. 다시 쌓고 오게."' : `"자네 이름 밑에 ${meritWord(v)}${v <= 3 ? '가' : '이'} 아직 남았네."`; };
 const meritWord = v => v <= 3 ? '작은 공 하나' : v <= 10 ? '한 철 품을 판 공' : v <= 30 ? '이름이 불릴 만한 공' : '여러 해 쌓은 큰 공';
 
 // ---------- 되팔기 ----------
@@ -153,7 +155,7 @@ ECON.takers = function (P, it) {
 ECON.closed = P => P.age < 10 ? '아직 어려 가게에 혼자 가지 못한다' : P.jail ? '옥에 갇혀 있다' : P.captivity ? '붙잡힌 몸이다' : P.road ? '길 위에 있다' : !shops(P).list.length ? '이 근처에는 가게가 없다' : ''; // 가게에 못 가는 까닭
 // 지금 쓰는 것과 견준 한마디. 병기와 속갑만
 ECON.versus = function (P, g, lv, own) {
-  if (g.use === 'arm') { const w = B.list(P).find(x => x.worn && x.lv != null && x.id !== own), a = lv != null ? lv : g.lv; return !w ? '지금은 지닌 병기가 없다' : a > w.lv ? `지금 지닌 ${w.n}보다 낫다` : a === w.lv ? `지금 지닌 ${J(w.n, '과와')} 비슷하다` : `지금 지닌 ${w.n}만 못하다`; }
+  if (g.use === 'arm') { const w = B.list(P).find(x => x.worn && x.lv != null && x.id !== own), a = lv != null ? lv : g.lv; return !w ? '지금은 손에 든 병기가 없다' : a > w.lv ? `지금 지닌 ${w.n}보다 낫다` : a === w.lv ? `지금 지닌 ${J(w.n, '과와')} 비슷하다` : `지금 지닌 ${w.n}만 못하다`; }
   if (g.use === 'mail') { const w = B.list(P).find(x => x.worn && B.def(x).use === 'mail' && x.id !== own), a = g.k || 0.4, b = w ? B.def(w).k || 0.4 : 0; return !w ? '지금은 속에 받쳐 입은 것이 없다' : a < b ? `지금 입은 ${w.n}보다 낫다` : a === b ? `지금 입은 ${J(w.n, '과와')} 비슷하다` : `지금 입은 ${w.n}만 못하다`; }
   return '';
 };
@@ -199,7 +201,7 @@ const unq = s => { const m = String(s).match(/^"([^"]*)"$/); return m ? m[1] : s
 // 물건을 집어 들었을 때: 물길의 형편이 주인의 입에서 나온다
 const HOT_SAY = { seolsam: '임자가 급히 떠나면서 두고 갔소. 다시 오지는 않을 거요.', seolryeon: '꽃이 시들기 전에 팔아야 하오. 그래서 이 값이오.', bogeom: '칼집의 문장은 긁어냈소. 긁은 자국은 못 본 걸로 하시오.', yamyeong: '밤에 꺼내지 마시오. 알아보는 사람이 있을지도 모르니.' };
 function why(P, V, sh, x) {
-  if (x.merit != null) return x.left <= 0 ? '올해 몫은 벌써 받아 가지 않았나. 해가 바뀌면 오게.' : x.merit > (P.merit || 0) ? `그건 ${meritWord(x.merit)}이 있어야 내주네. 자네 줄은 아직 짧아.` : `${meritWord(x.merit)}을 지우고 내주네. 그래도 되겠나.`;
+  if (x.merit != null) return x.left <= 0 ? '올해 몫은 벌써 받아 가지 않았나. 해가 바뀌면 오게.' : x.merit > (P.merit || 0) ? `그건 ${meritWord(x.merit)}${x.merit <= 3 ? '가' : '이'} 있어야 내주네. ${(P.merit || 0) < 1 ? '자네 이름 밑에는 아직 아무것도 없어.' : `자네는 이제 ${meritWord(P.merit)}뿐이야.`}` : `${meritWord(x.merit)}을 지우고 내주네. 그래도 되겠나.`;
   if (x.hot) return HOT_SAY[x.g];
   if (x.stray) return '이거? 배에서 내린 사람이 급하다고 넘긴 거야. 어디 것인지는 나도 몰라.';
   if (x.book != null) return '주인도 어디 것인지 모르오. 그러니 이 값이지.';
@@ -307,7 +309,7 @@ const act = ECON.act = function* (P, V, sh, stk, x, res, cur = {}) {
     if (i.check(P, '지략', 48 - w.trust * 4 + (sh.k === '흑점' ? 10 : 0), known(P) * 3, '흥정').ok) { x.price *= 0.86; x.cut = 1; return talk(P, sh, 'yes') || '값이 조금 내려갔다.'; }
     if (P.R() < 0.4) e.mad = hk; return talk(P, sh, 'no'); }
   if (res.a === 'buy' && x && !x.empty) {
-    if (x.merit != null) { if (x.left <= 0 || x.merit > (P.merit || 0)) return `"${why(P, V, sh, x)}"`; P.merit -= x.merit; e.got[P.year + '|fac'] = (e.got[P.year + '|fac'] || 0) + 1; const it = gain(P, sh, x); say(P, `${sh.n}에서 ${J(it.n, '을를')} 받았다. 공적 장부에서 ${J(meritWord(x.merit), '이가')} 지워졌다.`); for (const y of stk) y.left = (e.got[P.year + '|fac'] < ((P.member.rank || 0) >= 4 ? 2 : 1)) ? 1 : 0; w.deal++; cur.sel = null; return talk(P, sh, 'sold'); }
+    if (x.merit != null) { if (x.left <= 0 || x.merit > (P.merit || 0)) return `"${why(P, V, sh, x)}"`; P.merit -= x.merit; e.got[P.year + '|fac'] = (e.got[P.year + '|fac'] || 0) + 1; const it = gain(P, sh, x); say(P, `${sh.n}에서 ${J(it.n, '을를')} 받았다. 공적 장부에서 ${J(meritWord(x.merit), '이가')} 지워졌다.`); for (const y of stk) y.left = (e.got[P.year + '|fac'] < ((P.member.rank || 0) >= 4 ? 2 : 1)) ? 1 : 0; w.deal++; cur.sel = null; return `${talk(P, sh, 'sold')} ${leftWord(P)}`; }
     const cr = res.credit && sh.k === '상회' && x.price <= creditMax(P, sh);
     if (x.price > P.wealth && !cr) return talk(P, sh, 'poor');
     if (cr) e.due.push({ h: sh.house.id, hn: sh.n, key: sh.key, v: Math.round(x.price * 110) / 100, y: P.year + 1, g: x.n || B.name(P, GD[x.g]) }); else P.wealth -= x.price;
