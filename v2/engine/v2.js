@@ -293,10 +293,13 @@ V2WS.create = function (opts) {
   ctx.year = 1489;
   const seed = (CUR && CUR.seed) || opts.seed || 1;
   const X = ctx.v2 = { seed, year:1489, seatIdentityVersion:1, start: CUR && CUR.start, people: {}, seatLog: {}, stateLog: {}, fired: [], firedSet: {}, skipped: {}, broken: [], seat: {}, titles: {}, dyn: {}, state: {}, P: CUR && CUR.P };
-  for (const p of PEOPLE) X.people[p.id] = { id: p.id, name: p.name, born: p.born, diedY: p.born > 1489 || p.died == null || p.died >= 1490 ? null : p.died, cause: p.died != null && p.died < 1490 ? 'old' : null, alt: null };
-  for (const q of PEERS) X.people[q.id] = { id: q.id, name: q.name, born: q.born, diedY: null, cause: null, alt: null, peer: true };
-  return ctx;
+  enroll(X, 1489); return ctx;
 };
+// 사람 명부. 자료에 사람이 늘면 그 전에 저장한 생의 세상에는 그 사람이 없다. 해마다 먼저 빈자리를 채운다(2026-12-31: 저웅의 아우가 생긴 뒤 옛 저장이 이듬해로 넘어가지 못했다)
+function enroll(X, y) {
+  for (const p of PEOPLE) if (!X.people[p.id]) X.people[p.id] = { id: p.id, name: p.name, born: p.born, diedY: p.born > y || p.died == null || p.died > y ? null : p.died, cause: p.died != null && p.died <= y ? 'old' : null, alt: null };
+  for (const q of PEERS) if (!X.people[q.id]) X.people[q.id] = { id: q.id, name: q.name, born: q.born, diedY: null, cause: null, alt: null, peer: true };
+}
 V2WS.runTo = function (ctx, year) { while (ctx.year <= year) V2WS.step(ctx); return ctx; };
 V2WS.step = function (ctx) {
   const y = ctx.year, X = ctx.v2;
@@ -305,7 +308,7 @@ V2WS.step = function (ctx) {
   // ver 2가 굴리는 세력은 ver 1의 흥망·전쟁·수장 교체에서 뺀다
   const all = ctx.list; ctx.list = all.filter(f => !MANAGED.has(f.id));
   try { V1WS.step(ctx); } finally { ctx.list = all.concat(ctx.list.filter(f => !all.includes(f))); G.ANCHORS = keepA; }
-  scrubNames(ctx, y);
+  scrubNames(ctx, y); enroll(X, y - 1);
   v2Year(ctx, y);
   if (LIFE.SECTS) LIFE.SECTS.step(ctx); // 작은 문파의 한살이(v2/engine/world/house.js)
   if (LIFE.GROW) LIFE.GROW.world(ctx, y); // 세계의 사람도 한 해를 산다(v2/engine/systems/growth.js)

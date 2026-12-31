@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e84eed7829b294c1d4d1bb8db749289941b3ffd8cb347ca370515cd295a82986`
+런타임 지문: `0e4586f776b4c5052b859f0734be3584d017cc2fe4b4d5a7d1bd3c688e22bb70`
 
 ## 도메인별 핵심 경로
 
@@ -1481,7 +1481,7 @@ base: `(없음)`
 | [v2/engine/systems/mentor.js](../../../v2/engine/systems/mentor.js) | 239 | v2/index.html #463 |
 | [v2/engine/systems/mind.js](../../../v2/engine/systems/mind.js) | 168 | v2/index.html #637 |
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #746 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1413 | v2/index.html #454 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1416 | v2/index.html #454 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #459 |
 | [v2/engine/world/awol.js](../../../v2/engine/world/awol.js) | 77 | v2/index.html #651 |
 | [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 112 | v2/index.html #656 |
@@ -2402,6 +2402,7 @@ base: `(없음)`
 | [tools/checks/check_npc_chat.cjs](../../../tools/checks/check_npc_chat.cjs) | 45 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_seat.js](../../../tools/checks/check_npc_seat.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_voice.cjs](../../../tools/checks/check_npc_voice.cjs) | 70 | 직접 src 목록 없음 |
+| [tools/checks/check_old_save.cjs](../../../tools/checks/check_old_save.cjs) | 9 | 직접 src 목록 없음 |
 | [tools/checks/check_ordeal.cjs](../../../tools/checks/check_ordeal.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_partings.cjs](../../../tools/checks/check_partings.cjs) | 55 | 직접 src 목록 없음 |
 | [tools/checks/check_people_traits.cjs](../../../tools/checks/check_people_traits.cjs) | 28 | 직접 src 목록 없음 |
@@ -2452,7 +2453,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 71 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 140 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 141 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 672 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 181 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
