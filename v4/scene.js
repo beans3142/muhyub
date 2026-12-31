@@ -12,21 +12,21 @@ SC.st = st; SC.now = now; SC.add = s => { SC.list.push(s); BY[s.id] = s; return 
 // 식구. 같은 집에 사는 사람만 센다
 // 거리에 나올 수 있는 사람인가. 죽었거나, 사라졌거나, 붙잡혔거나, 옥에 있거나, 떠난 사람은 서지 않는다
 SC.free = (P, n) => n.alive !== false && !n.missing && !n.captive && !(n.jail > P.year) && !(n.gone && n.gone <= P.year) && !(n.hurt >= 2);
-SC.kin = (P, rel) => LIFE._in.familyOf(P).find(n => SC.free(P, n) && !n.apart && n.home === P.place && (n.rels || []).includes(rel)) || null;
+SC.kin = (P, rel, far) => LIFE._in.familyOf(P).find(n => SC.free(P, n) && (far || P.kinHere === rel /* 먼 데서 나를 찾아온 식구 */ || !n.apart && n.home === P.place) && (n.rels || []).includes(rel)) || null;
 SC.since = (P, id) => { const d = st(P).done[id]; return d && d.out !== '놓침' /* 두 곳 가운데 안 간 쪽과 지나친 장면은 겪은 일이 아니다 */ ? now(P) - d.mo : -1; }; SC.out = (P, id) => (st(P).done[id] || {}).out || null;
-const story = s => ({ id: 'v4:' + (s.of || s.id), cast: s.cast || {} }); SC.who = (P, s, k) => { const f = s.kin && s.kin[k]; if (f) return SC.kin(P, f); const n = LIFE.SIDE.who(P, story(s), k), d = (s.cast || {})[k]; if (n && typeof d === 'function') { const e = d(P); n.face = e.face || null; n.role = e.role; if (e.beast) n.beast = true; } /* 자라면 얼굴과 하는 일이 바뀐다 */ return n; };
+const story = s => ({ id: 'v4:' + (s.of || s.id), cast: s.cast || {} }); SC.who = (P, s, k) => { const f = s.kin && s.kin[k]; if (f) return SC.kin(P, f, s.far === f); const n = LIFE.SIDE.who(P, story(s), k), d = (s.cast || {})[k]; if (n && typeof d === 'function') { const e = d(P); n.face = e.face || null; n.role = e.role; if (e.beast) n.beast = true; } /* 자라면 얼굴과 하는 일이 바뀐다 */ return n; };
 // 대본에서 「아버지:」라고 쓰면 내 아버지의 얼굴로 말한다
 if (LIFE.SIDE) { const b0 = LIFE.SIDE.byName; LIFE.SIDE.byName = (P, nm) => b0(P, nm) || (P && P.walks && /^(아버지|어머니)$/.test(nm) ? SC.kin(P, nm) : null); }
 // 지금 다른 큰일에 매인 몸이면 오지 않는다
 const busy = P => !P.alive || P.age < 6 || P.road || P.jail || P.captivity || P.closed || P.pendingTravel || P.rpWant || (P.hurt || 0) >= 3 || P.chain && !P.chain.paused || P.plan === '폐관' || LIFE.FRONT && LIFE.FRONT.at(P, P.place);
 SC.live = P => { const l = st(P).live; return l ? BY[l.id] : null; }; const both = P => { const l = st(P).live; return l ? [l.id, ...(l.or || [])].map(k => BY[k]).filter(Boolean) : []; };
 const pass = (P, s) => { st(P).done[s.id] = { mo: now(P), out: '놓침' }; };
-SC.month = P => { const T = st(P), t = now(P); V4.garb.month(P); if (V4.fame && V4.fame.month) V4.fame.month(P); if (V4.seek) V4.seek.month(P); if (T.live) { const s = BY[T.live.id]; if (!s || P.place !== T.live.place || t > T.live.till) { const was = T.live; const l9 = both(P); T.live = null; if (s) { l9.forEach(q => pass(P, q)); if (s.miss && was.place === P.place) LIFE._in.say(P, s.miss, 'bond', P.month); } } else return null; }
+SC.month = P => { const T = st(P), t = now(P); V4.garb.month(P); if (V4.nest) V4.nest.month(P); if (V4.fame && V4.fame.month) V4.fame.month(P); if (V4.seek) V4.seek.month(P); if (T.live) { const s = BY[T.live.id]; if (!s || P.place !== T.live.place || t > T.live.till) { const was = T.live; const l9 = both(P); T.live = null; if (s) { l9.forEach(q => pass(P, q)); if (s.miss && was.place === P.place) LIFE._in.say(P, s.miss, 'bond', P.month); } } else return null; }
   if (busy(P) || t - (T.last || 0) < 3) return null; const l = SC.list.filter(s => !s.part && !T.done[s.id] && bound9(P, s) && s.ok(P, SC)); if (!l.length) return null; const s = l.sort((a, b) => (b.need ? 1 : 0) - (a.need ? 1 : 0) || H(P, a.id) - H(P, b.id))[0]; if (H(P, s.id + '|' + t) > (s.rate || .5)) return null; T.live = { id: s.id, or: s.or || [], place: P.place, mo: t, till: t + (s.months || 6) }; SC.fresh = true; return s; };
 // 다니던 무리와 마주쳐 그 자리에서 여는 장면(v4/band.js). 달마다 고르는 장면과 따로 돌고, 기다리던 장면은 그대로 둔다. band: '순찰'|'흑도'|'녹림'  after 끝난 뒤 '달아난다'  again 다시 열릴 때까지의 달
 SC.can = (P, s) => { const d = st(P).done[s.id]; return (!d || s.again && now(P) - d.mo >= s.again) && !busy9(P) && bound9(P, s) && s.ok(P, SC); };
 // 산채에 잡혀 자라는 아이에게는 집 앞 골목도 이웃도 없다. 집에서 여는 이야기는 산을 내려온 뒤에야 온다(2026-12-30)
-const bound9 = (P, s) => !(P.lot && P.lot.k === '산채' && s.at === '집'); const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
+const bound9 = (P, s) => !(P.lot && /^(산채|양고당)$/.test(P.lot.k) && s.at === '집'); const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
 SC.run = (run, done) => { SC.job = { run, done }; F().settle('scene'); return true; }; /* 엔진의 한 자리(선물, 이야깃거리)를 달을 넘기지 않고 연다 */ SC.start = (id, o = {}) => { if (!BY[id]) return false; SC.job = { id, done: o.done, vars: o.vars || {} }; F().settle('scene'); return true; };
 // 도는 동안은 이미 그 사람 앞에 서 있다. flow.js(fresh9)가 이 장면을 지도에 한 번 더 놓지 않는다
 const facing = function* (P, it) { SC.playing = P; try { return yield* it; } finally { SC.playing = null; if (LIFE.ML && !P._self) LIFE.ML.rebase(P); /* 방금 함께 논 아이를 다음 달 기록에서 「새로 알게 되었다」고 했다 */ } };
@@ -76,7 +76,7 @@ SC.step = dt => { const k = S(), P = typeof Game !== 'undefined' && Game.P; if (
 const close9 = id => { const k = S(), l = men.filter(m => !m.beast && (!id || m.scn.id === id)).sort((a, b) => !!a.guide - !!b.guide || k.near(a, k.me) - k.near(b, k.me)); return l[0] || null; };
 SC.enter = m0 => { const P = Game.P; if (!SC.here(P) || !men.length) return; const k = S(), m = m0 && m0.scn ? m0 : close9(); if (!m) return; SC.pick = m.scn.id; k.halt(k.me); for (const q of men) if (q.scn === m.scn) { k.halt(q); q.guide = null; k.face(q, k.me); } k.face(k.me, m); SC.go = true; F().settle('scene'); };
 // 막대에 뜨는 할 일. 두 곳에 함께 섰으면 단추가 둘이고, 어느 쪽으로 걸어가는지가 고르는 일이다
-SC.goal = P => { const s = SC.here(P); if (!s || !men.length) return null; const l = both(P), to = q => ({ c: () => { const m = men.find(z => z.scn === q); return m && [m.guide ? m.guide[0] : m.x, m.guide ? m.guide[1] : m.y, 1.6]; }, m: () => men.find(z => z.scn === q) }); return Object.assign({ k: 'z' + key9(P), t: l.length > 1 ? s.fork || `${l[0].call}. ${l[1].call}` : s.call, b: s.go || (s.guide ? '따라간다' : '가 본다'), quiet: 1, alt: l[1] ? Object.assign({ b: l[1].go || '저쪽으로 간다' }, to(l[1])) : null }, to(s)); };
+SC.goal = P => { const s = SC.here(P); if (!s || !men.length) return null; const l = both(P), to = q => ({ c: () => { const m = men.find(z => z.scn === q); return m && [m.guide ? m.guide[0] : m.x, m.guide ? m.guide[1] : m.y, 1.6]; }, m: () => men.find(z => z.scn === q) }); return Object.assign({ k: 'z' + key9(P), t: l.length > 1 ? s.fork || `${l[0].call}. ${l[1].call}` : s.call, b: s.go || (s.guide ? '따라간다' : '가 본다'), quiet: 1, lift: s.lift, alt: l[1] ? Object.assign({ b: l[1].go || '저쪽으로 간다' }, to(l[1])) : null }, to(s)); };
 // 허리에 찬 나무 칼은 버리거나 떠날 때까지 말에도 보인다
 SC.dress = (P, k0) => { const k = V4.garb.me(P, k0), a = P.scn && P.scn.arms && P.age < 16 ? P.scn.arms : null; return a ? V4.cast.arm(k, a) : k; };
 })(typeof window !== 'undefined' ? window : globalThis);

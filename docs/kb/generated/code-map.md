@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5648efe39198ff2f26e144f89fccd52f42ca74e6251eb3f65cef61561c4a30b6`
+런타임 지문: `be5fa8f5e701cf5a26f0504d829bec29ac81db4f61f768f8660bf659cf7be804`
 
 ## 도메인별 핵심 경로
 
@@ -1299,7 +1299,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11324 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11325 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1495,7 +1495,7 @@ base: `(없음)`
 | [v2/engine/systems/mentor.js](../../../v2/engine/systems/mentor.js) | 239 | v2/index.html #464 |
 | [v2/engine/systems/mind.js](../../../v2/engine/systems/mind.js) | 168 | v2/index.html #638 |
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #747 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1416 | v2/index.html #455 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1417 | v2/index.html #455 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #460 |
 | [v2/engine/world/awol.js](../../../v2/engine/world/awol.js) | 77 | v2/index.html #652 |
 | [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 112 | v2/index.html #657 |
@@ -1547,7 +1547,7 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 348 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 352 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
@@ -1561,6 +1561,7 @@ base: `(없음)`
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
 | [v4/inside.js](../../../v4/inside.js) | 142 | 직접 src 목록 없음 |
 | [v4/meet.js](../../../v4/meet.js) | 174 | 직접 src 목록 없음 |
+| [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 37 | 직접 src 목록 없음 |
 | [v4/page.js](../../../v4/page.js) | 29 | 직접 src 목록 없음 |
 | [v4/pass.js](../../../v4/pass.js) | 26 | 직접 src 목록 없음 |
@@ -1575,12 +1576,14 @@ base: `(없음)`
 | [v4/scenes/board.js](../../../v4/scenes/board.js) | 158 | 직접 src 목록 없음 |
 | [v4/scenes/flag.js](../../../v4/scenes/flag.js) | 172 | 직접 src 목록 없음 |
 | [v4/scenes/gate.js](../../../v4/scenes/gate.js) | 154 | 직접 src 목록 없음 |
+| [v4/scenes/hall.js](../../../v4/scenes/hall.js) | 266 | 직접 src 목록 없음 |
 | [v4/scenes/hands.js](../../../v4/scenes/hands.js) | 255 | 직접 src 목록 없음 |
 | [v4/scenes/hide.js](../../../v4/scenes/hide.js) | 399 | 직접 src 목록 없음 |
 | [v4/scenes/hunt.js](../../../v4/scenes/hunt.js) | 118 | 직접 src 목록 없음 |
 | [v4/scenes/jade.js](../../../v4/scenes/jade.js) | 303 | 직접 src 목록 없음 |
 | [v4/scenes/knife.js](../../../v4/scenes/knife.js) | 377 | 직접 src 목록 없음 |
 | [v4/scenes/name.js](../../../v4/scenes/name.js) | 149 | 직접 src 목록 없음 |
+| [v4/scenes/nest.js](../../../v4/scenes/nest.js) | 558 | 직접 src 목록 없음 |
 | [v4/scenes/ring.js](../../../v4/scenes/ring.js) | 231 | 직접 src 목록 없음 |
 | [v4/scenes/road_men.js](../../../v4/scenes/road_men.js) | 159 | 직접 src 목록 없음 |
 | [v4/scenes/rope.js](../../../v4/scenes/rope.js) | 182 | 직접 src 목록 없음 |
@@ -1598,7 +1601,7 @@ base: `(없음)`
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 192 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
-| [v4/todo.js](../../../v4/todo.js) | 69 | 직접 src 목록 없음 |
+| [v4/todo.js](../../../v4/todo.js) | 70 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 126 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 142 | 직접 src 목록 없음 |
@@ -2138,7 +2141,7 @@ base: `(없음)`
 | [v2/data/front.js](../../../v2/data/front.js) | 54 | v2/index.html #442 |
 | [v2/data/front_sits.js](../../../v2/data/front_sits.js) | 1009 | v2/index.html #600 |
 | [v2/data/goods.js](../../../v2/data/goods.js) | 188 | v2/index.html #541 |
-| [v2/data/gyo.js](../../../v2/data/gyo.js) | 92 | v2/index.html #784 |
+| [v2/data/gyo.js](../../../v2/data/gyo.js) | 93 | v2/index.html #784 |
 | [v2/data/hall/bingung.js](../../../v2/data/hall/bingung.js) | 133 | v2/index.html #574 |
 | [v2/data/hall/common.js](../../../v2/data/hall/common.js) | 612 | v2/index.html #579 |
 | [v2/data/hall/demon.js](../../../v2/data/hall/demon.js) | 140 | v2/index.html #570 |
@@ -2208,7 +2211,7 @@ base: `(없음)`
 | [v2/data/leadev/wonji.js](../../../v2/data/leadev/wonji.js) | 2158 | v2/index.html #492 |
 | [v2/data/leadev/wonji_bit.js](../../../v2/data/leadev/wonji_bit.js) | 1662 | v2/index.html #494 |
 | [v2/data/leadev/wonji_talk.js](../../../v2/data/leadev/wonji_talk.js) | 776 | v2/index.html #493 |
-| [v2/data/leadev/yayulcho.js](../../../v2/data/leadev/yayulcho.js) | 2228 | v2/index.html #500 |
+| [v2/data/leadev/yayulcho.js](../../../v2/data/leadev/yayulcho.js) | 2229 | v2/index.html #500 |
 | [v2/data/leadev/yayulcho_bit.js](../../../v2/data/leadev/yayulcho_bit.js) | 1912 | v2/index.html #502 |
 | [v2/data/leadev/yayulcho_talk.js](../../../v2/data/leadev/yayulcho_talk.js) | 988 | v2/index.html #501 |
 | [v2/data/leadev/yeomsohwa.js](../../../v2/data/leadev/yeomsohwa.js) | 1949 | v2/index.html #503 |

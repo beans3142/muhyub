@@ -12,7 +12,7 @@ const me9 = P => { const g = V4.meet.given(P.name); return g ? g + ((g.charCodeA
 const FIND = P => [`${me9(P)}! 어디 있느냐!`, `${me9(P)}! 대답 좀 해라!`], GOT = { 0: ['여기 있었구나! 밤이 되도록 안 들어와서 얼마나 찾았는데. 집에 가자.', '해가 졌는데 왜 안 들어왔어! 어서 가자. 손 줘.'], 1: ['이 시각까지 밖에서 뭐 하는 거냐! 어머니가 얼마나 걱정하는 줄 아느냐. 가자.', '찾았다. 골목마다 다 뒤졌다. 집에 가자.'], 2: ['여기 있었구나. 집에서 다들 찾는다. 어서 가자.'] };
 const SCOLD = { 0: ['지금이 몇 시인 줄 아니? 나쁜 사람이라도 만나면 어쩌려고 그래.', '저녁밥이 다 식었다. 왜 말도 없이 늦었어?'], 1: ['어두워지면 들어오라고 했지. 왜 안 들어왔느냐?', '밤에 혼자 다니지 말라고 몇 번을 말했느냐.'], 2: ['다들 걱정했다. 왜 이렇게 늦었느냐?'] };
 const one = (P, l, salt) => l[Math.floor(H(now(P) + salt + N.n) * l.length) % l.length]; N.n = 0;
-N.ready = P => P && P.age < 13 && P.age >= 4 && !P.auto && late() && !!home(P) && !(L().ZONE && P.lot && /산채|거지|개방/.test(P.lot.k || ''));
+N.ready = P => P && P.age < 13 && P.age >= 4 && !P.auto && late() && !!home(P) && !(L().ZONE && P.lot && /산채|거지|개방|양고당/.test(P.lot.k || ''));
 const free = () => FL().free && !FL().ev && !FL().covered() && !V4.scene.job;
 N.step = dt => { const P = typeof Game !== 'undefined' && Game.P, st = S(); if (!P || !st.me) return; if (N.on) return walk(P, dt); if (!N.ready(P)) { if (!late()) { out = 0; sent = ''; asked.clear(); if (kinM) { kinM.busy = 0; kinM = null; } } return; } if (!free()) return;
   const h = home(P), d = Math.hypot(st.me.x - h.x, st.me.y - h.y); if (d < 7) return; out += dt; const nt = now(P) + Math.floor((F().hour + 4) / 24);

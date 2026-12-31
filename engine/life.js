@@ -3337,7 +3337,7 @@ function* storyFx(P, list, npc) {
   }
 }
 function* sagaYear(P, now) {
-  const S = P.saga; if (!S || S.end) return;
+  const S = P.saga; if (!S || S.end || P.lot && P.lot.k === '양고당') return;
   if (!now) for (const [key, n] of Object.entries(S.cast)) {
     const c = S.def.cast[key];
     if (!P.bonds.includes(n)) n.age++;
@@ -3914,6 +3914,7 @@ function tplOk(P, t) {
   if (t._home && noHome(P)) return false;
   // 돌아가신 할머니·할아버지가 다시 나오지 않게(2026-12-16 송진 생 QA: 다섯 살에 돌아가신 할머니 이야기를 듣고, 열한 살에 그 할머니와 약초를 캤다)
   if (t._gran && P.bonds.some(b => b.kinOf && b.alive === false && t._gran.includes(b.role))) return false;
+  if (P.lot && P.lot.k === '양고당') return false; // 굴 안의 아이에게는 바깥 고을의 일이 오지 않는다. 그 아이의 일은 v4/scenes/nest.js에 있다
   if (P.lot && P.lot.k !== '채주' && (t.src === '가족' || ['집', '고향', '서원', '서당'].includes(t.at) || (t.need && (t.need.nomember || t.need.member)))) return false;
   if (t.need && t.need.cond && !cond(P, t.need.cond)) return false;
   if (t.id === 'lf_coming_of_age' && (P.flags.path || P.sex === 'f' || P.sex === '여')) return false; // 상투·갓 글이다. 여자 주인공의 성인식은 data/act_trial.js가 치른다

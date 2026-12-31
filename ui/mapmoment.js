@@ -105,7 +105,7 @@
   MM.moveDigest = (P, from, to, span) => {
     const a = PLACES2[from], b = PLACES2[to]; if (!b) return null;
     const M = L.mapData(P), fs = placeFacts(M, to, 4, true);
-    const rows = [{ k: '거처', t: `${a ? a.n + '에서 ' : ''}${jx(L.atText({ place: to }), '으로')} 옮겼다.` }].concat(fs.length ? [{ k: b.n, t: fs.join(' ') }] : []);
+    const w9 = P.moveSay && P.moveSay.to === to ? P.moveSay.t : ''; /* 제 발로 옮긴 것이 아닌 길(v4/nest.js) */ const rows = [{ k: '거처', t: w9 || `${a ? a.n + '에서 ' : ''}${jx(L.atText({ place: to }), '으로')} 옮겼다.` }].concat(fs.length ? [{ k: b.n, t: fs.join(' ') }] : []);
     return { span, pages: [{ map: { route: [from, to], pins: [{ id: to, n: '▾' }], rows } }] };
   };
 

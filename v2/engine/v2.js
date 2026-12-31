@@ -827,6 +827,7 @@ const chainOkQ = q => !!q.ord || q.main === 2 || (q.k === 'arc' && V2.arcRank &&
 LIFE.V2ORDER = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && q.k === 'order'));
 LIFE.V2ONCHAIN = P => !!(P.v2 && P.v2.queue.some(q => q.y <= P.year && chainOkQ(q)));
 function* v2Slot(P, mo) {
+  if (P.lot && P.lot.k === '양고당') return; // 갇힌 굴에는 바깥 인연이 닿지 않는다(v4/nest.js). 묵힌 것은 나온 뒤에 본다
   // 지난 해의 명은 버린다. 그 싸움은 이미 끝났다(2026-12-13 QA: 단천협 출정 명이 폐관에 묻혔다가 열네 해 뒤에 나와 그해에 죽었다)
   P.v2.queue = P.v2.queue.filter(q => !(q.k === 'order' && q.y < P.year));
   const onChain = !!(P.chain && !P.chain.paused);
