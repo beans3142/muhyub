@@ -5,7 +5,7 @@
 'use strict';
 const V4 = G.V4, D = V4.todo = {}, plain = t => String(t || '').replace(/<[^>]+>/g, ''), I = () => LIFE._in;
 const AT = { home: '집', sect: '산문', inn: '객잔' }, WAYTO = { home: '집으로 가서', sect: '산문으로 가서', inn: '객잔으로 가서' };
-const DUR = [['event', '일이 생길 때까지'], ['season', '한 철'], ['month', '한 달']];
+const DUR = [['event', '일이 생길 때까지'], ['month', '한 달'], ['season', '석 달']];
 
 // ---------- 수련에 매달리기 ----------
 // 평소의 달은 하던 대로 흐른다. 매달리면 그 달은 고른 무공 하나만 붙들어 성취가 엔진의 「하던 대로 지낸다」(engine/life.js soloMonth) 한 달 몫만큼 더 오른다. 한 해에 석 달 몫까지만 는다. 며칠은 그 넷에 하나다
@@ -63,7 +63,7 @@ const build = (P, K) => { const r = K.rest, stay = r || K.lodge, den = stay === 
     const h = []; if (K.house) h.push(['집을 돌본다', K.house, '']); for (const x of K.things) if (x.k !== '책') h.push([{ 텃밭: '텃밭을 보러 간다', 굴: `${J(x.n || '굴', '을를')} 살피러 간다`, 수레: '버려진 수레를 뒤져 본다' }[x.k], x.f, steps(x.d)]); if (K.sale) h.push(['내놓은 집을 보러 간다', K.sale.f, steps(K.sale.d)]); if (h.length) { head('news', '살림과 눈에 띈 것'); for (const [t, f, w] of h) put('news', t, f, { s: w }); } }
   for (const [k] of TABS) if (B[k].some(x => x.t)) out[k] = B[k]; return out; };
 D.view = (P, K, tab, page) => { const B = build(P, K), tabs = TABS.filter(x => B[x[0]]), at = B[tab] ? tab : tabs.length ? tabs[0][0] : ''; let l = B[at] || [], t = K.idle;
-  if (page) { const m = art(P, page.slice(3)); if (m) { const n = m.def.n, w = K.rest ? '' : K.lodge ? WAYTO[K.lodge] : ''; l = [{ h: `「${n}」에 매달린다` }]; if (D.fewLeft(P)) l.push({ t: '며칠', f: () => K.few(n), s: w }); l.push({ t: '한 달', f: () => K.stay('month', n), s: w }); if ((K.rest || K.lodge) !== 'camp') l.push({ t: '한 철', f: () => K.stay('season', n), s: w }); l.push({ t: '뒤로', to: '', cut: 1 }); if (book(P).n >= YEAR) t = '올해는 이미 넉넉히 매달렸다. 더 붙들어도 늘지 않는다'; } }
+  if (page) { const m = art(P, page.slice(3)); if (m) { const n = m.def.n, w = K.rest ? '' : K.lodge ? WAYTO[K.lodge] : ''; l = [{ h: `「${n}」에 매달린다` }]; if (D.fewLeft(P)) l.push({ t: '며칠', f: () => K.few(n), s: w }); l.push({ t: '한 달', f: () => K.stay('month', n), s: w }); if ((K.rest || K.lodge) !== 'camp') l.push({ t: '석 달', f: () => K.stay('season', n), s: w }); l.push({ t: '뒤로', to: '', cut: 1 }); if (book(P).n >= YEAR) t = '올해는 이미 넉넉히 매달렸다. 더 붙들어도 늘지 않는다'; } }
   else if (at === 'road' && K.light && !K.held) t = K.light; else if (at === 'shop' && B.shop.some(x => /^몰래/.test(x.s || ''))) t = '산문에 매인 몸이다. 몰래 들른 것이 들키면 벌을 받는다'; return { tabs, tab: at, t, l }; };
 const J = (w, j) => I().J(w, j);
 })(typeof window !== 'undefined' ? window : globalThis);

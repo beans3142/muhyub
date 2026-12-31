@@ -43,7 +43,7 @@ const haggle = async (P, m) => { const q = m.sale, M = (G.PORTRAIT_META || {})[m
 const again = word => { V4.flow.sync(word); if (typeof G.pane === 'function') G.pane(); };
 const click = e => { const P = W.P, s = e.target.closest('[data-hs]'), b = e.target.closest('[data-hb]'), a = e.target.closest('[data-h9]'); if (e.target === box) return W.close(); if (s) { pick = pick === s.dataset.hs ? null : s.dataset.hs; sure = ''; return draw(P); }
   if (b) { if (O().build(P, pick, b.dataset.hb)) { draw(P); again(); } return; } if (!a) return; const k = a.dataset.h9; if (k === 'close') return W.close(); if (k === 'hag') return void haggle(P, sale); if (sure !== k) { sure = k; return draw(P); } sure = '';
-  if (k === 'buy') { if (O().buy(P, sale.sale)) { W.close(); V4.flow.homeward = P.place; again('이삿짐을 나른다'); V4.flow.tell('이제 내 집이다. 안에서 E를 누르면 집을 돌볼 수 있다.', 3600); } }
+  if (k === 'buy') { if (O().buy(P, sale.sale)) { W.close(); V4.flow.homeward = P.place; again('이삿짐을 나른다'); V4.flow.tell('이제 내 집이다. 안에서 F를 누르면 집을 돌볼 수 있다.', 3600); } }
   else if (k === 'grow') { if (O().grow(P)) { draw(P); again(); } } else if (k === 'raze') { if (O().raze(P, pick)) { pick = null; draw(P); again(); } } else if (k === 'sell') { if (O().sell(P)) { W.close(); again('짐을 뺀다'); } } };
-if (typeof document !== 'undefined') document.addEventListener('keydown', e => { if (!W.open) return; if (e.key === 'Escape' || /^[eEㄷㄸ]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); W.close(); } else if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation(); }, true);
+if (typeof document !== 'undefined') document.addEventListener('keydown', e => { if (!W.open) return; if (e.key === 'Escape' || /^[fFㄹ]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); W.close(); } else if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation(); }, true);
 })(typeof window !== 'undefined' ? window : globalThis);
