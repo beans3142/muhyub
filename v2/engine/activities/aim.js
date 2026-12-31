@@ -57,7 +57,7 @@ AIM.set = function (P, id) {
   return a;
 };
 const end = (P, ok) => { const a = P.v2.aim; if (!a) return; (P.v2.aimLog = P.v2.aimLog || []).push({ id: a.id, t: a.t, y: P.year, age: P.age, ch: a.ch, ok }); P.v2.aim = null; };
-const busy = P => !P.alive || P.age < 16 || P.captivity || P.jail || (P.chain && !P.chain.paused);
+const busy = P => !P.alive || (P.walks && (P.hurt || 0) >= 2) /* 자리에 누운 사람에게 앞날을 정하라고 하지 않는다 */ || P.age < 16 || P.captivity || P.jail || (P.chain && !P.chain.paused);
 const chaps = P => LIFE.CHAP && LIFE.CHAP.of ? LIFE.CHAP.of(P) : G.V2_CHAPTERS || [];
 const left = P => { const c = chaps(P), i = P.v2.chap ? P.v2.chap.i : -1; return i >= 0 && c[i + 1] ? c[i + 1].y - P.year : 99; };
 function* askAim(P) {

@@ -533,7 +533,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
     let x = out[k++];
     if (x.alt) { const g = [x]; while (out[k] && out[k].alt === x.alt) g.push(out[k++]); x = LIFE.DRAW ? LIFE.DRAW.lead(P, c, g, test) : g.find(q => !q.cond || test(c, q.cond)); if (!x) continue; }
     if (x.cond && !test(c, x.cond)) continue;
-    if (x.k === 'nar') { const t = fill(c, x.t); if (hid && t.includes(n.name)) hid = false; if (veil) veil.hear(t); beats.push({ t }); log(t); }
+    if (x.k === 'nar') { let t = fill(c, x.t); if (P.walks && LIFE.LATER) { t = LIFE.LATER.time(P, t, 'bond'); if (t === '') continue; } /* 아직 오지 않은 철의 뒷말(v4/later.js) */ if (hid && t.includes(n.name)) hid = false; if (veil) veil.hear(t); beats.push({ t }); log(t); }
     else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나'; let who = fill(c, x.who); if (hid && t.includes(n.name)) hid = false; if (hid && who === n.name) who = '???'; const nm = who; if (veil) { veil.hear(t); if (!me && veil.hid(who)) who = '???'; } beats.push({ who: me ? myName(P) : who, nm: nm === who ? undefined : nm /* 이름은 가려도 얼굴은 그 사람이다 */, me, lead: !!n && (nm === n.name || nm === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`, null, 1); }
     else if (x.k === 'bg') { bg = x.bg; beats.push({ bg }); }
     else if (x.k === 'go') k = jump(x.to);

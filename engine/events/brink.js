@@ -41,6 +41,17 @@ function kid(P, kind, type) {
   if (type === '싸움') { P._rescueNow = true; i.say(P, KID[side], 'big'); i.hurtMe(P, 2, { kind: '외상', why: '칼끝에서 끌려 나오며' }); P.events.push(`${P.age}세에 칼끝에서 끌려 나와 살았다`); }
   else { i.say(P, kind === 'hunger' ? '굶주려 숨이 가늘어졌다. 이웃이 나눠 준 미음 한 그릇으로 겨우 고비를 넘겼다.' : LIFE.fresh(P, 'brKid', ['앓다가 숨이 넘어가는 줄 알았다. 이레 만에 열이 내렸다.', '사흘 밤을 헛소리로 지새웠다. 나흘째 아침에 물을 찾았다. 방 안에 있던 어른들이 한꺼번에 숨을 내쉬었다.', '의원이 고개를 저으며 돌아간 밤이었다. 새벽에 식은땀이 나더니 숨이 고르게 돌아왔다.']), 'big'); if (P.age >= 6) i.hurtMe(P, 1, { kind: type === '기혈' ? '내상' : '병' }); }
 }
+// 쓰러지기까지의 앞 사정(2026-12-31 손 플레이: 장면 없이 한 줄로 넘기는 고비에는 무엇 때문에 쓰러졌는지가 없었다). 철에 맞는 병과 사고로 적는다. 난수는 쓰지 않는다
+function onset(P, type) {
+  const m = P.month || 1, s = m <= 2 || m === 12 ? 0 : m <= 5 ? 1 : m <= 8 ? 2 : 3, odd = P.year % 2;
+  if (type === '병') return P.illYear ? `다 나은 줄 알았던 ${J(P.illYear, '이가')} 도졌다. 열이 다시 오르더니 사흘째부터는 물도 넘기지 못했다.` : [
+    ['고뿔이려니 하고 며칠을 참고 지냈다. 어느 밤부터 열이 펄펄 끓고 숨을 쉴 때마다 가슴이 찢어지는 것 같았다.', '눈길을 오래 걸은 날 밤부터 온몸이 떨렸다. 이불을 세 겹 덮어도 떨림이 멎지 않았고 기침에 피가 섞여 나왔다.'],
+    ['고을에 돌림병이 돌았다. 옆집 사람이 눕고 며칠 뒤 나도 자리에 누웠다. 열이 내리지 않았다.', '환절기에 든 기침이 두 달을 갔다. 어느 아침 일어나려는데 눈앞이 캄캄해지더니 그대로 쓰러졌다.'],
+    ['더위에 상한 것을 먹었는지 밤새 토했다. 이틀이 지나자 손끝 하나 움직일 힘이 없었다.', '장마가 길어지자 물이 나빠졌다. 우물물을 마신 사람 여럿이 배를 앓았고 나는 그 가운데서도 심했다.'],
+    ['하루는 춥고 하루는 뜨거웠다. 학질이었다. 이레가 지나자 사람을 알아보지 못했다.', '찬비를 맞고 돌아온 날부터 열이 올랐다. 약을 달여 먹어도 듣지 않았고 헛소리를 하기 시작했다.']][s][odd];
+  if (type === '사고') return ['얼어붙은 비탈에서 발이 미끄러졌다. 구르다가 바위에 부딪친 것까지만 기억이 난다.', '눈이 녹아 무른 산길을 걷다가 길이 통째로 무너져 내렸다. 흙더미에 깔렸다.', '장마에 불어난 개울을 건너다 발을 헛디뎠다. 물살에 떠밀려 가며 바위에 여러 번 부딪쳤다.', '젖은 낙엽을 밟고 벼랑길에서 미끄러졌다. 나무뿌리를 잡았지만 뿌리째 뽑혔다.'][s];
+  return '';
+}
 // 죽음을 붙드는가. true면 die()는 아무것도 하지 않는다
 BR.hold = function (P, kind, cause) {
   if (REAL.has(kind) || /회광반조/.test(cause || '')) { count(BR.stats.real, kind); return false; }
@@ -53,6 +64,7 @@ BR.hold = function (P, kind, cause) {
   b.last[type] = P.year; b.y = P.year; b.n++; if (type === '병' && P.age >= 45) b.old = P.year;
   b.open = { type, y: P.year, mo: P.month || 1, foe, cause, mute: near && type !== '싸움' && type !== '기혈' }; // mute: 여섯 해 안에 같은 고비가 또 오면 장면을 다시 세우지 않고 한 줄로 넘긴다
   P.events.push(`${P.age}세에 사경을 헤맸다`);
+  if (P.walks && b.open.mute) { /* 장면을 세우는 해에는 그 장면의 글(OPEN)이 앞 사정을 말한다 */ const t = onset(P, type); if (t) i.say(P, t, 'ng'); }
   i.hurtMe(P, 3, { kind: type === '싸움' || type === '사고' ? '외상' : type === '상처' ? undefined : type === '기혈' ? '내상' : '병', why: foe ? `${foe.name}에게 쓰러져` : null, maim: type === '싸움', lifeTrial: true });
   return true;
 };
@@ -113,7 +125,7 @@ BR.scene = function* (P) {
     yield* i.capture(P, ff, o.foe); return;
   }
   const c = carer(P), who = nameOf(P, c), foe = o.foe && o.foe.alive !== false ? o.foe : null;
-  const set = OPEN[o.type] || OPEN.병, last = (P.flags.brT = P.flags.brT || []), fr = set.filter(s => !last.includes(s[0])), [title, open] = pk(P, fr.length ? fr : set); last.push(title);
+  const set = OPEN[o.type] || OPEN.병, last = (P.flags.brT = P.flags.brT || []), fr = set.filter(s => !last.includes(s[0]) && !(P.walks && /여름/.test(s[0]) && !(mo >= 6 && mo <= 8))), [title, open] = pk(P, fr.length ? fr : set); last.push(title);
   const text = `${open({ foe: o.foe && o.foe.name, wi: J(who, '이가'), wn: who })} 의원이 맥을 짚던 손을 뗐다. ${pk(P, WARN)[P.age < 20 ? 1 : 0]}`;
   const rich = (P.wealth || 0) >= 80, chase = foe && !foe.legend && !foe.seated && !foe.v2id && !foe.saga;
   const opts = [

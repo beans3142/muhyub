@@ -11,7 +11,7 @@
 /* global Game, npcFace */
 (G => { 'use strict'; const V4 = G.V4 = G.V4 || {}, B = V4.bond = {}, L = () => G.LIFE, S = () => V4.stage, F = () => V4.folk, FL = () => V4.flow, M = () => V4.meet, H = s => L().LAND.hash(s), mo = P => P.year * 12 + (P.month || 1), J = (w, j) => L()._in.J(w, j);
 const has = (n, re) => (n.rels || []).some(r => re.test(r)), KIN = /^(아버지|어머니|할머니|할아버지|조부모|형제자매|자식|손주|배우자|친척|가족|의부|의모)$/, LOVE = /^(마음에 둔 사람|정인|혼약)$/, PEER = /^(벗|동무|의형제|동료|동문|사형|사저|사제|사매|맞수|이웃|아는 사람|단골|은인|은혜 입은 이)$/;
-const plain = t => String(t || '').replace(/<[^>]+>/g, '').replace(/^["“]|["”]$/g, '').replace(/[\uE000-\uF8FF]/g, ''), Q = B.q = (P, n, l) => plain(L().RP.quote(P, n, l)), base = B.base = n => { try { return L().PS.fill(n), L().PS.base(n); } catch (e) { return '다정'; } };
+const plain = t => String(t || '').replace(/<[^>]+>/g, '').replace(/^["“]|["”]$/g, '').replace(/[\uE000-\uF8FF]/g, ''), Q = B.q = (P, n, l) => { const t = plain(L().RP.quote(P, n, l)); return Array.isArray(l) && n && n.sex === 'f' && !n.v2id && l[2] && t === plain(l[0]) ? plain(l[2]) : t; } /* 여느 여인은 하오체로 말하지 않는다(ROW, HEAR와 같다) */, base = B.base = n => { try { return L().PS.fill(n), L().PS.base(n); } catch (e) { return '다정'; } };
 const board = (P, m, n, t, o = {}, pl) => M().board(P, m, n, t, pl, o), nm = (P, m, n) => M().name(P, m, n), call = (P, n) => /^(아버지|어머니|할머니|할아버지)$/.test((n.rels || [])[0]) ? n.rels[0] : n.name;
 const up = B.up = (P, n, v) => { const b = n.bond || 0; n.bond = Math.max(-100, Math.min(100, b + (v > 0 && b >= 60 ? Math.max(1, Math.round(v * .6)) : v))); };
 B.lead = n => !!(n && L().NV && L().NV.lead(n));

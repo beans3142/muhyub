@@ -23,7 +23,7 @@ const KINDS = B.kinds = {
     say: ['나무아미타불.', '오늘은 저 집부터 들르겠습니다.'], talk: ['한 숟가락이면 됩니다. 남는 것이 없으면 물 한 그릇도 좋습니다.', '일곱 집을 돌고도 그릇이 비면 오늘은 굶습니다. 그것도 수행이라 하셨습니다.'], kid: '그릇 만져 보실래요? 떨어뜨리면 제가 굶습니다.' },
   동문: { when: [9, 19], sp: 1.8, w: 1.7, need: () => sectHere().some(s => s.x.f.lad === 'sect' || s.x.f.lad === 'clan'), men: P => { const l = sectHere().filter(s => /^(sect|clan)$/.test(s.x.f.lad)), f = l[Math.floor(H(P.seed + o.id + P.month + '나들이') * l.length)].x.f; const v = [0, 1, 2].map(k => { try { return npcFaceOnce({ name: '나들이' + k + f.id, role: k ? '삼대제자' : '이대제자', sex: k === 1 && f.rel !== '불' ? 'f' : 'm', age: k ? 17 + k : 26, fid: f.id, keeper: true, rels: [] }, P); } catch (e) { return ''; } }).filter(id => id && (G.PIECE_DATA || {})[String(id).split('~')[0]]); return v.length > 1 ? Object.assign(v, { fid: f.id }) : null; },
     say: ['사형, 저기서 만두 하나만 먹고 가면 안 됩니까?', '심부름 값은 세어 놨어. 한 문이라도 모자라면 우리 셋이 매를 맞아.', '저녁 점호까지 한 시진 남았다. 빨리 걷자.', '붓하고 먹, 그다음에 약재. 또 뭐였지?'], talk: ['사문 심부름을 나왔소. 먹을 파는 집이 어느 쪽이오?', '여기서 비무를 청해도 우리는 못 받소. 허락 없이 싸우면 쫓겨나오.', '산문은 저 위요. 손님은 낮에만 받소.'], kid: '이 칼은 진짜야. 만지지 말고 보기만 해.' },
-  아이들: { when: [8, 18], sp: 2.4, w: 1.6, need: P => true, men: P => take(F().pool().kid, 4, P.seed + o.id + P.month), romp: 1,
+  아이들: { when: [8, 18], sp: 2.4, w: 1.6, need: P => true, men: P => take(F().pool().kid.filter(id => !/^Z_monk/.test(id)) /* 동자승은 「우리 엄마가 부르기 전에」라고 하지 않는다 */, 4, P.seed + o.id + P.month), romp: 1,
     say: ['잡히면 네가 술래다!', '야, 거기 금 밟았어!', '같이 가! 신발 벗겨졌어!', '우리 엄마가 부르기 전에 한 판만 더!'], talk: ['숨은 데 말하면 안 돼요! 쟤가 술래예요.', '아까 저기서 칼 찬 사람들이 막 뛰어갔어요!'], kid: '너도 할래? 그럼 네가 술래야!' },
 };
 // ── 다니는 길 ──
