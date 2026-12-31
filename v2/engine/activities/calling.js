@@ -88,6 +88,7 @@ const lofty = P => !!P.force || !!(P.member && (P.member.rank || 0) >= 3) || I()
 C.ok = function (P, id, e, deep) { // deep: 큰일의 뒷이야기는 단이 넘어가도 이어진다
   const T = st(P), key = id + ':' + e.id, dn = (T.que || {})[key]; if (dn != null && !(e.rep && P.year - dn >= e.rep)) return false;
   if (e.main && C.now(P, id) < 0) return false; // 간판이 있어야 오는 일
+  if (P.walks && P.member && C.now(P, id) < 0 && e.k !== '문' && !(e.k === '큰일' && (e.after || []).length)) return false; // 걷는 화면: 문파나 방회에 몸담은 사람이 남의 생업을 제 일처럼 하지 않는다(2026-12-31 손 플레이: 하오문 조장이 까닭 없이 그물을 걷었다). 벌여 놓은 큰일의 뒤만 이어진다
   const now = C.now(P, id) >= 0; if ((e.start || e.k === '문' && !/문파/.test(e.need || '')) && !now && lofty(P)) return false;
   const a = e.age || [12, 90], up = now && (e.start || e.k === '길') ? 14 : 0; if (P.age < a[0] || P.age > a[1] + up) return false; // 늦게 시작한 사람도 첫걸음과 갈림길은 겪는다
   const r = C.rung(P, id), g = e.rung || [0, 5]; if (!(deep && e.after) && (r < g[0] || r > g[1])) return false;
@@ -97,7 +98,7 @@ C.ok = function (P, id, e, deep) { // deep: 큰일의 뒷이야기는 단이 넘
 };
 // 소일 글(data/trifle/*.js)이 쓰는 이름표: 길 이름과 겪은 일
 const mark = P => { const T = st(P), g = T.tag = {}; for (const id of C.ids) { const r = C.road(P, id); if (r) g[`${id}:${r}`] = 1; } for (const k in T.done) g[k] = 1; };
-const put = (P, id, e, at) => { const T = st(P); (T.que = T.que || {})[id + ':' + e.id] = P.year; T.y = P.year; const mo = at || (e.mo ? e.mo : 2 + Math.floor(hash(`${P.seed}|${P.year}|${e.id}`) * 10)); P.v2.queue.push({ k: 'call', c: id, id: e.id, y: P.year + (mo > 12 ? 1 : 0), mo: mo > 12 ? mo - 12 : Math.max(mo, P.month || 1) }); }; // que는 차례에 넣은 해, done은 정말로 겪은 해다. 뒷이야기는 done만 본다
+const put = (P, id, e, at) => { const T = st(P); (T.que = T.que || {})[id + ':' + e.id] = P.year; T.y = P.year; const mo = at || (e.mo ? e.mo : P.walks && e.mo9 ? e.mo9 : 2 + Math.floor(hash(`${P.seed}|${P.year}|${e.id}`) * 10)); P.v2.queue.push({ k: 'call', c: id, id: e.id, y: P.year + (mo > 12 ? 1 : 0), mo: mo > 12 ? mo - 12 : Math.max(mo, P.month || 1) }); }; // que는 차례에 넣은 해, done은 정말로 겪은 해다. 뒷이야기는 done만 본다
 C.year = function (P) {
   if (!P.alive || P.age < 8) return; const T = st(P);
   if (P.relics && LIFE.PAST && P.age === 11) for (const x of P.relics.map(i => LIFE.PAST.relic(i))) if (x && x.call) C.open(P, x.call === 'poison' ? 'herb' : x.call);

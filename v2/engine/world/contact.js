@@ -20,7 +20,7 @@ const side = p => { const f = p.fid && LIFE.facDef(p.fid); return !f ? '중' : f
 const war = P => { const f = P.world.v2.firedSet || {}, on = (a, b) => f[a] != null && f[b] == null; return on('war1', 'luoyang_truce') || on('night_out', 'fall_out') || on('sado_war', 'sado_truce'); };
 const known = (P, id) => (P.bonds || []).some(b => b.v2id === id);
 const myFid = P => P.member && !P.flags.ronin ? P.member.fid : null;
-const words = (P, p) => { const f = p.fid && LIFE.facDef(p.fid), pl = G.PLACES2[R.seat(p.id, P.year, P)], ep = V2.epAt ? V2.epAt(p, P.year) : p.ep; return { who: p.name, ep: ep ? `${ep} ${p.name}` : p.name, org: f ? f.n : '떠돌이 무인', seat: String(V2.seatAt ? V2.seatAt(p, P.year, '고수') : p.seat || '고수').split(/[.,(]/)[0].trim(), town: pl ? pl.n : '먼 고을', where: (G.PLACES2[P.place] || {}).n || '이 고을' }; };
+const words = (P, p) => { const f = p.fid && LIFE.facDef(p.fid), pl = G.PLACES2[R.seat(p.id, P.year, P)], ep = V2.epAt ? V2.epAt(p, P.year) : p.ep; return { who: p.name, ep: ep ? `${ep} ${p.name}` : p.name, org: f ? f.n : '떠돌이 무인', seat: String(V2.seatAt ? V2.seatAt(p, P.year, '고수') : p.seat || '고수').split(/[.,(]/)[0].trim().replace(f ? f.n + ' ' : '\u0000', ''), town: pl ? pl.n : '먼 고을', where: (G.PLACES2[P.place] || {}).n || '이 고을' }; };
 CT.words = words;
 const free = P => !(P.jail || P.captivity || P.closed || P.plan === '폐관' || P.hurt >= 2 || P.chain);
 const gate = P => !!(LIFE.gateIn && LIFE.gateIn(P)), high = P => !!(P.member && (P.member.rank || 0) >= 4 || I().isHead && I().isHead(P));

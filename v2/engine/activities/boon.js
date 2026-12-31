@@ -129,7 +129,7 @@ B.scene = function* (P, q, mo) {
   const r = T.on.find(x => x.id === q.id); if (!r || r.heard || busy(P) || q.y !== P.year || LIFE.indoors(P) && !q.order || q.order && !my(P)) return; let hop = q.hop; const K = kindOf(r), W = wild(r);
   P.month = mo; r.heard = T.last = P.year; if (P.v2.hear) P.v2.hear.last = P.year;
   // 듣는다. 아직 안 쓴 대본부터
-  const l = q.order ? D.HEAR.filter(x => x.id === 'order') : D.HEAR.filter(x => x.k === K.k && (K.k === '짐승' ? x.hop === Math.min(1, hop) : x.hop === hop)); l.sort((a, b) => (T.used[a.id] || 0) - (T.used[b.id] || 0)); const h = l[0]; T.used[h.id] = P.year;
+  const l = q.order ? D.HEAR.filter(x => x.id === 'order') : D.HEAR.filter(x => x.k === K.k && (K.k === '짐승' ? x.hop === Math.min(1, hop) : x.hop === hop)); l.sort((a, b) => (T.used[a.id] || 0) - (T.used[b.id] || 0)); const h = l[0]; if (P.walks && (!h || T.used[h.id])) return; /* 같은 약초꾼이 같은 말로 두 번 오지 않는다(2026-12-31 손 플레이) */ T.used[h.id] = P.year;
   const title = K.k === '짐승' ? '산을 비우게 한 짐승' : { 1: '산에서 온 약초꾼', 2: '약방에 도는 말', 3: '칼 찬 사람들이 가는 산', 4: '온 강호가 찾는 약초' }[r.g], V = vars(P, r, hop, null); V.man = h.man;
   const out = yield* run(P, h.id, title, h.play, q.order ? 'sect' : hop === 0 ? A.vil(P, A.map().at[r.town].vil[0]).bg || 'market' : 'market', { n: npcOf(P, h.man, 0, h.man === '산골 아이' ? 'f' : 'm'), vars: V, tags: tagsOf(P, r, hop, null) });
   const help = helper(P); if (!P.alive || !out || out === '흘림') return;

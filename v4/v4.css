@@ -145,3 +145,30 @@ body.v4 #info .hero .nm,body.v4 #v4me b,#v4house h2,body.v4 #life .info .tabs bu
 #v4tip{position:absolute;left:0;right:0;bottom:7px;text-align:center;z-index:70;color:var(--tx2);font:var(--f2)/1.5 var(--serif);pointer-events:none}
 /* 고비 창(경지, 대성, 자리)도 그림 위에 제목과 곳 이름을 적지 않는다. 무엇이 되었는지는 글이 말한다(v4/page.js V.mile) */
 body.v4 .cine .ctitle{display:none}
+/* 가게와 선물 창(v2/market.js)도 말 거는 창과 같은 꼴로 보인다: 옻칠 판에 금선, 이름패, 종이 패, 주칠은 하나만. 값은 ds.css의 이름만 쓴다 */
+body.v4 #market{font-family:var(--serif);color:var(--tx);background:var(--lq2)}
+body.v4 #market .mk-shade{background:linear-gradient(90deg,var(--sc),var(--lq) 46%)}
+body.v4 #market .mk-say{background:var(--bd);border:0;border-top:1px solid var(--gl);border-radius:0;box-shadow:var(--sh)}body.v4 #market .mk-say p{font:500 var(--f3)/1.7 var(--serif)}
+body.v4 #market h2{padding:0;border:0;background:none;box-shadow:none;color:var(--gl3);font:400 var(--f6)/1.3 var(--head);letter-spacing:0}
+body.v4 #market .mk-head{padding-bottom:var(--s3);border-bottom:1px solid var(--gl)}
+body.v4 #market .mk-purse{color:var(--tx);font-size:var(--f3)}body.v4 #market .mk-purse small{color:var(--tx2);font-size:var(--f2)}
+body.v4 #market :is(.mk-shelf,.mk-det,.mk-note){border:1px solid var(--gl2);border-radius:0;background:var(--lq)}
+body.v4 #market .mk-it b{font-size:var(--f3);font-weight:500}body.v4 #market .mk-it span{color:var(--gl3);font-size:var(--f2)}body.v4 #market .mk-it i{color:var(--tx2);font-size:var(--f2)}
+body.v4 #market .mk-lab{color:var(--tx2);font-size:var(--f2)}
+body.v4 #market .mk-det h3{color:var(--gl3);font:400 var(--f4)/1.35 var(--head)}body.v4 #market .mk-det p{color:var(--tx);font-size:var(--f3)}body.v4 #market .mk-det p+p{color:var(--tx2);font-size:var(--f2)}
+body.v4 #market .mk-list button{position:relative;border:0;border-radius:0;background:var(--pp);color:var(--ik);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+body.v4 #market .mk-list button::after{content:"";position:absolute;inset:5px;border:1px solid var(--pl);opacity:.55;pointer-events:none}
+body.v4 #market .mk-list b{font:500 var(--f4)/1.4 var(--serif)}body.v4 #market .mk-list :is(em,em i,span){color:var(--ik2);font-size:var(--f2)}
+body.v4 #market .mk-list button:not(:disabled):is(:hover,:focus-visible){background:var(--rd);color:var(--pp2)}body.v4 #market .mk-list button:not(:disabled):is(:hover,:focus-visible) :is(em,em i,span){color:var(--pp)}
+body.v4 #market .mk-list .shut{opacity:1;background:var(--lq3);color:var(--tx2)}body.v4 #market .mk-list .shut :is(em,em i){color:var(--tx2)}
+body.v4 #market :is(.mk-tabs,.mk-foot,.mk-act) button{min-height:44px;border:1px solid var(--gl2);border-radius:0;background:var(--lq2);color:var(--tx);font:500 var(--f3)/1.3 var(--serif)}
+body.v4 #market .mk-tabs button.on{background:var(--pp);color:var(--ik);border-color:var(--pl)}
+body.v4 #market .mk-act button.mk-do{background:var(--rd);border-color:var(--rd2);color:var(--pp2)}
+/* 물건이 많으면 작게 놓아 한 판에 다 들게 한다. 창 안에서 굴리지 않는다 */
+body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)){grid-template-columns:repeat(7,1fr);padding:var(--s3)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)) .mk-pic{width:66px;height:66px}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)) .mk-ch{width:50px;height:58px;font-size:var(--f4)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)) .mk-it{padding-bottom:var(--s3)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)) .mk-it b{font-size:var(--f2)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)) .mk-it :is(span,i){font-size:var(--f1)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(9)) .mk-lab{padding-bottom:var(--s2)}
+body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(22)){grid-template-columns:repeat(9,1fr)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(22)) .mk-pic{width:48px;height:48px}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(22)) .mk-ch{width:36px;height:42px;font-size:var(--f3)}body.v4 #market .mk-shelf:has(.mk-it:nth-of-type(22)) .mk-plank{margin-bottom:var(--s1)}
+/* 가게 주인의 말도 화면 바닥에 붙은 판에 적고, 사람은 그 판 뒤에 선다. 발만 판 밑으로 비치지 않는다 */
+body.v4 #market .mk-say{bottom:0;box-sizing:border-box;min-height:150px;padding-top:34px}body.v4 #market .mk-fig{bottom:0}
+body.v4 #market .mk-name .vn-name{padding:7px 24px;background:var(--lq2);border:1px solid var(--gl);border-radius:0;color:var(--gl3);font:400 var(--f4)/1.3 var(--head);letter-spacing:0}body.v4 #market .mk-name{top:-24px}
+body.v4 #market .mk-act{display:flex;flex-wrap:nowrap}body.v4 #market .mk-act button{padding:0 var(--s4)}
+body.v4 #market[data-k="약방"] .mk-pic{height:88px}

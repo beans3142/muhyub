@@ -1267,7 +1267,7 @@ const LIFE_MORE = [
   { n: '굶주림을 아는 몸', e: '여러 해 굶주렸다. 지속·체력 판정 +5, 돈 앞에서 흔들린다', fx: { check: { 지속: 5, 체력: 5, 흥정: -3 } }, how: '세 해 넘게 굶주림', good: 2, rule: P => ((P.cnt || {}).굶주림 || 0) >= 3, p: 0.5, why: '배고픔을 오래 겪은 몸은 쉽게 쓰러지지 않는다.' },
   { n: '한 우물', e: '한 무공만 오래 팠다. 수련 ×1.15', fx: { train: { mul: 1.15 } }, how: '무공 하나를 대성하고 다른 무공을 셋 아래로', good: 1, rule: P => P.arts.length <= 3 && P.arts.some(a => I().s12(a) >= 12), p: 0.5, why: '한 가지를 끝까지 판 사람만 아는 것이 있다.' },
   { n: '잡학', e: '무공을 여럿 익혔다. 깨달음 ×1.1, 수읽기 +4', fx: { enlight: { mul: 1.1 }, check: { 수읽기: 4 } }, how: '무공 여덟', good: 1, rule: P => P.arts.length >= 8, p: 0.5, why: '여러 무공을 기웃거린 끝에 서로 닮은 이치가 보였다.' },
-  { n: '사람을 잃어 본 마음', e: '가까운 사람을 여럿 떠나보냈다. 의지 +6, 인연이 덜 생긴다', fx: { check: { 의지: 6 }, bond: { rate: 0.85 } }, how: '가까운 이 셋을 잃음', good: 2, rule: P => P.bonds.filter(b => !b.alive && b.rels.some(r => ['가족', '배우자', '벗', '의형제', '정인', '스승', '제자'].includes(r))).length >= 3, p: 0.4, why: '세 번째 무덤 앞에서 더는 울지 않았다.' },
+  { n: '사람을 잃어 본 마음', e: '가까운 사람을 여럿 떠나보냈다. 의지 +6, 인연이 덜 생긴다', fx: { check: { 의지: 6 }, bond: { rate: 0.85 } }, how: '가까운 이 셋을 잃음', good: 2, rule: P => P.bonds.filter(b => !b.alive && b.rels.some(r => ['가족', '배우자', '벗', '의형제', '정인', '스승', '제자'].includes(r))).length >= 3, p: 0.4, why: '가까운 사람을 벌써 셋이나 떠나보냈다.' },
 ];
 G.TRAITS_LIFE = G.TRAITS_LIFE || [];
 for (const t of LIFE_MORE) if (!G.TRAITS_LIFE.some(x => x.n === t.n)) G.TRAITS_LIFE.push({ id: 'lm_' + t.n, n: t.n, e: t.e, fx: t.fx, how: t.how, lose: '-', tier: '후천', c: '후천', good: t.good });

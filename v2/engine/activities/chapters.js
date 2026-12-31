@@ -18,7 +18,7 @@ const happened = (P, id) => { const x = X(P), f = x && x.fired.find(e => e.id ==
 CHAP.world = (P, c) => { const side = V2.mySide ? V2.mySide(P) : null; const w = c.world.find(e => (!e.side || e.side === side) && (!e.if || e.if.every(id => happened(P, id))) && (!e.fa || e.fa.every(c => LIFE.FALL.is(X(P), c)))); return w ? w.t : ''; };
 
 // ---------- 내가 어디에 서 있는가 ----------
-const AGE = a => a < 10 ? '어린아이다.' : a < 16 ? '아직 다 자라지 않았다.' : a < 20 ? '스무 살이 채 안 되었다.' : a < 25 ? '스물을 갓 넘겼다.' : a < 30 ? '서른이 멀지 않다.' : a < 40 ? '서른 줄에 들었다.' : a < 50 ? '마흔 줄에 들었다.' : a < 60 ? '쉰 줄에 들었다.' : a < 70 ? '예순을 넘겼다.' : a < 80 ? '일흔을 넘겼다.' : '나보다 늙은 사람을 찾기 어려운 나이다.';
+const AGE = a => a < 10 ? '어린아이다.' : a < 16 ? '아직 다 자라지 않았다.' : a < 20 ? '스무 살이 채 안 되었다.' : a < 25 ? '스물을 갓 넘겼다.' : a < 30 ? '서른이 멀지 않다.' : a < 34 ? '서른 줄에 들었다.' : a < 40 ? '마흔이 멀지 않다.' : a < 44 ? '마흔 줄에 들었다.' : a < 50 ? '쉰이 멀지 않다.' : a < 54 ? '쉰 줄에 들었다.' : a < 60 ? '예순이 멀지 않다.' : a < 70 ? '예순을 넘겼다.' : a < 80 ? '일흔을 넘겼다.' : '나보다 늙은 사람을 찾기 어려운 나이다.';
 const KIN = ['배우자', '스승', '의형제', '어머니', '아버지', '자식', '벗'];
 CHAP.me = function (P) {
   const i = I(), pl = (G.PLACES2 || {})[P.place] || {}, at = pl.r === pl.n ? pl.n : [pl.r, pl.n].filter(Boolean).join(' '), st = V2.startOf(P);
@@ -33,7 +33,7 @@ CHAP.me = function (P) {
   else if (P.age < 16) where = `나는 ${at}, ${P.place === st.home ? st.kid || '고향' : '낯선 고을'}에서 자란다.`;
   else where = `나는 ${at}에 산다. 어느 문에도 들지 않았고, 정해 둔 일도 없다.`;
   const live = (P.bonds || []).filter(n => n.alive !== false && n.name && !n.captive && !n.apart), k = P.age >= 16 ? KIN.find(r => live.some(n => (n.rels || []).includes(r))) : null, n = k && live.find(b => (b.rels || []).includes(k));
-  const by = !n ? '' : k === '배우자' ? ` 곁에는 ${n.sex === 'f' ? '아내' : '남편'} ${i.J(n.name, '이가')} 있다.` : ['자식', '의형제', '벗'].includes(k) ? ` ${k === '자식' ? (n.sex === 'f' ? '딸' : '아들') : k} ${i.J(n.name, '이가')} 있다.` : ` ${k} ${i.J(n.name, '이가')} 살아 있다.`;
+  const by = !n ? '' : k === '배우자' ? ` 곁에는 ${n.sex === 'f' ? '아내' : '남편'} ${i.J(n.name, '이가')} 있다.` : ['자식', '의형제', '벗'].includes(k) ? ` ${k === '자식' ? (n.sex === 'f' ? '딸' : '아들') : k} ${i.J(n.name, '이가')} 있다.` : P.walks ? ` ${i.J(k, '은는')} 아직 살아 계신다.` : ` ${k} ${i.J(n.name, '이가')} 살아 있다.`;
   return `${AGE(P.age)} ${where}${by}`.replace(/  +/g, ' ');
 };
 

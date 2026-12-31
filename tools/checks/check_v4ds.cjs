@@ -10,7 +10,7 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) { const s = m[1].trim(), 
   for (const x of b.matchAll(/border-radius:([^;]+)/g)) if (!/^(0|50%|999px|44px 0 0 44px)( ?!important)?$/.test(x[1].trim())) bad.push(`둥근 모서리 ${x[1]}: ${s.slice(0, 70)}`);
   for (const x of b.matchAll(/#([0-9a-fA-F]{3,8})\b/g)) if ((x[1].length === 6 || x[1].length === 3) && !/^(0{3,6}|f{3,6})$/i.test(x[1]) && !DRAW.some(d => d[0].test(s) || d[0].test(b))) bad.push(`이름 없는 색 #${x[1]}: ${s.slice(0, 70)}`); }
 const def = new Set([...ds.matchAll(/(--[a-z][a-z0-9]*):/g)].map(m => m[1])), used = new Set([...(ds + css + rd('v4/ds.html')).matchAll(/var\((--[a-z][a-z0-9]*)/g)].map(m => m[1]));
-const OUT = new Set(['--hs', '--z', '--drop', '--front', '--paper', '--ink', '--ink2', '--line', '--soft', '--cap', '--hx', '--w', '--p', '--red', '--k', '--n', '--c']); // 장면마다 셈하는 값과 v2 인물첩의 종이
+const OUT = new Set(['--hs', '--z', '--up', '--drop', '--front', '--paper', '--ink', '--ink2', '--line', '--soft', '--cap', '--hx', '--w', '--p', '--red', '--k', '--n', '--c']); // 장면마다 셈하는 값과 v2 인물첩의 종이
 for (const v of used) if (!def.has(v) && !OUT.has(v)) bad.push(`ds.css에 없는 이름 ${v}`);
 for (const v of def) if (!used.has(v) && !/^--(s\d|f\d|sh|sc)$/.test(v)) bad.push(`쓰이지 않는 이름 ${v}`);
 if (bad.length) { console.log(bad.slice(0, 60).join('\n')); console.log(`디자인 시스템을 벗어난 값 ${bad.length}`); process.exit(1); }

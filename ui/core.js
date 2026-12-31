@@ -1671,6 +1671,12 @@ function recordEnding(P, e) {
 function allLines(P, exclude) { const out = []; for (const c of P.log) for (const l of c.lines) if(!exclude||!exclude.has(l))out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '', full: l.full, _tt: l._tt, _sp: l._sp }); return out; }
 const plain = t => String(t || '').replace(/<[^>]+>/g, '');
 // 갈림길 본문을 고른 뒤 기록에 다시 찍는 일(말투 바꿈 때문에 글자가 조금 다르다)을 잡는다: 따옴표·공백을 뺀 앞 30자
+// 방금 물은 글이 앞머리만 달리 하여(가게 소개가 붙거나 이름이 끼어) 기록에 다시 적힌 것인가. 문장 셋 이상이고 열에 일곱이 물음에 있으면 같은 글이다(2026-12-31 손 플레이: 장면을 통째로 두 번 읽었다)
+// 방금 읽은 글로 시작하는 물음은 읽은 데를 떼고 잇는다. 벼랑에서 길을 고른 뒤 「나부산 벼랑 어딘가에 붉은 꽃이 피었다고 한다」가 처음부터 다시 나왔다(2026-12-31 손 플레이)
+const goOn = (t, seen) => { const s = String(t || ''); let cut = 0; const re = /[.!?…]+["”]?\s+/g; let m; const old = (seen || []).map(x => plain(x).replace(/\s+/g, ' ')); const has = x => { const y = plain(x).replace(/\s+/g, ' ').trim(); return y.length >= 12 && old.some(o => o.includes(y)); };
+  while ((m = re.exec(s))) { const e = m.index + m[0].length, h = s.slice(0, e); if (!has(h)) break; if ((plain(h).match(/["“”]/g) || []).length % 2 === 0) cut = e; } return cut ? s.slice(cut) : s; };
+const aside = (t, q) => { const m = /class="say-by" data-by="([^"]+)"/.exec(String(t)); return !!m && /^(?:[^.!?]{0,60}[.!?…]\s*)?<i class="say-by"[^>]*><\/i>\s*["“][^"”]+["”]\s*$/.test(String(t).replace(/<i class="nv-yr"><\/i>/g, '')) && !plain(q.text || '').includes(m[1]) && !((q.who || q.npc || {}).name === m[1]) && !(q.options || []).some(o => String(o[0]).includes(m[1])) && !/^(내가|나는)/.test(plain(t)); };
+const retold = (t, q) => { const bare = s => s.replace(/[\s"“”'⁠⁣]/g, ''), l = plain(String(t || '')).split(/[.!?…]+/).map(bare).filter(s => s.length >= 4), b = bare(plain(String(q || ''))); return l.length >= 3 && l.filter(s => b.includes(s)).length >= l.length * .7; };
 const sameHead = t => { const s = plain(String(t || '').split('<div class="sense">')[0]).replace(/[\s"“”'⁠⁣.,…!?]/g, ''); return s.length >= 30 ? s.slice(0, 30) : ''; };
 // 다음 갈림길이 같은 일의 이어짐인가: 같은 제목, 또는 같은 상대
 const sameThread = (a, b) => { if (!a || !b || b.notice || b.input) return false; if (a.ask === b.ask) return true; const p = a.who || a.npc; return !!p && (b.who === p || b.npc === p); };
@@ -1740,6 +1746,7 @@ function spkSubject(sent, ctx) {
   sent = String(sent).replace(/([가-힣])\([^()]{1,12}\)(?=[가-힣])/g, '$1'); // 2026-12-08 「곽평(옆집 아이)이 손짓했다」: 이름 뒤 괄호 풀이 때문에 주어를 놓쳐 앞 문장의 「어른들」이 화자가 되었다
   let who, open = true, prev = '';
   for (const w of sent.split(/\s+/).slice(0, 16)) {
+    if (w === '종이') { prev = w; continue; } /* 「종이 한 봉」의 종이는 종이라는 사람이 아니다 */
     let r = spkWho(w, ctx);
     // 「옥학 진인이」: 띄어 쓴 도호·법명 뒤 호칭만 주어로 잡혀 이름 칸이 「진인」이 되던 것(2026-12-14 사용자). 앞 낱말이 이름이면 붙여서 한 사람으로 본다
     if (r && /^(진인|도장|도사|대사|선사|사태|스님|신니|노사)$/.test(r) && /^[가-힣]{1,4}$/.test(prev) && !SPK_ROLES.includes(prev) && !/(의|와|과|한|던|은|는|을|를)$/.test(prev)) r = prev + ' ' + r;
@@ -1989,6 +1996,8 @@ const Game = {
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
         if (skip) { const a0 = q.input ? null : Math.floor(Math.random() * q.options.length); traceAsk(P, q, a0, '빨리감기'); r = gen.next(a0); continue; }
         this.autoCheck(P);
+        if (P.walks && !this.auto && typeof q.text === 'string' && !q._talk) { q.text = goOn(q.text, this.seen9); this.seen9 = (this.seen9 || []).slice(-3).concat(q.text); }
+        if (P.walks && Array.isArray(q.options)) q.options = q.options.map(o => Array.isArray(o) && /^◆ /.test(o[0]) ? [o[0].slice(2), ...o.slice(1)] : o);
         ans = this.auto ? (q.input ? null : L.autoPick(P, q.options, Math.random)) : D && D.st === 'res' && !D.done ? (D.done = true, 0) : await hooks.onAsk(q, face);
         if (this.run !== run) return;
         traceAsk(P, q, ans, this.auto ? '자동' : '직접');
@@ -2013,7 +2022,8 @@ const Game = {
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
           const qHeads = [q.text, q._text0].map(sameHead).filter(Boolean);
-          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(plain(l.t).length > 60 && qHeads.includes(sameHead(l.t))));
+          const lines = allLines(P,from).filter(l => l.cls !== 'pick' && !(P.walks && retold(l.t, q.text)) && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && !(P.walks && l.m && q.month && l.m > q.month && /class="say-by"/.test(l.t)) && !(P.walks && aside(l.t, q)) /* 이 일과 상관없는 사람이 같은 달에 건넨 말도 끼지 않는다 */ /* 뒷달에 딴 사람이 건넨 말이 앞 장면의 끝에 끼지 않는다 */ && plain(l.t).trim() !== plain(q.text).trim() && !(plain(l.t).length > 60 && qHeads.includes(sameHead(l.t))));
+          if (P.walks) { /* 결과에 뒷달의 일이 이어 붙으면 언제 일인지 먼저 적는다. 「횃불을 들었다」 바로 뒤에 「고뿔에 걸려 자리보전을 했다」가 붙었다(2026-12-31 손 플레이) */ const at0 = (q.year || lines.length && lines[0].year || P.year) * 12 + (q.month || 0); let seen9 = 0; for (let i = 0; i < lines.length; i++) { const l = lines[i], d9 = l.m && l.year && q.month ? l.year * 12 + l.m - at0 : 0; if (d9 > seen9 && !['world', 'opts', 'intro', 'bout'].includes(l.cls)) { lines.splice(i++, 0, { t: d9 - seen9 === 1 ? '한 달이 지났다.' : `${['', '', '두', '석', '넉', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'][d9 - seen9] || '여러'} 달이 지났다.`, cls: '', m: l.m, year: l.year }); seen9 = d9; } } }
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
           // 지도 화면: 고른 일의 결과가 뒷달 칸으로 밀려 있거나(engine/life.js _sayLater), 같은 생에서 한 번 나온 글이라 빠졌으면 창에는 「그 일은 그렇게 끝났다」만 남았다(2026-12-31 한 생 손 테스트: 하오문에 드는 날). 밀린 글은 지금 읽히고, 빠진 글은 달리 읽을 것이 없을 때만 되살린다
@@ -2021,6 +2031,7 @@ const Game = {
           if (q.notice || (talked && !lines.length && (talked === 1 || !deltas.length)) /* 바뀐 것은 장면의 끝 장에서 이미 보았다 */ || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
           { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick', 'bout'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
             if (!this.auto && nextAsk && sameThread(q, r.value) && !/["“]/.test(plain(keep.map(l => l.t).join(' '))) && plain(keep.map(l => l.t).join(' ')).length <= 160) { carry = { snap, pick, lines: keep }; continue; } } // 대사가 섞인 결과는 대사창 그대로 보인다
+          if (P.walks) this.seen9 = [q.text, lines.map(l => l.t).join(' ')];
           if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines: P.walks ? allLines(P, from).filter(l => l.cls === 'pick').concat(lines) : lines /* 지도 화면은 고른 뒤 일어난 일을 적은 줄도 읽힌다(v2/index.html pastPick) */, deltas, notes, face, month: q.month, cont: nextAsk, spot: q.at }); // spot: 결과 배경이 갈림길과 같은 자리에 머문다(2026-12-14 명절 잔치 화면 QA: 장원 안뜰이 결과에서 거리로 바뀜). r.at은 v2 화면이 줄 번호로 쓴다
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
           if (this.run !== run) return;

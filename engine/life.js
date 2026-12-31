@@ -3903,6 +3903,7 @@ function tplOk(P, t) {
   { const dk = disKind(t); if (dk && (P.flags.dis || []).some(d => d.y === P.year && d.pl === P.place && (d.k === dk || (d.k !== '역병' && dk !== '역병')))) return false; } // 같은 해 같은 고을에 재난을 또 새로 깔지 않는다: 홍수 사건 둘, 홍수와 가뭄이 한 해에 겹치지 않는다(원장 L-A315)
   if (LIFE.KIDFIT && LIFE.KIDFIT.gbHome && GB_STREET.test(t.id) && LIFE.KIDFIT.gbHome(P)) return false; // 집에서 식구와 사는 개방 제자(정의파)에게 걸식·동냥 자리 다툼은 오지 않는다(원장 L-A247)
   if (P.age < 15 && LIFE.KIDFIT && !LIFE.KIDFIT.ok(P, t)) return false; // 어린 날의 처지: 산채·수채·부두 방·교도 마을·거지 아이에게 서당·저잣거리 일은 없다(v2/data/kidfit.js)
+  if (P.walks && /^(s4_lost_sibling|s4_childhood_promise)$/.test(t.id)) return false; /* 걷는 화면은 어린 날을 다 살아 본 판이다. 겪지 않은 난리와 약속을 「어릴 때 그랬다」고 하지 않는다(2026-12-31 손 플레이) */
   if (t.who && t.who.r === '형제' && t.id !== 's4_lost_sibling' && !(P.bonds || []).some(b => (b.rels || []).includes('형제자매') && b.alive !== false && !b.captive && !b.missing)) return false; /* 형제가 없으면 형제 일도 없다 */
   if (t.src === '마교' && LIFE.CULT && !LIFE.CULT.cultOf(P)) return false; // 「우리 교」의 일은 교도에게만 온다
   if (LIFE.SOC && !LIFE.SOC.tplOk(P, t)) return false; // 역병 마을은 역병 해에만, 상중에는 연애 사건 없음
@@ -5376,7 +5377,9 @@ function* pathEvents(P) {
   if (P.age >= 55 && P.member && !cultBound(P) && !P.flags.retire && !P.flags.retired && P.R() < 0.06) {
     P.flags.retire = 1;
     const ch = yield { ask: '금분세수', text: '강호에서 손을 씻을 때가 되었는가.', options: [['금분세수하고 강호를 떠나기로 한다', '강호를 떠나 조용히 산다'], ['아직은 떠날 때가 아니다', '']] };
-    if (ch === 0) { P.flags.retired = true; P.flags.retireY = P.year; P.plan = '가족과 함께'; if ((P.peak || 0) >= 3) P.flags.goldWait = P.year; say(P, (P.peak || 0) >= 3 ? '금분세수할 날을 받았다. 평생 찬 칼을 벽에 걸어 두기로 했다.' : '금물을 받은 대야에 두 손을 담갔다 뺐다. 금분세수했다. 평생 찬 칼을 벽에 걸어 두었다.', 'big'); if (LIFE.W) LIFE.W.goQuiet(P, '이제 강호의 일은 내 일이 아니다.'); }
+    const did9 = P.walks && ch === 0 && !/강호를 떠나기로 한다/.test((((P.log || []).slice(-1)[0] || {}).lines || []).filter(l => l.cls === 'pick').map(l => l.t).pop() || '강호를 떠나기로 한다'); /* 고른 글이 이미 손을 씻은 날을 적었다. 조용히 혼자 씻었는데 「날을 받았다」 하고 마당에 손님이 모였다(2026-12-31 손 플레이) */
+    if (did9) { P.flags.retired = true; P.flags.retireY = P.year; P.plan = '가족과 함께'; if (LIFE.W) LIFE.W.goQuiet(P, '이제 강호의 일은 내 일이 아니다.'); }
+    else if (ch === 0) { P.flags.retired = true; P.flags.retireY = P.year; P.plan = '가족과 함께'; if ((P.peak || 0) >= 3) P.flags.goldWait = P.year; say(P, (P.peak || 0) >= 3 ? '금분세수할 날을 받았다. 평생 찬 칼을 벽에 걸어 두기로 했다.' : '금물을 받은 대야에 두 손을 담갔다 뺐다. 금분세수했다. 평생 찬 칼을 벽에 걸어 두었다.', 'big'); if (LIFE.W) LIFE.W.goQuiet(P, '이제 강호의 일은 내 일이 아니다.'); }
     else say(P, '대야를 도로 치웠다. 칼은 아직 내 손에 있었다.', 'muted'); /* 「아직이다」를 고르면 아무 줄 없이 끝났다(2026-12-22) */
   }
 }
@@ -5663,7 +5666,7 @@ function trainYear(P, cnt) {
     if (four && n[5] && !P.gates[P.realm + 1]) {
       const st = { '기 발출': ['이해', 60], 강기: ['정신력', 70], 삼화취정: ['정신력', 75], 천인합일: ['정신력', 85], '생사현관 너머': ['정신력', 110] }[n[5]];
       const r = check(P, st[0], st[1], (P.trigger ? 10 : 0) + (LIFE.T ? LIFE.T.gate(P) + clamp((LIFE.T.nurtureMul(P) - 1) * 6, -5, 30) : 0) + (LIFE.AF ? LIFE.AF.gateBonus(P, n[5]) : 0), n[5]); /* 겪은 것(실전·투자·강호행)이 두터우면 관문의 이치도 먼저 보인다 */ /* 관문 이름을 넘겨 「천인합일 관문 +25」 같은 특성 판정이 붙게 한다 */
-      if (r.ok) { P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${n[5]}</b>. ${{ '기 발출': '검끝에서 기운이 뻗어 나갔다.', 강기: '기운이 눈에 보이게 굳었다.', 삼화취정: '세 단전에 기운의 꽃이 피었다.', 천인합일: '천지의 기운이 몸을 지나갔다.', '생사현관 너머': '숨이 멎은 듯 고요한 가운데 삶과 죽음의 경계가 한 걸음 앞에 보였다.' }[n[5]]}`, 'big'); }
+      if (r.ok) { P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${n[5]}</b>. ${{ '기 발출': '몸 밖으로 기운이 뻗어 나갔다.', 강기: '기운이 눈에 보이게 굳었다.', 삼화취정: '세 단전에 기운의 꽃이 피었다.', 천인합일: '천지의 기운이 몸을 지나갔다.', '생사현관 너머': '숨이 멎은 듯 고요한 가운데 삶과 죽음의 경계가 한 걸음 앞에 보였다.' }[n[5]]}`, 'big'); }
       else if (!(P.flags.gateSayY > P.year - 3)) { const gn = P.flags.gateSayN = (P.flags.gateSayN || 0) + 1; P.flags.gateSayY = P.year; say(P, gn === 1 ? `${n[5]}의 관문 앞에서 번번이 막혔다.` : pk(P, [`${n[5]}의 관문은 여전히 닫혀 있다. 기운은 차 있는데 ${st[0] === '이해' ? '그 기운을 밖으로 내는 이치가' : '마음이'} 따라 주지 않는다.`, `몇 해째 ${n[5]}의 문턱에서 맴돈다. 무엇이 모자란지는 알겠는데 손에 잡히지 않는다.`, `오늘도 ${n[5]}의 관문을 두드렸다. 문은 꿈쩍하지 않았다.`]), 'muted'); }
     }
     const comp = !ax.ok.every(Boolean) && lowRealmPass(P, n, ax);
@@ -7704,7 +7707,7 @@ const DATE = [ // 셋째 칸: 함께 지난 일로 남는 말(고백·청혼 장
 ];
 // 연애의 장면(2026-12-02): 한 줄 뽑기가 아니라 겹치는 조건으로 짓는다. 해당하는 조건마다 문장이 붙고, 더 강하면 더 붙는다
 const lay = (...xs) => xs.filter(Boolean).join(' ');
-const LOVE_AT = { 봄: '복숭아꽃이 지는 언덕에서', 여름: '등불이 강물에 떠내려가는 축제 날 강가에서', 가을: '달 밝은 밤 돌다리 위에서', 겨울: '첫눈이 내리는 처마 밑에서' };
+const LOVE_AT = { 봄: '복숭아꽃이 지는 언덕에서', 여름: '등불이 강물에 떠내려가는 축제 날 강가에서', 가을: '달 밝은 밤 돌다리 위에서', 겨울: '첫눈이 내리는 처마 밑에서' }, loveAt = P => P.walks && SEASON(P.month) === '겨울' && P.month !== 11 && P.month !== 10 ? '눈이 내리는 처마 밑에서' : LOVE_AT[SEASON(P.month)];
 function loveSide(P, n) { // 둘 사이를 가르는 것들
   const nAlign = n.t === '사' ? -30 : n.t === '마' ? -60 : 10;
   return { status: (P.origin.status === '천민') !== /천민|노비/.test(n.from || ''), side: Math.abs(P.align - nAlign) > 60, blood: (P.kills || 0) >= 5 && nAlign > 0, sect: !!(P.member && n.org && facDef(P.member.fid) && facDef(P.member.fid).n === n.org) };
@@ -7725,10 +7728,10 @@ function loveMeetScene(P, n, r) {
 function confessScene(P, n, ok) {
   const nm = n.name, sd = loveSide(P, n), war = P.era && P.era.dz && P.era.dz.war >= 0.5, deep = n.bond >= 50;
   const mem = LIFE.LOVE && LIFE.LOVE.memory(P, n); // 함께 지난 일 하나를 꺼낸다(2026-12-09 사용자 불만: 감정선 없이 고백)
-  const say1 = lay(P._walk9 ? `나란히 걷다가 걸음을 멈추고 ${nm}에게 오래 품은 말을 꺼냈다.` : `${LOVE_AT[SEASON(P.month)] || '해 질 녘에'}, ${nm}에게 오래 품은 말을 꺼냈다.`, mem && `${mem}부터였는지도 모른다.`,
+  const say1 = lay(P._walk9 ? `나란히 걷다가 걸음을 멈추고 ${nm}에게 오래 품은 말을 꺼냈다.` : `${loveAt(P) || '해 질 녘에'}, ${nm}에게 오래 품은 말을 꺼냈다.`, mem && `${mem}부터였는지도 모른다.`, P.walks && '나는 숨을 고르고 말했다.', /* 누가 한 말인지 드러나게 */
     `"${war ? '내일 칼을 들고 나설지 모른다. 그 전에 꼭 말해 두고 싶었다. ' : ''}${deep ? '네가 웃으면 하루가 다 괜찮아진다. ' : ''}좋아한다."`,
     sd.sect && '사문의 규율이 머리를 스쳤지만 말은 이미 나와 버렸다.');
-  const say2 = ok ? lay(
+  let say2 = ok ? lay(
       deep ? `${J(nm, '은는')} 한참 말이 없다가 내 소매 끝을 잡았다. "…늦었어요. 기다렸는데."` : `${J(nm, '이가')} 고개를 숙였다. 귀끝까지 붉었다. "나도요."`,
       (n.realm || 0) >= 2 && `칼을 쥐던 손이 내 손 위에 얹혔다. 굳은살이 따뜻했다.`,
       sd.status && `그러고는 작게 덧붙였다. "우리 집에서는 반기지 않을 거예요. 그래도요."`,
@@ -7737,6 +7740,7 @@ function confessScene(P, n, ok) {
     : lay(
       sd.blood ? `${J(nm, '은는')} 내 손을 오래 보았다. "그 손에 묻은 피가… 무서워요."` : sd.side ? `"당신이 가는 길과 내가 가는 길은 달라요." 조용한 목소리였다.` : sd.status ? `"우리 집이 허락할 리 없어요. 서로 아프기만 할 거예요."` : n.bond < 40 ? (P.year - (n.since ?? P.year) >= 5 ? (n.confY ? [`"그 말은 전에도 들었어요. 마음은 그대로예요." ${J(nm, '이가')} 미안한 얼굴로 고개를 저었다.`, `${J(nm, '이가')} 이번엔 대답 대신 한숨부터 쉬었다. "우리, 이제 이 이야기는 그만해요."`][Math.min(1, (n.noN || 0) - 1)] ?? `"그 말은 전에도 들었어요. 마음은 그대로예요." ${J(nm, '이가')} 미안한 얼굴로 고개를 저었다.` : `"오래 알았지만… 그런 마음은 아니에요." ${J(nm, '이가')} 눈을 피했다.`) : `"아직 당신을 잘 몰라요." ${J(nm, '이가')} 곤란한 듯 웃었다.`) : `"고마워요. 그런데 저는…" ${J(nm, '은는')} 끝내 말을 맺지 못했다.`,
       n.heart > 0.6 && '돌아서는 뒷모습이 떨리고 있었다.');
+  if (P.walks && !ok && n.confNo && !sd.blood && !sd.side && !sd.status) say2 = `"그 말은 전에도 들었어요. 제 마음은 그때하고 같아요." ${J(nm, '이가')} 미안한 얼굴로 고개를 저었다.`; if (P.walks && /^"/.test(say2)) say2 = `${J(nm, '이가')} 한참 만에 입을 열었다. ${say2}`;
   /* 같은 사람에게 네 번 고백하고 네 번 같은 말로 거절당했다(2026-12-16 정독). 세 번 거절당하면 마음을 접는다 */
   let say3 = say2; if (!ok) { n.noN = (n.noN || 0) + 1; if (n.noN >= 3) { n.rels = n.rels.filter(r => r !== '마음에 둔 사람'); say3 = say2 + ' 돌아오는 길에 마음을 접었다. 더는 그 문 앞에 서지 않기로 했다.'; } }
   n.confY = P.year; return [say1, say3];
@@ -7990,16 +7994,17 @@ function* bondStep(P, sch) { if (P.plan === '폐관'||P.captivity||P.jail) retur
       // 2026-12-09 QA: 「의형제를 맺을까?」 한 줄과 두 갈래뿐이었다. 그 사람이 먼저 말을 꺼내는 장면으로, 살림·다른 의형제·나이 차에 따라 길이 갈린다
       const sworn = relPeople(P, ['의형제']).filter(x => x !== f && x.alive), older = (f.age || P.age) - P.age;
       const lead = pk(P, [`${J(f.name, '이가')} 술잔을 내려놓고 한참 나를 보았다. "우리 사이에 벗이라는 말은 좀 가볍지 않나."`, `밤길을 함께 걷다 ${J(f.name, '이가')} 걸음을 멈췄다. "오래 알고 지내며 마음이 쌓였군. 앞으로도 등을 맡길 사이가 되고 싶다. 형제로 지내자."`, `${J(f.name, '이가')} 낡은 칼집을 풀어 내밀었다. "이걸 너한테 맡기고 싶다. 형제끼리라면."`]);
+      const kin9 = P.walks && f.sex && f.sex !== P.sex ? '의남매' : P.walks && f.sex === 'f' ? '의자매' : '의형제', of9 = t => kin9 === '의형제' ? t : t.replace(/결의형제를|의형제를/g, kin9 + '를').replace(/형제끼리/g, kin9.slice(1) + '끼리').replace(/형제로/g, kin9.slice(1) + '로').replace(/셋이 함께 맺는다/, '셋이 함께 맺는다').replace(/형제가 하나/g, '식구가 하나').replace(/형제는 과하다며 형님으로만/, kin9 + '는 과하다며 손윗사람으로만').replace(/아우로/, '동생으로'); /* 여인과 맺으며 「형제끼리」라고 했다(2026-12-31 손 플레이) */
       const O = [['결의형제를 맺는다', '생사를 함께한다'], ['그대로 벗으로 남는다', '']]; /* 대응 층이 맨 끝 수(셋이 맺기 등)를 물러서는 길로 읽지 않게(2026-12-22) */
       if (P.wealth >= 3) O.push(['사당에 술상을 차리고 정식으로 결의한다', '돈이 든다. 소문이 난다']);
       if (sworn.length) O.push([`${sworn[0].name}까지 불러 셋이 함께 맺는다`, '의형제끼리도 가까워진다']);
       else if (Math.abs(older) >= 12) O.push([older > 0 ? '형제는 과하다며 형님으로만 모시겠다고 한다' : '아우로 거두겠다며 웃는다', '나이에 맞는 사이']);
-      const ch = yield { ask: '결의', text: lead, month: P.month, options: O.slice(0, 4), who: f };
+      const ch = yield { ask: '결의', text: of9(lead), month: P.month, options: O.slice(0, 4).map(o => [of9(o[0]), o[1]]), who: f };
       const pick = (O[ch] || O[0])[0];
-      if (ch === 0) { f.rels.push('의형제'); say(P, `${J(f.name, '과와')} 의형제를 맺었다.`, 'big', P.month); addAch(P, '결의형제'); }
+      if (ch === 0) { f.rels.push('의형제'); say(P, of9(`${J(f.name, '과와')} 의형제를 맺었다.`), 'big', P.month); addAch(P, '결의형제'); }
       else if (/사당에 술상/.test(pick)) { const cost = Math.min(30, Math.max(1, Math.round(P.wealth * 0.05))); P.wealth -= cost; f.rels.push('의형제'); f.bond += 8; addFame(P, 15); say(P, `사당 앞에 술상을 차리고 향을 피웠다. "한날한시에 나지 못했으나 한날한시에 죽기를 바란다." 구경하던 장꾼들이 그 이야기를 장터에 옮겼다.`, 'big', P.month); addAch(P, '결의형제'); }
-      else if (/셋이 함께/.test(pick)) { f.rels.push('의형제'); f.bond += 4; sworn[0].bond += 6; say(P, `${J(sworn[0].name, '이가')} 달려와 셋이 한자리에서 잔을 나눴다. "형제가 하나 늘었구나."`, 'big', P.month); addAch(P, '결의형제'); }
-      else if (/형님으로만|아우로/.test(pick)) { f.bond += 5; if (!f.rels.includes('의형제')) f.rels.push('의형제'); say(P, older > 0 ? `${J(f.name, '이가')} 껄껄 웃었다. "형님이든 형제든 같은 말이다." 그날부터 형님이라 불렀다.` : `${J(f.name, '이가')} 머리를 긁적였다. "아우라도 좋소." 그날부터 아우가 하나 생겼다.`, 'big', P.month); }
+      else if (/셋이 함께/.test(pick)) { f.rels.push('의형제'); f.bond += 4; sworn[0].bond += 6; say(P, `${J(sworn[0].name, '이가')} 달려와 셋이 한자리에서 잔을 나눴다. "${of9('형제가 하나')} 늘었구나."`, 'big', P.month); addAch(P, '결의형제'); }
+      else if (/형님으로만|아우로/.test(pick)) { f.bond += 5; if (!f.rels.includes('의형제')) f.rels.push('의형제'); say(P, kin9 !== '의형제' ? `${J(f.name, '이가')} 소리 내어 웃었다. "부르는 말이야 아무렴 어떤가." 그날부터 ${older > 0 ? '손윗사람으로 모셨다' : '동생이 하나 생겼다'}.` : older > 0 ? `${J(f.name, '이가')} 껄껄 웃었다. "형님이든 형제든 같은 말이다." 그날부터 형님이라 불렀다.` : `${J(f.name, '이가')} 머리를 긁적였다. "아우라도 좋소." 그날부터 아우가 하나 생겼다.`, 'big', P.month); }
       else { f.swornAskN = (f.swornAskN || 0) + 1; say(P, `지금 이대로도 등을 맡길 수 있다고 했다. ${J(f.name, '은는')} 더 권하지 않았다.`, '', P.month); }
     }
   }
@@ -8517,7 +8522,7 @@ function* npcYear(P) {
     const q = n.sideId && P.year - (n.met ?? P.year) < 15 ? 0 /* 뒷이야기가 남은 사이드 스토리의 사람은 말없이 죽지 않는다. 죽은 뒤에 부탁을 하러 오던 일이 있었다 */ : v2Stays(P, n) ? 0 : n.folk && P.age < 15 ? 0 /* 어린 날의 이웃은 그 어린 날이 끝날 때까지 산다 */ : 0.002 + 0.0003 * Math.exp(0.09 * (n.age - 20 - (n.realm || 0) * 6));
     if (P.R() < q) {
       n.alive = false;
-      const close = n.bond >= 30 || n.rels.some(r => ['스승', '배우자', '의형제', '제자', '정인'].includes(r));
+      const close = n.bond >= 30 || n.rels.some(r => ['스승', '배우자', '의형제', '제자', '정인'].includes(r)) || !!P.walks && n.rels.some(r => ['아버지', '어머니', '형제자매', '자식', '할머니', '할아버지'].includes(r)) /* 서먹해도 제 식구의 상은 치른다(2026-12-31 손 플레이: 형의 죽음이 요약 한 줄로 지나갔다) */;
       // 까닭 없는 죽음 금지(2026-12-15 정독: 「아버지 설일이 세상을 떠났다」만 한 줄). 나이·처지·무공에서 까닭을 고른다
       const why = n.cause = (n.age || 0) >= 66 ? pk(P, ['노환으로 자리에 누운 지 한 달 만에', '어느 아침 잠든 채로'])
         : (n.realm || 0) >= 1 && (n.age || 0) < 55 ? pk(P, ['오래 묵은 내상이 도져', '시비 끝의 칼부림에 휘말려', '길에서 만난 도적과 싸우다'])
@@ -9761,7 +9766,7 @@ function acqYear(P, sch) {
   if (P.flags.expelled && !P.flags.expelHealed) { gainTrait(P, '파문의 상처', '파문당한 날을 잊지 못한다.'); if (P.member && P.member.rank >= 3) { P.flags.expelHealed = 1; loseTrait(P, '파문의 상처', '새 자리에서 이름을 다시 세웠다.'); } }
   if (P.flags.turncoat) { if (P.year - P.flags.turncoat < 15) gainTrait(P, '배신자의 이름', '옛 동문들이 등을 돌렸다.'); else loseTrait(P, '배신자의 이름', '세월이 흘러 배신의 이야기도 잊혔다.'); }
   // 삶의 굴곡(9-34)
-  if (P.flags.lateBloom) gainTrait(P, '늦게 핀 꽃', '마흔을 넘겨 벽을 넘었다.');
+  if (P.flags.lateBloom) gainTrait(P, '늦게 핀 꽃', '마흔이 넘어서 무공이 한 경지 올랐다.');
   if (P.realm >= 3 && P.age < 20 && !c.오만판정) { c.오만판정 = 1; if (!check(P, '성품', 55).ok) gainTrait(P, '어린 고수의 오만', '스무 살도 안 되어 일류가 되자 눈에 보이는 것이 없다.'); }
   if (T('어린 고수의 오만') && P.age >= 30) loseTrait(P, '어린 고수의 오만', '서른이 되어 세상이 넓다는 것을 알았다.');
   if (P.age >= 55 && P.realm >= 3) gainTrait(P, '노강호', '강호에서 늙었다.');
@@ -10583,7 +10588,7 @@ function* year(P) {
     if (P.realm <= was || P.realm >= 4 || P.flags.crippled) break;
     const ax = LIFE.nextAxes(P), gate = NEXT[P.realm + 1][5];
     if (!ax || !ax.ok.slice(0, gate ? -1 : undefined).every(Boolean)) break;
-    if (gate && !P.gates[P.realm + 1]) { if (!check(P, '이해', 60, LIFE.T ? LIFE.T.gate(P) : 0, gate).ok) break; P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${gate}</b>. 검끝에서 기운이 뻗어 나갔다.`, 'big'); }
+    if (gate && !P.gates[P.realm + 1]) { if (!check(P, '이해', 60, LIFE.T ? LIFE.T.gate(P) : 0, gate).ok) break; P.gates[P.realm + 1] = true; say(P, `관문을 넘었다: <b>${gate}</b>. 몸 밖으로 기운이 뻗어 나갔다.`, 'big'); }
     P._brk = { comp: null, cnt: b.cnt, trig: b.trig };
   }
   gradeNote(P); // 깨달음·돌파로 오른 품은 그 장면 바로 뒤에 적는다. 이듬해 머리의 아무 사건 뒤에 붙지 않게(원장 L-A483)
