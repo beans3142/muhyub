@@ -2,10 +2,10 @@
 body.v4 #life:not(.hide){display:block;position:relative;height:100dvh;overflow:hidden;background:#d8cba6}
 #v4{position:absolute;inset:0;z-index:0}#v4map{position:absolute;inset:0}.v4-stage{position:absolute;inset:0}.v4-stage .tv{border-radius:0!important;border:0!important}
 .v4-low{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.v4-men{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.v4-stage .tv-say,.v4-stage .tv-turn{display:none!important}.v4-stage .tv-pop{z-index:6}
-#v4sky{position:absolute;inset:0;pointer-events:none;background:#141b36;mix-blend-mode:multiply;opacity:0;transition:opacity 1.6s linear,background 1.6s linear}#life.v4-day #v4note{display:none}#v4sky.warm{background:#c4703a}#v4sky.fast{transition:opacity .3s linear,background .3s linear}
+#v4sky{position:absolute;inset:0;pointer-events:none;background:#141b36;mix-blend-mode:multiply;opacity:0;transition:opacity 1.6s linear,background 1.6s linear}#life.v4-day #v4note{display:none}#v4sky.warm{background:#ee9a62}#v4sky.fast{transition:opacity .3s linear,background .3s linear}
 #v4air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #v4lamp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
-#v4veil{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#efe6cf;opacity:0;pointer-events:none;transition:opacity .18s}#v4veil.on{opacity:1}#v4veil p{margin:0;font:700 30px/1.4 "Gowun Batang",serif;letter-spacing:.12em;color:#5a4128}
+#v4veil{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#efe6cf;opacity:0;pointer-events:none;transition:opacity .18s}#v4veil.on{opacity:1}.v4-ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}.v4-ghost.off{opacity:0}#v4veil p{margin:0;font:700 30px/1.4 "Gowun Batang",serif;letter-spacing:.12em;color:#5a4128}
 /* 한 벌의 옷(2026-12-29 사용자: 화면이 짜치다). 첫 화면·대화창·가게와 같은 옻칠 바탕에 금선이다. 읽을 것이 많은 판만 그 틀 안에 종이를 편다 */
 body.v4{--lq:rgba(24,18,13,.88);--lq2:#1b1510;--gl:#a88752;--gl2:#6f5836;--tx:#f3e7cb;--tx2:#c9b48c;--rd:#8f2a1d;--rd2:#c65a3f}
 #v4hud{position:absolute;inset:0;z-index:20;pointer-events:none;font-family:"Gowun Batang",serif;color:var(--tx)}#v4hud button{pointer-events:auto;font-family:inherit;cursor:pointer;color:inherit}#v4hud kbd{margin-left:7px;padding:1px 6px;border:1px solid currentColor;border-radius:3px;font:600 11px "Noto Sans KR",sans-serif;opacity:.72}

@@ -29,7 +29,7 @@ SC.can = (P, s) => { const d = st(P).done[s.id]; return (!d || s.again && now(P)
 const bound9 = (P, s) => !(P.lot && P.lot.k === '산채' && s.at === '집'); const busy9 = P => !P.alive || P.jail || P.captivity || P.closed || (P.hurt || 0) >= 3 || P.auto;
 SC.start = (id, o = {}) => { if (!BY[id]) return false; SC.job = { id, done: o.done, vars: o.vars || {} }; F().settle('scene'); return true; };
 // 도는 동안은 이미 그 사람 앞에 서 있다. flow.js(fresh9)가 이 장면을 지도에 한 번 더 놓지 않는다
-const facing = function* (P, it) { SC.playing = P; try { return yield* it; } finally { SC.playing = null; } };
+const facing = function* (P, it) { SC.playing = P; try { return yield* it; } finally { SC.playing = null; if (LIFE.ML && !P._self) LIFE.ML.rebase(P); /* 방금 함께 논 아이를 다음 달 기록에서 「새로 알게 되었다」고 했다 */ } };
 // 할 일 판. 엔진의 네 칸 가운데 소속·나·세상을 그 일을 볼 자리에서 연다(v4/flow.js 아래 단추). 한 번 열면 한 철 뒤에 다시 열린다
 SC.canBoard = (P, k) => !busy9(P) && P.age >= (k === '세상' ? 15 : 12) && !(k === '소속' && !P.member && !P.force) && now(P) - ((st(P).board || {})[k] ?? -9) >= 3;
 SC.board = (P, k) => { if (!SC.canBoard(P, k)) return false; SC.job = { board: k }; F().settle('scene'); return true; };

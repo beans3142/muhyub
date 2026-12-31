@@ -6,7 +6,7 @@ const R=LIFE.REL;if(!R)return;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state={seed:null,query:'',scope:'main',open:null,more:{}},STEP=14;
 const has=(n,...l)=>(n.rels||[]).some(r=>l.includes(r));
-const role=n=>(n.rels||[]).filter(r=>!['아는 사람','제안자','가족'].includes(r)).slice(0,2).join(' · ')||((n.rels||[]).includes('가족')?'가족':'아는 사람');
+const role=n=>(n.rels||[]).filter(r=>!['아는 사람','제안자','가족'].includes(r)).slice(0,2).map(r=>r==='형제자매'&&LIFE.kinWord&&Game.P&&LIFE.kinWord(Game.P,n)||r).join(' · ')||((n.rels||[]).includes('가족')?'가족':'아는 사람');
 const nm=id=>(PLACES2[id]||{}).n||'';
 const unk=n=>typeof unkName==='function'&&unkName(n.name);
 const call=n=>unk(n)?'???':n.name;
@@ -27,16 +27,17 @@ function match(P,x,q){
  const n=x.n,k=R.knowledge(P,n),t=[unk(n)?'':n.name,(n.rels||[]).join(' '),n.role,k>=2?n.org:'',k>=2?n.title:'',k>=3?n.temper:'',n.epithet,nm(x.at),(PLACES2[x.at]||{}).r].join(' ').toLowerCase();
  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w));
 }
+const home9=(P,n)=>n.alive!==false&&has(n,'아버지','어머니','할아버지','할머니','형제자매','자식')&&!n.apart&&!n.far&&!n.missing&&n.home===P.home&&P.place===P.home&&(n.age<18||P.age<18); // 한 지붕 아래 사는 식구
 const YR=n=>LIFE.yearsWord?LIFE.yearsWord(n):'';
 function where(P,x){
  const n=x.n;if(x.dead)return '세상을 떠났다';if(n.missing)return '어디에 있는지 모른다';
  if(!x.at)return n.alive===false||x.v.why==='어디 사는지 모른다'?'':'어디 사는지 모른다';if(P.road)return x.at===P.road.from&&has(n,'배우자')?'집에 있다':nm(x.at);
- if(x.at===P.place)return has(n,'배우자')?'함께 산다':'같은 고을';const mo=LIFE.GO.plan(P,x.at,{round:true}).mo;return `${nm(x.at)}, ${LIFE.GO.road(mo)}`;
+ if(x.at===P.place)return has(n,'배우자')||home9(P,n)?'한집에 산다':'이 고을 사람';const mo=LIFE.GO.plan(P,x.at,{round:true}).mo;return `${nm(x.at)}, ${LIFE.GO.road(mo)}`;
 }
 function row(P,x){
- const n=x.n,k='n:'+n.id,open=state.open===n.id,known=R.knowledge(P,n),fam=known>=2||has(n,...FAM),last=n.observed,away=R.away(P,n),pic=away&&last&&!((last.age??n.age)<16&&n.age>=16)?Object.assign({},n,{age:last.age,realm:last.realm,stage:last.stage}):n,face=fam&&!x.dead||fam?npcFace(pic,P):null;
- const st=x.dead?'':n.trouble?'곤란한 일이 있다':R.attitude&&R.attitude(P,n)||R.label(P,n),g=x.dead||x.g==null||x.g<2||has(n,'배우자')?'':`${YR(x.g)} 못 봤다`;
- const act=x.dead?'':WAY.act(P,n);
+ const n=x.n,k='n:'+n.id,open=state.open===n.id,last=n.observed,away=R.away(P,n),pic=away&&last&&!((last.age??n.age)<16&&n.age>=16)?Object.assign({},n,{age:last.age,realm:last.realm,stage:last.stage}):n,face=unk(n)?null:npcFace(pic,P); /* 만나 본 사람은 얼굴이 뜬다. 전에는 잠깐 마주친 사람이 「人」으로 비어 있었다(2026-12-31 사용자 「사람 사라짐 이슈」) */
+ const st=x.dead?'':n.trouble?'곤란한 일이 있다':R.attitude&&R.attitude(P,n)||R.label(P,n),g=x.dead||!R.away(P,n)||x.g==null||x.g<2||has(n,'배우자')?'':`${YR(x.g)} 못 봤다`;
+ const act=x.dead||home9(P,n)&&x.v.why&&P.age<10?'':WAY.act(P,n);
  return `<div class="bp${open?' open':''}${x.dead?' dead':''}${has(n,'원수','숙적')?' foe':''}" data-person="${n.id}"><button type="button" class="bp-m" data-bp="${n.id}" aria-expanded="${open}"><span class="bp-f">${face?imgTag(face,'',true):'<i aria-hidden="true">人</i>'}</span><span class="bp-t"><b>${E(call(n))}</b> <em>${E(role(n))}</em><small>${[st,g].filter(Boolean).map(E).join(' · ')}</small><small class="bp-w">${E(where(P,x))}</small></span></button><div class="bp-a">${act}</div>${WAY.opened(k)&&x.at&&x.v.ok?WAY.plan(P,x.at,n):''}${open?detail(P,n):''}</div>`;
 }
 function detail(P,n){

@@ -74,6 +74,7 @@ R.label = function(P,n) {
   if ((n.bond || 0) >= 60 && (n.mem?.length || 0) + e.length >= 3) return '여러 일을 함께 겪었다';
   return n.far ? '한동안 만나지 못했다' : '서로 알아 가는 중이다';
 };
+const HOUSE = ['아버지','어머니','할아버지','할머니','외할아버지','외할머니','형제자매','자식'];
 // 이 사람이 나를 어떻게 여기는가(v3 설계 5.2). 알 만큼 알아야 보인다. 숫자가 아니라 말로.
 R.attitude = function(P,n) {
   if (R.knowledge(P,n) < 2 || n.alive === false) return '';
@@ -81,6 +82,8 @@ R.attitude = function(P,n) {
   if (['hostile','disown'].includes(n.cut?.m) || has(n,['원수','숙적']) || s.resentment >= 35) return s.resentment >= 60 ? '나를 원수로 여긴다' : '아직 나를 탓한다';
   if (has(n,['수하','제자'])) return (s.loyalty || 0) >= 50 ? '나를 따를 만한 윗사람으로 여긴다' : n.rpRestless ? '마음이 다른 곳에 가 있다' : '아직 나를 지켜보는 중이다';
   if (has(n,['스승','사부'])) return gap >= 1 ? '나를 자랑스럽게 여기면서도 조금 어려워한다' : (n.bond || 0) >= 50 ? '나를 아끼는 제자로 여긴다' : '아직 나를 가르칠 것이 많은 아이로 본다';
+  /* 한집 식구는 무공의 높낮이로 나를 재지 않는다(2026-12-31 사용자 그림: 어머니가 「나를 아직 한 수 아래로 본다」) */
+  if (has(n,HOUSE)) { const b = n.bond || 0; if (has(n,['아버지','어머니','할아버지','할머니','외할아버지','외할머니'])) return b >= 30 ? (P.age < 15 ? '나를 아낀다' : gap >= 1 ? '나를 자랑으로 여긴다' : '늘 나를 걱정한다') : b >= 0 ? '나를 엄하게 대한다' : '나를 못마땅해한다'; if (has(n,['자식'])) return b >= 30 ? '나를 잘 따른다' : b >= 0 ? '나를 어려워한다' : '내게 마음을 닫았다'; return b >= 25 ? older < 0 ? '나를 잘 따른다' : '나를 잘 챙긴다' : b >= 0 ? '나와 아직 데면데면하다' : '나를 고깝게 여긴다'; }
   if ((n.owe || 0) > 0) return '내게 빚을 졌다고 여긴다';
   if (gap >= 3 && (n.bond || 0) < 40) return '내 무공을 두려워한다';
   if (gap >= 2) return '내 무공을 어려워한다';
@@ -297,7 +300,9 @@ R.trainingYear = function(P,cnt) {
 // 마지막 만남의 정보. 멀리 떨어진 사람의 현재 경지·직책을 자동으로 알아내지 않는다.
 R.away = (P,n) => L.CONT?L.CONT.contact(P,n)!=='visit':!has(n,['배우자']) && !(P.age<15 && has(n,['아버지','어머니','형제자매'])) &&
   !(n.contact==='near' || P.member && n.fid===P.member.fid && !n.far) && (P.year-(n.met ?? n.since ?? P.year)>1 || !!n.far || !!n.missing);
-R.deathKnown = (P,n) => n.alive===false && (!R.away(P,n) || n.deathKnown || n.observed?.alive===false || n.newsY >= (n.died ?? Infinity));
+// 집에서 자라던 때에 여읜 식구는 소식을 기다릴 사람이 아니다. 전에는 태어나고 이레 만에 여읜 아버지가 「소식이 끊긴 사람 · 여섯 해 못 봤다」로 떴다(2026-12-31 사용자 그림)
+R.lostYoung = (P,n) => n.alive===false && !n.missing && has(n,HOUSE) && n.home===P.home && (n.died==null || n.died-(P.year-P.age)<=(P.flags.sectAt?.age ?? 12));
+R.deathKnown = (P,n) => n.alive===false && (!R.away(P,n) || R.lostYoung(P,n) || n.deathKnown || n.observed?.alive===false || n.newsY >= (n.died ?? Infinity));
 R.see = function(P,n) {
   if(!n || !P.bonds?.includes(n))return;
   n.observed={year:P.year,alive:n.alive!==false,age:n.age,realm:n.realm||0,stage:n.stage||0,org:n.org||'',title:n.title||'',home:n.home||null};
@@ -321,7 +326,7 @@ L.npcProse=function(P,n){
   const fields=rows.filter(([key])=>['나이','하는 일','사는 곳','경지','병기술','처음 만남'].includes(key));
   const facts=rows.filter(([key])=>k>=3&&['성정','좋아하는 것','싫어하는 것','사연'].includes(key)).map(([key,v])=>key+': '+v);
   if(away)facts.unshift(last?`${L.whenWord(P,last.year)} 직접 만난 기억이다. 그 뒤로 달라졌는지는 아직 모른다.`:'요즘 어떻게 지내는지는 아직 모른다.');
-  if(k<2)facts.push('잠깐 마주쳤을 뿐이다. 성격이나 속사정은 아직 알지 못한다.');
+  if(k<2)facts.push((has(n,['벗','정인','의형제','배우자'])||(n.bond||0)>=35?'가까이 지내지만 ':'오래 겪은 사이가 아니라 ')+'성격이나 속사정은 아직 다 알지 못한다.');
   // 곁에서 보는 사람이면 다친 데, 요즘 하는 수련, 가까운 싸움과 함께 다녀서 좋은 점까지 적는다(v2/engine/systems/growth.js, compfx.js)
   const now=k>=2&&!away?[L.GROW&&L.GROW.lifeLine&&L.GROW.lifeLine(P,n),L.CF&&L.CF.line(P,n)].filter(Boolean).join(' '):'';
   const got=k>=3&&!away&&L.GROW&&L.GROW.gotOf?L.GROW.gotOf(P,n):[];if(got.length)facts.push('살면서 얻은 특성: '+got.join(', '));
