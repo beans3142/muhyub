@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `7c7d23fcee6719a92ca9eff5d392606f17e2624f6dd92851585b81a3b56b2dab`
+런타임 지문: `092621588a031eefba786d99ab138edffd7ac8fd04ade8e9f6a2d2490a6b52f3`
 
 ## 도메인별 핵심 경로
 
@@ -1370,8 +1370,13 @@ base: `(없음)`
 | [ui/natureart.js](../../../ui/natureart.js) | 136 | v2/index.html #759 |
 | [ui/peaks.js](../../../ui/peaks.js) | 110 | v2/index.html #766 |
 | [ui/piece_carve.js](../../../ui/piece_carve.js) | 58 | 직접 src 목록 없음 |
-| [ui/piece_fine.js](../../../ui/piece_fine.js) | 68 | 직접 src 목록 없음 |
-| [ui/piece_fine_leads.js](../../../ui/piece_fine_leads.js) | 150 | 직접 src 목록 없음 |
+| [ui/piece_fine.js](../../../ui/piece_fine.js) | 70 | 직접 src 목록 없음 |
+| [ui/piece_fine_cast.js](../../../ui/piece_fine_cast.js) | 583 | 직접 src 목록 없음 |
+| [ui/piece_fine_cast2.js](../../../ui/piece_fine_cast2.js) | 237 | 직접 src 목록 없음 |
+| [ui/piece_fine_cast3.js](../../../ui/piece_fine_cast3.js) | 221 | 직접 src 목록 없음 |
+| [ui/piece_fine_cast4.js](../../../ui/piece_fine_cast4.js) | 170 | 직접 src 목록 없음 |
+| [ui/piece_fine_cast5.js](../../../ui/piece_fine_cast5.js) | 174 | 직접 src 목록 없음 |
+| [ui/piece_fine_leads.js](../../../ui/piece_fine_leads.js) | 155 | 직접 src 목록 없음 |
 | [ui/piece_leads.js](../../../ui/piece_leads.js) | 199 | 직접 src 목록 없음 |
 | [ui/pieces.js](../../../ui/pieces.js) | 323 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #920 |
