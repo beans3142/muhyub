@@ -587,7 +587,8 @@ const ROLE_CLS = [
   [/국숫집 주인|국밥집 주인|떡집|두부집|두부 장수|주걱|부엌|어멈|만두|술상/, { inn: 26, civ: 6 }],
   [/외팔이 낫꾼|보호비|덩치|앞잡이|거친 사내|뒤를 밟는|문패 돌리는|수금꾼|소식 파는|소문 파는|빚지고|죄를|죄수|곰보|끌려온/, { shady: 20, black: 18, civ: 8 }],
   [/도적|강도$/, { black: 26 }],
-  [/수레|마부|낙타|몰이|인부|잡역|지게|들것|우물 파는|창고지기|곳간지기|산지기|무덤지기|집지기|문지기|불목하니|짐 지는|짐을 지는|마당 쓰는|심부름꾼|종지기/, { porter: 24, civ: 8 }],
+  [/창고지기|곳간지기/, { merchant: 24, scholar: 8 }], // 장부와 열쇠를 맡은 사람이지 짐꾼이 아니다(2026-12-31 플레이 피드백)
+  [/수레|마부|낙타|몰이|인부|잡역|지게|들것|우물 파는|산지기|무덤지기|집지기|문지기|불목하니|짐 지는|짐을 지는|마당 쓰는|심부름꾼|종지기/, { porter: 24, civ: 8 }],
   [/이발장이|염색|직조|대목$|명장$|석수|재봉|침모/, { craft: 24, civ: 5 }],
   [/심마니/, { herb: 26 }], [/침구사|접골|독의|독공/, { med: 28 }], [/장구잡이|줄 타/, { troupe: 26, artist: 14 }],
   [/^사절$|하녀|시동|충복|살림 맡은|밥을 (?:날라|놓는)/, { steward: 22, civ: 8 }],
@@ -977,7 +978,10 @@ function namedStage(id, age) {
   if (alts.length < 2 || age == null) return id;
   return alts.sort((a, b) => Math.abs(PORTRAIT_META[a].age - age) - Math.abs(PORTRAIT_META[b].age - age))[0];
 }
+// 문서에 생김새가 적혀 있으나 제 그림이 없는 이름난 사람: 적힌 모습에 가장 가까운 그림을 붙박아 쓴다
+const FACE_OF = { 사공량: 'C10_n3' }; // 마른 몸, 창백한 얼굴, 짧은 칼 두 자루
 function npcFace(n, P) {
+  if (n && !n.face && FACE_OF[n.name] && n.fid === 'demon' && hasArt(FACE_OF[n.name])) return FACE_OF[n.name];
   // 사이드 스토리가 정해 준 얼굴(v2/engine/activities/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
   if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) { const f = n.fid && L.facDef(n.fid); const c = f ? facPaint(f, n.face) : n.face; return c.includes('~') ? c : keyPal(c, n.name || n.role || c, n.wb); } // 키 색 무복이면 그 세력 색을, 키 색 평상복이면 사람마다 다른 옷 색을 입힌다
   if (n && (n.beast || BEAST_ROLE.test(n.role || ''))) { return window.BEASTART ? BEASTART.pick(n.name) : null; } // 짐승에게 사람 얼굴을 빌려 주지 않는다. 제 그림(ui/beastart.js)이 있으면 그것을, 없으면 v4 지도 위의 그 짐승만 보인다
@@ -1653,7 +1657,7 @@ function recordEnding(P, e) {
 
 // ---------- 기록 한 줄 목록 ----------
 // P.log의 해마다 카드에서 줄을 꺼낸다. 각 줄은 { age, year, place, m, t, cls }
-function allLines(P, exclude) { const out = []; for (const c of P.log) for (const l of c.lines) if(!exclude||!exclude.has(l))out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '', full: l.full, _tt: l._tt }); return out; }
+function allLines(P, exclude) { const out = []; for (const c of P.log) for (const l of c.lines) if(!exclude||!exclude.has(l))out.push({ age: c.age, year: c.year, place: c.place, m: l.m, t: l.t, cls: l.cls || '', full: l.full, _tt: l._tt, _sp: l._sp }); return out; }
 const plain = t => String(t || '').replace(/<[^>]+>/g, '');
 // 갈림길 본문을 고른 뒤 기록에 다시 찍는 일(말투 바꿈 때문에 글자가 조금 다르다)을 잡는다: 따옴표·공백을 뺀 앞 30자
 const sameHead = t => { const s = plain(String(t || '').split('<div class="sense">')[0]).replace(/[\s"“”'⁠⁣.,…!?]/g, ''); return s.length >= 30 ? s.slice(0, 30) : ''; };

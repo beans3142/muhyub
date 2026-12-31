@@ -880,7 +880,7 @@ function learn(P, def, how) {
   if (isDemonArt(def) && !a.lock && def.k === '심법' && !P.flags.maHeart && !(P.member && facDef(P.member.fid).t === '정' && P.align >= 0)) {
     const q = qn(P), old = heartArt(P); P.flags.maHeart = def.n; P.qi = Math.round(P.qi * 0.75); q.jeong = 0; q.ma = Math.min(100, q.ma + 20); P.align -= 10;
     for (const b of P.arts) if (b !== a && isPureArt(b.def)) b.dim = 0.8;
-    say(P, `「${def.n}」의 구결대로 단전을 다시 세웠다. ${old && old !== a ? '「' + old.def.n + '」' + J(old.def.n, '으로').slice(String(old.def.n).length) + ' 쌓은 내공의 넷 중 하나는 흩어지고, 남은 것은 검붉게 물들었다.' : '몸 안의 기운이 검붉게 물들었다.'} ${P.arts.some(b => b.dim) ? '불가·도가의 맑은 무공은 이제 손에서 겉돈다.' : ''} 이제부터 내 무공의 뿌리는 마공이다.`.replace(/  +/g, ' '), 'big'); P.events.push(`${P.age}세에 「${def.n}」${J(def.n, '으로').slice(String(def.n).length)} 단전을 다시 세웠다`);
+    say(P, `「${def.n}」의 구결대로 ${old && old !== a ? '단전을 다시 세웠다' : '단전에 첫 기운을 앉혔다'}. ${old && old !== a ? '「' + old.def.n + '」' + J(old.def.n, '으로').slice(String(old.def.n).length) + ' 쌓은 내공의 넷 중 하나는 흩어지고, 남은 것은 검붉게 물들었다.' : '몸 안의 기운이 검붉게 물들었다.'} ${P.arts.some(b => b.dim) ? '불가·도가의 맑은 무공은 이제 손에서 겉돈다.' : ''} 이제부터 내 무공의 뿌리는 마공이다.`.replace(/  +/g, ' '), 'big'); P.events.push(`${P.age}세에 「${def.n}」${J(def.n, '으로').slice(String(def.n).length)} ${old && old !== a ? '단전을 다시 세웠다' : '첫 내공을 쌓기 시작했다'}`);
   }
   if (isDemonArt(def) && !a.lock) { const q = qn(P), first = !P.arts.some(b => b !== a && isDemonArt(b.def)); q.ma = Math.min(100, q.ma + (def.k === '심법' ? 8 : 4)); if (first) say(P, `첫 구결을 따라 기운을 돌리자 속이 뒤틀리고 입안에 쇠맛이 돌았다. 대신 몸 안에서 무언가 사납게 깨어났다.`, 'big'); }
   if (def.g === '신공') addAch(P, '신공');
@@ -5290,7 +5290,7 @@ function* pathEvents(P) {
     // 네 번째 길은 처지에 맞는 것 하나: 글을 읽었으면 과거(사내만 본다, 원장 L-A059), 마음이 어두우면 흑도, 아니면 출가
     const side = P.sex !== 'f' && P.origin.status !== '천민' && !cultBorn && baseOf(P, '학식') > 10 && !hasTrait(P, '문맹') ? 'exam' : !P.member && P.align < 0 ? 'black' : !P.member ? 'monk' : null;
     if (side) { options.push(side === 'exam' ? [`${out}과거를 본다`, '글공부로 벼슬길에'] : side === 'black' ? ['흑도에 든다', '뒷골목 방회'] : ['출가한다', '절이나 도관에 든다']); acts.push(side); }
-    const cat = `${((G.ACTS_TEXT && G.ACTS_TEXT.comingOfAge && G.ACTS_TEXT.comingOfAge(P)) || '열다섯, 성인식을 치렀다. 이제 어떤 길을 갈지 정해야 한다.').replace(/ ?이제 어떤 길을 갈지 정해야 한다\.$/, '')} 상을 물릴 때쯤 구경 온 ${craft.n} 하나가 내 손을 뒤집어 보았다. "쓸 만한 손이다. 갈 데가 없으면 내 밑으로 오너라. 너는 어쩔 셈이냐?"`; // 누가 머리를 올려 주는지(data/act_trial.js, 2026-12-21)
+    const cat = `${((G.ACTS_TEXT && G.ACTS_TEXT.comingOfAge && G.ACTS_TEXT.comingOfAge(P)) || '열다섯, 성인식을 치렀다. 이제 어떤 길을 갈지 정해야 한다.').replace(/ ?이제 어떤 길을 갈지 정해야 한다\.$/, '')} 상을 물릴 때쯤 구경 온 ${craft.n} 한 사람이 내 손을 뒤집어 보았다. "쓸 만한 손이다. 갈 데가 없으면 내 밑으로 오너라. 너는 어쩔 셈이냐?"`; // 누가 머리를 올려 주는지(data/act_trial.js, 2026-12-21)
     const ch = yield { ask: '성인식', fork: 4, noVar: true, text: cat, options }; // noVar: 잔칫상 앞에서 「책을 다시 펼쳐 읽는다」 같은 평소의 길이 끼어들지 않는다
     say(P, cat, 'path'); /* 물음 글과 같은 줄로 적어 기록에 두 번 남지 않게(2026-12-15 정독) */ say(P, `▸ ${options[ch][0]}`, 'pick');
     let act = acts[ch];

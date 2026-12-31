@@ -520,7 +520,7 @@ function drawn(P, c, ev, all, cap) {
   return got.length >= 2 ? got.map(x => all[x.i]) : all.slice(0, cap);
 }
 function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, full = false }) { // here: 첫 줄이 서술이어도 그 사람이 처음부터 서 있다
-  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); if (P.auto || P.quietSkip && !full) return; const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
+  const i = I(), n = c.n, { out, label } = parse(src), log = (t, k, sp) => { const n0 = P.card ? P.card.lines.length : 0; i.say(P, i.OWN + t, k || 'bond', P.month); const l = P.card && P.card.lines, x = l && l.length > n0 && l[l.length - 1]; if (x && sp) x._sp = 1; /* 이름을 앞세운 말. 결과 창이 그 사람의 말로 묶는다 */ if (P.auto || P.quietSkip && !full) return; if (x) x._tt = 1; /* 장면에서 이미 읽은 글. 결과창과 「그동안」에 다시 싣지 않는다 */ }; // 대본의 낱말은 쓴 그대로 남긴다(산채 사람의 생에서도 화산의 산문은 산문이다)
   log(title, c.e && c.e.small ? 'bond' : 'big');
   let k = 0, beats = [], first = true, guard = 0; const picks = [];
   // 처음 만난 사람은 글에 이름이 나올 때까지 이름표가 ???다(docs/rules/events.md E9). 대본 어디에도 이름을 밝히는 말이 없으면 가리지 않는다
@@ -534,7 +534,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
     if (x.alt) { const g = [x]; while (out[k] && out[k].alt === x.alt) g.push(out[k++]); x = LIFE.DRAW ? LIFE.DRAW.lead(P, c, g, test) : g.find(q => !q.cond || test(c, q.cond)); if (!x) continue; }
     if (x.cond && !test(c, x.cond)) continue;
     if (x.k === 'nar') { const t = fill(c, x.t); if (hid && t.includes(n.name)) hid = false; if (veil) veil.hear(t); beats.push({ t }); log(t); }
-    else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나'; let who = fill(c, x.who); if (hid && t.includes(n.name)) hid = false; if (hid && who === n.name) who = '???'; const nm = who; if (veil) { veil.hear(t); if (!me && veil.hid(who)) who = '???'; } beats.push({ who: me ? myName(P) : who, nm: nm === who ? undefined : nm /* 이름은 가려도 얼굴은 그 사람이다 */, me, lead: !!n && (nm === n.name || nm === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`); }
+    else if (x.k === 'say') { const t = fill(c, x.t), me = x.who === '나'; let who = fill(c, x.who); if (hid && t.includes(n.name)) hid = false; if (hid && who === n.name) who = '???'; const nm = who; if (veil) { veil.hear(t); if (!me && veil.hid(who)) who = '???'; } beats.push({ who: me ? myName(P) : who, nm: nm === who ? undefined : nm /* 이름은 가려도 얼굴은 그 사람이다 */, me, lead: !!n && (nm === n.name || nm === '???') /* 통성명하기 전의 얼굴 */, dir: fill(c, x.dir), t }); log(`${me ? myName(P) : who}${x.dir ? `, ${fill(c, x.dir)}` : ''}. "${t}"`, null, 1); }
     else if (x.k === 'bg') { bg = x.bg; beats.push({ bg }); }
     else if (x.k === 'go') k = jump(x.to);
     else if (x.k === 'fx') yield* apply(P, c, x.fx);

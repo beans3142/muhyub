@@ -47,7 +47,7 @@ T.play = async function (seg, P, o = {}) {
   if (seg.first && seg.beats.length || !S || S.id !== seg.id + ':' + seg.ev) S = { id: seg.id + ':' + seg.ev, snap: o.snap || L.snapshot(P), held: [], pick: null, n: 0, nested: !!o.snap, bg: seg.bg, hid: false };
   S.npc = seg.npc || null; if (seg.bg) S.bg = seg.bg;
   const beats = S.held.concat(seg.beats); S.held = []; const end = () => { const s = S; S = null; return s; };
-  if (!seg.opts && P.quietSkip) { S.held = beats; if (seg.end) end(); return null; } // 「넘기기」: 고를 것이 없는 말은 기록에만 남긴다
+  if (!seg.opts && P.quietSkip && !S.pick /* 고른 뒤의 답은 보인다 */) { S.held = beats; if (seg.end) end(); return null; } // 「넘기기」: 고를 것이 없는 말은 기록에만 남긴다
   if (!seg.opts && !beats.some(b => b.t)) { if (beats.length) S.held = beats; if (seg.end) end(); return null; }
   const pages = T.pages(beats, NARROW()), deltas = seg.end ? L.diff(P, S.snap) : [], npc = seg.npc;
   const q = { ask: seg.title, text: beats.filter(b => b.t).map(b => b.who ? `“${b.t}”` : esc(b.t)).join(' '), options: seg.opts ? seg.opts.map(t => [t, '']) : [['계속', '']], who: npc || undefined, month: P.month, step: S.n ? 1 : 0,

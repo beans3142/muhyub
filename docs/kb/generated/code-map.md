@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f79dcce515c2c0755869d225aae8fd5d51bfc03ad150f699fba0582f6f4abb03`
+런타임 지문: `9f2b220103b5d3124fc9591b249e498982c14b4aa747a81b3819236ee0bb765d`
 
 ## 도메인별 핵심 경로
 
@@ -1357,7 +1357,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2090 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2094 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #925 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1546,7 +1546,7 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 335 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 339 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
@@ -1598,7 +1598,7 @@ base: `(없음)`
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
 | [v4/todo.js](../../../v4/todo.js) | 69 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 120 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 124 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 139 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
@@ -2114,7 +2114,7 @@ base: `(없음)`
 | [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 832 | v2/index.html #619 |
 | [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 933 | v2/index.html #617 |
 | [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 991 | v2/index.html #615 |
-| [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 674 | v2/index.html #616 |
+| [v2/data/calling/merchant.js](../../../v2/data/calling/merchant.js) | 676 | v2/index.html #616 |
 | [v2/data/calling/office.js](../../../v2/data/calling/office.js) | 518 | v2/index.html #618 |
 | [v2/data/camps.js](../../../v2/data/camps.js) | 326 | v2/index.html #449, v2/index.html #783 |
 | [v2/data/cast-portraits.js](../../../v2/data/cast-portraits.js) | 1047 | v2/index.html #814 |
@@ -2281,7 +2281,7 @@ base: `(없음)`
 | --- | --- | --- |
 | [tools/README.md](../../../tools/README.md) | 32 | 직접 src 목록 없음 |
 | [tools/assets/add_growth_rows.py](../../../tools/assets/add_growth_rows.py) | 26 | 직접 src 목록 없음 |
-| [tools/assets/age_sets.py](../../../tools/assets/age_sets.py) | 574 | 직접 src 목록 없음 |
+| [tools/assets/age_sets.py](../../../tools/assets/age_sets.py) | 577 | 직접 src 목록 없음 |
 | [tools/assets/age_split.py](../../../tools/assets/age_split.py) | 73 | 직접 src 목록 없음 |
 | [tools/assets/art_matte.py](../../../tools/assets/art_matte.py) | 28 | 직접 src 목록 없음 |
 | [tools/assets/art_roster.py](../../../tools/assets/art_roster.py) | 151 | 직접 src 목록 없음 |
