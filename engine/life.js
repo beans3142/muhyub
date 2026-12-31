@@ -7695,7 +7695,7 @@ function loveMeetScene(P, n, r) {
 function confessScene(P, n, ok) {
   const nm = n.name, sd = loveSide(P, n), war = P.era && P.era.dz && P.era.dz.war >= 0.5, deep = n.bond >= 50;
   const mem = LIFE.LOVE && LIFE.LOVE.memory(P, n); // 함께 지난 일 하나를 꺼낸다(2026-12-09 사용자 불만: 감정선 없이 고백)
-  const say1 = lay(`${LOVE_AT[SEASON(P.month)] || '해 질 녘에'}, ${nm}에게 오래 품은 말을 꺼냈다.`, mem && `${mem}부터였는지도 모른다.`,
+  const say1 = lay(P._walk9 ? `나란히 걷다가 걸음을 멈추고 ${nm}에게 오래 품은 말을 꺼냈다.` : `${LOVE_AT[SEASON(P.month)] || '해 질 녘에'}, ${nm}에게 오래 품은 말을 꺼냈다.`, mem && `${mem}부터였는지도 모른다.`,
     `"${war ? '내일 칼을 들고 나설지 모른다. 그 전에 꼭 말해 두고 싶었다. ' : ''}${deep ? '네가 웃으면 하루가 다 괜찮아진다. ' : ''}좋아한다."`,
     sd.sect && '사문의 규율이 머리를 스쳤지만 말은 이미 나와 버렸다.');
   const say2 = ok ? lay(
@@ -7792,18 +7792,22 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   n.met = P.year; n.dateY = P.year;
   /* 같은 나들이를 같은 사람과 네 번 했다(2026-12-16 정독: 「함께 장을 보며 흥정을 했다」). 이미 한 것은 다 돌고 나서 다시 */
   const du = n.dateUsed || (n.dateUsed = []), DL = gateIn(P) ? DATE.filter(d => !/장터|등불 축제/.test(d[2])) : DATE /* 산문 안에 있는 몸은 장터와 축제에 가지 못한다 */, dl = DL.filter(d => !du.includes(d[0])); if (!dl.length) du.length = 0;
+  if (!P._walk9) { /* 지도 화면에서 방금 둘이 걷고 온 길이면(v4/bond.js) 다른 날의 나들이를 덧붙이지 않는다. 눈 오는 낮에 「비 오는 날 우산을 함께 썼다」가 이어졌다 */
   const [txt, st, mem] = pk(P, dl.length ? dl : DL); du.push(txt);
   const r = check(P, st, 45, 0, `${txt} · 연정`);
   n.bond += r.crit ? 15 : r.ok ? 9 : r.fum ? -5 : 2;
   if (r.ok) { know(P, n); if (LIFE.LOVE) LIFE.LOVE.mark(P, n, mem); }
   const deep = n.rels.some(x => ['정인', '혼약'].includes(x));
   say(P, `${txt.includes('{n}') ? txt.replace('{n}이', J(n.name, '이가')).replace('{n}', n.name) : `${J(n.name, '과와')} ${txt}`}. ${r.ok ? pk(P, deep ? ['말없이 걸어도 어색하지 않았다.', '헤어질 때 다음에 만날 날부터 정했다.', `${J(n.name, '이가')} 요즘 걱정거리를 먼저 털어놓았다.`, '둘이 아는 사람들 이야기로 해가 졌다.'] : ['한 걸음 가까워졌다.', '헤어질 때 손끝이 스쳤다.', '처음으로 둘이 크게 웃었다.', '돌아오는 길이 짧게 느껴졌다.']) : pk(P, ['말이 자꾸 엇갈렸다.', '사소한 일로 언성이 높아졌다.', '돌아오는 길 내내 말이 없었다.', `${J(n.name, '이가')} 딴생각을 하는 것 같았다.`])}`, 'love', P.month);
+  }
   if (n.rels.includes('마음에 둔 사람') && n.bond >= 30 && ((n.court && n.court.n >= 2) || n.wasClose) /* 함께 지난 일이 둘은 쌓여야 고백한다(2026-12-09) */ && !(n.confY > P.year - 2 * 2 ** Math.min(3, (n.confNo || 1) - 1)) /* 거절당할수록 다시 털어놓는 틈이 두 해·네 해·여덟 해로 벌어진다(원장 L-A009) */ && !(n.waitY > P.year - 2 * 2 ** Math.min(4, (n.waitN || 1) - 1)) && !(n.elseY > P.year - 3)) { // '아직이다'면 두 해, 딴 사람을 마음에 두었다는 말을 들었으면 세 해는 다시 묻지 않는다(2026-12-04 QA: 고백 다섯 번) // 거절당한 고백을 같은 해에 되풀이하지 않는다
     // 2026-12-09 선택지 세분화: 얼굴만이 아니라 글·선물·함께 지난 일로도 털어놓을 수 있다. 고른 길에 따라 받아 줄 가능성이 달라진다
     const way = [['마음을 털어놓는다', '받아 줄지는 모른다', 0, 1], ['아직은 미룬다', '', 0, 1]]; /* 「아직이다」였을 때 대응 층이 맨 끝 「마음을 접는다」를 물러서는 길로 읽었다(2026-12-22) */
+    if (!P.walks) { /* 지도 화면에서는 같은 뜻의 길을 늘어놓지 않는다(2026-12-31 사용자). 노리개는 선물로 따로 건넨다 */
     if (baseOf(P, '학식') >= 60) way.push(['밤새 쓴 서신으로 마음을 전한다', '말보다 글이 나을지도 모른다', (baseOf(P, '학식') - 50) / 250, 0]);
     if ((P.wealth || 0) >= 5) way.push(['노리개를 마련해 건네며 털어놓는다', '돈이 조금 든다', 0.05, 1]);
     if ((n.court && n.court.n >= 3) || n.wasClose) way.push(['둘이 자주 가던 곳에서 털어놓는다', '함께 지난 일이 힘이 될 것 같다', 0.06, 1]);
+    }
     // 2026-12-21 플레이: 「만나면 무조건 혼인해야 한다」. 미루기만 있고 그만두는 길이 없었다. 마음을 접는 길을 늘 둔다
     if (way.length > 3) way.splice(2, way.length - 2, way.slice(2).sort((a, b) => b[2] - a[2])[0]); // 털어놓는 다른 방법은 가장 힘이 되는 것 하나만: 넷 안에 미루는 길과 접는 길이 늘 선다
     const wl = way.map(w => [w[0], w[1]]); wl.push(['마음을 접는다', '이 사람과는 여기까지다']);
@@ -7821,25 +7825,25 @@ function* loveStep(P, sch) { if (P.plan === '폐관') return; // 문을 건 해�
   } else if (n.rels.includes('정인') && !n.noWed && n.bond >= 60 && P.year - (n.loverY ?? n.since ?? 0) >= 1 && (!n.court || n.court.n >= 3 || n.wasClose) /* 정인으로 한 해는 지나고 함께 지난 일이 셋은 쌓여야 청혼한다(2026-12-09) */ && !(n.propWaitY > P.year - 2 * 2 ** Math.min(4, (n.propWaitN || 1) - 1)) /* '아직이다'면 두 해·네 해·여덟 해 뒤에 다시 묻는다 */ && !P.bonds.some(b => b !== n && b.alive && (b.rels || []).includes('배우자'))) { // 산 배우자가 있으면 청혼하지 않는다(2026-12-06 check_bonds_view 두 배우자)
     // 2026-12-09 선택지 세분화: 집안 어른께 먼저 인사드리는 길(처지가 벌어졌으면 벽이 낮아진다), 돈이 넉넉하면 예물부터 갖추는 길
     const po = [['청혼한다', ''], ['아직은 미룬다', '']]; /* 대응 층이 맨 끝 「헤어지자고 한다」를 물러서는 길로 읽지 않게(2026-12-22) */
-    if (P.age >= 18 && (P.wealth || 0) >= 30) po.push(['예물을 갖추고 정식으로 청혼한다', '돈이 든다. 어른들의 반대가 누그러질 것 같다']);
+    if (P.age >= 18 && (P.wealth || 0) >= 30) po.push([P.walks ? '먼저 중매를 넣어 어른들께 여쭌다' : '예물을 갖추고 정식으로 청혼한다', '돈이 든다. 어른들의 반대가 누그러질 것 같다']);
     // 2026-12-21 플레이: 정인이 되면 혼인 말고 갈 데가 없었다. 혼인 없이 곁에 두는 길, 헤어지는 길을 늘 둔다
-    const iNo = po.push(['혼인은 하지 않겠다고 털어놓는다', '곁에는 남는다. 서운해할 것이다']) - 1, iBreak = po.push(['헤어지자고 한다', '정인의 연을 끊는다']) - 1;
-    const ch0 = yield { ask: '청혼', text: `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: po, who: n };
+    const iNo = po.push(['혼인은 하지 않겠다고 털어놓는다', '곁에는 남는다. 서운해할 것이다']) - 1, iBreak = P.walks ? -1 : po.push(['헤어지자고 한다', '정인의 연을 끊는다']) - 1; /* 지도 화면에서는 헤어지자는 말을 부탁하기에서 따로 꺼낸다(v4/bond.js) */
+    const ch0 = yield { ask: '청혼', text: P.walks ? `${J(n.name, '과와')} ${P._walk9 ? '나란히 걷다 보니 ' : ''}평생 함께 살고 싶다는 생각이 들었다.` : `${J(n.name, '과와')} 백년가약을 맺을까?`, month: P.month, options: po, who: n };
     if (ch0 === iNo) { n.noWed = P.year; n.bond -= 10; say(P, `${n.name}에게 혼례는 올리지 않겠다고 말했다. ${J(n.name, '은는')} 한참 말이 없다가 고개를 끄덕였다. "…곁에 있게만 해 줘." 그 뒤로 혼인 이야기는 둘 다 꺼내지 않았다.`, 'muted', P.month); return; }
     if (ch0 === iBreak) { n.rels = n.rels.filter(x => x !== '정인').concat('헤어진 사람'); n.bond = Math.min(n.bond, 10) - 10; say(P, `${n.name}에게 그만 만나자고 했다. ${J(n.name, '은는')} 울지 않았다. "언젠가 그 말을 할 줄 알았어." 돌아서는 등이 오래 눈에 밟혔다.`, 'ng', P.month); return; }
-    const formal = ch0 === 2 && po[2]; if (formal) { P.wealth = Math.max(0, P.wealth - Math.min(30, P.wealth * 0.2)); n.blessed = true; say(P, '예물을 갖춰 중매를 넣었다. 양가 어른들이 마주 앉아 날을 받았다.', 'love', P.month); }
+    const formal = ch0 === 2 && po[2]; if (formal) { P.wealth = Math.max(0, P.wealth - Math.min(30, P.wealth * 0.2)); n.blessed = true; if (P.walks) { LIFE.LOVE.engage(P, n); say(P, `며칠 뒤 예물을 갖춰 ${n.name}의 집에 중매를 넣었다. 어른들이 마주 앉아 날을 받았다. ${LIFE.LOVE.wedWhen(P, n)} 혼례를 올리기로 했다. ${J(n.name, '은는')} 그 말을 듣고 한참 웃었다.`, 'big', P.month); return; } say(P, '예물을 갖춰 중매를 넣었다. 양가 어른들이 마주 앉아 날을 받았다.', 'love', P.month); }
     const ch = formal ? 0 : ch0;
     if (ch !== 0) { n.propWaitY = P.year; n.propWaitN = (n.propWaitN || 0) + 1; }
     if (ch === 0) {
       const mine = LIFE.LOVE && LIFE.LOVE.mine(P, n) && !n.blessed; // 내 처지가 한참 위면 반대하는 쪽은 내 집안이다(2026-12-09)
       const gap = !n.blessed && (Math.abs(P.align - (n.t === '사' ? -30 : n.t === '마' ? -60 : 10)) > 60 || (P.origin.status === '천민') !== /천민|노비/.test(n.from || '') || n.rels.includes('원수')) || mine;
       const mem = LIFE.LOVE && LIFE.LOVE.memory(P, n);
-      const gift = proposeGift(P); say(P, `${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다.${mem ? ` ${J(mem, '을를')} 이야기하다 말이 끊겼다.` : ''} 내가 물었다. "평생을 함께해 주겠느냐." 내민 손이 떨렸다.`, 'love', P.month);
+      const gift = proposeGift(P); say(P, `${P._walk9 ? '며칠 뒤, ' : ''}${J(gift, '을를')} 품에 넣고 ${J(n.name, '을를')} 찾아갔다.${mem ? ` ${J(mem, '을를')} 이야기하다 말이 끊겼다.` : ''} 내가 물었다. "${P.walks ? '나와 평생 함께 살아 줘.' : '평생을 함께해 주겠느냐.'}" 내민 손이 떨렸다.`, 'love', P.month);
       if (mine) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 작게 덧붙였다. "${LIFE.LOVE.house(P).n}의 어른들이 나를 받아 주실까요." 혼약은 맺었지만 가문 어른들의 눈이 곱지 않다.`, 'big', P.month); }
       else if (gap) { n.rels = n.rels.filter(x => x !== '정인').concat('혼약'); P.flags.loveGap = true; say(P, `${J(n.name, '은는')} 두 손으로 그것을 받아 가슴에 댔다. "네." 그러고는 웃다가 이내 얼굴이 흐려졌다. "그런데 우리 집에서는…" 혼약은 맺었지만 집안의 반대가 거세다.`, 'big', P.month); }
-      else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift.split(' ').pop(), '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."`, 'big', P.month); yield* wed(P, n); } // 청혼 줄에 찍은 긴 선물 이름을 다시 찍지 않고 짧게 받는다(원장 L-I113)
+      else { say(P, `${J(n.name, '은는')} 대답 대신 ${J(gift.split(' ').pop(), '을를')} 받아 들고 오래 들여다보았다. "이거, 평생 하고 다닐 거예요."${P.walks ? ` ${LIFE.LOVE.wedWhen(P, n)} 혼례를 올리기로 했다.` : ''}`, 'big', P.month); if (P.walks) LIFE.LOVE.engage(P, n); else yield* wed(P, n); } // 청혼 줄에 찍은 긴 선물 이름을 다시 찍지 않고 짧게 받는다(원장 L-I113)
     }
-  } else if (n.rels.includes('혼약')) { // 혼약 뒤의 벽은 의지 판정 한 번이 아니라 내가 고르는 길로 넘는다. 누가 반대하는지도 처지를 따른다(engine/relationships/romance.js LOVE.barAsk, 2026-12-09)
+  } else if (n.rels.includes('혼약') && !n.wedAt) { // 혼약 뒤의 벽은 의지 판정 한 번이 아니라 내가 고르는 길로 넘는다. 누가 반대하는지도 처지를 따른다(engine/relationships/romance.js LOVE.barAsk, 2026-12-09)
     if (LIFE.LOVE) yield* LIFE.LOVE.barAsk(P, n, wed);
   }
 }
@@ -7863,7 +7867,7 @@ function* wed(P, n) {
   else if (mas) seats.push(`사부 ${J(mas.name, '이가')} 축사 대신 술잔을 들어 이놈을 잘 부탁한다는 한마디만 했다`);
   if (fr) seats.push(`${J(fr.name, '은는')} 취해서 밤새 노래를 불렀다`);
   if ((P.used || {}).kp_ils_shuttle && !P.flags.firstCloth) { P.flags.firstCloth = P.year; seats.push('열 살 봄에 짜서 누에 신 앞에 올려 두었던 첫 한 자가 혼수에 들어갔다'); } // 「첫 북」에서 혼인할 때 들려 보낸다던 첫 한 자를 여기서 꺼낸다(원장 L-I113)
-  say(P, `${J(n.name, '과와')} 혼례를 올렸다. ${seats.join('. ')}. 붉은 초가 새벽까지 탔다.`, 'big', P.month);
+  say(P, `${J(n.name, '과와')} 혼례를 올렸다. ${seats.join('. ')}.${P.walks ? '' /* 이어서 집 앞에 손님이 모인다(v4/bond.js) */ : ' 붉은 초가 새벽까지 탔다.'}`, 'big', P.month);
   P.events.push(`${P.age}세에 ${J(n.name, '과와')} 혼인했다`);
   /* 혼례를 올린 다음 달에 다른 정인과 장을 보고, 이듬해 그 정인과 야반도주(2026-12-17 정독). 혼례로 다른 정인과의 사이는 끝난다 */
   for (const o of P.bonds.filter(b => b !== n && b.alive !== false && (b.rels || []).some(r => ['정인', '혼약'].includes(r)))) { o.rels = o.rels.filter(r => !['정인', '혼약', '마음에 둔 사람'].includes(r)).concat('헤어진 사람'); o.bond = (o.bond || 0) - 30; say(P, `${J(o.name, '은는')} 혼례 소식을 남에게서 들었다. 그 뒤로 다시 나를 찾지 않았다.`, 'muted', P.month); }

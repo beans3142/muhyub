@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `35251573e24bde218372add4e95298c6cf98b4228237ef17e9bb0f49fe12d566`
+런타임 지문: `5413decca979c33e8023f0687f616d66eb1a585a3514d818532c9e496a2ba318`
 
 ## 도메인별 핵심 경로
 
@@ -1300,7 +1300,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11329 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11333 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1328,7 +1328,7 @@ base: `(없음)`
 | [engine/relationships/persona.js](../../../engine/relationships/persona.js) | 85 | v2/index.html #163 |
 | [engine/relationships/rapport.js](../../../engine/relationships/rapport.js) | 1020 | v2/index.html #284 |
 | [engine/relationships/relationships.js](../../../engine/relationships/relationships.js) | 338 | v2/index.html #433 |
-| [engine/relationships/romance.js](../../../engine/relationships/romance.js) | 435 | v2/index.html #279 |
+| [engine/relationships/romance.js](../../../engine/relationships/romance.js) | 439 | v2/index.html #279 |
 | [engine/relationships/speech.js](../../../engine/relationships/speech.js) | 881 | v2/index.html #344 |
 | [engine/relationships/talk.js](../../../engine/relationships/talk.js) | 336 | v2/index.html #240 |
 | [engine/relationships/talkturn.js](../../../engine/relationships/talkturn.js) | 86 | v2/index.html #681 |
@@ -1540,7 +1540,7 @@ base: `(없음)`
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #929 |
 | [v4/about.js](../../../v4/about.js) | 119 | 직접 src 목록 없음 |
 | [v4/band.js](../../../v4/band.js) | 87 | 직접 src 목록 없음 |
-| [v4/bond.js](../../../v4/bond.js) | 137 | 직접 src 목록 없음 |
+| [v4/bond.js](../../../v4/bond.js) | 140 | 직접 src 목록 없음 |
 | [v4/cast.js](../../../v4/cast.js) | 39 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/chase.js](../../../v4/chase.js) | 122 | 직접 src 목록 없음 |

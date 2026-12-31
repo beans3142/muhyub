@@ -285,6 +285,10 @@ LOVE.nearScene = function* (P, n) {
 // 사용자 불만: 천하제일인에게 그 사람의 집안이 "칼 쓰는 떠돌이에게 줄 수 없다"고 하고, 혼약 뒤에는 의지 판정 한 번으로만 결판났다.
 // 내 처지가 그 사람보다 한참 위면 반대하는 쪽은 내 집안이다. 어느 쪽이든 내 힘과 처지로 고를 수 있는 길을 준다.
 LOVE.mine = (P, n) => !!houseOf(P) && LOVE.high(P) && !n.fitted && LOVE.standN(n) < 6 && LOVE.stand(P) - LOVE.standN(n) >= 5; // 집안이 고른 혼처(fitted)나 이름 있는 집안 자제·고수(처지 6 이상)는 반대하지 않는다
+// 지도 화면의 혼약: 그 자리에서 혼례까지 치르지 않고 두 달 뒤로 날을 받는다. 그날 집에 있어야 한다(v4/scene.js가 달마다 본다)
+LOVE.engage = (P, n) => { n.rels = n.rels.filter(x => x !== '정인' && x !== '마음에 둔 사람').concat('혼약'); n.blessed = true; n.wedAt = P.year * 12 + (P.month || 1) + 2; };
+LOVE.wedWhen = P => `${['정월', '이월', '삼월', '사월', '오월', '유월', '칠월', '팔월', '구월', '시월', '동짓달', '섣달'][((P.month || 1) + 1) % 12]}에`;
+LOVE.wedDay = function* (P, n) { const i = I(), J = i.J; if (P.home !== P.place || P.road) { n.wedAt = P.year * 12 + P.month + 2; bump(n, -12); n.wedNo = (n.wedNo || 0) + 1; if (n.wedNo >= 3) { n.wedAt = 0; n.rels = n.rels.filter(x => x !== '혼약').concat('헤어진 사람'); i.say(P, `혼롓날을 세 번이나 비웠다. ${J(n.name, '이가')} 받은 예물을 돌려보냈다. 편지는 없었다.`, 'ng', P.month); return; } i.say(P, `오늘이 혼롓날인데 나는 집에 없었다. ${LOVE.wedWhen(P)} 다시 날을 받았다는 편지가 왔다. ${J(n.name, '이가')} 쓴 글은 짧았다.`, 'ng', P.month); return; } n.wedAt = 0; i.say(P, `${J(n.name, '과와')} 혼례를 올리기로 한 날이 되었다. 아침부터 집 안이 북적였다.`, 'love', P.month); yield* i.wed(P, n); };
 LOVE.barAsk = function* (P, n, wedNow) {
   if (n.barY === P.year) return; n.barY = P.year;
   /* 해마다 같은 반대·같은 문전박대가 되풀이됐다(2026-12-16 정독: 「또 문전박대를 당했다」 일곱 번). 버틴 해가 쌓이면 문이 조금씩 열리고, 끝내 어른들이 진다 */
