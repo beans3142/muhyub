@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 from scipy import ndimage
+from charfile import save_char
 
 root = Path(__file__).resolve().parents[2]
 picks = {Path(i).stem: Path(src) for i, src, _ in json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))}
@@ -54,7 +55,7 @@ for stem, (gid, age, ko, sex, keyed, text) in TABLE.items():
     im = Image.fromarray(a)
     im = ImageOps.expand(im.crop(im.getbbox()), 12, (0, 0, 0, 0))
     im.thumbnail((760, 960), Image.Resampling.LANCZOS)
-    im.save(root / 'art/chars' / (gid + '.png'), optimize=True)
+    save_char(im, gid)
     left, top, right, bottom = im.getbbox()
     head = im.crop((left, top, right, top + int((bottom - top) * .38)))
     ImageOps.contain(head, (180, 180), Image.Resampling.LANCZOS).save(root / 'art/thumbs' / (gid + '.webp'), quality=90)

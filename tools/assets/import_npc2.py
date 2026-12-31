@@ -2,7 +2,7 @@
 
 Looks for <id>.png (ids of art/roster_npc2.json) in _workspace/gen_in and in Downloads (ChatGPT
 pictures saved there by the browser under their id), crops each to the figure and writes
-art/chars/<id>.png and a 360px-high thumbnail art/thumbs/<id>.webp. Files named beauty_*.png
+art/chars/<id>.webp and a 360px-high thumbnail art/thumbs/<id>.webp. Files named beauty_*.png
 (경국지색 at another age) are copied to _workspace/player_trial for tools/assets/build_player_art.py.
 Pictures already in art/chars are kept unless --force.
 
@@ -13,6 +13,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from PIL import Image
+from charfile import char_path, save_char
 
 
 def crop(path):
@@ -45,14 +46,14 @@ DIRS = [os.path.join(ROOT, '_workspace', 'gen_in'), os.path.expanduser(r'~\Downl
 ids = [r['id'] for r in json.load(open(os.path.join(ROOT, 'art', 'roster_npc2.json'), encoding='utf-8'))]
 done = []
 for i in ids:
-    dest = os.path.join(ROOT, 'art', 'chars', i + '.png')
+    dest = char_path(i)
     if os.path.exists(dest) and not FORCE:
         continue
     src = next((os.path.join(d, i + '.png') for d in DIRS if os.path.exists(os.path.join(d, i + '.png'))), None)
     if not src:
         continue
     im = crop(src)
-    im.save(dest)
+    save_char(im, i)
     t = thumb_crop(im); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', i + '.webp'), quality=85)
     done.append(i)
 for f in glob.glob(os.path.join(DIRS[1], 'beauty_*.png')):

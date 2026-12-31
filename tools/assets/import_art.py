@@ -8,7 +8,7 @@ base row and an opposite-sex row (C29 and C29f), the file is compared with the e
 base picture: a near copy is a re-download, anything else belongs to the other row.
 
 For every id the first file is cropped to the figure (6px margin) and written to
-art/chars/<id>.png, with a 360px-high thumbnail in art/thumbs/<id>.webp. Other copies of the
+art/chars/<id>.webp, with a 360px-high thumbnail in art/thumbs/<id>.webp. Other copies of the
 same id go to _workspace/gen_in/_dups/ for review. Nothing in Downloads is deleted.
 
 Usage: python tools/assets/import_art.py [DOWNLOADS_DIR] [--since-hours 30] [--dry]
@@ -16,6 +16,7 @@ Usage: python tools/assets/import_art.py [DOWNLOADS_DIR] [--since-hours 30] [--d
 import glob, json, os, re, shutil, sys, time
 import numpy as np
 from PIL import Image
+from charfile import char_path, save_char
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -50,7 +51,7 @@ def common(a, b):
 
 
 def has(i):
-    return os.path.exists(os.path.join(ROOT, 'art', 'chars', i + '.png'))
+    return os.path.exists(str(char_path(i)))
 
 
 def small(path):
@@ -86,12 +87,12 @@ if '--gen-in' in sys.argv:
     for f in sorted(glob.glob(os.path.join(GI, '*.png'))):
         i = os.path.basename(f)[:-4]
         # 게임에 같은 id 그림이 있으면, Codex 결과가 그보다 새것일 때만 바꾼다(다시 그린 그림)
-        dst = os.path.join(ROOT, 'art', 'chars', i + '.png')
+        dst = str(char_path(i))
         if i not in known or (os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(f)):
             continue
         im, transparent = crop(f)
         if not DRY:
-            im.save(os.path.join(ROOT, 'art', 'chars', i + '.png'))
+            save_char(im, i)
             t = im.copy(); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', i + '.webp'), quality=85)
         done.append(i if transparent else i + '(불투명)')
     print('imported from gen_in:', len(done), done)
@@ -110,7 +111,7 @@ for f in files:
     pick = None
     for r in cands:
         if r['base'] and has(r['id']) and r['id'] not in REDO:
-            if same_picture(f, os.path.join(ROOT, 'art', 'chars', r['id'] + '.png')):
+            if same_picture(f, str(char_path(r['id']))):
                 pick = ('skip', r['id']); break
     if not pick:
         other = [r for r in cands if not (r['base'] and has(r['id']) and r['id'] not in REDO)]
@@ -137,7 +138,7 @@ for i, v in sorted(by_id.items()):
     im, transparent = crop(v[0])
     if not transparent:
         opaque.append(i)
-    im.save(os.path.join(ROOT, 'art', 'chars', i + '.png'))
+    save_char(im, i)
     t = im.copy(); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', i + '.webp'), quality=85)
     for k, p in enumerate(v[1:], 2):
         shutil.copy(p, os.path.join(DUPS, f'{i}-{k}.png'))

@@ -4,6 +4,7 @@ from PIL import Image
 import numpy as np, re
 from concurrent.futures import ProcessPoolExecutor
 import pathlib
+from charfile import char_path
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 R=str(ROOT/'art/chars')+'/'
 meta=json.loads(re.sub(r'^[\s\S]*?=\s*','',open(ROOT/'art/portrait_meta.js',encoding='utf8').read(),count=1).rstrip().rstrip(';'))
@@ -16,7 +17,7 @@ def dom(px,k=6,skip=None):
     o=[(int(n[i]),pal[i].tolist()) for i in np.argsort(-n) if n[i]]; return o
 hx=lambda c:'#%02x%02x%02x'%tuple(int(v) for v in c)
 def run(i):
-    im=Image.open(R+i+'.png').convert('RGBA'); im.thumbnail((700,700)); a=np.asarray(im).astype(float); al=a[...,3]>200; ys=np.where(al.any(1))[0]; H=ys[-1]-ys[0]; a=a[ys[0]:ys[-1]+1]; al=al[ys[0]:ys[-1]+1]; rgb=a[...,:3]
+    im=Image.open(char_path(i)).convert('RGBA'); im.thumbnail((700,700)); a=np.asarray(im).astype(float); al=a[...,3]>200; ys=np.where(al.any(1))[0]; H=ys[-1]-ys[0]; a=a[ys[0]:ys[-1]+1]; al=al[ys[0]:ys[-1]+1]; rgb=a[...,:3]
     m=meta.get(i,{}); kid=(m.get('age') or 30)<13; head=.26 if (m.get('age') or 30)<8 else .2 if kid else .145
     h,s,v=hsv(rgb); skin=al&(h>8)&(h<38)&(s>.16)&(s<.62)&(v>.55); dark=v<.13
     def band(y0,y1,xw,mask,cx=None):

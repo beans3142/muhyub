@@ -3,7 +3,7 @@
 Sources: _workspace/player_trial/player_<sex><look>_<age>_<outfit>.png
   sex m/f, look 1 (풍모 하) / 2 (중) / 3 (상), age = drawn age or x (any age: leaders, 반로환동),
   outfit commoner / sect_key / <faction id> / leader_demon / leader_league / leader_sado / rejuv.
-Each source is cropped to the figure (6px margin) and written to art/chars/P_<sex><look>_<stage>_<outfit>.png
+Each source is cropped to the figure (6px margin) and written to art/chars/P_<sex><look>_<stage>_<outfit>.webp
 with a 360px-high thumbnail in art/thumbs/. Outfit names: commoner -> civ, sect_key -> sect, others kept
 (namgung). stage is the face stage of ui/core.js (0 <10, 1 <16, 2 <35, 3 <55, 4 older).
 art/roster_player.json is rewritten from what was copied, so tools/assets/gen_portrait_meta.js and
@@ -15,6 +15,7 @@ Usage: python tools/assets/build_player_art.py [SRC_DIR]
 import glob, json, os, re, sys
 import numpy as np
 from PIL import Image
+from charfile import save_char
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_workspace', 'player_trial')
@@ -65,7 +66,7 @@ for f in sorted(glob.glob(os.path.join(SRC, 'player_*.png')) + glob.glob(os.path
         who, kind, st = b.group(1), b.group(3), int(b.group(2) or 2)
         pid, age = f'P_fb{who}_{st}_{kind}', {1: 12, 2: 24, 3: 45}[st]
         im = crop(f)
-        im.save(os.path.join(ROOT, 'art', 'chars', pid + '.png'))
+        save_char(im, pid)
         t = thumb_crop(im); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', pid + '.webp'), quality=85)
         rows.append({'id': pid, 'ko': f'주인공 여 경국지색 {who}({BEAUTY[who]}) · {BEAUTY_KO.get(kind, kind)}{" · 35~54세" if st == 3 else " · 10~15세" if st == 1 else ""}', 'age': age, 'sex': 'female', 'src': os.path.basename(f)})
         continue
@@ -78,7 +79,7 @@ for f in sorted(glob.glob(os.path.join(SRC, 'player_*.png')) + glob.glob(os.path
     pid = f'P_{sex}{look}_{"x" if age == "x" else stage(int(age))}_{outfit}'
     age = 30 if age == 'x' else int(age)
     im = crop(f)
-    im.save(os.path.join(ROOT, 'art', 'chars', pid + '.png'))
+    save_char(im, pid)
     t = thumb_crop(im); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', pid + '.webp'), quality=85)
     rows.append({'id': pid, 'ko': f'주인공 {"여" if sex == "f" else "남"} {LOOK[look]} · {KO.get(outfit, outfit)}',
                  'age': age, 'sex': 'female' if sex == 'f' else 'male', 'src': os.path.basename(f)})

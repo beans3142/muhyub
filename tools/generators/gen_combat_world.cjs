@@ -198,7 +198,7 @@ imgIds.add('C08'); // 지휘관
 imgIds.add('N08'); // 관군 장수(전황)
 const missing = [];
 for (const id of imgIds) {
-  const src = path.join(root, 'art/chars', id + '.png'), dst = path.join(OUT, 'img', id + '.webp');
+  const src = require('../assets/charfile.cjs').charPath(id), dst = path.join(OUT, 'img', id + '.webp');
   if (!fs.existsSync(src)) { missing.push(id); continue; }
   if (fs.existsSync(dst) && fs.statSync(dst).mtimeMs > fs.statSync(src).mtimeMs) continue;
   cp.execFileSync('python3', ['-c', `from PIL import Image\nim=Image.open(${JSON.stringify(src)}).convert('RGBA')\nw=420;h=round(im.height*w/im.width)\nim.resize((w,h),Image.LANCZOS).save(${JSON.stringify(dst)},'WEBP',quality=84,method=6)`]);

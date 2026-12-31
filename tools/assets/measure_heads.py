@@ -42,12 +42,12 @@ def head(path):
 
 
 def job(path):
-    return os.path.basename(path)[:-4], head(path)
+    return os.path.splitext(os.path.basename(path))[0], head(path)
 
 
 if __name__ == '__main__':
     with ProcessPoolExecutor(2) as ex:
-        got = dict(ex.map(job, sorted(glob.glob('art/chars/*.png')), chunksize=24))
+        got = dict(ex.map(job, sorted(glob.glob('art/chars/*.png') + glob.glob('art/chars/*.webp'), key=lambda p: os.path.splitext(p)[0]), chunksize=24))
     out = {}
     for k, v in got.items():
         x = EYE.get(k, v[0] if v else .5)
