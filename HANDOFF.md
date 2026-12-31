@@ -15,7 +15,7 @@
 - 사용자가 비교 페이지에서 「살림」으로 고른 그림을 `tools/assets/import_revived_1231.py`로 넣었다. 새로 들인 것이 스물세 장이고, 있던 그림을 다시 쓰는 것이 두 장(`G08`, `B09_s4`)이다.
 - 외모 등급과 확률은 `engine/relationships/looks.js`에 있다. NPC는 절색, 고움, 여느, 못생김의 네 단계이고(사용자 결정), 몸담은 곳과 하는 일, 남녀에 따라 확률이 다르다. 남녀가 정해지지 않은 자리에 여자가 설 확률은 `LK.WOMEN`이 정한다.
 - 어른 NPC 그림 786장을 한 장씩 보고 등급을 매겼다(`tools/assets/looks_grade.json`). 화면은 사람의 등급에 맞는 얼굴을 먼저 고른다.
-- 모자란 NPC 그림은 쉰 장이다. 자리와 장수는 `docs/assets/person-picture-needs.md`에 있다.
+- 모자란 NPC 그림은 일흔여섯 장이다. 자리와 장수는 `docs/assets/person-picture-needs.md`에 있다.
 - 웹툰식 싸움 시안(`v2/combat/draft/2-yeonui`)에서 위쪽 단추가 겹치던 것, 상태가 생긴 컷에 같은 사람이 둘로 서던 것, 다섯 선택지가 글을 덮던 것을 고쳤다.
 
 ## 2026-12-31 · 승인 그림 열일곱 장, 방소연 삭제, 저웅의 쌍둥이
