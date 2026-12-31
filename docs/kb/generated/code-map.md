@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `b393944930df356a03ac26b64378fa40f3ecd388a06e7809d6d98ebd41c535db`
+런타임 지문: `7c7d23fcee6719a92ca9eff5d392606f17e2624f6dd92851585b81a3b56b2dab`
 
 ## 도메인별 핵심 경로
 
@@ -1373,7 +1373,7 @@ base: `(없음)`
 | [ui/piece_fine.js](../../../ui/piece_fine.js) | 68 | 직접 src 목록 없음 |
 | [ui/piece_fine_leads.js](../../../ui/piece_fine_leads.js) | 150 | 직접 src 목록 없음 |
 | [ui/piece_leads.js](../../../ui/piece_leads.js) | 199 | 직접 src 목록 없음 |
-| [ui/pieces.js](../../../ui/pieces.js) | 322 | 직접 src 목록 없음 |
+| [ui/pieces.js](../../../ui/pieces.js) | 323 | 직접 src 목록 없음 |
 | [ui/relationships.js](../../../ui/relationships.js) | 94 | v2/index.html #920 |
 | [ui/resume.js](../../../ui/resume.js) | 179 | v2/index.html #924 |
 | [ui/ruinart.js](../../../ui/ruinart.js) | 69 | v2/index.html #756 |
@@ -1572,7 +1572,7 @@ base: `(없음)`
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 103 | 직접 src 목록 없음 |
 | [v4/sect_say.js](../../../v4/sect_say.js) | 196 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 142 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 143 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 162 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
@@ -1582,7 +1582,7 @@ base: `(없음)`
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 29 | 직접 src 목록 없음 |
-| [v4/wind.js](../../../v4/wind.js) | 49 | 직접 src 목록 없음 |
+| [v4/wind.js](../../../v4/wind.js) | 51 | 직접 src 목록 없음 |
 
 ## 데이터
 

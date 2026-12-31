@@ -17,7 +17,7 @@ const four = (c, t, f, d, lw, w, X, Y, o, body) => { const p = t == null ? null 
 const cover = (c, x, y, rx, ry, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
 const L = c => { c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; };
 
-A.pen = { INK, path, fill, line, cord, dot, leg, four, cover, L }; // 둘째 벌(v4/fauna_more.js)이 같은 붓을 쓴다
+Object.defineProperty(A, 'pen', { value: { INK, path, fill, line, cord, dot, leg, four, cover, L } }); /* 짐승 목록을 훑을 때 붓이 짐승으로 세어지지 않게 */ // 둘째 벌(v4/fauna_more.js)이 같은 붓을 쓴다
 A.개 = { cm: 58, w: 1.15, tone: [['#c89457', '#a87641', '#7b5129'], ['#e6dcc9', '#c8baa2', '#8b7a63'], ['#5b4a40', '#443730', '#2a211c'], ['#b9b0a4', '#968c80', '#5d554c']], draw(c, t, [a, b, d], o) { const lw = 4.4; L(c); c.lineWidth = lw; const w = Math.sin((o.wag || 0)) * 8;
   cord(c, [[-46, -62], [-60, -76], [-58 + w, -94], [-45 + w, -92]], 9, a, lw);
   four(c, t, a, b, lw, 10, [-36, 26], [-44, -46], {}, () => fill(c, [[-50, -58], [-30, -69], [0, -66], [22, -72], [34, -88], [46, -101], [58, -98], [66, -88], [80, -83], [82, -76], [70, -70], [54, -69], [42, -54], [30, -40], [4, -39], [-20, -45], [-34, -36], [-48, -42]], a, [[[-60, -40], [-20, -52], [20, -48], [44, -64], [70, -76], [90, -70], [60, -20], [-60, -20]], b]));

@@ -49,7 +49,7 @@ S.tapAt = () => down && [down[0], down[1]];
 S.raw = () => ({ o, w, T, g, mask, iso, back, spin, cv, LF });
 S.near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 S.moon = m => T && T.moon ? T.moon(m) : 0; // 달이 바뀌었다(밭, 좌판)
-S.refog = cells => { if (T && LF) { let b = [1e9, 1e9, -1, -1], n = 0; for (const [a, e] of cells) if (a >= 0 && e >= 0 && a < o.n && e < o.n && !LF[a * o.n + e]) { LF[a * o.n + e] = 1; n++; const [i, j] = S.k ? G.TILECITY.spin.C(S.k, a, e, o.n) : [a, e]; T.fog[i * o.n + j] = 1; b = [Math.min(b[0], i), Math.min(b[1], j), Math.max(b[2], i), Math.max(b[3], j)]; } if (n) T.fresh(b); return n; } return 0; };
+S.refog = cells => { if (T && LF) { let b = [1e9, 1e9, -1, -1], n = 0; for (const [a, e] of cells) if (a >= 0 && e >= 0 && a < o.n && e < o.n && !LF[a * o.n + e]) { LF[a * o.n + e] = 1; n++; const [i, j] = S.k ? G.TILECITY.spin.C(S.k, a, e, o.n) : [a, e]; T.fog[i * o.n + j] = 1; b = [Math.min(b[0], i), Math.min(b[1], j), Math.max(b[2], i), Math.max(b[3], j)]; } if (n) { T.fresh(b); if (V4.wind) V4.wind.fog++; } return n; } return 0; };
 S.dirty = () => { dirty = true; };
 // 걸음. 길을 따라가고, 방향은 부드럽게 돈다
 const move = (m, dt) => { if (m.leap || m.high) return V4.foot.step(m, dt); let go = 0; const sp = m.sp * (m.me ? V4.foot.gait(m, m.run || 1) : m.run || 1); let vx = 0, vy = 0;
@@ -97,6 +97,7 @@ S.keep = {}; // 발치의 Space·E 표시가 놓인 자리. 남의 이름표가 
 S.clear = (x, y, w, h) => { if (!T || !T.marks) return y; const l = T.marks(); for (let n = 0; n < 4; n++) { const q = l.find(u => x - w / 2 < u[2] + 3 && x + w / 2 > u[0] - 3 && y < u[3] + 3 && y + h > u[1] - 3); if (!q) break; y = q[3] + 5; } return y; };
 S.cover = (x, y) => { const p = iso(x, y, g.z(x, y)); return front({ x, y }, [p[0] - 5, p[1] - 15, p[0] + 5, p[1]], 1 /* 자리를 고를 때는 아직 안개에 덮인 집과 벽도 센다 */).length; };
 const high = m => m.cm / 100 * UNIT * BIG;
+S.side = m => Math.sign(iso(m.x, m.y, m.z)[0] - iso(S.me.x, S.me.y, S.me.z)[0]) || 1; // 화면에서 그가 내 어느 쪽에 있는가
 const where = m => { const v = T.view, p = iso(m.x + (m.dx || 0), m.y + (m.lane || 0), m.z + (m.jump ? Math.sin(m.jump * Math.PI) * 26 : 0) + (m.up || 0) + (m.arc || 0)); return [(p[0] - v.x) * v.s + v.w / 2, (p[1] - v.y) * v.s + v.h / 2]; };
 S.spot = m => { const [X, Y] = where(m), r = T.el.getBoundingClientRect(); return [X + r.left, Y + r.top, tall(m)]; };
 // 탄 사람과 말을 한 장에 그린다. 사람마다 제 판 하나를 두고 다시 쓴다
