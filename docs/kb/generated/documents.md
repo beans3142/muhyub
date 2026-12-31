@@ -111,6 +111,7 @@
 | design-reference | [docs/design/world/v3-world-story.md](../../../docs/design/world/v3-world-story.md) | v3 세계 층 2판: 사람이 일을 만든다 | — |
 | design-reference | [docs/design/world/v3-world-tech.md](../../../docs/design/world/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
 | design-reference | [docs/design/world/v4-done.md](../../../docs/design/world/v4-done.md) | v4 마감표 | — |
+| design-reference | [docs/design/world/v4-feedback-plan.md](../../../docs/design/world/v4-feedback-plan.md) | v4 피드백 정리와 해결 계획 | — |
 | design-reference | [docs/design/world/v4-forms.md](../../../docs/design/world/v4-forms.md) | v4에서 사건이 벌어지는 꼴 | v4 |
 | design-reference | [docs/design/world/v4-map-walk.md](../../../docs/design/world/v4-map-walk.md) | v4: 지도 위에서 걸어 다니며 사는 화면 | v4 |
 | design-reference | [docs/design/world/v4-piece-style.md](../../../docs/design/world/v4-piece-style.md) | 인물 말의 생김새 규칙 | — |
