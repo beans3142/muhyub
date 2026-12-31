@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `4916244aafea475b08bf854e2b7b0ba1e369f13c41d222b6016f2b6e024fe2bd`
+런타임 지문: `bd09e3678f928d3a77c782feba10585e42c492f201fbb213e9d73d74c06ec500`
 
 ## 도메인별 핵심 경로
 
@@ -2319,7 +2319,7 @@ base: `(없음)`
 | [tools/assets/import_revived_1231b.py](../../../tools/assets/import_revived_1231b.py) | 168 | 직접 src 목록 없음 |
 | [tools/assets/import_tang_art.cjs](../../../tools/assets/import_tang_art.cjs) | 5 | 직접 src 목록 없음 |
 | [tools/assets/item_sheet.py](../../../tools/assets/item_sheet.py) | 70 | 직접 src 목록 없음 |
-| [tools/assets/key_magenta.py](../../../tools/assets/key_magenta.py) | 27 | 직접 src 목록 없음 |
+| [tools/assets/key_magenta.py](../../../tools/assets/key_magenta.py) | 32 | 직접 src 목록 없음 |
 | [tools/assets/looks_grade.json](../../../tools/assets/looks_grade.json) | 475 | 직접 src 목록 없음 |
 | [tools/assets/make_silhouettes.py](../../../tools/assets/make_silhouettes.py) | 13 | 직접 src 목록 없음 |
 | [tools/assets/measure_figures.py](../../../tools/assets/measure_figures.py) | 39 | 직접 src 목록 없음 |
