@@ -127,7 +127,7 @@ TI.fallout = function (P, kind, fid) {
     const r = P.R();
     if (r < t) { n.cut = { k: kind, y: P.year, m: 'trust' }; n.bond = (n.bond || 0) - 5; trust.push(n); }
     else if (r < t + 0.5 || deep >= 40) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); }
-    else if ((n.mem || []).some(e => ['helpMe', 'teach', 'secret'].includes(e.k)) || rels.includes('스승')) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); } // 나를 감싸고 가르친 사람은 원수까지 되지는 않는다(원장 L-A324)
+    else if ((n.mem || []).some(e => ['helpMe', 'teach', 'secret'].includes(e.k)) || P.walks && (deep >= 5 || (n.age != null && n.age < 16)) /* 밤새 간호해 준 어린 사매가 하루아침에 원수가 되었다(2026-12-31 손 플레이). 정이 있던 사람은 눈을 피할 뿐이다 */ || rels.includes('스승')) { n.cut = { k: kind, y: P.year, m: 'cold' }; n.bond = Math.min(deep - 25, 15); cold.push(n); } // 나를 감싸고 가르친 사람은 원수까지 되지는 않는다(원장 L-A324)
     else { n.cut = { k: kind, y: P.year, m: 'hostile' }; n.bond = Math.min(deep - 45, -25); n.hostile = P.year; turn.push(n); } /* 원수 딱지는 등 돌린 이름을 다 부른 뒤에 붙인다(사형이 '원수 아무개'로 불리던 것, 2026-12-04 QA) */
     // 끊긴 스승은 더 가르치지 않는다
     if (n.cut.m !== 'trust' && rels.includes('스승')) { n.rels = rels.filter(x => x !== '스승').concat('옛 스승'); }

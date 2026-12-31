@@ -1463,7 +1463,7 @@ const itemTag = (id, cls = 'itm') => id ? `<img class="${cls}" src="art/items/${
 // 그 장소의 밤·전쟁 그림이 없으면 낮 그림을 쓴다
 const BG_SOUTH = new Set(['강남', '호남', '호북', '복건', '광동']);
 const BG_OUT = { 대막: 'desert', 서역: 'desert', 북해: 'snow', 남만: 'jungle', 천축: 'jungle', 서장: 'plateau', 해동: 'coast', 동영: 'coast' };
-const BG_NIGHT = /밤|달빛|달이 |야음|자정|한밤|어둠 속|횃불|등불 아래|별빛|야습|밤길/;
+const BG_NIGHT = /밤|달빛|(?<!(?:한|두|석|서너|넉|몇|이번|지난|다음|다섯|여섯|일곱|여덟|아홉|열|그|반|첫|윤) ?)달이 (?!지[나났]|넘|바뀌|갔|흘)|야음|자정|한밤|어둠 속|횃불|등불 아래|별빛|야습|밤길/;
 const BG_WAR = /전쟁|전란|습격|불타|불길|약탈|공성|난리|피란|패잔병|불탄|잿더미/;
 // 장면 글이 가리키는 자리(실내·특정 장소)가 있으면 있는 곳보다 먼저 쓴다. 위에서부터 처음 맞는 것
 // 사건이 장소(q.at)를 알려 주면 글의 낱말보다 먼저 쓴다. 표에 없는 장소(신당 등)는 있는 곳 배경 그대로
@@ -1533,6 +1533,7 @@ function bgOf(P, cur) {
   const at = q && (typeof q.at === 'string' ? q.at : q.spot);
   let sc = at ? BG_AT.find(([key, re]) => (key === 'home' || BG_FILES.has(key)) && re.test(at)) : bgScene(txt);
   sc = sc && sc[0];
+  if (sc === 'manor' && /서당/.test(at || '') && /담 (밑|너머|밖)|담벼락/.test(txt)) sc = 'home'; /* 담 밖에서 엿듣는 아이의 뒤에 부잣집 안뜰이 깔렸다 */
   // 집·마을: 중원은 그 지방 마을, 성 안의 집은 넉넉하면 저택이고 아니면 거리. 새외는 그 땅 그림 그대로
   if (sc === 'home') sc = out ? null : p && p.t === '성' && !/마을|논|들판|우물|방앗간/.test(at) ? (/^집|^처소|^마당|^문 앞/.test(at) && P._wb >= 2 ? 'manor' : 'town') : home;
   // 천산·새외의 교단 자리는 중원 문파 마당이 아니다. 그 땅 그림을 둔다
@@ -1818,11 +1819,11 @@ function dlg(html, ctx) {
       if (tk.charAt(1) === '\u2063') { const w = ctx.lastSpk || null; (ctx.seq = ctx.seq || []).push(w); if (held) { if (!w) out += held; held = ''; } out = out.replace(/\s+$/, ''); ctx.tag = null; ctx.subj = null; ctx.sm = null; ctx.carry = null; ctx.afterQ = true; prevQ = true; out += `<span class="dq${w === '나' ? ' me' : ''}"${w ? ` data-spk="${w}"` : ''}>${w ? `<i class="spk">${w}</i>` : ''}<span class="dqt">${tk.replace('\u2063', '')}</span></span>`; return; }
       const consec = prevQ || ctx.afterQ, told = ctx.by ? null : saidBy(tk);
       if (told) dlg.near = ctx.prevSubj && ctx.prevSubj !== '나' && !spkMany(ctx.prevSubj) && spkIsRole(ctx.prevSubj, ctx) ? ctx.prevSubj : ''; /* 대본이 이름을 먼저 부른 사람을 글은 무엇이라 불렀나(「약재상이 와서」) */
-      if (told) { ctx.by = told.who; if (told.n) (ctx.person || (ctx.person = {}))[told.who] = told.n; }
+      if (told) { ctx.scr = 1; ctx.by = told.who; if (told.n) (ctx.person || (ctx.person = {}))[told.who] = told.n; }
       // 서술 없이 말이 이어지면 주고받는 말이다: 앞앞 사람이 받고, 처음 주고받는 자리면 나와 그 사람이 주고받는다
       // 2026-12-08 사용자: 이름표·색 막대 대화창이 쓰레기 같다 → 소설처럼. 앞 서술(꼬리표·주어)로 누가 말하는지 드러나면 이름을 따로 달지 않고, 짐작해 붙인 화자만 작게(cue)
       const named = !ctx.by && !!(ctx.tag || (!consec && ctx.subj));
-      let who = ctx.by || ctx.tag || (consec ? null : ctx.subj) || (consec ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
+      let who = ctx.by || ctx.tag || (consec ? null : ctx.subj) || (consec && !(ctx.scr && !told) /* 대본이 말한 사람을 적어 주는 장면에서 이름 없이 나온 말은 딴 사람 말이다. 정찰에서 돌아온 사람의 말이 「나」로 떴다(2026-12-31) */ ? ctx.other || (ctx.lastSpk && ctx.lastSpk !== '나' && ctx.lastSpk !== '누군가' && ctx.lastSpk !== '목소리' ? '나' : null) : null);
       // 글이 대사로 바로 시작하면(「"긴말 필요 없다."」) 이 일의 상대가 먼저 입을 연 것이다
       // 「곽위와 마주 섰다.」처럼 주어 없이 한 사람만 마주한 장면 뒤의 말은 그 사람 말이다
       // 「"누가 그 책을 찾으라 했소?" 고융은 대답 대신 칼을 뽑았다.」: 말 뒤에 상대가 대꾸하는 몸짓이 오면 그 말은 내 말이다. 고융의 이름패가 붙었다(2026-12-31)

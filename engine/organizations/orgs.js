@@ -67,7 +67,7 @@ function head(P, f, x) {
   const was = c.heads[x.id] && !c.heads[x.id].me ? c.heads[x.id] : null;
   n.instHead = x.id; n.title = `${f.n} ${x.n} ${x.head}`; if (!mine) n.role = `${x.n} ${x.head}`;
   c.heads[x.id] = n;
-  if (was && was !== n && P.member && P.member.fid === f.id) say(P, `${f.n} ${x.n}의 자리가 바뀌었다. ${was.alive === false ? `${was.name}의 뒤를 이어 ` : ''}${J(n.name, '이가')} ${J(x.head, '이가')} 되었다.${mine ? ` ${(mine.rels || []).length ? `내가 아는 ${(mine.rels || [])[0]}이다.` : ''}` : ''}`, 'bond');
+  if (was && was !== n && P.member && P.member.fid === f.id) say(P, `${f.n} ${x.n}의 자리가 바뀌었다. ${was.alive === false ? `${was.name}의 뒤를 이어 ` : ''}${J(n.name, '이가')} ${J(x.head, '이가')} 되었다.${mine ? ` ${(mine.rels || []).length ? `${/^(아는 사람|얼굴을 익힌 사람)$/.test(mine.rels[0]) ? '내가' : '내가 아는'} ${mine.rels[0]}이다.` : ''}` : ''}`, 'bond');
   return n;
 }
 ORG.head = head;

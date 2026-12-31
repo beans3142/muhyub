@@ -172,3 +172,5 @@ body.v4 #market .mk-say{bottom:0;box-sizing:border-box;min-height:150px;padding-
 body.v4 #market .mk-name .vn-name{padding:7px 24px;background:var(--lq2);border:1px solid var(--gl);border-radius:0;color:var(--gl3);font:400 var(--f4)/1.3 var(--head);letter-spacing:0}body.v4 #market .mk-name{top:-24px}
 body.v4 #market .mk-act{display:flex;flex-wrap:nowrap}body.v4 #market .mk-act button{padding:0 var(--s4)}
 body.v4 #market[data-k="약방"] .mk-pic{height:88px}
+/* 끝맺음 화면 구석의 「로그인」이 브라우저의 기본 파란 글씨로 어둠에 묻혔다 */
+body.v4 #account-records a{color:var(--tx2)}

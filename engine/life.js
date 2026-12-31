@@ -3141,7 +3141,7 @@ function gradeNote(P) {
   for (const [k] of Object.entries(AXIS)) {
     const g = Math.min(5, bornGrade(P.apt[k] ?? 50) + liftOf(P, k));
     const pkG = P.flags.gpeak || (P.flags.gpeak = {}); /* 품이 내려갔다 다시 오를 때마다 「하품에 이르렀다」가 세 번(2026-12-16 정독). 처음 닿는 품만 알린다 */
-    if (seen[k] != null && g > seen[k] && g > (pkG[k] ?? seen[k])) say(P, `${k === '근골' ? '뼈마디가 새로 맞춰지는 듯했다' : k === '오성' ? '막혀 있던 머리가 트였다' : '단전의 기운이 한결 고요하고 깊어졌다'}. ${J(APT_NAME[k], '이가')} <b>${GRADE6[g]}</b>에 이르렀다.`, 'big');
+    if (seen[k] != null && g > seen[k] && g > (pkG[k] ?? seen[k])) say(P, `${k === '근골' ? '뼈마디가 새로 맞춰지는 듯했다' : k === '오성' ? '막혀 있던 머리가 트였다' : '단전의 기운이 한결 고요하고 깊어졌다'}.${P.walks ? '' : ` ${J(APT_NAME[k], '이가')} <b>${GRADE6[g]}</b>에 이르렀다.`}`, 'big');
     seen[k] = g; pkG[k] = Math.max(pkG[k] ?? g, g);
   }
 }
@@ -5695,7 +5695,7 @@ const BODY_WALL = {
   3: '초식 하나하나는 되는데 이어지지 않았다. 초식과 초식 사이에서 한 번씩 숨이 끊긴다. 그 이음매가 벽이다.',
 };
 const BODY_OK = {
-  고르게: () => '서두르지 않았다. 끊기는 자리 앞에서 천천히, 또 천천히 같은 동작을 했다. 해가 뜰 무렵 힘이 끊기지 않고 끝까지 흘러갔다.',
+  고르게: () => '끊기는 자리 앞에서 천천히, 또 천천히 같은 동작을 했다. 해가 뜰 무렵 힘이 끊기지 않고 끝까지 흘러갔다.',
   단번: () => '이를 악물고 온몸으로 초식을 끝까지 밀어붙였다. 어깨가 빠질 듯 아팠다. 그 한 번에 끊기던 자리가 이어졌다.',
   호법: g => `${J(gLb(g), '이가')} 곁에서 지켜보다가 내 팔꿈치를 한 치 끌어올렸다. 그 한 치에 힘이 끊기지 않고 흘러갔다. ${J(gLb(g), '이가')} 말없이 고개를 끄덕였다.`,
 };
@@ -6210,14 +6210,14 @@ function mortality(P) {
   if (LIFE.TF) q *= LIFE.TF.liveMul(P); // 생존 판정 +n(지살성·생사현관 타통)
   if (P.R() < q) {
     /* 고를 틈 없이 아이가 죽지 않게: 병약하지 않은 아이는 크게 앓고 일어난다(2026-12-04 QA: 정 극품 아이가 여덟 살에 오한 한 줄 뒤 죽었다) */
-    if (P.age < 12 && !hasTrait(P, '병약') && !(P.wounds || []).some(w => w.lv >= 2 && w.kind !== '병') && !P.poison) { say(P, pk(P, ['한여름에 오한이 들었다. 이불을 세 겹 덮어도 이가 딱딱 부딪쳤다. 사흘 밤을 넘기고서야 열이 내렸다.', '어느 아침 머리가 깨질 듯 아프다며 자리에 누웠다. 의원이 다녀가고 열흘을 앓았다. 일어난 날 죽 한 그릇을 다 비웠다.']), 'ng'); hurtMe(P, 1, { kind: '병' }); return; }
+    if (P.age < 12 && !hasTrait(P, '병약') && !(P.wounds || []).some(w => w.lv >= 2 && w.kind !== '병') && !P.poison) { say(P, pk(P, ['한여름에 오한이 들었다. 이불을 세 겹 덮어도 이가 딱딱 부딪쳤다. 사흘 밤을 넘기고서야 열이 내렸다.', '어느 아침 머리가 깨질 듯 아파서 일어나지 못했다. 의원이 다녀가고 열흘을 앓았다. 일어난 날 죽 한 그릇을 다 비웠다.']), 'ng'); hurtMe(P, 1, { kind: '병' }); return; }
     { const w2 = (P.wounds || []).some(w => w.lv >= 2 && w.kind !== '병' && P.year - w.y <= 1) && P.age < 60, ty = w2 ? '상처' : !P.illYear && P.realm < 6 && P.age <= 60 && P.R() < 0.25 ? '사고' : '병';
       if (!LIFE.BR.mortal(P, ty)) { die(P, ty === '상처' ? '상처가 덧나 세상을 떠났다' : ty === '사고' ? '사고로 세상을 떠났다' : `${J(P.illYear || '병', '으로')} 세상을 떠났다`, ty === '상처' ? 'combat' : 'sick'); P.illYear = null; return; } } // 아직 죽음이 아니면 앞 장면 줄 없이 사경 장면(engine/events/brink.js)으로 간다
     if (P.illYear && P.R() < 0.6) { die(P, `${J(P.illYear, "으로")} 세상을 떠났다`, 'sick'); return; }
     const fresh2 = (P.wounds || []).some(w => w.lv >= 2 && w.kind !== '병' && P.year - w.y <= 1); // 앓는 병은 덧나는 상처가 아니다(역병 앓은 일곱 살이 「상처가 덧나」 죽던 것)
     // 예고 없는 죽음이 되지 않게: 젊은 나이의 병·사고에는 앞 장면을 붙인다
     const young = !(fresh2 && P.age < 60) && P.realm < 6 && P.age <= 60, yk = young ? pk(P, ['병', '해수', '사고']) : null;
-    if (yk) say(P, pk(P, yk === '병' ? ['어느 아침 머리가 깨질 듯 아프다며 자리에 누웠다. 의원이 다녀간 뒤로 식구들이 말을 잃었다.', '한여름에 오한이 들었다. 이불을 세 겹 덮어도 이가 딱딱 부딪쳤다.'] : yk === '해수' ? ['늦가을부터 기침이 그치지 않았다. 약을 달여 먹어도 차도가 없었고, 기침 끝에 피가 묻어 나왔다.', '겨울 내내 기침을 했다. 봄이 와도 가슴의 쇳소리가 가시지 않았다.'] : ['장마에 불어난 개울을 건너다 발을 헛디뎠다.', '산길에서 무너진 돌더미에 깔렸다.', '얼어붙은 비탈에서 미끄러져 머리를 크게 다쳤다.']), 'ng');
+    if (yk) say(P, pk(P, yk === '병' ? ['어느 아침 머리가 깨질 듯 아파서 일어나지 못했다. 의원이 다녀간 뒤로 식구들이 말을 잃었다.', '한여름에 오한이 들었다. 이불을 세 겹 덮어도 이가 딱딱 부딪쳤다.'] : yk === '해수' ? ['늦가을부터 기침이 그치지 않았다. 약을 달여 먹어도 차도가 없었고, 기침 끝에 피가 묻어 나왔다.', '겨울 내내 기침을 했다. 봄이 와도 가슴의 쇳소리가 가시지 않았다.'] : ['장마에 불어난 개울을 건너다 발을 헛디뎠다.', '산길에서 무너진 돌더미에 깔렸다.', '얼어붙은 비탈에서 미끄러져 머리를 크게 다쳤다.']), 'ng');
     // 상처로 죽는 해에도 앞 장면이 있다(2026-12-15 감사: 덧난 상처 죽음의 셋에 하나가 그해 기록에 아무 단서 없이 끝났다)
     if (fresh2 && P.age < 60) { const w0 = (P.wounds || []).filter(w => w.lv >= 2 && w.kind !== '병').sort((x, y) => y.lv - x.lv)[0], at = w0 && w0.part ? `${w0.part}의 ` : '';
       say(P, pk(P, [`아물어 가던 ${at}상처에서 다시 열이 올랐다. 상처 둘레가 검붉게 부어올랐고, 의원은 고개를 저었다.`, `장마가 들자 ${at}상처가 곪기 시작했다. 사흘째부터는 물도 넘기지 못했다.`, `밤마다 ${at}상처 자리가 불에 덴 듯 뜨거웠다. 기를 돌려 눌러 보아도 열은 내리지 않았다.`]), 'ng'); }
@@ -9902,6 +9902,7 @@ function backerFor(P, n) {
   // 소속이 정해진 자의 뒷배는 제 소속이다. 마교 졸개가 정파 문파·관부에 줄을 대지 않는다(원장 L-A407)
   { const nf = n.fid ? facDef(n.fid) : n.org ? facDef(facIdByName(P, n.org)) : null; if (nf) { if ((nf.prestige || 0) >= 1 && factionAlive(P, nf.id)) { n.backer = nf.id; n.backerKnown = P.R() < 0.35 || (P.knownBackers || []).includes(nf.id); } return n.backer; } }
   const dirty = n.t === '사' || n.t === '마' || /산적|흑도|왈패|수적|마적|녹림|채주/.test(n.role || '');
+  if (P.walks && !dirty && !/관주|호위대장/.test(n.role || '')) return null; // 싸움터에서 맞선 마교 유격대의 품에서 정파 세가의 추천서가 나왔다(2026-12-31 손 플레이). 어디 사람인지 모르는 자의 뒷배를 아무 데서나 뽑지 않는다
   if (dirty && n.t !== '마') { const pb = placeBacker(P); if (pb) { n.backer = pb; n.backerKnown = P.R() < 0.35 || (P.knownBackers || []).includes(pb); return pb; } }
   const pool = LIFE.nearOnly(P, G.FACTIONS.filter(f => factionAlive(P, f.id) && (f.prestige || 0) >= 1 && (n.t === '마' ? f.t === '마' : dirty ? (f.t === '사' || f.lad === 'info' || f.lad === 'bandit' || f.t === '관') : (f.t === '정' || f.t === '중' || f.t === '관')))); // 마도의 무리 뒤에는 마도만 선다(원장 L-A407)
   const b = pool.length ? pk(P, pool) : null;
@@ -10293,7 +10294,7 @@ LIFE.inventory = function (P) {
   return out;
 };
 // 선택 전후의 변화량
-LIFE.snapshot = function (P) { const m = P.member; return { fame: P.fame, infamy: P.infamy, wealth: P.wealth, realm: P.realm, ww: wuwei(P), hurt: P.hurt, poison: P.poison, arts: P.arts.map(a => a.def.n), bonds: P.bonds.map(b => b.id + ':' + b.rels.join(',')), traits: P.traits.map(t => t.n), rank: m ? m.fid + ':' + m.rank : '', men: myMen(P), place: P.place, alive: P.alive, st: Object.fromEntries(Object.keys(P.st).map(k => [k, baseOf(P, k)])), real: P.real, qi: effQi(P) }; };
+LIFE.snapshot = function (P) { const m = P.member; return { fame: P.fame, infamy: P.infamy, wealth: P.wealth, realm: P.realm, ww: wuwei(P), hurt: P.hurt, poison: P.poison, arts: P.arts.map(a => a.def.n), bonds: P.bonds.map(b => b.id + ':' + b.rels.join(',')), traits: P.traits.map(t => t.n), rank: m ? m.fid + ':' + m.rank : '', men: P.walks ? (P.men || 0) - (P._squadN || 0) + (P.force ? P.force.men : 0) /* 싸움에 이끌고 나간 부대원과 자리에 딸린 사람은 「따르겠다는 사람」이 아니다 */ : myMen(P), place: P.place, alive: P.alive, st: Object.fromEntries(Object.keys(P.st).map(k => [k, baseOf(P, k)])), real: P.real, qi: effQi(P) }; };
 LIFE.diff = function (P, a) {
   const b = LIFE.snapshot(P), d = [];
   const num = (k, v, unit = '', good = true) => { const x = Math.round(v); if (x) d.push({ k, v: (x > 0 ? '+' : '') + x.toLocaleString() + unit, good: good ? x > 0 : x < 0 }); };

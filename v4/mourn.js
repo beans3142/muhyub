@@ -42,6 +42,19 @@ const list = (P, n) => { const J = I().J, w = word(P, n), kin = has(n, HOME), up
     ['늘 하던 대로 일하러 나간다', () => '일하는 동안에는 괜찮았다. 저녁에 밥을 먹다가 생각이 나서 숟가락을 놓았다.'],
     ['그 사람이 준 것이 남아 있는지 짐을 뒤진다', () => '짐을 다 꺼내 보았지만 남은 것이 없었다. 함께 다닌 길은 아직 다 기억났다.']]]; };
 M.list = list; M.run = function* (P, n) { const g = n.grief9, i = I(), [text, l0] = list(P, n), l = l0.filter(Boolean).slice(0, 4); n.buried9 = P.year; if (n.died == null) n.died = P.year; const c = yield { ask: '빈소', text, month: P.month, options: l.map(x => [x[0], '']) }; i.say(P, text, 'big', P.month); const x = l[c] || l[0]; i.say(P, x[1](), 'bond', P.month); if (g.uf) i.say(P, g.uf, 'muted', P.month); n.grief9 = null; if (g.house) i.inheritHouse(P, n); };
+// ---------- 부모를 다 잃은 아이 ----------
+// 여섯 살에 부모를 잃은 아이가 다음 달부터 혼자 집을 지키고 살았다(2026-12-31 손 플레이). 열네 살이 안 된 아이만 남으면 누군가 와서 맡는다
+// 카드 — 자리: 내 집 / 온 까닭: 어른이 하나도 안 남았다 / 바라는 것: 아이를 굶기지 않는 것 / 막는 것: 없다 / 고르면: 정이 조금 다르게 시작한다 / 뒷일: 친척과 스승은 이 집에서 함께 살고, 이웃은 밥때마다 들여다본다(P.flags.ward9)
+const KIN9 = ['친척', '외할머니', '외할아버지', '외삼촌', '이모', '고모', '큰아버지', '숙부', '백부', '삼촌'], fit9 = n => n.alive !== false && !n.missing && !n.apart && !n.captive && !(n.jail > 0) && !(n.gone > 0) && (n.age || 0) >= 18 && !has(n, ['원수']);
+M.alone = P => P.age >= 4 && P.age < 14 && P.home === P.place && !P.member && !P.auto && !P.jail && !P.captivity && !P.closed && !P.road && !(P.origin && (P.origin.tag || []).some(t => /고아|거지|떠돌이/.test(t))) && !(P.flags.ward9 && (P.bonds || []).some(b => b.id === P.flags.ward9 && fit9(b))) && !(P.bonds || []).some(b => (b.family || has(b, HOME)) && fit9(b)) && !M.due(P);
+const guard9 = P => { const by = l => (P.bonds || []).filter(b => fit9(b) && l(b)).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0], m = by(b => has(b, ['스승']) && !b.fid); if (m) return [m, '스승']; const k = by(b => has(b, KIN9) && (b.age || 0) < 70); if (k) return [k, '친척']; const e = by(b => has(b, ['이웃']) && (b.home == null || b.home === P.home) && (b.age || 0) >= 25 && (b.age || 0) < 66); return e ? [e, '이웃'] : null; };
+M.ward = function* (P) { const g = guard9(P); if (!g) return; const [n, k] = g, i = I(), J = i.J, r = k === '친척' ? (KIN9.slice(1).includes(n.role) ? n.role : '친척') : '', nm = r ? `${r} ${n.name}` : n.name, mu = P.saga && P.saga.id === 'bloodfeud' ? P.saga.cast['은인'] : null, burnt = !!mu, f = n.sex === 'f', q = (a, b) => f ? b : a; P.flags.ward9 = n.id;
+  if (k !== '이웃') { n.family = true; n.home = P.home; if (r && r !== '친척' && !has(n, [r])) n.rels.unshift(r); }
+  const text = k === '스승' ? `${J(n.name, '이가')} ${burnt ? '타다 남은 집에 방 한 칸을 고쳐 놓았다' : '짐을 지고 우리 집으로 왔다'}. "너를 혼자 두고 다닐 수는 없다. 네가 클 때까지 나도 여기서 살겠다."`
+    : k === '친척' ? `${burnt && mu !== n && mu.alive !== false ? `${J(mu.name, '이가')} 나를 고향 집에 데려다주었다. ` : ''}${J(nm, '이가')} ${burnt ? '먼저 와서 타다 남은 방을 고치고 있었다' : '소식을 듣고 짐을 지고 왔다'}. "${q('이제부터 나랑 여기서 살자. 밥은 내가 하마.', '이제부터 나랑 여기서 살자. 밥은 내가 해 줄게.')}"`
+    : `집에 어른이 한 사람도 남지 않았다. 해 질 녘에 이웃 ${J(n.name, '이가')} 밥상을 들고 왔다. "${q('밥때마다 우리 집으로 오너라. 밤에는 내가 들여다보마.', '밥때마다 우리 집으로 와. 밤에는 내가 들여다볼게.')}"`;
+  const l = [['고개를 끄덕이고 곁에 가서 앉는다', 6, `${J(n.name, '은는')} 아무 말도 하지 않고 내 밥그릇에 밥을 더 얹어 주었다.`], ['언제까지 그렇게 해 줄 거냐고 묻는다', 4, `"${q('네가 다 클 때까지.', '네가 다 클 때까지.')}" ${J(n.name, '은는')} 바로 대답했다.`], ['밥은 나도 할 줄 안다고 한다', 5, `${J(n.name, '은는')} 웃지 않고 쌀 씻는 바가지를 내 손에 쥐여 주었다. 그날 밥은 조금 탔는데 둘이서 다 먹었다.`], ['아무 말도 하지 않고 방에 들어간다', 2, `문밖에서 그릇 씻는 소리가 났다. ${J(n.name, '은는')} 나를 부르지 않았고, 아침에 보니 머리맡에 밥이 놓여 있었다.`]];
+  const c = yield { ask: '함께 살 사람', text, who: n, month: P.month, options: l.map(x => [x[0], '']) }, x = l[c] || l[0]; i.say(P, text, 'big', P.month); n.bond = Math.min(100, Math.max(0, n.bond || 0) + 12 + x[1]); i.say(P, x[2], 'bond', P.month); };
 // ---------- 먼 데로 떠난 벗 ----------
 // 「한 해 뒤에 온다」며 떠난 벗이 여덟 달 만에 아무 말 없이 와 있었다. 떠난 동안에는 만날 수 없고, 돌아온 달에 소식이 들린다
 M.trip = (P, n, months) => { if (P.walks && n) n.trip9 = now(P) + months; };

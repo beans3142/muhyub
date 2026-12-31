@@ -279,9 +279,9 @@ E3.cardLines = function (P, v) {
 E3.fightLine = function (P) {
   const f = P.bigFight; if (!f) return null;
   const R = ['범인', '삼류', '이류', '일류', '절정', '초절정', '화경', '현경', '생사경'];
-  const win = /승/.test(f.stage) && f.stage !== '무승부', rw = f.realm >= 4 ? `${R[Math.min(8, f.realm)]} 고수` : f.realm >= 1 ? `${R[f.realm]} 무인` : '무공 없는 사람', who = `${f.org ? f.org + '의 ' : ''}${rw} ${f.name}`;
+  const win = /승/.test(f.stage) && f.stage !== '무승부', wild = !f.org && /(원숭이|호랑이|늑대|곰|멧돼지|뱀|이무기|독수리|산양|표범|여우|거북|지네|거미)$/.test(f.name) /* 짐승을 「일류 무인 흰 원숭이」라 하지 않는다 */, rw = wild ? '' : f.realm >= 4 ? `${R[Math.min(8, f.realm)]} 고수` : f.realm >= 1 ? `${R[f.realm]} 무인` : '무공 없는 사람', who = `${f.org ? f.org + '의 ' : ''}${rw} ${f.name}`.trim();
   const res = f.stage === '대승' ? '크게 이겼다' : f.stage === '신승' ? '간신히 이겼다' : win ? '이겼다' : /동귀어진/.test(f.stage) ? '함께 쓰러졌다' : f.stage === '무승부' ? '승부를 가리지 못했다' : '졌다';
   const body = win ? `${J(who, '과와')} ${f.spar ? '겨뤄' : '목숨을 걸고 싸워'} ${res}` : `${who}와의 ${f.spar ? '겨룸' : '목숨을 건 싸움'}${/함께/.test(res) ? ' 끝에' : '에서'} ${res}`.replace(/([가-힣])와의/, (m, c) => (c.charCodeAt(0) - 0xac00) % 28 ? c + '과의' : m); // 「싸워 졌다」는 말이 안 된다
-  return LIFE.numFix(`${LIFE.ageWord(f.age)}, ${body}.${f.art ? ` 손에 쥔 것은 「${f.art}」${bat(f.art) ? '이었다' : '였다'}.` : ''}`);
+  return LIFE.numFix(`${LIFE.ageWord(f.age)}, ${body}.${f.art ? ` 그날 쓴 무공은 「${f.art}」${bat(f.art) ? '이었다' : '였다'}.` : ''}`);
 };
 })(typeof window !== 'undefined' ? window : globalThis);

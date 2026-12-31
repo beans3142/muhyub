@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `1f0b6fb8596826d6e70bef8c08f41d31bad9748f06b0472bf1778f014867348d`
+런타임 지문: `0c8ab648dca8878b2dcb7f2b9f92f5312104527f7c4c796afae90f300122ac72`
 
 ## 도메인별 핵심 경로
 
@@ -1300,7 +1300,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11372 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11373 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1359,7 +1359,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2135 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2136 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #926 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1569,9 +1569,9 @@ base: `(없음)`
 | [v4/inside.js](../../../v4/inside.js) | 148 | 직접 src 목록 없음 |
 | [v4/later.js](../../../v4/later.js) | 35 | 직접 src 목록 없음 |
 | [v4/marks.js](../../../v4/marks.js) | 58 | 직접 src 목록 없음 |
-| [v4/mate.js](../../../v4/mate.js) | 36 | 직접 src 목록 없음 |
+| [v4/mate.js](../../../v4/mate.js) | 38 | 직접 src 목록 없음 |
 | [v4/meet.js](../../../v4/meet.js) | 192 | 직접 src 목록 없음 |
-| [v4/mourn.js](../../../v4/mourn.js) | 51 | 직접 src 목록 없음 |
+| [v4/mourn.js](../../../v4/mourn.js) | 64 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 41 | 직접 src 목록 없음 |
 | [v4/page.js](../../../v4/page.js) | 38 | 직접 src 목록 없음 |
@@ -1617,8 +1617,8 @@ base: `(없음)`
 | [v4/todo.js](../../../v4/todo.js) | 70 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 126 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 174 | 직접 src 목록 없음 |
-| [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 176 | 직접 src 목록 없음 |
+| [v4/vendor.js](../../../v4/vendor.js) | 46 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 29 | 직접 src 목록 없음 |
 | [v4/wind.js](../../../v4/wind.js) | 53 | 직접 src 목록 없음 |
@@ -1784,7 +1784,7 @@ base: `(없음)`
 | [data/draw/w5_g.js](../../../data/draw/w5_g.js) | 1406 | v2/index.html #913 |
 | [data/draw/w5_h.js](../../../data/draw/w5_h.js) | 1212 | v2/index.html #914 |
 | [data/draw/w5_start.js](../../../data/draw/w5_start.js) | 797 | v2/index.html #906 |
-| [data/draw/w6_a.js](../../../data/draw/w6_a.js) | 1267 | v2/index.html #915 |
+| [data/draw/w6_a.js](../../../data/draw/w6_a.js) | 1268 | v2/index.html #915 |
 | [data/draw/w6_b.js](../../../data/draw/w6_b.js) | 1191 | v2/index.html #916 |
 | [data/draw/zz_ready.js](../../../data/draw/zz_ready.js) | 2 | v2/index.html #920 |
 | [data/draw_weight.js](../../../data/draw_weight.js) | 298 | v2/index.html #859 |

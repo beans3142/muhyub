@@ -1154,8 +1154,8 @@ D.traitStages = function (P, sch) {
     const L = T_DEEP_LINE[t.c] || T_DEEP_LINE._;
     // 같은 맺음말을 해마다 되풀이하지 않는다(2026-12-03 QA: 한 생에 같은 줄이 서른 번). 깊어짐은 조용히, 극은 크게 적는다
     const li = lv >= 4 ? 1 : 0, ln = Array.isArray(L[li]) ? (() => { const pool = L[li].filter(x => x !== P.flags.deepLast); return pool[Math.floor(P.R() * pool.length)]; })() : L[li]; P.flags.deepLast = ln;
-    say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv >= 4 ? '극에 달했다.' : `한층 깊어졌다. 이제 <b>${NM[lv - 1]}</b>이다.`} ${ln}`, lv >= 4 ? 'big' : 'muted');
-    P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv >= 4 ? '극에 달했다' : NM[lv - 1] + '에 올랐다'}`);
+    if (!P.walks) /* 걷는 화면은 타고난 것의 깊이를 이름과 단으로 적지 않는다. 생의 끝에 「죽다 살아난 몸이 상에 올랐다」가 한 장을 차지했다 */ say(P, `<b>「${t.n}」</b>${J(t.n, '이가').slice(-1)} ${lv >= 4 ? '극에 달했다.' : `한층 깊어졌다. 이제 <b>${NM[lv - 1]}</b>이다.`} ${ln}`, lv >= 4 ? 'big' : 'muted');
+    if (!P.walks) P.events.push(`${P.age}세에 ${I().J('「' + t.n + '」', '이가')} ${lv >= 4 ? '극에 달했다' : NM[lv - 1] + '에 올랐다'}`);
   }
   P.ckSnap = Object.assign({}, P.ckHit || {}, { '@생사': (P.cnt || {}).생사결 || 0 });
 };
