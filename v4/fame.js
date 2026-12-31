@@ -12,9 +12,10 @@
 const mo = P => P.year * 12 + (P.month || 1), H = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; }, key = m => m.key || 'w' + m.id, M = () => V4.meet, reg = id => ((G.PLACES2 || {})[id] || {}).r || '', PN = id => ((G.PLACES2 || {})[id] || {}).n || '', J = (w, j) => L._in.J(w, j);
 // 본 사람이 있는 결말만 적는다. t 내가 한 일(「~ 사람」 앞에 온다), up 한 걸음 부푼 말, seen 본 사람, why 옮긴 까닭, dark 숨기고 싶은 일
 const of = (id, o) => { D.OF['v4:' + id] = o; };
-of('road1', { 이김: { t: '고갯길 산적의 두목을 꺾은', up: '혼자서 산채 하나를 쓸어버렸다', seen: '길을 막던 산적', why: '심심함' } });
-of('road2', { 고함: { t: '산채를 관아에 일러바친', up: '산채에 불을 질러 다 태웠다', seen: '산에 올라간 군졸', why: '자랑', dark: 1 } });
+of('road1', { 이김: { t: '고갯길 산적의 두목을 꺾은', up: '혼자서 산채 하나를 쓸어버렸다', seen: '고개를 넘던 짐꾼', why: '심심함' } });
+of('road2', { 고함: { t: '산채를 관아에 알린', up: '산채에 불을 질러 다 태웠다', seen: '산에 올라간 군졸', why: '자랑' } });
 of('hands1', { 망신: { t: '저자에서 물건을 훔치다 들킨', up: '저자를 통째로 털었다', seen: '좌판 주인', why: '앙심', dark: 1 }, 붙잡힘: { t: '저자에서 물건을 훔치다 곤장을 맞은', up: '저자를 통째로 털었다', seen: '생선 장수', why: '앙심', dark: 1 } });
+of('dock1', { 망신: { t: '부두에서 남의 짐을 뜯다 들킨', up: '배 한 척을 통째로 털었다', seen: '짐 주인', why: '앙심', dark: 1 }, 붙잡힘: { t: '부두에서 짐을 훔치다 곤장을 맞은', up: '배 한 척을 통째로 털었다', seen: '짐꾼', why: '앙심', dark: 1 } });
 of('hide4', { 이김: { t: '빚 문서를 고친 맹가를 때려눕힌', up: '빚쟁이 열 명을 때려눕혔다', seen: '연두', why: '고마움' }, 소란: { t: '빚 문서를 고친 맹가의 가게 앞에서 소리친', up: '온 저자 사람을 모아 가게를 에워쌌다', seen: '구경꾼', why: '심심함' } });
 of('shoe3', { 찾음: { t: '빼돌린 역참의 말을 되찾게 한', up: '말 떼를 혼자 몰고 산을 넘었다', seen: '연지', why: '고마움' } });
 of('shoe4', { 고발: { t: '이웃을 관아에 고발한', up: '이웃을 팔아 부자가 되었다', seen: '이웃 사람', why: '앙심', dark: 1 } });
@@ -57,10 +58,10 @@ Object.assign(V4.meet.SAY, {
 });
 const sv = o => ({ 본: o.seen, 본이: J(o.seen, '이가'), 부: o.up, 한: o.t }), said = (P, m) => M().tie(P, m).i || {}, mark = (P, m, k) => M().warm(P, m, 0, { i: Object.assign({}, said(P, m), { [k]: 1 }) });
 const flee = m => { const S = V4.stage, a = S.me, g = S.grid(); m.busy = 0; const c = g.near(Math.floor(m.x + (m.x - a.x) * 6), Math.floor(m.y + (m.y - a.y) * 6), 8); if (c) S.walk(m, [c[0] + .5, c[1] + .5], { run: 1.8 }); };
+const deed = (P, m, x) => { const Q = M(), v = sv(x.o), then = (w, d) => () => { if (d) Q.warm(P, m, d); Q.show(P, m, Q.line(P, m, w, v)); }; Q.show(P, m, Q.line(P, m, x.bad ? '궂은일' : '들은일', v), { opts: x.bad ? [['잘못했다고 한다', then('뉘우침', 2)], ['내가 아니라고 한다', then('억울', -1)]] : [['그만큼은 아니었다고 한다', then('그만큼', 2)], ['그렇다고 한다', then('맞다', 1)], ['사람을 잘못 봤다고 한다', then('아니다', 0)]] }); };
 FM.greet = (P, m) => { const x = FM.knows(P, m), Q = M(); if (!x || !P.scn) return false; const k = x.k === '일' ? x.t.id + x.t.out + x.t.y : '이름' + (x.bad ? '-' : '+'); if (said(P, m)[k]) return false; const A = P.scn.ask9 = P.scn.ask9 || {}, a = A[k] || [0, -99]; if (a[0] > 3 || mo(P) - a[1] < 2 || A.last === mo(P)) return false; /* 온 고을이 같은 것을 묻지는 않는다. 두 달에 한 사람, 한 가지 일로 넷까지 */ A[k] = [a[0] + 1, mo(P)]; A.last = mo(P); mark(P, m, k);
   const v = x.o ? sv(x.o) : { 누: me9(P) }, line = w => Q.line(P, m, w, v), then = (w, d) => () => { if (d) Q.warm(P, m, d); Q.show(P, m, line(w)); };
-  if (x.k === '일' && !x.bad) { Q.show(P, m, line('들은일'), { opts: [['그만큼은 아니었다고 한다', then('그만큼', 2)], ['그렇다고 한다', then('맞다', 1)], ['사람을 잘못 봤다고 한다', then('아니다', 0)]] }); return true; }
-  if (x.k === '일') { Q.warm(P, m, -2); Q.show(P, m, line('궂은일'), { opts: [['잘못했다고 한다', then('뉘우침', 2)], ['내가 아니라고 한다', then('억울', -1)]] }); return true; }
+  if (x.k === '일') { if (x.bad) Q.warm(P, m, -2); deed(P, m, x); return true; }
   // 한동네에서 보아 온 사람은 「혹시 누구 아니오」 하고 묻지 않는다
   if (/^(옆집|이웃집)/.test(Q.call(P, m).replace(/^.* - /, '')) || Q.tie(P, m).n > 3 && P.home === P.place) { if (x.bad) Q.warm(P, m, -1); Q.show(P, m, line(x.bad ? '이웃꺼림' : '이웃이름'), { opts: x.bad ? [['헛소문이라고 한다', then('억울9', 0)], ['잘못한 일이 있다고 한다', then('뉘우침9', 2)]] : [['별일 아니라고 한다', then('쑥스럼', 1)]] }); return true; }
   if (!x.bad) { Q.show(P, m, line('이름앎'), { opts: [['그렇다고 한다', then('반가움', 2)], ['사람을 잘못 봤다고 한다', then('아니다', 0)]] }); return true; }
@@ -68,7 +69,7 @@ FM.greet = (P, m) => { const x = FM.knows(P, m), Q = M(); if (!x || !P.scn) retu
 // [무게, 말끝 앞까지의 글, 이어 고를 것]. v4/meet.js rumor가 다른 소문과 함께 쓴다
 FM.far = P => away(P).slice(-2).map(t => { const o = doc(t); return [2.5, `${PN(t.at)}에서 어떤 사람이 ${o.up.replace(/다$/, '')}`, (P9, m) => [['그 사람이 나라고 한다', () => M().show(P9, m, M().line(P9, m, '설마너'))]]]; });
 FM.asks = P => P.age >= 13;
-FM.mine = (P, m) => { const x = FM.knows(P, m), Q = M(), N = FM.name(P); if (x && x.k === '일') { mark(P, m, x.t.id + x.t.out + x.t.y); return Q.show(P, m, Q.line(P, m, x.bad ? '궂은일' : '들은일', sv(x.o))); } Q.show(P, m, Q.line(P, m, !x ? '모름' : N.bad ? '평판궂음' : N.st > 1 ? '평판큼' : '평판')); };
+FM.mine = (P, m) => { const x = FM.knows(P, m), Q = M(), N = FM.name(P); if (x && x.k === '일') { mark(P, m, x.t.id + x.t.out + x.t.y); return deed(P, m, x); } Q.show(P, m, Q.line(P, m, !x ? '모름' : N.bad ? '평판궂음' : N.st > 1 ? '평판큼' : '평판')); };
 // 길에서 둘이 하는 말. 내 이름은 대지 않는다. 얼굴을 아는 사람이면 내가 가까이 갈 때 입을 다문다
 const TALK = { 남: ['누가 {부}던데, 들었소?', '말이 보태졌겠지.', '{본}이 봤다는데도 그러오?'], 여: ['누가 {부}던데, 들었어요?', '설마요.', '{본}이 봤대요.'] }, HUSH = { 남: '쉿, 저기 오오.', 여: '쉿, 저기 와요.' };
 FM.pair = (P, a, b) => { if (a.kind === 'kid' || b.kind === 'kid') return null; const l = at(P).concat(away(P)); if (!l.length || H([P.seed, key(a), key(b), mo(P)].join('|')) > .4) return null; const t = l[Math.floor(H(P.seed + key(a) + mo(P)) * l.length)], o = doc(t), s = m => M().kind(m) === '여' ? '여' : '남', f = w => w.replace('{부}', o.up).replace(/\{본\}이/, J(o.seen, '이가')), me = V4.stage.me, k = FM.knows(P, a), hush = k && k.k === '일' && V4.stage.near(a, me) < 5; return [f(TALK[s(a)][0]), hush ? HUSH[s(b)] : TALK[s(b)][1]].concat(hush ? [] : [f(TALK[s(a)][2])]); };

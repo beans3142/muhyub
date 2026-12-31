@@ -14,8 +14,15 @@ V.words = ts => { const c = ts.filter(x => x.chip), out = ts.filter(x => x.t).ma
   if (up.length) out.push(`${J(join(up), '이가')} 제법 좋아진 것 같다.`); if (up1.length) out.push(`${J(join(up1), '이가')} 조금 좋아진 것 같다.`); if (dn.length) out.push(`${J(join(dn), '이가')} 예전만 못한 것 같다.`);
   for (const x of c) if (LINE[x.chip]) out.push(LINE[x.chip](x)); return out; };
 V.tales = ts => { const l = V.words(ts); return l.length ? `<p class="feel">${l.map(esc).join(' ')}</p>` : ''; };
-const KIN = /^(아버지|어머니|할머니|할아버지|고모|이모|삼촌|외삼촌|숙부|숙모)$/, TIE = /^(스승|사부|사숙|사백|사형|사저|사제|사매|제자|벗|동무|형|누나|오라버니|언니|아우|누이동생)$/;
-V.label = (P, n, s) => { if (!n || !n.name || !(n.rels || []).length || n.name !== s) return s; const t = (n.rels || []).find(r => KIN.test(r) || TIE.test(r)); const f = n.fid && LIFE.facDef && LIFE.facDef(n.fid), w = t ? /^(사형|사저|사제|사매)$/.test(t) && P.member && P.member.fid === n.fid ? '동문 ' + t : t === '벗' && P.age < 16 ? '동무' : t : n.title && n.title.length < 11 ? n.title : f && f.n || ''; return !w || s.includes(w) ? s : `${s} - ${w}`; };
+const KIN = /^(아버지|어머니|할머니|할아버지|고모|이모|삼촌|외삼촌|숙부|숙모)$/, TIE = /^(스승|사부|사숙|사백|사형|사저|사제|사매|제자|벗|동무|형|누나|오라버니|언니|아우|누이동생|남동생|여동생|오빠|아내|남편|아들|딸|사촌|의형제|의형|의제|은인|맞수|원수|정혼자|옛 스승)$/;
+// 형제와 자식, 아내와 남편도 사이가 보이게 한다. 적힌 말은 「형제자매」「자식」이라 그대로 쓰면 딱딱하다
+const OWN = (P, n, r) => r === '형제자매' && LIFE.kinWord ? LIFE.kinWord(P, n) : r === '자식' ? n.sex === 'f' ? '딸' : '아들' : r === '배우자' ? n.sex === 'f' ? '아내' : '남편' : r === '정혼' ? '정혼자' : r;
+V.label = (P, n, s) => { if (!n || !n.name || !(n.rels || []).length || n.name !== s) return s; const t = (n.rels || []).map(r => OWN(P, n, r)).find(r => KIN.test(r) || TIE.test(r)); if (/^(아버지|어머니)$/.test(t)) return t; /* 제 부모를 이름으로 부르는 자식은 없다 */ const f = n.fid && LIFE.facDef && LIFE.facDef(n.fid), w = t ? /^(사형|사저|사제|사매)$/.test(t) && P.member && P.member.fid === n.fid ? '동문 ' + t : t === '벗' && P.age < 16 ? '동무' : t : n.title && n.title.length < 11 ? n.title : f && f.n || ''; return !w || s.includes(w) ? s : `${s} - ${w}`; };
+// 고비(자리·경지·대성·관문·몸의 변화)를 제목 없이 문장으로. 세가의 아이가 명부에 오른 일이나 작은 자리에 문파가 모두 늘어선 그림을 깔지 않는다
+V.mile = (P, l) => { const f = P.member && LIFE.facDef(P.member.fid), n = f && LIFE.LADDERS && LIFE.LADDERS[f.lad] ? LIFE.LADDERS[f.lad].length : 9, t = [];
+  for (const m of l) { if (m.kind === 'rank') { const w = m.title.replace(/(에 올랐다|이 되었다|가 되었다|로 들었다|에 임명.*)$/, ''), at = m.text.replace(/에서 맡는 자리가.*$/, ''); t.push(/자제$/.test(w) ? `${at}의 명부에 내 이름이 ${w}로 적혔다. 이제 어른들 앞에서 이름을 대고 인사를 올린다.` : `${at}에서 ${m.title}.`); }
+    else if (m.kind === 'peak') t.push(`${J((m.title.match(/「(.+?)」/) || [0, m.title])[1], '을를')} 더 다듬을 데가 없을 만큼 익혔다.`); else t.push(m.text || m.title + '.'); }
+  return { t, img: l[0].kind !== 'rank' ? [l[0].kind === 'gate' ? 'grow_realm' : 'grow_' + l[0].kind] : P.age >= 16 && P.member && P.member.rank >= n - 3 ? ['grow_rank'] : [] }; };
 V.stranger = (P, name) => (LIFE.KN && LIFE.KN.alias(P, name)) || '처음 보는 사람';
 V.lone = q => { const t = plain(q && q.ask), b = plain(q && q.text); return t && (!b || (q.cat === '일과' || q.input) && /[?？]$/.test(t) && !b.includes(t)) ? /[.?!…]$/.test(t) ? t : `${t}.` : ''; };
 // 구별할 낱말(2026-12-31 사용자: 「사람 이름이나 산문 등 구별되게 색칠할 요소들」). 넷만 가린다: 사람 n, 곳과 세력 p·f, 무공 a, 물건과 돈 t. 색은 v4/ds.css

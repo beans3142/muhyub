@@ -361,6 +361,7 @@ function playerArt0(P, base, has, anyAge) {
   if (P.force || P.career || (P.flags && P.flags.ronin && (P.arts || []).length)) return null;
   return (P._wb ?? 1) <= 1 && has('civ') ? base + 'civ' : null;
 }
+const NEWBIE = 20;
 function rawPortraitCandidate(P) {
   const pa = playerArt(P);
   if (pa) return pa;
@@ -376,7 +377,7 @@ function rawPortraitCandidate(P) {
     else { cat = { 문파: 0, 방회: 4, 산채: 4, 상단: 9 }[P.force.kind] ?? 0; tier = P.force.men >= 50 ? 2 : 1; }
     return catArt(cat, tier, P.sex);
   }
-  if (P.age >= 16 && P.career) { const b = careerArt(P.career, P.sex); if (b) return b; }
+  if (P.age >= 16 && P.career) { const b = careerArt(P.career, P.sex), m = b && window.PORTRAIT_META && PORTRAIT_META[b]; if (b && !(P.age < NEWBIE && m && m.age - P.age >= 10)) return b; } // 열여섯 살 서생이 수염 난 서른 살 그림으로 나왔다(2026-12-31). 갓 생업을 시작한 나이에는 제 또래 그림을 쓰고 스무 살에 다시 고른다
   if (P.age >= 16 && P.flags.ronin && P.arts.length) return P.sex === 'f' ? 'B32' : 'B31';
   // 생업도 소속도 없는 중년 주인공이 주판 든 장사꾼(A20)이나 국자 든 아낙으로 나오지 않게, 물건이 없는 평민 차림을 먼저(2026-12-24)
   const mid = P.age >= 35 && P.age < 55 && (P.sex === 'f' ? P._wb === 1 && 'G11' : ['M16', 'N02', 'A27_n1'][P._wb ?? 0]);
@@ -431,7 +432,9 @@ const varyTag = (id, salt, age, tone) => {
 };
 const variant = (id, salt, age, tone) => varyTag(variant0(id, salt, age), salt, age, tone);
 const noHue = v => String(v).replace(/~v[123]\+/, '~').replace(/~v[123]$/, '');
-const variant0 = (id, salt, age) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && Math.abs(PORTRAIT_META[v].age - PORTRAIT_META[id].age) <= 8 && !(age >= 13 && age < 16 && i && PORTRAIT_META[v].age <= 11) && !RETIRED.has(v) && !PORTRAIT_META[v].elder === !PORTRAIT_META[id].elder && !PORTRAIT_META[v].officer === !PORTRAIT_META[id].officer && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
+// A13은 부러진 큰 칼을 어깨에 멘 그림이다. 가난한 청년의 기본 그림이라 이웃 총각과 글방 형까지 칼을 메고 나왔다. 같은 줄기의 빈손 그림만 쓴다(2026-12-31)
+const BLADE_ART = new Set(['A13']);
+const variant0 = (id, salt, age) => { if (!id || id.startsWith('P_')) return id; const vs = [id, 2, 3, 4, 5, 6].map((n, i) => i ? `${id}_${n}` : id).filter((v, i) => hasArt(v) && !(BLADE_ART.has(v) && hasArt(v + '_2')) && (!window.PORTRAIT_META || PORTRAIT_META[v] && PORTRAIT_META[id] && PORTRAIT_META[v].sex === PORTRAIT_META[id].sex && Math.abs(PORTRAIT_META[v].age - PORTRAIT_META[id].age) <= 8 && !(age >= 13 && age < 16 && i && PORTRAIT_META[v].age <= 11) && !RETIRED.has(v) && !PORTRAIT_META[v].elder === !PORTRAIT_META[id].elder && !PORTRAIT_META[v].officer === !PORTRAIT_META[id].officer && faceStage(PORTRAIT_META[v].age) === faceStage(PORTRAIT_META[id].age))); return vs[hashStr(salt) % vs.length]; };
 const faceStage = a => a < 10 ? 0 : a < 16 ? 1 : a < 35 ? 2 : a < 55 ? 3 : 4;
 // 경지가 높으면 늙는 속도가 느려진다(2026-12-09 사용자): 그림의 나이 단계를 넘기는 데 드는 햇수가 초절정 1.2배, 화경 2배, 현경부터는 늙지 않는다.
 // 그해의 경지로 한 해씩 쌓아 가므로, 화경에 오른 뒤의 세월만 느리게 간다. 반로환동하면 서른 살 얼굴로 돌아간다
@@ -449,7 +452,9 @@ function portrait(P) {
   const ow = P.origin ? P.origin.wealth || 0 : 1;
   // 어른의 옷차림: 천 냥이 넘으면 비단옷, 그 아래는 평민 옷. 누더기는 가난한 집 출신이 돈도 없을 때만 입는다
   // (평민 집 출신이 잠깐 빈털터리가 됐다고 거지 옷을 입지 않게 한다)
-  const wb = age < 16 ? (ow === 0 ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
+  // 의원 집, 목수 집 아이가 찢어진 옷에 깨진 그릇을 들고 부모 곁에 서 있던 것(2026-12-31). 가난해도 부모와 집이 있으면 여느 아이의 옷을 입는다
+  const kept = age < 16 && ow === 0 && P.house && !P.house.split && !P.captivity && !(P.lot && /노비|거지|개방|양고당/.test(P.lot.k || '')) && (P.bonds || []).some(n => n.alive !== false && !n.apart && !n.missing && (n.rels || []).some(x => /^(아버지|어머니)$/.test(x)));
+  const wb = age < 16 ? (ow === 0 && !kept ? 0 : ow <= 2 ? 1 : 2) : (P.wealth >= 1000 ? 2 : P.wealth >= 30 || ow >= 1 ? 1 : 0);
   P._wb = wb;
   // 마지막으로 몸담은 세력(떠난 뒤 옷 그림을 이어 쓰려고). 엔진은 떳떳이 떠난 경우 옛 소속을 남기지 않는다
   if (P.member) P._exFac = P.member.fid;
@@ -457,7 +462,7 @@ function portrait(P) {
   const outfit = playerArt(age === P.age ? P : Object.assign(Object.create(P), { age }));
   // 피부 톤은 지금 사는 처지를 따라 바뀐다(밭일을 그만두고 글을 읽으면 차츰 희어진다)
   const tone = toneOf(P.career || (P.origin && P.origin.career), '', wb, P.seed);
-  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${P.member ? P.member.fid : ''}|${P._face && propArt(P._face.id) && ((P.realm || 0) > 0 || P.member) ? 'np' : ''}`; /* 찜기 든 얼굴로 무공을 시작하면 다시 고른다 */
+  const key = `${faceStage(age)}|${reborn}|${outfit ? outfit.split('_').slice(3).join('_') : ''}|${tone}|${P.member ? P.member.fid : ''}|${P._face && propArt(P._face.id) && ((P.realm || 0) > 0 || P.member) ? 'np' : ''}${age >= 16 && age < NEWBIE && P.career && !P.member ? 'y' : ''}`; /* 찜기 든 얼굴로 무공을 시작하면 다시 고른다 */
   if (!P._face || P._face.key !== key || !compatibleArt(P._face.id, age, P.sex)) {
     // 문파 무복을 입던 어른이 문파를 나오면 같은 얼굴에 옷 색만 바꾼다(경국지색과 같은 규칙). 문파를 옮겨도 얼굴은 그대로 두고 새 문파 색을 칠한다
     const old = P._face && age >= 16 && P._face.reborn === reborn && /^K_sect/.test(P._face.id) && compatibleArt(P._face.id, age, P.sex) ? P._face.id : null, mf = P.member && L.facDef(P.member.fid);

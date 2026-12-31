@@ -19,12 +19,12 @@ N.free = P => { const T = of(P); T.k = '밖'; T.out = P.year; P.lot = null; dele
 N.stay = (P, how) => { const T = of(P); T.k = '교'; P.lot = null; P.home = 'tianshan'; I().join(P, 'demon', how, 0, null, '교도'); if (P.member && P.member.fid === 'demon') P.member.born = true; P.events.push(`${P.age}세에 양고당에서 살아 나와 교도가 되었다`); };
 N.in = P => !!(of(P) && of(P).k === '굴'); N.know = P => !!(of(P) && of(P).k !== '길');
 // ---------- 달마다 ----------
-const ACHE = ['그믐이 지나자 배 속에서 무언가가 돌아누웠다. 밤새 무릎을 안고 앉아 있었다.', '한 달 만에 또 배가 뒤틀렸다. 지난번보다 짧았다.', '이번에는 식은땀만 났다. 배 속의 것이 힘을 잃어 가는 모양이었다.'];
+const ACHE = ['그믐이 지나자 배 속에서 무언가가 돌아누웠다. 밤새 무릎을 안고 앉아 있었다.', '한 달 만에 또 배가 뒤틀렸다. 지난번보다 짧았다.', '이번에는 식은땀만 났다. 배 속의 것이 힘을 잃어 가는 모양이었다.', '넉 달째에는 아무 일도 없었다. 배 속이 조용했다. 벌레가 죽은 것이다.'];
 N.month = P => { const T = of(P); if (!T || !P.alive) return; const say = (t, k) => I().say(P, t, k || 'path', P.month);
   if (T.k === '길' && P.age >= 8 && !P.captivity && P.month >= 3) { say('우물이 마른 두 번째 봄, 새벽에 물을 길러 나갔다가 뒤에서 자루가 씌워졌다. 눈을 떴을 때는 수레가 밤길을 달리고 있었다. 스무 날 뒤 눈 덮인 산허리에서 문 하나가 열렸다.', 'big'); N.take(P); T.gu = 2; return; }
   if (T.k === '굴' && P.age >= 15) { say('열다섯이 된 아이들은 굴에서 나와 겉옷과 칼을 받았다. 번호를 적은 나무패는 거두어 갔다. 나는 이제 교도였다.', 'big'); N.stay(P, '양고당에서 살아 나와 '); return; }
   // 약이 끊긴 배. 굶는 벌레는 석 달을 날뛰다가 죽는다. 약이 거의 다 듣던 몸일수록 더 아프다
-  if (T.k === '밖' && T.gu === 1 && now(P) >= (T.due || 0)) { const n = T.ache = (T.ache || 0) + 1; say(ACHE[Math.min(n, ACHE.length) - 1]); if (n === 1) I().hurtMe(P, 1, { kind: '내상', why: '배 속의 고독이 굶주려' }); if (n >= 3) { T.gu = 0; say('넉 달째에는 아무 일도 없었다. 배 속이 조용했다. 벌레가 죽은 것이다.', 'ok'); } else T.due = now(P) + 1; } };
+  if (T.k === '밖' && T.gu === 1 && now(P) >= (T.due || 0)) { const n = T.ache = (T.ache || 0) + 1; say(ACHE[Math.min(n, ACHE.length) - 1], n > 3 ? 'ok' : ''); if (n === 1) I().hurtMe(P, 1, { kind: '내상', why: '배 속의 고독이 굶주려' }); if (n > 3) T.gu = 0; else T.due = now(P) + 1; } };
 // ---------- 자리 ----------
 N.site = (o, n) => (o.spots || []).find(s => s.n === n) || null;
 const door = (o, n) => { const s = N.site(o, n), g = s && V4.grid(o), d = s && (g.door(s) || g.near(s.i + (s.w >> 1), s.j + s.d, 12)); return d ? [Math.floor(d[0]), Math.floor(d[1])] : null; }; N.door = door;
@@ -33,6 +33,6 @@ N.seat = (P, o) => { if (!N.in(P) || !o || o.road) return null; const d = door(o
 N.mine = (P, s) => N.in(P) && !!s && s.n === N.LOT;
 // ---------- 하루 ---------- 할 일 판(v4/todo.js)의 한 줄. 두 달에 한 번 새 하루가 열린다
 const pupil = P => P.place === 'tianshan' && P.age >= 7 && P.age < 15 && !P.lot && !!P.member && P.member.fid === 'demon' && !P.jail && !P.captivity; N.pupil = pupil;
-N.day = P => { const T = N.in(P) ? 'nest' : pupil(P) ? 'hall' : ''; if (!T || P.age < 7) return null; const at = P.v4day || -9; if (now(P) - at < 2) return null; const l = V4.scene.list.filter(s => s.day === T), s = l.length && l[Math.floor(now(P) / 2) % l.length]; return s ? { h: T === 'nest' ? '굴의 하루' : '학당의 하루', t: T === 'nest' ? '아이들 줄에 선다' : '육영당에 올라간다', s: T === 'nest' ? '' : '산허리까지 반나절', id: s.id, at: s.at, lift: s.lift } : null; };
+N.day = P => { const T = N.in(P) ? 'nest' : pupil(P) ? 'hall' : ''; if (!T || P.age < 7) return null; const at = P.v4day || -9; if (now(P) - at < 2) return null; const l = V4.scene.list.filter(s => s.day === T && (!s.ok || s.ok(P))), s = l.length && l[Math.floor(now(P) / 2) % l.length]; return s ? { h: T === 'nest' ? '굴의 하루' : '학당의 하루', t: T === 'nest' ? '아이들 줄에 선다' : '육영당에 올라간다', s: T === 'nest' ? '' : '산허리까지 반나절', id: s.id, at: s.at, lift: s.lift } : null; };
 N.did = P => { P.v4day = now(P); };
 })(typeof window !== 'undefined' ? window : globalThis);

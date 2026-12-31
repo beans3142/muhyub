@@ -93,6 +93,7 @@ function fits(c, u, slot) {
   if (h.결 && !h.결.includes(c.결) || h.버릇 && (!h.버릇.includes(c.버릇) || !h.결 && (c.결 === '뚝뚝' || c.결 === '냉')) || h.눈 && !h.눈.includes(c.눈) || h.일 && !h.일.includes(c.일)) return false;
   if (h.사이 ? !h.사이.includes(c.sai) : c.sai === '원수' && !/^옛_/.test(slot || '')) return false;
   if (!h.사이 && (slot === '상' && BLOOD.includes(c.sai) || slot === '혼인' && (c.sai === '짝' || c.sai === '연인'))) return false; // 같이 상을 당한 식구, 혼인한 당사자는 남의 인사를 하지 않는다
+  if (!h.사이 && BLOOD.includes(c.sai) && /우리 (할머니|할아버지|어머니|아버지|집)/.test(u.t)) return false; // 한집 식구가 「우리 할머니」 「우리 집」을 남의 집처럼 이르지 않는다
   if (h.말 === '그' ? false : h.말 === '요' ? !POL(c.rel.reg) : h.말 === '라' ? !['haera', 'hage', 'hae'].includes(c.rel.reg) : false) return false;
   const kid = c.na < 13 && !['사부', '부모', '조부모', '어른', '짝'].includes(c.sai); if (kid !== !!(h.나이대 && h.나이대.includes('아이'))) return false; // 아이는 아이의 말만 한다
   return u.c.every(t => test(c, t)) && NV.guard(c, u.dir + ' ' + u.t);
