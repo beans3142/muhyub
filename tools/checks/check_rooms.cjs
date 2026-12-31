@@ -27,6 +27,10 @@ for (const [n, k] of [['대웅전', '절'], ['백의전', '절'], ['달마원', 
 if (process.argv.includes('--names')) console.log('대전', [...main9].join(' '));
 // 말과 손대는 세간
 const say = (v, w) => typeof v === 'string' ? (/[0-9]/.test(v) && no(`말에 숫자: ${v}`), v.trim() || no(`빈 말: ${w}`), /—|{|undefined/.test(v) && no(`말에 남은 표시: ${v}`)) : v && Object.entries(v).forEach(([k, x]) => say(x, w + '/' + k)); say(V4.roomSay.D, '말');
+// 어른 자리에 소년을 앉히지 않는다. 맡은 일마다 사내, 여자, 늙은이의 말이 다 있다(여자가 하오체로 떨어지지 않는다). 우리 문파 사람에게 하는 말도 같다
+global.PIECE_DATA = global.PIECE_DATA || (() => { const w = {}; new Function('window', fs.readFileSync(at('art/piece_data.js'), 'utf8') + ';')(w); return w.PIECE_DATA || {}; })(); load('art/portrait_meta.js'); global.PORTRAIT_META = window.PORTRAIT_META || PORTRAIT_META; load('v4/folk.js'); { const Q = V4.folk.pool(), A9 = id => (PORTRAIT_META[id] || {}).age || 30; for (const k of ['man', 'woman', 'old']) { if (Q[k].length < 20) no(`사람 모음 ${k}이(가) 너무 적다`); for (const id of Q[k]) if (A9(id) < 18) no(`어른 모음 ${k}에 ${A9(id)}살 ${id}`); } for (const id of V4.folk.grown(Q.mart, 20)) if (A9(id) < 20) no(`나이를 거르지 못했다: ${id}`); }
+for (const [r, l] of Object.entries(V4.roomSay.D)) for (const [k, v] of Object.entries(l)) if (r === '주인' || k === '*' && r !== '악사') for (const t of ['남', '여', '노']) if (!(v[t] || []).length && !(t === '노' && v.남) && !(v.승 && !v.남)) no(`${r} ${k}: ${t} 말이 없다`);
+for (const k in R.KIND) if (!V4.roomSay.D.주인[k]) no(`${k}: 주인의 말이 없다`);
 const hold = fs.readFileSync(at('v4/room_hold.js'), 'utf8'); for (const m of hold.matchAll(/^put\('([^']+)'/gm)) for (const n of m[1].split(' ')) if (!used.has(n)) no(`손대는 세간 ${n}: 어느 방에도 놓이지 않는다`);
 for (const m of hold.replace(/\/\/.*$/gm, '').matchAll(/'([^'\n]*[가-힣][^'\n]*)'/g)) if (/[0-9]/.test(m[1].replace(/^\S+9(?= |$)|침상9/g, ''))) no(`손대는 글에 숫자: ${m[1]}`);
 console.log(`짜임 ${plans} 방 ${rooms} 세간 ${used.size}종 고을의 집 ${sites}(갈래 ${Object.keys(kinds).length}) 문파의 채 ${halls} 틀림 ${bad.size}`); if (bad.size) console.log([...bad].slice(0, 25).map(([t, n]) => `${t}${n > 1 ? ' ×' + n : ''}`).join('\n')); process.exit(bad.size || plans < 100 || sites < 100 || halls < 60 ? 1 : 0);

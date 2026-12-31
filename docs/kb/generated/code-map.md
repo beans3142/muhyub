@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `092621588a031eefba786d99ab138edffd7ac8fd04ade8e9f6a2d2490a6b52f3`
+런타임 지문: `c01fab8b5bbf009090c11b87a55bd14b053b3fc070728e782d364c2ced4b26c6`
 
 ## 도메인별 핵심 경로
 
@@ -1546,15 +1546,15 @@ base: `(없음)`
 | [v4/hands.js](../../../v4/hands.js) | 127 | 직접 src 목록 없음 |
 | [v4/hong.js](../../../v4/hong.js) | 73 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
-| [v4/hunt.js](../../../v4/hunt.js) | 96 | 직접 src 목록 없음 |
-| [v4/inside.js](../../../v4/inside.js) | 131 | 직접 src 목록 없음 |
+| [v4/hunt.js](../../../v4/hunt.js) | 99 | 직접 src 목록 없음 |
+| [v4/inside.js](../../../v4/inside.js) | 134 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 34 | 직접 src 목록 없음 |
 | [v4/room_art.js](../../../v4/room_art.js) | 191 | 직접 src 목록 없음 |
 | [v4/room_hold.js](../../../v4/room_hold.js) | 41 | 직접 src 목록 없음 |
-| [v4/room_plan.js](../../../v4/room_plan.js) | 211 | 직접 src 목록 없음 |
-| [v4/room_say.js](../../../v4/room_say.js) | 92 | 직접 src 목록 없음 |
+| [v4/room_plan.js](../../../v4/room_plan.js) | 213 | 직접 src 목록 없음 |
+| [v4/room_say.js](../../../v4/room_say.js) | 106 | 직접 src 목록 없음 |
 | [v4/scene.js](../../../v4/scene.js) | 82 | 직접 src 목록 없음 |
 | [v4/scenes/board.js](../../../v4/scenes/board.js) | 158 | 직접 src 목록 없음 |
 | [v4/scenes/flag.js](../../../v4/scenes/flag.js) | 172 | 직접 src 목록 없음 |
@@ -1577,7 +1577,7 @@ base: `(없음)`
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 103 | 직접 src 목록 없음 |
 | [v4/sect_say.js](../../../v4/sect_say.js) | 196 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 143 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 144 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 162 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
@@ -2425,7 +2425,7 @@ base: `(없음)`
 | [tools/checks/check_qinature.cjs](../../../tools/checks/check_qinature.cjs) | 16 | 직접 src 목록 없음 |
 | [tools/checks/check_random.cjs](../../../tools/checks/check_random.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_realm_progression.js](../../../tools/checks/check_realm_progression.js) | 151 | 직접 src 목록 없음 |
-| [tools/checks/check_rooms.cjs](../../../tools/checks/check_rooms.cjs) | 32 | 직접 src 목록 없음 |
+| [tools/checks/check_rooms.cjs](../../../tools/checks/check_rooms.cjs) | 36 | 직접 src 목록 없음 |
 | [tools/checks/check_rules.cjs](../../../tools/checks/check_rules.cjs) | 67 | 직접 src 목록 없음 |
 | [tools/checks/check_scene.js](../../../tools/checks/check_scene.js) | 22 | 직접 src 목록 없음 |
 | [tools/checks/check_scene_flow.cjs](../../../tools/checks/check_scene_flow.cjs) | 95 | 직접 src 목록 없음 |
