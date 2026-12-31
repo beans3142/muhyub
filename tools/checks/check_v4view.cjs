@@ -16,7 +16,8 @@ sv.listen(0, '127.0.0.1', async () => {
     await wait(900); must(Math.abs(await W() - w1) < 2, '멀어진 배율이 그대로 남는다'); const c = await p.evaluate(() => { const [x, y] = V4.stage.spot(V4.stage.me); return [x, y]; }); must(Math.abs(c[0] - 800) < 90 && Math.abs(c[1] - 450) < 90, '당기고 미는 동안에도 내가 한가운데 있다');
     await roll(-120, 14); await wait(1300); must(await W() < w0, `휠을 올리면 가까워진다: ${Math.round(await W())}`);
     // 배율마다 내 말과 남의 말이 화면에서 충분히 큰가(어른 키로 잰다)
-    for (const [w, me, he] of [[150, 140, 130], [240, 95, 90], [600, 52, 46], [1200, 52, 46], [3000, 36, 30]]) { await p.evaluate(w => V4.stage.width(w), w); const h = await p.evaluate(() => { const S = V4.stage, k = S.me.cm, t = q => S.spot(Object.assign({}, S.me, q))[2]; const r = [t({ cm: 168 }), t({ cm: 168, me: 0 })]; S.me.cm = k; return r; }); must(h[0] >= me && h[1] >= he, `너비 ${w}: 나 ${Math.round(h[0])}점, 남 ${Math.round(h[1])}점`); }
+    // 사람은 어느 배율에서나 땅과 같은 비율이다(2026-12-31 사용자: 「줌하면 사람이 크기가 커지는데」). 전에는 멀리서도 크게 남겨 배율을 바꿀 때마다 땅에 견준 크기가 달라졌다
+    let r0 = 0; for (const w of [240, 600, 1200, 3000]) { await p.evaluate(w => V4.stage.width(w), w); const [h, v] = await p.evaluate(() => { const S = V4.stage, k = S.me.cm, t = q => S.spot(Object.assign({}, S.me, q))[2]; const r = [t({ cm: 168 }), t({ cm: 168, me: 0 })]; S.me.cm = k; return [r, S.width()]; }); const r = h[0] * v; r0 = r0 || r; must(h[0] >= 5 && Math.abs(h[0] - h[1]) < 1 && Math.abs(r / r0 - 1) < .06, `너비 ${w}: 나 ${Math.round(h[0])}점, 남 ${Math.round(h[1])}점, 땅에 견준 크기 ${(r / r0).toFixed(2)}`); }
     // 어느 틈에 Space를 눌러도 세월이 표시 없이 서지 않는다. 옛 화면의 멈춤 글쇠로 새던 결함(2026-12-30)
     { let stuck = 0; for (let i = 0; i < 40; i++) { await p.keyboard.press('Space'); await wait(230 + i % 5 * 170); if (await p.evaluate(() => Game.paused && !document.querySelector('dialog[open]'))) stuck++; } must(!stuck, `Space를 마흔 번 눌러도 세월이 멈춘 채 남지 않는다: ${stuck}`); }
     { // 마우스가 판 위에 가만히 놓여 있어도 화살표가 줄을 옮긴다
