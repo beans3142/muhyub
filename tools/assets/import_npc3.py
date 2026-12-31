@@ -1,7 +1,7 @@
 """Bring NPC portraits (ids of art/roster_npc3.json, art/roster_more.json and art/roster_npcb.json) into the game.
 
 Looks for <id>.png in _workspace/gen_in and in Downloads (ChatGPT pictures saved there by the browser
-under their id), crops each to the figure and writes art/chars/<id>.png and a 360px-high thumbnail
+under their id), crops each to the figure and writes art/chars/<id>.webp and a 360px-high thumbnail
 art/thumbs/<id>.webp. Pictures already in art/chars are kept unless --force. --only ID,ID limits the ids.
 Run tools/assets/gen_portrait_meta.js and tools/assets/gen_art_index.js afterwards.
 
@@ -10,6 +10,7 @@ Usage: python tools/assets/import_npc3.py [--force] [--only ID,ID]
 import json, os, sys
 import numpy as np
 from PIL import Image
+from charfile import char_path, save_char
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -44,7 +45,7 @@ done = []
 for i in ids:
     if ONLY and i not in ONLY:
         continue
-    dest = os.path.join(ROOT, 'art', 'chars', i + '.png')
+    dest = char_path(i)
     if os.path.exists(dest) and not FORCE:
         continue
     src = next((os.path.join(d, i + '.png') for d in DIRS if os.path.exists(os.path.join(d, i + '.png'))), None)
@@ -53,7 +54,7 @@ for i in ids:
     im = crop(src)
     if np.asarray(im)[..., 3].min() > 8:
         print('skip (no transparent background):', i); continue
-    im.save(dest)
+    save_char(im, i)
     t = thumb_crop(im); t.thumbnail((10000, 360)); t.save(os.path.join(ROOT, 'art', 'thumbs', i + '.webp'), quality=85)
     done.append(i)
 print(len(done), 'imported:', ' '.join(done))

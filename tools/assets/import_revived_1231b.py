@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 from scipy import ndimage
+from charfile import save_char
 
 root = Path(__file__).resolve().parents[2]
 picks = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
@@ -150,7 +151,7 @@ if __name__ == '__main__':
         im = Image.fromarray(a)
         im = ImageOps.expand(im.crop(im.getbbox()), 12, (0, 0, 0, 0))
         im.thumbnail((760, 960), Image.Resampling.LANCZOS)
-        im.save(root / 'art/chars' / (gid + '.png'), optimize=True)
+        save_char(im, gid)
         left, top, right, bottom = im.getbbox()
         ImageOps.contain(im.crop((left, top, right, top + int((bottom - top) * .38))), (180, 180), Image.Resampling.LANCZOS).save(root / 'art/thumbs' / (gid + '.webp'), quality=90)
         rows = rosters['roster_player.json' if gid.startswith('P_') else 'roster_post.json']

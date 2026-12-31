@@ -2,7 +2,7 @@
 
 `node tools/assets/gen_art_index.js`가 `art/roster*.json`에서 만든다. 손으로 고치지 않는다.
 
-그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
+그림 파일은 `art/chars/<id>.webp`(전신, 주연 `V2_*`와 `M25`는 `.png`), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
 전체 809장 중 497장 있음.
 

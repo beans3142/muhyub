@@ -60,7 +60,9 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   const aged = (r, a, x) => run(`LIFE.agedRole(${JSON.stringify(r)}, ${a}, '${x}')`);
   assert.deepEqual([aged('어린 자객', 40, 'f'), aged('이웃 처녀', 46, 'f'), aged('고을 아이', 40, 'm'), aged('상복 입은 소년', 43, 'm'), aged('젊은 두목', 60, 'm'), aged('이웃 처녀', 22, 'f'), aged('소년의 누이', 40, 'f')], ['자객', '이웃 여인', '고을 사내', '나에게 아버지를 잃은 사내', '두목', '이웃 처녀', '소년의 누이'], '나이 든 사람의 이름표에 어린 때의 말이 남지 않는다'); }
 // art/chars에 넣은 그림은 모두 그림 목록(art/fac_art.js)에 있어야 게임이 쓴다. 목록을 다시 안 만들면 새 그림이 한 번도 안 나온다(2026-12-08, 새 얼굴 28장)
-{ const FA = runRaw('FAC_ART'), miss = fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.png$/.test(f) && !f.startsWith('_')).map(f => f.slice(0, -4)).filter(k => !FA.has(k));
+{ const FA = runRaw('FAC_ART'), { charIds, charExt } = require('../assets/charfile.cjs'), miss = charIds().filter(k => !FA.has(k));
+  // 확장자가 규칙과 다르면 게임이 그림을 못 찾는다(주연만 PNG, 나머지는 webp). python tools/assets/charfile.py 가 바꿔 준다
+  assert.deepEqual(fs.readdirSync(path.join(root, 'art', 'chars')).filter(f => /\.(png|webp)$/.test(f) && !f.startsWith('_') && path.extname(f) !== charExt(f.replace(/\.\w+$/, ''))), [], '확장자가 틀린 그림');
   assert.deepEqual(miss, [], 'art/chars 그림이 art/fac_art.js 목록에 없다. node tools/assets/gen_art_index.js 를 다시 돌릴 것'); }
 // 점소이는 만두 찜기 든 점소이 그림, 객잔 손님과 동네 아이는 아니다. 일이 정해진 아이에게 왈패 아이 그림(E04)을 주지 않는다(2026-12-28)
 { const pic = (role, age, i) => String(run(`npcFaceOnce(${JSON.stringify({ name: `점${i}`, role, sex: 'm', age, realm: 0 })}, null)`)).split('~')[0];
@@ -92,7 +94,7 @@ for (const sex of ['m','f']) for (const age of [6,12,16,25,35,45,55,70]) {
     assert.equal(m.sex, sex, `${id} 성별`);
     assert.equal(stage(m.age), age >= 16 && /^F_|^C03/.test(id) && Math.abs(m.age - age) <= 18 ? stage(m.age) : stage(age), `${age}세에게 ${id} (${m.age}세)`);
     assert(run(`hasArt(${JSON.stringify(id)})`), `${id} 파일 존재`);
-    assert(fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png')), `${id} 그림 파일`);
+    assert(require('../assets/charfile.cjs').hasChar(id.split('~')[0]), `${id} 그림 파일`);
   }
 }
 // 주인공 전용 초상: 풍모 단계·소속에 맞는 옷, 그림이 없는 처지는 NPC 규칙
@@ -104,9 +106,9 @@ assert.equal(pc({ apt: { 풍모: 30 } }), 'P_m1_2_civ', '풍모 30은 하');
 assert.equal(pc({ member: { fid: 'kunlun', rank: 0 } }), 'P_m2_2_sect~kunlun', '곤륜 제자는 문파 무복에 곤륜 색');
 assert.equal(pc({ member: { fid: 'huashan', rank: 0 } }), 'P_m2_2_huashan', '화산은 전용 옷');
 // 특별 그림: 반로환동 > 세력 수장(부수장 포함) > 소속 옷. 나이 단계와 상관없는 것은 P_…_x_…
-const artOn = id => fs.existsSync(path.join(root, 'art', 'chars', id.split('~')[0] + '.png'));
+const artOn = id => require('../assets/charfile.cjs').hasChar(id.split('~')[0]);
 // 경국지색 그림은 그 나이 단계 그림이 없으면 다른 단계 그림을 쓴다
-const spec = (o, want, why) => { if (/^P_fb\w_[23]_/.test(want) && !artOn(want)) want = want.replace(/^(P_fb\w)_([23])_/, (m, a, t) => `${a}_${5 - t}_`); if (fs.existsSync(path.join(root, 'art', 'chars', want.split('~')[0] + '.png'))) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
+const spec = (o, want, why) => { if (/^P_fb\w_[23]_/.test(want) && !artOn(want)) want = want.replace(/^(P_fb\w)_([23])_/, (m, a, t) => `${a}_${5 - t}_`); if (artOn(want)) assert.equal(pc(o), want, why); else console.log('skip (no file):', want); };
 // 반로환동은 경국지색 얼굴로 젊어진다: 여자는 처지에 맞는 경국지색 그림(16~34), 남자는 풍모 상 얼굴. 옷 그림이 없는 처지만 반로환동 전용 그림
 spec({ age: 90, flags: { rejuv: true } }, 'P_m3_2_civ', '반로환동 남자 평민은 풍모 상');
 spec({ age: 90, sex: 'f', flags: { rejuv: true } }, 'P_fbE_2_civ~e_civ', '반로환동 여자 평민은 경국지색');
@@ -438,7 +440,7 @@ console.log('2026-12-26 audit regressions passed');
   for (const role of ['화산 도사', '화산의 장로', '무당 장로']) for (const age of [24, 41, 62]) { const id = pic(role, 'm', age, 0); if (!/^K_sect/.test(id)) bad.push(`${role} ${age}: 문파 옷이 아니다 ${id}`); }
   assert.deepEqual([...new Set(bad)], [], '손에 든 것이 하는 일과 다른 그림'); }
 // 2026-12-31 이름을 떼고 일반 NPC로 돌린 옛 인물 그림: 이름표에 생몰년이 남지 않고, 그림이 있는 것은 모두 부류가 있다. 혁무진만 주연이라 뺀다
-{ const M = runRaw('PORTRAIT_META'); for (const r of JSON.parse(fs.readFileSync(path.join(root, 'art/roster_named.json'), 'utf8'))) { if (r.id === 'M25') continue; assert(!/\d/.test(r.ko), `생몰년이 남은 이름표 ${r.id} ${r.ko}`); if (fs.existsSync(path.join(root, 'art/chars', r.id + '.png'))) assert(M[r.id].cls, `아무에게도 안 가는 그림 ${r.id}`); }
+{ const M = runRaw('PORTRAIT_META'); for (const r of JSON.parse(fs.readFileSync(path.join(root, 'art/roster_named.json'), 'utf8'))) { if (r.id === 'M25') continue; assert(!/\d/.test(r.ko), `생몰년이 남은 이름표 ${r.id} ${r.ko}`); if (artOn(r.id)) assert(M[r.id].cls, `아무에게도 안 가는 그림 ${r.id}`); }
   for (const [role, sex, age, id] of [['떠돌이 고승', 'm', 58, 'N06'], ['부적 쓰는 방사', 'm', 50, 'M06'], ['여도사', 'f', 60, 'M08'], ['전대 고수', 'm', 62, 'M13']]) assert(Array.from({ length: 90 }, (_, i) => String(run(`npcFaceOnce(${JSON.stringify({ name: '옛' + i, role, sex, age, realm: 0 })}, null)`)).split('~')[0]).includes(id), `${role}에게 ${id}가 안 간다`); }
 // 2026-12-31 두 번째로 살린 그림: 새로 넣은 그림은 저마다 어울리는 사람에게 한 번은 나오고, 하는 일이 드러난 그림은 그 일을 하는 사람에게만 간다.
 { const once = runRaw('npcFaceOnce'), P = { seed: 7, year: 1510, age: 30, bonds: [], v2: {}, origin: ctx.ORIGINS[0] }, seen = new Map();
