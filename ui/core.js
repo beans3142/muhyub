@@ -1902,8 +1902,10 @@ function hiText(html) {
   if (!m.size) return html;
   const re = new RegExp('(?<![가-힣])(?:' + [...m.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g'); // 낱말 가운데는 칠하지 않는다. 「천강북두진」의 강북이 땅 이름으로 칠해졌다
   const out = String(html || '').split(/(<[^>]+>|「[^」<]*」)/).map(s => s[0] === '<' || s[0] === '「' && !m.has(s.slice(1, -1)) /* 무공과 특성의 이름은 통째로만 칠한다 */ ? s : s.replace(re, w => `<b class="hi-${m.get(w)}${m.get(w) === 'n' && hiMood.get(w) ? ' hi-' + hiMood.get(w) : ''}">${w}</b>`)).join('');
-  return V9 ? V9.money(out) : out;
+  return V9 ? curl(V9.money(out)) : out;
 }
+// 따옴표 두 꼴(" "와 “ ”)이 한 화면에 섞였다. 걷는 화면의 글은 둥근 따옴표 하나로 그린다. 태그 안은 건드리지 않는다
+const curl = h => { let on = false; return h.split(/(<[^>]+>)/).map(s => s[0] === '<' ? s : s.replace(/["“”]/g, c => { on = c === '“' ? true : c === '”' ? false : !on; return on ? '“' : '”'; })).join(''); };
 
 // ---------- 진행 ----------
 // 화면은 hooks로 받는다.

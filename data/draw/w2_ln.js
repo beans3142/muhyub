@@ -2023,7 +2023,7 @@ const DRINK = { all: rp('all'), tell: rp('tell'), ask: rp('ask'), side: rp('side
   c.a = Object.assign({}, c.a); const a = c.a, n = c.cast.n || {};
   if (!a.go) { const k = turn.drink = (turn.drink || 0) + 1; a.need = k % 3 === 0; a.sour = k % 5 === 0; a.worry = Object.keys(WOR)[Math.floor(k / 2) % 6]; if (a.sour && !c.cast.lv) { c.cast.lv = I().makeNpc(c.P, '사람', [0, 1], {}); c.label.lv = c.cast.lv.name; } } // 점검 도구에서만
   flag(c, { 사정: a.need, 샘: a.sour && c.cast.lv, 짝있음: n.married || n.wed || n.spouse, [WOR[a.worry] || '근심길']: 1 }); c.label.uncle = '신랑의 작은아버지'; c.label.bride = '신부'; } };
-DO['fr_drinking/bag'] = { prep: c => { const q = c.a && c.a.n, f = c.cast.f; if (q && f && q !== f && q.fid && !f.fid) f.fid = q.fid; } }; // 점검 도구가 세운 같은 문파 사람을 벗에게 옮긴다(게임에서는 넘어오지 않는다)
+DO['fr_drinking/bag'] = { prep: c => { const q = c.a && c.a.n, f = c.cast.f; if (q && f && q !== f && q.fid && !f.fid) f.fid = q.fid; if (G.LIFE.MOURN) G.LIFE.MOURN.trip(c.P, f, 12); /* 어느 갈래로 가도 한 해 떠난다(v4/mourn.js) */ } }; // 점검 도구가 세운 같은 문파 사람을 벗에게 옮긴다(게임에서는 넘어오지 않는다)
 DO['old_drink/roof'] = DRINK; DO['old_drink/feast'] = DRINK; DO['old_drink/scar'] = DRINK;
 T.push(`
 === fr_drinking/bag | f

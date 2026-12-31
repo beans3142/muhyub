@@ -8523,11 +8523,12 @@ function* npcYear(P) {
         : (n.realm || 0) >= 1 && (n.age || 0) < 55 ? pk(P, ['오래 묵은 내상이 도져', '시비 끝의 칼부림에 휘말려', '길에서 만난 도적과 싸우다'])
         : /짐꾼|부두|어부|사공|광부|나무꾼|농/.test((n.role || '') + ' ' + ((P.origin && P.origin.n) || '')) && n.rels.some(r => ['아버지', '어머니', '형제자매'].includes(r)) ? pk(P, ['몸을 쓰는 일로 골병이 든 끝에', '일터에서 다친 데가 덧나'])
         : pk(P, ['돌림병을 앓다가', '겨울 고뿔이 가슴으로 번져', '오래 앓던 병으로']);
-      if (close && !(LIFE.VIL && LIFE.VIL.row(n))) say(P, `${n.rels[0] && !['벗', '아는 사람'].includes(n.rels[0]) ? kinWord(P, n) + ' ' : ''}${J(n.name, '이가')} ${why} 세상을 떠났다.`, 'big');
-      { const uf = LIFE.REL && LIFE.REL.unfinished ? LIFE.REL.unfinished(P, n) : ''; if (uf && close) say(P, uf, 'muted'); } // 열어 둔 고민을 부고가 짚는다(원장 L-A328)
-      if (n.rels.includes('스승')) { P.trigger = 2; say(P, '스승의 임종을 지켰다. 마지막 가르침이 가슴에 남았다.', 'bond'); if (n.bond >= 40 && !n.taught2) giveArt(P, GRADES[Math.min(5, COMMON_GRADE[n.realm] || 0)], n, '스승의 유품 비급으로 익히기 시작했다'); }
-      if (n === P.spouse) { say(P, '홀로 남았다.', 'muted'); }
-      if (P.house && !P.house.split && (n.rels || []).some(r => r === '아버지' || r === '어머니') && P.house.w >= 10) inheritHouse(P, n);
+      const uf = LIFE.REL && LIFE.REL.unfinished ? LIFE.REL.unfinished(P, n) : '', wake = close && !(LIFE.VIL && LIFE.VIL.row(n)) && LIFE.MOURN && LIFE.MOURN.note(P, n, uf); // 걷는 화면은 빈소에서 읽는다(v4/mourn.js)
+      if (close && !wake && !(LIFE.VIL && LIFE.VIL.row(n))) say(P, `${n.rels[0] && !['벗', '아는 사람'].includes(n.rels[0]) ? kinWord(P, n) + ' ' : ''}${J(n.name, '이가')} ${why} 세상을 떠났다.`, 'big');
+      if (uf && close && !wake) say(P, uf, 'muted'); // 열어 둔 고민을 부고가 짚는다(원장 L-A328)
+      if (n.rels.includes('스승')) { P.trigger = 2; if (!wake) say(P, '스승의 임종을 지켰다. 마지막 가르침이 가슴에 남았다.', 'bond'); if (n.bond >= 40 && !n.taught2) giveArt(P, GRADES[Math.min(5, COMMON_GRADE[n.realm] || 0)], n, '스승의 유품 비급으로 익히기 시작했다'); }
+      if (n === P.spouse && !wake) { say(P, '홀로 남았다.', 'muted'); }
+      if (P.house && !P.house.split && (n.rels || []).some(r => r === '아버지' || r === '어머니') && P.house.w >= 10) { if (wake) n.grief9.house = 1; else inheritHouse(P, n); }
       continue;
     }
     if (!(n.folk && (n.bond || 0) < 35)) npcLife(P, n); // 난 마을 사람의 소식은 v2/engine/world/village.js가 전한다
