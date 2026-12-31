@@ -1,10 +1,41 @@
 """다섯 나이를 한 줄로 그린 그림(자홍 바탕)을 사람마다 한 장씩 자른다. 바탕은 key_magenta.py가 지운다.
   python tools/assets/age_split.py 원본.png 나올폴더 이름     → 나올폴더/이름_0.png ... 이름_4.png (0 어린아이 … 4 노년)
-다섯으로 갈라지지 않으면(몸이 서로 닿았으면) 멈추고 알린다.
+세로 빈틈이 없으면 이어진 덩어리로 나눈다. 그래도 다섯이 아니면 멈추고 알린다.
 """
 import os, sys
 import numpy as np
 from PIL import Image
+from scipy import ndimage
+
+
+def by_figure(rgb, fg):
+    """소매나 소품이 옆 사람 위로 넘어와 세로 빈틈이 없을 때: 이어진 덩어리로 사람을 나누고 나머지 조각은 가장 가까운 사람에게 준다.
+    그래도 붙어 있으면 바닥에 그어진 가는 선을 지우고, 닿은 곳이 떨어질 때까지 조금씩 깎아 다시 센다."""
+    h, w = fg.shape
+    line = fg & ~ndimage.binary_opening(fg, np.ones((9, 1)))
+    line[:int(h * .85)] = False
+    fg = fg & ~line
+    for cut in (0, 1, 2, 3, 5, 7):
+        m = ndimage.binary_erosion(fg, iterations=cut) if cut else fg
+        lab, n = ndimage.label(m, np.ones((3, 3)))
+        big = [i + 1 for i, b in enumerate(ndimage.find_objects(lab)) if b[0].stop - b[0].start > h * .35]
+        if len(big) >= 5:
+            break
+    if len(big) != 5:
+        return big
+    seed = np.where(np.isin(lab, big), lab, 0)
+    near = ndimage.distance_transform_edt(seed == 0, return_distances=False, return_indices=True)
+    own = np.where(fg, seed[near[0], near[1]], 0)
+    out = []
+    for b in sorted(big, key=lambda i: np.where(own == i)[1].mean()):
+        ys, xs = np.where(own == b)
+        y0, y1, x0, x1 = max(0, ys.min() - 12), ys.max() + 13, max(0, xs.min() - 12), xs.max() + 13
+        keep = own[y0:y1, x0:x1]
+        c = rgb[y0:y1, x0:x1].copy()
+        c[(keep != b) & (keep != 0)] = (255, 0, 255)
+        c[line[y0:y1, x0:x1]] = (255, 0, 255)
+        out.append(Image.fromarray(c))
+    return out
 
 
 def split(src):
@@ -21,7 +52,10 @@ def split(src):
                 runs.append((s, x))
             s = None
     if len(runs) != 5:
-        raise SystemExit(f'{src}: 다섯이 아니라 {len(runs)}로 갈라짐 {runs}')
+        got = by_figure(np.asarray(im), fg)
+        if len(got) != 5:
+            raise SystemExit(f'{src}: 다섯이 아니라 {len(got)}로 갈라짐')
+        return got
     out = []
     for x0, x1 in runs:
         ys = np.where(fg[:, x0:x1].sum(1) > 0)[0]
