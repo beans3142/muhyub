@@ -29934,10 +29934,10 @@
     {
       "path": "docs/assets/person-picture-needs.md",
       "category": "document",
-      "bytes": 14120,
+      "bytes": 14425,
       "domains": [],
-      "sha256": "785f3de56d3b327dfad3085728fd03009672719766c0a616e2f9abd63449ab75",
-      "lines": 183,
+      "sha256": "1f0981f668d083449ff22d59424f1e5f62ce1e9920aecadfadcfe94d1a9b9d4c",
+      "lines": 184,
       "title": "뽑아야 할 인물 그림",
       "summary": "맞는 그림이 없는 사람은 남의 옷을 입히지 않고 검은 실루엣(`art/chars/SIL_<성별><0 아이·1 어른·2 노인>.png`)으로 세운다. 판정은 `ui/core.js`의 `misfit`과 `orSil`이다. 그림을 뽑아 `art/chars`에 넣고 부류를 적으면 실루엣은 저절로 사라진다.",
       "role": "design-reference",
@@ -38310,10 +38310,10 @@
     {
       "path": "tools/assets/age_sets.py",
       "category": "tool",
-      "bytes": 23705,
+      "bytes": 33887,
       "domains": [],
-      "sha256": "5eadb0f9ee4a36b9603adf73b7da82e273f0646ea4936a30dcb34e652674707e",
-      "lines": 190,
+      "sha256": "00d9b03bc01c967aa27ea3a3ca74025cbb1ceeaf6b5fc8ee6ab7bf9fabd1b717",
+      "lines": 238,
       "summary": "",
       "registrations": []
     },
