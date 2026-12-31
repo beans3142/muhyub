@@ -27,7 +27,7 @@ const lair = s => !!s && s.kind === 'x' && G.TILECITY.isLair(s), ours = (P, s) =
 W.ours = ours; const put = (k, key, x, y, w, d, e = {}) => { const c = g.stand(x + w / 2, y + d / 2, 2); L.push(Object.assign({ k, key: `${o.id}|${key}`, x, y, w, d, z9: c ? g.z(c[0] + .5, c[1] + .5) : null /* 벼랑 아래에서는 손이 닿지 않는다 */ }, e)); };
 const fill = P => { for (const c of cells) if (g) g.solid[c[0] * g.n + c[1]] = 0; cells = []; chest.length = 0; L = []; near0 = null; o = S().plan(); g = S().grid(); if (!o || !g || o.road) return;
   for (const q of o.stuff || []) { const c = o.at(Math.floor(q.i), Math.floor(q.j)), w = c && c.own, k = `${q.n}|${q.i.toFixed(1)}|${q.j.toFixed(1)}`, a = [q.i, q.j, q.w, q.d];
-    if (lair(w) && BULK.test(q.n)) put('짐', k, ...a, { own: w, n: q.n }); else if (w && /^[fpxm]$/.test(w.kind) && q.n !== '책평상') continue; /* 문파 마당의 채반은 그 문파의 살림이다 */
+    if (V4.marks && V4.marks.on(q.n)) put('물건', k, q.i + (q.w - (TILEKIT.stuff.all[q.n] || q).w) / 2, q.j, (TILEKIT.stuff.all[q.n] || q).w, (TILEKIT.stuff.all[q.n] || q).d, { own: w, n: q.n }); /* v4/marks.js */ else if (lair(w) && BULK.test(q.n)) put('짐', k, ...a, { own: w, n: q.n }); else if (w && /^[fpxm]$/.test(w.kind) && q.n !== '책평상') continue; /* 문파 마당의 채반은 그 문파의 살림이다 */
     else if (q.n === '책평상') put('책', k, ...a, { own: w }); else if (STALL[q.n]) put('좌판', k, ...a, { d9: STALL[q.n], n: q.n }); else if (q.n === '나무상자' && o.size) put('짐', k, ...a, { own: null, n: q.n, dock: 1 }); else if (q.n === '깨진수레') put('수레', k, ...a); }
   // 궤짝은 사람이 다니는 길과 층계를 막지 않고, 벽이나 담을 등지고 놓인다. 둘레가 평평하고 앞이 트인 마당만 고른다
   const nook = (c, own) => { const l = []; for (let a = -7; a <= 7; a++) for (let b = -7; b <= 7; b++) { const x = c[0] + a, y = c[1] + b, q = o.at(x, y); if (!q || own && q.own !== own || q.t === '길' || q.dk || !g.ok(x, y) || g.solid[x * g.n + y] || !V4.town.bare(o, x, y) || V4.sect.held(x, y)) continue; const z = g.z(x + .5, y + .5), N = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [x + i, y + j]), go = N.filter(n => g.ok(...n)); if (go.length < 2 || go.length > 3 || go.some(n => Math.abs(g.z(n[0] + .5, n[1] + .5) - z) > 1 || (o.at(...n) || {}).dk) || !go.some(n => g.linked(...n)) || go.length === 2 && go[0][0] !== go[1][0] && go[0][1] !== go[1][1] && !g.ok(go[0][0] + go[1][0] - x, go[0][1] + go[1][1] - y) || go.length === 2 && (go[0][0] === go[1][0] || go[0][1] === go[1][1])) continue; l.push([Math.hypot(a, b) + S().cover(x + .5, y + .5) * 5, [x, y]]); } l.sort((a, b) => a[0] - b[0]); return l.length ? l[0][1] : null; };
@@ -60,6 +60,7 @@ const glance = (s, dt) => { const m = owner(s), me = S().me; if (!m || m.say || 
 
 // ---------- 지금 손이 닿는 것 ----------
 const usable = (P, s) => { const kid = P.age < 13; switch (s.k) {
+  case '물건': return V4.marks.ok(P, s);
   case '궤짝': return rested(P, s.key, 24) && !ours(P, s.own); case '짐': return !ours(P, s.own) && rested(P, s.key, 12) && (!s.dock || !kid); case '좌판': return P.wealth != null && !!owner(s) && rested(P, s.key, 1);
   case '수레': return rested(P, s.key, 24); case '굴': return P.age >= 10 && rested(P, s.key, 9999); case '책': return P.age >= 7; case '텃밭': return P.age >= 10; case '밭': return P.age >= 9 && rested(P, '품|' + P.place, 1); } return false; };
 // 할 일 판(v4/todo.js)이 읽는다. 갈래마다 가장 가까운 것 하나. 남의 것을 뒤지는 일은 알려 주지 않는다
@@ -67,13 +68,14 @@ W.near = P => { if (!o || S().plan() !== o || o.road || !S().me) return []; cons
 W.at = P => { if (!o || S().plan() !== o || o.road || !S().me || P.jail || P.captivity) return null; const m = S().me; let b = null; const p9 = plot(P); for (const s of near0 || []) { const d = dist(s, m); if (d < 1.15 && flat(s, m) && (!b || d < b[0]) && usable(P, s)) b = [d, s]; } if (p9 && (!b) && dist(p9, m) < .8) b = [0, p9]; if (!b && P.month >= 2 && P.month <= 9 && field(m) && usable(P, { k: '밭' })) b = [1, { k: '밭', key: '밭' }]; return b ? b[1] : null; };
 const field = m => { const h = F().hour; if (h < 6 || h > 18) return false; const i = Math.floor(m.x), j = Math.floor(m.y); return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const c = o.at(i + a, j + b); return c && c.t === '밭' && !c.own; }) && S().folk.some(q => !q.me && !q.beast && !q.thing && /^(man|woman|old|known)$/.test(q.kind) && q.a > .5 && Math.hypot(q.x - m.x, q.y - m.y) < 14); };
 const HEAD = { 궤짝: '궤짝을 살핀다', 짐: '쌓인 짐을 살핀다', 수레: '부서진 수레를 살핀다', 굴: '굴 안을 살핀다', 책: '책을 본다', 텃밭: '텃밭을 본다', 밭: '밭일을 본다' };
-W.word = s => s.k === '좌판' ? '좌판을 살핀다' : HEAD[s.k];
+W.word = s => s.k === '물건' ? V4.marks.word(s) : s.k === '좌판' ? '좌판을 살핀다' : HEAD[s.k];
 W.head = (P, s) => { const E = () => who(W.eyes(s)); switch (s.k) {
+  case '물건': return V4.marks.head(P, s);
   case '궤짝': return [s.den ? '두목의 궤짝' : '재를 뒤집어쓴 궤짝', !rested(P, s.key, 24) ? '비어 있다' : s.den ? E() : '자물쇠가 녹슬어 있다'];
   case '짐': return [s.dock ? '부두에 쌓인 상자' : '채에 쌓인 짐', E()]; case '좌판': return [s.d9.t, E()]; case '수레': return ['버려진 수레', '바퀴가 빠진 채 오래 서 있었다']; case '굴': return [s.n, '안에서 찬 바람이 나온다'];
   case '책': return [s.room || '책 말리는 평상', st(P).read === now(P) ? '이달에는 읽을 만큼 읽었다' : secret(P, s) ? E() : '눈이 밝을 때 한 권을 읽을 수 있다']; case '밭': return ['마을 밭', '손이 모자라 보인다'];
   case '텃밭': { const c = W.crop(P); return ['우리 집 텃밭', !c ? '이랑이 비어 있다' : c.late ? J(c.d.k, '이가') + ' 때를 넘겨 시들었다' : c.left <= 0 ? J(c.d.k, '을를') + ' 거둘 때다' : `${J(c.d.k, '이가')} 자라고 있다. ${['', '한', '두', '석', '넉', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열석', '열넉'][c.left]} 달 남았다`]; } } return ['', '']; };
-W.sig = (P, s) => s ? s.key + (/궤짝|짐|좌판|책/.test(s.k) ? W.head(P, s)[1] : '') : '';
+W.sig = (P, s) => s ? s.key + (/궤짝|짐|좌판|책|물건/.test(s.k) ? W.head(P, s)[1] : '') : '';
 
 // ---------- 하는 일 ----------
 const item = (P, id, from, hot) => LIFE.BAG.add(P, id, from, hot ? { hot: 1 } : {});
@@ -105,6 +107,7 @@ const secret = (P, s) => !!(s.own && s.own.kind === 'f' && !(P.member && s.own.i
 const read = (P, k, sly) => { const q = READ[k], z = st(P); if (sly) { const l = W.eyes(sly); if (l.length) { z.read = now(P); return CAUGHT(P, 'hands3', { m: nearest(l), s: sly, cry: '거기 누구십니까?' }); } } z.read = now(P); z.n9 = z.n9 || {}; const n = z.n9[k] = (z.n9[k] || 0) + 1; z.books++; if (n <= q[1].length) { LIFE._in.grow(P, q[0], sly ? .05 : .03); say(P, q[1][n - 1]); } else { LIFE._in.grow(P, q[0], .01); tell('전에 읽은 데를 다시 폈다. 처음 볼 때 지나친 글자가 몇 개 있었다.'); } F().hour = Math.min(23, F().hour + 2); };
 W.page = (P, k) => read(P, k); // 방 안의 책장(v4/room_hold.js)
 W.list = (P, s) => { const l = [], add = (t, f) => l.push({ t, f }), blind = (P.traits || []).some(t => t.n === '문맹'); switch (s.k) {
+  case '물건': l.push(...V4.marks.list(P, s)); break;
   case '궤짝': if (rested(P, s.key, 24)) { if (rested(P, s.key + '들킴', 1)) { if (rested(P, s.key + '바늘', 1)) add('바늘로 자물쇠를 딴다', () => crack(P, s, false)); add(s.den ? '자물쇠를 부순다. 소리가 난다' : '자물쇠를 부순다', () => crack(P, s, true)); } } break;
   case '짐': add(s.dock ? '상자 하나를 슬쩍 연다' : '짐을 뒤진다', () => sack(P, s)); break;
   case '좌판': { const m = owner(s), b = V4.vendor.jobs[s.n].buy; if (b && m) add(b[0], () => V4.vendor.buy(P, m)); add(`${J(s.d9.n, '을를')} 슬쩍 집는다`, () => pinch(P, s)); break; }

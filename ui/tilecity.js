@@ -909,6 +909,7 @@ function* buildS(P, id, grow = 0, cut = null) {
   // 토벽을 두를 턱. 채 안과 성 밖 마을, 성안의 빈촌은 흙을 다져 올린다. 물에 닿은 턱과 산문 앞 돌길은 돌로 받친다
   yield; { const n9 = (i, j) => [at(i + 1, j), at(i, j + 1)]; each((c, i, j) => { const den = c.own && c.own.m && c.own.m.fence === '목책'; if (!c.h || !n9(i, j).some(q => q && (den || !q.mz) && q.h < c.h) || n9(i, j).some(isWater) || /성벽|다리/.test(c.t)) return; if (den) c.ew = 3; /* 채는 비탈을 깎지 않고 기둥을 세워 널마루를 건다 */ else if (!c.own && !c.gate && !c.trail && (c.t === '길' || c.t === '터' || c.t === '집터') && (c.in ? denOf(i, j) === DEN.빈촌 : c.rk !== '디딤돌')) c.ew = 1; }); }
   // 마당과 길가의 작은 구조물과 연무장 둘레의 기구(ui/tilestuff.js). 길과 계단과 담이 다 정해진 뒤에 놓는다
+  if (K.mark && K.mark.hold) K.mark.hold(P, id, spots, hash);
   yield; const stuff = K.stuff ? K.stuff.lay({ T, N, at, LV, hash, id, spots, yards: yards9, gates, lights, wardAt, poor, near, size, isWay, isWater }) : [];
   const rot = cut && cut.rot || 0, list = rot ? [] : yield* orderS(T.it, g, N), S = N * W; let topY = 0; each((c, i, j) => { const y = (i + j) * H - (c.mz ? Math.max(c.mz[0], c.mz[1], c.mz[2], c.mz[3]) : c.h * LV) - 40; if (y < topY) topY = y; });
   yield; for (const k of kin9) { const l = []; for (let i = k.a; i <= k.b; i++) for (let j = k.c; j <= k.d; j++) { const c = at(i, j); if (c && c.t === '집터') l.push([i, j]); } if (l.length < 12) continue; const [i, j] = l[l.length >> 1]; name(k.s.x.f.n.replace(/세가|^사천|^하북/g, '') + ' 방계 골목', i, j, at(i, j).h * LV + 26, { from: .3, px: 12, kin: 1 }); }

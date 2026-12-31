@@ -68,6 +68,7 @@
   {"run": "check_v4walk.cjs --part=1/4", "sec": 90},
   {"run": "check_v4walk.cjs --part=2/4", "sec": 90},
   {"run": "check_v4walk.cjs --part=3/4", "sec": 90},
+  {"run": "check_marks.cjs", "sec": 75},
   {"run": "check_yards.cjs", "sec": 20},
   {"run": "check_yardgates.cjs", "sec": 20},
   {"run": "check_fences.cjs", "sec": 14},
