@@ -92,3 +92,11 @@ body.v4 .pgnext .dots{display:none}
 body.v4 #decision .page,body.v4 #decision .rlines{animation:v4beat .2s ease-out;min-height:64px}@keyframes v4beat{from{opacity:0;translate:0 8px}}@media(prefers-reduced-motion:reduce){body.v4 #decision .page,body.v4 #decision .rlines{animation:none}}
 body.v4 #decision .ask:not([data-k="0"]) :is(.k,.who),body.v4 #decision .resb:not([data-k="0"]) .k{display:none!important}body.v4 #sceneArt figure.item{height:58cqh!important;margin:4cqh 0 auto!important;align-self:flex-start!important}body.v4 #sceneArt figure.item img{height:100%!important;width:auto!important;max-width:46cqw!important;object-fit:contain;transform:none!important}body.v4 #decision .vn-name{margin:0 0 4px!important}body.v4 #decision .page .dq,body.v4 #decision .rlines .dq{margin:0!important}
 body #leadTab{bottom:104px} /* 화면 밑의 안내 글(#v4sub) 위에 놓는다 */
+
+/* 건물 안(v4/inside.js) */
+#v4in{position:absolute;inset:0;z-index:8;background:#17110d;font-family:"Gowun Batang",serif}#v4in canvas{position:absolute;inset:0;width:100%;height:100%}#v4in .in-wipe{position:absolute;inset:0;background:#0d0906;opacity:0;pointer-events:none;transition:opacity .2s}#v4in.dark .in-wipe{opacity:1}
+#v4in .in-name{position:absolute;left:50%;top:22px;transform:translateX(-50%);padding:6px 20px;color:var(--tx,#f0e4c8);background:var(--lq,rgba(24,18,13,.86));border:1px solid var(--gl,#8b765a);font-size:16px;pointer-events:none;white-space:nowrap}
+#v4in .in-tip{position:absolute;transform:translate(-50%,-100%);padding:5px 12px 6px;color:var(--tx,#f0e4c8);background:var(--lq,rgba(24,18,13,.9));border:1px solid var(--gl,#8b765a);font-size:14.5px;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none}#v4in .in-tip.on{opacity:1;pointer-events:auto}#v4in .in-tip u{text-decoration:none;font-weight:700;margin-right:7px;color:#e5b94e}
+
+/* 건물 안에서는 바깥 지도를 돌리거나 자리를 펴는 단추를 거둔다 */
+body.v4-in #v4turn,body.v4-in #v4zoom,body.v4-in #v4foot,body.v4-in #v4ride,body.v4-in #v4bar [data-a="todo"]{display:none!important}

@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..'); global.window = global;
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1]) || /^ui\/tile\w*\.js$/.test(m[1])) require(path.join(root, m[1]));
 require(path.join(root, 'v4/grid.js')); LIFE.init(); const P = V2.create({ seed: 7, start: 'village' }), arg = process.argv.slice(2).filter(a => a[0] !== '-');
-const ids = process.argv.includes('--all') ? Object.keys(PLACES2) : arg.length ? arg : ['hefei', 'songshan', 'wudang', 'huashan', 'chengdu', 'beihai', 'taishan']; let n = 0; const bad = []; LIFE.run(P).next();
+const ids = process.argv.includes('--all') ? Object.keys(PLACES2) : arg.length ? arg : ['hefei', 'songshan', 'wudang', 'huashan', 'chengdu', 'beihai', 'taishan', 'beijing', 'kaifeng', 'hangzhou', 'guangzhou', 'yuezhou']; let n = 0; const bad = []; LIFE.run(P).next();
 for (const id of ids) { P.place = id; TILECITY.forget(); const o = TILECITY.plan(P, id); if (!o || !o.at || !o.list || o.alp) continue; const g = V4.grid(o);
   for (const q of new Set(o.spots.filter(s => /^f:/.test(s.id || '')))) { const c9 = q.w && o.at(q.i + (q.w >> 1), q.j + (q.d >> 1)), m = c9 && c9.own && c9.own.m; if (!m || !m.iw || !m.rows) continue;
     for (const [a, b, s, k = 1] of [...(m.iw.gates || []), ...(m.iw.wide || [])]) { n++; let good = 0; for (let e = 0; e < k; e++) { const B = s === 'n' ? [q.i + a + e, q.j + b] : [q.i + a, q.j + b + e], A = s === 'n' ? [B[0], B[1] - 1] : [B[0] - 1, B[1]], v = g.ok(...A) && g.ok(...B) ? g.step(...A, ...B) : 0; if (v && v < 14 && g.linked(...A) && g.linked(...B)) good++; } if (!good) bad.push(`${q.n} ${a},${b}`); }

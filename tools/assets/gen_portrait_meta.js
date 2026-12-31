@@ -156,6 +156,8 @@ for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).s
     if (row.variantOf) variant[row.id] = row.variantOf;
   }
 }
+// 얼굴 등급(tools/assets/looks_grade.json, 2026-12-31 어른 그림을 한 장씩 보고 매김). 0 절색, 1 고움, 3 못생김. 적지 않은 그림은 여느 얼굴
+const LOOK_G = {}; { const g = JSON.parse(fs.readFileSync(path.join(__dirname, 'looks_grade.json'), 'utf8')); ['절색', '고움', '', '못생김'].forEach((k, i) => (g[k] || []).forEach(id => { LOOK_G[id] = i; })); }
 // 키·체형·그림 속 사람 높이·자세. 화면 키 = cm ÷ 170 × pose ÷ fh (index.html heightScale). 그림 파일이 없는 항목은 fh가 없다
 for (const [id, m] of Object.entries(meta)) {
   const as = variant[id] || id; if (variant[id]) m.line = meta[as].line;
@@ -163,6 +165,7 @@ for (const [id, m] of Object.entries(meta)) {
   const fh = figOf(id); if (fh) m.fh = fh;
   if (POSE_EYE[id]) m.pose = POSE_EYE[id];
   if (HEAD_X[id]) m.hx = HEAD_X[id];
+  if (LOOK_G[id] != null) m.g = LOOK_G[id];
 }
 for (const id of Object.keys(BOX)) if (!meta[id]) console.warn('picture without metadata:', id);
 fs.writeFileSync(path.join(dir, 'portrait_meta.js'), '// tools/assets/gen_portrait_meta.js로 생성. 원본: art/roster*.json의 명시 나이·성별.\nwindow.PORTRAIT_META = ' + JSON.stringify(meta, null, 1) + ';\n');

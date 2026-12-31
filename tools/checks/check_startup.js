@@ -40,4 +40,8 @@ assert(/e\.code === 'BracketLeft'[\s\S]{0,200}showCustom\(\)/.test(html), 'the [
 assert(html.includes('role="switch"'), 'unlocked options must be keyboard-accessible controls');
 // 배포 뒤 옛 엔진이 캐시에서 섞이지 않게 로컬 스크립트는 모두 ?v= 버전을 단다(node tools/maintenance/stamp.js)
 for (const [, src] of html.matchAll(/<script src="((?:data|engine|ui|art)\/[^"]+)"/g)) assert(/\?v=\w+$/.test(src), `missing cache stamp: ${src}`);
+// 두 화면이 싣는 스크립트는 모두 문법에 맞아야 한다. 하나가 깨지면 그 파일만 조용히 빠져 주연 말이 사라진 채 나간 적이 있다(2026-12-31)
+let parsed = 0; for (const page of ['v2', 'v4']) { const h = fs.readFileSync(path.join(root, page, 'index.html'), 'utf8'), l = new Set([...h.matchAll(/<script src="([^"?$]+)/g)].map(m => m[1]).concat([...h.matchAll(/'((?:v4|v2|ui|data|engine|art)\/[\w/.-]+\.js)'/g)].map(m => m[1])));
+  for (const src of l) { const p = path.join(root, src); assert(fs.existsSync(p), `${page}: missing script ${src}`); try { new vm.Script(fs.readFileSync(p, 'utf8'), { filename: src }); parsed++; } catch (e) { assert.fail(`${page}: syntax error in ${src}: ${e.message}`); } } }
+assert(parsed > 300, `parsed only ${parsed} scripts`);
 console.log('startup: public root and V2, 8 URL cases, hidden settings via [, accessible option controls passed');
