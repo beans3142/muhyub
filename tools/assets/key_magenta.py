@@ -12,8 +12,13 @@ bgc=np.median(np.concatenate([a[:8].reshape(-1,3),a[:, :8].reshape(-1,3)]),0)
 full=min(bgc[0],bgc[2])-bgc[1]
 m=np.clip((np.minimum(r,b)-g)/full,0,1)
 bgmask=m>.8
-near=ndimage.binary_dilation(bgmask,iterations=5)
 tint=(np.minimum(r,b)-g>26)&(np.abs(r-b)<75)
+# Purple cloth has the same tint as a background leak. When much of the inside is that colour it is cloth:
+# leave it alone and unmix only the thin rim, otherwise the cloth turns grey and see-through.
+inside=~ndimage.binary_dilation(bgmask,iterations=10)
+purple=(tint&inside&(m<.5)).sum()>.04*max(inside.sum(),1)
+if purple: tint&=m>.5
+near=ndimage.binary_dilation(bgmask,iterations=3 if purple else 5)
 t=np.where(near|tint,m,0)
 al=1-t; al=np.where(al<.1,0,al)
 rgb=np.clip((a-(1-al)[...,None]*bgc)/np.maximum(al,.1)[...,None],0,255)
