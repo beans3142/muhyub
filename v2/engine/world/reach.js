@@ -22,7 +22,7 @@ R.dist = (a, b) => { const p = place(a), q = place(b); return p && q ? Math.hypo
 //   치료  성장 기록에 크게 다쳤다고 적힌 해. 약왕곡에 눕는다
 //   수행  성장 기록이나 설계에서 큰 벽 앞에 선 두 해. 집에서 떨어진 산에 든다
 //   일거리 소속 없는 낭인은 다툼이 붙은 고을에서 삯을 받는다
-const SEAT = { pr_bang_soyeon: 'luoyang', pr_heo_insu: 'luoyang', pr_wang_daegu: 'luoyang', pr_mun_sohye: 'luoyang', pr_jeon_bosan: 'luoyang', pr_so_okran: 'wuchang' }; // 문파의 자리와 다른 곳에 사는 사람
+const SEAT = { pr_heo_insu: 'luoyang', pr_wang_daegu: 'luoyang', pr_mun_sohye: 'luoyang', pr_jeon_bosan: 'luoyang', pr_so_okran: 'wuchang' }; // 문파의 자리와 다른 곳에 사는 사람
 const homeOf = id => { const p = PERSON[id], f = p && p.fid && LIFE.facDef(p.fid); return !p ? null : SEAT[id] || p.home || (f && f.at) || p.at || null; };
 R.home = homeOf;
 const on = (F, a, ...ends) => F[a] != null && !ends.some(e => F[e] != null);

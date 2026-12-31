@@ -1295,5 +1295,217 @@
   "sex": "male",
   "prompt": "Generate an image. Single full-body standing character illustration for a wuxia life-simulation game. Square canvas, character centered, whole body visible head to feet with clear margin above the head and below the feet, fully transparent PNG background with alpha channel, no ground shadow, no text. Art style: modern Korean action webtoon (murim genre) digital coloring. Bold black ink lineart with strong line-weight variation, thick at contours and thin inside; large hard-edged solid black shadow shapes (spot blacks) under the hair, jaw, neck and inside sleeves; high-contrast two-step cel shading with sharp shadow edges, no soft airbrush; subtle cool rim light along one side of the body. Messy hair strands. Muted desaturated colors with crisp fold lines. Not chibi, not Western cartoon, not painterly, not photorealistic. Realistic adult proportions, about 7.5 heads tall, small head, correct hands with five fingers. This is a supporting character: a natural, attractive, characterful face (not ugly, not a caricature) with the specific features described, so different characters are easy to tell apart. Modest clothing, chest fully covered. Ancient Chinese wuxia setting; no Japanese or modern items. Character (a man): a low-ranking guardsman of the imperial guard in Ming-dynasty China (금의위 교위), 26: well-built, plain oval face, narrow single-lidded eyes, clean-shaven, black gauze cap. A straight-backed saber in a black sheath at the belt, arms hanging. Outfit: plain dark red round-collar robe without embroidery, black leather belt, black boots. Plain worn clothes in muted natural colors, no ornaments, no patterns, no flashy accessories, no dramatic action. EXPRESSION AND POSE: blank everyday face, mouth closed, NOT smiling, no smirk, no grin, no confident look; simply standing there like an ordinary citizen, not posing for the viewer.",
   "src": "_workspace/npc_1230/gen2/Z_gov_20.png"
+ },
+ {
+  "id": "Z_monk_9",
+  "ko": "아미파 무사",
+  "age": 26,
+  "sex": "female",
+  "prompt": "Single full-body standing character illustration for a wuxia life-simulation game, Korean murim webtoon style, transparent background. Character (a woman): a sword-bearing warrior nun of a Buddhist women's sect of Mount Emei, 26: lean and upright, plain oval face, narrow steady eyes, hair hidden under a pale grey cloth cap. Outfit: dark purple robe with pale lilac trim and lotus embroidery, wide pale sash, baggy trousers and wrapped boots, brown prayer beads on the right wrist, a straight sword in a purple sheath. EXPRESSION AND POSE: serious, one open palm held out.",
+  "src": "Codex 2026-12-29",
+  "srcSha256": "4705396ea826141a0a232690efce07ec63155e438da95aa5c72fd0de8f6cee20"
+ },
+ {
+  "id": "Z_artist_1",
+  "ko": "춤추는 무희",
+  "age": 21,
+  "sex": "female",
+  "src": "gk6_c.png",
+  "srcSha256": "4e31b6aab4c97043760423ee51e8787acb906d387bfa2498b052db22255042d3",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful dancer, 21: very long black hair with red flowers, violet dress, long white sleeves flying, warm smile."
+ },
+ {
+  "id": "Z_artist_2",
+  "ko": "소매춤을 추는 기녀",
+  "age": 23,
+  "sex": "female",
+  "src": "fb_c.png",
+  "srcSha256": "4c2146a98c854d4d926248fc1e16c7fc5e1d83e24c4ceeccd91f1832ad78b515",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful dancing courtesan, 23: black hair in double loops with gold pins, lilac dress with floating ribbons, warm smile."
+ },
+ {
+  "id": "Z_artist_3",
+  "ko": "모란 부채를 든 기녀",
+  "age": 25,
+  "sex": "female",
+  "src": "gk9_a.png",
+  "srcSha256": "136d41c0f5e8e8e54a54bec592ff56dcaaa55a74f01d162bf246bf47d86164c7",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful courtesan, 25: high looped hair with peonies and a gold crown pin, rose silk robe, round fan, calm face."
+ },
+ {
+  "id": "Z_artist_4",
+  "ko": "긴 머리의 기녀",
+  "age": 24,
+  "sex": "female",
+  "src": "gk7_b.png",
+  "srcSha256": "2620c1db31bbe77b361f9a2d922f716df26e82dd3542f2c00d5f0cfc7db4d8b4",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful courtesan, 24: waist-long loose black hair with a red flower, lilac silk robe with peony embroidery, calm look over the shoulder."
+ },
+ {
+  "id": "Z_artist_5",
+  "ko": "얇은 겉옷의 기녀",
+  "age": 20,
+  "sex": "female",
+  "src": "bty6_gk2_a.png",
+  "srcSha256": "c35dff3bfde80b5299fc32bc412508cf168efc76a3519a80a80dc24cd8f0227b",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful courtesan, 20: long black hair with gold pins, violet dress with a sheer overcoat, calm face."
+ },
+ {
+  "id": "Z_artist_6",
+  "ko": "모란을 꽂은 기녀",
+  "age": 28,
+  "sex": "female",
+  "src": "gk7_d.png",
+  "srcSha256": "1aeeba8a1e027d4f82e02705d1205f06fd05a5fa816d51ac17a739d45a0f5372",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful courtesan, 28: high bun with a red peony and tassels, violet silk dress, sly smile."
+ },
+ {
+  "id": "Z_court_1",
+  "ko": "궁중의 여인",
+  "age": 24,
+  "sex": "female",
+  "src": "gk4_a.png",
+  "srcSha256": "2cf0e7edaf44037d733ec4d681c31d82576df76cb0c7282703fa199ceda42e8c",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful lady of the inner palace, 24: braided crown of hair with gold pins, wide violet court dress, hands folded, calm face."
+ },
+ {
+  "id": "Z_geo_1",
+  "ko": "부채를 든 무녀",
+  "age": 29,
+  "sex": "female",
+  "src": "out_gD_gisaeng_c0.png",
+  "srcSha256": "d6b4d4d5ef075b64b94e6c4ae4a8c3ef0365c075f6a1ff7c8edc76547b2b0506",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful shaman woman, 29: long black hair with a gold ornament and white ribbon, red and navy ritual robe with gold flowers, folding fan with plum blossoms, cold face."
+ },
+ {
+  "id": "Z_inn_3",
+  "ko": "계산대를 보는 할머니",
+  "age": 66,
+  "sex": "female",
+  "src": "방소연_노년기_C.png",
+  "srcSha256": "ba903221ab2d7fb088831c3e8c5f7b4dc71f0242c6e7877e925e015bb5ec2c1e",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a kind old woman who keeps an eating house, 66: grey hair in a bun, grey jacket, cream apron, navy skirt, sitting on a wooden stool with an account book, warm smile."
+ },
+ {
+  "id": "Z_fish_4",
+  "ko": "바다를 내다보는 어촌 여인",
+  "age": 27,
+  "sex": "female",
+  "src": "civ38_r2c__e_poor.png",
+  "srcSha256": "51108cc5f94869e7adad93ad12abedde339cc8c45b9a982d9476c49a0b1bcaff",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful woman of a fishing village, 27: braided black hair with a wooden pin, plain grey jacket and skirt blown by sea wind, one hand shading her eyes."
+ },
+ {
+  "id": "Z_foreign_1",
+  "ko": "북해빙궁 궁주",
+  "age": 45,
+  "sex": "female",
+  "src": "설빙화_B.png",
+  "srcSha256": "6f40e0f69600e4d95238afed73011eb8efbe6c49dc87d2e1c07c89f3d04e4a2e",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): the mistress of the northern ice palace, ageless: long white hair with a silver circlet, pale blue and white robe with silver embroidery, white fur on one shoulder, a sheathed sword, cold face."
+ },
+ {
+  "id": "Z_civ_19",
+  "ko": "명문가의 규수",
+  "age": 25,
+  "sex": "female",
+  "src": "bty4_fb19_c.png",
+  "srcSha256": "b9d99f16c306494989fe3e3cce2ab17ed7eb658c9cdac6f4fc57792a3f235b62",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful daughter of a great house, 25: black hair with gold flower pins, lilac silk robe with gold trim, one hand on a silk curtain, calm face."
+ },
+ {
+  "id": "Z_civ_20",
+  "ko": "대감집의 규수",
+  "age": 22,
+  "sex": "female",
+  "src": "gk5_a.png",
+  "srcSha256": "511cad76a204c047ddcce1f68d615448ecbf32a76a6385a96f68a4ca6dd16e10",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful daughter of a rich house, 22: black hair in a low bun with a gold pin, violet silk jacket and wide skirt, hands folded, calm face."
+ },
+ {
+  "id": "Z_civ_21",
+  "ko": "머릿수건을 쓴 고운 처녀",
+  "age": 20,
+  "sex": "female",
+  "src": "bty2_civ_c.png",
+  "srcSha256": "289d8ba9c878d88eed0b5a48ad9438996cd83199b5f5c4bbd0069d003996399f",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful village maiden, 20: two loose black braids under a cream kerchief, blue jacket, green skirt, turning back with a warm smile.",
+  "pal": "civ"
+ },
+ {
+  "id": "Z_civ_22",
+  "ko": "낟알을 고르는 고운 여인",
+  "age": 26,
+  "sex": "female",
+  "src": "bty5_cv19_b.png",
+  "srcSha256": "f7958580e3ef4d495dc0669ddcd7fca915b6da1541b247caf2badf8ccd976563",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a beautiful village woman, 26: black hair tied low with a wooden pin, blue jacket, green skirt, kneeling with a flat basket of grain, warm smile.",
+  "pal": "civ"
+ },
+ {
+  "id": "Z_civ_23",
+  "ko": "지팡이 짚은 늙은이",
+  "age": 82,
+  "sex": "male",
+  "src": "K_sect_tsm.png",
+  "srcSha256": "f1962a4f2075b851e3a1c25d8ef1931bc79a5d8e88089dc7212a5e1f19136683",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a man): a very old man, 82: bald crown, long white beard, bent back, blue robe, green sash, wooden staff, tired face.",
+  "pal": "civ"
+ },
+ {
+  "id": "Z_civ_24",
+  "ko": "지팡이 짚은 노파",
+  "age": 76,
+  "sex": "female",
+  "src": "K_sect_elf.png",
+  "srcSha256": "34092ddaa9a901728b8dd08dc01c5c74cc53517c0bde900bd52f8685470dbd46",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a hard-eyed old woman, 76: white hair in a small bun, bent back, blue robe, green sash, wooden staff, stern face.",
+  "pal": "civ"
+ },
+ {
+  "id": "Z_civ_25",
+  "ko": "뾰로통한 부잣집 아이",
+  "age": 7,
+  "sex": "female",
+  "src": "A06_3.png",
+  "srcSha256": "9127efa765072f5831a5e02b88584b9ec30514ee28e603a484ecf13242d94f58",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a sulky little girl of a rich house, 7: black hair in two loops with ribbons, wine silk robe with peach trim, proud face."
+ },
+ {
+  "id": "Z_civ_26",
+  "ko": "으스대는 부잣집 아이",
+  "age": 7,
+  "sex": "female",
+  "src": "rich-girl-6-sturdy-pointed-chin.png",
+  "srcSha256": "5657584d5f166ebba3ae799f87f603b97516705e52e0d71458aa01d7e964147e",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a smug little girl of a rich house, 7: two buns with red ribbons and bells, peach silk robe with gold trim, arms folded, mischievous grin."
+ },
+ {
+  "id": "Z_civ_27",
+  "ko": "나뭇단을 끄는 어린 거지",
+  "age": 8,
+  "sex": "male",
+  "src": "A01_2.png",
+  "srcSha256": "34dc3695928b34598c1122869c865c5e475c23d7796e793dcc37501b48d07d5b",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a man): a scowling beggar boy, 8: cropped hair, gap teeth, torn blue jacket, green sash, barefoot, dragging a bundle of sticks.",
+  "pal": "civ"
+ },
+ {
+  "id": "Z_shady_7",
+  "ko": "몽둥이를 멘 골목대장",
+  "age": 14,
+  "sex": "male",
+  "src": "E04_n2.png",
+  "srcSha256": "e16f003284fc16f525c4432b2ed809b857a04327c5b1b4204cd2eec54feda705",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a man): a street gang boy, 14: cropped hair with a side tuft, a bruise on one cheek, patched brown vest, barefoot, a club over one shoulder, confident grin."
+ },
+ {
+  "id": "Z_tang_1",
+  "ko": "당가의 어린 계집아이",
+  "age": 7,
+  "sex": "female",
+  "src": "V2_dangsomi_s0.png",
+  "srcSha256": "ed29a7860b3de1ebdc436b8d5dbb46093056efcd25134f4802e75bfb02ba63d3",
+  "prompt": "NPC portrait kept as drawn from our own earlier drafts, chosen by the user on 2026-12-31. Korean murim webtoon style, full body, transparent background. Character (a woman): a lively little girl of the Tang clan, 7: two thin black braids, dark green martial clothes, black sash, wrapped shins, a wooden stick in one hand, cheerful grin."
  }
 ]

@@ -3,6 +3,8 @@
   const cast = G.V2_CAST_PORTRAITS;
   // 인물별 바탕색·장식색·문양. 같은 문파도 각 인물의 병기와 성격을 따라 달리한다.
   const rows = [
+    ['묘청', 'lotus', '#3d2947', '#d9c3e0'], ['송명한', 'cloud', '#26304c', '#c3cde4'], ['옥소연', 'moon', '#34424f', '#dfe9f0'],
+    ['저웅', 'claw', '#38302d', '#d3bfae'], ['저호', 'seal', '#2f3034', '#c9c6c4'], ['필혁', 'saber', '#472723', '#e2b49c'], ['채련', 'serpent', '#33293a', '#cdb7d3'],
     ['당천우', 'needle', '#22392f', '#d6c48a'], ['조문환', 'seal', '#46201f', '#dcb68c'], ['소옥란', 'knot', '#2f3557', '#dcc6cf'],
     ['소연비', 'flame', '#42272b', '#edc4b5'], ['하소매', 'plum', '#572f41', '#f2c0ce'],
     ['진무량', 'plum', '#302538', '#dbc3d9'], ['독고무', 'saber', '#3b3027', '#ddbd7d'],
@@ -22,7 +24,7 @@
     ['원지', 'lotus', '#49412f', '#dcd3a6'], ['마철구', 'wave', '#293c42', '#b0cbd0'],
     ['염소화', 'flame', '#4b2b38', '#e5b0be'], ['야율초', 'saber', '#3a3036', '#d2b4b3'],
     ['설하린', 'ice', '#304956', '#cfe9ef'], ['곽은설', 'needle', '#2d3a4b', '#bdcce2'],
-    ['강소어', 'wave', '#244b50', '#b9e6de'], ['방소연', 'knot', '#554033', '#efd1a1'],
+    ['강소어', 'wave', '#244b50', '#b9e6de'], 
     ['남궁세아', 'cloud', '#2c4763', '#d6e7f6']
   ];
   const themes = Object.fromEntries(rows.map(([name, motif, bg, ink]) => [name, { motif, bg, ink }]));
@@ -66,7 +68,9 @@
     // 미완성 단계는 직전 완성 초상. 어린 시절 그림이 없으면 첫 완성 초상을 쓴다.
     const ready = c.stages.filter(([k]) => k <= stage);
     if (!ready.length) return originalFace(n, P); // 승인된 어린 판이 없을 때 어른 얼굴을 아이에게 쓰지 않는다.
-    return (ready.length ? ready[ready.length - 1] : c.stages[0])[1];
+    const last = ready[ready.length - 1];
+    if (!last[0] && stage) return originalFace(n, P); // 소년 그림이 없는 사람이 열세 살 넘어 여덟 살 얼굴로 나오지 않게(야율초)
+    return last[1];
   };
   G.V2_CAST_UI = { themes, name };
 })(window);

@@ -9804,7 +9804,7 @@ window.PORTRAIT_META = {
   "sex": "f",
   "line": "G08",
   "pal": "civ",
-  "cls": "black",
+  "cls": "shady",
   "mood": "sly",
   "cm": 159,
   "build": "slim",
@@ -10631,6 +10631,13 @@ window.PORTRAIT_META = {
   "cm": 167,
   "build": "normal",
   "fh": 0.974
+ },
+ "P_fbB_2_jeong_out": {
+  "age": 26,
+  "sex": "f",
+  "cm": 158,
+  "build": "normal",
+  "fh": 0.933
  },
  "K_sect_hwm1": {
   "age": 27,
@@ -12131,8 +12138,7 @@ window.PORTRAIT_META = {
   "cls": "black",
   "cm": 167,
   "build": "slim",
-  "fh": 0.963,
-  "hx": 0.356
+  "fh": 0.963
  },
  "Z_black_7": {
   "age": 31,
@@ -12187,8 +12193,7 @@ window.PORTRAIT_META = {
   "cls": "black",
   "cm": 154,
   "build": "slim",
-  "fh": 0.963,
-  "hx": 0.368
+  "fh": 0.963
  },
  "Z_black_13": {
   "age": 20,
@@ -12197,8 +12202,7 @@ window.PORTRAIT_META = {
   "cls": "black",
   "cm": 168,
   "build": "normal",
-  "fh": 0.959,
-  "hx": 0.655
+  "fh": 0.959
  },
  "Z_black_14": {
   "age": 44,
@@ -12317,8 +12321,7 @@ window.PORTRAIT_META = {
   "cls": "scholar",
   "cm": 173,
   "build": "slim",
-  "fh": 0.968,
-  "hx": 0.596
+  "fh": 0.968
  },
  "Z_gov_14": {
   "age": 49,
@@ -12388,6 +12391,298 @@ window.PORTRAIT_META = {
   "cm": 172,
   "build": "normal",
   "fh": 0.962
+ },
+ "Z_monk_9": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_monk_9",
+  "cls": "monk",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.977
+ },
+ "Z_artist_1": {
+  "age": 21,
+  "sex": "f",
+  "line": "Z_artist_1",
+  "cls": "artist",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.968
+ },
+ "Z_artist_2": {
+  "age": 23,
+  "sex": "f",
+  "line": "Z_artist_2",
+  "cls": "artist",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.958
+ },
+ "Z_artist_3": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_artist_3",
+  "cls": "artist",
+  "mood": "calm",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.968
+ },
+ "Z_artist_4": {
+  "age": 24,
+  "sex": "f",
+  "line": "Z_artist_4",
+  "cls": "artist",
+  "mood": "calm",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.964,
+  "hx": 0.599
+ },
+ "Z_artist_5": {
+  "age": 20,
+  "sex": "f",
+  "line": "Z_artist_5",
+  "cls": "artist",
+  "mood": "calm",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.975
+ },
+ "Z_artist_6": {
+  "age": 28,
+  "sex": "f",
+  "line": "Z_artist_6",
+  "cls": "artist",
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 166,
+  "build": "normal",
+  "fh": 0.971
+ },
+ "Z_court_1": {
+  "age": 24,
+  "sex": "f",
+  "line": "Z_court_1",
+  "cls": "court",
+  "mood": "calm",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.976
+ },
+ "Z_geo_1": {
+  "age": 29,
+  "sex": "f",
+  "line": "Z_geo_1",
+  "cls": "geo",
+  "mood": "cold",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.976,
+  "hx": 0.596
+ },
+ "Z_inn_3": {
+  "age": 66,
+  "sex": "f",
+  "line": "Z_inn_3",
+  "cls": "inn",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 153,
+  "build": "normal",
+  "fh": 0.979,
+  "pose": 0.8
+ },
+ "Z_fish_4": {
+  "age": 27,
+  "sex": "f",
+  "line": "Z_fish_4",
+  "cls": "fish",
+  "cm": 162,
+  "build": "normal",
+  "fh": 0.979,
+  "hx": 0.643
+ },
+ "Z_foreign_1": {
+  "age": 45,
+  "sex": "f",
+  "line": "Z_foreign_1",
+  "cls": "foreign",
+  "lead": true,
+  "mood": "cold",
+  "cm": 168,
+  "build": "normal",
+  "fh": 0.977
+ },
+ "Z_civ_19": {
+  "age": 25,
+  "sex": "f",
+  "line": "Z_civ_19",
+  "cls": "civ",
+  "wb": 2,
+  "fair": 72,
+  "mood": "calm",
+  "cm": 165,
+  "build": "normal",
+  "fh": 0.985,
+  "hx": 0.645
+ },
+ "Z_civ_20": {
+  "age": 22,
+  "sex": "f",
+  "line": "Z_civ_20",
+  "cls": "civ",
+  "wb": 2,
+  "fair": 72,
+  "mood": "calm",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.975
+ },
+ "Z_civ_21": {
+  "age": 20,
+  "sex": "f",
+  "line": "Z_civ_21",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "fair": 86,
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.973
+ },
+ "Z_civ_22": {
+  "age": 26,
+  "sex": "f",
+  "line": "Z_civ_22",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "fair": 86,
+  "mood": "warm",
+  "tag": [
+   "smile",
+   "tool"
+  ],
+  "cm": 161,
+  "build": "normal",
+  "fh": 0.979,
+  "pose": 0.7
+ },
+ "Z_civ_23": {
+  "age": 82,
+  "sex": "m",
+  "line": "Z_civ_23",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "calm",
+  "tag": [
+   "shaved"
+  ],
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.972,
+  "pose": 0.9,
+  "hx": 0.306
+ },
+ "Z_civ_24": {
+  "age": 76,
+  "sex": "f",
+  "line": "Z_civ_24",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 1,
+  "mood": "cold",
+  "cm": 151,
+  "build": "normal",
+  "fh": 0.966,
+  "pose": 0.88,
+  "hx": 0.782
+ },
+ "Z_civ_25": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_civ_25",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "proud",
+  "cm": 120,
+  "build": "normal",
+  "fh": 0.968,
+  "hx": 0.6
+ },
+ "Z_civ_26": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_civ_26",
+  "cls": "civ",
+  "wb": 2,
+  "mood": "sly",
+  "tag": [
+   "smile"
+  ],
+  "cm": 121,
+  "build": "normal",
+  "fh": 0.963,
+  "hx": 0.597
+ },
+ "Z_civ_27": {
+  "age": 8,
+  "sex": "m",
+  "line": "Z_civ_27",
+  "pal": "civ",
+  "cls": "civ",
+  "wb": 0,
+  "mood": "cold",
+  "cm": 122,
+  "build": "normal",
+  "fh": 0.977,
+  "hx": 0.699
+ },
+ "Z_shady_7": {
+  "age": 14,
+  "sex": "m",
+  "line": "Z_shady_7",
+  "cls": "shady",
+  "mood": "proud",
+  "tag": [
+   "smile"
+  ],
+  "cm": 155,
+  "build": "normal",
+  "fh": 0.975
+ },
+ "Z_tang_1": {
+  "age": 7,
+  "sex": "f",
+  "line": "Z_tang_1",
+  "cls": "sect",
+  "mood": "warm",
+  "tag": [
+   "smile"
+  ],
+  "cm": 118,
+  "build": "normal",
+  "fh": 0.947,
+  "pose": 0.94
  },
  "F_gaibang_1m_tmp1": {
   "age": 46,
@@ -12609,6 +12904,14 @@ window.PORTRAIT_META = {
   "build": "normal",
   "fh": 0.986
  },
+ "V2_namgunghyeon_daily": {
+  "age": 28,
+  "sex": "m",
+  "line": "V2_namgunghyeon",
+  "cm": 178,
+  "build": "normal",
+  "fh": 0.955
+ },
  "V2_hyeokcheongi_s0": {
   "age": 11,
   "sex": "m",
@@ -12793,6 +13096,14 @@ window.PORTRAIT_META = {
   "cm": 166,
   "build": "slim",
   "fh": 0.956
+ },
+ "V2_seolbinghwa_s3": {
+  "age": 60,
+  "sex": "f",
+  "line": "V2_seolbinghwa",
+  "cm": 164,
+  "build": "normal",
+  "fh": 0.975
  },
  "V2_widam_s0": {
   "age": 12,
@@ -13339,14 +13650,6 @@ window.PORTRAIT_META = {
   "build": "sturdy",
   "fh": 0.977
  },
- "V2_bangsoyeon": {
-  "age": 28,
-  "sex": "f",
-  "line": "V2_bangsoyeon",
-  "cm": 162,
-  "build": "normal",
-  "fh": 0.972
- },
  "V2_yeonseojin_s0": {
   "age": 8,
   "sex": "m",
@@ -13549,6 +13852,38 @@ window.PORTRAIT_META = {
   "build": "sturdy",
   "fh": 0.967
  },
+ "V2_macheolgu_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "V2_macheolgu",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.967
+ },
+ "V2_macheolgu_s1": {
+  "age": 17,
+  "sex": "m",
+  "line": "V2_macheolgu",
+  "cm": 162,
+  "build": "sturdy",
+  "fh": 0.965
+ },
+ "V2_macheolgu_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_macheolgu",
+  "cm": 170,
+  "build": "sturdy",
+  "fh": 0.968
+ },
+ "V2_macheolgu_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_macheolgu",
+  "cm": 164,
+  "build": "sturdy",
+  "fh": 0.971
+ },
  "V2_docheongha_s0": {
   "age": 8,
   "sex": "m",
@@ -13684,6 +14019,30 @@ window.PORTRAIT_META = {
   "cm": 180,
   "build": "normal",
   "fh": 0.967
+ },
+ "V2_yayulcho_s0": {
+  "age": 8,
+  "sex": "m",
+  "line": "V2_yayulcho",
+  "cm": 128,
+  "build": "normal",
+  "fh": 0.967
+ },
+ "V2_yayulcho_s3": {
+  "age": 48,
+  "sex": "m",
+  "line": "V2_yayulcho",
+  "cm": 178,
+  "build": "normal",
+  "fh": 0.974
+ },
+ "V2_yayulcho_s4": {
+  "age": 70,
+  "sex": "m",
+  "line": "V2_yayulcho",
+  "cm": 174,
+  "build": "normal",
+  "fh": 0.973
  },
  "V2_yeomsohwa_s0": {
   "age": 8,
@@ -14004,6 +14363,62 @@ window.PORTRAIT_META = {
   "cm": 164,
   "build": "normal",
   "fh": 0.978
+ },
+ "V2_jeoung": {
+  "age": 62,
+  "sex": "m",
+  "line": "V2_jeoung",
+  "cm": 192,
+  "build": "sturdy",
+  "fh": 0.971
+ },
+ "V2_jeoho": {
+  "age": 62,
+  "sex": "m",
+  "line": "V2_jeoho",
+  "cm": 192,
+  "build": "sturdy",
+  "fh": 0.97
+ },
+ "V2_pilhyeok": {
+  "age": 60,
+  "sex": "m",
+  "line": "V2_pilhyeok",
+  "cm": 184,
+  "build": "sturdy",
+  "fh": 0.973
+ },
+ "V2_chaeryeon": {
+  "age": 66,
+  "sex": "f",
+  "line": "V2_chaeryeon",
+  "cm": 167,
+  "build": "normal",
+  "fh": 0.976
+ },
+ "V2_myocheong": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_myocheong",
+  "cm": 169,
+  "build": "normal",
+  "fh": 0.976
+ },
+ "V2_songmyeonghan": {
+  "age": 28,
+  "sex": "m",
+  "line": "V2_songmyeonghan",
+  "cm": 184,
+  "build": "normal",
+  "fh": 0.971
+ },
+ "V2_oksoyeon": {
+  "age": 28,
+  "sex": "f",
+  "line": "V2_oksoyeon",
+  "cm": 163,
+  "build": "normal",
+  "fh": 0.972
  },
  "A04_4": {
   "age": 6,

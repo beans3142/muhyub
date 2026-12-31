@@ -80,6 +80,16 @@
   "src": "_workspace/cast_growth/namgunghyeon/5_old.png"
  },
  {
+  "id": "V2_namgunghyeon_daily",
+  "ko": "남궁현 · 평소",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/prime_priority/candidates/남궁현_A_전성기후보.png",
+  "srcSha256": "dc6e9f14b754aa14d12fba858e2fcaee2f97d704c9b44c5f67076a221789b45c",
+  "variantOf": "V2_namgunghyeon"
+ },
+ {
   "id": "V2_hyeokcheongi_s0",
   "ko": "ver 2 주연 혁천기 · 어린 시절",
   "age": 11,
@@ -234,6 +244,15 @@
   "prompt": "사용자 선택 초상 · 궁주기 · 1496년 · 서른여덟",
   "src": "_workspace/portrait_refresh_main_efa5abbd/approved/설빙화_궁주기_A_승인.png",
   "srcSha256": "438865f60015139a0ca9e8d5e1391aea99a7f07a4f9a22bc43fc2d898762da59"
+ },
+ {
+  "id": "V2_seolbinghwa_s3",
+  "ko": "설빙화 · 빙궁을 되찾은 궁주",
+  "age": 60,
+  "sex": "female",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/candidates/설빙화_중년기_후보.png",
+  "srcSha256": "b8e9c978755deea618965d4b498224d6fa5b1db10ac00d2b79b8f2315dbb1c4f"
  },
  {
   "id": "V2_widam_s0",
@@ -784,15 +803,6 @@
   "prompt": "2026-12-28 새 초상 (승인)"
  },
  {
-  "id": "V2_bangsoyeon",
-  "ko": "방소연 전성기",
-  "age": 28,
-  "sex": "female",
-  "prompt": "사용자 선택 초상 · 전성기",
-  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/방소연_전성기_C_승인.png",
-  "srcSha256": "2592a3ee2c470948be9c9a9a372406ae8d872c4b14167dcb1362e237a43b7515"
- },
- {
   "id": "V2_yeonseojin_s0",
   "ko": "연서진 1_child",
   "age": 8,
@@ -1004,6 +1014,42 @@
   "srcSha256": "7a7b3ba2966b4c3aa56c14b1cddeebcc7faa0d71f411b18a0c7a6747aa53a1ba"
  },
  {
+  "id": "V2_macheolgu_s0",
+  "ko": "마철구 · 어린 시절",
+  "age": 8,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/missing_after_20261229/candidates/마철구_어린 시절_후보.png",
+  "srcSha256": "2b74ad75c004484ec4bafd2c20f0524df73713e118a2840ff41ffbc690b19c78"
+ },
+ {
+  "id": "V2_macheolgu_s1",
+  "ko": "마철구 · 소년기",
+  "age": 17,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/candidates/마철구_소년기_후보.png",
+  "srcSha256": "2d6c34faba73463eb23bc3bf88be644df9b84c9036b98a1ba65ca738a8212e65"
+ },
+ {
+  "id": "V2_macheolgu_s3",
+  "ko": "마철구 · 중년",
+  "age": 48,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/candidates/마철구_중년기_후보.png",
+  "srcSha256": "d640e52158354fea11b87fef0b59e8ca97b81c4bd96159cc19cc77e3c4cc6b48"
+ },
+ {
+  "id": "V2_macheolgu_s4",
+  "ko": "마철구 · 노년",
+  "age": 70,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/candidates/마철구_노년기_후보.png",
+  "srcSha256": "a50a32143c1542dfffbb60cd68ae5221a138961d062950bdbd267e58a250a4a5"
+ },
+ {
   "id": "V2_docheongha_s0",
   "ko": "도청하 · 어린 시절",
   "age": 8,
@@ -1144,6 +1190,33 @@
   "prompt": "사용자 선택 초상 · 전성기",
   "src": "_workspace/portrait_refresh_main_efa5abbd/approved/야율초_전성기_B_승인.png",
   "srcSha256": "1f6a8eb768f77d9aa14f1710f72e5e58110f38300771b6d903241a2b3acee6d1"
+ },
+ {
+  "id": "V2_yayulcho_s0",
+  "ko": "야율초 · 어린 시절",
+  "age": 8,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/missing_after_20261229/candidates/야율초_어린 시절_후보.png",
+  "srcSha256": "b268b78f091703bdbe1fdbdb21bd5a9de191c7d468a2bea1a606bc1e731b1e0f"
+ },
+ {
+  "id": "V2_yayulcho_s3",
+  "ko": "야율초 · 중년",
+  "age": 48,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/npc_1230/야율초_중년기_봉인지움.png",
+  "srcSha256": "1d551992d714e62cfd37b76ad66514385f131a31b2672908e7064f7fb7f9c6c3"
+ },
+ {
+  "id": "V2_yayulcho_s4",
+  "ko": "야율초 · 노년",
+  "age": 70,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/candidates/야율초_노년기_후보.png",
+  "srcSha256": "6dbe5009a669161d7f58b2189624f04d1f8f407bceadc6a0cebfeb5f8c9fd787"
  },
  {
   "id": "V2_yeomsohwa_s0",
@@ -1526,5 +1599,68 @@
   "prompt": "2026-12-30 새 초상 (승인)",
   "src": "_workspace/portrait_refresh_main_efa5abbd/approved/소옥란_활동기_C_승인.png",
   "srcSha256": "6168d80c574c5bcb94e1ad61cf229ad7eaf5cb6f5d6e0b71906d41c051690023"
+ },
+ {
+  "id": "V2_jeoung",
+  "ko": "저웅 · 철혈방주",
+  "age": 62,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/sapa_heads/candidates/저웅_B_화경수장후보.png",
+  "srcSha256": "ca3eddad201cec86e693f3a30b994887a83177b67c246ff243efcb202db3258c"
+ },
+ {
+  "id": "V2_jeoho",
+  "ko": "저호 · 철혈방 부방주",
+  "age": 62,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/sapa_heads/candidates/저웅_A_화경수장후보.png",
+  "srcSha256": "07fccc7a73ff109f637bc68237e993e0108b9dc22d49b1cf5cfde94b1d5c068d"
+ },
+ {
+  "id": "V2_pilhyeok",
+  "ko": "필혁 · 혈랑문주",
+  "age": 60,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/sapa_heads/candidates/필혁_A_화경수장후보.png",
+  "srcSha256": "6b9bf85f333bc5c2f0335a8c9d5a71dbe7a7ea1f64094e39652603e1538abc46"
+ },
+ {
+  "id": "V2_chaeryeon",
+  "ko": "채련 · 흑사방주",
+  "age": 66,
+  "sex": "female",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/age_gaps_next_20261229/sapa_heads/candidates/채련_A_화경수장후보.png",
+  "srcSha256": "efb0d569c344fb3ca10e6a3c53036e643310dba4077c4ad05f3020fe402890b4"
+ },
+ {
+  "id": "V2_myocheong",
+  "ko": "묘청 · 전성기",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/묘청_전성기_A_승인.png",
+  "srcSha256": "e420924c0fae2bddb15876e2a9cf23451ab1dfb30f8cff82bbf378d0691c524d"
+ },
+ {
+  "id": "V2_songmyeonghan",
+  "ko": "송명한 · 전성기",
+  "age": 28,
+  "sex": "male",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/송명한_전성기_B_승인.png",
+  "srcSha256": "956901638098413b56d15305b846740725e6a0b388b50d796bff0bea97ddbb93"
+ },
+ {
+  "id": "V2_oksoyeon",
+  "ko": "옥소연 · 전성기",
+  "age": 28,
+  "sex": "female",
+  "prompt": "2026-12-31 새 초상 (승인)",
+  "src": "_workspace/portrait_refresh_main_efa5abbd/approved/옥소연_전성기_A_승인.png",
+  "srcSha256": "ee289e5a331c278b2726f22bcdf342c7a14a2f0dad1ac81cffecbb2430456470"
  }
 ]

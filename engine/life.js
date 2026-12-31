@@ -1861,7 +1861,7 @@ function* fight(P, n, opts = {}) {
   // 23단계: 용모. 이성과 비무로 겨루다 보면 눈이 맞기도 한다(내 풍모와 상대의 용모, 서로 혼인하지 않았을 때)
   if (opts.spar && !opts.scene && P.alive && n.alive !== false && LIFE.LK && (yield* LIFE.LK.afterSpar(P, n, win, stage))) { /* 내가 고른 길(고백·이름·재대결)로 갔다 */ }
   else if (opts.spar && P.alive && n.alive !== false && !n.loveShut && !n.shun && (!LIFE.CN || LIFE.CN.open(P)) && n.sex && (n.sex !== P.sex || P.R() < 0.25) && P.age >= 16 && P.age <= 40 && (n.age || 25) >= 16 && (n.age || 25) <= 45 && !(P.spouse && P.spouse.alive) && !(n.rels || []).some(r => ['원수', '배우자', '스승', '제자', '가족', '어머니', '아버지', '형제자매'].includes(r))) {
-    if (typeof n.looks !== 'number') n.looks = 30 + Math.floor(P.R() * 60);
+    LIFE.LK.ensure(P, n);
     const look = (P.apt.풍모 + n.looks) / 2, pr = 0.03 + Math.max(0, look - 50) / 250 + (win && stage !== '대승' ? 0.03 : 0);
     if (P.R() < pr) { meet(P, n, '마음에 둔 사람'); n.bond = (n.bond || 0) + 15; n.heart = Math.max(n.heart || 0, 0.45); n.sparLove = P.year; n.sparWon = !!win; /* 그 집안이 뒤에 혼담을 넣는다(engine/organizations/bound.js). 이겼는지도 적어 둔다(원장 L-A306) */
       say(P, pk(P, [`칼끝이 엇갈리는 사이 ${J(n.name, '과와')} 눈이 마주쳤다. ${J(n.name, '이가')} 먼저 눈을 돌렸다. 칼을 거두고도 이쪽을 몇 번 돌아보았다.`, `${J(n.name, '이가')} 칼을 거두며 웃었다. 무슨 말을 하려다 말고 포권만 했다.`, `비무가 끝나자 ${J(n.name, '이가')} 먼저 이름을 물었다. 귀끝이 붉었다.`]), 'bond'); }

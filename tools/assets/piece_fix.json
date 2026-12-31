@@ -1,4 +1,6 @@
 {
+"Z_tang_1":{"main":"#3d5443","trim":"#2b3a30","pants":"#3d5443","belt":"#2f2b2d","tails":"#2f2b2d","held":[{"n":"몽둥이","back":0}]},
+"Z_artist_1":{"main":"#8f6aa3","trim":"#6d4a80"},
 "HW_m1":{"main":"#5a5240","trim":"#3c3629","under":"#5a5240"},
 "HW_m2":{"main":"#3a3b45","trim":"#2b2c35","under":"#33343d","belt":"#3d4a72","held":null,"arms":["#4a3a34","#a9a294",0,0,0]},
 "HW_m4":{"main":"#7c5c40","fur":"#cdbfa4","belt":"#8a3a36"},
@@ -61,5 +63,10 @@
 "Z_black_16":{"hat":"띠","hatc":"#5f4a40"},
 "Z_gov_10":{"hat":"삿갓","strawc":"#6a5044"},
 "Z_gov_11":{"hat":"머리두건","hatc":"#333c55","beard":null},
-"V2_jomunhwan":{"hat":"문사건","hatc":"#2b2629"}
+"V2_jomunhwan":{"hat":"문사건","hatc":"#2b2629"},
+"V2_macheolgu_s4":{"hair":"#2b2828","beard":["#2b2828",0.03,"네모"]},
+"V2_yayulcho_s4":{"hair":"#2b2528","hat":null,"mask":null,"hs":"r1 t3 e1","cape":"#33262b","capeTrim":"#8a2a30"},
+"V2_yayulcho_s3":{"hat":null},
+"V2_yayulcho_s0":{"main":"#2e2a2c","trim":"#7a2f36","belt":"#7a2f36","pants":"#2b2829","fur":null,"scarf":"#2e2a2c","inner":"#33262b","hs":"r1 t3 e1"},
+"V2_namgunghyeon_daily":{"flame":null,"armor":null,"under":"#e6e4e6","main":"#33364a","pat":null}
 }

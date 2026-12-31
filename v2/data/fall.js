@@ -121,15 +121,13 @@ head('kongtong_head', ['kongtong', '윤설희'], 1531, 0, 1534, null, 0,
 head('heisha_head', ['heisha', '채소린'], 1527, 3, 1532, null, 0,
   '채소린이 흑사방주가 되었다. 할머니 채련이 죽은 뒤로 비어 있던 자리다. 앞사람을 독으로 보내야 자리를 잇는다는 옛 법은 없앴다.',
   '흑사방주 자리에 채련의 손녀 채소린이 앉았다고 한다. 흑사방의 독한 옛 법을 없앴다는데 아무도 믿지 않는다.');
-head('haomun_luoyang', null, 1526, 0, 1529, null, 0, null, null, { alive: ['노안석'] });
-head('haomun_split', ['haomun', '방소연'], 1530, 0, 1532, null, 0, null, null, { after: ['haomun_luoyang', 'night_out'] });
+head('haomun_split', ['haomun', '소옥란'], 1530, 0, 1532, null, 0, null, null, { after: ['night_out'], alive: ['노안석'] });
 B.haomun_split.kill = ['노안석'];
 head('river_head', ['river', '강소어'], 1530, 3, 1533, null, 0,
   '늙은 여청이 물러나고 강소어가 뱃머리 물싸움에서 채주들을 차례로 빠뜨려 장강수로채 총채주가 되었다. 빠뜨린 사람은 모두 제 손으로 건졌다. 첫 명은 피난민의 뱃삯을 받지 말라는 것이다.',
   '강소어가 장강수로채 총채주가 되었다고 한다. 물싸움에서 채주들을 다 빠뜨리고 다 건졌다는 것이다. 피난민은 뱃삯 없이 태운다.', { after: ['river_house', 'night_out'] });
 head('mountain_king', ['nokrim', '탁대호'], 1530, 2, 1533, null, 0, null, null, { after: ['night_out'] });
-for (const id of ['haomun_luoyang', 'haomun_split', 'mountain_king']) for (const k of ['t', 'hear']) delete B[id].fall[k];
-B.haomun_luoyang.seat = null;
+for (const id of ['haomun_split', 'mountain_king']) for (const k of ['t', 'hear']) delete B[id].fall[k];
 // 맹의 자리. 정사맹이 선 뒤에 채운다
 const move = (id, o) => { const e = B[id]; if (!e) throw Error('큰 사건 이름: ' + id); e.fall = Object.assign({ need: e.need }, o); };
 move('league_brain', { y: 1530, s: 3, till: 1532, need: { peer: ['pr_jegal_seo'], after: ['league_15'] }, t: '위소청이 제갈세가의 제갈서를 정사맹의 총군사로 세웠다. 제갈용이 죽은 뒤로 비어 있던 자리다. 사파 쪽 군사와 한 책상을 쓰게 해 달라는 것이 제갈서가 붙인 조건이었다.', hear: '정사맹이 총군사를 세웠다고 한다. 제갈세가의 제갈서다. 싸움마다 죽은 사람의 이름을 다 적는다는 사람이다.' });
@@ -178,7 +176,7 @@ D.RISE = { 혁천기: [[1519, 15], [1521, 17], [1523, 18], [1526, 19], [1528, 20
 D.LEAN = {
   bihong_saw: { mole: 0.06 }, bihong_stayed: { trust: 0.03 }, rin_retreat: { trust: 0.05 }, child_spared: { trust: 0.02 }, yeom_seal: { fill: 0.12 }, fire_kids: { fill: 0.08 },
   empty_camps: { trust: 0.06, fill: 0.04 }, cure_open: { mole: 0.06, trust: 0.05 }, sichuan_pact: { trust: 0.08 }, kunlun_open: { trust: 0.05 }, steppe_fire: { mole: 0.05 },
-  hill_river: { trust: 0.08 }, bang_keep: { mole: 0.05 }, bang_open: { mole: 0.03 }, docks_free: { trust: 0.03 }, east_open: { mole: 0.05 },
+  hill_river: { trust: 0.08 }, docks_free: { trust: 0.03 }, east_open: { mole: 0.05 },
 };
 
 // ==================== 문파가 하나씩 꺾이는 차례 (1530~1532) ====================

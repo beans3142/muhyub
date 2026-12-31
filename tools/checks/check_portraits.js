@@ -437,3 +437,12 @@ console.log('2026-12-26 audit regressions passed');
   for (const [roles, sex, re] of never) for (const role of roles) for (const age of [17, 24, 32, 41, 50, 62]) for (let i = 0; i < 6; i++) { const id = pic(role, sex, age, i); if (re.test(id)) bad.push(`${role} ${sex}${age}: ${id}`); }
   for (const role of ['화산 도사', '화산의 장로', '무당 장로']) for (const age of [24, 41, 62]) { const id = pic(role, 'm', age, 0); if (!/^K_sect/.test(id)) bad.push(`${role} ${age}: 문파 옷이 아니다 ${id}`); }
   assert.deepEqual([...new Set(bad)], [], '손에 든 것이 하는 일과 다른 그림'); }
+// 2026-12-31 버린 그림에서 살린 그림과 생김새 등급: 고운 얼굴은 생김새가 그만한 사람에게만, 일이 드러난 그림은 그 일을 하는 사람에게만
+{ const once = runRaw('npcFaceOnce'), of = runRaw('LIFE').LK.of, P = { seed: 7, year: 1510, age: 30, bonds: [], v2: {}, origin: ctx.ORIGINS[0] }, bad = [];
+  const pic = n => String(once({ realm: 0, ...n }, P)).split('~')[0], seen = new Set();
+  const go = (role, sex, age, x = {}) => { for (let i = 0; i < 150; i++) { const n = { name: '살' + i, role, sex, age, ...x }, id = pic(n); seen.add(id); if (/^Z_civ_2[12]$/.test(id) && of(P, n) < 86 || /^Z_civ_(19|20)$/.test(id) && of(P, n) < 72) bad.push(`${role}: 고운 얼굴 ${id}, 생김새 ${of(P, n)}`); if (/^(Z_artist|Z_court|Z_geo_1|Z_foreign_1|Z_tang_1|Z_civ_27)/.test(id) && !/기녀|귀비|무녀|궁주|어린 제자|거지/.test(role)) bad.push(`${role}: ${id}`); } };
+  go('이웃 처녀', 'f', 20); go('마을 아낙', 'f', 27); go('세가의 규수', 'f', 22); go('부잣집 아가씨', 'f', 23); go('기녀', 'f', 24); go('무녀', 'f', 28); go('거지 아이', 'm', 8); go('마을 노인', 'm', 80); go('은거 고수', 'm', 80, { realm: 5 }); go('여협', 'f', 24, { realm: 2 });
+  go('어린 제자', 'f', 7, { fid: 'tang' }); go('궁주', 'f', 50, { fid: 'bingung', realm: 6 }); go('마을 노파', 'f', 75); go('숙수', 'f', 64); go('어촌 여인', 'f', 26); go('동네 골목대장', 'm', 14); go('부잣집 아이', 'f', 7); go('귀비', 'f', 25); go('대장장이', 'm', 66); go('기루 주인', 'f', 38);
+  assert.deepEqual([...new Set(bad)], [], '살린 그림이 맞지 않는 사람에게 갔다');
+  const want = [...[1, 2, 3, 4, 5, 6].map(i => 'Z_artist_' + i), 'Z_court_1', 'Z_geo_1', 'Z_inn_3', 'Z_fish_4', 'Z_foreign_1', ...[19, 20, 21, 22, 23, 24, 25, 26, 27].map(i => 'Z_civ_' + i), 'Z_shady_7', 'Z_tang_1', 'G08', 'B09_s4'];
+  assert.deepEqual(want.filter(k => !seen.has(k)), [], '살린 그림이 한 번도 안 나온다'); }
