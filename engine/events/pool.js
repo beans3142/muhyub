@@ -9,8 +9,11 @@ const O = L.POOL = {}, T = L.SITU, NV = L.NV;
 O.MAX = 6; // 화면에 한 번에 서는 수. 휴대폰 화면(세로 팔백 안팎)에서 글과 함께 넘기지 않고 보이는 만큼
 const EXIT = new Set(['거절', '떠남', '미루기']);
 O.KINDS = Object.keys(G.DRAW_WEIGHT || {});
-// 비슷한 결(2026-12-30 사용자: 후보가 열이 넘어도 내 처지와 상대의 상태를 보아 넷만 뽑고, 비슷한 결은 둘까지). O.SAME이 0이면 따지지 않는다. v4만 둘로 둔다(v4/flow.js). v2의 같은 씨앗 생은 그대로다
+// 비슷한 결(2026-12-30 사용자: 후보가 열이 넘어도 내 처지와 상대의 상태를 보아 넷만 뽑고, 비슷한 결은 둘까지). O.SAME이 0이면 따지지 않는다. v4만 하나로 둔다(v4/flow.js, 2026-12-31 사용자: 같거나 비슷한 선택지는 최대한 배제). v2의 같은 씨앗 생은 그대로다
 O.SAME = 0; const TONE = {}; [['맞섬', '죽임 싸움 겁주기 따지기 버티기 내기'], ['다정', '돕기 치료 달래기 웃기기 속내 사과 가르치기'], ['꾀', '속이기 엿보기 챙기기'], ['흥정', '조건 돈 맡기기'], ['살핌', '떠보기'], ['물러섬', '거절 떠남 미루기'], ['따름', '함께 받아들임 배우기']].forEach(([t, l]) => { for (const k of l.split(' ')) TONE[k] = t; });
+// 적힌 말이 비슷한가. 앞 두 글자가 같은 낱말이 절반 넘게 겹치면 같은 말로 본다
+const stems = t => [...new Set(String(t || '').replace(/<[^>]+>/g, '').split(/[^가-힣]+/).filter(w => w.length > 1).map(w => w.slice(0, 2)))];
+O.alike = (a, b) => { const x = stems(a), y = stems(b); if (!x.length || !y.length) return false; const n = x.filter(w => y.includes(w)).length; return n >= 2 && n / Math.min(x.length, y.length) > .5; };
 O.tone = k => (k ? TONE[k] || k : null);
 
 // ---------- 뜻을 적지 않은 옛 선택지의 뜻 읽기 ---------- 앞의 것이 이긴다. 못 읽으면 null(겹침을 따지지 않는다)
@@ -43,7 +46,7 @@ O.choose = function (P, n, key, items, o = {}) {
   const max = o.max || O.MAX, is = memo(P, n), st = NV.st(P), seen = (st.way || (st.way = {}))[key] || {};
   let l = items.map((it, i) => Object.assign({ i, k: it.k }, it)); { const s = l.filter(x => !O.absurd(P, x)); if (s.length >= 2) l = s; }
   for (const x of l) { x.W = (x.w == null ? 1 : x.w) * (x.k ? O.weight(P, n, x.k, is) : 1) * Math.pow(0.5, Math.min(3, seen[x.id] || 0)); if (x.odd) x.W *= O.odd(P, n, is); }
-  const out = [], add = x => { out.push(x); l.splice(l.indexOf(x), 1); if (!x.loose) l = l.filter(y => y.core || y.loose || !(y.k && y.k === x.k)); for (const y of l) if (y.loose && y.k && y.k === x.k) y.W *= 0.35; if (x.odd) l = l.filter(y => !y.odd); const t = O.SAME && O.tone(x.k); if (t && out.filter(y => O.tone(y.k) === t).length >= O.SAME) l = l.filter(y => O.tone(y.k) !== t); };
+  const out = [], add = x => { out.push(x); l.splice(l.indexOf(x), 1); if (!x.loose) l = l.filter(y => y.core || y.loose || !(y.k && y.k === x.k)); for (const y of l) if (y.loose && y.k && y.k === x.k) y.W *= 0.35; if (x.odd) l = l.filter(y => !y.odd); const t = O.SAME && O.tone(x.k); if (t && out.filter(y => O.tone(y.k) === t).length >= O.SAME) l = l.filter(y => y.core || O.tone(y.k) !== t); if (O.SAME) l = l.filter(y => y.core || !O.alike(y.t, x.t)); };
   for (const x of l.filter(x => x.core)) if (l.includes(x)) add(x);
   const best = q => q.slice().sort((a, b) => b.W - a.W || a.i - b.i)[0], ex = best(l.filter(x => EXIT.has(x.k) && !x.odd)); if (ex && !out.some(x => EXIT.has(x.k))) add(ex); // 물러설 길 하나
   for (let k = out.filter(x => x.base).length; k < 2; k++) { const b = best(l.filter(x => x.base && !x.odd)); if (!b) break; add(b); } // 누구나 할 수 있는 길 둘

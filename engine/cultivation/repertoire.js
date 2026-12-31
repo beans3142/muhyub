@@ -411,7 +411,7 @@ RP.four = function (P, q, items, isExit0) {
   const pin = x => x === main[0] ? 2 : love && /미룬다/.test(x.label) ? 1 : 0;
   const base = main.length + (exitOne ? 1 : 0) <= nb ? main : q.story || q.major ? main.slice(0, nb - (exitOne ? 1 : 0)) : main.slice().sort((a, b) => (room0 >= 2 ? pin(b) - pin(a) : 0) || roll(b) - roll(a)).slice(0, room0).sort((a, b) => a.i - b.i);
   const score = x => { const m = meta[x.label]; let f = m ? m.fit + (m.special ? 1 : 0) : x.label === q._lead ? 2.6 : 2; const id = m && m.id; if (id && P.year - (shown[id] == null ? -99 : shown[id]) < 4) f -= 0.8; if (!mine(x)) f -= 1.2; return f + roll(x) * 0.9; };
-  // v4(engine/events/pool.js SAME): 후보 전부에서 내 처지와 상대의 상태로 무게를 달아 넷을 뽑고 비슷한 결은 둘까지. 물러설 길과 그 물음의 본뜻은 남는다
+  // v4(engine/events/pool.js SAME): 후보 전부에서 내 처지와 상대의 상태로 무게를 달아 넷을 뽑고 비슷한 결은 하나만. 물러설 길과 그 물음의 본뜻은 남는다
   if (LIFE.POOL && LIFE.POOL.SAME) {
     const O = LIFE.POOL, n = q.who && typeof q.who === 'object' ? q.who : P._ckNpc && P._ckNpc.y === P.year && P._ckNpc.m === P.month ? P._ckNpc.n : null, must = new Set([exitOne, main[0], q.story || q.major || love ? main[1] : null].filter(Boolean));
     const cand = items.filter(x => x === exitOne || !isExit(x.label) || !exitOne), got = O.choose(P, n, 'ask:' + plain(q.ask).slice(0, 24), cand.map(x => ({ id: x.label, t: x.label, k: x === exitOne ? '거절' : O.kindOf(x.label), loose: true, base: x.i < bn, core: must.has(x), w: x.i < bn ? 1.3 : Math.max(.4, score(x) / 2.2) })), { max: MAXV });

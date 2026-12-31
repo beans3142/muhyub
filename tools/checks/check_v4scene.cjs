@@ -5,7 +5,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), root = pat
 globalThis.window = globalThis; { let z = 20261229; Math.random = () => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return z / 4294967296; }; }
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) run(m[1]);
-LIFE.init(); LIFE.POOL.MAX = 4; LIFE.POOL.SAME = 2; /* v4/flow.js와 같다 */ G.V4 = { town: { shops: [1, 2, 3, 4] } };
+LIFE.init(); LIFE.POOL.MAX = 4; LIFE.POOL.SAME = 1; /* v4/flow.js와 같다 */ G.V4 = { town: { shops: [1, 2, 3, 4] } };
 const list = [...fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/scenes?(?:\/\w+)?\.js)'/g)].map(m => m[1]); run('v4/nest.js'); run('v4/garb.js'); run('v4/hands.js'); for (const f of ['fauna_draw', 'fauna_more', 'fauna', 'hunt']) run(`v4/${f}.js`); const none = list.filter(f => { const n = G.V4.scene ? V4.scene.list.length : 0; run(f); return f.includes('/scenes/') && V4.scene.list.length === n; });
 const bad = [], say = (id, m) => bad.push(`${id}: ${m}`), SC = V4.scene, LV = LIFE.LEV, BY = {};
 for (const f of fs.readdirSync(path.join(root, 'v4/scenes'))) if (!list.includes('v4/scenes/' + f)) say(f, 'v4/index.html에 실리지 않았다');

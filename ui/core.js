@@ -1982,7 +1982,7 @@ const Game = {
         if (this.run !== run) return;
         traceAsk(P, q, ans, this.auto ? '자동' : '직접');
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
-        P.fxNotes = []; r = gen.next(ans);
+        P.fxNotes = []; const late0 = new Set(P._sayLater || []); if (P.walks) P._hush = []; r = gen.next(ans);
         // 2026-12-15 플레이 QA: 고른 뒤 곧바로 싸움이 열리면 싸움 전에 빈 「그 일은 그렇게 끝났다」가 뜨고, 싸움이 끝난 뒤 승패·상처는 결과창 없이 지나갔다.
         // 고른 갈래에 딸린 싸움은 먼저 치르고, 그 뒤까지 생긴 일을 한 결과창에 모은다
         // 고른 일이 곧바로 장면(대본)으로 이어지는 때도 같다. 장면을 먼저 보고, 그 앞에 빈 결과창을 띄우지 않는다(2026-12-26)
@@ -1998,16 +1998,19 @@ const Game = {
         // 다음 멈춤까지 엔진을 돌린 뒤 무엇이 바뀌었는지 센다
         // 22단계: 고른 일은 대화창에서 끝맺는다. 다음 갈림길이 곧바로 이어져도 그 사이에 생긴 일을 먼저 보여 주고,
         // 아무것도 바뀌지 않았어도 사건이 끝났으면 끝맺는 한 줄을 띄운다. 직접 고른 결과는 빠르기와 상관없이 계속을 누를 때까지 남는다
+        const hushed = P._hush || []; P._hush = null;
         if (hooks.onResult) {
           const nextAsk = !!(r.value && r.value.ask);
           const qHeads = [q.text, q._text0].map(sameHead).filter(Boolean);
           const lines = allLines(P,from).filter(l => l.cls !== 'pick' && l.cls !== 'qtext' /* 방금 읽은 물음을 결과에 다시 펴지 않는다 */ && !/class="nv-yr"/.test(l.t) /* 해마다의 한마디는 이 일의 결과가 아니다(engine/relationships/npcsay.js) */ && !l._tt /* 말을 주고받으며 이미 읽은 글(engine/relationships/talkturn.js) */ && l.cls !== 'world' && plain(l.t).trim() !== plain(q.text).trim() && !(plain(l.t).length > 60 && qHeads.includes(sameHead(l.t))));
           const pick = typeof ans === 'string' ? ans : q.options[ans] ? q.options[ans][0] : '';
           const deltas = L.diff(P, snap);
+          // 지도 화면: 고른 일의 결과가 뒷달 칸으로 밀려 있거나(engine/life.js _sayLater), 같은 생에서 한 번 나온 글이라 빠졌으면 창에는 「그 일은 그렇게 끝났다」만 남았다(2026-12-31 한 생 손 테스트: 하오문에 드는 날). 밀린 글은 지금 읽히고, 빠진 글은 달리 읽을 것이 없을 때만 되살린다
+          const back = []; if (P.walks && !this.auto) { for (const x of P._sayLater || []) if (!late0.has(x) && !['pick', 'opts', 'qtext', 'world', 'intro'].includes(x.cls) && !/class="nv-yr"/.test(x.t)) { x._tt = 1; back.push({ t: x.t, cls: x.cls || '', m: x.m }); } if (!lines.length && !back.length) for (const x of hushed) if (x.cls !== 'world' && plain(x.t).trim() !== plain(q.text).trim()) back.push({ t: x.t, cls: x.cls || '', m: q.month }); lines.push(...back); }
           if (q.notice || (talked && !lines.length && (talked === 1 || !deltas.length)) /* 바뀐 것은 장면의 끝 장에서 이미 보았다 */ || (!lines.length && !deltas.length && (nextAsk || this.auto || q.input))) continue; // 이어지는 갈림길(싸움의 결단 등)만 있으면 그대로 넘어간다
           { const keep = lines.filter(l => !['world', 'opts', 'intro', 'pick', 'bout'].includes(l.cls) && !/^(고를 수 있던 길|상대: )/.test(plain(l.t)));
             if (!this.auto && nextAsk && sameThread(q, r.value) && !/["“]/.test(plain(keep.map(l => l.t).join(' '))) && plain(keep.map(l => l.t).join(' ')).length <= 160) { carry = { snap, pick, lines: keep }; continue; } } // 대사가 섞인 결과는 대사창 그대로 보인다
-          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines: P.walks ? allLines(P, from).filter(l => l.cls === 'pick' || lines.includes(l)) : lines /* 지도 화면은 고른 뒤 일어난 일을 적은 줄도 읽힌다(v2/index.html pastPick) */, deltas, notes, face, month: q.month, cont: nextAsk, spot: q.at }); // spot: 결과 배경이 갈림길과 같은 자리에 머문다(2026-12-14 명절 잔치 화면 QA: 장원 안뜰이 결과에서 거리로 바뀜). r.at은 v2 화면이 줄 번호로 쓴다
+          if (!this.auto) await hooks.onResult({ title: q.ask, pick, lines: P.walks ? allLines(P, from).filter(l => l.cls === 'pick').concat(lines) : lines /* 지도 화면은 고른 뒤 일어난 일을 적은 줄도 읽힌다(v2/index.html pastPick) */, deltas, notes, face, month: q.month, cont: nextAsk, spot: q.at }); // spot: 결과 배경이 갈림길과 같은 자리에 머문다(2026-12-14 명절 잔치 화면 QA: 장원 안뜰이 결과에서 거리로 바뀜). r.at은 v2 화면이 줄 번호로 쓴다
           else if (hooks.onAutoResult) hooks.onAutoResult({ title: q.ask, pick, lines, deltas, face });
           if (this.run !== run) return;
         }

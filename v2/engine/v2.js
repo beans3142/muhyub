@@ -1117,6 +1117,14 @@ function* presentScene(P, e, mo) {
     if (P.member && P.member.fid === 'demon') i.moveTo(P, i.nearPlace(P, 120));
   } else if (e.gods) yield* dancheonFront(P, e, mo);
 }
+// 소개받은 곳의 문을 처음 넘는 날(지도 화면). 큰 갈림길이 한 줄로 끝나지 않게 한다
+const DOOR_IN = {
+  gaibang: (a, b) => `${b} 따라 다리 밑으로 내려갔다. 모닥불 둘레에 앉은 거지들이 엉덩이를 조금씩 밀어 한 자리를 냈다. 누가 이 빠진 그릇을 건넸다. "그건 네 거다. 잃어버리면 손으로 먹는다."`,
+  v2_tiejian: (a, b) => `${a} 철검문 문간에서 내 등을 한 번 밀고 돌아갔다. 마당에서는 스무 사람이 같은 베기를 되풀이하고 있었다. 사범이 목검을 한 자루 던졌다. "받았으면 줄 끝에 서라."`,
+  haomun: (a, b) => `${b} 따라 국숫집 뒷문으로 갔다. 문을 두 번 두드리고 셋을 센 뒤 한 번 더 두드렸다. 문을 연 여자가 내 신발부터 내려다보았다. "발은 빠르겠네. 내일 해 뜨기 전에 와. 늦으면 문이 없을 거야."`,
+  v2_qingyun: (a, b) => `${b} 따라 청운장 옆문으로 들어갔다. 한쪽 방에서는 주판을 놓고 한쪽 마당에서는 칼을 휘둘렀다. 집사가 붓과 목검을 나란히 내밀었다. "둘 다 네 것이다. 하나만 잘하면 반만 먹는다."`,
+  v2_yinjian: (a, b) => `${b} 따라 안개 낀 골짜기로 들어갔다. 길은 세 번 끊겼다가 세 번 다시 이어졌다. 끝에 선 사람이 말했다. "돌아 나가는 길은 외우지 마라. 외울 수 있으면 우리가 길을 바꾼다."`,
+};
 // 일반 출신: 낙양 장터에서 자란 아이가 무림에 들어서는 문(고팔 · 철검문 · 하오문)
 function* ilEntry(P, mo) {
   const i = I(); if (P.member) { P.v2.entered = true; return; }
@@ -1124,11 +1132,13 @@ function* ilEntry(P, mo) {
   const gp = BY_NAME['고팔'], gpAlive = gp && X.people[gp.id].diedY == null && !south;
   const who = gpAlive ? '개방 장로 고팔' : south ? '비단 거리를 드나들던 늙은 문객' : '개방의 늙은 거지';
   const where = south ? '비단 거리 뒷골목에서 왈패들과 엉켜 싸운 날' : '장터 뒷골목에서 소매치기 패거리와 엉켜 싸운 날';
-  i.say(P, `${where}, 구경하던 ${i.J(who, '이가')} 내 손목을 잡았다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`, 'big', mo);
+  const open = `${where}, 구경하던 ${i.J(who, '이가')} 내 손목을 잡았다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`;
+  if (!P.walks) i.say(P, open, 'big', mo); // 지도 화면은 물음 글에 앞뒤를 함께 싣는다. 기록에만 적으면 까닭 없이 「세 갈래 길을 일러 주었다」만 떴다
   const opts = st.entry.map(x => [x[1], x[2]]);
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
+  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: P.walks ? `${open} 손을 빼려 했지만 꿈쩍도 하지 않았다. "겁먹을 것 없다. 받아 줄 데를 세 곳 안다. 어디로 가겠느냐. 집에는 내가 말해 주마."` : `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
   const fid = (st.entry[ch] || st.entry[0])[0];
   { const f = LIFE.facDef(fid); if (LIFE.VIL && f && ['sect', 'clan'].includes(f.lad)) yield* LIFE.VIL.leave(P, '입문', f.n); if (!P.alive) return; } // 산문에 들면 집을 떠난다. 전에는 이 길로 든 아이만 떠나기 전날이 없었다
+  if (P.walks && !P.auto && DOOR_IN[fid]) i.say(P, DOOR_IN[fid](i.J(who, '은는'), i.J(who, '을를')), '', mo);
   i.join(P, fid, `${who}의 소개로 `);
   P.v2.entered = true;
   if (gpAlive) meetV2(P, gp, '은인');

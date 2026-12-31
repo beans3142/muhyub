@@ -65,7 +65,7 @@ const dayOf = n => !n ? '' : /^그날|날$|밤$|아침$/.test(n) ? `「${n}」, 
 CHAP.recap = function (P, a, b) { // 나이 a 이상 b 이하
   const i = I(), out = [];
   const L = ((P.v2 && P.v2.arcLog) || []).filter(x => (x.age != null ? x.age : x.y - P.start.y) >= a && (x.age != null ? x.age : x.y - P.start.y) <= b && (x.mem || x.t))
-    .map((x, k) => ({ k, w: (x.rank || 3) + (x.mem ? 0.5 : 0), t: x.mem || (s => s && s.length <= 46 ? s : null)(CHAP.past(x.t)), id: x.id })).filter(x => x.t && !/\d/.test(x.t));
+    .map((x, k) => ({ k, w: (x.rank || 3) + (x.mem ? 0.5 : 0), t: x.mem || (s => s && s.length <= 46 ? s : null)(CHAP.past(x.t)), id: x.id })).filter(x => x.t && !/\d/.test(x.t) && !(P.walks && /^["“]/.test(x.t)) /* 고른 말 한마디만 떼어 놓으면 무슨 일이었는지 모른다 */);
   const arcs = L.sort((x, y) => y.w - x.w || x.k - y.k).slice(0, 2);
   for (const x of arcs.sort((p, q) => p.k - q.k)) { const def = V2.ARC_BY_ID[x.id], own = ((P.v2.arcLog || []).find(e => e.id === x.id) || {}).mem; out.push(own ? dot(x.t) : `${dayOf(def ? def.title : '')}${dot(x.t)}`); }
   const seen = new Set();

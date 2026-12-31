@@ -509,7 +509,7 @@ LV.wedding = function* (P, n) {
 const EXITS = ['거절', '남음'];
 // 고르면 내 은이 나가는 길은 그만한 은이 있을 때만 뜬다(v4의 장면). 값은 그 갈래에 적힌 gold-로 안다. 판정에 져서 빼앗기는 값은 여기 들지 않는다
 function costOf(c, out, label, to) { let n = 0; for (let k = (label[to] == null ? out.length : label[to]) + 1; k < out.length && out[k].k !== 'label'; k++) if (out[k].k === 'fx' && out[k].fx.gold < 0 && (!out[k].cond || test(c, out[k].cond))) n -= out[k].fx.gold; return n; }
-// v4의 장면은 후보가 열이 넘어도 된다. 그 가운데 넷을 내 처지와 상대의 상태로 무게를 달아 뽑는다(engine/events/pool.js). 맨 끝의 물러설 길은 늘 남고 비슷한 결은 둘까지다. 고른 적 있는 길은 다음에 덜 나온다
+// v4의 장면은 후보가 열이 넘어도 된다. 그 가운데 넷을 내 처지와 상대의 상태로 무게를 달아 뽑는다(engine/events/pool.js). 맨 끝의 물러설 길은 늘 남고 비슷한 결은 하나만다. 고른 적 있는 길은 다음에 덜 나온다
 function trimTo(P, c, ev, all, cap, out9) {
   const got = LIFE.POOL.choose(P, c.n, 'v4:' + ev, all.map(o => { const t = fill(c, o.t); return { id: o.to, t, k: o === out9 ? '거절' : LIFE.POOL.kindOf(t), loose: true, base: !o.cond, core: o === out9, w: o.cond ? 2.2 : 1 }; }), { max: cap });
   return got.length >= 2 ? got.map(x => all[x.i]) : all.slice(0, cap);
