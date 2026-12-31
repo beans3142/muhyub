@@ -140,7 +140,7 @@ function figOf(id) {
   const b = BOX[id]; if (!b) return null;
   const [H, t, ht, bot] = b, h = bot - t;
   let top = TOP_EYE[id] != null ? t + TOP_EYE[id] * h : ht;
-  if (HAT_EYE.has(id)) top += .035 * h;
+  if (HAT_EYE.has(id) || ofOf[id] && metaAge[id] >= 10 && HAT_EYE.has(ofOf[id].of)) top += .035 * h;
   return Math.round((bot - top) / H * 1000) / 1000;
 }
 function cmOf(id, age, sx, line) {
@@ -154,25 +154,39 @@ function cmOf(id, age, sx, line) {
 // 그림에 그려진 것 꼬리표(원장 L-A448·L-A449·L-A459). 그림을 만든 글(prompt)에서 읽는다. ui/core.js가 사람의 역할·장면과 견준다
 //  gat: 조선 갓(중원 사람에게 안 맞는다) / shaved: 깎은 머리 / baby: 아기를 안거나 업었다(한 장에 두 사람) / sick: 앓는 얼굴 / bound: 묶였다 / mask: 가렸다 / scar: 흉터 / smile: 웃는 얼굴 / tool: 일감을 들었다
 const TAGS = [['gat', /horsehair|\bgat\b/i], ['shaved', /shaved head|bald head|\bbald\b|tonsure|shaven head|clean-shaven head/i], ['baby', /\bbaby\b|\binfant\b|sibling on (?:her|his) back/i], ['sick', /\bsick|feverish|coughing|sickly|frail and pale/i], ['bound', /\bbound\b|shackle|chained|manacle/i], ['mask', /\bmask\b|\bveil\b|face cover/i], ['scar', /\bscar/i], ['smile', /smil|grin|laugh|cheerful/i], ['tool', /\b(?:hoe|sickle|basket|ladle|tray|abacus|broom|fishing (?:rod|reed)|bucket|wine jar|teapot|cleaver|smith hammer|tongs|rice sheaves|sack of|carrying pole|firewood|tally board)\b/i]];
-const metaAge = {}, variant = {}; // variant: 옷만 바꾼 판 → 바탕 그림. 키·체형·줄기는 바탕 그림을 따르고 여백과 자세는 제 그림을 잰다
+// 나이별 벌에서 들여온 그림(art/roster_age.json, tools/assets/import_age_sets.py). 부류·줄기·체형은 원래 그림(of)을 따르고, 자리는 나이에 맞게 낮추거나 올린다
+// 열 살 아래: 문파·마교·승려처럼 옷이 소속인 아이만 그 부류, 나머지는 평민 아이다. 털옷 입은 산채·마적 아이는 그 산채 아이다
+const FURKID = /^Z_black_(1|2|3|5|6|9|12|23)$/, KID_KEEP = /^(sect|demon|tao|monk|clan|foreign|shadow)$/, TEEN_CLS = { B24_n3: 'scholar', Z_gov_18: 'scholar', C19f_n1: 'steward' };
+function ageCls(row, st) {
+  const c = clsOf(row.of); if (!c) return null; const o = { cls: c.cls, ...(c.wb != null ? { wb: c.wb } : {}) };
+  if (st === 0) { if (!KID_KEEP.test(c.cls) && !FURKID.test(row.of)) { o.cls = 'civ'; o.wb = row.wb ?? c.wb ?? 1; } if (row.only) o.only = 1; return o; }
+  if (st === 1) { if (TEEN_CLS[row.of]) o.cls = TEEN_CLS[row.of]; if (o.cls === 'beggar') { o.cls = 'civ'; o.wb = 0; } return o; }
+  if (st === 2) return { ...o, ...(c.fair ? { fair: c.fair } : {}) };
+  if (st === 3) return { ...o, ...(c.lead ? { lead: true } : c.officer || c.elder ? { officer: true } : {}), ...(c.fair ? { fair: c.fair } : {}) };
+  return { ...o, ...(c.lead ? { lead: true } : c.elder || c.officer ? { elder: true } : {}) };
+}
+const ofOf = {}, metaAge = {}, variant = {}; // variant: 옷만 바꾼 판 → 바탕 그림. 키·체형·줄기는 바탕 그림을 따르고 여백과 자세는 제 그림을 잰다
 for (const file of fs.readdirSync(dir).filter(f => /^roster.*\.json$/.test(f)).sort()) {
   for (const row of JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))) {
     if (RETIRED.has(row.id)) continue;
     const age = AGE_LATE[row.id] ?? AGE_FIX[row.id] ?? row.age ?? Number((row.prompt.split('Character')[1] || '').match(/\b(\d{1,3})(?:\s+years old)?(?=\s*:|\s+but)/)?.[1]);
     if (!Number.isFinite(age) || age <= 0 || !['male','female'].includes(row.sex)) continue;
-    const c = clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|EXPRESSION AND POSE|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
+    const st9 = row.of ? age < 10 ? 0 : age < 16 ? 1 : age < 35 ? 2 : age < 55 ? 3 : 4 : -1, c = row.of ? ageCls(row, st9) : clsOf(row.id), kid = age < 16 && c ? { ...c, lead: false, elder: false } : c, desc = ((row.prompt || '').split('Character')[1] || '').split(/IMPORTANT|EXPRESSION AND POSE|Outfit:/)[0], mood = (MOOD.find(([, re]) => re.test(desc)) || [])[0];
     const tag = TAGS.filter(([k, re]) => re.test(((row.prompt || '').split('Character')[1] || row.prompt || '').split(/IMPORTANT|EXPRESSION AND POSE/)[0])).map(([k]) => k);
     meta[row.id] = { age, sex: row.sex === 'female' ? 'f' : 'm', ...(/^[NM]\d|^P_/.test(row.id) ? {} : { line: lineOf(row.id) }), ...(row.pal ? { pal: row.pal } : {}), ...(kid ? Object.fromEntries(Object.entries(kid).filter(([, v]) => v !== false && v != null)) : {}), ...(c && mood ? { mood } : {}), ...(tag.length ? { tag } : {}) };
     metaAge[row.id] = age;
+    if (row.of) { ofOf[row.id] = row; continue; }
     if (row.variantOf) variant[row.id] = row.variantOf;
   }
 }
 // 얼굴 등급(tools/assets/looks_grade.json, 2026-12-31 어른 그림을 한 장씩 보고 매김). 0 절색, 1 고움, 3 못생김. 적지 않은 그림은 여느 얼굴
 const LOOK_G = {}; { const g = JSON.parse(fs.readFileSync(path.join(__dirname, 'looks_grade.json'), 'utf8')); ['절색', '고움', '', '못생김'].forEach((k, i) => (g[k] || []).forEach(id => { LOOK_G[id] = i; })); }
+// 나이별 벌: 표정과 그려진 것은 원래 그림에서 물려받는다(아기·일감은 나이마다 달라 뺀다)
+for (const [id, row] of Object.entries(ofOf)) { const m = meta[id], p = meta[row.of]; if (!p) throw new Error('원래 그림이 없다: ' + id); m.line = p.line; m.of = row.of; if (p.mood) m.mood = p.mood; const tg = (p.tag || []).filter(t => !['baby', 'tool'].includes(t)); if (row.blade) tg.push('blade'); if (row.hair && tg.includes('shaved')) tg.splice(tg.indexOf('shaved'), 1); if (tg.length) m.tag = tg; else delete m.tag; const tw = row.twin || TWIN[row.of] && `${TWIN[row.of]}_s${m.age < 10 ? 0 : m.age < 16 ? 1 : m.age < 35 ? 2 : m.age < 55 ? 3 : 4}`; if (tw && meta[tw]) TWIN[id] = tw; if ((m.age >= 16 && m.age < 55) && LOOK_G[row.of] != null) LOOK_G[id] = LOOK_G[row.of]; }
 // 키·체형·그림 속 사람 높이·자세. 화면 키 = cm ÷ 170 × pose ÷ fh (index.html heightScale). 그림 파일이 없는 항목은 fh가 없다
 for (const [id, m] of Object.entries(meta)) {
   const as = variant[id] || id; if (variant[id]) m.line = meta[as].line;
-  m.cm = cmOf(as, meta[as].age, m.sex, m.line); m.build = buildOf(as);
+  const src = m.of || as; m.cm = m.of ? Math.round((ADULT[m.sex] + hashOf(m.line) % 7 - 3 + (CM_EYE[m.of] || 0)) * hcurve(m.age, m.sex)) : cmOf(as, meta[as].age, m.sex, m.line); m.build = buildOf(src);
   const fh = figOf(id); if (fh) m.fh = fh;
   if (POSE_EYE[id]) m.pose = POSE_EYE[id];
   if (HEAD_X[id]) m.hx = HEAD_X[id];

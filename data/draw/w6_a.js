@@ -31,6 +31,7 @@ const sortDeed = (l, food) => c => {
   const a = c.a = c.a || {}, m = String((a.e && a.e.m) || c.label.deed || '도와준 일'); c.label.deed = m; c.label.mynm = c.P.name || '나';
   for (const k of [...GOOD, ...BAD]) a[k[0]] = false; for (const f of FOOD) a[f[0]] = false;
   const k = pickKind(l, m); if (k) a[k] = true;
+  a.아이 = (c.cast.n.age || 30) <= 13 && (c.P.age || 0) >= 17; /* 열 살 동무가 일곱 살인 나에게 「이거 드세요」 하다가 다음 줄에서 반말을 했다 */
   a.손재주 = ['나손재주꾼', '직업:대장장이/장인'].some(t => G.LIFE.SITU.is(c.P, t, c.cast.n)); // 직업:에는 다른 조건을 빗금으로 붙일 수 없어 여기서 읽는다
   if (!food) return;
   const monk = G.LIFE.ACT.bucket(c.P) === 'monk' || G.LIFE.PS && G.LIFE.PS.monk && G.LIFE.PS.monk(c.cast.n), mo = c._month || c.P.month || 1, fl = FOOD.filter(f => (!monk || f[0] !== '생선' && f[0] !== '만두') && (f[0] === '생선' || f[0] === '만두' || (f[0] === '배' ? mo >= 9 || mo <= 2 : mo >= 9 || mo <= 4))); // 절 사람에게는 고기와 생선을 들고 오지 않는다
@@ -46,7 +47,7 @@ T.push(`
 @판 보통
 @판 무거움 [값:무거움 !값:돈 !값:돌봄]
 @판 윗분 [윗분 !그나이:0-13]
-@판 아이손님 [그나이:0-13 !윗분]
+@판 아이손님 [값:아이 !윗분]
 @판 돌봄 [값:돌봄]
 @판 돈 [값:돈]
 @판 입단속 [값:입단속]

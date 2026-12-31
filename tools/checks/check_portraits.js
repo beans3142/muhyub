@@ -29,8 +29,8 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
   for (const [role, re] of [['어부', /^(A07_3|A08_n1|A13_n1|E07|B04)/], ['서역 고수', /^(C2[56]|M09|M12)/], ['고을 지현', /^(C21|A21|N12|Z_gov_(18|22))/]]) for (let i = 0; i < 6; i++) { const id = pic({ name: `역${i}`, role, sex: 'm', age: 42, realm: 1 }); assert(re.test(id) || M[id].cls === (role === '어부' ? 'fish' : '-'), `${role} 그림: ${id}`); } }
 // 2026-12-29 호위·문지기·그림자 호위 자리: 문파·세가의 호위와 문지기는 제 세력 색을 칠한 전용 그림, 여느 제자는 그 그림을 받지 않는다
 { const pic = o => String(runRaw(`npcFaceOnce(${JSON.stringify(o)}, null)`)), POST = /^(K_sect_(hw|gt)[mf]|HW_|GT_|SH_)/;
-  for (const fid of ['huashan', 'wudang', 'namgung', 'tang']) for (const [role, re, sex, age] of [['호위무사', /^K_sect_hwm[1345]~/, 'm', 28], ['호위무사', /^K_sect_hwf[134]~/, 'f', 27], ['호위대장', /^K_sect_hwm[27]~/, 'm', 47], ['호위무사', /^K_sect_hwf[245]~/, 'f', 44], ['산문 문지기', /^K_sect_gtm1~/, 'm', 30]]) assert.match(pic({ name: '위무', role, fid, sex, age, realm: 2, martial: true }), re, `${fid} ${role} ${sex}${age}`);
-  for (const [role, id, sex, age, fid] of [['산문 문지기', 'K_sect_gtf1~wudang', 'f', 28, 'wudang'], ['산문 문지기', 'K_sect_gtm2~wudang', 'm', 62, 'wudang'], ['그림자 호위', 'SH_m1', 'm', 26, 'tang'], ['그림자 무사', 'SH_f1', 'f', 24, null], ['암위대장', 'SH_m2', 'm', 48, 'namgung'], ['그림자 호위', 'SH_f2', 'f', 45, null], ['상단 호위', /^HW_m[134]$/, 'm', 34, null], ['상단 호위', 'HW_f1', 'f', 30, null], ['늙은 호위무사', 'HW_m2', 'm', 64, null], ['장원 문지기', 'GT_m1', 'm', 56, null], ['부잣집 문지기', 'GT_m2', 'm', 23, null], ['기루 문지기', 'GT_m3', 'm', 34, null], ['성문 문지기', 'GT_m4', 'm', 38, null]]) assert.match(pic({ name: '위무', role, fid, sex, age, realm: 1, martial: true }), id instanceof RegExp ? id : new RegExp(`^${id}$`), `${role} ${sex}${age}`);
+  for (const fid of ['huashan', 'wudang', 'namgung', 'tang']) for (const [role, re, sex, age] of [['호위무사', /^K_sect_hwm\d(_s\d)?~/, 'm', 28], ['호위무사', /^K_sect_hwf\d(_s\d)?~/, 'f', 27], ['호위대장', /^K_sect_hwm\d(_s\d)?~/, 'm', 47], ['호위무사', /^K_sect_hwf\d(_s\d)?~/, 'f', 44], ['산문 문지기', /^K_sect_gtm\d(_s\d)?~/, 'm', 30]]) { const id = pic({ name: '위무', role, fid, sex, age, realm: 2, martial: true }); assert.match(id, re, `${fid} ${role} ${sex}${age}`); assert(Math.abs(runRaw('PORTRAIT_META')[id.split('~')[0]].age - age) <= 9, `${role} ${age}의 그림 나이: ${id}`); }
+  for (const [role, id, sex, age, fid] of [['산문 문지기', /^K_sect_gtf1(_s\d)?~wudang$/, 'f', 28, 'wudang'], ['산문 문지기', /^K_sect_gtm\d(_s4)?~wudang$/, 'm', 62, 'wudang'], ['그림자 호위', 'SH_m1', 'm', 26, 'tang'], ['그림자 무사', 'SH_f1', 'f', 24, null], ['암위대장', 'SH_m2', 'm', 48, 'namgung'], ['그림자 호위', 'SH_f2', 'f', 45, null], ['상단 호위', /^HW_m[134](_s\d)?$/, 'm', 34, null], ['상단 호위', /^HW_f1(_s\d)?$/, 'f', 30, null], ['늙은 호위무사', /^(HW_m2|K_sect_hwm\d_s4~\w+)$/, 'm', 64, null], ['장원 문지기', /^GT_m[12](_s\d)?$/, 'm', 56, null], ['부잣집 문지기', /^GT_m[12](_s\d)?$/, 'm', 23, null], ['기루 문지기', /^GT_m3(_s\d)?$/, 'm', 34, null], ['성문 문지기', /^GT_m4(_s\d)?$/, 'm', 38, null]]) assert.match(pic({ name: '위무', role, fid, sex, age, realm: 1, martial: true }), id instanceof RegExp ? id : new RegExp(`^${id}$`), `${role} ${sex}${age}`);
   // 세력과 옷: 동영 사람은 동영 차림, 물길의 수적은 산적 털옷을 입지 않고, 소림은 황토 승복 하나, 여느 사람은 동영 그림을 받지 않는다
   for (const sex of ['m', 'f']) for (const age of [22, 40, 50]) for (let i = 0; i < 8; i++) { const o = { name: `세${i}`, sex, age, realm: 2, martial: true };
     assert.match(pic({ ...o, role: '낭인', fid: 'dongying' }), /^Z_dongying_/, `동영 ${sex}${age}`);
@@ -41,7 +41,7 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
 // 2026-12-26 사람과 그림의 짝: 규칙이 지켜졌는지가 아니라, 그 역할의 사람이 그 일로 보이는 그림을 받는지 본다
 // 맞는 그림이 없으면 남의 옷 대신 검은 실루엣(2026-12-26). 맞는 그림이 있는 사람은 실루엣이 되지 않는다
 { const pic = o => run(`npcFaceOnce(${JSON.stringify(o)}, null)`);
-  assert.match(pic({ name: '가', role: '탁발 나온 어린 스님', sex: 'm', age: 8, realm: 0 }), /^Z_monk_7~/, '어린 스님은 동자승 그림');
+  for (const name of ['가', '나', '다', '라', '마', '바', '사', '아']) for (const sex of ['m', 'f']) { const v = pic({ name, role: '탁발 나온 어린 스님', sex, age: 8, realm: 0 }), t = runRaw('PORTRAIT_META')[v.split('~')[0]]; assert.ok(t && t.cls === 'monk' && t.age < 11 && (t.tag || []).includes('shaved'), '어린 스님은 머리 깎은 동자승 그림: ' + v); }
   for (const [role, sex, age] of [['농부', 'm', 40], ['이웃 처녀', 'f', 20], ['떠돌이 무사', 'm', 30], ['객잔 주인', 'm', 50], ['마을 노인', 'm', 88]]) for (let i = 0; i < 8; i++) assert(!/^SIL_/.test(pic({ name: `실${i}`, role, sex, age, realm: 0 })), `${role} ${age}: 맞는 그림이 있는데 실루엣`);
   for (let i = 0; i < 12; i++) assert(!/^A18/.test(pic({ name: `화${i}`, role: '화산의 나무꾼', sex: 'f', age: 39, realm: 0 })), '나무꾼 여인이 비단옷'); }
 { const M = runRaw('PORTRAIT_META'), pic = o => { const id = run(`npcFaceOnce(${JSON.stringify(o)}, null)`); return id ? String(id).split('~')[0] : null; }, bad = [];
@@ -67,7 +67,7 @@ assert.equal(run(`npcFace0({name:'어머니',role:'어머니',family:true,martia
 // 점소이는 만두 찜기 든 점소이 그림, 객잔 손님과 동네 아이는 아니다. 일이 정해진 아이에게 왈패 아이 그림(E04)을 주지 않는다(2026-12-28)
 { const pic = (role, age, i) => String(run(`npcFaceOnce(${JSON.stringify({ name: `점${i}`, role, sex: 'm', age, realm: 0 })}, null)`)).split('~')[0];
   for (let i = 0; i < 12; i++) {
-    for (const role of ['점소이', '객잔 점소이']) for (const age of [11, 14, 15]) assert.equal(pic(role, age, i), 'A08_2', `${role} ${age}살`);
+    for (const role of ['점소이', '객잔 점소이']) for (const age of [11, 14, 15]) { const id = pic(role, age, i), m9 = runRaw('PORTRAIT_META')[id]; assert(id === 'A08_2' || m9.cls === 'inn' && Math.abs(m9.age - age) <= 4 && m9.sex === 'm', `${role} ${age}살이 ${id} 그림을 받았다`); }
     for (const role of ['객잔 손님', '마을 아이']) for (const age of [11, 14, 22]) assert(!/^A08_2/.test(pic(role, age, i)), `${role} ${age}살이 만두 찜기를 들었다`);
     for (const role of ['점소이', '하인']) for (const age of [12, 15]) assert(!/^E04/.test(pic(role, age, i)), `${role} ${age}살이 왈패 아이 그림`);
   } }
@@ -376,7 +376,7 @@ console.log('scene word and item picture checks passed');
   const look = (f, id, age, who) => {
     seen++;
     const [b, rest] = String(id).split('~'), pal = (rest || '').split('+')[0], m = M[b];
-    if ((own[f.id] || []).includes(b)) return;
+    if ((own[f.id] || []).includes(m && m.of || b)) return;
     if (!/^P_/.test(b) && !wear(f, b)) bad.add(`${f.id} ${who} ${age}: 색을 못 바꾸는 옷 ${id}`);
     else if (!/_x_leader_/.test(b) && !PAL[pal] && !BAND[pal]) bad.add(`${f.id} ${who} ${age}: 세력 색이 없음 ${id}`);
     if (m && age < 10 && m.age >= 10) bad.add(`${f.id} ${who} ${age}: 열 살 아래에게 ${m.age}세 그림 ${id}`);
@@ -459,7 +459,7 @@ console.log('2026-12-26 audit regressions passed');
   const pic = n => String(once({ realm: 0, ...n }, P)).split('~')[0], seen = new Set();
   const go = (role, sex, age, x = {}) => { for (let i = 0; i < 150; i++) { const n = { name: '살' + i, role, sex, age, ...x }, id = pic(n); seen.add(id); if (/^Z_civ_2[12]$/.test(id) && of(P, n) < 86 || /^Z_civ_(19|20)$/.test(id) && of(P, n) < 72) bad.push(`${role}: 고운 얼굴 ${id}, 생김새 ${of(P, n)}`); if (/^(Z_artist|Z_court|Z_geo_1|Z_foreign_1|Z_tang_1|Z_civ_27)/.test(id) && !/기녀|귀비|무녀|궁주|어린 제자|거지/.test(role)) bad.push(`${role}: ${id}`); } };
   go('이웃 처녀', 'f', 20); go('마을 아낙', 'f', 27); go('세가의 규수', 'f', 22); go('부잣집 아가씨', 'f', 23); go('기녀', 'f', 18); go('기녀', 'f', 24); { const c = {}; for (let i = 0; i < 200; i++) { const k = pic({ name: '기' + i, role: '기녀', sex: 'f', age: 24 }); c[k] = (c[k] || 0) + 1; } assert(Math.max(...Object.values(c)) < 60, '기녀가 한 얼굴로 몰린다 ' + JSON.stringify(c)); } go('무녀', 'f', 28); go('거지 아이', 'm', 8); go('마을 노인', 'm', 80); go('은거 고수', 'm', 80, { realm: 5 }); go('여협', 'f', 24, { realm: 2 });
-  go('어린 제자', 'f', 7, { fid: 'tang' }); go('궁주', 'f', 50, { fid: 'bingung', realm: 6 }); go('마을 노파', 'f', 75); go('숙수', 'f', 64); go('어촌 여인', 'f', 26); go('동네 골목대장', 'm', 14); go('부잣집 아이', 'f', 7); go('귀비', 'f', 25); go('대장장이', 'm', 66); go('기루 주인', 'f', 38);
+  go('어린 제자', 'f', 7, { fid: 'tang' }); go('궁주', 'f', 50, { fid: 'bingung', realm: 6 }); go('마을 노파', 'f', 75); go('이웃 할머니', 'f', 72); go('숙수', 'f', 64); go('어촌 여인', 'f', 26); go('동네 골목대장', 'm', 14); go('부잣집 아이', 'f', 7); go('귀비', 'f', 25); go('대장장이', 'm', 66); go('기루 주인', 'f', 38);
   assert.deepEqual([...new Set(bad)], [], '살린 그림이 맞지 않는 사람에게 갔다');
   const want = [...[1, 2, 3, 4, 5, 6].map(i => 'Z_artist_' + i), 'Z_court_1', 'Z_geo_1', 'Z_inn_3', 'Z_fish_4', 'Z_foreign_1', ...[19, 20, 21, 22, 23, 24, 25, 26, 27].map(i => 'Z_civ_' + i), 'Z_shady_7', 'Z_tang_1', 'G08', 'B09_s4'];
   assert.deepEqual(want.filter(k => !seen.has(k)), [], '살린 그림이 한 번도 안 나온다'); }

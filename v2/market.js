@@ -80,7 +80,7 @@ function person(P, n, line) {
   // 따옴표로만 된 말은 이름판이 대신하므로 떼고 보인다
   q('.mk-name').style.visibility = line && !/^["“]/.test(line) ? 'hidden' : ''; /* 몸짓만 적은 줄은 말이 아니다. 이름표를 떼어 둔다 */ const m = String(line || '').match(/^"([^"]*)"$/); q('.mk-say p').textContent = m ? m[1] : line || '';
 }
-const shelfItem = (x, sel, k) => `<button class="mk-it ${x.empty ? 'gone' : ''} ${x.room ? 'room' : ''} ${sel ? 'sel' : ''} ${x.can === false ? 'far' : ''}" data-i="${esc(x.i != null ? x.i : x.id)}" style="animation-delay:${k * 25}ms"><div class="mk-pic">${pic(x)}</div><div class="mk-plank"></div><b>${esc(x.n)}</b>${x.empty ? '<i>자리만 남았다</i>' : `<span>${esc(x.tag)}</span>${x.note ? `<i>${esc(x.note)}</i>` : ''}`}</button>`;
+const shelfItem = (x, sel, k) => `<button class="mk-it ${x.empty ? 'gone' : ''} ${x.room ? 'room' : ''} ${sel ? 'sel' : ''} ${x.can === false ? 'far' : ''}" data-i="${esc(x.i != null ? x.i : x.id)}" style="animation-delay:${k * 25}ms"><div class="mk-pic">${pic(x)}</div><div class="mk-plank"></div><b>${esc(x.n)}</b>${x.empty ? '<i>자리만 남았다</i>' : `<span>${esc(String(x.tag).replace('한 냥이 채 안 되는 돈', '한 냥 조금 못 됨'))}</span>${x.note ? `<i>${esc(x.note)}</i>` : ''}`}</button>`;
 const head = (t, m) => `<div class="mk-head"><h2>${esc(t)}</h2><div class="mk-purse"><small>지닌 돈</small>${esc(m.purse)}</div></div>`;
 
 function street(P, m, send) {

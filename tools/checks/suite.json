@@ -74,6 +74,8 @@
   {"run": "check_fences.cjs", "sec": 14},
   {"run": "check_alpwalk.cjs", "sec": 8},
   {"run": "check_rooms.cjs", "sec": 20},
+  {"run": "check_piece_house.cjs", "sec": 6},
+  {"run": "check_v4mood.cjs", "sec": 6},
   {"run": "check_trophy.cjs", "sec": 2},
   {"run": "check_beasts.cjs", "sec": 3},
   {"run": "check_old_save.cjs", "sec": 25},

@@ -61,7 +61,7 @@ function* insightBeat(P, n, hard) {
 const HOLD = {
   쾌: ['빠름을 붙든다', '먼저 닿는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 첫 수만 되풀이했다. 발을 떼기 전에 ${t}이 먼저 나가도록. 장작을 패던 동네 아이가 내 손이 언제 움직였는지 못 보았다고 했다.`],
   중: ['무거움을 붙든다', '받아 내기보다 눌러 이기는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 초식마다 한 번씩 멈춰 섰다. 휘두르지 않고 얹어 누르는 연습이었다. 나무 기둥에 대고 누르기만 했는데 기둥에 ${t} 자국이 파였다.`],
-  변: ['변화를 붙든다', '수가 읽히지 않는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 같은 첫 수에서 매번 다른 끝을 냈다. 사형제들이 대련 상대로 나를 꺼리기 시작했다. 다음 수를 모르겠다고 했다.`],
+  변: ['변화를 붙든다', '수가 읽히지 않는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 「${art}」의 같은 첫 수에서 매번 다른 끝을 냈다. 함께 수련하던 이들이 나와 겨루기를 꺼리기 시작했다. 다음 수를 모르겠다고 했다.`],
   수: ['지킴을 붙든다', '덜 다치고 오래 버티는 싸움이 늘 것 같다', (art, t) => `그 뒤로 몇 달을 제자리에 선 채 받기만 했다. 한 걸음도 물러서지 않고 ${t}을 반 자만 움직였다. 대련에서 맞는 일이 눈에 띄게 줄었다.`],
   독: ['읽기를 붙든다', '처음 보는 상대에게도 덜 당할 것 같다', () => `그 뒤로 몇 달을 대련마다 칼보다 상대의 어깨와 발을 먼저 보았다. 몇 번을 맞고 나서야 보였다. 사람마다 칠 때 먼저 움직이는 곳이 있었다.`],
 };
@@ -675,7 +675,7 @@ SC.melee = function* (P, enemy, core) {
     if (/달아난다/.test(pb)) { i.say(P, '포위를 뚫고 몸을 뺐다. 등에 칼자국 하나를 얻었다.', 'ng'); i.hurtMe(P, 1, { kind: '외상', why: '포위를 뚫고 달아나다' }); return { win: false, retreat: true, outcome: '실패' }; }
     if (/물러난다/.test(pb)) { const lost = Math.round(mine * 0.15); i.loseMen(P, lost); i.say(P, lost ? `피해를 감수하고 물러났다. ${LIFE.menWord(lost)}을 더 잃었다.` : '피해를 감수하고 물러났다.', 'ng'); return { win: false, retreat: true, outcome: '실패' }; }
     if (/사생결단/.test(pb)) { m += 0.7; if (P.R() < 0.35) i.say(P, i.pk(P, ['맨 앞에서 칼을 휘둘렀다. 뒤따르는 함성이 커졌다.', '가장 먼저 뛰어들었다. 뒤에서 머뭇거리던 발소리가 따라붙었다.', '칼을 높이 들고 앞장섰다. 내 등을 보고 우리 쪽이 한 덩어리로 밀고 나갔다.']), 'big'); i.hurtMe(P, 1, { why: '앞장서 싸우다' }); }
-    if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, battle: true }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else { m -= 1; leaderLost = true; } }
+    if (/적장/.test(pb)) { const r = yield* i.fight(P, L, { lethal: true, noScene: true, noGap: true, battle: true, noSpare: !!P.walks /* 아직 난전이다. 대장을 업혀 보내고 나서 「수장이 쓰러지자」가 이어졌다(2026-12-31) */ }); if (!P.alive) return { win: false, outcome: '실패' }; if (r.win) { leaderDown = true; m += 1.5; } else { m -= 1; leaderLost = true; } }
   }
   // 수장을 잃은 저쪽의 반응
   if (leaderDown) {

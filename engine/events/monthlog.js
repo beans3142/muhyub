@@ -46,7 +46,7 @@ ML.tick = function (P, atYear) {
     if (up[1]) { const z = up[1], zn = `「${z.def.n}」`; put('수련', say(P, '둘째', [`${zn}도 ${sw(b.sung[z.def.n], z)}까지 익혔다.`, `틈틈이 연습한 ${zn}도 ${sw(b.sung[z.def.n], z)}이 되었다.`]), 3); } }
   // 새로 배운 것, 특성, 자리, 부상
   const nw = (P.arts || []).filter(x => x.def && a.sung[x.def.n] == null)[0]; if (nw) put('수련', `${J(`「${nw.def.n}」`, '을를')} ${/기 시작했다$/.test(nw.from || '') && nw.from.length > 9 ? nw.from : '새로 배웠다'}.`, 6); // 어디서 배웠는지도 함께(2026-12-30)
-  const T = (P.traits || []).filter(t => !a.tr.includes(t.n) && t.group == null)[0]; if (T && !isBig('trait', T.n) && !(P.log || []).slice(-2).some(c => (c.lines || []).some(l => /^(big|path|thread)$/.test(l.cls || '') && String(l.t).includes(T.n)))) put('나', `「${T.n}」${/[가-힣]/.test(T.n) ? J(T.n, '이라').slice(T.n.length) === '이라' ? '이라' : '라' : '라'}는 특성이 생겼다.`, 4);
+  const T = !P.walks /* 걷는 화면은 「무슨 특성이 생겼다」고 적지 않는다 */ && (P.traits || []).filter(t => !a.tr.includes(t.n) && t.group == null)[0]; if (T && !isBig('trait', T.n) && !(P.log || []).slice(-2).some(c => (c.lines || []).some(l => /^(big|path|thread)$/.test(l.cls || '') && String(l.t).includes(T.n)))) put('나', `「${T.n}」${/[가-힣]/.test(T.n) ? J(T.n, '이라').slice(T.n.length) === '이라' ? '이라' : '라' : '라'}는 특성이 생겼다.`, 4);
   if (b.rank !== a.rank && P.member && LIFE.rankName(P) && !isBig('rank')) put('자리', `${J(LIFE.rankName(P), '이가')} 되었다.`, 8);
   if (a.hurt && !b.hurt) put('일' /* 다친 일과 나은 일의 앞뒤가 뒤집히지 않게 일과 같은 줄에 세운다 */, say(P, '나음', ['다친 데가 다 나았다.', '상처가 아물어 다시 마음껏 움직일 수 있다.', '아프던 데가 이제 아프지 않다.', '다 나아서 다시 수련을 시작했다.', '붕대를 풀었다. 상처는 잘 아물었다.']), 4);
   // 병기 숙련. 조금씩 붙으므로 마지막으로 말한 때부터 센다

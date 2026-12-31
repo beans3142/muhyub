@@ -23,11 +23,13 @@
   function isKnown(P, n) {
     if ((P.bonds || []).includes(n) || (P.bonds || []).some(b => b.name === n.name) || (n.rels || []).length || n.family || n.v2id || n.legend || n.known || n.beast || n.captive || /수배|흉적|표적/.test(n.role || '')) return true; // 방에 이름이 적힌 사람은 이름을 안다
     if (n.epithet && (n.intel || n.fame >= 500000)) return true; // 얼굴이 곧 이름인 고수
-    if (P.member && n.fid === P.member.fid || NEAR.test(n.role || '') || n.name === n.role) return true;
+    if (P.member && n.fid === P.member.fid || NEAR.test(n.role || '') || P.walks && /^형제/.test(n.role || '') /* 제 형이 헤어지면서 이름을 알려 주었다(2026-12-31 손 플레이) */ || n.name === n.role) return true;
     return (P.log || []).some(c => c.lines.some(l => { const t = String(l.t); return t.includes(n.name) && !NEWS.test(t); })); // 소문으로 이름만 들은 사람은 얼굴을 모른다
   // 앞서 이름이 나온 사람
   }
-  const told = nm => new RegExp(`"[^"]*${esc(nm)}[^"]*"|“[^”]*${esc(nm)}[^”]*”|이름은 ${esc(nm)}|이름이 ${esc(nm)}|이름을 물으니 ${esc(nm)}|${esc(nm)}(?:이라|라)(?:고| 했| 하)`);
+  // 따옴표는 앞에서부터 짝을 지어 본다. 짝을 무시하면 두 대사 사이의 「곽경이 품을 안고」를 대사 속에 나온 이름으로 읽는다(2026-12-31 손 플레이)
+  const heard = (t, nm) => { let q = null; const re = /"[^"]*"|“[^”]*”/g, s = t.replace(/<[^>]*>/g, x => ' '.repeat(x.length)); for (let x; (x = re.exec(s));) if (x[0].includes(nm)) { q = x; break; } const m = told(nm).exec(t); return !q ? m : !m || q.index <= m.index ? q : m; };
+  const told = nm => new RegExp(`이름은 ${esc(nm)}|이름이 ${esc(nm)}|이름을 물으니 ${esc(nm)}|${esc(nm)}(?:이라|라)(?:고| 했| 하)`);
   // 이름(앞에 붙은 소속·배역까지)을 부르는 말로 바꾸고 조사를 맞춘다
   const PT = { 이: '이가', 가: '이가', 은: '은는', 는: '은는', 을: '을를', 를: '을를', 과: '과와', 와: '과와' };
   function swap(t, st, nm) {
@@ -36,6 +38,7 @@
     // 「서리 김가」「아이 염세표」처럼 하는 일이 바로 앞에 있으면 이름만 뺀다
     t = t.replace(new RegExp(`((?:^|[^가-힣])(?:[가-힣]{0,4})(?:아이|인부|서리|포졸|흉적|도적|상인|장수|무사|무인|노인|사내|여인|일꾼|주인|하인|처녀|총각|맏아들|거지|의원|교도|졸개|사냥꾼|기녀)) ${esc(nm)}(이었다|였다|이|가|은|는|을|를|과|와)?(?=$|[^가-힣]|에게|의|도|만|한테)`, 'g'), (m, w, j) => { const k = bat(w); return w + (!j ? '' : PT[j] ? PT[j][k ? 0 : 1] : k ? '이었다' : '였다'); });
     if (!t.includes(nm)) return t;
+    if (/^(노인|아이|사내|여인|의원)$/.test(st.a)) t = t.replace(new RegExp(`${esc(nm)}(?= ${st.a})`, 'g'), '\u0001').replace(/\u0001 /g, ''); // 「엽산 노인은」의 이름을 가리면 「노인 노인은」이 되었다(2026-12-31)
     return t.replace(re, (m, j) => { if (!j) return st.a; if (PT[j]) return st.a + PT[j][b ? 0 : 1];
       if (j === '으로' || j === '로') return st.a + (b && b !== 8 ? '으로' : '로'); if (/^(이나|나)$/.test(j)) return st.a + (b ? '이나' : '나');
       if (/였다|이었다/.test(j)) return st.a + (b ? '이었다' : '였다'); if (/라$/.test(j)) return st.a + (b ? '이라' : '라'); return st.a + (b ? '이다' : '다'); });
@@ -44,7 +47,7 @@
   function mask(t, st, nm, learn) {
     if (typeof t !== 'string' || !t.includes(nm)) return t;
     if (st.ok) { const i = st.q ? t.indexOf(st.q) : -1; return i > 0 ? swap(t.slice(0, i), st, nm) + t.slice(i) : t; }
-    const m = told(nm).exec(t); if (!m) return swap(t, st, nm);
+    const m = heard(t, nm); if (!m) return swap(t, st, nm);
     if (learn) { st.ok = 1; st.q = m[0].slice(0, 60); }
     return swap(t.slice(0, m.index), st, nm) + t.slice(m.index);
   }
@@ -55,13 +58,16 @@
     alias: (P, name) => { const st = P && P._kn && P._kn[name]; return st ? st.a : null; },
     look, isKnown, mask,
   };
-  function sweep(P, from) { // 새로 적힌 기록에서도 가린다
+  const about = (q, nm) => !!q && !!q.ask && ((q.who || q.npc || {}).name === nm || `${q.ask} ${q.text} ${(q.options || []).map(o => Array.isArray(o) ? o[0] : '').join(' ')}`.includes(nm));
+  function sweep(P, from, q) { // 새로 적힌 기록에서도 가린다
     const kn = P._kn; if (!kn) return; const names = Object.keys(kn).filter(k => !kn[k].ok || kn[k].y === P.year); if (!names.length) return;
     for (const nm of names) { const st = kn[nm];
       for (let c = from.c; c < P.log.length; c++) { const L = P.log[c].lines; for (let i = c === from.c ? from.l : 0; i < L.length; i++) L[i].t = mask(L[i].t, st, nm, true); }
       if (st.ok) continue;
       const b = (P.bonds || []).find(x => x.name === nm); if (!b || b._nm) continue; // 인연으로 남으면 이름을 안다. _nm: 아직 이름을 밝히지 않은 사람(생업 장면이 끝날 때 풀린다, data/evl/tradea.js)
-      st.ok = 1; const J = I().J, foe = (b.rels || []).some(r => /원수|앙금|원한/.test(r)), ra = nm + (bat(nm) ? '이라' : '라');
+      // 걷는 화면: 아직 그 사람과 마주 앉아 있는데 「헤어지기 전에」라고 하지 않는다. 전에 만난 사람이 다시 나온 것이면 그때 이름을 들은 것으로 친다(2026-12-31 손 플레이)
+      if (P.walks && about(q, nm)) { if (st.y !== P.year) { st.ok = 1; b._nm = 0; } continue; }
+      st.ok = 1; st.told = 1; const J = I().J, foe = (b.rels || []).some(r => /원수|앙금|원한/.test(r)), ra = nm + (bat(nm) ? '이라' : '라');
       if (P.alive) I().say(P, b.alive === false ? `나중에야 이름이 ${ra}는 것을 알았다.` : foe ? `뒤에 물어서 이름이 ${ra}는 것을 알았다.` : `${J(st.a, '은는')} 헤어지기 전에 이름을 ${ra}고 했다.`, 'bond', P.month);
     }
   }
@@ -69,12 +75,12 @@
   KN.wrap = function* (P, g) {
     let at = pos(P), r = g.next();
     while (!r.done) {
-      const q = r.value; sweep(P, at);
+      const q = r.value; sweep(P, at, q);
       if (q && q.ask && P.age >= 3) {
         const n = q.who || q.npc;
         if (n && n.name && n.name.length >= 2 && !(P._kn || {})[n.name] && !CALLED.test(plain(q.fam || q.ask)) && !isKnown(P, n)) (P._kn || (P._kn = {}))[n.name] = { a: look(P, n), o: n.org || '', r: plain(n.role || ''), y: P.year };
         for (const nm of Object.keys(P._kn || {})) { const st = P._kn[nm]; if (st.ok) continue;
-          if ((P.bonds || []).some(b => b.name === nm && !b._nm)) { st.ok = 1; continue; }
+          if (!P.walks && (P.bonds || []).some(b => b.name === nm && !b._nm)) { st.ok = 1; continue; }
           q.ask = mask(q.ask, st, nm); q.text = mask(q.text, st, nm, true);
           if (!st.ok && Array.isArray(q.options)) q.options.forEach(o => setLab(o, t => mask(t, st, nm))); }
       }

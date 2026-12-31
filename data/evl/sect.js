@@ -287,7 +287,7 @@ reg('fm_parent_foe', { max: 1 }, [
   ] },
 ]);
 
-const sibOf = c => { const n = Ah().kin(c.P, '형제자매'); if (n) known(c, 'sib', n); else who(c, 'sib', '형제', { sex: 'm', age: c.age + 2, named: true }); const s = c.cast.sib, up = (s.age || 0) > c.P.age, f = c.P.sex === 'f'; c.older = up; c.label.sibw = up ? (s.sex === 'f' ? (f ? '언니' : '누나') : (f ? '오라버니' : '형')) : '동생'; delete c.label.sib; c.label.sib = c.label.sibw; c.label.ma = c.P.bonds.some(b => Ah().alive(b) && !b.apart && !b.missing && (b.rels || []).includes('어머니')) ? '어머니' : '작은어머니'; c.visit = (c.P.member && c.b !== 'clan') || c.P.place !== c.P.home ? '집에 들러 며칠 묵던 때였다. ' : ''; c.label.mew = up ? '너' : (f ? (s.sex === 'f' ? '언니' : '누나') : (s.sex === 'f' ? '오라버니' : '형')); return s; };
+const sibOf = c => { const n = Ah().kin(c.P, '형제자매'); if (n) known(c, 'sib', n); else who(c, 'sib', '형제', { sex: 'm', age: c.age + 2, named: true }); const s = c.cast.sib; if (!n && c.P.walks && s.name && c.P.name) { const N9 = (typeof window !== 'undefined' ? window : globalThis).NAMER, sr = N9.surnameOf(c.P.name), o9 = N9.surnameOf(s.name); s.name = sr + s.name.slice(o9.length); s.surname = sr; } /* 형제는 성이 같다 */ const up = (s.age || 0) > c.P.age, f = c.P.sex === 'f'; c.older = up; c.label.sibw = up ? (s.sex === 'f' ? (f ? '언니' : '누나') : (f ? '오라버니' : '형')) : '동생'; delete c.label.sib; c.label.sib = c.label.sibw; c.label.ma = c.P.bonds.some(b => Ah().alive(b) && !b.apart && !b.missing && (b.rels || []).includes('어머니')) ? '어머니' : '작은어머니'; c.visit = (c.P.member && c.b !== 'clan') || c.P.place !== c.P.home ? '집에 들러 며칠 묵던 때였다. ' : ''; c.label.mew = up ? '너' : (f ? (s.sex === 'f' ? '언니' : '누나') : (s.sex === 'f' ? '오라버니' : '형')); return s; };
 E.sibOf = sibOf;
 
 reg('fm_sib_return', { max: 1 }, [
@@ -354,7 +354,7 @@ reg('fm_sib_need', { gap: 5, max: 2 }, [
       ['나를 땅에 눌러 놓고 {thug|은는} 집 안을 뒤졌다. 솥과 이불과 닭을 가져갔다. {sibw|이가} 장작더미에서 나와 스스로 따라가겠다고 했다. 석 달 동안 그 집 마구간에서 일하고 돌아왔다.'], ['hurt:경상', 'bond+10', 'wealth-10']),
     o('hide', '장작더미를 치우고 {sibw|을를} 문 앞으로 데려간다', ['{sibw|은는} 버티지 않았다. 도리어 {thug|이가} 당황했다.', ['thug', '', '아니, 이렇게 내주면… 보통은 집을 팔든가 소를 팔든가 하는데. 식구가 이러면 어떡해. 너, 밥은 많이 먹냐?'], '두 달 뒤 {sibw|이가} 돌아왔다. 살이 빠졌고 빚은 없었다. 밥상에서 내 쪽을 보지 않았다. 다시는 돈을 빌리지 않았고, 다시는 내게 무엇을 부탁하지도 않았다.'], ['bond-20', 'grow:의지:0.01']),
   ] },
-{ id: 'twice', title: '두 번째 문서', main: 'sib', w: c => c.age >= 24 ? 7 : 0,
+{ id: 'twice', title: '두 번째 문서', main: 'sib', w: c => { const s9 = c.P.walks && Ah().kin(c.P, '형제자매'); return s9 && ((s9.age || 0) > 52 || (s9.age || 0) < 18) ? 0 : c.age >= 24 ? 7 : 0; } /* 성 쌓는 일꾼으로 뽑힐 나이라야 한다. 일흔 넘은 형이 뽑혀 갔다 */,
   prep: sibOf,
   open: [c => c.visit + '{sibw|이가} 찾아와 마루 끝에 앉았다. 신을 벗지 않았다. 빚을 졌다는 말이 나올 줄 알았는데 품에서 나온 것은 땅문서였다. 부모님이 {sibw}의 몫으로 남긴 밭이었다.',
     ['sib', '', '이거 네가 사 줘. 값은 달라는 대로. 남한테 팔면 우물까지 넘어가잖아.'],

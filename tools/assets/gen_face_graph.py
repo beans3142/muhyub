@@ -18,6 +18,8 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = open(os.path.join(ROOT, 'art', 'portrait_meta.js'), encoding='utf-8').read()
 META = json.loads(src[src.index('{'):src.rindex('}') + 1])
+# 나이별 벌(of)은 원래 그림과 같은 얼굴이다. 표에는 넣지 않고 ui/core.js graphScore가 원래 그림의 줄로 읽는다
+META = {k: m for k, m in META.items() if not m.get('of')}
 prompt, ko = {}, {}
 for f in sorted(os.listdir(os.path.join(ROOT, 'art'))):
     if f.startswith('roster') and f.endswith('.json'):

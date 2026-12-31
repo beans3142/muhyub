@@ -26,6 +26,7 @@ function mine(P, n) {
 const PAL = ['의형제', '벗'], PALK = ['road', 'flag', 'seek', 'plow', 'shut'];
 function pal(P, n) {
   if (!n || n.alive === false || n.v2id || n.beast || n.legend || n.saga || n.captive || n.missing || n.gone || n.sentDown || n.parted || n.storyOnly) return false;
+  if (P.walks && /^v4:/.test(n.sideId || '')) return false; // 손으로 쓴 이야기의 사람은 제 앞일이 그 이야기에 적혀 있다. 도장을 물려받은 사람이 떠돌이가 되어 남의 집 무사로 들어가지 않는다
   if (!has(n, PAL) || has(n, UP.concat(DOWN, SAME, ['제자', '가족', '형제자매', '자식', '배우자', '정인', '혼약', '마음에 둔 사람', '원수', '스승', '사부', '옛 동문', '수하', '단골']))) return false;
   return !(P.member && n.fid === P.member.fid) && P.age >= 16 && n.age >= P.age - 8 && n.age <= P.age + 14;
 }
@@ -40,7 +41,7 @@ const seatOf = (P, n) => has(n, ['제자']) || has(n, DOWN) ? 'down' : 'up';
 // 저마다의 처지가 정하는 무게. 0이면 그 길은 그 사람의 것이 아니다. 까닭 없는 이별은 없다
 PT.why = function (P, n) {
   const w0 = pal(P, n) ? palWhy(P, n) : ownWhy(P, n), done = st(P).log.map(x => x.k);
-  for (const k in w0) { const m = done.filter(x => x === k).length; if (m) w0[k] *= [1, 0.15, 0.03][Math.min(2, m)]; } // 한 생에 같은 이별이 되풀이되지 않는다
+  for (const k in w0) { const m = done.filter(x => x === k).length; if (m) w0[k] *= P.walks ? 0 : [1, 0.15, 0.03][Math.min(2, m)]; } // 한 생에 같은 이별이 되풀이되지 않는다
   return w0;
 };
 function palWhy(P, n) {
@@ -186,6 +187,7 @@ function* part(P, n, k) {
 function* meet(P, n, vis) {
   const p = n.parted, d = D[p.k].back, side = p.rel === '제자' || DOWN.includes(p.rel) ? 'down' : 'up';
   p.met = P.year; if (LIFE.GROW) LIFE.GROW.mark(P, n);
+  if (!vis && P.walks && p.at && p.at !== P.place && G.PLACES2[p.at]) I().say(P, `볼일이 있어 ${G.PLACES2[p.at].n}까지 먼 길을 갔다.`, '', P.month || 1); // 대동에 살면서 느닷없이 금릉 객잔에 들렀다(2026-12-31 손 플레이)
   const out = yield* LIFE.LEV.script(P, scr(`back_${p.k}_${side}`, d.t, d[side]), { n, vars: varsOf(P, n, p.k), tags: tagsOf(P, n, vis) });
   if (n.alive === false || !P.alive) return; n.met = P.year; n.contact = 'near';
   if (out) p.mark = [...new Set((p.mark || []).concat(out))]; if (out === '도움') p.fort = Math.min(2, p.fort + 1);

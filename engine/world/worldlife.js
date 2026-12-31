@@ -104,6 +104,7 @@ function worldDeathNews(P, n, p) {
   n.deathKnown = 1; n.newsY = P.year;
   const i = I(), foe = (n.rels || []).includes('원수'), why = worldDeathWhy(P, n, p);
   if (!n.cause) n.cause = why;
+  if (!foe && LIFE.MOURN && LIFE.MOURN.note(P, n)) return; // v4/mourn.js
   i.say(P, foe ? `원수 ${i.J(n.name, '이가')} 내 손이 닿기 전에 죽었다는 소식이 들려왔다.` : `${i.J(n.name, '이가')} ${why} 세상을 떠났다는 소식이 들려왔다.`, foe ? 'muted' : 'bond');
 }
 WGL.year = function* (P, evs) {

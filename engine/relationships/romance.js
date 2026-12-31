@@ -56,7 +56,7 @@ const LOVER = [
 function inlaw(P, sp) {
   if (sp.inlaw && alive(sp.inlaw)) return sp.inlaw;
   const i = I(), w = sp.sex === 'f' ? (P.sex === 'm' ? '장인' : '시아버지') : (P.sex === 'm' ? '장인' : '시아버지');
-  const n = i.makeNpc(P, `${sp.name}의 아버지`, [0, 0], { sex: 'm', martial: false }); n.age = (sp.age || 25) + 25 + Math.floor(P.R() * 8); n.home = sp.home; n.role = w;
+  const n = i.makeNpc(P, `${sp.name}의 아버지`, [0, 0], { sex: 'm', martial: false }); n.age = (sp.age || 25) + 25 + Math.floor(P.R() * 8); n.home = sp.home; n.role = w; if (P.walks && sp.name && n.name[0] !== sp.name[0]) { LIFE.resur(P, n, sp.surname || sp.name[0]); n.surname = sp.surname || sp.name[0]; } /* 제 아버지와 성이 다른 아내(2026-12-31 손 플레이) */
   sp.inlaw = n; return n;
 }
 const MARRIED = [
@@ -65,7 +65,7 @@ const MARRIED = [
     part: function* () { bump(sp, 5); },
     no: function* () { sp.inlawNo = (sp.inlawNo || 0) + 1; bump(sp, -12); },
   } }; } }, /* 거절을 거듭하면 대답이 달라진다(nth, 2026-12-16 정독) */
-  { t: '오래 비운 집', need: P => P.member || P.force || P.realm >= 2, act: 'home_back', arg: (P, sp) => { const ks = kids(P), small = ks.find(k => (k.age || 0) >= 3 && (k.age || 0) <= 5), big = ks.find(k => (k.age || 0) >= 6 && (k.age || 0) <= 14);
+  { t: '오래 비운 집', need: P => P.walks ? !!P.flags.back9 && P.place === P.home && P.year * 12 + (P.month || 1) - P.flags.back9 < 3 /* 걷는 화면에서는 정말로 다섯 달 넘게 집을 비웠다 온 때만(v4/scene.js) */ : P.member || P.force || P.realm >= 2, act: 'home_back', arg: (P, sp) => { const ks = kids(P), small = ks.find(k => (k.age || 0) >= 3 && (k.age || 0) <= 5), big = ks.find(k => (k.age || 0) >= 6 && (k.age || 0) <= 14);
     return { small, big, cast: Object.assign({}, small && { small }, big && { big }), label: Object.assign({}, small && { small: small.name }, big && { big: big.name }), go: {
       stay: function* () { bump(sp, 12); for (const k of ks) bump(k, 6); }, leave: function* () { bump(sp, -6); },
       trip: function* () { bump(sp, 4); for (const k of ks) bump(k, 10); }, move: function* () { P.wealth -= Math.min(50, P.wealth * 0.15); bump(sp, 8); },

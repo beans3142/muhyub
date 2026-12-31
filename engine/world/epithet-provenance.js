@@ -366,7 +366,7 @@
             from: "사건",
             side: "all",
             fame: 35,
-            why: "사문의 제자로 유람하며 여러 공적을 쌓았다",
+            why: "이 고을 저 고을을 다니며 여러 번 공을 세웠다",
             evidence: { events: d.events.slice(-3).map((x) => x.key) },
             art: row.art,
           },
