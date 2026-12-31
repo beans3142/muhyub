@@ -1710,7 +1710,8 @@ function spkHe(ctx, fem, plural) {
   return c.find(x => !SPK_FEM.test(x) && !pl(x)) || c.find(x => !pl(x)) || null;
 }
 function spkNote(ctx, w) { if (!w || w === '나' || w === '누군가') return; ctx.last = w; const h = ctx.hist || (ctx.hist = []); const i = h.indexOf(w); if (i >= 0) h.splice(i, 1); h.push(w); if (h.length > 6) h.shift(); }
-function spkIsRole(st, ctx) { const b = String(st).replace(/(님들|님|들)$/, ''); return b && b !== st && spkIsRole(b, ctx) || (ctx.names || []).includes(st) || SPK_ROLES.some(r => st === r || (r.length >= 2 && st.endsWith(r) && st.length <= r.length + 2)); }
+let jobs9 = 0; const spkJobs = () => { if (jobs9 || !window.CAREERS) return; jobs9 = 1; for (const c of window.CAREERS) if (c.n && c.n.length >= 2 && !SPK_ROLES.includes(c.n)) SPK_ROLES.push(c.n); }; /* 생업의 이름도 사람이다. 「구경 온 방사가」를 놓치면 앞 문장의 「사형제들」이 말한 것이 된다 */
+function spkIsRole(st, ctx) { spkJobs(); const b = String(st).replace(/(님들|님|들)$/, ''); return b && b !== st && spkIsRole(b, ctx) || (ctx.names || []).includes(st) || SPK_ROLES.some(r => st === r || (r.length >= 2 && st.endsWith(r) && st.length <= r.length + 2)); }
 const SPK_VERB = '물었다|말했다|대답했다|답했다|중얼거렸다|외쳤다|덧붙였다|입을 열었다|소리쳤다|속삭였다|되물었다|일렀다|타일렀다|말을 이었다|웃으며 말했다|소리를 질렀다|말을 건넸다|말을 꺼냈다';
 const SPK_TAG = new RegExp(`^([가-힣]{1,8}(?: [가-힣]{1,6})?)(?:이|가|은|는|께서) (?:다시 |낮게 |조용히 |작게 |크게 |먼저 |천천히 |나직이 |불쑥 |웃으며 |혀를 차며 )?(?:${SPK_VERB})\\.$`);
 function spkResolve(w, ctx) { w = String(w).replace(/ (하나|둘|셋|한 명|한 분)$/, '').replace(/^(한|어떤|웬|저|이|그) (?=[가-힣])/, '').replace(/^[가-힣]+(에서|에게|에|으로|로|와|과|며|고|서|의) /, ''); if (w === '누군' || w === '누' || w === '누구') return '누군가'; if (/^(하나|그중|그중 하나|다른|다른 하나|다른 이|하나는)$/.test(w)) return ctx.mention || '누군가'; if (w === '자') return '그자'; if (/^(그쪽|그이|그분|그 사람)$/.test(w)) return spkHe(ctx, false); if (/^(사람|한 사람)$/.test(w)) return '누군가'; if (/^(내|나|저|제)$/.test(w)) return '나'; if (w === '그') return spkHe(ctx, false); if (w === '그들') return spkHe(ctx, false, true); if (w === '그녀') return spkHe(ctx, true); return w; }
@@ -1733,6 +1734,8 @@ const SPK_SAYV = /(말했다|물었다|웃었다|외쳤다|속삭였다|소리�
 // 몸짓(「침을 뱉었다」「어깨를 으쓱했다」)의 주어는 사람이다
 const SPK_BODY = /(?:^|\s)(?:(?:고개|어깨|손|눈|눈살|입|입술|침|코|혀|무릎|손뼉|눈썹|턱|이마|가슴|주먹|이|목청|머리)(?:을|를)|한숨을|콧방귀를) [가-힣 ]{0,12}(었다|았다|였다|했다|쳤다|뀌었다)\.$/;
 const SPK_GSTOP = /^(소리|목소리|말|그것|이것|저것|무엇|누구|아무|모두|다들|하나|둘|셋|몇|눈|손|입|얼굴|발|몸|마음|목|귀|코|피|칼|검|문|해|달|바람|비|불|물|땅|하늘|길|배|말|술|등|종이|편지|글|기운|숨|가슴|머리|고개|어깨|팔|다리|이|눈물|웃음|침묵|분위기|소문|기척|그림자|안개|연기|빛|냄새|같|함께|그중|하나|다른|모두들|사람들|누구|아무도|그쪽|여기|거기|저기|오늘|어제|내일|이제|그때|처음|마침)$/;
+// 여럿을 묶은 이름(「사형제들」). 「아들」은 한 사람이다
+const spkMany = w => /(들|모두)$/.test(String(w)) && !/아들$/.test(w);
 function spkSubject(sent, ctx) {
   sent = String(sent).replace(/([가-힣])\([^()]{1,12}\)(?=[가-힣])/g, '$1'); // 2026-12-08 「곽평(옆집 아이)이 손짓했다」: 이름 뒤 괄호 풀이 때문에 주어를 놓쳐 앞 문장의 「어른들」이 화자가 되었다
   let who, open = true, prev = '';
@@ -1742,6 +1745,8 @@ function spkSubject(sent, ctx) {
     if (r && /^(진인|도장|도사|대사|선사|사태|스님|신니|노사)$/.test(r) && /^[가-힣]{1,4}$/.test(prev) && !SPK_ROLES.includes(prev) && !/(의|와|과|한|던|은|는|을|를)$/.test(prev)) r = prev + ' ' + r;
     // 「아낙 하나가」: 수를 세는 말이 주어면 앞 낱말이 그 사람이다
     if (r === undefined && /^(하나|둘|셋|한 명|몇)(가|이)$/.test(w) && (spkIsRole(prev, ctx) || /^[가-힣]+(인|장이|쟁이|꾼|지기)$/.test(prev) /* 「구경 온 기예인 하나가」: 표에 없는 생업도 사람이다. 놓치면 앞 문장의 사형제들이 말한 것이 된다 */)) r = prev === '사람' ? '누군가' : prev;
+    if (r === undefined && /^(하나|한 명)가$/.test(w) && /^(|그중|그 중|중|다른|또|가운데)$/.test(prev) && ctx.many) r = /^사람/.test(ctx.many) ? '누군가' : ctx.many.replace(/들$/, ''); // 「마부들이 앉았다. 그중 하나가 손목을 잡았다.」: 여럿이 아니라 그 한 사람이다
+    if (r && spkMany(r)) ctx.many = r;
     // 「우두머리 장석이」: 직함 뒤에 이름이 오면 그 직함은 이 사람이다
     if (r && r !== '나' && prev && prev !== r && SPK_ROLES.includes(prev) && (ctx.names || []).includes(r)) (ctx.alias || (ctx.alias = {}))[prev] = r;
     // 주어가 아니어도 이름이나 호칭이 나오면 기억해 둔다(「할머니를 따라」 뒤의 「그가」)
@@ -1817,6 +1822,7 @@ function dlg(html, ctx) {
       if (!who && !consec && ctx.sm && !/^(제자|사람|상대|손님|무인|아들|딸)$/.test(ctx.sm)) who = ctx.sm;
       if (!who && !consec && ctx.carry) who = ctx.carry; // 「그녀가 은자를 깨물었다. 이빨 자국이 남았다. "가짜다."」
       if (!who && !consec && ctx.first && ctx.cnt && !ctx.cnt.n && !out.trim()) who = ctx.first;
+      if (who && !told && !named && spkMany(who)) who = null; // 여럿이 한목소리로 말하는 일은 글이 그렇게 적었을 때뿐이다. 짐작으로는 붙이지 않는다(「사형제들: 내 밑으로 오너라」, 2026-12-31 사용자)
       dlg.person = ctx.person || null;
       if (who && !told && ctx.alias && (ctx.alias[who] || ctx.alias[who.replace(/님$/, '')])) who = ctx.alias[who] || ctx.alias[who.replace(/님$/, '')]; // 「할아버지」가 이 일의 그 사람(손정)이면 이름으로
       if (who === '나' && tk.charAt(1) === '\u2060') who = ctx.first || (ctx.lastSpk !== '나' && ctx.lastSpk) || spkHe(ctx, false) || null; // 남의 말 표식(engine/events/act.js)이 붙은 대사는 내 말이 아니다(「다리를 저는 표사가」의 「저는」을 나로 읽었다, 2026-12-24)
