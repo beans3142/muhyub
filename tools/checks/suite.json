@@ -57,6 +57,7 @@
   {"run": "check_estate.cjs", "sec": 4},
   {"run": "check_homemap.cjs --part=0/2", "sec": 26},
   {"run": "check_v4say.cjs", "sec": 1},
+  {"run": "check_v4talk.cjs", "sec": 6},
   {"run": "check_v4ds.cjs", "sec": 1},
   {"run": "check_v4scene.cjs 24", "sec": 200},
   {"run": "check_v4view.cjs", "sec": 45},

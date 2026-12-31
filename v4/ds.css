@@ -13,25 +13,31 @@ body.v4{
   --ik:#2b2218;--ik2:#6c5a42;
   /* 주칠: 지금 고른 것, 되돌릴 수 없는 것. 한 화면에 하나만 */
   --rd:#8f2a1d;--rd2:#c65a3f;
+  /* 구별할 낱말(종이 위). 사람, 곳과 세력, 무공, 물건과 돈. 옻칠 위에서는 아래 묶음이 밝은 짝으로 바꾼다 */
+  --hn:#8a4b12;--hp:#2c6350;--ha:#33558a;--ht:#9a3a24;
   /* 가림막과 그림자 */
   --sc:rgba(14,10,7,.62);--sh:0 10px 34px #0009;
   /* 글자: 덧말 · 작은 글 · 본문 · 말과 이름 · 제목 · 큰 제목 */
   --f1:13px;--f2:15px;--f3:18px;--f4:22px;--f5:26px;--f6:30px;
   /* 간격 */
   --s1:4px;--s2:8px;--s3:12px;--s4:18px;--s5:28px;
-  --serif:"Gowun Batang",serif;
+  /* 글꼴: 이름과 제목은 송명, 나머지는 노토 세리프. 어두운 판에서 획이 흐려지지 않게 본문은 500 */
+  --head:"Song Myung","Noto Serif KR",serif;--serif:"Noto Serif KR",serif;font-weight:500;
 }
+body.v4 :is(.ds-board,#decision,.scene-message,#v4sub,#v4note){--hn:#ecd09a;--hp:#9fcfb8;--ha:#a9c4ea;--ht:#eba582}
 /* 판: 옻칠에 금선 둘. 큰 창의 윗머리와 틀 */
-.ds-board{position:relative;background:linear-gradient(180deg,var(--lq3),var(--lq2) 46%);border-top:1px solid var(--gl);color:var(--tx);font-family:var(--serif)}
+.ds-board{position:relative;background:linear-gradient(180deg,var(--lq3),var(--lq2) 46%);border-top:1px solid var(--gl);color:var(--tx);font-family:var(--serif);font-weight:500}
 .ds-board::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:1px solid var(--gl2);pointer-events:none}
 /* 이름패: 판의 윗선에 걸친다. 이름은 한 화면에 하나만 크게 */
-.ds-name{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:46px;padding:0 28px;background:var(--lq2);color:var(--gl3);font:700 var(--f4)/1.3 var(--serif);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);background:linear-gradient(var(--lq2),var(--lq2)) 50%/calc(100% - 2px) calc(100% - 2px) no-repeat,var(--gl)}
+.ds-name{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:46px;padding:0 28px;background:var(--lq2);color:var(--gl3);font:400 var(--f4)/1.3 var(--head);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);background:linear-gradient(var(--lq2),var(--lq2)) 50%/calc(100% - 2px) calc(100% - 2px) no-repeat,var(--gl)}
 .ds-name::after{content:"";position:absolute;inset:4px;border-top:1px solid var(--gl2);border-bottom:1px solid var(--gl2);pointer-events:none}
 /* 고르는 패: 귀를 접은 종이. 고르면 주칠로 바뀐다 */
-.ds-pick{position:relative;min-height:58px;padding:13px 26px;border:0;background:var(--pp);color:var(--ik);font:var(--f3)/1.5 var(--serif);text-align:left;word-break:keep-all;cursor:pointer;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.ds-pick{position:relative;min-height:58px;padding:13px 26px;border:0;background:var(--pp);color:var(--ik);font:500 var(--f3)/1.5 var(--serif);text-align:left;word-break:keep-all;cursor:pointer;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
 .ds-pick::after{content:"";position:absolute;inset:5px;border:1px solid var(--pl);opacity:.55;pointer-events:none}
 .ds-pick:is(.on,:hover,:focus-visible){background:var(--rd);color:var(--pp2);outline:0}.ds-pick:is(.on,:hover,:focus-visible)::after{border-color:var(--gl3);opacity:.7}
 .ds-pick:active{transform:translateY(1px)}.ds-pick:disabled{background:var(--lq3);color:var(--tx2);cursor:default}
 /* 조용한 단추: 닫기, 뒤로, 그만둔다 */
-.ds-quiet{min-height:38px;padding:0 16px;border:1px solid var(--gl2);background:none;color:var(--tx2);font:var(--f2)/1.3 var(--serif);cursor:pointer}
+.ds-quiet{min-height:38px;padding:0 16px;border:1px solid var(--gl2);background:none;color:var(--tx2);font:500 var(--f2)/1.3 var(--serif);cursor:pointer}
 .ds-quiet:is(.on,:hover,:focus-visible){border-color:var(--gl);background:var(--lq3);color:var(--tx);outline:0}
+/* 이름 옆의 사이. 이름보다 작고 옅다 */
+.ds-name small,body.v4 .vn-name small{margin-left:9px;color:var(--tx2)!important;font:500 var(--f2)/1.3 var(--serif)!important}

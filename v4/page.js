@@ -1,9 +1,9 @@
 // v4 사건 창의 글. 창에는 이야기와 말과 고를 것만 둔다(2026-12-31 사용자: 「작은 글씨나 이벤트 제목 같은 거 전부, 순수하게 텍스트로만」 「뭐랑 뭐가 좀 좋아진 것 같다」)
 //  V4.page.tales(ts)      달라진 것(v2/index.html talesOf)을 문장으로. 화살표와 패를 쓰지 않는다
-//  V4.page.label(P, n, s) 이름표. 모르면 하는 일이나 「처음 보는 사람」, 알면 이름, 사이가 있으면 사이와 이름
+//  V4.page.label(P, n, s) 이름표. 모르면 하는 일이나 「처음 보는 사람」, 알면 이름, 사이나 신분이 있으면 「이름 - 사이」
 //  V4.page.lone(q)        본문이 없는 물음은 제목이 곧 물음이다. 그 글
 // 그사이 있었던 일, 장소와 날짜, 사건 제목은 기록 보기에 남는다
-/* global LIFE */
+/* global LIFE, Game, hiText */
 (function (G) {
 'use strict';
 const V = G.V4.page = {}, J = (w, j) => LIFE._in.J(w, j), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), plain = t => String(t || '').replace(/<[^>]+>/g, '').trim();
@@ -15,7 +15,13 @@ V.words = ts => { const c = ts.filter(x => x.chip), out = ts.filter(x => x.t).ma
   for (const x of c) if (LINE[x.chip]) out.push(LINE[x.chip](x)); return out; };
 V.tales = ts => { const l = V.words(ts); return l.length ? `<p class="feel">${l.map(esc).join(' ')}</p>` : ''; };
 const KIN = /^(아버지|어머니|할머니|할아버지|고모|이모|삼촌|외삼촌|숙부|숙모)$/, TIE = /^(스승|사부|사숙|사백|사형|사저|사제|사매|제자|벗|동무|형|누나|오라버니|언니|아우|누이동생)$/;
-V.label = (P, n, s) => { if (!n || !n.name || !(n.rels || []).length || n.name !== s) return s; const t = (n.rels || []).find(r => KIN.test(r) || TIE.test(r)); if (!t) return s; if (KIN.test(t)) return t; return s.includes(t) ? s : `${t === '벗' && P.age < 16 ? '동무' : t} ${s}`; };
+V.label = (P, n, s) => { if (!n || !n.name || !(n.rels || []).length || n.name !== s) return s; const t = (n.rels || []).find(r => KIN.test(r) || TIE.test(r)); const f = n.fid && LIFE.facDef && LIFE.facDef(n.fid), w = t ? /^(사형|사저|사제|사매)$/.test(t) && P.member && P.member.fid === n.fid ? '동문 ' + t : t === '벗' && P.age < 16 ? '동무' : t : n.title && n.title.length < 11 ? n.title : f && f.n || ''; return !w || s.includes(w) ? s : `${s} - ${w}`; };
 V.stranger = (P, name) => (LIFE.KN && LIFE.KN.alias(P, name)) || '처음 보는 사람';
 V.lone = q => { const t = plain(q && q.ask), b = plain(q && q.text); return t && (!b || (q.cat === '일과' || q.input) && /[?？]$/.test(t) && !b.includes(t)) ? /[.?!…]$/.test(t) ? t : `${t}.` : ''; };
+// 구별할 낱말(2026-12-31 사용자: 「사람 이름이나 산문 등 구별되게 색칠할 요소들」). 넷만 가린다: 사람 n, 곳과 세력 p·f, 무공 a, 물건과 돈 t. 색은 v4/ds.css
+let base = null; const words = () => { if (base) return base; base = []; for (const a of G.ARTS || []) if (a.n && a.n.length >= 3 && !/\s/.test(a.n)) base.push([a.n, 'a']); for (const g of Object.values(G.GOODS || {})) if (g.n && g.n.length >= 4 && !/\s/.test(g.n)) base.push([g.n, 't']); for (const w of ['산문', '장문인 처소', '조사전', '연무장', '장경각']) base.push([w, 'p']); for (const w of ['비급', '영약', '해독약', '은자']) base.push([w, 't']); return base; };
+V.terms = () => { const P = G.Game && G.Game.P || (typeof Game !== 'undefined' && Game.P); return words().concat(((P && P.bonds) || []).filter(n => n.name && n.name.length >= 3 && (n.rels || []).length && !/\s/.test(n.name)).map(n => [n.name, 'n'])); };
+const NUM = '(?:[한두세네]|다섯|여섯|일곱|여덟|아홉|열|스무|서른|마흔|쉰|예순|일흔|여든|아흔|[일이삼사오육칠팔구십백천만]+|몇)', MONEY = new RegExp(`(?<![가-힣])((?:금자 |<b class="hi-t">은자</b> |은자 )?${NUM}(?:[ ]?${NUM})* 냥)`, 'g');
+V.money = h => h.split(/(<b class="hi-t">은자<\/b> [^<]*|<[^>]+>)/).map(x => x[0] === '<' && !x.startsWith('<b class="hi-t">은자') ? x : x.replace(MONEY, (m, w) => `<b class="hi-t">${w.replace(/<[^>]+>/g, '')}</b>`)).join('');
+V.paint = t => hiText(esc(t));
 })(window);
