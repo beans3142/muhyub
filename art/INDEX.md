@@ -4,7 +4,7 @@
 
 그림 파일은 `art/chars/<id>.png`(전신), `art/thumbs/<id>.webp`(얼굴)다. 게임 코드는 id로 그림을 찾으므로 파일 이름은 id만 쓴다.
 
-전체 806장 중 494장 있음.
+전체 807장 중 495장 있음.
 
 ## 기본: 나이·형편(A), 생업(B), 세력 계열(C) (91/92)
 
@@ -561,7 +561,7 @@
 | genre_market_credit_trait_f | 약속의 값 · market bookkeeper | 25 | 여 | 없음 |
 | genre_market_credit_scene | 약속의 값 ·  |  |  | 없음 |
 
-## 주인공 전용(P_성별풍모_나이단계_옷, tools/assets/build_player_art.py) (81/81)
+## 주인공 전용(P_성별풍모_나이단계_옷, tools/assets/build_player_art.py) (82/82)
 
 원본 `art/roster_player.json`
 
@@ -648,6 +648,7 @@
 | P_m3_2_civ | 주인공 남 풍모 상 · 평민 옷 ·  | 22 | 남 | 있음 |
 | P_m3_2_namgung | 주인공 남 풍모 상 · 남궁세가 ·  | 22 | 남 | 있음 |
 | P_m3_2_sect | 주인공 남 풍모 상 · 문파 무복(키 색, 세력 색으로 칠함) ·  | 22 | 남 | 있음 |
+| P_fbB_2_jeong_out | 주인공 여 경국지색 B(정파) · 바깥길 옷 ·  | 26 | 여 | 있음 |
 
 ## ver 2 주연 성장판(V2_이름, _s0 어린 시절·_s1 후기지수·바탕 전성기·_s3 중년·_s4 노년) (197/197)
 

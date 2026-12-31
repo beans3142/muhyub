@@ -25,6 +25,8 @@ const POL = ['몰아친다', '버틴다', '흘린다'];
 const bar = document.createElement('nav'); bar.className = 'ybar';
 bar.innerHTML = `<a class="yb back" href="../../">여섯 전투</a><span class="ytitle">${Y.C.place || ''}</span><span class="sp"></span>
   <button class="yb pol" id="pol"><i>방침</i>${POL[0]}</button><button class="yb" id="pace">넘김 보통</button><button class="yb" id="all">전체 보기</button><button class="yb" id="rec">기록</button>`;
+// 자동·빠르기·초식 단추(auto.js)를 같은 줄에 세운다. 따로 떠 있을 때는 이 막대의 단추를 덮었다(2026-12-31)
+if (window.BOUT_TOOLS) bar.insertBefore(window.BOUT_TOOLS, bar.querySelector('#pol'));
 document.body.appendChild(bar);
 $('#pol').onclick = e => { const b = e.currentTarget, n = POL[(POL.indexOf(b.lastChild.textContent) + 1) % 3]; b.lastChild.textContent = n; b.classList.toggle('flip', false); void b.offsetWidth; b.classList.toggle('flip', true); };
 $('#pace').onclick = e => { pace = pace === 1 ? 1.7 : 1; e.currentTarget.textContent = pace === 1 ? '넘김 보통' : '넘김 천천히'; };
@@ -106,7 +108,7 @@ function beat(e) {
   if (['hit', 'break', 'slip'].includes(e.k)) { const toMe = e.to === 'me' || (B.fighters[e.to] && B.fighters[e.to].side !== 'foe'); return { k: e.maim ? 'maim' : toMe ? 'hurt' : 'hit', who: e.who, to: e.to, art: e.art, s, fx: e.dmg >= .2 || e.kill >= 2 ? e.fx || null : null }; }
   if (['block', 'parry', 'evade'].includes(e.k)) { const toMe = B.fighters[e.to] && B.fighters[e.to].side !== 'foe'; return { k: toMe ? 'hurt' : 'hit', soft: e.k, who: e.who, to: e.to, art: e.art, s }; }
   if (e.k === 'fall' || e.k === 'rout') return { k: 'fall', who: e.by || lastBy, to: e.who, art: e.art, s };
-  if (['condition','conditionEnd','drain','insight','foeInsight'].includes(e.k)) return {k:'swap',who:e.who||'me',to:e.to||B.main,s};
+  if (['condition','conditionEnd','drain','insight','foeInsight'].includes(e.k)) { const w = e.who || 'me'; return { k: 'swap', who: w, to: e.to && e.to !== w ? e.to : w === 'me' ? B.main : 'me', s }; } // 상대에게 생긴 상태를 그릴 때 같은 사람이 둘로 섰다(2026-12-31)
   if (e.k === 'flee') return { k: 'flee', who: 'me', s };
   return null;
 }

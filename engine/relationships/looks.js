@@ -11,14 +11,30 @@ const say = (P, s, k, n) => I().say(P, n && LIFE.SP && LIFE.SP.event ? LIFE.SP.e
 const has = (n, r) => (n.rels || []).includes(r);
 const NO_REL = ['원수', '배우자', '스승', '사부', '제자', '가족', '어머니', '아버지', '형제자매', '자식', '정혼', '혼약'];
 
+// 생김새 점수는 이름과 생으로 정해진다. 화면(ui/core.js looksOf)이 얼굴을 고를 때와 사건이 말로 옮길 때가 같은 값을 봐야
+// 고운 얼굴의 사람을 투박하다고 적지 않는다(2026-12-31). 
+// 다섯 등급과 백 명 가운데 몇(2026-12-31 사용자: 고운 사람의 비율을 정하라). [경국지색 96~, 빼어나게 고움 86~95, 고운 편 72~85, 여느 얼굴 32~71, 투박함 15~28]
+// 기루와 궁은 고운 사람을 골라 들이고, 부잣집과 세가의 딸은 가꾸고 자란다
+LK.GRADES = [['경국지색', 96, 99], ['절색', 86, 95], ['고움', 72, 85], ['여느', 32, 71], ['투박', 15, 28]];
+LK.ODDS = { folk: [1, 5, 16, 70, 8], lady: [2, 10, 28, 56, 4], court: [4, 26, 50, 20, 0] };
+LK.kind = n => /기녀|기생|무희|교방|요녀|귀비|후궁|비빈|궁녀|나인/.test(n.role || '') ? 'court' : /규수|아가씨|소저|낭자|영애|귀부인|공자|도련님/.test(n.role || '') ? 'lady' : 'folk';
+LK.grade = l => LK.GRADES.findIndex(g => l >= g[1]) < 0 ? 4 : LK.GRADES.findIndex(g => l >= g[1]);
+const roll = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+LK.of = function (P, n) {
+  if (typeof n.looks === 'number') return n.looks;
+  const s = (P && P.seed || 0) + '|' + (n.name || n.role || ''), r = roll(s + '|a'), q = roll(s + '|b');
+  const odds = LK.ODDS[LK.kind(n)]; let x = r * 100, i = 0; while (i < 4 && x >= odds[i]) x -= odds[i++];
+  const [, lo, hi] = LK.GRADES[i]; return lo + Math.floor(q * (hi - lo + 1));
+};
 LK.ensure = function (P, n) {
-  if (typeof n.looks !== 'number') { if (n.looks && !n.lookTxt) n.lookTxt = n.looks; /* 예전 저장본은 생김새 글이 숫자 자리에 들어 있다 */ const r = P.R(); n.looks = r < 0.08 ? 85 + Math.floor(P.R() * 12) : r < 0.16 ? 15 + Math.floor(P.R() * 15) : 32 + Math.floor(P.R() * 50); }
+  if (typeof n.looks !== 'number') { if (n.looks && !n.lookTxt) n.lookTxt = n.looks; /* 예전 저장본은 생김새 글이 숫자 자리에 들어 있다 */ n.looks = LK.of(P, n); }
   return n.looks;
 };
 // 생김새를 말로(숫자 대신 느낌)
 LK.word = function (P, n) {
   const l = LK.ensure(P, n), f = n.sex === 'f';
-  if (l >= 88) return pk(P, f ? ['눈을 떼기 어려울 만큼 고운', '한 번 보면 잊히지 않을 얼굴의'] : ['눈이 부실 만큼 훤칠한', '그림에서 걸어 나온 듯한']);
+  if (l >= 96) return f ? '한 번 보면 잊히지 않을 얼굴의' : '그림에서 걸어 나온 듯한';
+  if (l >= 86) return f ? '눈을 떼기 어려울 만큼 고운' : '눈이 부실 만큼 훤칠한';
   if (l >= 72) return pk(P, f ? ['고운', '눈매가 맑은', '단정하게 예쁜'] : ['훤칠한', '눈매가 시원한', '이목구비가 반듯한']);
   if (l <= 28) return pk(P, ['투박한 얼굴의', '험상궂은 인상의']);
   return '';

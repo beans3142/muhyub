@@ -104,3 +104,10 @@ body.ended .ystage, body.ended .film { opacity: .35; transition: opacity .6s; }
 .m-scroll .panel.halting .nar { top: -4px; bottom: auto; }
 .ylog .ylog-cut { height: 380px !important; width: auto !important; transform: none !important; box-shadow: none; border-width: 4px; }
 .panel .fx-layer { z-index: 15; }
+.ybar #bout-tools{position:static;gap:inherit}
+.ybar #bout-tools button{font:inherit;font-size:14px;font-weight:700;color:#111;background:#fff;border:2px solid #111;border-radius:0;padding:7px 14px}
+.ybar #bout-tools button:hover{background:#111;color:#fff}
+/* 고를 것이 다섯이면 낮은 칸에서 위의 글을 덮었다(2026-12-31) */
+.choices:has(.choice:nth-child(5)) { gap: 7px; bottom: 14px; }
+.choices:has(.choice:nth-child(5)) .choice { font-size: 24px; padding: 9px 22px 10px; }
+.choices:has(.choice:nth-child(5)) .choice small { font-size: 13px; white-space: nowrap; }

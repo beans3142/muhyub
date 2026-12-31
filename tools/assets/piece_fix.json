@@ -1,4 +1,6 @@
 {
+"Z_tang_1":{"main":"#3d5443","trim":"#2b3a30","pants":"#3d5443","belt":"#2f2b2d","tails":"#2f2b2d","held":[{"n":"몽둥이","back":0}]},
+"Z_artist_1":{"main":"#8f6aa3","trim":"#6d4a80"},
 "HW_m1":{"main":"#5a5240","trim":"#3c3629","under":"#5a5240"},
 "HW_m2":{"main":"#3a3b45","trim":"#2b2c35","under":"#33343d","belt":"#3d4a72","held":null,"arms":["#4a3a34","#a9a294",0,0,0]},
 "HW_m4":{"main":"#7c5c40","fur":"#cdbfa4","belt":"#8a3a36"},

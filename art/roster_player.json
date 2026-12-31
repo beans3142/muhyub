@@ -565,5 +565,13 @@
   "age": 22,
   "sex": "male",
   "src": "player_m3_22_sect_key.png"
+ },
+ {
+  "id": "P_fbB_2_jeong_out",
+  "ko": "주인공 여 경국지색 B(정파) · 바깥길 옷",
+  "age": 26,
+  "sex": "female",
+  "src": "cand_B3_jeong_v11_hat.png",
+  "srcSha256": "a9b92e3c2135e257ee3e419c6c17aa737b9fc8b8d975ddfa855e831c6f013eb1"
  }
 ]
