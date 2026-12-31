@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5413decca979c33e8023f0687f616d66eb1a585a3514d818532c9e496a2ba318`
+런타임 지문: `8202130a9fcf0a7c38b4f826998e6548fb0b15ee81a481d6809e46716e2505e2`
 
 ## 도메인별 핵심 경로
 
@@ -1300,7 +1300,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11333 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11366 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1359,7 +1359,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2113 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2119 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #926 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1567,6 +1567,7 @@ base: `(없음)`
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
 | [v4/inside.js](../../../v4/inside.js) | 148 | 직접 src 목록 없음 |
+| [v4/later.js](../../../v4/later.js) | 17 | 직접 src 목록 없음 |
 | [v4/marks.js](../../../v4/marks.js) | 58 | 직접 src 목록 없음 |
 | [v4/mate.js](../../../v4/mate.js) | 36 | 직접 src 목록 없음 |
 | [v4/meet.js](../../../v4/meet.js) | 192 | 직접 src 목록 없음 |

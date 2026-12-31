@@ -83,7 +83,7 @@ const settle = (S, id) => { const p = S.p[id]; if (p) { S.p[id] = { w: p.w, s: -
 function aftermath(P, S) {
   for (const a of S.after.slice()) { if (a.y > P.year) continue; S.after.splice(S.after.indexOf(a), 1);
     const n = me(P, a.id), d = D.DEED.find(x => x.id === a.d), e = d && d.later[a.out] && fit(P, n, d.later[a.out], a.tags || []); if (!e || !still(P, n)) continue;
-    say(P, n, e.t, 'bond', 0, null, a.v || vars(P, n)); const x = e.fx || {}; if (x.bond) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + x.bond)); if (x.gold) P.wealth = Math.max(0, (P.wealth || 0) + x.gold); if (x.merit) P.merit = (P.merit || 0) + x.merit;
+    { const ago = P.year - a.y + (e.gap || 1); say(P, n, (P.walks && d.t ? `${ago > 1 ? '몇 해 전' : '지난해'} 그 ${d.t} 일이 있고 나서다. ` /* 앞일을 짚지 않으면 방금 고른 일의 결과처럼 읽힌다 */ : '') + e.t, 'bond', 0, null, a.v || vars(P, n)); } const x = e.fx || {}; if (x.bond) n.bond = Math.max(-100, Math.min(100, (n.bond || 0) + x.bond)); if (x.gold) P.wealth = Math.max(0, (P.wealth || 0) + x.gold); if (x.merit) P.merit = (P.merit || 0) + x.merit;
     if (e.set) setJob(P, n, e.set); if (x.hurt && LIFE.GROW) LIFE.GROW.injure(P, n, x.hurt, '외상'); if (LIFE.RP && LIFE.RP.note) LIFE.RP.note(P, n, 'event', { t: d.t }); }
 }
 // 흑도·마교·개방에는 제 대본이 없는 또래가 거의 없다. 날마다 보는 얼굴을 둘까지 채운다(녹림·관은 engine/relationships/rapport.js의 같은 패가 하나를 먼저 앉힌다)
