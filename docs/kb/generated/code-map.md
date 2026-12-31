@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `33ed22b2f46e2272e42493d58e3fac5da72c7a6e34ec76a2d153c2da633274b6`
+런타임 지문: `ae78e120e0cf98ca7a7b9bcd76075091578ed203cea2b21977cce1815aeb20d4`
 
 ## 도메인별 핵심 경로
 
@@ -1535,17 +1535,17 @@ base: `(없음)`
 | [v4/cast.js](../../../v4/cast.js) | 39 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/chat.js](../../../v4/chat.js) | 20 | 직접 src 목록 없음 |
-| [v4/days.js](../../../v4/days.js) | 62 | 직접 src 목록 없음 |
+| [v4/days.js](../../../v4/days.js) | 66 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 90 | 직접 src 목록 없음 |
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 332 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 334 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |
-| [v4/grid.js](../../../v4/grid.js) | 63 | 직접 src 목록 없음 |
+| [v4/grid.js](../../../v4/grid.js) | 65 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 60 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 47 | 직접 src 목록 없음 |
 | [v4/hands.js](../../../v4/hands.js) | 127 | 직접 src 목록 없음 |
