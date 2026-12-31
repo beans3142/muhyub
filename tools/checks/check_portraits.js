@@ -209,7 +209,7 @@ const midTones = new Set(); for (let k = 0; k < 60; k++) midTones.add(runRaw(`to
 assert.deepEqual([...midTones].map(String).sort(), ['null', 'sp', 'st'], '보통 사람은 그을림·그대로·흰 낯 중 하나');
 assert.equal(runRaw("toneOf('merchant', '', 1, '김씨')"), runRaw("toneOf('merchant', '', 1, '김씨')"), '같은 사람은 같은 톤');
 assert.match(runRaw("varyTag('A14', 'k', 30, 'st')"), /[~+]st$/, '톤은 맨 끝에 붙는다');
-assert.equal(runRaw("varyTag('N10', 'x', 30, 'st')"), 'N10', '이름난 사람은 톤도 그대로');
+assert.equal(runRaw("varyTag('N01', 'x', 30, 'st')"), 'N01', '이름난 사람은 톤도 그대로');
 assert.ok(!/st/.test(runRaw("varyTag('P_fbE_2_civ', 'x', 25, 'st')") + runRaw("varyTag('P_fbE_2_civ', 'x', 25, 'st2')")), '경국지색은 그을리지 않는다');
 assert.ok(!/[~+]s[tp]/.test(runRaw("varyTag('A14', 'x', 8, 'sp')")), '열 살 아래는 톤 없음');
 ctx.testP = { age: 25, sex: 'm', member: null, realm: 1, flags: {}, arts: [], wealth: 0, origin: { wealth: 0 }, seed: 9, traits: [], apt: { 풍모: 50 } };
@@ -437,8 +437,11 @@ console.log('2026-12-26 audit regressions passed');
   for (const [roles, sex, re] of never) for (const role of roles) for (const age of [17, 24, 32, 41, 50, 62]) for (let i = 0; i < 6; i++) { const id = pic(role, sex, age, i); if (re.test(id)) bad.push(`${role} ${sex}${age}: ${id}`); }
   for (const role of ['화산 도사', '화산의 장로', '무당 장로']) for (const age of [24, 41, 62]) { const id = pic(role, 'm', age, 0); if (!/^K_sect/.test(id)) bad.push(`${role} ${age}: 문파 옷이 아니다 ${id}`); }
   assert.deepEqual([...new Set(bad)], [], '손에 든 것이 하는 일과 다른 그림'); }
-// 2026-12-31 두 번째로 살린 그림: 새로 넣은 그림은 저마다 어울리는 사람에게 한 번은 나오고, 하는 일이 드러난 그림은 그 일을 하는 사람에게만 간다. 갓과 곰방대는 지웠으니 갓 꼬리표가 남지 않는다
-{ const once = runRaw('npcFaceOnce'), M = runRaw('PORTRAIT_META'), P = { seed: 7, year: 1510, age: 30, bonds: [], v2: {}, origin: ctx.ORIGINS[0] }, seen = new Map();
+// 2026-12-31 이름을 떼고 일반 NPC로 돌린 옛 인물 그림: 이름표에 생몰년이 남지 않고, 그림이 있는 것은 모두 부류가 있다. 혁무진만 주연이라 뺀다
+{ const M = runRaw('PORTRAIT_META'); for (const r of JSON.parse(fs.readFileSync(path.join(root, 'art/roster_named.json'), 'utf8'))) { if (r.id === 'M25') continue; assert(!/\d/.test(r.ko), `생몰년이 남은 이름표 ${r.id} ${r.ko}`); if (fs.existsSync(path.join(root, 'art/chars', r.id + '.png'))) assert(M[r.id].cls, `아무에게도 안 가는 그림 ${r.id}`); }
+  for (const [role, sex, age, id] of [['떠돌이 고승', 'm', 58, 'N06'], ['부적 쓰는 방사', 'm', 50, 'M06'], ['여도사', 'f', 60, 'M08'], ['전대 고수', 'm', 62, 'M13']]) assert(Array.from({ length: 90 }, (_, i) => String(run(`npcFaceOnce(${JSON.stringify({ name: '옛' + i, role, sex, age, realm: 0 })}, null)`)).split('~')[0]).includes(id), `${role}에게 ${id}가 안 간다`); }
+// 2026-12-31 두 번째로 살린 그림: 새로 넣은 그림은 저마다 어울리는 사람에게 한 번은 나오고, 하는 일이 드러난 그림은 그 일을 하는 사람에게만 간다.
+{ const once = runRaw('npcFaceOnce'), P = { seed: 7, year: 1510, age: 30, bonds: [], v2: {}, origin: ctx.ORIGINS[0] }, seen = new Map();
   const go = (roles, sex, ages, x = {}) => { for (const role of [].concat(roles)) for (const age of [].concat(ages)) for (let i = 0; i < 90; i++) { const id = String(once({ realm: 0, name: '새' + i, role, sex, age, ...x }, P)).split('~')[0]; if (!seen.has(id)) seen.set(id, new Set()); seen.get(id).add(role); } };
   for (const o of [{ wealth: 0 }, { wealth: 1 }, { wealth: 3 }]) { P.origin = { ...ctx.ORIGINS[0], ...o }; for (const [sex, ages] of [['m', [6, 8, 10, 11, 13, 14, 15, 17, 20, 24, 34]], ['f', [6, 8, 10, 14, 15, 18, 20, 36, 80]]]) go(['동무', '마을 사람', '부잣집 아이', '소작 집 아이', '하인', '세도가 자제', '굶주린 아이'], sex, ages); }
   go(['기녀', '비파 뜯는 예인'], 'f', [18, 30, 37]); go('루주', 'f', [33, 38]); go(['가난한 집 아이', '거지 아이', '가난한 나무꾼 아이', '가난한 소년'], 'm', [11, 13, 14, 16, 24]); go('상단 주인', 'f', 54); go('어린 비구니', 'f', 13); go(['떠돌이', '길손'], 'm', 34); go(['장군', '토벌 장수'], 'm', 42); go('떠돌이', 'm', [24, 34]); go('촌장', 'm', 72); go(['상인', '전당포 주인', '상단 총관'], 'm', 47); go(['상인', '상단 총관'], 'f', 55); go('도공', 'm', 24); go('부적 쓰는 방사', 'm', 48); go('탁발 도는 고승', 'm', 55); go('무승', 'm', 36);
@@ -448,13 +451,12 @@ console.log('2026-12-26 audit regressions passed');
   go('제자', 'f', 13, { fid: 'emei', realm: 1 });
   const all = [...fs.readFileSync(path.join(root, 'tools/assets/import_revived_1231b.py'), 'utf8').matchAll(/^ {4}\d+: \('([ZK]\w+)'/gm)].map(m => m[1]);
   assert.deepEqual(all.filter(k => !seen.has(k)), [], '두 번째로 살린 그림이 한 번도 안 나온다');
-  for (const [k, re] of [['Z_shady_8', /루주/], ['Z_artist_9', /기녀/], ['Z_black_20', /산적|부채주/], ['Z_black_23', /산적|부채주/], ['Z_gov_24', /금의위/], ['Z_civ_33', /거지|개방/]]) assert([...seen.get(k)].every(r => re.test(r)), `${k}: ${[...seen.get(k)]}`);
-  for (const k in M) assert(!(M[k].tag || []).includes('gat'), `갓 꼬리표가 남은 그림 ${k}`); }
+  for (const [k, re] of [['Z_shady_8', /루주/], ['Z_artist_9', /기녀/], ['Z_black_20', /산적|부채주|흑도/], ['Z_black_23', /산적|부채주|흑도/], ['Z_gov_24', /금의위/], ['Z_civ_33', /거지|개방/]]) assert([...seen.get(k)].every(r => re.test(r)), `${k}: ${[...seen.get(k)]}`); }
 // 2026-12-31 버린 그림에서 살린 그림과 생김새 등급: 고운 얼굴은 생김새가 그만한 사람에게만, 일이 드러난 그림은 그 일을 하는 사람에게만
 { const once = runRaw('npcFaceOnce'), of = runRaw('LIFE').LK.of, P = { seed: 7, year: 1510, age: 30, bonds: [], v2: {}, origin: ctx.ORIGINS[0] }, bad = [];
   const pic = n => String(once({ realm: 0, ...n }, P)).split('~')[0], seen = new Set();
   const go = (role, sex, age, x = {}) => { for (let i = 0; i < 150; i++) { const n = { name: '살' + i, role, sex, age, ...x }, id = pic(n); seen.add(id); if (/^Z_civ_2[12]$/.test(id) && of(P, n) < 86 || /^Z_civ_(19|20)$/.test(id) && of(P, n) < 72) bad.push(`${role}: 고운 얼굴 ${id}, 생김새 ${of(P, n)}`); if (/^(Z_artist|Z_court|Z_geo_1|Z_foreign_1|Z_tang_1|Z_civ_27)/.test(id) && !/기녀|귀비|무녀|궁주|어린 제자|거지/.test(role)) bad.push(`${role}: ${id}`); } };
-  go('이웃 처녀', 'f', 20); go('마을 아낙', 'f', 27); go('세가의 규수', 'f', 22); go('부잣집 아가씨', 'f', 23); go('기녀', 'f', 24); go('무녀', 'f', 28); go('거지 아이', 'm', 8); go('마을 노인', 'm', 80); go('은거 고수', 'm', 80, { realm: 5 }); go('여협', 'f', 24, { realm: 2 });
+  go('이웃 처녀', 'f', 20); go('마을 아낙', 'f', 27); go('세가의 규수', 'f', 22); go('부잣집 아가씨', 'f', 23); go('기녀', 'f', 18); go('기녀', 'f', 24); { const c = {}; for (let i = 0; i < 200; i++) { const k = pic({ name: '기' + i, role: '기녀', sex: 'f', age: 24 }); c[k] = (c[k] || 0) + 1; } assert(Math.max(...Object.values(c)) < 60, '기녀가 한 얼굴로 몰린다 ' + JSON.stringify(c)); } go('무녀', 'f', 28); go('거지 아이', 'm', 8); go('마을 노인', 'm', 80); go('은거 고수', 'm', 80, { realm: 5 }); go('여협', 'f', 24, { realm: 2 });
   go('어린 제자', 'f', 7, { fid: 'tang' }); go('궁주', 'f', 50, { fid: 'bingung', realm: 6 }); go('마을 노파', 'f', 75); go('숙수', 'f', 64); go('어촌 여인', 'f', 26); go('동네 골목대장', 'm', 14); go('부잣집 아이', 'f', 7); go('귀비', 'f', 25); go('대장장이', 'm', 66); go('기루 주인', 'f', 38);
   assert.deepEqual([...new Set(bad)], [], '살린 그림이 맞지 않는 사람에게 갔다');
   const want = [...[1, 2, 3, 4, 5, 6].map(i => 'Z_artist_' + i), 'Z_court_1', 'Z_geo_1', 'Z_inn_3', 'Z_fish_4', 'Z_foreign_1', ...[19, 20, 21, 22, 23, 24, 25, 26, 27].map(i => 'Z_civ_' + i), 'Z_shady_7', 'Z_tang_1', 'G08', 'B09_s4'];
