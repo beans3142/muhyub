@@ -51,7 +51,7 @@
   };
   function name(text, me = false) {
     const t = !me && themes[text];
-    if (!t) return `<span class="vn-name${me ? ' me' : ''}">${esc(text)}</span>`;
+    if (!t) return `<span class="vn-name${me ? ' me' : ''}">${esc(text).replace(/ - (.+)$/, '<small>- $1</small>')}</span>`; // 「이름 - 사이」는 v4/page.js label만 만든다
     return `<span class="vn-name lead-name motif-${t.motif}" style="--lead-bg:${t.bg};--lead-ink:${t.ink}"><svg class="lead-mark" aria-hidden="true" viewBox="0 0 24 26">${marks[t.motif]}</svg><span class="lead-label">${esc(text)}</span><svg class="lead-end" aria-hidden="true" viewBox="0 0 36 24"><path d="M0 12h24m-7-5 7 5-7 5M28 12l4-4 4 4-4 4Z"/></svg></span>`;
   }
   const originalFace = npcFace;
