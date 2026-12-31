@@ -7,7 +7,7 @@ const LIFE = G.LIFE, V4 = G.V4; if (!LIFE || !V4 || !V4.inside) return;
 const T = V4.inside.things, now = P => P.year * 12 + (P.month || 1), tell = t => V4.flow.tell(t, 2200 + t.length * 80);
 const st = P => { const h = V4.hands.st(P); return h.room = h.room || { mo: {}, n: {} }; };
 const grown = P => P.age >= 7, home = (P, sp) => !!sp.own || sp.s && sp.s.kind === 'home';
-const mine = (P, sp) => home(P, sp) || !!(sp.hall && P.member && sp.s && sp.s.id === 'f:' + P.member.fid);
+const mine = (P, sp) => home(P, sp) || !!(sp.hall && P.member && sp.s && V4.inside.fac(sp.s) === P.member.fid);
 //  k 열쇠, l 차례로 뜨는 글, again 이달에 또 했을 때, g [몸값, 오르는 크기], h 걸리는 때
 const once = (P, k, l, again, g, h) => { const z = st(P), m = now(P); if (z.mo[k] === m) return tell(again); z.mo[k] = m; const n = z.n[k] = (z.n[k] || 0) + 1, t = l[(n - 1) % l.length]; if (g) LIFE._in.grow(P, g[0], n > l.length * 3 ? g[1] / 2 : g[1]); if (h) V4.folk.hour = Math.min(23, V4.folk.hour + h); LIFE._in.say(P, t, 'act', P.month); tell(t); };
 const put = (names, t, can, run) => names.split(' ').forEach(n => { T[n] = { t, can, run }; });

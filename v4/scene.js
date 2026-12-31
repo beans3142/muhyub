@@ -14,7 +14,7 @@ SC.st = st; SC.now = now; SC.add = s => { SC.list.push(s); BY[s.id] = s; return 
 SC.free = (P, n) => n.alive !== false && !n.missing && !n.captive && !(n.jail > P.year) && !(n.gone && n.gone <= P.year) && !(n.hurt >= 2);
 SC.kin = (P, rel) => LIFE._in.familyOf(P).find(n => SC.free(P, n) && !n.apart && n.home === P.place && (n.rels || []).includes(rel)) || null;
 SC.since = (P, id) => { const d = st(P).done[id]; return d && d.out !== '놓침' /* 두 곳 가운데 안 간 쪽과 지나친 장면은 겪은 일이 아니다 */ ? now(P) - d.mo : -1; }; SC.out = (P, id) => (st(P).done[id] || {}).out || null;
-const story = s => ({ id: 'v4:' + (s.of || s.id), cast: s.cast || {} }); SC.who = (P, s, k) => { const f = s.kin && s.kin[k]; if (f) return SC.kin(P, f); const n = LIFE.SIDE.who(P, story(s), k), d = (s.cast || {})[k]; if (n && typeof d === 'function') { const e = d(P); n.face = e.face || null; n.role = e.role; } /* 자라면 얼굴과 하는 일이 바뀐다 */ return n; };
+const story = s => ({ id: 'v4:' + (s.of || s.id), cast: s.cast || {} }); SC.who = (P, s, k) => { const f = s.kin && s.kin[k]; if (f) return SC.kin(P, f); const n = LIFE.SIDE.who(P, story(s), k), d = (s.cast || {})[k]; if (n && typeof d === 'function') { const e = d(P); n.face = e.face || null; n.role = e.role; if (e.beast) n.beast = true; } /* 자라면 얼굴과 하는 일이 바뀐다 */ return n; };
 // 대본에서 「아버지:」라고 쓰면 내 아버지의 얼굴로 말한다
 if (LIFE.SIDE) { const b0 = LIFE.SIDE.byName; LIFE.SIDE.byName = (P, nm) => b0(P, nm) || (P && P.walks && /^(아버지|어머니)$/.test(nm) ? SC.kin(P, nm) : null); }
 // 지금 다른 큰일에 매인 몸이면 오지 않는다

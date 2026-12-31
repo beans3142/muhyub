@@ -869,6 +869,7 @@ const VOICE = [
 ];
 const vh = s => { let x = 7; for (const ch of String(s || '')) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x; };
 CHX.voice = function (P, q, label) {
+  if (q && q.who && q.who.beast) return ''; // 짐승 앞에서 「덤벼!」, 「오늘은 여기까지다」 하고 말하지 않는다
   if (!P || !q || q.input || q.sub) return '';
   const l = plain(label).trim().replace(/^\([^)]*\)\s*/, ''); if (!l || /^["“「]/.test(l)) return ''; // 앞에 붙은 형세·각오(engine/events/labelvar.js)는 떼고 본다
   const row = VOICE.find(v => v[0].test(l)); if (!row) return '';
