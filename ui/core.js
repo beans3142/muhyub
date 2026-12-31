@@ -1086,6 +1086,8 @@ function orSil(id, n, P) {
   const sc = k => (w[PORTRAIT_META[k].cls] || 0) - Math.abs(PORTRAIT_META[k].age - age) * 1.5 - (tk.has(k) ? 30 : 0), best = Math.max(...l.map(sc)), near = l.filter(k => sc(k) >= best - 3);
   return near[hashStr((n.name || n.role) + '|sil') % near.length];
 }
+// 지도에 함께 선 사람들의 그림(used)을 피해 고른다. 맞는 그림이 바닥나면 겹쳐도 그대로 준다(v4/sect.js)
+function npcFaceApart(n, P, used) { const was = FIT_AVOID; FIT_AVOID = withTwins(new Set(used)); try { let id = npcFaceOnce(n, P); for (let k = 1; k <= 4 && id && FIT_AVOID.has(artFile(id)); k++) { const alt = npcFaceOnce(Object.assign({}, n, { name: n.name + '#' + k }), P); if (alt && !isSil(alt) && !FIT_AVOID.has(artFile(alt))) id = alt; } return id; } finally { FIT_AVOID = was; } }
 function npcFaceOnce(n, P) {
   n = kinFid(withFid(roleSex(n), P), P);
   const id0 = npcFace0(n, P); if (!id0 || id0[0] === 'N' || id0[0] === 'M') return id0;

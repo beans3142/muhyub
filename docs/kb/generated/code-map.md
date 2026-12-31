@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `f44fafa35e0f4da46807bafb816afa1bea91de725073e6431abfe1af768ef52b`
+런타임 지문: `33ed22b2f46e2272e42493d58e3fac5da72c7a6e34ec76a2d153c2da633274b6`
 
 ## 도메인별 핵심 경로
 
@@ -1357,7 +1357,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2086 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2088 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #925 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1541,7 +1541,7 @@ base: `(없음)`
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
 | [v4/flow.js](../../../v4/flow.js) | 332 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 80 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |
@@ -2270,6 +2270,8 @@ base: `(없음)`
 | --- | --- | --- |
 | [tools/README.md](../../../tools/README.md) | 32 | 직접 src 목록 없음 |
 | [tools/assets/add_growth_rows.py](../../../tools/assets/add_growth_rows.py) | 26 | 직접 src 목록 없음 |
+| [tools/assets/age_sets.py](../../../tools/assets/age_sets.py) | 145 | 직접 src 목록 없음 |
+| [tools/assets/age_split.py](../../../tools/assets/age_split.py) | 39 | 직접 src 목록 없음 |
 | [tools/assets/art_matte.py](../../../tools/assets/art_matte.py) | 28 | 직접 src 목록 없음 |
 | [tools/assets/art_roster.py](../../../tools/assets/art_roster.py) | 151 | 직접 src 목록 없음 |
 | [tools/assets/bg_clean.py](../../../tools/assets/bg_clean.py) | 31 | 직접 src 목록 없음 |
