@@ -68,6 +68,7 @@
     const hand = () => { const f = foe(), h = (f.traits || []).includes('왼손잡이') ? '왼팔' : '오른팔'; return (f.missing || []).includes(h) ? (h === '왼팔' ? '오른팔' : '왼팔') : h; };
     // 빛 자리 → 부르는 이름과 몸의 부위(판정기 상처 자리)
     function spotOf(at, part) {
+      const bz = foe().beast && window.BOUT_BEAST; if (bz) { const p0 = part || { wrist: hand(), blade: hand(), legs: M.legs % 2 ? '오른다리' : '왼다리' }[at] || '몸통'; return { name: part ? bz.part(foe(), part) : bz.spot(foe(), at), part: p0 }; }
       if (part) return { name: part, part };
       const arm = hand(), side = arm === '왼팔' ? '왼' : '오른';
       if (at === 'wrist') return { name: side + ' 손목', part: arm };
@@ -84,7 +85,7 @@
       const adv = ADV[myo] || '', hit = THROW.has(w) ? `${sp.name} 쪽으로 ${vb}` : w === '권' ? `${sp.name}에 주먹을 ${vb}` : w === '장' && grp === 'heavy' ? `${sp.name}에 손바닥을 ${vb}` : `${J(sp.name, '을', '를')} ${vb}`; // 「얼굴을 꽂는다」가 되지 않게
       const name = o.intent === '상처를 다시 벌린다' ? `벌어진 ${sp.name} 상처를 다시 노린다` : o.reopen ? `${o.reopen}${hit}` : `${adv}${hit}`;
       const first = !M.used.has(form.n);
-      const sub = [TRADE[myo] || TRADE.평, SPOTFX[at] && !o.reopen && !o.part ? SPOTFX[at] : '', o.note || ''].filter(Boolean).join(' ');
+      const sub = [TRADE[myo] || TRADE.평, SPOTFX[at] && !o.reopen && !o.part ? (foe().beast && at !== 'legs' ? '여기를 맞으면 덤비는 힘이 빠진다.' : SPOTFX[at]) : '', o.note || ''].filter(Boolean).join(' ');
       return { at, part: sp.part, custom: !!o.part, spotName: sp.name, name: name.replace(/\s+/g, ' ').trim() + '.', sub, grp, first };
     }
     // 이 무게의 수가 칠 자리: 막힌 자리는 빼고, 이미 쓴 빛 자리도 뺀다
@@ -152,7 +153,7 @@
     const BODY = ['어깨를', '팔뚝을', '옆구리를', '허벅지를'];
     // 상대가 들어오는 찰나의 머리말
     function foeLead(plan) {
-      M.foePlan = plan;
+      M.foePlan = plan; if (B.fighters[plan.who].beast) return window.BOUT_BEAST.back(B.fighters[plan.who]);
       const f = B.fighters[plan.who], st = window.BOUT.statusOf(B, plan.who).slice(0, 2).map(x => x.replace(/ · /g, ' ')), n = f.n;
       const who = st.length ? `${n}(${st.join(', ')})` : n, sh = plan.shown || plan.myo, t = TIP[wpnOf(f)];
       let out = ((leadN++ % 2 && SHOWN2[sh]) || SHOWN[sh] || SHOWN.평)(who, t) + (plan.art ? ` ${J('「' + plan.art + '」', '이', '가').replace(/」(.)$/, '」\u2060$1')} 들어온다.` : ' 들어온다.'); // 초식 이름이 없는 수(맨손 밀치기 등)에 「undefined」가 찍히던 것(2026-12-14)
@@ -164,6 +165,7 @@
     let lastMeta = null;
     const aim = meta => { lastMeta = meta || null; };
     function say(e) {
+      if (foe().beast) return window.BOUT.say(B, e);
       const me = B.fighters.me, other = B.fighters[e.who === 'me' ? e.to : e.who];
       if (e.k === 'fall' && !(B.fighters[e.who] || {}).mob) {
         const f = B.fighters[e.who], g = GUARD[wpnOf(f)] || '칼', obj = /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)) ? '손을' : g + (bat(g) ? '을' : '를'); /* 맨손이 거두는 것은 팔뚝이 아니라 손이다 */
@@ -203,7 +205,8 @@
       const wp = e.maim || e.wpart, where0 = wp ? `${wp}${bat(wp) ? '을' : '를'}` : (e.at ? e.at + (bat(e.at) ? '을' : '를') : fa ? fa + (bat(fa) ? '을' : '를') : rot('body', BODY));
       return `${pre}${J(art, '이', '가')} ${into(where0)} ${rot('v' + deep, (blunt ? [['스쳤다', '스치고 지나갔다'], ['꽂혔다', '틀어박혔다'], ['묵직하게 꽂혔다', '뼈까지 울리도록 박혔다']] : [['스쳤다', '훑고 지나갔다'], ['파고들었다', '베어 들었다'], ['깊이 베고 지나갔다', '깊숙이 꿰뚫었다']])[deep])}.${e.crit ? ' 급소다.' : ''}${e.stag ? ' 무게에 눌려 몸이 굳었다.' : ''}${wound(e)}`.replace(/\s+/g, ' ').trim();
     }
-    return Object.assign(M, { guardNoun: f => GUARD[wpnOf(f)] || '칼', tipNoun: f => TIP[wpnOf(f)] || '칼끝', bare: f => /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)), line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
+    B.nounOf = n => noun((B.fighters.me.forms || []).find(x => x.n === n) || { n }); // 짐승과의 싸움 글이 내 수를 부르는 말
+    return Object.assign(M, { guardNoun: f => GUARD[wpnOf(f)] || '칼', tipNoun: f => f.beast ? window.BOUT_BEAST.tip(f) : TIP[wpnOf(f)] || '칼끝', bare: f => /^(권|장|지|조|각|퇴)$/.test(wpnOf(f)), line, pickAt, begin, reopens, record, guardNote, deadFor, spotOf, foeLead, aim, say });
   }
   window.MOVES = { mem, whatOf, armOf, GRP, PARTSPOT, J, RO, wpnKey };
 })();

@@ -363,7 +363,7 @@ const HILL = { id: 'be_hill', t: '안개 낀 {mt}', bg: 'forest', play: `
 ~ flag:be_late
 -> 끝` };
 
-const CAVE = { id: 'be_cave', t: '폭포 위의 굴', bg: 'cave2', play: `
+const CAVE = { id: 'be_cave', beast: '{bt}', t: '폭포 위의 굴', bg: 'cave2', play: `
 굴 앞에 {bt:이가} 있었다. 소문에 듣던 것보다 작았다. 갈비뼈가 드러나 있었다. 우리를 보지 않고 발소리가 난 쪽으로 고개를 돌렸다.
 눈이 뿌옜다. 늙어서 앞을 보지 못하는 것이다.
 [생업] 저만큼 늙었으면 내단도 반은 말랐을 것이다.
@@ -490,7 +490,7 @@ const CAVE = { id: 'be_cave', t: '폭포 위의 굴', bg: 'cave2', play: `
 ~ flag:be_dead flag:be_sa
 -> 끝` };
 
-const QUIET = { id: 'be_quiet', t: '폭포 위의 굴', bg: 'cave2', play: `
+const QUIET = { id: 'be_quiet', beast: '{bt}', t: '폭포 위의 굴', bg: 'cave2', play: `
 굴 앞에 {bt:이가} 엎드려 있었다. 장칠복의 발소리가 들리자 고개를 들었다. 눈이 뿌옜다. 앞을 보지 못했다.
 장칠복: 눈이 먼 지 세 해 됐어요. 이도 거의 빠졌고요. 그래서 제가 먹을 걸 갖다 놓는 겁니다.
 장칠복: 이놈아, 저쪽 산으로 가자. 거기는 길이 없어서 사람이 못 와.

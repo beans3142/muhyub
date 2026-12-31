@@ -37,6 +37,8 @@ const K = {
   소: { pat: 1, see: null }, 염소: { pat: 1, see: null }, 양: { pat: 1, see: null }, 돼지: { pat: 1, see: null }, 낙타: { pat: 1, see: null }, 털소: { pat: 1, see: null },
   늑대: { fang: 1, tame: 6, cub: 1 }, 멧돼지: { fang: 1 }, 곰: { fang: 1, tame: 7, cub: 1 }, 표범: { fang: 1, tame: 7, cub: 1 }, 구렁이: { fang: 1 } };
 U.K = K;
+// 큰 그림이 있는 짐승과의 싸움은 사람과 겨룰 때처럼 전투 화면으로 연다(engine/life.js beastBout, v2/combat/engine/beast.js)
+LIFE.BEAST_BOUT = n => !!(G.BEASTART && G.BEASTART.pick(n.name));
 // 걸어서 다가가면 덜 놀란다. 경지가 오를수록 발소리가 준다
 U.hush = P => P ? Math.max(.3, .56 - (P.realm || 0) * .04 - kin9(P) * 1.5 - (tongue(P) ? .2 : 0)) : 1;
 

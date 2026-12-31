@@ -1634,8 +1634,10 @@ function surge(P, o = {}) {
   return out;
 }
 const RESOLVE = { 신중: [0.95, 1.15], 평상: [1, 1], 사생결단: [1.1, 0.8], 동귀어진: [1.25, 0.6], 회광반조: [1.5, 0.8] }; // 회광반조: 위중한 몸, 생에 한 번(engine/cultivation/artfx.js)
+// 짐승과의 싸움도 판으로 여는가. 짐승의 큰 그림이 있는 화면(v4/hunt.js)만 LIFE.BEAST_BOUT를 놓는다. 곁에 편이 있거나 떼를 지은 짐승은 예전처럼 굴림이다
+const beastBout = (n, opts) => !n.beast || !!(LIFE.BEAST_BOUT && LIFE.BEAST_BOUT(n) && !opts.boutAlly && !((n.men || 0) >= 2));
 // 이 싸움이 손으로 겨루는 판(v2/combat)으로 열리는가. 열리면 앞에서 각오를 묻지 않는다
-function boutLive(P, n, opts = {}) { return !!(LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !opts.noBout && !n.beast && P.alive && !(P.age < 15 && P.realm === 0 && /아이|골목대장|꼬마|동무/.test(n.role || ''))); }
+function boutLive(P, n, opts = {}) { return !!(LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !opts.noBout && beastBout(n, opts) && P.alive && !(P.age < 15 && P.realm === 0 && /아이|골목대장|꼬마|동무/.test(n.role || ''))); }
 // 싸움(1단계 6장): 결과 단계와 부상·죽음
 function* fight(P, n, opts = {}) {
   let res = '평상'; P.fightY = P.year; // 마지막으로 칼을 쓴 해(녹슨 칼 같은 일이 맞게)
@@ -1730,7 +1732,7 @@ function* fight(P, n, opts = {}) {
   // 손으로 겨루는 판(v2/combat, 2026-12-11): 화면이 판을 받아 주면 한 수씩 주고받아 결과 단계를 정한다. 판정기는 위에서 구한 승산 p를 바탕으로 맞춰져 있다.
   // 자동 진행·조용한 싸움·아이 주먹다짐·짐승은 예전처럼 굴림으로 정한다. 화면이 없으면(시뮬레이션) 아무것도 돌려주지 않아 굴림으로 간다
   let played = null, boutSpec = null;
-  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && !n.beast && P.alive && !opts.noBout && !wall && (opts.spar || (p > (opts.lethal ? 0.015 : 0.06) && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
+  if (LIFE.BOUT && LIFE.BOUT_ON && !P.auto && !opts.quiet && !kid && beastBout(n, opts) && P.alive && !opts.noBout && !wall && (opts.spar || (p > (opts.lethal ? 0.015 : 0.06) && p < 0.94))) { // 한쪽으로 크게 기운 싸움은 굴림으로 넘긴다
     const boutContext = { power: clamp((a / Math.max(.01, wuwei(P) * sMul)) * m * (opts.pMul || 1) * (afx ? afx.a : 1), .4, 2.5), foePower: afx ? afx.b : 1, guard: res === '신중' ? .05 : res === '동귀어진' ? -.08 : res === '사생결단' ? -.03 : 0, cost: res === '동귀어진' ? 1.5 : res === '사생결단' ? 1.25 : 1, variance: clamp(.2 / (tilt * (afx ? afx.tilt : 1)),.1,.4) };
     boutSpec = LIFE.BOUT.specFromGame(LIFE,P,n,Object.assign({},opts,{boutContext,qiStart:qiS}),p);
     { // 지면 죽는가를 판에 들어가기 전에 굴려 둔다. 판의 끝 글(「죽었다」)과 이 생의 결말이 같게(2026-12-15 사용자)
@@ -1825,9 +1827,9 @@ function* fight(P, n, opts = {}) {
     // 죽을 고비: 생에 한 번 회광반조로 마지막 힘을 낸다(engine/cultivation/artfx.js)
     const lastLight = () => !!(LIFE.AF && !kid && LIFE.AF.hoegwang(P, n, opts, () => P.R() < winP(P, a * (afx ? afx.a : 1) * 1.5, b * 0.85, 1, 0.8, hi)));
     if (stage === '패') { const dead = played ? !!played.dead || fell : P.R() < (merciless && !fled && !ally ? 0.45 : lk * 0.2) * rm && !lastLight(); if (dead) { die(P, `${n.name}의 손에 쓰러졌다`, 'combat'); } else if (!played) hurtMe(P, opts.lethal ? (merciless && P.R() < 0.5 ? 3 : 2) : 1, { why: `${n.name}에게 져서`, maim: !!opts.lethal, merciless, lifeTrial: !!opts.lethal }); }
-    if (stage === '대패') { const dead = played ? !!played.dead || fell : P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * (afx ? afx.deathMul : 1)) && !lastLight(); if (dead) { die(P, merciless ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); } else if (!played) hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal });
+    if (stage === '대패') { const dead = played ? !!played.dead || fell : P.R() < Math.min(0.9, (merciless && !fled && !ally ? 0.62 : lk * 0.6) * (res === '신중' ? 0.6 : res === '평상' ? 1 : 1.3) * (afx ? afx.deathMul : 1)) && !lastLight(); if (dead) { die(P, merciless && !n.beast ? `${n.name}의 칼이 숨통을 끊었다` : `${n.name}의 손에 쓰러졌다`, 'combat'); } else if (!played) hurtMe(P, opts.lethal ? 3 : P.age < 15 ? 1 : 2, { why: `${n.name}에게 크게 져서`, maim: opts.lethal || P.age >= 15, merciless, lifeTrial: !!opts.lethal });
       // 쓰러진 사이 칼을 빼앗긴다. 「잃은 칼이 돌아오다」는 이 일을 겪은 사람에게만 온다(2026-12-04 플레이 QA: 잃은 적 없는 칼이 돌아옴)
-      if (!dead && P.alive && !fled && P.weapon === 1 && !P.flags.lostBlade && P.R() < 0.3) { P.flags.lostBlade = { y: P.year, lv: P.weapon, by: n.name }; P.weapon = 0; say(P, `쓰러져 있는 사이 ${J(n.name, '이가')} 내 칼을 집어 들고 가 버렸다.`, 'muted'); } }
+      if (!dead && P.alive && !fled && P.weapon === 1 && !P.flags.lostBlade && P.R() < 0.3 && !n.beast /* 짐승은 칼을 집어 가지 않는다 */) { P.flags.lostBlade = { y: P.year, lv: P.weapon, by: n.name }; P.weapon = 0; say(P, `쓰러져 있는 사이 ${J(n.name, '이가')} 내 칼을 집어 들고 가 버렸다.`, 'muted'); } }
     if (win && opts.lethal) P.trigger = Math.max(P.trigger, 1);
     if (reversal) { P.trigger = 2; addAch(P, '하극상'); }
     // 2026-12-09 사용자: 전쟁에서 나를 꺾은 적이 까닭 없이 그냥 보내 주었다. 전장의 생사결에서 지고도 살았으면 산 까닭을 쓴다(몸을 뺐거나 벗이 막아선 때는 이미 썼다)

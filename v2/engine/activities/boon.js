@@ -117,7 +117,7 @@ const npcOf = (P, name, realm, sex) => { const n = I().makeNpc(P, name, [0, 0], 
 const BG = { 약방: 'market', 객잔: 'inn' }, bgW = r => G.LAND.WILD[wild(r).kind].bg, own1 = {};
 const E = (id, t, play, bg) => { const e = own1[id] || (own1[id] = { id: 'boon:' + id, play }); return Object.assign({}, e, { t, bg }); };
 const ROUGH = ['m_사파', 'm_숨은자', 'f_덫', 'road']; // 연습이 아닌 싸움. 이기고 지는 것만 가리고 목숨까지는 걸지 않는다
-const run = function* (P, id, t, play, bg, o) { return yield* LV.script(P, E(id, t, play, bg), ROUGH.includes(id) ? Object.assign({ fightOpt: { spar: false } }, o) : o); };
+const run = function* (P, id, t, play, bg, o) { return yield* LV.script(P, Object.assign(E(id, t, play, bg), o.beast ? { beast: o.beast } : null), ROUGH.includes(id) ? Object.assign({ fightOpt: { spar: false } }, o) : o); };
 const pay = (P, v) => { v = Math.max(1, Math.round(v)); P.wealth = (P.wealth || 0) + v; I().say(P, `${J(I().money(v), '을를')} 손에 쥐었다.`, 'muted'); };
 const take = (P, T, r, down) => { const K = kindOf(r), g = r.g; // 상한 것은 한 등급 아래의 값이다
   if (!K.good) { pay(P, GR[g].p * 1.5); return null; }
@@ -155,7 +155,7 @@ function* go(P, T, r, hop, q) {
     if (out === '빼앗음') { const g = take(P, T, r, false); if (g) mark(P, T, r, g, s); close(P, T, r, '나', P.name); return; }
     if (out !== '앞섬') { close(P, T, r, '임자', s.fn); if (out === '살림' && s.need === '목숨') T.thank = { y: P.year + 2, t: `${place(r.town).n}에서 약을 양보받은 사람이 인편에 소식을 보냈다. 앓던 이가 마당을 걸어 다닌다고 했다.` }; return; }
   }
-  const V = vars(P, r, hop, s), kind = K.k === '짐승' ? (r.g >= 3 ? '영물' : '범') : D.PLACE[wild(r).kind] || '숲', out = yield* run(P, 's_' + kind, K.k === '짐승' ? K.n : wild(r).n, D.SITE[kind], bg, { n: null, vars: V, tags: tagsOf(P, r, hop, s) }); if (!P.alive) return;
+  const V = vars(P, r, hop, s), kind = K.k === '짐승' ? (r.g >= 3 ? '영물' : '범') : D.PLACE[wild(r).kind] || '숲', out = yield* run(P, 's_' + kind, K.k === '짐승' ? K.n : wild(r).n, D.SITE[kind], bg, { beast: K.k === '짐승' ? K.n : null, n: null, vars: V, tags: tagsOf(P, r, hop, s) }); if (!P.alive) return;
   if (out === '살림') { close(P, T, r, '살림', P.name); return; } if (out !== '얻음' && out !== '상함') { close(P, T, r, out === '놓침' && come[0] ? '임자' : '못찾음', come[0] ? come[0].fn : null); return; }
   // 사문이 시킨 일이면 물건은 사문의 것이다
   if (q.order) { const f = LIFE.facDef(my(P)); if (P.member) P.member.merit = (P.member.merit || 0) + r.g * 12; close(P, T, r, '나', f.n); if (!K.good) { I().say(P, `산 아래 사람들이 산문까지 올라와 인사를 하고 갔다. ${elder(P)}도 수고했다고 말했다.`, 'ok'); return; } I().say(P, `캔 것은 ${f.n}의 약당에 들였다. 장부에 내 이름이 적혔다.`, 'ok'); if (r.g >= 2) { const k = D.KIND.find(x => x.g === r.g - 1 && x.k === '약초'); LIFE.BAG.add(P, k.good, `${f.n} 약당에서 받은 것`); I().say(P, `약당에서 수고한 몫으로 ${J(k.n, '을를')} 내주었다.`, 'ok'); } return; }

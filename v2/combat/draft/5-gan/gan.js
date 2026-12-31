@@ -42,6 +42,8 @@ function stand() {
   const foe = $('#foe'), img = foe.querySelector('img'); if (!FIT || !img.naturalWidth) return;
   const W = innerWidth, H = innerHeight, phone = W <= 760, up = (phone ? .14 : .07) * H, z = FIGFIT.size(img, (phone ? .74 : .9) * H * HS, FIT, H - up - (phone ? 58 : 12)), mid = FIGFIT.mid(FIT);
   img._fit = FIT; foe.style.width = z.w + 'px'; foe.style.height = z.h + 'px'; foe.style.left = W / 2 + z.w * (.5 - mid) + 'px';
+  // 네발짐승은 넓고 낮다. 발을 아래 판 위에 딛고, 폭은 화면의 반까지만 써서 양옆에 글 자리를 남긴다
+  if (FIT.at && !phone) { const floor = $('#words').getBoundingClientRect().top + 6, k = Math.min(1, W * .5 / z.w, (floor - up) / z.h); z.w *= k; z.h *= k; z.body *= k; Object.assign(foe.style, { width: z.w + 'px', height: z.h + 'px', left: W / 2 + 'px', bottom: H - floor + 'px' }); }
   foe.style.setProperty('--ox', FIT.hx * 100 + '%'); foe.style.setProperty('--wr', z.body * .22 + 'px'); foe.style.setProperty('--mask', `url("${img.src}")`);
   Object.assign(AT, FIGFIT.spots(img, FIT));
   if (!phone) { const r = foe.getBoundingClientRect(), low = ($('#words').getBoundingClientRect().top - 34 - r.top) / r.height * 100; if (AT.legs.y > low) AT.legs.y = low; } // 다리의 빛이 아래 판에 묻히지 않게
@@ -104,6 +106,7 @@ function layoutBoxes(S) {
   const W = innerWidth, H = innerHeight, labs = [...$('#labels').children];
   // 상대의 몸 바로 곁에 둔다. 멀리 벽에 붙이면 눈이 오가야 한다
   const colW = Math.min(370, Math.floor(W * .27)), away = Math.max(Math.min(W * .185, 380), 190), colX = { l: Math.max(16, Math.round(W / 2 - away - colW)), r: Math.min(W - colW - 16, Math.round(W / 2 + away)) };
+  if (FIT && FIT.at) { const b = $('#foe').getBoundingClientRect(); colX.l = Math.max(12, Math.round(b.left - colW - 14)); colX.r = Math.min(W - colW - 12, Math.round(b.right + 14)); } // 짐승은 몸 바깥에 글을 둔다
   const roof = 76, floor = $('#words').getBoundingClientRect().top - 14;
   const items = labs.map((lab, k) => { const L = S.lights[k], [x, y] = spot(L.at); return { lab, x, y, side: AT[L.at].x < 50 ? 'l' : 'r' }; });
   // 한쪽에 너무 몰리면 가운데에 가까운 것부터 건너편으로 옮긴다
@@ -280,9 +283,10 @@ if (C || LIVE) {
     // 같은 자리에 빛이 겹치지 않게(장면으로 적은 수는 제자리, 나머지가 비킨다)
     const seen = new Set(L.filter(l => l.meta).map(l => l.at)), spots = ['flank', 'torso', 'face', 'wrist', 'legs', 'neck', 'blade'];
     for (const l of L) { if (l.meta) continue; if (seen.has(l.at)) l.at = spots.find(x => !seen.has(x)); seen.add(l.at); }
-    const hisArm = MV.bare(foe) ? '공격' : MV.tipNoun(foe); // 상대가 내지른 것(창이면 창끝). 권법을 익힌 두목이 그림에서는 도끼를 들기도 해, 맨손 무공은 손이라 못 박지 않는다
+    const hisArm = MV.bare(foe) && !foe.beast ? '공격' : MV.tipNoun(foe); // 상대가 내지른 것(창이면 창끝). 권법을 익힌 두목이 그림에서는 도끼를 들기도 해, 맨손 무공은 손이라 못 박지 않는다
     const after = { hurtMe: [`몸이 욱신거린다. 그래도 ${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아가는 사이가 보인다.`, `피가 배어난다. 이를 악물고 자세를 다시 잡는다.`], guarded: [`받아 낸 ${hisArm}${josa(hisArm, '이', '가')} 거두어지는 사이, 틈이 보인다.`, `${hisArm}${josa(hisArm, '이', '가')} 지나간 자리에 ${foe.n}의 빈 곳이 드러났다.`], hitFoe: [`${foe.n}의 발이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`], missed: [`${foe.n}이 다시 거리를 잰다.`, `헛손질 뒤로 숨을 고른다. ${foe.n}의 눈이 나를 좇는다.`] }[lastBeat];
-    const base = end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 앞이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
+    const wild = foe.beast && [`${foe.n}${josa(foe.n, '이', '가')} 땅에 내려선다. 다시 덤비기까지 사이가 있다.`, `${foe.n}${josa(foe.n, '이', '가')} 한 걸음 물러섰다. 앞이 비었다.`, `${foe.n}의 숨소리 사이로 틈이 보인다. 지금이다.`];
+    const base = wild && !end ? rnd(lastBeat === 'hitFoe' ? [`${foe.n}의 움직임이 반 박자 늦다.`, `${foe.n}의 숨이 거칠어졌다.`] : lastBeat === 'hurtMe' ? ['몸이 욱신거린다. 이를 악물고 자세를 다시 잡는다.', wild[2]] : wild) : end ? `${foe.n}의 숨이 흐트러졌다. 끝낼 틈이다.` : after && Math.random() < .7 ? rnd(after).replace(/([가-힣])이 다시/, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이' : '가') + ' 다시') : rnd([`${foe.n}의 ${hisArm}${josa(hisArm, '이', '가')} 돌아온다. 그 사이가 보인다.`, `${foe.n}이 한 걸음 물러섰다. 앞이 비었다.`, `${foe.n}의 어깨가 내려갔다. 지금이다.`]).replace(/([가-힣])이 /, (m, ch) => ch + ((ch.charCodeAt(0) - 0xac00) % 28 ? '이 ' : '가 '));
     if (SAY) L.forEach(SAY.attack);
     const near = gapLead();
     return { lead: near ? `${near} ${thought}`.trim() : thought ? `${thought} ${base}` : base, lights: L };

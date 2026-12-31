@@ -111,7 +111,7 @@
     '먼저치기+내려치기': ['높이 드는 동안 몸통이 훤하다.', '드는 사이에 먼저 닿을 수 있다.'], '먼저치기+베기': ['크게 휘두르기 전에 틈이 있다.'], '먼저치기-찌르기': ['저쪽 {끝}이 더 가깝다.'], '먼저치기-날리기': ['손이 닿기에는 멀다.'],
   };
   const EDGE = { 권: ['주먹', '팔'], 장: ['손바닥', '팔'], 지: ['손끝', '손'], 조: ['손끝', '손'], 각: ['발끝', '다리'], 퇴: ['발끝', '다리'], 봉: ['봉 끝', '봉'], 편: ['채찍 끝', '채찍'], 창: ['창끝', '창대'], 부: ['도끼날', '도끼날'], 암기: ['암기', '암기'], 음공: ['소리', '소리'], 독공: ['손끝', '손'] };
-  const fill = (t, w) => t.replace(/\{(끝|날)\}([은이을]?)/g, (m, k, jo) => { const x = (EDGE[w] || ['칼끝', '날'])[k === '끝' ? 0 : 1]; return x + (jo ? (bat(x) ? jo : { 은: '는', 이: '가', 을: '를' }[jo]) : ''); });
+  const fill = (t, w, arm) => t.replace(/\{(끝|날)\}([은이을]?)/g, (m, k, jo) => { const x = arm || (EDGE[w] || ['칼끝', '날'])[k === '끝' ? 0 : 1]; return x + (jo ? (bat(x) ? jo : { 은: '는', 이: '가', 을: '를' }[jo]) : ''); });
   const PLAIN = { 막기: ['무난하게 받는 수다.', '크게 얻지도 잃지도 않는다.'], 흘리기: ['되면 틈이 생기고, 놓치면 깊이 맞는다.'], 피하기: ['비키면 다치지 않는다. 걸리면 그대로 맞는다.'], 되받아치기: ['되면 내가 먼저 닿는다. 늦으면 가장 깊이 맞는다.'] };
   const HAND = ['싸움에서 처음 꺼내 본다.', '아직 손에 익지 않았다.', '', '생각보다 손이 먼저 나간다.', '숨 쉬듯 나오는 수다.'];
   const FEAR = ['맞기만 해라.', '이거라도 해야 한다.', '배운 게 이것뿐이다.', '어디라도 닿으면 된다.'];
@@ -196,7 +196,8 @@
       const lv = sight(), at = spotName(line), w = MOVES.wpnKey(plan.form);
       if (plan.seenFake && plan.decoy) return turn('seen', SEEN)(n, spotName(plan.decoy), at);
       if (lv === 0) { const x = turn('dark' + BOUT.SPOTS[line.at].h, DARK[BOUT.SPOTS[line.at].h]); return typeof x === 'function' ? x(n) : x; }
-      if (lv === 1) return turn('dim', DIM)(n, at);
+      if (lv === 1) return turn('dim', DIM)(n, at).replace('손놀림은', '움직임은');
+      if (f.beast) return `${window.BOUT_BEAST.come(f, plan.form, turn('to', [`내 ${J(at, '을', '를')} 향해`, `내 ${J(at, '을', '를')} 노리고`]))}${lv > 2 ? ' ' + tellOf(B, plan, line) : ''}`;
       const to = turn('to', [`내 ${J(at, '을', '를')} 향해`, `내 ${J(at, '을', '를')} 노리고`]);
       const base = `${J(n, '이', '가')} ${to} ${OBJ[w] || '주먹을'} ${COME[line.way](w, line.at)}.${plan.art ? ` 「${plan.art}」${bat(plan.art) ? '이다' : '다'}.` : ''}`;
       // 속임수일 때 「너무 뻔하다」는 느낌이 스치기도 한다. 진짜 수에도 가끔 그런다(이 말만 보고 알아맞히지 못하게)
@@ -206,12 +207,15 @@
 
     // 몸짓이 지금 공격에 맞는가를 한 문장으로
     function whyOf(m, line, w) {
+      const bz = foe().beast && window.BOUT_BEAST, arm = bz && bz.armOf(foe(), MV.foePlan && MV.foePlan.form && MV.foePlan.form.n).n;
       const h = BOUT.SPOTS[line.at].h, pos = m.adj > .04, neg = m.adj < -.04; if (!pos && !neg) return '';
       const s = pos ? '+' : '-', keys = [`${m.mode}${s}${['아래', '가운데', '위'][h]}`, `${m.mode}${s}${line.way}`], k = keys.find(x => WHY[x]);
+      if (bz && k) { const l = bz.fit(WHY[k]); return l.length ? fill(turn('b' + k, l), w, arm) : ''; }
       return k ? fill(turn(k, WHY[k]), w) : '';
     }
     // 병기끼리의 유불리(bout.js armsGuard와 같은 조건)
     function armNote(m, w) {
+      if (foe().beast) return '';
       const mine = wpn(me()), bare = /^(권|장|지|조|각|퇴|독공|음공)$/.test(mine);
       if (m.guard === '막기' && bare && /^(검|도|부|창)$/.test(w) && me().qiLv < 3) return turn('arm맨', ['맨팔로 날을 받는 셈이다.', '날 앞에 팔을 내미는 꼴이다.']);
       if (m.guard === '막기' && !bare && /^(도|부)$/.test(w)) return turn('arm도', ['막는 병기째 밀릴 무게다.', '맞받으면 손목부터 울린다.']);
@@ -310,7 +314,7 @@
       const first = String(L.sub || '').split(/(?<=\.)\s/)[0];
       const fam = BOUT.MYO[c.myo] && BOUT.MYO[c.myo].fam, st = f.info && f.info.styK ? f.sty : null, rk = fam && st ? (BOUT.BEAT[fam] === st ? `${fam}+${st}` : BOUT.BEAT[st] === fam ? `${fam}-${st}` : '') : '';
       const rel = lv >= 2 && B.turn > 2 && !c.special ? BOUT.affOf(B, me(), f, c.form) : { v: 0 }, afWhy = rel.v && B.turn % 2 ? turn('aff' + rel.v, rel.v > 0 ? ['내 기운이 저쪽 기운을 누른다.', '기운으로는 내가 이긴다.'] : ['저쪽 기운이 내 기운을 누른다.', '기운으로는 밀린다. 손으로 이겨야 한다.']) : '';
-      const ringWhy = afWhy || (lv >= 2 && rk && !c.special ? turn('ring' + rk, RINGSAY[rk]) : '');
+      const ringWhy = afWhy || (lv >= 2 && rk && !c.special ? turn('ring' + rk, f.beast ? window.BOUT_BEAST.fit(RINGSAY[rk]).concat('덤비는 버릇이 보인다. 이 수가 맞는다.').slice(0, 2) : RINGSAY[rk]) : '');
       if (!h && !next && !ringWhy) return L;
       L.sub = [next && /차례/.test(first) ? next : first, ringWhy || h || (!/차례/.test(first) ? next : '')].filter(Boolean).join(' ');
       return L;
@@ -320,7 +324,7 @@
     const BLOW = { 세워막기: '세워 막았다', 비껴막기: '비스듬히 밀어 냈다', 물러막기: '물러서며 받아 냈다', 흘려빼기: '옆으로 흘려보냈다', 파고들기: '흘리며 품으로 들어섰다', 옆돌기: '옆으로 돌아 비켰다', 낮추기: '몸을 낮춰 머리 위로 보냈다', 뛰기: '뛰어올라 발밑으로 보냈다', 빠지기: '물러나 닿지 않게 했다' };
     const blowOf = e => { const h = BOUT.SPOTS[e.at] ? BOUT.SPOTS[e.at].h : 1; return e.mode === '낮추기' && h === 0 ? '몸을 웅크려 넘겼다' : e.mode === '뛰기' && h > 0 ? '뛰어오르며 비켜 냈다' : BLOW[e.mode]; };
     // 흐름이 뒤집힌 순간에만 한마디 붙인다
-    function event(e) { const s = eventLine(e); return s && e.turnover ? `${s} ${e.turnover === 'me' ? turn('to+', ['눌리던 기세가 뒤집혔다.', '이제 내가 몰아칠 차례다.']) : turn('to-', [`${foe().n}에게 기세를 빼앗겼다.`, '쥐고 있던 흐름이 넘어갔다.'])}` : s; }
+    function event(e) { const bz = foe().beast && window.BOUT_BEAST, s0 = eventLine(e), s = !bz ? s0 : e.to === 'me' && e.mode && e.at && /^(block|parry|evade)$/.test(e.k) ? bz.clean(s0) : e.k === 'end' ? s0 : BOUT.say(B, e); return s && e.turnover ? `${s} ${e.turnover === 'me' ? turn('to+', ['눌리던 기세가 뒤집혔다.', '이제 내가 몰아칠 차례다.']) : turn('to-', [`${foe().n}에게 기세를 빼앗겼다.`, '쥐고 있던 흐름이 넘어갔다.'])}` : s; }
     function eventLine(e) {
       const f = foe(), n = f.n;
       if (e.to === 'me' && e.fake) log.fooled++;
@@ -372,7 +376,7 @@
       if (flaw && guardN % 2) return `${body(flaw[1]) ? '내 몸의 약한 데가' : '내 무공의 허술한 데가'} 드러났다. ${WORDOF(flaw[1])}`;
       if (oft && guardN % 2) { const o = oft[0], h = body(o); return win ? `상대는 끝내 내 ${h ? '손에' : '무공에'} 익숙해지지 못했다. ${WORDOF(o)}` : `${n}의 ${h ? '손을' : '무공을'} 끝내 풀지 못했다. ${WORDOF(o)}`; }
       if (win) return log.took ? `살을 내준 한 수가 ${n}의 숨통을 틀어쥐었다.` : log.enter > 1 ? '흘리고 파고든 걸음이 판을 가져왔다.' : f.info && f.info.habitK ? `${n}의 버릇을 알아본 뒤로 판이 기울었다.` : gf ? `「${gf}」${bat(gf) && bat(gf) !== 8 ? '으로' : '로'} 받아 낸 뒤부터 흐름이 바뀌었다.` : log.last && log.last.crit ? `「${log.last.art}」${bat(log.last.art) ? '이' : '가'} 급소에 닿은 것이 컸다.` : f.sta < .3 ? `${n}의 숨이 먼저 바닥났다.` : '';
-      if (lost) return log.fooled > 1 ? `${n}의 눈속임에 거듭 넘어갔다.` : log.gave && !log.took ? '내준 만큼 돌려받지 못했다.' : (f.realm || 0) > (me().realm || 0) ? '끝까지 손이 보이지 않았다. 아직 넘볼 사람이 아니다.' : me().sta < .25 ? '숨이 먼저 바닥났다.' : f.readMe && f.readMe.habitK ? `${J(n, '이', '가')} 내 버릇을 읽고 있었다.` : '';
+      if (lost) return log.fooled > 1 ? `${n}의 눈속임에 거듭 넘어갔다.` : log.gave && !log.took ? '내준 만큼 돌려받지 못했다.' : (f.realm || 0) > (me().realm || 0) ? '끝까지 손이 보이지 않았다. 아직 넘볼 ' + (f.beast ? '짐승이' : '사람이') + ' 아니다.' : me().sta < .25 ? '숨이 먼저 바닥났다.' : f.readMe && f.readMe.habitK ? `${J(n, '이', '가')} 내 버릇을 읽고 있었다.` : '';
       return '';
     }
     // 공력대결의 한 숨: 붙은 자리로 느껴지는 상대의 뜻과 떠오르는 수 넷. 느낌은 틀릴 수 있다

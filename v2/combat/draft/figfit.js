@@ -2,9 +2,9 @@
 // 간(1:1)·일합(다수) 두 화면이 같이 쓴다. 그림은 언제나 원본 비율대로 그리고, 크기는 캔버스가 아니라 「머리끝~발끝」으로 잰다.
 // fit = { fh: 캔버스에서 머리끝~발끝이 차지하는 비율, hx: 얼굴의 가로 자리, age } — 본편이 PORTRAIT_META로 넘긴다(v2/index.html openBout)
 window.FIGFIT = (() => {
-  const of = f => { const t = (f && f.fit) || {}; return { fh: Math.max(.6, Math.min(1, t.fh || .975)), hx: t.hx || .5, age: t.age == null ? 30 : t.age }; };
+  const of = f => { const t = (f && f.fit) || {}; return { fh: Math.max(.6, Math.min(1, t.fh || .975)), hx: t.hx || .5, age: t.age == null ? 30 : t.age, at: t.at || null, w: t.w || 0 }; };
   // 몸의 중심: 얼굴이 옆으로 치우친 그림은 창·펼친 팔 때문이다. 얼굴과 그림 가운데 사이를 몸으로 본다
-  const mid = fit => .5 + (fit.hx - .5) * .7;
+  const mid = fit => fit.at ? .5 : .5 + (fit.hx - .5) * .7;
   const ready = img => img.complete && img.naturalWidth ? Promise.resolve(img) : new Promise(r => { img.addEventListener('load', () => r(img), { once: true }); img.addEventListener('error', () => r(img), { once: true }); });
   // 판이 서기 전에 그림을 모두 받아 둔다. 오래 걸리면 기다리지 않고 세운 뒤 다시 맞춘다
   const load = (srcs, ms = 2500) => Promise.race([Promise.all([...new Set(srcs.filter(Boolean))].map(s => { const i = new Image(); i.src = s; return ready(i); })), new Promise(r => setTimeout(r, ms))]);
@@ -31,6 +31,7 @@ window.FIGFIT = (() => {
   // 급소 자리(캔버스 %). 가로는 몸 키에 대한 거리라 폭 넓은 그림에서도 몸을 벗어나지 않는다. 아이는 머리가 커서 얼굴이 더 아래다
   const HEAD = age => age <= 8 ? .15 : age <= 13 ? .115 : .075;
   function spots(img, fit) {
+    if (fit.at) { const sc = scan(img), out = {}; for (const k in fit.at) { const s = snap(sc, fit.at[k][0], fit.at[k][1]); out[k] = { x: +(s[0] * 100).toFixed(1), y: +(s[1] * 100).toFixed(1) }; } return out; } /* 네발짐승은 급소 자리를 그림마다 적어 두었다(ui/beastart.js) */
     const sc = scan(img), a = img.naturalWidth / img.naturalHeight || .47, top = 1 - fit.fh, hd = HEAD(fit.age), m = mid(fit);
     const P = { face: [fit.hx, hd], neck: [fit.hx, hd * 2.05], torso: [m, .285, .03], flank: [m, .41, -.075], wrist: [m, .42, .14], blade: [m, .53, .17], legs: [.5, .78, -.03] }, out = {};
     for (const k in P) { const [x, y, dx = 0] = P[k], s = snap(sc, x + dx * fit.fh / a, top + y * fit.fh); out[k] = { x: +(s[0] * 100).toFixed(1), y: +(s[1] * 100).toFixed(1) }; }

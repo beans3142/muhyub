@@ -124,6 +124,7 @@ function artHcurve(age, sx) {
   return g * (age >= 65 ? (sx === 'f' ? .96 : .97) : age >= 45 ? .99 : 1);
 }
 function artScale(id, age, sex) {
+  const bz = window.BEASTART && BEASTART.of(id); if (bz) return bz.h / 170;
   const m = window.PORTRAIT_META && PORTRAIT_META[artFile(id)] || {}, sx = sex || m.sex || 'm';
   let s = (m.cm || (sx === 'f' ? 158 : 170)) / 170 * (m.pose || 1) / (m.fh || .98);
   if (age != null && m.age != null) s *= Math.max(.8, Math.min(1.25, artHcurve(age, sx) / artHcurve(m.age, sx)));
@@ -979,7 +980,7 @@ function namedStage(id, age) {
 function npcFace(n, P) {
   // 사이드 스토리가 정해 준 얼굴(v2/engine/activities/side.js cast.face). 그림의 나이에서 열두 해 넘게 벌어지면 놓는다
   if (n && n.face && hasArt(artFile(n.face)) && Math.abs(((window.PORTRAIT_META || {})[artFile(n.face)] || {}).age - n.age) <= 12) { const f = n.fid && L.facDef(n.fid); const c = f ? facPaint(f, n.face) : n.face; return c.includes('~') ? c : keyPal(c, n.name || n.role || c, n.wb); } // 키 색 무복이면 그 세력 색을, 키 색 평상복이면 사람마다 다른 옷 색을 입힌다
-  if (n && (n.beast || BEAST_ROLE.test(n.role || ''))) { return null; } // 짐승에게 사람 얼굴을 빌려 주지 않는다. v4에서는 지도 위의 그 짐승이 그대로 보인다
+  if (n && (n.beast || BEAST_ROLE.test(n.role || ''))) { return window.BEASTART ? BEASTART.pick(n.name) : null; } // 짐승에게 사람 얼굴을 빌려 주지 않는다. 제 그림(ui/beastart.js)이 있으면 그것을, 없으면 v4 지도 위의 그 짐승만 보인다
   if (!n || !n.name || !P || typeof P !== 'object') return npcFaceOnce(n, P);
   // 성장판이 있는 이름난 사람은 만날 때마다 지금 나이의 판(같은 나이 단계 안에서도 스무 살과 서른 살이 다르다)
   { const nm = (window.NAMED || []).find(x => (x.name === n.name || x.name === n.secular) && x.id); if (nm && hasArt(nm.id + '_s0')) return namedStage(nm.id, npcAge(npcResolve(n, P), P)); }
@@ -1300,8 +1301,9 @@ function auraOf(x, isPlayer) {
 }
 // ---------- 그림 주소 ----------
 const tangArtRevision=id=>/^V2_(dangsomi|dangseol|wisocheong)(?:_s[0134])?$/.test(artFile(id))?'?v=1227':'';
-const faceSrc = id => id ? `art/thumbs/${artFile(id)}.webp${tangArtRevision(id)}` : '';
-const bodySrc = id => id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` : '';
+const beastPic = id => !!window.BEASTART && BEASTART.is(id);
+const faceSrc = id => beastPic(id) ? BEASTART.src(id) : id ? `art/thumbs/${artFile(id)}.webp${tangArtRevision(id)}` : '';
+const bodySrc = id => beastPic(id) ? BEASTART.src(id) : id ? `art/chars/${artFile(id)}.png${tangArtRevision(id)}` : '';
 const palKnown = pal => pal && pal.split('+').every(t => PAL[t] || BAND[t] || VAR[t] || HAIR[t] || SKIN[t] || t === 'd');
 // 색을 바꾼 그림이 이미 만들어져 있으면 처음부터 그 그림을 쓴다. 다시 그릴 때마다 원본이 잠깐 비쳐 피부·옷색이 깜빡이지 않게
 const imgTag = (id, cls = '', big = false) => { if (!id) return ''; const pal = String(id).split('~')[1], src = big ? bodySrc(id) : faceSrc(id), done = palKnown(pal) && palCache.get(new URL(src, location.href).href + '|' + pal); return `<img class="${cls}" src="${done || src}"${palKnown(pal) && !done ? ` data-pal="${pal}" onload="palSwap(this)"` : ''} onerror="this.onerror=null;this.src='${big ? faceSrc(id) : bodySrc(id)}'" alt="">`; };

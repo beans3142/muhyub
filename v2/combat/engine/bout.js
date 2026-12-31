@@ -22,6 +22,12 @@
       : root.BOUT_CONDITIONS;
   if (!CON) throw new Error("전투 상태 모듈을 먼저 불러와야 합니다.");
   // 정순도, 기를 밖으로 내는 수, 공력대결(docs/phases/p37-energy.md)
+  // 짐승의 몸과 싸움 글. 사람과 겨루는 판에는 쓰이지 않는다
+  const BEAST =
+    typeof module !== "undefined" && module.exports
+      ? require("./beast.js")
+      : root.BOUT_BEAST;
+  if (!BEAST) throw new Error("짐승 모듈을 먼저 불러와야 합니다.");
   const EN =
     typeof module !== "undefined" && module.exports
       ? require("./energy.js")
@@ -1571,7 +1577,7 @@
   const injure = (B, ev) => (f, by, power) =>
     CON.add(B, f, "internal", power, 80, null, ev, { sourceRealm: by.realm, sourceStage: by.stage, source: by.id, known: true });
   function maybeClash(B, a, d, form, mk, sp, ev) {
-    if (!a.alive || !d.alive || !EN.canClash(B, a, d)) return;
+    if (!a.alive || !d.alive || a.beast || d.beast || !EN.canClash(B, a, d)) return;
     if (!ev.some((e) => e.who === a.id && e.to === d.id && e.k === "block") || ev.some((e) => e.k === "snap")) return;
     const palms = /^(장|권|지)$/.test(kOf(a, form)) && /^(장|권|지)$/.test(kOf(d));
     if (B.R() >= EN.clashOdds(a, d, mk, sp, palms)) return;
@@ -2610,7 +2616,7 @@
   function lineOf(B, a, d, form, aim) {
     const w = wpnKind(form),
       named = w === "암기" || w === "음공" ? null : WORD_WAY.find(([re]) => re.test(String((form && form.n) || ""))),
-      way = named && B.R() < 0.75 ? named[1] : weighted(B, WPN_WAY[w]); // 같은 초식도 늘 같은 길로 오지는 않는다
+      way = form && form.way ? form.way : named && B.R() < 0.75 ? named[1] : weighted(B, WPN_WAY[w]); // 같은 초식도 늘 같은 길로 오지는 않는다
     let at = null;
     if (aim) at = /팔/.test(aim) ? "어깨" : /다리/.test(aim) ? "허벅지" : "옆구리";
     else at = weighted(B, WAY_AT[way]);
@@ -2968,7 +2974,7 @@
       const liar =
         (f.myos.변 != null || f.myos.환 != null
           ? 0.25 + 0.06 * Math.max(f.myos.변 || 0, f.myos.환 || 0)
-          : 0.05) * Math.pow(0.55, f.caught || 0);
+          : f.beast ? 0 /* 짐승은 속이지 않는다 */ : 0.05) * Math.pow(0.55, f.caught || 0);
       const seeThrough =
         inf && inf.habitK && f.habits.includes(mk)
           ? 1
@@ -3243,11 +3249,19 @@
     tough: (n) => `${J(n, "은는")} 맞고도 흔들리지 않았다. 버티는 몸가짐을 하나 훔쳤다.`,
     tec: (n) => `${n}의 손놀림이 나보다 깔끔하다. 군더더기 없는 손목을 흉내 내 본다.`,
   };
+  // 짐승에게서 배우는 것은 손이 아니라 몸이다
+  const AX_WILD = {
+    spd: (n) => `${J(n, "은는")} 뛰기 전에 뒷몸부터 모은다. 발을 떼기 전에 할 일이 있다는 것을 알았다.`,
+    str: (n) => `${n}의 힘은 땅을 딛는 데서 올라온다. 내 발밑을 다시 보게 된다.`,
+    tough: (n) => `${J(n, "은는")} 맞고도 숨이 흐트러지지 않았다. 버티는 법을 하나 보았다.`,
+    tec: (n) => `${J(n, "은는")} 헛되이 움직이는 데가 없다. 꼭 닿을 만큼만 몸을 쓴다.`,
+    read: (n) => `${J(n, "은는")} 사냥을 오래 한 짐승이다. 덤비기 전에 내 발부터 본다.`,
+  };
   function edgeOf(B, me, f) {
     const out = [];
     for (const t of f.traits || []) if (TR_CLUE[t] && !(me.traits || []).includes(t)) out.push({ ax: TR_CLUE[t][0], clue: t, line: TR_CLUE[t][1](f.n) });
-    for (const a of ["spd", "str", "tough", "tec"]) if (f.ax && me.ax && f.ax[a] > me.ax[a] * 1.1) out.push({ ax: a, line: AX_EDGE[a](f.n) });
-    if ((f.exp || 0) > (me.exp || 0) + 0.12) out.push({ ax: "read", line: `${J(f.n, "은는")} 나보다 싸움을 많이 해 본 사람이다. 수를 내기 전에 자리부터 보는 버릇이 눈에 들어왔다.` });
+    for (const a of ["spd", "str", "tough", "tec"]) if (f.ax && me.ax && f.ax[a] > me.ax[a] * 1.1) out.push({ ax: a, line: (f.beast ? AX_WILD : AX_EDGE)[a](f.n) });
+    if ((f.exp || 0) > (me.exp || 0) + 0.12) out.push({ ax: "read", line: f.beast ? AX_WILD.read(f.n) : `${J(f.n, "은는")} 나보다 싸움을 많이 해 본 사람이다. 수를 내기 전에 자리부터 보는 버릇이 눈에 들어왔다.` });
     return out.length ? out[Math.floor(B.R() * out.length)] : null;
   }
   // 내가 가르치는 판: 내 수를 받으며 제자가 깨친다. 제자에게 없거나 얕은 묘리를 보여 줄수록, 경지 차이가 알맞을수록 잘 깨친다
@@ -3474,7 +3488,7 @@
       clash: B.clashes || 0,
       fooled: Object.values(B.fighters).reduce((m, f) => m + (f.side === "foe" ? f.fooled || 0 : 0), 0),
       poisoned: Object.keys(me.conditions || {}).some((k) => k === "poison" || k.startsWith("toxin_")),
-      foeWeapon: mf ? kOf(mf) : null,
+      foeWeapon: mf && !mf.beast ? kOf(mf) : null,
       broken: !!me.broken,
       foeBroken: !!(mf && mf.broken),
       mutual: !!(B.over && B.over.mutual),
@@ -3614,11 +3628,11 @@
     const a = B.fighters[e.who], w = wKey(a.forms.find((f) => f.n === e.art) || a.forms[0]), b = !WPN_WORD[w], mine = e.who === "me", o = B.fighters[mine ? e.to : e.who], n = (o && o.n) || "상대", N = J(n, "이가");
     const look = `${mine ? "" : `${n}의 `}「${e.art}」. ${EMIT_LOOK[e.emit](w, b)}. `, deep = e.dmg >= 0.22 ? 2 : e.dmg >= 0.1 ? 1 : 0;
     const end = {
-      hit: mine ? [`${n}의 옷자락이 갈라졌다.`, `${N} 다 피하지 못했다.`, `${n}의 몸이 크게 흔들렸다.`][deep] : ["살갗이 따끔했다.", "다 피하지 못했다.", "몸속까지 울렸다."][deep],
-      break: mine ? `막아 선 ${n}의 손이 그대로 밀려났다.` : "막았는데도 막히지 않았다.",
+      hit: mine ? [o && o.beast ? `${n}의 털과 가죽이 길게 갈라졌다.` : `${n}의 옷자락이 갈라졌다.`, `${N} 다 피하지 못했다.`, `${n}의 몸이 크게 흔들렸다.`][deep] : ["살갗이 따끔했다.", "다 피하지 못했다.", "몸속까지 울렸다."][deep],
+      break: mine ? o && o.beast ? `버티던 ${n}의 몸이 그대로 밀려났다.` : `막아 선 ${n}의 손이 그대로 밀려났다.` : "막았는데도 막히지 않았다.",
       slip: mine ? `${N} 받을 때를 놓쳤다.` : "받을 때를 놓쳤다.",
-      block: e.thin ? (mine ? `${N} 온몸으로 버텨 냈다. 발밑이 길게 끌렸다.` : "온몸으로 버텨 냈다. 발밑이 길게 끌렸다.") : mine ? `${n}도 기운을 둘러 맞받았다. 두 기운이 부딪쳐 바람이 일었다.` : "나도 기운을 둘러 맞받았다. 두 기운이 부딪쳐 바람이 일었다.",
-      parry: mine ? `${N} 결을 따라 옆으로 돌려보냈다.` : "결을 따라 옆으로 돌려보냈다.",
+      block: e.thin ? (mine ? `${N} 온몸으로 버텨 냈다. 발밑이 길게 끌렸다.` : "온몸으로 버텨 냈다. 발밑이 길게 끌렸다.") : mine ? o && o.beast ? `${N} 온몸으로 버텨 냈다. 발밑이 길게 끌렸다.` : `${n}도 기운을 둘러 맞받았다. 두 기운이 부딪쳐 바람이 일었다.` : "나도 기운을 둘러 맞받았다. 두 기운이 부딪쳐 바람이 일었다.",
+      parry: mine ? o && o.beast ? `${N} 몸을 틀자 기운이 옆으로 비껴갔다.` : `${N} 결을 따라 옆으로 돌려보냈다.` : "결을 따라 옆으로 돌려보냈다.",
       evade: mine ? `${N} 몸을 던져 비켰다. 뒤쪽 땅이 패었다.` : "몸을 던져 비켰다. 등 뒤에서 땅이 패었다.",
     }[e.k];
     return look + end + (e.recoil ? (mine ? " 떨어지는 병기를 따라 충격이 가슴으로 돌아왔다." : ` ${N} 가슴을 움켜쥐었다. 병기에 이어 둔 기운이 끊긴 것이다.`) : "") + (e.veil && e.dmg > 0 ? (mine ? ` ${n}의 몸을 감싼 기운이 힘을 덜어 냈다.` : " 몸을 두른 기운이 힘을 덜어 주었다.") : "");
@@ -3668,6 +3682,11 @@
     return "두 사람이 함께 튕겨 나갔다. 승부는 가려지지 않았다.";
   }
   function say(B, e) {
+    if (!(B.fighters[B.main] || {}).beast) return say0(B, e);
+    const t = BEAST.say(B, e, B.nounOf), p = t != null ? t : say0(B, e);
+    return BEAST.clean(e.k === "piece" && /병기|칼자루|무공|초식|사람|주먹|소매/.test(p || "") ? "" : p); // 사람을 두고 쓴 글은 짐승 앞에서 하지 않는다
+  }
+  function say0(B, e) {
     if (e.k === "statusAction")
       return (
         (e.who === "me" ? "" : (B.fighters[e.who]?.n || "상대") + " — ") +
@@ -4409,11 +4428,11 @@
         1,
       ),
       forms: foeForms.length ? foeForms : undefined,
-      ...npcHands(L, n, defs, r),
+      ...(n.beast ? {} : npcHands(L, n, defs, r)),
       // 무공 없는 아이(부두 아이들 우두머리, 골목대장)는 칼이 아니라 주먹으로 덤빈다(2026-12-15 정독: 열네 살 아이의 「추혼」이 어깨를 깊이 베었다)
       q: artQ(L, null, n.sung, n.g, { npc: n }),
       blade: n.blade | 0,
-      hand0: npcHand(L, n),
+      hand0: n.beast ? undefined : npcHand(L, n),
       weapon: !foeForms.length && ((n.age ?? 30) < 16 || /아이|꼬마|동무|골목대장/.test(n.role || "")) ? "권" : !foeForms.length && r > 0 ? (L.QC && L.QC.foeKind && I.pk ? L.QC.foeKind(P, n) : L.W && L.W.npc ? L.W.npc(n).g : undefined) : undefined, // 들어가는 장면의 글과 같은 병기
       resist: foeResist,
       conditions: Object.assign(
@@ -4453,7 +4472,8 @@
     };
     foe.qiNature = (L.QN && L.QN.ofN(n)) || undefined;
     // 기를 밖으로 내는 법은 상승 무공에만 있다. 문파에 든 사람과 초절정에 이른 사람은 그런 무공을 익힌 것으로 본다
-    if (L.STA) Object.assign(foe, EN.ofN(L, n, foe.qiNature, r >= 5 || n.fid ? 3 : n.g));
+    if (L.STA && !n.beast) Object.assign(foe, EN.ofN(L, n, foe.qiNature, r >= 5 || n.fid ? 3 : n.g));
+    if (n.beast) Object.assign(foe, BEAST.spec(n.name, r), { weapon: undefined, met: null, rk: "" });
     const rels = n.rels || [];
     if (L.STA) foe.conditions = Object.assign(foe.conditions, L.STA.forBout(n));
     const important = !!(
@@ -4515,6 +4535,8 @@
           ? `${J(foe.n, "이가")} 포권하고 섰다. 손을 뒤로 하고 고개를 끄덕여 주었다. "와 보아라."`
         : opts.openLine
           ? opts.openLine
+        : n.beast
+          ? BEAST.line(foe.n)
         : opts.spar
           ? `${J(foe.n, "과와")} 마주 섰다.${bear ? " " + bear : ""}`
           : `${J(foe.n, "이가")} 앞을 막았다.${bear ? " " + bear : ""}`,
