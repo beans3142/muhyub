@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `7f3ea6720f891a5004eb52b9d01a241bb93b5b176d266d65a6f848c90e75a012`
+런타임 지문: `f79dcce515c2c0755869d225aae8fd5d51bfc03ad150f699fba0582f6f4abb03`
 
 ## 도메인별 핵심 경로
 
@@ -1537,7 +1537,7 @@ base: `(없음)`
 | [v4/band.js](../../../v4/band.js) | 87 | 직접 src 목록 없음 |
 | [v4/cast.js](../../../v4/cast.js) | 39 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
-| [v4/chase.js](../../../v4/chase.js) | 115 | 직접 src 목록 없음 |
+| [v4/chase.js](../../../v4/chase.js) | 122 | 직접 src 목록 없음 |
 | [v4/chat.js](../../../v4/chat.js) | 24 | 직접 src 목록 없음 |
 | [v4/days.js](../../../v4/days.js) | 66 | 직접 src 목록 없음 |
 | [v4/ds.css](../../../v4/ds.css) | 43 | 직접 src 목록 없음 |
@@ -1558,10 +1558,10 @@ base: `(없음)`
 | [v4/hong.js](../../../v4/hong.js) | 73 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 49 | 직접 src 목록 없음 |
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
-| [v4/inside.js](../../../v4/inside.js) | 140 | 직접 src 목록 없음 |
-| [v4/meet.js](../../../v4/meet.js) | 171 | 직접 src 목록 없음 |
+| [v4/inside.js](../../../v4/inside.js) | 142 | 직접 src 목록 없음 |
+| [v4/meet.js](../../../v4/meet.js) | 174 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 37 | 직접 src 목록 없음 |
-| [v4/page.js](../../../v4/page.js) | 27 | 직접 src 목록 없음 |
+| [v4/page.js](../../../v4/page.js) | 29 | 직접 src 목록 없음 |
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 34 | 직접 src 목록 없음 |
@@ -1591,6 +1591,7 @@ base: `(없음)`
 | [v4/seat.js](../../../v4/seat.js) | 21 | 직접 src 목록 없음 |
 | [v4/sect.js](../../../v4/sect.js) | 103 | 직접 src 목록 없음 |
 | [v4/sect_say.js](../../../v4/sect_say.js) | 196 | 직접 src 목록 없음 |
+| [v4/seek.js](../../../v4/seek.js) | 27 | 직접 src 목록 없음 |
 | [v4/stage.js](../../../v4/stage.js) | 161 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 192 | 직접 src 목록 없음 |

@@ -2,13 +2,13 @@
 //  V4.chase.alarm(P, 까닭, 자리)  본 사람이 소리치고, 가까이 있는 문지기·호위·순라·순찰·문파의 순찰 넷까지 나를 쫓는다. 쫓을 사람이 없으면 거짓
 //  V4.chase.seen(P, 빼놓을 사람)   그 일을 본 사람. 담이나 지붕에 가려 있으면 보지 못한다
 //  V4.harm.can / start          가진 것을 빼앗거나 해친다. 본 사람이 있으면 바로 쫓긴다
-// 까닭: 월담 · 살해 · 강도. 잡히면 「거기까지다」가 열리고, 멀리 달아나 한동안 눈에 띄지 않으면 놓친다
+// 까닭: 월담 · 도둑(좌판의 물건) · 강도(돈주머니) · 살해. 잡히면 「거기까지다」가 열리고, 멀리 달아나 한동안 눈에 띄지 않으면 놓친다
 /* global Game */
 (G => { 'use strict'; const V4 = G.V4 = G.V4 || {}, C = V4.chase = { on: null }, HM = V4.harm = {}, S = () => V4.stage, L = () => G.LIFE, FL = () => V4.flow, T = () => V4.town, g = () => S().grid(); if (!V4.scene) return; const SC = V4.scene;
-const duty = m => m.guard && m.guard !== '우리집' && !(m.watch && m.dim === .001) || m.sect && m.sect.job === '순찰' || m.band && /순찰/.test(m.band.k), up = m => !m.off && !m.me && m.a > .5 && m.dim !== .001 && !m.bye;
+const duty = m => m.guard && m.guard !== '우리집' && !(m.watch && m.dim === .001) || m.sect && m.sect.job === '순찰' || m.band && /순찰/.test(m.band.k), here = m => !m.me && m.a > .5 && m.dim !== .001 && !m.bye, up = m => here(m) && !m.off; /* off는 화면 밖이라 그리지 않는다는 표시다. 본 사람은 화면 안에서 찾고, 달려올 사람은 화면 밖에서도 온다 */
 C.seen = (P, not) => { const me = S().me; return S().folk.filter(m => up(m) && m !== not && !m.beast && !m.thing && S().near(m, me) < 10 && !S().cover(m.x, m.y) && !S().cover(me.x, me.y)).sort((a, b) => S().near(a, me) - S().near(b, me)); };
-const CRY = { 월담: ['담을 넘었다! 잡아라!', '거기 서라! 누가 담을 넘으래!'], 살해: ['사람을 죽였다! 잡아라!', '저놈이다! 칼 든 놈이다!'], 강도: ['도둑이야! 저 사람 잡아 주시오!', '돈주머니를 뺏어 갔다! 잡아라!'] }, RUN = ['거기 서라!', '골목을 막아!', '저쪽으로 갔다!'];
-C.alarm = (P, why, by) => { const st = S(), me = st.me; if (!me || C.on || P.age < 13) return false; const l = st.folk.filter(m => up(m) && duty(m) && !(m.sect && P.member && m.fid === P.member.fid) && st.near(m, me) < 34).sort((a, b) => st.near(a, me) - st.near(b, me)).slice(0, 4); const cry = by || l[0]; if (cry) T().put(cry, CRY[why][Math.floor(Math.random() * 2)], 2400, 'bark'); if (!l.length) return false; C.on = { why, t: 0, far: 0, cry: 3, men: l.map(m => ({ m, x: m.x, y: m.y, fix: m.fix, sp: m.sp })) }; for (const q of C.on.men) { q.m.fix = 0; q.m.busy = 1; q.m.move9 = null; q.m.sp = Math.max(q.m.sp || 1.7, 2); } return true; };
+const CRY = { 월담: ['담을 넘었다! 잡아라!', '거기 서라! 누가 담을 넘으래!'], 살해: ['사람을 죽였다! 잡아라!', '저놈이다! 칼 든 놈이다!'], 도둑: ['도둑이야! 저 사람 잡아 주시오!', '좌판 물건을 들고 뛰었다! 잡아라!'], 강도: ['강도야! 저 사람 잡아 주시오!', '돈주머니를 뺏어 갔다! 잡아라!'] }, RUN = ['거기 서라!', '골목을 막아!', '저쪽으로 갔다!'];
+C.alarm = (P, why, by) => { const st = S(), me = st.me; if (!me || C.on || P.age < 13) return false; const l = st.folk.filter(m => here(m) && duty(m) && !(m.sect && P.member && m.fid === P.member.fid) && st.near(m, me) < 34).sort((a, b) => st.near(a, me) - st.near(b, me)).slice(0, 4); const cry = by || l[0]; if (cry) T().put(cry, CRY[why][Math.floor(Math.random() * 2)], 2400, 'bark'); if (!l.length) return false; C.on = { why, t: 0, far: 0, cry: 3, men: l.map(m => ({ m, x: m.x, y: m.y, fix: m.fix, sp: m.sp })) }; for (const q of C.on.men) { q.m.fix = 0; q.m.busy = 1; q.m.move9 = null; q.m.sp = Math.max(q.m.sp || 1.7, 2); } return true; };
 C.step = dt => { const X = C.on, st = S(), me = st.me; if (!X) return; if (!me || !st.plan() || st.plan().road || !X.men.some(q => st.folk.includes(q.m))) { C.on = null; return; } if (FL().covered() || V4.scene.job) return; X.t += dt; let d = 99; for (const q of X.men) { if (!st.folk.includes(q.m)) continue; const e = st.near(q.m, me); d = Math.min(d, e); if ((q.w = (q.w || 0) - dt) <= 0) { q.w = .7; if (!me.high) st.walk(q.m, [me.x, me.y], { stop: .8, run: 2.15 }); } if (e < 1.7 && !me.high && !me.leap) return caught(X, q.m); } if ((X.cry -= dt) <= 0) { X.cry = 4 + Math.random() * 3; const q = X.men[Math.floor(Math.random() * X.men.length)]; if (st.folk.includes(q.m)) T().put(q.m, RUN[Math.floor(Math.random() * RUN.length)], 1900, 'bark'); } X.far = d > 17 ? X.far + dt : 0; if (X.far > 8 || X.t > 90) { home(X); FL().tell('뒤쫓던 발소리가 멀어졌다. 얼굴은 보였으니 한동안 조심해야 한다.', 4200); } };
 const home = X => { C.on = null; for (const q of X.men) { const m = q.m; if (!S().folk.includes(m)) continue; m.busy = 0; m.sp = q.sp; const back = () => { m.fix = q.fix; m.rest = 4; }; if (!S().walk(m, [q.x, q.y], { run: 1.1, stop: .1, done: back })) { m.x = q.x; m.y = q.y; m.z = g().z(q.x, q.y); back(); } } };
 const caught = (X, m) => { C.on = null; S().halt(S().me); for (const q of X.men) if (S().folk.includes(q.m)) { S().halt(q.m); S().face(q.m, S().me); } S().face(S().me, m); C.who = m; C.why = X.why; const P = Game.P; fresh(P, 'caught'); SC.start('caught', { done: () => { X.men.forEach(q => { q.w = 0; }); home(X); } }); };
@@ -19,8 +19,10 @@ SC.add({ id: 'caught', of: 'caught', part: 1, again: 0, n: '거기까지다', ca
 앞뒤에서 발소리가 멎었다. 창대가 내 앞을 가로막았다.
 [월담] 지키는 사람: 문을 두고 왜 담을 넘었소? 안에서 뭘 보았는지 말하시오.
 [강도] 지키는 사람: 뺏은 돈주머니부터 내놓으시오. 본 사람이 있으니 아니라고 해도 소용없소.
+[도둑] 지키는 사람: 좌판에서 집은 것부터 내놓으시오. 옷 속에 든 것도 다 꺼내시오.
 [살해] 지키는 사람: 칼을 버리시오. 저 사람이 숨을 안 쉬오. 당신이 한 짓을 본 사람이 있소.
 * [월담] 길을 잘못 들었다고 빈다 -> 빈다
+* [도둑] 훔친 값을 치른다 -> 값
 * [강도] 돈주머니를 내놓는다 -> 돌려준다
 * [살해] 칼을 버리고 손을 내민다 -> 묶인다
 * 벌금을 물겠다고 한다 -> 벌금
@@ -35,6 +37,11 @@ SC.add({ id: 'caught', of: 'caught', part: 1, again: 0, n: '거기까지다', ca
 주머니를 건네자 그가 끈을 풀어 속을 세어 보았다.
 지키는 사람: 돈은 돌려주겠소. 당신 얼굴은 적어 두겠소. 이 골목에 다시 나타나지 마시오.
 ~ gold-3 infamy+3 out:풀림
+-> 끝
+# 값
+그는 내 주머니에서 값을 세어 내고 나머지를 돌려주었다. 좌판 주인은 돈을 받으면서 내 얼굴을 오래 보았다.
+지키는 사람: 오늘은 값만 받겠소. 다음에 또 보면 관아로 데려가겠소.
+~ gold-2 infamy+2 out:풀림
 -> 끝
 # 묶인다
 밧줄이 손목을 두 번 감았다. 그날 밤은 옥의 짚자리에서 보냈다.

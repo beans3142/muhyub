@@ -19,6 +19,8 @@ V.label = (P, n, s) => { if (!n || !n.name || !(n.rels || []).length || n.name !
 V.stranger = (P, name) => (LIFE.KN && LIFE.KN.alias(P, name)) || '처음 보는 사람';
 V.lone = q => { const t = plain(q && q.ask), b = plain(q && q.text); return t && (!b || (q.cat === '일과' || q.input) && /[?？]$/.test(t) && !b.includes(t)) ? /[.?!…]$/.test(t) ? t : `${t}.` : ''; };
 // 구별할 낱말(2026-12-31 사용자: 「사람 이름이나 산문 등 구별되게 색칠할 요소들」). 넷만 가린다: 사람 n, 곳과 세력 p·f, 무공 a, 물건과 돈 t. 색은 v4/ds.css
+// 「늑대」나 「지키는 사람」은 이름이 아니다
+V.person = n => !/\s/.test(n) && !/(할멈|할머니|할아버지|노인|노파|주인|사람|사내|여인|아낙|아이|영감|아저씨|아주머니|아버지|어머니|병졸|군졸|포졸|포쾌|졸개|두목|산적|도적|왈패|무인|스님|동자|장사꾼|마부|사공|의원|훈장|집사|하인|하녀|늑대|곰|표범|멧돼지|구렁이|호랑이|여우|이무기|사슴)$/.test(n);
 let base = null; const words = () => { if (base) return base; base = []; for (const a of G.ARTS || []) if (a.n && a.n.length >= 3 && !/\s/.test(a.n)) base.push([a.n, 'a']); for (const g of Object.values(G.GOODS || {})) if (g.n && g.n.length >= 4 && !/\s/.test(g.n)) base.push([g.n, 't']); for (const w of ['산문', '장문인 처소', '조사전', '연무장', '장경각']) base.push([w, 'p']); for (const w of ['비급', '영약', '해독약', '은자']) base.push([w, 't']); return base; };
 V.terms = () => { const P = G.Game && G.Game.P || (typeof Game !== 'undefined' && Game.P); return words().concat(((P && P.bonds) || []).filter(n => n.name && n.name.length >= 3 && (n.rels || []).length && !/\s/.test(n.name)).map(n => [n.name, 'n'])); };
 const NUM = '(?:[한두세네]|다섯|여섯|일곱|여덟|아홉|열|스무|서른|마흔|쉰|예순|일흔|여든|아흔|[일이삼사오육칠팔구십백천만]+|몇)', MONEY = new RegExp(`(?<![가-힣])((?:금자 |<b class="hi-t">은자</b> |은자 )?${NUM}(?:[ ]?${NUM})* 냥)`, 'g');
