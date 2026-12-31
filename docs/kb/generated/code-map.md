@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `9a0a9370ee6bc983b702b4d614942f1ee2c2c1127b934aed4bbbc50f63d83838`
+런타임 지문: `5648efe39198ff2f26e144f89fccd52f42ca74e6251eb3f65cef61561c4a30b6`
 
 ## 도메인별 핵심 경로
 
@@ -1547,7 +1547,7 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 342 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 348 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
@@ -1567,7 +1567,7 @@ base: `(없음)`
 | [v4/ride.js](../../../v4/ride.js) | 32 | 직접 src 목록 없음 |
 | [v4/ring.js](../../../v4/ring.js) | 26 | 직접 src 목록 없음 |
 | [v4/road.js](../../../v4/road.js) | 34 | 직접 src 목록 없음 |
-| [v4/room_art.js](../../../v4/room_art.js) | 192 | 직접 src 목록 없음 |
+| [v4/room_art.js](../../../v4/room_art.js) | 194 | 직접 src 목록 없음 |
 | [v4/room_hold.js](../../../v4/room_hold.js) | 41 | 직접 src 목록 없음 |
 | [v4/room_plan.js](../../../v4/room_plan.js) | 233 | 직접 src 목록 없음 |
 | [v4/room_say.js](../../../v4/room_say.js) | 106 | 직접 src 목록 없음 |
@@ -1600,7 +1600,7 @@ base: `(없음)`
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
 | [v4/todo.js](../../../v4/todo.js) | 69 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 124 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 126 | 직접 src 목록 없음 |
 | [v4/v4.css](../../../v4/v4.css) | 142 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 38 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
