@@ -281,6 +281,7 @@ SOC.howMet = function (P, n, rel) {
 };
 SOC.howText = function (P, n) {
   const h = n.howMet; if (!h) return '';
+  if (h.ev === '태어날 때부터' && n.alive === false && !n.missing && (n.died == null || n.died - (P.year - P.age) < 4)) return n.died == null || n.died <= P.year - P.age ? '내가 갓난아이일 때 세상을 떠나 얼굴이 기억나지 않는다' : '내가 어릴 때 세상을 떠나 얼굴이 흐릿하다';
   if (h.ev === '태어날 때부터') return '태어날 때부터 곁에 있던 사람이다';
   return `${h.age < 1 ? '태어난 해에' : LIFE.ageWord(h.age) + ' 때'} ${h.place}에서 ${h.ev ? `「${h.ev}」 일로 ` : ''}처음 만났다`;
 };

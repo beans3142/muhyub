@@ -2577,7 +2577,7 @@ function atText(P, seat) {
 }
 
 // ---------- 업적 ----------
-function addAch(P, n) { if (!P.ach.has(n)) { P.ach.add(n); } }
+function addAch(P, n) { if (!P.ach.has(n)) { P.ach.add(n); (P.achAt = P.achAt || {})[n] = P.age; } }
 
 // ---------- 특성 ----------
 // 특성 궁합(12단계 보강): 반대 짝(TRAIT_OPPOSITES), 한 묶음에 하나(TRAIT_EXCLUSIVE), 서로 다른 편(TRAIT_SIDES),

@@ -69,6 +69,7 @@
   {"run": "check_yards.cjs", "sec": 20},
   {"run": "check_yardgates.cjs", "sec": 20},
   {"run": "check_rooms.cjs", "sec": 20},
+  {"run": "check_trophy.cjs", "sec": 2},
   {"run": "check_beasts.cjs", "sec": 3},
   {"run": "check_old_save.cjs", "sec": 25},
   {"run": "check_tilecity.cjs --part=0/2", "sec": 160},

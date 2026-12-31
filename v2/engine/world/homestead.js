@@ -12,7 +12,7 @@ W.slots = lv => { const o = new Map(); D.LV[lv].rows.forEach((r, y) => [...r].fo
 const fits = (d, s) => s.w * s.d >= d.s && (d.s < 2 || s.w > 1);
 W.fits = (lv, s) => { const q = W.slots(lv).find(x => x.s === s); return q ? D.MAKE.filter(d => fits(d, q)) : []; };
 // 지도에 앉힐 배치. 짓는 자리에는 재목을 쌓아 둔다
-W.plan = own => { const L = D.LV[own.lv], [c1, c2, wall, fence] = L.look.split(' '), g = L.rows.map(r => [...r]); for (const q of W.slots(own.lv)) { const b = own.b[q.s], d = b && W.def(b.k), wk = own.w && own.w.s === q.s; for (let y = 0; y < q.d; y++) for (let x = 0; x < q.w; x++) g[q.y + y][q.x + x] = wk ? (y ? '.' : 'y') : !d ? '.' : y ? ((d.g2 || '')[x] || '.') : d.g[x] || '.'; } return { id: 'home', c1, c2, wall, fence, z: '', rows: g.map(r => r.join('')) }; };
+W.plan = own => { const L = D.LV[own.lv], [c1, c2, wall, fence] = L.look.split(' '), g = L.rows.map(r => [...r]); for (const q of W.slots(own.lv)) { const b = own.b[q.s], d = b && W.def(b.k), wk = own.w && own.w.s === q.s; for (let y = 0; y < q.d; y++) for (let x = 0; x < q.w; x++) g[q.y + y][q.x + x] = wk ? (y ? '.' : 'y') : !d ? '.' : y ? ((d.g2 || '')[x] || '.') : d.g[x] || '.'; } return { id: 'home', c1, c2, wall, fence, z: '', rows: g.map(r => r.join('')), built: W.slots(own.lv).filter(q => own.b[q.s] && !(own.w && own.w.s === q.s)).map(q => ({ k: own.b[q.s].k, x: q.x, y: q.y, w: q.w, d: q.d })) }; };
 W.key = own => own ? [own.lv, own.i, own.j, ...W.slots(own.lv).map(q => own.w && own.w.s === q.s ? '짓' : (own.b[q.s] || {}).k || '')].join('.') : '';
 W.sum = (P, k) => { const o = P && P.own; if (!o || o.at !== P.place) return 0; let v = 0; for (const s in o.b) { const d = W.def(o.b[s].k); if (d) v += d.fx[k] || 0; } return v; };
 W.mul = (P, k) => 1 + W.sum(P, k);

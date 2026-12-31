@@ -5,7 +5,7 @@
 (G => {
 'use strict';
 const V4 = G.V4 = G.V4 || {}, K = G.TILEKIT, A = V4.roomArt = {}; if (!K || !K.brush) return;
-const iso = K.iso, sh = K.sh, WALL = A.WALL = 104, CUT = A.CUT = 25, DOOR = 74;
+const iso = K.iso, sh = K.sh, WALL = A.WALL = 104, CUT = A.CUT = 25, DOOR = A.DOOR = 74;
 const W1 = '#7a5230', W2 = '#a97b4b', W3 = '#5b3b26', W4 = '#c69c66', DK = '#3d2a1e', RED = '#8f3527', GOLD = '#d3a043', IR = '#7e858a', IRD = '#4b5054', JAR = '#7b5136', JAR2 = '#5d4a3e', CL = '#e9ddc0', PAPER = '#f1e7cd', ST = '#a29a8c', GR = '#66804c', BL = '#4b6d86', STRAW = '#cdb06a';
 const rnd = k => { let h = Math.imul(k | 0, 374761393) + 668265263 | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const brush = (c, s) => K.brush(K.kit.q(c, Math.max(s, .8), { look: {} }));
