@@ -573,5 +573,21 @@
   "sex": "female",
   "src": "cand_B3_jeong_v11_hat.png",
   "srcSha256": "a9b92e3c2135e257ee3e419c6c17aa737b9fc8b8d975ddfa855e831c6f013eb1"
+ },
+ {
+  "id": "P_fbC_2_shadow",
+  "ko": "주인공 여 경국지색 C(사파) · 살수 옷",
+  "age": 24,
+  "sex": "female",
+  "src": "beauty_C2_sa.png",
+  "srcSha256": "6676b6726f5d66598f4c7f1b4b32cdf43c4b2672ba243259cc11f6a866e1ee52"
+ },
+ {
+  "id": "P_fbC_1_sa",
+  "ko": "주인공 여 경국지색 C(사파) · 10~15세",
+  "age": 13,
+  "sex": "female",
+  "src": "out_gC_kid_c0.png",
+  "srcSha256": "951185500251f3268624898315ff529f972b6e131bf084bd1b34ec666391f733"
  }
 ]
