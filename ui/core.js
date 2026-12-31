@@ -931,6 +931,7 @@ function fitFace0(n, P, cand, leadOk) {
     else if (m.officer && boss && !lay) s += 5;
     // 형편 한 단계 차이(8)는 성격 덤(+1·-3)과 동점 폭(2)을 합친 것보다 커야 한다. 6일 때는 부잣집 아버지가 성격만 맞으면 평민 옷으로 나왔다
     if (m.wb != null && wb != null && !job) s -= 8 * Math.abs(m.wb - wb);
+    if (wb === 2 && m.cls === 'civ' && m.wb != null && m.wb < 2 && RICH_ROLE.test(n.role || '')) s -= 24; // 쌀을 꿔 주는 토호가 손을 맞잡은 품팔이꾼 그림으로 나왔다(2026-12-31)
     // 성격이 맞는 그림의 덤은 동점 폭(2) 안: 맞는 그림 하나가 독식하거나, 표시 없는 그림만 남던 문제
     if (mood && m.mood) s += m.mood === mood ? 1 : (mood === 'warm' && m.mood === 'cold') || (mood === 'cold' && m.mood === 'warm') ? -3 : 0;
     if (off) s = nf ? .5 : Math.max(.5, s); // 뒤로 밀 뿐, 달리 맞는 그림이 없으면 쓴다. 세력 사람에게는 남의 일감을 맨 끝으로(상단 아이가 괭이를 메고 나왔다)

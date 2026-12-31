@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8f5d0736e76bb5c83f23c0503047f6be819b430b39044359aa59d2da64cc071d`
+런타임 지문: `7cfb1dc4ab81094730bbdc29496a685aee51d647dc2354e6296b01a5087d1b3d`
 
 ## 도메인별 핵심 경로
 
@@ -1359,7 +1359,7 @@ base: `(없음)`
 | [ui/cityplan.js](../../../ui/cityplan.js) | 116 | v2/index.html #774 |
 | [ui/citywall.js](../../../ui/citywall.js) | 50 | v2/index.html #771 |
 | [ui/compound.js](../../../ui/compound.js) | 87 | v2/index.html #769 |
-| [ui/core.js](../../../ui/core.js) | 2099 | v2/index.html #751 |
+| [ui/core.js](../../../ui/core.js) | 2100 | v2/index.html #751 |
 | [ui/cutscenes.js](../../../ui/cutscenes.js) | 88 | v2/index.html #926 |
 | [ui/estateui.js](../../../ui/estateui.js) | 25 | v2/index.html #762 |
 | [ui/grandart.js](../../../ui/grandart.js) | 31 | v2/index.html #770 |
@@ -1551,7 +1551,7 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 354 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 355 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 84 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 78 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
@@ -1565,7 +1565,7 @@ base: `(없음)`
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
 | [v4/inside.js](../../../v4/inside.js) | 142 | 직접 src 목록 없음 |
 | [v4/marks.js](../../../v4/marks.js) | 58 | 직접 src 목록 없음 |
-| [v4/meet.js](../../../v4/meet.js) | 178 | 직접 src 목록 없음 |
+| [v4/meet.js](../../../v4/meet.js) | 184 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 37 | 직접 src 목록 없음 |
 | [v4/page.js](../../../v4/page.js) | 36 | 직접 src 목록 없음 |
@@ -2120,7 +2120,7 @@ base: `(없음)`
 | [v2/data/arcs_war.js](../../../v2/data/arcs_war.js) | 433 | v2/index.html #450 |
 | [v2/data/biome.js](../../../v2/data/biome.js) | 259 | v2/index.html #520 |
 | [v2/data/boon.js](../../../v2/data/boon.js) | 891 | v2/index.html #624 |
-| [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1679 | v2/index.html #614 |
+| [v2/data/calling/doctor.js](../../../v2/data/calling/doctor.js) | 1680 | v2/index.html #614 |
 | [v2/data/calling/escort.js](../../../v2/data/calling/escort.js) | 832 | v2/index.html #619 |
 | [v2/data/calling/farm.js](../../../v2/data/calling/farm.js) | 933 | v2/index.html #617 |
 | [v2/data/calling/herb.js](../../../v2/data/calling/herb.js) | 991 | v2/index.html #615 |

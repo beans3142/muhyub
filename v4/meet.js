@@ -24,6 +24,12 @@ const SAY = M.SAY = {
     노: { 애: ['못 보던 아이로구나. 누굴 찾느냐?', '오냐, 무슨 일이냐?'], 귀: ['{부름} 아니십니까. 늙은이한테 무슨 일이십니까?'], 평: ['처음 보는 얼굴이군. 무슨 일인가?', '나 말인가? 무슨 일인가?'] },
     아: { 애: ['안녕! 너 처음 본다. 이 동네 살아?', '어, 누구야? 너도 심심해?'], 평: ['누구세요? 우리 엄마는 안에 있어요.', '왜요? 저 아무것도 안 했어요.'] },
     승: { 애: ['안녕, 길을 잃었니?', '혼자 왔구나. 무슨 일이니?'], 평: ['무슨 일로 부르셨습니까?', '예, 말씀하십시오.'] } },
+  // 우리 집 옆에 사는 사람은 말을 처음 섞어도 얼굴은 안다. 「옆집 사내」가 「처음 보는 분」이라고 했다(2026-12-31)
+  이웃: { 남: { 애: ['요 옆집 아이구나. 무슨 일이냐?', '너 저 집 아이지? 심부름 왔냐?'], 귀: ['{부름}, 나오셨습니까? 무슨 일이십니까?'], 평: ['오며 가며 얼굴은 봤소. 무슨 일이오?', '옆집에서 오셨구려. 무슨 일이오?'] },
+    여: { 애: ['옆집 아이구나. 무슨 일이니?', '어, 옆집에서 왔니? 심부름이야?'], 귀: ['{부름}, 나오셨어요? 무슨 일이세요?'], 평: ['옆집 분이시죠? 무슨 일이세요?', '담 너머로만 뵈었네요. 무슨 일이세요?'] },
+    노: { 애: ['옆집 아이로구나. 무슨 일이냐?'], 귀: ['{부름}, 나오셨습니까. 무슨 일이십니까?'], 평: ['옆집 사람이군. 무슨 일인가?'] },
+    아: { 애: ['어, 옆집이다! 너도 심심해?', '너희 집 아까 연기 나더라. 뭐 먹었어?'], 평: ['옆집 분이다. 왜요?'] },
+    승: { 애: ['안녕, 이 동네 아이구나. 무슨 일이니?'], 평: ['무슨 일로 부르셨습니까?'] } },
   다시: { 남: { 애: ['또 너구나. 이번에는 무슨 일이냐?', '오, 왔냐. 뭐 하고 노냐?'], 귀: ['{부름}, 또 나오셨습니까. 무슨 일이십니까?'], 평: ['또 만났소. 무슨 일이오?', '어서 오시오. 오늘은 무슨 일이오?'] },
     여: { 애: ['또 왔니? 오늘은 무슨 일이야?', '너 전에 봤던 아이구나. 무슨 일이니?'], 귀: ['{부름}, 오셨어요? 오늘은 무슨 일이세요?'], 평: ['또 뵙네요. 오늘은 무슨 일이세요?', '아, 전에 뵈었죠. 무슨 일이세요?'] },
     노: { 애: ['그래, 또 왔느냐. 무슨 일이냐?'], 귀: ['{부름}, 또 오셨습니까. 무슨 일이십니까?'], 평: ['또 자네로군. 오늘은 무슨 일인가?'] },
@@ -151,11 +157,11 @@ const play = (P, m) => { const t = M.tie(P, m); if (t.p === Math.floor(F().hour 
 const DUTY = m => m.guard || m.sect || m.band || m.vend || m.hong || m.ring9 || m.post;
 M.start = (P, m, o = {}) => { m.rest = 8; const t = M.tie(P, m), kid = P.age < 13;
   if (DUTY(m)) { C().arm(m, { n: m.n || m.job || '', sub: m.n && m.job !== m.n ? m.job || '' : '', opts: (o.opts || []).concat(duty(P, m)).slice(0, 4), more: o.more }); return V4.town.talk(P, m); }
-  const first = !t.n, now9 = t.t === mo(P); if (!now9) M.warm(P, m, 0, { n: t.n + 1 }); const v = M.tie(P, m).v, what = v < -3 ? '싫음' : night() && (kid || first) ? '밤' : first ? '처음' : v >= 5 ? '반김' : '다시';
+  const first = !t.n, now9 = t.t === mo(P); if (!now9) M.warm(P, m, 0, { n: t.n + 1 }); const v = M.tie(P, m).v, what = v < -3 ? '싫음' : night() && (kid || first) ? '밤' : first ? near(P, m) ? '이웃' : '처음' : v >= 5 ? '반김' : '다시';
   // 내가 한 일이나 내 이름을 들은 사람은 그 말부터 꺼낸다(v4/fame.js)
   if (what !== '싫음' && what !== '밤' && V4.fame && V4.fame.greet && V4.fame.greet(P, m)) return;
   // 아이들은 만나자마자 이름부터 묻는다. 어른은 몇 마디 나눈 뒤에 묻는다(chat)
-  if (first && what === '처음' && kid && kind(m) === '아' && m.name9 && !m.n && H(P.seed + key(m) + '통성명') < .35) { const ask = p => { F().know(P, m); show(P, m, p); }; return show(P, m, '안녕! 너 이름이 뭐야?', { opts: [['이름을 말해 준다', () => ask(`${M.given(P.name)}? 나는 ${M.given(m.name9)}. 뭐 하고 놀 거야?`)], ['너부터 말하라고 한다', () => ask(`나는 ${M.given(m.name9)}. 이제 너 차례야.`)]] }); }
+  if (first && (what === '처음' || what === '이웃') && kid && kind(m) === '아' && m.name9 && !m.n && H(P.seed + key(m) + '통성명') < .35) { const ask = p => { F().know(P, m); show(P, m, p); }; return show(P, m, '안녕! 너 이름이 뭐야?', { opts: [['이름을 말해 준다', () => ask(`${M.given(P.name)}? 나는 ${M.given(m.name9)}. 뭐 하고 놀 거야?`)], ['너부터 말하라고 한다', () => ask(`나는 ${M.given(m.name9)}. 이제 너 차례야.`)]] }); }
   // 제 일로 먼저 말을 꺼내는 사람도 있다
   if (what !== '밤' && what !== '싫음' && !night() && t.k !== mo(P) && H([P.seed, key(m), mo(P), '먼저'].join('|')) < .3) { const k = kind(m), to = k === '아' ? kid ? '애' : '평' : T().of(P, m), l = ASK9.filter(x => x[0] === k && x[1] === to && !(k === '노' && P.age > 44 && /젊은이/.test(x[2]))), cls = meta(m).cls; if (l.length && !/^(beggar|artist)$/.test(cls)) { const x = l[Math.floor(H(P.seed + key(m) + '부탁') * l.length)]; return show(P, m, T().age(m) < 26 ? x[2].replace('우리 애 ', '우리 막내 ').replace('입은 아이예요', '입었어요') : x[2], { opts: x[3].filter(o => !o[4] || (P.wealth || 0) * 1000 >= o[4]).map(o => [o[0], () => { if (o[4]) P.wealth = Math.max(0, Math.round((P.wealth - o[4] / 1000) * 1000) / 1000); if (o[3]) pass(o[3]); M.warm(P, m, o[2], { k: mo(P) }); show(P, m, o[1]); }]) }); } }
   if (now9 && v >= -3 && what === '다시' && H([P.seed, key(m), Math.floor(F().hour)].join('|')) < .4) { C().arm(m, { n: M.call(P, m), opts: M.menu(P, m) }); m.t0 = 1; V4.town.talk(P, m); if (C().open) return; }
