@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `3a3cbf0168b02d599e6882f5e60c9a9500b83f39a1dede8fd3a8645dc80a4d8e`
+런타임 지문: `4de99f7e7ce6193c0f61d2811a02f5fda4b30df962c923ead08b7e49858d3317`
 
 ## 도메인별 핵심 경로
 
@@ -1396,7 +1396,7 @@ base: `(없음)`
 | [ui/suburb.js](../../../ui/suburb.js) | 58 | v2/index.html #775 |
 | [ui/tilealp.js](../../../ui/tilealp.js) | 92 | v2/index.html #812 |
 | [ui/tileband.js](../../../ui/tileband.js) | 94 | v2/index.html #793 |
-| [ui/tilecity.js](../../../ui/tilecity.js) | 972 | v2/index.html #809 |
+| [ui/tilecity.js](../../../ui/tilecity.js) | 991 | v2/index.html #809 |
 | [ui/tileden.js](../../../ui/tileden.js) | 49 | v2/index.html #801 |
 | [ui/tiledojo.js](../../../ui/tiledojo.js) | 105 | v2/index.html #796 |
 | [ui/tilefloor.js](../../../ui/tilefloor.js) | 49 | v2/index.html #797 |
@@ -1416,7 +1416,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #794 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #806 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 267 | v2/index.html #798 |
-| [ui/tileview.js](../../../ui/tileview.js) | 227 | v2/index.html #811 |
+| [ui/tileview.js](../../../ui/tileview.js) | 228 | v2/index.html #811 |
 | [ui/tilewall.js](../../../ui/tilewall.js) | 57 | v2/index.html #790 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #802 |
@@ -1570,7 +1570,7 @@ base: `(없음)`
 | [v4/four_name.js](../../../v4/four_name.js) | 83 | 직접 src 목록 없음 |
 | [v4/garb.js](../../../v4/garb.js) | 17 | 직접 src 목록 없음 |
 | [v4/gift.js](../../../v4/gift.js) | 62 | 직접 src 목록 없음 |
-| [v4/grid.js](../../../v4/grid.js) | 73 | 직접 src 목록 없음 |
+| [v4/grid.js](../../../v4/grid.js) | 72 | 직접 src 목록 없음 |
 | [v4/guard.js](../../../v4/guard.js) | 61 | 직접 src 목록 없음 |
 | [v4/haggle.js](../../../v4/haggle.js) | 53 | 직접 src 목록 없음 |
 | [v4/hands.js](../../../v4/hands.js) | 130 | 직접 src 목록 없음 |
@@ -2543,7 +2543,7 @@ base: `(없음)`
 | [tools/checks/check_v4talk.cjs](../../../tools/checks/check_v4talk.cjs) | 42 | 직접 src 목록 없음 |
 | [tools/checks/check_v4trace.cjs](../../../tools/checks/check_v4trace.cjs) | 47 | 직접 src 목록 없음 |
 | [tools/checks/check_v4view.cjs](../../../tools/checks/check_v4view.cjs) | 33 | 직접 src 목록 없음 |
-| [tools/checks/check_v4walk.cjs](../../../tools/checks/check_v4walk.cjs) | 22 | 직접 src 목록 없음 |
+| [tools/checks/check_v4walk.cjs](../../../tools/checks/check_v4walk.cjs) | 25 | 직접 src 목록 없음 |
 | [tools/checks/check_village.cjs](../../../tools/checks/check_village.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/checks/check_war.js](../../../tools/checks/check_war.js) | 70 | 직접 src 목록 없음 |
 | [tools/checks/check_war_seats.cjs](../../../tools/checks/check_war_seats.cjs) | 39 | 직접 src 목록 없음 |
