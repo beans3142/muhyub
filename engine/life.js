@@ -426,7 +426,18 @@ function* commitYear(P) {
     // 세계가 돌면 그 세계의 장문 교체를 따른다. 세계 없이 돌 때만 확률로 본다
     const wf = m && P.world && P.world.F && P.world.F[m.fid], wl = wf && wf.leader;
     const shift = mf && mf.lad === 'sect' && m.kind === '정식' && m.rank < 4 && genOf(m) > 1 && (wf ? !!wl && wl.from > (m.genY || m.since) && wl.from - (m.genY || m.since) >= 8 : P.year - (m.genY || m.since) >= 10 && P.age >= 20 && P.R() < 0.25);  /* 같은 대 안에서 장문이 잇달아 바뀌면 항렬은 그대로다 */
-    if (shift) {
+    if (P.walks) {
+      if (mf && mf.lad === 'sect' && m.kind === '정식' && m.rank < 4 && wl) {
+        const d = genOf(m) > 1 ? LIFE.genShift(P, m.fid, m.genY || m.since, P.year) : 0, fresh = wl.from > m.since && wl.from >= P.year - 1 && m.headY !== wl.from && wl.name !== P.name, who = `${mf.n}의 ${LIFE.ED.headTitle(mf)} 자리를 ${J(wl.name, '이가')} 이었다.`;
+        if (d) {
+          const g = Math.max(1, genOf(m) - d), near = Math.abs((wl.age || 60) - P.age) <= 12; m.gen = g;
+          say(P, near ? `${who} 내 또래에서 나온 수장이다. 윗대 어른들이 뒤로 물러나고, 내 항렬은 이제 <b>${J(GEN_NAME[g], '으로')}</b> 불린다.`
+            : `${who} 전 수장보다 아랫대 사람이라 사형제들이 장로가 되고 그 제자들이 일대가 되었다. 내 항렬도 올라 <b>${J(GEN_NAME[g], '이가')}</b> 되었다.${g === 1 ? ' 이제 문파의 기둥 소리를 듣는 대다.' : ''}`, 'big');
+          for (const b of P.bonds || []) if (b.g9 && b.alive !== false && b.fid === m.fid && /[일이삼]대제자$/.test(b.title || '')) b.title = `${mf.n} ${GEN_NAME[houseGen(P, b)]}`; /* 사형제도 같은 날 오른다. 해마다 보는 자리만 믿으면 한 해 늦는다 */
+        } else if (fresh) say(P, `${who} 전 수장과 같은 항렬이라 아래 제자들의 항렬은 그대로다.`, 'path');
+        m.genY = P.year; if (fresh) m.headY = wl.from;
+      }
+    } else if (shift) {
       const g = genOf(m) - 1; m.gen = g; m.genY = wl ? wl.from : P.year;
       say(P, `${wl ? `${wl.from < P.year ? `${P.age - (P.year - wl.from)}세 때의 일이다. ` : ''}${mf.n}의 장문인 자리가 ${wl.name}에게 넘어갔다.` : `${mf.n}의 장문인이 자리를 물려주었다.`} 새 장문인의 사형제들이 장로가 되고 그 제자들이 일대가 되니, 내 항렬도 한 대 올라 <b>${J(GEN_NAME[g], '이가')}</b> 되었다. ${g === 1 ? '이제 문파의 기둥 소리를 듣는 대다.' : `새로 든 아이들이 나를 ${P.sex === 'f' ? '사고' : '사숙'}라 부르기 시작했다.`}`, 'big');
     } }
@@ -2266,10 +2277,31 @@ function accessGrade(P) {
 const DISC_LV = { 외문제자: 0, 입문제자: 0, 삼대제자: 0, 평제자: 1, 내문제자: 2, 진산제자: 3, 친전제자: 4, 직전제자: 4, 대제자: 5, 속가제자: 99 };
 const discUp = (m, d) => { if (d && (DISC_LV[d] ?? 0) > (DISC_LV[m.disc] ?? -1)) { m.disc = d; return true; } return false; };
 // 칭호는 배분(일대·이대·삼대제자)이고, 진산·내문·친전 같은 신분은 따로 본다(2026-12-03 사용자: 삼대·이대·일대제자를 쓰고 싶다, 진산과는 별개다)
-const GEN_NAME = ['', '일대제자', '이대제자', '삼대제자'];
+const GEN_NAME = ['', '일대제자', '이대제자', '삼대제자', '사대제자'];
 // 배분은 m.gen만 본다. 신분(친전·진산)으로 배분을 짐작하지 않는다(2026-12-16: 친전제자 신분만으로 일대제자 칭호가 붙었다)
 const genOf = m => m.gen || 3;
 LIFE.genOf = genOf;
+// 항렬은 새 장문인이 어느 대의 사람이냐로 오른다(2027-01-01 사용자: 지금 장문인의 항렬을 따진다. 다섯 해 만에 바뀌어도 되고, 같은 항렬끼리 이을 수도 있다).
+// 앞 장문인의 사형제가 이으면 몇 해 만이든 그대로이고, 아랫대가 이으면 그만큼 오른다. 전에는 여덟 해가 지났는지만 보았고, 사형제는 그마저 따르지 않고 나이로만 올랐다.
+// 대는 태어난 해로 가늠한다(한 대가 열아홉 해쯤). 나이 차가 커도 사형제라고 적힌 사람은 SAME9에 둔다. from~to 사이에 몇 대 올랐나. 지도 화면에서만 쓴다
+const SAME9 = { 혜광: 1, 맹상: 1 }; // 혜광은 혜공의 사제, 맹상은 엄도명의 사제(v2/data/people.js, leads.js)
+LIFE.genShift = function (P, fid, from, to) {
+  let ref = null, n = 0;
+  for (const x of (P.world && P.world.leaders && P.world.leaders[fid]) || []) {
+    if (x.from > to) break; const q = (G.V2_PEOPLE || []).find(p => p.name === x.name && p.fid === fid) || (G.V2_PEERS || []).find(p => p.name === x.name && p.fid === fid), b = q ? q.born : x.b != null ? x.b : x.from - 62;
+    if (ref == null || x.from <= 1489) { ref = b; continue; } /* 첫해의 장문이 기준이다 */
+    if (SAME9[x.name] || b - ref <= 12) continue; if (x.from > from) n += Math.max(1, Math.round((b - ref) / 19)); ref = b;
+  }
+  return n;
+};
+// 내 사문 사람의 항렬. 같은 대는 나와 같은 해에 오르고, 윗대와 아랫대는 나이로 보되 내 항렬을 넘나들지 않는다
+function houseGen(P, n) {
+  const ageG = { kid: 4, gen3: 3, gen2: 2, gen1: 1, elder: 1 }[GEN_OF_AGE(n.age || 0)], r = `${n.role || ''} ${(n.rels || []).join(' ')}`, gap = (n.age || 0) - P.age, mine = genOf(P.member);
+  const d = /사숙|사백|사고|사조|스승|사부|교두|사범|장로|원로|당주|각주|원주/.test(r) ? -1 : /사질|사손|거둔 아이|제자(?: |$)/.test(r.replace(/[^ ]*의 제자/g, '').replace(/[일이삼사오]대제자/g, '')) ? 1 : /사형|사저|사제|사매/.test(r) ? 0 : gap > 12 ? -1 : gap < -12 ? 1 : 0;
+  if (d) return clamp(d < 0 ? Math.min(ageG, mine - 1) : Math.max(ageG, mine + 1), 1, 4);
+  const fid = P.member.fid; if (!n.g9 || n.g9.f !== fid) n.g9 = { f: fid, g: mine, y: P.year }; /* 내가 장로의 제자가 되어 항렬을 건너뛰어도 사형제는 제 항렬에 남는다 */
+  return Math.max(1, n.g9.g - LIFE.genShift(P, fid, n.g9.y, P.year));
+}
 // 사문 안에서 부르는 말(2026-12-09 사용자: 스무 살에 마흔여섯 사형, 사고·사저·태사조·도호). up = 그가 나보다 몇 대 위인가.
 // 같은 대는 들어온 순서(older): 사형·사저·사제·사매. 한 대 위는 사부보다 먼저 든 이가 사백, 뒤에 든 이가 사숙, 여자는 사고. 두 대 위는 사조, 세 대 위는 태사조.
 // 한 대 아래는 사질. 도가·불가의 이름(○○자·○○ 진인·○○ 대사)은 이름 자체가 부르는 말이라 그대로 둔다
@@ -8272,6 +8304,8 @@ const GREAT_TIER = ['nineTop', 'nine', 'clan5', 'big', 'demon', 'league'];
 LIFE.hwaOpen = (P, n) => (n.age || 0) >= 50 && !!n.fid && !!G.SEAT_REALMS && GREAT_TIER.includes(G.SEAT_REALMS.tierOf(facDef(n.fid))) || (n.age || 0) >= 40 && (P.realm >= 6 ? 1 : 0) + P.bonds.filter(x => x !== n && x.alive && x.realm >= 6).length < topSeats(P)[6];
 function npcLife(P, n) {
   if (n.saga || n.captive) return;
+  // 「화산파 이대제자」처럼 역할 이름이 곧 항렬인 사람도 그 문파의 세대를 따라 오른다. 만난 날의 항렬을 평생 달고 있었다
+  if (P.walks && n.fid && !n.v2id) { const r9 = /^(.*?)([일이삼])대제자$/.exec(n.role || ''); if (r9) { if (!n.r9 || n.r9.f !== n.fid || n.r9.t !== n.role) n.r9 = { f: n.fid, g: '일이삼'.indexOf(r9[2]) + 1, y: P.year, t: n.role }; const g = Math.max(1, n.r9.g - LIFE.genShift(P, n.fid, n.r9.y, P.year)), t = r9[1] + GEN_NAME[g]; if (t !== n.role) { n.role = t; n.r9 = { f: n.fid, g, y: P.year, t }; } } }
   capRealm(P, n);
   if (!n.rels.some(r => CLOSE.includes(r) || SIB.includes(r))) { if (n.realm > 0 || n.martial) { trainRise(P, n, false, true); } return; }
   if (n.tal == null) n.tal = LIFE.GROW ? LIFE.GROW.tal(P, n) : (0.3 + P.R() * 0.9) * (0.85 + 0.15 * vigorOf(P)); // 재질은 지금 경지와 나이에 맞게 짐작한다
@@ -8282,7 +8316,8 @@ function npcLife(P, n) {
   const houseKin = (n.rels.includes('형제자매') || !!n.kinOf) && !!P.flags.houseKin && n.fid === P.flags.houseKin.fid;
   if (nf && (['sect', 'clan'].includes(nf.lad) || houseKin) && n.martial && (houseKin || n.rels.some(r => SIB.includes(r)))) {
     const gen = GEN_OF_AGE(n.age || 0), elder = gen === 'elder' && n.realm >= 5;
-    const t = !['sect', 'clan'].includes(nf.lad) ? null : nf.lad === 'clan' ? (elder ? `${nf.n}의 장로` : null) : elder ? `${nf.n} 장로` : gen === 'elder' ? `${nf.n} 일대제자` : `${nf.n} ${{ kid: '어린 제자', gen3: '삼대제자', gen2: '이대제자', gen1: '일대제자' }[gen]}`;
+    const own9 = P.walks && nf.lad === 'sect' && P.member && P.member.fid === n.fid && P.member.kind === '정식';
+    const t = !['sect', 'clan'].includes(nf.lad) || P.walks && (n.v2id || n.instHead || n.title === `${nf.n} 대제자`) /* 이름난 사람과 맡은 자리가 있는 사람은 그 자리로 부른다 */ ? null : own9 && !elder && gen !== 'kid' ? `${nf.n} ${GEN_NAME[houseGen(P, n)]}` : nf.lad === 'clan' ? (elder ? `${nf.n}의 장로` : null) : elder ? `${nf.n} 장로` : gen === 'elder' ? `${nf.n} 일대제자` : `${nf.n} ${{ kid: '어린 제자', gen3: '삼대제자', gen2: '이대제자', gen1: '일대제자' }[gen]}`;
     if (t && n.title !== t) { const was = n.title; n.title = t; if (elder && was) newsOf(P, n, `${nf.n}의 장로가 되었다.`); }
     // 룡·봉은 용봉지회에서 사문을 대표해 순위에 든 후기지수의 이름이다. 절정에 올랐다고 저절로 붙지 않는다
     if ((nf.prestige || 1) >= 2 && n.realm >= 4 && !n.sectEp && !n.yb && (n.age || 0) <= 30) {

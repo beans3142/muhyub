@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `df02498af13612e8c641325d8472dd0ed266d00f0436630f8323bc130d023caf`
+런타임 지문: `065e2fb4d2ba3ce7ffd3d7de7d9ca457ac9143a1edebbbc42459094d347e39a1`
 
 ## 도메인별 핵심 경로
 
@@ -1301,7 +1301,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11394 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11429 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1502,7 +1502,7 @@ base: `(없음)`
 | [v2/engine/systems/mentor.js](../../../v2/engine/systems/mentor.js) | 239 | v2/index.html #464 |
 | [v2/engine/systems/mind.js](../../../v2/engine/systems/mind.js) | 168 | v2/index.html #638 |
 | [v2/engine/systems/poison.js](../../../v2/engine/systems/poison.js) | 63 | v2/index.html #747 |
-| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1428 | v2/index.html #455 |
+| [v2/engine/v2.js](../../../v2/engine/v2.js) | 1441 | v2/index.html #455 |
 | [v2/engine/world/afterwar.js](../../../v2/engine/world/afterwar.js) | 18 | v2/index.html #460 |
 | [v2/engine/world/awol.js](../../../v2/engine/world/awol.js) | 77 | v2/index.html #652 |
 | [v2/engine/world/chart.js](../../../v2/engine/world/chart.js) | 112 | v2/index.html #657 |
@@ -2537,6 +2537,7 @@ base: `(없음)`
 | [tools/checks/check_v4even.cjs](../../../tools/checks/check_v4even.cjs) | 53 | 직접 src 목록 없음 |
 | [tools/checks/check_v4known.cjs](../../../tools/checks/check_v4known.cjs) | 35 | 직접 src 목록 없음 |
 | [tools/checks/check_v4mood.cjs](../../../tools/checks/check_v4mood.cjs) | 37 | 직접 src 목록 없음 |
+| [tools/checks/check_v4rank.cjs](../../../tools/checks/check_v4rank.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/checks/check_v4say.cjs](../../../tools/checks/check_v4say.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 67 | 직접 src 목록 없음 |
 | [tools/checks/check_v4seat.cjs](../../../tools/checks/check_v4seat.cjs) | 14 | 직접 src 목록 없음 |
@@ -2558,7 +2559,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 71 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 157 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 158 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 672 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 181 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
