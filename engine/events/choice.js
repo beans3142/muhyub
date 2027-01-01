@@ -670,15 +670,17 @@ function* dpFight(P, n) {
 }
 function* goSlay(P, s, bury) {
   const I = LIFE._in, J = I.J, n = s.n, so = s.so || { eyes: 2, back: { lv: 0 } };
+  if (LIFE.TRACE && P.walks) P._killCtx = bury ? { secret: true } : null;
   const res = yield* dpFight(P, n); if (res === 'dead') return;
+  const dark = res === 'win' && !!LIFE.TRACE && LIFE.TRACE.dark(P, n, {}, bury); if (dark) { yield* LIFE.TRACE.killed(P, n, {}, { bury }); if (!P.alive) return; } // v4: 본 사람이 없으면 이름도 뒤탈도 없다(v4/trace.js)
   if (res === 'win' && bury) {
     I.say(P, `${J(n.name, '은는')} 그날 이후 아무 데서도 보이지 않았다. 흙을 덮은 자리에 마른 잎을 쓸어 두었다.`, 'ng', P.month);
-    I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * 0.15), 'infamy');
+    if (!dark) I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * 0.15), 'infamy');
   }
   if (res === 'win' && !bury) {
-    I.say(P, I.pk(P, [`${J(n.name, '이가')} 말을 끝맺기 전에 칼이 먼저 지나갔다. 둘러선 사람들이 숨을 죽였다.`, `${J(n.name, '은는')} 내 앞에서 그런 말을 한 마지막 사람이 되었다.`, `피 묻은 칼날을 ${n.name}의 옷자락에 닦았다. 누구도 입을 열지 않았다.`]), 'ng', P.month);
-    I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * (0.4 + 0.2 * so.eyes)), 'infamy'); // 보는 눈이 많을수록 소문이 크다
-    if (s.mine && LIFE.expel && !(P.cult && P.member && (LIFE._in.facDef(P.member.fid) || {}).lad === 'demon')) LIFE.expel(P, `같은 문 사람 ${J(n.name, '을를')} 벴다.`); /* 강자존의 교에서는 띠를 건 결투에서 벤 것이 죄가 아니다(engine/cultivation/cult.js duel) */
+    if (!dark) I.say(P, I.pk(P, [`${J(n.name, '이가')} 말을 끝맺기 전에 칼이 먼저 지나갔다. 둘러선 사람들이 숨을 죽였다.`, `${J(n.name, '은는')} 내 앞에서 그런 말을 한 마지막 사람이 되었다.`, `피 묻은 칼날을 ${n.name}의 옷자락에 닦았다. 누구도 입을 열지 않았다.`]), 'ng', P.month);
+    if (!dark) I.addFame(P, Math.round((40 + 25 * (n.realm || 0)) * (0.4 + 0.2 * so.eyes)), 'infamy'); // 보는 눈이 많을수록 소문이 크다
+    if (!dark && s.mine && LIFE.expel && !(P.cult && P.member && (LIFE._in.facDef(P.member.fid) || {}).lad === 'demon')) LIFE.expel(P, `같은 문 사람 ${J(n.name, '을를')} 벴다.`); /* 강자존의 교에서는 띠를 건 결투에서 벤 것이 죄가 아니다(engine/cultivation/cult.js duel) */
   }
   if (res === 'win') {
     // 씨앗: 핏줄의 복수(보는 눈이 많을수록 누가 했는지 알려진다), 뒷배의 추격(큰 소속일수록). 숨은 뒷배도 똑같이 온다
@@ -687,7 +689,7 @@ function* goSlay(P, s, bury) {
     if (f && bk.lv >= 2 && I.makeNpc && P.R() < 0.14 * bk.lv * (bury ? 0.5 : 1)) {
       const h = I.makeNpc(P, `${f.n}의 추격자`, [0, 1], { fac: f }); h.org = f.n; h.fid = f.id;
       I.addHook(P, { k: '사문의 추격', n: h, due: P.year + 1 + Math.floor(P.R() * 3), why: `${f.n} 사람 ${J(n.name, '을를')} 벤 일`, u: { fid: f.id } });
-      if (I.repAdd) I.repAdd(P, f.id, -30);
+      if (I.repAdd && !dark) I.repAdd(P, f.id, -30);
     }
   } else if (res !== 'win') I.say(P, res === 'fled' ? `${J(n.name, '을를')} 베지 못하고 몸을 뺐다. 칼을 먼저 뽑은 것은 나다. 이 일은 끝나지 않았다.` : `${J(n.name, '을를')} 베러 들었다가 도리어 쓰러졌다. 내 눈이 틀렸다. ${J(n.name, '이가')} 칼끝을 내 목에 대었다가 거두었다. "다음은 없다."`, 'ng', P.month);
 }

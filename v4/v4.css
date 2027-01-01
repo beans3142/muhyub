@@ -176,3 +176,5 @@ body.v4 #market .mk-act{display:flex;flex-wrap:nowrap}body.v4 #market .mk-act bu
 body.v4 #market[data-k="약방"] .mk-pic{height:88px}
 /* 끝맺음 화면 구석의 「로그인」이 브라우저의 기본 파란 글씨로 어둠에 묻혔다 */
 body.v4 #account-records a{color:var(--tx2)}
+/* 대본이 홀수로 묻는 자리: 마지막 것을 두 칸에 걸쳐 빈칸을 남기지 않는다(2026-12-31 사용자) */
+#v4chat .op>:last-child:nth-child(odd):not(:only-child),body.v4 #decision.scene-decision .opts [data-i]:not(.bk9):not(#contBtn):last-child:nth-child(odd):not(:only-child){grid-column:1/-1}

@@ -61,6 +61,7 @@
 | design-reference | [docs/design/systems/choice-pool.md](../../../docs/design/systems/choice-pool.md) | 선택지 뽑기 (engine/events/pool.js) | — |
 | design-reference | [docs/design/systems/codex.md](../../../docs/design/systems/codex.md) | 인물첩 | — |
 | design-reference | [docs/design/systems/heart.md](../../../docs/design/systems/heart.md) | 성정 | — |
+| design-reference | [docs/design/systems/known.md](../../../docs/design/systems/known.md) | 드러난 강함 | — |
 | design-reference | [docs/design/systems/life-titles-system.md](../../../docs/design/systems/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
 | design-reference | [docs/design/systems/mentor.md](../../../docs/design/systems/mentor.md) | 후진 양성과 도움 주고받기 | — |
 | design-reference | [docs/design/systems/realm-baseline.md](../../../docs/design/systems/realm-baseline.md) | v2 초기 경지 기준 | cultivation |
@@ -68,7 +69,9 @@
 | design-reference | [docs/design/systems/situ.md](../../../docs/design/systems/situ.md) | 처지 읽기 (engine/events/situ.js, LIFE.SITU) | — |
 | design-reference | [docs/design/systems/stats.md](../../../docs/design/systems/stats.md) | 스탯 정리 | — |
 | design-reference | [docs/design/systems/status-system.md](../../../docs/design/systems/status-system.md) | 상태이상·독학·속성 운용 체계 | combat |
+| design-reference | [docs/design/systems/toll.md](../../../docs/design/systems/toll.md) | 이름값 | — |
 | design-reference | [docs/design/systems/tournaments.md](../../../docs/design/systems/tournaments.md) | 대회 출전·예선·본선 | reputation |
+| design-reference | [docs/design/systems/trace.md](../../../docs/design/systems/trace.md) | 단서 | — |
 | design-reference | [docs/design/systems/traits-k50.md](../../../docs/design/systems/traits-k50.md) | 무협 클리셰 특성 100종 초안 (타고난 50 + 후천 50) | — |
 | design-reference | [docs/design/systems/v2-arms.md](../../../docs/design/systems/v2-arms.md) | ver 2 병기와 기보 | cultivation |
 | design-reference | [docs/design/systems/v2-arts.md](../../../docs/design/systems/v2-arts.md) | ver 2 무공 | cultivation |
@@ -112,11 +115,13 @@
 | design-reference | [docs/design/world/v3-world-prd.md](../../../docs/design/world/v3-world-prd.md) | v3 세계: 시드로 만드는 천하와 세력 지도 — 요구사항(PRD) | — |
 | design-reference | [docs/design/world/v3-world-story.md](../../../docs/design/world/v3-world-story.md) | v3 세계 층 2판: 사람이 일을 만든다 | — |
 | design-reference | [docs/design/world/v3-world-tech.md](../../../docs/design/world/v3-world-tech.md) | v3 세계: 시드 배치 층과 세력 지도 — 기술 설계 | — |
+| design-reference | [docs/design/world/v4-air.md](../../../docs/design/world/v4-air.md) | 고을의 분위기 | — |
 | design-reference | [docs/design/world/v4-done.md](../../../docs/design/world/v4-done.md) | v4 마감표 | — |
 | design-reference | [docs/design/world/v4-feedback-plan.md](../../../docs/design/world/v4-feedback-plan.md) | v4 피드백 정리와 해결 계획 | — |
 | design-reference | [docs/design/world/v4-forms.md](../../../docs/design/world/v4-forms.md) | v4에서 사건이 벌어지는 꼴 | v4 |
 | design-reference | [docs/design/world/v4-map-walk.md](../../../docs/design/world/v4-map-walk.md) | v4: 지도 위에서 걸어 다니며 사는 화면 | v4 |
 | design-reference | [docs/design/world/v4-piece-style.md](../../../docs/design/world/v4-piece-style.md) | 인물 말의 생김새 규칙 | — |
+| design-reference | [docs/design/world/v4-react.md](../../../docs/design/world/v4-react.md) | 일이 났을 때 사람들이 하는 짓 | — |
 | design-reference | [docs/design/world/village.md](../../../docs/design/world/village.md) | 난 마을과 행동 반경, 주인공의 속 | — |
 | design-reference | [docs/design/world/war-minds.md](../../../docs/design/world/war-minds.md) | 전쟁을 움직이는 사람들 | world |
 | design-reference | [docs/ev-ledger/README.md](../../../docs/ev-ledger/README.md) | 사건 정리 대장 | — |

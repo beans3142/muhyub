@@ -11,21 +11,21 @@ const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) run(m[1]);
 const LIFE = G.LIFE; LIFE.init(); LIFE.POOL.MAX = 6; LIFE.POOL.SAME = 1; G.V4 = { town: { shops: [1, 2, 3, 4] } };
-for (const f of ['later', 'more', 'heart_book', 'heart', 'four', 'four_asks', 'four_me', 'four_mix', 'mourn', 'nest', 'garb', 'hands', 'fauna_draw', 'fauna_more', 'fauna', 'hunt']) run(`v4/${f}.js`);
+for (const f of ['later', 'more', 'heart_book', 'heart', 'known', 'four', 'four_asks', 'four_me', 'four_mix', 'four_name', 'mourn', 'nest', 'garb', 'hands', 'fauna_draw', 'fauna_more', 'fauna', 'hunt']) run(`v4/${f}.js`);
 for (const m of fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/(?:more|scenes?)(?:\/\w+)?\.js)'/g)) run(m[1]);
 const plain = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ''), lab = o => plain(Array.isArray(o) ? o[0] : o), O = LIFE.POOL;
-const GAPS = 2525;
+const GAPS = 2474;
 const shown = (P, q, l) => l, free = q => LIFE.FOUR.free(q);
-const bad = new Map(), few = new Map(), hits = { 물음: 0, 섞: 0, 나: 0, 칼: 0 }, count = {}, t0 = Date.now(), ST = ['jeong', 'shaolin', 'namgung', 'tang', 'sa', 'nokrim', 'river', 'ma', 'bingung', 'guan', 'il', 'village']; let lives = 0;
+const bad = new Map(), few = new Map(), hits = { 물음: 0, 섞: 0, 나: 0, 이름: 0, 칼: 0 }, count = {}, t0 = Date.now(), ST = ['jeong', 'shaolin', 'namgung', 'tang', 'sa', 'nokrim', 'river', 'ma', 'bingung', 'guan', 'il', 'village']; let lives = 0;
 const see = (P, q, l, ask) => { const v = shown(P, q, l), n = v.length; count[n] = (count[n] || 0) + 1; if (n < 4 && !(q.options && free(q) || q.sys && !q.fork)) { const k = `${plain(ask).slice(0, 24)}: ${v.map(o => lab(o).slice(0, 26)).join(' / ')}`; few.set(k, (few.get(k) || 0) + 1); } const t = v.map(lab); if (n > 8) bad.set(`여덟을 넘음: ${t.join(' / ')}`, 1); if (new Set(t).size < n && !free(q)) bad.set(`같은 글이 둘: ${t.join(' / ')}`, 1); for (const x of t) if (/\{|undefined|\bnull\b/.test(x)) bad.set(`덜 채운 글: ${x}`, 1); return v; };
 // 보탠 길을 그대로 집어낸다
 let added = []; { const w0 = LIFE.FOUR.ways; LIFE.FOUR.ways = function () { return added = w0.apply(this, arguments); }; }
-const from9 = y => y.w.id && LIFE.FOUR.NET.includes(y.w) ? '칼' : LIFE.FOUR.MIX.includes(y.w) ? '섞' : LIFE.FOUR.ME.includes(y.w) ? '나' : '물음';
+const from9 = y => y.w.id && LIFE.FOUR.NET.includes(y.w) ? '칼' : LIFE.FOUR.MIX.includes(y.w) ? '섞' : LIFE.FOUR.ME.includes(y.w) ? '나' : LIFE.FOUR.NAME.includes(y.w) ? '이름' : '물음';
 for (let s = from; s < to && Date.now() - t0 < sec * 1000; s++) {
   const P = G.V2.create({ seed: s * 31 + 7, start: ST[s % 12] }); P.walks = 1; P.auto = false; const g = LIFE.run(P); let r, k = 0, want = null; lives++;
   try { r = g.next(); while (!r.done && P.alive && k++ < 60000 && Date.now() - t0 < sec * 1000) {
     const v = r.value; let a = null;
-    if (want) { const said = P.log.slice(-3).flatMap(c => c.lines || []).concat(P._sayLater || []).map(x => plain(x.t)).join(' ').replace(/[^가-힣]/g, ''); if (P.alive && !want.w.go && !want.r.concat(want.no || []).filter(Boolean).some(t => said.includes(plain(t).replace(/[^가-힣]/g, '').slice(0, 9)))) bad.set(`결과 글이 없음: ${want.t}`, 1); hits[from9(want)]++; want = null; }
+    if (want) { const said = P.log.slice(-3).flatMap(c => c.lines || []).concat(P._sayLater || []).map(x => plain(x.t)).join(' ').replace(/[^가-힣]/g, ''); if (P.alive && !want.w.go && !want.r.concat(want.no || []).filter(Boolean).some(t => { const q = plain(t).replace(/[^가-힣]/g, ''); return said.includes(q.slice(0, 9)) || said.includes(q.slice(-9)); /* 통성명 전인 사람의 이름은 「노파」처럼 가려져 나온다. 그래서 첫머리나 끝머리 하나가 맞으면 된다 */ })) bad.set(`결과 글이 없음: ${want.t}`, 1); hits[from9(want)]++; want = null; }
     const l = v && (v.talk ? v.talk.opts : v.options), q = v && v.talk ? { who: v.talk.npc, ask: '' } : v;
     if (l && l.length) { see(P, q, l, v.talk ? v.talk.title : v.ask); const x = added.filter(y => l.some(o => lab(o) === y.t)); added = [];
       if (x.length && Math.random() < .5) { want = x[Math.floor(Math.random() * x.length)]; a = l.findIndex(o => lab(o) === want.t); } else a = v.talk || Math.random() < .5 ? Math.floor(Math.random() * l.length) : LIFE.autoPick(P, l, Math.random); }

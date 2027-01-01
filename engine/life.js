@@ -1651,6 +1651,7 @@ function* fight(P, n, opts = {}) {
   if (!opts.noGap) { const g = yield* realmGap(P, n, '싸움', opts, per); if (g) return g; }
   if (LIFE.TI) LIFE.TI.sideSpar(P, n, opts); // 정파는 마두·공적과 비무하지 않는다
   if (LIFE.onFight) LIFE.onFight(P, n, opts);
+  if (LIFE.KNOWN && P.walks) yield* LIFE.KNOWN.before(P, n, opts); // 누가 보고 있고 얼마나 보일까(v4/known.js)
   // 비무에서 사생결단(2026-12-01): 상대를 죽이려 들면 이겨도 강호가 용서하지 않는다(engine/events/depth.js D.sparResolve·afterFight)
   if (opts.spar && LIFE.D && (yield* LIFE.D.sparResolve(P, n))) { res = '사생결단'; opts.sparKill = true; }
   // 25단계: 손으로 하는 싸움은 장면으로 나눈다(engine/events/scene.js). 장면이 마지막에 이 함수를 noScene으로 다시 부른다
@@ -1855,7 +1856,7 @@ function* fight(P, n, opts = {}) {
     else if (opts.lethal && win && P.alive && n.alive !== false && !n.saga && !n.legend && !opts.quiet && !n.beast && !opts.slay && !opts.noSpare) killed = yield* spareAsk(P, n, opts); /* slay: 처음부터 죽이러 든 싸움(engine/events/choice.js 막장 길)은 다시 묻지 않는다 */
     /* 짐승은 무릎 꿇고 피를 토하며 「다시 내 앞에 서지 마라」고 하지 않는다. 쓰러지거나 달아난다(2026-12-16 정독: 영초를 지키는 흰 원숭이가 소매로 입가를 훔치고, 다섯 해 뒤 설욕하러 왔다) */
     else if (opts.lethal && win && P.alive && n.alive !== false && n.beast && !opts.quiet) { killed = P.R() < 0.5; if (killed) { n.alive = false; say(P, pk(P, [`${J(n.name, '이가')} 마지막으로 한 번 몸을 떨더니 움직이지 않았다.`, `${J(n.name, '이가')} 길게 울고는 쓰러졌다. 다시 일어나지 않았다.`]), 'muted'); } else { n.fled = P.year; say(P, pk(P, [`${J(n.name, '이가')} 피를 흘리며 바위틈으로 달아났다. 쫓지 않았다.`, `${J(n.name, '이가')} 비틀거리며 숲으로 사라졌다. 다시는 이 벼랑에 오지 않을 것이다.`]), 'muted'); } }
-    if (opts.lethal && win && (killed === true || (killed === null && (stage === '대승' || P.R() < 0.4)))) { P.kills = (P.kills || 0) + 1; c.lastKill = P.year; if (P.v2) P.v2.lastKill = { n: n && n.name && (P.bonds || []).includes(n) ? n.name : null, y: P.year }; if (LIFE.EP) LIFE.EP.onKill(P, n); if (LIFE.KS) LIFE.KS.onKill(P, n); if (LIFE.MAD) LIFE.MAD.onKill(P, n, opts); /* 마공 심법은 죽인 자의 기운을 빨아들인다 */ if ((n.t !== '마' && n.t !== '사') || (P.member && (facDef(P.member.fid).rules || []).includes('살생 금지'))) ruleBreak(P, '살생', `${J(n.name, '을를')} 베었다`, Object.assign({ n, battle: !!opts.battle, excuse: !opts.spar && (merciless || n.t === '마' || n.t === '사' || (n.rels || []).includes('원수') || /추격|쫓아온|쫓는|자객|살수|복면|습격/.test(n.role || '')) /* 상대가 먼저 목숨을 노린 싸움(원수·추격자·자객)도 참작한다(2026-12-03 Q13 검증: 200생 참작 0회) */ }, P._killCtx || {})); P._killCtx = null; }
+    if (opts.lethal && win && (killed === true || (killed === null && (stage === '대승' || P.R() < 0.4)))) { P.kills = (P.kills || 0) + 1; c.lastKill = P.year; if (P.v2) P.v2.lastKill = { n: n && n.name && (P.bonds || []).includes(n) ? n.name : null, y: P.year }; if (LIFE.EP) LIFE.EP.onKill(P, n); if (LIFE.KS) LIFE.KS.onKill(P, n); if (LIFE.MAD) LIFE.MAD.onKill(P, n, opts); if (LIFE.TRACE && P.walks && LIFE.TRACE.dark(P, n, opts, !!(P._killCtx && P._killCtx.secret))) { yield* LIFE.TRACE.killed(P, n, opts, P._killCtx); if (!(P._killCtx && P._killCtx.tried)) P._killCtx = { secret: true }; } /* 마공 심법은 죽인 자의 기운을 빨아들인다 */ if ((n.t !== '마' && n.t !== '사') || (P.member && (facDef(P.member.fid).rules || []).includes('살생 금지'))) ruleBreak(P, '살생', `${J(n.name, '을를')} 베었다`, Object.assign({ n, battle: !!opts.battle, excuse: !opts.spar && (merciless || n.t === '마' || n.t === '사' || (n.rels || []).includes('원수') || /추격|쫓아온|쫓는|자객|살수|복면|습격/.test(n.role || '')) /* 상대가 먼저 목숨을 노린 싸움(원수·추격자·자객)도 참작한다(2026-12-03 Q13 검증: 200생 참작 0회) */ }, P._killCtx || {})); P._killCtx = null; }
     if (stage === '대패') { c.대패 = P.year; c.대패들 = (c.대패들 || []).filter(y => y > P.year - 5).concat(P.year); if (opts.lethal && !check(P, '정신력', 55).ok) c.겁 = P.year; }
     if ((opts.lethal || opts.wasLethal) && win) c.생사승 = (c.생사승 || 0) + 1;
     if (win && P.alive && !opts.spar) afterBeatBacked(P, n);
@@ -2079,6 +2080,7 @@ function addFame(P, base, kind = 'fame') {
   else if (base < 0) add = base * 10;
   else add = (base * (P.v2 ? 2.6 : 1) /* 이름을 얻을 일이 줄어든 만큼 하나의 무게를 키운다(2026-12-26) */ * FAME_K[lvR] + cur * (P.v2 ? 0.2 : 0.06) /* 이름은 쌓인 만큼 더 붙는다. 일이 줄어 이 몫도 함께 키운다(2026-12-27) */) * Math.max(0, 1 - cur / FAME_END[lvR]);
   if (P.flags.hidden) add *= 0.1;
+  if (P.walks && add > 0 && LIFE.KNOWN) add *= LIFE.KNOWN.fame(P, key); // 본 사람이 없는 싸움은 이름이 되지 않는다
   if (key === 'fame' && add > 0 && LIFE.TF) add *= LIFE.TF.mul(P, '명성 증가'); // 겸손 ×0.8, 은둔 기질 ×0.5
   const before = stageOf(cur), peak = stageOf(P[key + 'Max'] || 0);
   P[key] = Math.max(0, cur + add); P[key + 'Max'] = Math.max(P[key + 'Max'], P[key]);
@@ -3408,7 +3410,7 @@ function proposalBuild(P) {
   const choices = hostile ? ['work', 'recruit', 'probe', 'ambush', 'capture', 'fakebook', 'smuggle', 'recruit'] : ['work', 'work', 'recruit', 'probe', 'manual', 'protect'];
   let motive = pk(P, choices);
   const n = makeNpc(P, '길에서 만난 무인', [0, 0], { band: motive === 'probe' && P.realm >= 4 ? [4, 6] : [1, 4] });
-  const apparent = P.flags.hidden ? Math.max(0, P.realm - 2) : P.realm;
+  const apparent = P.flags.hidden ? Math.max(0, P.realm - 2) : LIFE.KNOWN && P.walks ? LIFE.KNOWN.view(P, n).r : P.realm;
   const feltQi = effQi(P) * (P.flags.hidden ? 0.15 : 1), otherQi = REQQI[n.realm] * n.qiK;
   const standing0 = apparent > n.realm || (apparent === n.realm && feltQi > otherQi * 1.6) ? 'senior' : apparent < n.realm || (apparent === n.realm && feltQi * 1.6 < otherQi) ? 'junior' : 'peer';
   if (motive === 'recruit' && P.member && P.member.fid === f.id) motive = 'work';
@@ -5155,7 +5157,7 @@ function sinMark(P, t) {
 function* sinYear(P) {
   if (!(P.sins || []).length || P.age < 15 || !LIFE.ACT || !LIFE.ACT.def('px_sin_return')) return;
   const x = P.sins.find(s => !s.done && s.due <= P.year); if (!x) return;
-  x.done = P.year;
+  x.done = P.year; if (P.walks && LIFE.TRACE && !LIFE.TRACE.sin(P, x)) return;
   yield* LIFE.ACT.run(P, { id: 'px_sin_return', n: '돌아온 일', arg: { s: x } }, P.month);
 }
 // 산문 안의 도둑(원장 L-I071): 문파(sect) 제자로 몇 해 지낸 사람에게 한 생에 한 번, 세 해에 걸쳐 온다. 도둑(장부 맡은 사형)과 누명 쓴 외문 제자는 처음 해에 정해 둔다
@@ -6794,6 +6796,7 @@ function kidVsAdult(P, n, opts) {
   if (!n || P.age >= 15 || opts.forced || KID_ROLE.test(n.role || '')) return false;
   // Sparring changes the stakes, never the opponent's established age or realm.
   if (opts.spar) return false;
+  if (P.walks && (P.realm || 0) >= 1 && P.realm >= (n.realm || 0)) return false; // 어른보다 센 아이는 귀를 잡혀 끌려 나오지 않는다
   return !(n.age != null && n.age < 16);
 }
 function kidTurnedAway(P, n, per, chase) {
@@ -8596,6 +8599,7 @@ LIFE.TEMPER_ADN = TEMPER_ADN;
 const temperWord = n => n.temper ? TEMPER_ADN[n.temper] || n.temper : '';
 function addHook(P, h) {
   if (!h.n) return;
+  if (LIFE.TRACE && P.walks && !h.told && LIFE.TRACE.hold(P, h)) return; // 누가 했는지 모르면 갚으러 올 수 없다(v4/trace.js)
   P.hooks = (P.hooks || []).filter(x => !(x.k === h.k && x.n === h.n));
   // 뒷날 꺼낼 때 사건 제목을 읊지 않게, 그 일이 있던 곳으로 적어 둔다(docs/design/story/scene-craft.md 4절): 「마을의 부탁」 때 도와준 일 → 무창에서 도와준 일
   if (typeof h.why === 'string') h.why = h.why.replace(/「[^」]+」 때의 일/, `${atText(P)}에서 있었던 일`).replace(/「[^」]+」 때 /, `${atText(P)}에서 `);
@@ -10499,7 +10503,7 @@ function* year(P) {
     if (mo === 10 && !P.captivity && !P.jail && !P.road) { yield* DIR.gate(P, masterPastYear(P)); if (!P.alive) return; }
     if (mo === 6 && !P.captivity && !P.jail && !P.road) { yield* DIR.gate(P, milkYear(P)); if (!P.alive) return; }
     if (mo === 4 && !P.captivity && !P.jail && !P.road) { yield* DIR.gate(P, inlawYear(P)); if (!P.alive) return; }
-    if (mo === 12 && P.member && (P.hiddenSins || []).length) {
+    if (mo === 12 && P.member && (P.hiddenSins || []).length && !(P.walks && LIFE.TRACE)) { /* v4는 단서가 있을 때만 드러난다(v4/trace.js) */
       for (const sn of P.hiddenSins.slice()) if (P.R() < 0.07) {
         P.hiddenSins = P.hiddenSins.filter(x => x !== sn);
         say(P, pk(P, [`${sn.at} 골짜기에서 봄비에 흙이 쓸려 내려가 시신 하나가 드러났다고 한다. 관아가 칼자국을 본떠 문파마다 돌렸다. 그 본이 우리 사문에도 왔다.`, `${J(sn.n, '을를')} 찾는 사람이 사문에 찾아왔다. 마지막으로 본 사람이 나라고 했다.`]), 'ng', 12);
@@ -10939,7 +10943,7 @@ function exposeShade(P, how) {
 function* shadeYear(P) {
   if (P.shade > 0) {
     const wit = P.bonds.filter(b => b.alive && b.witness).length;
-    if (P.R() < 0.03 + wit * 0.07) exposeShade(P, wit ? '입을 막지 못한 사람이 있었다.' : '세상에 비밀은 없었다.');
+    const w9 = P.walks && P.bonds.find(b => b.alive && b.witness); if (P.walks ? wit && P.R() < wit * 0.1 : P.R() < 0.03 + wit * 0.07) exposeShade(P, w9 ? `${w9.role} ${J(w9.name, '이가')} 그날 본 것을 사람들에게 말했다.` : wit ? '입을 막지 못한 사람이 있었다.' : '세상에 비밀은 없었다.'); // v4는 본 사람이 없으면 드러나지 않는다
   }
   if (!P.flags.daehyup && stageOf(P.fame) >= 3 && P.align >= 40 && (P.deeds.협행 || 0) >= 5 && !(P.shade > 0)) {
     P.flags.daehyup = P.year; say(P, '강호가 나를 <b>대협</b>이라 부르기 시작했다. 어려운 일이 생기면 사람들이 먼저 내 문을 두드린다.', 'big'); P.events.push(`${P.age}세에 대협이라 불렸다`);

@@ -16,6 +16,8 @@ for (const k of Object.keys(G)) if (!['window', 'globalThis', 'global', 'V4'].in
 const txt = b => b.k === 'say' ? `${b.cond ? `[${b.cond}] ` : ''}${b.who}${b.dir ? `(${b.dir})` : ''}: ${b.t}` : b.k === 'nar' ? `${b.cond ? `[${b.cond}] ` : ''}${b.t}` : '';
 const id = process.argv[2], from = +process.argv[3] || 0, cnt = +process.argv[4] || 30, dead = Object.keys(M.T).filter(c => !live.has(c));
 if (dead.length) { console.log('주인 없는 덧길', dead.join(' ')); bad++; }
+// 덧길의 값이 대본 양식인가(v2/engine/activities/leadev.js fxOf). 아니면 그 길을 고른 생이 멈춘다
+{ const OK = /^((bond|align|merit|fame|infamy|gold|know)[+-]\d+|grow:(근력|순발|지속|유연|정교|반응|의지|정신력|이해|지략|수읽기|성품|위압|학식|회복|풍모|오성|언변|흥정)|hurt:\d(:.+)?|flag:.+|mem:.+)$/, no = []; for (const [k, l] of Object.entries(M.T)) for (const o of l) for (const x of o.s) if (x[0] === '~') for (const w of x.slice(1).trim().split(/\s+/)) if (!OK.test(w)) no.push(`${k} ${w}`); if (no.length) { console.log('덧길의 값이 틀림', no.join(', ')); process.exit(1); } }
 if (!id) { let a = 0, b = 0; for (const [k, l] of Object.entries(all)) { const n = l.reduce((s, x) => s + x.need, 0); a += l.length; b += n; console.log(k, l.length, n); } console.log('모자란 물음', a, '쓸 길', b, '써 둔 물음', Object.keys(M.T).length); } else {
   let was = ''; for (const { ti, r, x, k, code, need } of (all[id] || []).slice(from, from + cnt)) { if (was !== ti) console.log(`== ${ti}`); was = ti;
     const pre = []; for (let i = k - 1; i >= 0 && pre.length < 5; i--) { if (r.out[i].k === 'ask') break; const t = txt(r.out[i]); if (t) pre.unshift(t); if (r.out[i].k === 'label') { pre.unshift(`(${r.out[i].n})`); break; } } console.log(pre.join('\n')); console.log(`?${code} ${need}${M.meet(r, x) === '끝' ? ' 끝' : ''}`);

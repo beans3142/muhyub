@@ -47,12 +47,14 @@ F.ways = function (P, q, opts, talk) {
   const ls = opts.map(lab), c = ctx(P, q, ls, talk), out = [], room = F.MAX - ls.length; if (room <= 0) return []; c.said = talk ? (c.heard ? (c.last.match(/[^.?!]+[.?!]*/g) || []).slice(-2).join('') : '') : ((c.text.match(/["“][^"”]*["”]/g) || []).slice(-1)[0] || '').replace(/["“”]/g, '').split(/(?<=[.?!])\s/).slice(-2).join(' '); c.kin = !!c.n && ((c.n.family || (c.n.rels || []).some(r => KIN.includes(r))) && (c.n.bond || 0) > -30); c.acts = F.acts(c); c.clash = CLASH.some(a => c.acts.has(a));
   const got = (l, max) => { let k = 0; for (const w of l) { if (out.length >= room || k >= max) return k; let ok = false; try { ok = !w.when || !!w.when(c); } catch (e) { ok = false; } if (!ok) continue; const t = fill(w.t, c); if (w.ax && out.filter(x => x.w.ax === w.ax).length >= (H.v(P, w.ax) >= 60 ? 2 : 1)) continue; /* 아주 뚜렷한 성정이면 그 갈래의 길이 둘까지 선다 */ if (ls.includes(t) || out.some(x => x.t === t ||  w.grp && !w.ax && x.w.grp === w.grp) || ls.concat(out.map(x => x.t)).some(l => LIFE.RPT && LIFE.RPT.same(l, t))) continue; if (w.sk && (ls.some(l => w.sk.test(l)) || out.some(x => w.sk.test(x.t)))) continue; out.push({ w, t, r: [].concat(w.r).map(s => fill(typeof s === 'function' ? s(c) : s, c)), no: w.no ? fill(w.no, c) : '' }); k++; } return k; };
   for (const e of F.L) if (e.re.test(c.ti) || e.on && ls.some(l => e.on.test(l))) got(e.ways, 9);
+  // 이름과 드러난 솜씨가 여는 길. 둘까지(v4/four_name.js)
+  if (P.age >= 5 && F.named) got(F.named(c), 2);
   // 성정의 길. 이야기에 맞는 것이 있으면 넷까지, 없으면 내 결의 몸짓으로 둘까지. 이미 여럿이 서 있으면 그만큼 덜 보탠다
   if (P.age >= 5) { const have = ls.length + out.length, a = got(F.mixed(c), have >= F.WANT ? 2 : 4), l = F.mine(c); got(l, Math.max(have + a >= F.WANT ? 0 : have + a >= F.N ? 1 : 2, a ? 0 : 1)); }
   const full = () => ls.length + out.length;
   if (P.age >= 5 && full() < F.N) got(F.mixed(c, 1), F.N - full());
   if (full() < F.N) got(F.NET.map(w => [w, hash(`${c.ti}|${P.year}|${w.id}`)]).sort((a, b) => a[1] - b[1]).map(x => x[0]), F.N - full());
-  if (full() > F.N && full() % 2 && out.length && !out[out.length - 1].w.ax) out.pop(); // 두 줄로 서니 짝이 맞는 편이 보기 좋다. 성정의 길은 빼지 않는다
+  if (full() > F.N && full() % 2 && out.length) out.pop(); // 두 줄로 서니 늘 짝을 맞춘다(2026-12-31 사용자: 다섯은 한 칸이 빈다). 맨 끝이 가장 덜 맞는 길이다
   for (const x of out) if (x.w.id) LV9(P)[x.w.id] = P.year;
   return out;
 };
@@ -61,7 +63,9 @@ F.ways = function (P, q, opts, talk) {
 F.go = function* (P, y, n, q) {
   used(P, y); const I = LIFE._in, w = y.w; let r = y.r, fx = w.fx || []; y.cut = !!w.cut && w.no == null;
   if (w.ck) { const g = I.check(P, w.ck[0], w.ck[1], 0, y.t).ok; if (!g) { r = [y.no]; fx = w.nx ? w.nx.split(' ') : []; y.cut = !!w.cut; } }
+  if (w.rv && F.reveal && !(w.ck && y.cut === false && r[0] === y.no)) F.reveal(P, w, n);
   if (w.go === 'slay' && n) { y.cut = true; const s = LIFE.CHX.dpScene(P, Object.assign({}, q, { who: n })); if (s) { s.n = n; for (const t of r) I.say(P, t, 'act', P.month); yield* LIFE.CHX.DISPO.find(d => d.id === 'kill').go(P, s); if (P.alive && n.alive === false) P._dpDead = n; } return []; }
+  if (w.tr && LIFE.TRACE && r[0] !== y.no) { LIFE.TRACE.note(P, { n: n ? n.name : '빚을 준 사람', ref: n || null, nid: n && n.id, near: 1 }); if (n && !(P.bonds || []).includes(n)) { n.alive = false; n.died = P.year; } } /* 남모르게 죽인 일은 단서가 정한다(v4/trace.js) */
   if (fx.length) yield* I.applyFx(P, fx.filter(Boolean), n || null, null);
   return r; };
 const MILD = /지나|물러|돌아|거절|사양|그만|미룬|두고|지켜|듣|그냥|말없이|고개/, HARD = /싸|칼|죽|벤|친다|맞선|덤|뺏|훔|버린|폐|떠난|혼인|청혼|받아들|맡는|팔|일러/;
