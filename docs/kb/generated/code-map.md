@@ -1649,9 +1649,9 @@ base: `(없음)`
 | [v4/todo.js](../../../v4/todo.js) | 70 | 직접 src 목록 없음 |
 | [v4/toll.js](../../../v4/toll.js) | 37 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
-| [v4/town.js](../../../v4/town.js) | 126 | 직접 src 목록 없음 |
+| [v4/town.js](../../../v4/town.js) | 127 | 직접 src 목록 없음 |
 | [v4/trace.js](../../../v4/trace.js) | 85 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 180 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 182 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 46 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 29 | 직접 src 목록 없음 |
@@ -2684,6 +2684,7 @@ base: `(없음)`
 | [tools/qa/qa_auto_lives.cjs](../../../tools/qa/qa_auto_lives.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/qa/qa_blind_audit.cjs](../../../tools/qa/qa_blind_audit.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/qa/qa_dump.cjs](../../../tools/qa/qa_dump.cjs) | 47 | 직접 src 목록 없음 |
+| [tools/qa/qa_feedback.cjs](../../../tools/qa/qa_feedback.cjs) | 89 | 직접 src 목록 없음 |
 | [tools/qa/qa_life_faces.js](../../../tools/qa/qa_life_faces.js) | 20 | 직접 src 목록 없음 |
 | [tools/qa/qa_life_sheet.py](../../../tools/qa/qa_life_sheet.py) | 17 | 직접 src 목록 없음 |
 | [tools/qa/qa_play.cjs](../../../tools/qa/qa_play.cjs) | 41 | 직접 src 목록 없음 |

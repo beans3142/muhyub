@@ -205,6 +205,7 @@
 | evidence | [docs/qa/reviews/qa-origins-editorial.md](../../../docs/qa/reviews/qa-origins-editorial.md) | V2 모든 출신 QA — 2026-12-13 | — |
 | evidence | [docs/qa/reviews/tang-event-review.md](../../../docs/qa/reviews/tang-event-review.md) | 당가 사건과 삶의 연결 — 수정 및 QA | — |
 | evidence | [docs/qa/reviews/v3-audit.md](../../../docs/qa/reviews/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
+| evidence | [docs/qa/v4-feedback-20270101.md](../../../docs/qa/v4-feedback-20270101.md) | V4 외부 E2E 보고서 대조와 작은 수정 | — |
 | research | [docs/research/killstar-research.md](../../../docs/research/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
 | research | [docs/research/npc-ai-games.md](../../../docs/research/npc-ai-games.md) | 사람이 스스로 움직이는 게임들 | — |
 | research | [docs/research/research-community.md](../../../docs/research/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |

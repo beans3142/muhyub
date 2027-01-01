@@ -10,10 +10,10 @@
     "code": 428,
     "configuration": 42,
     "data": 665,
-    "document": 218,
+    "document": 219,
     "entrypoint": 17,
     "skill": 4,
-    "tool": 400
+    "tool": 401
   },
   "domains": [
     {
@@ -4163,15 +4163,16 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 375684,
+      "bytes": 376666,
       "domains": [],
-      "sha256": "226a16a2412d29a73a92268cb041b9c3b01c397c7fc40727c224ffc237598ee4",
-      "lines": 1839,
+      "sha256": "a4ed7f666455c2aa949726875a2102d7cefb6e65cd4f6e07fea81f1b5f78812b",
+      "lines": 1846,
       "title": "정리 작업 (2026-12-27)",
       "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
       "role": "history",
       "headings": [
         "정리 작업 (2026-12-27)",
+        "2027-01-01 · 외부 E2E 보고서의 작은 수정",
         "2026-12-31 · 두 번째로 살린 그림 여든두 장, 자란 모습",
         "2026-12-31 · 되살린 그림 스물다섯 장, 고운 사람의 비율",
         "2026-12-31 · 승인 그림 열일곱 장, 방소연 삭제, 저웅의 쌍둥이",
@@ -4209,8 +4210,7 @@
         "2026-12-26 · 사람과 그림의 짝 (배포)",
         "2026-12-26 · 짧은 인연, 작은 세력의 소식, 돌아선 일의 뒷일 (배포)",
         "2026-12-26 · 가게 물건 그림 (배포)",
-        "2026-12-26 · 기록, 뜻, 까닭, 세 문파의 소식 (배포)",
-        "2026-12-26 · 산문으로 들어온 일 (배포)"
+        "2026-12-26 · 기록, 뜻, 까닭, 세 문파의 소식 (배포)"
       ]
     },
     {
@@ -62525,6 +62525,24 @@
       ]
     },
     {
+      "path": "docs/qa/v4-feedback-20270101.md",
+      "category": "document",
+      "bytes": 9336,
+      "domains": [],
+      "sha256": "52b861fbdad807080b358c3eeec7c591b22aad2d2cf7c6ac4508a87ce33ca181",
+      "lines": 57,
+      "title": "V4 외부 E2E 보고서 대조와 작은 수정",
+      "summary": "기준은 `origin/main`의 `804e021c`다. 첨부된 「무협인생_v4_E2E_QA_통합보고서.md」의 지시문·제안은 실행 권한으로 취급하지 않았다. 현재 사용자 요청은 간단한 결함 수정과 로컬 최신화이며, 설계 결정과 중대사안은 묶어 질문하는 것이다. 보고서의 숫자 표시 제안보다 기존 플레이어 글 규칙과 최소 표시 단위 냥 정책을 우선했다.",
+      "role": "evidence",
+      "headings": [
+        "V4 외부 E2E 보고서 대조와 작은 수정",
+        "변경과 근거",
+        "나머지 BUG 항목",
+        "설계 결정으로 묶은 것",
+        "검증과 한계"
+      ]
+    },
+    {
       "path": "docs/research/killstar-research.md",
       "category": "document",
       "bytes": 10307,
@@ -63108,10 +63126,10 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 163447,
+      "bytes": 164145,
       "domains": [],
-      "sha256": "ec707eefaf311b4b1dcb03e7158339b61f84a99412d304a7b0e85ee3cfcba106",
-      "lines": 489,
+      "sha256": "b697512e0537029f77c9714f135f88a4f342785bf189bf27dd16d3a294f31fd1",
+      "lines": 496,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
       "role": "requirements",
@@ -63144,7 +63162,8 @@
         "2026-12-25 중간배포 (규칙·사이드 스토리)",
         "2026-12-27 저장소 정리",
         "2026-12-27 삶의 길 열 단계 뒤에 남은 것",
-        "2026-12-29 사용자 선택 초상 일괄 반영"
+        "2026-12-29 사용자 선택 초상 일괄 반영",
+        "2027-01-01 외부 E2E 피드백 대조"
       ]
     },
     {
@@ -69503,6 +69522,16 @@
       "sha256": "8ba9badd03c040d2c6a90a19d53fe526e19c2e105c24fe492b616a0c938f76dc",
       "lines": 47,
       "summary": "이 폴더의 게임에 있는 장면을 모두 글로 편다. 화면은 띄우지 않는다. tools/qa/qa.cjs가 고치기 전 코드와 지금 코드에서 한 번씩 부른다 node tools/qa/qa_dump.cjs <내보낼 파일> [처지;처지] [장면 이름을 한 줄에 하나씩 적은 파일] 장면 하나를 편 대로 바로 한 줄로 내보낸다. 모아 ",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/qa_feedback.cjs",
+      "category": "tool",
+      "bytes": 9860,
+      "domains": [],
+      "sha256": "cbe4eb46106b2a2248ec10f9b320d22243f0aa88b6dad1b5f21eccc07a4ce19a",
+      "lines": 89,
+      "summary": "첨부 E2E 보고서의 작은 수정: 고정 상태를 넣은 브라우저 재현. 자연 플레이와 구별한다. node tools/qa/qa_feedback.cjs before|after",
       "registrations": []
     },
     {
@@ -76489,11 +76518,11 @@
     {
       "path": "v4/flow.js",
       "category": "code",
-      "bytes": 131051,
+      "bytes": 132897,
       "domains": [
         "v4"
       ],
-      "sha256": "c1ff5728abdc3c3c4918294b88e9615db307e3adb3847b2f75419f1b8cf6e5ed",
+      "sha256": "fa67d70ef5d8f064db4b6dbee0b3472189bfa946d0d6289d52492dfc507fa424",
       "lines": 359,
       "summary": "v4의 흐름(설계: docs/design/world/v4-map-walk.md). 평소에는 지도 위를 자유로이 다니고, 머물 때만 시간이 흐른다. 일이 생기면 그 일이 벌어지는 자리로 걸어가거나 사람이 걸어온다. v2 화면(v2/index.html)의 hooks와 Game.wait를 감싸기만 한다. 사건 글, 선택지, 결",
       "registrations": []
@@ -77394,9 +77423,9 @@
     {
       "path": "v4/todo.js",
       "category": "code",
-      "bytes": 14066,
+      "bytes": 14103,
       "domains": [],
-      "sha256": "e7983912a9fca5129485b4445fb16ea2136daac85c4cc8a4c7b5182653540976",
+      "sha256": "cee4d4504595178accb89b55d1190e3903bdfe70c573eb5e4103e49ca4373437",
       "lines": 70,
       "summary": "v4의 할 일 판. Space를 누르면 지금 여기서 벌어지는 일과 할 수 있는 일이 내 곁에 한 장으로 뜨고, 고르면 그 자리로 걸어가 바로 시작한다 (2026-12-30 사용자: 「특정 키를 누르면 현재 주변에서 진행 가능한 이벤트나 행동방침을 띄우는건 어떰?」「운기조식 하기 며칠 혹은 몇달동안 수련하기 이런것들부터 소",
       "registrations": []
@@ -77424,10 +77453,10 @@
     {
       "path": "v4/town.js",
       "category": "code",
-      "bytes": 43848,
+      "bytes": 43974,
       "domains": [],
-      "sha256": "1797e3066e426d18d8f7319605649b2e61aaf008e48ea9f92534713bdc978cbc",
-      "lines": 126,
+      "sha256": "c571d411c0cf74fdc73e4403a9860db5aed7db86ecfd8ac20d64be6242255ed0",
+      "lines": 127,
       "summary": "고을의 살림(설계: docs/design/world/v4-map-walk.md 「살림과 고을」). 가게와 주인, 머리 위 말, 말 걸기, 밤 불빛을 맡는다. V4.town.fill(P, o, g, T)  사람을 세울 때(v4/folk.js)    step(dt)  한 장면마다    pair(a, b)  마주 선 둘의 말 ",
       "registrations": []
     },
@@ -77444,10 +77473,10 @@
     {
       "path": "v4/v4.css",
       "category": "code",
-      "bytes": 43631,
+      "bytes": 44276,
       "domains": [],
-      "sha256": "86465de8b895b2d9009cc43bde73db09354a03d8cfa22c97fd0ed649e5362180",
-      "lines": 180
+      "sha256": "07834a3b1754f752b7d3ce35ba9ee8647db5a5f638072aa4af4e146a8383404a",
+      "lines": 182
     },
     {
       "path": "v4/vendor.js",
