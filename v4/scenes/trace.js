@@ -6,7 +6,7 @@ const V4 = G.V4, LIFE = G.LIFE; if (!V4 || !V4.scene || !LIFE || !LIFE.TRACE) re
 const SC = V4.scene, T = LIFE.TRACE, now = P => P.year * 12 + (P.month || 1), J = (w, p) => LIFE.josa(w, p), one = (name, role, sex, age, realm, face) => P => ({ name, role, sex, born: P.year - age, realm, face });
 const tale = (id, find, men, cast, e, play, end) => SC.add(Object.assign({ id, of: id, men, cast, months: 4, rate: 1, need: 1, every: 1, trace: 1, ok: P => P.age >= 13 && !!find(P) }, e, { *play(s) { const P = s.P, c = find(P); if (!c) return '지남'; const l = T.leads(P, c), k = c.by || l[0] || '함께', r = yield* s.talk({ id, t: e.n, bg: e.bg, play }, men[0], [['본', '자국', '떨굼', '함께'].find(q => q === k) || '함께', c.try ? '또옴' : '처음', c.fid ? '문파' : '홀몸'], { dead: c.n || '골목에서 죽은 사람', thing: c.thing || '물건', art: c.art || '그 무공', wit: c.wit || '지나던 사람' }), out = r || s.out; end(P, c, typeof out === 'string' ? out : '지남', k); return out; } }));
 
-tale('trace_ask', T.ask, ['맹 포두'], { '맹 포두': one('맹 포두', '관아의 늙은 포두', 'm', 52, 2, 'Z_guard_2_s3') }, { n: '단서를 들고 온 포두', at: '길거리', bg: 'town', call: '포두가 나를 기다리고 있다', word: '다가간다', miss: '포두가 며칠째 나를 찾아다녔다고 한다.' }, `
+tale('trace_ask', T.ask, ['맹 포두'], { '맹 포두': one('맹 포두', '관아의 늙은 포두', 'm', 52, 2, 'Z_gov_20_s3') }, { n: '단서를 들고 온 포두', at: '길거리', bg: 'town', call: '포두가 나를 기다리고 있다', word: '다가간다', miss: '포두가 며칠째 나를 찾아다녔다고 한다.' }, `
 [처음] 나이 든 포두가 길가 돌에 걸터앉아 있다가 나를 보고 일어났다. 허리에 찬 칼에는 손을 대지 않았다.
 [또옴] 포두가 또 나를 기다리고 있었다. 이번에는 장부를 펴 들고 있었다.
 맹 포두: {dead}의 일로 몇 가지 물으러 왔소.
@@ -92,7 +92,7 @@ tale('trace_ask', T.ask, ['맹 포두'], { '맹 포두': one('맹 포두', '관�
 ~ hurt:1 out:드러남
 -> 끝`, (P, c, out, k) => { if (out === '풀림') { delete c.c[k]; c.st = T.leads(P, c).length ? '찾음' : '풀림'; c.found = now(P); } else if (out === '덮음') { c.st = '의심'; c.sus = now(P) + 18; } else if (out === '드러남') T.expose(P, c, k); else if (out === '자백') T.expose(P, c, '스스로'); else { c.try = (c.try || 0) + 1; c.sus = now(P) + 3; if (c.try >= 3) T.expose(P, c, k); } });
 
-tale('trace_wrong', T.wrong, ['순덕네'], { 순덕네: one('순덕네', '잡혀간 짐꾼의 아내', 'f', 34, 0, 'E03_n2_s3') }, { n: '엉뚱한 사람', at: '길거리', bg: 'town', call: '한 여인이 사람마다 붙들고 울고 있다', word: '다가간다', crowd: 3, miss: '짐꾼 하나가 사람을 죽인 죄로 먼 곳에 끌려갔다고 한다. 그 집 식구들은 고을을 떠났다.' }, `
+tale('trace_wrong', T.wrong, ['순덕네'], { 순덕네: one('순덕네', '잡혀간 짐꾼의 아내', 'f', 34, 0, 'Z_civ_33_s3') }, { n: '엉뚱한 사람', at: '길거리', bg: 'town', call: '한 여인이 사람마다 붙들고 울고 있다', word: '다가간다', crowd: 3, miss: '짐꾼 하나가 사람을 죽인 죄로 먼 곳에 끌려갔다고 한다. 그 집 식구들은 고을을 떠났다.' }, `
 한 여인이 길 가는 사람마다 소매를 붙들고 있었다. 신발이 한 짝뿐이었다.
 순덕네: 우리 애 아버지가 그 사람을 죽였대요. {dead|을를} 죽였대요. 그날 밤에 집에서 저랑 짚신을 삼고 있었어요. 아무도 안 믿어 줘요.
 그 사람을 죽인 것은 나다. 여인은 그것을 모르고 내 소매도 붙들었다.

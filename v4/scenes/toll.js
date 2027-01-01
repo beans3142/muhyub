@@ -9,12 +9,12 @@
 const V4 = G.V4, LIFE = G.LIFE; if (!V4 || !V4.scene || !LIFE || !LIFE.TOLL) return;
 const SC = V4.scene, X = LIFE.TOLL, K = LIFE.KNOWN, one = (name, role, sex, age, realm, face) => P => ({ name, role, sex, born: P.year - age, realm, face });
 const CAST = {
-  유진경: one('유진경', '이웃 고을 무관의 사범', 'm', 40, 2, 'C08'), 봉대: one('봉대', '객잔에서 술심부름을 하는 사람', 'm', 26, 0, 'B13_n2_s2'), 곽칠: one('곽칠', '저자의 짐꾼', 'm', 42, 0, 'Z_village_2_s3'),
+  유진경: one('유진경', '이웃 고을 무관의 사범', 'm', 40, 2, 'Z_mart_2_s3'), 봉대: one('봉대', '객잔에서 술심부름을 하는 사람', 'm', 26, 0, 'B13_n2_s2'), 곽칠: one('곽칠', '저자의 짐꾼', 'm', 42, 0, 'Z_civ_13_s3'),
   하도겸: one('하도겸', '이름을 얻으려는 젊은 검객', 'm', 24, 2, 'C04_n2'), 섭운재: one('섭운재', '북쪽에서 온 노검객', 'm', 65, 5, 'Z_mart_3_s4'),
   '상단 집사': one('상단 집사', '큰 상단의 집사', 'm', 47, 0, 'Z_steward_1_s3'), 문두: one('문두', '무관을 여럿 거느린 관장의 제자', 'm', 34, 2, 'Z_mart_1_s3'), 방수: one('방수', '흑도 방회의 심부름꾼', 'm', 28, 1, 'Z_black_14_s2'),
-  도연수: one('도연수', '사람을 골라 데려가는 중개인', 'f', 46, 0, 'Z_inn_2_s3'), 탁관장: one('탁관장', '저자의 무관을 하는 관장', 'm', 50, 2, 'Z_escort_2_s3'), 노삼: one('노삼', '내 이름을 대고 다닌 사내', 'm', 25, 0, 'B29'),
-  '주막 주인': one('주막 주인', '외상을 준 주막 주인', 'f', 47, 0, 'E03_n2_s3'), 전씨: one('전씨', '논물을 빼앗긴 농부', 'm', 43, 0, 'Z_village_3_s3'), 소화댁: one('소화댁', '아들을 맡기러 온 어머니', 'f', 42, 0, 'E03_n3'),
-  마추: one('마추', '현상금을 쫓는 사람', 'm', 43, 3, 'Z_shady_7_s3'), 염가: one('염가', '흑도 방회의 회계', 'm', 45, 1, 'C15'),
+  도연수: one('도연수', '사람을 골라 데려가는 중개인', 'f', 46, 0, 'Z_inn_2_s3'), 탁관장: one('탁관장', '저자의 무관을 하는 관장', 'm', 50, 2, 'Z_escort_2_s3'), 노삼: one('노삼', '내 이름을 대고 다닌 사내', 'm', 25, 0, 'Z_civ_41_s2'),
+  '주막 주인': one('주막 주인', '외상을 준 주막 주인', 'f', 47, 0, 'E03_n2_s3'), 전씨: one('전씨', '논물을 빼앗긴 농부', 'm', 43, 0, 'Z_civ_31_s3'), 소화댁: one('소화댁', '아들을 맡기러 온 어머니', 'f', 42, 0, 'Z_civ_35_s3'),
+  마추: one('마추', '현상금을 쫓는 사람', 'm', 43, 3, 'Z_shady_7_s3'), 염가: one('염가', '흑도 방회의 회계', 'm', 45, 1, 'Z_civ_29_s3'),
 };
 const pick = l => Object.fromEntries(l.map(k => [k, CAST[k]]));
 const tale = (id, men, e, play) => SC.add(Object.assign({ id, of: id, men: men.slice(0, 2), cast: pick(men), months: 4, rate: .4, toll: 1, every: X.ROW[id].every, ok: P => X.due(P, id) }, e, { *play(s) { const P = s.P, d = SC.st(P).done[id], again = !!(X.S9 && X.S9(P)[id]), r = yield* s.talk(Object.assign({ id, t: e.n, bg: e.bg }, { play }), men[0], again ? ['또옴'] : [], { deed: K.deed(P, K.world(P).r || P.realm || 1) }, { foe: men[0] }); const out = r || s.out || (d && d.out); X.after(P, id, out); if (X.S9) X.S9(P)[id] = 1; return out; } }));
