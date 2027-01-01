@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `8e4544e4225ac792c085d8e1245ddcc7bcbd10239ffeee04105c457cd4219bb9`
+런타임 지문: `3a3cbf0168b02d599e6882f5e60c9a9500b83f39a1dede8fd3a8645dc80a4d8e`
 
 ## 도메인별 핵심 경로
 
@@ -2537,7 +2537,7 @@ base: `(없음)`
 | [tools/checks/check_v4even.cjs](../../../tools/checks/check_v4even.cjs) | 53 | 직접 src 목록 없음 |
 | [tools/checks/check_v4known.cjs](../../../tools/checks/check_v4known.cjs) | 35 | 직접 src 목록 없음 |
 | [tools/checks/check_v4mood.cjs](../../../tools/checks/check_v4mood.cjs) | 37 | 직접 src 목록 없음 |
-| [tools/checks/check_v4say.cjs](../../../tools/checks/check_v4say.cjs) | 22 | 직접 src 목록 없음 |
+| [tools/checks/check_v4say.cjs](../../../tools/checks/check_v4say.cjs) | 24 | 직접 src 목록 없음 |
 | [tools/checks/check_v4scene.cjs](../../../tools/checks/check_v4scene.cjs) | 67 | 직접 src 목록 없음 |
 | [tools/checks/check_v4seat.cjs](../../../tools/checks/check_v4seat.cjs) | 14 | 직접 src 목록 없음 |
 | [tools/checks/check_v4talk.cjs](../../../tools/checks/check_v4talk.cjs) | 42 | 직접 src 목록 없음 |

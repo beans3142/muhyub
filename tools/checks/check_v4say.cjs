@@ -19,4 +19,6 @@ const T = G.V4_TALK, each = (who, l, f) => { for (const e of l || []) { const t 
 for (const k in T) if (Array.isArray(T[k])) each('말 걸기.' + k, T[k]);
 for (const k in T.job) each('하는 일.' + k, T.job[k], t => { if (/f$/.test(k) ? /(하|시|으|겠|이|오|쪼|써지)오[.?!]|[소겠]소[.?!]/.test(t) : /요[.?!]/.test(t)) bad.push(`하는 일.${k}: 말씨가 섞였다 「${t}」`); });
 for (const k in T.child) { const l = T.child[k], w = '아이에게.' + k; each(w, Array.isArray(l) ? l : Object.values(l), t => { if (/(요|시오|[하이겠]소|[하이]오|니다)[.?!]/.test(t)) bad.push(`${w}: 아이를 높였다 「${t}」`); }); }
+// 장면 대본의 이름 칸은 {이름:조사}로 적는다. {이름|조사}로 적으면 칸이 채워지지 않고 「wit 끌려 나왔다」처럼 나온다
+for (const f of ['chase.js', ...['scenes', 'more'].flatMap(d => fs.readdirSync(path.join(root, 'v4', d)).filter(x => x.endsWith('.js')).map(x => `${d}/${x}`))]) for (const m of rd(f).matchAll(/\{[a-z]+\|[가-힣]+\}/g)) bad.push(`${f}: 이름 칸을 잘못 적었다 「${m[0]}」`);
 console.log(`머리 위 말 ${n}줄`); if (bad.length) { console.log(bad.join('\n')); console.log(`틀림 ${bad.length}`); process.exit(1); } console.log('걸린 말 없음');
