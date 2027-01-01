@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `4de99f7e7ce6193c0f61d2811a02f5fda4b30df962c923ead08b7e49858d3317`
+런타임 지문: `6baa48ba5065b4da4f248ef0ccfd112578e99b34861d4754fde31e1585297698`
 
 ## 도메인별 핵심 경로
 
@@ -1550,7 +1550,7 @@ base: `(없음)`
 | [v4/chase.js](../../../v4/chase.js) | 165 | 직접 src 목록 없음 |
 | [v4/chat.js](../../../v4/chat.js) | 26 | 직접 src 목록 없음 |
 | [v4/chatmore.js](../../../v4/chatmore.js) | 20 | 직접 src 목록 없음 |
-| [v4/days.js](../../../v4/days.js) | 66 | 직접 src 목록 없음 |
+| [v4/days.js](../../../v4/days.js) | 69 | 직접 src 목록 없음 |
 | [v4/deeds.js](../../../v4/deeds.js) | 37 | 직접 src 목록 없음 |
 | [v4/ds.css](../../../v4/ds.css) | 46 | 직접 src 목록 없음 |
 | [v4/faces.js](../../../v4/faces.js) | 29 | 직접 src 목록 없음 |
@@ -1559,8 +1559,8 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 359 | 직접 src 목록 없음 |
-| [v4/folk.js](../../../v4/folk.js) | 85 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 366 | 직접 src 목록 없음 |
+| [v4/folk.js](../../../v4/folk.js) | 87 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 96 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
 | [v4/four.js](../../../v4/four.js) | 102 | 직접 src 목록 없음 |
@@ -1641,7 +1641,7 @@ base: `(없음)`
 | [v4/seek.js](../../../v4/seek.js) | 27 | 직접 src 목록 없음 |
 | [v4/sense.js](../../../v4/sense.js) | 14 | 직접 src 목록 없음 |
 | [v4/small.js](../../../v4/small.js) | 134 | 직접 src 목록 없음 |
-| [v4/stage.js](../../../v4/stage.js) | 197 | 직접 src 목록 없음 |
+| [v4/stage.js](../../../v4/stage.js) | 201 | 직접 src 목록 없음 |
 | [v4/steed.js](../../../v4/steed.js) | 47 | 직접 src 목록 없음 |
 | [v4/strife.js](../../../v4/strife.js) | 77 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 192 | 직접 src 목록 없음 |
@@ -2526,7 +2526,7 @@ base: `(없음)`
 | [tools/checks/check_tales.cjs](../../../tools/checks/check_tales.cjs) | 17 | 직접 src 목록 없음 |
 | [tools/checks/check_talk.js](../../../tools/checks/check_talk.js) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_tang_visuals.cjs](../../../tools/checks/check_tang_visuals.cjs) | 6 | 직접 src 목록 없음 |
-| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 117 | 직접 src 목록 없음 |
+| [tools/checks/check_tilecity.cjs](../../../tools/checks/check_tilecity.cjs) | 121 | 직접 src 목록 없음 |
 | [tools/checks/check_tone.cjs](../../../tools/checks/check_tone.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_tournaments.cjs](../../../tools/checks/check_tournaments.cjs) | 297 | 직접 src 목록 없음 |
 | [tools/checks/check_trait_keys.js](../../../tools/checks/check_trait_keys.js) | 41 | 직접 src 목록 없음 |
