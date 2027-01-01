@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `bd63b3f457aebeab3fae844b2421da574381b61ede6d5d2e2af7016e14b9daa5`
+런타임 지문: `5f4e765d319f579355adac71c81ca812c0ee1ea46f6da99f4b99cf3cf4018f42`
 
 ## 도메인별 핵심 경로
 
@@ -1589,6 +1589,7 @@ base: `(없음)`
 | [v4/more.js](../../../v4/more.js) | 21 | 직접 src 목록 없음 |
 | [v4/more/often.js](../../../v4/more/often.js) | 257 | 직접 src 목록 없음 |
 | [v4/more/often2.js](../../../v4/more/often2.js) | 184 | 직접 src 목록 없음 |
+| [v4/more/often3.js](../../../v4/more/often3.js) | 94 | 직접 src 목록 없음 |
 | [v4/more/wisocheong.js](../../../v4/more/wisocheong.js) | 683 | 직접 src 목록 없음 |
 | [v4/mourn.js](../../../v4/mourn.js) | 70 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
@@ -2597,7 +2598,7 @@ base: `(없음)`
 | [tools/lib/split.cjs](../../../tools/lib/split.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/maintenance/build_site.py](../../../tools/maintenance/build_site.py) | 68 | 직접 src 목록 없음 |
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
-| [tools/maintenance/choice_gaps.cjs](../../../tools/maintenance/choice_gaps.cjs) | 25 | 직접 src 목록 없음 |
+| [tools/maintenance/choice_gaps.cjs](../../../tools/maintenance/choice_gaps.cjs) | 26 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/maintenance/stamp.js](../../../tools/maintenance/stamp.js) | 12 | 직접 src 목록 없음 |
 | [tools/metrics/_sitscan.js](../../../tools/metrics/_sitscan.js) | 18 | 직접 src 목록 없음 |
