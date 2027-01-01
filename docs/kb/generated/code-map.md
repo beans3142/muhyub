@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `6baa48ba5065b4da4f248ef0ccfd112578e99b34861d4754fde31e1585297698`
+런타임 지문: `df02498af13612e8c641325d8472dd0ed266d00f0436630f8323bc130d023caf`
 
 ## 도메인별 핵심 경로
 
@@ -1416,7 +1416,7 @@ base: `(없음)`
 | [ui/tilesmall.js](../../../ui/tilesmall.js) | 27 | v2/index.html #794 |
 | [ui/tilespan.js](../../../ui/tilespan.js) | 24 | v2/index.html #806 |
 | [ui/tilestuff.js](../../../ui/tilestuff.js) | 267 | v2/index.html #798 |
-| [ui/tileview.js](../../../ui/tileview.js) | 228 | v2/index.html #811 |
+| [ui/tileview.js](../../../ui/tileview.js) | 230 | v2/index.html #811 |
 | [ui/tilewall.js](../../../ui/tilewall.js) | 57 | v2/index.html #790 |
 | [ui/tilewreck.js](../../../ui/tilewreck.js) | 36 | v2/index.html #789 |
 | [ui/tileyard.js](../../../ui/tileyard.js) | 89 | v2/index.html #802 |
@@ -1544,7 +1544,7 @@ base: `(없음)`
 | [v4/about.js](../../../v4/about.js) | 119 | 직접 src 목록 없음 |
 | [v4/air.js](../../../v4/air.js) | 42 | 직접 src 목록 없음 |
 | [v4/band.js](../../../v4/band.js) | 103 | 직접 src 목록 없음 |
-| [v4/bond.js](../../../v4/bond.js) | 155 | 직접 src 목록 없음 |
+| [v4/bond.js](../../../v4/bond.js) | 164 | 직접 src 목록 없음 |
 | [v4/cast.js](../../../v4/cast.js) | 52 | 직접 src 목록 없음 |
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/chase.js](../../../v4/chase.js) | 165 | 직접 src 목록 없음 |

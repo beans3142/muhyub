@@ -344,7 +344,7 @@ const raidOf = (P, q) => { const n = q && (q.who || q.npc), f = P.member && P.me
 const fresh9 = (P, q, src) => { if (F.direct || V4.scene.playing === P) return false; if (!seen || seen.mo !== mo(P) || !F.mum) return true; if (q && seen.q && sameThread(seen.q, q)) return false; return seen.src !== src.join('>') && src.length <= seen.n; };
 const note = (P, q, src) => { seen = { mo: mo(P), q, src: src.join('>'), n: src.length }; F.mum = 1; };
 // 글이 말하는 때로 지도의 때를 맞춘다. 깊은 밤 화면에 「해가 기운다」가, 한낮에 「해 질 녘」이 뜨던 것(2026-12-30 플레이 QA). 밤중에 손님이 찾아오는 것도 글이 밤이라고 할 때만
-const WHEN9 = [[/해 질 녘|해질녘|해가 (?:기운|기울|저물|지고|넘어가)|노을|땅거미/, 18.2], [/한밤|깊은 밤|밤이 깊|자정|삼경|밤중|잠결|자다가|이불을 뒤집|이불 속/, 1], [/(?:^|\s)밤(?:에|이|,|\s|\.)|달빛|등을 켜|등불을 들/, 21], [/새벽/, 5.6], [/한낮|대낮|정오|볕/, 12.5], [/저녁/, 19], [/아침/, 8.5]];
+const WHEN9 = [[/해 질 녘|해질녘|해가 (?:기운|기울|저물|지고|넘어가)|노을|땅거미/, 18.2], [/한밤|깊은 밤|밤이 깊|자정|삼경|밤중|잠결|자다가|이불을 뒤집|이불 속/, 1], [/(?:^|\s)밤(?:에|이|,|\s|\.)|달빛|등을 켜|등불을 들/, 21], [/새벽/, 5.6], [/한낮|대낮|정오|볕/, 12.5], [/저녁|해가 (졌|지고|진 )|해 진/, 19.6], [/아침/, 8.5]];
 const setHour = (q, r) => { const fk = V4.folk, t = [q.text].concat(((q.talk && q.talk.beats) || []).map(b => b && b.t)).filter(x => typeof x === 'string').map(plain).join(' ').replace(/["“][^"”]*["”]/g, ' ').replace(/[가-힣]+마다|(?:어젯|지난|간)밤[^.]*\.?|밤새\S*/g, ' ').slice(0, 180); let hit = null; for (const [re, h] of WHEN9) { const i = t.search(re); if (i >= 0 && (!hit || i < hit[0])) hit = [i, h]; }
   const w0 = fk.word(), h0 = fk.hour; if (hit) { fk.hour = hit[1]; if (fk.word() === w0) fk.hour = h0; } else if (r && r.f === '온다' && (h0 > 21.5 || h0 < 5.5) && !/밤|달빛|등불|촛불/.test(t)) fk.hour = 9.5; };
 // 산문에서 지내다 겪는 일은 문 앞 층계가 아니라 안마당에서 벌어진다. 시간이 뛰는 동안이라 걸어 들어간 셈으로 친다
