@@ -1,11 +1,11 @@
-// 고를 길을 성정 바탕으로 세운다(2026-12-31 사용자: 최소 넷이고 많을수록 좋다. 수를 채우려고 억지로 끼운 길은 어색하다. 성정에 맞는 길이 먼저 서야 한다). 설계: docs/design/systems/heart.md. v4만 읽는다(P.walks)
+// 고를 길을 성정 바탕으로 세운다(2026-12-31 사용자: 수를 채우려고 억지로 끼운 길은 어색하다. 성정에 맞는 길이 먼저 서야 한다. 2027-01-01: 무조건 넷을 띄우지 않는다). 설계: docs/design/systems/heart.md. v4만 읽는다(P.walks)
 // 대본과 사건의 길 뒤에 이렇게 보탠다: 물음마다 손으로 쓴 길(F.add, v4/four_asks.js) → 오간 이야깃거리와 내 성정이 만나는 길(v4/four_mix.js) → 나라서 할 수 있는 길(v4/four_me.js: 성정, 경지, 직책, 나이)
-// 맞는 길이 없으면 채우지 않는다. 자리를 가리지 않는 여느 말(왜 묻는지 묻는다, 고개만 끄덕인다)은 두지 않는다. 여느 길(F.NET)은 칼을 앞에 둔 자리에만 몇 가지 있다
+// 맞는 길이 없으면 둘이든 셋이든 그대로 둔다. 셋일 때만 이 자리에 맞는 순한 길 하나를 찾아 짝을 맞춘다. 자리를 가리지 않는 여느 말(왜 묻는지 묻는다, 고개만 끄덕인다)은 두지 않는다.
 // 뚜렷한 성정의 길은 바탕 길 바로 뒤에 선다. 결과는 저마다 다르고, 고른 뒤 이야기가 그 자리에서 매듭지어진다. 고른 길은 다시 성정을 움직인다(v4/heart.js H.pick)
 (function (G) {
 'use strict';
 const LIFE = G.LIFE, V4 = G.V4 = G.V4 || {}; if (!LIFE || !LIFE.POOL) return;
-const F = LIFE.FOUR = { N: 4, WANT: 6, MAX: 8, L: [], NET: [], ME: [], MIX: [] }, H = LIFE.HEART, O = LIFE.POOL, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ''), lab = o => plain(Array.isArray(o) ? o[0] : o), hash = s => { let x = 7; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+const F = LIFE.FOUR = { N: 4, WANT: 6, MAX: 8, L: [], ME: [], MIX: [] }, H = LIFE.HEART, O = LIFE.POOL, plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ''), lab = o => plain(Array.isArray(o) ? o[0] : o), hash = s => { let x = 7; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
 // re: 물음 제목이나 서 있는 길의 글. ways: [{ t 글, r 결과(글이나 함수), to 잇는 바탕 길(번호나 정규식), when }]
 F.add = (re, ways, o) => F.L.push(Object.assign({ re, ways }, o));
 const J = (w, j) => LIFE._in.J(w, j);
@@ -52,8 +52,7 @@ F.ways = function (P, q, opts, talk) {
   // 성정의 길. 이야기에 맞는 것이 있으면 넷까지, 없으면 내 결의 몸짓으로 둘까지. 이미 여럿이 서 있으면 그만큼 덜 보탠다
   if (P.age >= 5) { const have = ls.length + out.length, a = got(F.mixed(c), have >= F.WANT ? 2 : 4), l = F.mine(c); got(l, Math.max(have + a >= F.WANT ? 0 : have + a >= F.N ? 1 : 2, a ? 0 : 1)); }
   const full = () => ls.length + out.length;
-  if (P.age >= 5 && full() < F.N) got(F.mixed(c, 1), F.N - full());
-  if (full() < F.N) got(F.NET.map(w => [w, hash(`${c.ti}|${P.year}|${w.id}`)]).sort((a, b) => a[1] - b[1]).map(x => x[0]), F.N - full());
+  if (P.age >= 5 && full() === 3) got(F.mixed(c, 1), 1);
   if (full() > F.N && full() % 2 && out.length) out.pop(); // 두 줄로 서니 늘 짝을 맞춘다(2026-12-31 사용자: 다섯은 한 칸이 빈다). 맨 끝이 가장 덜 맞는 길이다
   for (const x of out) if (x.w.id) LV9(P)[x.w.id] = P.year;
   return out;
@@ -74,11 +73,20 @@ F.base = (x, ls) => { const to = x.w.to; if (Number.isInteger(to)) return Math.m
 const feel = (P, t, n, y) => { if (!H || !t) return; const w = y && y.w, ks = w && w.ax ? (H.KEYS.includes(w.ax) ? [w.ax] : (G.HEART.MIX.find(m => m.id === w.ax) || { k: [] }).k) : w && AX[w.grp] ? [AX[w.grp]] : []; H.pick(P, t, n, ks.length ? Object.fromEntries(ks.map(k => [k, 4])) : null); };
 // 고른 길의 결과는 반드시 남는다. 같은 꼴 문장을 거르는 층(engine/life.js say, v2/engine/v2.js scrubLog)이 지우지 않게 한다. 다음 달로 미룬 글(_sayLater)은 제때 나온다
 const tell = (P, t, cls) => { const I = LIFE._in, w = (P._sayLater || []).length; I.say(P, I.OWN + t, cls, P.month); if ((P._sayLater || []).length > w) return null; const L = P.card && P.card.lines; if (!L) return null; const key = s => plain(s).replace(/[^가-힣]/g, '').slice(0, 9), k = key(t); let l = L.slice(-4).find(x => key(x.t).includes(k)); if (!l) L.push(l = { t, cls, m: P.month || null }); l.keep = 1; return l; };
+// 일상 대화(engine/relationships/npcchat.js)의 물음. 할 말은 셋까지이고 마지막 칸은 늘 「그만 이야기한다」다(2027-01-01 사용자). 내 성정에서 나온 말이 있으면 한 칸을 얻고, 나머지는 해마다 돌아가며 선다
+const BYE = '그만 이야기한다';
+const chatted = function* (P, s) {
+  const x = F.ways(P, { who: s.npc, beats: s.beats, title: s.title }, s.opts, 1).find(y => y.w.ax && !y.w.cut && y.w.go !== 'slay'), n = 3 - (x ? 1 : 0), key = i => hash(`${s.ev}|${P.seed}|${P.year}|${i}`);
+  const keep = s.opts.map((t, i) => i).sort((a, b) => key(a) - key(b)).slice(0, n).sort((a, b) => a - b), opts = keep.map(i => s.opts[i]).concat(x ? [x.t] : [], BYE), a = yield { talk: Object.assign({}, s, { opts, go: s.go ? keep.map(i => s.go[i]).concat(x ? [null] : [], null) : s.go }) };
+  if (!Number.isInteger(a)) return a; if (opts[a] === BYE) { tell(P, '하던 이야기는 거기서 끝났다.', 'muted'); return 'cut'; }
+  feel(P, opts[a], s.npc, x && opts[a] === x.t ? x : null); if (!x || opts[a] !== x.t) return keep[a];
+  for (const t of yield* F.go(P, x, s.npc, { ask: s.title || '', text: (s.beats || []).map(b => b.t || '').join(' '), options: s.opts.map(t => [t]) })) { const l = tell(P, t, 'bond'); if (l) l._tt = 1; } return 'cut'; };
 const run0 = LIFE.run; LIFE.run = function* (P) {
   const g = run0.apply(this, arguments); let r = g.next(), pre = null;
   while (!r.done) { const v = r.value;
     if (!P.walks || P.auto || !v) { r = g.next(yield v); continue; }
     if (v.talk) { const s = v.talk; if (pre) { s.beats = pre.concat(s.beats || []); pre = null; }
+      if (/^chat_/.test(s.ev || '') && s.opts && s.opts.length) { const a = yield* chatted(P, s); r = g.next(a); continue; }
       const x = s.opts && s.opts.length > 1 && !s.input ? F.ways(P, { who: s.npc, beats: s.beats, title: s.title }, s.opts, 1).filter(y => !(s.need && (y.w.cut || y.w.go === 'slay')) /* 사건이 답을 기다리면 여기서 맺지 않는다 */) : []; if (!x.length) { const a = yield v; if (s.opts && s.opts.length > 1 && Number.isInteger(a)) feel(P, s.opts[a], s.npc); r = g.next(a); continue; }
       const n0 = s.opts.length, a = yield { talk: Object.assign({}, s, { opts: s.opts.concat(x.map(y => y.t)), go: s.go ? s.go.concat(x.map(() => null)) : s.go }) }, y = Number.isInteger(a) && a >= n0 ? x[a - n0] : null; if (!y) { feel(P, s.opts[a], s.npc); r = g.next(a); continue; } feel(P, y.t, s.npc, y);
       const rs = yield* F.go(P, y, s.npc, { ask: s.title || '', text: (s.beats || []).map(b => b.t || '').join(' '), options: s.opts.map(t => [t]) }); if (!P.alive) { r = g.next('cut'); continue; } pre = rs.map(t => ({ t })); for (const b of pre) { const l = tell(P, b.t, 'bond'); if (l) l._tt = 1; } r = g.next(y.cut ? 'cut' : F.base(y, s.opts)); continue; }
@@ -90,12 +98,5 @@ const run0 = LIFE.run; LIFE.run = function* (P) {
 };
 const used = (P, y) => { const st = P.four = P.four || {}; if (y.w.id) st[y.w.id] = (st[y.w.id] || 0) + 1; };
 
-// ---------- 여느 길 ----------
-const N = (id, t, r, when, o) => F.NET.push(Object.assign({ id, t, r, when }, o));
-// 칼을 앞에 둔 자리
-N('name', '먼저 이름과 온 까닭을 묻는다', ['누구이고 왜 왔는지 물었다. 돌아온 대답은 짧았고, 물러갈 뜻은 없어 보였다. 그래도 누구를 상대하는지는 알게 되었다.'], c => c.fight, { sk: /이름|까닭|누구/ });
-N('ground', '등 뒤가 막히지 않은 자리로 옮겨 선다', ['몇 걸음 옮겨 벽을 등지지 않는 곳에 섰다. 상대의 발이 그만큼 따라왔다. 물러날 길 하나는 남겨 두었다.'], c => c.fight, { sk: /옮|자리|물러/ });
-N('talkdown', '칼을 내리고 말로 풀자고 한다', ['피를 볼 일이 아니라고 말했다. 상대는 듣는 척도 하지 않았지만, 뒤에 선 사람 하나가 시선을 피했다.'], c => c.fight, { sk: /말로|내려|달랜/ });
-N('breath', '숨을 고르고 상대가 먼저 움직이기를 기다린다', ['서두르지 않았다. 상대의 어깨가 먼저 들썩였고, 어느 쪽으로 올지가 보였다.'], c => c.fight, { sk: /기다|숨을|지켜/ });
 V4.four = F;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-// 일상 대화(data/say/chat_*.js, engine/relationships/npcchat.js)의 대답을 넷까지 늘린다(2026-12-31 사용자: 선택지는 무조건 넷). 글은 v4/more/chat.js
+// 일상 대화(data/say/chat_*.js, engine/relationships/npcchat.js)에 할 말의 후보를 더한다. 화면에는 그 가운데 셋까지와 「그만 이야기한다」가 선다(v4/four.js chatted, 2027-01-01 사용자). 글은 v4/more/chat.js
 // v4만 읽는다. v2의 대화는 그대로다
 //   === 이름          그 편의 첫 물음에 더한다. === 이름/2 는 그 편에서 둘째로 나오는 물음
 //   * 새 길           아래 줄이 결과다. 「그:」와 「나:」의 말은 해체로 적는다(사부에게 하는 말만 하십시오체). 서로의 말씨로 저절로 바뀐다
