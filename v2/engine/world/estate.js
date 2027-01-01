@@ -26,7 +26,7 @@ function* siteAsk(P) {
   const f = F(P), e = est(P), h = second(P), who = h ? h.b : null, fk = D.SAY.site[f.kind] || '식구', l = E.sites(P).filter(s => !(D.SITE[s].c > purse(P)));
   const lead = who ? `${h.x.post} ${J(who.name, '이가')}` : `나이 많은 ${fk} 하나가`;
   const text = `${J(f.name, '을를')} ${e.wait ? '세우고도 아직 빌린 집에서 지낸다. 올해도 장마가 오기 전에' : '세우고 처음 맞는 여름이다. 장마가 오기 전에'} ${lead} 목수를 데리고 왔다. "${D.SAY.call[f.kind] || '주인어른'}, ${fk}들이 언제까지 남의 집에서 잘 수는 없습니다. 어디에 기둥을 세울지 오늘 정해 주십시오."`;
-  const ch = P.auto ? Math.max(0, l.indexOf(auto(P))) : yield { ask: `${f.name}의 터`, text, who: who || undefined, npc: who || undefined, month: P.month, options: l.map(s => [D.SITE[s].t, D.SITE[s].h]).concat([['아직 정하지 않고 빌린 집에서 한 해 더 지낸다', '내년에 다시 정한다']]) };
+  const ch = LIFE.AUTO.delegated(P) ? Math.max(0, l.indexOf(auto(P))) : yield { ask: `${f.name}의 터`, text, who: who || undefined, npc: who || undefined, month: P.month, options: l.map(s => [D.SITE[s].t, D.SITE[s].h]).concat([['아직 정하지 않고 빌린 집에서 한 해 더 지낸다', '내년에 다시 정한다']]) };
   say(P, text); if (!(ch < l.length)) { say(P, '▸ 아직 정하지 않고 빌린 집에서 한 해 더 지낸다', 'pick'); say(P, `목수를 돌려보냈다. ${fk}들은 다시 마루에 이불을 폈다. 내년에 다시 정하기로 했다.`, 'muted'); e.wait = P.year; return; }
   const s = D.SITE[l[ch]]; say(P, `▸ ${s.t}`, 'pick'); if (s.c) pay(P, s.c); e.s = l[ch]; say(P, s.say, 'ok'); P.events.push(`${P.age}세에 ${f.name}의 터를 ${s.n}에 잡았다`);
 }
@@ -47,7 +47,7 @@ E.offers = function (P) {
   const f = F(P); if (!f || !est(P).s || est(P).w) return []; const l = E.open(P).slice(0, 5); if (!l.length) return [];
   return [{ n: `${f.name}에 건물을 올린다`, hint: `지을 만한 것: ${l.slice(0, 3).map(d => d.k).join(', ')}`, go: function* () {
     const l = E.open(P).slice(0, 5); if (!l.length) return;
-    const ch = P.auto ? 0 : yield { ask: '무엇을 지을까', text: `${f.name}의 빈터를 한 바퀴 돌았다. 곳간의 돈과 일손을 보니 한 번에 하나는 지을 수 있겠다. 무엇부터 올릴까.`, month: P.month, options: l.map(d => [`${J(d.k, '을를')} 짓는다`, `${d.d}. ${I().money(d.c)}`]).concat([['돈을 아끼고 다음에 짓는다', '']]) };
+    const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '무엇을 지을까', text: `${f.name}의 빈터를 한 바퀴 돌았다. 곳간의 돈과 일손을 보니 한 번에 하나는 지을 수 있겠다. 무엇부터 올릴까.`, month: P.month, options: l.map(d => [`${J(d.k, '을를')} 짓는다`, `${d.d}. ${I().money(d.c)}`]).concat([['돈을 아끼고 다음에 짓는다', '']]) };
     if (ch < l.length) E.start(P, l[ch].k); else say(P, '빈터는 그대로 두었다. 곳간을 조금 더 채운 뒤에 다시 보기로 했다.', 'muted');
   } }];
 };

@@ -161,7 +161,7 @@ function* absorbEvent(P) {
   if (!good && cause !== 'merge') opts.push({ t: '은자로 우두머리를 사서 거둔다', h: `곳간에서 ${money(men * 8)}`, k: 'buy', need: () => (f.treasury || 0) >= men * 8 });
   opts.push({ t: '돌려보낸다', h: '', k: 'no' });
   const l = opts.filter(o => !o.need || o.need());
-  const ch = P.auto ? Math.floor(P.R() * l.length) : yield { ask: `${nm0} · ${lead}`, text: text + warn, who: L, npc: L, month: P.month, options: l.map(o => [o.t, o.h]) };
+  const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * l.length) : yield { ask: `${nm0} · ${lead}`, text: text + warn, who: L, npc: L, month: P.month, options: l.map(o => [o.t, o.h]) };
   FR.stats.ask++;
   const o = l[ch] || l[0]; say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (o.k === 'no') { say(P, `${J(L.name, '은는')} 고개를 숙이고 돌아갔다.`, 'muted'); FR.note(P, `${nm0}의 ${lead}를 물리쳤다`); return true; }
@@ -205,7 +205,7 @@ function* talentEvent(P) {
   i.fleshOut(P, n);
   const warn = FR.vetHint(P, n);
   const text = rival ? `밤중에 밀서 한 통이 들어왔다. ${rival.n}의 ${J(n.name, '이가')} 보낸 것이다. 「주인이 공을 가로채고 사람을 버립니다. ${f.name}에서 받아 주신다면 수하 몇과 함께 넘어가겠습니다.」` : `${J(n.name, '이가')} ${f.name}의 산문을 두드렸다. 강호를 떠돈 지 스무 해, 이제 몸을 의탁할 곳을 찾는다고 한다. "밥값은 칼로 하겠소."`;
-  const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: rival ? '밀서' : '찾아온 고수', text: text + warn, who: n, npc: n, month: P.month, options: [[rival ? '받아들인다' : '객경으로 맞는다', rival ? `${J(rival.n, '과와')} 사이가 틀어진다` : '식객의 녹봉이 든다'], ['정중히 돌려보낸다', '']].concat(rival ? [[`${rival.n}에 알린다`, '그쪽 평판이 오른다']] : []) };
+  const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: rival ? '밀서' : '찾아온 고수', text: text + warn, who: n, npc: n, month: P.month, options: [[rival ? '받아들인다' : '객경으로 맞는다', rival ? `${J(rival.n, '과와')} 사이가 틀어진다` : '식객의 녹봉이 든다'], ['정중히 돌려보낸다', '']].concat(rival ? [[`${rival.n}에 알린다`, '그쪽 평판이 오른다']] : []) };
   FR.stats.ask++;
   say(P, text, 'act'); say(P, `▸ ${[rival ? '받아들인다' : '객경으로 맞는다', '정중히 돌려보낸다', `${rival && rival.n}에 알린다`][ch]}`, 'pick');
   if (ch === 0) {
@@ -229,7 +229,7 @@ function* prodigyEvent(P) {
     const ex = holderText(postHolder(P, /장로|대제자|교두|사부|호법/));
     f.prodigy = d = { id: null, y: P.year, step: 0 };
     const text = `${J(ex, '이가')} 올봄 입문한 아이 하나를 데려왔다. ${J(n.name, '이가')} 기초 권법을 석 달 만에 다 떼고, 사형들의 초식을 한 번 보고 따라 한다고 한다. "백 년에 하나 날까 말까 한 재목입니다."`;
-    const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '난 재목', text, who: n, npc: n, month: P.month, options: [['직접 제자로 삼는다', '내 손으로 기른다. 다른 제자들의 눈이 쏠린다'], ['맡은 이에게 그대로 맡긴다', '눈에 띄지 않게 자란다'], ['문도들 앞에서 시험한다', '이름이 나지만 시기도 산다']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 3) : yield { ask: '난 재목', text, who: n, npc: n, month: P.month, options: [['직접 제자로 삼는다', '내 손으로 기른다. 다른 제자들의 눈이 쏠린다'], ['맡은 이에게 그대로 맡긴다', '눈에 띄지 않게 자란다'], ['문도들 앞에서 시험한다', '이름이 나지만 시기도 산다']] };
     FR.stats.ask++; cnt(FR.stats.prodigy, 'appear');
     say(P, text, 'act'); say(P, `▸ ${['직접 제자로 삼는다', '맡은 이에게 그대로 맡긴다', '문도들 앞에서 시험한다'][ch]}`, 'pick');
     i.meet(P, n, ch === 0 ? '제자' : '수하'); d.id = n.id; n.bond = ch === 0 ? 40 : 15; if (ch === 0) { d.fav = true; i.relHook(P, n, '제자'); }
@@ -252,14 +252,14 @@ function* prodigyEvent(P) {
   if (s === 'fav') {
     d.favDone = true;
     const text = `고참 제자들이 대전 앞에 모였다. "${n.name}만 장문 곁에서 배우고 영약도 먼저 받습니다. 저희는 십 년을 닦았습니다." ${J(n.name, '은는')} 뒤에서 입술을 깨물고 있다.`;
-    const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '편애', text, who: n, npc: n, month: P.month, options: [['모두에게 같은 몫을 준다', `${n.name}의 마음이 조금 식는다`], ['재목은 재목답게 기른다', '고참들의 마음이 식는다']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 2) : yield { ask: '편애', text, who: n, npc: n, month: P.month, options: [['모두에게 같은 몫을 준다', `${n.name}의 마음이 조금 식는다`], ['재목은 재목답게 기른다', '고참들의 마음이 식는다']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['모두에게 같은 몫을 준다', '재목은 재목답게 기른다'][ch]}`, 'pick');
     if (ch === 0) { n.bond -= 10; mood(P, 5); say(P, '영약과 가르침을 고르게 나눴다. 고참들이 물러갔다.', 'muted'); } else { n.bond += 10; mood(P, -8); say(P, '"재목을 키우는 것이 문파를 키우는 길이다." 고참 몇은 끝내 고개를 들지 않았다.', 'muted'); }
   } else if (s === 'rival') {
     d.rivalDone = true;
     const r = i.makeNpc(P, `${f.name}의 대제자`, [-3, -2], { band: [Math.max(1, n.realm), Math.max(1, n.realm + 1)] }); r.org = f.name; i.fleshOut(P, r);
     const text = `대제자 ${J(r.name, '이가')} ${n.name}에게 생사를 걸지 않는 비무를 청했다. 문도들이 둘로 갈렸다. 진 쪽은 이 문파에서 고개를 들기 어려울 것이다.`;
-    const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '두 제자', text, who: r, npc: r, month: P.month, options: [['맞붙게 둔다', '이긴 쪽이 선다'], ['비무를 막는다', '불씨는 남는다'], ['둘을 함께 앉혀 서로의 초식을 가르치게 한다', '풍모']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 3) : yield { ask: '두 제자', text, who: r, npc: r, month: P.month, options: [['맞붙게 둔다', '이긴 쪽이 선다'], ['비무를 막는다', '불씨는 남는다'], ['둘을 함께 앉혀 서로의 초식을 가르치게 한다', '풍모']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['맞붙게 둔다', '비무를 막는다', '둘을 함께 앉혀 서로의 초식을 가르치게 한다'][ch]}`, 'pick');
     if (ch === 0) { const w = P.R() < 0.6; if (w) { n.bond += 5; say(P, `${J(n.name, '이가')} 이겼다. ${J(r.name, '은는')} 이튿날 새벽 산문을 내려갔다.`, 'muted'); subMen(P, 1, '떠남'); } else { n.bond -= 10; say(P, `${J(r.name, '이가')} 이겼다. ${J(n.name, '은는')} 한 달 동안 연무장에 나오지 않았다.`, 'muted'); } }
     else if (ch === 1) { mood(P, -2); say(P, '비무를 막았다. 두 사람은 복도에서 마주쳐도 눈을 마주치지 않는다.', 'muted'); }
@@ -269,7 +269,7 @@ function* prodigyEvent(P) {
     d.poachDone = true;
     const big = pk(P, i.nearFactions(P, x => (x.prestige || 0) >= 2 && x.t !== '관', 800).concat([{ n: '구파의 한 곳' }]));
     const text = `${big.n}에서 사람이 와 ${J(n.name, '을를')} 만났다는 말이 들어왔다. 장문 직전 제자 자리와 장경각의 문을 열어 주겠다고 했다 한다. ${J(n.name, '은는')} 아직 답을 하지 않았다.`;
-    const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '빼앗기는 재목', text, who: n, npc: n, month: P.month, options: [['직접 불러 붙잡는다', '나와의 정이 버팀목이다'], ['내가 줄 수 있는 것을 내놓는다', `곳간에서 ${money(300)}, 상승 무공의 문을 연다`], ['가고 싶으면 보내 준다', '']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 3) : yield { ask: '빼앗기는 재목', text, who: n, npc: n, month: P.month, options: [['직접 불러 붙잡는다', '나와의 정이 버팀목이다'], ['내가 줄 수 있는 것을 내놓는다', `곳간에서 ${money(300)}, 상승 무공의 문을 연다`], ['가고 싶으면 보내 준다', '']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['직접 불러 붙잡는다', '내가 줄 수 있는 것을 내놓는다', '가고 싶으면 보내 준다'][ch]}`, 'pick');
     const stay = ch === 0 ? (n.bond || 0) >= 30 || P.R() < 0.35 : ch === 1 ? (f.treasury || 0) >= 300 && P.R() < 0.8 : false;
     if (ch === 1 && (f.treasury || 0) >= 300) f.treasury -= 300;
@@ -278,7 +278,7 @@ function* prodigyEvent(P) {
   } else {
     d.heirDone = true;
     const text = `원로들이 조심스레 말을 꺼냈다. "${f.name}의 다음 대를 정해 두셔야 합니다." 모두의 눈이 ${n.name}에게 간다. ${J(n.name, '은는')} 이제 ${i.REALMS[n.realm]}이다.`;
-    const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '다음 대', text, who: n, npc: n, month: P.month, options: [[`${J(n.name, '을를')} 후계로 세운다`, '고참들 가운데 등을 돌리는 이가 있을 수 있다'], ['아직 정하지 않는다', '']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 2) : yield { ask: '다음 대', text, who: n, npc: n, month: P.month, options: [[`${J(n.name, '을를')} 후계로 세운다`, '고참들 가운데 등을 돌리는 이가 있을 수 있다'], ['아직 정하지 않는다', '']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${ch === 0 ? `${J(n.name, '을를')} 후계로 세운다` : '아직 정하지 않는다'}`, 'pick');
     if (ch === 0) { f.heir = n.id; n.title = `${f.name}의 소문주`; n.bond += 15; mood(P, P.R() < 0.5 ? 3 : -5); say(P, `${J(n.name, '을를')} ${f.name}의 후계로 세웠다. 현판 아래서 제자들이 새로 절을 올렸다.`, 'big'); P.events.push(`${P.age}세에 ${J(n.name, '을를')} ${f.name}의 후계로 세웠다`); d.done = true; }
     else say(P, '원로들이 더 말하지 않았다.', 'muted');
@@ -322,7 +322,7 @@ function* pushback(P) {
   }
   if (k === 'league') {
     const text = me === '정' ? `무림맹에서 서신이 왔다. 「${f.name}의 기세가 대단하다는 말을 들었습니다. 맹의 형제 문파들이 불안해합니다. 세 해 동안 새 땅을 거두지 말아 주시기를 청합니다.」` : `무림맹에서 서신이 왔다. 「${J(f.name, '이가')} 더 커지면 맹은 손을 놓고 있을 수 없습니다. 세 해 동안 새 땅을 거두지 않겠다고 약조해 주시면 맹도 당장의 압박을 거두겠습니다.」`;
-    const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '무림맹의 요구', text, month: P.month, options: [['받아들인다', '세 해 동안 새로 거두지 않는다'], ['사람을 보내 협상한다', '풍모와 이름값'], ['거절한다', '맹과 사이가 틀어진다']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 3) : yield { ask: '무림맹의 요구', text, month: P.month, options: [['받아들인다', '세 해 동안 새로 거두지 않는다'], ['사람을 보내 협상한다', '풍모와 이름값'], ['거절한다', '맹과 사이가 틀어진다']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['받아들인다', '사람을 보내 협상한다', '거절한다'][ch]}`, 'pick');
     if (ch === 0) { f.calmUntil = P.year + 3; f.expansionPledgeUntil = P.year + 3; f.press = 0; i.repAdd(P, 'league', 10); say(P, `세 해 동안 새 땅을 거두지 않겠다는 답서를 보냈다. 맹의 사자가 답서를 받아 돌아갔다. 약조한 세 해 동안은 새 깃발을 꽂지 않기로 했다. 당장의 압박은 가라앉았다.`, 'ok'); FR.note(P, '무림맹의 청을 받아들여 세 해 동안 땅을 거두지 않기로 했다'); }
     else if (ch === 1 && ok(P, '풍모', 55, fs(P) * 6 + P.realm * 2)) { f.calmUntil = P.year + 2; i.repAdd(P, 'league', 5); say(P, '맹의 장로와 교섭한 끝에 경계 분쟁을 두 해 동안 유예하기로 했다. 당장의 견제는 누그러졌다.', 'ok'); FR.note(P, '무림맹과 경계 분쟁을 두 해 동안 유예했다'); }
@@ -331,7 +331,7 @@ function* pushback(P) {
   }
   const tax = Math.round(f.men * 2 + lands(P) * 60);
   const text = `관부에서 관원이 왔다. 무리를 이만큼 거느리면 관에 이름을 올리고 해마다 세를 내야 한다고 한다. 올해 몫은 ${money(tax)}. 뒤에 관군 백호 하나가 서 있다.`;
-  const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '관부의 요구', text, month: P.month, options: [['세를 낸다', `곳간에서 ${money(tax)}`], ['물리친다', '관군이 온다']] };
+  const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 2) : yield { ask: '관부의 요구', text, month: P.month, options: [['세를 낸다', `곳간에서 ${money(tax)}`], ['물리친다', '관군이 온다']] };
   FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${['세를 낸다', '물리친다'][ch]}`, 'pick');
   if (ch === 0) { f.treasury = Math.max(0, (f.treasury || 0) - tax); f.press = Math.max(0, (f.press || 0) - 2); say(P, `곳간을 열어 세를 셈해 주었다. 관원이 장부에 ${f.name}의 이름을 적고 돌아갔다. 관군 백호는 끝내 칼자루에서 손을 떼지 않았다.`, 'muted'); FR.note(P, `관부에 세 ${money(tax)}을 냈다`); }
   else {
@@ -357,7 +357,7 @@ function* leagueVisit(P) {
     if (honored) return false;
     cnt(FR.stats.league, 'court');
     const text = `무림맹의 ${J(elder.name, '이가')} 직접 ${f.name}의 산문을 찾았다. 수행 무사들을 산 아래 두고 혼자 올라와 먼저 포권했다. "${rank}께서 맹의 일에 이름을 빌려주신다면 맹의 형제들이 든든해할 것입니다. 원로의 자리를 비워 두었습니다. 분담금은 받지 않습니다."`;
-    const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '무림맹의 예우', text, who: elder, npc: elder, month: P.month, options: [['맹의 원로 자리를 받는다', '분담금 없이 맹약. 큰일에 이름을 빌려준다'], ['정중히 사양한다', '']] };
+    const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 2) : yield { ask: '무림맹의 예우', text, who: elder, npc: elder, month: P.month, options: [['맹의 원로 자리를 받는다', '분담금 없이 맹약. 큰일에 이름을 빌려준다'], ['정중히 사양한다', '']] };
     FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${ch === 0 ? '맹의 원로 자리를 받는다' : '정중히 사양한다'}`, 'pick');
     if (ch === 0) { (f.allies = f.allies || []).push({ k: '연맹', fid: 'league', n: '무림맹', y: P.year, honored: true }); i.repAdd(P, 'league', 25); say(P, `${J(elder.name, '이가')} 깊이 허리를 숙였다. ${f.name}의 이름이 맹의 원로 명부에 올랐다.`, 'big'); FR.note(P, '무림맹 원로의 예로 맹약을 맺었다'); }
     else { i.repAdd(P, 'league', 5); say(P, `${J(elder.name, '은는')} 아쉬운 얼굴로 물러가며 "문은 늘 열려 있습니다" 했다.`, 'muted'); FR.note(P, '무림맹의 원로 자리를 사양했다'); }
@@ -366,7 +366,7 @@ function* leagueVisit(P) {
   // 적이어도 업신여기지 않는다: 칼보다 서찰이 먼저 온다
   cnt(FR.stats.league, 'wary');
   const text = `무림맹이 칼 대신 서찰을 보냈다. 맹의 ${J(elder.name, '이가')} 손수 쓴 것이다. 「${rank}와 칼을 맞대면 맹의 형제 셋 가운데 하나는 돌아오지 못할 것을 압니다. ${J(f.name, '이가')} 강을 건너지 않으면 맹도 산을 넘지 않겠습니다.」 정중했지만, 맹의 순찰대가 길목마다 늘었다.`;
-  const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '무림맹의 서신', text, who: elder, npc: elder, month: P.month, options: [['불가침을 받아들인다', '견제가 잦아든다'], ['답하지 않는다', '맹이 경계를 늦추지 않는다']] };
+  const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 2) : yield { ask: '무림맹의 서신', text, who: elder, npc: elder, month: P.month, options: [['불가침을 받아들인다', '견제가 잦아든다'], ['답하지 않는다', '맹이 경계를 늦추지 않는다']] };
   FR.stats.ask++; say(P, text, 'act'); say(P, `▸ ${ch === 0 ? '불가침을 받아들인다' : '답하지 않는다'}`, 'pick');
   if (ch === 0) { f.press = Math.max(0, (f.press || 0) - 4); i.repAdd(P, 'league', 10); say(P, `답서를 써 ${elder.name}에게 보냈다. 「강을 넘지 않겠소.」 이듬달부터 길목의 순찰대가 하나둘 줄었다.`, 'muted'); FR.note(P, '무림맹과 서로 건드리지 않기로 했다'); }
   else { f.press = (f.press || 0) + 1; say(P, '서찰은 답 없이 서랍에 들어갔다. 맹의 순찰대는 줄지 않았고, 길목의 등불이 밤새 꺼지지 않았다.', 'muted'); FR.note(P, '무림맹의 불가침 서신에 답하지 않았다'); }

@@ -83,7 +83,7 @@ function* meetStep(P, mo) {
   P.flags.ijMet = P.year; P.ij = { art: def.n, ms, step: 1, y: P.year };
   const w = whoOf(ms);
   const text = lay(x.cover, `처음 몇 번은 그냥 스쳐 지나갔다. 네 번째 마주쳤을 때 ${i_J(w, '이가')} 먼저 말을 걸었다.`, x.seen, x.chore);
-  const ch = P.auto ? 0 : yield { ask: '숨어 사는 늙은이', month: mo, who: ms, text, options: [['시키는 대로 한다', '까닭은 묻지 않는다'], ['무엇을 가르쳐 줄 것인지 먼저 묻는다', ''], ['갈 길이 바쁘다며 사양한다', '']] };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '숨어 사는 늙은이', month: mo, who: ms, text, options: [['시키는 대로 한다', '까닭은 묻지 않는다'], ['무엇을 가르쳐 줄 것인지 먼저 묻는다', ''], ['갈 길이 바쁘다며 사양한다', '']] };
   i.say(P, text, 'act', mo);
   if (ch === 2) { i.say(P, `${i_J(w, '은는')} 붙잡지 않았다. "그래, 갈 길이 있는 놈은 가야지." 몇 달 뒤 다시 그 길을 지났을 때 ${i_J(w, '은는')} 없었다.`, 'muted', mo); fail(P, '사양'); return; }
   if (ch === 1) i.say(P, `"가르칠 것이 있는지 없는지는 네가 정하는 게 아니다." ${i_J(w, '이가')} 등을 돌렸다. 그래도 내쫓지는 않았다. 이튿날부터 시킨 일을 했다.`, 'muted', mo);
@@ -92,7 +92,7 @@ function* meetStep(P, mo) {
   // 중간에 끼어드는 일: 내 처지가 부르는 일감이나 이름이 걸린 자리
   const fameCall = i.stageOf(P.fame || 0) >= 1;
   const lure = fameCall ? `두 달째 되던 날, 이름난 세가에서 비무 초청장이 왔다. 이긴 사람에게는 강호에 이름이 하나 더 붙는 자리였다. 열흘 안에 와야 한다고 했다.` : `두 달째 되던 날, 큰 상단에서 호위를 구한다는 기별이 왔다. 석 달 품삯이 한 해 벌이와 맞먹었다. 내일 떠난다고 했다.`;
-  const ch2 = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '두 달째', month: mo, who: ms, text: lure, options: [['남아서 시킨 일을 마저 한다', ''], ['다녀와서 마저 하겠다 한다', fameCall ? '이름이 오를 수 있다' : '돈이 든다']] };
+  const ch2 = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '두 달째', month: mo, who: ms, text: lure, options: [['남아서 시킨 일을 마저 한다', ''], ['다녀와서 마저 하겠다 한다', fameCall ? '이름이 오를 수 있다' : '돈이 든다']] };
   i.say(P, lure, 'act', mo);
   if (ch2 === 1) {
     yield* i.applyFx(P, fameCall ? ['fame+10'] : ['wealth+12'], null);
@@ -111,7 +111,7 @@ function* secondYear(P, mo) {
   if (x.side === '정') {
     const text = lay(`해가 바뀌었다. ${i_J(w, '이가')} 처음으로 초식 하나를 보여 주겠다며 날을 잡았다. 개울이 내려다보이는 바위 위, 해 뜰 무렵이었다.`, `그 자리에는 한 사람이 더 불려 온다고 했다. ${nm}. ${i_J(w, '이가')} 나보다 먼저 눈여겨본 사람이었다.`,
       '약속한 날 새벽, 바위로 오르는 길에 개울가에서 아낙 하나가 울부짖었다. 밤새 불어난 물에 아이가 떠내려가고 있었다. 뛰어들면 해 뜨기 전에 바위에 닿지 못한다.', `"그날 오지 않는 놈에게는 다시 보여 주지 않는다." ${w}의 말이 귀에 남아 있었다.`);
-    const ch = P.auto ? (P.align >= 15 ? 0 : 1) : yield { ask: '약속한 새벽', month: mo, who: ms, text, options: [['물에 뛰어든다', ''], ['바위로 오른다', '']] };
+    const ch = LIFE.AUTO.delegated(P) ? (P.align >= 15 ? 0 : 1) : yield { ask: '약속한 새벽', month: mo, who: ms, text, options: [['물에 뛰어든다', ''], ['바위로 오른다', '']] };
     i.say(P, text, 'act', mo);
     if (ch === 0) {
       i.say(P, lay('아이를 건져 아낙에게 안기고 나니 해가 중천이었다. 젖은 채로 바위에 올랐다.', `${J_(nm, '은는')} 이미 초식 하나를 받고 내려간 뒤였다. ${i_J(w, '이가')} 바위 끝에서 개울을 내려다보고 있었다.`, `"여기서는 개울이 다 보인다." 한참 뒤에 말을 이었다. "저놈은 물이 불기 전에 지나갔으니 탓할 일이 없다. 그런데 내 것은 물에 뛰어든 놈에게 간다."`), 'bond', mo);
@@ -122,7 +122,7 @@ function* secondYear(P, mo) {
   }
   if (x.side === '사') {
     const text = lay(`해가 바뀌었다. 이번엔 나 말고 한 사람이 더 ${w} 곁을 맴돌았다. ${nm}. 같은 일을 시킨다 했다.`, `어느 밤 ${J_(nm, '이가')} 술병을 들고 찾아왔다. "저 늙은이 거처 바닥에 궤짝이 하나 있소. 구결만 든 게 아니오. 늙은이를 쫓는 놈들이 그 머리에 건 돈이 천 냥이오. 거처만 알려 주면 반은 그대 몫이오."`);
-    const ch = P.auto ? (P.align >= 0 ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '술병을 든 손님', month: mo, who: rv, text, options: [['거절하고 늙은이에게 알린다', ''], ['거절하고 모른 척한다', ''], ['손을 잡는다', '천 냥의 반']] };
+    const ch = LIFE.AUTO.delegated(P) ? (P.align >= 0 ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '술병을 든 손님', month: mo, who: rv, text, options: [['거절하고 늙은이에게 알린다', ''], ['거절하고 모른 척한다', ''], ['손을 잡는다', '천 냥의 반']] };
     i.say(P, text, 'act', mo);
     if (ch === 0) {
       i.say(P, `${w}에게 그대로 말했다. ${i_J(w, '이가')} 피식 웃었다. "알고 있었다. 저놈 발자국이 사흘째 거처 뒤에 찍혀 있더구나. 나는 네가 올지 안 올지를 보고 있었다." 이튿날 ${J_(nm, '은는')} 자취를 감췄다.`, 'bond', mo);
@@ -135,13 +135,13 @@ function* secondYear(P, mo) {
   // 마
   const text = lay(`해가 바뀌었다. ${i_J(w, '은는')} 나 말고 한 사람을 더 거두었다. ${nm}. 둘에게 같은 것을 가르치지 않았다. 까닭을 묻자 대답 대신 웃기만 했다.`, `어느 그믐밤 ${J_(nm, '이가')} 칼을 들고 거처 앞에 섰다. "늙은이는 하나만 남기겠다 했지. 그럼 하나만 남으면 되는 거 아니오."`);
   i.say(P, text, 'act', mo);
-  if (!P.auto) yield { ask: '그믐밤', month: mo, who: rv, text, options: [['맞선다', '이겨야 남는다']] };
+  if (!LIFE.AUTO.delegated(P)) yield { ask: '그믐밤', month: mo, who: rv, text, options: [['맞선다', '이겨야 남는다']] };
   const r = yield* i.fight(P, rv, {}); if (!P.alive) return;
   if (!r || !r.win) {
     i.say(P, `싸움은 그것으로 갈렸다. 이튿날 ${i_J(w, '은는')} ${nm}만 데리고 거처를 떠났다. 거처 앞에는 식은 화톳불만 남아 있었다.`, 'ng', mo);
     i.meet(P, rv, '원수'); fail(P, '패배'); rivalTakes(P); return;
   }
-  const ch = P.auto ? (P.align <= -30 ? 0 : 1) : yield { ask: '쓰러진 후보', month: mo, who: rv, text: `${J_(nm, '이가')} 피를 흘리며 쓰러져 있다.`, options: [['숨을 끊는다', ''], ['살려 보낸다', '']] };
+  const ch = LIFE.AUTO.delegated(P) ? (P.align <= -30 ? 0 : 1) : yield { ask: '쓰러진 후보', month: mo, who: rv, text: `${J_(nm, '이가')} 피를 흘리며 쓰러져 있다.`, options: [['숨을 끊는다', ''], ['살려 보낸다', '']] };
   if (ch === 0) { rv.alive = false; rv.died = P.year; P.kills = (P.kills || 0) + 1; P.align -= 5; i.say(P, `숨을 끊었다. ${i_J(w, '이가')} 다가와 시신을 내려다보았다. "그게 이 장의 셈이다." 그러고는 무덤 하나를 더 파라 했다.`, 'big', mo); }
   else { i.meet(P, rv, '원수'); rv.bond = -40; i.say(P, `칼을 거두었다. ${J_(nm, '이가')} 기어서 어둠 속으로 사라졌다. ${i_J(w, '이가')} 혀를 찼다. "살려 두면 그놈이 언젠가 네 등을 찌른다." 한참 뒤 덧붙였다. "…그래도 남은 건 너다."`, 'big', mo); }
   ms.bond += 15; J.step = 3; J.y = P.year + 1;
@@ -152,7 +152,7 @@ function* burden(P, mo) {
   const i = I(), J = P.ij, def = defOf(J.art), x = def.ij, ms = J.ms, w = whoOf(ms);
   if (!alive(ms)) { fail(P, '고수의 죽음'); return; }
   const text = lay(`다시 해가 바뀌었다. ${i_J(w, '이가')} 거처 안으로 나를 불러 앉혔다. 처음으로 제 이름을 말했다. 「${x.ep}」.`, x.why, x.duty.s, `"하나 더. 나를 찾는 자가 있다. ${i_J(x.foe.role, '이다')}. 묵은 원한이다. 이것을 받으면 그 원한도 네 몫이 된다."`);
-  const ch = P.auto ? 0 : yield { ask: `「${x.ep}」`, month: mo, who: ms, text, options: [['받는다', `「${def.n}」(${def.g} ${def.k}). 한 대에 한 사람. 맹세(${x.duty.n})와 옛 원수도 함께`], ['짐이 무겁다며 사양한다', '']] };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: `「${x.ep}」`, month: mo, who: ms, text, options: [['받는다', `「${def.n}」(${def.g} ${def.k}). 한 대에 한 사람. 맹세(${x.duty.n})와 옛 원수도 함께`], ['짐이 무겁다며 사양한다', '']] };
   i.say(P, text, 'big', mo);
   if (ch === 1) {
     i.say(P, `"그 짐은 제 것이 아닙니다." ${i_J(w, '은는')} 한참 나를 보다 고개를 끄덕였다. "짐을 아는 놈이 사양하는 거라면 그것도 답이다." 이듬해 봄 ${w}의 거처는 비어 있었다.`, 'muted', mo);
@@ -175,7 +175,7 @@ function* foeStep(P, mo) {
   i.say(P, `기별이 왔다. ${i_J('「' + x.ep + '」', '이가')} 옛 원수와 겨루다 죽었다고 했다. 끝까지 손을 거두지 않았다고.`, 'rumor', mo);
   const foe = i.makeNpc(P, x.foe.role, [0, 1], { keep: true, sex: 'm' }); foe.martial = true;
   const text = lay(`석 달 뒤 한 사내가 찾아왔다. ${x.foe.role}, ${i_J(foe.name, '이라')} 했다.`, x.foe.why, `"${i_J('「' + x.ep + '」', '은는')} 숨이 넘어가면서 웃더군. 제 것은 이미 넘어갔다고. 그게 너로구나."`);
-  const ch = P.auto ? 0 : yield { ask: '옛 원수', month: mo, who: foe, text, options: [['맞선다', '싸움'], ['그 셈은 스승과 끝났다고 말로 꺾는다', '풍모'], ['몸을 피한다', '지략']] };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '옛 원수', month: mo, who: foe, text, options: [['맞선다', '싸움'], ['그 셈은 스승과 끝났다고 말로 꺾는다', '풍모'], ['몸을 피한다', '지략']] };
   i.say(P, text, 'act', mo);
   let fightIt = ch === 0;
   if (ch === 1) { const r = i.check(P, '풍모', 60, P.realm >= foe.realm ? 10 : 0, '원수를 달랜다'); if (r.ok) { i.say(P, `"그 셈은 ${i_J('「' + x.ep + '」', '과와')} 그대 사이에서 끝났소. 그분은 칼을 든 채 갔고, 그대는 살아서 여기 서 있소. 더 받을 것이 남았소?" ${i.J(foe.name, '이가')} 오래 말이 없다가 돌아섰다. 원한은 다 풀리지 않았지만 칼은 거두었다.`, 'ok', mo); i.meet(P, foe, '아는 사람'); return; } i.say(P, '"말로 끝날 셈이었으면 사십 년을 기다리지 않았다." 그의 칼이 먼저 나왔다.', 'ng', mo); fightIt = true; }
@@ -189,7 +189,7 @@ function* foeStep(P, mo) {
 // ---------- 맹세가 시험받는 날 ----------
 function* dutyStep(P, mo) {
   const i = I(), J = P.ij, def = defOf(J.art), x = def.ij, t = x.duty.test; J.dutyDone = true;
-  const ch = P.auto ? (P.align >= 0 ? 0 : 1) : yield { ask: `맹세 — ${x.duty.n}`, month: mo, text: t.s, options: [[t.keep[0], `${i_J('「' + x.ep + '」', '과와')}의 맹세를 지킨다`], [t.brk[0], '맹세를 어긴다']] };
+  const ch = LIFE.AUTO.delegated(P) ? (P.align >= 0 ? 0 : 1) : yield { ask: `맹세 — ${x.duty.n}`, month: mo, text: t.s, options: [[t.keep[0], `${i_J('「' + x.ep + '」', '과와')}의 맹세를 지킨다`], [t.brk[0], '맹세를 어긴다']] };
   i.say(P, t.s, 'act', mo);
   const pick = ch === 0 ? t.keep : t.brk;
   const fx = pick[1].filter(e => e[0] !== '#');
@@ -214,7 +214,7 @@ function* chooseHeir(P, mo) {
   const ds = disciples(P).sort((a, b) => (b.bond || 0) - (a.bond || 0)).slice(0, 3);
   const text = lay(`나이가 들었다. ${i_J('「' + def.n + '」', '을를')} 누구에게 넘길지 정할 때가 되었다.`, `「${x.ep}」의 말이 생각났다. 개맥은 평생 한 번이다. 한 사람을 고르면 나머지는 평생 이 무공을 배우지 못한다.`, `곁에 남은 제자는 ${ds.length > 1 ? ds.map(d => d.name).join(', ') + ', ' + (['', '하나', '둘', '셋'][ds.length] || '여럿') : ds[0].name + ' 하나'}이다.`);
   const opts = ds.map(d => [`${d.name}에게 넘긴다`, `${d.realm != null ? (i.REALMS[d.realm] || '') + ', ' : ''}${(d.bond || 0) >= 60 ? '정이 깊다' : (d.bond || 0) >= 30 ? '정이 들었다' : '아직 서먹하다'}`]).concat([['아직 때가 아니다', '세 해 뒤 다시 생각한다']]);
-  const ch = P.auto ? 0 : yield { ask: '의발', month: mo, text, options: opts };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '의발', month: mo, text, options: opts };
   i.say(P, text, 'act', mo);
   if (ch >= ds.length) { J.waitY = P.year; i.say(P, '아직은 넘기지 않았다. 사람은 몇 해를 더 보아야 안다.', 'muted', mo); return; }
   passTo(P, ds[ch], mo);
@@ -222,7 +222,7 @@ function* chooseHeir(P, mo) {
 function* lonely(P, mo) {
   const i = I(), J = P.ij, def = defOf(J.art), x = def.ij;
   const text = lay(`${i_J('「' + def.n + '」', '을를')} 넘길 사람이 없다.`, `이대로 가면 「${x.ep}」에게서 받은 것이 내 대에서 끊긴다. 그 늙은이가 강가에서, 산속에서, 골목에서 몇십 년을 기다린 까닭을 이제 알 것 같았다.`);
-  const ch = P.auto ? 0 : yield { ask: '끊기는 줄', month: mo, text, options: [['한 사람을 찾아 나선다', '몇 해를 들여 사람됨을 본다'], ['내 대에서 끊는다', '']] };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '끊기는 줄', month: mo, text, options: [['한 사람을 찾아 나선다', '몇 해를 들여 사람됨을 본다'], ['내 대에서 끊는다', '']] };
   i.say(P, text, 'act', mo);
   if (ch === 1) { J.end = P.year; reg(P)[def.n] = { holder: 'P', last: true }; i.say(P, `구결을 입 밖에 내지 않기로 했다. ${i_J('「' + def.n + '」', '은는')} 나와 함께 묻힐 것이다.`, 'muted', mo); return; }
   const d = i.makeNpc(P, '일을 맡겨 지켜본 젊은이', [-9, -9], { band: [1, 2] }); d.age = 18 + Math.floor(P.R() * 8); d.martial = true;
@@ -235,7 +235,7 @@ function* refuseSecond(P, mo) {
   const o = disciples(P).filter(d => d.name !== J.heir && (d.bond || 0) >= 20).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0]; if (!o) return;
   J.askDone = true;
   const text = `${i.J(o.name, '이가')} 무릎을 꿇었다. "사부님, 저도 ${i_J('「' + def.n + '」', '을를')} 배우고 싶습니다. ${J.heir} 사형만 배우는 것은 공평하지 않습니다."`;
-  const ch = P.auto ? 0 : yield { ask: '둘째 제자의 청', month: mo, who: o, text, options: [['개맥의 이치를 말하고 거절한다', '가르칠 수는 없다'], ['한마디로 물리친다', '가르칠 수는 없다']] };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '둘째 제자의 청', month: mo, who: o, text, options: [['개맥의 이치를 말하고 거절한다', '가르칠 수는 없다'], ['한마디로 물리친다', '가르칠 수는 없다']] };
   i.say(P, text, 'act', mo);
   if (ch === 0) { o.bond += 5; i.say(P, `"이 무공은 한 대에 한 사람이다. 구결은 입으로 이르고, 마지막엔 내 기운으로 맥을 뚫어 줘야 한다. 그건 평생 한 번밖에 못 한다. 나는 그걸 이미 ${J.heir}에게 썼다." ${i.J(o.name, '이가')} 한참 고개를 숙이고 있었다. "…그럼 제 것은 제가 찾겠습니다." 그 뒤로 ${i.J(o.name, '은는')} 남의 무공을 탐내지 않고 제 길을 팠다.`, 'bond', mo); }
   else { o.bond -= 10; i.say(P, `"안 된다." 그 말뿐이었다. ${i.J(o.name, '이가')} 입술을 깨물고 물러갔다. 그날 밤 ${J.heir}의 방 앞에서 둘이 언성을 높이는 소리가 들렸다.`, 'ng', mo); }

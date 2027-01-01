@@ -233,7 +233,7 @@ function* truth(P, evs) {
     asked[a.id] = 1;
     const A = w.F[a.a], B = w.F[a.b], culprit = WG().person(w, a.who);
     const text = `${e.tr} ${A.n}에서는 아직 짐승이나 사고로 알고 있다.`;
-    const ch = P.auto ? autoCh(P) : yield { ask: '아는 것', text, month: P.month, options: [[`${A.n}에 알린다`, '피값이 제자리를 찾는다'], ['값을 받고 판다', '돈이 되지만 누군가 기억한다'], ['아무에게도 말하지 않고 묻어 둔다', '']] };
+    const ch = LIFE.AUTO.delegated(P) ? autoCh(P) : yield { ask: '아는 것', text, month: P.month, options: [[`${A.n}에 알린다`, '피값이 제자리를 찾는다'], ['값을 받고 판다', '돈이 되지만 누군가 기억한다'], ['아무에게도 말하지 않고 묻어 둔다', '']] };
     i.say(P, text, 'world');
     if (ch === 0) { i.say(P, `▸ ${A.n}에 알린다`, 'pick'); WG().reveal(w, a.id, P.year, P.name); i.addFame(P, 20); i.say(P, `${A.n} 사람들이 내 말을 받아 적었다. 그날부터 ${culprit ? WG().disp(w, culprit) + '의' : '그 사람의'} 이름이 그쪽 산문에서 오르내렸다.`, 'ok'); if (culprit) { WGL.face(P, culprit.id, '원수'); if (LIFE.WEV) LIFE.WEV.addTie(P, culprit.id, '원', '가려 둔 일을 내가 드러냈다'); } }
     else if (ch === 1) { i.say(P, '▸ 값을 받고 판다', 'pick'); P.wealth = (P.wealth || 0) + 20; WG().reveal(w, a.id, P.year, null); i.say(P, `하오문 사람이 은자를 세어 주었다. 말은 내 손을 떠났다. ${B.n}에서도 누가 팔았는지 곧 알게 될 것이다.`, 'muted'); if (!(P.member && B.id === P.member.fid)) P.wgFoes = (P.wgFoes || []).concat([{ fid: B.id, n: B.n, k: '판 말', y: P.year, place: P.place }]); } // 내 소속이면 바깥 원수가 아니라 안의 색출로 간다(원장 L-A418)

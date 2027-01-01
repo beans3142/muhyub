@@ -13,7 +13,7 @@
   // 값은 맨 윗단의 단순한 값(수·글·참거짓)만 담고 되돌린다. 안쪽 객체에는 함수가 섞여 있어 글로 담았다 덮으면 함수가 사라진다
   const MUTABLE = ['NAMED'];
   // 전역 표로 보지 않는 것: 엔진·화면 객체(생마다 다른 상태를 쥐고 있을 수 있다)
-  const NOT_DATA = new Set(['LIFE', 'BOUT', 'V2', 'WORLDSIM', 'WORLDSTORY', 'WORLDGEN', 'RECAP', 'MMAP', 'WMAP', 'MAPGEO', 'BOUT_CONDITIONS', 'V2_CAST_UI', 'Game']);
+  const NOT_DATA = new Set(['LIFE', 'BOUT', 'V2', 'V4', 'WORLDSIM', 'WORLDSTORY', 'WORLDGEN', 'RECAP', 'MMAP', 'WMAP', 'MAPGEO', 'BOUT_CONDITIONS', 'V2_CAST_UI', 'Game']);
 
   // ---------- IndexedDB ----------
   let dbp = null;
@@ -121,7 +121,22 @@
 
   // ---------- 이어하기 ----------
   const R = root.MuhyubResume = {};
-  let lastAt = 0, busy = null, writing = false;
+  let lastAt = 0, busy = null, writing = false, point = null, pending = null, generation = 0, expectedRev, serial = 0;
+  const tabId = Math.random().toString(36).slice(2), revision = () => Date.now() + '-' + tabId + '-' + (++serial), revOf = d => d && d.meta && (d.meta.rev || d.meta.at);
+  const report = (state, text, meta) => { R.state = { state, text, meta }; if (root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new CustomEvent('muhyub-save', { detail: R.state })); };
+  // 읽기와 쓰기를 한 트랜잭션에서 비교한다. 뒤처진 다른 탭이 최근 삶을 덮지 못한다.
+  const putLife = async data => { const d = await db(); return new Promise((resolve, reject) => { const t = d.transaction(STORE_KV, 'readwrite'), store = t.objectStore(STORE_KV), get = store.get('life'); let conflict = false; get.onsuccess = () => { const current = revOf(get.result); if ((expectedRev == null ? current != null : current !== expectedRev)) { conflict = true; t.abort(); return; } try { store.put(data, 'life'); } catch (e) { reject(e); t.abort(); } }; t.oncomplete = () => { expectedRev = revOf(data); R.conflicted = false; resolve(); }; t.onerror = () => reject(t.error); t.onabort = () => reject(conflict ? Object.assign(new Error('다른 창의 저장이 앞섰다'), { name: 'SaveConflictError' }) : t.error); }); };
+  const failed = e => { const conflict = e && e.name === 'SaveConflictError'; if (conflict) R.conflicted = true; report(conflict ? 'conflict' : 'failed', conflict ? '다른 창에서 삶을 새로 저장했다. 덮어쓰기를 멈췄다. 저장한 삶을 다시 불러와야 한다.' : '적어 두지 못했다. 앞서 저장한 삶은 그대로 남아 있다.'); };
+  // 생성기의 지역 변수에 연간 일정이 남던 문제를 _yearState로 옮겼다. 미뤄 둔 생성기가 없는 달 경계만 중간 재개할 수 있다.
+  R.boundary = (P, kind) => { point = P && (kind === 'year' || kind === 'inherit' || kind === 'month' && P._yearState && P._yearState.safe) ? { P, kind } : null; if (point && pending && pending.P === P) { const request = pending; pending = null; R.request(P, request.reason); } };
+  R.request = async (P, reason = 'manual') => {
+    if (!P || !P.alive) return { state: 'unavailable' };
+    if (R.conflicted) return { state: 'conflict' };
+    if (!point || point.P !== P) { pending = { P, reason }; report('pending', '이 일을 마치고 다음 저장 자리에서 적어 둔다.'); return { state: 'pending' }; }
+    const kind = point.kind, meta = R.save(P, { auto: !!P.auto, checkpoint: kind, reason }, true); if (!meta) return { state: 'failed' };
+    try { await busy; report('saved', kind === 'year' ? '해의 첫머리까지 적어 두었다.' : '지금 머문 달과 가진 것을 적어 두었다.', meta); return { state: 'saved', meta }; }
+    catch (e) { failed(e); return { state: R.state.state }; }
+  };
   // 해가 바뀐 자리마다 담는다(담는 데 수십 밀리초). 앞서 담던 것이 아직 쓰이는 중이면 그 해는 건너뛴다(force면 바로)
   // 몇 초에 한 번만 담던 때는 빠르게 넘기면 아홉 해나 뒤처졌다(2026-12-22 배포본 시험)
   R.save = function (P, extra, force) {
@@ -130,12 +145,14 @@
       const now = Date.now(); if (!force && writing) return; lastAt = now;
       const t0 = performance.now(), pack = encode(P);
       let nm = ''; try { nm = R.nameOf ? R.nameOf(P) : P.name || ''; } catch (e) { }
-      const meta = { v: VERSION, at: now, name: nm, age: P.age, year: P.year, origin: P.origin && P.origin.n, place: P.place, auto: !!(extra && extra.auto), ms: Math.round(performance.now() - t0) };
+      const meta = { v: VERSION, rev: revision(), at: now, name: nm, age: P.age, year: P.year, month: extra && extra.checkpoint ? P.month || 1 : 1, checkpoint: extra && extra.checkpoint || 'year', reason: extra && extra.reason || 'year', origin: P.origin && P.origin.n, place: P.place, auto: !!(extra && extra.auto), ms: Math.round(performance.now() - t0) };
       const data = { meta, pack, tables: tablesNow() };
       writing = true;
-      busy = kvPut('life', data).catch(e => console.warn('이어하기 저장 실패', e)).then(() => { writing = false; });
+      const gen = generation, prior = busy;
+      busy = Promise.resolve(prior).catch(() => {}).then(() => gen === generation ? putLife(data) : null).finally(() => { writing = false; });
+      busy.catch(e => { console.warn('이어하기 저장 실패', e); failed(e); });
       return meta;
-    } catch (e) { console.warn('이어하기 저장 실패', e); }
+    } catch (e) { console.warn('이어하기 저장 실패', e); report('failed', '적어 두지 못했다. 앞서 저장한 삶은 그대로 남아 있다.'); }
   };
   R.peek = async function () { try { const d = await kvGet('life'); return d && d.meta && d.meta.v === VERSION ? d.meta : null; } catch (e) { return null; } };
   // 담아 둔 뒤에 이름이 바뀐 특성을 새 이름으로 읽는다(data/traits_tune.js TRAIT_RENAME)
@@ -145,11 +162,20 @@
     const d = await kvGet('life'); if (!d || !d.meta || d.meta.v !== VERSION) return null;
     R.prime(); // 되살린 생이 다시 담길 때 쓸 전역 표의 자리를, 생이 표를 건드리기 전에 잡는다
     tablesPut(d.tables);
+    expectedRev = revOf(d); R.conflicted = false;
     const P = decode(renamed(d.pack));
     if (root.LIFE && root.LIFE.revive) root.LIFE.revive(P);
+    if (d.meta.checkpoint === 'inherit' && !P._yearState) P._inheritReady = 1;
     return { P, meta: d.meta };
   };
-  R.clear = async function () { lastAt = 0; try { if (busy) await busy; await kvDel('life'); } catch (e) { } };
+  R.clear = async function () { lastAt = 0; generation++; point = null; pending = null; const prior = busy; busy = Promise.resolve(prior).catch(() => {}).then(async () => { const d = await db(); await new Promise((resolve, reject) => { const t = d.transaction(STORE_KV, 'readwrite'), s = t.objectStore(STORE_KV), q = s.get('life'); q.onsuccess = () => { if (q.result) s.put(q.result, 'previous-life'); s.delete('life'); }; t.oncomplete = resolve; t.onerror = () => reject(t.error); t.onabort = () => reject(t.error); }); expectedRev = null; R.conflicted = false; }); try { await busy; } catch (e) { console.warn('이어하기 정리 실패', e); failed(e); } };
+  R.previous = async () => { const d = await kvGet('previous-life'); return d && d.meta; };
+  R.restorePrevious = async () => { const d = await db(); await new Promise((resolve, reject) => { const t = d.transaction(STORE_KV, 'readwrite'), s = t.objectStore(STORE_KV), a = s.get('life'), b = s.get('previous-life'); b.onsuccess = () => { const previous = b.result; if (!previous) return; previous.meta.rev = revision(); s.put(previous, 'life'); if (a.result) s.put(a.result, 'previous-life'); else s.delete('previous-life'); }; t.oncomplete = resolve; t.onerror = () => reject(t.error); t.onabort = () => reject(t.error); }); R.conflicted = false; };
+
+  if (root.document && root.setInterval) {
+    root.setInterval(() => { const g = typeof Game !== 'undefined' ? Game : root.Game; if (g && g.P && g.P.alive && !g.demo) R.request(g.P, 'periodic'); }, 30000);
+    root.addEventListener('pagehide', () => { const g = typeof Game !== 'undefined' ? Game : root.Game; if (g && g.P && g.P.alive && !g.demo) R.request(g.P, 'leave'); });
+  }
   R._encode = encode; R._decode = decode; R._tablesNow = tablesNow; R._tablesPut = tablesPut;
   // 전역 표의 자리는 생이 시작되기 전에 잡아 둔다(생 도중에 표에 붙은 생의 객체를 표로 잘못 보지 않게)
   R.prime = () => { if (!staticMap) { try { staticMap = buildStatic(); } catch (e) { console.warn(e); } } };

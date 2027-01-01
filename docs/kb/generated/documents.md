@@ -60,6 +60,7 @@
 | design-reference | [docs/design/story/처지별-사건표.md](../../../docs/design/story/%EC%B2%98%EC%A7%80%EB%B3%84-%EC%82%AC%EA%B1%B4%ED%91%9C.md) | 처지별로 생기는 일 (점검표 T12·T61) | — |
 | design-reference | [docs/design/systems/choice-pool.md](../../../docs/design/systems/choice-pool.md) | 선택지 뽑기 (engine/events/pool.js) | — |
 | design-reference | [docs/design/systems/codex.md](../../../docs/design/systems/codex.md) | 인물첩 | — |
+| design-reference | [docs/design/systems/continuity-checkpoints.md](../../../docs/design/systems/continuity-checkpoints.md) | 계승·자동 중단·체크포인트 | — |
 | design-reference | [docs/design/systems/heart.md](../../../docs/design/systems/heart.md) | 성정 | — |
 | design-reference | [docs/design/systems/known.md](../../../docs/design/systems/known.md) | 드러난 강함 | — |
 | design-reference | [docs/design/systems/life-titles-system.md](../../../docs/design/systems/life-titles-system.md) | 초기 수련·영약·행적 기반 별호 | reputation |
@@ -206,6 +207,7 @@
 | evidence | [docs/qa/reviews/tang-event-review.md](../../../docs/qa/reviews/tang-event-review.md) | 당가 사건과 삶의 연결 — 수정 및 QA | — |
 | evidence | [docs/qa/reviews/v3-audit.md](../../../docs/qa/reviews/v3-audit.md) | v3 게임 전체 감사 (2026-12-15) | — |
 | evidence | [docs/qa/v4-feedback-20270101.md](../../../docs/qa/v4-feedback-20270101.md) | V4 외부 E2E 보고서 대조와 작은 수정 | — |
+| evidence | [docs/qa/v4-report-followthrough.md](../../../docs/qa/v4-report-followthrough.md) | 최초 통합보고서 개선 · 진행 기록 | — |
 | research | [docs/research/killstar-research.md](../../../docs/research/killstar-research.md) | 천살성 조사와 게임 설계 비교 | — |
 | research | [docs/research/npc-ai-games.md](../../../docs/research/npc-ai-games.md) | 사람이 스스로 움직이는 게임들 | — |
 | research | [docs/research/research-community.md](../../../docs/research/research-community.md) | 한국 무협 설정 관례 조사 (무협 인생 시뮬레이션 설계 근거용) | — |

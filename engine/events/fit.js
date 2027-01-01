@@ -529,7 +529,7 @@ E.bondYear = function* (P) {
     /* 문파에 드는 건 젊은 벗만, 소속 없는 벗만(2026-12-16: 예순 넘은 고향 노인이 보타문에 들었다는 편지) */ if (x < 0.35 && !b.org && !b.fid && (b.born == null || P.year - b.born <= 30)) { const fs = G.FACTIONS.filter(f => ['sect', 'clan', 'escort', 'beggar'].includes(f.lad) && G.PLACES2[f.at]); const f = fs.length ? pk2(P, fs) : null; if (f) { b.org = f.n; b.fid = f.id; b.home = f.at; b.martial = true; } say(P, f ? `벗 ${J(b.name, '이가')} ${f.n + '에'} 들었다는 편지가 왔다. ${atText({ place: f.at })}에 오거든 찾으라 한다.` : `벗 ${J(b.name, '이가')} 먼 길을 떠난다며 작별 인사를 왔다.`, 'bond', P.month); b.bond += 5; return; }
     if (x < 0.7 && P.age >= 14 && P.realm <= 3 && I().stageOf(P.fame) < 2 && (b.realm || 0) <= 2 && !/수장|장문|가주|장로|두목|분타주|채주|대협/.test(b.role || '')) { // 세력 수장 벗은 떼인 품삯을 들고 오지 않는다 // 품삯 받으러 같이 가는 일은 이름 없는 시절의 일이다
       const text = `벗 ${J(b.name, '이가')} 찾아왔다. 이웃 고을 장사치가 품삯을 떼먹었다며 같이 가 달라 한다.`, opts = [['같이 간다', '싸움이 날 수도 있다'], ['말로 달랜다', '']];
-      const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '벗의 청', text, who: b, month: P.month, options: opts };
+      const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '벗의 청', text, who: b, month: P.month, options: opts };
       say(P, text, 'bond', P.month); say(P, `▸ ${opts[ch][0]}`, 'pick', P.month);
       if (ch === 0) { const n = makeNpc(P, '품삯을 떼먹은 장사치의 호위', [-1, 0]); const f = yield* fightAsk(P, n, '벗의 일', {}); if (!P.alive) return; if (f.win) { b.bond += 15; P.wealth += 10; say(P, `받아 낸 품삯에서 ${J(b.name, '이가')} 몫을 떼어 주었다. "역시 너뿐이다."`, 'bond', P.month); } else b.bond += 5; }
       else { b.bond -= 3; say(P, `${J(b.name, '이가')} 서운한 얼굴로 혼자 떠났다.`, 'muted', P.month); }
@@ -552,7 +552,7 @@ E.bondYear = function* (P) {
     if (x < 0.4) { b.bond += 8; say(P, freshQ(P, 'love', [`${J(b.name, '이가')} 손수 지은 옷 한 벌을 인편에 보내왔다.`, `${J(b.name, '이가')} 보낸 짧은 편지에 매화 한 송이가 눌려 있었다.`, `${J(b.name, '과와')} 강가에서 해가 질 때까지 걸었다.`]), 'bond', P.month); return; }
     if (x < 0.75 && P.age >= 15) {
       const text = `${b.name}의 집안이 둘 사이를 알고 반대한다. ${J(b.name, '이가')} 몰래 만나자는 쪽지를 보냈다.`, opts = [['만나러 간다', '들키면 시끄러워진다'], ['때를 기다린다', '']];
-      const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '집안의 반대', text, who: b, month: P.month, options: opts };
+      const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '집안의 반대', text, who: b, month: P.month, options: opts };
       say(P, text, 'bond', P.month); say(P, `▸ ${opts[ch][0]}`, 'pick', P.month);
       if (ch === 0) { const c = check(P, '순발', 45); if (c.ok) { b.bond += 15; say(P, '담을 넘어 달빛 아래서 만났다. 오래 기다리겠다는 말을 들었다.', 'bond', P.month); } else { b.bond += 5; addFame(P, -20); say(P, '하인에게 들켜 쫓겨났다. 동네에 소문이 났다.', 'ng', P.month); } }
       else { b.bond -= 5; say(P, '답을 보내지 않았다. 마음 한쪽이 무거웠다.', 'muted', P.month); }

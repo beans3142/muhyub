@@ -1,5 +1,7 @@
 // 계정 기록은 공통 인증 API에, 손님 기록은 기존 브라우저 저장소에 보관한다.
 (function (root) {
+  const editionOf = pathname => /\/v[24](?:\/|$)/.test(pathname) ? 'v2' : 'v1';
+  const loadFailure = error => error.status === 401 ? '로그인이 만료되었습니다. 다시 로그인하거나 손님으로 시작해 주세요.' : error.status === 403 ? '이 계정의 기록을 열 수 없습니다. 계정을 확인하거나 손님으로 시작해 주세요.' : error.name === 'TimeoutError' ? '계정 응답이 늦습니다. 연결을 확인하고 다시 불러오거나 손님으로 시작해 주세요.' : error.status >= 500 ? '계정 보관소에 문제가 있습니다. 잠시 뒤 다시 불러오거나 손님으로 시작해 주세요.' : '계정 기록에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 불러오거나 손님으로 시작해 주세요.';
   function createSync({ userId, revision, send, cache, notify }) {
     let latest = null, running = null, blocked = false, failed = false, acknowledged = null;
     function remember(dirty) {
@@ -38,12 +40,12 @@
       dirty: () => latest !== null,
     };
   }
-  if (typeof module === 'object' && module.exports) { module.exports = { createSync }; return; }
+  if (typeof module === 'object' && module.exports) { module.exports = { createSync, editionOf, loadFailure }; return; }
 
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const auth = local ? `http://${location.hostname}:3003/auth` : 'https://game.daehoon.games/auth';
   const login = local ? `http://${location.hostname}:5173/login` : 'https://daehoon.games/login';
-  const edition = /\/v2(?:\/|$)/.test(location.pathname) ? 'v2' : 'v1';
+  const edition = editionOf(location.pathname);
   const endpoint = `${auth}/progress/muhyub?edition=${edition}`;
   let sync = null, accountMode = false, current = null;
   const bar = document.createElement('aside'); bar.id = 'account-records'; bar.setAttribute('aria-label', '계정과 기록 저장');
@@ -108,8 +110,8 @@
         if (recover) sync.save(current);
       }
       await new Promise(resolve => {
-        const attempt = () => load().then(resolve).catch(() => {
-          notify('계정 기록을 불러오지 못했습니다. 다시 불러오거나 손님으로 시작해 주세요.');
+        const attempt = () => load().then(resolve).catch(error => {
+          notify(loadFailure(error));
           reload.hidden = false; reload.onclick = () => { reload.hidden = true; void attempt(); };
           const guest = document.createElement('button'); guest.type = 'button'; guest.textContent = '손님으로 시작';
           guest.onclick = () => { guest.remove(); reload.hidden = true; notify('손님 기록은 이 브라우저에 보관합니다.'); resolve(); };

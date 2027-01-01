@@ -136,7 +136,7 @@ WL.end = function (P, X, win) {
 const now = P => P.year * 12 + (P.month || 1);
 function* ask(P, title, text, opts, auto, mo) {
   let ch = auto;
-  if (!P.auto) { ch = yield { ask: title, text, month: mo, options: opts.map(o => [o[0], o[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
+  if (!LIFE.AUTO.delegated(P)) { ch = yield { ask: title, text, month: mo, options: opts.map(o => [o[0], o[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
   I().say(P, text, 'path', mo); I().say(P, `▸ ${opts[ch][0]}`, 'pick', mo); return ch;
 }
 const say = (P, t, c, mo) => I().say(P, t, c || 'act', mo);

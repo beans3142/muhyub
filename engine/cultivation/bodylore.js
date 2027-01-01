@@ -44,7 +44,7 @@ function* ask(P, q, lead, who, opts, w) {
   const X = I();
   X.say(P, lead, 'big');
   if (!opts || opts.length < 2) return 0;
-  return P.auto ? pickW(P, w || opts.map(() => 1)) : yield { ask: q, text: lead, who, major: true, options: opts };
+  return LIFE.AUTO.delegated(P) ? pickW(P, w || opts.map(() => 1)) : yield { ask: q, text: lead, who, major: true, options: opts };
 }
 // 이름을 붙여 준다. 이미 보이던 특성이면 그 이름의 뜻을 처음 들은 것으로 적는다
 function nameBody(P, t, lead) {

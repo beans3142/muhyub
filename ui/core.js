@@ -9,6 +9,7 @@ const R = L.REALMS, GORDER = ['천품', '극품', '상품', '중품', '하품', 
 // 화면에는 보이지 않고 기록 내보내기(.txt)에만 [trace] 줄로 붙는다. 저장 크기를 생각해 한 줄 문자열로, 최근 삼천 개까지
 function traceAsk(P, q, ans, by) {
   if (!P || !q) return;
+  if (window.V4 && V4.journal) V4.journal.capture(P, q, ans, by);
   try {
     const src = (L.srcOf ? L.srcOf(P) : []).slice(-3).join('>'), ev = q.arc || q.id || src || '';
     const m = P.member, f = m && L._in && L._in.facDef ? L._in.facDef(m.fid) : null;
@@ -367,6 +368,7 @@ function playerArt0(P, base, has, anyAge) {
 }
 const NEWBIE = 20;
 function rawPortraitCandidate(P) {
+  if (P._asNpc) return npcFace(Object.assign({}, P._asNpc, { age: P.age, realm: P.realm, stage: P.stage, fid: P.member && P.member.fid || null, role: L.rankName(P) || P._asNpc.role }), P, { out: true });
   const pa = playerArt(P);
   if (pa) return pa;
   if (P.age >= 10 && P.age < 16 && P.member && compatibleArt(`F_${P.member.fid}_0${P.sex}`, P.age, P.sex)) return `F_${P.member.fid}_0${P.sex}`;
@@ -454,6 +456,7 @@ const npcLook = (age, realm) => age == null || !(realm >= 5) || age <= 40 ? age 
 // 지도 화면의 주인공은 슬픈 밤에도 무서운 자리에도 늘 서 있다. 활짝 웃거나 나무칼을 치켜들거나 큰 몸짓을 하는 그림은 어느 장면에나 맞지 않아 차분한 그림으로 바꾼다(2026-12-31)
 const LOUD_KID = { A01_n1: ['A01'], A02: ['A02_n3', 'A02_2'], A02_n1: ['A02_n3', 'A02_2'], A02_n4: ['A02_n3', 'A02_2'], A02_n2: ['A05_n1', 'A05_3'], A05: ['A05_n1', 'A05_3'], A05_2: ['A05_n1', 'A05_3'], A03_3: ['A03_2'] };
 function portrait(P) {
+  if (P._inheritedFace && P._inheritedFace.sex === P.sex && P._inheritedFace.lookStage === faceStage(lookAge(P))) return P._inheritedFace.id;
   const reborn = (P.traits || []).filter(t => /환골탈태|반로환동/.test(t.n)).length;
   const age = lookAge(P);
   const ow = P.origin ? P.origin.wealth || 0 : 1;
@@ -1950,8 +1953,8 @@ const Game = {
   // 자동 진행: 성향(L.AUTO_STYLES)과 기한(나이). 기한이 차면 자동을 끄고 다음 갈림길에서 멈춘다
   setAuto(P, on, style, years) {
     this.auto = !!on; if (!P) return; P.auto = this.auto;
-    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null; P.autoLeft = years ? years * 12 : null; P._autoMT = false;
-      if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${L.yearsWord(years)}` : ', 끝까지'}`, 'pick', P.month); }
+    if (on) { P.autoStyle = style == null ? null : style; P.autoUntil = years ? P.age + years : null; P.autoLeft = years ? Math.round(years * 12) : null; P._autoMT = false;
+      if (L._in && L._in.say) L._in.say(P, `▸ 자동 진행: ${style == null ? '운에 맡긴다' : L.AUTO_STYLES[style].k}${years ? `, ${(years < 1 ? L.nativeN(Math.max(1, Math.round(years * 12))) + ' 달' : L.yearsWord(years))}` : ', 끝까지'}`, 'pick', P.month); }
     else { P.autoUntil = null; P.autoLeft = null; }
   },
   autoCheck(P) {
@@ -1966,7 +1969,8 @@ const Game = {
     this.hooks = hooks; this.paused = false;
     if (window.MuhyubResume) { MuhyubResume.prime(); MuhyubResume.clear(); } // 새 생을 시작하면 이어하던 생은 버린다
     const settings = Object.assign(buildOpts(), opts || {}); if (settings.custom && Number.isFinite(settings.custom.seed)) settings.seed = settings.custom.seed;
-    const P = this.P = L.create(settings); P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
+    const successor = settings.successor, person = successor && (successor.previous.bonds || []).find(n => n.id === successor.id), inheritedFace = person && { id: npcFace(person, successor.previous), sex: person.sex, lookStage: faceStage(npcLook(person.age, person.realm)) };
+    const P = this.P = L.create(settings); if (inheritedFace && inheritedFace.id) P._inheritedFace = inheritedFace; P.auto = this.auto; P.quietSkip = !!rec.quietSkip;
     return this.drive(hooks, P, L.run(P), opts);
   },
   // 이어하기(ui/resume.js): 해가 바뀐 자리에서 담아 둔 생을 그 해 첫머리부터 다시 흘린다
@@ -1974,14 +1978,22 @@ const Game = {
     this.hooks = hooks; this.paused = false; this.P = P;
     this.auto = !!P.auto; P.quietSkip = !!rec.quietSkip;
     P._resume = 1; // engine/life.js LIFE.run: 태어남을 건너뛰고 LIFE.live로
-    return this.drive(hooks, P, L.run(P), null);
+    return this.drive(hooks, P, L.run(P), null, P._yearState && P._yearState.safe ? { value: { tick: 'checkpointResume' }, done: false } : null);
   },
-  async drive(hooks, P, gen, opts) {
+  async drive(hooks, P, gen, opts, initial) {
     const run = this.run = (this.run || 0) + 1;
-    let r = gen.next(), ticks = 0, carry = null;
+    const advance = a => { if (window.MuhyubResume) MuhyubResume.boundary(null); return gen.next(a); };
+    let r = initial || advance(), ticks = 0, carry = null;
     hooks.onTick && hooks.onTick('start');
     while (!r.done) {
       if (this.run !== run) return; // 새 생이 시작되면 이전 진행은 멈춘다
+      this.currentValue = r.value;
+      if (window.MuhyubResume) MuhyubResume.boundary(P, r.value && r.value.tick);
+      if (this.auto && L.AUTO && !(this.demo && !this.demo.hit)) {
+        const value = r.value || {}, q = value.talk ? { ask: value.talk.title || '', tax: value.talk.tax, cat: value.talk.cat } : value;
+        const why = (value.ask || value.talk || value.combat) && L.AUTO.reason(P, q);
+        if (why) { this.setAuto(P, false); P.autoStop = { why, year: P.year, month: P.month, ask: q.ask || '' }; hooks.onAutoEnd && hooks.onAutoEnd(); if (L._in && L._in.say) L._in.say(P, why, 'muted', P.month); }
+      }
       let ans;
       if (window.Outing && window.Outing.open && !(r.value && r.value.outing)) window.Outing.hide(); // 나들이 밖의 조각이 오면 비켜선다
       if (L.CUT) { await L.CUT.flush(P,{fast:this.auto || this.speed>=50 || this.demo && !this.demo.hit,cancelled:()=>this.run!==run}); if(this.run!==run)return; }
@@ -1990,21 +2002,21 @@ const Game = {
         let res = null;
         if (!this.auto && hooks.onCombat && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await hooks.onCombat(r.value.combat, P); }
         if (this.run !== run) return;
-        r = gen.next(res); continue;
+        r = advance(res); continue;
       }
       // 주연과 마주 앉는 장면(v2/leadtalk.js): 고를 것이 있으면 고른 번호를 돌려준다. 자동·빨리 감기면 엔진이 고른다
       if (r.value && r.value.talk) {
         let res = null;
         demoTalk(this, P, r.value.talk, hooks); if (!this.auto && hooks.onTalk && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await hooks.onTalk(r.value.talk, P); }
         if (this.run !== run) return; closeTalk(this, r.value.talk);
-        r = gen.next(res); continue;
+        r = advance(res); continue;
       }
       // 장 표지(v2/chapter.js): 보고 넘기기만 한다. 자동·빨리 감기면 띄우지 않는다
-      if (r.value && r.value.chapter) { if (!this.auto && !P.quietSkip && (hooks.onChapter || window.ChapterCard) && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); await (hooks.onChapter ? hooks.onChapter(r.value.chapter) : window.ChapterCard.show(r.value.chapter)); } if (this.run !== run) return; r = gen.next(null); continue; }
+      if (r.value && r.value.chapter) { if (!this.auto && !P.quietSkip && (hooks.onChapter || window.ChapterCard) && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); await (hooks.onChapter ? hooks.onChapter(r.value.chapter) : window.ChapterCard.show(r.value.chapter)); } if (this.run !== run) return; r = advance(null); continue; }
       // 가게와 선물(v2/market.js): 진열을 보여 주고 고른 행동을 돌려준다. 자동·빨리 감기면 엔진이 고른다
-      if (r.value && r.value.market) { let res = null; if (!this.auto && window.Market && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Market.show(r.value.market, P); } if (this.run !== run) return; r = gen.next(res); continue; }
+      if (r.value && r.value.market) { let res = null; if (!this.auto && window.Market && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Market.show(r.value.market, P); } if (this.run !== run) return; r = advance(res); continue; }
       // 나들이(v2/outing.js): 곳을 고르고 객잔·노름방·손놀이를 한다. 자동·빨리 감기면 그 자리에서 접는다
-      if (r.value && r.value.outing) { let res = null; if (!this.auto && window.Outing && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Outing.show(r.value.outing, P); } if (this.run !== run) return; r = gen.next(res); continue; }
+      if (r.value && r.value.outing) { let res = null; if (!this.auto && window.Outing && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); res = await window.Outing.show(r.value.outing, P); } if (this.run !== run) return; r = advance(res); continue; }
       if (r.value && r.value.ask) {
         hooks.onTick && hooks.onTick('ask');
         const q = r.value, snap = carry ? carry.snap : L.snapshot(P), from = new Set(P.log.flatMap(c=>c.lines||[]));
@@ -2015,7 +2027,7 @@ const Game = {
         // 점검용 빨리 감기: 목표 나이(필요하면 얼굴 있는 갈림길)까지는 아무거나 고른다
         const D = this.demo, skip = D && !D.hit && (P.age < D.age || (D.face && !face) || D.st === 'full' || D.st === 'talk' || D.st === 'way');
         if (D && !D.hit && !skip) { D.hit = true; hooks.onDemo && hooks.onDemo(D); }
-        if (skip) { const a0 = q.input ? null : Math.floor(Math.random() * q.options.length); traceAsk(P, q, a0, '빨리감기'); r = gen.next(a0); continue; }
+        if (skip) { const a0 = q.input ? null : Math.floor(Math.random() * q.options.length); traceAsk(P, q, a0, '빨리감기'); r = advance(a0); continue; }
         this.autoCheck(P);
         if (P.walks && !this.auto && typeof q.text === 'string' && !q._talk) { q.text = goOn(q.text, this.seen9); this.seen9 = (this.seen9 || []).slice(-3).concat(q.text); }
         if (P.walks && Array.isArray(q.options)) q.options = q.options.map(o => Array.isArray(o) && /^◆ /.test(o[0]) ? [o[0].slice(2), ...o.slice(1)] : o);
@@ -2023,7 +2035,7 @@ const Game = {
         if (this.run !== run) return;
         traceAsk(P, q, ans, this.auto ? '자동' : '직접');
         if (this.auto && hooks.onAuto) hooks.onAuto(q, ans);
-        P.fxNotes = []; const late0 = new Set(P._sayLater || []); if (P.walks) P._hush = []; r = gen.next(ans);
+        P.fxNotes = []; const late0 = new Set(P._sayLater || []); if (P.walks) P._hush = []; r = advance(ans);
         // 2026-12-15 플레이 QA: 고른 뒤 곧바로 싸움이 열리면 싸움 전에 빈 「그 일은 그렇게 끝났다」가 뜨고, 싸움이 끝난 뒤 승패·상처는 결과창 없이 지나갔다.
         // 고른 갈래에 딸린 싸움은 먼저 치르고, 그 뒤까지 생긴 일을 한 결과창에 모은다
         // 고른 일이 곧바로 장면(대본)으로 이어지는 때도 같다. 장면을 먼저 보고, 그 앞에 빈 결과창을 띄우지 않는다(2026-12-26)
@@ -2033,7 +2045,7 @@ const Game = {
           if (tk) demoTalk(this, P, tk, hooks);
           if (!this.auto && hook && !(this.demo && !this.demo.hit)) { hooks.onTick && hooks.onTick('ask'); cres = await hook(tk || r.value.combat, P, { snap }); if (tk) talked = tk.full ? 2 : talked || 1; }
           if (this.run !== run) return; if (tk) closeTalk(this, tk);
-          r = gen.next(cres);
+          r = advance(cres);
         }
         const notes = P.fxNotes.slice();
         // 다음 멈춤까지 엔진을 돌린 뒤 무엇이 바뀌었는지 센다
@@ -2061,11 +2073,12 @@ const Game = {
       }
       if (this.demo && !this.demo.hit) {
         if ((this.demo.st === 'idle' || this.demo.st === 'way' && demoWay(P)) && P.age >= this.demo.age) { this.demo.hit = true; this.paused = true; hooks.onDemo && hooks.onDemo(this.demo); }
-        else { r = gen.next(ans); continue; }
+        else { r = advance(ans); continue; }
       }
-      if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); if (!r.value.road) this.roadSkip = false; await this.wait((r.value.road && !this.roadSkip && window.WAY ? window.WAY.month * (this.auto ? 0.5 : 1) : P.age < 6 ? 40 : 110) + (!this.auto && hooks.readMs ? hooks.readMs(P) : 0), run); }
+      if (r.value && (r.value.tick === 'inherit' || r.value.tick === 'checkpointResume')) { if (window.MuhyubResume) MuhyubResume.boundary(P, r.value.tick === 'inherit' ? 'inherit' : 'month'); hooks.onTick && hooks.onTick('resume', ticks); await this.wait(110, run); }
+      else if (r.value && r.value.tick === 'month') { ticks++; if (this.auto) autoTick(P, 'month'); this.autoCheck(P); hooks.onTick && hooks.onTick('month', ticks); if (!r.value.road) this.roadSkip = false; await this.wait((r.value.road && !this.roadSkip && window.WAY ? window.WAY.month * (this.auto ? 0.5 : 1) : P.age < 6 ? 40 : 110) + (!this.auto && hooks.readMs ? hooks.readMs(P) : 0), run); }
       else if (r.value && r.value.tick === 'year') { if (this.auto) autoTick(P, 'year'); this.autoCheck(P); if (window.MuhyubResume && !this.demo && P.alive) MuhyubResume.save(P, { auto: this.auto }); hooks.onTick && hooks.onTick('year'); await this.wait(120, run); }
-      r = gen.next(ans);
+      r = advance(ans);
     }
     if (window.Outing && window.Outing.open) window.Outing.hide();
     if (this.demo && !this.demo.hit && this.demo.tries++ < 40) { this.demo.seed++; seedRandom(this.demo.seed); return this.start(hooks, opts); } // 목표 나이 전에 죽으면 다시

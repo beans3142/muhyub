@@ -669,7 +669,7 @@ function* veinSlot(P, mo) {
   const opts = [['신의를 찾아간다', `${money(fee)}. 신의가 받아 줄지는 모른다`, 'fore'], [`${I().J(yangLine, '을를')} 구하러 간다`, '산에서 다른 무리와 다툴 수 있다', 'fore'], ['올해는 그대로 버틴다', '', 'fore']] // 「그대로」: 덧붙은 수가 끝나면 이 길로 조용히 닫힌다(4차 검수: 마지막 길이 고치러 가는 길이면 덧붙은 수 뒤에 몰래 치료 시도가 돌았다)
     .concat(genius ? [['체질에 맞는 심법을 스스로 짓는다', '이해가 깊어야 한다. 잘못 돌리면 기혈이 뒤집힌다', 'fore']] : [])
     .concat(kin && P.age >= 12 ? [[`${kin.n}의 최고수를 찾아간다`, v.both ? '음양을 함께 다루는 곳이다' : v.yang ? '극양의 기운을 다루는 곳이다' : '극음의 기운을 다루는 곳이다', 'fore']] : []);
-  let ch = P.auto ? (genius ? 3 : P.wealth >= fee ? 0 : 1) : yield { ask: '절맥을 고칠 길', month: mo, text, options: opts };
+  let ch = LIFE.AUTO.delegated(P) ? (genius ? 3 : P.wealth >= fee ? 0 : 1) : yield { ask: '절맥을 고칠 길', month: mo, text, options: opts };
   say(P, text, 'rumor', mo);
   const pick = opts[ch][0];
   if (pick === '체질에 맞는 심법을 스스로 짓는다') {
@@ -721,7 +721,7 @@ function* seenSlot(P, mo) {
   const text = lay(`${J(n.role, '이가')} 길을 가다 멈춰 서서 내 손목을 잡았다. 한참을 놓지 않았다.`, look,
     ask && head ? `그 길로 ${J(head.name, '을를')} 찾아가 무릎을 맞대고 앉았다. "이 아이를 내게 맡기시오."` : '"나를 따라오겠느냐."',
     clanKid(P) && '세가의 핏줄을 밖으로 내보내는 일은 없었다. 그래도 어른들이 쉽게 고개를 젓지 못했다. 손님의 경지가 가주보다 높았다.');
-  const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '알아본 사람', month: mo, who: n, text, options: [[ask ? '어른들께 가겠다고 한다' : '따라간다', '높은 사람에게 배운다', 'fore'], ['남는다', '언젠가 다시 만날지 모른다', 'fore']] };
+  const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '알아본 사람', month: mo, who: n, text, options: [[ask ? '어른들께 가겠다고 한다' : '따라간다', '높은 사람에게 배운다', 'fore'], ['남는다', '언젠가 다시 만날지 모른다', 'fore']] };
   say(P, text, 'big', mo);
   if (ch === 1) { meet(P, n, '아는 사람'); n.bond = 25; P.flags.seenBy = n.id; say(P, lay(`${J(n.name, '은는')} 아쉬운 얼굴로 패 하나를 내 손에 쥐여 주었다.`, '"마음이 바뀌면 이걸 들고 찾아오너라."'), 'muted', mo); return; }
   meet(P, n, '스승'); relHook(P, n, '스승'); n.bond = 45; P.flags.seenBy = n.id;
@@ -744,7 +744,7 @@ function* kinDrill(P, mo) {
     const head = par[0]; if (!head) { P.flags.kinDrill = -1; return; }
     const side = head.rels.includes('아버지') ? '아버지' : '어머니';
     const text = lay(`새벽 마당에서 ${side}가 혼자 수련하는 것을 문틈으로 훔쳐보다 들켰다.`, `${J(side, '은는')} 나를 불러 세우고 한참 내려다보았다.`, '"배우고 싶으냐."');
-    const ch = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: `${side}의 새벽 마당`, month: mo, who: head, text, options: [['"네."', '무공이 아니라 몸부터. 매일 새벽', 'fore'], ['"그냥 구경한 건데요."', '하던 대로 논다', 'fore']] };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.7 ? 0 : 1) : yield { ask: `${side}의 새벽 마당`, month: mo, who: head, text, options: [['"네."', '무공이 아니라 몸부터. 매일 새벽', 'fore'], ['"그냥 구경한 건데요."', '하던 대로 논다', 'fore']] };
     say(P, text, '', mo);
     if (ch === 1) { P.flags.kinDrill = -1; say(P, lay(`${J(side, '은는')} 피식 웃었다.`, '"그래, 아직은 뛰어노는 게 일이다."'), 'muted', mo); kidBody(P, 0.03); return; }
     P.flags.kinDrill = head.id; head.bond = (head.bond || 0) + 5;
@@ -797,7 +797,7 @@ function* mendSlot(P, mo) {
   const text = lay('깨진 단전을 붙인 사람이 있다는 이야기를 들었다.', `${pk(P, ['귀수신의', '만리의선'])}라는 의원이 그런 일을 했다고 했다.`, '눈 속에서 천 년을 묵은 설삼이면 된다는 말도 있었다. 북쪽 어느 봉우리에서 보았다는 사람이 있다고.',
     P.real >= 300 && '그런데 몸은 아직 싸움을 기억했다. 내공이 없어도 주먹은 나갔다.');
   const opts = [['신의를 찾아간다', `${money(fee)}`, 'fore'], ['천년설삼을 쫓는다', '다른 무리와 다툴 수 있다', 'fore'], ['몸을 단련하는 길을 간다', '내공 없이 외공으로 싸운다', 'fore'], ['받아들인다', '', 'fore']];
-  const ch = P.auto ? (P.wealth >= fee ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '깨진 단전', month: mo, text, options: opts };
+  const ch = LIFE.AUTO.delegated(P) ? (P.wealth >= fee ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '깨진 단전', month: mo, text, options: opts };
   say(P, text, 'rumor', mo);
   if (ch === 3) { say(P, '이대로 살기로 했다. 칼 대신 붓을 들어 보았다. 손이 어색했다.', 'muted', mo); return; }
   if (ch === 2) {
@@ -834,7 +834,7 @@ function* hermitSlot(P, mo) {
   if (route === 'dying') {
     const text = lay('관도에서 벗어난 숲길에 노인 하나가 엎어져 있었다.', '등에 손바닥 자국이 시커멓게 찍혀 있었다. 독장이었다. 숨이 거의 없었다.', '지나가던 행상 둘이 힐끗 보고는 걸음을 빨리했다.');
     const opts = [['업고 의원을 찾는다', `${money(20)}쯤 든다`, 'fore']].concat(P.qi >= 5 ? [['내 내공을 불어넣는다', '쌓은 내공 절반이 든다', 'fore']] : []).concat([['지나친다', '', 'fore']]);
-    const ch = P.auto ? (P.align >= 0 ? 0 : opts.length - 1) : yield { ask: '쓰러진 노인', month: mo, text, options: opts };
+    const ch = LIFE.AUTO.delegated(P) ? (P.align >= 0 ? 0 : opts.length - 1) : yield { ask: '쓰러진 노인', month: mo, text, options: opts };
     say(P, text, 'act', mo);
     if (ch === opts.length - 1) { say(P, '걸음을 옮겼다. 고개를 넘다 돌아보니 노인이 있던 자리가 비어 있었다. 흙 위에 지팡이 자국만 남아 있었다.', 'muted', mo); return; }
     if (ch === 0) P.wealth = Math.max(0, P.wealth - 20); else P.qi = P.qi / 2;
@@ -861,7 +861,7 @@ function* hermitSlot(P, mo) {
   // 격체전력: 늙고 다친 노인은 떠나기 전에 남은 공력을 넘겨주려 한다
   if (route !== 'dying' && ms.age < 95) { say(P, `한 해 뒤 노인이 동굴 입구에서 등을 떠밀었다. "가르칠 것은 다 가르쳤다. 이제 네 강호를 살아라."`, 'muted', mo); return; }
   const text = lay('노인의 숨이 날마다 가늘어졌다.', route === 'dying' ? '독장의 독은 끝내 다 빠지지 않았다.' : '백 년 가까이 산 몸이었다.', '어느 밤 노인이 나를 불러 앉혔다. "내 공력을 가져가라. 무덤까지 들고 가 봐야 흙이 된다."');
-  const ch = P.auto ? 0 : yield { ask: '격체전력', month: mo, who: ms, text, options: [['받는다', '공력이 크게 늘지만 다 받아 내지 못하면 내상을 입는다', 'fore'], ['사양한다', '', 'fore']] };
+  const ch = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '격체전력', month: mo, who: ms, text, options: [['받는다', '공력이 크게 늘지만 다 받아 내지 못하면 내상을 입는다', 'fore'], ['사양한다', '', 'fore']] };
   say(P, text, 'big', mo);
   if (ch === 0) {
     const r = check(P, '정신력', 55 + Math.max(0, (ms.realm - P.realm) * 4));
@@ -948,7 +948,7 @@ function* fakeChase(P, mo) {
   const { say, check, pk, J, money, addFame, atText, makeNpc, meet } = I();
   const fc = P.fakeChase; P.fakeChase = null; if (!fc) return;
   const yrs = Math.max(0, P.year - fc.y), where = atText({ place: fc.at });
-  const ch = P.auto ? (P.R() < 0.5 ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '가짜 비급', month: mo, text: `「${fc.art}」에 매달린 ${I().J(['몇 달', '한 해', '두 해', '세 해'][yrs] || '여러 해', '이가')} 헛것이었다. 책을 내밀며 웃던 ${fc.who}의 얼굴이 떠오른다. ${where}에서 산 책이다.`, options: [['판 사람을 찾아 나선다', yrs >= 3 ? '이미 떠났을지도 모른다' : '아직 그 고을에 있을지도 모른다', 'fore'], ['관아에 고발한다', '포두가 움직여 줄지는 모른다', 'fore'], ['속은 값으로 치고 넘긴다', '내 눈이 어두웠던 탓이다', 'fore']] };
+  const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.5 ? 0 : P.R() < 0.5 ? 1 : 2) : yield { ask: '가짜 비급', month: mo, text: `「${fc.art}」에 매달린 ${I().J(['몇 달', '한 해', '두 해', '세 해'][yrs] || '여러 해', '이가')} 헛것이었다. 책을 내밀며 웃던 ${fc.who}의 얼굴이 떠오른다. ${where}에서 산 책이다.`, options: [['판 사람을 찾아 나선다', yrs >= 3 ? '이미 떠났을지도 모른다' : '아직 그 고을에 있을지도 모른다', 'fore'], ['관아에 고발한다', '포두가 움직여 줄지는 모른다', 'fore'], ['속은 값으로 치고 넘긴다', '내 눈이 어두웠던 탓이다', 'fore']] };
   if (ch === 0) {
     say(P, `${I().J(where, '으로')} 가 ${fc.who}의 행방을 물었다.`, 'act', mo);
     if (P.R() < Math.min(0.85, 0.2 + yrs * 0.15)) {
@@ -981,7 +981,7 @@ function* bookDoubt(P, mo) {
   if (!saysFake) return; // "괜찮은 책이다"는 일이 되지 않는다
   const who = J(adv.name, '이가'), low = !reads && P.realm >= (adv.realm || 0);
   const text = `${who} 내 「${a.def.n}」 필사본을 몇 장 넘기더니 미간을 좁혔다. "이건 엉터리다. 구결이 앞뒤가 맞지 않아. 이대로 기를 돌리다간 몸 상한다."${low ? ` 그런데 ${J(adv.name, '은는')} 이 책의 윗대목을 읽을 만한 경지가 아니다. 그 말을 다 믿어도 될까.` : ''}`;
-  const ch = P.auto ? Math.floor(P.R() * 3) : yield { ask: '의심', month: mo, who: adv, text, options: [['책을 불사른다', '그 말을 믿는다', 'fore'], ['그 말을 흘려듣고 계속 익힌다', '내 몸으로 확인한다', 'fore'] /* 「흘려」: 덧붙은 수 뒤에 노잣돈 드는 길이 몰래 돌지 않게(4차 검수) */, ['더 높은 고수에게 보인다', '수소문과 노잣돈이 든다', 'fore']] };
+  const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 3) : yield { ask: '의심', month: mo, who: adv, text, options: [['책을 불사른다', '그 말을 믿는다', 'fore'], ['그 말을 흘려듣고 계속 익힌다', '내 몸으로 확인한다', 'fore'] /* 「흘려」: 덧붙은 수 뒤에 노잣돈 드는 길이 몰래 돌지 않게(4차 검수) */, ['더 높은 고수에게 보인다', '수소문과 노잣돈이 든다', 'fore']] };
   say(P, text, 'act', mo);
   if (ch === 0) {
     P.arts.splice(P.arts.indexOf(a), 1);

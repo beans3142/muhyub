@@ -138,7 +138,7 @@
     if (lack.length) { m.hallSeen[h.k] = P.year; say(P, `${intro} 나는 아직 청할 수 없다. ${lack.join('. ')}.`, 'act', mo); return; }
     m.hallSeen[h.k] = P.year;
     const opts = [[`${h.n} 심사에 이름을 올린다`, `자리는 ${NUM[h.seats]}, 청한 사람은 ${NUM[h.many] || '열 남짓'}이다`, 'fore'], ['올해는 청하지 않는다', '한 해 더 다듬는다', 'fore']];
-    const ch = P.auto ? (P.R() < 0.75 ? 0 : 1) : yield { ask: `${h.n} · 가을 심사`, text: intro, month: mo, options: opts };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.75 ? 0 : 1) : yield { ask: `${h.n} · 가을 심사`, text: intro, month: mo, options: opts };
     say(P, `▸ ${opts[ch] ? opts[ch][0] : opts[0][0]}`, 'pick', mo);
     if (ch === 1) { say(P, `이름을 올리지 않았다. ${h.n} 앞에 줄이 늘어선 날, 나는 빈 연무장에서 같은 초식을 되풀이했다. 비질하던 사람이 왜 안 갔느냐고 물었다. 내년에 간다고 했다.`, 'muted', mo); return; }
     // 경쟁: 내 점수와 공로, 봄 점검 자리. 자리가 적고 청한 사람이 많을수록 어렵다

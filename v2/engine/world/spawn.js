@@ -32,7 +32,7 @@ N.cross = function* (P, mo) {
   const i = I(), sp = P.v2.sp; P.v2.crossed = P.year; if (!sp || P.member || P.career || P.jail || P.captivity || P.flags.leftHome) return;
   const W = N.ways(P), city = cityOf(P), cn = place(city).n, f = W.sect, open = S.CROSS[sp.work] || S.CROSS[''], word = t => t.replace(/\{f\}/g, f ? f.n : '').replace(/\{t\}/g, cn);
   const o = W.l.map(w => [word(w.t), word(w.h), { k: w.k === 'stay' ? '지키기' : '나서기' }]);
-  const n = P.auto ? (P.R() < 0.45 ? 0 : Math.floor(P.R() * o.length)) : yield { ask: '앞길을 정하는 날', text: open, month: mo, major: true, noVar: true, pool: LIFE.POOL ? LIFE.POOL.MAX : 6, options: o };
+  const n = LIFE.AUTO.delegated(P) ? (P.R() < 0.45 ? 0 : Math.floor(P.R() * o.length)) : yield { ask: '앞길을 정하는 날', text: open, month: mo, major: true, noVar: true, pool: LIFE.POOL ? LIFE.POOL.MAX : 6, options: o };
   const w = W.l[n] || W.l[0]; if (!P.auto) i.say(P, `▸ ${word(w.t)}`, 'pick', mo); P.v2.way = w.k;
   if (w.k === 'stay') { i.say(P, w.say, 'path', mo); const c = P.flags.homeCareer; if (c) { P.skill[c] = Math.min(1000, (P.skill[c] || 0) + 25); } for (const b of i.familyOf(P)) if (b.alive !== false) b.bond = Math.min(100, (b.bond || 0) + 4); return; }
   if (w.k === 'sect') { if (LIFE.VIL) yield* LIFE.VIL.leave(P, '입문', f.n); if (!P.alive) return; const ok = i.check(P, P.apt.근골 >= P.apt.오성 ? '체력' : '이해', 46, 0, '입문 시험').ok; if (ok) { i.join(P, f.id, '입문 시험을 치르고 '); return; }

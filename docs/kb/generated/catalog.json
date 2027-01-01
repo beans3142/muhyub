@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "4de99f7e7ce6193c0f61d2811a02f5fda4b30df962c923ead08b7e49858d3317",
+  "runtimeFingerprint": "0f8c20cf24113e377a2af9bdca4ff01f964957d65e32e003d8db3e54c564b0c5",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
     "asset": 7489,
-    "code": 428,
+    "code": 429,
     "configuration": 42,
     "data": 665,
-    "document": 219,
+    "document": 221,
     "entrypoint": 17,
     "skill": 4,
-    "tool": 401
+    "tool": 407
   },
   "domains": [
     {
@@ -4163,15 +4163,16 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 376666,
+      "bytes": 377570,
       "domains": [],
-      "sha256": "a4ed7f666455c2aa949726875a2102d7cefb6e65cd4f6e07fea81f1b5f78812b",
-      "lines": 1846,
+      "sha256": "172021e8efbce28948e9513c8c120299ba6f13e3c88db11f2061e9f0fdfdbc45",
+      "lines": 1852,
       "title": "정리 작업 (2026-12-27)",
       "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
       "role": "history",
       "headings": [
         "정리 작업 (2026-12-27)",
+        "2027-01-01 · 통합보고서 전체 개선으로 범위 확정",
         "2027-01-01 · 외부 E2E 보고서의 작은 수정",
         "2026-12-31 · 두 번째로 살린 그림 여든두 장, 자란 모습",
         "2026-12-31 · 되살린 그림 스물다섯 장, 고운 사람의 비율",
@@ -4209,8 +4210,7 @@
         "2026-12-26 · 모자란 인물 그림 스물세 장",
         "2026-12-26 · 사람과 그림의 짝 (배포)",
         "2026-12-26 · 짧은 인연, 작은 세력의 소식, 돌아선 일의 뒷일 (배포)",
-        "2026-12-26 · 가게 물건 그림 (배포)",
-        "2026-12-26 · 기록, 뜻, 까닭, 세 문파의 소식 (배포)"
+        "2026-12-26 · 가게 물건 그림 (배포)"
       ]
     },
     {
@@ -58230,6 +58230,22 @@
       ]
     },
     {
+      "path": "docs/design/systems/continuity-checkpoints.md",
+      "category": "document",
+      "bytes": 4865,
+      "domains": [],
+      "sha256": "66123d73e84c619a4fd8e80bf39e243bcd9df5338eb93ead9824079b283ff381",
+      "lines": 24,
+      "title": "계승·자동 중단·체크포인트",
+      "summary": "현재 요청의 전체 범위는 최초 E2E 통합보고서다. 중대한 설계 선택이 아닌 개선은 사용자에게 다시 결정을 넘기지 않고 구현·검증한다. 이 문서는 그중 계승·자동 중단·저장과 상태 일치 수정의 구현 카드다. AUTO 요구의 일부 구현을 전체 완료로 세지 않는다.",
+      "role": "design-reference",
+      "headings": [
+        "계승·자동 중단·체크포인트",
+        "구현 카드",
+        "통합보고서의 상태 일치 수정 카드"
+      ]
+    },
+    {
       "path": "docs/design/systems/heart.md",
       "category": "document",
       "bytes": 10316,
@@ -62543,6 +62559,25 @@
       ]
     },
     {
+      "path": "docs/qa/v4-report-followthrough.md",
+      "category": "document",
+      "bytes": 6963,
+      "domains": [],
+      "sha256": "0137dfb2e42266ead4804b8d9fc9033664e8a466579e57a8a34da47d2907a94e",
+      "lines": 37,
+      "title": "최초 통합보고서 개선 · 진행 기록",
+      "summary": "이 작업의 범위는 최초 첨부 E2E 통합보고서 전체다. 사용자는 중대한 설계 선택이 아닌 개선을 다시 질문하지 말고 작업하라고 명시했다. 아래는 현재 확인한 묶음이며 전체 요구의 완료 선언이 아니다. 상태 정본은 [사용자 요구 점검표](../사용자-요구-점검표.md)다.",
+      "role": "evidence",
+      "headings": [
+        "최초 통합보고서 개선 · 진행 기록",
+        "작업 위치와 기준",
+        "구현과 검증",
+        "회귀 결과와 한계",
+        "제작 규칙",
+        "이번 묶음의 마지막 확인"
+      ]
+    },
+    {
       "path": "docs/research/killstar-research.md",
       "category": "document",
       "bytes": 10307,
@@ -63126,10 +63161,10 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 164145,
+      "bytes": 176719,
       "domains": [],
-      "sha256": "b697512e0537029f77c9714f135f88a4f342785bf189bf27dd16d3a294f31fd1",
-      "lines": 496,
+      "sha256": "c95086378c64a72ee5a4339329c54d3426e2500a1a7825d93dbcd2abec758b89",
+      "lines": 619,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
       "role": "requirements",
@@ -63163,7 +63198,8 @@
         "2026-12-27 저장소 정리",
         "2026-12-27 삶의 길 열 단계 뒤에 남은 것",
         "2026-12-29 사용자 선택 초상 일괄 반영",
-        "2027-01-01 외부 E2E 피드백 대조"
+        "2027-01-01 외부 E2E 피드백 대조",
+        "2027-01-01 통합보고서 전체 개선 요구"
       ]
     },
     {
@@ -63189,9 +63225,9 @@
     {
       "path": "engine/combat/killstar.js",
       "category": "code",
-      "bytes": 16334,
+      "bytes": 16398,
       "domains": [],
-      "sha256": "b91107205532e7575a0043094f5375a0f6f93e5be2d6ac5ead146a2fd4ccfa75",
+      "sha256": "bd2e41162eec7213a30e8c0ee510cf9e36ab6a8cb5c8704286d8abb02e3b0809",
       "lines": 145,
       "summary": "천살성(天殺星): 천무지체와 같은 격(신품)의 타고난 운명. 2026-12-15 사용자: 「천살성 특성도 추가하려 함. 천무지체랑 동급임」. 여러 무협에 공통으로 쓰이는 결만 쓴다: 하늘이 죽이라고 낸 별이라 피를 볼수록 강해지고, 살기가 몸을 밀어 올리지만 그 살기를 다스리지 못하면 광기로 넘어간다. 곁의 사람이 먼저 ",
       "registrations": [
@@ -63245,11 +63281,11 @@
     {
       "path": "engine/combat/tournaments.js",
       "category": "code",
-      "bytes": 19853,
+      "bytes": 19869,
       "domains": [
         "reputation"
       ],
-      "sha256": "6358b75311a7082f2d13fa3d6dcb1b5be4a7fe5d89b68f9746c4dfc70c8764f5",
+      "sha256": "8edc6fe08008dd4bf9657284263f4ac3cb145c05da0adcc4e97936bcdc4e1420",
       "lines": 471,
       "summary": "대회의 초청·접수·예선·본선을 분리한다. 표시용 간이 점수 대신 실제 무위를 쓴다.",
       "registrations": [],
@@ -63263,11 +63299,11 @@
     {
       "path": "engine/combat/war.js",
       "category": "code",
-      "bytes": 59046,
+      "bytes": 59062,
       "domains": [
         "combat"
       ],
-      "sha256": "a5e2eb9b9a9ac8046b4f1fe4c6717e76a2dc84d6e780c7308529ee991880d98a",
+      "sha256": "cd17fad2ba549f87d8bb5ec3200cce74b79be1426c6b077c33da67e28988c0dd",
       "lines": 543,
       "summary": "세력전 고도화(2026-12-06, docs/phases/p30-war.md). LIFE.WAR 사용자 요청: 「세력전 고도화. 사기 시스템, 기세 시스템, 고수들의 대전, 실제 전략, 장비, 보급의 철·탄 등 다양한 전술적 요소」. 지휘하는 세력전(토벌·굴복, 먼저 쳐들어온 연합, 작은 세력 토벌, 동맹 원군)을 원정 ",
       "registrations": [
@@ -63283,11 +63319,11 @@
     {
       "path": "engine/combat/warlife.js",
       "category": "code",
-      "bytes": 44046,
+      "bytes": 44062,
       "domains": [
         "combat"
       ],
-      "sha256": "ca4bce0e3b5e1a6dde424bcec9c4354196545557650710abae8f88584188fefd",
+      "sha256": "b568559da116f007e6ab1521bfb8505877a65746cd8bef566be8f645a3efa3ae",
       "lines": 397,
       "summary": "진중의 일(2026-12-07 사용자: 연승하면 상대의 주목도가 올라가고 고수가 오거나 습격·기습의 위험이 커진다. 전략가의 존재, 상부의 지시(부당할 수도 있음) — 화경의 무인 상대로 시간끌기 → 거부 → 항명죄 → 탈주 → 수배. 이런 다채로운 선택지). docs/phases/p30-war.md 10장 1. 주목도(",
       "registrations": [],
@@ -63435,9 +63471,9 @@
     {
       "path": "engine/cultivation/bodylore.js",
       "category": "code",
-      "bytes": 104601,
+      "bytes": 104617,
       "domains": [],
-      "sha256": "a21567f46531630641756c4654f2bc392c0c170287913b7a851f5ab26f4644a7",
+      "sha256": "bd75c3288ebce8e1f3c441155577f7db513e161efe9d1ef6e98760a08aac81c7",
       "lines": 734,
       "summary": "극품 체질의 세상 반응(2026-12-22 QA K18, 원장 L-I044). 천무지체는 engine/cultivation/talent.js prodigyYear가 쟁탈·공동전인·견제를 맡는다. 이 파일은 그 밖의 극품 몸 일곱(금강지체·만독지체·패왕지체·마령지체·수행지체·태음지체·천기를 읽음)이 드러난 뒤 세상이 어떻게",
       "registrations": [
@@ -63570,9 +63606,9 @@
     {
       "path": "engine/cultivation/heirart.js",
       "category": "code",
-      "bytes": 26296,
+      "bytes": 26488,
       "domains": [],
-      "sha256": "8206359f2e7031448ce3889a34b4bddfd82a0758350ed843dff43a8531c7f8d3",
+      "sha256": "7824ca496af8f326384bfde95069f3cec3cd6910a6f8bb067d231348d6ff4bdf",
       "lines": 243,
       "summary": "일인전승 무공을 잇는 길(2026-12-09 사용자: 「은거고수나 유명 무공들 만들어서」). 무공 목록과 사연은 data/arts_heir.js(G.HEIR_ARTS). 한 대에 한 사람: 무공마다 지금 쥔 사람(P.ijReg[이름].holder: master 숨은 고수 · P 나 · rival 다른 후인 · none 끊",
       "registrations": [
@@ -63702,11 +63738,11 @@
     {
       "path": "engine/cultivation/talent.js",
       "category": "code",
-      "bytes": 98289,
+      "bytes": 98465,
       "domains": [
         "cultivation"
       ],
-      "sha256": "1d027c62c842301d84d4a0422819cb3c896728c759c24ca527c0cc0edeb25326",
+      "sha256": "a8e7525b4a458faf2ca365f5e4e2d9ae17d778fa65ab4cdfd608756c5d43219c",
       "lines": 852,
       "summary": "19단계: 하늘이 내린 재능, 사문의 수련 과정, 드러나는 특성(docs/phases/p19-talent.md). life.js가 LIFE.T의 함수를 연결 지점에서 부른다. 데이터: data/talentbook.js(새 재능·체질 보강), data/signature.js(사문 과정) ---------- 2-1 재능의 그",
       "registrations": [
@@ -63850,11 +63886,11 @@
     {
       "path": "engine/events/chain.js",
       "category": "code",
-      "bytes": 24598,
+      "bytes": 24646,
       "domains": [
         "events"
       ],
-      "sha256": "bd33149d9840f243412e8b5c24e857187fcaab0b01163f7471b16a9676de6b33",
+      "sha256": "20237cb8906bdce8bd16818049e2f18da860c3bef1d29a85c504614b3d8bea8f",
       "lines": 223,
       "summary": "23단계(docs/phases/p23-foresight.md 6장): 연계 이야기 — 한 번 고르고 끝나는 사건이 아니라 여러 달에 걸쳐 이어지는 이야기. 데이터: data/chainbook.js(G.CHAINS). life.js의 한 해(year)가 달마다 LIFE.C.month를 부르고, 이야기가 이어지는 동안에는 다",
       "registrations": [
@@ -63870,9 +63906,9 @@
     {
       "path": "engine/events/choice.js",
       "category": "code",
-      "bytes": 95399,
+      "bytes": 95431,
       "domains": [],
-      "sha256": "de2699927874d593af77b718368dd9232e80a0d9ecbd0719a089629f6f78f01d",
+      "sha256": "d355f10eb2b780bf2fea157e326bd826c1d3399aa404b8e6d97cf8b475451319",
       "lines": 900,
       "summary": "선택지 점검(2026-12-09 사용자 요청) 1. 한 화면의 선택지는 넷까지. 사건은 처지에 맞는 넷만 보이고 더 보기가 없다(2026-12-23, repertoire.js RP.four). 여러 해 계획·이번 달 할 일·상점·고르는 목록만 아래처럼 나눠 보인다: 넘치면 뜻이 같은 것끼리 묶어 한 단 더 들어가고(「다른",
       "registrations": [
@@ -63892,11 +63928,11 @@
     {
       "path": "engine/events/depth.js",
       "category": "code",
-      "bytes": 163131,
+      "bytes": 163259,
       "domains": [
         "life"
       ],
-      "sha256": "fd5097d2a463a05068d85eaf469b495e9faca580c0418e6999561cbc6ae61575",
+      "sha256": "53dcb8587814635fa2e0283114b4a0f3276dccfcac9dd30e6219b20a631eae41",
       "lines": 1510,
       "summary": "17단계 깊이 2(docs/phases/p17-depth2.md). life.js가 LIFE.D의 함수를 연결 지점에서 부른다. 데이터: data/situations.js(표), data/traitbook.js(특성 사건), data/agebook.js(나이 특성·사건), data/depthbook.js(요양·소문·가족·",
       "registrations": [
@@ -63913,12 +63949,13 @@
     {
       "path": "engine/events/director.js",
       "category": "code",
-      "bytes": 20473,
+      "bytes": 22375,
       "domains": [],
-      "sha256": "1ae8b4dbba098aac97b2de7bc0280f79792bd6ce17394a88c056bdb1da6f419c",
-      "lines": 199,
+      "sha256": "3cf81f7b874565576ddc3d94f8714e21cdc0ca55f11f20c62aaa7a312a1c7991",
+      "lines": 215,
       "summary": "이야기 감독(2026-12-25 대개편 1-1). 장면을 열지 말지는 여기 한 곳이 정한다. 화면에 내는 글은 없다. 예전에는 한 해 상한(life.js YEAR_ASK_CAP), 곁가지 문턱(evtax.js slotSkip), 배우는 해 솎기(sectyear.js SY.prune·train.js TR.cap), 저마다의",
       "registrations": [
+        "AUTO",
         "DIR"
       ],
       "loadedBy": [
@@ -63967,9 +64004,9 @@
     {
       "path": "engine/events/edge.js",
       "category": "code",
-      "bytes": 54857,
+      "bytes": 54905,
       "domains": [],
-      "sha256": "a7cf66a85de774e7c54bb458d380c7c09df2c64bd8080fe26a1c48459b5c59ea",
+      "sha256": "b317e9d590e9686b9cf437a57bf251624a0413978bb766c6d0386269fff077e4",
       "lines": 550,
       "summary": "경지 != 강함 (2026-12-03 사용자): 같은 경지 안에서도, 때로는 한 경지 아래에서도 승부를 뒤집는 것들. 극한의 외공(칼이 박히지 않는 몸), 경지의 바닥을 한참 넘은 내공, 무술의 경지(신검합일), 신공(재능이 모자라도 전수받으면 격이 달라진다). 무위(wuwei·npcWuwei)에 배율로 실리고, 싸움 뒤",
       "registrations": [
@@ -64022,9 +64059,9 @@
     {
       "path": "engine/events/fit.js",
       "category": "code",
-      "bytes": 78883,
+      "bytes": 78915,
       "domains": [],
-      "sha256": "32fe673bc155cc759b6bcfa9313dfadc477bc38ae2ea3c98b0102f46b0229e24",
+      "sha256": "2028d552fb5ebbfa0e266794ce584f3f2047f73540b9a32214abcf4da99c35a3",
       "lines": 609,
       "summary": "20단계 맞춤 사건(docs/phases/p20-fit.md). life.js가 LIFE.E의 함수를 연결 지점에서 부른다. 1 떠날 곳에 까닭을 붙인다  2 다친 몸의 일  3 소속에 맞는 일(낮은 직위)  4 사문과 이웃 세력의 사이  5 맺은 인연의 첫 후속 한 생 안에서 같은 문장을 되도록 다시 쓰지 않는다",
       "registrations": [
@@ -64100,9 +64137,9 @@
     {
       "path": "engine/events/fortune.js",
       "category": "code",
-      "bytes": 23284,
+      "bytes": 23300,
       "domains": [],
-      "sha256": "fa04b397c4717b8fc39df00f7715700cadbd7007fe8273ba02dcec54d67b58d6",
+      "sha256": "97e71c7f50918340deb9e0cf852ef460e3a152f1ea5c18df43ec09b7c619088f",
       "lines": 183,
       "summary": "큰 기연(2026-12-03 사용자: \"빠르게 기연 등으로 강해지는게 거의 불가능 같음\"). 평범한 기연(data의 src '기연' 사건)은 내공 10~30, 이류 무공 하나 정도다. 큰 기연은 여러 단계를 거치고 목숨이 걸리며, 넘기면 경지 하나 몫이 한꺼번에 온다. 재료는 여러 무협 작품에 공통으로 나오는 구조만 쓴다",
       "registrations": [
@@ -64209,9 +64246,9 @@
     {
       "path": "engine/events/offers.js",
       "category": "code",
-      "bytes": 36259,
+      "bytes": 36275,
       "domains": [],
-      "sha256": "fcb35640b6483e400ec1924d8dce51322b706928642b84b2d6491ecfd58d3ae8",
+      "sha256": "b9d8b995b7ce1ac30d3b9a35a80bea0b6cec6f7c6a49099819dfe2eeeedc09db",
       "lines": 351,
       "summary": "뒤에서 오는 제안(T35, 2026-12-08 사용자: \"뒤에서 오는 제안: 담합, 영입, 마교의 섭외\"). 공론에 오르는 장로회(engine/organizations/council.js)와 달리, 사문 몰래 한 사람에게만 오는 제안이다. 셋 다 까닭이 있어야 온다. - 담합: 당주·장로 줄(사파는 두목 아래 줄)에 앉은",
       "registrations": [
@@ -64245,9 +64282,9 @@
     {
       "path": "engine/events/planpath.js",
       "category": "code",
-      "bytes": 20929,
+      "bytes": 20977,
       "domains": [],
-      "sha256": "ada3cdbeb9c9559598bb71e6bfd5026266344b001314b3fb3b14fc0b672a53f7",
+      "sha256": "334c8e1a92a72243fa936656e2dcb36726247a1a65a5647da74e7b74396251fe",
       "lines": 201,
       "summary": "「앞으로 몇 해」의 새 갈래(2026-12-21 사용자). 처지마다 고르는 길이 다르다. 사문에 몸담은 사람: 사문의 일을 도맡아 한다 / 다른 사문을 알아본다 / 사문을 벗어난다 (칼 한 자루·생업 길은 뜨지 않는다) 무공: 무공을 단련한다 / 폐관에 들어간다 / 무공을 재정립한다 강호를 주유한다: 더 넓은 강호로 나간",
       "registrations": [
@@ -64331,11 +64368,11 @@
     {
       "path": "engine/events/scene.js",
       "category": "code",
-      "bytes": 110581,
+      "bytes": 110613,
       "domains": [
         "events"
       ],
-      "sha256": "c1a547eef5842151b479acc789f8ef25015010172d14220204e34cff5fbab55a",
+      "sha256": "11dc1a48d607b377b91399634d460cb2b228aff5a7f4ff5dcfbdbd58d1db4ff4",
       "lines": 733,
       "summary": "25단계: 싸움을 장면으로. 버튼 한 번에 결과가 쏟아지지 않고, 대치 → 교전(난전) → 전환점 → 끝과 그 뒤로 나누어 장면마다 상황을 읽고 그에 맞는 선택을 한다. 판정의 바탕은 그대로(무위·승산)이고, 선택이 흐름(기세)을 바꿔 마지막 판정에 실린다. 자동 진행·헤드리스는 예전처럼 한 번에 끝난다. 싸우는 도중의 ",
       "registrations": [
@@ -64439,11 +64476,11 @@
     {
       "path": "engine/events/stakes.js",
       "category": "code",
-      "bytes": 37949,
+      "bytes": 37981,
       "domains": [
         "events"
       ],
-      "sha256": "c5a3e7ba6c4b5da3a510352c54e7f9cfb9677525a8c56c1e985110dda7a223af",
+      "sha256": "2f19216915ae057f929613851176c0ccd0c1652577491dd11c5065bfa31778d9",
       "lines": 321,
       "summary": "판의 크기(2026-12-02, docs/사용자-요구-점검표.md H2·Q2): 액수만 키우지 않는다. 내 처지가 오르면 상대·무대·걸린 것이 바뀐다. 털이는 고을 부호의 곳간 → 도시 전장의 금고 → 세가의 비고 → 황궁 내탕고. 호위는 상단의 짐 → 세가 신부의 혼행 → 조정 사신 → 황자의 미행. 일이 들어온 까닭부",
       "registrations": [
@@ -64532,12 +64569,12 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1508441,
+      "bytes": 1518483,
       "domains": [
         "life"
       ],
-      "sha256": "3f79c0a16ec390aa3321ab827427220be7c5c9695b9696b18cde5ffe20dcb171",
-      "lines": 11394,
+      "sha256": "6434ea27f25b2b8c020843d85664c81bb874f9930769caaf235bbeeb6caf5a9d",
+      "lines": 11476,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/phases/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, ",
       "registrations": [
         "ACHS",
@@ -64645,6 +64682,7 @@
         "contactOf",
         "counterpart",
         "create",
+        "createBase",
         "crippleByQi",
         "ctxLabel",
         "diff",
@@ -64726,6 +64764,7 @@
         "monOf",
         "money",
         "moneyExact",
+        "moneyRecord",
         "moneyWord",
         "monthsWord",
         "moreScenes",
@@ -64824,6 +64863,7 @@
         "statName",
         "stepWord",
         "styleOf",
+        "successor",
         "summary",
         "sungCap",
         "sungTxt",
@@ -64889,11 +64929,11 @@
     {
       "path": "engine/organizations/bound.js",
       "category": "code",
-      "bytes": 55345,
+      "bytes": 55377,
       "domains": [
         "organizations"
       ],
-      "sha256": "78cdb1121be671916f69643eb010b9e086abe8b32be06543d7bed1b910b6c89b",
+      "sha256": "9289abec87bcc66cca00257bfc03ba4cc8167893bcc54b18ed432b026c0fb33e",
       "lines": 455,
       "summary": "거둔 사람·하위 세력·영역·용모가 맺는 인연(T39~T43·T46, 2026-12-08). LIFE.BD 1. 뒤탈(T41): 수하로 들이기 전에 그 사람의 사정이 말 한 줄로 보인다. 관상(특성)이나 수읽기가 밝으면 또렷하게, 아니면 흐릿하게. 사정은 들일 때 정해지고(n.bag) 몇 해 뒤 그대로 돌아온다: 쫓기는 몸",
       "registrations": [
@@ -64909,11 +64949,11 @@
     {
       "path": "engine/organizations/council.js",
       "category": "code",
-      "bytes": 89308,
+      "bytes": 89324,
       "domains": [
         "organizations"
       ],
-      "sha256": "cc48ed7b5fe4b5782c192f7e2423e6dda3c49c8e560de65b9b2c93f9b4a5a847",
+      "sha256": "5ab929da9695215a3f232fcab1207375d76bf72be484373b9ac28cbbbc96952d",
       "lines": 708,
       "summary": "장로회(2026-12-03 사용자: \"본격적인 관리자 수준(장로) 등이라면 문파 운영에 의견을 내거나 해야 하는데 그게 잘 이루어지지 않는 듯함\"). 남의 문파(정파 문파·세가·마교)에 몸담은 내가 장로 줄(사다리 끝에서 넷째 자리 이상)에 오르면 해마다 장로회가 열린다. 당주·각주 줄은 일부 회의(출전 제자·문규·흉년·",
       "registrations": [
@@ -64949,11 +64989,11 @@
     {
       "path": "engine/organizations/forcerun.js",
       "category": "code",
-      "bytes": 52341,
+      "bytes": 52517,
       "domains": [
         "organizations"
       ],
-      "sha256": "067a2729e88125498866eab170bbbd99b1d078f80c5d1b6a7db31be867e089de",
+      "sha256": "083e8400c1f0b9c95020a7261a42bbaabc716815e04e75927320f40bd18d3c7b",
       "lines": 467,
       "summary": "세력의 살림과 한 해(2026-12-09). LIFE.FR 사용자(현경·생사경으로 제 세력의 수장): \"세력 운영이 여전히 운영 같지 않다.\" 짚은 것과 여기서 하는 일: 1. 운영이 보이지 않는다 → 해마다 「○○의 한 해」 보고(직속·하위 세력·맹약·영역·곳간·사기·자리·올해 있었던 일). 화면 탭에도 같은 것(FR.",
       "registrations": [
@@ -64969,11 +65009,11 @@
     {
       "path": "engine/organizations/orgs.js",
       "category": "code",
-      "bytes": 58015,
+      "bytes": 58031,
       "domains": [
         "organizations"
       ],
-      "sha256": "68cb86fdf940d830a2a4d3ca838b11dc2dcb1dceeaf01efb82ae42399a0e33a0",
+      "sha256": "bff274fc4265e5586d938076fbfa391642217b34f2acba20e98448217ee86cf9",
       "lines": 475,
       "summary": "26단계 세력의 체제(docs/phases/p26-orgs.md, data/orgforms.js). LIFE.ORG 소속한 세력에는 형태(대문파·중소 문파·사파 문파·세가·마교·산채·개방·표국…)가 있고, 형태가 기관과 그 수장, 돈벌이, 안에서의 평판, 승진 방식, 다른 세력과의 교류를 정한다. 기관 수장은 이름 있는 ",
       "registrations": [
@@ -65026,11 +65066,11 @@
     {
       "path": "engine/organizations/sect.js",
       "category": "code",
-      "bytes": 45094,
+      "bytes": 45110,
       "domains": [
         "organizations"
       ],
-      "sha256": "4fb3f3fe832675e4fa1d43fd5a647c46479a79517d91da231b866f4a8463569b",
+      "sha256": "7500c3b0cf840a6397899104a343b5143da57d8c6e170751b4b3a314d54aa6c4",
       "lines": 348,
       "summary": "문파 운영(2026-12-03, docs/archive/history/인연-대사-문파-작업정리.md T1). 내가 세운 문파(P.force.kind === '문파')를 해마다 꾸린다. 조직: 다섯 당(집법·전공·약당·외당·장경각)과 장로원, 일대·이대·삼대 제자, 이름 있는 제자(직접 거둔 아이)와 그 스승. 해마다 결정",
       "registrations": [
@@ -65046,9 +65086,9 @@
     {
       "path": "engine/organizations/sectyear.js",
       "category": "code",
-      "bytes": 17916,
+      "bytes": 17932,
       "domains": [],
-      "sha256": "1f7ce445baf9c6937477b8e9507790a9588d876576e66f51bb102f419fae0380",
+      "sha256": "6ee7526db092a43182c0c33e1f14b7f697e29614af510c6e9983bf83b5b61ef4",
       "lines": 154,
       "summary": "사문의 한 해(LIFE.SY). 2026-12-14 사용자: - 사문에서 무공을 배우고 서로 성장한다는 느낌이 전혀 없다. 산문에서 배우는 성취가 없다시피 하다. 이벤트 여러 개 받기 같다 - 자하각 같은 이름이 뜨는데 무엇인지 몰라 뭘 해야 할지 모르겠다. 각·당마다 조건·입문 심사·경쟁률·필요조건이 있을 법한데 없다 ",
       "registrations": [
@@ -65099,11 +65139,11 @@
     {
       "path": "engine/relationships/bondev.js",
       "category": "code",
-      "bytes": 85912,
+      "bytes": 85928,
       "domains": [
         "relationships"
       ],
-      "sha256": "4ab7adcbec8e2b6d230a24fcfe37d5c62fd20c6ae30bec57ab5696c473172886",
+      "sha256": "f5ef3b2bc6b362530da6a838efe28eef08838a30a2f91390f0da89fb05a6fd04",
       "lines": 687,
       "summary": "인연 사건과 말투(2026-12-03 피드백): 호감도·나이 차이에 따른 말, 스승·연인·동료·수하·제자와의 사건, 그리고 내 처지(재산·경지·명성·소속·의술·수하·정사)가 사건 안에서 여는 선택지. 선택지는 이야기의 당위가 있을 때만 붙는다. 장면에 돈 이야기가 있어야 돈으로 풀고, 다친 사람이 있어야 의술을 쓴다.",
       "registrations": [
@@ -65213,9 +65253,9 @@
     {
       "path": "engine/relationships/looks.js",
       "category": "code",
-      "bytes": 17670,
+      "bytes": 17686,
       "domains": [],
-      "sha256": "3b74291bc9ccb6a68a8e4fda975be353830f9cd1a3b2d53b4ab45cf34a45f56c",
+      "sha256": "cabe0f45afbe44a027150a81a799699a9bb95e2fe40320f0954b96bf3823c259",
       "lines": 161,
       "summary": "상대의 생김새가 여는 내 쪽 선택지(2026-12-04 사용자: \"내 쪽에서 나오는 선택지 추가도 있어야 함. 상대와 비무하고 고백하거나 그런 거, 상대 외모 기준으로\"). 1) 비무가 끝난 뒤: 상대가 이성이고 눈에 띄게 고우면 고백·이름 묻기·다시 겨루자 청하기·예를 갖추고 돌아서기 중에서 고른다. 2) 여느 사건 중",
       "registrations": [
@@ -65315,11 +65355,11 @@
     {
       "path": "engine/relationships/rapport.js",
       "category": "code",
-      "bytes": 131239,
+      "bytes": 131271,
       "domains": [
         "relationships"
       ],
-      "sha256": "9ee09ff7bf66e260c6b3fee0373ccb016965bc3262062a615dd47a1a3790c317",
+      "sha256": "5bf35986c556559836382b256a6826f8377e580ab6e0e702a7e2493313cead14",
       "lines": 1020,
       "summary": "사람과 사람 사이가 이어지는 일(2026-12-06, 32단계, LIFE.RP). 설계·측정: docs/phases/p32-rapport.md 사용자 요구: 「NPC와의 상호작용과 유기성이 좀 더 늘어났으면. 일반적 대화나 가르침, 비무 등 사문 내외부터 해서. 너무 그냥 다 일회성이란 느낌이 강해서」 1. 기억(n.me",
       "registrations": [
@@ -65354,11 +65394,11 @@
     {
       "path": "engine/relationships/romance.js",
       "category": "code",
-      "bytes": 49353,
+      "bytes": 49369,
       "domains": [
         "relationships"
       ],
-      "sha256": "00f6d82e150d378bb7660180cfbe6a27b2b40ac457be3a0b8a79704cf0a98b3a",
+      "sha256": "fda524576b2e775937239d5127996c991612f73817c9052d3e01d00d5b95f633",
       "lines": 439,
       "summary": "26단계 연애·정인·혼인·바람·자식(docs/phases/p26-orgs.md 6장). LIFE.LOVE 처지마다 그 처지의 일이 온다: 마음에 둔 사람에게는 설렘, 정인에게는 밀회·연적·집안의 반대, 혼인한 사람에게는 처가와 유혹과 의심, 자식에게는 나이마다의 일(돌잡이·열병·반항·정인·혼례·손주). 바람은 끝장으로 가",
       "registrations": [
@@ -65424,9 +65464,9 @@
     {
       "path": "engine/relationships/talkturn.js",
       "category": "code",
-      "bytes": 9120,
+      "bytes": 9136,
       "domains": [],
-      "sha256": "e13556265d4d183fe259f17e88308e814a6605e8a511ccaf6f0ca57bebc57fb7",
+      "sha256": "beae527b3f131644d1810616f40ab79a0efdd1a2151790054916cc03430aaa0f",
       "lines": 86,
       "summary": "말 주고받기(2026-12-24 사용자: 나와 대화하는 느낌이 없고 정해진 대사만 나온다. 누를 것이 너무 많다) 대본의 시작 글은 상대의 말과 「내가 말했다. \"…\"」가 끝까지 이어져, 고르기도 전에 내가 할 말을 다 해 버렸다. 여기서 내 말 앞에서 글을 끊는다. 상대의 첫 말까지만 보이고, 내 말은 선택지 한 자리가",
       "registrations": [
@@ -65665,9 +65705,9 @@
     {
       "path": "engine/world/worldlife.js",
       "category": "code",
-      "bytes": 28287,
+      "bytes": 28303,
       "domains": [],
-      "sha256": "ab0b1cf9a3b10016686c41a3c26d169a445226b66ecbd2bd59e8e801c3709062",
+      "sha256": "d1e91af9a7ab812814b30b4a24a990a56f74449f11553978194af66d25824928",
       "lines": 327,
       "summary": "세계 층(engine/world/worldgen.js 2판)과 생을 잇는다. 설계: docs/design/world/v3-world-story.md 4장. - 태어난 자리: 고향 둘레의 갈등·배치물·고을 주인 가운데 가장 가까운 것 하나가 집안의 처지가 된다. 어린 날 어른들의 말로 듣는다 - 귀: 들리는 거리 안의 장면",
       "registrations": [
@@ -66753,10 +66793,10 @@
     {
       "path": "tools/checks/check_account.cjs",
       "category": "tool",
-      "bytes": 1471,
+      "bytes": 1832,
       "domains": [],
-      "sha256": "df5184664720b3b5e39778d62fe996fe63862212ce206004f3ad2cf7ebd886b0",
-      "lines": 22,
+      "sha256": "7f2f9bbd67137434c6712b845479ea0b5523ddd07ec5117e5179dcdc67ea6e9d",
+      "lines": 27,
       "summary": "",
       "registrations": []
     },
@@ -66821,6 +66861,16 @@
       "sha256": "337429548064f78902333c6a7a3ff24cd664aee289cd1598c2d3278a1b2f4f3f",
       "lines": 47,
       "summary": "무공의 값: 등급 안의 하·중·상, 피는 때, 한 우물, 갈래마다 다른 경지의 힘(docs/phases/p38-art-worth.md 3장)",
+      "registrations": []
+    },
+    {
+      "path": "tools/checks/check_auto_policy.cjs",
+      "category": "tool",
+      "bytes": 2005,
+      "domains": [],
+      "sha256": "a54d2610af2a6ce171b83620d8a7061550437328ba5ba1f7a8e76286b14d0b44",
+      "lines": 16,
+      "summary": "",
       "registrations": []
     },
     {
@@ -66910,6 +66960,16 @@
       "registrations": [
         "_curP"
       ]
+    },
+    {
+      "path": "tools/checks/check_checkpoint.cjs",
+      "category": "tool",
+      "bytes": 2290,
+      "domains": [],
+      "sha256": "711abcf9428894f58dba9b9c1948754fd088ef5ee0595132d77f27037ef0317a",
+      "lines": 23,
+      "summary": "",
+      "registrations": []
     },
     {
       "path": "tools/checks/check_circle.js",
@@ -67863,11 +67923,21 @@
     {
       "path": "tools/checks/check_story.js",
       "category": "tool",
-      "bytes": 9040,
+      "bytes": 9209,
       "domains": [],
-      "sha256": "50d689dda8d67d994ead71a54c2b54b1455f06df9a71db0c91c4394cad7c76ac",
-      "lines": 105,
+      "sha256": "35e4070fe6590ed5f476a9ab62fa08292837fecb774973969b3806e3f1ee8ec8",
+      "lines": 108,
       "summary": "공용 엔진(engine/, data/)만 본다. 나이와 경지를 정해 태어나는 생은 v2 시작에 없어 v1 목록으로 돈다. 서비스하는 화면의 생은 test_v3.js와 v2_gate.js가 본다. 데이터 연결, 숙명 분기, 재난과 포로 상태의 회귀 검산.",
+      "registrations": []
+    },
+    {
+      "path": "tools/checks/check_succession.cjs",
+      "category": "tool",
+      "bytes": 2960,
+      "domains": [],
+      "sha256": "860ee26680ab870f926470963a2a3330655965e75d7b841ae0c32f26cc6e8ae0",
+      "lines": 25,
+      "summary": "",
       "registrations": []
     },
     {
@@ -68231,10 +68301,10 @@
     {
       "path": "tools/checks/suite.json",
       "category": "tool",
-      "bytes": 7806,
+      "bytes": 7949,
       "domains": [],
-      "sha256": "e64fdfe00c1208fff777ceabdfc266e7220bad8f032efc2bb0768153f480416c",
-      "lines": 157
+      "sha256": "1e2a25b9ae9fff207bfe8dd65b590d65e5ae835d8bb03f6e05c16ea843cef43c",
+      "lines": 160
     },
     {
       "path": "tools/checks/test_v3.js",
@@ -69119,6 +69189,16 @@
       "registrations": []
     },
     {
+      "path": "tools/qa/build_report_followthrough.py",
+      "category": "tool",
+      "bytes": 5898,
+      "domains": [],
+      "sha256": "452163b301b228a8b8ad0f78dd492affe0bda4bf9dfa958e00cf3df3588f7b15",
+      "lines": 52,
+      "summary": "",
+      "registrations": []
+    },
+    {
       "path": "tools/qa/capture_clash_qa.cjs",
       "category": "tool",
       "bytes": 3246,
@@ -69515,6 +69595,16 @@
       "registrations": []
     },
     {
+      "path": "tools/qa/qa_checkpoints.cjs",
+      "category": "tool",
+      "bytes": 11593,
+      "domains": [],
+      "sha256": "6b8217b8893f024b98fb4e19d7290f90d66a2e3700b4adcd65f711802858a689",
+      "lines": 78,
+      "summary": "",
+      "registrations": []
+    },
+    {
       "path": "tools/qa/qa_dump.cjs",
       "category": "tool",
       "bytes": 7304,
@@ -69584,6 +69674,16 @@
       "sha256": "b97df59391f3f808434b4667bddb197e30468354724c350d970598a43cca6cda",
       "lines": 8,
       "summary": "수정 전 실행 후 제품 수정, 이후 같은 조건으로 수정 후 실행한다.",
+      "registrations": []
+    },
+    {
+      "path": "tools/qa/qa_report_states.cjs",
+      "category": "tool",
+      "bytes": 5614,
+      "domains": [],
+      "sha256": "e6238048f9480f8f82a2c85e368ecd20a2eb51a95b3ded75326db572dabf4022",
+      "lines": 40,
+      "summary": "통합보고서의 고정 상태 화면 비교. 기준 커밋 사후 재현과 현재 구현을 같은 조작으로 확인한다.",
       "registrations": []
     },
     {
@@ -70022,10 +70122,10 @@
     {
       "path": "ui/account.js",
       "category": "code",
-      "bytes": 9337,
+      "bytes": 10045,
       "domains": [],
-      "sha256": "cd72bc0d6f4987765f8afbabb37b512e546c698ab81becad6becb96c34b50029",
-      "lines": 124,
+      "sha256": "5745f62bdc026ca2d7bb4313f8e14541e80b1f3449719123f98d9c6c94c9d941",
+      "lines": 126,
       "summary": "계정 기록은 공통 인증 API에, 손님 기록은 기존 브라우저 저장소에 보관한다.",
       "registrations": [],
       "loadedBy": [
@@ -70242,12 +70342,12 @@
     {
       "path": "ui/core.js",
       "category": "code",
-      "bytes": 265827,
+      "bytes": 267785,
       "domains": [
         "presentation"
       ],
-      "sha256": "98ff24c8fa4594dc2a9d8042dd16882e49007f59e0170d4751e80cb7b8b32db1",
-      "lines": 2156,
+      "sha256": "049a73e4091b77719989b39de649cffb57aba35e943fda580df134b461071fa2",
+      "lines": 2169,
       "summary": "화면 버전들이 함께 쓰는 부분(9-56): 기록·해금·그림 고르기·진행. 화면 그리기는 버전마다 따로 한다 기록 역추적(2026-12-15 사용자: 기록만으로 사건이나 능력치를 되짚을 수 있게). 갈림길마다 어느 사건에서 나왔는지, 누가 골랐는지, 그때의 경지·내공·깨달음·명성·소속을 짧게 남긴다.",
       "registrations": [],
       "loadedBy": [
@@ -70638,12 +70738,12 @@
     {
       "path": "ui/resume.js",
       "category": "code",
-      "bytes": 11559,
+      "bytes": 16524,
       "domains": [
         "presentation"
       ],
-      "sha256": "ca82e860fdc6c2b49f554c5fde3c90eea9600bffd77638169b1dc279429c8d41",
-      "lines": 179,
+      "sha256": "3a1199ead6f30a28913fa7a6c8aa8ca37757e5c73210e3b116746ab7fec35340",
+      "lines": 205,
       "summary": "이어하기와 지난 생 기록(2026-12-22 사용자: 이어하기 만들면 안 되나, 지난 생은 최근 스무 생까지 이 기기에 글로 남겨도 된다).  이어하기: 해가 바뀌는 자리(엔진이 { tick: 'year' }를 낸 때)에서 생 전체(P)를 이 브라우저의 IndexedDB에 담는다. 되살릴 때는 담은 P로 LIFE.live",
       "registrations": [],
       "loadedBy": [
@@ -75048,9 +75148,9 @@
     {
       "path": "v2/engine/activities/aim.js",
       "category": "code",
-      "bytes": 15010,
+      "bytes": 15026,
       "domains": [],
-      "sha256": "453cd5b0bbac9eebb5eefd3c9e8434f380492daf445ed5f2f2b5fdfa9198e99a",
+      "sha256": "e11b2bd1f47896857bb2440ba113377c195e19757ee8684b28d9569679531977",
       "lines": 103,
       "summary": "시절의 뜻(2026-12-26). 장(v2/engine/activities/chapters.js)이 바뀔 때 이 시절에 무엇을 이룰지 하나를 고른다. 정마대전이든 태평이든 내가 무엇을 하러 사는지가 화면에 없었다. 고른 뜻은 인물첩 「뜻」 줄에 남고, 앞날(방침)도 그쪽으로 놓인다. 이루면 그 자리에서 알리고, 해가 많이",
       "registrations": [
@@ -75067,11 +75167,11 @@
     {
       "path": "v2/engine/activities/arcs.js",
       "category": "code",
-      "bytes": 25640,
+      "bytes": 25656,
       "domains": [
         "events"
       ],
-      "sha256": "20283ba540ccb785909c421454d2631955e373f84232d68aacce33186e793c57",
+      "sha256": "632e257a64774692cc725e792c8ab601878e6d1f3ee8e0e64e2489f5e7a26a3a",
       "lines": 329,
       "summary": "ver 2 서브 스토리 실행기와 사건 분류. 서브 스토리는 메인 스토리(v2/data/world.js W.BIG의 큰 사건)에서 갈라져 나와 주인공의 고향, 소속, 지금 있는 땅에서 벌어지는 장면이다. 장면 정의는 v2/data/arcs.js(G.V2_ARCS)에 있다. 분류 체계는 docs/v2-event-types.m",
       "registrations": [
@@ -75251,9 +75351,9 @@
     {
       "path": "v2/engine/activities/leadev.js",
       "category": "code",
-      "bytes": 67189,
+      "bytes": 67285,
       "domains": [],
-      "sha256": "b6f4ced652b4f240a80182761d50e3cca4531ac4d36cd14620d8379d5562c408",
+      "sha256": "9f612023cd79aec8b9a5afd31d4490aa6b5228e20008ebc91b5b83378792ee72",
       "lines": 584,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/desi",
       "registrations": [
@@ -75411,9 +75511,9 @@
     {
       "path": "v2/engine/systems/economy.js",
       "category": "code",
-      "bytes": 84553,
+      "bytes": 84617,
       "domains": [],
-      "sha256": "f30cc93a8936ccf6311594bc89d5e3903fad41230e57ac30069b91ad89e7b21e",
+      "sha256": "95fb2ab8f454ef5af9459f198776104582f026641b1513217feeaca6b84c8316",
       "lines": 507,
       "summary": "강호의 경제(LIFE.ECON): 물길과 시세, 가게마다 다른 일, 사람이 남기는 기억. 설계와 근거: docs/design/systems/v2-economy.md. 자료: v2/data/goods.js, 이야기 대본: v2/data/econ_story.js 화면에는 { market: 상태 }를 내고 고른 행동 { a, ",
       "registrations": [
@@ -75572,12 +75672,12 @@
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 142128,
+      "bytes": 142687,
       "domains": [
         "world"
       ],
-      "sha256": "baa26972bfe30c298fcdda99ecf996ad49386b7b7b55af78a3399363f7fe51b9",
-      "lines": 1428,
+      "sha256": "7b81103f7e9b25ffb703d9d6fe0867d459ba43542c59261fa125bac22ea04530",
+      "lines": 1430,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/archive/history/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIF",
       "registrations": [
         "V2INC",
@@ -75674,9 +75774,9 @@
     {
       "path": "v2/engine/world/estate.js",
       "category": "code",
-      "bytes": 10493,
+      "bytes": 10525,
       "domains": [],
-      "sha256": "450efdb3b3f2ad7833c1e17ded2602cf9ae8ecaaae60fab164603ee6e199fba5",
+      "sha256": "764e7f12d455eb137ff86b282c9f5b01792784f62253be67f14b026b75701dce",
       "lines": 75,
       "summary": "내가 세운 세력의 터와 건물. 자료는 v2/data/estate.js, 그림은 ui/buildart.js, 화면은 ui/estateui.js. 설계는 docs/design/world/my-hall.md P.force.est = { s: 터, b: [{ k, y 지은 해 }], w: { k, due } | null, t: ",
       "registrations": [
@@ -75816,11 +75916,11 @@
     {
       "path": "v2/engine/world/journey.js",
       "category": "code",
-      "bytes": 29179,
+      "bytes": 29195,
       "domains": [
         "life"
       ],
-      "sha256": "130eee3b2ecc201dc19084d4473ffb97247b0d494118cfd4f34c9c7a3072577c",
+      "sha256": "9dd7f5f00a13d7a261af5bd7e271c6f36dac518b31bf61fe3036bff8482ff00c",
       "lines": 220,
       "summary": "길(2026-12-26 사용자: 이동도 딸깍 하고 가는 게 아니라 길을 따라 몇 달에 걸쳐 간다. 인연을 찾아가는 일도 지도와 함께). - 갈 곳을 고르면 땅의 길(LIFE.LAND.road)을 따라 달마다 나아간다. 지나는 고을이 그달의 내 자리(P.place)다 - 이웃 고을까지는 며칠이면 다녀온다. 그보다 멀면 달로",
       "registrations": [
@@ -75856,9 +75956,9 @@
     {
       "path": "v2/engine/world/local.js",
       "category": "code",
-      "bytes": 48306,
+      "bytes": 48354,
       "domains": [],
-      "sha256": "17543857b43ac078dfde4c5b605a2bdf34780fbc2a7ef7feaad2fbede5bd47c7",
+      "sha256": "35a85503bd6640d6648828b837d36bde8db159c6e8241b2ddd3a50ec16f8198c",
       "lines": 254,
       "summary": "지역 안에서 오가기: 한 고을에 닿은 뒤 그 안의 마을, 외딴집, 도시의 동네, 문파의 대문까지 가는 일(2026-12-28 사용자: 「사천으로 가서 당가까지 이동하는 그런거」). 먼 길은 v2/engine/world/journey.js(LIFE.GO)가 맡는다. 여기는 닿은 뒤다. 글은 v2/data/local.js, ",
       "registrations": [
@@ -76002,9 +76102,9 @@
     {
       "path": "v2/engine/world/spawn.js",
       "category": "code",
-      "bytes": 6923,
+      "bytes": 6939,
       "domains": [],
-      "sha256": "4c0792bc8910ac1e25acb05550effb63ec68823236f436ea21f5a8d0458dfe29",
+      "sha256": "49811835eea70e3fd4329d68ea586b7df13bc13b43fdcb9db9073c83dc001a1f",
       "lines": 47,
       "summary": "이름 없는 마을에서 태어나기(2026-12-27 사용자: 지역 시스템에 따른 마을 단위 무작위 스폰). 자료 v2/data/spawn.js, 설계 docs/design/story/life-paths.md 4절. SPAWN.pick(seed, wish)  씨앗이 마을과 집을 정한다 → 시작점과 같은 꼴 { n, side, ",
       "registrations": [
@@ -76146,12 +76246,12 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 468318,
+      "bytes": 469503,
       "domains": [
         "presentation"
       ],
-      "sha256": "5bec042a67cbde95ae618de661be91f3ca8067b7c3f47cdbfc648f3857d54f90",
-      "lines": 3741
+      "sha256": "ea2a38ea859cabffa9eff2ba2063c3f70ac177bb31baa168cbd86ff27230d296",
+      "lines": 3742
     },
     {
       "path": "v2/leadtalk.js",
@@ -76518,12 +76618,12 @@
     {
       "path": "v4/flow.js",
       "category": "code",
-      "bytes": 132897,
+      "bytes": 139069,
       "domains": [
         "v4"
       ],
-      "sha256": "fa67d70ef5d8f064db4b6dbee0b3472189bfa946d0d6289d52492dfc507fa424",
-      "lines": 359,
+      "sha256": "351b46bd37c12cb1af45043fa5dd37d887ba62246592365ff59060e49805893a",
+      "lines": 370,
       "summary": "v4의 흐름(설계: docs/design/world/v4-map-walk.md). 평소에는 지도 위를 자유로이 다니고, 머물 때만 시간이 흐른다. 일이 생기면 그 일이 벌어지는 자리로 걸어가거나 사람이 걸어온다. v2 화면(v2/index.html)의 hooks와 Game.wait를 감싸기만 한다. 사건 글, 선택지, 결",
       "registrations": []
     },
@@ -76734,9 +76834,9 @@
     {
       "path": "v4/index.html",
       "category": "entrypoint",
-      "bytes": 4102,
+      "bytes": 4119,
       "domains": [],
-      "sha256": "41ced1882dfc0954d9962dcc33df0b5c4b1352a2fa990a2caafc0606c8eefd57",
+      "sha256": "9f9a073e0add0dcaf3b81dd9b88aed8c2f25078e6acd81e7bc96ed392fb6e8b7",
       "lines": 18
     },
     {
@@ -76747,6 +76847,16 @@
       "sha256": "04e3ded170b48bc8467765c83cbf24e8f32f01c4b09d8c12d55aa7a36b14103a",
       "lines": 148,
       "summary": "건물 안(2026-12-30 사용자: 「옛날 포켓몬처럼 밖에서 안으로 이동된느 시스템」 「방내뷰는 안보아게 문같은거안열면」) V4.inside.at(P) 문 앞에 섰으면 그 집   .enter(P, 집) 들어간다   .leave() 나온다   .open 안에 있는가   .kind(자리) 어떤 집인가 지도 위에 제 판을 하",
+      "registrations": []
+    },
+    {
+      "path": "v4/journal.js",
+      "category": "code",
+      "bytes": 8642,
+      "domains": [],
+      "sha256": "d4099397a54626e84c36351eb219a9610b4a56df00deb482f24662ac2df5c663",
+      "lines": 29,
+      "summary": "기존 생애 기록·선택·변화를 한곳에서 다시 읽는다. 추천은 지금 존재하는 행동만 가리킨다.",
       "registrations": []
     },
     {
@@ -77059,9 +77169,9 @@
     {
       "path": "v4/scene.js",
       "category": "code",
-      "bytes": 23849,
+      "bytes": 24091,
       "domains": [],
-      "sha256": "9d5cc6a87d782961a82cc52afc6a0c958b9ed41bbb11e4ece8da297edd3e7d72",
+      "sha256": "007c16b02cbc41933146d0958c5b784895fe0fbb3b8eefac680c3d7983864dbd",
       "lines": 88,
       "summary": "v4의 장면(설계: docs/design/world/v4-map-walk.md 「지도에서 시작하는 사건」). 창이 먼저 뜨지 않는다. 사람이 그 자리에 서서 제 일을 하고 있고, 내가 다가가 말을 걸면 시작한다. V4.scene.add({ id, n 제목, call 막대에 뜨는 한 줄, word 손대는 말, at 자리, ",
       "registrations": [
@@ -77131,9 +77241,9 @@
     {
       "path": "v4/scenes/hide.js",
       "category": "code",
-      "bytes": 31022,
+      "bytes": 31065,
       "domains": [],
-      "sha256": "791702b491b39b3eda1aac795da47558f08fc2ede2fe4648ff802a4a1dd8d6af",
+      "sha256": "a6482b74a3d4588e2a35bf4af88062796d9939b7ad4a45fbfdec4472b4fb796f",
       "lines": 399,
       "summary": "「문간방 아이」. 숨바꼭질을 잘하는 아이의 이야기(v4/scene.js). 일곱 살 무렵부터 스무 살 남짓까지 이어진다 한 줄        빚쟁이를 피해 도망 다니는 염색장이의 딸이 골목 끝 집 문간방에 들어와 숨는 법을 놀이로 알려 주고, 쫓는 사람이 오자 나에게 숨겨 달라고 한다 나의 물음    숨은 사람을 위해 어디",
       "registrations": []
@@ -77371,11 +77481,11 @@
     {
       "path": "v4/stage.js",
       "category": "code",
-      "bytes": 59512,
+      "bytes": 59527,
       "domains": [
         "v4"
       ],
-      "sha256": "f8e46cf9c75f50257113131bae065fc4ab9400d048be28f5bec33a08c3482afb",
+      "sha256": "727922d670fe24ef6b8d77b7cee445b9ec7f59764290d680b4c6e56f0a423b2f",
       "lines": 197,
       "summary": "v4의 무대(설계: docs/design/world/v4-map-walk.md). 칸 지도 위에 얇은 판 하나를 더 깔고 말을 세운다. 지도는 ui/tileview.js가 그리고 여기서는 사람만 그린다. V4.stage.open(host, { P, id, plan, at, fog, label })  V4.stage.clo",
       "registrations": []
@@ -77423,10 +77533,10 @@
     {
       "path": "v4/todo.js",
       "category": "code",
-      "bytes": 14103,
+      "bytes": 14277,
       "domains": [],
-      "sha256": "cee4d4504595178accb89b55d1190e3903bdfe70c573eb5e4103e49ca4373437",
-      "lines": 70,
+      "sha256": "c47e97df010dd4c79d2b7fa6051ed4b3c78d3ac673a758a074a77229a2ae5941",
+      "lines": 71,
       "summary": "v4의 할 일 판. Space를 누르면 지금 여기서 벌어지는 일과 할 수 있는 일이 내 곁에 한 장으로 뜨고, 고르면 그 자리로 걸어가 바로 시작한다 (2026-12-30 사용자: 「특정 키를 누르면 현재 주변에서 진행 가능한 이벤트나 행동방침을 띄우는건 어떰?」「운기조식 하기 며칠 혹은 몇달동안 수련하기 이런것들부터 소",
       "registrations": []
     },
@@ -77453,10 +77563,10 @@
     {
       "path": "v4/town.js",
       "category": "code",
-      "bytes": 43974,
+      "bytes": 44222,
       "domains": [],
-      "sha256": "c571d411c0cf74fdc73e4403a9860db5aed7db86ecfd8ac20d64be6242255ed0",
-      "lines": 127,
+      "sha256": "82ae0ae885b89b9728dec576743c95d10643657628051ad2b4726fb63ab6b4ea",
+      "lines": 130,
       "summary": "고을의 살림(설계: docs/design/world/v4-map-walk.md 「살림과 고을」). 가게와 주인, 머리 위 말, 말 걸기, 밤 불빛을 맡는다. V4.town.fill(P, o, g, T)  사람을 세울 때(v4/folk.js)    step(dt)  한 장면마다    pair(a, b)  마주 선 둘의 말 ",
       "registrations": []
     },
@@ -77473,10 +77583,10 @@
     {
       "path": "v4/v4.css",
       "category": "code",
-      "bytes": 44276,
+      "bytes": 46121,
       "domains": [],
-      "sha256": "07834a3b1754f752b7d3ce35ba9ee8647db5a5f638072aa4af4e146a8383404a",
-      "lines": 182
+      "sha256": "8af570b5a46d70f15117b386510e66f564a7350ca7d077f4a363d6188907dc39",
+      "lines": 186
     },
     {
       "path": "v4/vendor.js",
@@ -77637,6 +77747,12 @@
     {
       "source": "tools/checks/check_cast_wear.cjs",
       "target": "tools/assets/charfile.cjs",
+      "kind": "literal-require",
+      "exists": true
+    },
+    {
+      "source": "tools/checks/check_checkpoint.cjs",
+      "target": "ui/resume.js",
       "kind": "literal-require",
       "exists": true
     },

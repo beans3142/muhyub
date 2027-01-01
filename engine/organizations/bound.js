@@ -25,7 +25,7 @@ const cnt = (o, k) => { o[k] = (o[k] || 0) + 1; };
 const money = v => I().money(v);
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return -1;
-  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P, n) : (o.h || '')]) };
+  const ch = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, npc: n, options: l.map(o => [o.t, typeof o.h === 'function' ? o.h(P, n) : (o.h || '')]) };
   const o = l[ch] || l[0];
   say(P, text, 'act'); say(P, `▸ ${o.t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);
@@ -121,7 +121,7 @@ const BAGEV = {
       { t: '현장을 잡는다', h: '수읽기', go: function* (P) {
         if (ok(P, '수읽기', 50, tsum(P, '관상') / 2)) {
           say(P, `주막 뒷방 문을 열었다. ${J(n.name, '은는')} 은자 주머니를 쥔 채 굳었다.`, 'ok');
-          const ch = P.auto ? Math.floor(P.R() * 2) : yield { ask: '들킨 수하', text: `${J(n.name, '이가')} 무릎을 꿇었다. "한 번만…"`, who: n, month: P.month, options: [['내쫓는다', ''], ['거꾸로 저쪽에 거짓을 흘리게 한다', '살려 두고 쓴다']] };
+          const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 2) : yield { ask: '들킨 수하', text: `${J(n.name, '이가')} 무릎을 꿇었다. "한 번만…"`, who: n, month: P.month, options: [['내쫓는다', ''], ['거꾸로 저쪽에 거짓을 흘리게 한다', '살려 두고 쓴다']] };
           say(P, `▸ ${ch ? '거꾸로 저쪽에 거짓을 흘리게 한다' : '내쫓는다'}`, 'pick');
           if (ch) { n.bag = 'none'; n.double = P.year; bump(n, 10); say(P, `${J(n.name, '은는')} 그 뒤로 저쪽에 내가 정해 준 말만 흘렸다. 이듬해 저쪽이 헛걸음을 했다.`, 'ok'); }
           else { unbind(P, n); n.gone = true; I().loseMen(P, 1); say(P, `${J(n.name, '을를')} 그 밤으로 내쫓았다.`, 'muted'); }

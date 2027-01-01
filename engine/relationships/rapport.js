@@ -803,7 +803,7 @@ function* doAct(P, n, k, lead0) {
   if (LIFE.MT && (yield* LIFE.MT.act(P, n, k))) return; // 아랫사람을 가르치는 일은 지도 비무가 된다(v2/engine/systems/mentor.js)
   if (k === 'talk' && LIFE.CHAT && (yield* LIFE.CHAT.visit(P, n))) { RP.saw(P, n); return; } // 주고받는 일상 대화(engine/relationships/npcchat.js). 맞는 것이 없으면 아래로
   { const V = VISIT[k], arg = { cast: { n }, k, label: { n: has(n, FAMW) ? callN(n) : n.name } }; // 처음 몇 번은 장면으로, 다 본 뒤에는 아래 한 줄로(data/act_deep.js px_visit)
-    if (V && !P.auto && G.ACT_LEFT(P, 'px_visit', arg)) { arg.done = d => V(P, n, d); if (lead && open.trim()) say(P, open.trim(), 'bond'); yield* LIFE.ACT.run(P, { id: 'px_visit', n: '찾아간 자리', arg }, P.month); RP.saw(P, n); return; } }
+    if (V && !LIFE.AUTO.delegated(P) && G.ACT_LEFT(P, 'px_visit', arg)) { arg.done = d => V(P, n, d); if (lead && open.trim()) say(P, open.trim(), 'bond'); yield* LIFE.ACT.run(P, { id: 'px_visit', n: '찾아간 자리', arg }, P.month); RP.saw(P, n); return; } }
   if (REL_ACT[k]) { yield* REL_ACT[k](P, n, open); RP.saw(P, n); return; }
   if (LIFE.REL && k === 'guide') { const text=LIFE.REL.influence(P,n,'practice',2); say(P,`${J(n.name,'과와')} 비무 대신 초식을 천천히 맞춰 보았다. ${text}`,'art'); RP.note(P,n,'taught'); RP.saw(P,n); return; }
   if (LIFE.REL && k === 'talk') { yield* LIFE.REL.conversation(P,n); RP.saw(P,n); return; }
@@ -822,7 +822,7 @@ function* doAct(P, n, k, lead0) {
   } else if (k === 'spar') {
     say(P, `${open}비무를 청했다.`, 'bond'); yield* spar(P, n, '찾아가 청한 비무'); if (P.alive) yield* fx(P, ['bond+2'], n);
   } else if (k === 'gift' && LIFE.ECON) {
-    if (LIFE.GV && !P.auto && LIFE.GV.can(P, n)) yield* LIFE.GV.act(P, n, open); else yield* LIFE.ECON.gift(P, n, open);
+    if (LIFE.GV && !LIFE.AUTO.delegated(P) && LIFE.GV.can(P, n)) yield* LIFE.GV.act(P, n, open); else yield* LIFE.ECON.gift(P, n, open);
   } else if (k === 'ask') {
     const rich = /상인|행수|주인|객주|대행수/.test(n.role || '') || (n.wealth || 0) > P.wealth;
     if (rich && P.R() < 0.6) { const v = Math.max(1, Math.round(1 + P.wealth * 0.1)); P.wealth += v; n.iowe = (n.iowe || 0) + 1; RP.note(P, n, 'helpMe', { t: '찾아가 한 부탁' }); say(P, `${open}어렵게 돈 이야기를 꺼냈다. ${J(n.name, '이가')} 말없이 ${i.money(v)}을 내주었다. "갚을 생각은 천천히 해라."`, 'ok'); }

@@ -41,7 +41,7 @@ function* interrupts(P, S, mo) {
     }
     if (D.camp && S.v && S.v.endK) { yield* end(P, S, { t: '싸움이 멎은 뒤에 크게 다쳤다. 공을 세는 자리에는 들것에 실려 가지 못했다. 함께하던 이들도 저마다 제 자리로 돌아갔다.', quit: true }); return 'stop'; }
     if (D.camp) { S.paused = true; S.pausedAt = now(P); i.say(P, fillS(P, S, D.camp), 'muted', mo); return 'stop'; } // 전장에서 다치면 떠나는 게 아니라 후방 막사로 옮겨진다
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: `${D.n} · 성치 않은 몸`, text: `${P.hurt >= 3 ? '자리에서 일어나다 눈앞이 하얘졌다. 이 몸으로 길을 나서면 돌아오지 못할지도 모른다.' : '싸맨 자리에서 다시 피가 배어 나왔다. 한 걸음 디딜 때마다 숨이 짧아진다.'} 「${D.n}」의 일은 아직 끝나지 않았다. 요양부터 할까?`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: `${D.n} · 성치 않은 몸`, text: `${P.hurt >= 3 ? '자리에서 일어나다 눈앞이 하얘졌다. 이 몸으로 길을 나서면 돌아오지 못할지도 모른다.' : '싸맨 자리에서 다시 피가 배어 나왔다. 한 걸음 디딜 때마다 숨이 짧아진다.'} 「${D.n}」의 일은 아직 끝나지 않았다. 요양부터 할까?`, month: mo, options: [['요양한다', '나을 때까지 이 일은 미뤄진다', 'fore'], ['이를 악물고 간다', P.hurt >= 3 ? '목숨이 위태로울 것 같다' : '상처가 덧날 것 같다', 'fore']] };
     if (ch === 0) { S.paused = true; S.pausedAt = now(P); i.say(P, '짐을 도로 풀었다. 벌여 둔 일은 잠시 미루고 몸을 추스르기로 했다. 누워 있으니 두고 온 길이 자꾸 천장에 떠올랐다.', 'muted', mo); return 'stop'; }
     i.say(P, P.hurt >= 3 ? '벽을 짚고 문을 나섰다. 몇 걸음마다 쉬어야 했다. 그래도 가던 길을 이었다.' : '싸맨 자리를 한 번 더 조여 매고 길을 이었다. 저녁이면 옷 안쪽이 젖어 있었다.', 'muted', mo);
     if (P.R() < 0.3) i.hurtMe(P, P.hurt, { why: '다친 몸으로 무리해서' });
@@ -49,7 +49,7 @@ function* interrupts(P, S, mo) {
   const fam = (i.familyOf(P) || []).filter(n => n.alive && !n.captive && n.home && n.home !== P.place);
   if (fam.length && !S.homeAsked && !D.noHome && P.R() < 0.025) {
     S.homeAsked = true; const who = i.pk(P, fam);
-    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '본가에 든 도적', text: `고향에서 사람이 달려왔다. 신발 한 짝이 없었다. 본가에 도적이 들었다고 한다. ${who.name}의 소식은 아직 모른다. 되돌아갈까?`, month: mo, major: true, options: [['되돌아간다', `${I().J('「' + D.n + '」', '은는')} 여기서 접는다`, 'fore'], ['믿고 갈 길을 간다', '식구가 걱정된다', 'fore']] };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '본가에 든 도적', text: `고향에서 사람이 달려왔다. 신발 한 짝이 없었다. 본가에 도적이 들었다고 한다. ${who.name}의 소식은 아직 모른다. 되돌아갈까?`, month: mo, major: true, options: [['되돌아간다', `${I().J('「' + D.n + '」', '은는')} 여기서 접는다`, 'fore'], ['믿고 갈 길을 간다', '식구가 걱정된다', 'fore']] };
     if (ch === 0) {
       i.say(P, `${I().J('「' + D.n + '」', '을를')} 접고 고향으로 말을 달렸다.`, 'big', mo); i.moveTo(P, who.home);
       yield* end(P, S, { t: '맡은 일을 다 끝내지 못하고 떠났다.', quit: true });
@@ -153,7 +153,7 @@ function* runStep(P, S, D, st, mo) {
     // '손을 떼고 돌아선다'를 덧붙인다. 전장(진중)처럼 빠질 수 없는 이야기, 이미 접는 선택을 따로 적어 둔 이야기, 급한 장면·큰 고비에는 붙이지 않는다
     const canQuit = !P.auto && !D.camp && !D.noQuit && !hasQuit(D) && !st.major && !/^!/.test(String(typeof st.s === 'string' ? st.s : Array.isArray(st.s) ? st.s[0] : '')) && chs.some(c => c.fight || c.squad || (c.c && c.c !== '없음'));
     if (canQuit) q.options.push(['손을 떼고 돌아선다', '이 일은 여기서 접는다. 얻은 것도 잃은 것도 여기까지다', 'fore']);
-    idx = P.auto ? LIFE.autoPick(P, chs) : yield q;
+    idx = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, chs) : yield q;
     if (canQuit && idx === chs.length) { i.say(P, text, st.cls || 'path', mo); i.say(P, '▸ 손을 떼고 돌아선다', 'pick', mo); yield* end(P, S, { t: fillS(P, S, D.quitT || ((q => q <= 1 ? `「${D.n}」에서 손을 떼고 돌아섰다. 더 쫓을 일이 아니라고 여겼다.` : [`이번에도 「${D.n}」${I().J(D.n, '은는').slice(-1)} 중간에 접었다. 소문은 늘 소문보다 멀었다.`, `「${D.n}」${I().J(D.n, '을를').slice(-1)} 또 내려놓았다. 쫓다 마는 버릇이 붙은 것 같다.`][q % 2])(((P.flags.chainQuit = P.flags.chainQuit || {})[S.id] = (P.flags.chainQuit[S.id] || 0) + 1))) /* 같은 접는 글이 세 번(2026-12-16 정독) */), quit: true }); return; }
     if (!Number.isInteger(idx) || !chs[idx]) idx = 0;
   }

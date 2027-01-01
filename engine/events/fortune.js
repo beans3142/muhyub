@@ -43,7 +43,7 @@ function* askedWhere(P) {
   const who = t ? `${t.name} 사부` : `${f.n || '사문'}의 어른`;
   const text = `${f.n || '사문'}에 돌아오자 ${i.J(who, '이가')} 나를 불렀다.\n"몇 달을 어디 있었느냐. 산문 장부에 네 이름 옆 점이 빈 날이 너무 많다. 바깥에서 무슨 일이 있었는지 말해 보아라."`;
   const A = [['있었던 일을 그대로 말씀드린다', '사문이 내가 얻은 것을 안다'], ['산에서 길을 잃었다고 둘러댄다', '지략'], ['까닭은 말하지 않고 벌을 받겠다고 한다', '공이 깎인다']];
-  const c = P.auto ? Math.floor(P.R() * 3) : yield { ask: '비운 자리', text, options: A, who: t || null };
+  const c = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * 3) : yield { ask: '비운 자리', text, options: A, who: t || null };
   i.say(P, text, 'bond'); if (!P.auto) i.say(P, `▸ ${A[c][0]}`, 'pick');
   if (c === 0) { P.flags.kiyonTold = P.year; i.say(P, `${i.J(who, '은는')} 끝까지 듣고 한숨을 쉬었다. "그런 일은 다음부터 먼저 알려라. 바깥에서 얻은 것은 산문 안에서 다시 보여야 제 것이 된다." 그해 공적부에 그 일이 한 줄 올랐다.`, 'ok'); P.merit = (P.merit || 0) + 3; }
   else if (c === 1) {

@@ -540,29 +540,29 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
     else if (x.k === 'go') k = jump(x.to);
     else if (x.k === 'fx') yield* apply(P, c, x.fx);
     else if (x.k === 'fight') {
-      if (!P.auto) yield seg(null, true); first = true; P._sceneBg = bg; // 싸움 화면이 장면의 자리를 이어받는다(v2/index.html openBout)
+      if (!LIFE.AUTO.delegated(P)) yield seg(null, true); first = true; P._sceneBg = bg; // 싸움 화면이 장면의 자리를 이어받는다(v2/index.html openBout)
       if (x.vil) {
         // 「함께」면 그 사람이 곁에 서고, 「흉적」이면 그 사람은 다른 일을 하는 중이라 이 싸움에 없다
         const comp = P.comp; let r; if (x.ally) P._withId = n.id; else { P._soloId = n.id; if (comp === n.id) P.comp = null; }
         try { r = yield* i.fight(P, c.vil, Object.assign({ scene: true, noGap: true, noAfter: true } /* 산 채로 잡는 싸움이다 */, x.ally ? { boutAlly: { who: n, k: 'bond' }, ally: true, pMul: 1.3 } : {})); }
         finally { delete P._sceneBg; delete P._withId; delete P._soloId; if (!x.ally && comp === n.id && P.comp == null) P.comp = comp; } if (!P.alive) return picks;
-        if (x.ally && LIFE.GROW) npcFought(P, c, !!(r && r.win)); if (!P.auto) yield seg(null); c.hurt = P.hurt || 0; k = jump(r && r.win ? x.to : x.no); continue; }
+        if (x.ally && LIFE.GROW) npcFought(P, c, !!(r && r.win)); if (!LIFE.AUTO.delegated(P)) yield seg(null); c.hurt = P.hurt || 0; k = jump(r && r.win ? x.to : x.no); continue; }
       const r = yield* i.fight(P, n, Object.assign({ spar: !x.real, lethal: x.real, scene: true, noGap: true, noSpare: !x.die /* 대본에 죽은 뒤의 갈래가 없으면 상대는 산다. 따로 묻지 않는다(2026-12-27) */ }, c.fightOpt)); if (!P.alive) return picks;
       if (n.alive === false && !x.die && c.fightOpt) { c.dead = true; return picks; } // 용봉지회는 부른 쪽이 맺는다
       here = n.alive !== false; /* 방금 맞붙은 사람은 싸움 뒤 첫 줄부터 그 자리에 서 있다 */
-      if (!P.auto) yield seg(null); // 싸움 끝(쓰러진 상대를 어떻게 할지)의 결과창에 다음 갈래의 글이 먼저 딸려 나오지 않게 여기서 한 번 끊는다
+      if (!LIFE.AUTO.delegated(P)) yield seg(null); // 싸움 끝(쓰러진 상대를 어떻게 할지)의 결과창에 다음 갈래의 글이 먼저 딸려 나오지 않게 여기서 한 번 끊는다
       delete P._sceneBg; c.hurt = P.hurt || 0; if (n.alive === false) { c.dead = true; if (x.die) { k = jump(x.die); continue; } const t = `${J(n.name, '은는')} 다시 일어나지 않았다. 나는 한참 뒤에야 손을 내렸다.`; beats.push({ t }); log(t); break; }
       k = jump(r && r.win ? x.to : x.no);
     } else if (x.k === 'ask') {
       const out9 = x.opts.filter(o => !o.cond).pop(), cap = full ? Math.min(6, LIFE.POOL ? LIFE.POOL.MAX : 6) : LIFE.POOL && LIFE.POOL.SAME ? LIFE.POOL.MAX : 4 /* 전체 화면은 여섯까지(docs/rules/README.md C8). v4도 여섯까지 */, all = x.opts.filter(o => (!o.cond || test(c, o.cond)) && (!(c.e && c.e.v4) || o.ck /* 재주로 해 보는 일은 돈으로 막지 않는다. 진 값은 진 뒤에 치른다 */ || o === out9 /* 물러설 길은 늘 열어 둔다 */ || costOf(c, out, label, o.to) <= (P.wealth || 0))), os = c.e && c.e.pool && all.length > cap && LIFE.POOL ? drawn(P, c, ev, all, cap) : all.length > cap && c.e && c.e.v4 ? trimTo(P, c, ev, all, cap, out9) : all.slice(0, cap); if (!os.length) continue;
-      let a = P.auto ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
-      if (a === 'cut') { /* 내 성정대로 해서 장면이 여기서 끝났다(v4/four.js) */ if (P.alive && !P.auto) yield seg(null, true); return picks; } if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
+      let a = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, os.map(o => [fill(c, o.t), '']), P.R) : yield seg(os);
+      if (a === 'cut') { /* 내 성정대로 해서 장면이 여기서 끝났다(v4/four.js) */ if (P.alive && !LIFE.AUTO.delegated(P)) yield seg(null, true); return picks; } if (!Number.isInteger(a) || a < 0 || a >= os.length) a = Math.floor(P.R() * os.length);
       const o = os[a]; picks.push(x.opts.indexOf(o)); if (c.e && c.e.onGo) c.e.onGo(o.to); log('▸ ' + fill(c, o.t), 'pick');
       P._drawn = true; // 대본에는 결과마다 제 글이 있다(engine/cultivation/bodylog.js)
       k = jump(o.ck && !(LIFE.CALL && LIFE.CALL.SK[o.ck[0]] ? (a, b, d, l) => LIFE.CALL.check(P, a, b, d, l) : (a, b, d, l) => i.check(P, a, b, d, l))(o.ck[0], o.ck[1], (n ? (n.bond || 0) / 8 : 0) + (n && LIFE.BORN ? LIFE.BORN.check(P, n, o.ck[0]) : 0) + (c.ckMod || 0), o.t).ok ? o.no : o.to); P._drawn = false;
     }
   }
-  if (!P.auto) yield seg(null, true);
+  if (!LIFE.AUTO.delegated(P)) yield seg(null, true);
   return picks;
 }
 // 아직 모르는 사람의 이름은 글이나 말에 그 이름이 나올 때까지 ???로 둔다(docs/rules/README.md C4). 한 번 안 이름은 다음 장면에도 이어진다(P.scn.know). 대본 어디에도 이름을 밝히는 곳이 없으면(「국수 할멈」처럼 부르는 말뿐이면) 가리지 않는다

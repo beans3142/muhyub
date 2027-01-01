@@ -70,7 +70,7 @@ tale({ id: 'hide1', n: '문간방 아이', at: '집', off: 2, months: 8, rate: .
   if (r === '찾기') s.next(['hide1a', 'hide1b'], 2); return r; });
 
 // 1가 ─ 물가. 새로 아는 것: 연두는 놀려고 숨는 것이 아니다. 호각을 하나 받는다
-tale({ id: 'hide1a', part: 1, n: '빨래 바구니', at: '물가', go: '물가로 간다', fork: '연두를 찾아야 한다. 물가에서는 호각 소리가 났고 저자에는 파란 천이 보인다', call: '물가 빨래 바구니가 들썩인다', word: '들춰 본다', props: { 연두: '바구니' }, men: ['연두'], miss: '' }, function* (s) {
+tale({ id: 'hide1a', part: 1, concealed: { 연두: '빨래 바구니' }, n: '빨래 바구니', at: '물가', go: '물가로 간다', fork: '연두를 찾아야 한다. 물가에서는 호각 소리가 났고 저자에는 파란 천이 보인다', call: '물가 빨래 바구니가 들썩인다', word: '들춰 본다', props: { 연두: '바구니' }, men: ['연두'], miss: '' }, function* (s) {
   const r = yield* s.talk({ id: 'hide1a', t: '빨래 바구니', bg: 'river2', play: `
 물가에 커다란 빨래 바구니가 엎어져 있었다. 들추자 연두가 무릎을 안고 앉아 있었다. 웃지도 않고 나를 올려다보았다.
 연두: 어떻게 찾았어? 아무도 못 찾았는데.

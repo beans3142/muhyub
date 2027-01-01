@@ -290,7 +290,7 @@ W.campaign = function* (P, o) {
   function* ask(title, text, opts, auto) {
     log(text.replace(/<div class="sense">[\s\S]*<\/div>/, '').trim());
     let ch = auto;
-    if (!P.auto) { B.asks++; st.asks++; ch = yield { ask: title, text: text + (P.walks ? shift9(B) : status(B)), who: L, npc: L, month: P.month, options: opts.map(x => [x[0], x[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
+    if (!LIFE.AUTO.delegated(P)) { B.asks++; st.asks++; ch = yield { ask: title, text: text + (P.walks ? shift9(B) : status(B)), who: L, npc: L, month: P.month, options: opts.map(x => [x[0], x[1] || '', 'fore']) }; if (!Number.isInteger(ch) || !opts[ch]) ch = 0; }
     i.say(P, `▸ ${opts[ch][0]}`, 'pick', P.month); return ch;
   }
   // 진중의 일(engine/combat/warlife.js): 주목도·군사·적의 계책이 이 판을 건드린다

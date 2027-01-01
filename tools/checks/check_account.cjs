@@ -1,7 +1,12 @@
 const assert = require('node:assert/strict');
-const { createSync } = require('../../ui/account.js');
+const { createSync, editionOf, loadFailure } = require('../../ui/account.js');
 
 (async () => {
+  for (const url of ['/v2/', '/v4/index.html', '/muhyub/v4/']) assert.equal(editionOf(url), 'v2');
+  assert.equal(editionOf('/index.html'), 'v1');
+  assert.match(loadFailure({ status: 401 }), /로그인/);
+  assert.match(loadFailure({ status: 503 }), /보관소/);
+  assert.match(loadFailure({ name: 'TimeoutError' }), /응답이 늦/);
   const writes = [], cache = new Map(); let release;
   const sync = createSync({ userId: 'alice', revision: 0, cache: (k, v) => cache.set(k, v), notify() {},
     send: async body => { writes.push(body); if (writes.length === 1) await new Promise(r => { release = r; }); return { revision: body.revision + 1 }; } });

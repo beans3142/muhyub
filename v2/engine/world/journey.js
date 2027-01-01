@@ -206,7 +206,7 @@ function* reach(P, X) { // 찾아간 사람의 집 앞
   if (at !== P.place) { // 가 보니 없다
     const far = at && !GO.why(P, at), pl = far && GO.plan(P, at), o = [['돌아간다', `온 길로 ${GO.word(Math.max(1, X.mo))}`]]; if (far && pl) o.push([`${J(nm(at), '으로')} 따라간다`, pl.mo < 1 ? '며칠이면 닿는다' : GO.road(pl.mo)]); o.push([`${here}에 머문다`, '']);
     const text = `${here}에 닿았지만 ${J(n.name, '은는')} 없었다. ${at ? `이웃이 ${J(nm(at), '으로')} 갔다고 일러 주었다.` : '어디로 갔는지 아는 사람이 없었다.'}`;
-    const i = P.auto ? 0 : yield { ask: '엇갈린 걸음', text, noVar: true, month: P.month, options: o }; say(P, text, 'bond'); say(P, `▸ ${o[i][0]}`, 'pick');
+    const i = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '엇갈린 걸음', text, noVar: true, month: P.month, options: o }; say(P, text, 'bond'); say(P, `▸ ${o[i][0]}`, 'pick');
     if (o[i][0] === '돌아간다') homeward(P, X); else if (i === o.length - 1) settle(P); else { P.pendingTravel = at; P.pendingHow = { visit: n.id, k: X.how === 'own' ? null : X.how, with: X.with }; const home = X.home; yield* GO.start(P); if (P.road && P.road.visit) P.road.home = home; else if (P.alive && !P.road && P.place !== home) homeward(P, X); }
     return;
   }

@@ -396,7 +396,7 @@ EG.forge = function* (P) {
     const T = (P.bonds || []).find(b => b.alive && !b.captive && (b.rels || []).includes('스승') && (b.bond || 0) >= 20);
     if (T) opts.push([`고친 수를 스승 ${T.name}께 보이고 여쭌다`, '이해. 스승이 받아 주면 둘을 다 살린다. 꾸중을 들을 수도 있다', 'fore']);
     if (i.baseOf(P, '학식') >= 60) opts.push(['책 여백에 고친 수를 적어 두고 둘 다 익힌다', '느리지만 잃는 것이 없다', 'fore']);
-    let c = P.auto ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
+    let c = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '실전이 고친 무공', text, options: opts };
     i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
     if (opts[c] && /스승 .*께 보이고/.test(opts[c][0])) {
       if (i.check(P, '이해', 55, (T.realm || 0) * 3).ok) { T.bond += 6; a.sung = Math.min(i.sungCap(P, a) / 12 * i.artMax(a.def), a.sung + i.artMax(a.def) / 12); i.say(P, `${J0(T.name, '이가')} 내 손을 한참 보더니 말했다. "버린 수는 버린 대로 두고, 줄인 수는 줄인 대로 써라. 다만 셋째 초식은 다시 넣어라. 그건 살려고 있는 수다." 스승이 짚어 준 대로 고쳤다. 「${old}」${ps(old, '이가')} 내 몸에 더 붙었다.`, 'ok'); P.events.push(`${P.age}세에 스승 ${T.name}${ps(T.name, '과와')} 함께 「${old}」${ps(old, '을를')} 다시 세웠다`); return; } // 이름 뒤 조사는 받침을 따른다(원장 L-A185)
@@ -422,7 +422,7 @@ EG.forge = function* (P) {
     f.brawlSeen = P.year; const nm = f.brawlArt;
     const text = `장터 끝에서 술 취한 짐꾼 둘을 떼어 놓다가 주먹을 몇 번 썼다. 구경꾼 사이에서 늙은 권사 하나가 나를 불러 세웠다.\n"방금 그 팔꿈치, 누구한테 배웠나? 내가 이 바닥에서 사십 년을 굴렀는데 그런 순서는 처음 보네."`;
     const opts = [['"혼자 세운 것입니다."', '이름이 조금 난다'], ['웃고 대답하지 않는다', '']];
-    const c = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '내 주먹을 알아본 사람', text, options: opts };
+    const c = LIFE.AUTO.delegated(P) ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '내 주먹을 알아본 사람', text, options: opts };
     i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
     if (c === 0) { i.addFame(P, 15); i.say(P, `노인이 눈을 크게 떴다. "혼자? 이름도 붙였나?" 「${nm}」이라고 하자 노인이 웃음을 터뜨렸다. "막싸움에 이름이라니. 그래도 잘 붙였네." 이튿날 노인이 제자 둘을 데려와 한 번만 다시 보여 달라고 했다. 그 뒤로 그 장터에서는 내 주먹을 「${nm}」이라 불렀다.`, 'ok'); }
     else i.say(P, '노인이 고개를 갸웃하다 말했다. "가르쳐 줄 생각이 없으면 아무 데서나 쓰지 말게. 아는 눈에는 다 보이네. 순서가 보이면 깨는 법도 보이거든." 그 말이 오래 귀에 남았다.', 'muted');
@@ -435,7 +435,7 @@ EG.forge = function* (P) {
   const own = P.arts.find(x => !x.lock && (x.def.roles || [x.def.role]).includes('공격'));
   const text = `${kid ? '어릴 적 골목에서부터 주먹을 섞어 왔다.' : own ? '싸움판에서는 배운 초식보다 몸이 먼저 나가곤 했다.' : '배운 무공 없이 몸으로만 여러 번 싸워 왔다.'} 누가 가르친 것도 아닌데 손에 버릇이 붙었다. 상대가 크게 휘두르면 안으로 파고들고, 붙잡히면 팔꿈치부터 낸다. ${own ? `「${own.def.n}」의 초식보다 그 버릇이 먼저 나갈 때가 많다.` : '이름 없는 주먹이지만 싸움에서 지는 일이 줄었다.'}`;
   const opts = [['손버릇을 초식으로 정리한다', '내 주먹이 하나의 무공이 될 것 같다', 'fore'], [own ? '배운 무공에 녹인다' : '몸에 남겨 둔다', own ? `「${own.def.n}」이 내 손에 더 붙을 것 같다` : '이름은 없어도 싸움 감각은 남을 것 같다', 'fore']];
-  const c = P.auto ? 0 : yield { ask: '손에 붙은 버릇', text, options: opts };
+  const c = LIFE.AUTO.delegated(P) ? 0 : yield { ask: '손에 붙은 버릇', text, options: opts };
   i.say(P, text, 'art'); if (!P.auto) i.say(P, `▸ ${opts[c][0]}`, 'pick');
   if (c === 0) {
     const hi = (P.real || 0) >= 400 && (P.apt.오성 ?? 50) >= 60 ? 1 : 0;

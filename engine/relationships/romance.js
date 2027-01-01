@@ -15,7 +15,7 @@ const alive = n => n && n.alive !== false && !n.missing && !n.captive;
 const kin = (P, n) => (LIFE.kinWord ? LIFE.kinWord(P, n) : '');
 function* ask(P, title, text, n, opts) {
   const l = opts.filter(o => !o.need || o.need(P, n)); if (!l.length) return;
-  const ch = P.auto ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, _own: 1, options: l.map(o => [o.t, o.h || '']) };
+  const ch = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, l) : yield { ask: title, text, month: P.month, who: n, _own: 1, options: l.map(o => [o.t, o.h || '']) };
   if (!P.auto && P._dpOwn) { if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`); return; } // 고른 수가 그 자리의 끝이면 바탕 길은 걷지 않는다
   say(P, text, 'bond'); say(P, `▸ ${l[ch].t}`, 'pick');
   if (n) (n.log = n.log || []).push(`${P.age}세 · ${title}`);

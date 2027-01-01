@@ -5,6 +5,7 @@
 'use strict';
 const V4 = G.V4, D = V4.todo = {}, plain = t => String(t || '').replace(/<[^>]+>/g, ''), I = () => LIFE._in;
 const AT = { home: '집', sect: '산문', inn: '객잔' }, WAYTO = { home: '집으로 가서', sect: '산문으로 가서', inn: '객잔으로 가서' };
+const nameAt = (k, K) => k === 'home' ? K.homeName || AT.home : AT[k], wayTo = (k, K) => k === 'home' ? J(nameAt(k, K), '으로') + ' 가서' : WAYTO[k];
 const DUR = [['event', '일이 생길 때까지'], ['month', '한 달'], ['season', '석 달']];
 
 // ---------- 수련에 매달리기 ----------
@@ -40,18 +41,18 @@ let far9 = ['', null]; const roads = (P, K) => { const key = [P.seed, P.year, P.
   const pick = new Set(), take = l => l.filter(x => !pick.has(x.id) && pick.add(x.id)).map(tell), own = take(all.filter(x => mine.includes(x.id))), L9 = LIFE.WAYS.light(P), leap = L9 && !L9.why ? L9.range : 0, by = take(lim(all.filter(x => !pick.has(x.id)), leap ? 4 : own.length ? 5 : 6)), run = take(lim(leap ? all.filter(x => !pick.has(x.id) && x.d <= Math.min(leap, 110)).sort((a, b) => (G.PLACES2[b.id].v || 1) - (G.PLACES2[a.id].v || 1) || a.d - b.d) : [], 4)), been = take(lim(all.filter(x => !pick.has(x.id) && K.trod(x.id)), 3)); far9 = [key, { own, by, run, been }]; return far9[1]; };
 
 const TABS = [['now', '지금'], ['art', '수련'], ['road', '길'], ['folk', '사람'], ['shop', '들를 곳'], ['news', '소식과 일']];
-const build = (P, K) => { const r = K.rest, stay = r || K.lodge, den = stay === 'home' && P.lot && /^(산채|채주|양고당)$/.test(P.lot.k), dn = den && P.lot.k === '양고당' ? '굴' : '산채', to = r ? '' : den ? `${dn}로 가서` : stay ? WAYTO[stay] : '', cell = r === 'cell', bound = cell || !!P.captivity, T = arts(P), me = K.me, out = {}, B = { now: [], art: [], road: [], folk: [], shop: [], news: [] }, put = (k, t, f, o) => B[k].push(Object.assign({ t, f }, o)), head = (k, h) => B[k].push({ h });
+const build = (P, K) => { const r = K.rest, stay = r || K.lodge, den = stay === 'home' && P.lot && /^(산채|채주|양고당)$/.test(P.lot.k), dn = den && P.lot.k === '양고당' ? '굴' : '산채', to = r ? '' : den ? `${dn}로 가서` : stay ? wayTo(stay, K) : '', cell = r === 'cell', bound = cell || !!P.captivity, T = arts(P), me = K.me, out = {}, B = { now: [], art: [], road: [], folk: [], shop: [], news: [] }, put = (k, t, f, o) => B[k].push(Object.assign({ t, f }, o)), head = (k, h) => B[k].push({ h });
   // 지금
   if (K.scenes.length) { head('now', '눈앞의 일'); for (const g of K.scenes) put('now', g.b, g.f, { s: g.t, tall: 1 }); }
   { const d9 = !bound && !K.away && G.V4.nest && G.V4.nest.day(P); if (d9) { head('now', d9.h); put('now', d9.t, () => K.school(d9), { s: d9.s }); } }
   if (K.by.length) { head('now', '곁에서'); for (const x of K.by) put('now', x.t, x.f, { s: x.s }); }
-  if (stay) { head('now', cell ? '갇힌 채' : r === 'camp' ? '불을 피우고' : r === 'any' ? '여기서' : `${den ? dn : AT[stay]}에서`); for (const [a, t] of stay === 'camp' ? DUR.filter(x => x[0] !== 'season') : DUR) put('now', `${t} 지낸다`, () => K.stay(a), { s: to, on: a === K.last }); }
+  if (stay) { head('now', cell ? '갇힌 채' : r === 'camp' ? '불을 피우고' : r === 'any' ? '여기서' : `${den ? dn : nameAt(stay, K)}에서`); for (const [a, t] of stay === 'camp' ? DUR.filter(x => x[0] !== 'season') : DUR) put('now', `${t} 지낸다`, () => K.stay(a), { s: to, on: a === K.last }); }
   // 수련
   if (stay && K.breath) { head('art', '기운'); put('art', '운기조식을 한다', K.breath.why ? null : K.sit, { s: K.breath.why || to || '한나절', no: !!K.breath.why }); }
   if (stay && T.length) { head('art', '무공'); for (const a of T) put('art', `「${a.def.n}」에 매달린다`, null, { to: 'on:' + a.def.n, s: a === main(P) ? '으뜸으로 쓴다' : '' }); }
   if (!bound) { const l = []; if (K.range) l.push(['과녁을 쏘아 본다', K.range, '손끝과 눈']); if (K.foot) l.push([K.foot.on ? '지붕에서 내려선다' : '지붕을 타고 다닌다', K.foot.f, K.foot.s]); for (const x of K.things) if (x.k === '책') l.push(['책을 읽으러 간다', x.f, steps(x.d)]); if (K.ring) l.push(['비무대에 오른다', K.ring.f, steps(K.ring.d)]); if (l.length) { head('art', '몸과 눈'); for (const [t, f, w] of l) put('art', t, f, { s: w }); } }
   // 길
-  if (!bound) { const L = K.lodges.filter(x => x.k !== r); if (L.length || K.fresh) { head('road', '고을 안'); for (const x of L) put('road', `${J(AT[x.k], '으로')} 간다`, x.f, { s: steps(x.d) }); if (K.fresh) put('road', '안 가 본 쪽을 둘러본다', K.fresh.f, { s: steps(K.fresh.d) }); }
+  if (!bound) { const L = K.lodges.filter(x => x.k !== r); if (L.length || K.fresh) { head('road', '고을 안'); for (const x of L) put('road', `${J(nameAt(x.k, K), '으로')} 간다`, x.f, { s: steps(x.d) }); if (K.fresh) put('road', '안 가 본 쪽을 둘러본다', K.fresh.f, { s: steps(K.fresh.d) }); }
     if (K.held) { head('road', '고을 밖'); put('road', '다른 고을로 떠난다', null, { s: K.held, no: 1 }); if (LIFE.AWOL.can(P)) put('road', '명을 어기고 뒷문으로 나선다', K.awol, { s: '돌아오면 벌을 받는다. 한 해가 넘으면 파문이다', tall: 1 }); } else if (!K.away) { const R = roads(P, K), row = x => put('road', J(K.town(x.id), '으로') + ' 떠난다', () => K.go(x.id, x.by), { s: x.s + (x.seen ? '' : ', 초행') }); if (R.own.length) { head('road', '내 자리'); R.own.forEach(row); } if (R.by.length) { head('road', '가까운 고을'); R.by.forEach(row); } if (R.run.length) { head('road', '경공이 닿는 고을'); R.run.forEach(row); } if (R.been.length) { head('road', '가 본 고을'); R.been.forEach(row); } }
     if (!K.away || K.lodges.length) put('road', '지도를 펴서 고른다', K.map, { s: '', cut: 1 }); }
   // 사람
@@ -64,7 +65,7 @@ const build = (P, K) => { const r = K.rest, stay = r || K.lodge, den = stay === 
     const h = []; if (K.house) h.push(['집을 돌본다', K.house, '']); for (const x of K.things) if (x.k !== '책') h.push([{ 텃밭: '텃밭을 보러 간다', 굴: `${J(x.n || '굴', '을를')} 살피러 간다`, 수레: '버려진 수레를 뒤져 본다' }[x.k], x.f, steps(x.d)]); if (K.sale) h.push(['내놓은 집을 보러 간다', K.sale.f, steps(K.sale.d)]); if (h.length) { head('news', '살림과 눈에 띈 것'); for (const [t, f, w] of h) put('news', t, f, { s: w }); } }
   for (const [k] of TABS) if (B[k].some(x => x.t)) out[k] = B[k]; return out; };
 D.view = (P, K, tab, page) => { const B = build(P, K), tabs = TABS.filter(x => B[x[0]]), at = B[tab] ? tab : tabs.length ? tabs[0][0] : ''; let l = B[at] || [], t = K.idle;
-  if (page) { const m = art(P, page.slice(3)); if (m) { const n = m.def.n, w = K.rest ? '' : K.lodge ? WAYTO[K.lodge] : ''; l = [{ h: `「${n}」에 매달린다` }]; if (D.fewLeft(P)) l.push({ t: '며칠', f: () => K.few(n), s: w }); l.push({ t: '한 달', f: () => K.stay('month', n), s: w }); if ((K.rest || K.lodge) !== 'camp') l.push({ t: '석 달', f: () => K.stay('season', n), s: w }); l.push({ t: '뒤로', to: '', cut: 1 }); if (book(P).n >= YEAR) t = '올해는 이미 넉넉히 매달렸다. 더 붙들어도 늘지 않는다'; } }
+  if (page) { const m = art(P, page.slice(3)); if (m) { const n = m.def.n, w = K.rest ? '' : K.lodge ? wayTo(K.lodge, K) : ''; l = [{ h: `「${n}」에 매달린다` }]; if (D.fewLeft(P)) l.push({ t: '며칠', f: () => K.few(n), s: w }); l.push({ t: '한 달', f: () => K.stay('month', n), s: w }); if ((K.rest || K.lodge) !== 'camp') l.push({ t: '석 달', f: () => K.stay('season', n), s: w }); l.push({ t: '뒤로', to: '', cut: 1 }); if (book(P).n >= YEAR) t = '올해는 이미 넉넉히 매달렸다. 더 붙들어도 늘지 않는다'; } }
   else if (at === 'road' && K.light && !K.held) t = K.light; else if (at === 'shop' && B.shop.some(x => /^몰래/.test(x.s || ''))) t = '산문에 매인 몸이다. 몰래 들른 것이 들키면 벌을 받는다'; return { tabs, tab: at, t, l }; };
 const J = (w, j) => I().J(w, j);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -115,7 +115,7 @@ LK.afterSpar = function* (P, n, win, stage) {
   const already = has(n, '마음에 둔 사람');
   const opts = [['마음을 고백한다', '풍모. 상대가 고울수록 어렵다'], ['이름과 사는 곳을 묻는다', ''], ['다시 겨루자고 청한다', ''], ['예를 갖추고 돌아선다', '']];
   const kin = (P.member && n.fid && n.fid === P.member.fid) || (n.met && n.met < P.year) || (n.bond || 0) >= 15, map = kin ? [0, 2, 3] : [0, 1, 2, 3], shown = map.map(j => opts[j]); // 한 지붕 사람이나 이미 아는 사람에게 이름과 문하를 묻지 않는다(2026-12-27 검수)
-  let ch = P.auto ? LIFE.autoPick(P, shown) : yield { ask: '비무가 끝나고', text, month: P.month, who: n, options: shown }; ch = map[ch] == null ? 3 : map[ch];
+  let ch = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, shown) : yield { ask: '비무가 끝나고', text, month: P.month, who: n, options: shown }; ch = map[ch] == null ? 3 : map[ch];
   if (n.alive === false) return true;
   say(P, text, 'bond'); say(P, `▸ ${opts[ch][0]}`, 'pick');
   (n.log = n.log || []).push(`${P.age}세 · 비무 뒤`);

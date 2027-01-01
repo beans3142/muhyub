@@ -1886,8 +1886,9 @@ async function resumeIntro() {
   const RS = window.MuhyubResume; if (!RS) { addEventListener('load', resumeIntro, { once: true }); return; } // ui/resume.js는 이 글보다 뒤에 읽힌다
   RS.nameOf = P => nameText(P);
   const m = await RS.peek(), box = $('resumeBox');
-  if (box) box.innerHTML = m ? `<div class="resume"><button class="go" id="resumeBtn">이어하기</button><span class="mut"><b>${esc(m.name || '이름 모를 이')}</b> · ${esc(L.ageWord ? L.ageWord(m.age) : '')} · ${esc(m.origin || '')}<br><small>그 해 첫머리부터 다시 잇는다. 새로 태어나면 이 생은 지워진다.</small></span></div>` : '';
+  if (box) box.innerHTML = m ? `<div class="resume"><button class="go" id="resumeBtn">이어하기</button><span class="mut"><b>${esc(m.name || '이름 모를 이')}</b> · ${esc(L.ageWord ? L.ageWord(m.age) : '')} · ${esc(m.origin || '')}<br><small>${m.checkpoint && m.checkpoint !== 'year' ? '저장한 달을 마친 자리에서 이어진다.' : '그 해 첫머리부터 다시 잇는다.'} 새로 태어나면 지금 삶은 직전 진행본으로 옮겨 둔다.</small></span></div>` : '';
   const rb = $('resumeBtn'); if (rb) rb.onclick = resumeLife;
+  const previous = RS.previous && await RS.previous(); if (box && previous) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = '직전 진행본으로 돌아가기 · ' + (previous.name || '이름 모를 이'); b.onclick = async () => { b.disabled = true; try { await RS.restorePrevious(); await resumeLife(); } catch (e) { b.disabled = false; b.textContent = '불러오지 못했다. 다시 시도한다'; } }; box.append(b); }
   const lives = await RS.lives(), lb = $('livesBox');
   if (lb) lb.innerHTML = lives.length ? `<details class="chron lives"><summary>지난 생 기록 · 이 기기에 남은 것</summary><ul>${lives.map(x => `<li><b>${esc(x.name || '')}</b> <small>${esc(x.end || '')}${x.age != null && L.ageWord ? ' · ' + esc(L.ageWord(x.age)) + '에' : ''}${x.origin ? ' · ' + esc(x.origin) : ''}</small> <button class="mini" type="button" data-life="${esc(x.id)}">글로 내려받기</button></li>`).join('')}</ul><p><button class="mini" type="button" id="livesAll">모두 한 파일로 내려받기</button></p><small class="mut">최근 스무 생까지 남고, 그보다 오래된 생은 지워진다. 이 브라우저에만 있다.</small></details>` : '';
   lb && lb.querySelectorAll('[data-life]').forEach(b => b.onclick = async () => { const x = lives.find(l => l.id === b.dataset.life); RS.download(`muhyub-${(x && x.name) || '기록'}-${x ? x.id.split('-')[0] : ''}.txt`, await RS.lifeText(b.dataset.life)); });
@@ -2521,7 +2522,7 @@ function bar() {
   $('bar').innerHTML = `<button type="button" class="pnow${redo ? ' on' : ''}" id="pnowB" data-tip="${esc(pn.tip)}${P.age >= 15 ? (redo ? ' · 다음 해 첫머리에 앞날을 다시 정한다(누르면 취소)' : ' · 누르면 다음 해 첫머리에 앞날을 다시 정한다') : ''}">${esc(pn.t)}${redo ? ' <small>· 다시 정할 참</small>' : ''}</button>
     <div class="seg" role="group" aria-label="세월의 빠르기">${['멈춤', '한 배', '세 배', '열 배', '쉰 배'].map((t, i) => { const on = i ? !Game.paused && Game.speed === SP[i] : Game.paused; return `<button type="button" data-v="${i}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${t}</button>`; }).join('')}</div>
     <button type="button" class="autoL" id="quietT" aria-pressed="${!!rec.quietSkip}" data-tip="켜면 고를 것이 없는 일(특성이 붙은 일, 말만 오가는 장면 등)을 대화창으로 띄우지 않고 기록에만 남긴다">넘기기 <span class="tg ${rec.quietSkip ? 'on' : ''}"></span></button>
-    <button type="button" class="autoL" id="autoT" aria-pressed="${!!Game.auto}" data-tip="켜면 갈림길에서 멈추지 않고 고른 성향대로 고른다">자동${Game.auto && P.autoStyle != null ? ` <small class="autoS">${esc(L.AUTO_STYLES[P.autoStyle].k)}${P.autoUntil != null ? ` · ${L.ageWord(P.autoUntil)}까지` : ''}</small>` : ''} <span class="tg ${Game.auto ? 'on' : ''}"></span></button>`;
+    <button type="button" class="autoL" id="autoT" aria-pressed="${!!Game.auto}" data-tip="일상 선택은 성향에 맡기고, 정한 무게의 사건과 삶의 갈림길에서는 멈춘다">자동${Game.auto && P.autoStyle != null ? ` <small class="autoS">${esc(L.AUTO_STYLES[P.autoStyle].k)}${P.autoLeft != null ? ` · ${L.nativeN(Math.max(1, P.autoLeft))} 달 남음` : ' · 끝까지'}</small>` : ''} <span class="tg ${Game.auto ? 'on' : ''}"></span></button>`;
   $('bar').querySelectorAll('.seg button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v === 0) Game.paused = !Game.paused; else { Game.paused = false; Game.speed = SP[v]; } bar(); story(); });
   // 앞날은 처지가 바뀔 때만 묻는다. 그 사이에 바꾸고 싶으면 지금 하는 일을 눌러 다음 해 첫머리에 다시 정한다
   $('pnowB').onclick = () => { if (P.age < 15 || !P.flags) return; P.flags.boardOpen = !P.flags.boardOpen; bar(); };
@@ -2531,7 +2532,7 @@ function bar() {
 // 자동을 켜고 끈다. 열려 있던 갈림길·결과는 고른 성향대로 바로 넘긴다. 전체 화면 장면(v2/leadtalk.js)의 「자동」도 이것을 쓴다
 function autoToggle() {
   const P = P_(); if (Game.auto) { Game.setAuto(P, false); bar(); return; }
-  autoDialogOpen(P, (style, years) => { Game.setAuto(P, true, style, years); if (window.LeadTalk && LeadTalk.open) LeadTalk.auto(); gQ.length = 0; /* 떠 있던 요약·성장 장과 그 뒤에 이어질 장까지 넘긴다. 하나만 넘기면 다음 장이 「계속」을 기다려 자동이 멈춘다(2026-12-26) */ for (let n = 0; cur && n < 24; n++) { if (cur.type === 'res') cur.go(); else if (cur.type === 'ask' && pickResolve) pickResolve(L.autoPick(P, cur.q.options, Math.random)); else break; } bar(); });
+  autoDialogOpen(P, (style, years) => { Game.setAuto(P, true, style, years); const current = cur && cur.type === 'ask' ? cur.q : Game.currentValue, why = current && (current.ask || current.talk || current.combat) && L.AUTO && L.AUTO.reason(P, current); if (why) { Game.setAuto(P, false); P.autoStop = { why, year: P.year, month: P.month }; L._in.say(P, why, 'muted', P.month); hooks.onAutoEnd && hooks.onAutoEnd(); bar(); return; } if (window.LeadTalk && LeadTalk.open) LeadTalk.auto(); gQ.length = 0; /* 떠 있던 요약·성장 장과 그 뒤에 이어질 장까지 넘긴다. 하나만 넘기면 다음 장이 「계속」을 기다려 자동이 멈춘다(2026-12-26) */ for (let n = 0; cur && n < 24; n++) { if (cur.type === 'res') cur.go(); else if (cur.type === 'ask' && pickResolve) pickResolve(L.autoPick(P, cur.q.options, Math.random)); else break; } bar(); });
 }
 function tabs() {
   const P = P_(), dot = { 인연: P.bonds.some(b => b.alive && b.trouble), 지도: !!P.pendingTravel || !!P.road, [STORY_TAB]: !!cur && tab !== STORY_TAB };
@@ -2626,7 +2627,7 @@ function tBody() {
 }
 // 이름이 퍼진 정도·별호·거쳐 온 자리(요약)
 function nameHTML(P) {
-  return `${(() => { const rn = L.renown(P); return `<div class="renown"><div class="rh"><small>이름</small><b>${rn.st ? esc(rn.reach) + '에 퍼짐' : '알려지지 않음'}</b>${rn.st ? `<span class="${rn.face === '악명' ? 'bad' : ''}">${esc(rn.face === '악명' ? rn.infamyN : rn.fameN)}${rn.face === '협명과 악명이 반반' ? ' · ' + esc(rn.infamyN) : ''}</span>` : ''}</div><p>${esc(rn.line)}</p></div>`; })()}
+  return `${(() => { const rn = L.renown(P); return `<div class="renown"><div class="rh"><small>이름</small><b>${rn.st ? esc(rn.reach) + '에 퍼짐' : Math.max(P.fame || 0, P.infamy || 0) > 0 ? '조금씩 알려지는 중' : '아직 널리 알려지지 않음'}</b>${rn.st ? `<span class="${rn.face === '악명' ? 'bad' : ''}">${esc(rn.face === '악명' ? rn.infamyN : rn.fameN)}${rn.face === '협명과 악명이 반반' ? ' · ' + esc(rn.infamyN) : ''}</span>` : ''}</div><p>${esc(rn.line)}</p></div>`; })()}
     ${(() => { const ev = L.EP ? L.EP.view(P) : []; return ev.length > 1 || (ev.length === 1 && ev[0].why) ? `<div class="h5">대표 별호</div><div class="eps">${ev.map(e => `<div class="epr${e.dim ? ' dim' : ''}${e.main ? ' main' : ''}"><b>「${esc(e.n)}」</b><span class="sd sd-${esc(e.sideK)}">${esc(e.side)}</span><small>${esc(e.state)}</small><div class="ew">${ageText(e.age)} · ${esc(e.from)}${e.why ? ' — ' + esc(e.why) : ''}</div></div>`).join('')}</div>` : ''; })()}
     ${(() => { const tl = L.V ? L.V.titleList(P) : []; return tl.length ? `<div class="h5">거쳐 온 자리</div><div class="titles">${tl.map(t => `<span class="${t.startsWith('현') ? 'now' : 'past'}">${esc(L.recText(P, t))}</span>`).join('')}</div>` : ''; })()}`;
 }
@@ -3533,7 +3534,7 @@ function fullLogText(P) {
 window.QA_LOG = () => fullLogText(P_());
 // 자동 진행을 켤 때: 성향 다섯 가지와 몇 해 동안 맡길지(2026-12-09 사용자)
 const autoDialog = document.createElement('dialog'); autoDialog.className = 'auto-dlg'; document.body.append(autoDialog);
-const AUTO_YEARS = [[1, '한 해'], [3, '세 해'], [5, '다섯 해'], [10, '열 해'], [0, '끝까지']];
+const AUTO_YEARS = [[1 / 12, '한 달'], [3 / 12, '석 달'], [1, '한 해'], [3, '세 해'], [-1, '다음 사건까지'], [0, '끝까지']];
 function autoDialogOpen(P, done) {
   let st = rec.autoStyle ?? 0, yrs = rec.autoYears ?? 3; const prior = Game.paused; Game.paused = true;
   const draw = () => {
@@ -3543,7 +3544,7 @@ function autoDialogOpen(P, done) {
     autoDialog.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = +b.dataset.s; draw(); });
     autoDialog.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { yrs = +b.dataset.y; draw(); });
     $('adNo').onclick = () => autoDialog.close();
-    $('adGo').onclick = () => { rec.autoStyle = st; rec.autoYears = yrs; save(); autoDialog.close(); done(st, yrs || null); };
+    $('adGo').onclick = () => { rec.autoStyle = st; rec.autoYears = yrs; save(); autoDialog.close(); P.autoToEvent = yrs === -1; done(st, yrs > 0 ? yrs : null); };
   };
   autoDialog.onclose = () => { Game.paused = prior; };
   draw(); autoDialog.showModal();

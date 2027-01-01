@@ -19,6 +19,9 @@ assert.equal(MURIMBOOK5.length, 58);
 assert.equal(MURIMBOOK6.length, 50);
 assert.equal(new Set(TRAITS_MINOR.map(t => t.id)).size, TRAITS_MINOR.length);
 // 화면 글의 돈은 말로 읽고(AGENTS.md 숫자 금지), 정확한 셈은 moneyExact가 맡는다(2026-12-15)
+assert.equal(LIFE.moneyRecord(0), '한 푼도 없음');
+assert.equal(LIFE.moneyRecord(.015), '십오 문');
+assert.equal(LIFE.moneyRecord(5.015), '오 냥 십오 문');
 assert.equal(LIFE.moneyExact(0), '0문');
 assert.equal(LIFE.moneyExact(0.03), '30문');
 assert.equal(LIFE.moneyExact(1.08), '1냥 80문');

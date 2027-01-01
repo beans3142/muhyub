@@ -380,7 +380,7 @@ ORG.pickForm = function* (P, kind) {
   const models = ORG.known(P).map(id => i.facDef(id)).filter(f => f && FF[formKey(f)] && ((G.ORG_FOUND || {})[kind] || []).concat(kind === '문파' ? ['great', 'mid', 'evil'] : []).includes(formKey(f)));
   const opts = base.map(k => [FF[k].n, FF[k].d, { form: k }]).concat(models.slice(0, 3).map(f => [`${f.n}의 체제를 본뜬다`, `${insts(f).map(x => x.n).join('·')} · ${(FF[formKey(f)].income || []).map(k => G.ORG_INCOME[k].n).join('·')}`, { form: formKey(f), model: f.id }]));
   if (opts.length <= 1) return opts[0] ? opts[0][2] : null;
-  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '세력의 체제', text: `${J(kind, '을를')} 어떤 틀로 꾸릴까. 틀에 따라 두는 기관과 돈 버는 길, 사람을 올리는 방식이 다르다.`, options: opts.map(o => [o[0], o[1]]) };
+  const ch = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, opts) : yield { ask: '세력의 체제', text: `${J(kind, '을를')} 어떤 틀로 꾸릴까. 틀에 따라 두는 기관과 돈 버는 길, 사람을 올리는 방식이 다르다.`, options: opts.map(o => [o[0], o[1]]) };
   return opts[ch][2];
 };
 // 내 문파(engine/organizations/sect.js)의 다섯 당을 고른 체제의 기관 이름으로 부른다

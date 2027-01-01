@@ -583,6 +583,7 @@ V2.START_IDS = W.START_IDS;
 V2.STARTS = W.STARTS;
 V2.startOf = P => W.STARTS[P.v2.start] || {}; // 마을에서 난 생은 v2/engine/spawn.js가 덮는다
 V2.create = function (o = {}) {
+  if (o.successor) { const P = LIFE.successor(o.successor.previous, o.successor.id, o.legacy); CUR = { seed: P.seed, start: P.v2.start, P }; return P; }
   const seed = o.seed ?? Math.floor(Math.random() * 1e9), sp = o.start === 'village' && LIFE.SPAWN ? LIFE.SPAWN.pick(seed, o.wish) : null; // 이름 없는 마을(v2/engine/world/spawn.js)
   const st = sp || W.STARTS[o.start] || W.STARTS.jeong;
   for (const id of MANAGED) if (FDEF[id] && ORIG_N[id]) FDEF[id].n = ORIG_N[id];
@@ -847,7 +848,7 @@ function* v2Slot(P, mo) {
   if ((P.v2.askMo || {})[k] && mo === 12 && !onChain && due.every(q => ['inner', 'call'].includes(q.k))) { for (const q of due) { q.y = P.year + 1; q.mo = 1; } return; }
   const q = due[0]; P.v2.queue.splice(P.v2.queue.indexOf(q), 1);
   P.month = mo; if (onChain && q.k === 'arc') { P.chain.with = q.id; P.chain.withY = P.year; } if (tale === 'year' && THREAD.includes(q.k)) P.v2.withY = P.year;
-  P.v2.sceneMo = k; if (THREAD.includes(q.k) && LIFE.DIR && LIFE.DIR.threadIn) LIFE.DIR.threadIn(P);
+  P.v2.sceneMo = k; P.v2.sceneSerial = (P.v2.sceneSerial || 0) + 1; if (THREAD.includes(q.k) && LIFE.DIR && LIFE.DIR.threadIn) LIFE.DIR.threadIn(P);
   if (q.k === 'order') yield* orderScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'present') yield* presentScene(P, BIG_ID[q.id], mo);
   else if (q.k === 'invite') yield* inviteScene(P, BIG_ID[q.id], mo);
@@ -936,7 +937,7 @@ function* civilScene(P, mo, z) {
   } else if (kind === 'press') {
     const who = P.year < 1515 ? '무림맹과 관아' : '전선의 군막';
     const opts = [['끌려가 짐을 진다', '한 철 동안 전선 뒤에서 일한다'], ['곡식을 바치고 빠진다', '재산을 잃는다'], ['산으로 달아난다', '들키면 매를 맞는다'], ['아예 이 땅을 떠난다', '']];
-    const ch = P.auto ? (P.R() < 0.45 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '징발', text: `${who}에서 사람이 나와 장정과 소와 곡식을 걷는다. 마을 어귀에 이름이 적힌 방이 붙었다. 내 이름도 있다.`, month: mo, options: opts };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.45 ? 0 : P.R() < 0.6 ? 1 : 2) : yield { ask: '징발', text: `${who}에서 사람이 나와 장정과 소와 곡식을 걷는다. 마을 어귀에 이름이 적힌 방이 붙었다. 내 이름도 있다.`, month: mo, options: opts };
     i.say(P, `${who}의 징발이 마을에 닿았다.`, 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
     if (ch === 0) { const t = ['석 달 동안 군량 수레를 끌었다. 돌아오는 길에 같이 간 장정 다섯 가운데 둘이 없었다.', '성벽을 고치는 일에 끌려갔다. 화살이 머리 위로 날았다. 돌을 나르다 손가락 하나가 으스러졌다.', '부상자를 들것에 실어 나르는 일을 했다. 무림인들도 피를 흘리면 우리와 똑같이 울었다.'][Math.floor(P.R() * 3)]; i.say(P, t, '', mo); if (/으스러/.test(t) || P.R() < 0.2) i.hurtMe(P, 1, { kind: '외상', why: '징발된 일터' }); i.addFame(P, 10); i.grow(P, '체력', 0.02); }
     else if (ch === 1) { i.say(P, '쌀 다섯 섬을 바치고 이름을 지웠다. 그해 우리 집 곳간은 바닥이 보였다.', '', mo); lose(P, 0.55); }
@@ -944,7 +945,7 @@ function* civilScene(P, mo, z) {
     else civilFlee(P, mo);
   } else if (kind === 'famine') {
     const opts = [['아껴 먹으며 버틴다', '병들 수 있다'], ['가진 것을 이웃과 나눈다', '재산을 잃지만 인심을 얻는다'], ['싸움이 없는 땅으로 떠난다', '']];
-    const ch = P.auto ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '전란의 흉년', text: `싸움이 지나간 들에는 거둘 것이 없었다. ${here}의 쌀값이 열 배로 뛰었다. 길가에 쓰러진 사람을 아무도 일으키지 않는다.`, month: mo, options: opts };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.6 ? 0 : 1) : yield { ask: '전란의 흉년', text: `싸움이 지나간 들에는 거둘 것이 없었다. ${here}의 쌀값이 열 배로 뛰었다. 길가에 쓰러진 사람을 아무도 일으키지 않는다.`, month: mo, options: opts };
     i.say(P, '전란 끝에 흉년이 들었다.', 'big', mo); i.say(P, '▸ ' + lab(opts)[ch], 'pick', mo);
     if (ch === 0) { if (P.R() < 0.6) i.say(P, '나무껍질을 벗겨 죽을 쑤었다. 겨울을 넘겼다. 물동이에 비친 얼굴이 낯설었다.', '', mo); else { i.say(P, '굶주림 끝에 병이 들었다. 한 달을 누워 있었다.', 'ng', mo); i.hurtMe(P, 1, { kind: '병', why: '전란의 굶주림' }); } lose(P, 0.8); }
     else if (ch === 1) { i.say(P, '곳간을 열어 이웃과 나눴다. 우리 몫은 금방 바닥났지만, 그해 우리 골목에서는 굶어 죽은 사람이 없었다.', 'ok', mo); lose(P, 0.5); i.addFame(P, 40); }
@@ -966,7 +967,7 @@ function* haulScene(P, e, mo) {
   if (P.age < 15 || P.R() >= 0.4) { i.say(P, '짐은 무사히 닿았다. 돌아오는 길에 빈 수레가 유난히 가벼웠다.', 'muted', mo); return; }
   const foe = e.id === 'sado_war' ? '사도련' : '천마신교';
   const n = i.makeNpc(P, `${foe}의 습격대 우두머리`, [0, 1]);
-  const ch = P.auto ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 0 : 1) : yield { ask: '수레가 습격당했다', text: `산길에서 ${foe}의 무리가 수레를 덮쳤다. 표사들이 내 얼굴만 본다.`, month: mo, who: n, options: [['수레를 지킨다', '우두머리를 친다'], ['짐을 버리고 사람을 살린다', '삯은 못 받는다']] };
+  const ch = LIFE.AUTO.delegated(P) ? (P.realm >= 2 && (P.hurt || 0) < 2 ? 0 : 1) : yield { ask: '수레가 습격당했다', text: `산길에서 ${foe}의 무리가 수레를 덮쳤다. 표사들이 내 얼굴만 본다.`, month: mo, who: n, options: [['수레를 지킨다', '우두머리를 친다'], ['짐을 버리고 사람을 살린다', '삯은 못 받는다']] };
   if (ch === 0) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; i.say(P, r && r.win ? '우두머리가 쓰러지자 나머지가 흩어졌다. 수레는 한 대도 잃지 않았다.' : '수레 절반을 빼앗겼다. 남은 짐만 끌고 전선에 닿았다.', r && r.win ? 'good' : 'ng', mo); if (r && r.win) i.addFame(P, 40); }
   else i.say(P, '짐을 버리고 사람만 데리고 빠져나왔다. 표사 하나가 고개를 숙여 고맙다고 했다.', 'muted', mo);
 }
@@ -1051,7 +1052,7 @@ function* inviteScene(P, e, mo) {
   i.say(P, `${who} 찾아왔다. ${txt}`, 'big', mo);
   if (P.chain) { i.say(P, P.chain.id === 'war' ? '이미 싸움터에 나와 있었다. 그대로 그 줄에 섰다.' : '맡은 일에 매여 있다고 답했다. 사자는 다음을 기약하고 돌아갔다.', 'muted', mo); return; }
   const why = (P.realm || 0) >= 3 ? '내 칼 솜씨를 들었다고 했다.' : '내 이름을 들었다고 했다.';
-  const ch = P.auto ? ((P.hurt || 0) < 2 && P.R() < 0.7 ? 0 : 1) : yield { ask: '초빙', text: `${why} 삯과 자리를 내걸고 함께 가자고 한다.`, month: mo, options: [['간다', '전장에 나선다'], ['사양한다', '이 싸움은 내 싸움이 아니다']] };
+  const ch = LIFE.AUTO.delegated(P) ? ((P.hurt || 0) < 2 && P.R() < 0.7 ? 0 : 1) : yield { ask: '초빙', text: `${why} 삯과 자리를 내걸고 함께 가자고 한다.`, month: mo, options: [['간다', '전장에 나선다'], ['사양한다', '이 싸움은 내 싸움이 아니다']] };
   if (ch !== 0) { P.v2.invNo = P.year; i.say(P, '정중히 사양했다. 사자는 더 붙잡지 않았다.', 'muted', mo); return; }
   P.v2.orders.push({ id: e.id, y: P.year, invite: true });
   if (!frontOk(P, e)) { supportScene(P, e, mo); return; }
@@ -1067,7 +1068,7 @@ function* dancheonFront(P, e, mo) {
   const i = I();
   i.say(P, '동관 앞 벌판에 정사마의 깃발이 빽빽했다. 사람이 너무 많아 하늘이 좁았다.', 'big', mo);
   if (P.realm >= 7) {
-    const ch = P.auto ? 1 : yield { ask: '삼신단천', text: '이레째, 세 신이 마지막 수를 준비하는 기운이 느껴졌다. 셋 모두 목숨을 걸 생각이다. 지금 끼어들면 그 수를 막을 수 있을지도 모른다. 나도 현경이다.', month: mo, options: [['넷째로 끼어든다', '세 신의 동귀어진을 막는다. 그 뒤는 아무도 모른다'], ['물러선다', '그 수가 떨어지기 전에 몸을 뺀다']] };
+    const ch = LIFE.AUTO.delegated(P) ? 1 : yield { ask: '삼신단천', text: '이레째, 세 신이 마지막 수를 준비하는 기운이 느껴졌다. 셋 모두 목숨을 걸 생각이다. 지금 끼어들면 그 수를 막을 수 있을지도 모른다. 나도 현경이다.', month: mo, options: [['넷째로 끼어든다', '세 신의 동귀어진을 막는다. 그 뒤는 아무도 모른다'], ['물러선다', '그 수가 떨어지기 전에 몸을 뺀다']] };
     if (ch === 0) { yield* stopDancheon(P, mo); return; }
   }
   let edge = P.realm >= 6 ? 0.75 : P.realm >= 5 ? 0.45 : P.realm >= 4 ? 0.3 : 0.2;
@@ -1076,7 +1077,7 @@ function* dancheonFront(P, e, mo) {
   const f0 = P.member && i.facDef(P.member.fid), cult = (f0 && f0.t === '마') || P.v2.start === 'ma', lead = !juniorAtWar(P) && P.member;
   const optsD = [[lead ? '내 단을 이끌고 앞줄에 선다' : '배정받은 자리에 선다', lead ? '공이 크다. 세 신의 수가 떨어지는 곳과 가깝다. 목숨을 거는 길이다' : '명대로다. 살아 돌아온다는 약속은 없다'], ['뒷줄을 자원한다', '살 길이 넓다. 겁쟁이라는 말을 들을 수 있다']];
   if (!cult) optsD.push(['밤에 진을 빠져나간다', '목숨은 건진다. 명을 어긴 사람이 된다']);
-  const pickD = P.auto ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '동관의 자리', text: '동관에 모인 진마다 자리를 나누고 있었다. 세 신이 함께 나선다는 말이 돌았다. 누구도 그 싸움이 어떻게 끝날지 몰랐다.', month: mo, options: optsD };
+  const pickD = LIFE.AUTO.delegated(P) ? (P.R() < 0.7 ? 0 : 1) : yield { ask: '동관의 자리', text: '동관에 모인 진마다 자리를 나누고 있었다. 세 신이 함께 나선다는 말이 돌았다. 누구도 그 싸움이 어떻게 끝날지 몰랐다.', month: mo, options: optsD };
   i.say(P, `▸ ${optsD[pickD][0]}`, 'pick', mo);
   if (pickD === 2) {
     i.say(P, '밤이 깊자 막사 뒤 개울을 따라 진을 빠져나왔다. 동관의 불빛이 등 뒤에서 멀어졌다.', 'big', mo);
@@ -1111,7 +1112,7 @@ function* presentScene(P, e, mo) {
     // 천산 토벌의 날 천산 마을에 있었다(마 시작)
     i.say(P, '정파의 깃발이 천산 아래 마을로 들어왔다. 교의 사람만이 아니었다. 그들은 보이는 대로 베었다.', 'big', mo);
     const n = i.makeNpc(P, '정파 토벌대의 무사', [0, 1]);
-    const ch = P.auto ? (P.realm >= 3 ? 0 : 1) : yield { ask: '천산이 불타는 날', text: '마을 어귀에서 토벌대의 칼이 아이들 쪽으로 향했다.', month: mo, who: n, options: [['막아선다', '목숨을 건다'], ['아이들을 데리고 뒷산으로 피한다', '뒷산 동굴로']] };
+    const ch = LIFE.AUTO.delegated(P) ? (P.realm >= 3 ? 0 : 1) : yield { ask: '천산이 불타는 날', text: '마을 어귀에서 토벌대의 칼이 아이들 쪽으로 향했다.', month: mo, who: n, options: [['막아선다', '목숨을 건다'], ['아이들을 데리고 뒷산으로 피한다', '뒷산 동굴로']] };
     if (ch === 0) { const r = yield* i.fight(P, n, { lethal: true }); if (!P.alive) return; i.say(P, r && r.win ? '토벌대 하나를 쓰러뜨렸다. 아이들이 내 등 뒤에서 떨고 있었다.' : '칼을 막다 쓰러졌다. 정신을 차렸을 때 마을은 재가 되어 있었다.', r && r.win ? 'ok' : 'ng', mo); }
     else { i.say(P, '아이들 손을 잡고 뒷산 동굴로 달렸다. 등 뒤에서 마을이 탔다.', 'ng', mo); }
     P.flags.tianshanGrudge = P.year;
@@ -1136,7 +1137,7 @@ function* ilEntry(P, mo) {
   const open = `${where}, 구경하던 ${i.J(who, '이가')} 내 손목을 잡았다. "칼 잡을 손이다. 장사만 시키기엔 아깝다."`;
   if (!P.walks) i.say(P, open, 'big', mo); // 지도 화면은 물음 글에 앞뒤를 함께 싣는다. 기록에만 적으면 까닭 없이 「세 갈래 길을 일러 주었다」만 떴다
   const opts = st.entry.map(x => [x[1], x[2]]);
-  const ch = P.auto ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: P.walks ? `${open} 손을 빼려 했지만 꿈쩍도 하지 않았다. "겁먹을 것 없다. 받아 줄 데를 세 곳 안다. 어디로 가겠느냐. 집에는 내가 말해 주마."` : `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
+  const ch = LIFE.AUTO.delegated(P) ? Math.floor(P.R() * opts.length) : yield { ask: '장터의 아이', _menu: 1, text: P.walks ? `${open} 손을 빼려 했지만 꿈쩍도 하지 않았다. "겁먹을 것 없다. 받아 줄 데를 세 곳 안다. 어디로 가겠느냐. 집에는 내가 말해 주마."` : `${i.J(who, '이가')} 세 갈래 길을 일러 주었다.`, month: mo, options: opts };
   const fid = (st.entry[ch] || st.entry[0])[0];
   { const f = LIFE.facDef(fid); if (LIFE.VIL && f && ['sect', 'clan'].includes(f.lad)) yield* LIFE.VIL.leave(P, '입문', f.n); if (!P.alive) return; } // 산문에 들면 집을 떠난다. 전에는 이 길로 든 아이만 떠나기 전날이 없었다
   if (P.walks && !P.auto && DOOR_IN[fid]) i.say(P, DOOR_IN[fid](i.J(who, '은는'), i.J(who, '을를')), '', mo);
@@ -1352,8 +1353,9 @@ LIFE.run = function* (P) {
     if (v && v.ask && P.v2) {
       const k = P.year + '-' + (P.month || 0); const m = P.v2.askMo = P.v2.askMo || {};
       if (P.v2.sceneMo && P.v2.sceneMo !== k) P.v2.sceneMo = null;
-      if (P.v2.sceneMo === k && m[k] && !v.step /* 한 장면 안에서 이어 고르는 물음은 겹침이 아니다 */ && !m[k + 's']) { P.v2.clash = (P.v2.clash || 0) + 1; m[k + 's'] = 1; }
-      m[k] = (m[k] || 0) + 1;
+      const insideScene = P.v2.sceneMo === k && (LIFE.srcOf(P) || []).includes('d:v2'), continuation = insideScene && m[k + 'scene'] === P.v2.sceneSerial;
+      if (P.v2.sceneMo === k && m[k] && !v.step && !continuation /* 같은 장면 호출에서 이어 고르는 물음은 겹침이 아니다 */ && !m[k + 's']) { P.v2.clash = (P.v2.clash || 0) + 1; m[k + 's'] = 1; }
+      m[k] = (m[k] || 0) + 1; if (insideScene) m[k + 'scene'] = P.v2.sceneSerial;
       if (P.v2.sceneMo === k) m[k + 's'] = m[k + 's'] || 0;
     }
     scrubLog(P);

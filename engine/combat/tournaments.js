@@ -223,7 +223,7 @@
     I().say(P, text, cls, P.month);
   }
   function* ask(P, s, title, text, yes, hint) {
-    if (P.auto) return 0;
+    if (LIFE.AUTO.delegated(P)) return 0;
     return yield {
       ask: `${s.name} · ${title}`,
       text,

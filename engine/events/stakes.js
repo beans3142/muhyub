@@ -259,7 +259,7 @@ function* auction(P, t) {
   const text = `${A.why} ${A.at}. ${i.J(A.host, '이가')} 물건을 꺼내 들었다. 「${A.item}」. 값은 ${i.money(A.price)}부터다. 맞은편에서 ${i.J(rv.name, '이가')} 손을 들었다. "${pick(P, ['이 정도 물건에 그 값이면 거저요.', '오늘 저것은 내가 가져가겠소.', '시골 사람이 올 자리가 아닐 텐데.'])}"`;
   const dark = P.align <= -20 || P.career === 'thief';
   const opts = [['값을 부른다', `${i.money(A.price)}부터. 맞수가 값을 올릴 수 있다`, 'fore'], ['물건부터 살핀다', '가짜가 섞이는 자리다', 'fore']].concat(dark ? [['낙찰자를 뒤쫓는다', '물건을 가져간 쪽을 길에서 친다', 'fore']] : []).concat([['구경만 한다', '', 'fore']]);
-  const ch = P.auto ? (P.R() < 0.5 ? 1 : 0) : yield { ask: A.n, text, month: mo, who: rv, options: opts };
+  const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.5 ? 1 : 0) : yield { ask: A.n, text, month: mo, who: rv, options: opts };
   i.say(P, text, 'act', mo); const pk2 = opts[ch][0]; i.say(P, `▸ ${pk2}`, 'pick', mo);
   if (pk2 === '구경만 한다') { i.say(P, `${i.J(rv.name, '이가')} 「${A.item}」${i.J(A.item, '을를').slice(-1)} 가져갔다. 값이 오를 때마다 장내가 술렁였다.`, 'muted', mo); return; }
   if (pk2 === '낙찰자를 뒤쫓는다') {
@@ -299,7 +299,7 @@ K.hook = function* (P, h, mo) {
   const inside = homeF ? (homeF.t === '관' ? ['위소 안에 틀어박힌다', '위소'] : homeF.t === '사' || homeF.t === '마' ? ['무리 곁을 떠나지 않는다', '무리의 거처'] : ['산문 안으로 몸을 들인다', '산문']) : null;
   if (inside) opts[2] = [inside[0], '한동안 밖을 나다니지 않는다. 저쪽도 담 안까지는 오지 못한다', 'fore'];
   if (h.ledger) opts.splice(1, 0, [`${h.prize || '장부'}${i.J(h.prize || '장부', '을를').slice(-1)} 들이민다`, '쥔 것이 드러나면 저쪽도 무사하지 못하다', 'fore']);
-  const ch = P.auto ? LIFE.autoPick(P, opts) : yield { ask: '뒤탈', text: `${i.J(n.name, '이가')} 칼자루에 손을 얹었다. "찾느라 애먹었다."`, month: mo, options: opts };
+  const ch = LIFE.AUTO.delegated(P) ? LIFE.autoPick(P, opts) : yield { ask: '뒤탈', text: `${i.J(n.name, '이가')} 칼자루에 손을 얹었다. "찾느라 애먹었다."`, month: mo, options: opts };
   const pickN = opts[ch] ? opts[ch][0] : '맞선다';
   i.say(P, `▸ ${pickN}`, 'pick', mo);
   if (pickN === '맞선다') {

@@ -61,7 +61,7 @@ KS.year = function* (P) {
     const mad = LIFE.MAD && LIFE.MAD.st ? LIFE.MAD.st(P).lv || 0 : 0;
     const text = `${KS.word(P)}가 몸에 고였다. 밤마다 손끝이 근질거리고, 사람의 목덜미가 먼저 눈에 들어온다.${mad >= 2 ? ' 요즘은 누구를 베는 꿈에서 깨면 웃고 있었다.' : ''}`;
     const opts = [['살기를 누른다', '좌선과 독경으로 살기를 가라앉힌다. 광기가 물러나지만 칼이 무뎌진다'], ['살기를 따른다', '살기를 칼에 싣는다. 더 강해지지만 마음이 기운다']];
-    const ch = P.auto ? (P.align <= -30 || P.R() < 0.4 ? 1 : 0) : yield { ask: '천살성의 살기', text, options: opts };
+    const ch = LIFE.AUTO.delegated(P) ? (P.align <= -30 || P.R() < 0.4 ? 1 : 0) : yield { ask: '천살성의 살기', text, options: opts };
     if (settled(P, opts, ch)) return;
     X.say(P, text, 'muted');
     if (ch === 1) {
@@ -93,7 +93,7 @@ KS.year = function* (P) {
       const n = X.makeNpc(P, '호법', [1, 1], { martial: true }); n.org = f.n; n.fid = f.id; n.t = f.t;
       const text = `품에 넣어 두었던 붉은 영패가 뜨거워진 밤, ${f.n}의 ${X.J(n.name, '이가')} 찾아왔다. "영패를 받았으면 값을 치러야지. 정파 표국 하나가 우리 길을 막고 있다. 살성의 칼로 길을 터라."`;
       const opts = [['길을 튼다', '그쪽의 사람이 된다. 이름에 피가 묻는다'], ['영패를 돌려준다', '그쪽의 원한을 산다. 칼부림이 날 수 있다']];
-      const ch = P.auto ? (P.align <= -30 ? 0 : 1) : yield { ask: '붉은 영패의 값', text, who: n, options: opts };
+      const ch = LIFE.AUTO.delegated(P) ? (P.align <= -30 ? 0 : 1) : yield { ask: '붉은 영패의 값', text, who: n, options: opts };
       if (settled(P, opts, ch, n)) return;
       X.say(P, text, 'muted');
       if (ch === 0) {
@@ -120,7 +120,7 @@ KS.year = function* (P) {
     const text = `${X.J(f.n, '이가')} ${X.J(n.name, '을를')} 보냈다. 천살성이 자라면 강호에 피바람이 분다는 것이다. ${X.J(n.name, '은는')} 칼을 뽑기 전에 말했다. "네 죄가 아니다. 하늘의 탓이다. 그래도 베어야 한다."`;
     const opts = [['맞선다', '목숨을 건 싸움이 된다'], ['살기를 누르겠다고 맹세한다', '살기를 크게 덜어 내고 감시를 받는다. 받아들여지지 않을 수도 있다']];
     if (P.member && X.facDef(P.member.fid) && X.facDef(P.member.fid).t === '정') opts.push(['사문의 이름을 건다', '사문이 나를 맡겠다고 하면 물러간다. 사문에는 빚이 된다']);
-    const ch = P.auto ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '살성을 꺾으러 온 사람', text, who: n, options: opts };
+    const ch = LIFE.AUTO.delegated(P) ? (P.R() < 0.5 ? 0 : 1) : yield { ask: '살성을 꺾으러 온 사람', text, who: n, options: opts };
     if (settled(P, opts, ch, n)) return;
     X.say(P, text, 'muted');
     if (ch === 2) { X.say(P, `소식을 듣고 온 사문의 어른이 나와 그 사이에 섰다. "이 사람의 일은 우리가 맡겠소. 탈이 나면 우리 손으로 거두리다." ${X.J(n.name, '은는')} 오래 나를 노려보다 칼을 거두었다. 그날부터 사문은 나를 산문 밖으로 잘 내보내지 않았다.`, 'muted'); s.sal = Math.max(0, s.sal - 2); if (X.repAdd) X.repAdd(P, P.member.fid, -10); return; }
@@ -136,7 +136,7 @@ KS.year = function* (P) {
   const n = X.makeNpc(P, '호법', [0, 0], { fac: f, keep: true }); n.fid = f.id; n.org = f.n; if (X.fleshOut) X.fleshOut(P, n);
   const text = `${f.n}의 ${X.J(n.name, '이가')} 밤길에 나타났다. "정파는 너를 베려 한다. 우리는 너를 쓴다. 살성은 살성답게 살아야 하지 않겠나." 그가 내민 것은 붉은 영패였다.`;
   const opts = [['물리친다', '그쪽의 원한을 산다'], ['영패를 받는다', '그쪽과 줄이 닿는다. 정파의 눈이 더 매서워진다']];
-  const ch = P.auto ? (P.align <= -30 ? 1 : 0) : yield { ask: '살성을 탐내는 사람', text, who: n, options: opts };
+  const ch = LIFE.AUTO.delegated(P) ? (P.align <= -30 ? 1 : 0) : yield { ask: '살성을 탐내는 사람', text, who: n, options: opts };
   if (settled(P, opts, ch, n)) return;
   X.say(P, text, 'muted');
   if (ch === 1) { P.flags.ksCourt = { fid: f.id, y: P.year }; if (X.repAdd) X.repAdd(P, f.id, 20); P.infamy = (P.infamy || 0) + 80; P.align = (P.align || 0) - 6; X.say(P, `영패를 품에 넣었다. ${X.J(n.name, '이가')} 작은 약병을 함께 쥐여 주었다. "살성의 몸은 배가 고프지. 값은 때가 되면 받으러 오마." 그날 밤 꿈에 붉은 별이 다시 떨어졌다.`, 'muted'); if (X.givePill) X.givePill(P, '중품', null, null, { fid: f.id }); }

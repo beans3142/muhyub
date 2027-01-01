@@ -196,4 +196,20 @@ DIR.markDue = function (P, o) {
   return null;
 };
 DIR.marked = P => { const d = D(P); d.mark = P.year; d.marks++; };
+
+// 자동은 사건을 고르는 감독과 같은 분류를 읽는다. 새 규모 등급을 만들지 않는다.
+const AUTO = LIFE.AUTO = { defaults: { minRank: 4, linked: true, life: true } };
+AUTO.rules = P => { if (!AUTO.pref) { try { AUTO.pref = JSON.parse(G.localStorage && G.localStorage.getItem('muhyub.auto.rules') || '{}'); } catch (e) { AUTO.pref = {}; } } return Object.assign({}, AUTO.defaults, P && P.autoRules || AUTO.pref); };
+AUTO.configure = (P, rules) => { const r = AUTO.rules(P); if ([0, 3, 4, 5].includes(+rules.minRank)) r.minRank = +rules.minRank; for (const k of ['linked', 'life']) if (typeof rules[k] === 'boolean') r[k] = rules[k]; if (P) P.autoRules = r; AUTO.pref = r; try { if (G.localStorage) G.localStorage.setItem('muhyub.auto.rules', JSON.stringify(r)); } catch (e) {} return r; };
+AUTO.tax = (P, q = {}) => q.tax || (G.V2 && G.V2.taxOf ? G.V2.taxOf(q, P) : { rank: DIR.where(P).tier, form: '' });
+AUTO.reason = (P, q = {}) => {
+  if (q.talk) q = Object.assign({}, q.talk, { ask: q.talk.title || q.talk.ask || '' });
+  if (P && P.autoToEvent && !q.notice) return '다음 사건에서 직접 고른다.';
+  const r = AUTO.rules(P), t = AUTO.tax(P, q), k = String(q.fam || q.ask || ''), src = String(t.src || '');
+  if (r.life && (q.combat && !q.combat.spar && q.combat.lethal !== false || /성인식|진로|입문|혼인|혼약|결혼|가출|사경|생사의|중상|계승|사문을 나가|교를 등지|진전 제자/.test(k) || /^(BR\.|LOVE\.(wed|preg)|pathEvents|gateYear|captivityYear)/.test(src))) return '삶을 바꾸는 선택이라 직접 고른다.';
+  if (r.minRank > 0 && t.rank >= r.minRank) return '무게가 큰 사건이라 직접 고른다.';
+  if (r.linked && t.rank >= 3 && /^(연계형|회수형)$/.test(t.form || '')) return '이어지는 이야기라 직접 고른다.';
+  return '';
+};
+AUTO.delegated = (P, q) => !!P.auto && !AUTO.reason(P, q);
 })(typeof window !== 'undefined' ? window : globalThis);

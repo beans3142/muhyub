@@ -278,7 +278,7 @@ ECON.visit = function* (P, sell) { // sell: 소지품에서 팔기로 고른 물
   while (guard++ < 200 && P.alive) {
     if (!cur) {
       if (!P.auto && l.length === 1 && l[0].open) { if (!first) return; res = { a: 'go', i: 0 }; } // 갈 곳이 하나면 거리를 거치지 않는다
-      else if (!P.auto) res = yield { market: { view: 'street', town: p ? p.n : '', r: V.r, purse: money(P.wealth), first, note: line, list: l.map((s, i) => ({ i, k: s.k, n: s.n, sign: s.sign, open: s.open, why: s.why || '', known: s.who.deal > 0 })) } };
+      else if (!LIFE.AUTO.delegated(P)) res = yield { market: { view: 'street', town: p ? p.n : '', r: V.r, purse: money(P.wealth), first, note: line, list: l.map((s, i) => ({ i, k: s.k, n: s.n, sign: s.sign, open: s.open, why: s.why || '', known: s.who.deal > 0 })) } };
       if (P.auto || !res) { if (first) yield* auto(P, V, l); return; }
       first = false; line = '';
       if (res.a !== 'go') return;
@@ -411,7 +411,7 @@ function* due(P) {
   const e = st(P), i = I(), d = e.due.find(x => x.y <= P.year); if (!d) return; const kp = e.keep[d.key], can = P.wealth >= d.v, h = d.h;
   const o = [can ? [`${J(money(d.v), '을를')} 세어 상 위에 놓는다`, '', 'pay'] : [`가진 것을 다 내놓고 나머지는 이듬해 가을까지 달라고 한다`, '', 'part'], d.late ? null : ['「올해는 작황이 나빴소. 한 해만 미룹시다.」', '이자가 붙는다', 'late'], ['「그런 돈을 쓴 기억이 없소.」', '이 상회와는 끝이다', 'deny']].filter(Boolean);
   const text = `해 질 녘에 ${d.hn}의 점원이 문 앞에 섰다. 옆구리에 낀 장부를 펴서 손도장이 찍힌 자리를 보여 주었다. ${d.g} 값이었다. "${d.late ? '작년에도 저였습니다. 올해는 받아 오라 하십니다.' : '약속하신 가을입니다.'}"`;
-  let c = 0; if (!P.auto) c = yield { ask: '외상 갚을 날', text, month: P.month, options: o.map(x => [x[0], x[1]]) }; const k = (o[c] || o[0])[2]; say(P, text); say(P, `▸ ${(o[c] || o[0])[0]}`, 'pick'); e.due.splice(e.due.indexOf(d), 1);
+  let c = 0; if (!LIFE.AUTO.delegated(P)) c = yield { ask: '외상 갚을 날', text, month: P.month, options: o.map(x => [x[0], x[1]]) }; const k = (o[c] || o[0])[2]; say(P, text); say(P, `▸ ${(o[c] || o[0])[0]}`, 'pick'); e.due.splice(e.due.indexOf(d), 1);
   if (k === 'pay') { P.wealth -= d.v; if (kp) kp.trust = Math.min(5, kp.trust + 1); say(P, '점원은 두 번 세고 나서 붓에 붉은 먹을 찍었다. "행수께서 안부 전하라 하셨습니다. 갚으신 분께만 전하라고요."', 'ok'); }
   else if (k === 'part') { const v = P.wealth * 0.8; P.wealth -= v; d.v = (d.v - v) * 1.1; d.y = P.year + 1; d.late = 1; e.due.push(d); say(P, '점원은 동전까지 세었다. "이만큼은 받은 걸로 적겠습니다. 저도 돌아가서 할 말이 있어야 하니까요."', 'muted'); }
   else if (k === 'late') { d.v *= 1.2; d.y = P.year + 1; d.late = 1; e.due.push(d); if (kp) kp.trust = Math.max(0, kp.trust - 1); say(P, '점원은 적으면서 한 번도 나를 보지 않았다. 돌아가는 뒷모습이 골목 끝에서 한 번 멈추었다가 다시 갔다.', 'muted'); }
@@ -422,7 +422,7 @@ function* owner(P) {
   const e = st(P), i = I(); e.hot = e.hot.filter(h => P.year - h.y <= 6 && B.get(P, h.id)); const h = e.hot.find(x => x.y < P.year); if (!h || P.R() > 0.22) return; const it = B.get(P, h.id); e.hot.splice(e.hot.indexOf(h), 1); const n = i.makeNpc(P, it.lv != null ? '칼을 잃은 집안의 가신' : '약재를 잃은 상단의 호위', null, { age: 41 }), v = Math.max(20, B.def(it).p * 0.35);
   const text = `객잔에서 저녁을 먹는데 맞은편에 ${J(n.name, '이가')} 앉았다. 허락을 구하지는 않았다. ${n.sex === 'f' ? '그 여자는' : '그는'} 내 짐을 턱으로 가리켰다. "${it.lv != null ? '칼집에 긁은 자국이 있을 겁니다. 그 밑에 우리 주인어른 성이 있소.' : '그 함 바닥에 불에 탄 자리가 있을 겁니다. 내 아우가 그 짐을 지키다 죽었소.'}"`;
   const o = [[`함을 열어 ${J(it.n, '을를')} 돌려준다`, '', 'give'], P.wealth >= v ? [`「나도 돈을 치렀소. ${J(money(v), '을를')} 더 낼 테니 이걸로 끝냅시다.」`, '', 'pay'] : null, ['「잘못 보셨소. 이건 내가 산 물건이오.」', '', 'lie'], ['젓가락을 놓고 일어선다', '비무', 'fight']].filter(Boolean);
-  let c = 0; if (!P.auto) c = yield { ask: '물건의 임자', text, month: P.month, who: n, npc: n, options: o.map(x => [x[0], x[1]]) }; else c = o.findIndex(x => x[2] === (P.align >= 0 ? 'give' : 'lie')); const k = (o[c] || o[0])[2]; say(P, text); say(P, `▸ ${(o[c] || o[0])[0]}`, 'pick');
+  let c = 0; if (!LIFE.AUTO.delegated(P)) c = yield { ask: '물건의 임자', text, month: P.month, who: n, npc: n, options: o.map(x => [x[0], x[1]]) }; else c = o.findIndex(x => x[2] === (P.align >= 0 ? 'give' : 'lie')); const k = (o[c] || o[0])[2]; say(P, text); say(P, `▸ ${(o[c] || o[0])[0]}`, 'pick');
   if (k === 'give') { B.take(P, it.id); i.addFame(P, 12); P.align = Math.min(100, (P.align || 0) + 3); i.meet(P, n, '아는 사람'); n.bond = Math.max(n.bond || 0, 12); say(P, `${J(n.name, '은는')} 함을 받아 바닥을 쓸어 보았다. 그러고는 내 밥값을 치르고 나갔다. 문 앞에서 허리를 깊이 숙였다.`, 'ok'); }
   else if (k === 'pay') { P.wealth -= v; it.hot = 0; if (it.pill) it.pill.hot = 0; say(P, `${J(n.name, '은는')} 은자를 세지 않고 소매에 넣었다. "주인어른께는 못 찾았다고 하겠소. 나도 이 짓이 지겹소."`, 'act'); }
   else if (k === 'lie') { if (i.check(P, '지략', 55, 0, '시치미').ok) say(P, `${J(n.name, '은는')} 내 눈을 오래 들여다보다가 일어났다. 찻잔은 입도 대지 않은 채였다.`, 'muted'); else { i.addFame(P, 25, 'infamy'); say(P, `"그럼 열어 보시오." 나는 열지 않았다. ${J(n.name, '은는')} 고개를 끄덕이고 나갔다. 이튿날 객잔 주인이 방을 비워 달라고 했다. 내 이름이 그 상단의 장부에 올랐다는 말도 들었다.`, 'ng'); } }
@@ -477,7 +477,7 @@ ECON.gift = function* (P, n, open = '', extra = null) { // extra: 병장기·땅
   const seen = new Set(), road = way.filter(w => !seen.has(w.x.g) && seen.add(w.x.g)).filter((w, k, a) => k < 4 || k >= a.length - 4);
   if (extra) for (const x of extra.bag) { const k = mine.findIndex(y => x.src === y.id); if (k >= 0) mine.splice(k, 1); }
   if (!mine.length && !road.length && !extra) { say(P, `${open}빈손으로 온 것이 마음에 걸렸지만 줄 만한 것이 없었다.`, 'muted'); return; }
-  if (!P.auto) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', pick: pre ? 'b' + ((extra && extra.bag.find(x => x.src === pre) || {}).id || pre) : null, title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: ((LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 || n.lk9) && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
+  if (!LIFE.AUTO.delegated(P)) c = yield { _mt: extra ? 'gv_pick' : undefined, market: { view: 'gift', pick: pre ? 'b' + ((extra && extra.bag.find(x => x.src === pre) || {}).id || pre) : null, title: extra ? '무엇을 줄까' : undefined, say: extra ? extra.say : undefined, who: n, purse: money(P.wealth), hint: ((LIFE.knowOf ? LIFE.knowOf(P, n) : n.know || 1) >= 3 || n.lk9) && n.likes ? n.likes : null, bag: (extra ? extra.bag : []).concat(mine.map(it => { const d = B.def(it); return { id: it.id, n: it.n, d: d.d || '', ...B.pic(it.n, d), tag: it.from && it.from !== '전에 얻은 것' ? it.from : '', lab: extra ? '가벼운 선물' : undefined }; })), road: road.map((w, k) => { const g = GD[w.x.g]; return { i: k, n: B.name(P, g), d: g.d, ...B.pic(B.name(P, g), g), tag: money(w.x.price), from: w.sh.n }; }) } };
   if (c && c.a === 'leave') { say(P, P._hand9 ? '꺼내려던 것을 도로 짐에 넣었다.' : `${open}선물은 도로 짐에 넣고 안부만 묻고 왔다.`, 'bond'); return; }
   if (extra && c && c.a === 'bag' && extra.pick[c.id]) return extra.pick[c.id];
   let it = null;

@@ -1,5 +1,8 @@
 {
  "checks": [
+    {"run": "check_succession.cjs", "sec": 5},
+    {"run": "check_checkpoint.cjs", "sec": 15},
+    {"run": "check_auto_policy.cjs", "sec": 5},
   {"run": "check_account.cjs", "sec": 1},
   {"run": "check_v4even.cjs", "sec": 50},
   {"run": "check_v4known.cjs", "sec": 5},
