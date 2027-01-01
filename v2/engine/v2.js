@@ -566,7 +566,7 @@ function seats(ctx, y) {
     X.seat[fid] = s || null;
     const age = s ? (s.pid ? y - BY_ID[s.pid].born : s.age + (y - (s.from || y))) : null;
     log[fid] = s ? { name: s.name, pid: s.pid, age } : null;
-    if (s && (!f.leader || f.leader.name !== s.name)) { f.gen = (f.gen || 0) + 1; f.leader = { name: s.name, age, from: y, gen: f.gen, dies: null }; (ctx.leaders[fid] = ctx.leaders[fid] || []).push({ gen: f.gen, name: s.name, from: y, to: null }); }
+    if (s && (!f.leader || f.leader.name !== s.name)) { f.gen = (f.gen || 0) + 1; f.leader = { name: s.name, age, from: y, gen: f.gen, dies: null }; (ctx.leaders[fid] = ctx.leaders[fid] || []).push({ gen: f.gen, name: s.name, from: y, to: null, b: y - age }); }
     else if (s && f.leader) f.leader.age = age;
   }
   // 맹주를 겸하는 문파의 수장: 맹주가 그 문파 사람이면 겹쳐도 된다(위에서 taken에 넣지 않았다)
@@ -695,7 +695,7 @@ function v2PlayerYear(P, put, closed) {
     }
     else if (q.diedY != null && b.alive !== false) { b.alive = false; b.died = q.diedY; }
     const p = BY_ID[b.v2id]; if (p && b.alive !== false) { applyNamedRank(b,p,P.year); v2Fresh(P, b, p); b.age = P.year - p.born; }
-    const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { LIFE.GROW.sync(P, b); b.age = P.year - pq.born; }
+    const pq = b.v2peer && PEER_ID[b.v2id]; if (pq && b.alive !== false) { LIFE.GROW.sync(P, b); b.age = P.year - pq.born; if (P.walks) { const s = seatAt(pq, P.year, ''); if (s && s !== b.role && (b.role === b.seat9 || b.role === roleOf(pq.seat, '') || b.role === seatDoc(pq, P.year, ''))) b.role = s; if (b.role === s) b.seat9 = s; /* 또래는 처음 만난 날의 자리를 평생 달고 있었다. 사건으로 바뀐 자리는 그대로 둔다 */ } }
   }
   for (const n of P.v2.fought || []) if (n.alive === false && n.v2id) { const q = X.people[n.v2id]; if (q && q.diedY == null && killP(w, n.v2id, P.year, 'player')) X.broken.push({ y: P.year, k: 'kill', pid: n.v2id }); }
   P.v2.fought = [];
@@ -1156,7 +1156,20 @@ function epAt(p, y) {
   const from = m ? +(m[1] || m[2]) : p.born + (/노조|노괴|노도|노마|노검|마모|[왕존]$|신$|노$/.test(p.ep) ? 50 : 28); // 해가 적혀 있지 않으면: 늙은이·왕·존의 칭호는 쉰, 보통 별호는 스물여덟부터
   return y >= from ? p.ep : null;
 }
+// 지도 화면의 자리 이름(2027-01-01 사용자: 직책 어긋남 고치기). 적힌 자리가 「화산 삼대제자」뿐이면 쉰이 넘어도 그대로였다. 수장이 되면 그 자리로, 그 밖에는 문파의 세대가 넘어간 만큼 오른 항렬로 부른다
+const HEAD9 = { league: '무림맹 맹주', sado: '사도련 련주' }, GEN9 = ['', '일대제자', '이대제자', '삼대제자', '사대제자', '오대제자'];
 function seatAt(p, y, dflt) {
+  const s = seatDoc(p, y, dflt), P = LIFE._curP; if (!P || !P.walks || y !== P.year) return s;
+  const X = P.world && P.world.v2, a = y - p.born, f = FDEF[p.fid], sat = k => { const h = X && X.seat && X.seat[k]; return !!h && !h.me && h.name === p.name; };
+  for (const k in HEAD9) if (sat(k)) return HEAD9[k];
+  const m = /^(\S+) ([일이삼사오])대제자/.exec(s); if (!f || !m && !/ 사람$/.test(s)) return s;
+  if (sat(p.fid)) return `${f.n} ${LIFE.ED.headTitle(f)}`;
+  if (['sect', 'clan'].includes(f.lad) && P.world.leaders && [...Object.keys(HEAD9), p.fid].some(k => (P.world.leaders[k] || []).some(x => x.name === p.name && x.from <= y))) return `${f.n} ${f.lad === 'clan' ? '원로' : '장로'}`; /* 수장이나 맹주를 지내고 물러난 사람 */
+  if (!m) return s; if (a < 12) return `${f.n} 아이`;
+  if (a >= 50 && LIFE.GROW && X && LIFE.GROW.cellAt(X, p.id, y) >= 15) return `${f.n} 장로`;
+  return `${m[1]} ${GEN9[Math.max(1, '일이삼사오'.indexOf(m[2]) + 1 - LIFE.genShift(P, p.fid, p.born + 12, y))]}`;
+}
+function seatDoc(p, y, dflt) {
   // 해는 첫 마디에서만 읽는다. 뒤에 적힌 맹주나 장문인의 해를 읽어 어른이 된 위소청이 「화산파 사람」으로 남았다(2026-12-26). 첫 마디에 해가 없으면 열다섯부터 그 자리다
   const ps = (W.PEER_SEAT || {})[p.id]; if (ps) { const X = LIFE._curP && LIFE._curP.world && LIFE._curP.world.v2; let v = null; for (const [y0, t, on] of ps) if (on ? X && X.firedSet && X.firedSet[on] != null && y >= X.firedSet[on] : y >= y0) v = t; /* 자리가 매인 사건이 난 해가 곧 그 자리의 해다 */ if (v) return v; } // 또래가 자라서 맡는 자리(v2/data/turning.js)
   const all = String(p.seat || ''), m = all.split('.')[0].match(/\((\d{4})~/) || (y - p.born < 15 && all.match(/\((\d{4})~/));

@@ -12,6 +12,7 @@ const server = http.createServer((req, res) => { const f = path.resolve(root, '.
   const rows = [], errors = [], context = await browser.newContext({ viewport: { width: 1047, height: 901 } });
   try {
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
+    const openActions = async () => { await p.locator('#v4here .p').click(); await p.waitForSelector('#v4here.open'); await p.waitForTimeout(100); const more = p.locator('#v4here [data-h]').filter({ hasText: '다른 할 일' }); if (await more.count() && await more.first().isVisible()) await more.first().click(); };
     console.log('open'); await p.goto(`http://127.0.0.1:${server.address().port}/v4/index.html`, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.V4 && V4.flow && typeof startLife === 'function');
     console.log('loaded'); await p.evaluate(() => startLife({ start: 'il', seed: 731 }));
@@ -24,9 +25,9 @@ const server = http.createServer((req, res) => { const f = path.resolve(root, '.
     for (const [width, height] of [[1047, 901], [1280, 720], [800, 600], [640, 480]]) {
       await p.setViewportSize({ width, height }); await p.waitForTimeout(300);
       await p.evaluate(() => { V4.flow.pause(false); V4.flow.free = true; V4.flow.goal = null; V4.flow.hike = null; V4.flow.paint(); });
-      await p.locator('#v4here .p').click(); await p.waitForTimeout(400);
-      const state = await p.evaluate(() => { const e = document.querySelector('#v4here.open .card'), r = e && e.getBoundingClientRect(); return r && { x: r.x, y: r.y, right: r.right, bottom: r.bottom, tabs: [...e.querySelectorAll('[role=tab]')].map(b => b.textContent), visible: r.x >= 0 && r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight }; });
-      rows.push({ case: 'BUG-003', width, height, state, ok: !!(state && state.visible) });
+      await openActions(); await p.waitForTimeout(400);
+      const state = await p.evaluate(() => { const e = document.querySelector('#v4here.open .card'), r = e && e.getBoundingClientRect(); return r && { transform: e.parentElement.style.transform, parentX: e.parentElement.getBoundingClientRect().x, offset: e.offsetLeft, scrollX, hudX: document.querySelector('#v4hud').getBoundingClientRect().x, viewX: V4.stage.view().el.getBoundingClientRect().x, x: r.x, y: r.y, right: r.right, bottom: r.bottom, tabs: [...e.querySelectorAll('[role=tab]')].map(b => b.textContent), visible: r.x >= 0 && r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight }; });
+      rows.push({ case: 'BUG-003', width, height, state, ok: !!(state && state.visible && state.tabs.length >= 3) });
       console.log('menu', width, state);
       await p.screenshot({ path: path.join(out, `${phase}-menu-${width}.png`) });
       if (width === 640) {
@@ -58,7 +59,7 @@ const server = http.createServer((req, res) => { const f = path.resolve(root, '.
     await p.evaluate(() => { const S = V4.stage; window.feedbackFood = S.add({ id: S.me.id, x: S.me.x + 8, y: S.me.y, cm: 168, n: '만두집', kind: 'man', fix: 1, a: 1, post: ['man', [], '만두를 사 먹는다', '만두를 받았다.'] }); });
     for (const age of [7, 8]) {
       await p.evaluate(age => { Game.P.age = age; V4.flow.here(true); V4.flow.paint(); }, age);
-      await p.locator('#v4here .p').click(); await p.locator('[data-t9=shop]').click();
+      await openActions(); await p.locator('[data-t9=shop]').click();
       const state = await p.evaluate(() => { const b = [...document.querySelectorAll('#v4here [data-h]')].find(b => b.textContent.includes('만두를 사 먹는다')); return b && { text: b.textContent, disabled: b.classList.contains('no') }; });
       rows.push({ case: 'BUG-011', age, state, ok: !!state && state.disabled === (age < 8) });
       await p.screenshot({ path: path.join(out, `${phase}-food-${age}.png`) });
