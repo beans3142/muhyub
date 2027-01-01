@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5f4e765d319f579355adac71c81ca812c0ee1ea46f6da99f4b99cf3cf4018f42`
+런타임 지문: `5958e9fdd3de0a0d3b43fd64a4d19955b877805bac3768da8e4d465c55ee3565`
 
 ## 도메인별 핵심 경로
 
@@ -1323,7 +1323,7 @@ base: `(없음)`
 | [engine/relationships/known.js](../../../engine/relationships/known.js) | 93 | v2/index.html #742 |
 | [engine/relationships/looks.js](../../../engine/relationships/looks.js) | 161 | v2/index.html #280 |
 | [engine/relationships/marry.js](../../../engine/relationships/marry.js) | 502 | v2/index.html #281 |
-| [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 132 | v2/index.html #857 |
+| [engine/relationships/npcchat.js](../../../engine/relationships/npcchat.js) | 133 | v2/index.html #857 |
 | [engine/relationships/npcreg.js](../../../engine/relationships/npcreg.js) | 69 | v2/index.html #850 |
 | [engine/relationships/npcsay.js](../../../engine/relationships/npcsay.js) | 304 | v2/index.html #851 |
 | [engine/relationships/persona.js](../../../engine/relationships/persona.js) | 85 | v2/index.html #163 |
@@ -1484,7 +1484,7 @@ base: `(없음)`
 | [v2/engine/activities/hearsay.js](../../../v2/engine/activities/hearsay.js) | 133 | v2/index.html #611 |
 | [v2/engine/activities/leadbit.js](../../../v2/engine/activities/leadbit.js) | 73 | v2/index.html #537 |
 | [v2/engine/activities/leadborn.js](../../../v2/engine/activities/leadborn.js) | 81 | v2/index.html #459 |
-| [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 582 | v2/index.html #535 |
+| [v2/engine/activities/leadev.js](../../../v2/engine/activities/leadev.js) | 584 | v2/index.html #535 |
 | [v2/engine/activities/milk.js](../../../v2/engine/activities/milk.js) | 69 | v2/index.html #626 |
 | [v2/engine/activities/outing.js](../../../v2/engine/activities/outing.js) | 250 | v2/index.html #550 |
 | [v2/engine/activities/partings.js](../../../v2/engine/activities/partings.js) | 202 | v2/index.html #553 |
@@ -1549,6 +1549,7 @@ base: `(없음)`
 | [v4/cast_worker.js](../../../v4/cast_worker.js) | 6 | 직접 src 목록 없음 |
 | [v4/chase.js](../../../v4/chase.js) | 165 | 직접 src 목록 없음 |
 | [v4/chat.js](../../../v4/chat.js) | 25 | 직접 src 목록 없음 |
+| [v4/chatmore.js](../../../v4/chatmore.js) | 20 | 직접 src 목록 없음 |
 | [v4/days.js](../../../v4/days.js) | 66 | 직접 src 목록 없음 |
 | [v4/deeds.js](../../../v4/deeds.js) | 37 | 직접 src 목록 없음 |
 | [v4/ds.css](../../../v4/ds.css) | 46 | 직접 src 목록 없음 |
@@ -1587,9 +1588,11 @@ base: `(없음)`
 | [v4/meet.js](../../../v4/meet.js) | 192 | 직접 src 목록 없음 |
 | [v4/mood.js](../../../v4/mood.js) | 58 | 직접 src 목록 없음 |
 | [v4/more.js](../../../v4/more.js) | 21 | 직접 src 목록 없음 |
+| [v4/more/chat.js](../../../v4/more/chat.js) | 842 | 직접 src 목록 없음 |
 | [v4/more/often.js](../../../v4/more/often.js) | 257 | 직접 src 목록 없음 |
-| [v4/more/often2.js](../../../v4/more/often2.js) | 184 | 직접 src 목록 없음 |
-| [v4/more/often3.js](../../../v4/more/often3.js) | 94 | 직접 src 목록 없음 |
+| [v4/more/often2.js](../../../v4/more/often2.js) | 191 | 직접 src 목록 없음 |
+| [v4/more/often3.js](../../../v4/more/often3.js) | 663 | 직접 src 목록 없음 |
+| [v4/more/often4.js](../../../v4/more/often4.js) | 343 | 직접 src 목록 없음 |
 | [v4/more/wisocheong.js](../../../v4/more/wisocheong.js) | 683 | 직접 src 목록 없음 |
 | [v4/mourn.js](../../../v4/mourn.js) | 70 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
@@ -2490,7 +2493,7 @@ base: `(없음)`
 | [tools/checks/check_named.js](../../../tools/checks/check_named.js) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_nature.cjs](../../../tools/checks/check_nature.cjs) | 52 | 직접 src 목록 없음 |
 | [tools/checks/check_new_text.cjs](../../../tools/checks/check_new_text.cjs) | 19 | 직접 src 목록 없음 |
-| [tools/checks/check_npc_chat.cjs](../../../tools/checks/check_npc_chat.cjs) | 45 | 직접 src 목록 없음 |
+| [tools/checks/check_npc_chat.cjs](../../../tools/checks/check_npc_chat.cjs) | 49 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_seat.js](../../../tools/checks/check_npc_seat.js) | 19 | 직접 src 목록 없음 |
 | [tools/checks/check_npc_voice.cjs](../../../tools/checks/check_npc_voice.cjs) | 70 | 직접 src 목록 없음 |
 | [tools/checks/check_old_save.cjs](../../../tools/checks/check_old_save.cjs) | 9 | 직접 src 목록 없음 |
@@ -2598,7 +2601,7 @@ base: `(없음)`
 | [tools/lib/split.cjs](../../../tools/lib/split.cjs) | 39 | 직접 src 목록 없음 |
 | [tools/maintenance/build_site.py](../../../tools/maintenance/build_site.py) | 68 | 직접 src 목록 없음 |
 | [tools/maintenance/check_repository.py](../../../tools/maintenance/check_repository.py) | 77 | 직접 src 목록 없음 |
-| [tools/maintenance/choice_gaps.cjs](../../../tools/maintenance/choice_gaps.cjs) | 26 | 직접 src 목록 없음 |
+| [tools/maintenance/choice_gaps.cjs](../../../tools/maintenance/choice_gaps.cjs) | 28 | 직접 src 목록 없음 |
 | [tools/maintenance/fix_linebook.py](../../../tools/maintenance/fix_linebook.py) | 9 | 직접 src 목록 없음 |
 | [tools/maintenance/stamp.js](../../../tools/maintenance/stamp.js) | 12 | 직접 src 목록 없음 |
 | [tools/metrics/_sitscan.js](../../../tools/metrics/_sitscan.js) | 18 | 직접 src 목록 없음 |

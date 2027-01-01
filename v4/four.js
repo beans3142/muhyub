@@ -79,7 +79,7 @@ const run0 = LIFE.run; LIFE.run = function* (P) {
   while (!r.done) { const v = r.value;
     if (!P.walks || P.auto || !v) { r = g.next(yield v); continue; }
     if (v.talk) { const s = v.talk; if (pre) { s.beats = pre.concat(s.beats || []); pre = null; }
-      const x = s.opts && s.opts.length > 1 && !s.input ? F.ways(P, { who: s.npc, beats: s.beats, title: s.title }, s.opts, 1) : []; if (!x.length) { const a = yield v; if (s.opts && s.opts.length > 1 && Number.isInteger(a)) feel(P, s.opts[a], s.npc); r = g.next(a); continue; }
+      const x = s.opts && s.opts.length > 1 && !s.input ? F.ways(P, { who: s.npc, beats: s.beats, title: s.title }, s.opts, 1).filter(y => !(s.need && (y.w.cut || y.w.go === 'slay')) /* 사건이 답을 기다리면 여기서 맺지 않는다 */) : []; if (!x.length) { const a = yield v; if (s.opts && s.opts.length > 1 && Number.isInteger(a)) feel(P, s.opts[a], s.npc); r = g.next(a); continue; }
       const n0 = s.opts.length, a = yield { talk: Object.assign({}, s, { opts: s.opts.concat(x.map(y => y.t)), go: s.go ? s.go.concat(x.map(() => null)) : s.go }) }, y = Number.isInteger(a) && a >= n0 ? x[a - n0] : null; if (!y) { feel(P, s.opts[a], s.npc); r = g.next(a); continue; } feel(P, y.t, s.npc, y);
       const rs = yield* F.go(P, y, s.npc, { ask: s.title || '', text: (s.beats || []).map(b => b.t || '').join(' '), options: s.opts.map(t => [t]) }); if (!P.alive) { r = g.next('cut'); continue; } pre = rs.map(t => ({ t })); for (const b of pre) { const l = tell(P, b.t, 'bond'); if (l) l._tt = 1; } r = g.next(y.cut ? 'cut' : F.base(y, s.opts)); continue; }
     if (!Array.isArray(v.options) || !v.ask || F.free(v) || v.sys && !v.fork || v.options.length < 2) { r = g.next(yield v); continue; }

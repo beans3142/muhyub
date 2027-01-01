@@ -89,6 +89,7 @@ CH.render = function (c, u, hd) {
       const pol = POLI(c.rel.reg) && !hd.h.말; let t = NV.speak(c, { h: hd.h, t: (pol || c.rel.reg === 'hage' || c.sai === '짝' || c.sai === '연인') && !hd.h.말 ? swap(m[2], p => (p ? `{너:${p}}` : '{너}')) : m[2] }); if (t == null) { bad = bad || '그: ' + m[2]; continue; } if (pol) t = neat(t);
       out.push(`${c.n.name}${m[1] ? `(${NV.fill(c, m[1])})` : ''}: ${t}`); continue;
     }
+    if (l.startsWith('나: ')) { const y = mine(c, NV.fill(c, l.slice(3)), hd.h.말 === '라'); if (y == null) { bad = bad || l; continue; } out.push(`나: ${y}`); continue; } // 덧길(v4/chatmore.js)에서 내가 되받는 말
     out.push(/^[#~]|^->/.test(l) ? l : NV.fill(c, l));
   }
   CH.why = bad; return bad ? null : out.join('\n');

@@ -528,7 +528,7 @@ function* run0(P, c, src, { id, ev, title, bg = null, here = false, pre = null, 
   let hid = !!(n && c.e && c.e.first === true && out.some(b => (b.k === 'nar' || b.k === 'say') && b.t.includes(n.name)));
   const veil = c.e && c.e.v4 ? LV.veil(P, out, c.e) : null; // v4의 장면은 거기 나오는 사람 모두에게 같은 규칙을 댄다
   if (pre) { beats.push({ t: pre }); log(pre); } // 먼 길을 나선 까닭
-  const seg = (opts, end) => { const q = { id, ev, title, full, at: c.at || null, npc: n, beast: c.e && c.e.beast ? fill(c, c.e.beast) : undefined /* 말없이 서 있는 짐승(ui/beastart.js) */, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null, go: opts ? opts.map(o => o.to) : null /* 갈래 이름(engine/events/selfact.js) */ }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
+  const seg = (opts, end) => { const q = { id, ev, title, full, at: c.at || null, npc: n, beast: c.e && c.e.beast ? fill(c, c.e.beast) : undefined /* 말없이 서 있는 짐승(ui/beastart.js) */, first, here, end: !!end, bg, bond: c.dBond, beats, opts: opts ? opts.map(o => fill(c, o.t)) : null, go: opts ? opts.map(o => o.to) : null /* 갈래 이름(engine/events/selfact.js) */, need: opts ? LV.needs(out, label, opts) : false /* 사건이 이 답을 기다린다(v4/four.js) */ }; beats = []; first = false; c.dBond = 0; return { talk: q }; };
   const jump = t => { if (t === '끝') return out.length; if (label[t] == null) throw Error(`대본 갈래 없음: ${id} ${ev} ${t}`); return label[t]; };
   while (k < out.length && guard++ < 900) {
     let x = out[k++];
@@ -570,6 +570,8 @@ LV.names = nm => { const w = nm.split(' '), l = [nm]; if (w.length === 2) { if (
 // 부르는 말뿐인 사람(좌판 주인, 서고 지기)은 가릴 이름이 없다. 부름글이 이름을 부르면 나도 아는 사람이다
 LV.calls = (w, e) => / (할멈|주인|지기)$/.test(w) || !!(e && e.call) && LV.names(w).some(x => e.call.includes(x));
 // 서술이 이름을 먼저 부르면 나는 그 사람을 알고 있던 것이다(「연두가 내 어깨를 건드렸다」). 이름을 밝히는 서술(「연두의 아버지 여 씨였다」)만 소개로 친다. 낯선 사람은 제 입으로 이름을 대게 쓴다
+// 물음의 길마다 답(out:)이 있으면 사건이 그 답으로 다음 자리를 정한다. 답 없이 맺으면 안 된다
+LV.needs = (out, label, opts) => opts.length > 1 && opts.every(o => { for (let j = (label[o.to] ?? out.length) + 1; j < out.length && out[j].k !== 'label' && out[j].k !== 'ask'; j++) if (out[j].k === 'fx' && out[j].fx.out) return true; return false; });
 const knownBy = (out, w) => { const l = LV.names(w), has = t => l.some(x => t.includes(x)), intro = t => l.some(x => new RegExp(x + '(이었|였|이라|라고|라는|이다|다\\.)').test(t)); let trunk = false, seg = null, told = false; for (const b of out) { if (b.k === 'label') { if (seg === null) trunk = told; seg = b; told = trunk; continue; } if ((b.k !== 'nar' && b.k !== 'say') || told || !has(b.t)) continue; if (b.k === 'nar' && !intro(b.t)) return true; told = true; } return false; };
 LV.veil = (P, out, e) => { const T = P.scn = P.scn || { done: {}, live: null, tags: [], last: 0 }, know = T.know = T.know || [], said = out.filter(b => b.k === 'nar' || b.k === 'say').map(b => b.t).join('\n'), who = [...new Set(out.filter(b => b.k === 'say').map(b => b.who))].filter(w => w !== '나' && w !== '???' && !/^\{/.test(w) && !/^(아버지|어머니)$/.test(w) && LV.names(w).some(x => said.includes(x)) && !LV.calls(w, e) && !knownBy(out, w));
   return { hear: t => { for (const w of who) if (!know.includes(w) && LV.names(w).some(x => t.includes(x))) know.push(w); }, hid: w => who.includes(w) && !know.includes(w) && !((LIFE.SIDE && LIFE.SIDE.byName(P, w) || {}).rels || []).length /* 이미 아는 사이 */ }; };
