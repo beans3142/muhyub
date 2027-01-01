@@ -6,8 +6,8 @@
 (function (G) {
 'use strict';
 const L = G.LIFE, CH = L && L.CHAT; if (!CH) return;
-const T = CH.MORE = {}, JO = { 이: '이가', 은: '은는', 을: '을를', 과: '과와' };
-CH.more = text => { let l = null, o = null; for (const raw of text.split('\n')) { const s = raw.trim(); if (!s) continue; if (s.startsWith('=== ')) { const [id, k] = s.slice(4).split('/'); l = (T[id] = T[id] || []); l.at = (+k || 1) - 1; o = null; } else if (s[0] === '*') l.push(o = { at: l.at, t: s.slice(1).trim(), s: [] }); else o.s.push(s.replace(/(\{[a-z]+:)(이|은|을|과)\}/g, (x, a, j) => a + JO[j] + '}')); } };
+const T = CH.MORE = {}, JO = { 이: '이가', 은: '은는', 을: '을를', 과: '과와' }, jo = s => s.replace(/(\{[a-z]+:)(이|은|을|과)\}/g, (x, a, j) => a + JO[j] + '}');
+CH.more = text => { let l = null, o = null; for (const raw of text.split('\n')) { const s = raw.trim(); if (!s) continue; if (s.startsWith('=== ')) { const [id, k] = s.slice(4).split('/'); l = (T[id] = T[id] || []); l.at = (+k || 1) - 1; o = null; } else if (s[0] === '*') l.push(o = { at: l.at, t: jo(s.slice(1).trim()), s: [] }); else o.s.push(jo(s)); } };
 // 그 편의 물음마다 마지막 길이 있는 줄
 const asks = ls => { const o = []; ls.forEach((l, i) => { if (l[0] === '*' && (ls[i + 1] || '')[0] !== '*') o.push(i); }); return o; };
 const r0 = CH.render;

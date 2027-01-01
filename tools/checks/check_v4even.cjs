@@ -12,9 +12,9 @@ const run = f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8')
 for (const m of fs.readFileSync(path.join(root, 'v2/index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)) if (/^(data|engine|v2\/data|v2\/engine)\//.test(m[1])) run(m[1]);
 const LIFE = G.LIFE; LIFE.init(); LIFE.POOL.MAX = 6; LIFE.POOL.SAME = 1; G.V4 = { town: { shops: [1, 2, 3, 4] } };
 for (const f of ['later', 'more', 'heart_book', 'heart', 'known', 'four', 'four_asks', 'four_me', 'four_mix', 'four_name', 'mourn', 'nest', 'garb', 'hands', 'fauna_draw', 'fauna_more', 'fauna', 'hunt']) run(`v4/${f}.js`);
-for (const m of fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/(?:more|scenes?)(?:\/\w+)?\.js)'/g)) run(m[1]);
+for (const m of fs.readFileSync(path.join(root, 'v4/index.html'), 'utf8').matchAll(/'(v4\/(?:more|chatmore|scenes?)(?:\/\w+)?\.js)'/g)) run(m[1]);
 const plain = t => String(t == null ? '' : t).replace(/<[^>]+>/g, ''), lab = o => plain(Array.isArray(o) ? o[0] : o), O = LIFE.POOL;
-const GAPS = 2355;
+const GAPS = 2569; // 2027-01-01에 세는 범위를 들은 이야기(hear)와 이별(up·down) 대본까지 넓혔다. 그전 셈으로는 2355가 2300 안팎으로 줄었다
 const shown = (P, q, l) => l, free = q => LIFE.FOUR.free(q);
 const bad = new Map(), few = new Map(), hits = { 물음: 0, 섞: 0, 나: 0, 이름: 0, 칼: 0 }, count = {}, t0 = Date.now(), ST = ['jeong', 'shaolin', 'namgung', 'tang', 'sa', 'nokrim', 'river', 'ma', 'bingung', 'guan', 'il', 'village']; let lives = 0;
 const see = (P, q, l, ask) => { const v = shown(P, q, l), n = v.length; count[n] = (count[n] || 0) + 1; if (n < 4 && !(q.options && free(q) || q.sys && !q.fork)) { const k = `${plain(ask).slice(0, 24)}: ${v.map(o => lab(o).slice(0, 26)).join(' / ')}`; few.set(k, (few.get(k) || 0) + 1); } const t = v.map(lab); if (n > 8) bad.set(`여덟을 넘음: ${t.join(' / ')}`, 1); if (new Set(t).size < n && !free(q)) bad.set(`같은 글이 둘: ${t.join(' / ')}`, 1); for (const x of t) if (/\{|undefined|\bnull\b/.test(x)) bad.set(`덜 채운 글: ${x}`, 1); return v; };

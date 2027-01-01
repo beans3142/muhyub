@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `5958e9fdd3de0a0d3b43fd64a4d19955b877805bac3768da8e4d465c55ee3565`
+런타임 지문: `8fb6a6166aa77038f046a734a6a4cff08bee56cd7850f6f24757e42a089b4716`
 
 ## 도메인별 핵심 경로
 
@@ -1593,6 +1593,8 @@ base: `(없음)`
 | [v4/more/often2.js](../../../v4/more/often2.js) | 191 | 직접 src 목록 없음 |
 | [v4/more/often3.js](../../../v4/more/often3.js) | 663 | 직접 src 목록 없음 |
 | [v4/more/often4.js](../../../v4/more/often4.js) | 343 | 직접 src 목록 없음 |
+| [v4/more/often5.js](../../../v4/more/often5.js) | 441 | 직접 src 목록 없음 |
+| [v4/more/often6.js](../../../v4/more/often6.js) | 279 | 직접 src 목록 없음 |
 | [v4/more/wisocheong.js](../../../v4/more/wisocheong.js) | 683 | 직접 src 목록 없음 |
 | [v4/mourn.js](../../../v4/mourn.js) | 70 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
