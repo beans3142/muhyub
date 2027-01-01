@@ -210,6 +210,7 @@ V2.arcScene = function* (P, q, mo) {
   // 그사이 처지가 바뀌었으면(고향을 떠났다, 소속이 바뀌었다) 접는다. 다음 해에 다시 맞으면 온다
   // 접힌 장면은 까닭을 남긴다(점검용)
   const drop = why => { delete P.v2.arc[a.id]; (P.v2.arcDrop = P.v2.arcDrop || []).push({ id: a.id, y: P.year, why }); };
+  if (a.npc && a.npc.v2 && V2.isPlayer(P, a.npc.v2)) return drop('player');
   if (!whoOk(P, a, true) || P.jail || P.captivity) return drop('who');
   // 그 해를 넘겨 밀린 장면은 버린다(2026-12-13 QA: 전선에 나가 있던 1509년의 원정대 차출이 1511년에 나왔다). 이미 전쟁 연계로 전선에 있는 몸에는 차출·소집 장면을 꺼내지 않는다
   if (P.year > a.y[1] + (LIFE.FRONT ? LIFE.FRONT.shift(X, a) : 0)) return drop('late');

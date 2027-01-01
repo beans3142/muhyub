@@ -33,6 +33,7 @@ function mine(P) {
 }
 // 어느 자리에서 만나나. 원수진 편(정파와 마교)끼리는 이렇게 마주 앉지 않는다
 CT.kindOf = function (P, p) {
+  if (V2.isPlayer(P, p.id)) return null;
   const d = realmOf(P, p) - P.realm, s = side(p), f = P.member && LIFE.facDef(P.member.fid), g = p.fid && LIFE.facDef(p.fid);
   if (s === '마' || f && f.t === '마' || f && f.id === p.fid) return null;
   if (R.isTop(p, P.year) && d >= 0) return null; // 큰 세력의 수장은 객잔이나 골목에서 혼자 사람을 기다리지 않는다

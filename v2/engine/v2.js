@@ -4,6 +4,9 @@
 (function (G) {
 const LIFE = G.LIFE, W = G.V2_WORLD, V2 = G.V2 = {};
 const I = () => LIFE._in;
+// 계승한 명부 인물은 지금의 주인공이다. 별도의 만남·성장·예정된 죽음으로 복제하지 않는다.
+V2.isPlayer = (P, who) => { const id = who && typeof who === 'object' ? who.v2id || who.id : who; return !!(P && P.v2 && P.v2.playerId && (P.v2.playerId === id || (V2.BY_NAME && V2.BY_NAME[id] || {}).id === P.v2.playerId)); };
+V2.syncPlayer = P => { const X = P && P.world && P.world.v2, id = P && P.v2 && P.v2.playerId, q = X && X.people[id]; if (!q) return; X.P = P; q.diedY = P.alive ? null : P.year; q.cause = P.alive ? null : P.causeKind || 'life'; };
 const V1WS = G.WORLDSIM, CREATE0 = LIFE.create;
 
 // ---------- 도우미 ----------
@@ -64,7 +67,7 @@ const MATE_ROLE = /^(동료|같은 항렬 동문|같은 반 (?:사제|사매|사
 function castPeer(P, X, b) {
   b._v2cast = true;
   const rc = P.v2.castY || (P.v2.castY = {}); const used = new Set((P.bonds || []).filter(x => x.v2id).map(x => x.v2id).concat(Object.keys(rc).filter(k => rc[k] >= P.year - 1))), by = P.year - P.age;
-  const ok = q => !used.has(q.id) && X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year - 6 && (q.sex === (b.sex || 'm')) && hasJong(q.name.slice(-1)) === hasJong(b.name.slice(-1));
+  const ok = q => !V2.isPlayer(P, q.id) && !used.has(q.id) && X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year - 6 && (q.sex === (b.sex || 'm')) && hasJong(q.name.slice(-1)) === hasJong(b.name.slice(-1));
   let pool = [];
   if (MATE_ROLE.test(b.role || '') && P.member) pool = PEERS.filter(q => q.fid === P.member.fid && Math.abs(q.born - by) <= 6 && ok(q));
   else if (KID_ROLE.test(b.role || '') && CHILD_PEERS[P.v2.start]) pool = PEERS.filter(q => CHILD_PEERS[P.v2.start](q) && Math.abs(q.born - by) <= 4 && ok(q));
@@ -408,7 +411,7 @@ function condFail(ctx, e) {
   return null;
 }
 function killP(ctx, pid, y, cause) {
-  const X = ctx.v2, q = X.people[pid]; if (!q || q.diedY != null) return false;
+  const X = ctx.v2, q = X.people[pid]; if (!q || q.diedY != null || V2.isPlayer(X.P, pid)) return false;
   q.diedY = y; q.cause = cause;
   const nm = (G.NAMED || []).find(n => n.v2id === pid); if (nm) nm.died = y;
   return true;
@@ -583,7 +586,7 @@ V2.START_IDS = W.START_IDS;
 V2.STARTS = W.STARTS;
 V2.startOf = P => W.STARTS[P.v2.start] || {}; // 마을에서 난 생은 v2/engine/spawn.js가 덮는다
 V2.create = function (o = {}) {
-  if (o.successor) { const P = LIFE.successor(o.successor.previous, o.successor.id, o.legacy); CUR = { seed: P.seed, start: P.v2.start, P }; return P; }
+  if (o.successor) { const P = LIFE.successor(o.successor.previous, o.successor.id, o.legacy); CUR = { seed: P.seed, start: P.v2.start, P }; V2.syncPlayer(P); return P; }
   const seed = o.seed ?? Math.floor(Math.random() * 1e9), sp = o.start === 'village' && LIFE.SPAWN ? LIFE.SPAWN.pick(seed, o.wish) : null; // 이름 없는 마을(v2/engine/world/spawn.js)
   const st = sp || W.STARTS[o.start] || W.STARTS.jeong;
   for (const id of MANAGED) if (FDEF[id] && ORIG_N[id]) FDEF[id].n = ORIG_N[id];
@@ -777,7 +780,7 @@ function placeDue(P, put, closed) {
 // 주연 곁의 삶(2026-12-10 사용자): 같은 문에서 자라는 주연(인물 문서 lives·cast에 오른 사람)은 사형제·동료로 엮인다.
 // 엮인 뒤의 일(시기, 우정, 겨룸)은 ver 1의 인연 사건이 굴린다. 전선에 나가면 그 전선을 이끄는 주연을 본다
 const LEADS = PEOPLE.filter(p => /lives|cast/.test(p.src || ''));
-const leadAlive = (P, p) => { const q = P.world && P.world.v2 && P.world.v2.people[p.id]; return p.born <= P.year && !(q && q.diedY != null && q.diedY <= P.year); };
+const leadAlive = (P, p) => { const q = P.world && P.world.v2 && P.world.v2.people[p.id]; return !V2.isPlayer(P, p.id) && p.born <= P.year && !(q && q.diedY != null && q.diedY <= P.year); };
 function leadsOfHouse(P) {
   const m = P.member; if (!m || !P.v2) return;
   const done = P.v2.leadMet = P.v2.leadMet || {};
@@ -1179,6 +1182,7 @@ function seatDoc(p, y, dflt) {
 }
 function v2Fresh(P, n, p) { n.epithet = epAt(p, P.year); n.role = seatAt(p, P.year, n.role || '고수'); }
 function meetV2(P, p, rel) {
+  if (!p || V2.isPlayer(P, p.id)) return null;
   const i = I();
   if ((P.bonds || []).some(b => b.v2id === p.id)) { const b = P.bonds.find(x => x.v2id === p.id); v2Fresh(P, b, p); if (rel) i.meet(P, b, rel); return b; }
   const n = i.makeNpc(P, seatAt(p, P.year, '고수'), [0, 0], { name: p.name, sex: p.sex, band: [Math.max(0, realmAt(p, P.year)), Math.max(0, realmAt(p, P.year))] });
@@ -1245,7 +1249,7 @@ const CHILD_PEERS = {
 function peerIntro(P, X) {
   // 도청하는 2026-12-26에 화산에서 종남으로 옮겼다. 그 전에 저장한 생에서 만난 사람도 소속을 맞춘다
   for (const b of P.bonds || []) if (b.v2id === 'pr_do_cheongha' && b.fid === 'huashan') { b.fid = 'zhongnan'; b.org = (FDEF.zhongnan || {}).n; }
-  const i = I(), alive = q => X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year;
+  const i = I(), alive = q => !V2.isPlayer(P, q.id) && X.people[q.id] && X.people[q.id].diedY == null && q.born <= P.year;
   if (!P.v2.kidPeers && P.age >= 7 && !P.captivity && !P.jail && P.place===(V2.startOf(P)||{}).home && !P.flags.leftHome) {
     P.v2.kidPeers = true;
     const pool = PEERS.filter(q => CHILD_PEERS[P.v2.start] && CHILD_PEERS[P.v2.start](q) && alive(q) && Math.abs(q.born - (P.year - P.age)) <= 4);
@@ -1276,6 +1280,7 @@ function peerFace(P, b, q) {
   if (!(P.faceMemo instanceof Map)) P.faceMemo = new Map(); if (!P.faceMemo.has(q.name)) P.faceMemo.set(q.name, { id, sex: q.sex, st: 2, dis: false, weak: false });
 }
 function meetPeer(P, q, rel) {
+  if (!q || V2.isPlayer(P, q.id)) return null;
   const i = I();
   let b = (P.bonds || []).find(x => x.v2id === q.id);
   if (!b) {
@@ -1381,6 +1386,7 @@ LIFE.run = function* (P) {
     if (keep && keep.length < v.options.length && keep.length >= 2) { let vv = Object.assign({}, v, { options: keep.map(j => v.options[j]) }); if (LIFE.V3) vv = LIFE.V3.recountMenu(vv); const a = yield vv; r = g.next(a == null || typeof a !== 'number' ? a : keep[a] != null ? keep[a] : a); const L = P.log && P.log[P.log.length - 1]; if (L && L.lines) for (const x of L.lines.slice(-6)) if (x && typeof x.t === 'string' && /^고를 수 있던 길: /.test(x.t)) x.t = x.t.split(' · ').filter(w => !/수소문한다/.test(w)).join(' · ').replace(/^고를 수 있던 길: 수소문한다[^·]*(· )?/, '고를 수 있던 길: '); continue; }
     const a = yield v; if (P.v2) LIFE.DIR.picked(P, a); if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /호법을 서 준다/.test(String(Array.isArray(o) ? o[0] : o && o.t || '')))) P.v2.exPick = a; if (P.v2 && v && v.ask === '영약의 차례' && (v.options || []).some(o => /혼자 문을 걸어 잠그고 먹는다/.test(String(Array.isArray(o) ? o[0] : o && o.t || ''))) && v.options && v.options[a]) P.v2.exMeT = String(Array.isArray(v.options[a]) ? v.options[a][0] : v.options[a].t || ''); r = g.next(a);
   }
+  V2.syncPlayer(P);
   scrubLog(P);
   return r.value;
 };

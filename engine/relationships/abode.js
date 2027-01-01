@@ -60,6 +60,12 @@ AB.kinState = function (P, n) {
 };
 AB.kin = P => (P.bonds || []).filter(isKin);
 AB.together = P => AB.kin(P).filter(n => AB.kinState(P, n) === '한집');
+// 직접 물건을 건네는 자리. 길 위에서는 고향의 식구가 아니라 실제 동행자만 곁에 있다.
+AB.present = (P, n) => {
+  if (!n || n.alive === false || n.captive || n.missing || n.gone || n.jail) return false;
+  if (P.road) return n.id === P.comp || (P.road.with || []).includes(n.id);
+  return AB.kinState(P, n) === '한집';
+};
 AB.alive = P => AB.kin(P).filter(n => ['한집', '따로'].includes(AB.kinState(P, n)));
 AB.raiser = function (P, n) {
   if (!n || !has(n, '자식') || n.alive === false) return null;

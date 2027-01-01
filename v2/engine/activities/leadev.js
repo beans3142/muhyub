@@ -25,7 +25,7 @@ const sameOf = (P, id) => { const t = turnedOf(P, id), n = bondOf(P, id); if (t 
 // 대본에서 말하는 다른 사람이 이미 죽었으면 그 장면은 열지 않는다(「신발 벗어요」에서 다섯 해 전에 죽은 울가르가 말했다)
 const SPK = new WeakMap(), speakers = e => { let l = SPK.get(e); if (!l) { const t = [e.play].concat((e.cases || []).map(k => k.play)).filter(x => typeof x === 'string').join('\n'); SPK.set(e, l = [...new Set([...t.matchAll(/^(?:\[[^\]\n]*\] ?)*([가-힣]{2,4})(?:, [^:\n]{1,30}|\([^)\n]*\))?: /gm)].map(m => m[1]))]); } return l; };
 const gone = (P, e) => { const D = (P.bonds || []).filter(b => b.alive === false && b.v2id); if (!D.length || e.dead) return false; const l = speakers(e); return D.some(b => l.includes(b.name)); };
-const alive = (P, id) => { const p = PERSON[id], n = bondOf(P, id), d = deadY(P, id); return !!p && p.born <= P.year && !(d != null && d <= P.year) && !(n && (n.alive === false || n.missing || n.captive)); };
+const alive = (P, id) => { const p = PERSON[id], n = bondOf(P, id), d = deadY(P, id); return !V2.isPlayer(P, id) && !!p && p.born <= P.year && !(d != null && d <= P.year) && !(n && (n.alive === false || n.missing || n.captive)); };
 // 그 사람의 경지. 아직 만나지 않았으면 그해 그 나이의 경지로 본다(첫 만남의 강함·약함도 갈리게)
 const realmOf = (P, id, n) => { if (n) return n.realm || 0; const p = PERSON[id]; return !p ? 0 : (isPeer(id) ? V2.peerRealm(p, P.year) : V2.realmAt(p, P.year)) || 0; };
 const inR = (v, r) => !r || (v >= (r[0] == null ? -1e9 : r[0]) && v <= (r[1] == null ? 1e9 : r[1]));

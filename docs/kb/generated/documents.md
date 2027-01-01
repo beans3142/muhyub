@@ -84,6 +84,7 @@
 | design-reference | [docs/design/systems/v2-seat-life.md](../../../docs/design/systems/v2-seat-life.md) | 자리와 소속의 층 | — |
 | design-reference | [docs/design/systems/v3-design.md](../../../docs/design/systems/v3-design.md) | v3 설계: 자유도와 상호작용 | — |
 | design-reference | [docs/design/systems/v3-repertoire.md](../../../docs/design/systems/v3-repertoire.md) | 대응 층: 사건마다 뉘앙스가 다른 수 여럿 | — |
+| design-reference | [docs/design/systems/v4-audio.md](../../../docs/design/systems/v4-audio.md) | V4 화면 음향 | — |
 | design-reference | [docs/design/systems/v4-design-system.md](../../../docs/design/systems/v4-design-system.md) | v4 디자인 시스템 | — |
 | design-reference | [docs/design/systems/when.md](../../../docs/design/systems/when.md) | 사건이 오는 때와 곳 | — |
 | design-reference | [docs/design/systems/전투-수치-정리.md](../../../docs/design/systems/%EC%A0%84%ED%88%AC-%EC%88%98%EC%B9%98-%EC%A0%95%EB%A6%AC.md) | 싸움 수치·세부 스탯·특성·무공·깨달음 정리 (2026-12-07 기준 코드) | — |

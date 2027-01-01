@@ -55,6 +55,13 @@ const server = http.createServer((req, res) => { const f = path.resolve(root, '.
     rows.push({ case: 'BUG-009-free-drawer', before, after, ok: JSON.stringify(before) === JSON.stringify(after) });
     await p.screenshot({ path: path.join(out, `${phase}-drawer.png`) });
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    // 자동 진행의 엔진 대기도 인물첩을 덮을 때까지 멈추고, 닫으면 원래 hold를 되돌린다.
+    await p.evaluate(() => { Game.auto = true; Game.hold = false; }); await p.locator('#v4me').click();
+    await p.evaluate(() => { window.qaDrawerWait = false; Game.wait(30).then(() => { window.qaDrawerWait = true; }); });
+    await p.waitForTimeout(300); rows.push({ case: 'BUG-009-auto-drawer', ok: await p.evaluate(() => Game.hold && !window.qaDrawerWait) });
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => window.qaDrawerWait);
+    rows.push({ case: 'BUG-009-auto-drawer-close', ok: await p.evaluate(() => !Game.hold) });
+    await p.evaluate(() => { Game.auto = false; Game.hold = true; });
     // 작은 식당의 식사 행동도 일반 상점과 같은 사전 조건을 알려야 한다.
     await p.evaluate(() => { const S = V4.stage; window.feedbackFood = S.add({ id: S.me.id, x: S.me.x + 8, y: S.me.y, cm: 168, n: '만두집', kind: 'man', fix: 1, a: 1, post: ['man', [], '만두를 사 먹는다', '만두를 받았다.'] }); });
     for (const age of [7, 8]) {

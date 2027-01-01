@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "68435ec9740c5c9fd3da4f9c0c1cbebe7afae01a40918b53640434c45496823f",
+  "runtimeFingerprint": "844ca88d4690092afc6a1affeffa4fb29ece686f4abb4a3c50823dcd085b3156",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
-    "asset": 7489,
-    "code": 429,
+    "asset": 7492,
+    "code": 430,
     "configuration": 42,
     "data": 665,
-    "document": 221,
+    "document": 222,
     "entrypoint": 17,
     "skill": 4,
-    "tool": 408
+    "tool": 411
   },
   "domains": [
     {
@@ -4163,14 +4163,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 377570,
+      "bytes": 378622,
       "domains": [],
-      "sha256": "172021e8efbce28948e9513c8c120299ba6f13e3c88db11f2061e9f0fdfdbc45",
-      "lines": 1852,
+      "sha256": "01dc70035e719e8dca85dab53d101e57e37bbf79da9d0fdbfb0bc122a7d31591",
+      "lines": 1860,
       "title": "정리 작업 (2026-12-27)",
-      "summary": "- 단계 설계를 `docs/phases/`, 초기 설계·지난 작업을 `docs/archive/history/`로 재분류했다. 실제 생성기 입력 경로, 공통 스킬과 KB의 링크를 함께 맞췄다.",
+      "summary": "- 범위는 최초 첨부 보고서 전체이며, 사소한 설계 선택을 사용자에게 되묻지 않는다. 전체 완료 아님.",
       "role": "history",
       "headings": [
+        "2027-01-01 통합보고서 후속 진행",
         "정리 작업 (2026-12-27)",
         "2027-01-01 · 통합보고서 전체 개선으로 범위 확정",
         "2027-01-01 · 외부 E2E 보고서의 작은 수정",
@@ -4209,8 +4210,7 @@
         "2026-12-26 · 이름난 사람의 성장, 부상, 마주침 (배포)",
         "2026-12-26 · 모자란 인물 그림 스물세 장",
         "2026-12-26 · 사람과 그림의 짝 (배포)",
-        "2026-12-26 · 짧은 인연, 작은 세력의 소식, 돌아선 일의 뒷일 (배포)",
-        "2026-12-26 · 가게 물건 그림 (배포)"
+        "2026-12-26 · 짧은 인연, 작은 세력의 소식, 돌아선 일의 뒷일 (배포)"
       ]
     },
     {
@@ -7145,6 +7145,24 @@
       "domains": [],
       "sha256": "9012ba3dad2d0ee4095817663dfe90359a54025160aebf825ac5723e4ef97f0e",
       "lines": 2820
+    },
+    {
+      "path": "art/audio/battle.ogg",
+      "category": "asset",
+      "bytes": 543220,
+      "domains": []
+    },
+    {
+      "path": "art/audio/quiet.ogg",
+      "category": "asset",
+      "bytes": 424575,
+      "domains": []
+    },
+    {
+      "path": "art/audio/town.ogg",
+      "category": "asset",
+      "bytes": 665230,
+      "domains": []
     },
     {
       "path": "art/beasts/bear.webp",
@@ -55081,9 +55099,9 @@
     {
       "path": "data/sagabook.js",
       "category": "data",
-      "bytes": 155899,
+      "bytes": 156000,
       "domains": [],
-      "sha256": "ea6bc3300d53caa8325859f01369565e1553cfc64057c7a661b46b1b569f3885",
+      "sha256": "238186248f9b72e25c151b510e00dc748545f881b99e42b376391a2690282ea4",
       "lines": 378,
       "summary": "숙명(docs/phases/p12-story.md 2장): 한 생을 꿰는 이야기. 태어날 때 하나를 고르고, 장(章)마다 같은 인물이 다시 나온다. 장: when{age:[최소,최대]} 또는 {gap:[앞 장 뒤 최소,최대 해]}, need(P,S) 조건, miss 조건을 못 채운 채 창이 닫히면 갈 장 선택: c 판정 ",
       "registrations": [],
@@ -58232,10 +58250,10 @@
     {
       "path": "docs/design/systems/continuity-checkpoints.md",
       "category": "document",
-      "bytes": 4865,
+      "bytes": 5448,
       "domains": [],
-      "sha256": "66123d73e84c619a4fd8e80bf39e243bcd9df5338eb93ead9824079b283ff381",
-      "lines": 24,
+      "sha256": "a76cc223a2ff51cb1f5666728191fdd77ff385ebb9399c2b2680f59b490193c9",
+      "lines": 26,
       "title": "계승·자동 중단·체크포인트",
       "summary": "현재 요청의 전체 범위는 최초 E2E 통합보고서다. 중대한 설계 선택이 아닌 개선은 사용자에게 다시 결정을 넘기지 않고 구현·검증한다. 이 문서는 그중 계승·자동 중단·저장과 상태 일치 수정의 구현 카드다. AUTO 요구의 일부 구현을 전체 완료로 세지 않는다.",
       "role": "design-reference",
@@ -58871,6 +58889,22 @@
         "사건 전용 수 (data/rp_ev_*.js)",
         "말 주고받기·거절·기록 (2026-12-24 플레이 QA 뒤)",
         "측정"
+      ]
+    },
+    {
+      "path": "docs/design/systems/v4-audio.md",
+      "category": "document",
+      "bytes": 2631,
+      "domains": [],
+      "sha256": "3240921b24305f93937b7f72dac7274bfaa0dcbef18af5b021f178c736d32baf",
+      "lines": 20,
+      "title": "V4 화면 음향",
+      "summary": "통합보고서 AUD-01~06을 위한 화면 계층이다. 생애 난수와 저장 상태를 바꾸지 않는다. 기존 음악 재생기는 코드/자산 검색에서 발견하지 못했다. 중복된 엔진 음향 기능을 만들지 않고 `V4.audio` 한 곳에서 재생한다.",
+      "role": "design-reference",
+      "headings": [
+        "V4 화면 음향",
+        "구현 전 카드",
+        "음악 출처와 내보내기"
       ]
     },
     {
@@ -62561,10 +62595,10 @@
     {
       "path": "docs/qa/v4-report-followthrough.md",
       "category": "document",
-      "bytes": 6963,
+      "bytes": 9410,
       "domains": [],
-      "sha256": "0137dfb2e42266ead4804b8d9fc9033664e8a466579e57a8a34da47d2907a94e",
-      "lines": 37,
+      "sha256": "7012705eb7e0aa1accdba141083bb2bddb562888d458700770e7bbb64262b7b1",
+      "lines": 47,
       "title": "최초 통합보고서 개선 · 진행 기록",
       "summary": "이 작업의 범위는 최초 첨부 E2E 통합보고서 전체다. 사용자는 중대한 설계 선택이 아닌 개선을 다시 질문하지 말고 작업하라고 명시했다. 아래는 현재 확인한 묶음이며 전체 요구의 완료 선언이 아니다. 상태 정본은 [사용자 요구 점검표](../사용자-요구-점검표.md)다.",
       "role": "evidence",
@@ -62574,7 +62608,8 @@
         "구현과 검증",
         "회귀 결과와 한계",
         "제작 규칙",
-        "이번 묶음의 마지막 확인"
+        "이번 묶음의 마지막 확인",
+        "이어서 처리한 범위"
       ]
     },
     {
@@ -63161,9 +63196,9 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 176719,
+      "bytes": 177487,
       "domains": [],
-      "sha256": "c95086378c64a72ee5a4339329c54d3426e2500a1a7825d93dbcd2abec758b89",
+      "sha256": "2f56f1703d16a4484b1d4cb0cb8db42f068c5b8c0d15b4ac9acb4322773b4c96",
       "lines": 619,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
@@ -65124,10 +65159,10 @@
     {
       "path": "engine/relationships/abode.js",
       "category": "code",
-      "bytes": 10258,
+      "bytes": 10614,
       "domains": [],
-      "sha256": "626c5c454efc6fdec5be3970c8a580f8983e53158ef039a06a53eb985402ecbe",
-      "lines": 152,
+      "sha256": "c498151d50794f2cf21b335e3199ebd695016f7ad55272153348933ac8fa2fee",
+      "lines": 158,
       "summary": "내 거처와 식구의 거처·생사 상태 칸(2026-12-22 삶 QA K04·K09·K17). 문구가 이 칸을 읽는다: 떠돌이·귀향 문구, 고향 판정, 한 해 요약, 「빈 안방」, 「식구와 벗 곁에서」, 부모의 무덤·기일·꿈.  내 거처 P.abode born     난 고을(P.birthHome) settled  지금 사는",
       "registrations": [],
       "loadedBy": [
@@ -67228,6 +67263,16 @@
       ]
     },
     {
+      "path": "tools/checks/check_family_presence.cjs",
+      "category": "tool",
+      "bytes": 1693,
+      "domains": [],
+      "sha256": "d0f23c32d5973b8476bafe286063efe6bc8e0c11ddc45d675e46b8a52b5afadc",
+      "lines": 19,
+      "summary": "",
+      "registrations": []
+    },
+    {
       "path": "tools/checks/check_fences.cjs",
       "category": "tool",
       "bytes": 3480,
@@ -67934,10 +67979,10 @@
     {
       "path": "tools/checks/check_succession.cjs",
       "category": "tool",
-      "bytes": 2960,
+      "bytes": 4234,
       "domains": [],
-      "sha256": "860ee26680ab870f926470963a2a3330655965e75d7b841ae0c32f26cc6e8ae0",
-      "lines": 25,
+      "sha256": "a1500b2d1e0611765852f650770075a8c868a62a9473e4b24c566810b0faee79",
+      "lines": 41,
       "summary": "",
       "registrations": []
     },
@@ -68312,10 +68357,10 @@
     {
       "path": "tools/checks/suite.json",
       "category": "tool",
-      "bytes": 7991,
+      "bytes": 8043,
       "domains": [],
-      "sha256": "5076802a71ca901660e24f88f09637ac4c24cf3e235f30bba55bd6f8ed79b5a2",
-      "lines": 161
+      "sha256": "52c7b86ebff36f5d0708acf0ad4d4dd801b85f81127ff8b8d67a35e45a11964a",
+      "lines": 162
     },
     {
       "path": "tools/checks/test_v3.js",
@@ -69202,10 +69247,10 @@
     {
       "path": "tools/qa/build_report_followthrough.py",
       "category": "tool",
-      "bytes": 5898,
+      "bytes": 7409,
       "domains": [],
-      "sha256": "452163b301b228a8b8ad0f78dd492affe0bda4bf9dfa958e00cf3df3588f7b15",
-      "lines": 52,
+      "sha256": "81fa33b37bcf155fd792ddc84639ac55a45a13039d63ff8872169c564ff37785",
+      "lines": 58,
       "summary": "",
       "registrations": []
     },
@@ -69586,6 +69631,16 @@
       "registrations": []
     },
     {
+      "path": "tools/qa/qa_audio.cjs",
+      "category": "tool",
+      "bytes": 8270,
+      "domains": [],
+      "sha256": "2d817d8777dfe8d3a7526364878f5a619b48021e6f5d76fe4f8c879d80f393d7",
+      "lines": 58,
+      "summary": "고정 상태의 실제 브라우저에서 음원 복호화·신호·설정·중첩을 확인한다. 청취 평가는 아니다.",
+      "registrations": []
+    },
+    {
       "path": "tools/qa/qa_auto_lives.cjs",
       "category": "tool",
       "bytes": 6204,
@@ -69628,10 +69683,10 @@
     {
       "path": "tools/qa/qa_feedback.cjs",
       "category": "tool",
-      "bytes": 10414,
+      "bytes": 11154,
       "domains": [],
-      "sha256": "d5e77254eadf1ebecf3a71db5ced51a4f5fd80b9f1fce5eb5eb5d9592ef74380",
-      "lines": 90,
+      "sha256": "434d79e693ba0abc9845448d9d6e1002d176aa94fa038d0636518383e5eda489",
+      "lines": 97,
       "summary": "첨부 E2E 보고서의 작은 수정: 고정 상태를 넣은 브라우저 재현. 자연 플레이와 구별한다. node tools/qa/qa_feedback.cjs before|after",
       "registrations": []
     },
@@ -69709,6 +69764,16 @@
         "SCENE_MON",
         "door"
       ]
+    },
+    {
+      "path": "tools/qa/qa_story_states.cjs",
+      "category": "tool",
+      "bytes": 3870,
+      "domains": [],
+      "sha256": "7ce0586ad13c9a58444cb3d893f7092fc58dd3d637cd5e5c62a5bed3a3ee9305",
+      "lines": 22,
+      "summary": "실제 장사 줄거리의 선택지를 고정 상태로 열어 비교한다. 자연 플레이나 여행 전체 검사가 아니다.",
+      "registrations": []
     },
     {
       "path": "tools/qa/qa_tally.cjs",
@@ -75178,12 +75243,12 @@
     {
       "path": "v2/engine/activities/arcs.js",
       "category": "code",
-      "bytes": 25656,
+      "bytes": 25732,
       "domains": [
         "events"
       ],
-      "sha256": "632e257a64774692cc725e792c8ab601878e6d1f3ee8e0e64e2489f5e7a26a3a",
-      "lines": 329,
+      "sha256": "d73c5131630636f197aec541fcbc3195a8893b8a38faf694fbe64c99f147a8be",
+      "lines": 330,
       "summary": "ver 2 서브 스토리 실행기와 사건 분류. 서브 스토리는 메인 스토리(v2/data/world.js W.BIG의 큰 사건)에서 갈라져 나와 주인공의 고향, 소속, 지금 있는 땅에서 벌어지는 장면이다. 장면 정의는 v2/data/arcs.js(G.V2_ARCS)에 있다. 분류 체계는 docs/v2-event-types.m",
       "registrations": [
         "run"
@@ -75362,9 +75427,9 @@
     {
       "path": "v2/engine/activities/leadev.js",
       "category": "code",
-      "bytes": 67285,
+      "bytes": 67308,
       "domains": [],
-      "sha256": "9f612023cd79aec8b9a5afd31d4490aa6b5228e20008ebc91b5b83378792ee72",
+      "sha256": "eb60760a99834af1cb8ee37717a86b9e31ec93d9c4070042a6895ff88f69eb0d",
       "lines": 584,
       "summary": "주연 사건(2026-12-24 사용자: 주요 인물마다 나이·호감도별 사건이 스무 개쯤 있어야 한다). v2/data/leads.js에 적힌 첫 만남·가까워짐·고비·원수 길을 실제 장면으로 돌린다. 장면 자료는 v2/data/leadev/*.js(G.LEAD_EV['인물 id'] = [장면]), 칸 설명은 docs/desi",
       "registrations": [
@@ -75488,9 +75553,9 @@
     {
       "path": "v2/engine/activities/yongbong.js",
       "category": "code",
-      "bytes": 39537,
+      "bytes": 39561,
       "domains": [],
-      "sha256": "f0b1f20f0ecba30227b0a3ffba40d5e98a9b26cbd3282088d0141fb728067b9f",
+      "sha256": "23d21150466e9f464d14133922f28aa903b652b6ff40fdb4097e2e2c6eaa54c4",
       "lines": 365,
       "summary": "용봉지회 진행(2026-12-24 사용자 요구로 새로 짬). 대본은 v2/data/yongbong.js. 며칠의 자리(2026-12-25): 가는 길(누구의 이름으로, 같이 가는 사람의 볼일) → 도착과 방 → 첫날 저녁 → 관문 → 낮의 자리 → 본선 → 마지막 밤 → 떠나는 아침 → 돌아가는 길. 저녁·낮·마지막 밤은",
       "registrations": [],
@@ -75574,10 +75639,10 @@
     {
       "path": "v2/engine/systems/growth.js",
       "category": "code",
-      "bytes": 73226,
+      "bytes": 73351,
       "domains": [],
-      "sha256": "f670bd2581686b8732b7adf9e7742403576b5ea2af4dab2467df2559a751e462",
-      "lines": 637,
+      "sha256": "7c469695133b7acb5eda8fdaf2007c01130569243adc3167ec3a22aed1174dd9",
+      "lines": 638,
       "summary": "NPC의 성장(2026-12-24 사용자: NPC도 플레이어처럼 전투로 싸움 경험을 쌓고 재능, 오성, 무공을 바탕으로 다 같이 성장한다). 규칙과 잰 값: docs/design/systems/v2-growth.md. 경지의 뜻: docs/design/systems/v2-realms.md. 자리별 경지: data/seat",
       "registrations": [
         "GROW",
@@ -75683,12 +75748,12 @@
     {
       "path": "v2/engine/v2.js",
       "category": "code",
-      "bytes": 144547,
+      "bytes": 145366,
       "domains": [
         "world"
       ],
-      "sha256": "564ee6d03db4c7c1963ade604d2211d303562d46407a43a4df7c59842c96522e",
-      "lines": 1443,
+      "sha256": "867e87511f27dfaf2a00dbb9b7e66b26e09920a8696e3ddc358ffab930d86525",
+      "lines": 1449,
       "summary": "ver 2: 고정된 메인스트림이 흐르는 세계 위에 ver 1의 삶을 얹는다. 규칙: docs/archive/history/v2-phase1.md, 검사: docs/v2-gates.md ver 1 엔진(engine/)은 고치지 않는다. 이 파일이 ver 1 세계 시뮬레이션(G.WORLDSIM)을 감싸고, 한 해의 칸(LIF",
       "registrations": [
         "V2INC",
@@ -75767,10 +75832,10 @@
     {
       "path": "v2/engine/world/contact.js",
       "category": "code",
-      "bytes": 14605,
+      "bytes": 14646,
       "domains": [],
-      "sha256": "cd35dcc441c735998bacbca82f25be751533707b33376addecfda14b2a8f597e",
-      "lines": 136,
+      "sha256": "4ea31c661b0f36191dff0aeb8e8bae3083d88b346db48819ed4f05245c760bd6",
+      "lines": 137,
       "summary": "접점(2026-12-25 사용자: 지역마다 사람을 심어 두고, 문명처럼 나와 상대의 영향력이 맞닿으면 자연스럽게 만난다). 세상 사람(V2_PEOPLE)은 이미 저마다의 고을에 산다. 여기서는 그들과 닿는 차례만 정한다. 1. 이름을 듣는다: 내 범위와 그 사람의 범위가 맞닿은 해. 한 해에 한 사람 2. 마주 앉는다: ",
       "registrations": [
         "CONTACT"
@@ -76427,6 +76492,16 @@
       "registrations": []
     },
     {
+      "path": "v4/audio.js",
+      "category": "code",
+      "bytes": 12106,
+      "domains": [],
+      "sha256": "4efbc535625d95d2bed01527ba3e29d85ca2f13f503713dc39c806f144c42cf1",
+      "lines": 73,
+      "summary": "화면 음향은 생애 난수·저장 상태와 분리한다. 음악 원본/제작 기록: docs/design/systems/v4-audio.md",
+      "registrations": []
+    },
+    {
       "path": "v4/band.js",
       "category": "code",
       "bytes": 32471,
@@ -76629,11 +76704,11 @@
     {
       "path": "v4/flow.js",
       "category": "code",
-      "bytes": 140902,
+      "bytes": 141137,
       "domains": [
         "v4"
       ],
-      "sha256": "4cd9e0a07645840cd5dff4af87e8a3463753400b0bfd9274a48b8238c2e74ed6",
+      "sha256": "98b96e19fd9f6c944711ee2d1267960062c4bbf368d46eaf96bb72e3c40de165",
       "lines": 377,
       "summary": "v4의 흐름(설계: docs/design/world/v4-map-walk.md). 평소에는 지도 위를 자유로이 다니고, 머물 때만 시간이 흐른다. 일이 생기면 그 일이 벌어지는 자리로 걸어가거나 사람이 걸어온다. v2 화면(v2/index.html)의 hooks와 Game.wait를 감싸기만 한다. 사건 글, 선택지, 결",
       "registrations": []
@@ -76845,9 +76920,9 @@
     {
       "path": "v4/index.html",
       "category": "entrypoint",
-      "bytes": 4119,
+      "bytes": 4134,
       "domains": [],
-      "sha256": "9f9a073e0add0dcaf3b81dd9b88aed8c2f25078e6acd81e7bc96ed392fb6e8b7",
+      "sha256": "0418862860154c2fcf560766763108258bf1f4c15f504a88efd51af7fe990166",
       "lines": 18
     },
     {
@@ -77594,10 +77669,10 @@
     {
       "path": "v4/v4.css",
       "category": "code",
-      "bytes": 46248,
+      "bytes": 46960,
       "domains": [],
-      "sha256": "65f4c66bd23b5ede98a5b379f51d8b1cdf653710d55f8bdad7ce51a357f039cd",
-      "lines": 186
+      "sha256": "ead38c09e1cd08cf9627e9ffa3c3cfe7bf64731102257ea80006fa4d18d5078e",
+      "lines": 187
     },
     {
       "path": "v4/vendor.js",

@@ -426,7 +426,7 @@ let ROWS = null; // 이름 있는 사람들을 차례대로: [id, 사람, 무공
 function foeFor(X, y, id, q, side, u, real) {
   if (!ROWS) ROWS = Object.keys(BY).map(o => [o, BY[o], !noArt(BY[o])]);
   const p = BY[id], R0 = RIV()[id] || {}, l = [];
-  for (const [o, b, art] of ROWS) { if (!art || o === id) continue; const r = X.people[o], g = r && r.gr; if (!g || g.c == null || r.diedY != null || g.hurt > 0 || g.fy === y || g.c < 3 || Math.abs(g.c - q.c) > 4) continue; const age = y - b.born; if (age < 15 || age > 70) continue;
+  for (const [o, b, art] of ROWS) { if (!art || o === id || G.V2.isPlayer(X.P, o)) continue; const r = X.people[o], g = r && r.gr; if (!g || g.c == null || r.diedY != null || g.hurt > 0 || g.fy === y || g.c < 3 || Math.abs(g.c - q.c) > 4) continue; const age = y - b.born; if (age < 15 || age > 70) continue;
     const t = R0[o], s = sideOfP(b), foe = s && side && s !== side && ['정', '사', '마'].includes(s) && ['정', '사', '마'].includes(side);
     const w = real ? (t === '원수' ? 6 : foe ? 1 : 0) : t === '맞수' ? 6 : b.fid && b.fid === p.fid ? 1.5 : s === side && Math.abs(b.born - p.born) <= 8 ? 0.4 : 0; if (w) l.push([o, w, g]); }
   if (!l.length || u('이름') > 0.7) return null; return l.find((() => { let t = u('누구') * l.reduce((a, x) => a + x[1], 0); return x => (t -= x[1]) <= 0; })()) || l[0];
@@ -441,7 +441,7 @@ function bout(X, y, id, q, en, side, k, real, war) {
 GR.world = function (ctx, y) {
   const X = ctx && ctx.v2; if (!X || !G.V2 || !G.V2.designAt) return; row('');
   for (const id in BY) {
-    const p = BY[id], r = X.people[id]; if (!r || r.diedY != null || p.born > y) continue;
+    const p = BY[id], r = X.people[id]; if (!r || r.diedY != null || p.born > y || G.V2.isPlayer(X.P, id)) continue;
     const age = y - p.born; if (age < 4) continue;
     const q = r.gr = r.gr || { d: 0 }, ent = enterOf(X.seed, id, q); if (age < ent) continue; // 무공에 들기 전에는 자라지 않는다
     if (q.y != null && q.y >= y) continue;
@@ -467,6 +467,7 @@ GR.cellOf = function (P, id, y) {
   return GR.cellAt(P && P.world && P.world.v2 && P.year === y ? P.world.v2 : null, id, y);
 };
 GR.cellAt = function (X, id, y) {
+  if (X && G.V2.isPlayer(X.P, id) && X.P.year === y) return curCell(X.P);
   const p = row(id); if (!p) return 0; const D = design(id, y), q = X ? (X.people[id] || {}).gr : null;
   return q && q.c != null ? q.c : D;
 };

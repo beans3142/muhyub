@@ -56,7 +56,7 @@ function able(P) {
   const X = P.world.v2, out = [], seen = new Set();
   for (const p of PEERS.concat(PEOPLE)) {
     const age = P.year - p.born, q = X.people[p.id];
-    if (age < 15 || age > 29 || seen.has(p.name) || !SIDE_OK.includes(facT(p)) && !p.ronin || q && q.diedY != null) continue;
+    if (V2.isPlayer(P, p.id) || age < 15 || age > 29 || seen.has(p.name) || !SIDE_OK.includes(facT(p)) && !p.ronin || q && q.diedY != null) continue;
     const b = (P.bonds || []).find(b => b.v2id === p.id); if (b && (b.alive === false || b.captive || b.missing || (b.hurt || 0) >= 2)) continue;
     const realm = realmOf(p, P.year); if (realm < 1) continue;
     seen.add(p.name); out.push({ p, age, cell: stepOf(p, P.year), realm: Math.max(realm, b ? b.realm || 0 : 0), lead: !!(G.LEAD_EV || {})[p.id] || (G.V2_LEADS || {})[p.id] && G.V2_LEADS[p.id].tier === '주연' });
