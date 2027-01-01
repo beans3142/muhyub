@@ -26,7 +26,7 @@ const ROW = X.ROW = {
 };
 X.S9 = P => { const s = S(P); return s.seen = s.seen || {}; };
 X.gap = P => { const l = X.states(P); return l.length ? Math.min(...l.map(k => GAP[k])) * (K.masked(P) ? 2 : 1) : Infinity; };
-X.due = (P, id) => { const r = ROW[id]; if (!r || !P.walks || !P.alive) return false; const d = P.scn && P.scn.done[id], s = S(P); if (r.age && (P.age < r.age[0] || P.age > r.age[1])) return false; if (d && now(P) - d.mo < r.every) return false; const l = X.states(P); return r.on.some(k => l.includes(k)) && now(P) - s.last >= X.gap(P) && (!r.ok || r.ok(P)); };
+X.due = (P, id) => { const r = ROW[id]; if (!r || !P.walks || !P.alive) return false; const d = P.scn && P.scn.done[id], s = S(P); if (r.age && (P.age < r.age[0] || P.age > r.age[1])) return false; const bid = L.RULE ? L.RULE.bid(P, r.kind) : 1; if (d && now(P) - d.mo < r.every * bid) return false; const l = X.states(P); return r.on.some(k => l.includes(k)) && now(P) - s.last >= X.gap(P) * bid && (!r.ok || r.ok(P)); };
 // 장면이 끝난 뒤. show 그 자리에서 드러난 만큼(그 고을), mask 감추기로 했다, folk 이웃의 정, no 물리친 초대
 const OUT = X.OUT = { 보임: { show: 1, folk: 2 }, 조금보임: { show: .4 }, 감춤: { mask: 1 }, 웃음거리: { folk: -2 }, 너그러움: { folk: 2 }, 물림: { no: 1 }, 받음: {}, 모짊: { folk: -4 }, 이김: { show: .8, folk: 1 }, 짐: { folk: -1 }, 미룸: {} };
 const kin = n => (n.rels || []).some(r => /^(아버지|어머니|할머니|할아버지|조부모|형제자매|자식|손주|친척|가족|배우자|정인|스승|제자|원수)$/.test(r)), folk = P => (P.bonds || []).filter(n => n.alive !== false && n.name && !n.v2id && !n.beast && n.home === P.place && !kin(n));

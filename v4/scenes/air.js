@@ -16,7 +16,7 @@ const CAST = {
 };
 // 고을을 바꾼 끝. 다섯 해쯤 간다
 const TURN = { 장부: ['여느', 5], 쫓아냄: ['여느', 4], 불켬: ['도움', 6], 일꾼: ['여느', 5], 갈라섬: ['여느', 4] };
-const tale = (id, air, men, e, play) => SC.add(Object.assign({ id, of: id, air, men, cast: Object.fromEntries(men.concat(e.more || []).map(k => [k, CAST[k]])), months: 5, rate: .45, ok: P => A.of(P) === air && P.age >= (e.age || 14) }, e, { *play(s) { const P = s.P, r = yield* s.talk({ id, t: e.n, bg: e.bg, play }, men[0], [(P.realm || 0) >= 1 ? '무공' : ''].filter(Boolean), {}, e.foe ? { foe: e.foe } : {}), out = r || s.out, d = out || (SC.st(P).done[id] || {}).out; if (TURN[d]) A.shift(P, ...TURN[d]); return out; } }));
+const tale = (id, air, men, e, play) => SC.add(Object.assign({ id, of: id, air, men, cast: Object.fromEntries(men.concat(e.more || []).map(k => [k, CAST[k]])), months: 5, rate: .45, ok: P => A.of(P) === air && P.age >= (e.age || 14) }, e, { *play(s) { const P = s.P, r = yield* s.talk({ id, t: e.n, bg: e.bg, play }, men[0], [(P.realm || 0) >= 1 ? '무공' : ''].filter(Boolean), {}, e.foe ? { foe: e.foe } : {}), out = r || s.out, d = out || (SC.st(P).done[id] || {}).out; if (TURN[d]) { A.shift(P, ...TURN[d]); if (LIFE.RULE) LIFE.RULE.keep(P, d, men[0]); } return out; } }));
 
 // ---------- 탐관: 다리 고치는 돈 ----------
 tale('air_tax', '탐관', ['구 서리', '방 영감'], { n: '다리 고치는 돈', at: '길거리', bg: 'town', foe: '구 서리', call: '하졸들이 길을 막고 지나가는 사람에게 돈을 받고 있다', word: '줄에 선다', crowd: 3, miss: '다리 고친다는 돈은 그달 말까지 걷혔다. 다리는 그대로였다.' }, `
