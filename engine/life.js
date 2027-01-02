@@ -3481,8 +3481,8 @@ function* sagaYear(P, now) {
   if (c.fight) { const foe = storyPerson(P, c.fight); foeN = foe && foe.name; meet(P, foe, c.fight); const r = yield* fight(P, foe, { lethal: !!c.lethal, spar: !!c.spar, pMul: c.ally && S.alive(c.ally) ? 1.2 : 1 }); ok = r.win; stg = r.stage; }
   else if (c.c !== '없음') { const r = check(P, c.c, typeof c.dcf === 'function' ? c.dcf(P, S) : c.dc); ok = r.ok; stg = r.stage; if (!c.r) say(P, pk(P, OUTCOME[r.stage]), ok ? 'ok' : 'ng'); }
   // 고른 뒤의 장면(2026-12-02): 선택지마다 성공·실패 장면 r: [성공, 실패]. 판정 없는 선택은 r[0]만 쓴다
-  if (c.r) { const rs = c.r[ok ? 0 : 1] || c.r[0]; if (rs) say(P, storyText(P, rs), ok ? 'ok' : 'ng'); }
-  S.history.push({ id: ch.id, age: P.age, ok, choice: c.t });
+  if (c.r && (!c.fight || stg !== '무승부')) { const rs = c.r[ok ? 0 : 1] || (!c.fight ? c.r[0] : null); if (rs) say(P, storyText(P, rs), ok ? 'ok' : 'ng'); }
+  S.history.push({ id: ch.id, age: P.age, ok, choice: storyText(P, c.t) });
   LIFE.ED?.afterSaga(P,S,ch);
   if(LIFE.CONT&&npc)LIFE.CONT.shared(P,npc,'saga',S.def.n+' · '+ch.n+' · '+c.t,{event:S.def.id+':'+ch.id,success:ok});
   P.fxWhy = c.fight ? `${J(foeN || '상대', '과와')}의 싸움에서 ${ok ? '이겨서' : '져서'}` : c.c !== '없음' ? `${J(c.c, '이가')} ${ok ? '받쳐 줘서' : '모자라서'}` : `${J('「' + storyText(P, c.t) + '」', '을를')} 택해서`;
@@ -6965,7 +6965,7 @@ function* fightAsk(P, n, title, opts = {}) {
   const how = P._lostHow, rescued = P._rescueNow; P._lostHow = null; P._rescueNow = false; if (r && !r.win && how) r.how = how; // 부른 쪽이 진 뒤의 글을 몸을 뺐는지에 맞춘다(engine/cultivation/bodylore.js)
   if (!r.win && P.alive && how === 'merciless' && !rescued && !saved && !opts.quiet) say(P, pk(P, [`${J(n.name, '은는')} 쓰러진 내 등에 칼을 한 번 더 박고 돌아섰다. 죽은 줄 안 것이다. 피 웅덩이에서 기어 나오는 데 반나절이 걸렸다.`, `${n.name}의 칼끝이 목을 찾았다. 숨을 멈추고 엎드려 있었다. 발소리가 멀어진 뒤에야 피 맛을 삼켰다.`, `${J(n.name, '이가')} 내 품을 뒤져 돈주머니를 챙기고 벼랑 아래로 걷어찼다. 덤불에 걸려 숨이 붙었다.`]), 'ng');
   const quietLoss = !r.win && (how === 'fled' || how === 'merciless' || rescued);
-  if (LIFE.talkAfter && P.alive && n.name && !opts.quiet && !opts.scene && !opts.noAfter /* 부른 쪽이 싸움 뒤 반응을 따로 적는다 */ && !r.retreat && !saved && !quietLoss && n.alive !== false && P.age >= 12 && P.R() < 0.65) { const l = LIFE.talkAfter(P, n, !!r.win, opts); if (l) say(P, `${J(n.name, '이가')} ${r.win ? pk(P, ['숨을 몰아쉬며', '무릎을 짚고 일어나며', '피를 닦으며']) : pk(P, ['칼을 거두며', '돌아서며', '내려다보며'])} 말했다. ${l}`, r.win ? 'ok' : 'ng', P.month); }
+  if (LIFE.talkAfter && P.alive && n.name && !opts.quiet && !opts.scene && !opts.noAfter /* 부른 쪽이 싸움 뒤 반응을 따로 적는다 */ && !r.retreat && r.stage !== '무승부' && !saved && !quietLoss && n.alive !== false && P.age >= 12 && P.R() < 0.65) { const l = LIFE.talkAfter(P, n, !!r.win, opts); if (l) say(P, `${J(n.name, '이가')} ${r.win ? pk(P, ['숨을 몰아쉬며', '무릎을 짚고 일어나며', '피를 닦으며']) : pk(P, ['칼을 거두며', '돌아서며', '내려다보며'])} 말했다. ${l}`, r.win ? 'ok' : 'ng', P.month); }
   if (r.win && n.men && P.age >= 15 && !P.auto && n.alive !== false && n.spared !== P.year /* 여덟 살 거지 아이가 다리 밑 패거리를 수하로 삼았다(2026-12-16 정독) */ && n.kneelY !== P.year) { /* 쓰러진 상대에서 이미 숨을 끊었거나 살려 보냈거나 무릎 꿇렸으면 다시 묻지 않는다(2026-12-09 QA: 숨통을 끊은 자가 무릎을 꿇었다) */
     const c3 = yield { ask: '수하로 삼는다', text: `${J(n.name, '이가')} 무릎을 꿇었다. 따르던 ${menWord(n.men)}이 눈치를 본다.`, options: [['수하로 삼는다', '악명이 조금 붙을 수 있다'], ['풀어 준다', '협명']], who: n };
     if (c3 === 0) { meet(P, n, '수하'); gainMen(P, Math.ceil(n.men * 0.4), `${J(n.name, '과와')} 그 무리 가운데`); }
@@ -7122,7 +7122,9 @@ function tourneyBeat(P, npc, r, i, rounds) {
     패: [`${nm}의 칼이 한 박자 빨랐다. 막다가 대 밖으로 밀려났다.`, `${art}${J(art, '으로').slice(art.length)} 맞섰지만 ${J(nm, '이가')} 수를 다 읽고 있었다. 세 번째 막힘에서 칼을 놓쳤다.`, `팽팽하던 판이 한순간에 기울었다. ${nm}의 허초에 몸이 먼저 나갔다.`],
     대패: [`${nm}의 칼끝이 목젖 앞에 멈췄다. 손을 써 볼 틈도 없었다.`, `첫 합에 손목이 저렸다. ${J(nm, '은는')} 끝까지 한 걸음도 물러서지 않았다.`, `${J(nm, '이가')} 칼을 다 뽑지도 않았다. 대에서 내려오는 길이 멀었다.`],
   }[r.stage || (r.win ? '승' : '패')] || [''];
-  const head = i === rounds - 1 && rounds > 1 ? '결승' : `${i + 1}회전`;
+  const head = i === rounds - 1 && rounds > 1 ? '결승' : (['첫', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째'][i] || '다음') + ' 판';
+  if (r.stage === '무승부') return `${head} — ${who}. 승부를 가르지 못하고 서로 물러났다.`;
+  if (r.retreat || r.how === 'fled') return `${head} — ${who}. 겨룸을 이어가지 않고 몸을 뺐다.`;
   // 사생결단으로 상대를 죽인 판은 「목 앞에 세웠다. 이겼다」로 맺지 않는다(2026-12-24 방소 기록: 숨통을 끊은 상대가 다음 줄에서 패하고 웃었다)
   if (r.win && npc.alive === false) return `${head} — ${who}. 칼을 멈추지 않았다. ${J(nm, '은는')} 비무대 위에 쓰러져 다시 일어나지 못했다.`;
   return `${head} — ${who}. ${pk(P, L)} ${r.win ? (r.stage === '신승' ? '간신히 이겼다.' : '이겼다.') : '졌다.'}`;

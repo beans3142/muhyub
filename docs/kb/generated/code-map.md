@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `4dbf121ad7271f3eababadeb8fa4cd9d4c7c8f28241fef1a545d3cb1b3221792`
+런타임 지문: `ed288abc4ff4b72e87c112ddec50bf53989b2fb2259535bf37c0082c0e7d2363`
 
 ## 도메인별 핵심 경로
 
@@ -1301,7 +1301,7 @@ base: `(없음)`
 | [engine/events/standoff.js](../../../engine/events/standoff.js) | 119 | v2/index.html #353 |
 | [engine/events/trifle.js](../../../engine/events/trifle.js) | 202 | v2/index.html #735 |
 | [engine/events/when.js](../../../engine/events/when.js) | 176 | v2/index.html #679 |
-| [engine/life.js](../../../engine/life.js) | 11511 | v2/index.html #162 |
+| [engine/life.js](../../../engine/life.js) | 11513 | v2/index.html #162 |
 | [engine/organizations/bearing.js](../../../engine/organizations/bearing.js) | 36 | v2/index.html #290 |
 | [engine/organizations/board.js](../../../engine/organizations/board.js) | 69 | v2/index.html #285 |
 | [engine/organizations/bound.js](../../../engine/organizations/bound.js) | 455 | v2/index.html #301 |
@@ -1560,7 +1560,7 @@ base: `(없음)`
 | [v4/fauna_draw.js](../../../v4/fauna_draw.js) | 94 | 직접 src 목록 없음 |
 | [v4/fauna_more.js](../../../v4/fauna_more.js) | 80 | 직접 src 목록 없음 |
 | [v4/fest.js](../../../v4/fest.js) | 14 | 직접 src 목록 없음 |
-| [v4/flow.js](../../../v4/flow.js) | 377 | 직접 src 목록 없음 |
+| [v4/flow.js](../../../v4/flow.js) | 382 | 직접 src 목록 없음 |
 | [v4/folk.js](../../../v4/folk.js) | 87 | 직접 src 목록 없음 |
 | [v4/foot.js](../../../v4/foot.js) | 96 | 직접 src 목록 없음 |
 | [v4/forms.js](../../../v4/forms.js) | 56 | 직접 src 목록 없음 |
@@ -1581,7 +1581,7 @@ base: `(없음)`
 | [v4/house.js](../../../v4/house.js) | 51 | 직접 src 목록 없음 |
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
 | [v4/inside.js](../../../v4/inside.js) | 148 | 직접 src 목록 없음 |
-| [v4/journal.js](../../../v4/journal.js) | 29 | 직접 src 목록 없음 |
+| [v4/journal.js](../../../v4/journal.js) | 42 | 직접 src 목록 없음 |
 | [v4/known.js](../../../v4/known.js) | 82 | 직접 src 목록 없음 |
 | [v4/known_say.js](../../../v4/known_say.js) | 35 | 직접 src 목록 없음 |
 | [v4/later.js](../../../v4/later.js) | 37 | 직접 src 목록 없음 |
@@ -1654,7 +1654,7 @@ base: `(없음)`
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 130 | 직접 src 목록 없음 |
 | [v4/trace.js](../../../v4/trace.js) | 85 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 190 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 191 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 46 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 29 | 직접 src 목록 없음 |

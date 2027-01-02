@@ -482,7 +482,7 @@ W.campaign = function* (P, o) {
     if (win) {
       const g = { 식: Math.ceil(foe.men0 / 6 * (foe.sup + 0.3)), 철: Math.ceil(foe.men0 / 15), 탄: Math.ceil(foe.men0 / 20) };
       s.식 += g.식; s.철 += g.철; s.탄 += g.탄;
-      log(`${routed > 0 ? `저쪽이 무너졌다. ${J(o.foe, '이가')} 깃발을 버리고 달아났다.` : `해가 저물 무렵 저쪽이 먼저 물러났다.`} ${lostT} 저쪽 진에서 군량 ${g.식}섬, 철 ${g.철}짐, 탄 ${g.탄}짐을 거두었다.`, 'ok');
+      log(`${routed > 0 ? `저쪽이 무너졌다. ${J(o.foe, '이가')} 깃발을 버리고 달아났다.` : `해가 저물 무렵 저쪽이 먼저 물러났다.`} ${lostT} 저쪽 진에서 군량 ${LIFE.nativeN(g.식)} 섬, 철 ${LIFE.nativeN(g.철)} 짐, 탄 ${LIFE.nativeN(g.탄)} 짐을 거두었다.`, 'ok');
       i.afterBeatBacked(P, L);
       i.loot(P, L, 1 + Math.sqrt(foe.men0) / 3, `${o.foe}에게서`);
     } else {
