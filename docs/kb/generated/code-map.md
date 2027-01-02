@@ -1581,7 +1581,7 @@ base: `(없음)`
 | [v4/house.js](../../../v4/house.js) | 51 | 직접 src 목록 없음 |
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
 | [v4/inside.js](../../../v4/inside.js) | 148 | 직접 src 목록 없음 |
-| [v4/journal.js](../../../v4/journal.js) | 42 | 직접 src 목록 없음 |
+| [v4/journal.js](../../../v4/journal.js) | 43 | 직접 src 목록 없음 |
 | [v4/known.js](../../../v4/known.js) | 82 | 직접 src 목록 없음 |
 | [v4/known_say.js](../../../v4/known_say.js) | 35 | 직접 src 목록 없음 |
 | [v4/later.js](../../../v4/later.js) | 37 | 직접 src 목록 없음 |
@@ -1649,7 +1649,7 @@ base: `(없음)`
 | [v4/strife.js](../../../v4/strife.js) | 77 | 직접 src 목록 없음 |
 | [v4/talk.js](../../../v4/talk.js) | 192 | 직접 src 목록 없음 |
 | [v4/things.js](../../../v4/things.js) | 21 | 직접 src 목록 없음 |
-| [v4/todo.js](../../../v4/todo.js) | 71 | 직접 src 목록 없음 |
+| [v4/todo.js](../../../v4/todo.js) | 73 | 직접 src 목록 없음 |
 | [v4/toll.js](../../../v4/toll.js) | 37 | 직접 src 목록 없음 |
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 130 | 직접 src 목록 없음 |
