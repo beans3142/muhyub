@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "scope": "git-tracked inputs, excluding generated KB and provider skill entrypoints",
   "textByteCountBasis": "UTF-8 bytes with LF newlines; binary sizes are physical bytes",
-  "runtimeFingerprint": "844ca88d4690092afc6a1affeffa4fb29ece686f4abb4a3c50823dcd085b3156",
+  "runtimeFingerprint": "4dbf121ad7271f3eababadeb8fa4cd9d4c7c8f28241fef1a545d3cb1b3221792",
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
     "asset": 7492,
-    "code": 430,
+    "code": 431,
     "configuration": 42,
     "data": 665,
     "document": 222,
@@ -4163,14 +4163,15 @@
     {
       "path": "HANDOFF.md",
       "category": "document",
-      "bytes": 378622,
+      "bytes": 379318,
       "domains": [],
-      "sha256": "01dc70035e719e8dca85dab53d101e57e37bbf79da9d0fdbfb0bc122a7d31591",
-      "lines": 1860,
+      "sha256": "6e4a7a9395534b472126546da604d0f1680a330c34b9be69d8552bd0736d972b",
+      "lines": 1866,
       "title": "정리 작업 (2026-12-27)",
-      "summary": "- 범위는 최초 첨부 보고서 전체이며, 사소한 설계 선택을 사용자에게 되묻지 않는다. 전체 완료 아님.",
+      "summary": "- 사용자가 QA는 직접 맡고 작업 위주로 진행하라고 명시했다. 새 브라우저/생애 표본 QA를 중단했다. 커밋 필수 규칙·구조 검사만 한다.",
       "role": "history",
       "headings": [
+        "2027-01-01 사용자 QA 위임 후 구현",
         "2027-01-01 통합보고서 후속 진행",
         "정리 작업 (2026-12-27)",
         "2027-01-01 · 통합보고서 전체 개선으로 범위 확정",
@@ -4209,8 +4210,7 @@
         "2026-12-26 · 도청하를 화산에서 종남으로 (배포)",
         "2026-12-26 · 이름난 사람의 성장, 부상, 마주침 (배포)",
         "2026-12-26 · 모자란 인물 그림 스물세 장",
-        "2026-12-26 · 사람과 그림의 짝 (배포)",
-        "2026-12-26 · 짧은 인연, 작은 세력의 소식, 돌아선 일의 뒷일 (배포)"
+        "2026-12-26 · 사람과 그림의 짝 (배포)"
       ]
     },
     {
@@ -58250,17 +58250,18 @@
     {
       "path": "docs/design/systems/continuity-checkpoints.md",
       "category": "document",
-      "bytes": 5448,
+      "bytes": 7398,
       "domains": [],
-      "sha256": "a76cc223a2ff51cb1f5666728191fdd77ff385ebb9399c2b2680f59b490193c9",
-      "lines": 26,
+      "sha256": "db096e6f13b35e7c2c8071fd75cda1dc7b1c4e7546a2ad56ac06627524e750f9",
+      "lines": 37,
       "title": "계승·자동 중단·체크포인트",
       "summary": "현재 요청의 전체 범위는 최초 E2E 통합보고서다. 중대한 설계 선택이 아닌 개선은 사용자에게 다시 결정을 넘기지 않고 구현·검증한다. 이 문서는 그중 계승·자동 중단·저장과 상태 일치 수정의 구현 카드다. AUTO 요구의 일부 구현을 전체 완료로 세지 않는다.",
       "role": "design-reference",
       "headings": [
         "계승·자동 중단·체크포인트",
         "구현 카드",
-        "통합보고서의 상태 일치 수정 카드"
+        "통합보고서의 상태 일치 수정 카드",
+        "조작·환경 안내"
       ]
     },
     {
@@ -62595,10 +62596,10 @@
     {
       "path": "docs/qa/v4-report-followthrough.md",
       "category": "document",
-      "bytes": 9410,
+      "bytes": 11375,
       "domains": [],
-      "sha256": "7012705eb7e0aa1accdba141083bb2bddb562888d458700770e7bbb64262b7b1",
-      "lines": 47,
+      "sha256": "7ed437dff6314ec967522f24b103b8029d2e8543db07be4f311951ffa055912c",
+      "lines": 60,
       "title": "최초 통합보고서 개선 · 진행 기록",
       "summary": "이 작업의 범위는 최초 첨부 E2E 통합보고서 전체다. 사용자는 중대한 설계 선택이 아닌 개선을 다시 질문하지 말고 작업하라고 명시했다. 아래는 현재 확인한 묶음이며 전체 요구의 완료 선언이 아니다. 상태 정본은 [사용자 요구 점검표](../사용자-요구-점검표.md)다.",
       "role": "evidence",
@@ -62609,7 +62610,8 @@
         "회귀 결과와 한계",
         "제작 규칙",
         "이번 묶음의 마지막 확인",
-        "이어서 처리한 범위"
+        "이어서 처리한 범위",
+        "사용자 QA로 넘긴 뒤의 구현"
       ]
     },
     {
@@ -63196,9 +63198,9 @@
     {
       "path": "docs/사용자-요구-점검표.md",
       "category": "document",
-      "bytes": 177487,
+      "bytes": 178691,
       "domains": [],
-      "sha256": "2f56f1703d16a4484b1d4cb0cb8db42f068c5b8c0d15b4ac9acb4322773b4c96",
+      "sha256": "9ec1bb98dbe9cf31b81042da1bf65fad9f1206c7778b83da07c9a066c46d4e67",
       "lines": 619,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
@@ -64604,11 +64606,11 @@
     {
       "path": "engine/life.js",
       "category": "code",
-      "bytes": 1523340,
+      "bytes": 1523347,
       "domains": [
         "life"
       ],
-      "sha256": "d190aae4a9641a286aec8b6ea80e09eed9da92496c2f6acec132a35ceb477517",
+      "sha256": "a23f7772b7c0859095dbb20021e6788a7150ba334144e2e9602abc380ea38862",
       "lines": 11511,
       "summary": "한 생을 돌리는 엔진. 규칙: docs/phases/p10-engine.md(구조), 1~9단계 문서(수치). DOM을 쓰지 않는다. 한 생은 생성기로 흐른다: 갈림길에서 {ask}를 내보내고, 고른 번호를 받아 이어 간다. 필요 데이터: ORIGINS, TRAITS*, ARTS, ART_ACCESS, FACTIONS, ",
       "registrations": [
@@ -76322,11 +76324,11 @@
     {
       "path": "v2/index.html",
       "category": "entrypoint",
-      "bytes": 469503,
+      "bytes": 469363,
       "domains": [
         "presentation"
       ],
-      "sha256": "8962323205a56e63051f1af396584b0f11b553cdb2fc7669ff51ae7d0d333707",
+      "sha256": "0fd5239a3deff167735f218fcb4f77ba38c5928dd9134ea933ae06c3fcecc25e",
       "lines": 3742
     },
     {
@@ -76628,10 +76630,10 @@
     {
       "path": "v4/ds.css",
       "category": "code",
-      "bytes": 4747,
+      "bytes": 5163,
       "domains": [],
-      "sha256": "d238c66c9934aaea7d65c83861e3e86cbcfd8d69b86272761c09b76d46b2a72d",
-      "lines": 46
+      "sha256": "7f16bbcfeed51c1a51011cb63314c4a730905288eafce9fb2ded8bb4acb249a5",
+      "lines": 48
     },
     {
       "path": "v4/ds.html",
@@ -76704,11 +76706,11 @@
     {
       "path": "v4/flow.js",
       "category": "code",
-      "bytes": 141137,
+      "bytes": 142506,
       "domains": [
         "v4"
       ],
-      "sha256": "98b96e19fd9f6c944711ee2d1267960062c4bbf368d46eaf96bb72e3c40de165",
+      "sha256": "0456a522fc91282d171fd78fbdea407c6417fbf504746db1671f704593f8bb5f",
       "lines": 377,
       "summary": "v4의 흐름(설계: docs/design/world/v4-map-walk.md). 평소에는 지도 위를 자유로이 다니고, 머물 때만 시간이 흐른다. 일이 생기면 그 일이 벌어지는 자리로 걸어가거나 사람이 걸어온다. v2 화면(v2/index.html)의 hooks와 Game.wait를 감싸기만 한다. 사건 글, 선택지, 결",
       "registrations": []
@@ -76920,9 +76922,9 @@
     {
       "path": "v4/index.html",
       "category": "entrypoint",
-      "bytes": 4134,
+      "bytes": 4304,
       "domains": [],
-      "sha256": "0418862860154c2fcf560766763108258bf1f4c15f504a88efd51af7fe990166",
+      "sha256": "787450a814347201555ac77523cfdc0443ae82e94c1a7160438127e47842ba11",
       "lines": 18
     },
     {
@@ -77138,6 +77140,16 @@
       "sha256": "5146abcc0e915156ca4c5c7b8f838090142f2d675c1e6af1087f4fb8bfd2cf6a",
       "lines": 44,
       "summary": "밤에 밖에 나온 아이(2026-12-31 사용자: 「밤이면 부모님은 날 찾으러 와야 하고, 어른들은 집에 데려다주려고 하는 게 정상이다. 혼나는 것도 그렇고」). V4.night.step(dt)        해가 지면 집에서 먼 아이를 부모가 찾아 나선다. 곁을 지나던 어른과 순라꾼도 그냥 보내지 않는다 V4.night.",
+      "registrations": []
+    },
+    {
+      "path": "v4/options.js",
+      "category": "code",
+      "bytes": 11683,
+      "domains": [],
+      "sha256": "87817c211ed84eb2d106626c8468054bb075286c8b4428c745fbb0ce62c81998",
+      "lines": 33,
+      "summary": "환경 설정과 설명은 기존 상태를 읽는다. 생애 난수와 선택 결과는 바꾸지 않는다.",
       "registrations": []
     },
     {
@@ -77669,10 +77681,10 @@
     {
       "path": "v4/v4.css",
       "category": "code",
-      "bytes": 46960,
+      "bytes": 48457,
       "domains": [],
-      "sha256": "ead38c09e1cd08cf9627e9ffa3c3cfe7bf64731102257ea80006fa4d18d5078e",
-      "lines": 187
+      "sha256": "f18ae1dc67fa3d946abcfe8c3b393dcb6ecc78eb9b08336c92cf615251c91997",
+      "lines": 190
     },
     {
       "path": "v4/vendor.js",
@@ -77697,9 +77709,9 @@
     {
       "path": "v4/weather.js",
       "category": "code",
-      "bytes": 7023,
+      "bytes": 7110,
       "domains": [],
-      "sha256": "56c180bb0a9fe18bf6ecfb0d84f90efe7ad0415ed65c00ac6a1707e6531e2080",
+      "sha256": "9bf46e3f06f9422c86f0d4577ceac70a1019179834c3d3d51137b9982132bf6f",
       "lines": 29,
       "summary": "날씨. 비와 눈과 바람은 화면에 보이는 만큼만 그린다. 지도는 구워 둔 그대로 두고 위에 얇은 판 하나를 얹는다(2026-12-29 사용자: 「물 움직임이나 바람같은거 넣는건 어떤지」, 「비라던가」) V4.weather.now(P)  지금 날씨 { k: '맑음'|'비'|'눈'|'꽃잎'|'낙엽', wind }    step",
       "registrations": []

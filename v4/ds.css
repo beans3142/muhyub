@@ -21,12 +21,14 @@ body.v4{
   /* 가림막과 그림자 */
   --sc:rgba(14,10,7,.62);--sh:0 10px 34px #0009;
   /* 글자: 덧말 · 작은 글 · 본문 · 말과 이름 · 제목 · 큰 제목 */
-  --f1:13px;--f2:15px;--f3:18px;--f4:22px;--f5:26px;--f6:30px;
+  --fs:1;--f1:calc(13px * var(--fs));--f2:calc(15px * var(--fs));--f3:calc(18px * var(--fs));--f4:calc(22px * var(--fs));--f5:calc(26px * var(--fs));--f6:calc(30px * var(--fs));
   /* 간격 */
   --s1:4px;--s2:8px;--s3:12px;--s4:18px;--s5:28px;
   /* 글꼴: 이름과 제목은 송명, 나머지는 노토 세리프. 어두운 판에서 획이 흐려지지 않게 본문은 500 */
   --head:"Song Myung","Noto Serif KR",serif;--serif:"Noto Serif KR",serif;font-weight:500;
 }
+body.v4.v4-contrast{--lq:#120f0b;--lq2:#120f0b;--lq3:#231c14;--tx:#fffaf0;--tx2:#eee1c7;--gl2:#baa47c;--pp:#fffaf0;--ik:#120f0b;--ik2:#3c3022}
+body.v4.v4-reduce *,body.v4.v4-reduce *::before,body.v4.v4-reduce *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 body.v4 :is(.ds-board,#decision,.scene-message,#v4sub,#v4note){--hn:#ecd09a;--hp:#9fcfb8;--ha:#a9c4ea;--ht:#eba582}
 /* 판: 옻칠에 금선 둘. 큰 창의 윗머리와 틀 */
 .ds-board{position:relative;background:var(--bd);border-top:1px solid var(--gl);color:var(--tx);font-family:var(--serif);font-weight:500}

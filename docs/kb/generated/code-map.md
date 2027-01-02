@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `844ca88d4690092afc6a1affeffa4fb29ece686f4abb4a3c50823dcd085b3156`
+런타임 지문: `4dbf121ad7271f3eababadeb8fa4cd9d4c7c8f28241fef1a545d3cb1b3221792`
 
 ## 도메인별 핵심 경로
 
@@ -1553,7 +1553,7 @@ base: `(없음)`
 | [v4/chatmore.js](../../../v4/chatmore.js) | 20 | 직접 src 목록 없음 |
 | [v4/days.js](../../../v4/days.js) | 69 | 직접 src 목록 없음 |
 | [v4/deeds.js](../../../v4/deeds.js) | 37 | 직접 src 목록 없음 |
-| [v4/ds.css](../../../v4/ds.css) | 46 | 직접 src 목록 없음 |
+| [v4/ds.css](../../../v4/ds.css) | 48 | 직접 src 목록 없음 |
 | [v4/faces.js](../../../v4/faces.js) | 29 | 직접 src 목록 없음 |
 | [v4/fame.js](../../../v4/fame.js) | 77 | 직접 src 목록 없음 |
 | [v4/fauna.js](../../../v4/fauna.js) | 90 | 직접 src 목록 없음 |
@@ -1601,6 +1601,7 @@ base: `(없음)`
 | [v4/mourn.js](../../../v4/mourn.js) | 70 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 44 | 직접 src 목록 없음 |
+| [v4/options.js](../../../v4/options.js) | 33 | 직접 src 목록 없음 |
 | [v4/page.js](../../../v4/page.js) | 38 | 직접 src 목록 없음 |
 | [v4/pass.js](../../../v4/pass.js) | 26 | 직접 src 목록 없음 |
 | [v4/react.js](../../../v4/react.js) | 106 | 직접 src 목록 없음 |
@@ -1653,7 +1654,7 @@ base: `(없음)`
 | [v4/tone.js](../../../v4/tone.js) | 34 | 직접 src 목록 없음 |
 | [v4/town.js](../../../v4/town.js) | 130 | 직접 src 목록 없음 |
 | [v4/trace.js](../../../v4/trace.js) | 85 | 직접 src 목록 없음 |
-| [v4/v4.css](../../../v4/v4.css) | 187 | 직접 src 목록 없음 |
+| [v4/v4.css](../../../v4/v4.css) | 190 | 직접 src 목록 없음 |
 | [v4/vendor.js](../../../v4/vendor.js) | 46 | 직접 src 목록 없음 |
 | [v4/water.js](../../../v4/water.js) | 23 | 직접 src 목록 없음 |
 | [v4/weather.js](../../../v4/weather.js) | 29 | 직접 src 목록 없음 |
