@@ -17,6 +17,8 @@ let P = null, sp = null, pl = null, look = null, fl = 0, fs = null, box = null, 
 const spr = new Map();
 // ── 문 앞 ──
 // 두 집이 문 앞 칸을 함께 쓰면 한 집에는 영영 못 들어간다. 한 번에 다 재어 나중 집의 문을 제 처마 밑 다른 칸으로 옮긴다
+// 음향은 들어온 실제 건물의 갈래·소유만 읽는다. 상태나 출입 판정을 바꾸지 않는다.
+I.musicState = () => { const site = sp && (sp.f || sp.s), fac = site && (site.fac || site); return { name: I.name || '', kind: I.open && sp && sp.k || '', home: !!(I.open && sp && sp.own && site && site.kind === 'home'), fid: I.open && fac && fac.kind === 'f' ? fac.x && fac.x.f && fac.x.f.id || String(fac.id || '').replace(/^f:/, '').split(':')[0] : '' }; };
 let gates = null; const doorsOf = (o, g) => { if (gates && gates.o === o) return gates.m; const m = new Map(), used = new Map(); for (const s of o.spots) { if (!/^[sxy]$/.test(s.kind) || !I.kind(s)) continue; let d = g.door(s); if (!d) continue; if (used.has(d.join())) { let b = null; const w = s.w || 1, e = s.d || 1; for (let i = Math.floor(s.i) - 2; i < s.i + w + 2; i++) for (let j = Math.floor(s.j) - 2; j < s.j + e + 3; j++) { if (used.has(i + ',' + j) || !g.ok(i, j) || !g.linked(i, j)) continue; const v = Math.max(s.i - i, i - s.i - w + 1, 0) + Math.max(s.j - j, j - s.j - e + 1, 0) + (j < s.j + e ? .5 : 0) + Math.hypot(i - d[0], j - d[1]) * .05; if (!b || v < b[0]) b = [v, i, j]; } if (b) d = [b[1], b[2]]; } used.set(d.join(), s); m.set(s, [d[0] + .5, d[1] + .5]); } gates = { o, m }; return m; };
 I.doors = doorsOf;
 let halls = null;

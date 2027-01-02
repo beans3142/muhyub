@@ -1,5 +1,6 @@
 {
  "checks": [
+    {"run": "check_music.cjs", "sec": 1},
     {"run": "check_family_presence.cjs", "sec": 5},
     {"run": "check_succession.cjs", "sec": 5},
     {"run": "check_checkpoint.cjs", "sec": 15},

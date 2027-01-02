@@ -198,6 +198,7 @@
 | contract | [docs/qa-report-workflow.md](../../../docs/qa-report-workflow.md) | QA 보고서 작성 규칙 | — |
 | evidence | [docs/qa/2026-12-22-삶-QA.md](../../../docs/qa/2026-12-22-%EC%82%B6-QA.md) | 2026-12-22 삶 QA 회차 | — |
 | evidence | [docs/qa/2026-12-22-처리.md](../../../docs/qa/2026-12-22-%EC%B2%98%EB%A6%AC.md) | 2026-12-22 삶 QA 처리 현황 | — |
+| evidence | [docs/qa/bgm-mapping.md](../../../docs/qa/bgm-mapping.md) | BGM 매핑과 배포 | — |
 | evidence | [docs/qa/ledger.md](../../../docs/qa/ledger.md) | QA 발견 누적 목록 (겹침 판정 원장) | — |
 | historical-feedback | [docs/qa/reviews/combat-feedback.md](../../../docs/qa/reviews/combat-feedback.md) | 전투 화면 피드백과 목표 (매 화면 검토 기준) | — |
 | evidence | [docs/qa/reviews/combat-pc-review.md](../../../docs/qa/reviews/combat-pc-review.md) | PC 전투 임시 수정본 | — |

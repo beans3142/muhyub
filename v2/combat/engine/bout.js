@@ -4506,7 +4506,12 @@
     for (const pill of P.pills || [])
       if (["금창약", "해독단", "호심단"].includes(pill.n))
         stock[pill.n] = (stock[pill.n] || 0) + 1;
+    // 음향 카드: 까닭은 opts.title/why/battle, 상대는 n.beast/realm/t/fid,
+    // 사이는 n.rels, 장소는 P.place를 그대로 전달한다. 판정·대사·난수는 바꾸지 않는다.
     const spec = {
+      music: { title: opts.title || '', why: opts.why || '', battle: !!opts.battle,
+        beast: !!n.beast, enemy: (n.rels || []).includes('원수'), realm: n.realm || 0,
+        side: n.t || '', fid: n.fid || '' },
       toxinStock: Object.assign({}, P.toxicology?.stock || {}),
       toxinKnowledge: [
         ...(P.toxicology?.identified || []),

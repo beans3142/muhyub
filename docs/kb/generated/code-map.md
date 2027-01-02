@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `e9294e7a2f101028de8b34ed76442a280f188a76b1e09ad761df1d9d59325f53`
+런타임 지문: `1c77cb940476cb71c5a9d9f6c9c447b35c6e1cee8e9e21ec0ce24a2d1f5ae5ff`
 
 ## 도메인별 핵심 경로
 
@@ -1459,7 +1459,7 @@ base: `(없음)`
 | [v2/combat/engine/adept.js](../../../v2/combat/engine/adept.js) | 105 | v2/index.html #420 |
 | [v2/combat/engine/affinity.js](../../../v2/combat/engine/affinity.js) | 75 | v2/index.html #419 |
 | [v2/combat/engine/beast.js](../../../v2/combat/engine/beast.js) | 83 | v2/index.html #422 |
-| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4969 | v2/index.html #423 |
+| [v2/combat/engine/bout.js](../../../v2/combat/engine/bout.js) | 4974 | v2/index.html #423 |
 | [v2/combat/engine/conditions.js](../../../v2/combat/engine/conditions.js) | 907 | v2/index.html #4 |
 | [v2/combat/engine/energy.js](../../../v2/combat/engine/energy.js) | 237 | v2/index.html #417 |
 | [v2/combat/engine/nature.js](../../../v2/combat/engine/nature.js) | 164 | v2/index.html #421 |
@@ -1543,7 +1543,7 @@ base: `(없음)`
 | [v2/ui.js](../../../v2/ui.js) | 35 | v2/index.html #930 |
 | [v4/about.js](../../../v4/about.js) | 119 | 직접 src 목록 없음 |
 | [v4/air.js](../../../v4/air.js) | 42 | 직접 src 목록 없음 |
-| [v4/audio.js](../../../v4/audio.js) | 117 | 직접 src 목록 없음 |
+| [v4/audio.js](../../../v4/audio.js) | 166 | 직접 src 목록 없음 |
 | [v4/band.js](../../../v4/band.js) | 103 | 직접 src 목록 없음 |
 | [v4/bond.js](../../../v4/bond.js) | 164 | 직접 src 목록 없음 |
 | [v4/cast.js](../../../v4/cast.js) | 52 | 직접 src 목록 없음 |
@@ -1580,7 +1580,7 @@ base: `(없음)`
 | [v4/hong.js](../../../v4/hong.js) | 73 | 직접 src 목록 없음 |
 | [v4/house.js](../../../v4/house.js) | 51 | 직접 src 목록 없음 |
 | [v4/hunt.js](../../../v4/hunt.js) | 101 | 직접 src 목록 없음 |
-| [v4/inside.js](../../../v4/inside.js) | 148 | 직접 src 목록 없음 |
+| [v4/inside.js](../../../v4/inside.js) | 150 | 직접 src 목록 없음 |
 | [v4/journal.js](../../../v4/journal.js) | 43 | 직접 src 목록 없음 |
 | [v4/known.js](../../../v4/known.js) | 82 | 직접 src 목록 없음 |
 | [v4/known_say.js](../../../v4/known_say.js) | 35 | 직접 src 목록 없음 |
@@ -1599,6 +1599,7 @@ base: `(없음)`
 | [v4/more/often6.js](../../../v4/more/often6.js) | 279 | 직접 src 목록 없음 |
 | [v4/more/wisocheong.js](../../../v4/more/wisocheong.js) | 683 | 직접 src 목록 없음 |
 | [v4/mourn.js](../../../v4/mourn.js) | 70 | 직접 src 목록 없음 |
+| [v4/music.js](../../../v4/music.js) | 143 | 직접 src 목록 없음 |
 | [v4/nest.js](../../../v4/nest.js) | 38 | 직접 src 목록 없음 |
 | [v4/night.js](../../../v4/night.js) | 44 | 직접 src 목록 없음 |
 | [v4/options.js](../../../v4/options.js) | 33 | 직접 src 목록 없음 |
@@ -2356,6 +2357,7 @@ base: `(없음)`
 | [tools/assets/gen_portrait_meta.js](../../../tools/assets/gen_portrait_meta.js) | 201 | 직접 src 목록 없음 |
 | [tools/assets/import_age_sets.py](../../../tools/assets/import_age_sets.py) | 169 | 직접 src 목록 없음 |
 | [tools/assets/import_art.py](../../../tools/assets/import_art.py) | 147 | 직접 src 목록 없음 |
+| [tools/assets/import_bgm.py](../../../tools/assets/import_bgm.py) | 48 | 직접 src 목록 없음 |
 | [tools/assets/import_cast_visuals.py](../../../tools/assets/import_cast_visuals.py) | 48 | 직접 src 목록 없음 |
 | [tools/assets/import_lead_outfits.py](../../../tools/assets/import_lead_outfits.py) | 75 | 직접 src 목록 없음 |
 | [tools/assets/import_leads_1228.py](../../../tools/assets/import_leads_1228.py) | 83 | 직접 src 목록 없음 |
@@ -2498,6 +2500,7 @@ base: `(없음)`
 | [tools/checks/check_means.cjs](../../../tools/checks/check_means.cjs) | 38 | 직접 src 목록 없음 |
 | [tools/checks/check_mentor.cjs](../../../tools/checks/check_mentor.cjs) | 50 | 직접 src 목록 없음 |
 | [tools/checks/check_mind.cjs](../../../tools/checks/check_mind.cjs) | 84 | 직접 src 목록 없음 |
+| [tools/checks/check_music.cjs](../../../tools/checks/check_music.cjs) | 29 | 직접 src 목록 없음 |
 | [tools/checks/check_named.js](../../../tools/checks/check_named.js) | 28 | 직접 src 목록 없음 |
 | [tools/checks/check_nature.cjs](../../../tools/checks/check_nature.cjs) | 52 | 직접 src 목록 없음 |
 | [tools/checks/check_new_text.cjs](../../../tools/checks/check_new_text.cjs) | 19 | 직접 src 목록 없음 |
@@ -2566,7 +2569,7 @@ base: `(없음)`
 | [tools/checks/regress.js](../../../tools/checks/regress.js) | 71 | 직접 src 목록 없음 |
 | [tools/checks/rp_check.js](../../../tools/checks/rp_check.js) | 96 | 직접 src 목록 없음 |
 | [tools/checks/rules-baseline.json](../../../tools/checks/rules-baseline.json) | 194 | 직접 src 목록 없음 |
-| [tools/checks/suite.json](../../../tools/checks/suite.json) | 162 | 직접 src 목록 없음 |
+| [tools/checks/suite.json](../../../tools/checks/suite.json) | 163 | 직접 src 목록 없음 |
 | [tools/checks/test_v3.js](../../../tools/checks/test_v3.js) | 672 | 직접 src 목록 없음 |
 | [tools/checks/v2_gate.js](../../../tools/checks/v2_gate.js) | 181 | 직접 src 목록 없음 |
 | [tools/checks/worldgen_check.js](../../../tools/checks/worldgen_check.js) | 45 | 직접 src 목록 없음 |
@@ -2690,7 +2693,7 @@ base: `(없음)`
 | [tools/qa/play_tang_qa.cjs](../../../tools/qa/play_tang_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/preview_cast_visuals.cjs](../../../tools/qa/preview_cast_visuals.cjs) | 16 | 직접 src 목록 없음 |
 | [tools/qa/qa.cjs](../../../tools/qa/qa.cjs) | 77 | 직접 src 목록 없음 |
-| [tools/qa/qa_audio.cjs](../../../tools/qa/qa_audio.cjs) | 58 | 직접 src 목록 없음 |
+| [tools/qa/qa_audio.cjs](../../../tools/qa/qa_audio.cjs) | 85 | 직접 src 목록 없음 |
 | [tools/qa/qa_auto_lives.cjs](../../../tools/qa/qa_auto_lives.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/qa/qa_blind_audit.cjs](../../../tools/qa/qa_blind_audit.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/qa/qa_checkpoints.cjs](../../../tools/qa/qa_checkpoints.cjs) | 78 | 직접 src 목록 없음 |
