@@ -62,9 +62,9 @@ A.sample = async (key, o = {}) => {
 };
 function sampleScene() {
   for (const v of sounding) { if (!foreground() || v.person!==P_() || v.scene!==V4.stage.plan() || v.o.actor && (!V4.stage.folk.includes(v.o.at) || v.o.at.off || v.o.at.bye) || v.channel==='ambience' && V4.inside.open) stopSample(v); else if (!v.stopped) { smooth(v.gain,v.volume*rangeGain(v.o),.15); v.pan.pan.setTargetAtTime(panAt(v.o),ctx.currentTime,.15); } }
-  const S=V4.stage,P=P_(); if (!foreground() || V4.inside.open || !S.me || !S.plan() || S.chart) return;
+  const S=V4.stage,P=P_(); if (!foreground() || V4.inside.open || !S.me || !S.plan() || S.chart || settings.muted || !settings.master || !settings.ambience) return;
   const hour=V4.folk.hour, day=hour>=6&&hour<19, wet=/비|눈/.test(V4.weather.kind||''), now=ctx.currentTime;
-  const cue=(key,options,gap) => { if ((due.get(key)||0)>now) return; due.set(key,now+gap*(.8+Math.random()*.6)); A.sample(key,{channel:'ambience',...options}); };
+  const cue=(key,options,gap) => { if (rangeGain(options)<=0 || (due.get(key)||0)>now) return; due.set(key,now+gap*(.8+Math.random()*.6)); A.sample(key,{channel:'ambience',...options}); };
   const animal = { 개:'dog',고양이:'cat',닭:'chicken',소:'cow',참새:'daybirds',새:'daybirds',산새:'daybirds' }, nearest = new Map();
   for (const m of S.folk) { const key=animal[m.fauna]; if (!key || m.off || m.bye || m.hid || m.a<.3 || !day && !['dog','cat'].includes(key) || wet && ['daybirds','chicken'].includes(key)) continue; const d=Math.hypot(m.x-S.me.x,m.y-S.me.y); if(d<18&&(!nearest.has(key)||d<nearest.get(key).d)) nearest.set(key,{m,d}); }
   for (const [key,{m}] of nearest) cue(key,{at:m,actor:true,range:22,volume:key==='cow'?.35:.28},key==='daybirds'?22:30);
