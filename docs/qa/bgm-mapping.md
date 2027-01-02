@@ -18,12 +18,14 @@
 - 로컬 내보내기: 65개 Ogg/Opus 파일. 초기 Vorbis 144,965,165 bytes는 사이트 약 1.05GB로 커져 게임용만 재압축했다. 최종 음악 80,761,597 bytes, 전체 게임 내보내기 약 986MB다. 원본/출력 해시와 길이는 `artifacts/qa-bgm/export.json`에 보존한다.
 - `node tools/checks/check_music.cjs`: 65개 곡의 선택 조건·우선순위 충돌·자산 시그니처·로드 순서 통과.
 - 독립 코드 QA: 선택기 호출 누락, 전투 문맥 누락, 민가 지부 누락, 숨김 미디어 정리, 사망/회상 구분 지적을 확인하고 수정했다. 독립 검토자는 사용량 제한으로 후속 라이브 검토를 끝내지 못했으며 아래 라이브 확인은 구현 담당자가 수행한다.
-- `node tools/qa/qa_audio.cjs after`: 실제 Chromium 출력 신호, 첫 입력, 음량/음소거/저장 설정, 중첩 상한, 오류 주입/복구, 숨김 정책 주입, 작은 화면을 통과했다. 날씨·실내·민가 지부·혼례·사망/회상은 화면 상태 주입, 전쟁은 실제 spec 생성기와 전투 훅에 주입한 판으로 검증했다. 자연 전투 플레이와 구별한다. 원시 결과/화면은 `artifacts/qa-audio/after.json`과 PNG다.
+- `node tools/qa/qa_audio.cjs after`: 실제 Chromium 출력 신호, 첫 입력, 음량/음소거/저장 설정, 중첩 상한, 오류 주입/복구, 숨김 정책 주입, 작은 화면을 통과했다. 날씨·실내·고을 분위기·민가 지부·혼례·사망/회상은 화면 상태 주입, 전쟁은 실제 spec 생성기와 전투 훅에 주입한 판으로 검증했다. 자연 전투 플레이와 구별한다. 원시 결과/화면은 `artifacts/qa-audio/after.json`과 PNG다.
 - `node tools/qa/qa.cjs --base 1ed0a896`: FIX 0 / NEW 0 / 새 글 걸림 0, check_scene.js와 check_startup.js 통과. 서사 변경 없음.
 - `node tools/checks/regress.js --quick`: 96 통과, 실패 0, 기존 중단 3. 기준 확대나 검사 끄기 없음. 마지막 원시 터미널 출력은 `artifacts/qa-bgm/regression-terminal-tail.txt`에 보존했다.
 - `python tools/maintenance/build_site.py _workspace/site-bgm-final`: 8191개 게임 파일, 약 986MB, 참조 누락 없음. 문서·원본·보고서는 배포에 포함하지 않는다.
 - `node tools/checks/regress.js --only check_self`: 1 통과, 실패 0. 원시 결과는 `artifacts/qa-bgm/self-terminal.txt`.
 - KB `--check`와 저장소 구조 검사는 통과했다. 이 문서는 커밋 전 구현·검증 기록이며, 원격 배포의 최종 확인 결과는 로컬 `artifacts/qa-bgm/deployment.json`과 해당 커밋의 GitHub Repository quality 실행에서 확인한다.
+
+원격 배포 전 추가 점검에서 흉흉한 고을을 실제 LIFE.AIR.of(P)의 탐관·흑도·건달 상태에 연결했다. 최초 배포 실행은 취소하고 수정 커밋의 검사를 확인한다.
 
 ## 미검증
 

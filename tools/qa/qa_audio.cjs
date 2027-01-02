@@ -20,7 +20,7 @@ const server = http.createServer((req, res) => { const f = path.resolve(root, '.
     assert.equal(await p.evaluate(() => V4.audio.inspect().state), 'locked'); rows.push({ case: 'autoplay', before: 'locked' });
     await p.keyboard.press('Shift'); await p.waitForFunction(() => V4.audio.inspect().state === 'running');
     await p.evaluate(() => startLife({ start: 'il', seed: 731 })); await p.waitForFunction(() => V4.stage.me && Game.P);
-    await p.evaluate(async () => { Game.run++; Game.hold = true; Game.auto = false; cur = null; Object.assign(Game.P, { age: 10, year: 1500, month: 4, place: 'luoyang' }); V4.flow.free = true; V4.flow.ev = null; await V4.flow.sync(); V4.folk.hour = 12; V4.weather.kind = '맑음'; Game.P.member = null; V4.audio.update(); });
+    await p.evaluate(async () => { Game.run++; Game.hold = true; Game.auto = false; cur = null; Object.assign(Game.P, { age: 10, year: 1500, month: 4, place: 'luoyang' }); V4.flow.free = true; V4.flow.ev = null; await V4.flow.sync(); V4.folk.hour = 12; V4.weather.kind = '맑음'; Game.P.air4 = { luoyang: { k: '여느', y: 9999 } }; Game.P.member = null; V4.audio.update(); });
     console.log('audio start', await p.evaluate(() => ({ audio: V4.audio.inspect(), hidden: document.querySelector('#life').className, hour: V4.folk.hour, name: V4.stage.plan().n })));
     await p.waitForFunction(() => V4.audio.inspect().track === V4.music.select(V4.audio.musicState())); await p.waitForTimeout(2500);
     const signal = await p.evaluate(async () => { const a = __audioContext.createAnalyser(); a.fftSize = 2048; __master.connect(a); let max = 0; const f = new Float32Array(2048); for (let i = 0; i < 12; i++) { a.getFloatTimeDomainData(f); max = Math.max(max, ...f.map(Math.abs)); await new Promise(r => setTimeout(r, 80)); } __master.disconnect(a); return max; });
@@ -51,14 +51,15 @@ const server = http.createServer((req, res) => { const f = path.resolve(root, '.
       V4.folk.hour=12; V4.weather.kind='비'; out.rain=choose();
       V4.inside.open=true; V4.inside.name='우리 집'; out.home=choose();
       V4.inside.name='기루'; out.gibang=choose(); V4.inside.open=false;
-      V4.weather.kind='맑음'; const plan=V4.stage.plan(), at=plan.at, f=FACTIONS.find(f=>f.n==='개방');
+      V4.weather.kind='맑음'; const air=LIFE.AIR.of; LIFE.AIR.of=()=> '흑도'; out.grim=choose(); LIFE.AIR.of=air;
+      const plan=V4.stage.plan(), at=plan.at, f=FACTIONS.find(f=>f.n==='개방');
       plan.at=(i,j)=>({...at(i,j),own:{kind:'h',fac:{kind:'f',id:'f:'+f.id+':1',x:{f}}}}); out.cellBranch=choose(); plan.at=at;
       cur={q:{ask:'혼례',text:''}}; out.wedding=choose(); cur=null;
       Game.P.alive=false; out.death=choose(); document.getElementById('end').classList.remove('hide'); out.ending=choose(); document.getElementById('end').classList.add('hide');
       V4.folk.hour=original.hour; V4.weather.kind=original.weather; V4.inside.open=original.inside; V4.inside.name=original.name; Game.P.alive=original.alive;
       return out;
     });
-    assert.deepEqual(snapshots,{rain:'16_rain',home:'12_home',gibang:'10_gibang',cellBranch:'31_beggars',wedding:'15_feast',death:'04_death',ending:'03_ending'});
+    assert.deepEqual(snapshots,{rain:'16_rain',home:'12_home',gibang:'10_gibang',grim:'08_town_grim',cellBranch:'31_beggars',wedding:'15_feast',death:'04_death',ending:'03_ending'});
     rows.push({case:'live-snapshot-injected',snapshots});
     const metadata=await p.evaluate(()=>{
       const n=Game.P.bonds.find(n=>n.alive!==false&&n.age>=18); if(!n)throw Error('no adult bond fixture');

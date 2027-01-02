@@ -2,7 +2,7 @@
 
 자동 생성. 입력은 Git 추적 파일이며 생성 KB와 공급자별 스킬 진입점은 제외한다. 정적 로드·참조를 기록하며 완전한 호출 그래프가 아니다.
 
-런타임 지문: `1c77cb940476cb71c5a9d9f6c9c447b35c6e1cee8e9e21ec0ce24a2d1f5ae5ff`
+런타임 지문: `055cc1481f241b9e679cd5df4906410a7a71ab08a9c59839b5158463c2d46ab0`
 
 ## 도메인별 핵심 경로
 
@@ -2693,7 +2693,7 @@ base: `(없음)`
 | [tools/qa/play_tang_qa.cjs](../../../tools/qa/play_tang_qa.cjs) | 3 | 직접 src 목록 없음 |
 | [tools/qa/preview_cast_visuals.cjs](../../../tools/qa/preview_cast_visuals.cjs) | 16 | 직접 src 목록 없음 |
 | [tools/qa/qa.cjs](../../../tools/qa/qa.cjs) | 77 | 직접 src 목록 없음 |
-| [tools/qa/qa_audio.cjs](../../../tools/qa/qa_audio.cjs) | 85 | 직접 src 목록 없음 |
+| [tools/qa/qa_audio.cjs](../../../tools/qa/qa_audio.cjs) | 86 | 직접 src 목록 없음 |
 | [tools/qa/qa_auto_lives.cjs](../../../tools/qa/qa_auto_lives.cjs) | 48 | 직접 src 목록 없음 |
 | [tools/qa/qa_blind_audit.cjs](../../../tools/qa/qa_blind_audit.cjs) | 27 | 직접 src 목록 없음 |
 | [tools/qa/qa_checkpoints.cjs](../../../tools/qa/qa_checkpoints.cjs) | 78 | 직접 src 목록 없음 |

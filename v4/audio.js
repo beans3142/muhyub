@@ -82,7 +82,7 @@ function musicState() {
     chase: !!V4.chase.on, inside: V4.inside.open ? [room.name, room.kind].join(' ') : '', home: V4.inside.open && (room.home || /우리 집|내 집|내 처소/.test(room.name)),
     faction: fac || null, night, weather: outside ? weather : '', festival: outside && night && plan && !plan.road && !/비|눈/.test(weather) ? V4.fest.kind(P) : '',
     terrain, road: !!(plan && plan.road), boat: !!(P.road && LIFE.GO.view(P).way === 'boat'), placeType: place.t, large: !!(plan && plan.size), newLife: P.age === 0 && performance.now() - bornAt < 12000,
-    grim: !!(P.jail || P.captivity) };
+    grim: !!(P.jail || P.captivity || G.LIFE && LIFE.AIR && /^(탐관|흑도|건달)$/.test(LIFE.AIR.of(P))) };
 }
 A.musicState = musicState;
 const FX = { ui: [.035, 1400, .025], step: [.055, 420, .055], stone: [.035, 1100, .05], snow: [.12, 650, .035], roof: [.065, 1800, .04], hoof: [.085, 260, .09], coin: [.12, 3600, .055], door: [.18, 220, .07], strike: [.14, 2200, .12], hit: [.12, 180, .15], evade: [.12, 2400, .06], change: [.4, 700, .08] };
