@@ -40,7 +40,7 @@ async function change(key) {
 }
 const FX = { ui: [.035, 1400, .025], step: [.055, 420, .055], stone: [.035, 1100, .05], snow: [.12, 650, .035], roof: [.065, 1800, .04], hoof: [.085, 260, .09], coin: [.12, 3600, .055], door: [.18, 220, .07], strike: [.14, 2200, .12], hit: [.12, 180, .15], evade: [.12, 2400, .06], change: [.4, 700, .08] };
 const samples = new Map(), loading = new Map(), sampleErrors = new Set(), sounding = new Set(), due = new Map();
-const sampleNames = new Set('door_open door_close daybirds night owl dog smith water crow chicken cat cow bell saw foot_dirt foot_stone foot_grass foot_snow foot_wet foot_gravel foot_wood'.split(' '));
+const sampleNames = new Set('door_open door_close daybirds night dog smith water chicken cat cow bell saw foot_dirt foot_stone foot_grass foot_snow foot_wet foot_gravel foot_wood'.split(' '));
 const foreground = () => playing() && !document.hidden && !Game.auto && !V4.flow.left && !V4.folk.lapse && !V4.flow.paused && !(typeof cur !== 'undefined' && cur) && !V4.chat.open && !V4.stage.chart && !document.querySelector('dialog[open], #bigmap') && !combat;
 const rangeGain = o => { const m = V4.stage.me, a = o.at; if (!a || !m) return 1; const d = Math.hypot(a.x-m.x,a.y-m.y), r = o.range || 15; return Math.pow(Math.max(0,1-d/r),1.5); };
 const panAt = o => { const S = V4.stage; if (!o.at || !S.me) return 0; const a = S.spot({ x:o.at.x,y:o.at.y,z:0,cm:100 }), b = S.spot(S.me); return Math.max(-.8,Math.min(.8,(a[0]-b[0])/350)); };
@@ -65,14 +65,14 @@ function sampleScene() {
   const S=V4.stage,P=P_(); if (!foreground() || V4.inside.open || !S.me || !S.plan() || S.chart) return;
   const hour=V4.folk.hour, day=hour>=6&&hour<19, wet=/비|눈/.test(V4.weather.kind||''), now=ctx.currentTime;
   const cue=(key,options,gap) => { if ((due.get(key)||0)>now) return; due.set(key,now+gap*(.8+Math.random()*.6)); A.sample(key,{channel:'ambience',...options}); };
-  const animal = { 개:'dog',고양이:'cat',닭:'chicken',소:'cow',까마귀:'crow',참새:'daybirds',새:'daybirds',산새:'daybirds' }, nearest = new Map();
-  for (const m of S.folk) { const key=animal[m.fauna]; if (!key || m.off || m.bye || m.hid || m.a<.3 || !day && !['dog','cat'].includes(key) || wet && ['daybirds','crow','chicken'].includes(key)) continue; const d=Math.hypot(m.x-S.me.x,m.y-S.me.y); if(d<18&&(!nearest.has(key)||d<nearest.get(key).d)) nearest.set(key,{m,d}); }
+  const animal = { 개:'dog',고양이:'cat',닭:'chicken',소:'cow',참새:'daybirds',새:'daybirds',산새:'daybirds' }, nearest = new Map();
+  for (const m of S.folk) { const key=animal[m.fauna]; if (!key || m.off || m.bye || m.hid || m.a<.3 || !day && !['dog','cat'].includes(key) || wet && ['daybirds','chicken'].includes(key)) continue; const d=Math.hypot(m.x-S.me.x,m.y-S.me.y); if(d<18&&(!nearest.has(key)||d<nearest.get(key).d)) nearest.set(key,{m,d}); }
   for (const [key,{m}] of nearest) cue(key,{at:m,actor:true,range:22,volume:key==='cow'?.35:.28},key==='daybirds'?22:30);
   if (day) for (const shop of V4.town.shops||[]) if (shop.k==='철방'&&shop.open&&shop.m && Math.hypot(shop.m.x-S.me.x,shop.m.y-S.me.y)<16) { cue('smith',{at:shop.m,actor:true,range:20,volume:.5},20); break; }
   if (day) { const worker=S.folk.find(m=>!m.off&&!m.bye&&/목수|목공/.test((m.n||'')+' '+(m.role||'')+' '+(m.vend&&m.vend.job&&(m.vend.job.n||m.vend.job.k)||''))&&Math.hypot(m.x-S.me.x,m.y-S.me.y)<14); if(worker)cue('saw',{at:worker,actor:true,range:18,volume:.35},28); }
   let water=null,green=null; const plan=S.plan(); for(let i=-7;i<=7;i+=2)for(let j=-7;j<=7;j+=2){const x=Math.floor(S.me.x)+i,y=Math.floor(S.me.y)+j;if(x<0||y<0||x>=plan.n||y>=plan.n)continue;const c=plan.at(x,y);if(!c)continue;if(!water&&/강|개울|시내|물|연못/.test(c.t||''))water={x:x+.5,y:y+.5};if(!green&&/풀|숲|나무/.test(c.t||''))green={x:x+.5,y:y+.5};}
   if(water&&!/눈/.test(V4.weather.kind||''))cue('water',{at:water,range:15,volume:.3},12);
-  if(!day&&!wet&&green){if(P.month>=4&&P.month<=10)cue('night',{at:green,range:18,volume:.22},20);if(plan.alp||/산|숲/.test(((G.PLACES2||{})[P.place]||{}).t||''))cue('owl',{at:green,range:26,volume:.22},55);}
+  if(!day&&!wet&&green){if(P.month>=4&&P.month<=10)cue('night',{at:green,range:18,volume:.22},20);}
   if((hour>=5&&hour<7||hour>=17&&hour<19)) { const temple=(plan.spots||[]).find(s=>/대웅|법당|종루|사찰/.test(s.n||'')); if(temple)cue('bell',{at:{x:temple.i+(temple.w||1)/2,y:temple.j+(temple.d||1)/2},range:45,volume:.3},90); }
 }
 let fxCount = 0;
@@ -112,6 +112,6 @@ A.open = () => {
   if (dialog.open) return; restoreHold = typeof Game !== 'undefined' && Game.hold; restoreStage = V4.stage.paused; if (typeof Game !== 'undefined') Game.hold = true; V4.stage.paused = true; paint(); dialog.showModal(); gains();
 };
 for (const host of [document.getElementById('introSet'), document.querySelector('#v4pause>div')]) if (host) { const button = document.createElement('button'); button.type = 'button'; button.textContent = '소리 설정'; button.onclick = () => A.open(); host.append(button); }
-const pet0=V4.fauna.pat; V4.fauna.pat=function(m){ const key={개:'dog',고양이:'cat',닭:'chicken',소:'cow',까마귀:'crow',참새:'daybirds',새:'daybirds'}[m.fauna]; if(key)A.sample(key,{at:m,actor:true,range:10,volume:.4,cooldown:5}); return pet0.apply(this,arguments); };
+const pet0=V4.fauna.pat; V4.fauna.pat=function(m){ const key={개:'dog',고양이:'cat',닭:'chicken',소:'cow',참새:'daybirds',새:'daybirds'}[m.fauna]; if(key)A.sample(key,{at:m,actor:true,range:10,volume:.4,cooldown:5}); return pet0.apply(this,arguments); };
 setInterval(A.update, 250);
 })(typeof window !== 'undefined' ? window : globalThis);

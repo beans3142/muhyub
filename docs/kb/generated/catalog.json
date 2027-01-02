@@ -6,7 +6,7 @@
   "fingerprintScope": "configured entry HTML and directly loaded script files; CSS and binary assets excluded",
   "counts": {
     "archive": 20,
-    "asset": 7513,
+    "asset": 7511,
     "code": 431,
     "configuration": 42,
     "data": 665,
@@ -4165,10 +4165,10 @@
       "category": "document",
       "bytes": 381309,
       "domains": [],
-      "sha256": "2410ea8df4778ab6b2ccd1cacaa33d05751758422886472b10b9786d5e07e9b1",
+      "sha256": "f8104faaaf681a427e46a5de372c9af98f9742c10a9ce31d782011c9a8c64fab",
       "lines": 1885,
       "title": "정리 작업 (2026-12-27)",
-      "summary": "- 문/동물/밤벌레/작업장/물가/사찰과 실제 지면별 발소리 등 Sound 효과음 스물한 파일을 연결했다. 원본과 비공개 자료는 `_workspace/audio-effects/`에 보존하며 배포 자산은 `art/audio/fx/`다.",
+      "summary": "- 문/동물/밤벌레/작업장/물가/사찰과 실제 지면별 발소리 등 Sound 효과음 열아홉 파일을 연결했다. 원본과 비공개 자료는 `_workspace/audio-effects/`에 보존하며 배포 자산은 `art/audio/fx/`다.",
       "role": "history",
       "headings": [
         "2027-01-02 생활·지면 효과음",
@@ -7177,12 +7177,6 @@
       "domains": []
     },
     {
-      "path": "art/audio/fx/crow.ogg",
-      "category": "asset",
-      "bytes": 3996,
-      "domains": []
-    },
-    {
       "path": "art/audio/fx/daybirds.ogg",
       "category": "asset",
       "bytes": 167089,
@@ -7252,12 +7246,6 @@
       "path": "art/audio/fx/night.ogg",
       "category": "asset",
       "bytes": 167273,
-      "domains": []
-    },
-    {
-      "path": "art/audio/fx/owl.ogg",
-      "category": "asset",
-      "bytes": 3996,
       "domains": []
     },
     {
@@ -59024,10 +59012,10 @@
     {
       "path": "docs/design/systems/v4-audio.md",
       "category": "document",
-      "bytes": 4836,
+      "bytes": 5021,
       "domains": [],
-      "sha256": "f7dfaf55bb323cf49531793a7eed98e6e8e068ea1b7b8227289db269380e55dc",
-      "lines": 33,
+      "sha256": "09515dc7a93b3a66cbd5c49610fb479ad49b42bec4cf33f30bafb5081abca37f",
+      "lines": 35,
       "title": "V4 화면 음향",
       "summary": "통합보고서 AUD-01~06을 위한 화면 계층이다. 생애 난수와 저장 상태를 바꾸지 않는다. 기존 음악 재생기는 코드/자산 검색에서 발견하지 못했다. 중복된 엔진 음향 기능을 만들지 않고 `V4.audio` 한 곳에서 재생한다.",
       "role": "design-reference",
@@ -63331,7 +63319,7 @@
       "category": "document",
       "bytes": 180242,
       "domains": [],
-      "sha256": "cd3d44bba45db8d048ec4d3c47a4901e09c0c83bae02f7807ad39f5961fc9066",
+      "sha256": "ad6c0034858f443ae0ffda4ece053029c050f8a4897040cdede1be08eb155775",
       "lines": 625,
       "title": "사용자 요구 점검표 (정본, 2026-12-06 갱신)",
       "summary": "사용자 요구는 이 문서 하나에서 관리한다. 2026-12-06에 `docs/요구사항-총정리.md`(2026-12-02 기준)의 요구와 HANDOFF.md 12-03~12-06 절의 요구를 이 표로 옮기고 총정리 문서는 지웠다. 근거는 `docs/archive/history/설계-구현-대조-2026-12-06.md`(특히 감사 F)와 코드다.",
@@ -76628,9 +76616,9 @@
     {
       "path": "v4/audio.js",
       "category": "code",
-      "bytes": 18993,
+      "bytes": 18832,
       "domains": [],
-      "sha256": "e9a45a517c2a4b1e589e0ccffb56aafe7f5abf589e2515eae5f7bca12ce05a6d",
+      "sha256": "578f890adfa024607f24d051f8c31bd3f34a5b46e6a27bcab93675576276571d",
       "lines": 117,
       "summary": "화면 음향은 생애 난수·저장 상태와 분리한다. 음악 원본/제작 기록: docs/design/systems/v4-audio.md",
       "registrations": []
