@@ -5,11 +5,11 @@ let settings = { ...defaults }; try { const saved = JSON.parse(localStorage.getI
 let ctx, master, music, effects, ambience, ambient, noise, active = null, wanted = '', serial = 0, pending = '', failed = '', combat = false, dialog, restoreHold, restoreStage, lastP, lastWealth, lastRealm, lastAlive, position, lastStep = 0;
 const cache = new Map(), voices = new Set(), clips = { town: 'art/audio/town.ogg', quiet: 'art/audio/quiet.ogg', battle: 'art/audio/battle.ogg' }, recent = new Map();
 const P_ = () => typeof Game !== 'undefined' && Game.P, life = () => document.getElementById('life'), playing = () => !!(P_() && life() && !life().classList.contains('hide'));
-const duck = () => V4.flow.paused || life() && life().classList.contains('v4-open') || document.querySelector('dialog[open]') ? .3 : 1;
+const duck = () => V4.flow.paused || (typeof cur !== 'undefined' && cur) || V4.chat.open || life() && life().classList.contains('v4-open') || document.querySelector('dialog[open]') ? .3 : 1;
 const level = v => v === 0 ? '들리지 않게' : v < .25 ? '아주 작게' : v < .5 ? '작게' : v < .8 ? '보통으로' : '크게';
 const smooth = (node, v, seconds = .25) => { if (!node || !ctx) return; node.gain.cancelScheduledValues(ctx.currentTime); node.gain.setTargetAtTime(v, ctx.currentTime, seconds); };
 function gains() { if (!ctx) return; smooth(master, settings.muted || document.hidden ? 0 : settings.master); smooth(music, settings.music * duck()); smooth(effects, settings.effects * duck()); smooth(ambience, settings.ambience * duck()); }
-function status() { return !ctx ? '처음 누르거나 글쇠를 누르면 소리를 켠다.' : settings.muted ? '모든 소리를 껐다.' : ctx.state !== 'running' ? '소리가 멈춰 있다. 소리 켜기를 눌러 다시 시작한다.' : failed ? '배경음을 불러오지 못했다. 다시 불러올 수 있다.' : '소리가 켜져 있다.'; }
+function status() { return !ctx ? '처음 누르거나 글쇠를 누르면 소리를 켠다.' : settings.muted ? '모든 소리를 껐다.' : ctx.state !== 'running' ? '소리가 멈춰 있다. 소리 켜기를 눌러 다시 시작한다.' : failed || sampleErrors.size ? '일부 소리를 불러오지 못했다. 다시 불러올 수 있다.' : '소리가 켜져 있다.'; }
 function paint() { if (!dialog) return; dialog.querySelector('[data-audio-status]').textContent = status(); for (const input of dialog.querySelectorAll('[data-audio-level]')) { const v = settings[input.dataset.audioLevel]; input.value = v; input.setAttribute('aria-valuetext', level(v)); input.nextElementSibling.textContent = level(v); } dialog.querySelector('[data-audio-mute]').checked = settings.muted; }
 A.configure = patch => { for (const k in defaults) if (typeof patch[k] === typeof defaults[k]) settings[k] = typeof defaults[k] === 'number' ? Math.max(0, Math.min(1, patch[k])) : patch[k]; try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) { /* 현재 창에서는 적용 */ } gains(); paint(); return { ...settings }; };
 function makeContext() {
@@ -39,29 +39,72 @@ async function change(key) {
   finally { if (token === serial) pending = ''; paint(); }
 }
 const FX = { ui: [.035, 1400, .025], step: [.055, 420, .055], stone: [.035, 1100, .05], snow: [.12, 650, .035], roof: [.065, 1800, .04], hoof: [.085, 260, .09], coin: [.12, 3600, .055], door: [.18, 220, .07], strike: [.14, 2200, .12], hit: [.12, 180, .15], evade: [.12, 2400, .06], change: [.4, 700, .08] };
+const samples = new Map(), loading = new Map(), sampleErrors = new Set(), sounding = new Set(), due = new Map();
+const sampleNames = new Set('door_open door_close daybirds night owl dog smith water crow chicken cat cow bell saw foot_dirt foot_stone foot_grass foot_snow foot_wet foot_gravel foot_wood'.split(' '));
+const foreground = () => playing() && !document.hidden && !Game.auto && !V4.flow.left && !V4.folk.lapse && !V4.flow.paused && !(typeof cur !== 'undefined' && cur) && !V4.chat.open && !V4.stage.chart && !document.querySelector('dialog[open], #bigmap') && !combat;
+const rangeGain = o => { const m = V4.stage.me, a = o.at; if (!a || !m) return 1; const d = Math.hypot(a.x-m.x,a.y-m.y), r = o.range || 15; return Math.pow(Math.max(0,1-d/r),1.5); };
+const panAt = o => { const S = V4.stage; if (!o.at || !S.me) return 0; const a = S.spot({ x:o.at.x,y:o.at.y,z:0,cm:100 }), b = S.spot(S.me); return Math.max(-.8,Math.min(.8,(a[0]-b[0])/350)); };
+const stopSample = v => { if (v.stopped) return; v.stopped = true; smooth(v.gain,0,.025); try { v.source.stop(ctx.currentTime+.12); } catch (_) { /* 이미 끝남 */ } };
+A.sample = async (key, o = {}) => {
+  const channel = o.channel || 'effects';
+  if (!sampleNames.has(key) || !ctx || ctx.state !== 'running' || !foreground() || settings.muted || !settings[channel] || !settings.master || rangeGain(o) <= 0 || sampleErrors.has(key)) return false;
+  const at = ctx.currentTime, gate = o.group || key; if (at - (recent.get('sample:'+gate) ?? -100) < (o.cooldown ?? .5)) return false; recent.set('sample:'+gate,at);
+  const scene = V4.stage.plan(), person = P_(), requested = performance.now();
+  try {
+    if (!samples.has(key)) { if (!loading.has(key)) loading.set(key,(async()=>{ const r = await fetch('art/audio/fx/'+key+'.ogg'); if (!r.ok) throw Error('sound'); const b = await ctx.decodeAudioData(await r.arrayBuffer()); samples.set(key,b); return b; })().finally(()=>loading.delete(key))); await loading.get(key); }
+    if (!foreground() || person !== P_() || scene !== V4.stage.plan() || settings.muted || !settings[channel] || (o.group === 'foot' && performance.now()-requested > 450) || rangeGain(o) <= 0) return false;
+    if (o.group === 'foot') for (const v of sounding) if (v.group === 'foot') stopSample(v);
+    if (sounding.size >= 6 || channel === 'ambience' && [...sounding].filter(v=>v.channel==='ambience').length >= 3) return false;
+    const source = ctx.createBufferSource(), gain = ctx.createGain(), pan = ctx.createStereoPanner(), v = { source,gain,pan,o,scene,person,channel,group:o.group,volume:o.volume ?? .5 };
+    source.buffer = samples.get(key); source.playbackRate.value = o.group==='foot' ? .94+Math.random()*.12 : 1; gain.gain.value = v.volume*rangeGain(o); pan.pan.value = panAt(o); source.connect(gain).connect(pan).connect(channel==='ambience'?ambience:effects); sounding.add(v);
+    source.onended = () => { sounding.delete(v); source.disconnect(); gain.disconnect(); pan.disconnect(); }; source.start(); return true;
+  } catch (_) { sampleErrors.add(key); paint(); return false; }
+};
+function sampleScene() {
+  for (const v of sounding) { if (!foreground() || v.person!==P_() || v.scene!==V4.stage.plan() || v.o.actor && (!V4.stage.folk.includes(v.o.at) || v.o.at.off || v.o.at.bye) || v.channel==='ambience' && V4.inside.open) stopSample(v); else if (!v.stopped) { smooth(v.gain,v.volume*rangeGain(v.o),.15); v.pan.pan.setTargetAtTime(panAt(v.o),ctx.currentTime,.15); } }
+  const S=V4.stage,P=P_(); if (!foreground() || V4.inside.open || !S.me || !S.plan() || S.chart) return;
+  const hour=V4.folk.hour, day=hour>=6&&hour<19, wet=/비|눈/.test(V4.weather.kind||''), now=ctx.currentTime;
+  const cue=(key,options,gap) => { if ((due.get(key)||0)>now) return; due.set(key,now+gap*(.8+Math.random()*.6)); A.sample(key,{channel:'ambience',...options}); };
+  const animal = { 개:'dog',고양이:'cat',닭:'chicken',소:'cow',까마귀:'crow',참새:'daybirds',새:'daybirds',산새:'daybirds' }, nearest = new Map();
+  for (const m of S.folk) { const key=animal[m.fauna]; if (!key || m.off || m.bye || m.hid || m.a<.3 || !day && !['dog','cat'].includes(key) || wet && ['daybirds','crow','chicken'].includes(key)) continue; const d=Math.hypot(m.x-S.me.x,m.y-S.me.y); if(d<18&&(!nearest.has(key)||d<nearest.get(key).d)) nearest.set(key,{m,d}); }
+  for (const [key,{m}] of nearest) cue(key,{at:m,actor:true,range:22,volume:key==='cow'?.35:.28},key==='daybirds'?22:30);
+  if (day) for (const shop of V4.town.shops||[]) if (shop.k==='철방'&&shop.open&&shop.m && Math.hypot(shop.m.x-S.me.x,shop.m.y-S.me.y)<16) { cue('smith',{at:shop.m,actor:true,range:20,volume:.5},20); break; }
+  if (day) { const worker=S.folk.find(m=>!m.off&&!m.bye&&/목수|목공/.test((m.n||'')+' '+(m.role||'')+' '+(m.vend&&m.vend.job&&(m.vend.job.n||m.vend.job.k)||''))&&Math.hypot(m.x-S.me.x,m.y-S.me.y)<14); if(worker)cue('saw',{at:worker,actor:true,range:18,volume:.35},28); }
+  let water=null,green=null; const plan=S.plan(); for(let i=-7;i<=7;i+=2)for(let j=-7;j<=7;j+=2){const x=Math.floor(S.me.x)+i,y=Math.floor(S.me.y)+j;if(x<0||y<0||x>=plan.n||y>=plan.n)continue;const c=plan.at(x,y);if(!c)continue;if(!water&&/강|개울|시내|물|연못/.test(c.t||''))water={x:x+.5,y:y+.5};if(!green&&/풀|숲|나무/.test(c.t||''))green={x:x+.5,y:y+.5};}
+  if(water&&!/눈/.test(V4.weather.kind||''))cue('water',{at:water,range:15,volume:.3},12);
+  if(!day&&!wet&&green){if(P.month>=4&&P.month<=10)cue('night',{at:green,range:18,volume:.22},20);if(plan.alp||/산|숲/.test(((G.PLACES2||{})[P.place]||{}).t||''))cue('owl',{at:green,range:26,volume:.22},55);}
+  if((hour>=5&&hour<7||hour>=17&&hour<19)) { const temple=(plan.spots||[]).find(s=>/대웅|법당|종루|사찰/.test(s.n||'')); if(temple)cue('bell',{at:{x:temple.i+(temple.w||1)/2,y:temple.j+(temple.d||1)/2},range:45,volume:.3},90); }
+}
 let fxCount = 0;
 A.effect = key => { if (!ctx || ctx.state !== 'running' || settings.muted || !settings.effects || document.hidden || typeof Game !== 'undefined' && Game.auto || fxCount >= 6) return false; const now = ctx.currentTime, last = recent.get(key) ?? -100, limit = key === 'ui' ? .08 : .18; if (now - last < limit || !FX[key]) return false; recent.set(key, now);
   const [duration, hz, volume] = FX[key], source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain(); source.buffer = noise; filter.type = 'bandpass'; filter.frequency.value = hz; filter.Q.value = 1.4; gain.gain.setValueAtTime(volume, now); gain.gain.exponentialRampToValueAtTime(.0001, now + duration); source.connect(filter).connect(gain).connect(effects); fxCount++; source.onended = () => { fxCount--; source.disconnect(); filter.disconnect(); gain.disconnect(); }; source.start(); source.stop(now + duration); return true;
 };
 A.update = () => {
   if (!ctx || ctx.state !== 'running') return; gains();
-  if (!playing()) { change(''); smooth(ambient.gain, 0); lastP = null; position = null; return; }
+  if (!playing()) { for (const v of sounding) stopSample(v); change(''); smooth(ambient.gain, 0); lastP = null; position = null; return; }
   const P = P_(), S = V4.stage, F = V4.flow, hour = V4.folk.hour, night = hour < 6 || hour >= 19, plan = S.plan && S.plan(), quiet = night || !!(P.member && !P.road) || /山|산|사찰/.test(plan && plan.n || '');
   change(combat ? 'battle' : quiet ? 'quiet' : 'town');
-  const weather = V4.weather.kind || '맑음', rain = weather === '비', winter = weather === '눈'; ambient.filter.frequency.setTargetAtTime(rain ? 2400 : winter ? 250 : 500, ctx.currentTime, .6); smooth(ambient.gain, combat || F.paused ? 0 : rain ? .12 * (V4.weather.amt || 0) : winter ? .025 : night ? .035 : .045, .8);
-  if (P !== lastP) { lastP = P; lastWealth = P.wealth; lastRealm = P.realm; lastAlive = P.alive; position = null; }
+  const weather = V4.weather.kind || '맑음', rain = weather === '비', winter = weather === '눈'; ambient.filter.frequency.setTargetAtTime(rain ? 2400 : winter ? 250 : 500, ctx.currentTime, .6); smooth(ambient.gain, combat || F.paused || V4.inside.open ? 0 : rain ? .12 * (V4.weather.amt || 0) : winter ? .025 : night ? .035 : .045, .8);
+  if (P !== lastP) { due.clear(); lastP = P; lastWealth = P.wealth; lastRealm = P.realm; lastAlive = P.alive; position = null; }
   if (P.wealth !== lastWealth) { A.effect('coin'); lastWealth = P.wealth; } if (P.realm !== lastRealm || P.alive !== lastAlive) { A.effect('change'); lastRealm = P.realm; lastAlive = P.alive; }
-  const m = S.me, t = performance.now(); if (m && position && position.plan === plan && !F.paused && F.free && !Game.auto && !F.left && !document.querySelector('dialog[open]') && Math.hypot(m.x - position.x, m.y - position.y) > .03 && t - lastStep > (m.ride ? 240 : (m.run || 1) > 1.4 ? 250 : 430)) { A.effect(m.ride ? 'hoof' : V4.foot.on ? 'roof' : winter ? 'snow' : 'step'); lastStep = t; }
-  position = m ? { x: m.x, y: m.y, plan } : null;
+  sampleScene();
+  const m = S.me, t = performance.now(), landed = m && position && position.leap && !m.leap;
+  if (m && position && position.plan === plan && foreground() && F.free && !V4.inside.open && !m.leap && (landed || Math.hypot(m.x-position.x,m.y-position.y)>.03) && t-lastStep >= (m.ride?230:(m.run||1)>1.4?240:420)) {
+    if (m.ride) A.effect('hoof'); else { const c=plan.at(Math.floor(m.x),Math.floor(m.y))||{}, ground=V4.foot.ground(m.x,m.y)[0], slope=Math.abs((m.z||0)-(position.z||0))>.15;
+      const key=m.high?'wood':/눈|언바위/.test(ground)?'snow':/젖은/.test(ground)?'wet':/돌|층계|계단|포장/.test(c.t||'')?'stone':/바위|자갈|산길/.test(c.t||'')||slope?'gravel':/풀|초원|잔디/.test(c.t||'')?'grass':'dirt';
+      A.sample('foot_'+key,{group:'foot',cooldown:.16,volume:landed?.7:(m.run||1)>1.4?.6:.43}); }
+    lastStep=t;
+  }
+  position=m?{x:m.x,y:m.y,z:m.z,leap:!!m.leap,plan}:null;
 };
-A.inspect = () => ({ settings: { ...settings }, state: ctx ? ctx.state : 'locked', track: active && !active.retired ? active.key : '', voices: voices.size, effects: fxCount, cached: [...cache.keys()], pending, failed, master: master && master.gain.value, music: music && music.gain.value });
-A.retry = () => { failed = ''; return A.unlock(); };
+A.inspect = () => ({ settings: { ...settings }, state: ctx ? ctx.state : 'locked', track: active && !active.retired ? active.key : '', voices: voices.size, effects: fxCount, sampledEffects:sounding.size, effectFiles:samples.size, failedEffects:sampleErrors.size, cached: [...cache.keys()], pending, failed, master: master && master.gain.value, music: music && music.gain.value });
+A.retry = () => { sampleErrors.clear(); failed = ''; return A.unlock(); };
 document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { ++serial; pending = ''; smooth(master, 0, .02); ctx.suspend().catch(() => {}); } else if (!settings.muted) A.unlock(); });
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) A.effect(b.closest('#v4chat,#decision') ? 'ui' : 'ui'); }, { passive: true });
 const combat0 = typeof hooks !== 'undefined' && hooks.onCombat; if (combat0) hooks.onCombat = async function (...args) { combat = true; A.effect('strike'); A.update(); try { return await combat0.apply(this, args); } finally { combat = false; A.update(); } };
 A.open = () => {
   if (!dialog) {
-    dialog = document.createElement('dialog'); dialog.id = 'v4audio'; dialog.setAttribute('aria-label', '소리 설정'); dialog.innerHTML = `<h2>소리 설정</h2><p>걷는 동안에는 고을과 밤의 분위기에 맞춰 배경음이 바뀐다. 빠르게 넘기는 동안 반복 효과음은 쉬며, 글을 읽거나 멈추면 작아진다.</p><label><input type="checkbox" data-audio-mute> 모든 소리 끄기</label>${[['master','전체 소리'],['music','배경음'],['effects','행동과 알림'],['ambience','바람과 날씨']].map(([k,t]) => `<label>${t}<input type="range" min="0" max="1" step=".05" data-audio-level="${k}" aria-label="${t}"><output></output></label>`).join('')}<p role="status" data-audio-status></p><button type="button" data-audio-retry>소리 켜기와 다시 불러오기</button><button type="button" data-audio-reset>처음 음량으로</button><button type="button" data-audio-close>돌아간다</button>`; document.body.append(dialog);
+    dialog = document.createElement('dialog'); dialog.id = 'v4audio'; dialog.setAttribute('aria-label', '소리 설정'); dialog.innerHTML = `<h2>소리 설정</h2><p>걷는 동안에는 고을과 밤의 분위기에 맞춰 배경음이 바뀐다. 빠르게 넘기는 동안 반복 효과음은 쉬며, 글을 읽거나 멈추면 작아진다.</p><label><input type="checkbox" data-audio-mute> 모든 소리 끄기</label>${[['master','전체 소리'],['music','배경음'],['effects','행동과 알림'],['ambience','주변과 날씨']].map(([k,t]) => `<label>${t}<input type="range" min="0" max="1" step=".05" data-audio-level="${k}" aria-label="${t}"><output></output></label>`).join('')}<p role="status" data-audio-status></p><button type="button" data-audio-retry>소리 켜기와 다시 불러오기</button><button type="button" data-audio-reset>처음 음량으로</button><button type="button" data-audio-close>돌아간다</button>`; document.body.append(dialog);
     dialog.addEventListener('input', e => { if (e.target.dataset.audioLevel) A.configure({ [e.target.dataset.audioLevel]: +e.target.value }); if (e.target.matches('[data-audio-mute]')) A.configure({ muted: e.target.checked }); });
     dialog.addEventListener('click', e => { if (e.target.closest('[data-audio-close]')) dialog.close(); if (e.target.closest('[data-audio-retry]')) A.retry(); if (e.target.closest('[data-audio-reset]')) A.configure(defaults); });
     dialog.addEventListener('close', () => { if (typeof Game !== 'undefined') Game.hold = restoreHold; V4.stage.paused = restoreStage; gains(); });
@@ -69,5 +112,6 @@ A.open = () => {
   if (dialog.open) return; restoreHold = typeof Game !== 'undefined' && Game.hold; restoreStage = V4.stage.paused; if (typeof Game !== 'undefined') Game.hold = true; V4.stage.paused = true; paint(); dialog.showModal(); gains();
 };
 for (const host of [document.getElementById('introSet'), document.querySelector('#v4pause>div')]) if (host) { const button = document.createElement('button'); button.type = 'button'; button.textContent = '소리 설정'; button.onclick = () => A.open(); host.append(button); }
+const pet0=V4.fauna.pat; V4.fauna.pat=function(m){ const key={개:'dog',고양이:'cat',닭:'chicken',소:'cow',까마귀:'crow',참새:'daybirds',새:'daybirds'}[m.fauna]; if(key)A.sample(key,{at:m,actor:true,range:10,volume:.4,cooldown:5}); return pet0.apply(this,arguments); };
 setInterval(A.update, 250);
 })(typeof window !== 'undefined' ? window : globalThis);
